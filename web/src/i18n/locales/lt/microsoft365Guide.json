@@ -76,7 +76,7 @@
       "Jūsų paskyra naudojama tik jūsų pačių pokalbiuose, kai paprašote, arba pagal tvarkaraštį, kurį nustatėte patys. Tai, ką agentas iš jos perskaito, matote tik jūs.",
       "Failai skaitomi, o ne kopijuojami į Nessie, o didesnis nei 20 MB failas neskaitomas.",
       "Agentai keičia tik jūsų OneDrive darbaknyges. SharePoint darbaknyges galima skaityti, bet ne keisti.",
-      "Nessie skaito jūsų Outlook laiškus, bet niekada jų nesiunčia, neperkelia ir netrina."
+      "Skiltyje <strong>Kanalai › Gautieji</strong> galite skaityti, tvarkyti ir siųsti Outlook paštą. Agentui reikia prieigos prie dėžutės ir prieš siųsdamas jis paklausia."
     ]
   },
   "recovery": {

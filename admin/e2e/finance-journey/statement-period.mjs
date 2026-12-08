@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 export async function verifyStatementPeriod(page, origin) {
   const reports = origin + '/finance/live/cash/reports'
   await page.goto(reports + '?view=accounting&from=2026-02-01&until=2026-02-28', { waitUntil: 'domcontentloaded' })
-  const from = page.getByLabel(/^From/)
-  const through = page.getByLabel(/^Through/)
+  await page.getByRole('button', { name: /^Filters/ }).press('Enter')
+  const filters = page.getByRole('dialog', { name: 'Filters' })
+  const from = filters.getByLabel(/^From/)
+  const through = filters.getByLabel(/^Through/)
   const apply = page.getByRole('button', { name: 'Apply period', exact: true })
   await from.fill('2026-02-02')
   await through.fill('2026-02-27')

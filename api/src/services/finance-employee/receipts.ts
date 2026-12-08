@@ -18,14 +18,22 @@ export const receiptScope = (scope: Scope, subject?: string) => ({
 })
 const select = { id: true, revision: true, facts: true, filename: true, submittedAt: true, state: true, reason: true }
 
-export async function listEmployeeReceipts(db: Db, scope: Scope, subject: string | undefined,
-  page: number, id?: string) {
-  const rows = await db.financeEmployeeReceipt.findMany({
+export async function listEmployeeReceipts(db: PrismaClient, scope: Scope, subject: string | undefined,
+  page: number, id?: string, includeHistory = false) {
+  const history = !!id && includeHistory
+  const query = db.financeEmployeeReceipt.findMany({
     where: { ...receiptScope(scope, subject), ...(subject === undefined && !id && { state: 'sent' }), ...(id && { id }) },
-    orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26, select,
+    orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26,
+    select: { ...select, receiptId: subject === undefined,
+      returns: history ? { orderBy: { revision: 'desc' },
+        select: { revision: true, facts: true, submittedAt: true, reason: true, reviewedAt: true } } : false },
   })
+  // Prisma can fetch the related returns separately. Compare the current and previous facts at one snapshot.
+  const rows = history ? (await db.$transaction([query], { isolationLevel: 'RepeatableRead' }))[0] : await query
   return EmployeeReceiptPageSchema.parse({ ...scope, more: rows.length > 25,
-    rows: rows.slice(0, 25).map(row => ({ ...row, submittedAt: row.submittedAt.toISOString() })) })
+    rows: rows.slice(0, 25).map(({ returns, ...row }) => ({ ...row, submittedAt: row.submittedAt.toISOString(),
+      ...(returns && { returns: returns.map(entry => ({ ...entry, submittedAt: entry.submittedAt.toISOString(),
+        reviewedAt: entry.reviewedAt?.toISOString() ?? null })) }) })) })
 }
 
 export async function employeeOriginal(db: Db, files: FileService | null | undefined, scope: Scope,

@@ -126,8 +126,10 @@
     "htmlMockups": {
       "title": "HTML-mockuper",
       "text": [
-        "Ladda upp en fristående HTML-fil om du redan har en utformad sida som du vill förhandsgranska. Välj en redigerbar trådskiss om du vill att en agent ska ändra sidorna och de gemensamma komponenterna. Sidorna i trådskissen är skrivna i YAML.",
-        "Dokument visar HTML-mockuper och trådskisser i en inbäddad förhandsvisning. HTML-redigeraren kör inte JavaScript. Använd den interaktiva förhandsvisningen för att prova kontroller som använder JavaScript inbäddat i en fristående HTML-fil.",
+        "Ladda upp en fristående HTML-fil om du redan har en utformad sida. Välj en redigerbar wireframe för att skissa flera sidor som delar komponenter; dess sidor är skrivna i YAML. En agent kan redigera båda åt dig.",
+        "Dokument visar HTML-mockuper och trådskisser i en inbäddad förhandsvisning. En HTML-fil har tre vyer: <strong>Preview</strong> visar sidan, <strong>Code</strong> visar dess HTML i en redigerare och <strong>Side by side</strong> visar båda, där sidan uppdateras medan du skriver. Välj <strong>Phone</strong> för att se sidan i telefonbredd.",
+        "Vill du ändra text utan att röra koden trycker du på <strong>Edit text</strong> i Preview och skriver direkt på sidan. <strong>Save version</strong> sparar dina ändringar som en ny version och <strong>Discard</strong> kasserar dem. JavaScript är avstängt tills du slår på <strong>Interactive preview</strong>, som kör en fristående HTML-fil så att du kan prova dess kontroller.",
+        "För att låta en agent ändra sidan skriver du vad du vill ändra i chatten bredvid den. På en bred skärm är chatten öppen till vänster; <strong>Chat</strong> döljer eller visar den. Konversationen är privat för dig. Agenten sparar varje ändring som en ny version, och alla som kan öppna filen ser den. Dina egna ej sparade ändringar sparas först, så att agenten arbetar utifrån det du ser.",
         "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras."
       ]
     },

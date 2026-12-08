@@ -129,7 +129,8 @@ the first render, so the entry carries only what every screen needs:
   team, organisation and family creation dialog only after Add a team or a family
   is pressed. Dev's sidebar loads its shared
   session catalog and retained-import tools on entry to Dev, following the same
-  lazy boundary as Finance. Its background notification listener loads without
+  lazy boundary as Finance. The Channels and Clients sidebars load their mail
+  folders and navigation models when the shell renders the corresponding sidebar. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
   The conversation feed loads the table card, and the Tables hooks behind it,
@@ -350,6 +351,13 @@ applying workspace filters. Keep `api/patches/`, `packages/knowledge/patches/` a
 `mobile/patches/` in Docker contexts and copy them before `pnpm install`, including
 the standalone gateway image. Mobile source and dependencies remain excluded
 from server images; the patch files are install inputs even when mobile is not.
+
+The Claude Agent SDK uses Zod 4 for its published types. The workspace gives
+SDK 0.3.316 the patched Zod 4.6.7 as a direct dependency and removes its
+Zod peer requirement for this install. This keeps the executor on Zod 3 while
+both NodeNext and Bundler consumers can compile the SDK declarations. Run
+`pnpm --filter @nessie/executor-protocol test:t3-session-contracts` after
+building the protocol when changing this dependency resolution.
 
 Dependency patching and lifecycle builds use `childConcurrency: 1` in
 `pnpm-workspace.yaml`. The pinned pnpm 10 installer passes relative hoisted-copy

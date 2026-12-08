@@ -120,3 +120,8 @@ test('personal UOA pictures accept the WebView byte relay without the theme-mark
   await assert.rejects(loadNativeAvatar('data:text/html;base64,PHNjcmlwdC8+', { purpose: 'person' }))
   await assert.rejects(loadNativeAvatar(`data:image/jpeg;base64,${'A'.repeat(7_000_000)}`, { purpose: 'person' }))
 })
+
+test('the team picker shows inline team images with their original proportions', async () => {
+  const uri = 'data:image/jpeg;base64,AQID'
+  assert.deepEqual(await loadNativeAvatar(uri, { purpose: 'team' }), { kind: 'raster', uri, fit: 'contain' })
+})

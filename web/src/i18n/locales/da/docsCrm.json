@@ -47,7 +47,7 @@
   "record": {
     "title": "Arbejd på en persons post",
     "text": [
-      "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter.",
+      "Åbn en person fra <strong>Personer</strong>. <strong>Oversigt</strong> viser, hvem de er, deres opfølgninger, den seneste note og deres relationer. <strong>Tidslinje</strong> er historikken: tryk på <strong>Tilføj note</strong>, eller <strong>Registrér interaktion</strong> for et opkald, et møde eller en mail. <strong>Samtaler</strong> lister hver samtale med dem på tværs af kanaler, og <strong>Detaljer</strong> rummer deres felter. Tryk på <strong>Edit</strong> på iPhone, ret felterne, og tryk på <strong>Save</strong>.",
       "Tryk på <strong>Tilføj opfølgning</strong> for noget, der skal gøres senere. Det vises under <strong>Kunder</strong> › <strong>Opgaver</strong>."
     ],
     "figure": {

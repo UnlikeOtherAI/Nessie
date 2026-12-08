@@ -16,8 +16,9 @@ export const DraftTextField = (props: DraftFieldProps & { path: string; label: s
 
 const DraftFieldGrid = ({ fields, change, fieldId }: Pick<DraftFieldProps, 'change' | 'fieldId'> & {
   fields: ReturnType<typeof draftAddressFields>
-}) => <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-  {fields.map(field => <FinanceFieldControl key={field.id} field={field} id={fieldId?.(field.id)} change={change} />)}
+}) => <div className="grid min-w-0 max-w-3xl gap-4 sm:grid-cols-2">
+  {fields.map(field => <FinanceFieldControl key={field.id} field={field} id={fieldId?.(field.id)} change={change}
+    className={field.id.endsWith('.countryCode') || field.id.endsWith('.postalCode') ? '[&_.admin-input]:max-w-40' : undefined} />)}
 </div>
 
 export const DraftAddress = (props: DraftFieldProps & { owner: string }) => {

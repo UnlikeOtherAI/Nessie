@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { canonicalizeInboxAddress, parseInboxRoute, type ParsedInboxRoute } from './mail/mailRoutes'
 import type { ChatSession } from './session'
 
-import { record, records, string as text, type ChatRecord } from './conversation-model'
+import { label, record, records, string as text, type ChatRecord } from './conversation-model'
 
 export { label, number, record, records, roomThreadPath, string as text, type ChatRecord } from './conversation-model'
 export const urlId = (value: unknown): string => encodeURIComponent(text(value))
@@ -10,10 +11,12 @@ export type WorkspaceProps = {
   api: ChatSession
   palette: Record<string, string>
   action: (id: string, value?: string) => void
+  address?: string
 }
 
 export type WorkspaceLocation =
-  | { kind: 'channels' | 'threads' | 'unread' | 'account' | 'web' }
+  | { kind: 'channels' | 'account' | 'web' }
+  | { kind: 'inbox'; route: ParsedInboxRoute; rawPath: string }
   | { kind: 'creation'; form: 'channel' | 'project' | 'message' }
   | { kind: 'files' | 'info' | 'search'; channelId: string }
   | { kind: 'room'; channelId: string; threadId?: string; rootId?: string }
@@ -24,13 +27,17 @@ const inspection = new RegExp('^/channels/(' + uuid + ')/(files|info|search)/?$'
 
 export function workspaceLocation(path: string): WorkspaceLocation {
   switch (path) {
-    case '/channels': return { kind: 'channels' }
-    case '/threads': return { kind: 'threads' }
-    case '/unread-messages': return { kind: 'unread' }
+    case '/channels':
+    case '/channels-home':
+      return { kind: 'channels' }
     case '/account-menu': return { kind: 'account' }
     case '/channels/new': return { kind: 'creation', form: 'message' }
     case '/compose/channel': return { kind: 'creation', form: 'channel' }
     case '/compose/project': return { kind: 'creation', form: 'project' }
+  }
+  const inboxRoute = parseInboxRoute(path)
+  if (inboxRoute) {
+    return { kind: 'inbox', route: inboxRoute, rawPath: canonicalizeInboxAddress(path) }
   }
   const match = room.exec(path)
   if (match) return { kind: 'room', channelId: match[1]!.toLowerCase(),
@@ -71,6 +78,22 @@ export function roomAgent(directory: Directory, channel: ChatRecord): ChatRecord
   if (personal.id && record(directory.assistant.channel).id === channel.id) return personal
   if (channel.type !== 'dm' || channel.isGroupDm) return
   return directory.agents.find(agent => Array.isArray(agent.channelIds) && agent.channelIds.includes(channel.id))
+}
+
+export function roomPerson(directory: Directory, channel: ChatRecord): ChatRecord | undefined {
+  if (channel.type !== 'dm' || channel.isGroupDm || roomAgent(directory, channel)) return undefined
+  const targetId = text(channel.otherUserId) || text(channel.dmUserId) || text(channel.recipientId)
+  if (targetId) {
+    return directory.people.find(person => person.id === targetId) ?? { id: targetId, displayName: label(channel) }
+  }
+  const meId = byId(record(directory.me.user))
+  const members = records(channel.members).filter(member => byId(member) && byId(member) !== meId)
+  if (members.length === 1) return members[0]
+  const channelName = label(channel)
+  const matches = channelName
+    ? directory.people.filter(person => (text(person.displayName) || label(person)) === channelName)
+    : []
+  return matches.length === 1 ? matches[0] : undefined
 }
 
 type Page = { rows: ChatRecord[]; cursor: string | null }

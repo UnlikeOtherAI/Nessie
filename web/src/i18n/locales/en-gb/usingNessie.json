@@ -29,7 +29,7 @@
         "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together."
       ],
       "after": [
-        "For unread conversations and replies, open <strong>Unread messages</strong> or <strong>Threads</strong> in <strong>Channels</strong>. See <conversations>read and manage conversations</conversations> for those controls, or <settings>Your settings</settings> for notification preferences."
+        "For unread conversations and replies, open <inbox>Inbox</inbox> at the top of <strong>Channels</strong>. See <conversations>read and manage conversations</conversations> for those controls, or <settings>Your settings</settings> for notification preferences."
       ]
     },
     "teams": {

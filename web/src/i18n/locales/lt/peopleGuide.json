@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Pasirinkite tinkamą prieigos lygį",
       "text": [
+        "Skiltyje Administravimas → Žmonės pasirinkite komandai pagal numatytuosius nustatymus pasiekiamas skiltis. Atverkite nario kortelę ir leiskite arba uždrauskite jam pasiekti skiltį. Numatytieji nustatymai taikomi ir naujiems nariams. Dokumentai ir kanalai visada pasiekiami. Finansams taikomi atskiri leidimai.",
         "Skiltyje <strong>Nariai</strong> naudokite <strong>Vaidmuo</strong>, kad pakeistumėte prieigą šioje komandoje. Skiltyje <strong>Visi organizacijos nariai</strong> naudokite <strong>Organizacijos vaidmuo</strong>, kad nustatytumėte visos organizacijos atsakomybes. Galimi vaidmenys ir veiksmai priklauso nuo jūsų leidimų."
       ],
       "items": [

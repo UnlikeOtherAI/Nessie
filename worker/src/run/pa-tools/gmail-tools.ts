@@ -10,6 +10,7 @@ import {
 import {
   attachDraftMessage,
   composeDraftForUser,
+  listConnectedMailAccounts,
   loadUserGoogleCommsCredential,
   updateDraftForUser,
   type GmailDraftActionRecord,
@@ -27,7 +28,12 @@ import {
   resolveGoogleActingUserId,
 } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
-import { loadRunEmailAttachments } from './email-attachments.js'
+import {
+  DocumentIdsInputSchema,
+  ForwardedAttachmentsInputSchema,
+  loadRunMailSendFiles,
+  renderRichAgentMailBody,
+} from './email-attachments.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 import {
   appendMailPresentationReferences,
@@ -84,12 +90,16 @@ const ThreadSchema = z.object({ threadId: z.string().min(1) }).strict()
 const MessageSchema = z.object({ messageId: z.string().min(1) }).strict()
 
 const GmailDraftCreateBaseSchema = z.object({
+  accountId: z.string().uuid().optional(),
   attachmentIds: EmailAttachmentIdsSchema.optional(),
+  documentIds: DocumentIdsInputSchema.optional(),
+  forwardedAttachments: ForwardedAttachmentsInputSchema.optional(),
   to: z.array(z.string()).min(1).max(50),
   cc: z.array(z.string()).max(50).optional(),
   bcc: z.array(z.string()).max(50).optional(),
   subject: z.string().max(500),
   body: z.string().max(100_000),
+  format: z.enum(['plain', 'rich']).optional(),
   replyToThreadId: z.string().optional(),
   replyToMessageId: z.string().min(1).max(1_000).optional(),
 }).strict()
@@ -103,16 +113,20 @@ const DraftUpdateSchema = GmailDraftCreateBaseSchema.omit({ replyToMessageId: tr
   draftId: z.string().uuid(),
 }).strict()
 
-export const gmailReplyMessage = (args: z.infer<typeof GmailDraftCreateSchema>) => ({
-  to: args.to,
-  ...(args.cc ? { cc: args.cc } : {}),
-  ...(args.bcc ? { bcc: args.bcc } : {}),
-  subject: args.subject,
-  body: args.body,
-  ...(args.replyToMessageId
-    ? { inReplyTo: args.replyToMessageId, references: [args.replyToMessageId] }
-    : {}),
-})
+export const gmailReplyMessage = (args: z.infer<typeof GmailDraftCreateSchema>) => {
+  const rendered = renderRichAgentMailBody(args.body, args.format ?? 'plain')
+  return {
+    to: args.to,
+    ...(args.cc ? { cc: args.cc } : {}),
+    ...(args.bcc ? { bcc: args.bcc } : {}),
+    subject: args.subject,
+    body: rendered.text,
+    ...(rendered.html ? { format: 'rich' as const, html: rendered.html } : {}),
+    ...(args.replyToMessageId
+      ? { inReplyTo: args.replyToMessageId, references: [args.replyToMessageId] }
+      : {}),
+  }
+}
 
 /**
  * A provider draft is an external side effect. Replaying a durable run must
@@ -134,6 +148,7 @@ const credentialFor = async (
   context: BuiltinToolRuntimeContext,
   capabilityId: Parameters<typeof getGoogleCapability>[0],
   userId: string,
+  connectionId?: string,
 ) => {
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
@@ -141,12 +156,33 @@ const credentialFor = async (
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
       userId,
+      ...(connectionId ? { connectionId } : {}),
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
       encryptionSecret: encryptionSecret(),
     })
   } catch (error) {
     return explainGoogleFailure(context, capabilityId, userId, error)
+  }
+}
+
+export const runGmailAccountsListTool = async (
+  context: BuiltinToolRuntimeContext,
+): Promise<ToolExecutionResult> => {
+  const userId = resolveGoogleActingUserId(context)
+  recordPrivateMailRead(context, userId)
+  const accounts = await listConnectedMailAccounts(context.prisma, {
+    gmailAgentId: context.agentId,
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId(context),
+    userId,
+  })
+  return {
+    inputSummary: '',
+    outputPreview: JSON.stringify({
+      accounts: accounts.filter((account) => account.source === 'gmail'),
+    }),
+    toolName: 'gmail_accounts_list',
   }
 }
 
@@ -311,11 +347,15 @@ export const runGmailDraftCreateTool = async (
   const args = GmailDraftCreateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
-    const attachments = (await loadRunEmailAttachments(context, args.attachmentIds))
-      .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+    const attachments = (await loadRunMailSendFiles(context, {
+      attachmentIds: args.attachmentIds,
+      documentIds: args.documentIds,
+      forwardedAttachments: args.forwardedAttachments,
+    })).map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
     const action = await composeDraftForUser(
       context.prisma,
       {
+        ...(args.accountId ? { connectionId: args.accountId } : {}),
         gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
@@ -357,11 +397,16 @@ export const runGmailDraftUpdateTool = async (
   const args = DraftUpdateSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   try {
-    const attachments = (await loadRunEmailAttachments(context, args.attachmentIds))
-      .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+    const attachments = (await loadRunMailSendFiles(context, {
+      attachmentIds: args.attachmentIds,
+      documentIds: args.documentIds,
+      forwardedAttachments: args.forwardedAttachments,
+    })).map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+    const rendered = renderRichAgentMailBody(args.body, args.format ?? 'plain')
     const action = await updateDraftForUser(
       context.prisma,
       {
+        ...(args.accountId ? { connectionId: args.accountId } : {}),
         gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
         teamId: resolveRunTeamId(context),
@@ -373,7 +418,8 @@ export const runGmailDraftUpdateTool = async (
           ...(args.cc ? { cc: args.cc } : {}),
           ...(args.bcc ? { bcc: args.bcc } : {}),
           subject: args.subject,
-          body: args.body,
+          body: rendered.text,
+          ...(rendered.html ? { format: 'rich' as const, html: rendered.html } : {}),
         },
       },
       { encryptionSecret: encryptionSecret() },

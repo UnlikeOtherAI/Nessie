@@ -22,6 +22,7 @@ export {
   ensureWebhookConfig,
   extractWebhookApiKey,
   isJsonRecord,
+  issueWebhookSecret,
   mapTriggerRecord,
   normalizeNextRunAt,
   resolveExecutionTarget,

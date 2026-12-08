@@ -7,7 +7,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
 import { MailboxChoices } from './MailboxChoices'
-import { offeredScopes, formatCredentialDate } from './paired-agent-presentation'
+import { offeredScopes, formatCredentialDate, hasMailScope } from './paired-agent-presentation'
 
 /** The mailboxes ticked for this decision, offered once the mail permission is ticked. */
 export type PairingMailSelection = {
@@ -148,7 +148,7 @@ export const PairingDecision = ({
       </fieldset> : <p className="text-sm text-[color:var(--tx2)]">
         {eligible.map((scope) => t(`pairedAgents.scopes.${scope}.label`)).join(t('pairedAgents.scopeSummary.separator'))}
       </p>}
-      {mail && granted.includes('mail_read') ? (
+      {mail && hasMailScope(granted) ? (
         <MailboxChoices
           onSelectedChange={mail.onSelectedChange}
           requestKey={mail.requestKey}

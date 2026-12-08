@@ -48,8 +48,9 @@ const authoringRequestNote = (metadata: unknown, content: string, noteBefore?: s
   )
   if (!wireframe.success) return email
   return { cardNote: [email.cardNote ?? cardNote,
-    'Wireframe editor context: ' + JSON.stringify(wireframe.data)
-    + '. This person authorizes saved package edits to be shared with package viewers; the conversation stays private.',
+    (wireframe.data.kind === 'html' ? 'HTML mockup' : 'Wireframe') + ' editor context: ' + JSON.stringify(wireframe.data)
+    + '. This person authorizes saved edits to be shared with everyone who can open this document; '
+    + 'the conversation stays private.',
   ].filter(Boolean).join('\n') }
 }
 

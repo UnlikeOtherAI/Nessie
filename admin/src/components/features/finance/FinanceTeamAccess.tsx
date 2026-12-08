@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FinanceTeamAccessSchema, FinanceCashRoleSchema } from '@nessie/schemas/finance-cash'
+import { FinanceCashRoleSchema } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../../../facades/finance-page-read'
+import { useFinancePageAdmission } from '../../../facades/finance-page-read'
+import { useFinanceTeamAccess } from '../../../facades/finance-settings-access'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../lib/team-content-context'
 import { financeSettingsPath } from '../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -20,11 +21,7 @@ export function FinanceTeamAccess() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
   const { teamId } = useFinancePageAdmission()
-  const query = useFinancePageRead(['team-access'], async () => {
-    const data = FinanceTeamAccessSchema.parse(await api.get('/api/finance/access'))
-    if (data.teamId !== teamId) throw new Error('Finance team changed')
-    return data
-  }, true)
+  const query = useFinanceTeamAccess()
   const [userId, setUserId] = useState('')
   const [choice, setChoice] = useState<string>()
   const [saving, setSaving] = useState(false)

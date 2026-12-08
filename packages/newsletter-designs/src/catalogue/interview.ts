@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * A conversation: it opens on the guest's round portrait and a short

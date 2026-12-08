@@ -16,14 +16,16 @@ const source = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
 test('connected mail routes are closed-source, explicit-account surfaces', () => {
-  assert.equal(mailPath({ accountId: 'mailbox 1', source: 'mailbox' }), '/mail/mailbox/mailbox%201')
+  assert.equal(mailPath({ accountId: 'mailbox 1', source: 'mailbox' }), '/channels/inbox/mail/mailbox/mailbox%201')
+  assert.equal(matchSurface('/channels/inbox/mail/gmail/account')?.surface.type, 'detail')
+  assert.equal(matchSurface('/channels/inbox/mail/gmail/account')?.surface.root, '/channels')
+  assert.equal(matchSurface('/channels/inbox/mail/gmail/account/threads/thread')?.surface.type, 'nested')
+  assert.equal(matchSurface('/channels/inbox/mail/mailbox/account/compose')?.surface.type, 'flow')
   assert.equal(matchSurface('/mail')?.surface.type, 'detail')
   assert.equal(matchSurface('/mail')?.surface.root, '/comms')
-  assert.equal(matchSurface('/mail/gmail/account/threads/thread')?.surface.type, 'nested')
-  assert.equal(matchSurface('/mail/mailbox/account/compose')?.surface.type, 'flow')
   // Navigation stays generic so its totality check can classify dynamic router
-  // samples; ConnectedMailPage itself rejects sources outside gmail|mailbox.
-  assert.equal(matchSurface('/mail/unknown/account')?.surface.type, 'detail')
+  // samples; ConnectedMailPage itself rejects sources outside gmail|mailbox|microsoft.
+  assert.equal(matchSurface('/channels/inbox/mail/unknown/account')?.surface.type, 'detail')
 })
 
 test('a compose draft cannot revive quoted provider material or an arbitrary From', () => {
@@ -131,9 +133,20 @@ test('the chat doorway uses session-only offer state and shared dialog navigatio
 })
 
 test('compose and reply keep draft references structural and provider-owned', () => {
-  const compose = source('../src/components/features/connected-mail/ConnectedMailCompose.tsx')
+  const compose = [
+    source('../src/components/features/connected-mail/ConnectedMailCompose.tsx'),
+    source('../src/components/features/connected-mail/useMailComposeSync.ts'),
+    source('../src/components/features/connected-mail/useMailComposeSend.ts'),
+    source('../src/components/features/connected-mail/ConnectedMailComposeParts.tsx'),
+  ].join('\n')
   const composerFields = source('../src/components/features/connected-mail/ConnectedMailComposerFields.tsx')
-  const page = source('../src/pages/ConnectedMailPage.tsx')
+  const page = [
+    source('../src/pages/ConnectedMailPage.tsx'),
+    source('../src/components/features/connected-mail/ConnectedMailPagePanels.tsx'),
+    source('../src/components/features/connected-mail/ConnectedMailListPane.tsx'),
+    source('../src/components/features/connected-mail/useConnectedMailPageState.ts'),
+    source('../src/components/features/connected-mail/connected-mail-page-helpers.ts'),
+  ].join('\n')
   assert.match(compose, /useGmailDraft/)
   assert.match(compose, /activeGmailDraftId \? null : draftKey/)
   assert.match(compose, /useUpdateConnectedMailDraft/)
@@ -178,8 +191,10 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(compose, /ConnectedMailComposeInputSchema\.safeParse/)
   assert.match(compose, /onRecipient=\{updateRecipient\}/)
   assert.match(compose, /errors=\{recipientErrors\}/)
-  assert.match(composerFields, /onChange: \(to\) => onRecipient\('to', to\),\s+error: errors\.to/)
-  assert.match(composerFields, /format: address\.source === 'gmail' \? 'plain' : 'rich'/)
+  const toField = composerFields.match(/\{[^{}]*\bkey: 'to'[^{}]*\}/)?.[0] ?? ''
+  assert.match(toField, /onChange: \(to\) => onRecipient\('to', to\)/)
+  assert.match(toField, /error: errors\.to\b/)
+  assert.match(composerFields, /format: 'rich'/)
   assert.match(compose, /const draftId = sent\?\.id \?\? heldGmailSend\?\.draftId/)
   assert.match(compose, /setActiveGmailDraftId\(draftId\)/)
   assert.match(compose, /if \(activeGmailDraftId\)/)
@@ -193,7 +208,7 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(outcome, /outcome\.kind === 'queued'/)
   assertTranslationCall(outcome, 'mailConnections', 'compose.checkedSent', /Sent/)
   assert.match(page, /searchParams\.get\('draftId'\)/)
-  assert.match(page, /navigate\(mailReplyPath\(address, message, mode\)\)/)
+  assert.match(page, /navigate\(mailReplyPath\(address, message, mode, activeThreadId\)\)/)
   assert.doesNotMatch(page, /searchParams\.get\('query'\)/)
   assert.match(page, /Search phrases are provider content/)
   // The menu lists the mailboxes, so the page holds no account switcher, and
@@ -214,7 +229,10 @@ test('mail content queries never retain a prior account, thread, or draft', () =
 })
 
 test('unavailable account rows name their remedy instead of offering a dead-end control', () => {
-  const page = source('../src/pages/ConnectedMailPage.tsx')
+  const page = [
+    source('../src/pages/ConnectedMailPage.tsx'),
+    source('../src/components/features/connected-mail/ConnectedMailPagePanels.tsx'),
+  ].join('\n')
   const accounts = source('../src/components/features/connected-mail/ConnectedMailAccounts.tsx')
 
   assert.match(accounts, /ConnectedMailAccountRow/)
@@ -228,9 +246,12 @@ test('unavailable account rows name their remedy instead of offering a dead-end 
 })
 
 test('a mailbox that cannot be read offers its fix, never New email beside it', () => {
-  const page = source('../src/pages/ConnectedMailPage.tsx')
+  const page = [
+    source('../src/pages/ConnectedMailPage.tsx'),
+    source('../src/components/features/connected-mail/useConnectedMailPageState.ts'),
+  ].join('\n')
   assert.match(page, /const problem = account \? mailboxProblem\(account\) : null/)
-  assert.match(page, /account && threadQuery\.isError \?/)
-  assert.match(page, /const compose = account\?\.canCompose && !problemPanel/)
+  assert.match(page, /account && state\.threadQuery\.isError \?/)
+  assert.match(page, /account\?\.canCompose && address && !problemPanel/)
   assert.match(page, /const reader = problemPanel \?\?/)
 })

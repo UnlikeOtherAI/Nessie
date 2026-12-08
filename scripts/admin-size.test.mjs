@@ -171,7 +171,19 @@ test('a branch decides against main, main only reports, and the image never deci
   const ci = parse(await read('.github/workflows/ci.yml'))
   const steps = ci.jobs.build.steps
   const check = steps.find((step) => step.id === 'admin-size')
-  const [onMain, onBranch] = check.run.split('else')
+  const [onCandidate, onFirstCandidate, onMain, onBranch] = check.run.split(/\n\s*(?:elif|else)\b/)
+  // A merge queue candidate decides against the measurement its base's run
+  // saved under that commit, and only reports when there is none.
+  assert.match(onCandidate, /"\$QUEUE" = true/)
+  assert.match(onCandidate, /--enforce\s+\\?\s*--baseline "\$RUNNER_TEMP\/admin-size\/main\.json"/)
+  assert.match(onFirstCandidate, /check-bundle-budget\.mjs admin\/dist --report/)
+  assert.doesNotMatch(onFirstCandidate, /--enforce/)
+  const restored = steps.find((step) => step.name === "Restore the base's admin size")
+  const saved = steps.find((step) => step.name === "Save this commit's admin size")
+  assert.equal(restored.with.key, 'admin-size-${{ steps.scope.outputs.base }}')
+  assert.equal(saved.with.key, 'admin-size-${{ github.sha }}')
+  assert.equal(restored.with.path, saved.with.path)
+  assert.ok(steps.indexOf(restored) < steps.indexOf(check) && steps.indexOf(check) < steps.indexOf(saved))
   assert.match(onMain, /refs\/heads\/main/)
   assert.match(onMain, /check-bundle-budget\.mjs admin\/dist --report/)
   assert.doesNotMatch(onMain, /--enforce/)

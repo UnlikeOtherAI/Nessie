@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": [
+      "<strong>Mesaje primite</strong> reunește e-mailul și conversațiile Nessie necitite. Citiți, ordonați și răspundeți la corespondență, recuperați răspunsurile și transformați un mesaj în muncă fără să schimbați instrumentul."
+    ]
+  },
+  "where": {
+    "title": "Unde se găsește",
+    "items": [
+      "Deschideți <strong>Canale</strong>. <strong>Mesaje primite</strong> este prima secțiune din meniu, deasupra <strong>Cu stea</strong>, <strong>Proiecte</strong>, <strong>Canale</strong> și <strong>Mesaje directe</strong>.",
+      "<strong>Firele</strong> și mesajele necitite sunt acum în <strong>Mesaje primite</strong>, nu pe rânduri separate în partea de sus a meniului. Linkurile vechi către e-mail, fire și necitite se deschid acolo.",
+      "În <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong> sau <strong>Administrare</strong> → <strong>Adrese de e-mail</strong>, alegeți <strong>Deschide e-mailul</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Conectarea unui cont de e-mail",
+    "steps": [
+      "Lângă <strong>Mesaje primite</strong>, apăsați <strong>+</strong> și alegeți <strong>Conectează căsuța</strong>.",
+      "Alegeți Gmail, Microsoft 365 sau altă adresă. Gmail și Microsoft 365 cer autentificarea la furnizor. Celelalte adrese folosesc serverele IMAP și SMTP și o parolă.",
+      "Căsuța apare sub <strong>Mesaje primite</strong>. Meniul ei <strong>⋯</strong> are <strong>Setările căsuței</strong> și <strong>Sincronizează acum</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Căsuțe personale și de echipă",
+    "items": [
+      "O căsuță personală arată un lacăt și <strong>Doar dvs.</strong> Colegii nu îi văd mesajele, fișierele, ciornele, rezultatele căutării sau numărul de necitite.",
+      "O căsuță de echipă este deschisă persoanelor din echipa selectată care au acces la ea.",
+      "O căsuță folosită drept canal pentru clienți se rezolvă în <clients>Clienți › Mesaje primite</clients>, ca răspunsurile să fie alocate și urmărite.",
+      "Înainte de a copia ceva dintr-o căsuță <strong>Doar dvs.</strong> într-un loc vizibil echipei, Nessie cere confirmare."
+    ]
+  },
+  "organise": {
+    "title": "Citirea și organizarea e-mailului",
+    "items": [
+      "Cu două sau mai multe căsuțe, <strong>Toate căsuțele</strong> afișează mesajele împreună, cele mai noi primele.",
+      "Săgeata unei căsuțe arată dosarele: <strong>Primite</strong>, <strong>Marcate</strong>, <strong>Ciorne</strong>, <strong>Trimise</strong>, <strong>Arhivă</strong>, <strong>Spam</strong>, <strong>Coș</strong> și dosarele sau etichetele dvs.",
+      "Afișați <strong>Toate</strong>, <strong>Necitite</strong>, <strong>Marcate</strong> sau <strong>Fișiere</strong>. În căutare, restrângeți cu <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> sau <code>since:2026-01-31</code>.",
+      "Selectați mai multe conversații pentru a le marca drept citite, semnala, arhiva, muta sau arunca împreună."
+    ]
+  },
+  "shortcuts": {
+    "title": "Comenzi rapide",
+    "text": [
+      "Funcționează pe computer și cu o tastatură atașată la iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Conversația următoare sau anterioară"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Răspunde, răspunde tuturor, redirecționează"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arhivează, mută în coș"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Semnalează, citit sau necitit, mută într-un dosar"
+      },
+      {
+        "term": "C, /",
+        "meaning": "E-mail nou, căutare"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Trimite"
+      },
+      {
+        "term": "Spațiu",
+        "meaning": "Previzualizează fișierul selectat"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Anulează selecția sau închide"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Recuperarea conversațiilor Nessie",
+    "items": [
+      "<strong>Fire</strong> listează firele de răspunsuri pe care le urmăriți. Rămâne în meniu și când nu e nimic necitit.",
+      "Apare un rând pentru fiecare proiect cu mesaje necitite și pentru canalele <strong>Directe</strong> și <strong>Partajate</strong>. Dispare după ce citiți tot.",
+      "Deschideți un rând pentru a vedea conversațiile necitite lângă cea pe care o citiți, de la primul mesaj necitit. Răspundeți acolo.",
+      "Clic dreapta sau apăsare lungă pe un rând îl marchează drept citit."
+    ]
+  },
+  "compose": {
+    "title": "Scriere și trimitere",
+    "steps": [
+      "Alegeți <strong>E-mail nou</strong> sau <strong>Răspunde</strong>, <strong>Răspunde tuturor</strong> ori <strong>Redirecționează</strong> la un mesaj.",
+      "Verificați <strong>De la</strong>, adăugați destinatari și scrieți. Puteți formata textul, adăuga imagini și semnătura sau dicta.",
+      "Pentru un fișier, trageți-l, alegeți-l de pe dispozitiv sau folosiți <strong>Atașează din Documente Nessie</strong>. Puteți atașa o copie sau insera un link către document.",
+      "Apăsați <strong>Trimite</strong>. Aveți 15 secunde să apăsați <strong>Anulează</strong>, care readuce ciorna."
+    ]
+  },
+  "files": {
+    "title": "Fișiere și imagini externe",
+    "items": [
+      "Deschideți un atașament pentru previzualizare. Pe iPhone și iPad se deschide în Quick Look, iar pe Android în vizualizatorul sistemului.",
+      "Descărcați fișierul sau alegeți <strong>Salvează în Documente</strong> pentru a pune o copie într-un dosar din <documents>Documente</documents>.",
+      "Imaginile de pe internet sunt blocate, ca expeditorul să nu știe că ați deschis mesajul. Dacă aveți încredere, alegeți <strong>Încarcă imaginile</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Transformați un e-mail în muncă",
+    "terms": [
+      {
+        "term": "Creează tichet",
+        "meaning": "Creează un tichet cu subiectul, un rezumat, un link către e-mail și fișierele alese."
+      },
+      {
+        "term": "Trimite la Finanțe",
+        "meaning": "Predă o factură sau un bon la Finanțe pentru verificare. Aveți nevoie de acces la Finanțe în echipă."
+      },
+      {
+        "term": "Accept, Poate, Refuz",
+        "meaning": "Răspunde la o invitație din calendar (fișier .ics) și arată dacă se suprapune cu calendarul dvs."
+      },
+      {
+        "term": "Distribuie în canal",
+        "meaning": "Postează într-un canal sau mesaj direct un link către e-mail ori un fragment pe care îl confirmați."
+      },
+      {
+        "term": "Întreabă un agent",
+        "meaning": "Cere unui agent cu acces la căsuță un rezumat, o ciornă de răspuns sau lista de acțiuni."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Inboxul din Claude sau Codex",
+    "text": [
+      "O aplicație AI conectată poate folosi două secțiuni de instrumente, <strong>Mail</strong> și <strong>Channels · Inbox</strong>. Ajunge doar unde ajungeți dvs., cu permisiunile și căsuțele bifate în <strong>Setările dvs.</strong> → <strong>Securitate</strong> → <strong>Nessie MCP</strong>. Citirea, modificarea și trimiterea sunt permisiuni separate.",
+      "O aplicație care are voie să trimită nu întreabă de fiecare dată. Fiecare e-mail așteaptă 15 secunde, timp în care poate fi anulat. Vedeți <connect>conectarea unei aplicații AI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Pe telefon și computer",
+    "items": [
+      "iPhone și iPad: ecrane de e-mail native cu glisare și Quick Look. iPad-ul arată alăturat meniul, lista și mesajul.",
+      "Android: ecrane native cu glisare și anulare, listă și mesaj alăturate pe ecrane late și deschiderea și salvarea fișierelor din sistem.",
+      "Aplicația desktop: un meniu <strong>Mail</strong> cu comenzi rapide pentru e-mail nou, răspuns, răspuns tuturor, arhivare și sincronizarea tuturor căsuțelor."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Un agent citește o căsuță doar după ce primește acces la ea.",
+      "Ce citește un agent dintr-o căsuță <strong>Doar dvs.</strong> nu li se arată colegilor.",
+      "Mutarea în coș poate fi anulată din <strong>Coș</strong>."
+    ]
+  }
+}

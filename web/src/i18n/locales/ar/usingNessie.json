@@ -29,7 +29,7 @@
         "اختر <strong>Unread only</strong> في صفحة <strong>Alerts</strong> لرؤية ما بقي. اختر <strong>Mark all read</strong> لمسح التنبيهات غير المقروءة معًا."
       ],
       "after": [
-        "للمحادثات والردود غير المقروءة، افتح <strong>Unread messages</strong> أو <strong>Threads</strong> في <strong>Channels</strong>. انظر <conversations>قراءة وإدارة المحادثات</conversations> لهذه المكونات، أو <settings>Your settings</settings> لتفضيلات الإشعارات."
+        "للمحادثات والردود غير المقروءة افتح <inbox>صندوق الوارد</inbox> أعلى <strong>القنوات</strong>. راجع <conversations>قراءة المحادثات وإدارتها</conversations> لتلك الأدوات، أو <settings>إعداداتك</settings> للإشعارات."
       ]
     },
     "teams": {

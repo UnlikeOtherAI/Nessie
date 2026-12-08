@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Atzīmēt visu kā izlasītu",
-    "text": "Izvēlnē Kanāli atveriet Pavedieni vai Nelasītie ziņojumi un augšā izvēlieties “Atzīmēt visu kā izlasītu”. Varat arī ar peles labo pogu noklikšķināt uz izvēlnes vienuma, lai atiestatītu tā nelasīto ziņojumu skaitu."
+    "text": "Kanālu izvēlnē atveriet Iesūtni, tad Pavedienus vai rindu ar nelasītām ziņām un augšā izvēlieties Atzīmēt visu kā lasītu. To pašu darbību piedāvā arī labais klikšķis uz Kanālu izvēlnes vienuma."
   },
   "intro": "Ar aģentu strādājat tāpat kā ar kolēģi: jautājat sarunā vai kanālā, tas veic darbu un atbild tur. Kamēr tas strādā, varat to vērot, pievienot kaut ko, ko tam vajadzētu zināt, vai to apturēt. Kad tam nepieciešams lēmums, tas jums jautā kartītē.",
   "where": {
@@ -11,7 +11,7 @@
       "iPhone tālrunī sarunas sadaļas, piemēram, <strong>Faili</strong>, ir redzamas pašā sarunā. Izvēlieties vienu, lai to atvērtu. Lai atgrieztos, pieskarieties atpakaļ pogai vai velciet no ekrāna kreisās malas.",
       "iPhone tālrunī izmantojiet ziņojuma lodziņa rīkus tādiem darbiem kā failu pievienošana, mērķa iestatīšana vai padziļinātas izpētes sākšana. Kādi rīki tiek rādīti, atkarīgs no aģenta, jūsu komandas un jūsu atļaujām.",
       "Ziņojuma izvēlnē kopējiet saiti, lai atvērtu ziņojumu attiecīgās komandas sarunā, vai atzīmējiet to sev kā nelasītu.",
-      "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā. Pieskarieties ziņojumam, lai to atvērtu sarunā. Tiek skaitītas tikai nelasītās ziņas kanālos, kuros esat dalībnieks. Ikreiz, kad pievienojaties kanālam, nelasīto ziņu skaits sākas no nulles.",
+      "Atveriet <strong>Iesūtni</strong> sadaļas <strong>Kanāli</strong> augšā, lai redzētu nelasīto pa projektiem, <strong>Tiešajiem</strong> un <strong>Koplietotajiem</strong>. Pieskarieties ziņai, lai atvērtu to sarunā. Skaitās tikai kanāli, kuros esat. Katru reizi pievienojoties kanālam, skaitītājs sākas no nulles.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
       "iPhone tālrunī atveriet <strong>Kanāli</strong> un pieskarieties peldošajai pogai <strong>+</strong> virs apakšējām cilnēm. Izvēlieties <strong>Ziņojums</strong>, <strong>Projekts</strong>, <strong>Kanāls</strong> vai <strong>Aģents</strong>. Opcija <strong>Uzdevums</strong> parādās, ja jums ir projekts, kurā varat veidot uzdevumus.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Vērojiet, kā tas strādā",
-    "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>.",
+    "text": "Kamēr aģents strādā, sarunas beigās redzams burbulis ar tā nosaukumu un pēdējo domu. Atlasiet to, lai atvērtu domāšanas procesu: katru soli, rīku un līdzšinējo rezultātu. Aģenta lapā to pašu redzat sadaļā <strong>Aktivitāte</strong> → <strong>Tieši tagad</strong>. Tālrunī vai planšetdatorā aizveriet domu gaitas skatu, lai atgrieztos tajā pašā sarunas vietā.",
     "figureAlt": "Divi aģenti darbā: katrs burbulis rāda aģenta nosaukumu, tā pēdējo domu un pauzes un apturēšanas pogas",
     "figureCaption": "Strādājoša aģenta burbulis ar pauzi un apturēšanu."
   },

@@ -1,20 +1,20 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { readNativeShellInfo } from '../../../lib/native-shell'
 import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../../navigation/full-bleed-layers'
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
+import { useNativeStack } from '../../../navigation/native-stack'
 
 // An iPad shell draws the section's list in a column of its own, so the page keeps its
 // copy beside the window (NativeListColumn): there is no place on screen to test.
 const inOwnColumn = (root: HTMLElement) => root.closest('[data-nessie-native-list-column]') !== null
 
-function catalogueFrame(root: HTMLElement) {
+function catalogueFrame(root: HTMLElement, nativeStack: boolean) {
   const box = root.getBoundingClientRect()
   if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
     || box.width <= 0 || box.height <= 0) return null
   const ownColumn = inOwnColumn(root)
-  const contextualStack = Boolean(readNativeShellInfo()?.nativeStack && root.closest('.phone-contextual-root'))
+  const contextualStack = nativeStack && root.closest('.phone-contextual-root')
   if (!ownColumn && !contextualStack
     && (box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) return null
   if (!siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
@@ -39,7 +39,7 @@ function observeDocument(schedule: () => void) {
     documentObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true,
       attributeFilter: ['hidden', 'inert', 'aria-hidden', 'role', 'aria-modal', 'aria-expanded', 'aria-disabled', 'disabled',
         'open', 'popover', 'class', 'style', 'data-menu-state', 'data-menu-expanded', 'data-nessie-private',
-        'data-nessie-site-agent-ignore', 'data-phone-navigation-layer', 'data-phone-navigation-phase'] })
+        'data-nessie-site-agent-ignore', 'data-phone-navigation-layer', 'data-phone-navigation-phase', 'data-loaded', 'src'] })
   }
   return () => {
     observers.delete(schedule)
@@ -54,6 +54,7 @@ export type ReadCatalogue = (root: HTMLElement, content: HTMLElement) => Snapsho
 export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: RefObject<HTMLElement | null>,
   kind: 'menu' | 'panel', enabled: boolean, routeKey: string, read: RefObject<ReadCatalogue>) {
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
+  const nativeStack = useNativeStack()
   const refresh = useRef<(() => void) | null>(null)
   useLayoutEffect(() => { refresh.current?.() })
   useLayoutEffect(() => {
@@ -94,7 +95,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     const capture = () => {
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !Number.isSafeInteger(epoch) || epoch < 1 || !scope.key || !isCurrentTeamContent(scope)) return null
-      const bounds = catalogueFrame(element)
+      const bounds = catalogueFrame(element, nativeStack)
       const column = bounds && read.current(element, navigation)
       return column && { ...column, bounds, epoch, signature: JSON.stringify([epoch, bounds, column.model]) }
     }
@@ -185,5 +186,5 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       document.removeEventListener('animationend', schedule, true)
       document.removeEventListener('animationcancel', schedule, true)
     }
-  }, [root, nav, routeKey, scope, kind, enabled, read])
+  }, [root, nav, routeKey, scope, kind, enabled, read, nativeStack])
 }

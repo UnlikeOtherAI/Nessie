@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, iarr onnmhairiúcháin choinnithe agus cealaigh deontais onnmhairithe má cheadaítear é. Is féidir le hobair chódála comhaid a athrú nó treoracha a rith. Teastaíonn cead ar leith chun stair a léamh.",
         "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin. Réamhamharc ar CSVanna bainc, aimsigh admhálacha meaitseála agus íoslódáil tuairiscí sábháilte.",
         "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
-        "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais."
+        "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais.",
+        "mailWrite": "Post sna boscaí sin a eagrú, dréachtaí a ullmhú agus gníomhú ar ríomhphost",
+        "mailSend": "Seoladh ó na boscaí sin gan fiafraí gach uair. Is féidir gach ríomhphost a chealú ar feadh 15 soicind",
+        "channelsRead": "Do achoimre neamhléite, snáitheanna, cainéil agus teachtaireachtaí díreacha",
+        "channelsWrite": "Comhráite a mharcáil léite agus teachtaireachtaí a phostáil i d’ainm"
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
       "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."

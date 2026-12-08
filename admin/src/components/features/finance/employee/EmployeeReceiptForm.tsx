@@ -1,15 +1,16 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EmployeeReceiptFactsSchema, type EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
+import { EmployeeReceiptFactsSchema, isFinanceReceiptXml, type EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
 import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
-import { receiptFileError, receiptOriginal } from '../../../../facades/finance-cash/commands'
+import { receiptFileError, receiptMime, receiptOriginal } from '../../../../facades/finance-cash/commands'
 import type { CashValues } from '../../../../facades/finance-cash/form'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../../lib/team-content-context'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 import { CashReceiptOriginal } from '../cash/CashReceiptOriginal'
 import { CashReceiptScan } from '../cash/CashReceiptScan'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -23,8 +24,9 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
   const api = useApiClient()
   const scope = useFinancePageAdmission()
   const session = useOptionalAuthSession()
-  const slot = draftId && JSON.stringify([scope.organizationId, scope.teamId,
-    scope.principalId, session?.me?.session.sessionId, draftId])
+  const draftKey = row ? ['returned', row.id, row.revision] : draftId
+  const slot = draftKey && JSON.stringify([scope.organizationId, scope.teamId,
+    scope.principalId, session?.me?.session.sessionId, draftKey])
   const [loaded, setLoaded] = useState(!slot)
   const [uncertain, setUncertain] = useState(false)
   const saved = useRef(false)
@@ -73,15 +75,15 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
     setValues(v => ({ ...v, [field]: value }))
   }
   const invalid = Boolean(file && receiptFileError(file))
-  const submit = async () => {
+  const submit = async (form: FormData) => {
     if (busy || !canUse()) return
     setBusy(true)
     setError('')
     try {
-      const facts = EmployeeReceiptFactsSchema.parse({ label: values.description, merchant: values.merchant || null,
-        date: values.date, money: { amount: values.amount, currency: values.currency },
-        vatAmount: values.vatAmount || null,
-        paidBy: values.paidBy })
+      const facts = EmployeeReceiptFactsSchema.parse({
+        label: form.get('description'), merchant: form.get('merchant') || null,
+        date: form.get('date'), money: { amount: form.get('amount'), currency: form.get('currency') },
+        vatAmount: form.get('vatAmount') || null, paidBy: form.get('paidBy') })
       const id = await runInAdmittedTeamContent(readTeamContentContext(), async () => {
         if (row) {
           await api.post(ownApi + '/' + row.id + '/resend', { revision: row.revision, facts })
@@ -105,25 +107,32 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
   if (!loaded) return <p role="status">{t('cash.loading')}</p>
   if (uncertain) return <div role="status"><p>{t('employee.uncertain')}</p>
     <button className="admin-button admin-button-primary" disabled={busy} onClick={() => { void check() }}>{t('employee.check')}</button></div>
-  return <form className="grid max-w-2xl gap-4" onSubmit={e => { e.preventDefault(); void submit() }}>
-    {row ? <p>{row.reason}</p> : <FormField label={t('cash.original')} required error={invalid ? t('cash.receiptFile') : undefined}>
+  return <form className="grid max-w-2xl gap-4" onSubmit={event => {
+    event.preventDefault()
+    void submit(new FormData(event.currentTarget))
+  }}>
+    {!row && <FormField label={t('cash.original')} required error={invalid ? t('cash.receiptFile') : undefined}>
       <CashReceiptOriginal file={file} invalid={invalid} canUse={canUse} onChange={value => {
         setFile(value); setGeneration(v => v + 1); setScanning(false)
         setValues(old => Object.fromEntries(Object.entries(old).filter(([field]) => edited.current.has(field))))
       }} />
     </FormField>}
-    {file && !invalid && <CashReceiptScan key={generation} file={file} scope={scope} path={ownApi + '/scan'}
+    {file && !invalid && !isFinanceReceiptXml(receiptMime(file).data) && <CashReceiptScan key={generation}
+      file={file} scope={scope} path={ownApi + '/scan'}
       canUse={canUse} onBusy={setScanning} onRead={read => setValues(v => ({ ...v,
         ...Object.fromEntries(Object.entries(read).filter(([field, value]) =>
           value && !edited.current.has(field))) }))} />}
     {(file || row) && <>
       {(['merchant', 'date', 'amount', 'vatAmount', 'description'] as const).map(field =>
-        <FormField key={field} label={t('cash.' + field)}><Input required={['description', 'date', 'amount'].includes(field)}
+        <FormField key={field} label={t('cash.' + field)}><FinanceInput name={field}
+          required={['description', 'date', 'amount'].includes(field)}
           type={field === 'date' ? 'date' : 'text'} inputMode={field === 'amount' || field === 'vatAmount' ? 'decimal' : undefined}
           value={values[field] ?? ''} onChange={e => update(field, e.target.value)} /></FormField>)}
-      <FormField label={t('cash.currency')}><Select required value={values.currency ?? ''} onChange={e => update('currency', e.target.value)}>
+      <FormField label={t('cash.currency')}><Select name="currency" required value={values.currency ?? ''}
+        onChange={e => update('currency', e.target.value)}>
         <option value="">{t('cash.choose')}</option>{FinanceCurrencySchema.options.map(v => <option key={v}>{v}</option>)}</Select></FormField>
-      <FormField label={t('employee.whoPaid')}><Select required value={values.paidBy ?? ''} onChange={e => update('paidBy', e.target.value)}>
+      <FormField label={t('employee.whoPaid')}><Select name="paidBy" required value={values.paidBy ?? ''}
+        onChange={e => update('paidBy', e.target.value)}>
         <option value="">{t('cash.choose')}</option><option value="employee">{t('employee.personal')}</option>
         <option value="company">{t('employee.company')}</option></Select></FormField>
       <button className="admin-button admin-button-primary" disabled={!canUse() || invalid || busy || scanning}>{t('employee.submit')}</button>

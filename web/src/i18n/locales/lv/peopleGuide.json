@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Izvēlieties pareizo piekļuves līmeni",
       "text": [
+        "Sadaļā Administrēšana → Cilvēki izvēlieties komandai pēc noklusējuma pieejamās sadaļas. Atveriet dalībnieka kartīti, lai atļautu vai liegtu piekļuvi sadaļai. Noklusējuma iestatījumi attiecas arī uz jaunajiem dalībniekiem. Dokumenti un kanāli ir vienmēr pieejami. Finansēm ir atsevišķas atļaujas.",
         "Izmantojiet <strong>Role</strong> sadaļā <strong>Members</strong>, lai mainītu piekļuvi šajā komandā. Izmantojiet <strong>Organisation role</strong> sadaļā <strong>Everyone in the organisation</strong> visorganizācijas pienākumiem. Pieejamās lomas un darbības ir atkarīgas no jūsu atļaujām."
       ],
       "items": [

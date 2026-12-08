@@ -115,6 +115,24 @@ The opaque preview iframe loads only the bundled upstream interaction runtime
 from the app's own origin. Page state travels as inert JSON. Package scripts and
 network resources remain blocked; the hosted admin's script policy stays intact.
 
+## HTML files share the designer
+
+From 7 December 2026 the same designer and the same private-thread binding
+also edit an uploaded HTML file. The thread is still found by the document id
+in `Thread.metadata.wireframePackageId`; the stored name predates HTML files.
+A send from an HTML file carries `kind: html` and no `path`, the API admits it
+only for an HTML file page, and the worker's note tells the agent which pair
+of tools applies. The save rule above is unchanged: the same admission, the
+same projection of the author's own instructions, and an audit event named
+`kb.file.authoring_authorized`. The tools and limits are in
+[document agent editing](../standards/document-agent-editing.md#the-designers-conversation).
+
+The `wireframe-authoring` skill gained `references/elements.md`: the engine's
+own element guide for the pinned revision (54 elements, the box rules, sizes,
+severity colours, mobile chrome and popups), without its command-line
+sections. Regenerate it from `node_modules/wireframes/docs/cli/agent-guide.md`
+when the pin in `packages/wireframes/package.json` moves.
+
 ## Local verification, 4 November 2026
 
 Maxis ran the focused Turbo gate at `2ec5b3f8ab` with an isolated PostgreSQL

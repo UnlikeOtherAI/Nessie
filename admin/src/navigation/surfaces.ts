@@ -26,7 +26,7 @@ import { createSmsSurfaces } from './sms-surfaces'
 import { createEmailAddressSurfaces } from './email-address-surfaces'
 import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
-import { createConnectedMailSurfaces } from './connected-mail-surfaces'
+import { createChannelsInboxSurfaces, createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
 import { createDevSurfaces } from './dev-surfaces'
 import { createProjectTablesSurfaces, createTablesSurfaces } from './tables-surfaces'
@@ -136,6 +136,7 @@ export const SURFACES: Surface[] = [
     section: 'channels',
     type: 'flow',
   },
+  ...createChannelsInboxSurfaces(CHANNELS_ROOT),
   {
     // Thread Details retain their exact conversation through tabs, reload and cold Back.
     depth: 4,
@@ -280,7 +281,7 @@ export const SURFACES: Surface[] = [
       state: ['tab', 'research', 'message'],
     },
     parentOf: toChannels,
-    pattern: /^\/channels\/([^/]+)(?:\/(?!search$).*)?$/,
+    pattern: /^\/channels\/(?!inbox(?:\/|$))([^/]+)(?:\/(?!search$).*)?$/,
     root: CHANNELS_ROOT,
     section: 'channels',
     type: 'detail',

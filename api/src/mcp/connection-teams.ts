@@ -1,3 +1,4 @@
+import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { z, type ZodTypeAny } from 'zod'
 
 import type { AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
@@ -19,7 +20,8 @@ export type McpConnection = {
    * again for this call. `null` is a connection approved with no team, which
    * runs as it always did.
    */
-  contextIn: (team: AgentConnectionTeam | null) => Promise<{ context: McpToolContext } | McpRefusal>
+  contextIn: (team: AgentConnectionTeam | null, section: ConfigurableTeamSection | null) =>
+    Promise<{ context: McpToolContext } | McpRefusal>
   teams: AgentConnectionTeam[]
   listTeams?: () => Promise<AgentConnectionTeam[]>
   resourceOrigin?: string

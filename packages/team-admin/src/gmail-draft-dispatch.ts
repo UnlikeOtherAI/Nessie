@@ -9,7 +9,7 @@ import {
   loadCredential,
 } from './gmail-drafts.js'
 import { toRecord } from './gmail-draft-record.js'
-import { bindAutomaticReplyHtml, fingerprintOf } from './gmail-draft-fingerprint.js'
+import { bindAutomaticReplyHtml, fingerprintOf, isSendableDraft } from './gmail-draft-fingerprint.js'
 
 /** A stalled provider request is ambiguous, never eligible for another send. */
 export const STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
@@ -143,7 +143,8 @@ export const dispatchClaimedDraft = async (
   let captured: Awaited<ReturnType<typeof getGmailDraft>>
   try {
     captured = await getGmailDraft(fetchImpl, credential.credential.accessToken, row.providerDraftId)
-    if (!captured.editable) {
+    // An automatic reply binds its HTML beside a plain draft; every other HTML draft proves itself.
+    if (!captured.editable && (deps.automaticReplyHtml || !isSendableDraft(captured, row.contentFingerprint))) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this unsupported draft in Gmail')
     }
     if (bindAutomaticReplyHtml(fingerprintOf(captured), deps.automaticReplyHtml) !== row.contentFingerprint) {
@@ -177,7 +178,9 @@ export const dispatchClaimedDraft = async (
       bcc: captured.bcc,
       subject: captured.subject,
       body: captured.body,
-      ...(deps.automaticReplyHtml ? { bodyHtml: deps.automaticReplyHtml } : {}),
+      ...(deps.automaticReplyHtml ? { bodyHtml: deps.automaticReplyHtml }
+        : captured.html !== undefined ? { bodyHtml: captured.html } : {}),
+      ...(!deps.automaticReplyHtml && captured.inlineImages ? { inlineImages: captured.inlineImages } : {}),
       attachments: captured.attachmentContents,
       ...(deps.automaticReply ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(captured.inReplyTo ? { inReplyTo: captured.inReplyTo } : {}),

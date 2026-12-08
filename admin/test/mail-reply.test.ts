@@ -22,7 +22,7 @@ test('Reply and Reply all prefill the shared composer without copying the origin
 
 test('Reply all uses the same compose route with exact escaped original references and folder', () => {
   assert.equal(mailReplyPath({ source: 'mailbox', accountId: 'account', folder: 'Project mail' }, original, 'all'),
-    '/mail/mailbox/account/compose?threadId=provider%2Fthread&reply=original&replyAll=1&folder=Project%20mail')
+    '/channels/inbox/mail/mailbox/account/compose?threadId=provider%2Fthread&reply=original&replyAll=1&folder=Project%20mail')
 })
 
 test('card Edit preserves the server original across reload and cannot retarget it through another route message', () => {

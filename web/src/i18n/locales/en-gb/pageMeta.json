@@ -276,6 +276,11 @@
       "navLabel": "Customer support",
       "title": "Customer support that answers from what you know",
       "summary": "Every customer channel in one inbox. An agent answers from the documents you chose, in the customer’s language, and hands over to a person when it is unsure."
+    },
+    "inboxGuide": {
+      "navLabel": "Inbox",
+      "title": "Email and unread conversations in Inbox",
+      "summary": "Connect your mailboxes, sort and answer email, catch up on replies and turn messages into work."
     }
   }
 }

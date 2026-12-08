@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas/newsletter-design'
 
 /**
  * A photo essay: it opens on a picture edge to edge with the title over it,

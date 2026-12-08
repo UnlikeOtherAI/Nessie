@@ -1,18 +1,11 @@
 import type { AddMember } from './spool.js'
 import { createHash } from 'node:crypto'
 import { accountantFields, type AccountantPackageModel, type AccountantSource } from '@nessie/schemas/finance-cash-reports'
-import { cashCsvText } from '../finance-cash-reports/csv-text.js'
+import { renderAccountantPart } from './part.js'
 import type { PeriodOriginal } from './period-evidence.js'
 import type { DocumentOriginal } from './document-files.js'
 import type { Gap, Original, PackageEvidence } from './evidence.js'
 
-const numeric = new Set(['amount', 'periodOpening', 'opening', 'balance', 'closingAmount', 'net', 'tax', 'gross',
-  'outstanding', 'credits', 'payments', 'reportAmount', 'rate', 'periodDebit', 'periodCredit', 'closingDebit', 'closingCredit'])
-const cell = (key: string, value: unknown) => {
-  const text = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value)
-  const safe = numeric.has(key) && /^-?\d+(\.\d+)?$/.test(text) ? text : cashCsvText(text)
-  return '"' + safe.replace(/"/g, '""') + '"'
-}
 const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 const suffix: Record<string, string> = { 'application/pdf': 'pdf', 'image/png': 'png', 'image/jpeg': 'jpg',
   'application/xml': 'xml', 'text/xml': 'xml', 'text/csv': 'csv', 'application/json': 'json' }
@@ -35,7 +28,7 @@ export function accountantOriginalIndex(add: AddMember) {
 }
 
 export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
-  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = []) {
+  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = [], includePayroll = false) {
   const used = new Set<AccountantSource>(model.parts.map(p => p.source))
   const gaps: Gap[] = data.gaps.filter(g => g.source === 'period' || used.has(g.source))
   for (const { id: requirement, source, field } of model.requirements) {
@@ -46,10 +39,8 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
   }
   const parts = []
   for (const p of model.parts) {
-    const records = data.rows[p.source].map(row => Object.fromEntries(p.fields.map(key => [key, row[key] ?? null])))
-    const text = p.format === 'json' ? JSON.stringify(records, null, 2) + '\n'
-      : '\ufeff' + [p.fields.join(','), ...records.map(row => p.fields.map(key => cell(key, row[key])).join(','))].join('\r\n') + '\r\n'
-    const bytes = Buffer.from(text)
+    const records = data.rows[p.source]
+    const bytes = renderAccountantPart(p, records)
     await add(p.filename, bytes)
     const omitted = gaps.some(g => g.source === p.source && (!g.field && !g.id
       || g.reason === 'document_sources_unavailable'))
@@ -75,6 +66,8 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
       payables: 'issued_or_voided_in_month_or_outstanding_at_month_end' }, coverage: 'recorded_team_evidence_only', knownGaps: gaps,
     accountantReview: model.accountantReview ?? [], requirements: model.requirements, parts, originals,
     originalCoverage: model.originals ? 'listed_receipts_statements_and_authorized_document_sources' : 'not_requested',
+    payroll: includePayroll ? { status: 'included', manifest: 'payroll/manifest.json' }
+      : { status: 'prepared_separately' },
     statutoryFiling: false }
   await add('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
 }

@@ -3,39 +3,49 @@
     "title": "Postavljanje poslodavaca i odjela",
     "text": [
       "U izborniku <strong>Admin › Finance › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obrčun plata</strong> postavite datum važenja i navedite je li potrebna odobrenja drugog lica. Dodajte odjele i njihove šifre troškova.",
-      "U odjeljku Administracija › Finansije › Pristup administrator platforme može članu tima dodijeliti ulogu za obračun plata. Za osobu koja odobrava odaberite pojedine ili sve odjele. Za uklanjanje uloge odaberite opciju bez uloge i sačuvajte promjenu."
+      "U odjeljku Administracija › Finansije › Pristup ovlašteni administrator tima ili administrator platforme bira člana tima i označava njegove uloge za obračun plata. Za odobravanje odaberite određene ili sve odjele. Za uklanjanje uloge uklonite oznaku i sačuvajte.",
+      "<strong>Menadžer za obračun plata</strong> priprema obračun plata. <strong>Odobravač obračuna plata</strong> pregleda odjele kojima je dodijeljen. Dodijelite obje uloge kada je potrebno i dajte odvojene dozvole za zadatke kao što je izvoz obračuna plata. Ako ste jedini administrator tima, odaberite <strong>sebe</strong> u odjeljku Administracija › Finansije › Pristup › Uloge za obračun plata. Odaberite <strong>Menadžer za obračun plata</strong> za pripremu obračuna plata i <strong>Postavke obračuna plata</strong> za podešavanje poslodavaca i pravila odobravanja. Da sami odobrite obračun, odaberite i <strong>Odobravač obračuna plata</strong>, pa <strong>Sačuvaj ulogu</strong>. Prije početka obračuna u Postavke finansija › Plate › Odobrenje isključite <strong>Potrebno je odobrenje druge osobe</strong>. Vidljivost odjeljka Finansije ne daje pristup platama."
     ]
   },
   "financePayrollTime": {
     "title": "Evidentiranje radnih sati i odsustava",
     "text": [
       "U izborniku <strong>Finance › Obrčun plata › Vrijeme i odsustva</strong> odaberite obračunski period i osobu. Zabilježite njene sate ili odsustvo za svaki dan. Pregledajte i odobrite unose prije nego što ih koristite u obračunu plata.",
-      "Za unos vlastitih sati otvorite <strong>Finance › Moja primanja i troškovi › Vrijeme i odsustva</strong>."
+      "Za unos vlastitih sati otvorite <strong>Finance › Moja primanja i troškovi › Vrijeme i odsustva</strong>.",
+      "Odaberite <strong>Unesi sate</strong> da zalijepite redove ili prenesete datoteku. Uskladite broj zaposlenog, datum i sate. Nazovite kolone za dodatne sate prema dogovorenim stopama. Pregledajte svaki red i uvezite ih. Izvornu datoteku pronađite i poništite netaknut uvoz u historiji obračuna plata. Da postavite stopu, otvorite osobin ugovor i odaberite <strong>Stope po satu i vrijeme</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Uvoz osoba ili iznosa zarada",
     "text": [
-      "U odjeljku <strong>Osobe na obračunu plata</strong> odaberite <strong>Uvoz osoba</strong>. Za iznose iz vaše usluge obračuna plata otvorite nacrt obračuna i odaberite <strong>Uvezi iznose</strong>. Uporedite kolone, pregledajte redove i primijenite uvoz."
+      "U odjeljku <strong>Osobe na obračunu plata</strong> odaberite <strong>Uvoz osoba</strong>. Za iznose iz vaše usluge obračuna plata otvorite nacrt obračuna i odaberite <strong>Uvezi iznose</strong>. Uporedite kolone, pregledajte redove i primijenite uvoz.",
+      "Otvorite <strong>Osobe na obračunu plata › Uvoz › Prethodni uvozi</strong> da pronađete izvornu datoteku ili poništite uvoz osoba čiji zapisi još nisu iskorišteni. Nakon uvoza otvorite uvezensku osobu da biste je povezali s članom odabranog tima. Da kasnije promijenite povezivanje, otvorite njezin <strong>Ugovor</strong> i odaberite <strong>Promijeni člana tima</strong>.",
+      "Kada pregledate red uvoza koji kreira novu osobu, možete odabrati člana trenutnog tima kako biste povezali njihovu prijavu."
     ]
   },
   "financePayrollPayslips": {
     "title": "Pronalaženje platnih lista",
     "text": [
-      "U izborniku <strong>Finance › Moja primanja i troškovi › Platne liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdate platne liste."
+      "U izborniku <strong>Finance › Moja primanja i troškovi › Platne liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdate platne liste.",
+      "Ovlašteno osoblje obračuna plata može otvoriti izdate platne liste iz završenog obračuna i potvrditi svoj identitet kada se zatraži."
     ]
   },
   "financePayroll": {
     "title": "Obračun plata",
     "steps": [
-      "U Finansijama otvorite spisak zaposlenih. Dodajte broj zaposlenog i uslove ugovora s datumom početka važenja.",
+      "U Finansijama otvorite spisak zaposlenih. Dodajte broj zaposlenog i uslove ugovora s datumom početka važenja. Kada nekoga dodajete u obračun plata, unesite njegovo ime onako kako bi trebalo da se pojavi na obračunima plata. Povezivanje prijave nije obavezno. Ime možete ispraviti kasnije uz navođenje razloga. Izdati obračuni plata zadržavaju ime s kojim su izdati.",
       "U obračunu plata odaberite <strong>Pokreni obračun plata</strong> i izaberite poslodavca. Pregledajte predložene sedmične ili mjesečne datume i po potrebi prilagodite period i stvarni <strong>datum isplate plate</strong>. Za obračun plata u Ujedinjenom Kraljevstvu provjerite odvojeni <strong>Datum isplate za porez u UK</strong> koji se koristi za PAYE. Po potrebi izmijenite datum za PAYE.",
       "Otvorite zapis svake osobe da pregledate zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Da biste koristili konfigurisanu redovnu stavku, odaberite <strong>Dodaj redovnu stavku plate</strong>, izaberite stavku i unesite njen iznos.",
       "Otvorite <strong>Šta se promijenilo</strong> da uporedite isplaćeni iznos sa prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbirove po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
+      "Prije odobravanja uključite sve osobe koje ispunjavaju uvjete za obračun ili zabilježite razlog za svako izuzimanje. Kada nekoga izostavite iz obračuna, navedite da li za taj period ne pripada nikakva naknada ili će biti plaćen kasnije i dodajte bilješku.",
       "Slijedite pravilo odobravanja obračuna. Završite obračun da biste izdali platne liste. Da ispravite završen obračun, otvorite ga i kreirajte korekciju za razliku."
     ],
     "after": [
-      "Koristite svoje uobičajene pružaoce usluga obračuna plata ili proces predaje kako biste podnijeli prijave."
+      "Otvorite <strong>Zahtijeva pažnju</strong> na stranici Obračun plata da pronađete obračune koje možete odobriti ili završiti. Kada obračun zahtijeva drugog odobravača, zamolite drugu osobu s ulogom za odobravanje obračuna plata da ga pregleda.",
+      "Za odgođenu platu otvorite naknadni obračun za prvobitni period u odjeljku <strong>Zahtijeva pažnju</strong>. Pregledajte već izdate platne liste za datume koji se preklapaju i njihove ispravke. Izaberite <strong>Unesi preostalu platu</strong> ili <strong>Potvrdi da platne liste pokrivaju cijelu platu</strong> i zabilježite razlog. Završite naknadni obračun da uklonite podsjetnik.",
+      "Da ispravite ranije uvjete, otvorite osobin <strong>Ugovor</strong> i odaberite <strong>Ispravi grešku</strong>. Odaberite verziju, unesite tačne podatke i navedite razlog. Pregledajte zaključane obračune plata navedene tamo. Za završeni obračun odaberite <strong>Priprevi korekciju</strong> da otvorite nacrt za razliku.",
+      "Nakon isplate izvan Nessieja otvorite <strong>Plaćanja</strong> u završenom obračunu i odaberite <strong>Označi kao plaćeno</strong>. Uklonite ljude kojima još niste platili. Unesite datum i mjesto odakle ste platili, zatim dodajte referencu plaćanja ako je imate i sačuvajte. Da poništite zapis, navedite razlog. Original ostaje u Historiji. Za datum uplate vrijedi vremenska zona izvještavanja finansijske knjige. Dok je ne podesite, koristi se UTC.",
+      "Za 27 zemalja EU i Ujedinjeno Kraljevstvo izvezite radne dokumente za računovođu. Ako izvoz uključuje i vašu platu, potvrdite svoj identitet. Koristite svoje uobičajene pružaoce usluga obračuna plata ili proces predaje kako biste podnijeli prijave."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Odaberite tim i u glavnoj navigaciji otvorite <strong>Finansije</strong>. Svaki tim ima vlastite zapise. Vaš pristup u tom timu određuje šta možete vidjeti i mijenjati.",
       "Otvorite Pristup u postavkama finansija. Ovlašteni administrator tima može članu dodijeliti ulogu čitaoca blagajničke knjige ili knjigovođe.",
       "Otvorite filtere pored naslova liste da pretražite ili suzite rezultate. Broj na ikoni pokazuje koliko je filtera aktivno.",
+      "Dodirnite ili kliknite polje za datum da otvorite kalendar. Odaberite dan za određeni datum ili mjesec ako polje traži mjesec.",
       "Pri postavljanju finansija odaberite <strong>Pogledajte primjer</strong> za pregled izmišljenih zapisa. U blagajničkoj knjizi tima bilježite novac koji se već kretao. Čak i unos prijenosa samo bilježi kretanje u vašim knjigama.",
       "Ako povezani program zatraži promjenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Odaberite vezu tima i provjerite organizaciju u Xeru, pa potvrdite ili odbijte zahtjev. Nessie finansije rade i bez Xera."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Evidentiranje radnih sati i odsustava</financePayrollTime>",
       "<financePayrollImport>Uvoz osoba ili iznosa zarada</financePayrollImport>",
       "<financePayrollPayslips>Pronalaženje platnih lista</financePayrollPayslips>",
+      "<financePayrollDetails>Provjerite svoje podatke za obračun plate</financePayrollDetails>",
       "<financeClientBalance>Provjerite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravke transakcija</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Evidentiranje i knjiženje priznanice za trošak",
     "steps": [
       "Filtrirajte račune prema statusu. U transakcijama primijenite raspon datuma da ažurirate listu.",
-      "U Finansijama otvorite Moja plata i troškovi, dodajte račun, navedite ko je platio i pošaljite ga računovodstvu. Ovdje možete pratiti status. Računovođa ga može prihvatiti ili vratiti uz obrazloženje među računima za pregled. Za preuzimanje izdate platne liste otvorite platne liste i potvrdite identitet.",
+      "U Finansijama otvorite Moja plata i troškovi, dodajte račun, navedite ko je platio i pošaljite ga računovodstvu. Ovdje možete pratiti status. Računovođa ga može prihvatiti ili vratiti uz obrazloženje među računima za pregled. Za preuzimanje izdate platne liste otvorite platne liste i potvrdite identitet. U pregledu računa vidite koliko računa zaposlenih čeka na provjeru. Nakon što prihvatite račun, možete ga otvoriti u blagajničkoj knjizi. Kad ponovo pošaljete vraćeni račun, vi i knjigovođa možete otvoriti <strong>Prethodna slanja</strong> u detaljima računa i vidjeti ranije podatke i razlog vraćanja. Izvorna datoteka ostaje priložena.",
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni XML, PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu koji su prikazani na priznanici. Prijedlog možete zatražiti i pri dodavanju računa. Račun možete i fotografisati telefonom. Prije spremanja provjerite jesu li datum i ukupan iznos čitljivi na pregledu. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Prije spremanja provjerite podatke i ručno unesite ono što nedostaje.",
       "Otvorite sačuvanu priznanicu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Original možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Izvoz uključuje detalje bankovnih izvoda koji završavaju u odabranom periodu i veze na njihove originale. Uključuje potraživanja i dobavljačke račune zaključno s krajnjim datumom, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje sačuvanog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
-      "Za tim sa evidentiranim potraživanjima možete sačuvati izvoz prije dodavanja novčanog računa. Potrebna vam je dozvola da pregledate i kreirate knjigovodstvene zapise o gotovini i da čitate potraživanja tima."
+      "Za tim sa evidentiranim potraživanjima možete sačuvati izvoz prije dodavanja novčanog računa. Potrebna vam je dozvola da pregledate i kreirate knjigovodstvene zapise o gotovini i da čitate potraživanja tima.",
+      "Ovlašteni izvoznici mogu preuzeti odvojeni ZIP sa platama u <strong>ZIP za kraj mjeseca</strong>. Datoteke obračuna plata uključuju ukupne iznose stavki plate, listu plaćanja i platne liste. Ako također imate pristup izvozu gotovine, možete odabrati uključivanje plata u gotovinski ZIP. U završenom obračunu plata, Download for accountant sprema CSV datoteku s stavkama plate i svim osobama koje su isključene, zajedno s njihovim bilješkama."
     ]
   },
   "financeAccountingStatements": {
@@ -232,7 +245,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Pritisnite <strong>Klijenti</strong> u glavnoj navigaciji. Otvara se na <strong>Kontrolnoj tabli</strong>.",
+      "Na računaru otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, pa izaberite stranicu iz menija.",
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju.",
       "Meni Klijenti ima <strong>Sanduče</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodijeljeno</strong>, zatim jedan red po kanalu pod <strong>Nalozi</strong> i jedan po fazi u sekciji <strong>Životni ciklus</strong>. Vaši lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Sanduče</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, pri vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
@@ -330,7 +343,7 @@
   "email": {
     "title": "Napišite e-mail",
     "text": [
-      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Pošti</strong> iz povezanog sandučeta. Gmail nacrti koriste običan tekst."
+      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Primljenoj pošti</strong> iz povezanog sandučeta."
     ],
     "steps": [
       "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove.",
@@ -362,7 +375,7 @@
   "tasks": {
     "title": "Pratite praćenja u Zadacima",
     "text": [
-      "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili firme s <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Historija</strong> — i otvorite zadatak da <strong>Označite završeno</strong>, izaberete novi datum ili postavite podsjetnik."
+      "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili firme s <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Historija</strong> — i otvorite zadatak da <strong>Označite završeno</strong>, izaberete novi datum ili postavite podsjetnik. Na iPhoneu povucite listu zadataka prema dolje da je osvježite."
     ]
   },
   "tickets": {
@@ -461,6 +474,13 @@
     "text": [
       "Otvorite <strong>Administracija › Postavke finansija › Postavke glavne knjige</strong> i odaberite valutu i početni datum. Ovdje dodajte račune. U <strong>Finance › General ledger</strong> proknjižite početna stanja na taj datum. Prije knjiženja provjerite sačuvane zapise i kurseve, po potrebi stornirajte knjiženja i zatvorite pregledani period.",
       "Pregledajte prijedloge programa u glavnoj knjizi. Provjerite neproknjižene dokumente prije zatvaranja i evidentirajte naknadnu ispravku u otvorenom periodu."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Provjerite svoje podatke za obračun plate",
+    "text": [
+      "U <strong>Finance › Moja primanja i troškovi › Moji podaci</strong> potvrdite svoj identitet da pregledate svoje trenutne podatke za obračun plata. Odaberite <strong>Prijavi obračunu promjenu</strong>, odaberite kategoriju i pošaljite zahtjev. Provjerite ishod pod <strong>Zahtjevi za promjenu</strong>. Osoblje obračuna plata može pregledati ove zahtjeve iz <strong>Osobe na obračunu plata</strong>.",
+      "U zahtjevu opišite šta treba promijeniti i navedite datum primjene ako ga znate. Zahtjev možete povući dok je na čekanju."
     ]
   }
 }

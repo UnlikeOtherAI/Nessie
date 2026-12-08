@@ -21,6 +21,10 @@ file when a request applies to every page. Existing packages with inline
 
 Load the bundled [YAML and imports](references/yaml-and-imports.md) reference
 through `skill_read` before creating a page, component module or import.
+Load the bundled [elements](references/elements.md) reference before choosing
+components: it lists all 54 elements, which of them draw a box, how sizes and
+severity colours work, mobile chrome and popups. Pick the element that is the
+thing rather than building it from containers.
 Use the existing renderer's schema and stable IDs.
 Wireframes are rendered by the shared wireframes engine; do not embed HTML,
 JavaScript, external dependencies or executable files.

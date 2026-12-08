@@ -40,8 +40,12 @@ export {
 
 export {
   buildSnippet,
+  decodeHtmlEntities,
+  emailPlainText,
   htmlToText,
+  looksLikeEmailHtml,
   sanitizeEmailHtml,
+  sanitizeComposedEmailHtml,
   type SanitizeEmailHtmlOptions,
   type SanitizeResult,
 } from './sanitize-html.js'
@@ -202,6 +206,19 @@ export {
 
 export * from './mail-processing.js'
 export { readMailboxArrivalHeaders, readSelectedMailboxArrivalHeaders } from './mailbox-arrival-headers.js'
-export { listMailboxFolders } from './mailbox-folders.js'
+export {
+  listMailboxFolders,
+  listNormalizedMailboxFolders,
+  normalizedMailboxFoldersFromSession,
+} from './mailbox-folders.js'
+export { isCalendarPart, MAX_CALENDAR_BYTES, parseCalendarInvite } from './ics.js'
+export {
+  MailboxOrganiseError,
+  organiseMailboxThreads,
+  organiseSelectedMailboxThreads,
+  type MailboxOrganiseAdmission,
+  type MailboxOrganiseInput,
+  type MailboxOrganiseResult,
+} from './mailbox-organise.js'
 export { markMailboxMessagesRead, markSelectedMailboxMessagesRead, validateMailboxMarkReadInput,
   type MailboxMarkReadInput } from './mailbox-disposition.js'

@@ -6,7 +6,7 @@ import { ApiClientProvider } from '@nessie/client-core'
 import { AppDetailPage } from '../../src/pages/AppDetailPage'
 import { PolicyPage } from '../../src/pages/PolicyPage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
-import { activateTeamContent } from '../../src/lib/team-content-context'
+import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
 import { makeBooksUiFixture } from './data'
@@ -26,9 +26,13 @@ activateTeamContent({ apiOrigin: location.origin, userId: data.me.user.id,
   organizationId: data.me.context.organizationId, teamId: data.me.context.teamId })
 const Fixture = () => {
   const [me, setMe] = useState<AuthSessionContextValue['me']>(data.me)
-  Object.assign(window, { __financeBooksFixture: { ...data, switchPrincipal: () => setMe(null), router } })
+  Object.assign(window, { __financeBooksFixture: { ...data, router, signOut: () => {
+    retireTeamContent()
+    setMe(null)
+  } } })
   return <QueryClientProvider client={queries}>
-    <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
+    <AuthSessionContext.Provider value={{ me, token: null,
+      sessionState: me ? 'authenticated' : 'unauthenticated' } as AuthSessionContextValue}>
       <ApiClientProvider client={data.client}><RouterProvider router={router} /></ApiClientProvider>
     </AuthSessionContext.Provider>
   </QueryClientProvider>

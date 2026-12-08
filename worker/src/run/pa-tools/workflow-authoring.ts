@@ -257,8 +257,8 @@ export const runWorkflowTriggerCreateTool = async (
       `Created ${trigger.type} workflow trigger${trigger.name ? ` "${trigger.name}"` : ''}.`,
       `triggerId=${trigger.id} | status=${trigger.status}`
       + (trigger.nextRunAt ? ` | next run ${trigger.nextRunAt}` : ''),
-      ...(trigger.webhookApiKey
-        ? ['A webhook key was generated; retrieve it from the Triggers page rather than chat.']
+      ...(trigger.type === 'webhook' && !trigger.hasWebhookSigningSecret && trigger.config.sentry == null
+        ? ['Create its secret on the trigger page. It is shown once.']
         : []),
     ].join('\n'),
     toolName: 'workflow_trigger_create',

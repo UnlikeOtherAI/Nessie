@@ -17,7 +17,7 @@
   "numberOnlySeries": "Numeri senza prefisso",
   "supportedInvoice": "Sono supportate le forniture nazionali completate tra imprese nel 2026, da una società britannica limited in Gran Bretagna o da una s.r.o. ceca. Gli altri casi restano non disponibili.",
   "supportedCredit": "È supportata una riduzione di prezzo concordata e collegata alla fattura originale. Questa verifica non rimborsa denaro e non stabilisce il periodo della rettifica fiscale.",
-  "rawInputHint": "Inserisci le date come AAAA-MM-GG. Mantieni gli importi esatti con il punto decimale. I campi facoltativi vuoti restano non registrati.",
+  "rawInputHint": "Mantieni gli importi esatti con il punto decimale. I campi facoltativi vuoti restano non registrati.",
   "reductionLines": "Che cosa viene ridotto?",
   "reductionHint": "Seleziona le righe originali e inserisci ogni riduzione e la relativa quantità. L’imposta viene verificata sulla base dei documenti originali.",
   "selectLine": "Riduci questa riga",

@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marca-ho tot com a llegit",
-    "text": "Des del menú Canals, obre Fils o Missatges no llegits i tria «Marca-ho tot com a llegit» a la part superior. També pots fer clic amb el botó dret en un element del menú per esborrar-ne el recompte de no llegits."
+    "text": "Al menú Canals, obre la Safata d’entrada, després Fils o una fila amb missatges sense llegir, i tria Marca-ho tot com a llegit a dalt. També pots fer clic dret en un element del menú Canals i triar la mateixa acció."
   },
   "intro": "Treballes amb un agent com ho fas amb un company: li demanes en una conversa o un canal, fa la feina i respon allà mateix. Mentre treballa, pots mirar-ho, afegir-hi alguna cosa que hauria de saber o aturar-lo. Quan necessita una decisió, t'ho demana en una targeta.",
   "where": {
@@ -11,7 +11,7 @@
       "A l’iPhone, les seccions d’una conversa, com ara <strong>Fitxers</strong>, es veuen a la mateixa conversa. Trieu-ne una per obrir-la. Per tornar enrere, toqueu el botó d’enrere o llisqueu des de la vora esquerra de la pantalla.",
       "A l’iPhone, useu les eines del quadre de missatge per a tasques com adjuntar fitxers, definir un objectiu o iniciar una recerca en profunditat. Les eines que apareixen depenen de l’agent, del vostre equip i dels vostres permisos.",
       "Al menú del missatge, copia’n l’enllaç per obrir-lo a l’equip i la conversa corresponents, o marca’l com a no llegit per a tu.",
-      "Obriu <strong>Missatges sense llegir</strong> a <strong>Canals</strong> per veure els missatges que compta la pestanya. Toqueu un missatge per obrir-lo a la conversa. Només es compten els missatges no llegits dels canals dels quals formes part. Quan t’uneixes a un canal, el comptador de missatges no llegits comença de zero.",
+      "Obre la <strong>Safata d’entrada</strong> a dalt de <strong>Canals</strong> per veure els no llegits per projecte, <strong>Directes</strong> i <strong>Compartits</strong>. Toca un missatge per obrir-lo a la conversa. Només compten els canals dels quals formes part. Cada cop que entres en un canal, el comptador comença de zero.",
       "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
       "A l’iPhone, obriu <strong>Canals</strong> i toqueu el botó flotant <strong>+</strong> que hi ha damunt de les pestanyes inferiors. Trieu <strong>Missatge</strong>, <strong>Projecte</strong>, <strong>Canal</strong> o <strong>Agent</strong>. L’opció <strong>Tiquet</strong> apareix si teniu un projecte on podeu crear-ne.",
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Mira'l treballar",
-    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>.",
+    "text": "Mentre un agent treballa, una bombolla al final de la conversa mostra el seu nom i el seu darrer pensament. Selecciona-la per obrir el procés de pensament: cada pas, eina i resultat fins ara. La pàgina de l'agent mostra el mateix sota <strong>Activitat</strong> → <strong>Ara mateix</strong>. Al telèfon o a la tauleta, tanqueu la vista del raonament per tornar al mateix punt de la conversa.",
     "figureAlt": "Dos agents treballant: cada bombolla mostra el nom de l'agent, el seu darrer pensament i els botons de pausa i aturada",
     "figureCaption": "La bombolla d'un agent que treballa, amb els botons de pausa i aturada."
   },

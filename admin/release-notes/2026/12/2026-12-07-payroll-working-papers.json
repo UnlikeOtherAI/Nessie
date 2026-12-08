@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Download finalized payroll working papers",
+  "changes": ["In Month end or a finalized pay run, payroll exporters can download pay-item totals, the payment list and payslips. Month end also offers a combined cash and payroll ZIP to people with both export permissions."]
+}

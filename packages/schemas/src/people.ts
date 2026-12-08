@@ -58,6 +58,7 @@ export type LocalPerson = {
 
 /** Owners and admins manage people equally; only an owner may hand over ownership. */
 export type LocalRosterPermissions = {
+  manageSections?: boolean
   addMember: boolean
   addToTeam: boolean
   changeActivation: boolean

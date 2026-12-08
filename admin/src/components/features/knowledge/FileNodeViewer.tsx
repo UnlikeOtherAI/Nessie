@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
+import { isNativeShell } from '../../../lib/tenant-navigation'
 import { useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -54,7 +55,8 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
-  onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
+  /** Saves the HTML as the file's next version. Resolves to the version written. */
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<{ id: string; versionNumber?: number }>
   /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
   onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
@@ -262,11 +264,25 @@ export const FileNodeViewer = ({
     },
   ]
 
+  // An HTML file is worked on in the whole pane. Its actions go in the header, where a wireframe's
+  // are, so no bar floats over the page and the pane keeps no room for one; its comments stay
+  // below, one press away.
+  const studio = Boolean(htmlPreview && downloadPath && version?.attachmentId)
+  const studioActions: PageHeaderAction[] = [...detailActions, {
+    icon: 'note',
+    id: 'html-comments',
+    label: t('comments'),
+    onSelect: () => document.getElementById('knowledge-comments-title')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    priority: 45,
+  }]
+
   return (
     <KnowledgePane
         shareDocument={page ?? undefined}
+      actions={studio ? studioActions : undefined}
       bottomActionLabel={t('fileActions')}
-      bottomActions={detailActions}
+      bottomActions={studio ? undefined : detailActions}
       hideNavigation={hideNavigation}
       footer={workbookFile ? workbookPreview.footer
         : documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}
@@ -282,6 +298,23 @@ export const FileNodeViewer = ({
         {previewKind === 'pdf' && previewUrl && version?.attachmentId ? (
           <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] pb-2 pt-2">
             <PdfPreview title={page.title} url={previewUrl} />
+          </div>
+        ) : htmlPreview && downloadPath && version?.attachmentId ? (
+          // A mockup is looked at and worked on, so it takes the whole pane too.
+          <div className="h-full min-h-0">
+            <HtmlFileViewer
+              key={page.id}
+              canWrite={canWrite && Boolean(onSaveHtml)}
+              downloadPath={downloadPath}
+              // The designer's chat stands beside the file for a writer in a browser, as for a wireframe.
+              agent={canWrite && Boolean(onSaveHtml) && !isNativeShell()}
+              onClosePreview={() => setHtmlPreviewOpen(false)}
+              onSave={onSaveHtml}
+              page={page}
+              pages={pages}
+              previewOpen={htmlPreviewOpen}
+              token={token}
+            />
           </div>
         ) : (
         <div className={`mx-auto my-8 w-full px-4 ${workbookFile ? '' : 'max-w-4xl'}`}>
@@ -303,18 +336,6 @@ export const FileNodeViewer = ({
           ) : (previewKind === 'audio' || previewKind === 'video') && downloadPath ? (
             <StreamingMediaPreview key={downloadPath} path={downloadPath} token={token}
               kind={previewKind} filename={page.title} fallback={unavailablePreview(commonT('textPreview.unavailable'))} />
-          ) : htmlPreview && downloadPath ? (
-            <HtmlFileViewer
-              key={page.id}
-              canWrite={canWrite && Boolean(onSaveHtml)}
-              downloadPath={downloadPath}
-              onClosePreview={() => setHtmlPreviewOpen(false)}
-              onSave={onSaveHtml}
-              page={page}
-              pages={pages}
-              previewOpen={htmlPreviewOpen}
-              token={token}
-            />
           ) : markdownPreview && downloadPath ? (
             <RetryableTextFilePreview
               downloadPath={downloadPath}

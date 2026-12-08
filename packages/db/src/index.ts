@@ -1,3 +1,4 @@
+export * from './team-section-access.js'
 export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
 export { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 export { readTaskSetAttemptOrigin } from './independent-run-admission.js'

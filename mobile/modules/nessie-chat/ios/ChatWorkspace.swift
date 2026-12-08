@@ -16,22 +16,29 @@ struct ChatWorkspace: View {
   }
 
   var body: some View {
-    if let kind = ChatNewItem(path: api.path) {
-      ChatCreationSheet(api: api, kind: kind, action: action)
-    } else if api.path == "/account-menu" {
-      NativeChatPage(api: api, path: api.path, action: action)
-    } else {
-      GeometryReader { geometry in
-        NavigationStack(path: presentation) {
-          palette.list.navigationDestination(for: String.self) { path in
-            NativeChatPage(api: api, path: path, action: action)
+    Group {
+      if let kind = ChatNewItem(path: api.path) {
+        ChatCreationSheet(api: api, kind: kind, action: action)
+      } else if api.path == "/account-menu" {
+        NativeChatPage(api: api, path: api.path, action: action)
+      } else {
+        GeometryReader { geometry in
+          NavigationStack(path: presentation) {
+            palette.list.navigationDestination(for: String.self) { path in
+              if ClientsRoute(path: path) != nil {
+                ClientsPage(api: api, path: path, action: action)
+              } else {
+                NativeChatPage(api: api, path: path, action: action)
+              }
+            }
           }
+          .frame(height: max(0, geometry.size.height - palette.clearance))
+          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+          .background { palette.surface.ignoresSafeArea(edges: .bottom) }
         }
-        .frame(height: max(0, geometry.size.height - palette.clearance))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background { palette.surface.ignoresSafeArea(edges: .bottom) }
       }
     }
+    .environment(\.chatAPI, api)
   }
 }
 struct ChatDirectory {
@@ -301,7 +308,8 @@ struct RoomConversationsToolView: View {
                 selectedAgentID = agent.id
               } label: {
                 HStack(spacing: 6) {
-                  ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent.label), size: 22)
+                  ChatAuthorAvatar(
+                    api: api, identity: .agent(agent, name: agent.label, viewerID: api.userID), size: 22)
                   Text(agent.label).font(.subheadline.weight(active ? .semibold : .regular))
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -566,7 +574,7 @@ struct AgentChatHome: View {
       VStack(spacing: 8) {
         ChatAuthorAvatar(
           api: api,
-          identity: ChatIdentity.agent(agent, name: displayAgentName),
+          identity: ChatIdentity.agent(agent, name: displayAgentName, viewerID: api.userID),
           size: 56
         )
         Text(String(format: L("Talk with %@"), displayAgentName))
@@ -775,7 +783,7 @@ enum ChatChannelSlug {
 }
 
 enum ChatNewItem: String, Identifiable {
-  case project, channel, message, ticket
+  case project, channel, message, ticket, clients
   var id: String { rawValue }
   var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
@@ -784,6 +792,8 @@ enum ChatNewItem: String, Identifiable {
     case "/compose/channel": self = .channel
     case "/compose/project": self = .project
     case "/compose/ticket": self = .ticket
+    case "/compose/clients-contacts", "/compose/clients-list", "/compose/clients-channel", "/compose/clients-intro":
+      self = .clients
     default: return nil
     }
   }
@@ -795,6 +805,7 @@ private struct ChatCreationSheet: View {
   let action: ChatAction
   @State private var presented = false
   @State private var destination: String?
+  @State private var confirmed = false
   var body: some View {
     Color.clear.onAppear { presented = true }.sheet(
       isPresented: $presented,
@@ -803,12 +814,20 @@ private struct ChatCreationSheet: View {
         if let destination {
           NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
           action("navigate", destination)
+        } else if confirmed {
+          action("confirm", "")
         } else {
           action(kind.cancelAction, "")
         }
       }
     ) {
-      ChatCreate(api: api, kind: kind, cancel: { presented = false }) { path in
+      ChatCreate(
+        api: api, kind: kind, cancel: { presented = false },
+        confirm: {
+          confirmed = true
+          presented = false
+        }
+      ) { path in
         destination = path
         presented = false
       }
@@ -823,16 +842,21 @@ struct ChatCreate: View {
   let kind: ChatNewItem
   @State private var projects: [ChatValue] = []
   let cancel: () -> Void
+  let confirm: (() -> Void)?
   let open: (String) -> Void
   @State private var name = ""
   @State private var project = ""
   @State private var visibility = "public"
   @State private var busy = false
   @State private var problem: String?
-  init(api: ChatAPI, kind: ChatNewItem, cancel: @escaping () -> Void, open: @escaping (String) -> Void) {
+  init(
+    api: ChatAPI, kind: ChatNewItem, cancel: @escaping () -> Void,
+    confirm: (() -> Void)? = nil, open: @escaping (String) -> Void
+  ) {
     self.api = api
     self.kind = kind
     self.cancel = cancel
+    self.confirm = confirm
     self.open = open
     let initialProject = ChatPath.query(api.path, "projectId").flatMap { UUID(uuidString: $0) != nil ? $0 : nil } ?? ""
     _project = State(initialValue: initialProject)
@@ -869,6 +893,17 @@ struct ChatCreate: View {
       ChatNewMessageView(api: api, cancel: cancel, open: open)
     } else if kind == .ticket {
       ChatTicketCreateView(api: api, cancel: cancel, open: open)
+    } else if kind == .clients {
+      NavigationStack {
+        ClientsPage(api: api, path: api.path, action: { id, value in
+          if id == "navigate" { open(value) }
+          else if id == "confirm" { (confirm ?? cancel)() }
+          else if id == "back" || id == "close" { cancel() }
+        })
+      }
+      .environment(\.colorScheme, palette.contentScheme)
+      .tint(palette.link)
+      .presentationBackground { palette.groupedSurface }
     } else {
       NavigationStack {
         Form {

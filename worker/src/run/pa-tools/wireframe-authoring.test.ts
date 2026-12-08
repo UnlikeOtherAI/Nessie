@@ -30,7 +30,7 @@ test('another person, unknown author or another private conversation refuses sha
 })
 test('unrelated recalled source cannot silently narrow the shared package or be stripped', () => {
   const sink = source(); sink.add({ scopeType: 'agent', scopeId: 'private-agent' })
-  assert.throws(() => sharedWireframeOutputBasis(sink, owner), /outside this package/)
+  assert.throws(() => sharedWireframeOutputBasis(sink, owner), /outside this document/)
   assert.equal(sink.list().some(scope => scope.scopeId === 'private-agent'), true)
 })
 

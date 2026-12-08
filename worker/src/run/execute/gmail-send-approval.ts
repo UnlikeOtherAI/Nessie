@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
+import { freezeM365SendApproval } from './m365-send-approval.js'
 import { hashJsonValue } from '../tool-util.js'
 import type { RunContext } from './types.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -116,10 +117,15 @@ export const approvalInputFor = async (
   actorContext: AuthorizedActionContext,
   toolName: string,
   args: Record<string, unknown>,
-): Promise<{ args: Record<string, unknown>; contextExtra?: Record<string, unknown> }> =>
-  toolName === 'gmail_draft_send'
-    ? freezeGmailSendApproval(prisma, context, actorContext, args)
-    : { args }
+): Promise<{ args: Record<string, unknown>; contextExtra?: Record<string, unknown> }> => {
+  if (toolName === 'gmail_draft_send') {
+    return freezeGmailSendApproval(prisma, context, actorContext, args)
+  }
+  if (toolName === 'm365_send') {
+    return freezeM365SendApproval(prisma, context, actorContext, args)
+  }
+  return { args }
+}
 
 /**
  * An approved resumed inference may repeat only a draft id. Replace that

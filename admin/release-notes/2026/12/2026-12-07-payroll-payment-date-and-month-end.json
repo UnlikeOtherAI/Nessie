@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Record pay using the team’s reporting date",
+  "changes": [
+    "Mark as paid uses the Finance book’s reporting time zone for today’s date.",
+    "Month end explains what the accountant ZIP contains and which returns the accountant files separately."
+  ]
+}

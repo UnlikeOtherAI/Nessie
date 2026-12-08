@@ -65,6 +65,7 @@ dbTest('package routes preserve read/write access, private conversations and por
     assert.equal(created.statusCode, 201, created.body)
     const page = (created.json() as { data: KnowledgePageRecord }).data
     const base = `/api/knowledge-base/pages/${page.id}/package`
+    const conversationUrl = `/api/knowledge-base/pages/${page.id}/design-conversation`
     const headUrl = `/api/knowledge-base/pages/${page.id}/head`
     const head = await fixture.request('reader', { method: 'GET', url: headUrl })
     assert.deepEqual(head.json().data, { id: page.id, kind: 'package', revision: page.revision,
@@ -75,7 +76,7 @@ dbTest('package routes preserve read/write access, private conversations and por
       method: 'PATCH', url: base, payload: delta,
     })).statusCode, 403)
     assert.equal((await fixture.request('reader', {
-      method: 'POST', url: `${base}/conversation`, payload: {},
+      method: 'POST', url: conversationUrl, payload: {},
     })).statusCode, 403)
     assert.equal((await fixture.request('outsider', {
       method: 'GET', url: `${base}/download`,
@@ -83,12 +84,22 @@ dbTest('package routes preserve read/write access, private conversations and por
 
     const conversations: string[] = []
     for (const actor of ['owner', 'owner', 'member'] as const) {
-      const response = await fixture.request(actor, { method: 'POST', url: `${base}/conversation`, payload: {} })
+      const response = await fixture.request(actor, { method: 'POST', url: conversationUrl, payload: {} })
       assert.equal(response.statusCode, 200, response.body)
       conversations.push((response.json() as { data: { threadId: string } }).data.threadId)
     }
     assert.equal(conversations[0], conversations[1])
     assert.notEqual(conversations[0], conversations[2])
+    // The designer edits wireframe packages and HTML files; nothing else has a conversation with it.
+    const folder = await fixture.request('owner', { method: 'POST',
+      url: `/api/knowledge-base/spaces/${fixture.readOnlySpaceId}/pages`, payload: { kind: 'folder', title: 'Assets' },
+    })
+    assert.equal(folder.statusCode, 201, folder.body)
+    const refused = await fixture.request('owner', { method: 'POST', payload: {},
+      url: `/api/knowledge-base/pages/${(folder.json() as { data: KnowledgePageRecord }).data.id}/design-conversation`,
+    })
+    assert.equal(refused.statusCode, 404, refused.body)
+    assert.equal((refused.json() as { error: { code: string } }).error.code, 'DESIGN_DOCUMENT_NOT_FOUND')
 
     const edited = await fixture.request('member', { method: 'PATCH', url: base, payload: delta })
     assert.equal(edited.statusCode, 200, edited.body)

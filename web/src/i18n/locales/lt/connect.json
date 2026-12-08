@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Klausimai apie jūsų paštą",
-    "intro": "Programa gali ieškoti ir skaityti pašto dėžutėse, kurias prijungėte prie Nessie, kad atsakytų į klausimus, pavyzdžiui: „Į kurią mano dėžutę atėjo pataisytas pasiūlymas?“. Atidarykite <strong>Klientai › Pašto dėžutės</strong> ir pasirinkite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Programa neskaito jokių laiškų, kol neleisite:",
+    "intro": "Programėlė gali dirbti su prie Nessie prijungtomis dėžutėmis ir atsakyti į klausimus, pvz., „Į kurią dėžutę atėjo pataisytas pasiūlymas?“. Nustatykite skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>. Programėlė neskaito pašto, kol neleidžiate:",
     "items": [
       "<strong>Kiekvieną dėžutę pažymite patys.</strong> Patvirtinimo ekrane pažymėkite <strong>Skaityti pasirinktas pašto dėžutes</strong>, tada kiekvieną dėžutę, kurią programa gali skaityti. Matote kiekvienos adresą ir ar ji jūsų, ar bendrinama su komanda. Iš pradžių nieko nepažymėta, o kiekviena papildoma komanda turi savo pasirinkimą.",
       "<strong>Pakeisti pašto dėžučių sąrašą.</strong> Atidarykite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, atšaukite programos prieigą ir prijunkite ją dar kartą su nauju pasirinkimu. Naujai prijungtos pašto dėžutės paliekamos nepažymėtos.",
-      "<strong>Ji tik skaito.</strong> Programa gali ieškoti pasirinktose dėžutėse, kiekvieną kartą jūsų neklausdama. Ji negali siųsti, ištrinti ar pažymėti laiškų kaip perskaitytų.",
+      "<strong>Keitimas ir siuntimas yra atskiri leidimai.</strong> Skaitymas leidžia programėlei ieškoti pasirinktose dėžutėse neklausiant kaskart. Tvarkyti, rengti juodraščius ar siųsti ji gali tik jei leidžiate ir tai. Siuntimą galima anuliuoti 15 sekundžių.",
       "<strong>Klientų el. pašto kanalai atskiri.</strong> Programa skaito kanalo pokalbius su leidimu <strong>Skaityti Klientus</strong>, ir tik tai, ką Klientai gavo."
     ],
     "retention": "Laiškai, kuriuos programa jau perskaitė, lieka toje programoje pagal jos pačios privatumo ir saugojimo taisykles. Atšaukus prieigą tolesnis skaitymas sustoja, bet tai, ką programa išsaugojo, neištrinama."

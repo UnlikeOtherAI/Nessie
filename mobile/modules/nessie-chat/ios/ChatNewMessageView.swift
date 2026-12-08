@@ -343,7 +343,8 @@ private final class CreatedConversationTarget {
     let exclusiveNote = agent["visibility"].text == "private" ? L("Private") : (!agent["systemManaged"].yes ? L("Shared") : nil)
     return Button { toggleAgent(agent) } label: {
       HStack(spacing: 10) {
-        ChatAuthorAvatar(api: api, identity: .agent(agent, name: agentName(agent)), size: 32)
+        ChatAuthorAvatar(
+          api: api, identity: .agent(agent, name: agentName(agent), viewerID: api.userID), size: 32)
         VStack(alignment: .leading, spacing: 2) {
           Text(agentName(agent)).foregroundStyle(palette.text)
           let subtitle = [agent["role"].text, exclusiveNote].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")

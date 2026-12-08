@@ -117,7 +117,9 @@ private struct TeamPickerSheet: View {
             Button { send(current, "close") } label: {
               Image(systemName: "xmark").foregroundStyle(palette.text)
             }
-              .accessibilityLabel(model.closeLabel).disabled(model.busy)
+              .accessibilityLabel(model.closeLabel)
+              .accessibilityIdentifier("nessie.team-picker.close")
+              .disabled(model.busy)
           }
         }
       }

@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom'
+import { useAuthSession } from '../../../providers/auth-session-context'
+import { useTeamSectionPolicy } from '../../../facades/users/section-access'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
@@ -19,16 +22,27 @@ import { NavigationItemIcon } from '../../../components/shared/NavigationItemIco
 const controlClass = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-[color:var(--tx3)] '
   + 'hover:bg-[color:var(--main-hover)] disabled:opacity-30'
 
+function SectionAdministrationLink({ teamId }: { teamId: string }) {
+  const { t } = useTranslation('settings')
+  const { policy } = useTeamSectionPolicy(teamId)
+  return policy.isSuccess ? <Link className="admin-button admin-button-secondary justify-self-start" to="/admin/people">
+    {t('team.openPeople')}
+  </Link> : null
+}
+
 export const SectionsPanel = () => {
   const { t } = useTranslation('settings')
   const label = useNavLabel()
-  const { items } = useSectionFeatures()
+  const { me } = useAuthSession()
+  const { items, enabled } = useSectionFeatures()
+  const projectsAllowed = enabled('projects')
   const preferences = useNavigationSections()
-  const { data: projects, isError, isPending, refetch } = useProjects()
+  const { data: projects, isError, isPending, refetch } = useProjects(projectsAllowed)
   const [adding, setAdding] = useState(false)
   const rows = orderedNavigation(items, preferences.order)
   const ids = rows.map(row => row.id)
-  const busy = preferences.saving || isPending || isError
+  const loadingProjects = projectsAllowed && isPending
+  const busy = preferences.saving || loadingProjects || (projectsAllowed && isError)
   const retained = (preferences.order ?? ids).filter(id => !id.startsWith('project:') || ids.includes(id as typeof ids[number]))
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -48,15 +62,17 @@ export const SectionsPanel = () => {
   return <div className="grid gap-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="max-w-2xl text-sm text-[color:var(--tx2)]">{t('appearance.sections.description')}</p>
-      <div className="grid gap-1">
+      {projectsAllowed && <div className="grid gap-1">
         <button className="admin-button admin-button-secondary" disabled={busy || !available.length}
           onClick={() => setAdding(true)} title={!available.length ? t('appearance.sections.allProjectsAdded') : undefined}
           type="button"><Plus aria-hidden="true" size={18} />{t('appearance.sections.addProject')}</button>
         {!isPending && !isError && !available.length ? <span className="text-xs text-[color:var(--tx3)]">
           {t('appearance.sections.allProjectsAdded')}</span> : null}
-      </div>
+      </div>}
     </div>
-    {isError ? <Notice tone="danger">{t('appearance.sections.loadFailed')}{' '}
+    {!enabled('admin') && me?.context.teamId && me.context.teamInterface !== 'family'
+      && <SectionAdministrationLink teamId={me.context.teamId} />}
+    {projectsAllowed && isError ? <Notice tone="danger">{t('appearance.sections.loadFailed')}{' '}
       <button className="underline" onClick={() => void refetch()} type="button">{t('common.retry')}</button></Notice> : null}
     {isReactNativeWebView() && !readNativeShellInfo()?.navigationTabs ? <Notice tone="info">
       {t('appearance.sections.nativeUpdate')}</Notice> : null}
@@ -99,7 +115,7 @@ export const SectionsPanel = () => {
               <SectionDragHandle disabled={busy}
                 label={t('appearance.sections.reorder', { name: label(row.id, row.label) })} />
             </div> },
-        ]} expandable={false} label={t('appearance.sections.table')} loading={isPending} rowKey={row => row.id} rows={rows}
+        ]} expandable={false} label={t('appearance.sections.table')} loading={loadingProjects} rowKey={row => row.id} rows={rows}
           wrapRow={(row, element) => <SortableSectionRow disabled={busy} element={element} id={row.id} />} />
       </SortableContext>
     </DndContext>

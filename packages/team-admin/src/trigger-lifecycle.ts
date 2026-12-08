@@ -36,7 +36,7 @@ import {
 } from './trigger-document-config.js'
 import { mergeTicketConfigPatch, resolveTicketChangedTrigger, ticketChangedConfigAsInput } from './trigger-ticket-config.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
-import { ensureWebhookConfig, extractWebhookApiKey, isJsonRecord, mapTriggerRecord, normalizeNextRunAt, resolveExecutionTarget, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
+import { ensureWebhookConfig, isJsonRecord, mapTriggerRecord, normalizeNextRunAt, resolveExecutionTarget, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import { validateTodoTemplateTriggerConfig } from './trigger-create.js'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import {
@@ -144,6 +144,8 @@ export const getAgentTrigger = async (
   })
   return trigger ? mapTriggerRecord(trigger) : null
 }
+
+export { issueWebhookSecret, type WebhookSecretIssue } from './trigger-webhook-secret.js'
 
 /**
  * An updated trigger, and what the edit did to the standing machine access a
@@ -444,7 +446,7 @@ export const updateAgentTrigger = async (
   }
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
-  const shouldPersistConfig = reidentified !== null || (existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined)
+  const shouldPersistConfig = reidentified !== null || input.config !== undefined
   const timingKeys = existing.type === 'interval' ? ['interval_minutes', 'until'] : ['cron', 'timezone', 'until']
   const previousConfig = isJsonRecord(existing.config) ? existing.config : {}
   const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}
