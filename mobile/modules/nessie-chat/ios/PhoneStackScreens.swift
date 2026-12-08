@@ -152,6 +152,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private let action: (ChatScreenController, String, String) -> Void
   private var observation: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
+  private var isDev: Bool { DevRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
 
@@ -176,9 +177,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     render()
-    if let clientsRoute { navigationItem.title = clientsRoute.defaultTitle } else { apply(state) }
+    if let clientsRoute {
+      navigationItem.title = clientsRoute.defaultTitle
+    } else if let devRoute = DevRoute(path: path) {
+      navigationItem.title = devRoute.defaultTitle
+    } else {
+      apply(state)
+    }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients else { return }
+      guard let self, !self.isClients, !self.isDev else { return }
       self.apply(next)
     }
   }
@@ -211,6 +218,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if isClients {
       // A Clients address is drawn by its section; it reads no conversation directory.
       let page = ClientsPage(api: api, path: path, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if isDev {
+      // A Dev address is drawn by its screen; it reads no conversation directory either.
+      let page = DevPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
       api.authorizationFailed = { send("renew", "") }
