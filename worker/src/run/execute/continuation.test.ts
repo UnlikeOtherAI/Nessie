@@ -56,7 +56,7 @@ test('a non-interactive run keeps continuing while each run makes progress, with
   }
 })
 
-test('a run that stopped without calling a tool leaves its checkpoint for a person, a Goal's too', () => {
+test("a run that stopped without calling a tool leaves its checkpoint for a person, a Goal's too", () => {
   assert.equal(shouldAutoContinue({ madeProgress: false, payload: payload() }), false)
   // A goal-bound run needs progress like any other, or a Goal could restart the same stop for ever.
   assert.equal(shouldAutoContinue({ madeProgress: false, goalBound: true, payload: payload() }), false)
