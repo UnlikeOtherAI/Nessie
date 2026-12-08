@@ -22,6 +22,13 @@ export type NativeShellInfo = {
    * modules/nessie-chat/ios/Clients/ClientsRoute.swift). The page routes only these.
    */
   nativeClients?: string[]
+  /**
+   * The Dev screens this build draws natively (`DevSection` in
+   * modules/nessie-chat/ios/DevRoute.swift, and android-ui/dev). On iOS they ride
+   * the same handoff as Clients, so a build offers them only where it offers
+   * Clients in a stack. Android draws them over the page, in the chat preview.
+   */
+  nativeDev?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
@@ -54,7 +61,7 @@ export type NativeShellInfo = {
  */
 const CLIENTS_SECTION = /^[a-zA-Z][a-zA-Z0-9]{0,31}$/
 
-/** The module's advertised Clients sections, kept to well-formed names and at most 32 of them. */
+/** The module's advertised Clients or Dev sections, kept to well-formed names and at most 32 of them. */
 export const readNativeClientsSections = (value: unknown): string[] => Array.isArray(value)
   ? [...new Set(value.filter((item): item is string => typeof item === 'string' && CLIENTS_SECTION.test(item)))]
     .slice(0, 32)
@@ -62,10 +69,10 @@ export const readNativeClientsSections = (value: unknown): string[] => Array.isA
 
 /** Both the initial document and later display updates advertise the same capabilities. */
 export const nativeChatShellCapabilities = ({
-  formFactor, chatPreview, hasNativeStack, hasClientsLandscape, nativeClients, chatApiOrigin,
+  formFactor, chatPreview, hasNativeStack, hasClientsLandscape, nativeClients, nativeDev = [], chatApiOrigin,
 }: {
   formFactor: NativeShellInfo['formFactor']; chatPreview: boolean; hasNativeStack: boolean
-  hasClientsLandscape?: boolean; nativeClients: string[]; chatApiOrigin?: string
+  hasClientsLandscape?: boolean; nativeClients: string[]; nativeDev?: string[]; chatApiOrigin?: string
 }) => {
   const hasStackLayout = hasNativeStack && (formFactor === 'phone' || formFactor === 'ipad')
   const clientsLandscape = hasNativeStack && hasClientsLandscape && formFactor === 'large-phone-landscape'
@@ -73,6 +80,10 @@ export const nativeChatShellCapabilities = ({
     chatPreview: chatPreview && formFactor !== 'tablet', chatApiOrigin,
     nativeStack: chatPreview && hasStackLayout,
     nativeClients: hasStackLayout || clientsLandscape ? nativeClients : [],
+    // Dev has no landscape column of its own, so a turned phone shows it on the page. A phone
+    // without the stack (Android) draws Dev where it draws its other native pages: in the preview.
+    nativeDev: (hasStackLayout && nativeClients.length > 0) || (chatPreview && !hasNativeStack && formFactor === 'phone')
+      ? nativeDev : [],
   }
 }
 
@@ -104,11 +115,16 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const clients = info.platform === 'ios' && info.app === 'nessie'
     && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
     && sections.length > 0 && info.chatApiOrigin
+  const devSections = readNativeClientsSections(info.nativeDev)
+  const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'
+    && info.chatPreview && info.chatApiOrigin
+  const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages) && devSections.length > 0
   const chatCapabilities = {
     ...(info.nativeStack ? { nativeStack: 1 } : {}),
     ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),
     ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
     ...(clients ? { nativeClients: sections } : {}),
+    ...(dev ? { nativeDev: devSections } : {}),
   }
   return `
 window.__nessieLocalDictation = true;

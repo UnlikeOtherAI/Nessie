@@ -66,6 +66,8 @@ public final class NessieChatModule: Module {
     // advertises them to the page, which routes only those addresses to native screens.
     Constant("clientsSections") { ClientsSection.nativeSections + ["connectedMail"] }
     Constant("clientsLandscapeVersion") { 1 }
+    // The Dev screens this build draws natively (DevRoute.swift), advertised the same way.
+    Constant("devSections") { DevSection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
@@ -74,7 +76,8 @@ public final class NessieChatModule: Module {
     }
     Function("admitClients") { (grant: [String: String], origin: String) -> Bool in
       guard let path = grant["path"],
-        ClientsRoute(path: path) != nil || ChatPath.connectedMailRoute(path) != nil else { return false }
+        ClientsRoute(path: path) != nil || ChatPath.connectedMailRoute(path) != nil
+          || DevRoute(path: path) != nil else { return false }
       self.admit(grant, origin: origin)
       return true
     }

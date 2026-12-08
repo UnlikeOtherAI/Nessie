@@ -142,6 +142,19 @@
     "who": "Hanya Anda yang melihat proyek T3 Code Anda dan bisa mengubah di mana ia berjalan. Anggota tim lain melihat apakah ia terhubung dan agen mana yang boleh memakainya.",
     "agentPicks": "Hanya itu yang diperlukan agen. Agen melihat di komputer mana T3 Code Anda berjalan dan proyek apa saja di dalamnya, lalu memilih sendiri proyek untuk setiap tiket; Anda tidak perlu memasukkan proyek atau alamat."
   },
+  "apps": {
+    "title": "Dev di aplikasi iPhone dan iPad",
+    "intro": "Di aplikasi iPhone dan iPad, buka tab <strong>Lainnya</strong> lalu pilih <strong>Dev</strong>. Dev terbuka di menunya (<strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu tiket yang memerlukan Anda dan tiket yang sedang dikerjakan). Tarik ke bawah di layar mana pun untuk memuatnya ulang.",
+    "items": [
+      "<strong>Pekerjaan</strong>: beralih antara <strong>Sedang dikerjakan</strong> dan <strong>Selesai</strong>, lalu buka sebuah tiket.",
+      "Sebuah tiket: baca tahapnya, sesi coding-nya, dan <strong>Yang terjadi</strong>, lalu pilih platform atau mesin di <strong>Tempat berjalan</strong>. Saat sebuah sesi menunggu Anda, tekan <strong>Jawab di T3 Code</strong>.",
+      "Log sebuah sesi: baca apa yang dilakukan sesi T3 Code. Untuk menjawabnya, tekan <strong>Buka di T3 Code</strong>.",
+      "<strong>Mesin</strong>: baca <strong>Kapasitas</strong> mesin tim, komputer Anda, dan komputer yang dibagikan kepada Anda, serta lihat koneksi T3 Code.",
+      "Sebuah mesin: di <strong>Ketersediaan</strong>, atur jenis mesin, jam untuk sesi coding dan build, <strong>Sesi sekaligus</strong>, dan <strong>Pinjamkan ke tim</strong>, atau tekan <strong>Jeda semua pekerjaan</strong> atau <strong>Lanjutkan pekerjaan</strong>. Setiap pilihan tersimpan saat Anda membuatnya. Jam mengikuti zona waktu yang ditampilkan di bawah hari."
+    ],
+    "pages": "Tab <strong>Monitor</strong> dan <strong>Sesi</strong> sebuah mesin, <strong>Beban langsung</strong> di <strong>Mesin</strong>, <strong>CI gagal</strong>, dan sesi yang dijalankan Nessie Computer sendiri terbuka di dalam aplikasi sebagai halaman yang sama dengan yang ditampilkan browser. Kembali membawa Anda ke tempat sebelumnya. Ponsel yang dipegang menyamping menampilkan seluruh Dev sebagai halaman. Tiket, mesin, dan siapa yang boleh mengubahnya sama seperti di browser.",
+    "android": "Di Android, aplikasi menampilkan Dev sebagai halaman yang sama dengan browser."
+  },
   "words": {
     "title": "Arti kata-katanya",
     "headers": {

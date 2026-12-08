@@ -142,6 +142,19 @@
     "who": "Vain sinä näet T3 Codesi projektit ja voit muuttaa, missä se pyörii. Muut tiimin jäsenet näkevät, onko se yhdistetty ja mitkä agentit saavat käyttää sitä.",
     "agentPicks": "Agentti ei tarvitse muuta. Se näkee, millä tietokoneilla T3 Codesi pyörii ja mitä projekteja siinä on, ja valitsee itse projektin kullekin tiketille; sinun ei tarvitse antaa sille projektia eikä osoitetta."
   },
+  "apps": {
+    "title": "Dev iPhone- ja iPad-sovelluksissa",
+    "intro": "Avaa iPhone- ja iPad-sovelluksissa <strong>Lisää</strong>-välilehti ja valitse <strong>Dev</strong>. Se avautuu valikkoonsa (<strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten tiketit, jotka tarvitsevat sinua, ja keskeneräiset tiketit), ja voit vetää alas millä tahansa näytöllä lukeaksesi sen uudelleen.",
+    "items": [
+      "<strong>Työ</strong>: vaihda välillä <strong>Käynnissä</strong> ja <strong>Valmis</strong> ja avaa tiketti.",
+      "Tiketti: lue sen vaihe, sen koodausistunnot ja <strong>Mitä tapahtui</strong> ja valitse alusta tai kone kohdassa <strong>Missä se pyörii</strong>. Kun istunto odottaa sinua, paina <strong>Vastaa T3 Codessa</strong>.",
+      "Istunnon loki: lue, mitä T3 Code -istunto teki. Vastaa siihen painamalla <strong>Avaa T3 Codessa</strong>.",
+      "<strong>Koneet</strong>: lue <strong>Kapasiteetti</strong> tiimin koneille, omille tietokoneillesi ja sinulle jaetuille tietokoneille ja katso T3 Code -yhteydet.",
+      "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä."
+    ],
+    "pages": "Koneen <strong>Seuranta</strong>- ja <strong>Istunnot</strong>-välilehdet, <strong>Reaaliaikainen kuormitus</strong> kohdassa <strong>Koneet</strong>, <strong>Epäonnistuva CI</strong> ja istunto, jota Nessie Computer ajaa itse, avautuvat sovelluksessa samoina sivuina, jotka selain näyttää. Takaisin vie sinut sinne, missä olit. Vaaka-asennossa pidetty puhelin näyttää koko Devin sivuina. Tiketit, koneet ja se, kuka niitä saa muuttaa, ovat samat kuin selaimessa.",
+    "android": "Androidilla sovellus näyttää Devin samoina sivuina kuin selain."
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "headers": {
