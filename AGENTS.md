@@ -600,8 +600,8 @@ when one changes, the same turn updates it, not this section.
 - **Internal events.** A catalogue event is fired inside the transaction that
   made its fact durable and wakes the agent holding an enabled `event` trigger
   on it, in its scope, in a thread of its own, as itself: one indexed read,
-  one delivery per dedupe key, each subject's wakes bounded by its event's wake
-  limit, and untrusted wakes confined to their event's tool categories. A new
+  one delivery per dedupe key, an untrusted subject's wakes bounded by its
+  event's wake limit, and untrusted wakes confined to their event's tool categories. A new
   event is one catalogue entry and one fire call.
   Read [`docs/standards/internal-events.md`](docs/standards/internal-events.md)
   before writing code here.

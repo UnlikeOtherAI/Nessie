@@ -969,6 +969,15 @@ HTTP/body or MIME-read allowance; iterative traversal avoids stack exhaustion.
 Human-facing mail cards retain bounded previews without refusing the underlying
 read. See [connected mailboxes](connected-mailboxes.md).
 
+Wake and call counts per period are metering too; none skips, refuses or delays
+an agent's own work. DeepWater turn wakes, document-trigger page wakes, trusted
+internal events, `schedule_task`, `check_back_in`, contact-name judgements,
+customer screening, chat card text and home suggestions carry no such count;
+each area's standard names its remaining guards. Kept, because they protect
+people or break machine loops: untrusted events' `subjectWakeLimits`, three
+pending reminders per conversation, Clients reply caps, subscriber and MCP mail
+rates, public website-chat limits and per-customer service and record caps.
+
 Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
 `TZ=UTC`, then run `pnpm exec turbo run test:soft-budgets --filter=@nessie/runtime
 --filter=@nessie/team-admin --filter=@nessie/comms-google --filter=@nessie/worker

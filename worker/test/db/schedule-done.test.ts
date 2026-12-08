@@ -61,7 +61,7 @@ runDatabaseTest('a one-off the scheduler has fired is done for the agent and for
     [waiting.id])
 })
 
-runDatabaseTest('finished one-offs do not use up the schedules an agent may hold, and live ones still do', async (t) => {
+runDatabaseTest('no count of schedules an agent holds, finished or live, refuses another', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedProjectOperatorWorld(prisma)
   const holder = { authorUserId: null, viewerUserId: s.ownerId }
@@ -86,11 +86,10 @@ runDatabaseTest('finished one-offs do not use up the schedules an agent may hold
     schedule: { kind: 'once', at: inAnHour().toISOString() } })
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: s.ctoId, name: 'Reminder 26' } }), 1)
 
-  // The cap itself is unchanged: 25 schedules that can still run refuse a 26th.
+  // Twenty-six schedules that can still run: a twenty-seventh is created all the same.
   await prisma.agentTrigger.updateMany({ where: { agentId: s.ctoId, name: { not: 'Reminder 26' } },
     data: { nextRunAt: inAnHour() } })
-  await assert.rejects(
-    runScheduleTaskTool(context, { instructions: 'Too many', schedule: { kind: 'once', at: inAnHour().toISOString() } }),
-    /already have 26 active scheduled tasks \(limit 25\)/,
-  )
+  await runScheduleTaskTool(context, { instructions: 'And one more', name: 'Reminder 27',
+    schedule: { kind: 'once', at: inAnHour().toISOString() } })
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: s.ctoId, name: 'Reminder 27' } }), 1)
 })

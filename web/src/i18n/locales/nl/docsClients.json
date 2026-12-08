@@ -336,8 +336,7 @@
     ],
     "after": [
       "Een automatisch antwoord gaat alleen de deur uit als elk bericht waarop het antwoordt is gecontroleerd en eruitzag als een gewoon klantbericht. Kan de controle niet draaien of duurt ze te lang, dan wacht het antwoord ook als concept.",
-      "Een automatisch antwoord met een link naar een andere website dan de geverifieerde e-maildomeinen van je organisatie en de <strong>Toegestane websites</strong> van je websitechats wacht ook als concept.",
-      "Een kanaal controleert tot 300 berichten per dag. Daarna wachten de antwoorden van de agent tot de volgende dag op een persoon, en een melding zegt dat."
+      "Een automatisch antwoord met een link naar een andere website dan de geverifieerde e-maildomeinen van je organisatie en de <strong>Toegestane websites</strong> van je websitechats wacht ook als concept."
     ]
   },
   "email": {

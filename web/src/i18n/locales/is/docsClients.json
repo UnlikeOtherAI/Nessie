@@ -336,8 +336,7 @@
     ],
     "after": [
       "Sjálfvirkt svar fer aðeins út þegar öll skilaboðin sem það svarar hafa verið athuguð og litu út eins og venjuleg skilaboð frá viðskiptavini. Geti athugunin ekki keyrt eða taki of langan tíma bíður svarið einnig sem drög.",
-      "Sjálfvirkt svar með tengli á annað vefsvæði en staðfest tölvupóstlén fyrirtækisins og <strong>Leyfð vefsvæði</strong> vefspjallanna þinna bíður einnig sem drög.",
-      "Rás athugar allt að 300 skilaboð á dag. Eftir það bíða svör umboðsmannsins eftir manneskju til næsta dags og tilkynning segir frá því."
+      "Sjálfvirkt svar með tengli á annað vefsvæði en staðfest tölvupóstlén fyrirtækisins og <strong>Leyfð vefsvæði</strong> vefspjallanna þinna bíður einnig sem drög."
     ]
   },
   "email": {

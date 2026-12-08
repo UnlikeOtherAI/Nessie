@@ -87,12 +87,18 @@ export const internalEventRuleViolations = (entry: InternalEventDefinition): str
   return violations
 }
 
-/** A limit is whole wakes, an hour's no more than a day's, on an event with a subject to count by. */
+/**
+ * Only an untrusted event limits its subjects' wakes, because only there can an
+ * outsider make it fire again and again; a trusted event's wakes are the
+ * agent's own work, which no count holds back. A limit is whole wakes, an
+ * hour's no more than a day's, on an event with a subject to count by.
+ */
 const wakeLimitViolations = (entry: InternalEventDefinition): string[] => {
   const limits = entry.subjectWakeLimits
   if (!limits) {
     return entry.trust === 'untrusted' ? ['an untrusted event declares subjectWakeLimits'] : []
   }
+  if (entry.trust === 'trusted') return ['a trusted event declares no subjectWakeLimits']
   const violations: string[] = []
   if (entry.threads !== 'per_subject') violations.push('subjectWakeLimits needs a thread per subject to count by')
   for (const [key, value] of Object.entries(limits)) {

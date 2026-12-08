@@ -168,7 +168,7 @@ the row badge).
   (`publish`). The
   **marker** is the highest `toVersionNumber` among this trigger's deliveries
   for the page that moved it — delivered ones, and `agent_edits_only` skips
-  (`loadMarker`); a skip for lost access, a narrower page, the wake limit, a
+  (`loadMarker`); a skip for lost access, a narrower page, a
   page out of scope or a stopped ticket leaves the change owed, so the next
   review's diff still covers it.
   With no marker yet, the review starts from the page as it stood when the
@@ -189,8 +189,9 @@ the row badge).
 - **Skips, each a delivery with its reason** (`DocumentTriggerSkipReasonSchema`,
   `DOCUMENT_TRIGGER_SKIP_SENTENCES`): `agent_edits_only`, `out_of_scope`
   (moved out of the folder, label removed, archived), `page_gone`,
-  `access_lost`, `page_not_readable`, `wake_limit`, `config_invalid`,
-  `no_longer_applies`.
+  `access_lost`, `page_not_readable`, `config_invalid`,
+  `no_longer_applies`. `wake_limit` is no longer written; it stays in the
+  enum so deliveries skipped by the former daily ceiling still read.
 
 ## The agent's own edits never wake it
 
@@ -216,13 +217,12 @@ but uncounted versions is skipped `agent_edits_only` and moves the marker
 past them, so the next person's edit is diffed from the agent's last version
 rather than re-showing its own changes.
 
-**A page wakes its agent at most `DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY` (20)
-times in any 24 hours** (`wakesInLastDay`, counting this trigger's delivered
-deliveries for the page). A review thread has no work record and so no wake
-limit of its own; this is its ceiling, whatever loop or burst of saves might
-otherwise wake it. Past it the window is skipped `wake_limit` and the marker
-does not move: the first window after that reviews the change with
-everything since.
+**No count limits how often a page wakes its agent.** The rules above are
+what break loops: no agent edit that a review could have made counts, so two
+reviewers never wake each other. A burst of saves is one window, so it wakes
+the agent once. Every other change people make is reviewed, however often the
+page woke the agent that day. The former daily ceiling of twenty wakes per page
+is gone (see [run budgets](tech-and-run-budgets.md#advisory-targets-and-authoritative-receipts)).
 
 ## Where a change lands
 
@@ -389,12 +389,11 @@ another channel.
 - **Lost access pauses only for the space.** A single page narrower than its
   space is skipped `page_not_readable`; pausing the trigger for it would stop
   every other page's review over one restricted document.
-- **The loop guard is organisation-wide and run-aware, with a daily
-  ceiling.** The plan's "the agent's own edits never wake it" is kept, and
-  extended: no agent with an enabled document trigger anywhere in the
-  organisation counts, no save made during a document-trigger run counts,
-  and a page wakes its agent at most `DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY`
-  times a day.
+- **The loop guard is organisation-wide and run-aware.** The plan's "the
+  agent's own edits never wake it" is kept, and extended: no agent with an
+  enabled document trigger anywhere in the organisation counts, and no save
+  made during a document-trigger run counts. No count of wakes stops a
+  review.
 - **A window's saves hold its job, and a late save opens the next window.**
   The plan's "every later save hits the key" is kept; the lock and the
   re-read after deciding are what make "the job sees every save of its
@@ -461,7 +460,7 @@ another channel.
   provider, a restricted page and one private to another agent skipped
   `page_not_readable` without pausing the trigger, a reviewer of another
   project and a save made during a document-trigger run never counting, the
-  daily wake ceiling with the change still owed, and route 1 pausing the
+  a page that already woke its agent many times that day still waking it, and route 1 pausing the
   trigger whose own channel the agent left, and a document wake of ticket
   work leaving its open question open.
   `worker/test/db/document-trigger-naming.test.ts`: a version from a narrower

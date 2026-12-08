@@ -336,8 +336,7 @@
     ],
     "after": [
       "Automatyczna odpowiedź wychodzi tylko wtedy, gdy każda wiadomość, na którą odpowiada, została sprawdzona i wyglądała na zwykłą wiadomość klienta. Gdy sprawdzenie nie może się odbyć albo trwa za długo, odpowiedź także czeka jako szkic.",
-      "Automatyczna odpowiedź z linkiem do dowolnej strony innej niż zweryfikowane domeny e-mail twojej organizacji i <strong>Dozwolone strony</strong> twoich czatów na stronie także czeka jako szkic.",
-      "Kanał sprawdza do 300 wiadomości dziennie. Potem odpowiedzi agenta czekają na osobę do następnego dnia, a alert o tym informuje."
+      "Automatyczna odpowiedź z linkiem do dowolnej strony innej niż zweryfikowane domeny e-mail twojej organizacji i <strong>Dozwolone strony</strong> twoich czatów na stronie także czeka jako szkic."
     ]
   },
   "email": {

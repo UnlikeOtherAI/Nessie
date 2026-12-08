@@ -28,8 +28,8 @@ export type CommsMetaVerifyJobPayload = z.infer<typeof CommsMetaVerifyJobPayload
 
 /**
  * A conversation alert that does not pause automatic replies.
- * `customer_screening_limit`: the channel screened its day's cap of messages,
- * so automatic replies to the rest of the day's messages are drafts.
+ * `customer_screening_limit` is no longer raised (screening has no daily cap);
+ * it stays so the alerts already sent still read.
  */
 export const COMMS_CUSTOMER_ATTENTION_REASONS = [
   'customer_hot_lead', 'customer_complaint', 'customer_needs_review', 'customer_message_flagged',

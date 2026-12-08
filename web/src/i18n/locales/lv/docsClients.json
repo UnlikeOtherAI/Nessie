@@ -336,8 +336,7 @@
     ],
     "after": [
       "Automātiskā atbilde tiek nosūtīta tikai tad, kad katra ziņa, uz kuru tā atbild, ir pārbaudīta un izskatījās pēc parastas klienta ziņas. Kad pārbaudi nevar veikt vai tā aizņem pārāk ilgi, atbilde arī gaida kā melnraksts.",
-      "Automātiskā atbilde ar saiti uz jebkuru tīmekļa vietni, kas nav jūsu organizācijas verificētie e-pasta domēni un jūsu vietnes tērzēšanu <strong>Atļautās tīmekļa vietnes</strong>, arī gaida kā melnraksts.",
-      "Kanāls pārbauda līdz 300 ziņām dienā. Pēc tam aģenta atbildes gaida cilvēku līdz nākamajai dienai, un brīdinājums to paziņo."
+      "Automātiskā atbilde ar saiti uz jebkuru tīmekļa vietni, kas nav jūsu organizācijas verificētie e-pasta domēni un jūsu vietnes tērzēšanu <strong>Atļautās tīmekļa vietnes</strong>, arī gaida kā melnraksts."
     ]
   },
   "email": {

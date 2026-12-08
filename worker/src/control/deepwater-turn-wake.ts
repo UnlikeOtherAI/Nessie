@@ -14,9 +14,10 @@ import { wakeDeepWaterAgent } from './deepwater-wake.js'
 /**
  * A settled planner turn an agent is waiting on wakes that agent, once
  * (Water plan amendments N4, C1). The claim, the wake and its count commit
- * together under the run's row lock; past the cap the person is told once
- * instead, and a wake that cannot reach anyone becomes a notice to them.
- * Acks never wake: only the watch, after the projection advanced.
+ * together under the run's row lock. The wake that reaches the notice count
+ * also tells the person, once, that the agent is still going back and forth;
+ * it never stops the wake. A wake that cannot reach anyone becomes a notice to
+ * them. Acks never wake: only the watch, after the projection advanced.
  */
 export const handleDeepWaterTurnWake = async (
   tx: Prisma.TransactionClient,
@@ -27,12 +28,11 @@ export const handleDeepWaterTurnWake = async (
   const claimed = await claimDeepWaterTurnWake(tx, { organizationId: run.organizationId, runId: run.id })
   if (!claimed) return
   const { decision } = claimed
-  const topic = deepWaterTopicPreview(claimed.run)
-  if (decision.kind === 'cap_notice') {
-    await postDeepWaterNotice(tx, announce, claimed.run, { kind: 'wake_cap', content: wakeCapNotice(topic) })
-    return
-  }
   if (decision.kind !== 'wake' || !claimed.run.externalRunId) return
+  const topic = deepWaterTopicPreview(claimed.run)
+  if (decision.notice) {
+    await postDeepWaterNotice(tx, announce, claimed.run, { kind: 'wake_cap', content: wakeCapNotice(topic) })
+  }
 
   const wake = await wakeDeepWaterAgent(tx, claimed.run, {
     agentId: decision.agentId,

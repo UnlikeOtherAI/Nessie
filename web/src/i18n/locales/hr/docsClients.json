@@ -336,8 +336,7 @@
     ],
     "after": [
       "Automatski odgovor odlazi samo kad je svaka poruka na koju odgovara provjerena i izgledala je kao obična kupčeva poruka. Kad se provjera ne može izvršiti ili traje predugo, odgovor također čeka kao nacrt.",
-      "Automatski odgovor s poveznicom na bilo koju web-stranicu osim potvrđenih domena e-pošte vaše organizacije i <strong>Dopuštenih web-stranica</strong> vaših chatova na web-stranici također čeka kao nacrt.",
-      "Kanal provjerava do 300 poruka dnevno. Nakon toga agentovi odgovori čekaju osobu do sljedećeg dana, a upozorenje to javlja."
+      "Automatski odgovor s poveznicom na bilo koju web-stranicu osim potvrđenih domena e-pošte vaše organizacije i <strong>Dopuštenih web-stranica</strong> vaših chatova na web-stranici također čeka kao nacrt."
     ]
   },
   "email": {

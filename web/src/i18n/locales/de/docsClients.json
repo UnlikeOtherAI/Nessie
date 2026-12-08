@@ -336,8 +336,7 @@
     ],
     "after": [
       "Eine automatische Antwort geht nur hinaus, wenn jede Nachricht, auf die sie antwortet, geprüft wurde und wie eine gewöhnliche Kundennachricht aussah. Kann die Prüfung nicht laufen oder dauert sie zu lange, wartet die Antwort ebenfalls als Entwurf.",
-      "Eine automatische Antwort mit einem Link zu einer Website, die weder zu den verifizierten E-Mail-Domains Ihrer Organisation noch zu den <strong>Erlaubten Websites</strong> Ihrer Website-Chats gehört, wartet ebenfalls als Entwurf.",
-      "Ein Kanal prüft bis zu 300 Nachrichten am Tag. Danach warten die Antworten des Agenten bis zum nächsten Tag auf eine Person, und eine Meldung sagt das."
+      "Eine automatische Antwort mit einem Link zu einer Website, die weder zu den verifizierten E-Mail-Domains Ihrer Organisation noch zu den <strong>Erlaubten Websites</strong> Ihrer Website-Chats gehört, wartet ebenfalls als Entwurf."
     ]
   },
   "email": {

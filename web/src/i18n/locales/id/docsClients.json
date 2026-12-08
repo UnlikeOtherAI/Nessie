@@ -336,8 +336,7 @@
     ],
     "after": [
       "Balasan otomatis hanya dikirim jika setiap pesan yang dijawabnya sudah diperiksa dan terbaca sebagai pesan pelanggan biasa. Jika pemeriksaan tidak dapat berjalan atau terlalu lama, balasan juga menunggu sebagai draf.",
-      "Balasan otomatis dengan tautan ke situs web mana pun selain domain email terverifikasi organisasi Anda dan <strong>Situs web yang diizinkan</strong> pada obrolan situs web Anda juga menunggu sebagai draf.",
-      "Satu saluran memeriksa hingga 300 pesan per hari. Setelah itu balasan agen menunggu seseorang sampai hari berikutnya, dan sebuah notifikasi memberi tahu hal itu."
+      "Balasan otomatis dengan tautan ke situs web mana pun selain domain email terverifikasi organisasi Anda dan <strong>Situs web yang diizinkan</strong> pada obrolan situs web Anda juga menunggu sebagai draf."
     ]
   },
   "email": {

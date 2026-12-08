@@ -336,8 +336,7 @@
     ],
     "after": [
       "Et automatisk svar går bare ut når hver melding det besvarer, er sjekket og så ut som en vanlig kundemelding. Kan ikke sjekken kjøres eller tar den for lang tid, venter svaret også som utkast.",
-      "Et automatisk svar med en lenke til en annen nettside enn organisasjonens verifiserte e-postdomener og nettsidechattenes <strong>Tillatte nettsteder</strong> venter også som utkast.",
-      "En kanal sjekker opptil 300 meldinger om dagen. Etter det venter agentens svar på en person til neste dag, og et varsel sier det."
+      "Et automatisk svar med en lenke til en annen nettside enn organisasjonens verifiserte e-postdomener og nettsidechattenes <strong>Tillatte nettsteder</strong> venter også som utkast."
     ]
   },
   "email": {

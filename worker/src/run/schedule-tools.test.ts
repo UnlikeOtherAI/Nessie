@@ -107,17 +107,14 @@ test('schedule_task recurring stores cron config', async () => {
   assert.equal(config.timezone, 'Europe/London')
 })
 
-test('schedule_task rejects when the active-schedule cap is reached', async () => {
-  const prisma = makeFakePrisma({ activeCount: 25 })
-  await assert.rejects(
-    () =>
-      runScheduleTaskTool(makeContext(prisma), {
-        instructions: 'one too many',
-        schedule: { kind: 'interval', every_minutes: 60 },
-      }),
-    /limit 25/,
-  )
-  assert.equal(prisma.calls['agentTrigger.create'], undefined)
+test('schedule_task never counts the schedules already held before creating another', async () => {
+  const prisma = makeFakePrisma()
+  await runScheduleTaskTool(makeContext(prisma), {
+    instructions: 'the twenty-sixth',
+    schedule: { kind: 'interval', every_minutes: 60 },
+  })
+  assert.equal(prisma.calls['agentTrigger.count'], undefined, 'no count is read')
+  assert.equal((prisma.calls['agentTrigger.create'] ?? []).length, 1)
 })
 
 test('schedule_task rejects a one-off in the past', async () => {

@@ -7,9 +7,7 @@ import {
 } from '@nessie/runtime'
 import {
   COMMS_ATTENTION_ALERT_TOPIC,
-  COMMS_SCREENING_DAILY_CAP_PER_CHANNEL,
   COMMS_SCREENING_ORDINARY_PROBABILITY,
-  COMMS_SCREENING_SKIPPED_REASONS,
   COMMS_SCREENING_RUBRIC_VERSION,
   CommsAttentionAlertJobPayloadSchema,
   CommsMessageScreeningJobSchema,
@@ -17,7 +15,7 @@ import {
   commsScreeningFlagged,
   type CommsScreeningVerdict,
 } from '@nessie/schemas'
-import { findChannelResponder, websiteChatAutoReplyBlock, websiteChatUtcDay } from '@nessie/team-admin'
+import { findChannelResponder, websiteChatAutoReplyBlock } from '@nessie/team-admin'
 
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 
@@ -37,8 +35,8 @@ import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
  *
  * Nothing is asked when no automatic reply can follow — the channel's agent
  * is not on Replies automatically, or its website chat is paused or has spent
- * its day — or when the channel has screened its daily cap; the row ends
- * `unavailable` with the reason, and the cap rings the channel once a day.
+ * its day; the row ends `unavailable` with the reason. Every other message is
+ * screened: no count per channel or day skips one.
  */
 
 export const COMMS_SCREENING_QUESTION: DecisionQuestion = {
@@ -152,17 +150,6 @@ const alertFlagged = async (
   })
 }
 
-/** The day's cap is spent: one alert per channel and UTC day, on the conversation that reached it. */
-const alertCapReached = (tx: Tx, input: { conversationId: string; endpointId: string; now: Date }) => {
-  const eventKey = `clients-attention:screening-cap:${input.endpointId}:${input.now.toISOString().slice(0, 10)}`
-  return enqueueQueueJob(tx, {
-    topic: COMMS_ATTENTION_ALERT_TOPIC,
-    payload: CommsAttentionAlertJobPayloadSchema.parse({ reason: 'customer_screening_limit',
-      conversationId: input.conversationId, eventKey, agentId: null }),
-    idempotencyKey: eventKey,
-  })
-}
-
 type ScreenedEndpoint = { id: string; websiteChat: { limits: Prisma.JsonValue; autoRepliesDay: Date | null
   autoRepliesCount: number } | null }
 
@@ -173,35 +160,14 @@ const automaticReplyPossible = async (prisma: PrismaClient, endpoint: ScreenedEn
   return !endpoint.websiteChat || websiteChatAutoReplyBlock(endpoint.websiteChat, now) === null
 }
 
-const SKIPPED: string[] = [...COMMS_SCREENING_SKIPPED_REASONS]
-
-/**
- * Claim the screening under the channel's cap lock: the attempt is counted,
- * unless the channel has already asked about its cap of messages today, when
- * the row ends `unavailable` and the channel is told once. Null when there is
- * nothing to do: another job has it, or the cap stopped it.
- */
-const claim = (
-  prisma: PrismaClient,
-  input: { messageId: string; conversationId: string; endpointId: string; now: Date },
-): Promise<{ attempts: number } | null> => prisma.$transaction(async (tx) => {
-  await lockChannel(tx, `comms-screening-cap:${input.endpointId}`)
-  const asked = await tx.commsMessageScreening.count({ where: {
-    endpointId: input.endpointId, createdAt: { gte: websiteChatUtcDay(input.now) }, attempts: { gt: 0 },
-    messageId: { not: input.messageId }, OR: [{ lastError: null }, { lastError: { notIn: SKIPPED } }],
-  } })
-  if (asked >= COMMS_SCREENING_DAILY_CAP_PER_CHANNEL) {
-    if (await settle(tx, input.messageId, { state: 'unavailable', lastError: 'skipped_daily_cap' })) {
-      await alertCapReached(tx, input)
-    }
-    return null
-  }
-  const claimed = await tx.commsMessageScreening.updateMany({ where: { messageId: input.messageId, state: 'pending' },
-    data: { attempts: { increment: 1 } } })
-  if (claimed.count !== 1) return null
-  return tx.commsMessageScreening.findUniqueOrThrow({ where: { messageId: input.messageId },
-    select: { attempts: true } })
-})
+/** Claim the screening: the attempt is counted. Null when another job has it. */
+const claim = (prisma: PrismaClient, messageId: string): Promise<{ attempts: number } | null> =>
+  prisma.$transaction(async (tx) => {
+    const claimed = await tx.commsMessageScreening.updateMany({ where: { messageId, state: 'pending' },
+      data: { attempts: { increment: 1 } } })
+    if (claimed.count !== 1) return null
+    return tx.commsMessageScreening.findUniqueOrThrow({ where: { messageId }, select: { attempts: true } })
+  })
 
 /**
  * Who pays for the question: the channel responder's grantor, as the customer
@@ -252,8 +218,7 @@ export const executeCommsMessageScreening = async (
       lastError: 'skipped_no_automatic_reply' }))
     return
   }
-  const claimed = await claim(prisma, { messageId, conversationId: message.conversationId, endpointId: endpoint.id,
-    now })
+  const claimed = await claim(prisma, messageId)
   if (!claimed) return
   const { attempts } = claimed
 

@@ -336,8 +336,7 @@
     ],
     "after": [
       "Një përgjigje automatike del vetëm kur çdo mesazh të cilit i përgjigjet është kontrolluar dhe është lexuar si mesazh i zakonshëm klienti. Kur kontrolli nuk mund të ekzekutohet ose zgjat shumë, edhe përgjigjja pret si draft.",
-      "Një përgjigje automatike me lidhje te çdo faqe interneti tjetër përveç domeneve të verifikuara të emailit të organizatës suaj dhe <strong>Faqeve të lejuara</strong> të bisedave tuaja në faqe interneti pret gjithashtu si draft.",
-      "Një kanal kontrollon deri në 300 mesazhe në ditë. Pas kësaj përgjigjet e agjentit presin një person deri ditën tjetër, dhe një alarm e thotë këtë."
+      "Një përgjigje automatike me lidhje te çdo faqe interneti tjetër përveç domeneve të verifikuara të emailit të organizatës suaj dhe <strong>Faqeve të lejuara</strong> të bisedave tuaja në faqe interneti pret gjithashtu si draft."
     ]
   },
   "email": {

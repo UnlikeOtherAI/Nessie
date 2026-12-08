@@ -5,7 +5,6 @@ import { TriggerLaunchOriginError } from './trigger-origin.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
-  DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY,
   DocumentChangedStoredConfigSchema,
   DocumentTriggerDeliveryPayloadSchema,
   documentTriggerDeliveryKey,
@@ -34,7 +33,6 @@ import {
   settleDocumentDelivery,
   settleStaleRetry,
   skipped,
-  wakesInLastDay,
 } from './document-trigger-settle.js'
 import { recordTriggerHealthFailure } from './trigger-health.js'
 import type { RetryContext } from './trigger-run.js'
@@ -61,8 +59,6 @@ import type { TicketWorkSeam } from './ticket-work-seam.js'
  *   agent): skipped `page_not_readable`, and the trigger keeps watching;
  * - no version that may wake the agent (`wakingVersions`): skipped, and the
  *   marker moves past them, so the agent never loops on agent edits;
- * - the page already woke the agent `DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY`
- *   times in a day: skipped `wake_limit`, the change still owed;
  * - otherwise the change is routed (`routeDocumentChange`): to the page's
  *   ticket's live work for this agent, or to the page's own review thread.
  *
@@ -210,11 +206,6 @@ const decideWindow = async (
     await skip('agent_edits_only')
     return read
   }
-  if (await wakesInLastDay(prisma, trigger.id, page.id) >= DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY) {
-    await skip('wake_limit')
-    return read
-  }
-
   const facts = changeFactsOf({ page, nameable: pageNameableInChannel(page, to), fireOn, from, to, counts })
   const payload: DocumentTriggerDeliveryPayload = { ...base, authorKinds: [...facts.authorKinds], outcome: 'page_thread' }
   const routeInput = {

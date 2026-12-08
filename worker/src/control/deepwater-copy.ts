@@ -170,7 +170,8 @@ export const wakeIdentityChangedNotice = (input:
 
 export const wakeCapNotice = (topic: string): string =>
   `The agent working on your DeepWater research brief ${quoted(topic)} has gone back and forth with `
-  + 'the research planner many times without starting the research. Ask it to start or stop the brief.'
+  + 'the research planner many times without starting the research. It carries on; open the brief to follow it, '
+  + 'or ask the agent to start the research or stop.'
 
 const NOTICE_PUSH_BODY: Record<DeepWaterNoticeKind, string> = {
   result: 'Your DeepWater research has finished.',
@@ -182,7 +183,7 @@ const NOTICE_PUSH_BODY: Record<DeepWaterNoticeKind, string> = {
   start_unconfirmed: 'DeepWater didn\'t confirm your research brief.',
   start_identity_changed: 'Your DeepWater research brief was closed because your sign-in has changed.',
   wake_unreachable: 'There\'s news about your DeepWater research.',
-  wake_cap: 'Your DeepWater research brief needs you.',
+  wake_cap: 'Your agent is still planning your DeepWater research.',
 }
 
 /**

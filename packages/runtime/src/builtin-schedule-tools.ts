@@ -1,4 +1,4 @@
-import { AGENT_REMINDER_CAPS, CHECK_BACK_IN_MINUTES, TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
+import { AGENT_REMINDER_PENDING_PER_THREAD, CHECK_BACK_IN_MINUTES, TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -101,8 +101,8 @@ export const CANCEL_SCHEDULED_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
 /**
  * `check_back_in`: a one-off reminder an agent sets for itself
  * (docs/standards/ticket-work.md → "Reminders, the quiet wake and the sweep").
- * Not a schedule: it never runs as a person, counts against no person's
- * schedule cap, and in ticket work fires as the work record's own wake.
+ * Not a schedule: it never runs as a person, and in ticket work fires as the
+ * work record's own wake.
  */
 export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'check_back_in',
@@ -115,7 +115,7 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
     + `one of the ticket's wakes, and a wait longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes is shortened `
     + 'to that: an assigned ticket is checked at least hourly. Outside ticket work you wake as yourself, with nobody behind the run, '
-    + `and a conversation holds at most ${AGENT_REMINDER_CAPS.pendingPerThread} pending reminders; it is `
+    + `and a conversation holds at most ${AGENT_REMINDER_PENDING_PER_THREAD} pending reminders; it is `
     + 'refused in a direct conversation with the Personal Assistant or the Agent Designer.',
   parameters: {
     type: 'object',
