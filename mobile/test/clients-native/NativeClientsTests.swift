@@ -261,7 +261,7 @@ final class NativeClientsTests: ClientsFixtureCase {
     func testMailboxFolderAttachmentAndReply() throws {
         open("Operations inbox")
         app.buttons["nessie.native.mail.folders"].firstMatch.waitAndTap()
-        app.buttons["Studio reviews"].firstMatch.waitAndTap()
+        named("Studio reviews", in: app, type: .button).waitAndTap()
         mailRow("November colour proof").waitAndTap()
         let message = app.textViews.matching(NSPredicate(format: "value CONTAINS %@", "Please review the proof.")).firstMatch
         XCTAssertTrue(message.waitForExistence(timeout: 15), app.debugDescription)
