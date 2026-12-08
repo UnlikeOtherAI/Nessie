@@ -853,10 +853,11 @@ jobs:
           - { leg: worker unit 2/4, group: worker-unit, shard: 2/4 }
           - { leg: worker unit 3/4, group: worker-unit, shard: 3/4 }
           - { leg: worker unit 4/4, group: worker-unit, shard: 4/4 }
-          - { leg: worker db 1/4, group: worker-db, shard: 1/4 }
-          - { leg: worker db 2/4, group: worker-db, shard: 2/4 }
-          - { leg: worker db 3/4, group: worker-db, shard: 3/4 }
-          - { leg: worker db 4/4, group: worker-db, shard: 4/4 }
+          - { leg: worker db 1/5, group: worker-db, shard: 1/5 }
+          - { leg: worker db 2/5, group: worker-db, shard: 2/5 }
+          - { leg: worker db 3/5, group: worker-db, shard: 3/5 }
+          - { leg: worker db 4/5, group: worker-db, shard: 4/5 }
+          - { leg: worker db 5/5, group: worker-db, shard: 5/5 }
           - { leg: executors, group: executors, shard: '' }
           - { leg: other packages, group: other, shard: '' }
     services:
