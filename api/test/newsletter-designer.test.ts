@@ -354,11 +354,19 @@ test('an edit without words is a result; a turn with neither is an error; a refu
   assert.deepEqual(broke.streamed, [{ event: 'error', data: { code: 'CREDITS_EXHAUSTED' } }, { event: 'done', data: {} }])
 })
 
-test('a model that never stops calling is stopped after eight turns', async () => {
+test('every new change is made, however many turns it takes', async () => {
   const { sent, operations } = await chat(request('keep going'), Array.from({ length: 20 }, (_, index) =>
     calls(['email_set_subject', { subject: `Subject ${index}` }])))
-  assert.equal(sent.length, 8)
-  assert.equal(operations.length, 8)
+  // The twenty changes, then the turn in which the model stops calling.
+  assert.equal(sent.length, 21)
+  assert.equal(operations.length, 20)
+})
+
+test('a model that only repeats the same change is stopped', async () => {
+  const { sent } = await chat(request('znovu a znovu pls'), Array.from({ length: 20 }, () =>
+    calls(['email_set_subject', { subject: 'Nové zrno' }])))
+  // The change, then three turns that add nothing.
+  assert.equal(sent.length, 4)
 })
 
 // ─── The route ─────────────────────────────────────────────────────────────
