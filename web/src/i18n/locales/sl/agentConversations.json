@@ -134,7 +134,7 @@
       "Prikaže se <strong>Ustavljam…</strong>, medtem ko agent dokonča korak, na katerem je. Ustavi se na varni točki, ne sredi dejanja.",
       "Kar je že naredil, ostane v pogovoru. Ko obvestilo o ustavljenem ali začasno ustavljenem zagonu ponudi <strong>Nadaljuj</strong>, agent nadaljuje tam, kjer je obstal."
     ],
-    "busy": "Če je storitev umetne inteligence preveč zasedena, da bi odgovorila, agent počaka in nato nadaljuje, kjer je ostal: najprej po minuti, nato po vse daljših premorih do petnajst minut. Medtem še naprej kaže, da dela. Pritisnite gumb za ustavitev, da ga končate; ustavi se, ko se naslednjič zbudi.",
+    "busy": "Če je storitev umetne inteligence preveč zasedena, da bi odgovorila, agent počaka in nato nadaljuje, kjer je ostal: najprej po minuti, nato po vse daljših premorih do petnajst minut. Medtem še naprej kaže, da dela. Pritisnite gumb za ustavitev, da ga takoj končate. Če čakanje traja dve uri, vam agent to enkrat sporoči v pogovoru in čaka naprej.",
     "document": "Kadar agent dokument piše v živo, ima dokument svoj gumb <strong>Ustavi</strong>: <strong>Ustavi – nič ni shranjeno</strong>. <strong>Skrij</strong> pusti, da piše naprej v ozadju."
   },
   "approvals": {

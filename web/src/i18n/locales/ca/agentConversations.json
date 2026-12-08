@@ -134,7 +134,7 @@
       "Mostra <strong>S'està aturant…</strong> mentre l'agent acaba el pas en què és. S'atura en un punt segur, i no a mig acció.",
       "El que ja ha fet es conserva a la conversa. Quan l'avís d'una execució aturada o pausada ofereix <strong>Continua</strong>, l'agent reprèn on s'havia aturat."
     ],
-    "busy": "Si el servei d'IA està massa ocupat per respondre, l'agent espera i després continua des d'on era: primer al cap d'un minut i després amb esperes més llargues, de fins a quinze minuts. Mentrestant continua mostrant que treballa. Premeu el botó d'aturar per acabar-lo; s'atura quan es torna a reprendre.",
+    "busy": "Si el servei d'IA està massa ocupat per respondre, l'agent espera i després continua des d'on era: primer al cap d'un minut i després amb esperes més llargues, de fins a quinze minuts. Mentrestant continua mostrant que treballa. Premeu el botó d'aturar per acabar-lo de seguida. Si l'espera dura dues hores, l'agent us ho diu una vegada a la conversa i continua esperant.",
     "document": "Quan un agent escriu un document en directe, el document té el seu propi botó <strong>Atura</strong>: <strong>Atura — no es desa res</strong>. <strong>Amaga</strong> el deixa continuar escrivint en segon pla."
   },
   "approvals": {

@@ -134,7 +134,7 @@
       "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
       "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
     ],
-    "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Sonlandırmak için durdurma düğmesine basın; bir sonraki uyanışında durur.",
+    "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Hemen sonlandırmak için durdurma düğmesine basın. Bekleme iki saat sürerse ajan bunu sohbette bir kez size bildirir ve beklemeye devam eder.",
     "document": "Bir ajan bir belgeyi canlı olarak yazarken, belgenin kendi <strong>Durdur</strong> düğmesi vardır: <strong>Durdur — hiçbir şey kaydedilmez</strong>. <strong>Gizle</strong> ise yazmaya arka planda devam etmesini sağlar."
   },
   "approvals": {

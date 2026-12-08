@@ -134,7 +134,7 @@
       "A <strong>Leállítás…</strong> felirat jelzi, hogy az ügynök befejezi az aktuális lépését. Biztonságos pontnál áll meg, nem egy művelet közepén.",
       "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
     ],
-    "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal fejezheti be; akkor áll le, amikor legközelebb folytatja.",
+    "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal azonnal befejezheti. Ha a várakozás két órán át tart, az ügynök egyszer szól erről a beszélgetésben, és tovább vár.",
     "document": "Amikor egy ügynök élőben ír egy dokumentumot, a dokumentumnak saját <strong>Leállítása</strong> van: <strong>Leállítás — semmi sem kerül mentésre</strong>. Az <strong>Elrejtés</strong> gomb a háttérben tovább íratja."
   },
   "approvals": {
