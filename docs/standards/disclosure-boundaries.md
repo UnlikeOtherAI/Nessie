@@ -859,8 +859,8 @@ Facts not restated there:
   message destinations, conversation search — never reaches a soft-deleted
   channel.
 - Private-conversation material reaches an external browser URL or page
-  (`browser_open` and `browser_act`) by the session the call targets, since
-  those verbs have no original-author-bound, exact-content disclosure grant
+  (`browser_open` and `browser_act`) by the session the call targets, since a
+  page keeps no basis and requester authority does not decide it yet
   (`private-conversation-write-gate.ts`): a person's **personal session** stays
   open only while that person wrote every private message the run read; a
   **private session** follows the same author check, and since it names no
@@ -871,11 +871,12 @@ Facts not restated there:
 - A private source closes a project-operator write, a ticket and a document
   comment unless the person asking reads every source
   ([requester authority](disclosure-boundaries/requester-authority.md)).
-- A person alone with a shared agent may export their own private words where
-  the destination keeps the basis, reaches only them, or they wrote every
-  private source and its handler admits it (`requesterOwnsPrivateSources`,
-  the DM arm for Clients records and the `schedule_task` room rule):
-  [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
+- A shared agent's private conversation may go where the destination keeps
+  the basis, reaches only the person asking, or has the live person asking in
+  its audience while they can read every source, whoever wrote it. DeepWater,
+  a personal MCP account, the browser, a wireframe package edit and a document
+  body's share still compare authors:
+  [where it may go](disclosure-boundaries/private-conversation-lineage.md#where-a-private-conversations-material-may-go).
 - **A team-wide write with no basis of its own takes the team's material.**
   The Outbox and an outreach batch are read by every member of the channel's
   team: `teamAudienceBeyondTeamReadable` (`team-audience.ts`) finds any

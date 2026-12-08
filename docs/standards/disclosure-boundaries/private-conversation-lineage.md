@@ -49,51 +49,55 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   channel, role and raw-human author fields before its content or pinned
   instructions enter a prompt; hidden system briefs keep their stored lineage.
 
-## Own words: what a person alone with a shared agent may export
+## Where a private conversation's material may go
 
-A person talking to a shared agent can use everything they could use
-themself, as long as nobody else's private words are in the run. A write from
-a private room is allowed when one of these holds:
+After a shared agent read private conversation, a write that carries it
+somewhere else is allowed when one of these holds:
 
 - the destination keeps the run's basis, so its readers are filtered (a
   reply, a draft version, a DeepWater brief and its report);
 - the destination's only reader is the person asking (their own DM, their
-  personal browser session, their personal MCP account, a new project whose
-  only member they are, their own CRM watch);
+  own CRM watch);
 - the live person asking is in the destination's audience and can read every
-  source right now, whoever wrote it (requester authority, below).
+  source right now, whoever wrote it
+  ([requester authority](requester-authority.md)). That decides the Outbox,
+  outreach batches, tables, newsletters, Clients team writes, tickets and
+  every other project write, document comments and notes, project-operator
+  writes, messages into another room, shares of a reply, and sends to people
+  outside the team, which then wait for their own approval.
 
-Anything else is refused as before. A run nobody is asking in, a source the
-person asking cannot read and automatic recall of another room keep every
-limit.
+Anything else is refused. A run nobody is asking in, a source the person
+asking cannot read and automatic recall of another room keep every limit.
 
-The writes below no longer ask who wrote the words. The Outbox, outreach
-batches, tables, newsletters, Clients team writes, tickets, document comments
-and notes, project-operator writes, messages into another room and sends to
-people outside the team are decided by
-[requester authority](requester-authority.md): the live person asking must be
-in the destination's audience and able to read every source, private
-conversations included.
+**Still decided by authorship.** These compare who wrote the private words
+with one person, and an unknown author fails them:
 
-- **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
-  (`worker/src/run/execute/private-conversation-write-gate.ts`): sources
-  exist, none has an unknown author, every author is that person, and their
-  own live turn is open on the run (`openRunRequestedReads`). The plain author
-  comparison behind it, `privateSourcesAuthoredBy`
-  (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
-  browser and personal MCP checks use.
-- **Sends to people outside the team** (`email_send`, `mailbox_send`,
-  customer replies, public comment replies) open when the live person asking
-  can read every source ([requester authority](requester-authority.md#sends-to-people-outside-the-team)),
-  whoever wrote it, and then wait for their own approval.
-- **Still refused.** Workflow writes (the organisation's catalogue, read
-  across teams) and the team browser session.
+- **DeepWater** opens to the live person asking while they wrote every
+  private source (`requesterOwnsPrivateSources`,
+  `worker/src/run/execute/private-conversation-write-gate.ts`, with their own
+  turn open on the run). The brief starts with the run's consumed sources and
+  every content-bearing call unions the run's sink in
+  ([DeepWater](../deepwater.md)); its report keeps them.
+- **A personal MCP account** takes only its owner's own private words
+  (`blocksPrivateMcpDestination` and `privateSourcesAuthoredBy`,
+  `worker/src/run/mcp-private-destination.ts`); a shared credential takes
+  none.
+- **The browser**: a personal session stays open while its owner wrote every
+  private message the run read, a private session names no owner so any
+  private read closes it, and the team session is closed.
+- **A wireframe package edit** shares only its editor's own instructions from
+  the package's private editing conversation (`sharedWireframeOutputBasis`).
+- **A published document body's share** with its project needs the one
+  author of any private conversation behind it
+  ([document body sharing](../document-body-sharing.md)).
+
+**Other rules that stay.**
+
+- **Workflow writes** (`workflow_create`, `workflow_update`) stay refused: a
+  workflow is the organisation's catalogue, read across teams.
 - **`kb_publish_request`** is not gated: its handler already answers a run
   with private sources with the draft's review link and writes no approval,
   so no title or reason is copied. Publishing keeps the version's restrictions.
-- **DeepWater** opens to the sole author's live turn. The brief starts with
-  the run's consumed sources and every content-bearing call unions the run's
-  sink in ([DeepWater](../deepwater.md)); its report keeps them.
 - **Clients records and watches** are admitted in the person's own DM with a
   team agent holding the grant (`prepareClientsManagementActor`): its key names
   them and they are its only member. Writes are released on requester

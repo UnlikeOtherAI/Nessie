@@ -12,7 +12,7 @@ import { outreachWorld } from './outreach-fixture.js'
  * A person's own direct conversation with a shared agent of their team reaches
  * Clients records, watches and client Tasks as that person
  * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
- * "Own words"). The conversation's key must name them; anybody else's DM and a private channel they are not in
+ * "Other rules that stay"). The conversation's key must name them; anybody else's DM and a private channel they are not in
  * stay refused. A DM with a second member cannot exist — the database holds a shared agent's DM to exactly the
  * person its key names (migration `20261012200000_shared_agent_dm_single_member`) — so the authorities' own
  * sole-member check is proved against a fake in `clients-direct-conversation-members.test.ts`.

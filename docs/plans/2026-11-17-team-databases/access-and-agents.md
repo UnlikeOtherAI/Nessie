@@ -86,7 +86,7 @@ has read. For a write into that project's table:
   person asking who can read that room; with nobody asking it is refused with
   the plain reason, as it is for the Outbox. The room's members are fewer than
   the project's readers. A person in that room can add the rows themselves.
-- A person alone with a shared agent is the own-words case above.
+- A person alone with a shared agent is the requester-authority case above.
 
 Checks the tool tranche must pin with tests: a run that read only team or
 public material writes; a run that read a protected project's document is
