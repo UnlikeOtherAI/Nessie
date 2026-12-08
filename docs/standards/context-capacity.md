@@ -3,9 +3,9 @@
 Authoritative standard for how a run fits its work to the model's real context
 window and what happens when the model service is too busy to answer. The
 owner's rule (8 Dec 2026): budgets are soft; nothing stops, refuses or fails
-work because a count, a size or a duration crossed a number. Advisory targets,
-checkpoints and the run lifecycle stay in
-[tech-and-run-budgets](tech-and-run-budgets.md).
+work because a count, a size or a duration crossed a number. Advisory targets
+and the run lifecycle stay in [tech-and-run-budgets](tech-and-run-budgets.md);
+checkpoints and crash recovery follow [run checkpoints](run-checkpoints.md).
 
 ## Fitting work to the real context window
 

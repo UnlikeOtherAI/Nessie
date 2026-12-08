@@ -842,91 +842,9 @@ element is there is in
 
 ## Current-page Site agent
 
-The campaign builder's `NewsletterEditor` owns Puck's document, schema-checked
-`onChange`, and the shared Site agent registration. Config-owned block renderers
-publish their own element refs. Inspection clips those elements against their
-frame viewport, visible parent preview and scroll ancestors. It never walks a
-frame document or exposes held child arrays, stored block IDs or picture IDs.
-Each result has bounded text and transient block references; capability names
-and schemas contain no campaign or team data.
-Settings are read only for blocks the preview shows in full: a partially
-clipped block cannot expose its offscreen text through backing props, and a
-block taller than the preview counts as shown while it fills it. Every block is
-also listed in an `outline` (kind, place and a short reference, no settings),
-and `newsletter_select` brings any outlined block into view, centred or
-top-aligned when it is taller than the preview, before it is read or edited
-(`newsletter_select_to_read_first`). The page root needs only an intersection
-so unrelated fully visible blocks remain available.
-Protected descendants exclude their whole block without hiding unrelated
-blocks. Inspection returns only properties represented by the canvas; stored
-link targets and picture alt drafts remain with their fields and picker.
-
-The design store and Settings › Brand carry page tools of their own over the
-state and settings write their controls use
-(`designs/design-store-site-agent.ts`, `designs/brand-site-agent.ts`).
-`newsletter_designs_inspect` reports the store's step, kind, search and whose
-pictures, and either the designs shown (24 at most, one-use refs with id, name,
-summary and colour scheme ids) or the open design's colour schemes, font pairs,
-picture places and widths; `newsletter_designs_filter` sets the kind and search through the
-search box's state (`newsletterDesignMatches`), `newsletter_designs_pictures`
-chooses whose pictures (naming a trade keeps it as the team's, as the store's
-picker does), and `newsletter_designs_open`, `_choose`, `_width`, `_back` and
-`_use` (the button's own `onUse`) follow. `newsletter_brand_inspect` reports
-the trade, the pages rows and which places have the team's own picture;
-`newsletter_brand_trade`, `_pages` and `_clear_picture` write through
-`useUpdateNewsletterSettings`; `newsletter_brand_open_picker` only opens
-`PicturePicker`, whose choice stays with its own controls. Every call is fenced
-by the selected team, the surface, cancellation, its schema and a one-use
-observation. `test:site-agents` covers both; the local headless
-`test:e2e:site-agent-newsletter-designs` runs the store and panel at 1280 and
-390 px. The whole map of clicks to tools is the
-[parity table](newsletter-agent-parity.md).
-
-`newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
-`newsletter_insert`, `newsletter_remove`, `newsletter_duplicate` and
-`newsletter_style` use Puck's public selection, `setData` and action API plus
-the shared document operations; `newsletter_duplicate` dispatches the action
-the block's own Duplicate button dispatches. Rich text is authored as the
-designer's safe markup, never raw HTML, and a Text block keeps its alignment
-unless `align` names another. A list's items are identified by the `item`
-handle inspection gives each one: an edit that echoes a handle keeps that
-item's picture, link and the other settings the agent cannot read wherever the
-item is placed, an entry without a handle is a new item, and an unknown or
-repeated handle is refused (`newsletter_unknown_list_item`). `newsletter_style`
-takes `null` for the heading font, the email colour and the button corners,
-which go back to their defaults. Picture selection stays in the authorized
-picture picker. A container is moved, removed or given another column layout
-once its children are outlined; they need not all be visible. The fixed footer
-is outside the editable block inventory.
-
-Writes require a fresh observation and the selected block where applicable.
-Document, selection, preview geometry, save-state, permissions, active editor,
-readonly, captured selected-team generation and lifetime checks fence every
-callback. Completion waits for the
-owner's rendered update; it says `applied_locally`, `persisted: false`. The
-existing `useBuilderSave` hook alone writes content with its base revision, and
-its conflict state disables further agent writes. No save route, identity
-store, sending tool or persistent content index is added.
-The active-editor guard follows the document that currently has focus. A frame's
-retained `activeElement` after focus moves to the agent is not an unfinished
-edit; completed radio/select choices do not count as text-entry drafts.
-
-The focused admin `test:site-agents` gate covers visible inventory, safe edits,
-ordering, schema refusals, stale observations, readonly, draft and disposal
-guards. Rendered verification is manual and headless; browser suites stay out
-of CI.
-`pnpm --filter @nessie/admin test:e2e:site-agent-newsletter` builds only the
-actual `NewsletterEditor` source fixture and exercises Puck plus the real
-`useBuilderSave` hook at 1280 and 390 px. The schema-checked mock endpoint
-retains base-revision admission and conflict refusal; this proves the browser
-owner, not a production newsletter send. It runs inside the combined Site
-agent frame suite too. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside the checkout;
-screenshots cover visible/edited/ordered/readonly/conflict states and failures
-retain bounded browser diagnostics. Ordinary selection, edits and autosave must
-keep registration stable; permissions and owner changes retire it.
-The composite capability fingerprint also covers DOM interaction shapes:
-selecting a block can reveal different settings controls and must refresh that
-fingerprint while the seven semantic definitions remain stable.
+The campaign builder's and design store's page tools, what they may read and
+how their edits reach the same state and saves, follow
+[newsletter agent doors](newsletter-agent-parity.md#current-page-site-agent).
 
 ## Verification
 

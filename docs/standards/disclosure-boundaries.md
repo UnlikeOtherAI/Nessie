@@ -566,7 +566,7 @@ Facts not restated there:
     claim, so a member who may not read it leaves it for one who may; no other
     run takes one by conversation at all. A schedule used to take a person's
     "keep going" and post from their notes with their stamp
-    ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Who resumes one").
+    ([run-checkpoints.md](run-checkpoints.md) → "Who resumes one").
   A delegate in its own home is not contained and is unaffected. Deliberate
   reads — knowledge pages, conversation searches, attachments, executor
   output — and a trigger's own handed lineage stamp exactly as before. Pinned
