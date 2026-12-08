@@ -749,9 +749,9 @@ Facts not restated there:
   scope the platform had already assembled never counts, however often a read
   fetches it again), the asker may open every one of them (their disclosure
   viewer's scopes, captured with the turn; hosted mail's scopes, which no
-  viewer holds, never qualify), and every private conversation behind it
-  outside this room is the asker's own words — the author rule below is
-  unchanged, and an unknown author fails it. The asker's own estate is
+  viewer holds, never qualify), and they read every private conversation
+  behind it outside this room, whoever wrote there
+  ([requester authority](disclosure-boundaries/requester-authority.md#shares-and-grants)). The asker's own estate is
   shared the same way (decided 2026-10-03): their mail, their calendar, their
   personal memories carry `user:<asker>`, which their viewer holds, so their
   own answer in a room — even a DM that has somehow gained a second member —
@@ -793,7 +793,7 @@ Facts not restated there:
   - An agent answering a person in that room reads it as the room does.
     `loadConversation` asks `resolveRoomSharedMessages` which turns in the
     window are shared into the run's room (a live `channel` grant to it, whose
-    granter still satisfies the whole basis under the author rule) and admits
+    granter still satisfies the whole basis and its lineage) and admits
     them for any viewer who reads the room — before, a teammate's run saw only
     a placeholder for the post everyone could read. A run no person is live in
     (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
@@ -801,8 +801,8 @@ Facts not restated there:
   - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
     what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
     the reply: when everything that restricts it entered only through posts
-    shared into this room, and one person shared all of it and is the only
-    author of any private source behind it, the reply is stamped with its
+    shared into this room, and one person shared all of it (each share needs
+    its sharer to read every conversation behind it), the reply is stamped with its
     whole basis and shared into the room by that person in the same write
     (`shareIntoRoom`) — so it streams live, reads like its post, and stays
     withheld everywhere else and out of search. The live text and tool lanes
@@ -816,10 +816,9 @@ Facts not restated there:
     source cannot have an agent open it for them: every read runs as its
     requester.
   - An edit closes the share like any other; a follow-up whose sources were
-    shared by different people, or that also carries another author's private
-    words, is not shared automatically. In a private room several people have
-    spoken in, a reply already carries each of them as a source, so it cannot
-    be shared one reply at a time either — unchanged by this rule.
+    shared by different people is not shared automatically. A reply built on
+    a private room several people have spoken in may be shared by any of them
+    who still reads it.
   A post already shared into its room offers no share card
   (`message-read-model.ts`). Pinned by `worker/test/db/room-shared-post.test.ts`
   and `worker/src/run/execute/stream-disclosure-gate.test.ts`.

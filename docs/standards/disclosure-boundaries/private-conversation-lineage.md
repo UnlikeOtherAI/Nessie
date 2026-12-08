@@ -2,21 +2,22 @@
 
 Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
 
-- **A private conversation's author, rather than its agent's owner or another
-  reader, decides export.** `MessageDisclosureSource` carries the source
-  channel and each human author whose private turn entered a derived message.
-  A one-message grant needs that exact single author; a multi-author private
-  conversation therefore stays withheld until each author has a deliberately
-  scoped route. Standing grants never cover private conversation lineage. A
-  `send_message` into another room creates the same one-message grant on
+- **Lineage names the private conversations a derived message came from.**
+  `MessageDisclosureSource` carries the source channel and each human author
+  whose private turn entered a derived message. A one-message grant lifts it
+  while its granter can read each of those conversations as well as the rest
+  of the basis, whoever wrote there
+  ([requester authority](requester-authority.md#shares-and-grants)); a
+  granter who leaves one stops lifting it on the next read. Standing grants
+  never cover private conversation lineage. A `send_message` into another
+  room creates the same one-message grant on
   [requester authority](requester-authority.md#messages-into-another-room),
-  with no model call and no author check of its own. Read-time grant
-  evaluation keeps the author check, so grants made before lineage existed
-  cannot release a private conversation, a valid author can renew the same
-  one-message grant, and a share by anybody else stays withheld.
-  The acknowledgement submits the exact rendered reply body; a concurrent
-  replacement revokes earlier grants and a stale acknowledgement is refused, so
-  a grant never covers content its author did not inspect.
+  with no model call. A private channel in the basis with no lineage row (a
+  message from before lineage existed, a partial backfill) is never lifted by
+  a grant and cannot be shared. The acknowledgement submits the exact rendered
+  reply body; a concurrent replacement revokes earlier grants and a stale
+  acknowledgement is refused, so a grant never covers content its granter did
+  not inspect.
   Missing lineage fails closed for sharing. Transcript, attachment, checkpoint,
   memory and conversation-search reads carry known lineage forward and mark an
   older/agent-derived source with no durable author as unknown; a known turn in
@@ -27,7 +28,7 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   ([local models](../local-ollama-agents.md#execution-and-storage) → "What a
   computer may be sent"). Lineage is recorded the same either way. Context receipts
   retain that marker and require its channel in the currently readable basis;
-  sharing and external writes still require the original author's consent.
+  whether it may be shared or written elsewhere follows the section below.
   The source sink snapshots only channel and author, so database join fields
   such as `messageId` cannot change a receipt's hash after schema validation.
   `RunCheckpointDisclosureSource` and

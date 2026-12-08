@@ -243,17 +243,14 @@ runDatabaseTest('rule 4: the CEO asks in the developers room and the answer is t
   })
 })
 
-runDatabaseTest('the CFO\'s words in the finance room stay the CFO\'s to share, whoever asks', async (t) => {
+runDatabaseTest('the CFO\'s words in the finance room are the CEO\'s to share: the CEO reads that room', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const { context, run } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.ceoId })
     const found = memoryIdsIn(await runMemorySearchTool(context, { limit: 10, query: 'vendor discount' }))
     assert.deepEqual(found, [s.thoughts.cfoNote])
-    // The CEO may open the room, but the private words are the CFO's: the
-    // sole-author rule stands, so the reply stays restricted to the room's
-    // readers who may open the finance room.
-    const share = roomShareOf(run as never)
-    assert.equal(share.requestedBy, null)
-    assert.deepEqual(share.restriction, [{ scopeId: s.financeRoomId, scopeType: 'channel' }])
+    // Requester authority: who wrote in the finance room does not matter, the
+    // CEO asking can open it, so the answer is the developers' room's own.
+    assert.deepEqual(roomShareOf(run as never), { requestedBy: s.ceoId, restriction: [], sharedBy: null })
   })
 })
 

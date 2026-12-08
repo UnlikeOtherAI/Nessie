@@ -109,5 +109,22 @@ databaseTest('the live requester shares a message into a room they read, and ope
     assert.deepEqual(recorded.map(row => [row.outcome, row.reason, row.channelId]), [
       ['success', null, leads.id], ['denied', 'requester_cannot_read', leads.id],
       ['denied', 'no_live_requester', leads.id]])
+
+    // Rafa passes Mia's words from the leads room they share on to the pipeline room. He reads that
+    // conversation, so the pipeline room reads the post although Mia wrote it, until he leaves it.
+    const pipeline = await room('pipeline', 'protected', [managerId, responderId])
+    const relay = readDirect(await turn(responderId), leads.id, managerId)
+    await runSendMessageTool(relay, { channelId: pipeline.id, content: 'Mia says the Brno lead is warm.' })
+    const relayed = await prisma.message.findFirstOrThrow({
+      where: { content: 'Mia says the Brno lead is warm.', thread: { channelId: pipeline.id } },
+      select: { id: true, agentId: true, basisScopes: { select: { scopeId: true, scopeType: true } },
+        disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } } },
+    })
+    const sharedIntoPipeline = () => resolveRoomSharedMessages(prisma, { channelId: pipeline.id, organizationId,
+      messages: [{ agentId: relayed.agentId, basis: relayed.basisScopes,
+        disclosureSources: relayed.disclosureSources, messageId: relayed.id }] })
+    assert.equal((await sharedIntoPipeline()).get(relayed.id), responderId, 'the pipeline room reads Mia\'s words')
+    await prisma.channelMember.deleteMany({ where: { channelId: leads.id, userId: responderId } })
+    assert.equal((await sharedIntoPipeline()).has(relayed.id), false, 'not once Rafa has left the leads room')
   })
 })

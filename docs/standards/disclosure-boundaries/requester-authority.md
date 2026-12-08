@@ -94,11 +94,34 @@ every source, private conversations included, the Personal Assistant's own
 too (`releaseWrite` in `worker/src/run/pa-tools/message-delivery.ts`).
 Otherwise the post stays stamped and withheld there. No model reads the
 request, and the decision is audited like any other. The grant is read like
-every grant: it ends when its granter can no longer read the sources or the
-post is edited, and read-time evaluation still lifts a private
-conversation's lineage only for its sole author
-([lineage](private-conversation-lineage.md)), so a post built on somebody
-else's private words stays withheld until that rule follows this one.
+every grant ([shares and grants](#shares-and-grants)): the room reads the post
+while its granter can still read every source, private conversations
+included, and no longer once they cannot or the post is edited.
+
+### Shares and grants
+
+A one-message disclosure grant (the reply card's **Share this reply**, or the
+grant a `send_message` makes in its own write) lifts a reply built on private
+conversation while its granter, at read time, holds every scope of the reply
+and every conversation it was built from (`resolveGrantPolicies` and
+`disclosureLineageScopes`, `packages/runtime/src/disclosure-access.ts`). Who
+wrote there does not enter it, an unknown author included. A granter who
+leaves one of those conversations stops lifting the reply on the next read;
+a grant by somebody who never could read it never lifted anything. The card
+offers Share to a person who reads the reply on their own entitlement and
+every conversation behind it (`viewerMayShareDisclosure`), and
+`grantMessageDisclosure` refuses anybody else. Unchanged: an edit revokes the
+grant, a standing grant never covers private lineage, and a private channel
+in the reply's basis with no recorded source is never lifted or shared.
+
+In the run's own room the same holds without a grant: a reply the person
+asking fetched in their own turn is the room's own content when they can open
+every scope of it and read every private conversation behind it (rule 4,
+`roomShareOf` in `worker/src/run/execute/agent-message.ts`), and a reply built
+only on posts shared into the room is shared by whoever shared them all. The
+proofs are `packages/runtime/test/disclosure-access.test.ts`,
+`api/test/disclosure-grants-service.test.ts` and the pipeline case in
+`worker/test/db/requester-authority-messages.test.ts`.
 
 ### Sends to people outside the team
 
