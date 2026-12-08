@@ -86,7 +86,7 @@ export const ConnectedMailPage = () => {
   const isDefaultComposeRoute = routeLocation.pathname === '/channels/inbox/mail/compose'
   const isAllInboxes = routeLocation.pathname === '/channels/inbox/all'
   const baseAddress = accountAddress(source, accountId)
-  const folder = searchParams.get('folder') ?? undefined
+  const folder = searchParams.get('folder') ?? (!isAllInboxes && baseAddress ? 'INBOX' : undefined)
   const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
   useEffect(() => {
@@ -349,6 +349,7 @@ export const ConnectedMailPage = () => {
           onReply={state.reply}
           organiseBusy={state.organise.isPending}
           ownAddress={state.effectiveAccount?.address}
+          ownAddresses={accounts.data?.filter((item) => item.scope === 'personal').map((item) => item.address)}
           readError={state.readError}
           scopeKey={JSON.stringify([
             state.effectiveAddress?.source,
@@ -380,7 +381,10 @@ export const ConnectedMailPage = () => {
             folder: state.effectiveAddress?.folder,
             isAllInboxes,
             source: state.effectiveAddress?.source,
-            subject: state.conversation.data?.messages[0]?.subject ?? state.activeThreadSummary?.subject,
+            subject:
+              state.conversation.data?.messages.at(-1)?.subject
+              ?? state.conversation.data?.messages[0]?.subject
+              ?? state.activeThreadSummary?.subject,
             threadId: state.activeThreadId,
           }}
           onClose={() => help.setOpen(false)}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { listGmailMailThreads, readGmailMailThread } from '../src/gmail/mail-surface.js'
+import { listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId } from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -183,4 +183,77 @@ test('team imports never surface a private draft, attachment or snippet from a m
     [new Date(1000).toISOString(), new Date(2000).toISOString()])
   assert.doesNotMatch(JSON.stringify(thread), /private/)
   assert.equal((await readGmailMailThread(fetch, 'token', 'mixed')).messageCount, 3)
+})
+
+test('Inbox omits sent-only non-self threads, keeps self-sent notes and replies, and Sent keeps sent-only threads', async () => {
+  const sentOnly = {
+    id: 'm-sent-only', labelIds: ['SENT', 'INBOX'], internalDate: '1000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'robin.volf@kilomayo.com' },
+        { name: 'To', value: 'prospect@spirit-bar.cz' },
+        { name: 'Subject', value: 'Outreach note' },
+      ],
+    },
+  }
+  const selfNote = {
+    id: 'm-self', labelIds: ['SENT', 'INBOX'], internalDate: '2000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'Robin Volf <robin.volf@kilomayo.com>' },
+        { name: 'To', value: 'robin.volf@kilomayo.com' },
+        { name: 'Subject', value: 'Reminder to self' },
+      ],
+    },
+  }
+  const replySent = {
+    id: 'm-replied-1', labelIds: ['SENT'], internalDate: '1500',
+    payload: {
+      headers: [
+        { name: 'From', value: 'robin.volf@kilomayo.com' },
+        { name: 'To', value: 'martin@spirit-bar.cz' },
+        { name: 'Subject', value: 'Bar pri partii deskovky' },
+      ],
+    },
+  }
+  const replyInbound = {
+    id: 'm-replied-2', labelIds: ['INBOX'], internalDate: '3000',
+    payload: {
+      headers: [
+        { name: 'From', value: 'Martin Jagr <martin@spirit-bar.cz>' },
+        { name: 'To', value: 'robin.volf@kilomayo.com' },
+        { name: 'Subject', value: 'Re: Bar pri partii deskovky' },
+      ],
+    },
+  }
+  const fetch = async (url: string) => {
+    if (url.includes('/threads?')) {
+      const threads = url.includes('labelIds=SENT')
+        ? [{ id: 'sent-only' }, { id: 'replied' }]
+        : [{ id: 'sent-only' }, { id: 'self-note' }, { id: 'replied' }]
+      return response({ threads })
+    }
+    if (url.includes('/threads/sent-only')) return response({ messages: [sentOnly] })
+    if (url.includes('/threads/self-note')) return response({ messages: [selfNote] })
+    return response({ messages: [replySent, replyInbound] })
+  }
+
+  const inbox = await listGmailMailThreads(fetch, 'token', { folder: 'INBOX', pageSize: 25 })
+  assert.deepEqual(inbox.items.map((row) => row.id), ['self-note', 'replied'])
+
+  const sent = await listGmailMailThreads(fetch, 'token', { folder: 'Sent', pageSize: 25 })
+  assert.deepEqual(sent.items.map((row) => row.id), ['sent-only', 'replied'])
+
+  const opened = await readGmailMailThread(fetch, 'token', 'replied')
+  assert.deepEqual(opened.messages.map((m) => [m.id, m.providerSent]), [['m-replied-1', true], ['m-replied-2', false]])
+})
+
+test('readGmailMessageThreadId resolves threadId from minimal message metadata', async () => {
+  let requestedUrl = ''
+  const threadId = await readGmailMessageThreadId(async (url: string) => {
+    requestedUrl = url
+    return response({ id: 'gmail-msg-1', threadId: 'gmail-thread-99' })
+  }, 'token', 'gmail-msg-1')
+  assert.equal(threadId, 'gmail-thread-99')
+  assert.match(requestedUrl, /\/messages\/gmail-msg-1\?format=minimal$/)
 })

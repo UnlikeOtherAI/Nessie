@@ -38,6 +38,7 @@ export const MailReader = ({
   onReply,
   organiseBusy,
   ownAddress,
+  ownAddresses,
   readError,
   scopeKey,
   threadId,
@@ -57,6 +58,7 @@ export const MailReader = ({
   onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
   organiseBusy?: boolean
   ownAddress?: string
+  ownAddresses?: readonly string[]
   readError?: string
   scopeKey: string
   threadId?: string
@@ -66,7 +68,7 @@ export const MailReader = ({
   return (
     <div className="flex min-h-0 min-w-0 flex-col overflow-y-auto px-[var(--page-gutter)] py-4">
       <Heading className="mb-4 text-lg font-semibold text-[color:var(--tx)]">
-        {conversation.messages[0]?.subject || t('mail.noSubject')}
+        {conversation.messages.at(-1)?.subject || conversation.messages[0]?.subject || t('mail.noSubject')}
       </Heading>
       <FormError className="mb-4">{readError}</FormError>
       <ConnectedMailConversationView
@@ -83,6 +85,7 @@ export const MailReader = ({
         onReply={onReply}
         organiseBusy={organiseBusy}
         ownAddress={ownAddress}
+        ownAddresses={ownAddresses}
         scopeKey={scopeKey}
         threadId={threadId}
         unread={unread}

@@ -26,15 +26,15 @@
     "items": [
       "Personīgajai pastkastei ir slēdzene un atzīme <strong>Tikai jūs</strong>. Kolēģi neredz tās pastu, failus, melnrakstus, meklēšanas rezultātus un nelasīto skaitu.",
       "Komandas pastkaste ir atvērta izvēlētās komandas cilvēkiem, kam ir piekļuve.",
-      "Uz pastkasti, ko izmanto kā klientu kanālu, atbild sadaļā <clients>Klienti › Iesūtne</clients>, lai atbildes tiktu piešķirtas un izsekotas.",
+      "Klientu kanāli un atbildes uz no personīgās pastkastes nosūtītajām Izejošo ziņām tiek apstrādātas sadaļā <clients>Klienti › Iesūtne</clients>, lai atbildes tiktu piešķirtas un izsekotas; pārējais personīgais pasts paliek privāts.",
       "Pirms kaut kas no <strong>Tikai jūs</strong> pastkastes tiek kopēts komandai redzamā vietā, Nessie lūdz apstiprinājumu."
     ]
   },
   "organise": {
     "title": "Pasta lasīšana un kārtošana",
     "items": [
-      "Ar divām vai vairāk pastkastēm <strong>Visas iesūtnes</strong> rāda pastu kopā, jaunāko vispirms.",
-      "Pastkastes bultiņa parāda mapes: <strong>Iesūtne</strong>, <strong>Atzīmētie</strong>, <strong>Melnraksti</strong>, <strong>Nosūtītie</strong>, <strong>Arhīvs</strong>, <strong>Mēstules</strong>, <strong>Atkritne</strong> un jūsu mapes vai etiķetes.",
+      "Ar divām vai vairāk pastkastēm <strong>Visas iesūtnes</strong> rāda pastu kopā, jaunāko vispirms. Atverot sarunu, jaunākā ziņa tiek rādīta augšpusē.",
+      "Pastkastes bultiņa parāda mapes: <strong>Iesūtne</strong>, <strong>Atzīmētie</strong>, <strong>Melnraksti</strong>, <strong>Nosūtītie</strong>, <strong>Arhīvs</strong>, <strong>Mēstules</strong>, <strong>Atkritne</strong> un jūsu mapes vai etiķetes. Jūsu nosūtītās ziņas bez atbildes paliek mapē Nosūtītie, līdz kāds atbild.",
       "Rādiet <strong>Visus</strong>, <strong>Nelasītos</strong>, <strong>Atzīmētos</strong> vai <strong>Failus</strong>. Meklēšanu sašauriniet ar <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> vai <code>since:2026-01-31</code>.",
       "Atlasiet vairākas sarunas, lai reizē atzīmētu kā lasītas, ar karodziņu, arhivētu, pārvietotu vai izmestu."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Atveriet pielikumu priekšskatījumam. iPhone un iPad tas atveras Quick Look, Android — sistēmas skatītājā.",
       "Lejupielādējiet failu vai izvēlieties <strong>Saglabāt Dokumentos</strong>, lai kopiju ievietotu mapē sadaļā <documents>Dokumenti</documents>.",
-      "Attēli no interneta tiek bloķēti, lai sūtītājs neuzzinātu, ka atvērāt ziņu. Ja uzticaties, izvēlieties <strong>Ielādēt attēlus</strong>."
+      "Attālinātie attēli citu sūtītajās ziņās tiek bloķēti, lai sūtītājs neuzzinātu, ka atvērāt ziņu; ja uzticaties, izvēlieties <strong>Ielādēt attēlus</strong>. Jūsu pašu nosūtītie e-pasti vienmēr rāda savus attēlus."
     ]
   },
   "actions": {

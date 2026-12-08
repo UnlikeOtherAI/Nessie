@@ -26,15 +26,15 @@
     "items": [
       "Omassa postilaatikossa näkyy lukko ja <strong>Vain sinä</strong>. Työkaverit eivät näe sen postia, tiedostoja, luonnoksia, hakutuloksia eivätkä lukemattomien määriä.",
       "Tiimin postilaatikko on avoin valitun tiimin jäsenille, joilla on siihen käyttöoikeus.",
-      "Asiakaskanavana käytettävään postilaatikkoon vastataan kohdassa <clients>Asiakkaat › Saapuneet</clients>, jotta vastaukset osoitetaan ja niitä seurataan.",
+      "Asiakaskanaviin ja henkilökohtaisesta postilaatikosta lähetettyjen Lähtevät-viestien vastauksiin vastataan kohdassa <clients>Asiakkaat › Saapuneet</clients>, jotta vastaukset osoitetaan ja niitä seurataan; muu henkilökohtainen posti pysyy yksityisenä.",
       "Ennen kuin mitään <strong>Vain sinä</strong> -postilaatikosta kopioidaan tiimin näkyville, Nessie pyytää vahvistuksen."
     ]
   },
   "organise": {
     "title": "Postin lukeminen ja järjestäminen",
     "items": [
-      "Kun postilaatikoita on vähintään kaksi, <strong>Kaikki saapuneet</strong> näyttää postit yhdessä, uusin ensin.",
-      "Postilaatikon nuoli näyttää kansiot: <strong>Saapuneet</strong>, <strong>Liputetut</strong>, <strong>Luonnokset</strong>, <strong>Lähetetyt</strong>, <strong>Arkisto</strong>, <strong>Roskaposti</strong>, <strong>Roskakori</strong> sekä omat kansiot tai tunnisteet.",
+      "Kun postilaatikoita on vähintään kaksi, <strong>Kaikki saapuneet</strong> näyttää postit yhdessä, uusin ensin. Keskustelua avattaessa uusin viesti näkyy ylimpänä.",
+      "Postilaatikon nuoli näyttää kansiot: <strong>Saapuneet</strong>, <strong>Liputetut</strong>, <strong>Luonnokset</strong>, <strong>Lähetetyt</strong>, <strong>Arkisto</strong>, <strong>Roskaposti</strong>, <strong>Roskakori</strong> sekä omat kansiot tai tunnisteet. Lähettämäsi viestit ilman vastausta pysyvät Lähetetyissä, kunnes joku vastaa.",
       "Näytä <strong>Kaikki</strong>, <strong>Lukemattomat</strong>, <strong>Liputetut</strong> tai <strong>Tiedostot</strong>. Rajaa hakua ehdoilla <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> tai <code>since:2026-01-31</code>.",
       "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Avaa liite esikatseluun. iPhonessa ja iPadissa se avautuu Pikakatseluun, Androidissa järjestelmän katseluohjelmaan.",
       "Lataa tiedosto tai valitse <strong>Tallenna dokumentteihin</strong>, niin kopio tallentuu kansioon kohdassa <documents>Dokumentit</documents>.",
-      "Internetistä ladattavat kuvat estetään, jotta lähettäjä ei näe, että avasit viestin. Jos luotat häneen, valitse <strong>Lataa kuvat</strong>."
+      "Muiden lähettämien viestien verkkokuvat estetään, jotta lähettäjä ei näe, että avasit viestin; jos luotat häneen, valitse <strong>Lataa kuvat</strong>. Omat lähettämäsi sähköpostit näyttävät kuvat aina."
     ]
   },
   "actions": {

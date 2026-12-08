@@ -1,7 +1,16 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { isLiveCommsTeamMember, sharedClientsEndpointWhere, sharedMailboxIsActive, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
+import {
+  isLiveCommsTeamMember,
+  isPrivateOutboxBinding,
+  PRIVATE_OUTBOX_PREFIX,
+  privateOutboxSource,
+  sharedClientsEndpointWhere,
+  sharedMailboxIsActive,
+  SmsE164,
+  UoaRosterUnavailableError,
+} from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
@@ -47,7 +56,9 @@ export const visibleCommsEndpointWhere = async (
   teamId: { in: await visibleCommsTeamIds(prisma, actor) },
   ...commsEndpointAudienceWhere(actor.actor.actorId),
   ...sharedClientsEndpointWhere,
-  ...(actor.actionContext.agentCredentialId ? { personalOwnerUserId: null } : {}),
+  ...(actor.actionContext.agentCredentialId
+    ? { OR: [{ personalOwnerUserId: null }, { externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX } }] }
+    : {}),
 })
 
 export const visibleCommsEndpoints = async (
@@ -104,10 +115,21 @@ export const eligibleCommsResponders = async (
   const users = await eligibleCommsAssignees(prisma, actor, teamIds, directory)
   const uniqueEndpointIds = [...new Set(endpointIds)]
   if (uniqueEndpointIds.length === 0 || users.length === 0) return []
-  const endpoints = await prisma.commsEndpoint.findMany({ where: { id: { in: uniqueEndpointIds },
-    organizationId: actor.tenant.organizationId, teamId: { in: teamIds } }, select: { id: true, audience: true } })
-  if (endpoints.length !== uniqueEndpointIds.length || endpoints.some(e => e.audience === 'personal')) return []
-  const legacyIds = endpoints.filter(e => e.audience !== 'team').map(e => e.id)
+  const endpoints = await prisma.commsEndpoint.findMany({
+    where: {
+      id: { in: uniqueEndpointIds },
+      organizationId: actor.tenant.organizationId,
+      teamId: { in: teamIds },
+    },
+    select: { id: true, audience: true, externalAccountId: true },
+  })
+  if (
+    endpoints.length !== uniqueEndpointIds.length
+    || endpoints.some(e => e.audience === 'personal' && !isPrivateOutboxBinding(e.externalAccountId))
+  ) return []
+  const legacyIds = endpoints
+    .filter(e => e.audience !== 'team' && !isPrivateOutboxBinding(e.externalAccountId))
+    .map(e => e.id)
   if (!legacyIds.length) return users
   const grants = await prisma.commsEndpointGrant.groupBy({
     by: ['userId'],
@@ -151,19 +173,28 @@ export const loadCommsConversationAccess = async (
   })
   if (!conversation) return null
   const endpoints = conversation.streams.map(link => link.stream.endpoint)
-  const personal = endpoints.some(endpoint => endpoint.audience === 'personal')
+  const personal = endpoints.some(endpoint => endpoint.audience === 'personal' && !isPrivateOutboxBinding(endpoint.externalAccountId))
   const canHandle = endpoints.every(endpoint => endpoint.audience === 'team'
-    || (endpoint.audience === 'personal' ? endpoint.personalOwnerUserId === actor.actor.actorId
+    || (endpoint.audience === 'personal'
+      ? isPrivateOutboxBinding(endpoint.externalAccountId) || endpoint.personalOwnerUserId === actor.actor.actorId
       : endpoint.grants.some(grant => grant.role === 'manager' || grant.role === 'responder')))
   const canManage = endpoints.every(endpoint => endpoint.grants.some(grant => grant.role === 'manager')
-    || (endpoint.audience === 'team' && isAdminActor(actor)))
+    || ((endpoint.audience === 'team' || isPrivateOutboxBinding(endpoint.externalAccountId)) && isAdminActor(actor)))
+  const emailSendReady = await Promise.all(conversation.streams.map(async ({ stream: { endpoint } }) => {
+    if (endpoint.status !== 'active' || endpoint.provider !== 'email') return false
+    if (isPrivateOutboxBinding(endpoint.externalAccountId)) {
+      if (endpoint.personalOwnerUserId !== actor.actor.actorId) return false
+      return Boolean(await privateOutboxSource(prisma, endpoint, actor.actor.actorId).catch(() => null))
+    }
+    return sharedMailboxIsActive(endpoint)
+  }))
   const canReply = canHandle && (endpoints.every(endpoint => endpoint.audience !== null)
     || conversation.assignedUserId === actor.actor.actorId)
-    && conversation.streams.some(({ stream }) => {
+    && conversation.streams.some(({ stream }, index) => {
       const { endpoint, customerAddress } = stream
       return endpoint.status === 'active'
       && (endpoint.provider === 'email'
-        ? sharedMailboxIsActive(endpoint)
+        ? emailSendReady[index] === true
         : endpoint.provider === 'sms'
           ? SmsE164.safeParse(customerAddress).success && endpoint.smsAllocations[0]?.number.status === 'active'
             && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady

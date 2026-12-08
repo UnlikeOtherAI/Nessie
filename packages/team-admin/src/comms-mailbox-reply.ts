@@ -109,7 +109,7 @@ const sendCommsMailboxMessage = async (
     && stream?.customerAddress.toLowerCase() !== input.reviewedPrimary?.toLowerCase()) throw changed()
   const personal = endpoint && input.author.kind === 'person'
     ? await privateOutboxSource(prisma, endpoint, input.author.userId) : null
-  if (personal && !input.outboxItemId) throw unavailable()
+  if (personal && !input.outboxItemId && input.inReplyToMessageId === null) throw unavailable()
   const connection = personal?.source === 'mailbox'
     ? await prisma.mailboxConnection.findUnique({ where: { id: personal.accountId } }) : endpoint?.mailboxConnection
   const google = personal?.source === 'gmail'
@@ -185,16 +185,26 @@ const sendCommsMailboxMessage = async (
   if (claim !== 'claimed') throw changed()
   if (google?.providerAccountId && (personal || (endpoint.monitorUserId && endpoint.audience === 'team'))) {
     try {
-      const outcome = await sendSharedGmailReply(prisma, input, { endpointId: endpoint.id, teamId: endpoint.teamId,
-        privateOutboxItemId: personal ? input.outboxItemId : undefined,
-          connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
-          address: endpoint.address,
-        revision: google.authorizationRevision, scopes: google.grantedScopes, blocked: google.disabledCapabilities,
-        recipient: stream.customerAddress, title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
-        ...(input.inReplyToMessageId ? { threadId: stream.externalStreamId } : {}),
-          replyReference: replyingTo?.rfcMessageId ?? undefined,
+      const outcome = await sendSharedGmailReply(prisma, input, {
+        endpointId: endpoint.id,
+        teamId: endpoint.teamId,
+        privateEndpoint: Boolean(personal),
+        ...(personal && input.outboxItemId ? { privateOutboxItemId: input.outboxItemId } : {}),
+        connectionId: google.id,
+        ownerId: google.ownerUserId,
+        subjectId: google.providerAccountId,
+        address: endpoint.address,
+        revision: google.authorizationRevision,
+        scopes: google.grantedScopes,
+        blocked: google.disabledCapabilities,
+        recipient: stream.customerAddress,
+        title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
+        ...(input.inReplyToMessageId && !stream.externalStreamId.startsWith('outbound:')
+          ? { threadId: stream.externalStreamId } : {}),
+        replyReference: replyingTo?.rfcMessageId ?? undefined,
         signed: { ...signed, html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html },
-          agentAuthority: standing }, deps)
+        agentAuthority: standing,
+      }, deps)
       return { messageId: outcome.id, deliveryState: outcome.deliveryState }
     } catch (error) {
       throw new CommsMailboxReplyError(409, error instanceof ConnectedMailError ? error.code : 'REPLY_UNAVAILABLE',
@@ -212,7 +222,11 @@ const sendCommsMailboxMessage = async (
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
       html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
       inlineImages: signed.inlineImages,
-      commsDispatch: { ...(personal ? { privateEndpointId: endpoint.id, privateOutboxItemId: input.outboxItemId } : {}),
+      commsDispatch: {
+        ...(personal ? {
+          privateEndpointId: endpoint.id,
+          ...(input.outboxItemId ? { privateOutboxItemId: input.outboxItemId } : {}),
+        } : {}),
         conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,

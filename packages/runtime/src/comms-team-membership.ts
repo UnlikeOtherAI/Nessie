@@ -12,6 +12,12 @@ export const commsEndpointAudienceWhere = (userId: string): Prisma.CommsEndpoint
   smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } },
   OR: [
     { AND: [{ audience: { not: null } }, { audience: 'personal' }, { personalOwnerUserId: userId }] },
+    // Personal Outbox sender bindings belong to their owner for sending; replied threads appear in Clients › Inbox.
+    { AND: [
+      { audience: { not: null } },
+      { audience: 'personal' },
+      { externalAccountId: { startsWith: 'outbox-private:' } },
+    ] },
     { AND: [{ audience: { not: null } }, { audience: 'team' }] },
     { audience: null, OR: [{ grantRequired: false }, { grants: { some: { userId } } }] },
   ],

@@ -1,7 +1,7 @@
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import type { EmailMessageRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 
 import { EmailMessageBody } from './EmailMessageBody'
 import type { MailboxThreadSummary } from './MailboxWorkspace'
@@ -22,6 +22,7 @@ export const MailConversation = ({
 }: MailConversationProps) => {
   const { t } = useTranslation('mailConnections')
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
+  const orderedMessages = useMemo(() => [...messages].reverse(), [messages])
   return (
   <section
     aria-label={thread?.subject ? t('mail.conversationNamed', { subject: thread.subject }) : t('mail.conversation')}
@@ -29,9 +30,9 @@ export const MailConversation = ({
     data-testid="mailbox-reading-pane"
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
-      <VirtualTranscript list items={messages} scopeKey={scopeKey} follow={false} gap={16}
+      <VirtualTranscript list items={orderedMessages} scopeKey={scopeKey} follow={false} gap={16}
         itemKey={(message) => message.id} renderItem={(message, index) => (
-        <MailMessage last={index === messages.length - 1} actions={messageActions?.(message)}
+        <MailMessage last={index === orderedMessages.length - 1} actions={messageActions?.(message)}
           key={message.id} message={message}
           onOpenAttachment={openAttachment} token={token} />
       )} />

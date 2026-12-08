@@ -136,9 +136,21 @@ export const requireCommsDispatchClaim = async (
     if (privateId) {
       if (claim.author?.kind !== 'person' || claim.author.userId !== input.ownerUserId) return false
       const source = await privateOutboxSource(tx, endpoint, input.ownerUserId)
-      if (source?.source !== 'mailbox' || source.accountId !== input.connection.id
-        || !await holdsPrivateOutboxClaim(tx, claim.privateOutboxItemId, privateId,
+      if (source?.source !== 'mailbox' || source.accountId !== input.connection.id) return false
+      if (claim.privateOutboxItemId) {
+        if (!await holdsPrivateOutboxClaim(tx, claim.privateOutboxItemId, privateId,
           input.clientRequestId, input.ownerUserId)) return false
+      } else if ((await tx.commsMessage.count({
+        where: {
+          clientRequestId: input.clientRequestId,
+          conversationId: claim.conversationId,
+          streamId: claim.streamId,
+          replyToMessageId: { not: null },
+          conversation: { awaitingFirstReply: false },
+        },
+      })) !== 1) {
+        return false
+      }
     } else if (endpoint.mailboxConnection?.status !== 'active'
       || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false
     if (claim.author?.kind !== 'agent' && !await humanMayDispatchReply(tx, enrolled.id,

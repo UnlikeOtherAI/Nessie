@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Mail Inbox filtering, newest-first order, signature images, and private Outbox replies",
+  "changes": [
+    "Opening a connected mailbox in Channels › Inbox now shows only threads with received messages in Inbox; messages you sent without a reply stay in Sent until someone writes back.",
+    "Opening an email conversation places the latest email on top instead of requiring you to scroll past older messages.",
+    "Your own sent emails and replies display their images automatically, while emails from other senders keep remote images blocked until you choose Load images.",
+    "Replies to Outbox messages sent from a personal mailbox now sync into Clients › Inbox for the team without importing any unrelated personal mail, and the mailbox owner can reply directly in Clients."
+  ]
+}

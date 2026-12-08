@@ -71,8 +71,10 @@ same functions.
   the channel, live, through the Inbox's first-message check
   (`maySendFromCommsEndpoint`). For email, From lists the selected team's eligible channels and the reviewer's active private
   SMTP and Gmail senders. Choosing a private sender keeps the draft in review. Its owner can send or
-  schedule it. Other team members gain no mailbox access. The original draft retains its audience.
-  The private conversation belongs to the owner in the selected team. Source ownership and revision
+  schedule it. Other team members gain no mailbox access to unrelated personal mail. The original draft retains its audience.
+  The outbound stream waits in `Outbox → Sent` (`awaitingFirstReply: true`) until the customer replies.
+  Targeted reply sync (`syncPrivateOutboxEndpointReplies` via worker sweeps, arrival events, and Inbox loads) backfills `outbound:` stream thread IDs and imports replies exclusively for existing `outbox-private:` streams — never scanning or importing unrelated personal threads.
+  Once a customer replies, the conversation clears `awaitingFirstReply` and enters `Clients › Inbox` for the team (and supports CRM/assignment workflows), while direct replies (`canReply`) and attachments dispatch remain strictly restricted to the personal mailbox owner. Source ownership and revision
   are checked again at dispatch. Paired MCP programs can choose the paired person's own private From using the
   Clients scopes. An agent preparing first-contact drafts can use the private address its owner names in
   the current human request, or a mailbox the owner has granted that agent. If the current mailbox
