@@ -31,6 +31,13 @@
       "Når kreditterne slipper op, sættes arbejde, der kræver kreditter, på pause. Brug <strong>Bed om kreditter</strong>, når det tilbydes, for at underrette en faktureringsansvarlig, eller kontakt din teamadministrator. Når kreditterne er tilgængelige, skal du selv prøve handlingen igen."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditbudgetter",
+    "text": [
+      "Kreditbudgetter stopper aldrig betalt arbejde; det gør kun, at kreditterne slipper op. Et kreditmål for én kørsel eller som en agents standard er vejledende: agenten forsøger at holde sig inden for det og gør stadig arbejdet færdigt.",
+      "Ejere, administratorer og faktureringsansvarlige ser hvert budget og forbruget under <strong>Admin</strong> → <strong>Driftsforbrug</strong>. Hvis et ældre budget siger, at det stopper betalt arbejde ved sin grænse, så vælg en anden regel i dets række eller tryk på <strong>Slet</strong>."
+    ]
+  },
   "topUp": {
     "title": "Køb kreditter, eller opsæt automatisk optankning",
     "steps": [

@@ -31,6 +31,13 @@
       "Quando os créditos acabam, o trabalho que precisa deles é pausado. Use <strong>Solicitar créditos</strong>, quando disponível, para avisar um gerente de faturamento, ou entre em contato com o administrador da equipe. Quando os créditos estiverem disponíveis, tente a ação novamente você mesmo."
     ]
   },
+  "creditBudgets": {
+    "title": "Orçamentos de créditos",
+    "text": [
+      "Os orçamentos de créditos nunca param o trabalho pago; só o fim dos créditos o para. Um objetivo de créditos definido para uma execução, ou como predefinição de um agente, é indicativo: o agente tenta ficar dentro dele e termina o trabalho mesmo assim.",
+      "Proprietários, administradores e gestores de faturação veem cada orçamento e o que foi gasto em <strong>Administração</strong> → <strong>Utilização operacional</strong>. Se um orçamento antigo indicar que para o trabalho pago no seu limite, escolha outra regra na respetiva linha ou prima <strong>Eliminar</strong>."
+    ]
+  },
   "topUp": {
     "title": "Compre créditos ou configure a recarga automática",
     "steps": [

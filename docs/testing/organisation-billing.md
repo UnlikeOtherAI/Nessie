@@ -52,8 +52,8 @@ Run `@nessie/admin test:e2e:billing-recovery` and the existing SMS recovery
 journey locally for exact purchase returns, partial-projection failures, saved
 conversation replies, and the member Ask action with zero financial reads.
 Their HTTP/provider boundaries remain synthetic. The responsive recovery checks
-cover customer billing; operator budget admission retains its separate
-`test:e2e:billing-budget-admission` gate.
+cover customer billing; credit budgets, which never stop paid work, have their
+separate `test:e2e:credit-budgets` gate.
 
 `@nessie/admin test:e2e:site-agent-recovery --billing-only` exercises the actual
 protected embedded chat at desktop/phone widths with controlled HTTP, including

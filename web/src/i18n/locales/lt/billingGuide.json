@@ -31,6 +31,13 @@
       "Kai kreditai baigiasi, kreditų reikalaujantis darbas pristabdomas. Jei siūloma, naudokite <strong>Prašyti kreditų</strong>, kad praneštumėte atsiskaitymų tvarkytojui, arba susisiekite su komandos administratoriumi. Kai kreditų bus, veiksmą pakartokite patys."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditų biudžetai",
+    "text": [
+      "Kreditų biudžetai niekada nesustabdo mokamo darbo; jį sustabdo tik pasibaigę kreditai. Vienam paleidimui arba kaip agento numatytasis nustatytas kreditų tikslas yra rekomendacija: agentas stengiasi jo neviršyti ir vis tiek užbaigia darbą.",
+      "Savininkai, administratoriai ir atsiskaitymų tvarkytojai mato kiekvieną biudžetą ir jo išlaidas skiltyje <strong>Administravimas</strong> → <strong>Veiklos naudojimas</strong>. Jei senesnis biudžetas nurodo, kad sustabdo mokamą darbą ties savo riba, jo eilutėje pasirinkite kitą taisyklę arba paspauskite <strong>Ištrinti</strong>."
+    ]
+  },
   "topUp": {
     "title": "Pirkite kreditų arba nustatykite automatinį papildymą",
     "steps": [

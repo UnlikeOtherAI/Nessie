@@ -614,7 +614,8 @@ change for an agent the person may edit, and gives agents sub-agents.
   route calls:
   - `nessie_agent_update` also takes the About tab's reasoning effort, working
     context, call voice, to-dos switch (an organisation owner's or admin's) and
-    default run credit cap. `nessie_agent_get` returns them with the fixed
+    default run credit cap, which is advice to each run and never stops paid
+    work. `nessie_agent_get` returns them with the fixed
     delegation mode and surface policy, the conversations the agent is in, and
     `coreDocuments`: the `AGENTS.md` and `personality.md` page ids.
   - **Instruction files go through the docs tools.** `nessie_doc_get` marks

@@ -58,7 +58,7 @@
       "Zaznacz przy łączeniu <strong>Tworzenie i zmiana agentów</strong>, a aplikacja może zmienić każdego agenta, którego możesz edytować, tak jak robi to strona agenta w Nessie. Poproś zwykłymi słowami, na przykład „daj Copywriterowi naszą umiejętność sprzedażową i codziennie w dni robocze o 9:00 go budź”."
     ],
     "items": [
-      "<strong>Ustawienia:</strong> nazwa, rola, instrukcje, osobowość, poziom modelu i myślenia, wysiłek, kontekst pracy, głos, którym mówi podczas rozmowy, zadania to-do oraz domyślny limit kredytów na każde uruchomienie.",
+      "<strong>Ustawienia:</strong> nazwa, rola, instrukcje, osobowość, poziom modelu i myślenia, wysiłek, kontekst pracy, głos, którym mówi podczas rozmowy, zadania to-do oraz domyślny cel kredytów na każde uruchomienie (zalecenie, które nigdy nie zatrzymuje pracy).",
       "<strong>AGENTS.md i personality.md:</strong> aplikacja czyta te pliki i zapisuje je swoimi narzędziami do dokumentów. Zachowują swoje nazwy, a zapisać je może tylko ktoś, kto może edytować agenta.",
       "<strong>Umiejętności, podagenci, wspomnienia, pokoje zespołu i wyzwalacze:</strong> z jakich umiejętności korzysta, komu przekazuje pracę, czy zachowuje wspomnienia, w jakich pokojach zespołu jest i co go budzi.",
       "<strong>Narzędzia, przeglądarka w chmurze i komputery:</strong> czego agent może używać, jak pokazuje to jego <strong>Dostęp</strong> oraz na których komputerach może pracować."

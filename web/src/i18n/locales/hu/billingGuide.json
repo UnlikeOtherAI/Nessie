@@ -31,6 +31,13 @@
       "Ha elfogynak a jóváírások, a jóváírást igénylő munka szünetel. Ahol felajánlja a rendszer, használd a <strong>Jóváírás kérése</strong> lehetőséget a számlázási kezelő értesítéséhez, vagy keresd meg a csapat adminisztrátorát. Amint újra van jóváírás, próbáld meg magad újra a műveletet."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditkeretek",
+    "text": [
+      "A kreditkeretek soha nem állítják le a fizetős munkát; csak a kreditek elfogyása állítja le. Egy futásra vagy egy ügynök alapértelmezéseként megadott kreditcél javaslat: az ügynök igyekszik belül maradni rajta, és a munkát akkor is befejezi.",
+      "A tulajdonosok, az adminisztrátorok és a számlázásért felelősök minden keretet és annak felhasználását a <strong>Admin</strong> → <strong>Üzemi használat</strong> alatt látják. Ha egy régebbi keret azt írja, hogy a határánál leállítja a fizetős munkát, válasszon másik szabályt a sorában, vagy nyomja meg a <strong>Törlés</strong> gombot."
+    ]
+  },
   "topUp": {
     "title": "Jóváírások vásárlása vagy automatikus feltöltés beállítása",
     "steps": [

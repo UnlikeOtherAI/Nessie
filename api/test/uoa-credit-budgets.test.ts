@@ -37,7 +37,7 @@ test('credit budgets use the selected signed subject and preserve UOA credit val
     aud: 'https://1.1.1.1/billing/v1/credit-budgets' }])
 })
 
-test('credit budget writes cannot choose another product, organisation, team, or human exemption', async () => {
+test('credit budget writes cannot choose another product, organisation or team, and never stop work', async () => {
   const requests: Array<Record<string, unknown>> = []
   const deps = { env, fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
     if (init?.method === 'PUT') {
@@ -47,21 +47,21 @@ test('credit budget writes cannot choose another product, organisation, team, or
     return new Response(JSON.stringify(list))
   }) as typeof fetch }
   await putUoaCreditBudget(prisma() as never, actorContext as never, {
-    scope_type: 'team', period: 'monthly', mode: 'enforce', limit_credits: '1000.25',
+    scope_type: 'team', period: 'monthly', mode: 'unlimited', limit_credits: null,
     warn_threshold_percent: 80, degrade_model: null, degrade_provider: null,
   }, managerCapability as never, deps)
   assert.deepEqual(requests[0], {
     product: 'nessie', organization_id: 'uoa-org', team_id: 'uoa-team',
-    scope_type: 'team', scope_id: 'uoa-team', period: 'monthly', mode: 'enforce',
-    limit_credits: '1000.25', warn_threshold_percent: 80,
-    degrade_model: null, degrade_provider: null, block_humans_when_over: true,
+    scope_type: 'team', scope_id: 'uoa-team', period: 'monthly', mode: 'unlimited',
+    limit_credits: null, warn_threshold_percent: 80,
+    degrade_model: null, degrade_provider: null, block_humans_when_over: false,
   })
   await assert.rejects(listUoaCreditBudgets(prisma() as never, actorContext as never, {
     env, fetchImpl: (async () => new Response(JSON.stringify({ ...list, team_id: 'another-team' }))) as typeof fetch,
   }), { code: 'UOA_BILLING_RESPONSE_INVALID' })
 })
 
-test('a manager registers the immutable selected-team project before a finite cap', async () => {
+test('a manager registers the immutable selected-team project before replacing its budget', async () => {
   const projectId = '00000000-0000-4000-8000-000000000005'
   const createdAt = new Date('2026-10-04T18:00:00.123Z')
   const calls: Array<{ path: string; method: string; body: Record<string, unknown>;
@@ -88,8 +88,8 @@ test('a manager registers the immutable selected-team project before a finite ca
     return new Response(JSON.stringify(list))
   }) as typeof fetch }
   await putUoaCreditBudget(fakePrisma as never, actorContext as never, {
-    scope_type: 'project', scope_id: projectId, period: 'monthly', mode: 'enforce',
-    limit_credits: '500', warn_threshold_percent: 80,
+    scope_type: 'project', scope_id: projectId, period: 'monthly', mode: 'off',
+    limit_credits: null, warn_threshold_percent: 80,
     degrade_model: null, degrade_provider: null,
   }, managerCapability as never, deps)
   assert.deepEqual(calls.map(({ method, path }) => `${method} ${path}`), [
@@ -136,8 +136,8 @@ for (const projectId of ['project', null]) test(
     return new Response(JSON.stringify(list))
   }) as typeof fetch }
   await putUoaCreditBudget(fakePrisma as never, actorContext as never, {
-    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
-    limit_credits: '12.5', warn_threshold_percent: 80,
+    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'off',
+    limit_credits: null, warn_threshold_percent: 80,
     degrade_model: null, degrade_provider: null,
   }, managerCapability as never, deps)
   assert.deepEqual(calls.map(({ method, path }) => `${method} ${path}`), [
@@ -156,47 +156,7 @@ for (const projectId of ['project', null]) test(
   assert.equal(calls[2]?.body.scope_id, physicalId)
 })
 
-test('a member caps their physical continuation without registering another owner’s root', async () => {
-  const rootId = '00000000-0000-4000-8000-000000000010'
-  const physicalId = '00000000-0000-4000-8000-000000000011'
-  const admittedAt = new Date('2026-10-04T19:00:00.123Z')
-  const base = { organizationId: actorContext.tenant.organizationId,
-    teamId: actorContext.tenant.teamId, projectId: 'project',
-    uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team' }
-  const rows = new Map([
-    [rootId, { ...base, runId: rootId, budgetRunId: rootId,
-      ownerSubject: 'another-owner', admittedAt }],
-    [physicalId, { ...base, runId: physicalId, budgetRunId: rootId,
-      ownerSubject: 'uoa-user', admittedAt }],
-  ])
-  const writes: Array<{ method: string; scopeId?: string }> = []
-  const fakePrisma = { ...prisma(), runBillingOrigin: {
-    findUnique: async ({ where }: { where: { runId: string } }) => rows.get(where.runId),
-  } }
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(input.toString()).pathname
-    const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {}
-    writes.push({ method: init?.method ?? '', scopeId: body.scope_id as string | undefined })
-    if (path.endsWith('/scopes')) return new Response(JSON.stringify({
-      status: 'registered', scope_type: 'run', scope_id: body.scope_id,
-      created_at: body.created_at,
-    }), { status: 201 })
-    if (init?.method === 'PUT') return new Response(JSON.stringify(list.budgets[0]))
-    return new Response(JSON.stringify(list))
-  }) as typeof fetch }
-  await putUoaCreditBudget(fakePrisma as never, actorContext as never, {
-    scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
-    limit_credits: '8', warn_threshold_percent: 80,
-    degrade_model: null, degrade_provider: null,
-  }, { ...managerCapability, canManageBilling: false } as never, deps)
-  assert.deepEqual(writes, [
-    { method: 'POST', scopeId: physicalId },
-    { method: 'PUT', scopeId: physicalId },
-    { method: 'GET', scopeId: undefined },
-  ])
-})
-
-test('a missing or projectful root blocks a project-free run cap before any UOA policy write', async () => {
+test('a missing or projectful root blocks a project-free run budget before any UOA policy write', async () => {
   const physicalId = '00000000-0000-4000-8000-000000000011'
   const rootId = '00000000-0000-4000-8000-000000000010'
   const origin = { organizationId: actorContext.tenant.organizationId,
@@ -210,8 +170,8 @@ test('a missing or projectful root blocks a project-free run cap before any UOA 
     } }
     let sent = false
     await assert.rejects(putUoaCreditBudget(fakePrisma as never, actorContext as never, {
-      scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'enforce',
-      limit_credits: '12.5', warn_threshold_percent: 80,
+      scope_type: 'run', scope_id: physicalId, period: 'per_run', mode: 'off',
+      limit_credits: null, warn_threshold_percent: 80,
       degrade_model: null, degrade_provider: null,
     }, managerCapability as never, { env, fetchImpl: (async () => {
       sent = true
@@ -221,44 +181,18 @@ test('a missing or projectful root blocks a project-free run cap before any UOA 
   }
 })
 
-test('a member may enforce only their captured own run, never another owner or ancestor policy', async () => {
+test('only a billing manager writes a credit budget, and never a stopping rule', async () => {
   const ownId = '00000000-0000-4000-8000-000000000071'
-  const otherId = '00000000-0000-4000-8000-000000000072'
-  const writes: string[] = []
-  const fakePrisma = { ...prisma(), runBillingOrigin: {
-    findUnique: async ({ where }: { where: { runId: string } }) => ({
-      organizationId: actorContext.tenant.organizationId,
-      teamId: actorContext.tenant.teamId, projectId: 'project',
-      uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team',
-      ownerSubject: where.runId === ownId ? 'uoa-user' : 'other-owner',
-      runId: where.runId, budgetRunId: where.runId,
-      admittedAt: new Date('2026-10-04T19:00:00.123Z'),
-    }),
-  } }
-  const memberCapability = { ...managerCapability, canManageBilling: false }
-  const deps = { env, fetchImpl: (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(input.toString()).pathname
-    writes.push(`${init?.method} ${path}`)
-    if (path.endsWith('/scopes')) {
-      const body = JSON.parse(String(init?.body)) as { scope_id: string; created_at: string }
-      return new Response(JSON.stringify({ status: 'registered', scope_type: 'run',
-        scope_id: body.scope_id, created_at: body.created_at }), { status: 201 })
-    }
-    if (init?.method === 'PUT') return new Response(JSON.stringify(list.budgets[0]))
-    return new Response(JSON.stringify(list))
+  let sent = false
+  const deps = { env, fetchImpl: (async () => {
+    sent = true
+    throw new Error('unexpected request')
   }) as typeof fetch }
   const own = { scope_type: 'run' as const, scope_id: ownId,
-    period: 'per_run' as const, mode: 'enforce' as const, limit_credits: '8',
+    period: 'per_run' as const, mode: 'off' as const, limit_credits: null,
     warn_threshold_percent: 80, degrade_model: null, degrade_provider: null }
-  await putUoaCreditBudget(fakePrisma as never, actorContext as never,
-    own, memberCapability as never, deps)
-  assert.deepEqual(writes.map((entry) => entry.split(' ')[0]), ['POST', 'PUT', 'GET'])
-  writes.length = 0
-  await assert.rejects(putUoaCreditBudget(fakePrisma as never,
-    actorContext as never, { ...own, scope_id: otherId },
-    memberCapability as never, deps), { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
-  await assert.rejects(putUoaCreditBudget(fakePrisma as never,
-    actorContext as never, { ...own, mode: 'warn' },
-    memberCapability as never, deps), { code: 'UOA_BILLING_FORBIDDEN' })
-  assert.equal(writes.length, 0)
+  // A member, even the run's own owner, no longer sets a stopping cap here.
+  await assert.rejects(putUoaCreditBudget(prisma() as never, actorContext as never, own,
+    { ...managerCapability, canManageBilling: false } as never, deps), { code: 'UOA_BILLING_FORBIDDEN' })
+  assert.equal(sent, false)
 })

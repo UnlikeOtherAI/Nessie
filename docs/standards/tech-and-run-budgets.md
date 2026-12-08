@@ -16,7 +16,7 @@ inference factory before eager usage persistence. The first ledger row is
 immutable under the invocation's idempotency key; terminal writes cannot add
 labels afterward.
 
-UOA credit caps use the product's immutable admission metadata. The
+UOA billing attribution uses the product's immutable admission metadata. The
 `run.execute` queue insert captures `Run.createdAt`, the original UOA subject,
 and the selected team plus its optional native project in `RunBillingOrigin`, in the admission
 transaction. The shared `ai.invoke` signer reads that row and the captured
@@ -38,40 +38,39 @@ project. The original actor object, opaque human authority receipt, organisation
 team and subject remain intact. Later original-authority refreshes retain that
 current project routing instead of copying the captured session project back.
 The stored queue payload and billing origin are never rewritten.
-Verify admission, signed root proof and cap registration with `test:run-billing-origin`
-on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` through Turbo, with
+Verify admission, signed root proof and advisory cap admission with `test:run-billing-origin`
+on `@nessie/api`, `@nessie/runtime`, `@nessie/db` and `@nessie/worker` through Turbo, with
 `DATABASE_URL` exported for the dedicated migrated test database.
-Historical or system work without a captured owner has no invented run origin;
-UOA must hold an enforced run cap until the evidence is complete. These are
-stable UOA references and product run metadata, not a second identity store.
-When a billing manager or the immutable physical owner writes a run cap, the
-billing relay verifies the selected team's captured physical and original root
-origins, registers the physical birth/owner tuple and the root tuple when its
-owner matches, then writes the policy against the physical run. Another
-owner's original root and its existing ceiling remain unchanged. Missing root
-proof prevents the policy write. Paid dispatch independently registers the
-same provable tuples under the original run owner before issuing Ledger
-headers. A cap selected at launch
-uses a `budget_held` execution row and an atomic preparation job. The worker
-registers the immutable physical scope and any same-owner root, then requires UOA policy
-readback before changing the execution row to pending. The held row has no
-scheduling deadline or time-based release. Its original owner, or a current
-billing manager for that team, can inspect and reauthorise failed preparation
-without changing the original run owner or cap.
+Historical or system work without a captured owner has no invented run origin.
+These are stable UOA references and product run metadata, not a second identity store.
+Paid dispatch registers the provable physical and same-owner root tuples under
+the original run owner before issuing Ledger headers. That is the scope
+evidence UOA's own budgets read; it sets no cap.
 
-An agent may set `defaultRunCreditCap`, an exact decimal credit ceiling for
-each newly admitted run. Every `run.execute` producer goes through the same
-queue insertion: admission reads the stored default, chooses the smaller of it
-and an explicit launch cap in integer microcredits, and freezes that choice in
-the held execution job and its preparation job. A later edit cannot relax an
-already admitted run. Manual, scheduled, delegated and other background runs
-all use this path; absent a provable original human authorizer, a finite cap
-remains held rather than being installed under a service or ambient actor.
+**Credit caps are advice.** Decided by the owner on 8 December 2026: a credit
+cap a person sets never holds, refuses, stops or delays paid work. An agent may
+set `defaultRunCreditCap`, a decimal credit figure for each newly admitted run,
+and a message (`creditBudgetIntent`) or a computer-run launch may carry its own.
+Every `run.execute` producer goes through the same queue insertion: admission
+reads the stored default, chooses the smaller of it and an explicit launch cap
+in integer microcredits, freezes that figure into the job and enqueues the run
+as `pending` like any other. The run hears the figure once, beside its other
+run facts (`creditCapAdvice` in `worker/src/run/execute/credit-cap-advice.ts`):
+choose economical steps, finish the work, and say so when doing it well needs
+clearly more. Nessie registers no UOA policy for it, so setting one needs no
+billing authority. Runs admitted before this as `budget_held` are released to
+`pending` by their own pending `run.credit-budget.prepare` job, without
+contacting UOA. Nessie cannot yet alert when a run reaches its cap: customer
+credits are rated by UnlikeOtherAI, Nessie never converts tokens or estimates
+into credits, and UOA refuses a non-stopping `warn` policy and reports no
+crossing ([customer billing](customer-billing.md), "Credit budgets never stop work").
+Refusing paid work when the organisation has no paid credits left is funding
+admission, not a cap, and is unchanged ([payment admission](payment-admission.md)).
 Nessie forms do not offer per-run or agent-default credit cap inputs: chat
 composers, new conversations, computer-run launchers and agent settings omit
 them. New form submissions send no credit budget intent and agent edits leave
-any stored default untouched. API/tool credit settings and UOA enforcement
-remain available; an older unresolved message keeps its original frozen intent
+any stored default untouched. API and tool credit settings remain available as
+advice; an older unresolved message keeps its original frozen intent
 when retried. The worker's historical `Agent.runLimits` JSON supplies advisory effort targets;
 it never blocks chat or tools and is never converted to customer credits.
 Outcome-job approval cards and customer detail APIs expose team, action and
@@ -471,7 +470,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   the unused `budget_reservations` table is neither read nor written.
   Storage admission is separate: `withStorageAdmission` checks physical byte
   quotas atomically with storage usage writes, including upload and preview
-  backfill. UOA remains the authority for purchased credits and its explicit policies.
+  backfill. UOA remains the authority for purchased credits; no credit budget stops paid work.
 - **Which target a run is observed against** (local ops only, never UOA
   credits). A run's budget is its project's, then its team's, then its
   organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
@@ -479,8 +478,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   through to the one above; Unlimited stops the walk. These are private technical
   controls with no screen: `/api/ledger/budget*` and `GET /api/ledger/usage`
   require a verified instance super-admin, including direct API access. Customer
-  Usage and limits (`/admin/usage`) instead edits UOA credit budgets; local
-  stored-byte quotas have a separate control. The private telemetry breakdowns are in
+  Usage and limits (`/admin/usage`) instead shows UOA credit budgets, which never
+  stop work; local stored-byte quotas have a separate control. The private telemetry breakdowns are in
   Advanced › Telemetry and private model estimates in Advanced › Model pricing.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
   UOA credits). Before a run the organisation is paying for, `observeRunBudget`

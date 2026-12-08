@@ -172,7 +172,7 @@ test('parameter facts render from the contracts that validate them', () => {
   for (const option of AgentEffortSchema.options) {
     assert.ok(rendered.includes(option), `effort ${option} is stated`)
   }
-  assert.match(rendered, /defaultRunCreditCap — optional exact credit budget for every new run/)
+  assert.match(rendered, /defaultRunCreditCap — optional credits each new run is asked to stay within. .*never stops paid work/)
   assert.doesNotMatch(rendered, /maxTokens|maxCostCents/)
 })
 

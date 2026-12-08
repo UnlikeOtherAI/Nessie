@@ -31,6 +31,13 @@
       "Când creditele se epuizează, munca care necesită credite se întrerupe. Utilizați <strong>Solicitați credite</strong> acolo unde vi se oferă pentru a notifica un manager de facturare sau contactați administratorul echipei. Odată ce creditele sunt disponibile, reîncercați singur acțiunea."
     ]
   },
+  "creditBudgets": {
+    "title": "Bugete de credite",
+    "text": [
+      "Bugetele de credite nu opresc niciodată munca plătită; o oprește doar epuizarea creditelor. O țintă de credite setată pentru o rulare sau ca implicit al unui agent este o recomandare: agentul încearcă să se încadreze în ea și totuși termină munca.",
+      "Proprietarii, administratorii și responsabilii de facturare văd fiecare buget și cât s-a cheltuit în <strong>Admin</strong> → <strong>Utilizare operațională</strong>. Dacă un buget mai vechi spune că oprește munca plătită la limita sa, alegeți altă regulă pe rândul lui sau apăsați <strong>Șterge</strong>."
+    ]
+  },
   "topUp": {
     "title": "Cumpărați credite sau configurați reîncărcarea automată",
     "steps": [
