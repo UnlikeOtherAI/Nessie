@@ -5,8 +5,6 @@ import {
   providerFailureDetails,
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
-import { GoalBudgetError } from '@nessie/team-admin'
-import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
@@ -27,8 +25,6 @@ export type FailoverReason =
   | 'credentials_scope'
   | 'rate_limit'
   | 'credits_exhausted'
-  | 'root_allowance_exhausted'
-  | 'root_usage_unknown'
   | 'requester_identity'
   | 'identity_authority_unavailable'
   | 'billing'
@@ -65,12 +61,9 @@ export type RecoveryStrategy =
 
 export const failureNoticeKeyForReason = (
   reason: FailoverReason,
-  context?: {
-    rootInputAllowanceDenied?: boolean; localInferenceNotice?: AgentFailureNoticeKey;
-  },
+  context?: { localInferenceNotice?: AgentFailureNoticeKey },
 ): AgentFailureNoticeKey => {
   if (reason === 'local_inference') return context?.localInferenceNotice ?? 'local_inference'
-  if (reason === 'root_allowance_exhausted' && context?.rootInputAllowanceDenied) return 'root_input_allowance'
   return reason
 }
 
@@ -82,7 +75,6 @@ const isContextOverflowMessage = (message: string): boolean =>
 
 export const classifyError = (error: unknown): FailoverReason => {
   if (error instanceof RunSkillAdmissionError) return error.notice
-  if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
   if (error instanceof WorkIdleError) return 'work_idle'
   if (error instanceof ContextEvidenceCapacityError) return 'context_evidence_capacity'
   // A local host's failure is never a provider's: a server that may just have
@@ -90,7 +82,6 @@ export const classifyError = (error: unknown): FailoverReason => {
   // the notice that names what to check on that computer.
   if (error instanceof LocalInferenceDispatchError) return error.retryable ? 'transient' : 'local_inference'
   if (error instanceof RunAuthorityUnavailableError) return 'identity_authority_unavailable'
-  if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
@@ -259,9 +250,6 @@ export const resolveRecovery = (
   // terminal on this call and must reach normal run failure handling instead
   // of becoming an assistant-shaped synthetic completion.
   if (reason === 'credits_exhausted') {
-    return { action: 'fail_run' }
-  }
-  if (reason === 'root_allowance_exhausted' || reason === 'root_usage_unknown') {
     return { action: 'fail_run' }
   }
   // Only the person can fix a changed sign-in; retrying repeats the refusal,

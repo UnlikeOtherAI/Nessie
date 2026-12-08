@@ -8,7 +8,9 @@ export const AgentRunNoticeSchema = z.discriminatedUnion('key', [
     'iteration_limit', 'tool_call_limit', 'time_limit', 'token_limit', 'cost_limit',
     'org_budget_blocked', 'repeated_tool_calls', 'root_allowance',
   ]), iterations: z.number(), toolCalls: z.number(), seconds: z.number(), tokens: z.number(),
-  rootInputAllowanceDenied: z.boolean(), continuation: z.enum(['auto', 'reply', 'none']), part: z.number().optional() }),
+  // `root_allowance` and this flag are only read from messages posted before run budgets became advisory.
+  rootInputAllowanceDenied: z.boolean().optional(), continuation: z.enum(['auto', 'reply', 'none']),
+  part: z.number().optional() }),
   z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean() }),
   z.object({ ...envelope, key: z.literal('cancelled') }),
   z.object({ ...envelope, key: z.literal('approval_tool'), toolName: z.string() }),

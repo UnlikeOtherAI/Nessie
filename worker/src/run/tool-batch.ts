@@ -7,7 +7,6 @@ import { runInterruptionOf } from './execute/run-control.js'
 import { guardToolCall, INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { WorkIdleError } from './work-idle.js'
-import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import type { ToolImageRef } from './tool-images.js'
 import {
   countToolCall, noteWatchProgress, releaseToolCall, strongerNudge, type WatchReport,
@@ -22,8 +21,6 @@ export type ToolApprovalSuspension = {
 
 export type ExecutedToolResult = {
   knowledgeDiscovery?: import('./discovery-continuation.js').KnowledgeDiscovery
-  /** Technical root cap denied this effect before dispatch. Stop after closing the whole batch. */
-  rootAllowanceExhausted?: true
   workerEvidence?: WorkerEvidenceReceipt
   /** Available originals are transient until the canonical context evidence wrapper commits and strips them. */
   originalOutputs?: string[]
@@ -184,7 +181,6 @@ export const executeToolBatch = async (input: {
   loopNudge: string | null
   pendingApproval: ToolApprovalSuspension | null
   pendingInput: AgentCardSuspension | null
-  rootAllowanceExhausted?: boolean
   results: ExecutedToolResult[]
   toolMs: number
 }> => {
@@ -326,11 +322,10 @@ export const executeToolBatch = async (input: {
       const interruption = runInterruptionOf(input.runSignal, error)
       const idle = !interruption && error instanceof WorkIdleError
       const fatal = !interruption && isFatalToolExecutionError(error)
-      const rootAllowanceExhausted = !interruption && isRootAllowanceExhausted(error)
       const output = interruption ? INTERRUPTED_CALL_OUTPUT[interruption.kind]
         : fatal ? 'Tool execution could not be confirmed; retrying safely.'
           : error instanceof Error ? error.message : 'Tool execution failed'
-      if (!interruption && !rootAllowanceExhausted) input.circuitBreaker.recordError(breakerKey)
+      if (!interruption) input.circuitBreaker.recordError(breakerKey)
       const durationMs = Date.now() - startedAt.getTime()
       toolMs += durationMs
       try {
@@ -358,7 +353,6 @@ export const executeToolBatch = async (input: {
       return {
         inputSummary: summarizeToolInput(toolCall.arguments),
         output,
-        ...(rootAllowanceExhausted ? { rootAllowanceExhausted: true as const } : {}),
         success: false,
         toolCallId: toolCall.toolCallId,
         toolName: toolCall.toolName,
@@ -425,7 +419,6 @@ export const executeToolBatch = async (input: {
     loopNudge,
     pendingApproval: pending,
     pendingInput,
-    rootAllowanceExhausted: results.some((result) => result.rootAllowanceExhausted === true),
     results,
     toolMs,
   }

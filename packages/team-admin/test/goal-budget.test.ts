@@ -5,7 +5,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { type GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
-  reserveGoalToolCall, settleRootInference, type GoalBudgetState, type RootInferenceDenial } from '../src/goal-budget.js'
+  reserveGoalToolCall, settleRootInference, type GoalBudgetState } from '../src/goal-budget.js'
 import { admitGoalResume } from '../src/goal-resume.js'
 
 const fixture = () => {
@@ -16,17 +16,18 @@ const fixture = () => {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
     } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [],
       evidence: [], budgetRootRunId: rootId }
-  const root = { inferenceAllowanceDenial: null as RootInferenceDenial | null, id: rootId,
+  const root = { id: rootId,
     goalBudgetRootRunId: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
     goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000,
       maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
-  // No receipt is ever abandoned here: every unknown is one a live execution observed.
+  // Every unknown here is one a live execution observed itself.
   const tx = { $executeRaw: async () => 1, $queryRaw: async () => [],
     run: { findUniqueOrThrow: async () => structuredClone(root),
-      update: async ({ data }: { data: { goalBudgetState?: GoalBudgetState;
-        inferenceAllowanceDenial?: RootInferenceDenial } }) => { Object.assign(root, structuredClone(data)) } },
+      update: async ({ data }: { data: { goalBudgetState?: GoalBudgetState } }) => {
+        Object.assign(root, structuredClone(data))
+      } },
     outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
       update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => {
         owner.goalMetadata = structuredClone(data.goalMetadata)
@@ -54,26 +55,30 @@ test('concurrent callers exceed advisory root targets while retaining every rese
 })
 
 
-test('missing authoritative usage retains liability and blocks new inference', async () => {
+test('missing authoritative usage retains its full liability and the next calls are admitted', async () => {
   const f = fixture(), invocationId = randomUUID()
   await f.reserve(invocationId)
   await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed' })
   assert.equal(f.root.goalBudgetState.reservations[0]!.state, 'unknown')
   assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 60)
-  await assert.rejects(f.reserve(), { code: 'GOAL_USAGE_UNKNOWN' })
+  await f.reserve()
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId: f.rootId, toolCallId: randomUUID() })
+  assert.equal(f.root.goalBudgetState.reservations.length, 3)
+  assert.equal(f.root.goalBudgetState.reservations[0]!.tokens, 60, 'the unknown liability is never released')
+  assert.equal(f.owner.goalMetadata.suspension, null)
 })
 
-test('Goal helper return reports actual unknown root usage with the existing typed failure', async () => {
+test('Goal helper return admits past unknown root usage; only the owner state refuses', async () => {
   const f = fixture(), invocationId = randomUUID()
   await f.reserve(invocationId)
   await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'unknown' })
   const binding = { goalOwnerKind: 'outcome_job', goalOwnerId: f.owner.id,
     goalRevision: 1, goalBudgetRootRunId: f.rootId }
-  await assert.rejects(admitGoalResume(f.tx as unknown as Prisma.TransactionClient, binding),
-    { code: 'GOAL_USAGE_UNKNOWN' })
+  assert.equal((await admitGoalResume(f.tx as unknown as Prisma.TransactionClient, binding)).goalBudgetRootRunId,
+    f.rootId)
   f.owner.goalMetadata.suspension = { reason: 'user_pause', detail: 'Paused by owner' }
   await assert.rejects(admitGoalResume(f.tx as unknown as Prisma.TransactionClient, binding),
-    { code: 'GOAL_NOT_ACTIVE' }, 'a user pause is not relabelled as unknown usage')
+    { code: 'GOAL_NOT_ACTIVE' }, 'a user pause still refuses')
 })
 test('observed overage retains larger liability; cancellation releases only confirmed unused work', async () => {
   const f = fixture(), invocationId = randomUUID()
@@ -170,7 +175,7 @@ test('children and the parent can both finish beyond a captured target', async (
 })
 
 
-test('three siblings do not wait on numerical targets but unknown effects still require reconciliation', async () => {
+test('three siblings do not wait on numerical targets and an unknown sibling stops none of them', async () => {
   const f = fixture()
   const ids = ['first', 'second', 'third']
   await Promise.all(ids.map(invocationId => reserveRootInference(f.prisma, {
@@ -178,7 +183,8 @@ test('three siblings do not wait on numerical targets but unknown effects still 
   })))
   assert.equal(f.root.goalBudgetState.reservations.length, 3)
   await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: 'third', status: 'unknown' })
-  await assert.rejects(f.reserve(), { code: 'GOAL_USAGE_UNKNOWN' })
+  await f.reserve()
+  assert.equal(f.root.goalBudgetState.reservations.find(r => r.invocationId === 'third')?.tokens, 70)
 })
 
 
@@ -270,7 +276,6 @@ test('a captured 500k target admits the next input and preserves all prior usage
     invocationId: 'next-input', inputTokens: 138105, maxOutputTokens: 8192 })
   assert.equal(admitted.maxOutputTokens, 8192)
   assert.equal(admitted.maxActiveMs, undefined)
-  assert.equal(f.root.inferenceAllowanceDenial, null)
   assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 361895)
   assert.equal(f.owner.goalMetadata.suspension, null)
 })
@@ -300,7 +305,7 @@ test('uncapped root admits the former 500k refusal and preserves usage through J
   await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(), inputTokens: 150000 })
 })
 
-test('uncapped roots still retain unknown usage and enforce explicit per-invocation envelopes', async () => {
+test('uncapped roots retain an overrun envelope as unknown liability and keep admitting', async () => {
   const f = fixture()
   f.root.goalBudgetState = initialGoalBudget()
   const invocationId = randomUUID()
@@ -309,8 +314,10 @@ test('uncapped roots still retain unknown usage and enforce explicit per-invocat
   await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
     inputTokens: 10, outputTokens: 21, activeMs: 1000 })
   assert.equal(f.root.goalBudgetState.reservations.at(-1)?.state, 'unknown')
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
-    invocationId: randomUUID(), inputTokens: 1 }), { code: 'GOAL_USAGE_UNKNOWN' })
+  assert.equal(f.root.goalBudgetState.reservations.at(-1)?.tokens, 31)
+  const next = await reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: randomUUID(), inputTokens: 1 })
+  assert.equal(next.maxOutputTokens, undefined)
 })
 
 test('partial root targets do not introduce output or execution deadlines', async () => {

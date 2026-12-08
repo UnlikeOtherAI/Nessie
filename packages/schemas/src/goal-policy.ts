@@ -16,8 +16,9 @@ export const goalView = (owner: GoalOwner, status: string, goal: GoalMetadata): 
   return { owner, revision: revision.revision, objective: revision.spec.objective,
     criteria: revision.spec.criteria, state, blocker: goal.suspension?.detail ??
       (status === 'parked' ? 'Waiting for board review' : status === 'waiting_machine' ? 'Waiting for a machine' : null),
-    canPause: !terminal && state !== 'paused', canResume: !terminal && ['paused', 'blocked'].includes(state)
-      && status !== 'failed', canStop: !terminal }
+    // A budget suspension recorded before targets became advisory is resumed like a pause.
+    canPause: !terminal && state !== 'paused', canResume: !terminal
+      && ['paused', 'blocked', 'budget_limited'].includes(state) && status !== 'failed', canStop: !terminal }
 }
 export const completionProblems = (goal: GoalMetadata, unresolvedDependencies: number): string[] => {
   const problems = goal.revisions.at(-1)!.spec.criteria.filter((c) => c.required

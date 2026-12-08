@@ -168,9 +168,12 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       tokens: 10, calls: 1, toolCalls: 0, activeMs: 100 })
     await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: unknownBudget } })
     const paused = await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'pause' })
-    assert.equal(paused.canResume, false)
-    await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 3, action: 'resume' }),
-      { code: 'GOAL_NOT_RESUMABLE' })
+    assert.equal(paused.canResume, true, 'unknown usage never holds a paused goal')
+    assert.notEqual((await updateGoal(prisma, context, goal.owner, { revision: 3, action: 'resume' })).state,
+      'paused', 'Resume goes ahead; the unknown stays as liability')
+    const kept = (await prisma.run.findUniqueOrThrow({ where: { id: root.id } }))
+      .goalBudgetState as unknown as typeof unknownBudget
+    assert.deepEqual(kept.reservations.map(row => [row.state, row.tokens]), [['unknown', 10]])
     await prisma.message.update({ where: { id: message.id }, data: { deletedAt: new Date() } })
     await assert.rejects(loadGoalAssignment(prisma, context, goal.owner, 3), { code: 'GOAL_SOURCE_REVOKED' })
     const safe = await getGoal(prisma, context, goal.owner)

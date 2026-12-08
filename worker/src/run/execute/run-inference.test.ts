@@ -218,7 +218,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   rejectProvider = true
   const requestsBeforeFailure = requestModels.length
   const { callInferenceWithRetry } = await import('../inference-retry.js')
-  let primary: Error & { invocation?: InvocationRecord; rootInferenceUsageUnknown?: boolean } | undefined
+  let primary: Error & { invocation?: InvocationRecord } | undefined
   await assert.rejects(callInferenceWithRetry(messages, msgs => inference.runMain(msgs, []),
     { remaining: 6, total: 6 }, 1000), error => {
     assert(error instanceof Error)
@@ -227,8 +227,7 @@ test('review labels and format diagnostics reach the first durable metering writ
     assert(!error.message.includes(diagnosticSecret))
     return true
   })
-  assert.equal(requestModels.length, requestsBeforeFailure + 1, 'unknown liability never retries or reviews')
-  assert.equal(primary?.rootInferenceUsageUnknown, true)
+  assert.equal(requestModels.length, requestsBeforeFailure + 1, 'a provider rejection is surfaced, not retried')
   assert(primary?.invocation)
   assert.deepEqual(primary.invocation.usage, {}, 'unknown usage stays unknown rather than fabricated zero')
   const failed = ledger.get(primary.invocation.invocationId)!

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { reserveRootInference, settleRootInference, rootInferenceInvocationId,
-  reserveRootToolCall } from '@nessie/team-admin'
+  reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { RunFencedError } from './lifecycle.js'
@@ -68,18 +68,35 @@ test('a same-run takeover adopts orphaned liability and the run carries on', asy
   assert.deepEqual(savedBudget(f.root).limits, { maxTokens: 500000 })
 })
 
-test('an unknown the live execution observed still stops it; a takeover adopts it', async () => {
+test('an unknown the live execution observed never stops it, before or after a takeover', async () => {
   const f = fixture()
   await initializeRunTechnicalRoot(f.deps, f.payload, f.context, 'pending', 'executor')
+  Object.assign(f.root, { status: 'running', executorToken: 'first' })
+  const first = { runId: 'root', executorToken: 'first' }
   const lost = rootInferenceInvocationId('root', 'lost')
-  await reserveRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: lost, inputTokens: 10 })
-  await settleRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: lost, status: 'unknown' })
-  await assert.rejects(reserveRootInference(f.deps.prisma, { rootRunId: 'root',
-    invocationId: rootInferenceInvocationId('root', 'next'), inputTokens: 10 }), { code: 'GOAL_USAGE_UNKNOWN' })
-  await initializeRunTechnicalRoot(f.deps, f.payload, f.context, 'running', 'executor')
+  await reserveRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: lost, inputTokens: 10,
+    maxOutputTokens: 90, execution: first })
+  await settleRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: lost, execution: first,
+    status: 'unknown' })
+  assert.equal(f.invocations.rows.get(lost)?.closedReason, 'outcome_unknown')
+  const next = rootInferenceInvocationId('root', 'next')
+  await reserveRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: next, inputTokens: 10,
+    maxOutputTokens: 90, execution: first })
+  await settleRootInference(f.deps.prisma, { rootRunId: 'root', invocationId: next, execution: first,
+    status: 'confirmed', inputTokens: 10, outputTokens: 5, activeMs: 10 })
+  await reserveRootToolCall(f.deps.prisma, { rootRunId: 'root', runId: 'root', toolCallId: 'after-unknown',
+    activeMs: 1000, execution: first })
+  await settleRootToolCall(f.deps.prisma, { rootRunId: 'root', runId: 'root', toolCallId: 'after-unknown',
+    status: 'confirmed', activeMs: 5, execution: first })
+  // Handed back at its crash checkpoint: the successor resumes and keeps spending.
+  Object.assign(f.root, { executorToken: 'second' })
+  await initializeRunTechnicalRoot(f.deps, f.payload, f.context, 'running', 'second')
+  assert.equal(f.invocations.rows.get(lost)?.closedReason, 'execution_abandoned', 'the takeover adopted it')
   await reserveRootInference(f.deps.prisma, { rootRunId: 'root',
-    invocationId: rootInferenceInvocationId('root', 'resumed'), inputTokens: 10 })
-  assert.equal(savedBudget(f.root).reservations.find(row => row.invocationId === lost)?.state, 'unknown')
+    invocationId: rootInferenceInvocationId('root', 'resumed'), inputTokens: 10,
+    execution: { runId: 'root', executorToken: 'second' } })
+  const kept = savedBudget(f.root).reservations.find(row => row.invocationId === lost)
+  assert.deepEqual([kept?.state, kept?.tokens], ['unknown', 100], 'the full reservation stays as liability')
 })
 
 test('legacy anonymous liability is adopted at takeover and keeps its reserved amount', async () => {
