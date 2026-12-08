@@ -67,7 +67,10 @@ class ClientsFixtureCase: XCTestCase {
             let warning = app.staticTexts["redbox-error"]
             if warning.waitForExistence(timeout: 10),
                warning.label.contains("[expo-notifications] Error reading persisted server registration info"),
-               warning.label.contains("A required entitlement isn't present") {
+               ["A required entitlement isn't present", "A required entitlement is not present"]
+                    .contains(where: warning.label.contains) {
+                let devMenu = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Runtime version: exposdk:"))
+                if devMenu.firstMatch.exists { app.buttons["Close"].firstMatch.tap() }
                 app.buttons["redbox-dismiss"].tap()
             }
         }

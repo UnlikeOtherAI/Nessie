@@ -17,6 +17,7 @@ request from its configured admin origin, for the current document and API
 audience. On an iPhone that supports the large-phone landscape layout, Clients
 pins its native menu beside the detail. Rotation keeps the route and the detail
 controller and moves the menu between the phone stack and the leading column.
+Returning to portrait leaves an open conversation in place, with Back available.
 This handoff is scoped to Clients in landscape, including in the direct chat
 preview build. Other landscape sections, Android and Nessie Family use the
 presenters described in [the native shell contract](native-shell.md).
