@@ -105,7 +105,6 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/finance/live/settlements",
   "/finance/live/settlements/:settlementId",
   "/finance/live/*",
-  "/finance/:screen",
   "/knowledge-base",
   "/knowledge-base/latest",
   "/knowledge-base/shared-with-me",

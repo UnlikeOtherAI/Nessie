@@ -34,5 +34,5 @@ export type TranslationNamespace = (typeof translationNamespaces)[number]
  */
 export type ScopedNamespace = `family-${string}`
 
-/** What a locale's `catalog.ts` holds: every namespace, and the scoped ones it has. */
+/** What a locale's merged catalog holds: every namespace, and the scoped ones it has. */
 export type LocaleNamespaces = Record<TranslationNamespace, unknown> & Partial<Record<ScopedNamespace, unknown>>

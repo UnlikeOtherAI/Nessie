@@ -66,18 +66,9 @@ export const mainJourney = async ({ page, fixture, adminUrl, take }) => {
     await page.reload(); await unavailable(page).waitFor()
   }
   const reads = fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length
-  await page.goto(adminUrl + '/finance/overview')
-  await page.locator('[data-finance-screen="overview"]').waitFor()
+  await page.goto(adminUrl + '/finance/live')
+  await page.locator('[data-finance-live="home"]').waitFor()
   assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
-  const serialized = await page.evaluate(async () => {
-    const store = await import('/src/components/features/finance/mock-store.ts')
-    store.resetFinanceMock()
-    let value
-    store.updateFinanceMock(current => { value = JSON.stringify(current); return current })
-    return value
-  })
-  assert.equal(serialized.includes(fixture.binding.authorityBindingId), false)
-  assert.equal(serialized.includes('Live Harbour Studio'), false)
   await page.goto(adminUrl + fixture.path())
   await unavailable(page).waitFor()
   assert.ok(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length > reads)
@@ -158,7 +149,7 @@ export const failureJourney = async ({ page, fixture, adminUrl, take }) => {
       : 'This client link is invalid or belongs to another selected team.', { exact: true }).waitFor()
     if (malformed) await page.getByRole('button', { name: 'Back to Finance', exact: true }).last().click()
     assert.equal(fixture.calls.filter(call => call.pathname.endsWith('/resolve')).length, before)
-    assert.equal(await page.locator('[data-finance-screen]').count(), 0)
+    assert.equal(await page.locator('[data-client-finance-context]').count(), 0)
   }
 }
 
@@ -177,9 +168,9 @@ export const freshnessJourney = async ({ page, fixture, adminUrl, take }) => {
   await fixture.waitForHeld()
   await page.locator('[data-finance-live="context"]:visible')
     .getByText('Checking access…', { exact: true }).waitFor()
-  await page.goto(adminUrl + '/finance/overview')
+  await page.goto(adminUrl + '/finance/live')
   fixture.release()
-  await page.locator('[data-finance-screen="overview"]').waitFor()
+  await page.locator('[data-finance-live="home"]').waitFor()
   assert.equal(await page.locator('[data-client-finance-context]:visible').count(), 0)
   assert.equal((await page.locator('body').innerText()).includes('Live Harbour Studio'), false)
 }

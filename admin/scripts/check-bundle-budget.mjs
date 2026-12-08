@@ -11,13 +11,13 @@
 //            chunk that holds src/pages/ChannelsPage.tsx with everything that
 //            chunk imports statically, read from Vite's manifest. While that
 //            screen is part of the entry, landing equals initial.
-// Lazy pages and the per-language catalog chunks load on demand and are not
-// counted.
+// Lazy pages and the per-language static JSON catalogs load on demand and are
+// not counted.
 //
 // Two checks:
-//   1. A locale chunk that imports the entry fails every build, everywhere:
-//      the shell loads a catalog before rendering. Its language chunks must
-//      load independently, including in entries that await them at module scope.
+//   1. Every supported language must ship as a precompressed static
+//      `admin-assets/locale-<code>-<hash>.json` resource, with zero compiled
+//      `locale-*.js` JS chunks.
 //   2. Size. A build fails for weight it adds, never for weight it found:
 //        - under budget: passes;
 //        - over budget, with a measurement of main to compare with
@@ -86,6 +86,9 @@ export const BUDGETS = {
  */
 export const BASELINE_TOLERANCE = { raw: 1_024, gzip: 512 }
 
+/** Supported admin locales whose static JSON assets must be emitted in `admin-assets/`. */
+export const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+
 /** The screen a person lands on. Its chunk and that chunk's static imports are the `landing` size. */
 export const LANDING_SCREEN = 'src/pages/ChannelsPage.tsx'
 
@@ -149,16 +152,44 @@ const sum = (sizes) => sizes.reduce((total, size) => ({
   raw: total.raw + size.raw, gzip: total.gzip + size.gzip, brotli: total.brotli + size.brotli,
 }), { raw: 0, gzip: 0, brotli: 0 })
 
-/** A starting language must load without importing the shell that requested it. */
-const localeChunksImportingEntry = async (distDir, entry) => {
+/** Every supported language must ship as a precompressed static JSON asset, with no compiled locale JS chunk. */
+const localeAssetFailures = async (distDir) => {
   const assets = join(distDir, ASSETS_DIR)
-  const locales = (await readdir(assets)).filter((name) => /^locale-.+\.js$/.test(name) && !/\.(br|gz)\.js$/.test(name))
-  if (!locales.length) return ['no locale-<code> chunks found; the per-language catalog split is missing']
-  const entryImport = `./${basename(entry)}`
+  const names = await readdir(assets)
   const failures = []
-  for (const name of locales) {
-    if ((await readFile(join(assets, name), 'utf8')).includes(entryImport)) {
-      failures.push(`${name} imports the entry ${basename(entry)}, which awaits it before rendering`)
+  const compiled = names.filter((name) => /^locale-.+\.m?js$/.test(name) && !/\.(br|gz)\.m?js$/.test(name)).sort()
+  for (const name of compiled) {
+    failures.push(`unexpected compiled locale JS chunk ${name}; locale catalogs must ship as static JSON assets`)
+  }
+  const rawLocales = names.filter((name) => /^locale-.+-[^./]+\.json$/.test(name) && !/\.(br|gz)\.json$/.test(name))
+  if (!rawLocales.length) {
+    failures.push('no locale-<code>-<hash>.json assets found; the static per-language catalog emit is missing')
+    return failures
+  }
+  const nameSet = new Set(names)
+  for (const locale of LOCALES) {
+    const pattern = new RegExp(`^locale-${locale}-[^./]+\\.json$`)
+    const matches = rawLocales.filter((name) => pattern.test(name))
+    if (!matches.length) {
+      failures.push(`missing static locale asset for ${locale}`)
+      continue
+    }
+    for (const file of matches) {
+      const path = join(assets, file)
+      try {
+        const parsed = JSON.parse(await readFile(path, 'utf8'))
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Object.keys(parsed).length) {
+          failures.push(`${file} is not a non-empty JSON catalog object`)
+        }
+      } catch (error) {
+        failures.push(`${file} is not valid JSON (${error.message})`)
+      }
+      for (const encoding of ['gz', 'br']) {
+        const compressedName = basename(precompressedPath(file, encoding))
+        if (!nameSet.has(compressedName)) {
+          failures.push(`${join(assets, compressedName)} is missing; run scripts/precompress-dist.mjs first`)
+        }
+      }
     }
   }
   return failures
@@ -177,7 +208,7 @@ const readManifest = async (distDir, manifestPath) => {
   throw new Error(`Vite's manifest is missing (looked for ${candidates.join(', ')}); build with admin/vite.config.ts`)
 }
 
-/** What a build weighs, and whether a locale chunk would deadlock its first render. */
+/** What a build weighs, and whether its static locale JSON assets are intact. */
 export const measureBundle = async (distDir, { manifestPath } = {}) => {
   const { entry, preloads } = initialScripts(await readFile(join(distDir, 'index.html'), 'utf8'))
   const landing = landingScripts(await readManifest(distDir, manifestPath), entry)
@@ -190,7 +221,7 @@ export const measureBundle = async (distDir, { manifestPath } = {}) => {
     preloads,
     landing: { screen: LANDING_SCREEN, chunk: landing.chunk, files: landingFiles },
     sizes: { entry: measured.get(entry), initial: total(initialFiles), landing: total(landingFiles) },
-    deadlocks: await localeChunksImportingEntry(distDir, entry),
+    localeFailures: await localeAssetFailures(distDir),
   }
 }
 
@@ -334,7 +365,7 @@ const run = async () => {
     console.log(options.report ? '  Over budget. This run reports and does not fail on size.'
       : '  Over budget. Under CI the workflow decides in a step of its own.')
   }
-  const failures = [...measured.deadlocks, ...tooLarge]
+  const failures = [...measured.localeFailures, ...tooLarge]
   if (failures.length) {
     console.error(`Admin bundle check failed:\n  ${failures.join('\n  ')}`)
     process.exit(1)

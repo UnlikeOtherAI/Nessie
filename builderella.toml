@@ -1,0 +1,1160 @@
+[project]
+name = "nessie"
+
+[capture]
+exclude = [
+  "builderella.toml",
+  ".artifacts/",
+  ".turbo/",
+  "node_modules/",
+]
+allow_secrets = [
+  "infrastructure/compose/.env.example",
+  "infrastructure/compose/.env.infisical.example",
+  "infrastructure/compose/.env.prod.example",
+  "remote/.env.example",
+  "web/.env.production",
+  "worker/test/fixtures/documents/sample.key",
+  "vendor/kelpie/.npmrc",
+]
+
+[defaults]
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+timeout = "45m"
+retry = "pure"
+lan_only = true
+
+[defaults.env]
+CI = "true"
+TURBO_TELEMETRY_DISABLED = "1"
+TURBO_CONCURRENCY = "1"
+
+# ---------------------------------------------------------------------------
+# Root lint
+# ---------------------------------------------------------------------------
+
+[recipes.lint]
+description = "Repository lint rules and workspace package lint"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "AGENTS.md",
+  "README.md",
+  "scripts",
+  "admin",
+  "api",
+  "worker",
+  "web",
+  "cli",
+  "gateway",
+  "mobile",
+  "native",
+  "desktop",
+  "executor",
+  "packages",
+  "docs",
+  "assets",
+  "infrastructure",
+  "skills",
+  "e2e",
+  "archive",
+  "macos",
+]
+
+[[recipes.lint.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.lint.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.lint.steps]]
+name = "lint"
+needs = ["prisma"]
+run = "pnpm lint"
+
+# ---------------------------------------------------------------------------
+# Admin build, typecheck, and unit tests
+# ---------------------------------------------------------------------------
+
+[recipes.admin-build]
+description = "Build @nessie/admin and its workspace dependencies"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[recipes.admin-build.env]
+VITE_API_BASE_URL = "https://api.nessie.works"
+
+[[recipes.admin-build.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.admin-build.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.admin-build.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/admin... --concurrency=1"
+
+[recipes.admin-typecheck]
+description = "Typecheck @nessie/admin (incremental app source without e2e fixtures)"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[[recipes.admin-typecheck.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.admin-typecheck.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.admin-typecheck.steps]]
+name = "typecheck"
+needs = ["prisma"]
+run = "pnpm exec turbo run typecheck --filter=@nessie/admin... --concurrency=1"
+
+[recipes.admin-unit-test]
+description = "Run @nessie/admin non-UI unit tests"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts",
+]
+
+[[recipes.admin-unit-test.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.admin-unit-test.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.admin-unit-test.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/admin^... --concurrency=1"
+
+[[recipes.admin-unit-test.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/admin test"
+
+# ---------------------------------------------------------------------------
+# Worker build and tests
+# ---------------------------------------------------------------------------
+
+[recipes.worker-build]
+description = "Build @nessie/worker and its workspace dependencies"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker",
+]
+
+[[recipes.worker-build.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.worker-build.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.worker-build.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/worker... --concurrency=1"
+
+[recipes.worker-test]
+description = "Run @nessie/worker unit and database test suites"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "docs/platform-skills",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "worker",
+]
+
+[recipes.worker-test.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.worker-test.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.worker-test.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.worker-test.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/worker... --filter=@nessie/local-inference-host --concurrency=1"
+
+[[recipes.worker-test.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/worker test"
+
+# ---------------------------------------------------------------------------
+# API build and typecheck
+# ---------------------------------------------------------------------------
+
+[recipes.api-build]
+description = "Build @nessie/api and its workspace dependencies"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+]
+
+[[recipes.api-build.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-build.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-build.steps]]
+name = "build"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=1"
+
+[recipes.api-typecheck]
+description = "Typecheck @nessie/api against workspace declarations"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+]
+
+[[recipes.api-typecheck.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-typecheck.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-typecheck.steps]]
+name = "typecheck"
+needs = ["prisma"]
+run = "pnpm exec turbo run typecheck --filter=@nessie/api... --concurrency=1"
+
+# ---------------------------------------------------------------------------
+# Per-component @nessie/api test suites (10 disjoint components)
+# ---------------------------------------------------------------------------
+
+[recipes.api-test-foundation]
+description = "Run @nessie/api foundation, auth & tenancy test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "admin/public/family/logo/icon-512.png",
+  "admin/public/icon-1024.png",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-foundation.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-foundation.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-foundation.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-foundation.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-foundation.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs foundation"
+
+[recipes.api-test-agents]
+description = "Run @nessie/api agents, skills & site assistants test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "docs/platform-skills",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-agents.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-agents.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-agents.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-agents.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-agents.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs agents"
+
+[recipes.api-test-conversations]
+description = "Run @nessie/api conversations, realtime & voice test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "admin/src/components/features/channels/agent-card-events.ts",
+  "admin/src/components/features/channels/integration-result-surface.ts",
+  "admin/src/facades/voice/gemini-live-protocol.ts",
+  "admin/test/fixtures/agent-card-presenter.ts",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-conversations.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-conversations.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-conversations.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-conversations.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-conversations.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs conversations"
+
+[recipes.api-test-knowledge]
+description = "Run @nessie/api knowledge, documents & deepwater test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "admin/src/facades/threads/stream-retry.ts",
+  "admin/src/facades/web-search/request.ts",
+  "admin/src/lib/research-report.ts",
+  "admin/src/lib/sse.ts",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-knowledge.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-knowledge.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-knowledge.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-knowledge.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-knowledge.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs knowledge"
+
+[recipes.api-test-work-boards]
+description = "Run @nessie/api projects, boards, tasks & workflows test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-work-boards.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-work-boards.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-work-boards.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-work-boards.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-work-boards.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs work-boards"
+
+[recipes.api-test-finance]
+description = "Run @nessie/api finance, payroll & ledger test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-finance.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-finance.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-finance.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-finance.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-finance.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs finance"
+
+[recipes.api-test-comms]
+description = "Run @nessie/api clients, CRM, newsletters, outreach & SMS test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-comms.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-comms.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-comms.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-comms.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-comms.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs comms"
+
+[recipes.api-test-t3-sessions]
+description = "Run @nessie/api T3 sessions, executors & local inference test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "executor/test/fixtures",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-t3-sessions.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-t3-sessions.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-t3-sessions.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-t3-sessions.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-t3-sessions.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs t3-sessions"
+
+[recipes.api-test-mcp-integrations]
+description = "Run @nessie/api MCP, apps, connectors & mailboxes test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "admin/src/facades/deep-water/keys.ts",
+  "admin/src/facades/integrations/keys.ts",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "infrastructure/docker/web-nginx.conf",
+  "infrastructure/mcp-listings",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-mcp-integrations.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-mcp-integrations.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-mcp-integrations.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-mcp-integrations.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-mcp-integrations.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs mcp-integrations"
+
+[recipes.api-test-billing-ops]
+description = "Run @nessie/api billing, models, vaults, access & ops test component"
+hosts = ["any"]
+cpu = 2
+memory = "6GiB"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  ".github/workflows/deploy.yml",
+  "admin/package.json",
+  "admin/src/components/features/secrets/SecretRevealVerificationDialog.tsx",
+  "admin/src/components/features/secrets/SecretValueReveal.tsx",
+  "admin/src/components/features/secrets/useSecretValueReveal.ts",
+  "admin/src/facades/secrets/reveal.ts",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "infrastructure/compose",
+  "docs/examples/themes",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[recipes.api-test-billing-ops.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.api-test-billing-ops.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.api-test-billing-ops.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.api-test-billing-ops.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=1"
+
+[[recipes.api-test-billing-ops.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs billing-ops"
