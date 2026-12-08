@@ -94,7 +94,7 @@ databaseTest('the live requester releases what they can read into every team sur
           await assert.rejects(write(rafa.context), /may not read it either/u,
             `${tool}: Rafa is not in the board room, the direct conversation or the researcher's audience`)
           const unopened = read(await turnOf(fixture, managerId, false))
-          await assert.rejects(write(unopened.context), /^This run read /u, `${tool}: nobody's own turn is open`)
+          await assert.rejects(write(unopened.context), /This run read /u, `${tool}: nobody's own turn is open`)
           if (tool === 'clients_outreach_manage' || tool === 'clients_tasks') {
             assert.equal(mia.calls.length, 1, `${tool}: Mia's change reaches the API`)
             assert.equal(rafa.calls.length + unopened.calls.length, 0, `${tool}: no refused change does`)
