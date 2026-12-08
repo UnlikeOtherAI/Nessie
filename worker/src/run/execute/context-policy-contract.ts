@@ -23,7 +23,7 @@ export const PolicyRunReceipt = z.object({ runId: z.string().uuid(),
 export type PolicyRunResult = z.infer<typeof PolicyRunReceipt>
 export type ContextPolicyFixtureProgram = {
   fixture: PolicyFixture
-  /** Must enqueue the existing product runner with this immutable policy and shared finite root. */
+  /** Must enqueue the existing product runner with this immutable policy and shared root. */
   resetAndRun: (input: { experimentId: string; rootRunId: string; fixture: PolicyFixture;
     policy: ContextPolicy; repeat: number; configurationHash: string }) => Promise<PolicyRunResult>
   /** Verify persisted fixture/reset provenance; a caller's fixture label is never proof. */
