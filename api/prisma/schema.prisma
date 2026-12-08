@@ -10056,6 +10056,8 @@ model Budget {
   mode                 BudgetMode      @default(off)
   period               BudgetPeriod    @default(monthly)
   warnThresholdPercent Int             @default(80) @map("warn_threshold_percent")
+  // The next three, and the `enforce` / `degrade` modes, are unused: a budget is
+  // a usage target with alerts. They stay until a migration drops them.
   blockHumansWhenOver  Boolean         @default(false) @map("block_humans_when_over")
   degradeModel         String?         @map("degrade_model")
   degradeProvider      String?         @map("degrade_provider")
@@ -10070,7 +10072,7 @@ model Budget {
 
 // Durable dedupe marker for budget alerts. One row per governing budget scope,
 // period window, and alert kind ('threshold' when cumulative spend first crosses
-// the warn threshold, 'blocked' when the gate first blocks a run). The unique
+// the warn threshold; 'blocked' rows are historical and no longer written). The unique
 // constraint makes "notify at most once per budget per period per kind" atomic
 // and crash-safe: the worker inserts with skipDuplicates and only the first
 // inserter delivers the notification. organizationId carries a real FK that
