@@ -272,7 +272,8 @@
       "Opnaðu samtal viðskiptavinarins í Apple Messages for Business og skrifaðu svar. Settu svarið í úthólfið ef samstarfsmaður á að yfirfara það áður en það er sent."
     ],
     "after": [
-      "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans."
+      "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans.",
+      "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>."
     ],
     "figure": {
       "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",

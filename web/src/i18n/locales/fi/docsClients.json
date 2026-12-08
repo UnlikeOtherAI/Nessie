@@ -272,7 +272,8 @@
       "Avaa asiakkaan Apple Messages for Business -keskustelu ja kirjoita vastaus. Siirrä vastaus lähteviin viesteihin, jos haluat kollegan tarkistavan sen ennen lähetystä."
     ],
     "after": [
-      "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi."
+      "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi.",
+      "Kohdasta <strong>Lähtevät</strong> lähetetty ensimmäinen viesti odottaa kohdassa <strong>Lähtevät</strong> › <strong>Lähetetty</strong>; kun asiakas vastaa, keskustelu näkyy kohdassa <strong>Postilaatikko</strong>."
     ],
     "figure": {
       "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",

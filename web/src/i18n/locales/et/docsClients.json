@@ -272,7 +272,8 @@
       "Avage Apple Messages for Businessi kliendivestlus ja kirjutage vastus. Kui kolleeg peab selle enne saatmist üle vaatama, salvestage vastus väljundkausta."
     ],
     "after": [
-      "Sõnumi puhul, mis ei vaja vastust, näiteks tänukiri, võid selle menüüst märkida <strong>Vastus pole vajalik</strong>, nii et vestlus lõpetab ootamise loendamise."
+      "Sõnumi puhul, mis ei vaja vastust, näiteks tänukiri, võid selle menüüst märkida <strong>Vastus pole vajalik</strong>, nii et vestlus lõpetab ootamise loendamise.",
+      "Esimene sõnum, mis saadeti jaotisest <strong>Väljuv kast</strong>, ootab jaotises <strong>Väljuv kast</strong> › <strong>Saadetud</strong>; kui klient vastab, ilmub vestlus jaotisesse <strong>Postkast</strong>."
     ],
     "figure": {
       "alt": "Facebooki vestlus Klientide postkastis pärast nupu Võta üle vajutamist, sõnumite kohal Jätka automaatseid vastuseid ja all vastuste kast.",

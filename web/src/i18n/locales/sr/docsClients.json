@@ -272,7 +272,8 @@
       "У Apple Messages for Business отворите разговор са клијентом и напишите одговор. Припремите га у одлазном сандучету да би колега могао да га прегледа пре слања."
     ],
     "after": [
-      "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući."
+      "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući.",
+      "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>."
     ],
     "figure": {
       "alt": "Razgovor na Facebook-u u inboxu Klijenata posle Preuzmi razgovor, sa Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",

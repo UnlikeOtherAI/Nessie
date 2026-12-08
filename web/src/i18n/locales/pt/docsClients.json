@@ -272,7 +272,8 @@
       "No Apple Messages for Business, abra a conversa com o cliente e escreva uma resposta. Prepare-a na caixa de saída para que um colega a possa rever antes do envio."
     ],
     "after": [
-      "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente."
+      "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente.",
+      "Uma primeira mensagem enviada a partir da <strong>Caixa de saída</strong> fica em <strong>Caixa de saída</strong> › <strong>Enviadas</strong>; quando o cliente responde, a conversa aparece na <strong>Caixa de entrada</strong>."
     ],
     "figure": {
       "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",

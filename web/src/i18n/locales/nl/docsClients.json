@@ -272,7 +272,8 @@
       "Open in Apple Messages for Business het gesprek met de klant en schrijf een antwoord. Zet het in het postvak UIT als een collega het vóór verzending moet controleren."
     ],
     "after": [
-      "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt."
+      "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt.",
+      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>."
     ],
     "figure": {
       "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",

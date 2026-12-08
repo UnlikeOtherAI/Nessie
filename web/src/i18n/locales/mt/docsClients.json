@@ -272,7 +272,8 @@
       "F’Apple Messages for Business, iftaħ il-konversazzjoni mal-klijent u ikteb tweġiba. Ħejjiha fil-kaxxa tal-messaġġi ħerġin biex kollega jkun jista’ jiċċekkjaha qabel tintbagħat."
     ],
     "after": [
-      "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>Ma teħtieġx tweġiba</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna."
+      "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>Ma teħtieġx tweġiba</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna.",
+      "L-ewwel messaġġ mibgħut mill-<strong>Outbox</strong> jistenna taħt <strong>Outbox</strong> › <strong>Mibgħut</strong>; hekk kif il-klijent iwieġeb, il-konverżazzjoni tidher fl-<strong>Inbox</strong>."
     ],
     "figure": {
       "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Ħu l-kontroll, b’Erġa’ tibda t-tweġibiet awtomatiċi fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",

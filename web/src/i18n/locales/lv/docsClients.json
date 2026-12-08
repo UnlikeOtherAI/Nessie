@@ -272,7 +272,8 @@
       "Atveriet klienta sarunu pakalpojumā Apple Messages for Business un uzrakstiet atbildi. Sagatavojiet to izsūtnē, lai kolēģis pirms nosūtīšanas varētu to pārbaudīt."
     ],
     "after": [
-      "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša."
+      "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša.",
+      "Pirmā ziņa, kas nosūtīta no sadaļas <strong>Izejošās ziņas</strong>, gaida sadaļā <strong>Izejošās ziņas</strong> › <strong>Nosūtīts</strong>; kad klients atbild, saruna parādās sadaļā <strong>Iesūtne</strong>."
     ],
     "figure": {
       "alt": "Facebook saruna Klientu iesūtnē pēc Pārņemt, virs ziņām poga Atsākt automātiskās atbildes un atbildes lodziņš apakšā.",

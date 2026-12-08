@@ -272,7 +272,8 @@
       "Naudodami „Apple Messages for Business“ atidarykite pokalbį su klientu ir parašykite atsakymą. Jei prieš siunčiant jį turi peržiūrėti kolega, paruoškite atsakymą siunčiamų laiškų aplanke."
     ],
     "after": [
-      "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis."
+      "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis.",
+      "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>."
     ],
     "figure": {
       "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo, virš žinučių — Tęsti automatinius atsakymus, o po jomis — atsakymo langelis.",

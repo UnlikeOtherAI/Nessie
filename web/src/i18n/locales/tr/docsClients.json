@@ -272,7 +272,8 @@
       "Apple Messages for Business’ta müşterinin konuşmasını açıp yanıtınızı yazın. Göndermeden önce bir ekip arkadaşınızın incelemesini istiyorsanız yanıtı giden kutusunda hazırlayın."
     ],
     "after": [
-      "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz."
+      "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz.",
+      "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür."
     ],
     "figure": {
       "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",

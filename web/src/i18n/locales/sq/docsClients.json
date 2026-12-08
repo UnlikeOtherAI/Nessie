@@ -272,7 +272,8 @@
       "Në Apple Messages for Business, hapni bisedën me klientin dhe shkruani një përgjigje. Përgatiteni te kutia dalëse që një koleg ta kontrollojë përpara dërgimit."
     ],
     "after": [
-      "Një mesazh që nuk kërkon përgjigje, si një faleminderit, mund të shënohet <strong>Nuk nevojitet përgjigje</strong> nga menuja e tij, që biseda të mos numërohet më si në pritje."
+      "Një mesazh që nuk kërkon përgjigje, si një faleminderit, mund të shënohet <strong>Nuk nevojitet përgjigje</strong> nga menuja e tij, që biseda të mos numërohet më si në pritje.",
+      "Mesazhi i parë i dërguar nga <strong>Kutia e daljes</strong> pret te <strong>Kutia e daljes</strong> › <strong>Dërguar</strong>; sapo klienti përgjigjet, biseda shfaqet te <strong>Kutia hyrëse</strong>."
     ],
     "figure": {
       "alt": "Një bisedë në Facebook në kutinë e Klientëve pas Merr përsipër, me Rifillo përgjigjet automatike mbi mesazhet dhe kutinë e përgjigjes poshtë.",

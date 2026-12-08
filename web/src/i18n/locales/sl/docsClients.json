@@ -272,7 +272,8 @@
       "V storitvi Apple Messages for Business odprite pogovor s stranko in napišite odgovor. Pripravite ga v odhodni pošti, da ga lahko sodelavec pred pošiljanjem pregleda."
     ],
     "after": [
-      "Sporočilo, ki ne potrebuje odgovora, na primer zahvalo, lahko v svojem meniju označite z <strong>Odgovor ni potreben</strong>, zato pogovor preneha šteti kot čakajoč."
+      "Sporočilo, ki ne potrebuje odgovora, na primer zahvalo, lahko v svojem meniju označite z <strong>Odgovor ni potreben</strong>, zato pogovor preneha šteti kot čakajoč.",
+      "Prvo sporočilo, poslano iz razdelka <strong>Odhodni nabiralnik</strong>, čaka v razdelku <strong>Odhodni nabiralnik</strong> › <strong>Poslano</strong>; ko stranka odgovori, se pogovor prikaže v razdelku <strong>Nabiralnik</strong>."
     ],
     "figure": {
       "alt": "Pogovor na Facebooku v nabiralniku Clients po Prevzemi, z Nadaljuj samodejne odgovore nad sporočili in poljem za odgovor spodaj.",
