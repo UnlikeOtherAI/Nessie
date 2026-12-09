@@ -3,7 +3,8 @@ import test from 'node:test'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { EmbeddedSnippet, NewsletterSignup } from '../src/home/newsletter-signup'
+import { EmbeddedSnippet, NewsletterSignup, splitEmbed } from '../src/home/newsletter-signup'
+import { newsletterSignupEmbed } from '../src/home/newsletter-snippet'
 import { englishCopy } from './support/catalogs'
 import { code } from './support/newsletter'
 
@@ -25,4 +26,15 @@ test('the production signup form is reachable on the home page', () => {
   assert.match(html, /value="Subscribe to newsletter"/)
   assert.ok(html.includes(`<h2 class="nessie-title">${englishCopy('newsletter').title}</h2>`))
   assert.ok(html.includes('lang="en-GB"'))
+})
+
+test('the production form carries its Turnstile widget, and the script that draws it loads first', () => {
+  const html = renderToStaticMarkup(<NewsletterSignup />)
+  assert.match(html, /<div class="nessie-challenge cf-turnstile" data-sitekey="0x[A-Za-z0-9_-]+"><\/div>/)
+  const { scripts } = splitEmbed(newsletterSignupEmbed(englishCopy('newsletter'), 'en-GB'))
+  assert.deepEqual(scripts.map((script) => script.src), [
+    'https://challenges.cloudflare.com/turnstile/v0/api.js',
+    'https://api.nessie.works/api/newsletter/embed.js',
+    null,
+  ])
 })
