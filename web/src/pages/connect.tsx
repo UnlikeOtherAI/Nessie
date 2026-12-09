@@ -29,6 +29,7 @@ export const ConnectPage = () => {
     <>
       <h2 id="chatgpt">ChatGPT</h2>
       <p>{copy.chatgpt.scope}</p>
+      <p>{copy.chatgpt.dev}</p>
       <p>{copy.chatgpt.limits}</p>
       <ol>
         {copy.chatgpt.steps.map((step) => (
