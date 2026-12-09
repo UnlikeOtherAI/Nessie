@@ -56,7 +56,7 @@ test('the OpenAI plugin package is valid Agent Plugins metadata', () => {
     registrationUrl: 'https://api.nessie.works/mcp/oauth/register',
     client: { mode: 'dcr' },
   } } })
-  assert.deepEqual(server, { type: 'streamable-http', url: 'https://api.nessie.works/mcp' })
+  assert.deepEqual(server, { type: 'streamable-http', url: 'https://api.nessie.works/mcp/chatgpt' })
   assert.ok(validateMcp({ ...mcp, mcpServers: { nessie: server } }), JSON.stringify(validateMcp.errors))
 })
 
@@ -82,14 +82,16 @@ test('the plugin listing is within the limits OpenAI reviews against', async (t)
   assert.equal(openai.review.test_credentials, undefined)
   assert.equal(openai.review.reviewer_instructions, undefined)
 
-  // Reviewers select from tools/list, which exposes the runners and discovery.
-  const server = buildNessieMcpServer({ teams: [], contextIn: async () => assert.fail('Unexpected tool call') })
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => assert.fail('Unexpected tool call') },
+    undefined, undefined, 'chatgpt')
   const client = new Client({ name: 'listing-review', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
   t.after(async () => { await client.close(); await server.close() })
   await server.connect(service)
   await client.connect(caller)
   const tools = new Set((await client.listTools()).tools.map(tool => tool.name))
+  assert.equal(openai.review.commerce, false)
+  assert.ok(!tools.has('nessie_clients_sms_number_purchase'))
   for (const positive of cases.positive) {
     for (const name of positive.tools_triggered.split(',').map((value: string) => value.trim())) {
       assert.ok(tools.has(name), `"${positive.description}" expects ${name}, which is not a tool`)

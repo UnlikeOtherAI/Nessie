@@ -3,7 +3,7 @@
   "mcpServers": {
     "nessie": {
       "type": "streamable-http",
-      "url": "https://api.nessie.works/mcp",
+      "url": "https://api.nessie.works/mcp/chatgpt",
       "extensions": {
         "com.openai": {
           "auth": {

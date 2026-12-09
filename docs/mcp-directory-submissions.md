@@ -141,12 +141,19 @@ owner gives Glama a test profile, and only a verified owner can:
 
 The package is `infrastructure/mcp-listings/openai-plugin/`: `plugin.json`
 (listing text, five positive and three negative review cases, release notes),
-`mcp.json` (the one server, `https://api.nessie.works/mcp`), and the logo,
+`mcp.json` (the one server, `https://api.nessie.works/mcp/chatgpt`), and the logo,
 which the build takes from `web/public/nessie-logo.png`. For public submission,
 the server entry declares OAuth with dynamic client registration under
 `extensions.com.openai.auth`. Its three HTTPS URLs must match the production
-authorization server metadata. The review cases name the tools ChatGPT sees
-in `tools/list`, including the read and write runners.
+authorization server metadata. Each public operation has its own name, input
+schema and explicit read-only, destructive and open-world annotations. The five
+positive review cases name the operations a reviewer can call directly.
+
+The ChatGPT app covers projects and tickets, document drafts, spreadsheets
+and the six Clients areas. A person can read the inbox, prepare a follow-up,
+work with contacts and CRM records, draft a campaign, and look up channels and
+phone numbers. Sending to customers and purchasing phone numbers happen in
+Nessie. The general MCP at `/mcp` keeps its existing catalogue for other clients.
 
 1. **Who can submit.** An OpenAI platform organization owner, or a member
    with **Apps Management Write**. Complete individual or business
@@ -156,7 +163,9 @@ in `tools/list`, including the read and write runners.
    writes `nessie-openai-plugin.zip` with the manifest at its root.
 3. **Upload.** [Plugins](https://platform.openai.com/plugins) › **Upload new
    or existing plugin**, choose the developer identity, **Upload plugin**.
-   Fix anything **Metadata & Skills** reports and upload again.
+   The package name is `nessie-workspace` and its display name is **Nessie**.
+   The earlier unpublished `nessie` draft points at the general MCP. OpenAI
+   locks an existing app to its original MCP URL.
 4. **Connect the server.** **MCPs** › Nessie › **Connect**. The portal shows a
    domain-verification token. Set `NESSIE_OPENAI_APPS_CHALLENGE` to it on the
    API (`infrastructure/compose/docker-compose.prod.yml` reads it from the
@@ -165,13 +174,14 @@ in `tools/list`, including the read and write runners.
    `https://api.nessie.works/.well-known/openai-apps-challenge`. Connect, sign
    in with the dedicated reviewer account. Select only the sample team and grant
    board and document read/write access and Clients read access for these cases.
-   Leave customer sending disabled. Wait for the tool scan.
+   Wait for the tool scan and check it lists individual actions, including
+   `nessie_project_list` and `nessie_clients_conversation_list`.
 5. **Review details.** Under **Review information › Review details** enter the
    reviewer account, its sign-in URL (`https://nessie.works/login`) and steps.
    The test cases and release notes are imported from the ZIP and can only be
    changed there. Add the **demo video URL**: a recording of connecting Nessie
-   in ChatGPT and running the five positive cases. It is required and is not
-   in the package because none exists yet.
+   in ChatGPT and running the five positive cases. Save the unlisted video URL
+   in the dashboard and verify it plays in a signed-out browser.
 6. **Submit for review**, answer the policy attestations, then **Publish
    plugin** once approved.
 
