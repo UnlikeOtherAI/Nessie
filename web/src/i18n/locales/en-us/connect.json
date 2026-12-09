@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "The address",
-    "intro": "Every AI app connects to Nessie at one address:",
+    "intro": "Use the general MCP address for Claude and other custom clients.",
     "summary": "For an AI app that supports remote MCP with OAuth, copy this address. Nessie opens a sign-in and approval screen that shows the app and where you will return.",
     "apiAddress": "You can also use <code>{{apiEndpoint}}</code>. For an enterprise deployment, copy the server address in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Sign in with your usual Nessie account, choose a team and review the permissions you grant ChatGPT. In that team, ask it to find a project, update a ticket, draft a document, edit a spreadsheet, look up a customer record, read the customer inbox or draft a newsletter.",
+    "limits": "The ChatGPT app cannot send outreach, buy phone numbers, make payments or run coding sessions or agents. To connect it yourself, add a new custom server in ChatGPT.",
     "steps": [
       "Open <plugins>ChatGPT Plugins</plugins>, select the plus button, then <strong>Add custom MCP server</strong>.",
       "Name it <strong>Nessie</strong>, and under <strong>Connection</strong> enter <code>{{endpoint}}</code>.",

@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Vistfangið",
-    "intro": "Sérhvert gervigreindarforrit tengist Nessie á einu vistfangi:",
+    "intro": "Notaðu almenna MCP-vistfangið fyrir Claude og aðra sérsniðna biðlara.",
     "summary": "Fyrir gervigreindarforrit sem styður fjartengt MCP með OAuth skaltu afrita þetta vistfang. Nessie opnar innskráningar- og samþykkisskjá sem sýnir forritið og hvert þú ferð aftur.",
     "apiAddress": "Þú getur einnig notað <code>{{apiEndpoint}}</code>. Fyrir fyrirtækisuppsetningu skaltu afrita netþjónsvistfangið í <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, gera uppkast að skjali, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi.",
+    "limits": "ChatGPT-forritið getur ekki sent söluskilaboð, keypt símanúmer, innt af hendi greiðslur eða ræst forritunarlotur eða fulltrúa. Til að tengja það sjálf skaltu bæta við nýjum sérsniðnum þjóni í ChatGPT.",
     "steps": [
       "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",
       "Gefðu honum heitið <strong>Nessie</strong>, og undir <strong>Connection</strong> skrifarðu <code>{{endpoint}}</code>.",

@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Adresas",
-    "intro": "Kiekviena DI programa jungiasi prie Nessie vienu adresu:",
+    "intro": "„Claude“ ir kitiems pasirinktiniams klientams naudokite bendrąjį MCP adresą.",
     "summary": "AI programoje, kuri palaiko nuotolinį MCP su OAuth, nukopijuokite šį adresą. Nessie atidaro prisijungimo ir patvirtinimo ekraną, kuriame rodoma programa ir vieta, į kurią grįšite.",
     "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Įmonės diegime nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parengti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį.",
+    "limits": "„ChatGPT“ programėlė negali siųsti žinučių potencialiems klientams, pirkti telefono numerių, atlikti mokėjimų ar paleisti programavimo seansų arba agentų. Norėdami ją prijungti patys, į „ChatGPT“ įtraukite naują pasirinktinį serverį.",
     "steps": [
       "Atidarykite <plugins>ChatGPT įskiepius</plugins>, pasirinkite pliuso mygtuką, tada <strong>Pridėti tinkintą MCP serverį</strong>.",
       "Pavadinkite jį <strong>Nessie</strong>, o skiltyje <strong>Ryšys</strong> įveskite <code>{{endpoint}}</code>.",

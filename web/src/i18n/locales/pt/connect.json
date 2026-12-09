@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "O endereço",
-    "intro": "Cada aplicação de IA liga-se ao Nessie num único endereço:",
+    "intro": "Para o Claude e outros clientes personalizados, use o endereço MCP geral.",
     "summary": "Para um aplicativo de IA compatível com MCP remoto e OAuth, copie este endereço. O Nessie abre uma tela de início de sessão e aprovação que mostra o aplicativo e para onde você retornará.",
     "apiAddress": "Você também pode usar <code>{{apiEndpoint}}</code>. Em uma implantação empresarial, copie o endereço do servidor em <strong>Suas configurações › Segurança › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Entre com a sua conta habitual da Nessie, escolha uma equipa e reveja as permissões que concede ao ChatGPT. Nessa equipa, pode pedir-lhe que encontre um projeto, atualize um pedido, prepare um rascunho de documento, edite uma folha de cálculo, procure a ficha de um cliente, leia as mensagens recebidas de clientes ou prepare um rascunho de newsletter.",
+    "limits": "A aplicação para o ChatGPT não pode enviar mensagens de prospeção, comprar números de telefone, efetuar pagamentos nem iniciar sessões de programação ou agentes. Para a ligar por conta própria, adicione um novo servidor personalizado no ChatGPT.",
     "steps": [
       "Abra <plugins>Plugins do ChatGPT</plugins>, selecione o botão de mais e depois <strong>Adicionar servidor MCP personalizado</strong>.",
       "Chame-lhe <strong>Nessie</strong> e, em <strong>Ligação</strong>, introduza <code>{{endpoint}}</code>.",

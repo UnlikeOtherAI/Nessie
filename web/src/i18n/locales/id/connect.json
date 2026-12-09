@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Alamatnya",
-    "intro": "Setiap aplikasi AI terhubung ke Nessie di satu alamat:",
+    "intro": "Gunakan alamat MCP umum untuk Claude dan klien kustom lainnya.",
     "summary": "Untuk aplikasi AI yang mendukung MCP jarak jauh dengan OAuth, salin alamat ini. Nessie membuka layar login dan persetujuan yang menunjukkan aplikasi dan tujuan Anda akan kembali.",
     "apiAddress": "Anda juga dapat menggunakan <code>{{apiEndpoint}}</code>. Untuk deployment enterprise, salin alamat server di <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Masuk dengan akun Nessie yang biasa Anda gunakan, pilih tim, lalu periksa izin yang Anda berikan kepada ChatGPT. Di tim itu, Anda dapat memintanya mencari proyek, memperbarui tiket, membuat draf dokumen, mengedit lembar kerja, mencari data pelanggan, membaca kotak masuk pelanggan, atau menyiapkan draf buletin.",
+    "limits": "Aplikasi ChatGPT tidak dapat mengirim pesan penjangkauan, membeli nomor telepon, melakukan pembayaran, atau menjalankan sesi pemrograman maupun agen. Untuk menghubungkannya sendiri, tambahkan server kustom baru di ChatGPT.",
     "steps": [
       "Buka <plugins>Plugin ChatGPT</plugins>, pilih tombol plus, lalu <strong>Tambahkan server MCP kustom</strong>.",
       "Beri nama <strong>Nessie</strong>, dan di bawah <strong>Koneksi</strong> masukkan <code>{{endpoint}}</code>.",

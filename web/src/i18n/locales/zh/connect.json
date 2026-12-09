@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "地址",
-    "intro": "每个 AI 应用都通过同一个地址连接到 Nessie：",
+    "intro": "Claude 和其他自定义客户端请使用通用 MCP 地址。",
     "summary": "对于支持远程 MCP 和 OAuth 的 AI 应用，复制此地址。Nessie 会打开一个登录和批准屏幕，显示应用以及你将返回的位置。",
     "apiAddress": "你也可以使用 <code>{{apiEndpoint}}</code>。对于企业部署，在 <strong>Your settings › Security › Nessie MCP</strong> 中复制服务器地址。"
   },
   "chatgpt": {
+    "scope": "使用平时的 Nessie 账户登录，选择团队，并核对授予 ChatGPT 的权限。在该团队内，你可以让它查找项目、更新工单、起草文档、编辑电子表格、查找客户记录、阅读客户收件箱中的消息或起草简报。",
+    "limits": "ChatGPT 应用无法发送客户拓展消息、购买电话号码、付款，也无法启动编程会话或运行智能体。要自行连接，请在 ChatGPT 中添加新的自定义服务器。",
     "steps": [
       "打开 <plugins>ChatGPT 插件</plugins>，点击加号按钮，然后选择<strong>添加自定义 MCP 服务器</strong>。",
       "将其命名为 <strong>Nessie</strong>，并在<strong>连接</strong>下输入 <code>{{endpoint}}</code>。",
