@@ -10,6 +10,7 @@ import {
   selectCompactionSlice,
 } from './context-compaction.js'
 import { contextWindowForModel, buildContextPlan } from './context-window.js'
+import { saveNoticeTokens } from './context-pressure.js'
 
 const toolGroup = (id: string, size: number): ProviderMessage[] => [
   {
@@ -154,8 +155,9 @@ test('context windows are per model with a conservative default', () => {
   assert.equal(contextWindowForModel(null), 128_000)
 
   const plan = buildContextPlan({ model: 'gpt-5-mini', toolSchemaTokens: 0 })
-  // Trigger at 80% of the (safety-discounted) window, rebuild target at 60%.
-  assert.equal(plan.triggerTokens, Math.floor(plan.availableTokens * 0.8))
+  // The save line is on the real window; the rebuild target on the discounted transcript budget.
+  assert.equal(plan.windowTokens, 400_000)
+  assert.equal(saveNoticeTokens(plan), 360_000)
   assert.equal(plan.targetTokens, Math.floor(plan.availableTokens * 0.6))
   assert.ok(plan.availableTokens < 400_000, 'estimator headroom must be reserved')
 })
@@ -166,7 +168,7 @@ test('an exact window covers its own model id and no alias or sibling', () => {
     assert.equal(contextWindowForModel(model), 128_000, model)
   }
   const plan = buildContextPlan({ model: 'gpt-6.1-sol', toolSchemaTokens: 16_000 })
-  assert.ok(plan.triggerTokens > 650_000, 'compaction must not start near 100k')
+  assert.equal(saveNoticeTokens(plan), 945_000, 'condensation must not start near 100k')
 })
 
 test('account-reported context drives compaction and survives tool replanning', () => {

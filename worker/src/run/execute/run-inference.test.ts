@@ -219,7 +219,7 @@ test('review labels and format diagnostics reach the first durable metering writ
   const { callInferenceWithRetry } = await import('../inference-retry.js')
   let primary: Error & { invocation?: InvocationRecord } | undefined
   await assert.rejects(callInferenceWithRetry(messages, msgs => inference.runMain(msgs, []),
-    { remaining: 6, total: 6 }, 1000), error => {
+    { remaining: 6, total: 6 }, async () => {}), error => {
     assert(error instanceof Error)
     primary = error
     assert.match(error.message, /Primary fixture rejection/)
@@ -302,7 +302,7 @@ test('a local pre-dispatch timeout keeps its classification without inventing us
   })
   const messages = [coverProviderInputComponent({ content: 'Connection check.', role: 'user' }, 'direct_prompt')]
   await assert.rejects(callInferenceWithRetry(messages, input => inference.runMain(input, []),
-    { remaining: 0, total: 0 }, 1000), error => {
+    { remaining: 0, total: 0 }, async () => {}), error => {
     assert.equal(error, timeout)
     assert.equal(timeout.name, 'TimeoutError')
     assert.match(timeout.message, /Local request timed out/)

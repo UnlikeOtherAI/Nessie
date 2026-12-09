@@ -135,6 +135,7 @@
       "Ciò che ha già fatto resta nella conversazione. Quando l’avviso di un’esecuzione interrotta o in pausa offre <strong>Continua</strong>, l’agente riprende da dove si era fermato."
     ],
     "busy": "Se il servizio di IA è troppo occupato per rispondere, l’agente aspetta e poi riprende da dove era rimasto: prima dopo un minuto, poi dopo attese più lunghe, fino a quindici minuti. Nel frattempo continua a mostrare che sta lavorando. Premi il pulsante di arresto per terminarlo subito. Se l’attesa dura due ore, l’agente te lo dice una volta nella conversazione e continua ad aspettare.",
+    "stalled": "Un agente si mette in pausa anche da solo quando un compito lungo smette di avanzare: per tre volte di seguito il suo contesto di lavoro si è riempito ed è stato condensato senza che salvasse nulla di nuovo. L’avviso lo dice, e <strong>Continua</strong> o una risposta riprendono il compito.",
     "document": "Quando un agente scrive un documento in diretta, il documento ha un proprio <strong>Interrompi</strong>: <strong>Interrompi — nulla viene salvato</strong>. <strong>Nascondi</strong> lascia che continui a scrivere in background."
   },
   "approvals": {

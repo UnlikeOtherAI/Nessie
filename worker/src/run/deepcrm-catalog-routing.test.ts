@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DEFAULT_CATALOG_SCHEMA_ROOM } from '@nessie/runtime'
+import { catalogSchemaRoom, DEFAULT_CATALOG_SCHEMA_ROOM } from '@nessie/runtime'
+import { DEFAULT_CONTEXT_WINDOW_TOKENS } from './context-window.js'
 
 import {
   prepareDeepCrmTestActor as actorContext,
@@ -124,7 +125,7 @@ test('loading a DeepCRM group loads its operations, and a group past the room lo
   assert.deepEqual(search.loaded, ['mcp_crm_merge_records', 'mcp_crm_search'])
   assert.deepEqual(catalog.snapshot().activeIds, ['mcp_crm_merge_records', 'mcp_crm_search'])
 
-  // Sixty 2 KB schemas: past the 100 KB room of the default 100k-token window as one group.
+  // Sixty 2 KB schemas: past the 128 KB room of the default 128k-token window as one group.
   const heavy: DeepCrmRowSeed[] = Array.from({ length: 60 }, (_, index) => ({
     id: `20000000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
     name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(2_000),
@@ -134,7 +135,7 @@ test('loading a DeepCRM group loads its operations, and a group past the room lo
   assert.equal(partial.success, true, 'a full room never refuses a load')
   const loaded = partial.loaded ?? []
   assert.ok(loaded.length > 0 && loaded.length < 60, `the room holds part of the group (${loaded.length} of 60)`)
-  assert.ok(big.snapshot().schemaBytes <= 100_000)
+  assert.ok(big.snapshot().schemaBytes <= catalogSchemaRoom(DEFAULT_CONTEXT_WINDOW_TOKENS).bytes)
 })
 
 test('typed Clients routing names only held tools and keeps native private refusals closed', () => {

@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { workEvidenceInUse, type RunWorkState } from './run-work-state.js'
 
 /**
  * Originals newer than this stay retained while older ones are retired, so a
@@ -19,7 +20,8 @@ export class ContextEvidenceRetiredError extends Error {
 }
 
 type ViewSpan = { source: { id: string }; format?: 'json'; evidenceRef?: unknown }
-type StoredView = { manifest?: { blocks?: Array<{ id: string; evidenceRef?: unknown }> }; spanSources?: ViewSpan[] }
+type StoredView = { manifest?: { blocks?: Array<{ id: string; evidenceRef?: unknown }> }; spanSources?: ViewSpan[]
+  work?: RunWorkState }
 
 /**
  * A span the next edit can still select: an evidence read the model asked for
@@ -30,9 +32,11 @@ type StoredView = { manifest?: { blocks?: Array<{ id: string; evidenceRef?: unkn
 export const isExpandableSpan = (blocks: ReadonlyArray<{ id: string }>, span: ViewSpan): boolean =>
   span.format === 'json' || blocks.some(block => span.source.id === `block:${block.id}`)
 
-const referencedEvidence = (view: unknown, into: Set<string>): void => {
+const referencedEvidence = (view: unknown, into: Set<string>, runId: string): void => {
   if (!view || typeof view !== 'object') return
   const stored = view as StoredView
+  // What the open plan and the current condensation epoch rely on.
+  if (stored.work?.version === 1) for (const id of workEvidenceInUse(stored.work, runId)) into.add(id)
   const blocks = stored.manifest?.blocks ?? []
   for (const block of blocks) {
     if (typeof block.evidenceRef === 'string') into.add(block.evidenceRef)
@@ -47,7 +51,8 @@ const referencedEvidence = (view: unknown, into: Set<string>): void => {
  * retired row keeps its id, content hash and source receipts — only the
  * payload goes — so the run's disclosure basis and every view's receipts are
  * exactly what they were. Originals any current working view of the run can
- * still expand (its live blocks' archives and its expandable spans) are never retired.
+ * still expand (its live blocks' archives and its expandable spans), and those
+ * its open plan steps or its current condensation epoch name, are never retired.
  * A retired row stops counting against the allowance (payload and receipt
  * bytes alike). All or nothing: when the candidates cannot release `needed`
  * bytes, none is retired and it returns 0, so no original is given up for a
@@ -59,9 +64,9 @@ export const retireOldestContextEvidence = async (tx: Prisma.TransactionClient, 
   if (input.needed <= 0) return 0
   const protectedIds = new Set<string>(input.keep ? [input.keep] : [])
   const root = await tx.run.findUnique({ where: { id: input.runId }, select: { contextView: true } })
-  referencedEvidence(root?.contextView, protectedIds)
+  referencedEvidence(root?.contextView, protectedIds, input.runId)
   for (const worker of await tx.runWorkerContext.findMany({ where: { runId: input.runId },
-    select: { view: true } })) referencedEvidence(worker.view, protectedIds)
+    select: { view: true } })) referencedEvidence(worker.view, protectedIds, input.runId)
   const cutoff = new Date((input.now ?? new Date()).getTime() - EVIDENCE_RETIREMENT_MIN_AGE_MS)
   let released = 0
   const retire: string[] = []

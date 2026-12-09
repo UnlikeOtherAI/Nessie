@@ -135,6 +135,7 @@
       "Tas, ko tas jau izdarīja, paliek sarunā. Ja apturētas vai pauzētas izpildes paziņojumā ir piedāvāts <strong>Turpināt</strong>, aģents turpina tur, kur apstājās."
     ],
     "busy": "Ja MI pakalpojums ir pārāk aizņemts, lai atbildētu, aģents nogaida un tad turpina no vietas, kur apstājās: vispirms pēc minūtes, pēc tam pēc arvien garākām pauzēm līdz piecpadsmit minūtēm. Tikmēr tas joprojām rāda, ka strādā. Nospiediet apturēšanas pogu, lai to uzreiz beigtu. Ja gaidīšana ilgst divas stundas, aģents vienreiz par to pasaka sarunā un turpina gaidīt.",
+    "stalled": "Aģents arī pats nopauzējas, kad garš uzdevums vairs nevirzās uz priekšu: trīs reizes pēc kārtas tā darba konteksts piepildījās un tika saspiests, bet tas nesaglabāja neko jaunu. Paziņojumā tas ir norādīts, un <strong>Turpināt</strong> vai atbilde atsāk uzdevumu.",
     "document": "Kad aģents raksta dokumentu tiešraidē, dokumentam ir savs <strong>Apturēt</strong>: <strong>Apturēt — nekas netiek saglabāts</strong>. <strong>Paslēpt</strong> ļauj tam turpināt rakstīt fonā."
   },
   "approvals": {

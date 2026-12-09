@@ -1,3 +1,4 @@
+import { ContextManifestError } from '@deep/agent'
 import type { AgentFailureNoticeKey } from '@nessie/schemas'
 import {
   isCreditsExhaustedError,
@@ -82,6 +83,9 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (error instanceof EmptyProviderResponseError) return 'empty_response'
   if (error instanceof ProviderOutputLimitError) return 'provider_output_limit'
   if (error instanceof CompletionReviewFormatError) return 'format'
+  // The pre-dispatch check found the admitted request larger than the real
+  // window: condensing answers it exactly as a provider's own overflow.
+  if (error instanceof ContextManifestError && error.code === 'capacity') return 'context_overflow'
   if (!(error instanceof Error)) return 'unknown'
 
   if (isCreditsExhaustedError(error)) {

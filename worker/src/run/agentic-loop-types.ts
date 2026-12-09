@@ -51,6 +51,8 @@ export type LoopResult = {
   cancelled: boolean
   /** A person paused the run at a settled boundary; the caller checkpoints it. */
   paused?: boolean
+  /** The run paused itself: condensations passed with no new saved work (`loop-context-pressure.ts`). */
+  pauseReason?: 'no_progress'
   /** The prepared calls ran and all succeeded, so the model was never asked. */
   preparedCompleted?: boolean
   woundDown: boolean
@@ -97,6 +99,14 @@ export type AgenticLoopInput = {
     /** Close already-admitted work without replacing its pinned specification after an amendment. */
     captureTerminal?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
     maintain: (messages: ProviderMessage[], targetTokens: number) => Promise<ProviderMessage[]>
+    /** The run's work log and plan, kept beside the condensation note (`execute/run-work-state.ts`). */
+    workLog?: {
+      /** Condensations in a row with no write and no new target. */
+      emptyCondensations: () => number
+      /** The run pauses for no progress; a person's continuation starts the count again. */
+      markStalled: () => Promise<void>
+      reviewEvidence: () => import('./discovery-continuation.js').DiscoveryReviewEvidence
+    }
   }
   compactContext?: (input: {
     messages: ProviderMessage[]

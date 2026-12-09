@@ -13,6 +13,9 @@ import {
   resumeStateFrom, budget, toolCallInference, noopCallbacks, initial, finalAnswerInference,
 } from './agentic-loop.fixture.js'
 
+// A real window far above these transcripts: only output admission condenses.
+const roomyWindow = { windowTokens: 128_000, answerReserveTokens: 4_000, reservedInstructionTokens: 0 }
+
 test('provider length recovery remains available beyond the suggested token target', async () => {
   let dispatched = 0, calls = 0
   const result = await runAgenticLoop({
@@ -40,7 +43,7 @@ test('answer reserve triggers compaction before the ordinary context threshold',
       compactions += 1
       return [{ content: 'compacted evidence', role: 'system' }]
     },
-    contextPlan: { availableTokens: 100, targetTokens: 60, triggerTokens: 80 },
+    contextPlan: { availableTokens: 100, targetTokens: 60, ...roomyWindow },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: [{ content: 'x'.repeat(200), role: 'user' }],
     maxOutputTokens: 80,
@@ -60,7 +63,9 @@ test('compaction spend beyond a target still permits the main model call', async
       sink.push({ usage: { totalTokens: 90 } } as InferenceResult['invocations'][number])
       return [{ content: 'compacted', role: 'system' }]
     },
-    contextPlan: { availableTokens: 100, targetTokens: 60, triggerTokens: 20 },
+    // The save line sits at 20 tokens, so the run condenses before its first call.
+    contextPlan: { availableTokens: 100, targetTokens: 60, windowTokens: 6_020, answerReserveTokens: 0,
+      reservedInstructionTokens: 0 },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: [{ content: 'x'.repeat(100), role: 'user' }],
     invocationSink: sink,
@@ -101,7 +106,7 @@ test('spent token targets preserve context, output capacity and checkpoint resum
     budget: budget({ maxTokens: 1 }), callbacks: { ...noopCallbacks(),
       onCheckpoint: async (state: LoopResumeState) => { checkpoints.push(structuredClone(state)) } },
     compactContext: async () => { compactions++; return [{ content: 'unneeded', role: 'system' as const }] },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
+    contextPlan: { availableTokens: 1_000, targetTokens: 600, ...roomyWindow },
     executeTool: async () => ({ inputSummary: '', output: '', success: true }),
     initialMessages: [{ content: 'retained evidence', role: 'user' as const }], maxOutputTokens: 80,
     runInference: async (
@@ -129,7 +134,7 @@ test('budget-zero output admission does not compact when schemas exhaust the run
       compactions += 1
       return [{ content: 'must not run', role: 'system' }]
     },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
+    contextPlan: { availableTokens: 1_000, targetTokens: 600, ...roomyWindow },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: initial,
     maxOutputTokens: 20,
@@ -153,7 +158,9 @@ test('forced compaction re-admits its spend and rebuilt context before inference
       sink.push({ usage: { totalTokens: 40 } } as InferenceResult['invocations'][number])
       return [{ content: 'short', role: 'system' }]
     },
-    contextPlan: { availableTokens: 50, targetTokens: 30, triggerTokens: 45 },
+    // The save line sits at 45 tokens, so the run condenses before its first call.
+    contextPlan: { availableTokens: 50, targetTokens: 30, windowTokens: 6_045, answerReserveTokens: 0,
+      reservedInstructionTokens: 0 },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: [{ content: 'x'.repeat(200), role: 'user' }],
     invocationSink: sink,

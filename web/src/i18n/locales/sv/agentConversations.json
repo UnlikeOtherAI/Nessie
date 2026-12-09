@@ -135,6 +135,7 @@
       "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
     ],
     "busy": "Om AI-tjänsten har för mycket att göra för att svara väntar agenten och fortsätter sedan där den var: först efter en minut, sedan efter allt längre pauser på upp till femton minuter. Under tiden visar den fortfarande att den arbetar. Tryck på stoppknappen för att avsluta den direkt. Om väntan varar i två timmar säger agenten det en gång i samtalet och fortsätter vänta.",
+    "stalled": "En agent pausar också sig själv när en lång uppgift slutar gå framåt: tre gånger i rad blev dess arbetskontext full och komprimerades utan att den sparade något nytt. Meddelandet säger det, och <strong>Fortsätt</strong> eller ett svar sätter igång uppgiften igen.",
     "document": "När en agent skriver ett dokument live har dokumentet en egen <strong>Stoppa</strong>: <strong>Stoppa — inget sparas</strong>. <strong>Dölj</strong> låter den fortsätta skriva i bakgrunden."
   },
   "approvals": {

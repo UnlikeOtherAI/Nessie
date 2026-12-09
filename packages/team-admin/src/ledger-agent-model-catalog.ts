@@ -87,6 +87,8 @@ type ListLedgerAgentModelsOptions = {
   fetchImpl?: PinnedFetch
   ledgerPublicUrl?: string
   requestHeaders?: Record<string, string>
+  /** Aborts the catalogue request for a caller that stops waiting before it times out. */
+  signal?: AbortSignal
 }
 
 const trimmed = (value: string | undefined): string | undefined => {
@@ -210,12 +212,13 @@ const loadLedgerModelCatalog = async (
   const headers = new Headers(input.requestHeaders)
   headers.set('Authorization', `Bearer ${apiKey}`)
 
+  const timeout = AbortSignal.timeout(LEDGER_MODELS_TIMEOUT_MS)
   let response: Response
   try {
     response = await (input.fetchImpl ?? fetch)(endpoint, {
       headers,
       method: 'GET',
-      signal: AbortSignal.timeout(LEDGER_MODELS_TIMEOUT_MS),
+      signal: input.signal ? AbortSignal.any([input.signal, timeout]) : timeout,
     })
   } catch {
     throw new LedgerAgentModelCatalogError(

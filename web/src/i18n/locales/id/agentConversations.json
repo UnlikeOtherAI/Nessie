@@ -135,6 +135,7 @@
       "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
     ],
     "busy": "Jika layanan AI terlalu sibuk untuk menjawab, agen menunggu lalu melanjutkan dari tempat ia berhenti: pertama setelah satu menit, lalu setelah jeda yang makin panjang hingga lima belas menit. Sementara itu, ia tetap menunjukkan bahwa ia sedang bekerja. Tekan tombol berhenti untuk segera mengakhirinya. Jika penantian berlangsung dua jam, agen memberi tahu Anda sekali di percakapan dan terus menunggu.",
+    "stalled": "Agen juga berhenti sejenak dengan sendirinya ketika tugas panjang tidak lagi bergerak: tiga kali berturut-turut konteks kerjanya penuh dan dipadatkan tanpa ada hal baru yang ia simpan. Pemberitahuannya menyebutkan hal itu, dan <strong>Lanjutkan</strong> atau balasan akan menjalankan tugas itu lagi.",
     "document": "Ketika agen sedang menulis dokumen secara langsung, dokumen itu memiliki <strong>Berhenti</strong> sendiri: <strong>Berhenti — tidak ada yang disimpan</strong>. <strong>Sembunyikan</strong> membiarkannya terus menulis di latar belakang."
   },
   "approvals": {

@@ -135,6 +135,7 @@
       "Tai, ką jau padarė, lieka pokalbyje. Kai sustabdyto ar pristabdyto vykdymo pranešime siūlomas <strong>Tęsti</strong>, agentas pradeda ten, kur sustojo."
     ],
     "busy": "Jei DI paslauga per daug užimta, kad atsakytų, agentas palaukia ir tęsia nuo ten, kur sustojo: pirmiausia po minutės, paskui po vis ilgesnių, iki penkiolikos minučių, pertraukų. Tuo metu jis vis dar rodo, kad dirba. Paspauskite stabdymo mygtuką, kad jį iškart nutrauktumėte. Jei laukimas trunka dvi valandas, agentas vieną kartą apie tai praneša pokalbyje ir toliau laukia.",
+    "stalled": "Agentas taip pat pats sustoja, kai ilga užduotis nustoja judėti į priekį: tris kartus iš eilės jo darbo kontekstas prisipildė ir buvo suglaustas, o jis neišsaugojo nieko naujo. Pranešimas tai nurodo, o <strong>Tęsti</strong> arba atsakymas vėl pradeda užduotį.",
     "document": "Kai agentas rašo dokumentą gyvai, dokumentas turi savo <strong>Stabdyti</strong>: <strong>Stabdyti — nieko neišsaugoma</strong>. <strong>Slėpti</strong> palieka jį rašantį fone."
   },
   "approvals": {
