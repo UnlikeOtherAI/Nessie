@@ -26,6 +26,11 @@ key and app grant are configured, Fish is primary. An explicit
 `NESSIE_VOICE_PROVIDER=fish` requires Fish. A failed mint never retries through
 another provider. Older clients keep their supported transport.
 
+In the agent’s **Voice and manner** settings, choosing one of the 12 Fish
+presets selects Fish for a compatible browser. The device sends the preset’s
+voice library reference ID in `session.start.voice.reference_id`. With
+**Deployment default**, a Fish call uses the provider's default voice.
+
 Nessie authenticates the caller, binds the agent and thread, checks call limits
 and requests a credential through Ledger's signed `POST /v1/fish/live-token`.
 The browser receives one origin-bound token with a 60-second redemption window.
@@ -263,10 +268,10 @@ focused gate, immutable migration and verification limits.
   would let anything ever said in the DM read as an instruction. The seed is
   small on purpose: Gemini Live re-bills accumulated context on *every* turn.
 - **The voice and the manner are per-agent.** `Agent.voiceName` selects from
-  `GPT_LIVE_VOICES` (`gpt-live-1.1`, default `'marin'`) and `GEMINI_LIVE_VOICES`
-  (`gemini-4-live`, default `'Charon'`); `AgentSpeechFieldset.tsx` groups OpenAI
-  voices first and Google voices second. `Agent.speakingStyle` is the person's
-  own words for how the agent talks. Both sets live once in `@nessie/schemas`.
+  the Fish Live 3 presets, OpenAI voices (`gpt-live-1.1`, default `marin`),
+  and Google voices (`gemini-4-live`, default `Charon`). The picker and API
+  use the same catalogs in `@nessie/schemas`. `Agent.speakingStyle` is the
+  person's own words for how the agent talks.
   The style reaches the typed system prompt and live voice instruction through
   one `buildSpeakingStyleBlock`, at the same trust tier as the system prompt.
   Browser calls use the agent selected by the authorized conversation; the native

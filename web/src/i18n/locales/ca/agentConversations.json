@@ -249,7 +249,7 @@
     "intro": "Inicia una conversa de veu en directe amb un agent des de la capçalera de la conversa. L’àudio circula directament entre el teu dispositiu i Fish Audio, OpenAI o Google, mentre que la transcripció s’envia a la conversa.",
     "steps": [
       "Obre una conversa amb l’agent a qui vols trucar i prem el botó de trucada a la capçalera.",
-      "Tria una veu d’OpenAI (gpt-live-1.1) o de Google (gemini-4-live) a la configuració de l’agent per canviar de proveïdor.",
+      "Tria una veu de Fish Audio (Live 3), d’OpenAI (gpt-live-1.1) o de Google (gemini-4-live) a la configuració de l’agent per canviar de proveïdor.",
       "Fes servir Torna al xat durant la trucada per veure aprovacions, targetes o respostes sense tallar l’àudio."
     ],
     "notes": [

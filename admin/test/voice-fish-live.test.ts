@@ -38,6 +38,7 @@ test('Fish sends audio only after session.started and dispatches committed turns
   socket.onopen?.()
   call.audio(Int16Array.of(1))
   assert.equal(socket.sent.length, 1)
+  assert.equal(Object.hasOwn(socket.sent[0] as object, 'voice'), false)
   socket.receive({ type: 'session.started' })
   call.audio(Int16Array.of(513))
   assert.deepEqual(socket.sent[1], { type: 'audio', data: Uint8Array.of(1, 2) })
@@ -54,4 +55,11 @@ test('Fish sends audio only after session.started and dispatches committed turns
   call.close()
   call.audio(Int16Array.of(3))
   assert.equal(socket.sent.length, 3)
+  const selected = openFishCall('ek-fish-fixture', { ...hooks, voiceName: 'Clara' })
+  t.after(selected.close)
+  const selectedSocket = sockets[1]!
+  selectedSocket.onopen?.()
+  assert.deepEqual((selectedSocket.sent[0] as { voice: object }).voice, {
+    reference_id: '1c8ce946e6c847e6a3b32a88cce2a1e4',
+  })
 })

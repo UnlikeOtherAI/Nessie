@@ -249,7 +249,7 @@
     "intro": "Inicie uma chamada de voz em direto com um agente a partir do cabeçalho da conversa. O áudio circula diretamente entre o seu dispositivo e a Fish Audio, OpenAI ou a Google, enquanto a transcrição de texto é enviada para a conversa.",
     "steps": [
       "Abra uma conversa com o agente a quem pretende ligar e prima o botão de chamada no cabeçalho.",
-      "Escolha uma voz da OpenAI (gpt-live-1.1) ou da Google (gemini-4-live) nas definições do agente para alternar de fornecedor.",
+      "Escolha uma voz da Fish Audio (Live 3), da OpenAI (gpt-live-1.1) ou da Google (gemini-4-live) nas definições do agente para alternar de fornecedor.",
       "Utilize Voltar ao chat durante a chamada para ver aprovações, cartões ou respostas na conversa sem desligar o áudio."
     ],
     "notes": [

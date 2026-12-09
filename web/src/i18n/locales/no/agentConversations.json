@@ -249,7 +249,7 @@
     "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og Fish Audio, OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
     "steps": [
       "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften.",
-      "Velg en OpenAI (gpt-live-1.1)- eller Google (gemini-4-live)-stemme under agentinnstillingene for å bytte leverandør.",
+      "Velg en stemme fra Fish Audio (Live 3), OpenAI (gpt-live-1.1) eller Google (gemini-4-live) under agentinnstillingene for å bytte leverandør.",
       "Bruk Tilbake til chat under samtalen for å se godkjenninger, kort eller svar uten å avslutte lyden."
     ],
     "notes": [

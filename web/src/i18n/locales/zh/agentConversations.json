@@ -249,7 +249,7 @@
     "intro": "直接从对话顶部发起与智能体的实时语音通话。音频在你的设备与 Fish Audio、OpenAI 或 Google 之间直连传输，文字记录会实时流式保存到对话中。",
     "steps": [
       "打开你想通话的智能体对话，点击顶部栏中的通话按钮。",
-      "如需切换提供商，可在智能体设置的语音选项中选择 OpenAI（gpt-live-1.1）或 Google（gemini-4-live）音色。",
+      "如需切换提供商，可在智能体设置的语音选项中选择 Fish Audio（Live 3）、OpenAI（gpt-live-1.1）或 Google（gemini-4-live）音色。",
       "通话期间可使用“返回聊天”查看审批卡片或主对话回复，而不会挂断当前语音。"
     ],
     "notes": [

@@ -249,7 +249,7 @@
     "intro": "Rozpocznij rozmowę głosową na żywo z agentem bezpośrednio z nagłówka konwersacji. Dźwięk trafia bezpośrednio między Twoim urządzeniem a Fish Audio, OpenAI lub Google, a transkrypcja tekstowa jest zapisywana w rozmowie.",
     "steps": [
       "Otwórz rozmowę z agentem, do którego chcesz zadzwonić, i naciśnij przycisk połączenia w nagłówku.",
-      "Wybierz głos OpenAI (gpt-live-1.1) lub Google (gemini-4-live) w ustawieniach agenta, aby zmienić dostawcę.",
+      "Wybierz głos Fish Audio (Live 3), OpenAI (gpt-live-1.1) lub Google (gemini-4-live) w ustawieniach agenta, aby zmienić dostawcę.",
       "Podczas rozmowy kliknij Powrót do czatu, aby sprawdzić prośby o zgodę, karty lub odpowiedzi bez przerywania połączenia."
     ],
     "notes": [

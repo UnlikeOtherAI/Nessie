@@ -249,7 +249,7 @@
     "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in Fish Audio, OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
     "steps": [
       "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
-      "V nastavitvah agenta izberite glas OpenAI (gpt-live-1.1) ali Google (gemini-4-live), če želite zamenjati ponudnika.",
+      "V nastavitvah agenta izberite glas Fish Audio (Live 3), OpenAI (gpt-live-1.1) ali Google (gemini-4-live), če želite zamenjati ponudnika.",
       "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
     ],
     "notes": [

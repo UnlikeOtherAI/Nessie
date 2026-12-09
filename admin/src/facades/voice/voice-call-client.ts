@@ -383,6 +383,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
             stashTranscript: stashCurrentTranscript,
           })
           const transport = openFishCall(session.accessToken, {
+            voiceName: session.voiceName,
             playback, transcript: collector, publish, onFail: failCall,
             onTranscript: () => { void flushFish?.().catch(() => undefined) },
             onTurn: async (text, id) => {

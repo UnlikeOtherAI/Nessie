@@ -1,4 +1,5 @@
 import { decode, encode } from '@msgpack/msgpack'
+import { findFishLiveVoice } from '@nessie/schemas'
 
 import type { TranscriptCollector } from './voice-transcript-collector'
 import type { VoiceCallState } from './voice-call-state'
@@ -8,6 +9,7 @@ const FISH_SOCKET = 'wss://api.fish.audio/v1/duplex/converse'
 const MAX_FRAME = 131_072
 
 export function openFishCall(token: string, deps: {
+  voiceName?: string
   playback: VoicePlayback
   transcript: TranscriptCollector
   publish: (state: Partial<VoiceCallState>) => void
@@ -31,6 +33,7 @@ export function openFishCall(token: string, deps: {
     deps.onFail('The voice connection ended. Start a new call to reconnect.')
   }
   const timer = setTimeout(fail, 15_000)
+  const voice = findFishLiveVoice(deps.voiceName)
   const send = (frame: Record<string, unknown>) => {
     if (closed || socket.readyState !== WebSocket.OPEN) return
     if (socket.bufferedAmount > MAX_FRAME) { fail(); return }
@@ -38,6 +41,7 @@ export function openFishCall(token: string, deps: {
   }
   socket.onopen = () => send({
     type: 'session.start', audio: { encoding: 'pcm_s16le', sample_rate: 16000, output_sample_rate: 24000 },
+    ...(voice ? { voice: { reference_id: voice.referenceId } } : {}),
     turns: { interim: true },
   })
   socket.onerror = fail

@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify'
 import {
   ConnectVoiceWebrtcRequestSchema,
   ConnectVoiceWebrtcResponseSchema,
+  findFishLiveVoice,
   ReportVoiceUsageRequestSchema,
   RotateVoiceSessionRequestSchema,
   StartVoiceSessionRequestSchema,
@@ -229,7 +230,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         supportsFish: body.supportsFish,
         agentVoiceName: target.agent.voiceName,
       })
-      if (provider === 'fish' && !body.provider && !process.env['NESSIE_VOICE_PROVIDER']?.trim()
+      const fishVoice = findFishLiveVoice(target.agent.voiceName)
+      if (provider === 'fish' && !fishVoice && !body.provider && !process.env['NESSIE_VOICE_PROVIDER']?.trim()
           && !await fishCallingConfigured({ actorContext, ledgerIdentity }, request.headers.origin)) {
         provider = 'openai'
       }
@@ -304,7 +306,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
             newSessionExpiresAt: started.newSessionExpiresAt,
             voiceName: openAi
               ? resolveOpenAiVoiceName(target.agent.voiceName)
-              : started.provider === 'fish' ? 'Fish default' : geminiVoiceName,
+              : started.provider === 'fish' ? fishVoice?.name ?? 'Fish default' : geminiVoiceName,
             systemInstruction,
             seedTurns: fullSeedTurns,
             functionDeclarations: catalog.functionDeclarations,

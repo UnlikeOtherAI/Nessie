@@ -249,7 +249,7 @@
     "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și Fish Audio, OpenAI sau Google, iar transcrierea text intră în conversație.",
     "steps": [
       "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet.",
-      "Alegeți o voce OpenAI (gpt-live-1.1) sau Google (gemini-4-live) în setările agentului pentru a schimba furnizorul.",
+      "Alegeți o voce Fish Audio (Live 3), OpenAI (gpt-live-1.1) sau Google (gemini-4-live) în setările agentului pentru a schimba furnizorul.",
       "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
     ],
     "notes": [

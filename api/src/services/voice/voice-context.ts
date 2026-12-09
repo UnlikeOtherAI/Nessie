@@ -5,6 +5,7 @@ import {
   buildSpeakingStyleBlock,
   DEFAULT_OPENAI_VOICE_NAME,
   DEFAULT_VOICE_NAME,
+  findFishLiveVoice,
   GEMINI_LIVE_VOICES,
   GPT_LIVE_VOICES,
   LEGACY_GEMINI_TO_OPENAI_VOICE,
@@ -74,6 +75,7 @@ export const resolveCallProvider = (input: {
   env?: NodeJS.ProcessEnv
 }): VoiceProvider => {
   if (input.requestedProvider) return input.requestedProvider
+  if (input.supportsFish && findFishLiveVoice(input.agentVoiceName)) return 'fish'
   if (input.agentVoiceName && GEMINI_VOICE_SET.has(input.agentVoiceName)) return 'gemini'
   if (input.agentVoiceName && OPENAI_VOICE_SET.has(input.agentVoiceName)) return 'openai'
   const envDefault = (input.env ?? process.env)['NESSIE_VOICE_PROVIDER']?.trim().toLowerCase()
