@@ -165,6 +165,7 @@
     "title": "Mondja meg neki, mit tegyen",
     "items": [
       "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
+      "Az utasítások olyan hosszúak lehetnek, amilyet a munka megkíván: az ügynök mindig teljes egészében elolvassa őket. Ha hosszúak, a <strong>Névjegy</strong> jelzi ezt, mert a rövidebb utasítások több helyet hagynak magának a munkának.",
       "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
       "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
       "Ha az <strong>Információk</strong> alatt a <strong>Kötelező utasítások visszaállítása</strong> jelenik meg, valaki archivált egy fájlt, amelyre az ügynöknek szüksége van. Az ügynök kezelője a <strong>Kötelező fájl visszaállítása</strong> lehetőséggel állíthatja vissza a mentett előzményekkel együtt.",
@@ -178,7 +179,7 @@
       "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
       "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."
     ],
-    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik."
+    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik. Ha ezeknek a készségeknek a főoldalai együtt túl hosszúak ahhoz, hogy elférjenek a feladat mellett, az ügynök a munka megkezdése előtt elolvassa azokat, amelyek nem fértek el."
   },
   "access": {
     "title": "Válassza ki, mit használhat",

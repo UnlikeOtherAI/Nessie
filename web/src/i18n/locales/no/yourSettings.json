@@ -44,6 +44,7 @@
       ],
       "items": [
         "Under <strong>Push</strong> bruker du <strong>Push aktivert</strong> for å styre leveringen. Under <strong>Varsle meg om</strong> velger du typene du ønsker, for eksempel <strong>Kanal meldinger</strong> eller <strong>Omtaler</strong>. Slå av <strong>Vis meldingstekst</strong> for å holde meldingstekst borte fra push-varsler. I varsler om direktemeldinger vises samtalens navn bare hvis det er forskjellig fra avsenderens navn.",
+        "Når meldingsteksten vises, kan varsler om svar på over 20 ord vise et sammendrag på én linje skrevet av agenten. For kortere svar vises meldingsteksten.",
         "Slå på <strong>Stille timer</strong> og velg <strong>Start</strong>, <strong>Slutt</strong> og <strong>Tidssone</strong> for å dempe leveringen etter en tidsplan.",
         "Hvis du vil sette alt på pause på tvers av Nessie-enhetene dine, bruker du <strong>Fokusmodus</strong> → <strong>Sett distraksjoner på pause</strong>. Det setter push-varsler, appmerker og utheving av uleste på pause til du slår det av.",
         "I en støttet nettleser slår du på <strong>Nettleservarsler</strong> og tillater varsler når nettleseren spør. Hvis du blokkerte dem tidligere, endrer du tillatelsen i nettleserinnstillingene."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie viser initialene dine hvis profilbildet ditt ikke kan lastes inn."
+      ]
+    },
+    "timeZone": {
+      "title": "Din tidssone",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> er <strong>Din tidssone</strong> sonen agentene dine leser klokkeslett i. Arbeidstidene dine i <strong>Kalender</strong> er også i den. Den lagres så snart du velger den."
+      ],
+      "items": [
+        "<strong>Automatisk</strong> — tidssonen til enheten du bruker. Nessie stiller den inn for deg og endrer den når enheten bytter tidssone, for eksempel når du reiser.",
+        "En annen tidssone som du velger, blir stående til du endrer den, uansett hvor enheten er.",
+        "Agentene ser gjeldende dato og klokkeslett i tidssonen din og når hver melding ble sendt, så «klokken 15» og «i morgen» betyr din klokken 15 og din morgendag."
+      ],
+      "after": [
+        "Eiere og administratorer kan angi en standardtidssone for organisasjonen og for hvert team under <strong>Admin</strong> → <strong>Organisasjon</strong> → <strong>Profil</strong> → <strong>Tidssone</strong>. Den brukes for personer som ikke har valgt sin egen, og for planlagt agentarbeid."
       ]
     },
     "calendar": {

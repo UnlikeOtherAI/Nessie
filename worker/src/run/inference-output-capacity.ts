@@ -4,7 +4,7 @@ import {
   createCapabilityCatalog, createConnectorRegistry, createInferenceService, isLedgerEndpoint,
   type CapabilityCatalog, type ModelProviderConfig,
 } from '@nessie/runtime'
-import { findLedgerModelOutputTokenCap } from '@nessie/team-admin'
+import { findLedgerModelInputTokenLimit, resolveModelOutputTokenCap } from '@nessie/team-admin'
 import {
   resolveRuntimeProvider, resolveStageProviderConfig,
   type ResolvedProviderConfig, type StageSubscriptionBinding,
@@ -64,15 +64,12 @@ export const resolveProviderOutputCapacity = async (input: {
     assertCapacityBinding(config, input.admitted)
     return input.admitted
   }
-  // Ledger owns the exact hosted service/model metadata. Never borrow another
-  // model's limit or substitute a context window for completion capacity.
-  const maxOutputTokens = config.baseUrl && isLedgerEndpoint(config.baseUrl)
-    ? await findLedgerModelOutputTokenCap({
-      config: { apiKey: config.apiKey, baseUrl: config.baseUrl },
-      ledgerPublicUrl: new URL(config.baseUrl).origin, model: config.model, provider: config.providerKey,
-      ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
-    })
-    : input.capabilityMaxOutputTokens
+  // Ledger owns the exact hosted service/model metadata.
+  const maxOutputTokens = await resolveModelOutputTokenCap({
+    apiKey: config.apiKey, baseUrl: config.baseUrl, model: config.model, provider: config.providerKey,
+    capabilityMaxOutputTokens: input.capabilityMaxOutputTokens,
+    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+  })
   return { provider: config.providerKey, model: config.model, baseUrl: config.baseUrl, maxOutputTokens }
 }
 
@@ -96,4 +93,49 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
     throw new Error('Kimi model metadata is temporarily unavailable')
   }
   return { ...capacity, capabilityCatalog }
+}
+
+/** How long a run's admission waits for the advisory window before using its own table. */
+export const INPUT_LIMIT_DEADLINE_MS = 2_000
+
+/**
+ * Ledger's published input limit for a run's exact hosted model, or undefined
+ * when the route is not Ledger's or nothing usable is published. Advisory: a
+ * failed or slow read answers undefined, never an error, and the deadline
+ * aborts a catalogue request still in flight.
+ */
+export const resolveRunInputTokenLimit = async (prisma: PrismaClient, input: {
+  modelConfig: ModelConfig
+  organizationId: string
+  providerKey: string
+  requestedModel: string
+  requestHeadersForProvider?: ProviderRequestHeadersResolver
+}, deadlineMs = INPUT_LIMIT_DEADLINE_MS): Promise<number | undefined> => {
+  const read = async (signal: AbortSignal): Promise<number | undefined> => {
+    const config = await resolveStageProviderConfig(prisma, { ...input, routeSource: 'direct' })
+    if (!config.baseUrl || !isLedgerEndpoint(config.baseUrl)) return undefined
+    const requestHeaders = await input.requestHeadersForProvider?.(config)
+    return findLedgerModelInputTokenLimit({
+      config: { apiKey: config.apiKey, baseUrl: config.baseUrl },
+      ledgerPublicUrl: new URL(config.baseUrl).origin, model: config.model, provider: config.providerKey,
+      ...(requestHeaders ? { requestHeaders } : {}),
+      signal,
+    })
+  }
+  // The race also bounds the provider lookup and signing, which take no signal.
+  const abandoned = new AbortController()
+  let timer: NodeJS.Timeout | undefined
+  const deadline = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      abandoned.abort()
+      resolve(undefined)
+    }, deadlineMs)
+  })
+  try {
+    return await Promise.race([read(abandoned.signal), deadline])
+  } catch {
+    return undefined
+  } finally {
+    clearTimeout(timer)
+  }
 }

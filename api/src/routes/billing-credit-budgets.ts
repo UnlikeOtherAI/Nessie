@@ -3,10 +3,6 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
-import {
-  listHeldRunCreditBudgets,
-  retryHeldRunCreditBudget,
-} from '../services/held-run-credit-budgets.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import {
   deleteUoaCreditBudget,
@@ -20,7 +16,10 @@ const BudgetBody = z.object({
   scope_type: z.enum(['organization', 'team', 'project', 'run']),
   scope_id: ScopeId.optional(),
   period: z.enum(['weekly', 'monthly', 'yearly', 'per_run']),
-  mode: z.enum(['off', 'warn', 'enforce', 'degrade', 'unlimited']),
+  // Nessie never stops paid work at a credit cap, so it writes neither of
+  // UnlikeOtherAI's stopping rules (`enforce`, `degrade`); see
+  // docs/standards/customer-billing.md → "Credit budgets never stop work".
+  mode: z.enum(['off', 'unlimited']),
   limit_credits: z.string().regex(/^(?:0|[1-9]\d*)(?:\.\d{1,6})?$/).nullable(),
   warn_threshold_percent: z.number().int().min(0).max(100),
   degrade_model: z.string().max(256).nullable(),
@@ -36,14 +35,6 @@ const BudgetBody = z.object({
 })
 const DeleteBody = z.object({ expected_version: z.number().int().positive() }).strict()
 const PolicyParams = z.object({ policyId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) }).strict()
-const HeldRunParams = z.object({ runId: z.string().uuid() }).strict()
-
-const selectedBudgetScope = (capability: Awaited<ReturnType<typeof getUoaBillingCapability>>) => {
-  if (!capability.scope.teamId) {
-    throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Run budgets require a selected team.', 403)
-  }
-  return { organizationId: capability.scope.organisationId, teamId: capability.scope.teamId }
-}
 
 const sendError = (reply: FastifyReply, error: unknown): FastifyReply | null => {
   if (!(error instanceof UoaBillingError)) return null
@@ -72,38 +63,6 @@ export const registerBillingCreditBudgetRoutes = (
       reply.header('Cache-Control', 'private, no-store')
       return createApiResponse(await listUoaCreditBudgets(prisma, actor,
         { assuranceResolver: deps.uoaAssuranceResolver }))
-    } catch (error) {
-      const response = sendError(reply, error)
-      if (response) return response
-      throw error
-    }
-  })
-
-  app.get('/api/billing/credit-budgets/held-runs', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    try {
-      const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
-      reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await listHeldRunCreditBudgets(prisma, actor, selectedBudgetScope(capability),
-        capability.scope.userId, capability.canManageBilling))
-    } catch (error) {
-      const response = sendError(reply, error)
-      if (response) return response
-      throw error
-    }
-  })
-
-  app.post('/api/billing/credit-budgets/held-runs/:runId/retry', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor) return reply
-    const params = parseInput(HeldRunParams, request.params, reply, 'params')
-    if (!params) return reply
-    try {
-      const capability = await getUoaBillingCapability(prisma, actor, { assuranceResolver: deps.uoaAssuranceResolver })
-      reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await retryHeldRunCreditBudget(prisma, actor, selectedBudgetScope(capability),
-        params.runId, capability.scope.userId, capability.canManageBilling))
     } catch (error) {
       const response = sendError(reply, error)
       if (response) return response

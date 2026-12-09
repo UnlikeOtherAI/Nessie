@@ -146,12 +146,13 @@ It never runs for an import or a replay. `executeCommsMessageScreening`
 
 Before anything is asked, the job skips a message no automatic reply can
 follow: the channel's agent is not on **Replies automatically**, or its
-website chat is paused or has spent its day (`websiteChatAutoReplyBlock`).
+website chat's automatic replies are paused (`websiteChatAutoRepliesPaused`).
 The row ends `unavailable` with `skipped_no_automatic_reply`. Then it claims
-the screening under the channel's cap lock: a channel asks about at most
-`COMMS_SCREENING_DAILY_CAP_PER_CHANNEL` (300) messages a UTC day. Past it the
-row ends `unavailable` with `skipped_daily_cap`, and one
-`customer_screening_limit` attention alert per channel and day says so.
+the screening by counting the attempt. Every other message is screened: no
+count per channel or day skips one, so a busy channel's automatic replies keep
+going out. The former daily cap of 300 per channel, its `skipped_daily_cap`
+reason and its `customer_screening_limit` alert are gone; outsiders' floods
+are met by the public per-visitor limits and the reply caps instead.
 
 1. Runs the structural detectors on the message: bidi controls, zero-width and
    tag characters, confusables on NFC text, encoded blobs and hidden markup.
@@ -222,10 +223,11 @@ no notes.
 
 ## Alerts
 
-`notify`, flagged messages and a spent screening day use five
-`comms.attention.alert` reasons: `customer_hot_lead`, `customer_complaint`,
-`customer_needs_review`, `customer_message_flagged` and
-`customer_screening_limit` (`COMMS_CUSTOMER_ATTENTION_REASONS`). They go to the
+`notify` and flagged messages use four `comms.attention.alert` reasons:
+`customer_hot_lead`, `customer_complaint`, `customer_needs_review` and
+`customer_message_flagged` (`COMMS_CUSTOMER_ATTENTION_REASONS`). The fifth,
+`customer_screening_limit`, is no longer raised; it stays so alerts already
+sent still read. They go to the
 conversation's assignee while the assignee holds a role on the channel,
 otherwise to the channel's monitor, or to its managers. They show in the bell
 while nobody, or the reader as its assignee, has taken the conversation over

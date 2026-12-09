@@ -20,7 +20,7 @@
       "Instal·la i inicia sessió als assistents de programació que vulguis que facin servir els agents —Claude Code, Codex o qualsevol altra eina de línia d'ordres— en aquell ordinador, amb el mateix compte amb què s'executa Nessie Computer. A macOS i Linux, les sessions de terminal també necessiten tmux.",
       "A Nessie Computer d'aquell ordinador, obre <strong>Accés</strong> i afegeix la carpeta del projecte a <strong>Carpetes</strong>. Claude Code, Codex i T3 Code poden executar-se de seguida; qualsevol altre programa et demana permís primer a l'ordinador.",
       "Ten un projecte amb un tauler per a la feina. Qualsevol membre del projecte pot canviar la configuració del seu tauler.",
-      "Quan configureu les sessions de programació, ometeu el nombre de sessions o la durada del torn si no voleu fixar-hi cap límit. Les configuracions anteriors mantenen els límits aprovats fins que les torneu a aplicar."
+      "Quan configureu les sessions de programació, ometeu el nombre de sessions si no hi voleu fixar cap límit. Les configuracions anteriors mantenen el nombre aprovat fins que les torneu a aplicar. Un torn de programació no s’atura mai per la seva durada ni pel que gasta."
     ]
   },
   "repositories": {

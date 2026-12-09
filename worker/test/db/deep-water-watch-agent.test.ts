@@ -358,7 +358,7 @@ withFixture('an agent\'s brief whose original source is refused cannot adopt a r
   assert.deepEqual(await kickoffs(fixture), [])
 })
 
-withFixture('a failed planner turn wakes its agent to try again; past eight wakes the person is told once', async (fixture) => {
+withFixture('a failed planner turn wakes its agent to try again; past eight wakes it still wakes and the person is told once', async (fixture) => {
   const brief = await fixture.insert('agent')
   const rs = researchId()
   await fixture.attach(brief.id, {
@@ -379,7 +379,7 @@ withFixture('a failed planner turn wakes its agent to try again; past eight wake
   assert.doesNotMatch(kickoff?.content ?? '', /planner_unavailable/, 'a kickoff never quotes the error code')
   assert.equal((await fixture.read(brief.id)).agentWakeCount, 1)
 
-  // The eighth wake was the last: the next answers tell the person once instead.
+  // Past eight wakes the agent is still woken for every answer; the person is told once.
   await fixture.prisma.productIntegrationRun.update({ where: { id: brief.id }, data: { agentWakeCount: 8 } })
   for (const seq of [3, 4]) {
     const turn = { id: randomUUID(), seq, status: 'complete', author_kind: 'agent' as const }
@@ -387,10 +387,10 @@ withFixture('a failed planner turn wakes its agent to try again; past eight wake
       wireScope({ id: rs, turn, revision: seq, withTranscript: args.include_transcript === true }))
     await watch(fixture, brief.id)
   }
-  const capped = await fixture.read(brief.id)
-  assert.equal(capped.agentWakeCount, 8)
-  assert.equal(capped.lastHandledTurnSeq, 4)
-  assert.ok(capped.wakeCapNoticeAt)
-  assert.equal((await kickoffs(fixture)).length, 1, 'no wake past the cap')
+  const counted = await fixture.read(brief.id)
+  assert.equal(counted.agentWakeCount, 10, 'every wake is still counted')
+  assert.equal(counted.lastHandledTurnSeq, 4)
+  assert.ok(counted.wakeCapNoticeAt)
+  assert.equal((await kickoffs(fixture)).length, 3, 'the count never stops a wake')
   assert.deepEqual(await noticeKinds(fixture, brief.id), ['wake_cap'])
 })

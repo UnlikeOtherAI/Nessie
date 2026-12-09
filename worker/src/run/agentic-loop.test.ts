@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ToolCatalog, type InferenceResult, type ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop, type BudgetLimits } from './agentic-loop.js'
-import { classifyBudgetStop } from './execute/budget-stop.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { restoreRunCatalog } from './tool-catalog-adapter.js'
 import { MAX_TOOL_RESULT_CHARS } from './tool-util.js'
@@ -99,12 +98,13 @@ test('a tiny effort target leaves completion to the model', async () => {
 })
 
 
-test('a mid-run org-budget block stops the loop with its own classification', async () => {
+test('an executor fenced out of its run stops at the next iteration boundary', async () => {
   let iterations = 0
-  const result = await runAgenticLoop({
+  const lost = new Error('another executor holds this run')
+  await assert.rejects(runAgenticLoop({
     budget: budget({}),
     callbacks: noopCallbacks(),
-    checkBudgetBlocked: async () => iterations >= 2,
+    assertRunHeld: () => { if (iterations >= 2) throw lost },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: initial,
     runInference: async () => {
@@ -112,10 +112,8 @@ test('a mid-run org-budget block stops the loop with its own classification', as
       return toolCallInference('partial progress so far')
     },
     tools: [],
-  })
-  assert.equal(result.exhaustedBudget, 'org_budget_blocked')
-  assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'org_budget_blocked')
-  assert.equal(result.finalText, 'partial progress so far')
+  }), (error) => error === lost)
+  assert.equal(iterations, 2)
 })
 
 test('compaction runs between iterations and its spend joins the run totals', async () => {
@@ -135,7 +133,9 @@ test('compaction runs between iterations and its spend joins the run totals', as
       sink.push({ usage: { totalTokens: 25 } } as unknown as InferenceResult['invocations'][number])
       return [...system, { content: 'compacted work notes', role: 'system' }]
     },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
+    // The save line sits at 4,000 tokens; one bulky result passes it.
+    contextPlan: { availableTokens: 1_000, targetTokens: 600, windowTokens: 10_000, answerReserveTokens: 0,
+      reservedInstructionTokens: 0 },
     executeTool: async () => ({ inputSummary: 'big', output: bulky, success: true }),
     initialMessages: initial,
     invocationSink: sink,
@@ -222,7 +222,7 @@ test('invocationSink captures partial spend even when the loop throws', async ()
   assert.equal(sink[0]?.invocationId, 'inv-1')
 })
 
-test('natural completion carries no budget stop', async () => {
+test('natural completion carries the model summary alongside the answer', async () => {
   const result = await runAgenticLoop({
     budget: budget({}),
     callbacks: noopCallbacks(),
@@ -233,7 +233,8 @@ test('natural completion carries no budget stop', async () => {
       finishReason: undefined,
       invocations: [],
       model: 'test-model',
-      outputText: 'final answer',
+      outputText: 'The release candidate passed its first check and is waiting for the remaining five checks to finish before it merges. Deployment follows.',
+      notificationSummary: 'A summary for the notification.',
       provider: 'openai',
       requestId: 'req-1',
       toolCalls: [],
@@ -241,7 +242,8 @@ test('natural completion carries no budget stop', async () => {
     tools: [],
   })
   assert.equal(result.exhaustedBudget, null)
-  assert.equal(result.finalText, 'final answer')
+  assert.match(result.finalText, /Deployment follows\.$/u)
+  assert.equal(result.notificationSummary, 'A summary for the notification.')
 })
 
 test('the loop never retains or emits bypassed secret material', async () => {

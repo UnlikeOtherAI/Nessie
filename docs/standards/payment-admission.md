@@ -65,6 +65,13 @@ human, agent, scheduled, integration and direct API paths. Unknown cost or
 unavailable authority refuses new work; uncertain dispatched work retains its
 hold until reconciliation. Concurrent work must not overspend.
 
+Funding admission is the only credit stop. Optional caps a person sets on top
+of it (per run, an agent's default, per message, and team, organisation or
+project credit budgets) are advice to the run and never hold, refuse or stop
+paid work; see [customer billing](customer-billing.md), "Credit budgets never
+stop work". An organisation with no paid credits is refused whatever caps
+exist.
+
 Local models and customer-owned subscriptions/browser accounts do not consume
 our funds and retain their separate entitlements. Their failure must not silently
 switch to an unfunded platform provider. Do not double bill an external account.

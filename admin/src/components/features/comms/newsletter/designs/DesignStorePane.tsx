@@ -127,7 +127,8 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
     onUse({ choice: open.choice, design: opened, email, name: copyOf(opened, language).name })
   }
 
-  // Page tools (docs/standards/newsletter.md → "Current-page Site agent") drive the same state the controls set.
+  // Page tools (docs/standards/newsletter-agent-parity.md → "Current-page Site agent")
+  // drive the same state the controls set.
   const view: DesignStoreAgentView = { designs, failed, kind: category, language, open: opened ? open : null,
     ownOffered: hasOwnPictures(brand), pictures, search: query, shown, width,
     widths: viewport.atLeast.md ? DESIGN_PREVIEW_WIDTHS : [] }

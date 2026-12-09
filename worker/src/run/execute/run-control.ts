@@ -24,7 +24,7 @@ export const runInterruptionOf = (signal: AbortSignal | undefined, error?: unkno
     : error instanceof RunInterruption ? error : null
 
 export type RunControlWatch = {
-  /** Aborted by Stop/Pause or by the run's fixed deadline, with the respective reason. */
+  /** Aborted by Stop or Pause, with the person's reason. */
   readonly signal: AbortSignal
   /**
    * The signal while the loop executes, and undefined once `dispose` ran: the
@@ -46,17 +46,10 @@ export type RunControlWatch = {
  * same flags and find the run already stopping. Stop wins over a pause pressed
  * as well, exactly as at the boundaries.
  */
-export const watchRunControl = (
-  prisma: PrismaClient, runId: string, deadline?: { at: Date; reason: Error },
-): RunControlWatch => {
+export const watchRunControl = (prisma: PrismaClient, runId: string): RunControlWatch => {
   const controller = new AbortController()
   let disposed = false
   let checking = false
-  const deadlineTimer = deadline ? setTimeout(() => {
-    clearInterval(timer)
-    controller.abort(deadline.reason)
-  }, Math.max(0, deadline.at.getTime() - Date.now())) : undefined
-  deadlineTimer?.unref?.()
   const timer = setInterval(() => {
     if (disposed || checking) return
     checking = true
@@ -71,7 +64,6 @@ export const watchRunControl = (
         const kind: RunControlKind | null = row?.cancelRequestedAt ? 'stop' : row?.pauseRequestedAt ? 'pause' : null
         if (!kind) return
         clearInterval(timer)
-        clearTimeout(deadlineTimer)
         controller.abort(new RunInterruption(kind))
       })
       .catch(() => undefined)
@@ -84,7 +76,6 @@ export const watchRunControl = (
     dispose: () => {
       disposed = true
       clearInterval(timer)
-      clearTimeout(deadlineTimer)
     },
   }
 }

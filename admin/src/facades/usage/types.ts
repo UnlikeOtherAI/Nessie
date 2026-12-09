@@ -2,47 +2,6 @@
 // local usage read has a shared schema (`LocalUsageResponse`, `@nessie/schemas`);
 // these are the older reads, typed here once for the three pages that show them.
 
-export type BudgetMode = 'off' | 'warn' | 'enforce' | 'degrade' | 'unlimited'
-export type BudgetScopeType = 'organization' | 'project' | 'team'
-export type BudgetPeriod = 'weekly' | 'monthly' | 'yearly'
-
-export type BudgetStatus = {
-  scopeType: BudgetScopeType
-  scopeId: string
-  /** The organisation's, team's or project's name; null once it is gone. */
-  scopeName: string | null
-  mode: BudgetMode
-  period: BudgetPeriod
-  costLimitUsd: number | null
-  tokenLimit: number | null
-  spentUsd: number
-  spentTokens: number
-  warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
-  level: 'ok' | 'warn' | 'over'
-  percentUsed: number | null
-  costTrackingActive: boolean
-  storageLimitBytes: string | null
-  storageUsedBytes: string
-}
-
-/** The body `PUT /api/ledger/budget` takes. */
-export type BudgetInput = {
-  scopeType: BudgetScopeType
-  scopeId: string
-  mode: BudgetMode
-  period: BudgetPeriod
-  costLimitUsd: number | null
-  tokenLimit: number | null
-  storageLimitBytes: number | null
-  warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
-}
-
 export type PricingProfile = {
   profileId: string
   provider: string

@@ -1,2 +1,0 @@
-CREATE INDEX CONCURRENTLY run_thread_pending_messages_trigger_delivery_id_idx
-  ON run_thread_pending_messages (trigger_delivery_id);

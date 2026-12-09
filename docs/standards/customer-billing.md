@@ -57,27 +57,32 @@ action can start newly authorized owed work while retaining the earlier failure.
   pricing date. Signed executor descriptors may retain an external coding
   agent's local USD turn cap for execution, but the customer machine review
   does not display it as a Nessie credit budget.
-  Customer Usage and limits reads and edits UOA credit budgets through exact
+  Customer Usage and limits reads UOA credit budgets through exact
   product-bound GET/PUT/DELETE relays. The API binds the selected UOA
-  organisation and team, checks fresh billing-manager authority for shared
-  budgets or the immutable run owner's current UOA authority for a finite
-  enforced per-run cap, and verifies native project/run scopes before writes.
+  organisation and team, checks fresh billing-manager authority for every
+  write, and verifies native project/run scopes before writes.
   It does not convert local tokens or
   estimated dollars into credits. Storage quotas stay separate product-owned
   byte limits; their editor changes only `storageLimitBytes`, preserving any
   private operational budget fields on the same legacy row.
-  Customer controls offer only enforced caps, inheritance and uncapped scope
-  settings. A budget saves as it changes in its own row — its rule when one is
-  chosen, its cap when the field is left — each write carrying the version last
-  read, so one changed meanwhile is refused, read again and said on the
-  section's status line; a new budget keeps **Add budget**, a deletion its
-  confirmation. A storage limit saves when its field is left. Existing
-  warning-only policies do not alert or block, and existing fallback policies
-  stop paid work at the cap; the row says so and choosing a rule replaces it.
-  The held-run recovery list includes only
-  runs whose surviving conversation the caller can already read, with that
-  conversation's title and link so a retry can be tied to the work.
-  A finite project cap first registers the selected team's immutable local
+  **Credit budgets never stop work.** Decided by the owner on 8 December 2026:
+  a credit cap a person sets is a warning, never a stop; only an organisation
+  with no paid credits left is refused (funding admission, below). UOA's
+  protocol names a non-stopping `warn` rule, but UOA refuses to store one and
+  enforces `enforce` and `degrade` at paid dispatch, so Nessie writes only
+  `off` (Inherit) and `unlimited` (No cap at this scope); the relay refuses the
+  stopping rules and has no **Add budget** form. Each row shows what its scope
+  has spent and holds. An older budget that still stops paid work at its cap
+  says so, and a billing manager replaces it by choosing a rule — it saves when
+  chosen, carrying the version last read, so one changed meanwhile is refused,
+  read again and said on the section's status line — or deletes it after a
+  confirmation. Members see the rows read only. A storage limit saves when its
+  field is left. Until UOA changes, a reached cap raises no alert: UOA must
+  accept `warn` for managers and a run's owner, keep ignoring it at dispatch,
+  report each policy's crossing of its threshold to Nessie, and turn its
+  existing Nessie `enforce`/`degrade` policies into `warn` ones. Nessie would
+  then write `warn` and alert through its existing alert path.
+  A project budget write first registers the selected team's immutable local
   `Project.createdAt` with UOA under the current billing manager. Paid Ledger
   header issuance registers the captured physical run and original root
   birth/owner tuples under the run's current original UOA subject before
@@ -106,32 +111,18 @@ action can start newly authorized owed work while retaining the earlier failure.
   and its root. They never acquire an ambient or fabricated project scope.
   Registration is distinct from the fresh UOA delegation Ledger verifies on
   each physical call.
-  A current UOA member may choose an exact enforced cap for their own run in
-  the ordinary conversation composer or direct executor launch. UOA permits
-  that member only to create or tighten the captured owner run's cap; team,
-  organisation, project, relaxation and deletion remain manager controls.
-  A capped message pending behind an active run drains alone, preserving its
-  original owner and cap instead of batching it under a later sender.
+  A run cap a person chooses for their own message or computer run is advice
+  frozen into the run at admission (see
+  [run budgets](tech-and-run-budgets.md), "Credit caps are advice"): the run
+  is admitted `pending` at once, no preparation job registers a UOA policy, and
+  setting it needs no billing authority. A capped message pending behind an
+  active run drains alone, preserving its original owner and advice instead of
+  batching it under a later sender.
   A different member pressing Continue on an existing run does not become its
   billing owner: the continuation keeps the parked run's original actor and
-  root budget. When a separately admitted physical run has another verified
-  owner, its own selected cap applies to that physical run while the root
-  ceiling and original root owner remain unchanged.
-  The admitted `run.execute` queue row is
-  stored as `budget_held` together with a preparation job in one database
-  statement; queue pollers cannot claim it. Admission captures the immutable
-  physical and original root run billing origins. The preparation job checks
-  the current UOA authorizer and uses a fresh endpoint-bound assertion to
-  register the physical scope and, when the owner matches, its original root;
-  it installs the exact UOA `enforce`/`per_run` policy against the physical
-  run. Another owner's root registration and policy are not rewritten. A
-  readback of the same cap is
-  required before the run becomes pending. A lost acknowledgement repeats the
-  registration/read and releases only after the persisted policy matches.
-  Revoked or unavailable authority leaves paid execution held. Members can
-  see and reauthorise only their own held runs, and billing managers can
-  manage held runs in their selected team, from Usage and limits. Retry
-  replaces only the fresh UOA authorizer assertion, not the cap or origin.
+  root budget. Runs that an earlier admission stored as `budget_held` are
+  released to `pending` by their pending preparation job without contacting
+  UOA; there is no held-run list or reauthorisation.
   Machine-only tool-group campaigns admit their own real persisted UUID/birth
   and explicit finite CREDIT instruction as a named execution origin, without
   a fabricated Run or queue job. Their same-ID policy preparation, exact root
@@ -141,8 +132,9 @@ action can start newly authorized owed work while retaining the earlier failure.
   its run or thread content must leave the immutable physical/root birth,
   original owner and cap authority available for reconciliation; the origin
   row itself cannot be deleted or rewritten.
-  Uncapped launches, scheduled triggers, and worker starts keep their ordinary
-  queue path; finite ancestor caps are still checked by UOA at paid dispatch.
+  Capped and uncapped launches, scheduled triggers and worker starts share one
+  ordinary queue path. UOA still checks an older stopping budget it holds at
+  paid dispatch until a billing manager replaces or deletes it.
   Legacy `/api/ledger/budget*` token/estimate controls and raw metering APIs are
   verified instance-super-admin routes, including direct API requests.
   Integrated-product APIs do not query or return local usage summaries.
@@ -182,9 +174,8 @@ The Agent Designer carries a Ledger-classified credit refusal as the typed
 `CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
 to send billing managers to Credits and billing; other members get the sentence
 and one "Ask for credits" button (below), never a link to a page they cannot act
-on. The Designer's `BUDGET_EXCEEDED` response remains a separate
-operational budget state; a generic provider HTTP 402 is never treated as
-customer credit exhaustion. New-agent creation keeps its manual Configure
+on. A local usage target never refuses the Designer, and a generic provider
+HTTP 402 is never treated as customer credit exhaustion. New-agent creation keeps its manual Configure
 doorway available when the Designer cannot reply.
 
 Chat run failures carry the same typed reason in the existing

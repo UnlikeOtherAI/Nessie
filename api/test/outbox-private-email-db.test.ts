@@ -1,13 +1,19 @@
+import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import {
+  checkOutboxReply,
   commsConversationWhere, createLivePersonDisplayResolver, listOutboxEmailSenders, prepareOutboxItems,
+  resolveOutboxFollowupAnchor, sendCommsMailboxReply,
 } from '@nessie/team-admin'
 
 import { registerCommsOutboxRoutes } from '../src/routes/comms/outbox.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
+import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import { privateOutboxManagement } from '../src/services/comms/private-outbox-management.js'
+import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
@@ -121,5 +127,142 @@ dbTest('review existing team drafts using the owner’s private From without sha
         payload: { expectedRevision: 1, message } })
       assert.equal(staleSender.statusCode, 403, staleSender.body)
       assert.deepEqual(sent, [address])
+    } finally { await app.close() }
+  }))
+
+dbTest('replied private Outbox emails appear in Clients Inbox for the team while keeping direct replies owner-only', () =>
+  withFixture(async f => {
+    const { prisma, organizationId, teamId, memberId: userId, outsiderId, endpointId } = f
+    const address = 'robin@example.test'
+    const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
+    const scope = { organizationId, teamId, userId }
+    const origin = 'https://admin.example.test'
+    const encryptionKeyRing = 'isolated-private-outbox-fixture'
+    await seedDefaultPolicies(prisma, organizationId, userId)
+    await enableCommsMonitor(f)
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
+    await prisma.teamMember.create({ data: { userId: outsiderId, teamId } })
+    const home = await ensurePersonalAssistantBootstrap(prisma, scope)
+    await prisma.mailboxConnection.create({
+      data: {
+        organizationId, ownerUserId: userId, createdByUserId: userId, label: 'Robin', address, username: address,
+        imapHost: 'imap.example.test', smtpHost: 'smtp.example.test', imapPort: 993, smtpPort: 465, status: 'active',
+        credential: { create: { secretCiphertext: sealSecret(encryptionKeyRing, 'test-password',
+          AT_REST_SECRET_PURPOSE.mailboxCredential) } },
+      },
+    })
+    const { created } = await prisma.$transaction(tx => prepareOutboxItems(tx, {
+      ...scope, agentId: home.agentId, channel: 'email', endpointId, now: new Date(),
+      request: { title: 'Followups' }, requestedByUserId: userId, runId: null, threadId: null,
+      messages: [{ body: 'Hello from Robin', reason: 'Requested', subject: 'Hello',
+        to: { address: 'reader@example.test', name: 'Reader' } }],
+    }))
+    let viewer = userId
+    const sent: string[] = []
+    const app = Fastify()
+    const deps = {
+      ...commsRouteDeps(f, userId),
+      authSecret: 'private-outbox-thread-secret',
+      requireActorContext: () => ({ ...actor(organizationId, viewer, teamId),
+        tenant: { organizationId, teamId, projectId } }),
+      encryptionKeyRing,
+      personDisplays: createLivePersonDisplayResolver(),
+      allowedCorsOrigins: new Set([origin]),
+      parseHeaderValue: (v: unknown) => Array.isArray(v) ? v[0] : v,
+      isJsonContentType: () => true,
+    } as Parameters<typeof registerCommsOutboxRoutes>[1]
+    registerCommsOutboxRoutes(app, deps, null, { sendMailbox: async (account) => { sent.push(account.address) } })
+    registerCustomerCommsConversationRoutes(app, deps, null, { stages: commsStagesReaderFor(deps) })
+    registerCustomerCommsReplyRoutes(app, deps, null, null)
+    try {
+      const sendersRes = await app.inject({ method: 'GET', url: root + '/email-senders' })
+      const senderId = (sendersRes.json().data.senders as Array<{ id: string; address: string }>)
+        .find((s) => s.address === address)!.id
+      const delivered = await app.inject({
+        method: 'POST',
+        headers: { origin },
+        url: `${root}/items/${created[0]!.id}/send`,
+        payload: {
+          expectedRevision: 0,
+          message: { senderEndpointId: senderId, body: 'Hello from Robin', subject: 'Hello' },
+        },
+      })
+      assert.equal(delivered.statusCode, 200, delivered.body)
+      const { conversationId } = await prisma.outboxItem.findUniqueOrThrow({ where: { id: created[0]!.id } })
+      assert.ok(conversationId)
+      const opened = await prisma.commsConversation.findUniqueOrThrow({
+        where: { id: conversationId },
+        include: { streams: true },
+      })
+      const streamId = opened.streams[0]!.streamId
+
+      const inbound = await prisma.commsMessage.create({
+        data: {
+          conversationId, streamId, kind: 'inbound', providerMessageId: randomUUID(),
+          rfcMessageId: 'reply@reader.example.test', body: 'Yes, tell me more',
+          salesInboundKind: 'customer', salesParticipant: 'reader@example.test', occurredAt: new Date(),
+        },
+      })
+      await prisma.commsConversation.update({
+        where: { id: conversationId },
+        data: { state: 'needs_reply', oldestNeedsReplyAt: new Date(), latestMessageAt: new Date() },
+      })
+
+      viewer = outsiderId
+      const teammateInbox = await app.inject({ method: 'GET', url: '/api/comms/conversations' })
+      assert.equal(teammateInbox.statusCode, 200, teammateInbox.body)
+      const row = (teammateInbox.json().data.conversations as Array<{ id: string; audience: string }>)
+        .find((c) => c.id === conversationId)
+      assert.ok(row, 'teammate sees replied private Outbox conversation in Clients Inbox')
+      assert.equal(row.audience, 'team')
+
+      const teammateDetail = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })
+      assert.equal(teammateDetail.statusCode, 200, teammateDetail.body)
+      const teammateConv = teammateDetail.json().data.conversation
+      assert.equal(teammateConv.permissions.canRead, true)
+      assert.equal(teammateConv.permissions.canNote, true)
+      assert.equal(teammateConv.permissions.canReply, false)
+
+      const teammateReply = await app.inject({
+        method: 'POST',
+        headers: { origin },
+        url: `/api/comms/conversations/${conversationId}/replies`,
+        payload: {
+          streamId, inReplyToMessageId: inbound.id, body: 'Teammate attempt',
+          expectedRevision: teammateConv.revision,
+          expectedSendFenceRevision: teammateConv.sendFenceRevision,
+          idempotencyKey: randomUUID(), attachmentIds: [],
+        },
+      })
+      assert.equal(teammateReply.statusCode, 409, teammateReply.body)
+
+      viewer = userId
+      const ownerDetail = await app.inject({ method: 'GET', url: `/api/comms/conversations/${conversationId}` })
+      assert.equal(ownerDetail.statusCode, 200, ownerDetail.body)
+      const convDetail = ownerDetail.json().data.conversation
+      assert.equal(convDetail.permissions.canReply, true)
+
+      const directReply = await sendCommsMailboxReply(prisma, {
+        organizationId, conversationId, streamId, inReplyToMessageId: inbound.id,
+        idempotencyKey: randomUUID(), body: 'Happy to share details!',
+        expectedRevision: convDetail.revision, expectedSendFenceRevision: convDetail.sendFenceRevision,
+        author: { kind: 'person', userId }, authorize: async () => true,
+      }, { encryptionSecret: encryptionKeyRing, sendMailbox: async (account) => { sent.push(account.address) } })
+      assert.equal(directReply.deliveryState, 'sent')
+      assert.deepEqual(sent, [address, address])
+
+      const anchor = await prisma.$transaction(tx => resolveOutboxFollowupAnchor(tx, {
+        conversationId, streamId, channel: 'email',
+      }))
+      assert.equal(anchor?.id, inbound.id)
+      const latest = await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId } })
+      await prisma.$transaction(tx => checkOutboxReply(tx, {
+        binding: {
+          conversationId, streamId, inReplyToMessageId: inbound.id,
+          expectedRevision: latest.revision, expectedSendFenceRevision: latest.sendFenceRevision,
+        },
+        endpointId: senderId, teamId, organizationId, userId,
+        channel: 'email', primary: 'reader@example.test', recipients: ['reader@example.test'],
+      }))
     } finally { await app.close() }
   }))

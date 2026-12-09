@@ -73,7 +73,7 @@
   "chat": {
     "title": "Programa des d'una conversa",
     "items": [
-      "Demana a qualsevol agent que faci alguna cosa més tard o de forma repetida. Et preguntarà la teva zona horària si no la sap.",
+      "Demana a qualsevol agent que faci alguna cosa més tard o de forma repetida. Llegeix les hores en la teva zona horària, definida a <strong>La teva configuració</strong> → <strong>Perfil</strong>.",
       "Per a un recordatori o una nota per a l’equip, indica el text exacte, la destinació, l’hora i la zona horària. Per exemple, demana-li que publiqui «Envieu les vostres actualitzacions» aquí cada divendres a les 15:00 Europe/London. Tothom en un canal compartit rep la mateixa publicació a la mateixa hora.",
       "Pregunta «què has programat?» per comprovar el text desat i la propera entrega. Les programacions també apareixen als disparadors de l’agent. Per canviar el text d’un missatge exacte, demana a l’agent que el cancel·li i desa el reemplaçament."
     ]

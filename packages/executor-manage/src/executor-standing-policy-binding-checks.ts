@@ -15,13 +15,12 @@ import {
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { executorTakesWork } from './executor-liveness.js'
 import { jobServesTicketWork } from './executor-standing-policy-fence.js'
-import { loadTicketWorkLimitState, ticketWorkLimitBreachOf } from './executor-standing-policy-limits.js'
 import { loadStandingPolicyAgentPin } from './executor-standing-policy-agent.js'
 import { standingPolicyMachineDigests } from './executor-standing-policy-machines.js'
 import { standingPolicyLimitsOf, standingPolicyTermsDigest, standingPolicyTermsOf } from './executor-standing-policy-terms.js'
 
 /**
- * The seven checks every standing bind runs again
+ * The six checks every standing bind runs again
  * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Binding at
  * each wake"), each its own refusal reason:
  *
@@ -43,8 +42,11 @@ import { standingPolicyLimitsOf, standingPolicyTermsDigest, standingPolicyTermsO
  *    public in the project, with the agent bound, and the run is in the work
  *    thread;
  * 6. `not_this_work` — every message the run consumes is a `ticket.work`
- *    kickoff for this record;
- * 7. `limit_reached` — the record is within its limits.
+ *    kickoff for this record.
+ *
+ * No hours, spend or wake count refuses a binding: the retired policy limits
+ * never stop work. `limit_reached` stays a readable reason only for audit and
+ * thread rows written before.
  */
 
 export type StandingPolicyRefusalReason = StandingPolicyBindRefusalReason
@@ -63,6 +65,7 @@ export const STANDING_POLICY_REFUSAL_SENTENCES: Record<StandingPolicyRefusalReas
   channel_unavailable: 'This ticket\'s work thread is no longer in a public channel of the project that you are in, so no '
     + 'machine is bound this turn.',
   not_this_work: 'This turn answers something other than this ticket\'s own wake, so no machine is bound.',
+  // Historical rows only: nothing refuses a binding over a limit now.
   limit_reached: 'This ticket\'s work reached one of its limits and stopped, so no machine is bound.',
   ticket_not_in_flow: 'This ticket is no longer on the trigger\'s board, or it sits in a column that ends its work, '
     + 'so no machine is bound this turn.',
@@ -295,10 +298,6 @@ export const checkStandingPolicyBindingFacts = async (
   }
   // 6.
   if (!await consumesOnlyThisWork(prisma, input)) return refused('not_this_work')
-  // 7.
-  if (ticketWorkLimitBreachOf(await loadTicketWorkLimitState(prisma, { now, workId: record.id }))) {
-    return refused('limit_reached')
-  }
   return {
     ok: true,
     policy: {

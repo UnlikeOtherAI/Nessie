@@ -58,7 +58,7 @@
       "Kryss av for <strong>Opprett og endre agenter</strong> når du kobler til, så kan appen endre enhver agent du har lov til å redigere, slik agentens side i Nessie gjør. Be om det med vanlige ord, for eksempel «Gi Copywriter vårt salgsskill og vekk den hver ukedag kl. 9.00»."
     ],
     "items": [
-      "<strong>Innstillinger:</strong> navn, jobb, instruksjoner, personlighet, modellnivå og tenking, innsats, arbeidskontekst, stemmen den snakker med på en samtale, oppgaver og standard kredittgrense for hver kjøring.",
+      "<strong>Innstillinger:</strong> navn, jobb, instruksjoner, personlighet, modellnivå og tenking, innsats, arbeidskontekst, stemmen den snakker med på en samtale, oppgaver og standard kredittmål for hver kjøring (veiledende, stopper aldri arbeidet).",
       "<strong>AGENTS.md og personality.md:</strong> appen leser og lagrer disse filene med sine dokumentverktøy. De beholder navnene sine, og bare den som har lov til å redigere agenten, kan lagre dem.",
       "<strong>Skills, underagenter, minner, teamrom og utløsere:</strong> hvilke skills den bruker, hvem den overlater arbeid til, om den beholder minner, hvilke teamrom den er i, og hva som vekker den.",
       "<strong>Verktøy, skybrowser og datamaskiner:</strong> hva agenten kan bruke, slik <strong>Tilgang</strong> viser det, og hvilke datamaskiner den kan arbeide på."

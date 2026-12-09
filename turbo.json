@@ -17,6 +17,7 @@
     // Drawer checks import source modules and React only; no workspace build outputs.
     "@nessie/admin#test:help-persistence": { "dependsOn": [], "cache": false },
     "@nessie/admin#test:ui:help-persistence": { "dependsOn": [], "cache": false },
+    "test:product-awareness": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/api#test:credit-notice": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:browser-contract": { "dependsOn": ["^build", "build"], "cache": false, "env": ["DATABASE_URL", "UOA_BROWSER_CONTRACT_ROOT", "UOA_BROWSER_CONTRACT_DATABASE_URL", "TZ"] },
     "test:browser-billing": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"], "passThroughEnv": ["NESSIE_BROWSERBASE_BILLING_PROOF", "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"] },
@@ -106,7 +107,7 @@
       "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "@nessie/t3-session-source#build": {
-      "dependsOn": ["^build", "prepare:engine"],
+      "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "../../LICENSE", "../../pnpm-lock.yaml",
         "../../packaging/session-engine/**", "../../patches/t3-session/**",
         "../../src/t3-session/requests/**",
@@ -114,7 +115,7 @@
       "outputs": ["dist/**"]
     },
     "prepare:engine": { "dependsOn": [], "cache": false },
-    "@nessie/t3-session-source#typecheck": { "dependsOn": ["build", "^build", "^typecheck", "prepare:engine"],
+    "@nessie/t3-session-source#typecheck": { "dependsOn": ["build", "^build", "^typecheck"],
       "inputs": ["$TURBO_DEFAULT$", "../../pnpm-lock.yaml",
         "../../packaging/session-engine/**", "../../patches/t3-session/**",
         "../../src/t3-session/requests/**",
@@ -728,7 +729,7 @@
     },
     "@nessie/api#build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".artifacts/compile-cache/build/**", "!.artifacts/compile-cache/*.lock"]
+      "outputs": ["dist/**"]
     },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
@@ -928,6 +929,191 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "//#lint:verify-billing-protocol": {
+      "inputs": [
+        "scripts/verify-billing-protocol-vendor.mjs",
+        "packages/billing-statement-protocol.upstream.sha256",
+        "packages/billing-statement-protocol/**",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:platform-skills": {
+      "inputs": [
+        "scripts/generate-platform-skills.mjs",
+        "docs/platform-skills/**",
+        "api/src/services/platform-skill-seed-data.ts",
+        "packages/knowledge/package.json",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:markdown-structure": {
+      "env": ["GITHUB_REF_NAME"],
+      "inputs": [
+        "scripts/lint-markdown-structure.mjs",
+        ".markdown-doc-structure-baseline.json",
+        "**/*.md",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:breakpoints": {
+      "inputs": [
+        "scripts/lint-breakpoints.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:navigation-surfaces": {
+      "inputs": [
+        "scripts/lint-navigation-surfaces.mjs",
+        "scripts/route-declarations.mjs",
+        "scripts/route-declarations.test.mjs",
+        "scripts/navigation-prerequisites.mjs",
+        "scripts/navigation-prerequisites.test.mjs",
+        "scripts/admin-route-action-gate.test.mjs",
+        "eslint.config.js",
+        "interface/**",
+        "admin/src/router*.tsx",
+        "admin/src/navigation/**",
+        "admin/src/family/**/routes.tsx",
+        "admin/src/family/**/surfaces.ts",
+        "admin/src/lib/interface/catalogue.generated.ts",
+        "mobile/modules/nessie-chat/catalogue.generated.ts",
+        "mobile/modules/nessie-chat/android-ui/strings.generated.ts",
+        "mobile/modules/nessie-chat/ios/NativeChat.xcstrings",
+        "mobile/modules/nessie-chat/ios/Catalogue.generated.swift",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:component-partitions": {
+      "inputs": [
+        "scripts/api-components.mjs",
+        "scripts/worker-components.mjs",
+        "scripts/admin-components.mjs",
+        "admin/scripts/run-tests.mjs",
+        "api/test/**",
+        "worker/src/**/*.test.ts",
+        "worker/test/**",
+        "admin/test/**",
+        "admin/src/**",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:translations-gate": {
+      "inputs": [
+        "scripts/lint-translations.mjs",
+        "scripts/lint-translation-scopes.mjs",
+        "scripts/lint-dictation-translations.mjs",
+        "scripts/lint-translations.test.mjs",
+        "scripts/lint-translation-scopes.test.mjs",
+        "scripts/lint-dictation-translations.test.mjs",
+        "admin/src/**",
+        "mobile/src/i18n/locales/**",
+        "mobile/src/components/phone-keyboard-strings.json",
+        "mobile/modules/nessie-chat/ios/**",
+        "mobile/modules/nessie-dictation/**",
+        "native/dictation/ui/**",
+        "desktop/src-tauri/locales/**",
+        "desktop/src-tauri/windows/wix/locales/**",
+        "desktop/src-tauri/windows/nsis/**",
+        "desktop/src-tauri/src/**",
+        "web/src/i18n/**",
+        ".github/workflows/windows-edge.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/desktop-ci.yml",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:raw-ui-strings": {
+      "inputs": [
+        "scripts/report-raw-ui-strings.mjs",
+        "scripts/report-raw-ui-strings.test.mjs",
+        "admin/src/**/*.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:layers": {
+      "inputs": [
+        "scripts/lint-layers.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "admin/src/**/*.css",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:admin-layers": {
+      "inputs": [
+        "scripts/lint-admin-layers.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:admin-first-load": {
+      "inputs": [
+        "scripts/lint-admin-first-load.mjs",
+        "scripts/admin-first-load-allowlist.mjs",
+        "scripts/lint-admin-first-load.test.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:test-globs": {
+      "inputs": [
+        "scripts/lint-test-globs.mjs",
+        "package.json",
+        "**/package.json",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:admin-test-selection": {
+      "inputs": [
+        "scripts/admin-test-selection.test.mjs",
+        "scripts/admin-components.mjs",
+        "admin/scripts/**",
+        "admin/src/**",
+        "admin/test/**",
+        "admin/public/**",
+        "admin/index.html",
+        "admin/vite*",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:size-boundaries": {
+      "inputs": [
+        "scripts/lint-size-boundaries.test.mjs",
+        "eslint.config.js",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:local-state-paths": {
+      "inputs": [
+        "scripts/lint-local-state-paths.mjs",
+        "infrastructure/compose/docker-compose.yml",
+        "infrastructure/compose/docker-compose.mail-agent-e2e.yml",
+        "packages/config/src/config-loader.ts",
+        "packages/runtime/src/storage/index.ts",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
     "lint": {
       "dependsOn": ["^lint"],
       "outputs": []
@@ -943,16 +1129,16 @@
     },
     "@nessie/worker#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
-      "outputs": []
+      "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
     "@nessie/team-admin#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": []
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
     "@nessie/mcp-manage#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": []
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
     "@nessie/dashboard#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": []
+      "dependsOn": ["^typecheck", "^build"], "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
     "@nessie/admin#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
@@ -983,7 +1169,7 @@
     "@nessie/mobile#test:dictation-capture": { "cache": false },
     "typecheck": {
       "dependsOn": ["^typecheck"],
-      "outputs": []
+      "outputs": [".artifacts/typecheck.tsbuildinfo"]
     },
     "test:dashboard-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:dashboard-links": { "dependsOn": ["@nessie/schemas#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

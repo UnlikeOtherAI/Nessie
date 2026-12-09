@@ -2,9 +2,11 @@ import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
 import {
+  COMMS_ENDPOINT_SYNC_TOPIC,
   mailAutomationTeamSettings, MailAutomationStoredSettingsSchema,
   resolveMailAutomationAction, resolveMailAutomationRecipients,
   parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
+import { PRIVATE_OUTBOX_PREFIX } from '@nessie/team-admin'
 
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 
@@ -35,7 +37,7 @@ export const dispatchMailboxArrival = async (
   const mailbox = await tx.mailboxConnection.findFirst({ where: {
     id: input.accountId, organizationId: input.organizationId,
     ownerUserId: input.teamId ? null : input.userId, teamId: input.teamId, status: 'active',
-  }, select: { id: true, ownershipRevision: true, mailAutomationSettings: true } })
+  }, select: { id: true, address: true, ownershipRevision: true, mailAutomationSettings: true } })
   if (!mailbox) return
   if (input.teamId) {
     const settings = mailAutomationTeamSettings(mailbox.mailAutomationSettings, input.teamId)
@@ -83,6 +85,25 @@ export const dispatchMailboxArrival = async (
       { automationExcluded: input.automationExcluded }) === 'none'
       && (!explicitWatcherTeams.has(teamId) || input.automationExcluded)) continue
     await enqueueMailboxArrival(tx, input, teamId, mailbox.ownershipRevision)
+  }
+  const privateEndpoints = await tx.commsEndpoint.findMany({
+    where: {
+      organizationId: input.organizationId,
+      provider: 'email',
+      status: 'active',
+      externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX },
+      personalOwnerUserId: input.userId,
+      address: { equals: mailbox.address, mode: 'insensitive' },
+      streams: { some: {} },
+    },
+    select: { id: true },
+  })
+  for (const endpoint of privateEndpoints) {
+    await enqueueQueueJob(tx, {
+      topic: COMMS_ENDPOINT_SYNC_TOPIC,
+      payload: { endpointId: endpoint.id, reconcile: true },
+      idempotencyKey: `comms-endpoint-sync:${endpoint.id}:arrival:${input.receiptId}`,
+    })
   }
 }
 

@@ -44,6 +44,7 @@
       ],
       "items": [
         "Undir <strong>Push</strong> skaltu nota <strong>Push enabled</strong> til að stjórna afhendingu. Undir <strong>Notify me about</strong> skaltu velja tegundirnar sem þú vilt, svo sem <strong>Channel messages</strong> eða <strong>Mentions</strong>. Slökktu á <strong>Show message text</strong> til að halda texta skilaboða utan ýtitilkynninga. Í tilkynningum um einkaskilaboð birtist heiti samtalsins aðeins ef það er annað en nafn sendandans.",
+        "Þegar skilaboðatexti er sýndur geta tilkynningar um svör sem eru lengri en 20 orð sýnt einnar línu samantekt frá aðstoðarmanninum. Fyrir styttri svör birtist texti skilaboðanna.",
         "Kveiktu á <strong>Quiet hours</strong> og veldu <strong>Start</strong>, <strong>End</strong> og <strong>Time zone</strong> til að stilla afhendingu niður samkvæmt tímaáætlun.",
         "Fyrir hlé á öllum Nessie-tækjunum þínum skaltu nota <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Það setur ýtitilkynningar, forritamerki og áherslu á ólesið í bið þar til þú slekkur á því.",
         "Í studdum vafra skaltu kveikja á <strong>Browser notifications</strong> og leyfa tilkynningar þegar vafrinn biður um það. Ef þú lokaðir þeim áður skaltu breyta heimildinni í stillingum vafrans."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie sýnir upphafsstafi nafnsins þíns ef ekki er hægt að hlaða prófílmyndinni þinni."
+      ]
+    },
+    "timeZone": {
+      "title": "Tímabeltið þitt",
+      "text": [
+        "Undir <strong>Prófíll</strong> → <strong>Hvernig þú birtist</strong> er <strong>Tímabeltið þitt</strong> beltið sem umboðsmennirnir þínir lesa tíma í. Vinnutíminn þinn í <strong>Dagatal</strong> er líka í því. Það vistast um leið og þú velur það."
+      ],
+      "items": [
+        "<strong>Sjálfvirkt</strong> — tímabelti tækisins sem þú notar. Nessie stillir það fyrir þig og breytir því þegar tækið skiptir um tímabelti, til dæmis á ferðalögum.",
+        "Annað tímabelti sem þú velur helst þar til þú breytir því, hvar sem tækið er.",
+        "Umboðsmennirnir sjá núverandi dagsetningu og tíma í þínu tímabelti og hvenær hver skilaboð voru send, svo „klukkan 15“ og „á morgun“ þýða þína klukkan 15 og þinn morgundag."
+      ],
+      "after": [
+        "Eigendur og stjórnendur geta stillt sjálfgefið tímabelti fyrir fyrirtækið og hvert teymi undir <strong>Admin</strong> → <strong>Fyrirtæki</strong> → <strong>Prófíll</strong> → <strong>Tímabelti</strong>. Það er notað fyrir fólk sem hefur ekki stillt sitt eigið og fyrir tímasetta vinnu umboðsmanna."
       ]
     },
     "calendar": {

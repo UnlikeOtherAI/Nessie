@@ -83,7 +83,7 @@ const describeConfig = (
   `voice: ${config.voiceName ?? 'default'}`,
   `effort: ${config.effort ?? 'medium'}`,
   `working context: ${config.contextStrategy ?? 'standard'}`,
-  `default run credit budget: ${config.defaultRunCreditCap ?? 'not set'}`,
+  `default run credit target (advice, never a stop): ${config.defaultRunCreditCap ?? 'not set'}`,
   `to-dos: ${config.todosEnabled ? 'on (built-in agents keep each requester’s inventory private in their own home)' : 'off'}`,
   `tool policy: ${describeToolPolicy(config.toolPolicy)}`,
   `instructions:\n${core?.systemPrompt.trim() || config.systemPrompt?.trim() || '(none)'}`,

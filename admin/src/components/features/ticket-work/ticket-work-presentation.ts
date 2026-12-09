@@ -85,7 +85,6 @@ const machineWaitLine = (record: TicketWorkChipRecord): string | null => {
   if (record.status === 'queued') {
     const why = record.stateReason === 'queued_no_free_machine'
       || record.stateReason === 'queued_machines_offline'
-      || record.stateReason === 'queued_daily_limit'
       ? ticketWorkStateReasonLabel(record.stateReason)
       : null
     if (record.queuePosition) {

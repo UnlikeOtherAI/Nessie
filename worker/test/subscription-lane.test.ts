@@ -5,13 +5,11 @@ import { ProviderHttpError, type HumanAuthorityAdmission, type HumanAuthoritySco
 import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
 import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
-import { applyBudgetGate, createBudgetBlockedProbe } from '../src/run/execute/budget-gate.js'
 import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
 /**
- * The lane decision: which purse a run spends, and what the organization budget
- * is allowed to do about it.
+ * The lane decision: which purse a run spends.
  *
  * Spec: docs/plans/2026-09-02-personal-model-subscriptions.md §2.4.
  */
@@ -162,48 +160,6 @@ test('only a confirmed missing model carries replacement choices', async (t) => 
   assert.equal(failed.kind, 'unavailable')
   if (failed.kind !== 'unavailable') return
   assert.equal(failed.replacement, undefined)
-})
-
-test('the organization budget does not gate a run the organization is not paying for', async () => {
-  // evaluateBudget would throw on this fake prisma if it were reached at all,
-  // which is exactly the assertion: a pinned run never consults it.
-  const deps = {
-    prisma: {
-      $queryRaw: () => {
-        throw new Error('budget evaluation must not run for a subscription lane')
-      },
-    },
-  } as unknown as ExecutionDependencies
-  const verdict = await applyBudgetGate(
-    deps,
-    baseContext({ provider: 'subscription/glm' }),
-    { actorContext: { tenant: { organizationId: 'org-1' } } } as never,
-    { organizationPays: false },
-  )
-  assert.deepEqual(verdict, { blocked: false })
-})
-
-
-test('the mid-run budget probe never pauses a run the organization is not paying for', async (t) => {
-  // Any read of the store would be the probe consulting the organisation's
-  // budget; the probe swallows that error, so the touch itself is the signal.
-  const touched: string[] = []
-  const prisma = new Proxy({}, {
-    get: (_target, key) => {
-      touched.push(String(key))
-      throw new Error('budget evaluation must not run for a run the organization does not pay for')
-    },
-  })
-  t.mock.timers.enable({ apis: ['Date'] })
-  const probe = createBudgetBlockedProbe(
-    { prisma } as unknown as ExecutionDependencies,
-    baseContext({ provider: 'local/ollama' }),
-    { actorContext: { tenant: { organizationId: 'org-1' } } } as never,
-    { organizationPays: false },
-  )
-  t.mock.timers.tick(31_000)
-  assert.equal(await probe(), false)
-  assert.deepEqual(touched, [])
 })
 
 test('Kimi admission pins confirmed capacity, conservatively bounds unknown capacity and never grows a resumed pin', async () => {

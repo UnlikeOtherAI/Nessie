@@ -1,4 +1,3 @@
-import { checkBudget } from '@nessie/runtime'
 import { NewsletterDesignerChatRequestSchema } from '@nessie/schemas'
 import { readNewsletterSettings } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -7,6 +6,7 @@ import { parseInput, sendApiError } from '../../lib/api.js'
 import { buildStreamCorsHeaders } from '../../lib/server-context.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { resolveDesignerModel } from '../../services/designer.js'
+import { resolveDesignerOutputTokens } from '../../services/designer-output-capacity.js'
 import { streamNewsletterDesignerChat } from '../../services/newsletter-designer.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
@@ -42,27 +42,16 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
       return reply
     }
 
-    // The model is called in-process, as the Agent Designer's sidebar calls it,
-    // so the budget gate is consulted here: an interactive person's request.
-    const budgetDecision = await checkBudget(
-      prisma,
-      {
-        organizationId: actor.tenant.organizationId,
-        projectId: actor.tenant.projectId,
-        teamId: actor.tenant.teamId,
-      },
-      { isHuman: true },
-    )
-    if (budgetDecision.action === 'block') {
-      sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
-      return reply
-    }
-
     // A design is made with the team's brand, as the store makes it: its trade, its pages, its own pictures.
     const { brand } = await readNewsletterSettings(prisma, {
       actorContext: actor, organizationId: team.organizationId, teamId, userId: team.actorUserId,
     })
 
+    // The Agent Designer's model rule: one designer's brain behind both panels.
+    const model = resolveDesignerModel(sharedModelClient)
+    const maxOutputTokens = await resolveDesignerOutputTokens({
+      actorContext: actor, config: config.model, ledgerIdentity, model, modelClient: sharedModelClient,
+    })
     await streamNewsletterDesignerChat(
       reply,
       body,
@@ -70,8 +59,8 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
       {
         actorContext: actor,
         ledgerIdentity,
-        // The Agent Designer's model rule: one designer's brain behind both panels.
-        model: resolveDesignerModel(sharedModelClient),
+        model,
+        ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         modelProvider: config.model.provider,
         prisma,
         systemComponent: 'newsletter-designer',

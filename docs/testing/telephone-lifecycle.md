@@ -40,7 +40,7 @@ conversation. The exact quote request is durable before reserve; reservation and
 claim precede provider mutation. The original parent duration limit is reapplied
 unchanged. The child Dial receives only the remaining parent time, with a five
 second safety margin. Less than fifteen seconds at initial request refuses a
-transfer. Transfers do not extend the original four-minute paid call budget.
+transfer. Transfers do not extend the parent call's prepaid reservation.
 
 Twilio's signed `transfer-connect` webhook can consume that redirect once. It
 rechecks live number/grant authority and the UOA dispatch state before returning
@@ -89,7 +89,17 @@ in `test:voice-provider`. Run through Turbo with bounded concurrency and an
 exclusive migrated `DATABASE_URL`. `test:telephone-lifecycle-db` checks real
 concurrent transcript replay and the one-transfer-per-parent constraint. Tests cover transcript privacy/deduplication,
 provider text provenance, remaining-time bounds, child receipt scoping, terminal
-state ordering, signed callback admission and replay refusal.
+state ordering, signed callback admission and replay refusal. The bridge tests
+also cover a call continuing into a successor Ledger session once one session's
+responses are spent, including tool results and a hang-up during the changeover;
+a call replacing its session before Ledger's 900-second lifetime instead of
+ending; the three warning beeps a minute before the funded end, held until the
+agent's sentence has played; and the one-response goodbye session, told why the
+call ends, played before the hang-up that records `endedFor`.
+`test/phone-call-funding.test.ts` covers the reservation rungs: the longest call
+while credits cover it, stepping down and marking `creditLimited` on
+`BILLING_VOICE_INSUFFICIENT_CREDITS`, refusing below 240 seconds as before, and
+following a UOA policy that quotes only shorter calls.
 
 This implementation has not placed a real call. Live parent cutoff retention,
 child Dial timing, signed callbacks, missing-stop reconciliation, UOA invoice

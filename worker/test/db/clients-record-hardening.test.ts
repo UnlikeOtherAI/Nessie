@@ -3,13 +3,13 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { DecisionModelClient } from '@nessie/runtime'
-import { COMMS_ATTENTION_ALERT_TOPIC, COMMS_SCREENING_DAILY_CAP_PER_CHANNEL } from '@nessie/schemas'
+import { COMMS_ATTENTION_ALERT_TOPIC } from '@nessie/schemas'
 import { CommsHandoverRefusedError, decodeClientsReplyToken, handOverCommsConversation } from '@nessie/team-admin'
 
 import { CLIENTS_RECORD_CHANGED, CLIENTS_RECORD_ROLE, writeClientsRecordEntry,
   type RecordWrite } from '../../src/control/clients-record-apply.js'
 import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
-import { executeCommsMessageScreening } from '../../src/control/comms-message-screening.js'
+import { COMMS_SCREENING_QUESTION, executeCommsMessageScreening } from '../../src/control/comms-message-screening.js'
 import { CLIENTS_NOT_FOUND } from '../../src/run/pa-tools/clients-conversations.js'
 import { CLIENTS_RECORD_WEBSITE, runClientsRecordTool } from '../../src/run/pa-tools/clients-record.js'
 import { runClientsServicesTool } from '../../src/run/pa-tools/clients-service-request.js'
@@ -132,8 +132,15 @@ databaseTest('a customer alert reaches the conversation\'s assignee instead of b
 })
 
 const neverAsked: DecisionModelClient = { evaluate: async () => { throw new Error('never asked') } }
+/** A confident `ordinary` answer to the screening question. */
+const ordinaryAnswer = () => {
+  const names = Object.keys(COMMS_SCREENING_QUESTION.criteria)
+  const rest = 0.005 / (names.length - 1)
+  return { type: 'choice' as const, choice: 'ordinary',
+    probabilities: Object.fromEntries(names.map((name) => [name, name === 'ordinary' ? 0.995 : rest])) }
+}
 
-databaseTest('screening asks nothing when no automatic reply can follow, and stops at the daily cap', async () => {
+databaseTest('screening asks nothing when no automatic reply can follow, and no daily count skips one', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
     await fixture.grant('draft')
@@ -146,27 +153,30 @@ databaseTest('screening asks nothing when no automatic reply can follow, and sto
       ['unavailable', 'skipped_no_automatic_reply', 0])
 
     await fixture.grant('auto')
-    const capped = await open(fixture, 'Und noch eine Frage zum Versand')
+    const busy = await open(fixture, 'Und noch eine Frage zum Versand')
     const stream = await prisma.commsConversationStream.findFirstOrThrow({
-      where: { conversationId: capped.conversationId }, select: { streamId: true } })
-    const asked = await Promise.all(Array.from({ length: COMMS_SCREENING_DAILY_CAP_PER_CHANNEL }, () =>
-      prisma.commsMessage.create({ data: { conversationId: capped.conversationId, streamId: stream.streamId,
+      where: { conversationId: busy.conversationId }, select: { streamId: true } })
+    // More messages screened on this channel today than the former daily cap of 300.
+    const asked = await Promise.all(Array.from({ length: 320 }, () =>
+      prisma.commsMessage.create({ data: { conversationId: busy.conversationId, streamId: stream.streamId,
         kind: 'inbound', body: 'ok', occurredAt: new Date(Date.now() - 60_000), importedAt: new Date() },
       select: { id: true } })))
     await prisma.commsMessageScreening.createMany({ data: asked.map(({ id }) => ({ messageId: id,
-      organizationId: fixture.organizationId, conversationId: capped.conversationId,
+      organizationId: fixture.organizationId, conversationId: busy.conversationId,
       endpointId: fixture.facebookEndpointId, state: 'done', verdict: 'ordinary' as const, probability: 1,
       attempts: 1, rubricVersion: 1 })) })
-    const newest = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: capped.conversationId,
+    const newest = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: busy.conversationId,
       kind: 'inbound', importedAt: null }, orderBy: { occurredAt: 'desc' }, select: { id: true } })
-    await executeCommsMessageScreening({ prisma, decisionClient: neverAsked }, { messageId: newest.id })
+    let questions = 0
+    await executeCommsMessageScreening({ prisma, decisionClient: { evaluate: async () => {
+      questions += 1
+      return { screening: ordinaryAnswer() }
+    } } }, { messageId: newest.id })
     const row = await prisma.commsMessageScreening.findUniqueOrThrow({ where: { messageId: newest.id } })
-    assert.deepEqual([row.state, row.lastError], ['unavailable', 'skipped_daily_cap'])
-    const day = new Date().toISOString().slice(0, 10)
+    assert.deepEqual([row.state, row.verdict, row.attempts], ['done', 'ordinary', 1])
+    assert.equal(questions, 1, 'the newest message is screened like the first')
     assert.equal(await prisma.queueJob.count({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
-      idempotencyKey: `clients-attention:screening-cap:${fixture.facebookEndpointId}:${day}` } }), 1)
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: 'clients-attention:screening-cap:' +
-      fixture.facebookEndpointId } } })
+      idempotencyKey: { startsWith: `clients-attention:screening-cap:${fixture.facebookEndpointId}` } } }), 0)
   })
 })
 

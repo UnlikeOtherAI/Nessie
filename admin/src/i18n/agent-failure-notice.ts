@@ -34,7 +34,9 @@ const runNoticeText = (notice: AgentRunNotice): string => {
   const number = (value: number) => value.toLocaleString(i18n.resolvedLanguage ?? i18n.language)
   switch (notice.key) {
     case 'cancelled': return t(notice.partial ? 'cancelPartial' : 'cancelEmpty')
-    case 'paused': return t(notice.partial ? 'pausePartial' : 'pauseEmpty', {
+    case 'provider_wait': return t('providerWait')
+    case 'paused': return t(notice.reason === 'no_progress' ? 'pauseNoProgress'
+      : notice.partial ? 'pausePartial' : 'pauseEmpty', {
       continuation: t(notice.continuable ? 'pauseContinue' : 'pauseRestart'),
     })
     case 'approval_tool': return notice.toolName === 'email_send' || notice.toolName === 'email_subscribers_send'

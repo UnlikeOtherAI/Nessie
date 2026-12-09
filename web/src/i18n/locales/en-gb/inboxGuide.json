@@ -26,15 +26,15 @@
     "items": [
       "A personal mailbox shows a lock and <strong>Only you</strong>. Teammates see none of its mail, files, drafts, search results or unread counts.",
       "A team mailbox is open to the people in the selected team who have access to it.",
-      "A mailbox used as a customer channel is answered in <clients>Clients › Inbox</clients>, so that replies are assigned and tracked.",
+      "Customer channels and replies to Outbox messages sent from a personal mailbox are answered in <clients>Clients › Inbox</clients>, so that replies are assigned and tracked; unrelated personal mail stays private.",
       "Before anything from an <strong>Only you</strong> mailbox is copied somewhere your team can see it, Nessie asks you to confirm."
     ]
   },
   "organise": {
     "title": "Read and organise mail",
     "items": [
-      "With two or more mailboxes, <strong>All Inboxes</strong> lists their mail together, newest first.",
-      "Open a mailbox’s arrow for its folders: <strong>Inbox</strong>, <strong>Flagged</strong>, <strong>Drafts</strong>, <strong>Sent</strong>, <strong>Archive</strong>, <strong>Junk</strong>, <strong>Trash</strong> and your own folders or labels.",
+      "With two or more mailboxes, <strong>All Inboxes</strong> lists their mail together, newest first. Opening a conversation shows the newest message on top.",
+      "Open a mailbox’s arrow for its folders: <strong>Inbox</strong>, <strong>Flagged</strong>, <strong>Drafts</strong>, <strong>Sent</strong>, <strong>Archive</strong>, <strong>Junk</strong>, <strong>Trash</strong> and your own folders or labels. Messages you send without a reply stay in Sent until someone writes back.",
       "Show <strong>All</strong>, <strong>Unread</strong>, <strong>Flagged</strong> or <strong>Files</strong>. In search, narrow results with <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> or <code>since:2026-01-31</code>.",
       "Select several conversations to mark them read, flag, archive, move or trash them together."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Open an attachment to preview it. On iPhone and iPad it opens in Quick Look, and on Android in the system viewer.",
       "Download a file, or choose <strong>Save to Documents</strong> to put a copy in a folder in <documents>Documents</documents>.",
-      "Pictures loaded from the internet are blocked, so the sender cannot tell that you opened the message. Choose <strong>Load images</strong> if you trust it."
+      "Remote pictures in emails from others are blocked, so the sender cannot tell that you opened the message; choose <strong>Load images</strong> if you trust it. Your own sent emails always show their images."
     ]
   },
   "actions": {

@@ -2,19 +2,11 @@ import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetExhaustionReason } from '../agentic-loop.js'
 
-// A run that ends at a policy ceiling — its effective run budget (explicit
-// `Agent.runLimits` or the deployment backstop), the loop-detection guard, or
-// the organization's `Budget` — rather than because the model decided it was
-// done. Classifying the raw loop reason gives the run a stable, user-facing
-// outcome instead of a silent empty reply.
-export type RunStopReason =
-  | 'iteration_limit'
-  | 'tool_call_limit'
-  | 'time_limit'
-  | 'token_limit'
-  | 'cost_limit'
-  | 'org_budget_blocked'
-  | 'repeated_tool_calls'
+// A run whose context window left no room for an answer, so it ended before the
+// model said it was done. Classifying the raw loop reason gives the run a
+// stable, user-facing outcome instead of a silent empty reply. Older messages
+// and checkpoints may carry stop reasons that are no longer produced.
+export type RunStopReason = 'token_limit'
 
 // How a run's work ended for checkpoint/metadata purposes: a hard stop reason,
 // or `wound_down` — the model was told the run was ending (spec §3a) and chose
@@ -48,8 +40,8 @@ export type BudgetStopStats = {
   wallclockMs: number
 }
 
-// The number a token limit was judged against — never the raw total, which on a
-// cache-heavy run can be several times larger than what the budget metered.
+// The metered total — never the raw one, which on a cache-heavy run can be
+// several times larger than what was metered.
 const meteredTokens = (stats: BudgetStopStats): number =>
   stats.effectiveTokensUsed ?? stats.totalTokensUsed
 
@@ -62,13 +54,7 @@ export type StopContinuation =
   | { kind: 'reply' }
 
 const REASON_TO_STOP: Record<BudgetExhaustionReason, RunStopReason> = {
-  cost: 'cost_limit',
-  iterations: 'iteration_limit',
-  loop_detected: 'repeated_tool_calls',
-  org_budget_blocked: 'org_budget_blocked',
   tokens: 'token_limit',
-  tool_calls: 'tool_call_limit',
-  wallclock: 'time_limit',
 }
 
 export const classifyBudgetStop = (reason: BudgetExhaustionReason): RunStopReason =>

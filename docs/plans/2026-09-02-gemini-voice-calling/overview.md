@@ -247,8 +247,9 @@ so billing shows appropriately. Verified in code
   `realCost: 0` so client-reported spend never consumes the daily-budget
   calculation mid-day, and a superseded credential stays valid at Google
   until its 30-minute expiry. The actual exposure bounds are the Google
-  project spend/rate controls plus Nessie's own per-call caps (§2) and
-  per-user mint caps (§1).
+  project spend/rate controls and Nessie's cap on simultaneous calls; Nessie
+  counts no calls per day and ends none on an effort target
+  ([voice calling](../../standards/voice-calling.md#what-ends-a-call)).
 
 ## The design, and which parts are built
 
@@ -290,9 +291,9 @@ per-device credential**. So the Nessie API becomes the credential broker:
   UUID, a reinstalled Keychain) would let one authenticated user mint
   unlimited Ledger device slots, each reserving $5/day against the
   deployment token's budget. Instead the relay registers installations
-  server-side and enforces **per-user caps**: max active voice
-  installations and max session mints per day. The HMAC'd id sent to
-  Ledger derives from the server-side registration.
+  server-side and enforces a **per-user cap** on active voice
+  installations. The HMAC'd id sent to Ledger derives from the server-side
+  registration.
 
 The ephemeral Gemini access token is the *only* credential the phone ever
 sees: one-use, 30-minute, restricted to the constrained Live endpoint —

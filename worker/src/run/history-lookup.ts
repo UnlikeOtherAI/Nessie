@@ -49,6 +49,8 @@ export type HistoryLookupContext = {
   agent?: ProductAgentIdentity
   conversation?: DelegateExecuteContext['conversation']
   workerContext?: DelegateExecuteContext['workerContext']
+  /** The run's own model, which every inline worker runs on. */
+  model?: string | null
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   signal?: AbortSignal
@@ -211,7 +213,7 @@ export const runHistoryLookup = async (
     },
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
-    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: ctx.model,
       reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       contextWindowTokens: ctx.contextWindowTokens,
       outputReserveTokens: ctx.outputReserveTokens,

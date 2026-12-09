@@ -15,7 +15,7 @@ import {
   listAgentsWithAppAccess,
   type AppAccessRegistryRow,
 } from './app-agent-access.js'
-import { deriveConnectionStatus, presentAppConnection } from './app-connections.js'
+import { deriveConnectionStatus, disambiguateConnectionDisplayNames, presentAppConnection } from './app-connections.js'
 import {
   builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
 } from './app-builtin-integration.js'
@@ -182,28 +182,31 @@ export const getStoreApp = async (
     integrationPath: builtinIntegrationPaths(builtinApps).get(row.id) ?? null,
     operatorNotEnabled: builtinAppsNotEnabled(builtinApps).has(row.id),
     capabilities: presentAppCapabilities(projections),
-    connections: await Promise.all(instances.map(async (instance) => {
-      const canManage = canManageAppConnectionScope(
-        { access, actorContext, prisma },
-        instance.scopeType,
-        instance.scopeId,
-      )
-      const canReconnect = canStartOAuthForInstance(
-        prisma,
-        organizationId,
-        actorContext.actor.actorId,
-        instance,
-        selectedTeamIdOf(actorContext.tenant),
-        mcpRoleFromRoles(actorContext.actor.roles),
-        actorContext,
-      )
-      const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
-      return presentAppConnection(instance, appName, {
-        canDisconnect,
-        canReconnect: reconnectAllowed,
-        canRefreshCapabilities: canDisconnect,
-      })
-    })),
+    connections: disambiguateConnectionDisplayNames(
+      await Promise.all(instances.map(async (instance) => {
+        const canManage = canManageAppConnectionScope(
+          { access, actorContext, prisma },
+          instance.scopeType,
+          instance.scopeId,
+        )
+        const canReconnect = canStartOAuthForInstance(
+          prisma,
+          organizationId,
+          actorContext.actor.actorId,
+          instance,
+          selectedTeamIdOf(actorContext.tenant),
+          mcpRoleFromRoles(actorContext.actor.roles),
+          actorContext,
+        )
+        const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
+        return presentAppConnection(instance, appName, {
+          canDisconnect,
+          canReconnect: reconnectAllowed,
+          canRefreshCapabilities: canDisconnect,
+        })
+      })),
+      new Map(instances.map((instance) => [instance.id, instance.createdAt])),
+    ),
     // The caller's own context, not just the tenant id: which agents this
     // names is an entitlement question, answered by the same rule
     // `GET /api/agents` answers it with.

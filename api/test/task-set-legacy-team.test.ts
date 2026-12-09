@@ -5,7 +5,7 @@ import test from 'node:test'
 import pg from 'pg'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const migration = readFileSync(new URL('../prisma/migrations/20261121120000_task_set_legacy_team/migration.sql', import.meta.url), 'utf8')
+const migration = readFileSync(new URL('../prisma/historical-test-fixtures/20261121120000_task_set_legacy_team/migration.sql', import.meta.url), 'utf8')
 
 dbTest('legacy job ownership requires agreeing recorded team evidence and preserves the launch snapshot', async () => {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL })

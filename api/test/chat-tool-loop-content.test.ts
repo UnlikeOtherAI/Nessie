@@ -43,3 +43,27 @@ test('a Mistral list-valued delta streams its text, never [object Object]', asyn
   assert.deepEqual(result.written, ['Hello', ' there'])
   assert.equal(result.hasText, true)
 })
+
+test('a designer turn asks for the model\'s own output capacity and sets no ceiling of its own', async () => {
+  const bodies: Array<Record<string, unknown>> = []
+  const reply = { raw: { write: () => undefined } } as unknown as FastifyReply
+  const modelClient = {
+    fetchCompletion: async (body: Record<string, unknown>) => { bodies.push(body); return sse([]) },
+    usage: { record: () => undefined },
+  } as unknown as ModelClient
+  const usage = { actorContext: {
+    actionContext: { requestId: 'request-1' },
+    actor: { actorId: 'user-1', actorType: 'user', roles: [] },
+    tenant: { organizationId: 'org-1' },
+  } } as unknown as ChatUsageContext
+  const turn = (usageContext: ChatUsageContext) => streamModelTurn(reply, {
+    messages: [{ content: 'hi', role: 'user' }], model: 'deepseek-flash', modelClient,
+    streams: () => true, tools: [], usageContext,
+  })
+  await turn({ ...usage, maxOutputTokens: 384_000 })
+  await turn(usage)
+  // A large tool call is written in full: the published capacity, never a fixed 4,096.
+  assert.equal(bodies[0]?.['max_completion_tokens'], 384_000)
+  // With none published, the provider applies its own.
+  assert.equal('max_completion_tokens' in (bodies[1] ?? {}), false)
+})

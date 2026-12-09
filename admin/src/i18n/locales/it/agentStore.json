@@ -852,7 +852,7 @@
         "todosEnabled": "Checklist attivate",
         "voiceName": "Voce",
         "runLimits": "Limiti di esecuzione",
-        "defaultRunCreditCap": "Crediti che un'esecuzione può spendere"
+        "defaultRunCreditCap": "Crediti entro cui un'esecuzione dovrebbe restare (indicativo)"
       },
       "tools": "Strumenti attivati o disattivati",
       "toolsOn": "Attivi:",

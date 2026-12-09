@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-/** Error raised by voice-session lifecycle and cap enforcement. */
+/** Error raised by the voice-session lifecycle and its resource guards. */
 export class VoiceSessionError extends Error {
   readonly code: string
   readonly status: number
@@ -15,8 +15,6 @@ export class VoiceSessionError extends Error {
 
 export const DEFAULT_MAX_INSTALLATIONS_PER_USER = 6
 
-const DEFAULT_MAX_DAILY_MINTS_PER_USER = 60
-const DEFAULT_MAX_DAILY_MINTS_PER_WORKSPACE = 300
 const DEFAULT_MAX_CONCURRENT_PER_WORKSPACE = 5
 const DEFAULT_MAX_CONCURRENT_PER_USER = 2
 
@@ -26,53 +24,10 @@ export const positiveInt = (raw: string | undefined, fallback: number): number =
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
-/** Enforces per-user and per-workspace rolling 24h mint/session caps. */
-export const assertDailyMintBudget = async (
-  prisma: PrismaClient,
-  input: { userId: string; organizationId: string; teamId?: string | null; env: NodeJS.ProcessEnv },
-): Promise<void> => {
-  const maxUser = positiveInt(
-    input.env['NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER'],
-    DEFAULT_MAX_DAILY_MINTS_PER_USER,
-  )
-  const maxWorkspace = positiveInt(
-    input.env['NESSIE_VOICE_MAX_DAILY_WORKSPACE_MINTS'],
-    DEFAULT_MAX_DAILY_MINTS_PER_WORKSPACE,
-  )
-  const since = new Date(Date.now() - 24 * 60 * 60_000)
-  const [userMints, workspaceMints] = await Promise.all([
-    prisma.voiceSession.aggregate({
-      where: { userId: input.userId, organizationId: input.organizationId, startedAt: { gte: since } },
-      _count: { _all: true },
-      _sum: { rotationCount: true },
-    }),
-    prisma.voiceSession.aggregate({
-      where: {
-        organizationId: input.organizationId,
-        ...(input.teamId ? { uoaTeamId: input.teamId } : {}),
-        startedAt: { gte: since },
-      },
-      _count: { _all: true },
-      _sum: { rotationCount: true },
-    }),
-  ])
-  if (userMints._count._all + (userMints._sum.rotationCount ?? 0) >= maxUser) {
-    throw new VoiceSessionError(
-      'VOICE_DAILY_LIMIT',
-      'You have reached today’s voice-calling limit. Try again later.',
-      429,
-    )
-  }
-  if (workspaceMints._count._all + (workspaceMints._sum.rotationCount ?? 0) >= maxWorkspace) {
-    throw new VoiceSessionError(
-      'VOICE_WORKSPACE_SPEND_LIMIT',
-      'This workspace has reached today’s voice-calling limit. Try again later.',
-      429,
-    )
-  }
-}
-
-/** Enforces per-user and per-workspace simultaneous active call caps. */
+/**
+ * Enforces per-user and per-workspace simultaneous active call caps. These
+ * guard shared capacity; how many calls somebody has made is never counted.
+ */
 export const assertActiveConcurrencyCap = async (
   prisma: PrismaClient,
   input: { userId: string; organizationId: string; teamId?: string | null; env: NodeJS.ProcessEnv },

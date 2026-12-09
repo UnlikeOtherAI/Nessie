@@ -19,8 +19,8 @@ import {
   findChannelResponder,
   lockCommsConversation,
   pauseCommsConversationForAgent,
-  websiteChatAutoReplyAlertKey,
-  websiteChatAutoReplyBlock,
+  websiteChatAutoRepliesPaused,
+  websiteChatPausedAlertKey,
   type CommsAgentArrival,
 } from '@nessie/team-admin'
 
@@ -61,8 +61,6 @@ export type ClientsReplySkipReason =
   | 'automation_disabled'
   /** A website chat's manager paused its automatic replies. */
   | 'widget_paused'
-  /** A website chat's automatic replies for this UTC day are spent. */
-  | 'widget_day_spent'
   /** A `return_at` wake on Facebook or Instagram after the customer's 24 hours. */
   | 'reply_window_closed'
 
@@ -176,7 +174,7 @@ export const queueClientsReplyRun = async (
         smsAllocations: { where: { endedAt: null }, select: { number: { select: {
           status: true, routingReady: true, registrationReady: true,
         } } } },
-        websiteChat: { select: { limits: true, autoRepliesDay: true, autoRepliesCount: true } },
+        websiteChat: { select: { limits: true } },
       },
     }),
     findChannelResponder(tx, arrival.endpointId),
@@ -269,14 +267,13 @@ export const queueClientsReplyRun = async (
     await pauseCommsConversationForAgent(tx, { ...pause, reason: 'limit' })
     return skipped('limit_reached')
   }
-  // A website chat's own stop: its manager's pause, or the day's automatic
-  // replies spent. Paused like a limit, with one alert per widget and UTC day.
-  const widgetBlock = endpoint.websiteChat ? websiteChatAutoReplyBlock(endpoint.websiteChat, now) : null
-  if (widgetBlock) {
+  // A website chat's own stop: its manager's pause. Paused like a limit, with
+  // one alert per widget and UTC day.
+  if (endpoint.websiteChat && websiteChatAutoRepliesPaused(endpoint.websiteChat)) {
     await pauseCommsConversationForAgent(tx, {
-      ...pause, reason: 'limit', alertKey: websiteChatAutoReplyAlertKey(endpoint.id, widgetBlock, now),
+      ...pause, reason: 'limit', alertKey: websiteChatPausedAlertKey(endpoint.id, now),
     })
-    return skipped(widgetBlock === 'AUTO_REPLIES_PAUSED' ? 'widget_paused' : 'widget_day_spent')
+    return skipped('widget_paused')
   }
 
   const customerLabel = stream?.customerDisplayName ?? `${PROVIDER_NAMES[endpoint.provider] ?? 'Clients'} customer`

@@ -42,8 +42,8 @@ const ARCHIVE_TERMS = ['-in:inbox', '-in:trash', '-in:spam']
 
 /** The label a folder selects, or null for none (no folder, or the archive search). */
 export const gmailFolderLabelId = (folder: string | undefined): string | null => {
-  if (folder === undefined || folder === 'archive') return null
-  const label = ROLE_LABELS[folder] ?? folder
+  if (folder === undefined || folder.toLowerCase() === 'archive') return null
+  const label = ROLE_LABELS[folder.toLowerCase()] ?? folder
   if (!/^[^\s\p{Cc}]{1,200}$/u.test(label)) throw new GmailSearchFilterError('folder')
   return label
 }
@@ -113,7 +113,7 @@ export const gmailMailSearchQuery = (
     instant('before', filters.before),
     filters.unreadOnly && filters.filter !== 'unread' ? 'is:unread' : undefined,
     filters.filter ? FILTER_TERMS[filters.filter] : undefined,
-    ...(filters.folder === 'archive' ? ARCHIVE_TERMS : []),
+    ...(filters.folder?.toLowerCase() === 'archive' ? ARCHIVE_TERMS : []),
     ...(corpus === 'external' ? EXTERNAL_EXCLUSIONS : []),
   ].filter((term): term is string => Boolean(term))
   return terms.length > 0 ? terms.join(' ') : undefined

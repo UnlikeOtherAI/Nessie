@@ -126,10 +126,13 @@ the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home.
 Post-run learning files inferred preferences in memory. An authorized person
 edits the standing instructions through the agent page or Knowledge.
-The complete files remain stored when they exceed the configured core budget;
-the surface reports the estimate and a new or resumed run refuses with an
-actionable request to shorten them. Mandatory instructions are never silently
-truncated.
+Their length is advice, never a limit. A save always succeeds; when the pair is
+estimated above `NESSIE_AGENT_CORE_TOKEN_BUDGET` (default 2,000 tokens) the
+documents read reports `core.state: 'long'`, and the About and Documents tabs
+say the instructions are long and that shorter ones leave more room for the
+work. New, resumed and voice runs admit the complete files whatever their
+length; the model's real context window is the only limit they meet.
+Mandatory instructions are never silently truncated.
 
 System-managed agents keep their blueprint instructions in code. Their
 About tab shows `AGENTS.md` and `personality.md` read-only, from the

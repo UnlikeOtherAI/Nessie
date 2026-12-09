@@ -35,7 +35,7 @@
       "intro": "Objekte on kaks ja vahe on oluline:",
       "items": [
         "<strong>Kataloogikirje</strong> on serveri määratlus — selle nimi, transport ja see, kuidas ta autentib. Seda kirjutatakse üks kord ja seda saab jagada.",
-        "<strong>Instants</strong> on see kirje, paigaldatud ühel ulatusel koos volitusandmetega, mis sinna pääsevad. Sama kirje paigaldamine kahele erinevale meeskonnale annab kaks instantsi."
+        "<strong>Instants</strong> on see kirje, paigaldatud ühel ulatusel koos volitusandmetega, mis sinna pääsevad. Mis tahes rakenduse jaoks saad ühendada nii palju instantse, kui vajad — eri tiimides või sama sihtrühma piires."
       ],
       "appStore": "Kirje leidmiseks ja ühenduste haldamiseks ava <strong>Apps</strong>. Operaatorid saavad aluseks olevaid kirjeid ja eksemplare lugeda aadressidel <code>/api/mcp/catalog</code> ja <code>/api/mcp/instances</code>.",
       "discovery": "Kui server ei ole veel kataloogis, võtab <code>POST /api/mcp/discover</code> URL-i ja loeb tagasi, mida server enda kohta ütleb, ning <code>POST /api/mcp/library/import</code> toob kirje avalikust serverite raamatukogust. Esmakordse ühenduse võib luua ka otse URL-ist <code>POST /api/apps/custom</code> abil."
@@ -91,7 +91,7 @@
       "heading": "Kõik rakendused, mida Nessie toetab",
       "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud.",
       "audience": "Rakenduse ühendamisel vali, kes saab kontot kasutada. Kohandatud valikuga saad lisada inimesi, projekte või kõik projektid. Hiljem saad juurdepääsu muuta rakenduse kontode vahekaardil.",
-      "accounts": "Odoo, Google Analytics, Stripe ja Fermentea võivad igaüks sisaldada ühes tiimis mitut nimega kontot. Ühendamisel sisesta konto silt, näiteks Test või Toodang. Igal kontol on jaotises <strong>Accounts</strong> lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
+      "accounts": "Iga rakendus võib hoida nii palju ühendatud kontosid, kui vajad, isegi sama sihtrühma piires. Sisesta ühendamisel valikuline konto silt — näiteks Test või Toodang — või muuda seda hiljem valikuga Muuda sihtrühma. Teenuste Odoo, Google Analytics, Stripe ja Fermentea puhul on igal kontol jaotises <strong>Accounts</strong> ka lüliti <strong>Basic tools</strong> ja <strong>Full toolset</strong> vahel: Basic annab agentidele igapäevased tööriistad ja Full lisab kõik toimingud, mida teenus dokumenteerib.",
       "required": "Iga liige ühendab iga kohustusliku rakendusega oma konto. Tiimi haldur saab muuta rakenduse tiimile kohustuslikuks, organisatsiooni haldur ka organisatsioonile või projektile. Pärast sisselogimist või lehe värskendamist vali iga kohustusliku rakenduse kõrval „Ühenda“. Väiksema prioriteedinumbriga rakendused kuvatakse eespool."
     },
     "odoo": {

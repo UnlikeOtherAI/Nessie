@@ -129,11 +129,12 @@ that tree before resuming.
   daemon closes those owners' sessions, and retries on every later heartbeat
   an instruction the bridge could not carry out.
 - A person's **Close** on a session in the admin (§8) travels the same way.
-- Hard limits from config: `maxTurnMinutes` (default 45) interrupts a runaway
-  turn, and ends its agent process when an interrupt is ignored for 30 s;
-  `maxBudgetUsd` per turn is passed to Claude, whose budget counts a
-  per-process total, so each new turn starts in a fresh process resuming the
-  session; `idleMinutes` (default 30) ends an idle agent process (the session
+- Superseded (8 December 2026): `maxTurnMinutes` and `maxBudgetUsd` are
+  retired. A turn is never interrupted for its length and Claude Code gets no
+  spending cap; both keys are read only to keep a reviewed file's digest
+  ([host coding sessions](../../executor-protocol/host-coding-sessions.md)).
+  An interrupt ignored for 30 s still ends the agent process, and
+  `idleMinutes` (default 30) still ends an idle agent process (the session
   stays resumable).
 
 ## 4. The reviewed descriptor

@@ -16,8 +16,15 @@ import {
 import { parseBillingCreditBudgetsV1 } from './uoa-billing-protocol.js'
 
 type BudgetPrisma = Pick<PrismaClient, 'user' | 'team' | 'project' | 'runBillingOrigin'>
+/**
+ * A write Nessie relays: never one of UnlikeOtherAI's stopping rules. A credit
+ * budget only informs; Nessie replaces or removes an older stopping budget but
+ * never creates or keeps one (docs/standards/customer-billing.md → "Credit
+ * budgets never stop work").
+ */
 type BudgetInput = Omit<BillingCreditBudgetWriteV1,
-  'product' | 'organization_id' | 'team_id' | 'scope_id' | 'block_humans_when_over'> & {
+  'product' | 'organization_id' | 'team_id' | 'scope_id' | 'block_humans_when_over' | 'mode'> & {
+  mode: 'off' | 'unlimited'
   scope_id?: string
 }
 
@@ -47,7 +54,6 @@ const nativeScope = async (
   actor: AuthorizedActionContext,
   input: BudgetInput,
   subject: { organizationId: string; teamId: string },
-  capability: UoaBillingCapability,
 ): Promise<{ scopeId: string; runOrigin?: RunBillingOrigin }> => {
   if (input.scope_type === 'organization') return { scopeId: subject.organizationId }
   if (input.scope_type === 'team') return { scopeId: subject.teamId }
@@ -69,9 +75,7 @@ const nativeScope = async (
     if (origin?.organizationId === actor.tenant.organizationId
       && origin.teamId === teamId
       && origin.uoaOrgId === subject.organizationId
-      && origin.uoaTeamId === subject.teamId
-      && (capability.canManageBilling
-        || origin.ownerSubject === capability.scope.userId)) {
+      && origin.uoaTeamId === subject.teamId) {
       return { scopeId: origin.runId, runOrigin: origin }
     }
   }
@@ -86,16 +90,13 @@ export async function putUoaCreditBudget(
   capability: UoaBillingCapability,
   deps?: UoaBillingClientDeps,
 ): Promise<BillingCreditBudgetListV1> {
-  if (!capability.canManageBilling && (input.scope_type !== 'run'
-    || input.period !== 'per_run' || input.mode !== 'enforce'
-    || input.limit_credits === null || input.degrade_model !== null
-    || input.degrade_provider !== null)) {
+  if (!capability.canManageBilling) {
     throw new UoaBillingError('UOA_BILLING_FORBIDDEN',
-      'Only the run owner may set a finite enforced cap for their own run.', 403)
+      'Credit budgets require a current billing manager.', 403)
   }
   const client = await createUoaBillingClient(prisma, actor, deps)
   const { scopeId, runOrigin } = await nativeScope(prisma, actor, input,
-    client.subject, capability)
+    client.subject)
   if (input.scope_type === 'project') {
     const project = await prisma.project.findUniqueOrThrow({
       where: { id: scopeId }, select: { createdAt: true },
@@ -111,7 +112,7 @@ export async function putUoaCreditBudget(
         where: { runId: runOrigin.budgetRunId },
       })
     if (!root || root.organizationId !== runOrigin.organizationId
-      || root.teamId !== runOrigin.teamId || root.projectId !== runOrigin.projectId
+      || root.teamId !== runOrigin.teamId
       || root.uoaOrgId !== runOrigin.uoaOrgId || root.uoaTeamId !== runOrigin.uoaTeamId
       || root.budgetRunId !== root.runId) {
       throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
@@ -133,7 +134,7 @@ export async function putUoaCreditBudget(
   }
   await client.requestJson('PUT', BILLING_CREDIT_BUDGET_LIST_PATH, {
     ...subjectQuery(client.subject), ...input, scope_id: scopeId,
-    block_humans_when_over: true,
+    degrade_model: null, degrade_provider: null, block_humans_when_over: false,
   })
   return listUoaCreditBudgets(prisma, actor, deps)
 }

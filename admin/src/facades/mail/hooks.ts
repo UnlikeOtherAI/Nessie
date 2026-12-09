@@ -68,7 +68,9 @@ export const mailForwardPath = (
   + (address.folder ? `&folder=${encodeURIComponent(address.folder)}` : '')
 
 export const mailFolderSearch = (address: MailAddress): string =>
-  address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''
+  address.folder && address.folder.toUpperCase() !== 'INBOX'
+    ? `?folder=${encodeURIComponent(address.folder)}`
+    : ''
 
 /**
  * `enabled` matters here: the chat doorway chip mounts on every message row, so
@@ -180,7 +182,7 @@ export const useConnectedMailThreads = (
     queryFn: async () => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       const params = new URLSearchParams({ pageSize: String(input.pageSize) })
-      if (address.folder) params.set('folder', address.folder)
+      params.set('folder', address.folder || 'INBOX')
       if (input.cursor) params.set('cursor', input.cursor)
       if (input.query) params.set('query', input.query)
       if (input.unreadOnly) params.set('unreadOnly', 'true')

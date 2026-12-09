@@ -73,7 +73,7 @@
   "chat": {
     "title": "Agendar a partir de uma conversa",
     "items": [
-      "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Ele pergunta-lhe o fuso horário se não o souber.",
+      "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Lê as horas no seu fuso horário, definido em <strong>As suas definições</strong> → <strong>Perfil</strong>.",
       "Para um lembrete ou uma nota para a equipe, informe o texto exato, o destino, o horário e o fuso horário. Por exemplo, peça para publicar “Enviem suas atualizações” aqui toda sexta-feira às 15:00 Europe/London. Todas as pessoas em um canal compartilhado recebem a mesma publicação ao mesmo tempo.",
       "Pergunte “o que você agendou?” para conferir o texto salvo e a próxima entrega. Os agendamentos também aparecem nos gatilhos do agente. Para alterar o texto de uma mensagem exata, peça ao agente para cancelá-la e salvar a substituta."
     ]

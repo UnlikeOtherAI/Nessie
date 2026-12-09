@@ -134,6 +134,8 @@
       "Zobrazí se <strong>Zastavování…</strong>, zatímco agent dokončuje krok, na kterém je. Zastaví se v bezpečném bodě, a ne uprostřed akce.",
       "Co už udělal, zůstane v konverzaci. Pokud oznámení o zastaveném nebo pozastaveném běhu nabízí <strong>Pokračovat</strong>, agent nanaváže tam, kde přestal."
     ],
+    "busy": "Když je služba AI tak vytížená, že neodpoví, agent počká a pak pokračuje tam, kde skončil: nejdřív po minutě, potom po stále delších pauzách až patnáct minut. Mezitím dál ukazuje, že pracuje. Tlačítkem zastavení ho okamžitě ukončíte. Pokud čekání trvá dvě hodiny, agent vám to jednou napíše do konverzace a čeká dál.",
+    "stalled": "Agent se také sám pozastaví, když se dlouhý úkol přestane posouvat: jeho pracovní kontext se třikrát po sobě zaplnil a zhustil, aniž by uložil cokoli nového. Oznámení to uvede a <strong>Pokračovat</strong> nebo odpověď úkol znovu rozběhnou.",
     "document": "Když agent píše dokument naživo, dokument má vlastní <strong>Zastavit</strong>: <strong>Zastavit — nic se neuloží</strong>. <strong>Skrýt</strong> ponechá psaní na pozadí."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
       "Části přepisu se zapisují do konverzace v číslovaných dávkách a řídí se oprávněními ke stažení a dobou uchování dané konverzace.",
-      "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný."
+      "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný.",
+      "Hovor trvá, dokud jsou kredity na jeho zaplacení. Když během hovoru dojdou, asi minutu před koncem uslyšíte tři krátká pípnutí, agent se rozloučí a záznam hovoru uvede, že došly kredity."
     ]
   }
 }

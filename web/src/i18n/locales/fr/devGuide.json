@@ -142,6 +142,19 @@
     "who": "Vous seul voyez les projets de votre T3 Code et pouvez changer où il s’exécute. Les autres membres de l’équipe voient s’il est connecté et quels agents peuvent l’utiliser.",
     "agentPicks": "C’est tout ce dont un agent a besoin. Il voit sur quels ordinateurs votre T3 Code s’exécute et les projets qu’il contient, et choisit lui-même le projet de chaque ticket ; vous ne lui indiquez ni projet ni adresse."
   },
+  "apps": {
+    "title": "Dev dans les apps iPhone et iPad",
+    "intro": "Dans les apps iPhone et iPad, ouvrez l’onglet <strong>Plus</strong> et choisissez <strong>Dev</strong>. Il s’ouvre sur son menu (<strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis les tickets qui vous attendent et les tickets en cours), et vous pouvez tirer vers le bas sur n’importe quel écran pour le relire.",
+    "items": [
+      "<strong>Travail</strong> : passez de <strong>En cours</strong> à <strong>Terminés</strong> et ouvrez un ticket.",
+      "Un ticket : lisez son étape, ses sessions de programmation et <strong>Ce qui s’est passé</strong>, et choisissez la plateforme ou la machine sous <strong>Où il s’exécute</strong>. Quand une session vous attend, appuyez sur <strong>Répondre dans T3 Code</strong>.",
+      "Le journal d’une session : lisez ce qu’a fait une session T3 Code. Pour lui répondre, appuyez sur <strong>Ouvrir dans T3 Code</strong>.",
+      "<strong>Machines</strong> : lisez la <strong>Capacité</strong> des machines d’équipe, de vos ordinateurs et des ordinateurs partagés avec vous, et consultez les connexions T3 Code.",
+      "Une machine : dans <strong>Disponibilité</strong>, réglez ce qu’est la machine, les heures pour les sessions de programmation et les builds, <strong>Sessions simultanées</strong> et <strong>Prêter à l’équipe</strong>, ou appuyez sur <strong>Mettre tout le travail en pause</strong> ou <strong>Reprendre le travail</strong>. Chaque choix s’enregistre dès que vous le faites. Les heures suivent le fuseau horaire affiché sous les jours."
+    ],
+    "pages": "Les onglets <strong>Surveillance</strong> et <strong>Sessions</strong> d’une machine, <strong>Charge en direct</strong> dans <strong>Machines</strong>, <strong>Échecs CI</strong> et une session que Nessie Computer exécute lui-même s’ouvrent dans l’app comme les mêmes pages que celles du navigateur. Retour vous ramène là où vous étiez. Un téléphone tenu à l’horizontale affiche tout Dev sous forme de pages. Les tickets, les machines et les personnes qui peuvent les modifier sont les mêmes que dans le navigateur.",
+    "android": "Sur Android, l’app affiche Dev comme les mêmes pages que le navigateur."
+  },
   "words": {
     "title": "Ce que veulent dire les mots",
     "headers": {

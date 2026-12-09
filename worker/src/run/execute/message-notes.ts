@@ -1,4 +1,4 @@
-import type { StoredConversationMessage } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 
 export const withMessageNotes = (message: StoredConversationMessage): string => {
   const content = message.role === 'assistant' ? message.compactCardContent ?? message.content : message.content

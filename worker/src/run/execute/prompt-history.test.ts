@@ -4,7 +4,7 @@ import test from 'node:test'
 import { buildPromptCacheKey, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { buildModelPrompt } from './prompt.js'
 import { providerInputAdapterOf, providerInputOriginOf } from './provenanced-provider-input.js'
-import type { StoredConversationMessage } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
 test('other agents\' turns are name-prefixed; the acting agent\'s own turns are not', () => {
@@ -270,7 +270,7 @@ test('memory and checkpoint variance does not change the stable anchor or its ke
   )
 })
 
-test('the exact UTC preparation clock rides in a trailing system message', () => {
+test('the exact preparation clock rides in a trailing system message', () => {
   const conversation: StoredConversationMessage[] = [
     { content: 'earlier question', role: 'user', authorAgentId: null, authorAgentName: null },
   ]
@@ -304,7 +304,9 @@ test('the exact UTC preparation clock rides in a trailing system message', () =>
   assert.ok(timeIndex > memoryIndex, 'clock comes after the memory injection')
   assert.ok(timeIndex > noteIndex, 'clock comes after the checkpoint notes')
   assert.ok(timeIndex < requestIndex, 'clock precedes the request')
-  assert.match(messages[timeIndex]?.content ?? '', /2026-08-31T09:12:45\.678Z \(UTC, at run preparation\)/)
+  // With no zone the run keeps UTC, and the exact instant is kept beside the wall clock.
+  assert.match(messages[timeIndex]?.content ?? '',
+    /^Current date and time: Monday 31 August 2026, 09:12 UTC; exactly 2026-08-31T09:12:45\.678Z, at run preparation\./)
   assert.doesNotMatch(messages[timeIndex]?.content ?? '', /09:00:00/)
 })
 

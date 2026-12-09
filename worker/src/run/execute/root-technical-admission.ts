@@ -1,15 +1,12 @@
 import { reconcileLocalInferenceUsage } from './local-inference-accounting.js'
 import { assertPhysicalRunResumeSettled, initializeRootBudget, GoalBudgetError } from '@nessie/team-admin'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { resolveRunJobBudget } from '../run-budget.js'
 import { ContextDurabilityError } from './context-state-store.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { RunFencedError } from './lifecycle.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-/** Admit the existing physical run envelope once, before any setup inference or tool. */
-export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
-  payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: RunContext,
+/** Open the run's usage accounting once, before any setup inference or tool. It records and never limits. */
+export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies, context: RunContext,
   priorStatus: string, executorToken: string): Promise<void> => {
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
   const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: rootRunId }, select: {
@@ -44,10 +41,8 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
     deps.prisma.runCheckpoint.count({ where: { runId: rootRunId } }),
   ])
   if (ledger || physicalTools || checkpoint) throw new ContextDurabilityError('Prior root work cannot be admitted as zero usage')
-  const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
-  await initializeRootBudget(deps.prisma, { rootRunId,
-    initialLimits: { maxTokens: budget.maxTokens, maxCalls: budget.maxIterations,
-      maxToolCalls: budget.maxToolCalls, maxActiveMs: budget.maxWallclockMs, maxWallMs: budget.maxWallclockMs },
+  // Agent and deployment effort targets are prompt advice, so none is stored as a root limit.
+  await initializeRootBudget(deps.prisma, { rootRunId, initialLimits: {},
     initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 },
   })
   context.run.goalBudgetRootRunId = rootRunId

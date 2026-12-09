@@ -48,7 +48,8 @@ export const privateOutboxEmailSenders = async (db: OutboxDb, scope: OutboxScope
         address: g.externalUserId, label: g.externalUserId }))]
 }
 
-export const isPrivateOutboxBinding = (externalAccountId: string) => externalAccountId.startsWith(PRIVATE_OUTBOX_PREFIX)
+export const isPrivateOutboxBinding = (externalAccountId: string | null | undefined) =>
+  typeof externalAccountId === 'string' && externalAccountId.startsWith(PRIVATE_OUTBOX_PREFIX)
 
 export type DraftFromSelection = { address: string; ownerUserId: string; requesterMessageId?: string }
 

@@ -8,6 +8,7 @@ import {
   machineAccessLimitsLine,
   machineAccessStateLine,
   machineAccessTicketLine,
+  machineOptionFacts,
   machineOptionRefusal,
   sharedCodingRoots,
 } from '../src/components/features/triggers/machine-access-presentation'
@@ -67,10 +68,10 @@ test('the setup form refuses a machine for what the chosen options cannot give i
     executorId: POLICY.id, label: 'Minis', refusal: null,
     facts: {
       maxLiveSessionsPerOwner: 3, mergeCommands: [], permissionMode: 'bypassPermissions', rootNames: ['nessie'],
-      turnBudgetUsd: 5, unaskedCommands: 'any',
+      unaskedCommands: 'any',
     },
   }
-  const choices = { allowAnyCommand: false, roots: ['nessie'], ticketUsd: 20 }
+  const choices = { allowAnyCommand: false, roots: ['nessie'] }
   assert.match(machineOptionRefusal(minis, choices) ?? '', /runs any command without asking, which needs “Let the coding/)
   assert.equal(machineOptionRefusal(minis, { ...choices, allowAnyCommand: true }), null)
   // A Bash rule that allows every command is the same as bypass: it needs the tick too.
@@ -78,8 +79,8 @@ test('the setup form refuses a machine for what the chosen options cannot give i
   assert.match(machineOptionRefusal(wide, choices) ?? '', /runs any command without asking, which needs/)
   assert.equal(machineOptionRefusal({ ...wide, facts: { ...wide.facts, unaskedCommands: 'listed' as const } }, choices),
     null)
-  assert.match(machineOptionRefusal(minis, { ...choices, allowAnyCommand: true, ticketUsd: 4 }) ?? '',
-    /may spend \$5 a turn, more than the \$4 a ticket may spend/)
+  // No per-turn spending cap is asked for or shown: nothing caps what a turn spends.
+  assert.equal(machineOptionFacts(minis), 'Claude Code, folder nessie; cannot merge, so tickets stop at an open pull request')
   assert.equal(machineOptionRefusal(minis, { ...choices, allowAnyCommand: true, roots: ['site'] }),
     'Minis has no coding folder named site.')
   const refused = { ...minis, refusal: { reason: 'offline' as const, sentence: 'Minis is offline. Bring it online first.' } }

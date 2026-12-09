@@ -134,6 +134,8 @@
       "Prikazuje <strong>Zaustavljanje…</strong> dok agent završava korak na kojem je. Zaustavlja se na sigurnoj točki, a ne usred radnje.",
       "Ono što je već učinio ostaje u razgovoru. Kad obavijest o zaustavljenom ili pauziranom pokretanju nudi <strong>Nastavi</strong>, agent nastavlja tamo gdje je stao."
     ],
+    "busy": "Ako je usluga umjetne inteligencije previše zauzeta da odgovori, agent pričeka pa nastavi ondje gdje je stao: najprije nakon minute, zatim nakon sve duljih stanki do petnaest minuta. U međuvremenu i dalje pokazuje da radi. Pritisnite gumb za zaustavljanje da ga odmah prekinete. Ako čekanje potraje dva sata, agent vam to jednom javi u razgovoru i nastavlja čekati.",
+    "stalled": "Agent se i sam pauzira kad dugi zadatak prestane napredovati: tri puta zaredom njegov radni kontekst se napunio i sažet je, a da nije spremio ništa novo. Obavijest to navodi, a <strong>Nastavi</strong> ili odgovor ponovno pokreću zadatak.",
     "document": "Kad agent piše dokument uživo, dokument ima vlastiti <strong>Zaustavi</strong>: <strong>Zaustavi — ništa se ne sprema</strong>. <strong>Sakrij</strong> ostavlja da piše u pozadini."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Sirovi zvuk mikrofona i zvučnika šalje se izravno OpenAI-ju ili Googleu i Nessie ga nikada ne pohranjuje niti prosljeđuje kao audio.",
       "Dijelovi prijepisa šalju se u numeriranim serijama te slijede dopuštenja preuzimanja i pravila čuvanja razgovora.",
-      "Ako se veza prekine prije potvrde posljednje serije, Nessie čuva primljeni tekst te označava zapis i datoteku kao djelomične."
+      "Ako se veza prekine prije potvrde posljednje serije, Nessie čuva primljeni tekst te označava zapis i datoteku kao djelomične.",
+      "Poziv traje dok ima kredita za njegovo plaćanje. Ako ponestane tijekom poziva, otprilike minutu prije kraja čut ćete tri kratka zvučna signala, agent će se pozdraviti, a zapis poziva navest će da je ponestalo kredita."
     ]
   }
 }

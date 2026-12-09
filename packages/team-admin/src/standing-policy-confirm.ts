@@ -104,7 +104,6 @@ export const confirmStandingPolicyInTransaction = async (
       executorId: row.executorId,
       organizationId,
       requireOnline: false,
-      ticketUsd: pinned.data.limits.ticketUsd,
     })
     if (!machine.ok) throw stale(machine.sentence)
     if (!pinnedRevision || machine.authorizationRevision !== pinnedRevision.authorizationRevision

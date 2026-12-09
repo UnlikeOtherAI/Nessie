@@ -2,6 +2,7 @@ import { Skeleton } from '../../components/primitives/Skeleton'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TelephoneCallHistory } from '../../components/features/voice/TelephoneCallHistory'
+import { telephoneCallStatusLabel } from '../../components/features/voice/telephone-call-status'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { useTelephoneCalls } from '../../facades/voice/telephone-calls'
 
@@ -23,7 +24,7 @@ export const TelephoneProfileCalls = () => {
           <span>{call.direction === 'inbound' ? call.fromNumber : call.toNumber}
             {' · '}{date(call.createdAt)}</span>
           <span className="text-xs text-[color:var(--tx2)]">
-            {t(`callStatus.${call.status}`, { defaultValue: call.status })}</span>
+            {telephoneCallStatusLabel(t, call)}</span>
           {call.historyAvailable ? <button className="admin-button admin-button-secondary" type="button"
             onClick={() => setHistoryCallId(historyCallId === call.id ? null : call.id)}>
             {t('callHistory')}</button> : null}

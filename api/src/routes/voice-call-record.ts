@@ -81,6 +81,7 @@ export const registerVoiceCallRecordRoute = (
           })),
           final: true,
           durationMs: body.durationMs,
+          endedFor: body.endedFor,
           log: request.log,
         })
         await closeOpenAiVoiceLedgerSession(prisma, {
@@ -105,6 +106,7 @@ export const registerVoiceCallRecordRoute = (
         agentKind: agent?.agentKind ?? 'shared',
         agentName: agent?.name ?? 'Agent',
         durationMs: body.durationMs,
+        endedFor: body.endedFor,
         fileService,
         lines: body.lines,
         // Null on a deployment with no model service. The record is written

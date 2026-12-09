@@ -18,7 +18,6 @@ import {
 
 import { canonicalExecutorPayload } from './executor-canonical-json.js'
 import { takeExecutorCodingSessionClosesInTransaction } from './executor-coding-session-closes.js'
-import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordTicketWorkHeartbeatCostsInTransaction } from './ticket-work-heartbeat-costs.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import {
@@ -238,19 +237,11 @@ export const reportExecutorHeartbeat = async (
       })
     }
     // The heartbeat intake: what the ticket's sessions here cost since they
-    // were last counted, then a ticket working on this machine — or charged
-    // by it — past one of its limits stops here, and its sessions' closes
-    // ride this very answer; then its sessions' turns, interruptions and
-    // closes wake their tickets, and a machine back online resumes the work
-    // waiting for it (T5).
-    const charged = await recordTicketWorkHeartbeatCostsInTransaction(tx, {
+    // were last counted (metering only: no total stops the work); then its
+    // sessions' turns, interruptions and closes wake their tickets, and a
+    // machine back online resumes the work waiting for it (T5).
+    await recordTicketWorkHeartbeatCostsInTransaction(tx, {
       executorId: executor.id, localMcp: input.localMcp, now,
-    })
-    await enforceTicketWorkLimitsInTransaction(tx, {
-      now,
-      where: {
-        OR: [{ executorId: executor.id, status: 'active' }, ...(charged.length > 0 ? [{ id: { in: charged } }] : [])],
-      },
     })
     if (updated.status === 'online') {
       await intakeTicketWorkHeartbeatInTransaction(tx, {

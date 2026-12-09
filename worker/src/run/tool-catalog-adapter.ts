@@ -5,7 +5,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
   capabilityPurposeBrief,
-  mainCatalogSchemaBudget,
+  catalogSchemaRoom,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -135,27 +135,62 @@ const deepCrmCatalogGuide = (toolset: McpToolset): CatalogGuide[] => {
   }]
 }
 
-export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => [
-  ...deepCrmCatalogOperations(toolset),
-  ...toolset.entries.filter((entry) => !entry.deepCrm).map((entry) => ({
-    capabilityId: 'connected-apps',
-    capabilityLabel: 'Connected apps',
-    capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
-      + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
-    descriptor: {
-      toolName: entry.exposedName,
-      description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
-      inputSchema: entry.inputSchema,
-    },
-    summary: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId}): `
-      + `${entry.description || entry.originalToolName}`,
-    groupId: entry.instanceId,
-    groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
-    groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
-      toolset.entries.filter((item) => item.instanceId === entry.instanceId)
-        .map((item) => ({ name: item.originalToolName, description: item.description }))),
-  })),
-]
+export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
+  const connected = toolset.entries.filter((entry) => !entry.deepCrm)
+  const baseLabelFor = (entry: (typeof connected)[number]) =>
+    entry.accountLabel
+      ? `${entry.connectorLabel} · ${entry.accountLabel} (${entry.scopeType} ${entry.scopeId})`
+      : `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`
+  const instancesByBaseLabel = new Map<string, Map<string, number>>()
+  for (const entry of connected) {
+    const base = baseLabelFor(entry)
+    let instances = instancesByBaseLabel.get(base)
+    if (!instances) {
+      instances = new Map()
+      instancesByBaseLabel.set(base, instances)
+    }
+    if (!instances.has(entry.instanceId)) {
+      instances.set(entry.instanceId, entry.instanceCreatedAt?.getTime() ?? 0)
+    }
+  }
+  const groupLabelByInstance = new Map<string, string>()
+  for (const [base, instances] of instancesByBaseLabel) {
+    if (instances.size === 1) {
+      const [onlyId] = instances.keys()
+      if (onlyId) groupLabelByInstance.set(onlyId, base)
+    } else {
+      ;[...instances.entries()]
+        .sort(([leftId, leftAt], [rightId, rightAt]) =>
+          (leftAt !== rightAt ? leftAt - rightAt : leftId.localeCompare(rightId)))
+        .forEach(([id], index) => {
+          groupLabelByInstance.set(id, `${base} (${index + 1})`)
+        })
+    }
+  }
+  return [
+    ...deepCrmCatalogOperations(toolset),
+    ...connected.map((entry) => {
+      const groupLabel = groupLabelByInstance.get(entry.instanceId) ?? baseLabelFor(entry)
+      return {
+        capabilityId: 'connected-apps',
+        capabilityLabel: 'Connected apps',
+        capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
+          + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
+        descriptor: {
+          toolName: entry.exposedName,
+          description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
+          inputSchema: entry.inputSchema,
+        },
+        summary: `${groupLabel}: ${entry.description || entry.originalToolName}`,
+        groupId: entry.instanceId,
+        groupLabel,
+        groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
+          toolset.entries.filter((item) => item.instanceId === entry.instanceId)
+            .map((item) => ({ name: item.originalToolName, description: item.description }))),
+      }
+    }),
+  ]
+}
 
 /**
  * The machine operations a person launched this run with that the catalog
@@ -195,7 +230,7 @@ export type RunCatalogInput = {
   capabilityIds?: ReadonlySet<string> | null
   /** An admitted procedure index requires a full read before use. Complete facts do not. */
   hasProcedureIndex?: boolean
-  /** The run's model and its known window bound the schema budget on a small window. */
+  /** The run's model and its known window size the room for loaded schemas (`catalogSchemaRoom`). */
   model?: string | null
   contextWindowTokens?: number | null
 }
@@ -262,16 +297,20 @@ export const runCatalogMembers = (input: RunCatalogInput): {
   }
 }
 
+/** The run model's real context window, which sizes every room its catalogs hold schemas in. */
+export const runCatalogWindowTokens = (input: Pick<RunCatalogInput, 'contextWindowTokens' | 'model'>): number =>
+  input.contextWindowTokens && input.contextWindowTokens > 0
+    ? input.contextWindowTokens : contextWindowForModel(input.model)
+
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
-  const budget = mainCatalogSchemaBudget(input.contextWindowTokens && input.contextWindowTokens > 0
-    ? input.contextWindowTokens : contextWindowForModel(input.model))
-  const catalog = new ToolCatalog(operations, budget.bytes, guides, budget.tokens)
+  const room = catalogSchemaRoom(runCatalogWindowTokens(input))
+  const catalog = new ToolCatalog(operations, room.bytes, guides, room.tokens)
   // The first ordinary model turn can choose a focused recall directly.
-  // Membership, capability selection and schema limits still apply.
+  // Membership and capability selection still apply.
   if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })
   // An admitted procedure should cost one read, not a model-led discovery walk.
-  // Membership and the schema budget still apply; dispatch rechecks the source.
+  // Membership still applies; dispatch rechecks the source.
   if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
     catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }

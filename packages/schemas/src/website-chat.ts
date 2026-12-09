@@ -120,7 +120,10 @@ export type WebsiteChatDomain = z.infer<typeof WebsiteChatDomainSchema>
 export const WebsiteChatLimitsSchema = z.object({
   /** Empty means the widget loads nowhere yet: a key alone opens nothing. */
   allowedDomains: z.array(WebsiteChatDomainSchema).max(20).default([]),
-  /** Automatic replies this widget may send in one UTC day, over every conversation. */
+  /**
+   * The channel's managers are told once on a UTC day whose automatic replies,
+   * over every conversation, reach this number. Replies go on.
+   */
   autoRepliesPerDay: z.number().int().min(1).max(10000).default(200),
   /** Pauses the agent on this channel; people keep answering. */
   autoRepliesPaused: z.boolean().default(false),

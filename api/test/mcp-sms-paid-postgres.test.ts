@@ -232,7 +232,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
           organisation_id: org.id, team_id: team.id, expires_at: new Date(Date.now() + 30_000).toISOString() } })
       }
       if (path === BILLING_VOICE_PATHS.quote) return json({ id: 'fixture-price', grant_id: body.grant_id,
-        from, to, direction: 'outbound', max_duration_seconds: 240, reserved_credits: '2',
+        from, to, direction: 'outbound', max_duration_seconds: body.max_duration_seconds, reserved_credits: '2',
         expires_at: new Date(Date.now() + 60_000).toISOString(), stream_tariff: { currency: 'USD',
           price_per_minute: '0.2', customer_price_per_minute: '0.4', max_streams: 1, rounding_seconds: 60,
           disclosure_version: 'fixture', basis: 'nessie_duration_rounded_minute' } })

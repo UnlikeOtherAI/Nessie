@@ -11,7 +11,6 @@ import {
 } from '@nessie/schemas'
 
 import {
-  NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS,
   NEWSLETTER_FOLLOW_UP_SETTLE_MS,
   tellNewsletterFollowUp,
   type NewsletterFollowUpOutcome,
@@ -31,7 +30,7 @@ import { assertGlobalQueuesQuiet } from './support.js'
 // The `newsletter.follow-up` job (docs/standards/newsletter.md → "Follow-up"):
 // what recipients did since the agent was last told, as one wake; the cursor
 // that makes a second job say nothing; who the effective agent is; and what
-// happens when there is nobody to tell or the wake limit refuses.
+// happens when there is nobody to tell.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -300,7 +299,7 @@ runDatabaseTest('with nobody to tell, nothing is written and the cursor waits', 
   assert.deepEqual([payload.since, names(payload.clicked)], [null, ['First Clicker', 'Second Clicker']])
 })
 
-runDatabaseTest('a wake the limit refuses leaves the cursor, is tried again by itself, and then covers everything', async (t) => {
+runDatabaseTest('a campaign that woke its agent often today still wakes it, with nothing held back', async (t) => {
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const s = await seedNewsletter(prisma)
@@ -309,45 +308,21 @@ runDatabaseTest('a wake the limit refuses leaves the cursor, is tried again by i
   const campaignId = await s.campaign({ agentId })
   await s.recipient(campaignId, 'First Clicker', { openedAt: 1, clicked: { at: 2, links: [0] } })
   const { triggerId } = await s.choose(agentId)
-  // Six wakes of this campaign in the last hour: the event's hourly limit.
+  // Sixty wakes of this campaign in the last hour: more than the former hourly and daily limits.
   await prisma.$executeRaw(Prisma.sql`
     INSERT INTO "agent_trigger_deliveries" ("id", "trigger_id", "dedupe_key", "status", "source", "payload", "subject_key")
     SELECT gen_random_uuid(), ${triggerId}::uuid, 'earlier:' || n, 'delivered', 'internal_event',
            jsonb_build_object('outcome', 'started'), ${campaignId}
-    FROM generate_series(1, 6) AS n`)
-  const retries = () => prisma.queueJob.findMany({
+    FROM generate_series(1, 60) AS n`)
+
+  const outcome = told(await tellNewsletterFollowUp(prisma, job(campaignId), new Date()))
+  assert.equal(outcome.agentId, agentId)
+  assert.deepEqual(await cursorOf(prisma, campaignId), minutesAfterSend(2))
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId, status: 'skipped' } }), 0)
+  const retries = await prisma.queueJob.count({
     where: { topic: NEWSLETTER_FOLLOW_UP_TOPIC, payload: { path: ['campaignId'], equals: campaignId } },
-    select: { enqueuedAt: true, idempotencyKey: true },
   })
-
-  const now = new Date()
-  const limited = job(campaignId)
-  assert.deepEqual(await tellNewsletterFollowUp(prisma, limited, now), { kind: 'not_told', reason: 'wake_limit' })
-  assert.equal(await cursorOf(prisma, campaignId), null)
-  assert.equal(await prisma.run.count({ where: { agentId } }), 0)
-  const [retry, ...others] = await retries()
-  assert.ok(retry)
-  assert.equal(others.length, 0)
-  assert.match(retry.idempotencyKey ?? '', new RegExp(`^newsletter-follow-up:limited:${campaignId}:\\d+$`))
-  const wait = retry.enqueuedAt.getTime() - now.getTime()
-  assert.ok(Math.abs(wait - NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS) < 5 * 60_000, `tried again in about an hour, not ${wait} ms`)
-
-  // The queue hands the same job out again: the same refusal, not another row and not another retry.
-  assert.deepEqual(await tellNewsletterFollowUp(prisma, limited, now), { kind: 'not_told', reason: 'duplicate' })
-  assert.equal((await retries()).length, 1)
-  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId, status: 'skipped' } }), 1)
-
-  // An hour on the limit has moved: the retry tells what was refused and what came since.
-  await prisma.agentTriggerDelivery.updateMany({
-    where: { triggerId, dedupeKey: { startsWith: 'earlier:' } },
-    data: { createdAt: new Date(now.getTime() - 2 * 60 * 60_000) },
-  })
-  await s.recipient(campaignId, 'Second Clicker', { openedAt: 50, clicked: { at: 51, links: [1] } })
-  const later = new Date(now.getTime() + NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS)
-  const [payload] = await payloadsTold(prisma, threadOf(await tellNewsletterFollowUp(prisma, job(campaignId), later)))
-  assert.ok(payload)
-  assert.deepEqual([payload.since, names(payload.clicked)], [null, ['First Clicker', 'Second Clicker']])
-  assert.deepEqual(await cursorOf(prisma, campaignId), minutesAfterSend(51))
+  assert.equal(retries, 0, 'nothing is queued to try again')
 })
 
 runDatabaseTest('a campaign with thousands of opens is one wake under the inline limit, with the rest counted', async (t) => {

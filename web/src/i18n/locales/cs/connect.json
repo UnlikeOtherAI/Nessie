@@ -58,7 +58,7 @@
       "Zaškrtněte při připojení <strong>Vytvářet a upravovat agenty</strong> a aplikace může změnit kteréhokoli agenta, kterého smíte upravovat, stejně jako to umí stránka agenta v Nessie. Požádejte prostými slovy, například „dejte Copywriterovi naši prodejní dovednost a každý všední den v 9:00 ho probuďte“."
     ],
     "items": [
-      "<strong>Nastavení:</strong> jméno, povolání, pokyny, osobnost, úroveň modelu a přemýšlení, úsilí, pracovní kontext, hlas, kterým mluví při hovoru, to-dos a výchozí limit kreditů pro každý běh.",
+      "<strong>Nastavení:</strong> jméno, povolání, pokyny, osobnost, úroveň modelu a přemýšlení, úsilí, pracovní kontext, hlas, kterým mluví při hovoru, to-dos a výchozí cíl kreditů pro každý běh (doporučení, které práci nikdy nezastaví).",
       "<strong>AGENTS.md a personality.md:</strong> aplikace tyto soubory čte a ukládá svými nástroji pro dokumenty. Zachovávají své názvy a ukládat je může jen ten, kdo agenta smí upravovat.",
       "<strong>Dovednosti, podagenti, paměti, týmové místnosti a spouštěče:</strong> které dovednosti používá, komu předává práci, zda si ukládá paměti, v kterých týmových místnostech je a co ho probouzí.",
       "<strong>Nástroje, cloudový prohlížeč a počítače:</strong> co agent smí používat, jak to ukazuje jeho <strong>Přístup</strong> a na kterých počítačích smí pracovat."

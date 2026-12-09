@@ -21,7 +21,7 @@ test('dynamic discovery refreshes the provider directory and withdraws stale cap
   assert.deepEqual(catalog.snapshot().activeIds, [])
 })
 
-test('a rejected dynamic batch cannot partially change discovery or active schemas', () => {
+test('a rejected dynamic batch cannot partially change discovery, and a large one is never refused', () => {
   const catalog = new ToolCatalog([operation('read')])
   catalog.execute({ action: 'load', operationIds: ['read'] })
   const before = catalog.snapshot()
@@ -32,8 +32,12 @@ test('a rejected dynamic batch cannot partially change discovery or active schem
   const many = Array.from({ length: 100 }, (_, index) => ({
     ...operation(`new-${index}`, `cap-${index}`), capabilityBrief: 'x'.repeat(600),
   }))
-  assert.throws(() => catalog.addOperations(many), /context budget/)
-  assert.deepEqual(catalog.snapshot(), before)
+  // A large discovery batch is never refused: it lands, the directory shortens its briefs, and the
+  // operation already loaded stays loaded.
+  assert.doesNotThrow(() => catalog.addOperations(many))
+  assert.ok(catalog.hasOperation('new-99'))
+  assert.deepEqual(catalog.snapshot().activeIds, before.activeIds)
+  assert.match(catalog.snapshot().instructions, /cap-99: x{117}\.\.\./)
 })
 
 test('guides identify callable operations, reference text and operation groups explicitly', () => {

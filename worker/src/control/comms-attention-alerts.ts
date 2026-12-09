@@ -33,8 +33,10 @@ import {
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
 type ServicePayload = Extract<CommsAttentionAlertJobPayload, { reason: 'service_paused' }>
+type WebsiteChatPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'website_chat_busy' }>
 type CustomerPayload = Extract<CommsAttentionAlertJobPayload, { reason: CommsCustomerAttentionReason }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | ServicePayload | CustomerPayload>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload,
+  ChannelPayload | ServicePayload | WebsiteChatPayload | CustomerPayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -157,6 +159,34 @@ const serviceCause = async (
   }
 }
 
+/**
+ * A website chat whose automatic replies reached its managers' number for the
+ * day (docs/plans/2026-10-16-website-chat/api.md → "The public-run boundary"):
+ * replies go on, and the managers decide on the chat's own page. Once per
+ * widget and UTC day.
+ */
+const websiteChatCause = async (
+  prisma: PrismaClient,
+  payload: WebsiteChatPayload,
+): Promise<CommsAttentionCause | null> => {
+  const endpoint = await prisma.commsEndpoint.findUnique({
+    where: { id: payload.endpointId }, select: { organizationId: true, status: true },
+  })
+  if (!endpoint || endpoint.status === 'disconnected') return null
+  return {
+    reason: payload.reason,
+    organizationId: endpoint.organizationId,
+    endpointId: payload.endpointId,
+    conversationId: null,
+    agentId: null,
+    eventKey: `clients-attention:website-chat:${payload.endpointId}:busy:${payload.day}`,
+    path: `/comms/accounts/${payload.endpointId}`,
+    recipientUserIds: await liveGrantHolders(prisma, {
+      organizationId: endpoint.organizationId, endpointId: payload.endpointId, role: 'manager',
+    }),
+  }
+}
+
 const conversationCause = async (
   prisma: PrismaClient,
   payload: ConversationPayload,
@@ -255,6 +285,7 @@ export const resolveCommsAttentionCause = (
 ): Promise<CommsAttentionCause | null> =>
   payload.reason === 'channel_needs_reconnecting' ? channelCause(prisma, payload)
     : payload.reason === 'service_paused' ? serviceCause(prisma, payload)
+    : payload.reason === 'website_chat_busy' ? websiteChatCause(prisma, payload)
     : isCustomerPayload(payload) ? customerCause(prisma, payload)
     : conversationCause(prisma, payload)
 
@@ -298,6 +329,7 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
   service_paused: 'clientsServicePausedTitle',
+  website_chat_busy: 'clientsWebsiteChatBusyTitle',
   customer_hot_lead: 'clientsCustomerAttentionTitle',
   customer_complaint: 'clientsCustomerAttentionTitle',
   customer_needs_review: 'clientsCustomerAttentionTitle',

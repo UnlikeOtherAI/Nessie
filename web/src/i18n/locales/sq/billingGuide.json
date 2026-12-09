@@ -31,6 +31,13 @@
       "Kur mbarojnë kreditë, puna që kërkon kredi ndalet. Përdorni <strong>Kërko kredi</strong> kur ofrohet për të njoftuar një menaxher faturimi ose kontaktoni administratorin e ekipit. Pasi kreditë të jenë të disponueshme, provojeni përsëri veprimin vetë."
     ]
   },
+  "creditBudgets": {
+    "title": "Buxhetet e kredive",
+    "text": [
+      "Buxhetet e kredive nuk e ndalojnë kurrë punën me pagesë; e ndalon vetëm mbarimi i kredive. Një objektiv kredish i caktuar për një ekzekutim, ose si parazgjedhje e një agjenti, është këshillë: agjenti përpiqet të qëndrojë brenda tij dhe gjithsesi e përfundon punën.",
+      "Pronarët, administratorët dhe përgjegjësit e faturimit shohin çdo buxhet dhe sa është shpenzuar te <strong>Administrimi</strong> → <strong>Përdorimi operacional</strong>. Nëse një buxhet më i vjetër thotë se e ndalon punën me pagesë në kufirin e tij, zgjidhni një rregull tjetër në rreshtin e tij ose shtypni <strong>Fshi</strong>."
+    ]
+  },
   "topUp": {
     "title": "Blini kredi ose konfiguroni rimbushjen automatike",
     "steps": [

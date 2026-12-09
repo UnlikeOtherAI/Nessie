@@ -8,9 +8,10 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
+import { LEDGER_SESSION_MAX_RESPONSES, LEDGER_SESSION_MAX_SECONDS } from './ledger-telephone-session.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
-import { recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
+import { recordPhoneCallEnding, recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import { buildVoiceSystemInstruction } from '../voice-context.js'
 import { loadTelephoneCallerContext } from './telephone-caller-context.js'
@@ -55,18 +56,25 @@ export const openPaidPhoneAudio = (input: {
   await twilioLimitVoiceCall(sms.provider, { sid: call.providerCallSid, from: call.fromNumber,
     to: call.toNumber, maxDurationSeconds: saved.maxDurationSeconds })
   await reconcilePhoneBilling(prisma, call.id)
-  const auth = await telephoneLedgerHeaders({ identity,
-    attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
-  const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
-  const socket = new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
-    handshakeTimeout: 15_000, followRedirects: false })
-  const remainingProof = call.callerProofExpiresAt
-    ? Math.floor((call.callerProofExpiresAt.getTime() - Date.now()) / 1000) : saved.maxDurationSeconds
-  const maxDurationSeconds = Math.min(saved.maxDurationSeconds, remainingProof)
-  if (maxDurationSeconds < 1) { socket.close(); throw new Error('Telephone caller admission expired') }
+  // Twilio counts the prepaid time from the answer, which can precede the stream.
+  const started = await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
+  const answeredAt = Math.min(started.answeredAt?.getTime() ?? Date.now(),
+    started.streamClaimedAt?.getTime() ?? Date.now())
+  // Each Ledger session of this call is separately signed and admitted.
+  const openSocket = async () => {
+    const auth = await telephoneLedgerHeaders({ identity,
+      attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
+    const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
+    return new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
+      handshakeTimeout: 15_000, followRedirects: false })
+  }
+  // The caller's authority is rechecked with UOA every 15 seconds below, so the
+  // first admission's expiry is no deadline for the call; only its funding is.
+  const ending = { at: answeredAt + saved.maxDurationSeconds * 1000,
+    reason: saved.creditLimited ? 'credits_exhausted' as const : 'time_limit' as const }
   let ended = false
   let authorityTimer: ReturnType<typeof setInterval> | undefined
-  const bridge = await createLedgerTelephoneBridge({ socket,
+  const bridge = await createLedgerTelephoneBridge({ openSocket,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
       instructions: memberCore
         ? buildVoiceSystemInstruction({ agentName: agent.name, ...memberCore,
@@ -82,14 +90,16 @@ export const openPaidPhoneAudio = (input: {
             : 'This call has public web search. You have no private history, calendar or action authority.',
           'Do not claim to have performed an action or accessed private information.',
         ].join('\n'), history: context.history, tools,
-      maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
-    sendAudio, clearAudio, markAudio,
+      maxOutputTokens: 1024, maxDurationSeconds: LEDGER_SESSION_MAX_SECONDS,
+      maxResponses: LEDGER_SESSION_MAX_RESPONSES },
+    ending, sendAudio, clearAudio, markAudio,
     executeTool: (name, args, providerCallId) => executeTelephoneTool({ prisma, identity, call,
       context, name, args, toolCallId: providerCallId }),
     onAssistantText: text => recordPhoneAssistantText(prisma, call.id, text),
-    onClosed: async () => {
+    onClosed: async (_receipt, endedFor) => {
       ended = true
       clearInterval(authorityTimer)
+      if (endedFor) await recordPhoneCallEnding(prisma, call.id, endedFor).catch(() => undefined)
       const transfer = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
       // A claimed redirect owns this parent leg; closing model audio must not hang up its human leg.
       if (transfer && ['redirecting', 'dialing', 'uncertain', 'completed'].includes(transfer.state)) return

@@ -30,7 +30,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const migrationSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20261003090100_channel_root_team_homes/migration.sql',
+  '../prisma/historical-test-fixtures/20261003090100_channel_root_team_homes/migration.sql',
 ), 'utf8')
 
 const seed = async (prisma: PrismaClient) => {

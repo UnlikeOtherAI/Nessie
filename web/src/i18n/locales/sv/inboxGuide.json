@@ -26,15 +26,15 @@
     "items": [
       "En personlig brevlåda visar ett lås och <strong>Bara du</strong>. Kollegor ser varken post, filer, utkast, sökträffar eller antal olästa.",
       "En teambrevlåda är öppen för dem i det valda teamet som har åtkomst.",
-      "En brevlåda som används som kundkanal besvaras i <clients>Kunder › Inkorg</clients>, så att svar tilldelas och följs upp.",
+      "Kundkanaler och svar på Utkorg-meddelanden som skickats från en personlig brevlåda besvaras i <clients>Kunder › Inkorg</clients>, så att svar tilldelas och följs upp; annan privat e-post förblir privat.",
       "Innan något från en <strong>Bara du</strong>-brevlåda kopieras dit teamet kan se det ber Nessie om bekräftelse."
     ]
   },
   "organise": {
     "title": "Läsa och sortera post",
     "items": [
-      "Med två eller fler brevlådor visar <strong>Alla inkorgar</strong> posten samlad, nyast först.",
-      "Pilen vid en brevlåda visar mapparna: <strong>Inkorg</strong>, <strong>Flaggade</strong>, <strong>Utkast</strong>, <strong>Skickat</strong>, <strong>Arkiv</strong>, <strong>Skräppost</strong>, <strong>Papperskorg</strong> och egna mappar eller etiketter.",
+      "Med två eller fler brevlådor visar <strong>Alla inkorgar</strong> posten samlad, nyast först. När du öppnar en konversation visas det senaste meddelandet överst.",
+      "Pilen vid en brevlåda visar mapparna: <strong>Inkorg</strong>, <strong>Flaggade</strong>, <strong>Utkast</strong>, <strong>Skickat</strong>, <strong>Arkiv</strong>, <strong>Skräppost</strong>, <strong>Papperskorg</strong> och egna mappar eller etiketter. Meddelanden du skickar utan svar stannar i Skickat tills någon svarar.",
       "Visa <strong>Alla</strong>, <strong>Olästa</strong>, <strong>Flaggade</strong> eller <strong>Filer</strong>. Avgränsa sökningen med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
       "Markera flera konversationer för att samtidigt märka dem som lästa, flagga, arkivera, flytta eller slänga dem."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Öppna en bilaga för att förhandsvisa den. På iPhone och iPad öppnas den i Överblick, på Android i systemets visare.",
       "Ladda ned filen eller välj <strong>Spara i Dokument</strong> för att lägga en kopia i en mapp i <documents>Dokument</documents>.",
-      "Bilder från internet blockeras så att avsändaren inte ser att du öppnat meddelandet. Litar du på den, välj <strong>Läs in bilder</strong>."
+      "Fjärrbilder i mejl från andra blockeras så att avsändaren inte ser att du öppnat meddelandet; välj <strong>Läs in bilder</strong> om du litar på den. Dina egna skickade mejl visar alltid sina bilder."
     ]
   },
   "actions": {

@@ -8,7 +8,7 @@ type ToolReceipt = {
 // Only protocol enums enter the report. Tool arguments, previews, messages,
 // identifiers and unexpected values can contain credentials or private content.
 const reasons: ReadonlySet<string> = new Set([
-  'wrong_namespace', 'unknown_id', 'reference_only', 'schema_budget',
+  'wrong_namespace', 'unknown_id', 'reference_only', 'schema_too_large',
   'unknown_tool', 'agent_policy_denied', 'personal_assistant_only', 'shared_agent_only',
   'live_requester_required', 'tool_not_granted', 'parent_agent_subtask_denied',
   'global_agent_handoff_denied', 'auto_review_denied', 'approval_required', 'explicit_policy_deny',

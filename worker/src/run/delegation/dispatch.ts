@@ -24,7 +24,6 @@ import {
   type DelegationLineage,
 } from './records.js'
 import { assertDelegationCapacity } from './budget.js'
-import { parseAgentRunLimits, resolveEffectiveRunBudget } from '../run-budget.js'
 import { appendDelegationStep } from '../plans.js'
 import { profileRouteWithinResidency } from './profile-residency.js'
 
@@ -75,7 +74,6 @@ export const createDelegation = async (
       where: { id: context.run.id },
       select: {
         delegationRootRunId: true, delegationDepth: true, cancelRequestedAt: true, outcomeJobId: true,
-        agent: { select: { runLimits: true } },
       },
     })
     const rootRunId = parent.delegationRootRunId ?? context.run.id
@@ -94,16 +92,6 @@ export const createDelegation = async (
       if (dependencies !== input.dependencies.length) throw new Error('Dependencies must name existing assignments from this turn.')
     }
     await tx.run.update({ where: { id: context.run.id }, data: { delegationRootRunId: rootRunId } })
-    const root = rootRunId === context.run.id ? parent : await tx.run.findUniqueOrThrow({
-      where: { id: rootRunId }, select: { agent: { select: { runLimits: true } } },
-    })
-    const effective = resolveEffectiveRunBudget(
-      parseAgentRunLimits(root.agent.runLimits), process.env, context.actorContext.actionContext.purpose,
-    )
-    const earlier = await tx.agentDelegation.findFirst({
-      where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
-    })
-    const rootAgentLimits = earlier?.rootAgentLimits ?? { ...effective, toolIdleLimitMs: undefined }
     return tx.agentDelegation.create({ data: {
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
@@ -120,7 +108,7 @@ export const createDelegation = async (
       outcomeJobId: parent.outcomeJobId,
       parentRunId: context.run.id, relationshipId: input.relationshipId,
       requestingUserId: effectiveUserIdOfActor(context.actorContext),
-      returnThreadId: context.run.threadId, rootAgentLimits,
+      returnThreadId: context.run.threadId,
       rootRunId, status: 'queued', targetAgentId: input.targetAgentId,
     } })
   }

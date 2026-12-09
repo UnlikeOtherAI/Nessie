@@ -2,6 +2,7 @@ import { loadConfig } from '@nessie/config'
 import type { AgentEffort } from '@nessie/schemas'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
+import { CONTEXT_ESTIMATE_SAFETY_FACTOR } from '../context-window.js'
 
 // Utility model (spec §8).
 //
@@ -47,3 +48,16 @@ export const resolveUtilityModel = async (
     provider: resolution.provider,
   }
 }
+
+/** Room a condensation's note keeps for its own answer on the utility model. */
+export const NOTE_OUTPUT_RESERVE_TOKENS = 4_000
+
+/**
+ * What a condensation's note prompt may hold: the utility model's window,
+ * discounted for the character estimate, less the note's answer. A 1.05M-token
+ * run condenses through a far smaller utility model; the note then summarises
+ * the newest steps that fit (`context-compaction.ts`).
+ */
+export const noteInputBound = (windowTokens: number | undefined): { noteInputTokens?: number } =>
+  windowTokens && windowTokens > 0 ? { noteInputTokens: Math.max(1,
+    Math.floor(windowTokens * CONTEXT_ESTIMATE_SAFETY_FACTOR) - NOTE_OUTPUT_RESERVE_TOKENS) } : {}

@@ -3,9 +3,7 @@ import { captureRunAuthorityOrigin } from './run-authority.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { withDelegatedSystemDmIdentity } from '@nessie/schemas'
-import { RUN_CREDIT_BUDGET_PREPARE_TOPIC } from '@nessie/schemas'
 import type { OrchestrateDecideJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
-import { RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX } from './run-recovery.js'
 
 // Prisma-level queue enqueue primitives shared by the API and the worker. The
 // queue is a plain Postgres table (`queue_jobs`); inserting the job row inside
@@ -44,7 +42,6 @@ export const enqueueQueueJob = async (
     availableAt?: Date
     idempotencyKey?: string
     maxAttempts?: number
-    initialStatus?: 'pending' | 'budget_held'
     payload: unknown
     topic: string
     /**
@@ -67,10 +64,6 @@ export const enqueueQueueJob = async (
   const availableAt = input.availableAt
     ? Prisma.sql`${input.availableAt}::timestamptz`
     : Prisma.sql`now() + (${delayMs} * interval '1 millisecond')`
-  const initialStatus = input.initialStatus ?? 'pending'
-  if (initialStatus === 'budget_held' && input.topic !== 'run.execute') {
-    throw new Error('Only a run execution may wait for its credit-budget admission.')
-  }
 
   if (input.idempotencyKey && input.onConflict === 'lock') {
     const touched = await prisma.$executeRaw(
@@ -79,7 +72,7 @@ export const enqueueQueueJob = async (
         VALUES (
           ${input.topic},
           ${encodedPayload}::jsonb,
-          ${initialStatus},
+          'pending',
           0,
           ${maxAttempts},
           ${availableAt},
@@ -108,7 +101,7 @@ export const enqueueQueueJob = async (
         VALUES (
           ${input.topic},
           ${encodedPayload}::jsonb,
-          ${initialStatus},
+          'pending',
           0,
           ${maxAttempts},
           ${availableAt},
@@ -135,7 +128,7 @@ export const enqueueQueueJob = async (
       VALUES (
         ${input.topic},
         ${encodedPayload}::jsonb,
-        ${initialStatus},
+        'pending',
         0,
         ${maxAttempts},
         ${availableAt}
@@ -156,9 +149,11 @@ export const enqueueRunExecution = async (
   await assertRunAdmission(prisma, payload, pendingSeq)
   payload = { ...payload,
     actorContext: await captureRunAuthorityOrigin(prisma, payload.runId, payload.actorContext, payload) }
-  // Read the agent's customer ceiling at the same admission point used by
-  // manual, scheduled, delegated, and background runs. The resulting intent
-  // is frozen into the job: later agent edits cannot loosen an admitted run.
+  // A credit cap is advice to the run, never a hold: the agent's default and
+  // an explicit launch cap are read at the one admission point every producer
+  // shares, and the smaller is frozen into the job so the run is told the same
+  // figure its admission saw. The run is claimable at once either way
+  // (docs/standards/tech-and-run-budgets.md → "Credit caps are advice").
   const agentCaps = await prisma.$queryRaw<Array<{ default_run_credit_cap: Prisma.Decimal | null }>>(
     Prisma.sql`SELECT default_run_credit_cap FROM agents WHERE id = ${payload.agentId}::uuid`,
   )
@@ -174,34 +169,6 @@ export const enqueueRunExecution = async (
       : toMicrocredits(agentCap) <= toMicrocredits(explicitCap) ? agentCap : explicitCap
   const admittedPayload = effectiveCap === undefined ? payload : {
     ...payload, creditBudgetIntent: { limitCredits: effectiveCap },
-  }
-  if (admittedPayload.creditBudgetIntent) {
-    // A capped run and its admission job must appear together even when a
-    // caller has not wrapped this helper in a wider transaction. The run row
-    // itself is already created by the caller's transaction; this single SQL
-    // statement keeps the two queue rows indivisible across process crashes.
-    const runPayload = JSON.stringify(admittedPayload)
-    const preparationPayload = JSON.stringify({ runId: payload.runId,
-      authorizerActorContext: payload.creditBudgetAuthorizerContext ?? payload.actorContext })
-    const enqueued = await prisma.$executeRaw(
-      Prisma.sql`
-        WITH run_job AS (
-          INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts,
-            enqueued_at, idempotency_key)
-          VALUES ('run.execute', ${runPayload}::jsonb, 'budget_held', 0, 3,
-            now(), ${idempotencyKey ?? `run:${payload.runId}`})
-          ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
-          RETURNING id
-        )
-        INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts,
-          enqueued_at, idempotency_key)
-        SELECT ${RUN_CREDIT_BUDGET_PREPARE_TOPIC}, ${preparationPayload}::jsonb,
-          'pending', 0, 10, now(), ${`${RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX}${payload.runId}`}
-        FROM run_job
-        RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
-      `,
-    )
-    return Number(enqueued) === 1
   }
   const enqueued = await enqueueQueueJob(prisma, {
     idempotencyKey,
@@ -252,3 +219,20 @@ export const enqueueOrchestrateDecide = async (
     topic: 'orchestrate.decide',
   })
 }
+
+/**
+ * A run waiting for a busy model service, or otherwise retried later, sits as a
+ * delayed `run.execute` job (`queue_jobs.run_id`). Stop or Pause makes that job
+ * claimable now, so the claim honours it at once rather than when the wait
+ * would have ended (docs/standards/context-capacity.md). Announced in the same
+ * statement, like every write that makes a job claimable. Returns how many jobs
+ * were brought forward.
+ */
+export const wakeDelayedRunJob = async (
+  prisma: Pick<PrismaClient, '$executeRaw'>,
+  runId: string,
+): Promise<number> => prisma.$executeRaw(Prisma.sql`
+  UPDATE queue_jobs SET enqueued_at = now()
+  WHERE run_id = ${runId}::uuid AND status = 'pending' AND enqueued_at > now()
+  RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
+`)

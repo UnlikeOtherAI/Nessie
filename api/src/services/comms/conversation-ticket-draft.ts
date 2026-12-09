@@ -9,7 +9,6 @@ import {
 } from '@nessie/schemas'
 import {
   attributionFromActorContext,
-  checkBudget,
   type createModelClient,
   type LedgerIdentityService,
 } from '@nessie/runtime'
@@ -116,8 +115,6 @@ export const draftConversationTicket = async (
   input: CommsTicketDraftInput & { accessibleProjectIds: string[] },
 ): Promise<CommsTicketDraft> => {
   const context = await loadTicketContext(deps, actor, { ...input, conversationId })
-  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
-  if (budget.action === 'block') throw new CommsTicketError(402, 'BUDGET_EXCEEDED', budget.reason)
   const model = await resolveOrganisationModel(deps.prisma, {
     // The team's own draft, not an agent's tier: who may choose a level does not apply.
     config: deps.config, levelAccess: 'ignore', organizationId: context.organizationId, teamId: context.teamId,

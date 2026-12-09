@@ -170,9 +170,9 @@
     "domainDuplicate": "Tento web už v seznamu je.",
     "refused": "Stránka na {{origin}} se {{when}} pokusila načíst chat a byla odmítnuta. Pokud je vaše, přidejte ji sem.",
     "addRefused": "Přidat {{domain}}",
-    "autoRepliesPerDay": "Automatických odpovědí za den",
-    "autoRepliesUsed": "Dnes využito {{used}} z {{limit}}",
-    "autoRepliesHelp": "Když se denní odpovědi vyčerpají, agent se zastaví a odpovídá dál váš tým. Správci dostanou jedno upozornění.",
+    "autoRepliesPerDay": "Upozornit správce při tomto počtu odpovědí za den",
+    "autoRepliesUsed": "Dnes odesláno: {{used}}",
+    "autoRepliesHelp": "V den, kdy agent odešle tolik automatických odpovědí, dostanou správci kanálu jedno upozornění. Agent odpovídá dál.",
     "pause": "Pozastavit automatické odpovědi",
     "pauseHelp": "Lidé odpovídají dál.",
     "fixed": "Vestavěné limity",
@@ -262,7 +262,7 @@
       },
       "autoReplies": {
         "term": "Automatické odpovědi",
-        "meaning": "odpovědi, které agent posílá sám, započítané do denního limitu."
+        "meaning": "odpovědi, které agent posílá sám."
       }
     }
   },

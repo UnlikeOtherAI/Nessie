@@ -134,6 +134,8 @@
       "Taispeánann sé <strong>Ag stopadh…</strong> fad a chríochnaíonn an gníomhaire an chéim ina bhfuil sé. Stopann sé ag pointe sábháilte in ionad i lár gníomhaíochta.",
       "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó curtha ar sos <strong>Lean ar aghaidh</strong>, tosaíonn an gníomhaire ón áit ar stop sé."
     ],
+    "busy": "Má tá an tseirbhís IS ró-ghnóthach le freagra a thabhairt, fanann an gníomhaire agus leanann sé ar aghaidh ón áit a raibh sé: ar dtús tar éis nóiméid, ansin tar éis fanachtaí níos faide suas le cúig nóiméad déag. Idir an dá linn, léiríonn sé go fóill go bhfuil sé ag obair. Brúigh an cnaipe stad chun deireadh a chur leis láithreach. Má mhaireann an fanacht dhá uair an chloig, insíonn an gníomhaire duit uair amháin sa chomhrá é agus leanann sé ag fanacht.",
+    "stalled": "Cuireann gníomhaire é féin ar sos freisin nuair a stopann tasc fada ag dul chun cinn: trí huaire as a chéile líonadh a chomhthéacs oibre agus comhdhlúthaíodh é gan aon rud nua a shábháil. Deir an fógra amhlaidh, agus atosaíonn <strong>Lean ar aghaidh</strong> nó freagra an tasc.",
     "document": "Nuair a bhíonn gníomhaire ag scríobh doiciméid go beo, tá a <strong>Stad</strong> féin ag an doiciméad: <strong>Stad — ní shábhálfar aon rud</strong>. Coinníonn <strong>Folaigh</strong> ag scríobh sa chúlra é."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Seoltar amhfhuaim an mhicreafóin agus an challaire go díreach chuig OpenAI nó Google agus ní shábhálann Nessie riamh í mar fhuaim.",
       "Seoltar míreanna den tras-scríbhinn i mbaisceanna uimhrithe faoi rialacha rochtana agus coinneála an chomhrá.",
-      "Má thiteann an nasc roimh dhearbhú na baisce deiridh, coinníonn Nessie an téacs a fuarthas agus marcálann sé an taifead agus an comhad mar pháirteach."
+      "Má thiteann an nasc roimh dhearbhú na baisce deiridh, coinníonn Nessie an téacs a fuarthas agus marcálann sé an taifead agus an comhad mar pháirteach.",
+      "Maireann glao fad is atá creidmheasanna ann chun íoc as. Má ritheann siad amach le linn an ghlao, cloisfidh tú trí bhíp ghearra timpeall nóiméad roimh an deireadh, déarfaidh an gníomhaire slán, agus luafaidh taifead an ghlao gur rith na creidmheasanna amach."
     ]
   }
 }

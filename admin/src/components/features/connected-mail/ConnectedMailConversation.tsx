@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Popover } from '../../overlays/Popover'
 import { useTranslation } from 'react-i18next'
@@ -11,10 +11,10 @@ import {
 
 import { mailAttachmentsZipPath, type MailAddress } from '../../../facades/mail/hooks'
 import { EmailMessageBody } from '../mailbox/EmailMessageBody'
-import { splitMailSender } from '../mailbox/mail-sender'
+import { mailSenderAddress, splitMailSender } from '../mailbox/mail-sender'
 import { Icon } from '../../primitives/icons'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { EmailMessageAttachments } from '../mailbox/EmailMessageAttachments'
 import { MailCalendarInviteCard } from './MailCalendarInviteCard'
 
@@ -44,6 +44,7 @@ type ConnectedMailConversationProps = {
   onReply?: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
   organiseBusy?: boolean
   ownAddress?: string
+  ownAddresses?: readonly string[]
   threadId?: string
   unread?: boolean
 }
@@ -82,18 +83,29 @@ export const ConnectedMailConversationView = ({
   onReply,
   organiseBusy = false,
   ownAddress,
+  ownAddresses,
   scopeKey,
   threadId,
   unread,
 }: ConnectedMailConversationProps) => {
   const { t, i18n } = useTranslation('mailConnections')
-  const { token } = useAuthSession()
+  const auth = useOptionalAuthSession()
+  const token = auth?.token ?? null
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [expandedRecipients, setExpandedRecipients] = useState<Record<string, boolean>>({})
   const [moreOpen, setMoreOpen] = useState(false)
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   const latestMessage = conversation.messages[conversation.messages.length - 1]
+  const orderedMessages = useMemo(() => [...conversation.messages].reverse(), [conversation.messages])
+  const ownAddressSet = useMemo(() => {
+    const set = new Set<string>()
+    for (const candidate of [ownAddress, ...(ownAddresses ?? []), auth?.me?.user.email]) {
+      const normalized = candidate?.trim().toLowerCase()
+      if (normalized) set.add(normalized)
+    }
+    return set
+  }, [auth?.me?.user.email, ownAddress, ownAddresses])
   const ownDomain = domainOfEmail(ownAddress)
   const financeAttachment = conversation.messages
     .flatMap((msg) =>
@@ -283,10 +295,11 @@ export const ConnectedMailConversationView = ({
       {conversation.earlierMessagesMayExist ? (
         <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('compose.earlier')}</p>
       ) : null}
-      <VirtualTranscript list items={conversation.messages} scopeKey={scopeKey}
+      <VirtualTranscript list items={orderedMessages} scopeKey={scopeKey}
         follow={false} gap={16} itemKey={(message) => message.id} renderItem={(message, index) => {
           const sender = message.from ? splitMailSender(message.from) : null
-          const senderDomain = domainOfEmail(sender?.address)
+          const senderAddress = mailSenderAddress(message.from)
+          const senderDomain = domainOfEmail(senderAddress)
           const isExternal = Boolean(
             ownDomain
             && !CONSUMER_MAIL_DOMAINS.has(ownDomain)
@@ -294,13 +307,15 @@ export const ConnectedMailConversationView = ({
             && senderDomain !== ownDomain
             && !message.providerSent,
           )
+          const isOwnEmail = message.providerSent === true
+            || (Boolean(senderAddress) && ownAddressSet.has(senderAddress))
           const all = ownAddress ? mailReplyRecipients(message, ownAddress, 'all') : null
           const single = ownAddress ? mailReplyRecipients(message, ownAddress) : null
           const canReplyAll = all && single && all.to.length + all.cc.length > single.to.length
           const detailsOpen = Boolean(expandedRecipients[message.id])
           const effectiveThreadId = message.threadId || threadId || conversation.id
           return (
-            <article className={`border-[var(--sep)] pb-4 ${index === conversation.messages.length - 1 ? '' : 'border-b'}`} key={message.id}>
+            <article className={`border-[var(--sep)] pb-4 ${index === orderedMessages.length - 1 ? '' : 'border-b'}`} key={message.id}>
               <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                 <span className="font-medium text-[color:var(--tx)]">{sender?.name ?? t('compose.unknownSender')}</span>
                 {sender?.address ? <span className="text-xs text-[color:var(--tx3)]">{sender.address}</span> : null}
@@ -344,7 +359,7 @@ export const ConnectedMailConversationView = ({
                 />
               ) : null}
 
-              <EmailMessageBody message={message} />
+              <EmailMessageBody alwaysLoadImages={isOwnEmail} message={message} />
               {message.attachments.length > 0 ? (
                 <EmailMessageAttachments
                   attachments={message.attachments.map((file, attachmentIndex) => ({

@@ -6,6 +6,7 @@ import { Input } from '../../../components/shared/FormControls'
 import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { useAutosave } from '../../../hooks/useAutosave'
 import { LogoPanel } from './LogoPanel'
+import { TimeZoneDefaults } from '../../../components/features/person-settings/TimeZoneDefaults'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsLinkRow } from '../../../components/shared/SettingsRows'
 import { toFormErrors } from '../../../facades/forms/form-errors'
@@ -95,6 +96,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
         </SettingsGroup>
 
         <LogoPanel />
+        <TimeZoneDefaults />
         {organization?.nameManagedExternally && <SettingsGroup title={t('enterprise.title')}>
           <SettingsLinkRow title={t('enterprise.domain')} to="/admin/enterprise" />
         </SettingsGroup>}

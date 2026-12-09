@@ -852,7 +852,7 @@
         "todosEnabled": "Checklisten eingeschaltet",
         "voiceName": "Stimme",
         "runLimits": "Laufzeitgrenzen",
-        "defaultRunCreditCap": "Credits, die ein Lauf ausgeben darf"
+        "defaultRunCreditCap": "Credits, in denen ein Lauf bleiben soll (Empfehlung)"
       },
       "tools": "Werkzeuge ein- oder ausgeschaltet",
       "toolsOn": "Eingeschaltet:",

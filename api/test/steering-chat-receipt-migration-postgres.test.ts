@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const migration = readFileSync(new URL(
-  '../prisma/migrations/20261013130000_steering_chat_receipt/migration.sql', import.meta.url,
+  '../prisma/historical-test-fixtures/20261013130000_steering_chat_receipt/migration.sql', import.meta.url,
 ), 'utf8')
 
 dbTest('the chat receipt migration recovers earlier sends only for dropped inputs in their own exchange', async () => {

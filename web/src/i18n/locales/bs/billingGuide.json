@@ -31,6 +31,13 @@
       "Kada ponestane kredita, rad koji ih zahtijeva se pauzira. Upotrijebite <strong>Zatraži kredite</strong> gdje je ponuđeno da obavijestite upravljača naplate ili se obratite administratoru tima. Kada krediti budu dostupni, sami ponovite radnju."
     ]
   },
+  "creditBudgets": {
+    "title": "Budžeti kredita",
+    "text": [
+      "Budžeti kredita nikad ne zaustavljaju plaćeni rad; zaustavlja ga samo nestanak kredita. Cilj kredita postavljen za jedno pokretanje ili kao zadana vrijednost agenta je savjet: agent nastoji ostati u njemu i ipak završava posao.",
+      "Vlasnici, administratori i upravitelji naplate vide svaki budžet i koliko je potrošeno u <strong>Admin</strong> → <strong>Operativna potrošnja</strong>. Ako stariji budžet kaže da zaustavlja plaćeni rad na svom limitu, odaberite drugo pravilo u njegovom redu ili pritisnite <strong>Izbriši</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kupite kredite ili postavite automatsku dopunu",
     "steps": [

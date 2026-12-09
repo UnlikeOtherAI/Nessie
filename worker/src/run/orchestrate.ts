@@ -1,7 +1,6 @@
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
-  checkBudget,
   decideAgentEngagement,
   isCreditsExhaustedError,
   isOneOnOneAgentRoom,
@@ -279,38 +278,6 @@ export const executeOrchestrateDecideJob = async (
   const replyRootContextId = triggerMessage
     ? triggerMessage.rootMessageId ?? triggerMessage.id
     : undefined
-
-  // Budget gate: the orchestrator decision below is itself a model call, so it must
-  // be gated here as well as at run execution. When over budget, post a single
-  // notice and skip the decision entirely rather than spend on it.
-  const budgetDecision = await checkBudget(
-    deps.prisma,
-    {
-      organizationId: actorContext.tenant.organizationId,
-      projectId: actorContext.tenant.projectId,
-      teamId: actorContext.tenant.teamId,
-    },
-    { isHuman: actorContext.actor.actorType === 'user' },
-  )
-  // Only a hard block stops the decision; degrade/allow proceed (the reply run is
-  // where the cheaper model is actually applied).
-  if (budgetDecision.action === 'block') {
-    const respondingAgent = channelAgents[0]
-    if (respondingAgent) {
-      await postOrchestrationNotice(deps, {
-        agentId: respondingAgent.id,
-        channelId,
-        content: `⚠️ ${budgetDecision.reason} — this request was not run.`,
-        kind: 'budget_blocked',
-        principalUserId: respondingAgent.principalUserId,
-        replyRootMessageId: replyRootContextId,
-        threadId,
-        triggerMessageId: messageId,
-      })
-    }
-    console.warn(`[worker] orchestrate.decide blocked by budget (channel ${channelId}): ${budgetDecision.reason}`)
-    return
-  }
 
   // A ticket question explicitly addresses the posting agent. Deliver that reply
   // before the room's ordinary engagement, card-answer and policy decisions.

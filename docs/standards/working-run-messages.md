@@ -145,7 +145,14 @@ drains into a run of its own, with a budget of its own.
   arrival, through the window's own disclosure, and drains into a run of its
   own. A thought steer is the requester's own
   words to their own run: it admits no lineage and carries only its text,
-  redacted at the same boundary.
+  redacted at the same boundary. Either kind opens with when it was written,
+  on the run's clock (`[Tue 2026-12-08 14:52]`), as a turn in the window does.
+
+- **Passing time reaches the run at the same boundary.** After whatever else
+  arrived, a run that last saw the time five minutes or more ago is told it
+  again, one clock line appended at the end (`createRoundClock`,
+  `run-clock.ts`, passed to `createRunArrivals`), so the prefix the provider
+  cached is untouched ([person settings](person-settings.md#how-the-time-reaches-the-model)).
 
 - The 👀 working marker goes on a taken chat message when the claim commits,
   and the run's terminal cleanup takes it off with the trigger's; a thought

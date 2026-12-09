@@ -30,8 +30,6 @@ import { canSendDirectText } from '../services/direct-text-recipient.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
-import { UoaBillingError } from '../services/uoa-billing-client.js'
-import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
 import {
   mapMessageRecord,
   mapMessageRecordWithAttachments,
@@ -90,17 +88,6 @@ export const registerCreateThreadMessageRoute = (
     const body = parseInput(CreateThreadMessageBodySchema, request.body, reply)
     if (!body) {
       return reply
-    }
-    if (body.creditBudgetIntent) {
-      try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
-      } catch (error) {
-        if (error instanceof UoaBillingError) {
-          sendApiError(reply, error.statusCode, error.code, error.message)
-          return reply
-        }
-        throw error
-      }
     }
 
     const { threadId } = request.params as { threadId: string }

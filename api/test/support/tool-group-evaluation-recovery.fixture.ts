@@ -154,7 +154,6 @@ export const recoveryFixture = async (t: TestContext) => {
       return { 'x-synthetic-recovery-admission': 'yes' }
     } } as never,
     authorize: async () => ({ status: 'allowed', role: 'admin', externalTeamIds: [...allowedTeams] }),
-    budget: async () => ({ action: 'allow' }),
     validateModel: async (_prisma, input) => {
       assert.equal(input.teamId, team.id)
     },

@@ -31,6 +31,13 @@
       "Když kredity dojdou, práce, která je potřebuje, se pozastaví. Pokud je k dispozici, použijte <strong>Požádat o kredity</strong> a upozorněte správce fakturace nebo kontaktujte týmového administrátora. Jakmile budou kredity k dispozici, akci zopakujte sami."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditové rozpočty",
+    "text": [
+      "Kreditové rozpočty nikdy nezastavují placenou práci; zastaví ji jen to, když dojdou kredity. Cíl kreditů nastavený pro jeden běh nebo jako výchozí hodnota agenta je doporučení: agent se ho snaží držet a práci přesto dokončí.",
+      "Vlastníci, administrátoři a správci fakturace vidí každý rozpočet a jeho čerpání v <strong>Administrace</strong> → <strong>Provozní využití</strong>. Pokud starší rozpočet uvádí, že při limitu zastavuje placenou práci, vyberte v jeho řádku jiné pravidlo nebo stiskněte <strong>Smazat</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kupte kredity nebo nastavte automatické dobíjení",
     "steps": [

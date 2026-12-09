@@ -49,7 +49,7 @@
       "Åpne <strong>Språk og oversettelser</strong>. Velg <strong>I Nessie</strong> for å skrive oversettelser for hvert språk, inkludert feltnavn og meldinger i skjemaet, eller <strong>På nettstedet mitt</strong> for å koble eksisterende oversettelsesnøkler. Tilkoblingseksemplet forklarer utvikleren hvordan nettstedets oversetter kobles til. Automatisk språk følger først siden, deretter nettleseren; manglende oversettelser bruker reservespråket eller innebygd tekst.",
       "Under <strong>Før de skriver</strong> bestemmer du om du vil be om navn og e-post, og om besøkende må godta vilkårene dine.",
       "Under <strong>Hvem svarer</strong> legger du til personene som svarer, velger agenten som svarer besøkende, og under <strong>Svarer fra disse mappene</strong> de mappene i Dokumenter agenten kan svare fra. Agentens instruksjoner for denne chatten settes også der. Uten en mappe går hver chat til teamet ditt.",
-      "Under <strong>Hold den trygg</strong> legger du til nettstedet ditt under <strong>Tillatte nettsteder</strong>, og angir hvor mange automatiske svar den kan sende per dag.",
+      "Under <strong>Hold den trygg</strong> legger du til nettstedet ditt under <strong>Tillatte nettsteder</strong>, og angir ved hvor mange automatiske svar per dag chattens administratorer får beskjed. Agenten fortsetter å svare.",
       "Under <strong>Legg den på nettsiden din</strong> trykker du på <strong>Kopier kode</strong> og limer linjen inn på nettstedet ditt, rett før avslutningstaggen for body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Bare numre du har lov til å bruke, vises. Når det ikke finnes noen, sier dialogen at en eier eller administrator i organisasjonen legger til telefonnumre under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
       "Et personlig nummer åpner en liste over samtalene, merket med <strong>Bare deg</strong>.",
-      "SMS-er på et teamnummer betales fra teamets forhåndsbetalte kreditter. Serveren din må ha tekstmeldinger satt opp; hvis den ikke har det, sier dialogen det."
+      "SMS-er på et teamnummer betales fra teamets forhåndsbetalte kreditter. Serveren din må ha tekstmeldinger satt opp; hvis den ikke har det, sier dialogen det.",
+      "Samtaler på et teamnummer betales med teamets forhåndsbetalte kreditter og varer så lenge kredittene dekker dem, opptil fire timer. Når kredittene går tom, hører den som ringer tre korte pip omtrent ett minutt før slutten, og så sier agenten ha det. Nummerets liste <strong>Samtaler</strong> viser <strong>Avsluttet: kredittene gikk tom</strong>."
     ]
   },
   "whatsapp": {

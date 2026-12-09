@@ -407,9 +407,10 @@ Do not treat this manual model evaluation as a release requirement.
 - [ ] An Ask service waits for a person's exact approval. An automatic service
   uses its saved grant. Both remain within the named app, browser origins or
   owner calendar; neither substitutes another account or asks for broader access.
-- [ ] Revocation or the ten-minute deadline hands the request to a person.
-  A worker takeover preserves the original deadline. The Inbox request line
-  leads to the service's activity, result and refusal rather than a hidden run.
+- [ ] Revocation, or a run that ends without a result, hands the request to a
+  person. A long service run keeps working past its suggested effort. The Inbox
+  request line leads to the service's activity, result and refusal rather than a
+  hidden run.
 - [ ] `clients_batch_propose` presents a selected-team batch for a person to
   review. An unattended proposal stores only its definition. The manager's
   review shows audience exclusions, exact wording per language and estimated

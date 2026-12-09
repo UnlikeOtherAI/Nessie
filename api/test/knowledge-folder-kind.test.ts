@@ -19,7 +19,7 @@ import { PrismaClient } from '@prisma/client'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../prisma/migrations')
+const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../prisma/historical-test-fixtures')
 
 const backfillSql = readFileSync(
   resolve(migrationsDir, '20260916120001_knowledge_folder_backfill/migration.sql'),

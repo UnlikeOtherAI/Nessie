@@ -1,4 +1,4 @@
-import { commsMailSyncEnabled, loadCommsSyncCredential, markCommsConnectionNeedsReauthorization } from '@nessie/team-admin'
+import { commsMailSyncEnabled, loadCommsSyncCredential, markCommsConnectionNeedsReauthorization, PRIVATE_OUTBOX_PREFIX } from '@nessie/team-admin'
 import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-sync-claim.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
@@ -15,7 +15,7 @@ import {
   SyncCursorExpiredError,
   type SyncCheckpoint,
 } from '@nessie/comms-connect'
-import { COMMS_SYNC_INCREMENTAL_TOPIC, COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC } from '@nessie/schemas'
+import { COMMS_ENDPOINT_SYNC_TOPIC, COMMS_SYNC_INCREMENTAL_TOPIC, COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC } from '@nessie/schemas'
 import type {
   CommsIncrementalSweepJobPayload,
   CommsSyncIncrementalJobPayload,
@@ -146,6 +146,33 @@ const runSyncPhase = async (
           } })
         } catch {
           console.warn(`[comms-sync] UI invalidation unavailable for connection ${connection.id}`)
+        }
+      }
+      if (connection.provider === 'google' && nativeMail && phase !== 'history' && result.events.length > 0) {
+        try {
+          const privateEndpoints = await prisma.commsEndpoint.findMany({
+            where: {
+              organizationId: connection.organizationId,
+              ...(connection.teamId ? { teamId: connection.teamId } : {}),
+              provider: 'email',
+              status: 'active',
+              externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX },
+              personalOwnerUserId: connection.ownerUserId,
+              address: { equals: connection.externalUserId, mode: 'insensitive' },
+              streams: { some: {} },
+            },
+            select: { id: true },
+          })
+          const bucket = Math.floor(Date.now() / 10_000)
+          for (const endpoint of privateEndpoints) {
+            await enqueueQueueJob(prisma, {
+              topic: COMMS_ENDPOINT_SYNC_TOPIC,
+              payload: { endpointId: endpoint.id, reconcile: true },
+              idempotencyKey: `comms-endpoint-sync:${endpoint.id}:gmail:${job.id}:${bucket}`,
+            })
+          }
+        } catch {
+          console.warn(`[comms-sync] private outbox sync nudge unavailable for connection ${connection.id}`)
         }
       }
 

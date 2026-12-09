@@ -24,16 +24,19 @@
 
 The owning surface is `AgentSessionHome`, reached by tapping an agent in the
 sidebar. `GET /api/agents/:agentId/conversation-suggestions?channelId=...` reads
-the cache and never waits for the model: when history changed and the hourly
-window is free, it claims the window and enqueues one `agent.home_suggestions`
+the cache and never waits for the model: when history changed and no attempt
+holds the window, it claims the window and enqueues one `agent.home_suggestions`
 worker job in the same transaction (`@nessie/team-admin`
 `agent-home-suggestions.ts`). The worker saves only while that claim is still
 the latest attempt. A completed job's redelivery and a superseded job do not
 generate again; an interrupted model call can be retried under its original
 claim. A job that finds a run answering or unchanged history hands the window
 back. Nothing
-is generated for an unattended homepage; conversation activity makes the next
-read eligible after the cooldown. The open home checks once per minute, and
+is generated for an unattended homepage. An attempt that saved its questions
+holds nothing, so conversation activity makes the next read eligible at once;
+only an attempt still out, or one that failed, holds the window for an hour
+(`SUGGESTION_UNSETTLED_HOLD_MS`), so two replicas never both ask and a broken
+provider is not asked on every read. The open home checks once per minute, and
 checks on returning to it. For two minutes after a claim whose questions have
 not landed, the read answers `refreshing: true` and the home checks every three
 seconds instead, which is how it shows what the worker saved. A conversation has no
@@ -64,7 +67,7 @@ languages.
 Only question text and source ids/hashes are retained, never a transcript copy.
 Every read rechecks the DM audience and every retained source's deletion, edits,
 conversation membership and disclosure scope. Invalidated sources hide the result
-immediately even during cooldown. Generation repeats those checks before returning.
+immediately, even while an attempt holds the window. Generation repeats those checks before returning.
 Inference uses the configured shared model and attributes usage to the requester.
 The job captures the DM's project for attribution, never the session's ambient
 project. Before reading history and before saving, the worker re-admits the
@@ -88,7 +91,7 @@ A home moved to another project while queued cannot charge the original project.
 ## Verified behavior
 
 The Postgres regression exercises concurrent claims, no-history behavior, unchanged
-history across cooldowns, new conversations, active/terminal runs, completed replies,
+history over time, changed history asked about at once after a saved attempt, new conversations, active/terminal runs, completed replies,
 edits, deletion during inference, disclosure changes, additional DM members,
 organisation isolation, deactivation and malformed model output. The rendered flow
 passed at all three viewports with scripted inference; screenshots were inspected.

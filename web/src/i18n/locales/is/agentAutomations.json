@@ -73,7 +73,7 @@
   "chat": {
     "title": "Skipuleggðu úr samtali",
     "items": [
-      "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann spyr um tímabeltið þitt ef hann veit það ekki.",
+      "Biddu hvaða umboðsmann sem er um að gera eitthvað síðar eða endurtekið. Hann les tíma í tímabeltinu þínu, sem þú stillir undir <strong>Stillingarnar þínar</strong> → <strong>Prófíll</strong>.",
       "Fyrir áminningu eða teymisathugasemd skaltu gefa upp nákvæman texta, áfangastað, tíma og tímabelti. Til dæmis skaltu biðja hann um að birta „Please send your updates“ hér alla föstudaga klukkan 15:00 Europe/London. Allir í sameiginlegri rás fá sömu færslu á sama tíma.",
       "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
     ]

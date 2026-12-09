@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES } from '@nessie/runtime'
+import { catalogSchemaRoom, DEFAULT_CATALOG_SCHEMA_ROOM } from '@nessie/runtime'
+import { DEFAULT_CONTEXT_WINDOW_TOKENS } from './context-window.js'
 
 import {
   prepareDeepCrmTestActor as actorContext,
@@ -113,10 +114,10 @@ test('open pages and load keep their budgets: a group\'s schemas load, not the p
   assert.ok(JSON.parse(page.output).nextCursor !== null, 'a long group pages')
   const load = catalog.execute({ action: 'load', operationIds: ['mcp_crm_tool_1', 'mcp_crm_tool_2'] })
   assert.equal(load.success, true)
-  assert.ok(catalog.snapshot().schemaBytes <= DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES)
+  assert.ok(catalog.snapshot().schemaBytes <= DEFAULT_CATALOG_SCHEMA_ROOM.bytes)
 })
 
-test('loading a DeepCRM group loads its operations, or refuses with them as the choices', async () => {
+test('loading a DeepCRM group loads its operations, and a group past the room loads what fits', async () => {
   const { catalog } = await catalogFor(ROWS)
   const search = catalog.execute({ action: 'load', capabilityId: DEEP_CRM_CAPABILITY_ID,
     groupId: '006-search-quality' })
@@ -124,18 +125,17 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
   assert.deepEqual(search.loaded, ['mcp_crm_merge_records', 'mcp_crm_search'])
   assert.deepEqual(catalog.snapshot().activeIds, ['mcp_crm_merge_records', 'mcp_crm_search'])
 
-  // Sixty 1 KB schemas: past the main catalog's 64 KB budget as one group.
+  // Sixty 2 KB schemas: past the 128 KB room of the default 128k-token window as one group.
   const heavy: DeepCrmRowSeed[] = Array.from({ length: 60 }, (_, index) => ({
     id: `20000000-0000-4000-8000-0000000002${String(index).padStart(2, '0')}`,
-    name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(1_000),
+    name: `crm_heavy_${index}`, group: RECORDS, access: 'standard', description: 'x'.repeat(2_000),
   }))
   const big = (await catalogFor(heavy)).catalog
-  const refusal = big.execute({ action: 'load', capabilityId: DEEP_CRM_CAPABILITY_ID, groupId: '002-records' })
-  assert.equal(refusal.success, false)
-  const answer = JSON.parse(refusal.output) as { reason: string; choices?: Array<{ id: string }>; choiceCount: number }
-  assert.equal(answer.reason, 'schema_budget')
-  assert.equal(answer.choiceCount ?? answer.choices?.length, 60, 'the group\'s operations are the choices')
-  assert.deepEqual(big.snapshot().activeIds, [])
+  const partial = big.execute({ action: 'load', capabilityId: DEEP_CRM_CAPABILITY_ID, groupId: '002-records' })
+  assert.equal(partial.success, true, 'a full room never refuses a load')
+  const loaded = partial.loaded ?? []
+  assert.ok(loaded.length > 0 && loaded.length < 60, `the room holds part of the group (${loaded.length} of 60)`)
+  assert.ok(big.snapshot().schemaBytes <= catalogSchemaRoom(DEFAULT_CONTEXT_WINDOW_TOKENS).bytes)
 })
 
 test('typed Clients routing names only held tools and keeps native private refusals closed', () => {

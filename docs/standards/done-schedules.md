@@ -20,8 +20,12 @@ Two doors write a one-off, and each left a different row behind:
 
 The first read as Active. The second read as Paused with a Resume that changed
 nothing, because a one-off has no cadence to re-arm. Finished one-offs also
-counted towards the 25 active schedules a person may hold per agent, so the
-25th reminder locked them out of scheduling.
+counted towards the 25 active schedules a person could then hold per agent, so
+the 25th reminder locked them out of scheduling. That cap is gone now: no count
+of schedules refuses another. Past a person's 25th active schedule with an
+agent, another waits for their Approve on a card in the conversation it came
+from ([personal-assistant tools](personal-assistant-tools.md)); a done one-off
+is not counted.
 
 ## The rule, in one place
 
@@ -68,7 +72,7 @@ No surface works it out from a status and a missing next run.
 - **Automations.** `GET /api/triggers?index=1&status=done` lists them; `active`
   and `paused` leave them out.
 - **The agent.** `list_scheduled_tasks` reports `done`, `agent_trigger_list`
-  reports `status=done`, and the 25-schedule cap counts live schedules only.
+  reports `status=done`.
 
 ## The agent's Triggers tab
 

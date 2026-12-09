@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 
 import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
 import { AndroidThreadsInboxScreen } from './AndroidThreadsInboxScreen'
 import { AndroidUnreadTriageScreen } from './AndroidUnreadTriageScreen'
 import { AndroidConversation } from './Conversation'
 import { composerDraftKey, newMessageKey, readComposerDraft, useComposerDraft } from './ConversationDraft'
+import { AndroidDevWorkspace } from './dev/AndroidDevWorkspace'
 import { AndroidChannelsInboxMenu } from './mail/AndroidInboxMenuSection'
 import { AndroidMailWorkspace } from './mail/AndroidMailWorkspace'
 import { chatText } from './strings'
@@ -19,35 +20,8 @@ import {
   ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput,
   WorkspaceRow, WorkspaceSheet, WorkspaceStatus, workspaceStyles,
 } from './WorkspacePrimitives'
+import { WorkspaceFrame, type Choice } from './WorkspaceFrame'
 import { AndroidAccountSheet, AndroidCreationSheet } from './WorkspaceSheets'
-
-type Choice = { id: string; label: string; selected?: boolean; run: () => void }
-
-function WorkspaceFrame({ palette, action, title, children, menu = [], showBack = true }: {
-  palette: Record<string, string>; action: WorkspaceProps['action']; title: string
-  children: ReactNode; menu?: Choice[]; showBack?: boolean
-}) {
-  const t = (key: string) => chatText(palette, key)
-  const theme = colors(palette)
-  const [more, setMore] = useState(false)
-  return <View style={[workspaceStyles.fill, { backgroundColor: theme.surface }]} testID="nessie.native.chat">
-    <View style={[styles.header, { backgroundColor: theme.rail }]}>
-      {showBack ? <WorkspaceIconButton palette={palette} rail name="arrow-back" title={t('Back')}
-        onPress={() => action('back')} /> : <View style={styles.headerSpacer} />}
-      <Text accessibilityRole="header" style={[styles.headerTitle, { color: theme.railInk }]}
-        numberOfLines={1}>{title}</Text>
-      {menu.length ? <WorkspaceIconButton palette={palette} rail name="more-vert" title={t('More actions')}
-        onPress={() => setMore(true)} /> : <View style={styles.headerSpacer} />}
-    </View>
-    <View style={workspaceStyles.fill}>{children}</View>
-    {more && <WorkspaceSheet palette={palette} title={t('More actions')} onClose={() => setMore(false)}>
-      <WorkspaceGroup palette={palette}>
-        {menu.map(choice => <ChatButton key={choice.id} palette={palette} title={choice.label}
-          selected={choice.selected} row onPress={() => { setMore(false); choice.run() }} />)}
-      </WorkspaceGroup>
-    </WorkspaceSheet>}
-  </View>
-}
 
 type RoomDirectory = { directory: Directory; channel: ChatRecord; updateIdentity: (me: ChatRecord) => void }
 
@@ -287,6 +261,9 @@ export function AndroidWorkspace(props: WorkspaceProps) {
   if (location.kind === 'creation') return <AndroidCreationSheet key={owner} {...props} form={location.form} />
   if (location.kind === 'web') return <ChatButton palette={palette}
     title={chatText(palette, 'Open in web')} onPress={() => action('present-web')} />
+  if (location.kind === 'dev') {
+    return <AndroidDevWorkspace key={owner} api={api} palette={palette} action={action} route={location.route} />
+  }
   if (location.kind === 'inbox' && (location.route.kind === 'mail' || location.route.kind === 'compose')) {
     return <AndroidMailWorkspace key={owner} api={api} palette={palette} initialRoute={location.route}
       dockClearance={Math.max(0, Number(palette.clearance) || 0)}
@@ -296,8 +273,5 @@ export function AndroidWorkspace(props: WorkspaceProps) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', minHeight: 54, paddingHorizontal: 6 },
-  headerTitle: { flex: 1, fontSize: 17, fontWeight: '600', textAlign: 'center' },
-  headerSpacer: { width: 44 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
 })

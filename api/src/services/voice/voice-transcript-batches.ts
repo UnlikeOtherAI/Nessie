@@ -118,6 +118,7 @@ const persistTranscriptRecord = async (
     durationMs: number
     partial: boolean
     finalize: boolean
+    endedFor?: 'credits_exhausted' | undefined
     log: TranscriptBatchLog
   },
 ): Promise<{ messageId: string | null; partial: boolean; complete: boolean }> => {
@@ -209,6 +210,7 @@ const persistTranscriptRecord = async (
     compacted,
     durationMs,
     partial,
+    endedFor: input.endedFor,
     session,
     transcriptAttachmentId: attachmentId,
     turnCount: lines.length,
@@ -297,6 +299,7 @@ export const recordVoiceTranscriptBatch = async (
     lines: VoiceTranscriptFragment[]
     final?: boolean
     durationMs?: number
+    endedFor?: 'credits_exhausted' | undefined
     log: TranscriptBatchLog
   },
 ): Promise<{ batchNumber: number; complete: boolean; partial: boolean; messageId: string | null }> => {
@@ -359,6 +362,7 @@ export const recordVoiceTranscriptBatch = async (
     durationMs,
     partial: !finalize,
     finalize,
+    endedFor: finalize ? input.endedFor : undefined,
     log: input.log,
   })
   return {

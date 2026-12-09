@@ -73,7 +73,7 @@
   "chat": {
     "title": "Aus einer Unterhaltung planen",
     "items": [
-      "Bitten Sie einen beliebigen Agenten, etwas später oder regelmäßig zu tun. Kennt er Ihre Zeitzone nicht, fragt er danach.",
+      "Bitten Sie einen beliebigen Agenten, etwas später oder regelmäßig zu tun. Er liest Uhrzeiten in Ihrer Zeitzone, die Sie unter <strong>Deine Einstellungen</strong> → <strong>Profil</strong> festlegen.",
       "Geben Sie für eine Erinnerung oder eine Teamnotiz den genauen Text, das Ziel, die Uhrzeit und die Zeitzone an. Bitten Sie zum Beispiel darum, hier jeden Freitag um 15:00 Uhr Europe/London „Bitte sendet eure Aktualisierungen“ zu veröffentlichen. Alle Personen in einem gemeinsamen Kanal sehen denselben Beitrag zur selben Zeit.",
       "Fragen Sie „Was hast du geplant?“, um den gespeicherten Text und die nächste Zustellung zu prüfen. Die Zeitpläne erscheinen auch unter den Auslösern des Agents. Wenn Sie den Wortlaut einer bestimmten Nachricht ändern möchten, bitten Sie den Agent, sie abzubrechen und den Ersatz zu speichern."
     ]

@@ -144,7 +144,6 @@ export const validateCatalogNavigation = (source: Source,
     ? args.operationIds.filter((id): id is string => typeof id === 'string') : []
   // Explicit operation IDs retain the existing precedence over capability/group fields.
   if ((action === 'load' || action === 'release') && ids.length) {
-    if (ids.length > 20) return null
     const admitted = new Set(source.operations.map((entry) => entry.descriptor.toolName))
     const unknown = ids.filter((id) => !admitted.has(id))
     return unknown.length ? selectionError(metadata(source), { ...args, capabilityId: undefined },

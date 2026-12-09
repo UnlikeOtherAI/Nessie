@@ -9,7 +9,10 @@ export const hasTelephoneSpeechEnergy = (audio: Buffer): boolean => {
 
 /** Keep pre-roll and an utterance local until silence closes it. Ledger then
  * receives one complete PCMU utterance, with no dangling uncommitted silence.
+ * A caller who talks for 30 seconds without a pause has that much sent as one
+ * turn and goes on talking into the next; the call never ends for it.
  */
+const LONGEST_TURN_BYTES = 240_000
 export const createTelephoneAudioTurns = () => {
   let frames: Buffer[] = []
   let bytes = 0
@@ -28,8 +31,7 @@ export const createTelephoneAudioTurns = () => {
         while (bytes > 1600 && frames.length > 1) bytes -= frames.shift()!.length
         return { started: false, turn: null }
       }
-      if (bytes > 240_000) throw new Error('Telephone utterance exceeded 30 seconds')
-      if (silenceBytes < 4800) return { started, turn: null }
+      if (silenceBytes < 4800 && bytes < LONGEST_TURN_BYTES) return { started, turn: null }
       const turn = speechBytes >= 960 ? Buffer.concat(frames, bytes) : null
       frames = []; bytes = 0; speechBytes = 0; silenceBytes = 0; speaking = false
       return { started, turn }

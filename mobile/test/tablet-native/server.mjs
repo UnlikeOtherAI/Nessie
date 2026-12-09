@@ -9,15 +9,18 @@ import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project
 import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
 
-const clients = process.env.CLIENTS_NATIVE_FIXTURE === '1'
+// Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
+const dev = process.env.DEV_NATIVE_FIXTURE === '1'
+const clients = !dev && process.env.CLIENTS_NATIVE_FIXTURE === '1'
 const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
 const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
 const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
-const fixtures = clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
+const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
+  : clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
   : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
   : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
-if (!clients && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
 const clientErrors = []
@@ -26,7 +29,7 @@ const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TA
 const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(clients ? '/comms' : projectShortcuts
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : clients ? '/comms' : projectShortcuts
     ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
@@ -46,6 +49,12 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
 const server = createServer(async (incoming, response) => {
   try {
     const url = new URL(incoming.url || '/', `http://${incoming.headers.host}`)
+    if (dev && url.pathname === '/__dev-fixture') {
+      const result = fixtures.control(incoming.method, incoming.headers['x-dev-fixture'])
+      response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      response.end(JSON.stringify(result.data))
+      return
+    }
     if (clients && url.pathname === '/__clients-fixture') {
       const result = fixtures.control(incoming.method, incoming.headers['x-clients-fixture'])
       response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
@@ -138,5 +147,5 @@ const server = createServer(async (incoming, response) => {
     response.end('Native tablet fixture failed')
   }
 })
-const host = clients ? '127.0.0.1' : '0.0.0.0'
+const host = clients || dev ? '127.0.0.1' : '0.0.0.0'
 server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

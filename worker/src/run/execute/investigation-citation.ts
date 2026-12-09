@@ -1,4 +1,4 @@
-import type { InvestigationCitation } from './types.js'
+import type { InvestigationCitation } from './conversation-types.js'
 
 /** Keep the source a person selected on the answer even if the model omitted its link. */
 export const citeInvestigatedEvidence = (answer: string, citations?: readonly Pick<InvestigationCitation, 'url' | 'label'>[]): string => {

@@ -29,6 +29,8 @@ export type RunUtilityOptions = {
 export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =>
   tools.some((tool) => tool.toolName === KB_DOCUMENT_COMPOSE_TOOL_ID)
 
+export type ConversationalInferenceResult = InferenceResult & { notificationSummary?: string }
+
 /**
  * How this run calls the model. One construction point for every inference the
  * run makes â€” the main turn, delegate sub-agents, compaction and checkpoint
@@ -47,6 +49,11 @@ export type RunInference = {
   }
   /** The lane every call of this run takes; the completion review's form follows it. */
   lane: WorkerModelSnapshot['lane']
+  /**
+   * The window of the model `runUtility` calls (the Low tier, or the run's own
+   * model): a condensation bounds its note prompt to it.
+   */
+  utilityContextWindowTokens?: number
   workerModelSnapshot: WorkerModelSnapshot
   /** True when the current main turn already streamed text to the thread. */
   consumeStreamedFlag: () => boolean
@@ -57,10 +64,11 @@ export type RunInference = {
       maxOutputTokens?: number
       /** Run once the call's model is known; see `PrepareProviderMessages`. */
       prepareMessages?: PrepareProviderMessages
+      notificationSummary?: boolean
       stream?: boolean
       signal?: AbortSignal
     },
-  ) => Promise<InferenceResult>
+  ) => Promise<ConversationalInferenceResult>
   /**
    * Silent, non-streaming inference on the pinned utility model (falling back
    * to the run's own model). Used by sub-agents and by the note calls.

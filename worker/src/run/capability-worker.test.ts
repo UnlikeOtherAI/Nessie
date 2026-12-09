@@ -74,6 +74,7 @@ const harness = (input: {
   mcpToolset: McpToolset
   turns: Array<(request: Request) => InferenceResult>
   definitions?: BuiltinToolDefinition[]
+  contextWindowTokens?: number
 }) => {
   const requests: Request[] = []
   const contextKeys: string[] = []
@@ -83,6 +84,7 @@ const harness = (input: {
     channelId: 'channel', definitions: input.definitions ?? BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id === 'system_tool_feedback'), selectedOperationIds: null, invocationSink,
     authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
     mcpToolset: input.mcpToolset,
+    contextWindowTokens: input.contextWindowTokens,
     builtin: { execute: async (tool: string, _args: unknown, _actor: unknown, id: string) => {
       assert.equal(tool, 'system_tool_feedback'); builtinCalls.push(id)
       return { output: 'Reported.', success: true }
@@ -100,12 +102,13 @@ const harness = (input: {
   return { execute, requests, contextKeys, invocationSink, builtinCalls }
 }
 
-test('a capability worker is offered every schema of a group the main catalog cannot load', async () => {
+test('a capability worker is offered every schema of a group the main catalog cannot hold at once', async () => {
   const mcpToolset = toolset(45)
-  const main = createRunToolCatalog({ builtins: [], mcpToolset, executorDescriptors: [] })
+  // A 64k window gives the main catalog a 16k-token room; the group is larger.
+  const main = createRunToolCatalog({ builtins: [], mcpToolset, executorDescriptors: [], contextWindowTokens: 64_000 })
   const load = main.execute({ action: 'load', capabilityId: 'connected-apps', groupId: GROUP })
-  assert.equal(load.success, false)
-  assert.equal(JSON.parse(load.output).reason, 'schema_budget', 'the group is above the main 64 KB / 16k budget')
+  assert.equal(load.success, true, 'a full room loads what fits rather than refusing')
+  assert.ok((JSON.parse(load.output).notLoaded as string[]).length > 0)
 
   const run = harness({ mcpToolset, turns: [() => reply({ outputText: 'Three invoices found.' })] })
   const result = await run.execute(CAPABILITY_USE_TOOL_ID,
@@ -187,17 +190,21 @@ test('no worker can start a capability worker, a delegate or a history lookup', 
   }
 })
 
-test('a group above the worker budget is refused in plain words before anything starts', async () => {
-  const run = harness({ mcpToolset: toolset(70), turns: [] })
+test('a group larger than the worker\'s room starts with what fits and loads the rest on demand', async () => {
+  // A 64k window gives a capability worker half of it: a 32k-token room, smaller than this group.
+  const run = harness({ mcpToolset: toolset(100), contextWindowTokens: 64_000,
+    turns: [() => reply({ outputText: 'Read what was needed.' })] })
   const result = await run.execute(CAPABILITY_USE_TOOL_ID,
-    { capabilityId: 'connected-apps', groupId: GROUP, task: 'Read everything.' }, undefined, 'outer')
-  assert.equal(result?.success, false)
-  assert.equal(result?.correctable, true)
-  assert.match(result?.output ?? '', new RegExp('^capability_use refused: HubSpot \\(team team-1\\) \\(group '
-    + `${GROUP} of connected-apps\\) has 71 operations whose schemas take \\d+ bytes \\(about \\d+ tokens\\), `
-    + 'more than a capability worker holds \\(96000 bytes, 24000 tokens\\)\\. Load the operations you need'))
-  assert.deepEqual(run.contextKeys, [])
-  assert.equal(run.requests.length, 0)
+    { capabilityId: 'connected-apps', groupId: GROUP, task: 'Přečti všechno, co jde.' }, undefined, 'outer')
+  assert.equal(result?.success, true, 'never refused for the group\'s size')
+  assert.deepEqual(run.contextKeys, [KEY])
+  const [first] = run.requests
+  assert.ok(first)
+  const offered = first.tools.filter((tool) => tool.toolName.startsWith('mcp_hubspot_')).length
+  assert.ok(offered > 0 && offered < 100, `the room holds part of the group (${offered} of 100)`)
+  assert.ok(first.tools.some((tool) => tool.toolName === 'context_view'), 'its context tool is loaded first')
+  assert.match(String(first.messages[0]?.content), /Load any other with tool_catalog when you need it/)
+  assert.doesNotMatch(String(first.messages[0]?.content), /without loading or releasing anything/)
 
   const unknown = await run.execute(CAPABILITY_USE_TOOL_ID,
     { capabilityId: 'connected-apps', groupId: 'missing', task: 'Read.' }, undefined, 'outer')

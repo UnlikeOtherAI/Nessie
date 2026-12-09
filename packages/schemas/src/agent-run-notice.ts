@@ -8,11 +8,15 @@ export const AgentRunNoticeSchema = z.discriminatedUnion('key', [
     'iteration_limit', 'tool_call_limit', 'time_limit', 'token_limit', 'cost_limit',
     'org_budget_blocked', 'repeated_tool_calls', 'root_allowance',
   ]), iterations: z.number(), toolCalls: z.number(), seconds: z.number(), tokens: z.number(),
-  // `root_allowance` and this flag are only read from messages posted before run budgets became advisory.
+  // Only `token_limit` is still written. The other reasons and this flag are read from older messages.
   rootInputAllowanceDenied: z.boolean().optional(), continuation: z.enum(['auto', 'reply', 'none']),
   part: z.number().optional() }),
-  z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean() }),
+  // `no_progress`: the run paused itself after condensations with nothing new saved.
+  z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean(),
+    reason: z.literal('no_progress').optional() }),
   z.object({ ...envelope, key: z.literal('cancelled') }),
+  // The model service has been too busy to answer for two hours; the run keeps waiting.
+  z.object({ ...envelope, key: z.literal('provider_wait') }),
   z.object({ ...envelope, key: z.literal('approval_tool'), toolName: z.string() }),
   z.object({ ...envelope, key: z.literal('email_review_closed'), outcome: z.literal('expired') }),
   z.object({ ...envelope, key: z.literal('approval_review'), toolName: z.string(), reason: z.string() }),

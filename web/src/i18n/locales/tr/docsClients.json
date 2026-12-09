@@ -337,8 +337,7 @@
     ],
     "after": [
       "Otomatik yanıt yalnızca yanıtladığı her ileti kontrol edilmiş ve sıradan bir müşteri iletisi olarak okunmuşsa gider. Kontrol çalışamazsa veya çok uzun sürerse yanıt yine taslak olarak bekler.",
-      "Kuruluşunuzun doğrulanmış e-posta alan adları ve web sitesi sohbetlerinizin <strong>İzin verilen web siteleri</strong> dışındaki herhangi bir web sitesine bağlantı içeren otomatik yanıt da taslak olarak bekler.",
-      "Bir kanal günde en fazla 300 ileti kontrol eder. Ondan sonra ajanın yanıtları ertesi güne kadar bir kişiyi bekler ve bir uyarı bunu söyler."
+      "Kuruluşunuzun doğrulanmış e-posta alan adları ve web sitesi sohbetlerinizin <strong>İzin verilen web siteleri</strong> dışındaki herhangi bir web sitesine bağlantı içeren otomatik yanıt da taslak olarak bekler."
     ]
   },
   "email": {

@@ -38,6 +38,7 @@ export const connectorManagementTool = (
         authMethod: typeof args.authMethod === 'string' ? args.authMethod : undefined,
         scope: typeof args.scope === 'string' ? args.scope : undefined,
         scopeId: typeof args.scopeId === 'string' ? args.scopeId : undefined,
+        accountLabel: typeof args.accountLabel === 'string' ? args.accountLabel : undefined,
       })
     case 'connector_authorize':
       return () => runConnectorAuthorizeTool(context, { instanceId: String(args.instanceId ?? '') })

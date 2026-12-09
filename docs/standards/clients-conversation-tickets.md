@@ -37,14 +37,14 @@ each other. Nothing is created without the person.
 - **One call**, JSON, on the team's `medium` level through
   `resolveOrganisationModel` (fails closed on residency; never the deployment
   model), through `organisationChatJson` — the shared organisation-paid client
-  that translation also uses. `checkBudget` runs first.
+  that translation also uses. No local usage target gates it.
 - **The model decides** what was reported, type, priority, the output
   language (the examples' language, else the person's interface language) and
   which messages and files carry the report. Code never inspects message text.
 - The model sees indexes only. Its answer is mapped back by index; an index out
   of range is dropped. Nothing it returns is used as an id or a URL.
-- Failures: `409 TICKET_DRAFT_MODEL_UNAVAILABLE`, `402 BUDGET_EXCEEDED`,
-  `502 DRAFT_UNAVAILABLE`. The dialog stays a working manual form in each case.
+- Failures: `409 TICKET_DRAFT_MODEL_UNAVAILABLE`, `402` when credits are
+  exhausted, `502 DRAFT_UNAVAILABLE`. The dialog stays a working manual form in each case.
 
 ## Create
 
