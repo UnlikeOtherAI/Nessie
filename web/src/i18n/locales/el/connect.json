@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Τι αποφασίζετε όταν συνδέεστε",
-    "intro": "Στα ελληνικά: On <strong>Connect a program</strong>, check the account, team and return address. Continue only if you just started the connection in that app.",
+    "intro": "Στο πρόγραμμα περιήγησης, επιλέξτε την ομάδα σας με βάση το όνομα του οργανισμού και την εικόνα ή τα αρχικά της ομάδας. Στα ελληνικά: On <strong>Connect a program</strong>, check the account, team and return address. Continue only if you just started the connection in that app.",
     "items": [
       "<strong>Τι μπορεί να κάνει.</strong> Αρχικά είναι επιλεγμένα όλα τα δικαιώματα που ζητήθηκαν. Καταργήστε την επιλογή για να τα επιλέξετε ένα ένα ή επιλέξτε τα όλα και αφαιρέστε όσα δεν θέλετε να δώσετε. Η δημοσίευση εγγράφου δεν είναι ποτέ δικαίωμα: η εφαρμογή μπορεί μόνο να ζητήσει, και εσείς εγκρίνετε καθένα.",
       "Στα ελληνικά: <strong>Which teams.</strong> For connections that offer a choice, start with your current team or select <strong>All my teams</strong>. That includes teams you join later. The app works in one team at a time and each team’s rules apply."

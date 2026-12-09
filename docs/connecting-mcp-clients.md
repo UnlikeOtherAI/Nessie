@@ -18,6 +18,9 @@ API, which names it back as the resource, so a client given it signs in
 normally ([paired agents](standards/paired-agents.md) → "Discovery"). A
 self-hosted deployment's address is its own API origin's `/mcp`.
 
+On the shared browser address, select **Continue in browser** and choose the team to connect.
+Teams are grouped by organisation and show their UnlikeOtherAI picture or initials.
+
 Every client below signs in the same way. It opens Nessie in your browser, you
 see **Connect a program** on your Security page (Settings › Security ›
 Nessie MCP), you choose what it may do, and you press **Allow**. The program is

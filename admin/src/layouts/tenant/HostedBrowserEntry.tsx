@@ -10,7 +10,8 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
 import { teamsFromMe } from '../../lib/teams'
 import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { EntryCard, EntryCardActions, EntryRefusal } from '../../components/primitives/EntryCard'
+import { EntryCard, EntryRefusal } from '../../components/primitives/EntryCard'
+import { ProgramTeamList } from './ProgramTeamList'
 import { openingTeamIdentity } from '../../lib/opening-team'
 import { selectedTeamInterface } from '../../facades/team/interface'
 import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
@@ -89,12 +90,9 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
     }
     const teams = teamsFromMe(me, 'work')
     return <EntryCard>
-      <h1 className="team-opening__name">{tSettings('pairedAgents.chooseTeam')}</h1>
+      <h1 className="text-balance text-lg font-semibold text-[var(--tx)]">{tSettings('pairedAgents.chooseTeam')}</h1>
       {(failed || teams.length === 0) && <p role="alert">{t('tenantPortal.addressUnavailable')}</p>}
-      <EntryCardActions>{teams.map((team) => <button key={team.teamId} className="admin-button"
-        disabled={choosing} type="button" onClick={() => void choose(team.teamId)}>
-        {[team.orgName, team.label].filter(Boolean).join(' · ')}
-      </button>)}</EntryCardActions>
+      <ProgramTeamList teams={teams} disabled={choosing} onChoose={choose} />
     </EntryCard>
   }
   if (!failed && teamId) return <EntryHold identity={opening} />

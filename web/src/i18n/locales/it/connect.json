@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Cosa decidi quando ti colleghi",
-    "intro": "In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
+    "intro": "Nel browser, scegli il team in base al nome dell’organizzazione e all’immagine o alle iniziali del team. In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
     "items": [
       "<strong>Cosa può fare.</strong> Tutti i permessi richiesti sono selezionati. Deseleziona la casella per sceglierli singolarmente, oppure selezionali tutti e rimuovi quelli che non vuoi concedere. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuno.",
       "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano."

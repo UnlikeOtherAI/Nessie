@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Čo rozhodujete pri pripájaní",
-    "intro": "Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
+    "intro": "V prehliadači vyberte tím podľa názvu organizácie a obrázka alebo iniciál tímu. Na obrazovke <strong>Pripojiť program</strong> skontrolujte účet, tím a návratovú adresu. Pokračujte iba vtedy, ak ste pripojenie v danej aplikácii práve začali.",
     "items": [
       "<strong>Čo smie robiť.</strong> Na začiatku sú vybraté všetky požadované povolenia. Zrušte začiarknutie a vyberte ich jednotlivo alebo označte všetky a zrušte tie, ktoré nechcete udeliť. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia iba môže požiadať a každé zverejnenie schvaľujete vy.",
       "<strong>Ktoré tímy.</strong> Pri pripojeniach, ktoré ponúkajú výber, začnite svojím aktuálnym tímom alebo vyberte <strong>Všetky moje tímy</strong>. Zahŕňa to aj tímy, ku ktorým sa pridáte neskôr. Aplikácia pracuje vždy v jednom tíme a platia pravidlá daného tímu."

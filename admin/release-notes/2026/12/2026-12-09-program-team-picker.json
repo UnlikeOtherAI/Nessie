@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Recognise your team when connecting a program",
+  "changes": ["The browser team picker groups teams by organisation and shows each team’s UnlikeOtherAI picture or initials. Owners and admins see their role under the team name."]
+}

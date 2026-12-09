@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Was Sie beim Verbinden entscheiden",
-    "intro": "Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
+    "intro": "Wählen Sie im Browser Ihr Team anhand des Organisationsnamens und des Teambilds oder der Initialen aus. Prüfen Sie unter <strong>Programm verbinden</strong> das Konto, das Team und die Rücksprungadresse. Fahren Sie nur fort, wenn Sie die Verbindung gerade in dieser App gestartet haben.",
     "items": [
       "<strong>Was sie tun darf.</strong> Alle angeforderten Berechtigungen sind vorausgewählt. Entfernen Sie das Häkchen, um einzelne Berechtigungen zu wählen. Sie können auch alle auswählen und einzelne abwählen. Ein Dokument zu veröffentlichen ist nie eine Berechtigung: Die App kann nur fragen, und Sie genehmigen jedes Mal.",
       "<strong>Welche Teams?</strong> Wenn die Verbindung eine Auswahl anbietet, beginnen Sie mit Ihrem aktuellen Team oder wählen Sie <strong>Alle meine Teams</strong>. Das umfasst auch Teams, denen Sie später beitreten. Die App arbeitet jeweils in einem Team; für jedes Team gelten dessen eigene Regeln."

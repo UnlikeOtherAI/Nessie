@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Šta odlučujete kada se povežete",
-    "intro": "Na ekranu <strong>Poveži program</strong> proverite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
+    "intro": "У прегледачу изаберите тим према називу организације и слици или иницијалима тима. Na ekranu <strong>Poveži program</strong> proverite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
       "<strong>Šta sme da radi.</strong> U početku su označene sve tražene dozvole. Uklonite oznaku da biste ih izabrali pojedinačno ili označite sve pa uklonite one koje ne želite da date. Objavljivanje dokumenta nikada nije dozvola: aplikacija može samo da pita, a vi odobravate svaki.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."

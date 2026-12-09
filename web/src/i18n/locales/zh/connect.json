@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "连接时由你决定的事项",
-    "intro": "在 <strong>Connect a program</strong>, 检查账户、团队和返回地址。仅当你刚在该应用中开始连接时才 Continue.",
+    "intro": "在浏览器中，根据组织名称以及团队图片或名称首字母选择团队。 在 <strong>Connect a program</strong>, 检查账户、团队和返回地址。仅当你刚在该应用中开始连接时才 Continue.",
     "items": [
       "<strong>它可以做什么。</strong> 默认选中所有请求的权限。取消勾选后可以逐项选择，也可以先全选，再取消不想授予的权限。 发布文档从来都不是一项权限：应用只能提出请求，每一项都需要你批准。",
       "<strong>Which teams.</strong> 对于提供选择的连接，从你当前的团队开始，或选择 <strong>All my teams</strong>。这包括你之后加入的团队。应用一次只在一个团队中工作，每个团队的规则适用。"

@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "O czym decydujesz, łącząc",
-    "intro": "Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
+    "intro": "W przeglądarce wybierz zespół na podstawie nazwy organizacji oraz obrazu lub inicjałów zespołu. Na <strong>Connect a program</strong>, sprawdź konto, team i adres powrotu. Kontynuuj tylko jeśli właśnie rozpoczęłaś połączenie w tej aplikacji.",
     "items": [
       "<strong>Co może robić.</strong> Początkowo zaznaczone są wszystkie żądane uprawnienia. Odznacz tę opcję, aby wybrać je pojedynczo, lub zaznacz wszystkie i usuń te, których nie chcesz przyznać. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą z nich.",
       "<strong>Which teams.</strong> Dla połączeń oferujących wybór, zacznij od swojego aktualnego team lub wybierz <strong>All my teams</strong>. To obejmuje teams, do których dołączysz później. Aplikacja działa w jednym teamie na raz i każda reguła teama ma zastosowanie."

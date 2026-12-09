@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Qué decides al conectar",
-    "intro": "En <strong>Conectar un programa</strong>, comprueba la cuenta, el equipo y la dirección de retorno. Continúa solo si acabas de iniciar la conexión en esa aplicación.",
+    "intro": "En el navegador, elige tu equipo por el nombre de la organización y la imagen o las iniciales del equipo. En <strong>Conectar un programa</strong>, comprueba la cuenta, el equipo y la dirección de retorno. Continúa solo si acabas de iniciar la conexión en esa aplicación.",
     "items": [
       "<strong>Lo que puede hacer.</strong> Todos los permisos solicitados están seleccionados. Desmarca la casilla para elegirlos uno a uno, o marca todos y quita los que no quieras. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada uno.",
       "<strong>Qué equipos.</strong> Para las conexiones que ofrecen una elección, empieza por tu equipo actual o selecciona <strong>Todos mis equipos</strong>. Esto incluye los equipos a los que te unas más adelante. La aplicación funciona en un equipo cada vez y se aplican las reglas de cada equipo."

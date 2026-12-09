@@ -34,7 +34,7 @@
   },
   "decide": {
     "heading": "Kaj odločite, ko se povežete",
-    "intro": "Na strani <strong>Poveži program</strong> preverite račun, ekipo in povratni naslov. Nadaljujte samo, če ste povezavo v tej aplikaciji pravkar začeli.",
+    "intro": "V brskalniku izberite ekipo glede na ime organizacije ter sliko ali začetnice ekipe. Na strani <strong>Poveži program</strong> preverite račun, ekipo in povratni naslov. Nadaljujte samo, če ste povezavo v tej aplikaciji pravkar začeli.",
     "items": [
       "<strong>Kaj sme početi.</strong> Sprva so izbrana vsa zahtevana dovoljenja. Odstranite kljukico, če jih želite izbrati posamično, ali označite vsa in nato odstranite neželena. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko samo vpraša, vi pa odobrite vsako posebej.",
       "<strong>Katere ekipe.</strong> Pri povezavah, ki ponujajo izbiro, začnite s trenutno ekipo ali izberite <strong>Vse moje ekipe</strong>. To vključuje ekipe, ki se jim pridružite pozneje. Aplikacija deluje v eni ekipi naenkrat in veljajo pravila vsake ekipe."
