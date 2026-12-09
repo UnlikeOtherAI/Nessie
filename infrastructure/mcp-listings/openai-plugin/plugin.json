@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nessie",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Find tickets, draft documents and catch up on customer conversations in your Nessie team.",
   "author": {
     "name": "UnlikeOtherAI s.r.o.",
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Nessie",
         "shortDescription": "Tickets, docs and customers",
-        "longDescription": "Use your Nessie account to find projects and boards, create or move tickets, draft documents and spreadsheets, and catch up on your team’s customer inbox. Ask which tickets are in progress, turn a conversation into a ticket, or write a checklist in My Docs. Publishing a document requires approval in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. Sending messages to customers requires a separate permission. You can review or revoke the connection in Nessie under Your settings › Security › Programs.",
+        "longDescription": "Use your Nessie account to find projects and boards, create or move tickets, draft documents and spreadsheets, and catch up on your team’s customer inbox. Ask which tickets are in progress, turn a conversation into a ticket, or write a checklist in My Docs. Publishing a document requires approval in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. Sending messages to customers requires a separate permission. You can review or revoke the connection in Nessie under Your settings › Security › Programs.\n\nNessie records your account identifier, the teams and permissions you grant, and when you last used the connection. When you ask about a ticket, document or customer conversation, Nessie sends the requested results to ChatGPT. Results can include names, contact details and message text. Workspace content stays in Nessie until someone deletes it. Revoking the connection stops future access.\n\nFor security, Nessie keeps an audit record of actions, including who acted, what changed and whether it succeeded. These records currently have no scheduled deletion date. Nessie does not sell personal data or use your content for advertising.",
         "developerName": "UnlikeOtherAI s.r.o.",
         "category": "Productivity",
         "capabilities": [
