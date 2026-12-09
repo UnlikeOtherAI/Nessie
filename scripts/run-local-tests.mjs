@@ -6,23 +6,28 @@
 //   through `scripts/with-turbo-cache.mjs` (`TURBO_CACHE_DIR` defaulted to
 //   `~/.nessie/turbo-cache` outside CI, NO `TURBO_FORCE`).
 // Phase 2 (live, uncached): runs affected non-DB/package unit tests,
+//   scoped `@nessie/admin` unit tests (`--changed-files` or `--component`),
 //   on-request `@nessie/admin` UI/E2E checks (only when `--ui` / `--e2e` is
-//   passed), `@nessie/worker` strictly before any `@nessie/api` component
-//   (shared-Postgres poller safety), and targeted `@nessie/api` components via
+//   passed), `@nessie/worker` 8 components (`unit-*` DB-free first, then
+//   `db-*` strictly before any `@nessie/api` component for shared-Postgres
+//   poller safety), and targeted `@nessie/api` components via
 //   `node api/scripts/run-api-component.mjs <id>`.
 //
-// DB safety: fails fast when `@nessie/worker` or any `@nessie/api` component
-// is in scope and `DATABASE_URL` is unset, unless `--allow-no-db` is passed.
+// DB safety: fails fast when any `@nessie/worker` `db-*` component or any
+// `@nessie/api` component is in scope and `DATABASE_URL` is unset, unless
+// `--allow-no-db` is passed.
 
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { ADMIN_COMPONENT_IDS } from './admin-components.mjs';
 import { collectChangedFiles, discoverWorkspacePackages, resolveLocalScope } from './local-scope.mjs';
 import { buildTurboCacheEnv } from './with-turbo-cache.mjs';
 
 const DEFAULT_REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const MAX_ADMIN_CHANGED_FILES_ARG_CHARS = 20_000;
 
 const USAGE = [
   'Usage: node scripts/run-local-tests.mjs [options]',
@@ -32,7 +37,7 @@ const USAGE = [
   '  --json          Emit machine-readable JSON output',
   '  --base=<ref>    Compare HEAD + working tree against merge-base with <ref>',
   '  --files=<a,b>   Use explicit repo-relative paths instead of git diff',
-  '  --all           Select all testable workspace packages and all 10 API components',
+  '  --all           Select all testable packages, 8 worker, 6 admin, and 10 API components',
   '  --allow-no-db   Allow running or planning DB-backed suites without DATABASE_URL',
   '  --ui            Include on-request @nessie/admin test:ui when admin is affected',
   '  --e2e           Include on-request @nessie/admin lint:e2e + typecheck:e2e',
@@ -88,7 +93,9 @@ export function assertDatabaseSafety(scope, { allowNoDb = false } = {}, env = pr
   if (!scope.requiresDatabase || allowNoDb || hasDb) return;
 
   const targets = [];
-  if (scope.affectedPackages.includes('@nessie/worker')) targets.push('@nessie/worker');
+  if (scope.affectedWorkerDbComponents.length > 0) {
+    targets.push(`@nessie/worker DB components [${scope.affectedWorkerDbComponents.join(', ')}]`);
+  }
   if (scope.affectedApiComponents.length > 0) {
     targets.push(`@nessie/api components [${scope.affectedApiComponents.join(', ')}]`);
   }
@@ -146,7 +153,7 @@ export function buildLocalTestPlan(
   }
 
   for (const pkgName of scope.affectedPackages) {
-    if (pkgName === '@nessie/worker' || pkgName === '@nessie/api') continue;
+    if (pkgName === '@nessie/admin' || pkgName === '@nessie/worker' || pkgName === '@nessie/api') continue;
     const pkg = ws.byName.get(pkgName);
     if (!pkg?.hasTest) continue;
     steps.push({
@@ -160,6 +167,49 @@ export function buildLocalTestPlan(
   }
 
   const adminPkg = ws.byName.get('@nessie/admin');
+  if (scope.affectedPackages.includes('@nessie/admin') && adminPkg?.hasTest) {
+    const changedFilesArg = `--changed-files=${scope.changedFiles.join(',')}`;
+    if (options.all) {
+      steps.push({
+        kind: 'admin-unit-all',
+        id: 'admin:unit',
+        package: '@nessie/admin',
+        components: [...ADMIN_COMPONENT_IDS],
+        cwd: adminPkg.dir,
+        command: 'node scripts/run-tests.mjs unit "test/**/*.test.ts" "test/**/*.test.tsx"',
+      });
+    } else if (scope.affectedAdminComponents.length > 0) {
+      if (scope.changedFiles.length > 0 && changedFilesArg.length < MAX_ADMIN_CHANGED_FILES_ARG_CHARS) {
+        steps.push({
+          kind: 'admin-unit-scoped',
+          id: 'admin:unit-scoped',
+          package: '@nessie/admin',
+          cwd: adminPkg.dir,
+          changedFiles: scope.changedFiles,
+          command: `node scripts/run-tests.mjs unit ${changedFilesArg}`,
+        });
+      } else if (scope.affectedAdminComponents.length < ADMIN_COMPONENT_IDS.length) {
+        const componentCsv = scope.affectedAdminComponents.join(',');
+        steps.push({
+          kind: 'admin-unit-components',
+          id: `admin:components:${componentCsv}`,
+          package: '@nessie/admin',
+          components: scope.affectedAdminComponents,
+          cwd: adminPkg.dir,
+          command: `node scripts/run-tests.mjs unit --component=${componentCsv}`,
+        });
+      } else {
+        steps.push({
+          kind: 'admin-unit-all',
+          id: 'admin:unit',
+          package: '@nessie/admin',
+          components: [...ADMIN_COMPONENT_IDS],
+          cwd: adminPkg.dir,
+          command: 'node scripts/run-tests.mjs unit "test/**/*.test.ts" "test/**/*.test.tsx"',
+        });
+      }
+    }
+  }
   if (scope.includeAdminUi && adminPkg?.scripts['test:ui']) {
     steps.push({
       kind: 'admin-ui',
@@ -197,19 +247,27 @@ export function buildLocalTestPlan(
     }
   }
 
-  // Shared-Postgres poller safety: @nessie/worker must finish before any @nessie/api component starts.
-  if (scope.affectedPackages.includes('@nessie/worker')) {
-    const workerPkg = ws.byName.get('@nessie/worker');
-    if (workerPkg?.hasTest) {
-      steps.push({
-        kind: 'worker-test',
-        id: 'pkg:@nessie/worker',
-        package: '@nessie/worker',
-        script: 'test',
-        cwd: workerPkg.dir,
-        command: workerPkg.scripts.test,
-      });
-    }
+  for (const componentId of scope.affectedWorkerUnitComponents) {
+    steps.push({
+      kind: 'worker-unit-component',
+      id: `worker:${componentId}`,
+      package: '@nessie/worker',
+      component: componentId,
+      cwd: '.',
+      command: `node worker/scripts/run-worker-component.mjs ${componentId}`,
+    });
+  }
+
+  // Shared-Postgres poller safety: @nessie/worker DB components must finish before any @nessie/api component starts.
+  for (const componentId of scope.affectedWorkerDbComponents) {
+    steps.push({
+      kind: 'worker-db-component',
+      id: `worker:${componentId}`,
+      package: '@nessie/worker',
+      component: componentId,
+      cwd: '.',
+      command: `node worker/scripts/run-worker-component.mjs ${componentId}`,
+    });
   }
 
   for (const componentId of scope.affectedApiComponents) {
@@ -240,6 +298,10 @@ export function buildLocalTestPlan(
     matchedAdminE2eScripts: scope.matchedAdminE2eScripts,
     affectedRootScriptTests: scope.affectedRootScriptTests,
     affectedPackages: scope.affectedPackages,
+    affectedWorkerComponents: scope.affectedWorkerComponents,
+    affectedWorkerUnitComponents: scope.affectedWorkerUnitComponents,
+    affectedWorkerDbComponents: scope.affectedWorkerDbComponents,
+    affectedAdminComponents: scope.affectedAdminComponents,
     affectedApiComponents: scope.affectedApiComponents,
     includeAdminUi: scope.includeAdminUi,
     includeAdminE2e: scope.includeAdminE2e,
@@ -366,6 +428,38 @@ export async function executeLocalTestPlan(
   console.log(`Phase 2: Running ${plan.phase2.steps.length} live test step(s)...`);
   for (const step of plan.phase2.steps) {
     console.log(`\n==> [${step.id}] ${step.command}`);
+    if (step.kind === 'worker-unit-component' || step.kind === 'worker-db-component') {
+      await spawnAsync(
+        process.execPath,
+        [resolve(repoRoot, 'worker/scripts/run-worker-component.mjs'), step.component],
+        { cwd: repoRoot, env, shell: false },
+      );
+      continue;
+    }
+    if (step.kind === 'admin-unit-scoped') {
+      await spawnAsync(
+        process.execPath,
+        [resolve(repoRoot, 'admin/scripts/run-tests.mjs'), 'unit', `--changed-files=${step.changedFiles.join(',')}`],
+        { cwd: resolve(repoRoot, step.cwd), env, shell: false },
+      );
+      continue;
+    }
+    if (step.kind === 'admin-unit-components') {
+      await spawnAsync(
+        process.execPath,
+        [resolve(repoRoot, 'admin/scripts/run-tests.mjs'), 'unit', `--component=${step.components.join(',')}`],
+        { cwd: resolve(repoRoot, step.cwd), env, shell: false },
+      );
+      continue;
+    }
+    if (step.kind === 'admin-unit-all') {
+      await spawnAsync(
+        process.execPath,
+        [resolve(repoRoot, 'admin/scripts/run-tests.mjs'), 'unit', 'test/**/*.test.ts', 'test/**/*.test.tsx'],
+        { cwd: resolve(repoRoot, step.cwd), env, shell: false },
+      );
+      continue;
+    }
     if (step.kind === 'api-component') {
       await spawnAsync(
         process.execPath,

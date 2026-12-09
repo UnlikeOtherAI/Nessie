@@ -105,7 +105,7 @@
   },
   "personSettings": {
     "title": "Cómo apareces",
-    "description": "Tu color y cómo te llaman los agentes, en esta organización.",
+    "description": "Tu color, cómo te llaman los agentes y tu zona horaria, en esta organización.",
     "colour": "Tu color",
     "colourHint": "Te representa allí donde tu equipo aparece en conjunto.",
     "colourFailed": "No se guardó tu color. Inténtalo de nuevo.",
@@ -123,7 +123,14 @@
       "violet": "Violeta",
       "pink": "Rosa",
       "sun": "Amarillo"
-    }
+    },
+    "timeZone": "Tu zona horaria",
+    "timeZoneLabel": "Zona horaria",
+    "timeZoneHint": "Los agentes leen las horas en ella, y tu horario de trabajo está en ella.",
+    "timeZoneAutomatic": "Automática ({{zone}})",
+    "timeZoneFollows": "Sigue a este dispositivo.",
+    "timeZoneDeviceElsewhere": "Este dispositivo está en {{zone}}.",
+    "timeZoneFailed": "No se guardó tu zona horaria. Inténtalo de nuevo."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -565,7 +572,9 @@
       },
       "agentsGroup": "Agentes",
       "portraitTitle": "Estilo de los retratos de agentes",
-      "portraitCustom": "Personalizado: {{description}}"
+      "portraitCustom": "Personalizado: {{description}}",
+      "timeZoneTitle": "Zona horaria",
+      "ownerTimeZone": "Solo los propietarios y administradores de la organización definen la zona horaria predeterminada."
     },
     "inOrganization": "un equipo de {{organization}}",
     "inOrganizationTitle": "Un equipo de {{organization}}",
@@ -666,7 +675,16 @@
     "accessCheckFailed": "No se pudo comprobar si eres administrador de la organización. Inténtalo de nuevo dentro de un momento.",
     "adminOnlyPage": "Solo los administradores de la organización pueden ver esta página.",
     "removeLogo": "Quitar",
-    "logoPermission": "Solo los propietarios y administradores de la organización pueden cambiar el logotipo."
+    "logoPermission": "Solo los propietarios y administradores de la organización pueden cambiar el logotipo.",
+    "timeZone": {
+      "title": "Zona horaria",
+      "description": "Para las personas que no han elegido la suya y para el trabajo de agentes que nadie inició, como las programaciones. Nunca cambia la zona horaria propia de nadie.",
+      "organisation": "Organización",
+      "team": "Este equipo ({{team}})",
+      "none": "Sin definir (UTC)",
+      "sameAsOrganisation": "La misma que la organización",
+      "saveFailed": "No se guardó. Inténtalo de nuevo."
+    }
   },
   "security": {
     "nessieMcp": "Nessie MCP",

@@ -26,27 +26,32 @@ CI proves the migration path works for the route self-hosters actually take — 
 database sitting on an older schema, not a fresh dev database:
 
 - The `upgrade-path` job in `.github/workflows/ci.yml` restores
-  `api/prisma/upgrade-fixtures/baseline.sql.gz` — a snapshot taken 20
-  migrations behind the HEAD it was generated from (exact cut point in
-  `baseline.json` next to it) — into a fresh Postgres, runs
-  `prisma migrate deploy` from HEAD, validates the schema, and runs
-  `api/scripts/upgrade-smoke.mjs` (all migrations recorded as applied, plus
-  core queries over `users`, `organizations`, `messages`, `runs`,
-  `task_events`, `audit_logs`). Any release within that trailing window is
-  therefore a proven upgrade source.
-- The fixture is reproducible: `node scripts/generate-upgrade-fixture.mjs`
+  `api/prisma/upgrade-fixtures/baseline.sql.gz` — the pre-squash snapshot with
+  all 999 historical rows recorded in `_prisma_migrations` (cut point in
+  `baseline.json` beside it) — into a fresh Postgres, runs
+  `pnpm --filter @nessie/api prisma:migrate:deploy` (`api/scripts/migrate-deploy.mjs`),
+  validates the schema, and runs `api/scripts/upgrade-smoke.mjs` (`1/1` squashed
+  baseline recorded in `_prisma_migrations`, plus core queries over `users`,
+  `organizations`, `messages`, `runs`, `task_events`, `audit_logs`). Existing
+  single-server databases that cleanly applied all 999 pre-squash migrations
+  collapse `_prisma_migrations` atomically to the single `20261208140000_squashed_baseline`
+  row before Prisma runs, while refusing incomplete or out-of-order histories.
+  A fresh install also loads the fixed reference rows from the original
+  migrations, including the integrated product catalog and platform skill
+  categories. Existing databases retain their data during reconciliation.
+  The 76 historical `migration.sql` files referenced by existing tests stay archived
+  under `api/prisma/historical-test-fixtures/` outside `prisma/migrations/`.
+- The fixture is reproducible: `node scripts/generate-upgrade-fixture.mjs --keep-last N`
   replays the migration history up to the cut point into a scratch database
-  (never the real one) and re-dumps it. Regenerate it when the trailing
-  window should move forward; use `--keep-last N` to widen or narrow it and
-  `--docker <container>` on machines without local Postgres client binaries.
-- Migration folders are immutable once committed. `pnpm lint:migrations`
-  (part of the root `pnpm lint`) fails the build if a folder present at the
-  merge-base is renamed, renumbered, deleted, or modified — all of which
-  break `migrate deploy` for databases that already recorded the old row.
-  It also prints a warning list (not a failure) when a new migration creates
-  an index without `CONCURRENTLY` on the known-large tables `messages`,
-  `task_events`, `runs`, `audit_logs`; on a large install those lock the
-  table for the duration of the build, so review them before release.
+  (never the real one) and re-dumps it (use `--docker <container>` on machines
+  without local Postgres client binaries).
+- Post-squash migration folders (`api/prisma/baseline-squash.json`) are immutable
+  once committed. `pnpm lint:migrations` (part of the root `pnpm lint`) fails
+  the build if a committed migration folder above `squashedThrough` is renamed,
+  renumbered, deleted, or modified — or if any retired pre-squash folder remains
+  under `api/prisma/migrations/`. It also prints a warning list (not a failure)
+  when a new migration creates an index without `CONCURRENTLY` on `messages`,
+  `task_events`, `runs`, or `audit_logs`.
 
 ### Sealed crash checkpoints
 

@@ -26,15 +26,15 @@
     "items": [
       "个人邮箱显示锁形图标和<strong>仅您自己</strong>。同事看不到其中的邮件、文件、草稿、搜索结果或未读数。",
       "团队邮箱向所选团队中有访问权限的人开放。",
-      "用作客户渠道的邮箱在<clients>客户 › 收件箱</clients>中处理，以便分配和跟踪回复。",
+      "客户渠道以及从个人邮箱发出的发件箱邮件的回复会在<clients>客户 › 收件箱</clients>中处理，以便分配和跟踪；无关的个人邮件仍保持私密。",
       "在把<strong>仅您自己</strong>邮箱中的任何内容复制到团队可见的位置之前，Nessie 会请您确认。"
     ]
   },
   "organise": {
     "title": "阅读和整理邮件",
     "items": [
-      "有两个或更多邮箱时，<strong>所有收件箱</strong>会按时间从新到旧合并显示。",
-      "点开邮箱的箭头可查看文件夹：<strong>收件箱</strong>、<strong>已标记</strong>、<strong>草稿</strong>、<strong>已发送</strong>、<strong>归档</strong>、<strong>垃圾邮件</strong>、<strong>废纸篓</strong>，以及您自己的文件夹或标签。",
+      "有两个或更多邮箱时，<strong>所有收件箱</strong>会按时间从新到旧合并显示。打开对话时，最新邮件显示在最上方。",
+      "点开邮箱的箭头可查看文件夹：<strong>收件箱</strong>、<strong>已标记</strong>、<strong>草稿</strong>、<strong>已发送</strong>、<strong>归档</strong>、<strong>垃圾邮件</strong>、<strong>废纸篓</strong>，以及您自己的文件夹或标签。您发出但尚无回复的邮件会留在“已发送”中，直到对方回复。",
       "可显示<strong>全部</strong>、<strong>未读</strong>、<strong>已标记</strong>或<strong>文件</strong>。搜索时可用 <code>from:</code>、<code>to:</code>、<code>has:file</code>、<code>is:unread</code> 或 <code>since:2026-01-31</code> 缩小范围。",
       "选中多个对话，即可一起标为已读、加标记、归档、移动或删除。"
     ]
@@ -102,7 +102,7 @@
     "items": [
       "打开附件即可预览。在 iPhone 和 iPad 上用“快速查看”打开，在 Android 上用系统查看器打开。",
       "下载文件，或选择<strong>保存到文档</strong>，把副本放入<documents>文档</documents>中的文件夹。",
-      "从互联网加载的图片会被拦截，发件人无法得知您打开了邮件。如果信任对方，请选择<strong>加载图片</strong>。"
+      "他人邮件中的远程图片会被拦截，以防发件人得知您已打开邮件；如果信任对方，请选择<strong>加载图片</strong>。您自己发出的邮件会始终显示图片。"
     ]
   },
   "actions": {

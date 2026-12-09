@@ -149,7 +149,7 @@ dbTest('the migrations convert agents, private choices, translation, the default
       ($1, 'anthropic', 'sonnet'), ($2, NULL, NULL), ($3, 'ledger-openai', 'unknown')`, [teamA1, teamA2, teamB1])
 
     const migration = await readFile(new URL(
-      '../prisma/migrations/20261110090000_model_tiers_and_residency/migration.sql', import.meta.url,
+      '../prisma/historical-test-fixtures/20261110090000_model_tiers_and_residency/migration.sql', import.meta.url,
     ), 'utf8')
     await client.query(migration)
 
@@ -235,7 +235,7 @@ dbTest('the migrations convert agents, private choices, translation, the default
     await client.query(`UPDATE "installation_settings"
       SET "value" = jsonb_set("value", '{ladders,eu_us}', '[]'::jsonb) WHERE "key" = 'inference.modelTierPlan'`)
     await client.query(await readFile(new URL(
-      '../prisma/migrations/20261117170000_places_levels_thinking/migration.sql', import.meta.url,
+      '../prisma/historical-test-fixtures/20261117170000_places_levels_thinking/migration.sql', import.meta.url,
     ), 'utf8'))
     const { rows: placeRows } = await client.query<{ locked: boolean; organization_id: string;
       team_id: string | null; value: unknown }>('SELECT "organization_id", "team_id", "value", "locked" FROM "scoped_settings"')

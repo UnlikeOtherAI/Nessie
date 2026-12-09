@@ -26,15 +26,15 @@
     "items": [
       "Asmeninė dėžutė turi spyną ir užrašą <strong>Tik jūs</strong>. Kolegos nemato jos laiškų, failų, juodraščių, paieškos rezultatų ar neskaitytų skaičiaus.",
       "Komandos dėžutė atvira pasirinktos komandos žmonėms, turintiems prieigą.",
-      "Į dėžutę, naudojamą kaip klientų kanalas, atsakoma skiltyje <clients>Klientai › Gautieji</clients>, kad atsakymai būtų priskiriami ir sekami.",
+      "Klientų kanalai ir atsakymai į iš asmeninės dėžutės išsiųstus Siunčiamų laiškų pranešimus tvarkomi skiltyje <clients>Klientai › Gautieji</clients>, kad atsakymai būtų priskiriami ir sekami; kitas asmeninis paštas lieka privatus.",
       "Prieš ką nors iš <strong>Tik jūs</strong> dėžutės nukopijuojant ten, kur matys komanda, Nessie paprašo patvirtinti."
     ]
   },
   "organise": {
     "title": "Laiškų skaitymas ir tvarkymas",
     "items": [
-      "Turint dvi ar daugiau dėžučių, <strong>Visos dėžutės</strong> rodo laiškus kartu, naujausius viršuje.",
-      "Dėžutės rodyklė atveria aplankus: <strong>Gautieji</strong>, <strong>Pažymėti</strong>, <strong>Juodraščiai</strong>, <strong>Išsiųsti</strong>, <strong>Archyvas</strong>, <strong>Šlamštas</strong>, <strong>Šiukšlinė</strong> ir jūsų aplankus ar etiketes.",
+      "Turint dvi ar daugiau dėžučių, <strong>Visos dėžutės</strong> rodo laiškus kartu, naujausius viršuje. Atidarius pokalbį, naujausias laiškas rodomas viršuje.",
+      "Dėžutės rodyklė atveria aplankus: <strong>Gautieji</strong>, <strong>Pažymėti</strong>, <strong>Juodraščiai</strong>, <strong>Išsiųsti</strong>, <strong>Archyvas</strong>, <strong>Šlamštas</strong>, <strong>Šiukšlinė</strong> ir jūsų aplankus ar etiketes. Jūsų išsiųsti laiškai be atsakymo lieka aplanke Išsiųsti, kol kas nors atrašo.",
       "Rodykite <strong>Visus</strong>, <strong>Neskaitytus</strong>, <strong>Pažymėtus</strong> arba <strong>Failus</strong>. Paiešką susiaurinkite su <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> arba <code>since:2026-01-31</code>.",
       "Pasirinkite kelis pokalbius, kad kartu pažymėtumėte skaitytais, vėliavėle, archyvuotumėte, perkeltumėte ar išmestumėte."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Atverkite priedą peržiūrai. iPhone ir iPad jis atsiveria Quick Look, Android — sistemos peržiūros programoje.",
       "Atsisiųskite failą arba pasirinkite <strong>Įrašyti į Dokumentus</strong>, kad kopija atsidurtų aplanke skiltyje <documents>Dokumentai</documents>.",
-      "Paveikslėliai iš interneto blokuojami, kad siuntėjas nežinotų, jog atvėrėte laišką. Jei pasitikite, pasirinkite <strong>Įkelti paveikslėlius</strong>."
+      "Nuotoliniai paveikslėliai kitų žmonių laiškuose blokuojami, kad siuntėjas nežinotų, jog atvėrėte laišką; jei pasitikite, pasirinkite <strong>Įkelti paveikslėlius</strong>. Jūsų pačių išsiųsti laiškai visada rodo savo paveikslėlius."
     ]
   },
   "actions": {

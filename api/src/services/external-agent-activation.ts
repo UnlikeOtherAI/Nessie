@@ -243,41 +243,46 @@ const ensureUserInstance = async (
   ctx: ExternalAgentActivationContext,
   catalogEntryId: string,
 ): Promise<McpInstanceRow> => {
-  const existing = await prisma.mcpServerInstance.findFirst({
-    where: {
-      organizationId: ctx.organizationId,
+  const lockKey = `external-agent-activation:${ctx.organizationId}:${catalogEntryId}:user:${ctx.userId}`
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`
+    const existing = await tx.mcpServerInstance.findFirst({
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      where: {
+        organizationId: ctx.organizationId,
+        catalogEntryId,
+        scopeType: 'user',
+        scopeId: ctx.userId,
+      },
+    })
+    if (existing) {
+      await tx.mcpServerCredentialOverride.deleteMany({
+        where: { instanceId: existing.id },
+      })
+      return tx.mcpServerInstance.update({
+        where: { id: existing.id },
+        data: {
+          credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
+          lifecycleState: 'active',
+          transportConfig: {},
+        },
+      })
+    }
+    const created = await createInstance(tx as unknown as PrismaClient, ctx.actorContext, {
       catalogEntryId,
+      credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
+      managedProvision: true,
       scopeType: 'user',
       scopeId: ctx.userId,
-    },
-  })
-  if (existing) {
-    await prisma.mcpServerCredentialOverride.deleteMany({
-      where: { instanceId: existing.id },
     })
-    return prisma.mcpServerInstance.update({
-      where: { id: existing.id },
+    return tx.mcpServerInstance.update({
+      where: { id: created.id },
       data: {
         credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
         lifecycleState: 'active',
         transportConfig: {},
       },
     })
-  }
-  const created = await createInstance(prisma, ctx.actorContext, {
-    catalogEntryId,
-    credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
-    managedProvision: true,
-    scopeType: 'user',
-    scopeId: ctx.userId,
-  })
-  return prisma.mcpServerInstance.update({
-    where: { id: created.id },
-    data: {
-      credentialRef: DEEPSIGNAL_MCP_CREDENTIAL_REF,
-      lifecycleState: 'active',
-      transportConfig: {},
-    },
   })
 }
 

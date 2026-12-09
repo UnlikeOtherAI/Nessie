@@ -1,2 +1,0 @@
-CREATE INDEX CONCURRENTLY independent_run_admission_receipts_trigger_delivery_ids_idx
-  ON independent_run_admission_receipts USING GIN (trigger_delivery_ids);

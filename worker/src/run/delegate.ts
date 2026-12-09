@@ -62,6 +62,8 @@ export type DelegateExecuteContext = {
   refreshProductAccess?: RefreshProductAccess
   selectedOperationIds?: ReadonlySet<string> | null
   workerContext?: IsolatedWorkerContext
+  /** The run's own model, which every inline worker runs on. */
+  model?: string | null
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   signal?: AbortSignal
@@ -312,7 +314,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages: run.initialMessages,
-    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+    contextPlanForTools: (schemaTokens) => buildContextPlan({ model: ctx.model,
       reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       contextWindowTokens: ctx.contextWindowTokens,
       outputReserveTokens: ctx.outputReserveTokens,

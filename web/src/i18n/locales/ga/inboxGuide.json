@@ -26,15 +26,15 @@
     "items": [
       "Taispeánann bosca pearsanta glas agus <strong>Tusa amháin</strong>. Ní fheiceann comhghleacaithe a phost, a chomhaid, a dhréachtaí, a thorthaí cuardaigh ná a líon neamhléite.",
       "Tá bosca foirne ar fáil do dhaoine san fhoireann roghnaithe a bhfuil rochtain acu air.",
-      "Freagraítear bosca a úsáidtear mar chainéal custaiméirí in <clients>Cliaint › Bosca isteach</clients>, ionas go sanntar agus go rianaítear freagraí.",
+      "Freagraítear cainéil chustaiméirí agus freagraí ar theachtaireachtaí Bosca Amach a sheoltar ó bhosca pearsanta in <clients>Cliaint › Bosca isteach</clients>, ionas go sanntar agus go rianaítear freagraí; fanann post pearsanta eile príobháideach.",
       "Sula gcóipeáiltear aon rud ó bhosca <strong>Tusa amháin</strong> go háit a fheiceann d’fhoireann é, iarrann Nessie deimhniú."
     ]
   },
   "organise": {
     "title": "Post a léamh agus a eagrú",
     "items": [
-      "Le dhá bhosca nó níos mó, taispeánann <strong>Gach bosca isteach</strong> an post le chéile, an ceann is nuaí ar dtús.",
-      "Taispeánann saighead an bhosca na fillteáin: <strong>Bosca isteach</strong>, <strong>Bratach orthu</strong>, <strong>Dréachtaí</strong>, <strong>Seolta</strong>, <strong>Cartlann</strong>, <strong>Dramhphost</strong>, <strong>Bruscar</strong> agus d’fhillteáin nó lipéid féin.",
+      "Le dhá bhosca nó níos mó, taispeánann <strong>Gach bosca isteach</strong> an post le chéile, an ceann is nuaí ar dtús. Nuair a osclaíonn tú comhrá, bíonn an teachtaireacht is déanaí ag an mbarr.",
+      "Taispeánann saighead an bhosca na fillteáin: <strong>Bosca isteach</strong>, <strong>Bratach orthu</strong>, <strong>Dréachtaí</strong>, <strong>Seolta</strong>, <strong>Cartlann</strong>, <strong>Dramhphost</strong>, <strong>Bruscar</strong> agus d’fhillteáin nó lipéid féin. Fanann teachtaireachtaí a sheolann tú gan fhreagra i Seolta go dtí go bhfreagraíonn duine éigin.",
       "Taispeáin <strong>Uile</strong>, <strong>Neamhléite</strong>, <strong>Bratach orthu</strong> nó <strong>Comhaid</strong>. Sa chuardach, cúngaigh le <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> nó <code>since:2026-01-31</code>.",
       "Roghnaigh roinnt comhráite chun iad a mharcáil léite, bratach a chur orthu, a chartlannú, a bhogadh nó a chaitheamh amach le chéile."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Oscail ceangaltán chun é a réamhamharc. Ar iPhone agus iPad osclaítear in Quick Look é, ar Android in amharcán an chórais.",
       "Íoslódáil an comhad, nó roghnaigh <strong>Sábháil i gCáipéisí</strong> chun cóip a chur i bhfillteán sna <documents>Cáipéisí</documents>.",
-      "Blocáiltear pictiúir ón idirlíon ionas nach mbeidh a fhios ag an seoltóir gur oscail tú an teachtaireacht. Má tá muinín agat as, roghnaigh <strong>Lódáil íomhánna</strong>."
+      "Blocáiltear pictiúir iargúlta i ríomhphoist ó dhaoine eile ionas nach mbeidh a fhios ag an seoltóir gur oscail tú an teachtaireacht; roghnaigh <strong>Lódáil íomhánna</strong> má tá muinín agat as. Taispeánann do chuid ríomhphoist seolta féin a gcuid íomhánna i gcónaí."
     ]
   },
   "actions": {

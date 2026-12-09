@@ -35,7 +35,7 @@
       "intro": "2種類のオブジェクトがあり、その違いは重要です。",
       "items": [
         "<strong>カタログのエントリー</strong>は、サーバーの定義です。名前、トランスポート、認証方法を含みます。一度だけ作成され、共有できます。",
-        "<strong>インスタンス</strong>は、そのエントリーを1つのスコープにインストールしたもので、接続に使う認証情報を持ちます。同じエントリーを2つの異なるチームにインストールすると、2つのインスタンスができます。"
+        "<strong>インスタンス</strong>は、そのエントリーを1つのスコープにインストールしたもので、接続に使う認証情報を持ちます。どのアプリでも、必要なだけいくつでもインスタンスを接続できます（別のチーム間でも同じ対象範囲内でも可能です）。"
       ],
       "appStore": "<strong>アプリ</strong>を開いてリストを見つけ、接続を管理します。オペレーターは<code>/api/mcp/catalog</code>と<code>/api/mcp/instances</code>で基になるエントリとインスタンスを読み取れます。",
       "discovery": "サーバーがまだカタログにない場合は、<code>POST /api/mcp/discover</code>にURLを渡すと、サーバーが自身について返す内容が読み取れます。<code>POST /api/mcp/library/import</code>は、公開のサーバーライブラリからエントリーを取り込みます。初回の接続は、<code>POST /api/apps/custom</code>を使い、URLから直接作成することもできます。"
@@ -91,7 +91,7 @@
       "heading": "Nessie が対応しているすべてのアプリ",
       "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。",
       "audience": "アプリを接続するときに、アカウントを使えるユーザーを選びます。カスタムを選ぶと、個人、プロジェクト、またはすべてのプロジェクトを追加できます。後からアプリのアカウントタブで変更できます。",
-      "accounts": "Odoo、Google Analytics、Stripe、Fermentea は、それぞれ1つのチームに名前付きアカウントを複数持てます。接続するときにアカウントのラベル（サンドボックス、本番など）を入力します。各アカウントには <strong>Accounts</strong> に <strong>Basic tools</strong> と <strong>Full toolset</strong> の切り替えがあります。Basic はエージェントに日常的なツールを提供し、Full はサービスが公開しているすべての操作を追加します。",
+      "accounts": "どのアプリでも、同じ対象範囲内であっても必要な数だけアカウントを接続できます。接続時に任意のアカウントラベル（サンドボックス、本番など）を入力するか、後から対象範囲の編集で変更してください。Odoo、Google Analytics、Stripe、Fermentea では、各アカウントの <strong>Accounts</strong> に <strong>Basic tools</strong> と <strong>Full toolset</strong> の切り替えもあります。Basic はエージェントに日常的なツールを提供し、Full はサービスが公開しているすべての操作を追加します。",
       "required": "各メンバーが必須アプリごとに自分のアカウントを接続します。チーム管理者はチーム全体に、組織管理者は組織全体やプロジェクトにもアプリの接続を必須にできます。サインイン時やページの再読み込み後に、必須アプリごとの「接続」を選んでください。優先順位の番号が小さいものから表示されます。"
     },
     "odoo": {

@@ -52,11 +52,17 @@ const hasNativeStack = Platform.OS === 'ios' && installedChat?.phoneStackVersion
 const nativeClientsSections = hasNativeStack
   && (chatPreviewEnabled || typeof installedChat?.admitClients === 'function')
   ? readNativeClientsSections(installedChat?.clientsSections) : []
+/**
+ * The Dev screens this build draws natively: pushed by the same stack as Clients on iOS
+ * (modules/nessie-chat/ios/DevRoute.swift), drawn over the page in Android's preview (android-ui/dev).
+ */
+const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
+  ? readNativeClientsSections(installedChat?.devSections) : []
 const chatModule = chatPreviewEnabled || nativeClientsSections.length ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => nativeChatShellCapabilities({
   formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
   hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
-  nativeClients: nativeClientsSections, chatApiOrigin,
+  nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))

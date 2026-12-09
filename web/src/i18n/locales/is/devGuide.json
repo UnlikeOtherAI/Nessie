@@ -142,6 +142,19 @@
     "who": "Aðeins þú sérð verkefnin í þínum T3 Code og getur breytt því hvar það keyrir. Aðrir í teyminu sjá hvort það er tengt og hvaða umboðsmenn mega nota það.",
     "agentPicks": "Meira þarf umboðsmaður ekki. Hann sér á hvaða tölvum T3 Code keyrir og verkefnin í því og velur sjálfur verkefni fyrir hvern verkmiða; þú slærð hvorki inn verkefni né vistfang fyrir hann."
   },
+  "apps": {
+    "title": "Dev í iPhone- og iPad-forritunum",
+    "intro": "Í iPhone- og iPad-forritunum opnarðu flipann <strong>More</strong> og velur <strong>Dev</strong>. Það opnast á valmynd sinni (<strong>Work</strong>, <strong>Machines</strong> og <strong>Failing CI</strong>, síðan verkmiðar sem þarfnast þín og verkmiðar í vinnslu) og þú getur togað niður á hvaða skjá sem er til að lesa hann aftur.",
+    "items": [
+      "<strong>Work</strong>: skiptu á milli <strong>In progress</strong> og <strong>Done</strong> og opnaðu verkmiða.",
+      "Verkmiði: lestu stig hans, forritunarloturnar hans og <strong>What happened</strong>, og veldu vettvang eða vél undir <strong>Where it runs</strong>. Þegar lota bíður eftir þér ýtirðu á <strong>Answer in T3 Code</strong>.",
+      "Skrá lotu: lestu hvað T3 Code-lota gerði. Til að svara henni ýtirðu á <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: lestu <strong>Capacity</strong> fyrir vélar teymisins, tölvurnar þínar og tölvur sem deilt er með þér, og skoðaðu T3 Code-tengingarnar.",
+      "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
+    ],
+    "pages": "<strong>Monitor</strong> og <strong>Sessions</strong> flipar véla, <strong>Live load</strong> á <strong>Machines</strong>, <strong>Failing CI</strong> og lota sem Nessie Computer keyrir sjálft opnast inni í forritinu sem sömu síður og vafrinn sýnir. Til baka fer með þig þangað sem þú varst. Sími sem er haldið á hlið sýnir allt Dev sem síður. Verkmiðarnir, vélarnar og hverjir mega breyta þeim eru þau sömu og í vafranum.",
+    "android": "Í Android sýnir forritið Dev sem sömu síður og vafrinn."
+  },
   "words": {
     "title": "Hvað orðin þýða",
     "headers": {

@@ -44,6 +44,7 @@
       ],
       "items": [
         "Under <strong>Push</strong> skal du bruge <strong>Push aktiveret</strong> til at styre leveringen. Under <strong>Giv mig besked om</strong> skal du vælge de typer, du ønsker, f.eks. <strong>Kanalbeskeder</strong> eller <strong>Omtaler</strong>. Slå <strong>Vis beskedtekst</strong> fra for at holde beskedteksten ude af push-underretninger. I notifikationer om direkte beskeder vises samtalens navn kun, hvis det er forskelligt fra afsenderens navn.",
+        "Når beskedtekst vises, kan notifikationer om svar på over 20 ord vise agentens resume på én linje. Ved kortere svar vises beskedteksten.",
         "Slå <strong>Stille timer</strong> til, og vælg <strong>Start</strong>, <strong>Slut</strong> og <strong>Tidszone</strong> for at dæmpe leveringen efter en tidsplan.",
         "Hvis du vil sætte alle dine Nessie-enheder på pause, skal du bruge <strong>Fokustilstand</strong> → <strong>Sæt distraktioner på pause</strong>. Den sætter push-underretninger, appbadges og markering af ulæste på pause, indtil du slår den fra.",
         "I en understøttet browser skal du slå <strong>Browserunderretninger</strong> til og tillade underretninger, når browseren spørger. Hvis du tidligere blokerede dem, skal du ændre tilladelsen i browserens indstillinger."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie viser dine initialer, hvis dit profilbillede ikke kan indlæses."
+      ]
+    },
+    "timeZone": {
+      "title": "Din tidszone",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> er <strong>Din tidszone</strong> den zone, dine agenter læser tidspunkter i. Dine arbejdstider i <strong>Kalender</strong> er også i den. Den gemmes, så snart du vælger den."
+      ],
+      "items": [
+        "<strong>Automatisk</strong> — tidszonen på den enhed, du bruger. Nessie indstiller den for dig og ændrer den, når enheden skifter tidszone, for eksempel når du rejser.",
+        "En anden tidszone, som du vælger, bliver stående, til du ændrer den, uanset hvor enheden er.",
+        "Agenterne ser den aktuelle dato og det aktuelle klokkeslæt i din tidszone, og hvornår hver besked blev sendt, så »kl. 15« og »i morgen« betyder din kl. 15 og din morgendag."
+      ],
+      "after": [
+        "Ejere og administratorer kan angive en standardtidszone for organisationen og for hvert team under <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Tidszone</strong>. Den bruges for personer, der ikke har valgt deres egen, og for planlagt agentarbejde."
       ]
     },
     "calendar": {

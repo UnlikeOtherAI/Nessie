@@ -14,7 +14,8 @@ import { useTranslation } from 'react-i18next'
 import { useSaveDevMachineSettings } from '../../../../facades/dev/hooks'
 import { Switch } from '../../../primitives/Switch'
 import { Section } from '../../../shared/PageBody'
-import { deviceTimeZone, WeeklyHoursFields } from '../../../shared/WeeklyHoursFields'
+import { deviceTimeZone } from '../../../../lib/time-zones'
+import { WeeklyHoursFields } from '../../../shared/WeeklyHoursFields'
 
 type HoursMode = 'any' | 'within' | 'outside'
 const HOURS_MODES: HoursMode[] = ['any', 'within', 'outside']

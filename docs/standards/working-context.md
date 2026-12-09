@@ -371,6 +371,28 @@ view and meaningful final assistant work before pause or completion, without
 utility inference. Calls awaiting approval or not dispatched remain in their
 separate prepared-action/effect state; they never become invented tool results.
 
+## Which context window a run plans with
+
+`worker/src/run/context-window.ts` plans every run against one window,
+discounted to 85% for the character-based token estimate; compaction starts at
+80% of what the transcript may use. The window is, in order:
+
+1. what the run's own lane reports: a local model's, a personal plan's
+   ([capacity](tech-and-run-budgets.md#personal-plan-context-capacity)), or, on
+   the organisation's models, the `max_input_tokens` Ledger publishes for the
+   exact service and model;
+2. the worker's table. `gpt-6.1-sol` is 1,050,000, matched by that exact id
+   (`UnlikeOtherAI/nessie-computer` `src/chatgpt-models.ts`, verified
+   2026-10-13); the other entries match a model-name prefix. A sibling or alias
+   never borrows an exact entry;
+3. 128,000, the smallest window of any model in use.
+
+Ledger's figure is read when an organisation-paid run is admitted
+(`admitOrganisationModelWindow`), is held for that execution only, and is
+advisory: a missing, malformed, failed or slower-than-two-seconds answer falls
+through to the table. Inline workers run on the run's model and plan with the
+same window.
+
 ## Existing-path integration gate
 
 `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:context-integration --filter=@nessie/worker --concurrency=2`

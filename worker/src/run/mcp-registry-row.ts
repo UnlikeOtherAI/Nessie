@@ -34,6 +34,7 @@ export type RegistryRow = {
     catalogEntryId?: string
     fullToolset?: boolean
     accountLabel?: string
+    createdAt?: Date
     credentialRef: string | null
     scopeType: string
     scopeId: string
@@ -97,7 +98,7 @@ export const mcpRegistryRowSelect = (agentId: string) => ({
   mcpInstanceId: true,
   mcpInstance: {
     select: {
-      catalogEntryId: true, fullToolset: true, accountLabel: true, credentialRef: true,
+      catalogEntryId: true, fullToolset: true, accountLabel: true, createdAt: true, credentialRef: true,
       scopeType: true, scopeId: true, transportConfig: true, catalogueRevision: true,
       catalogEntry: { select: { label: true, name: true, organizationId: true, visibility: true,
         purposeDescriptor: true,

@@ -142,6 +142,19 @@
     "who": "Només tu veus els projectes del teu T3 Code i pots canviar on s’executa. La resta de l’equip veu si està connectat i quins agents el poden fer servir.",
     "agentPicks": "És tot el que necessita un agent. Veu en quins ordinadors s’executa el teu T3 Code i els projectes que conté, i tria ell mateix el projecte de cada tiquet; no li indiques cap projecte ni adreça."
   },
+  "apps": {
+    "title": "Dev a les aplicacions per a iPhone i iPad",
+    "intro": "A les aplicacions per a iPhone i iPad, obre la pestanya <strong>More</strong> i tria <strong>Dev</strong>. S’obre al seu menú (<strong>Work</strong>, <strong>Machines</strong> i <strong>Failing CI</strong>, després els tiquets que t’esperen i els tiquets en curs), i pots baixar el dit des de dalt a qualsevol pantalla per tornar-la a llegir.",
+    "items": [
+      "<strong>Work</strong>: canvia entre <strong>In progress</strong> i <strong>Done</strong> i obre un tiquet.",
+      "Un tiquet: llegeix-ne l’etapa, les sessions de programació i <strong>What happened</strong>, i tria la plataforma o la màquina a <strong>Where it runs</strong>. Quan una sessió t’espera, prem <strong>Answer in T3 Code</strong>.",
+      "El registre d’una sessió: llegeix què ha fet una sessió de T3 Code. Per respondre-la, prem <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: llegeix <strong>Capacity</strong> de les màquines de l’equip, dels teus ordinadors i dels ordinadors compartits amb tu, i mira les connexions de T3 Code.",
+      "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
+    ],
+    "pages": "Les pestanyes <strong>Monitor</strong> i <strong>Sessions</strong> d’una màquina, <strong>Live load</strong> a <strong>Machines</strong>, <strong>Failing CI</strong> i una sessió que Nessie Computer executa ell mateix s’obren dins l’aplicació com les mateixes pàgines que mostra el navegador. Enrere et porta on eres. Un telèfon en horitzontal mostra tot Dev com a pàgines. Els tiquets, les màquines i qui els pot canviar són els mateixos que al navegador.",
+    "android": "A Android, l’aplicació mostra Dev com les mateixes pàgines que el navegador."
+  },
   "words": {
     "title": "Què volen dir les paraules",
     "headers": {

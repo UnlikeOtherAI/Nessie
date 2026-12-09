@@ -119,7 +119,7 @@ export const AppConnectionsList = ({
                       onClick={() => onReconnect(connection)}
                       type="button"
                     >
-                      {appText('app.reconnect')}
+                      {connection.status === 'connecting' ? appText('app.finishSetup') : appText('app.reconnect')}
                     </button>
                   ) : null}
                   {recoveryActions.includes('refresh_capabilities') ? (
@@ -242,7 +242,13 @@ export const AppConnectionsList = ({
           </button>
         ) : null}
       </div>
-      {editingAudience && <AppAudienceDialog connection={editingAudience} onClose={() => setEditingAudience(null)} />}
+      {editingAudience && (
+        <AppAudienceDialog
+          connection={editingAudience}
+          key={editingAudience.id}
+          onClose={() => setEditingAudience(null)}
+        />
+      )}
       <ConfirmDialog
         body={(
           <>

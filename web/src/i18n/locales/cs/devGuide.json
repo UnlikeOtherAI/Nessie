@@ -142,6 +142,19 @@
     "who": "Projekty vašeho T3 Code vidíte jen vy a jen vy můžete změnit, kde běží. Ostatní v týmu vidí, zda je připojený a kteří agenti ho smějí používat.",
     "agentPicks": "Víc agent nepotřebuje. Vidí, na kterých počítačích váš T3 Code běží a jaké v něm jsou projekty, a projekt pro každý tiket si vybírá sám; projekt ani adresu mu nezadáváte."
   },
+  "apps": {
+    "title": "Vývoj v aplikacích pro iPhone a iPad",
+    "intro": "V aplikacích pro iPhone a iPad otevřete kartu <strong>Více</strong> a zvolte <strong>Vývoj</strong>. Otevře se na své nabídce (<strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, potom tikety, které čekají na vás, a tikety v práci) a stažením dolů na kterékoli obrazovce ji načtete znovu.",
+    "items": [
+      "<strong>Práce</strong>: přepínejte mezi <strong>Probíhající</strong> a <strong>Dokončené</strong> a otevřete tiket.",
+      "Tiket: přečtěte si jeho fázi, jeho programovací relace a <strong>Co se stalo</strong> a pod <strong>Kde poběží</strong> zvolte platformu nebo stroj. Když relace čeká na vás, stiskněte <strong>Odpovědět v T3 Code</strong>.",
+      "Záznam relace: přečtěte si, co udělala relace T3 Code. Chcete-li odpovědět, stiskněte <strong>Otevřít v T3 Code</strong>.",
+      "<strong>Stroje</strong>: přečtěte si <strong>Kapacita</strong> týmových strojů, vašich počítačů a počítačů sdílených s vámi a prohlédněte si připojení T3 Code.",
+      "Stroj: v <strong>Dostupnost</strong> nastavte, čím stroj je, hodiny pro programovací relace a buildy, <strong>Relace najednou</strong> a <strong>Půjčit týmu</strong>, nebo stiskněte <strong>Pozastavit všechnu práci</strong> či <strong>Obnovit práci</strong>. Každá volba se uloží, jakmile ji provedete. Hodiny používají časové pásmo zobrazené pod dny."
+    ],
+    "pages": "Karty <strong>Sledování</strong> a <strong>Relace</strong> stroje, <strong>Živá zátěž</strong> na stránce <strong>Stroje</strong>, <strong>Neúspěšné kontroly CI</strong> a relace, kterou Nessie Computer spouští sám, se v aplikaci otevřou jako stejné stránky, jaké ukazuje prohlížeč. Zpět vás vrátí tam, kde jste byli. Telefon držený na šířku zobrazí celý Vývoj jako stránky. Tikety, stroje i to, kdo je smí měnit, jsou stejné jako v prohlížeči.",
+    "android": "V Androidu aplikace zobrazuje Vývoj jako stejné stránky jako prohlížeč."
+  },
   "words": {
     "title": "Co slova znamenají",
     "headers": {

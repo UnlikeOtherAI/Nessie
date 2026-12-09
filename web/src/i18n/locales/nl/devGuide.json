@@ -142,6 +142,19 @@
     "who": "Alleen jij ziet de projecten van je T3 Code en kunt wijzigen waar het draait. Anderen in het team zien of het verbonden is en welke agents het mogen gebruiken.",
     "agentPicks": "Meer heeft een agent niet nodig. Hij ziet op welke computers jouw T3 Code draait en welke projecten erin staan, en kiest zelf het project bij elk ticket; je voert daarvoor geen project of adres in."
   },
+  "apps": {
+    "title": "Dev in de iPhone- en iPad-apps",
+    "intro": "Open in de iPhone- en iPad-apps het tabblad <strong>More</strong> en kies <strong>Dev</strong>. Het opent met het menu (<strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong>, daarna tickets die op jou wachten en tickets in uitvoering). Op elk scherm kun je omlaag trekken om het opnieuw te lezen.",
+    "items": [
+      "<strong>Work</strong>: wissel tussen <strong>In progress</strong> en <strong>Done</strong> en open een ticket.",
+      "Een ticket: lees de fase, de codesessies en <strong>What happened</strong>, en kies het platform of de machine onder <strong>Where it runs</strong>. Wacht een sessie op jou, druk dan op <strong>Answer in T3 Code</strong>.",
+      "Het logboek van een sessie: lees wat een T3 Code-sessie deed. Om te antwoorden druk je op <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: lees de <strong>Capacity</strong> van de teammachines, je computers en computers die met je gedeeld zijn, en bekijk de T3 Code-verbindingen.",
+      "Een machine: stel onder <strong>Availability</strong> in wat de machine is, de uren voor codesessies en builds, <strong>Sessions at once</strong> en <strong>Lend to the team</strong>, of druk op <strong>Pause all work</strong> of <strong>Resume work</strong>. Elke keuze wordt direct opgeslagen. De uren gebruiken de tijdzone onder de dagen."
+    ],
+    "pages": "De tabbladen <strong>Monitor</strong> en <strong>Sessions</strong> van een machine, <strong>Live load</strong> bij <strong>Machines</strong>, <strong>Failing CI</strong> en een sessie die Nessie Computer zelf uitvoert openen in de app als dezelfde pagina’s als in de browser. Terug brengt je naar waar je was. Een telefoon die je horizontaal houdt toont heel Dev als pagina’s. De tickets, de machines en wie ze mag wijzigen zijn hetzelfde als in de browser.",
+    "android": "Op Android toont de app Dev als dezelfde pagina’s als de browser."
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "headers": {

@@ -35,7 +35,7 @@
       "intro": "Hemm żewġ oġġetti, u d-distinzjoni hija importanti:",
       "items": [
         "<strong>Entry tal-katalogu</strong> hija d-definizzjoni ta’ server — l-isem tiegħu, it-transport tiegħu, kif jawtentika. Tinkiteb darba u tista’ tinqasam.",
-        "<strong>Istanza</strong> hija dik l-entry installata f’scope wieħed, bil-kredenzjali li jilħqu. L-installazzjoni tal-istess entry għal żewġ timijiet differenti tipproduċi żewġ istanzi."
+        "<strong>Istanza</strong> hija dik l-entry installata f’scope wieħed, bil-kredenzjali li jilħqu. Tista’ tqabbad kemm trid istanzi għal kwalunkwe app — bejn timijiet differenti jew fl-istess udjenza."
       ],
       "appStore": "Iftaħ <strong>Apps</strong> biex issib lista u timmaniġġja l-konnessjonijiet tagħha. Operaturi jistgħu jaqraw l-entrati u l-istanzi sottostanti f’<code>/api/mcp/catalog</code> u <code>/api/mcp/instances</code>.",
       "discovery": "Jekk server ma jkunx fil-katalogu għadu, <code>POST /api/mcp/discover</code> jieħu URL u jaqra lura dak li jgħid server dwar nifsu, u <code>POST /api/mcp/library/import</code> iġib entry mill-librerija pubblika tas-servers. Konnessjoni tal-ewwel tnedija tista’ wkoll tinħoloq direttament minn URL b’<code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Kull app li Nessie jappoġġja",
       "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali.",
       "audience": "Meta tqabbad app, agħżel min jista’ juża l-kont. B’għażla personalizzata tista’ żżid nies, proġetti jew il-proġetti kollha. Tista’ tibdel l-aċċess aktar tard mit-tab tal-kontijiet tal-app.",
-      "accounts": "Odoo, Google Analytics, Stripe u Fermentea jistgħu kull wieħed ikollhom diversi kontijiet bl-isem f’tim wieħed. Meta tqabbad, daħħal tikketta tal-kont, bħal Test jew Live. Kull kont għandu swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
+      "accounts": "Kwalunkwe app tista’ żżomm kemm għandek bżonn kontijiet konnessi, anke fl-istess udjenza. Daħħal tikketta fakultattiva tal-kont meta tqabbad — bħal Test jew Live — jew editjaha aktar tard permezz ta’ Editja l-udjenza. Għal Odoo, Google Analytics, Stripe u Fermentea, kull kont għandu wkoll swiċċ <strong>Basic tools</strong> u <strong>Full toolset</strong> taħt <strong>Accounts</strong>: Basic jagħti lill-aġenti l-għodod ta’ kuljum, u Full iżid kull operazzjoni li s-servizz jiddokumenta.",
       "required": "Kull membru jqabbad kont personali ma’ kull app obbligatorja. L-amministraturi tat-tim jistgħu jagħmlu app obbligatorja għat-tim. L-amministraturi tal-organizzazzjoni jistgħu jagħmluha obbligatorja wkoll għall-organizzazzjoni jew għal proġett. Wara li tidħol jew iġġedded il-paġna, agħżel Qabbad ħdejn kull app obbligatorja. In-numri ta’ prijorità iżgħar jidhru l-ewwel."
     },
     "odoo": {

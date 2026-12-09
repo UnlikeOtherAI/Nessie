@@ -142,6 +142,19 @@
     "who": "Projekty svojho T3 Code vidíte iba vy a iba vy môžete zmeniť, kde beží. Ostatní v tíme vidia, či je pripojený a ktorí agenti ho smú používať.",
     "agentPicks": "Viac agent nepotrebuje. Vidí, na ktorých počítačoch váš T3 Code beží a aké projekty obsahuje, a projekt pre každý tiket si vyberie sám; projekt ani adresu mu nezadávate."
   },
+  "apps": {
+    "title": "Dev v aplikáciách pre iPhone a iPad",
+    "intro": "V aplikáciách pre iPhone a iPad otvorte kartu <strong>Viac</strong> a vyberte <strong>Dev</strong>. Otvorí sa na svojej ponuke (<strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom tikety, ktoré vás potrebujú, a rozpracované tikety) a ťahom nadol na ktorejkoľvek obrazovke ju načítate znova.",
+    "items": [
+      "<strong>Práca</strong>: prepínajte medzi <strong>Prebieha</strong> a <strong>Hotové</strong> a otvorte tiket.",
+      "Tiket: prečítajte si jeho štádium, jeho programátorské relácie a <strong>Čo sa stalo</strong> a v časti <strong>Kde beží</strong> vyberte platformu alebo stroj. Keď na vás čaká relácia, stlačte <strong>Odpovedať v T3 Code</strong>.",
+      "Záznam relácie: prečítajte si, čo relácia T3 Code urobila. Ak na ňu chcete odpovedať, stlačte <strong>Otvoriť v T3 Code</strong>.",
+      "<strong>Stroje</strong>: prečítajte si <strong>Kapacita</strong> pre tímové stroje, vaše počítače a počítače zdieľané s vami a pozrite si pripojenia T3 Code.",
+      "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
+    ],
+    "pages": "Karty <strong>Monitor</strong> a <strong>Relácie</strong> stroja, <strong>Zaťaženie naživo</strong> v časti <strong>Stroje</strong>, <strong>Zlyhávajúce CI</strong> a relácia, ktorú Nessie Computer spúšťa sám, sa v aplikácii otvoria ako tie isté stránky, aké zobrazuje prehliadač. Tlačidlo Späť vás vráti tam, kde ste boli. Telefón držaný nabok zobrazí celé Dev ako stránky. Tikety, stroje a to, kto ich môže meniť, sú rovnaké ako v prehliadači.",
+    "android": "V aplikácii pre Android sa Dev zobrazuje ako tie isté stránky ako v prehliadači."
+  },
   "words": {
     "title": "Čo znamenajú slová",
     "headers": {

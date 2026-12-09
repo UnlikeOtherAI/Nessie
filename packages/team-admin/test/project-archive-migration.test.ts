@@ -16,7 +16,7 @@ test('archive freezes nested writes and cross-project moves; restore permits edi
       'SET search_path TO ' + schema + '; ' + sql, databaseUrl!], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
     const migration = ['20261106180000_project_archive', '20261106190000_project_archive_nested_content',
       '20261106200000_project_archive_task_lock_order']
-      .map((name) => readFileSync(new URL(`../../../api/prisma/migrations/${name}/migration.sql`, import.meta.url),
+      .map((name) => readFileSync(new URL(`../../../api/prisma/historical-test-fixtures/${name}/migration.sql`, import.meta.url),
         'utf8')).join('\n')
     const tables = [...migration.matchAll(/(?:BEFORE INSERT OR UPDATE OR DELETE ON|BEFORE UPDATE OR DELETE ON) (\w+)/g)]
       .map((match) => match[1])

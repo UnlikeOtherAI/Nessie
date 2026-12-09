@@ -21,7 +21,7 @@ type AppSecretDialogProps = {
   /** Values the person already typed for these fields, shown filled when the dialog opens. */
   initialFieldValues?: Readonly<Record<string, string>>
   onClose: () => void
-  onSaved: () => void
+  onSaved: (connectionId: string) => void
 }
 
 const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
@@ -83,7 +83,7 @@ export const AppSecretDialog = ({
         shared: credentialScope === 'shared',
         ...(fields.length ? { connectionFields: { ...checked.values } } : {}),
       })
-      onSaved()
+      onSaved(connectionId)
       close()
     } catch (caught) {
       const fieldErrors = connectionFieldErrorsFrom(caught, fields, app.displayName)

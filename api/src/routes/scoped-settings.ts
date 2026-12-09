@@ -31,6 +31,7 @@ import {
   SUPERVISED_INVITATIONS_SETTING_KEY,
   SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY,
   THEME_CATALOG_KEY,
+  timeZoneSettingRefusal,
 } from '@nessie/schemas'
 
 import {
@@ -343,10 +344,10 @@ export const registerScopedSettingsRoutes = (
     }
 
     // A personal-only setting is the person's alone: written at the personal
-    // level, unlocked, as a value its schema accepts (docs/standards/person-settings.md).
-    const personalRefusal = personalOnlySettingRefusal({
-      key, scope: body.scope, locked: body.locked, value: body.value,
-    })
+    // level, unlocked, as a value its schema accepts; a time zone is never
+    // locked at any level (docs/standards/person-settings.md).
+    const write = { key, scope: body.scope, locked: body.locked, value: body.value }
+    const personalRefusal = personalOnlySettingRefusal(write) ?? timeZoneSettingRefusal(write)
     if (personalRefusal) {
       sendApiError(reply, 400, personalRefusal.reason === 'scope' ? 'SETTING_PERSONAL_ONLY' : 'VALIDATION_ERROR',
         personalRefusal.message)

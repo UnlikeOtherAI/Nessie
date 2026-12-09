@@ -13,7 +13,7 @@ import { Client } from 'pg'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const MIGRATION = new URL(
-  '../prisma/migrations/20261011235000_ledger_gemini_service_id/migration.sql', import.meta.url,
+  '../prisma/historical-test-fixtures/20261011235000_ledger_gemini_service_id/migration.sql', import.meta.url,
 )
 
 const OLD = 'gemini-openai'

@@ -1,3 +1,7 @@
 {
-  "extends": ["./tsconfig.json", "./tsconfig.workspace-declarations.json"]
+  "extends": ["./tsconfig.json", "./tsconfig.workspace-declarations.json"],
+  "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "./.artifacts/typecheck.tsbuildinfo"
+  }
 }

@@ -4,7 +4,7 @@ import {
   createCapabilityCatalog, createConnectorRegistry, createInferenceService, isLedgerEndpoint,
   type CapabilityCatalog, type ModelProviderConfig,
 } from '@nessie/runtime'
-import { findLedgerModelOutputTokenCap } from '@nessie/team-admin'
+import { findLedgerModelInputTokenLimit, findLedgerModelOutputTokenCap } from '@nessie/team-admin'
 import {
   resolveRuntimeProvider, resolveStageProviderConfig,
   type ResolvedProviderConfig, type StageSubscriptionBinding,
@@ -96,4 +96,40 @@ export const resolveRunOutputCapacity = async (prisma: PrismaClient, input: {
     throw new Error('Kimi model metadata is temporarily unavailable')
   }
   return { ...capacity, capabilityCatalog }
+}
+
+/** How long a run's admission waits for the advisory window before using its own table. */
+export const INPUT_LIMIT_DEADLINE_MS = 2_000
+
+/**
+ * Ledger's published input limit for a run's exact hosted model, or undefined
+ * when the route is not Ledger's or nothing usable is published. Advisory: a
+ * failed or slow read answers undefined, never an error.
+ */
+export const resolveRunInputTokenLimit = async (prisma: PrismaClient, input: {
+  modelConfig: ModelConfig
+  organizationId: string
+  providerKey: string
+  requestedModel: string
+  requestHeadersForProvider?: ProviderRequestHeadersResolver
+}, deadlineMs = INPUT_LIMIT_DEADLINE_MS): Promise<number | undefined> => {
+  const read = async (): Promise<number | undefined> => {
+    const config = await resolveStageProviderConfig(prisma, { ...input, routeSource: 'direct' })
+    if (!config.baseUrl || !isLedgerEndpoint(config.baseUrl)) return undefined
+    const requestHeaders = await input.requestHeadersForProvider?.(config)
+    return findLedgerModelInputTokenLimit({
+      config: { apiKey: config.apiKey, baseUrl: config.baseUrl },
+      ledgerPublicUrl: new URL(config.baseUrl).origin, model: config.model, provider: config.providerKey,
+      ...(requestHeaders ? { requestHeaders } : {}),
+    })
+  }
+  let timer: NodeJS.Timeout | undefined
+  const deadline = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, deadlineMs, undefined) })
+  try {
+    return await Promise.race([read(), deadline])
+  } catch {
+    return undefined
+  } finally {
+    clearTimeout(timer)
+  }
 }

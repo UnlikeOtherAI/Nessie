@@ -34,8 +34,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+const MIGRATIONS_GIT_PATH = 'api/prisma/migrations';
 const MIGRATIONS_DIR = path.join('api', 'prisma', 'migrations');
 const MANIFEST_PATH = path.join('api', 'prisma', 'deploy-incompatible-migrations.json');
+const SQUASH_PATH = path.join('api', 'prisma', 'baseline-squash.json');
 const LARGE_TABLES = ['messages', 'task_events', 'runs', 'audit_logs'];
 
 // The clauses that break the previous release's clients while they still
@@ -52,8 +54,12 @@ const INCOMPATIBLE_CLAUSES = [
 // failure message so an author has a working example in-tree.
 const EXPAND_CONTRACT_EXAMPLE = '20260911110000_project_team_inversion_expand';
 
-function git(args) {
-  return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim();
+function git(args, cwd) {
+  return execFileSync('git', args, {
+    ...(cwd ? { cwd } : {}),
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  }).trim();
 }
 
 function fail(message) {
@@ -218,17 +224,56 @@ function loadManifest() {
   return entries;
 }
 
-// True when the worktree (including uncommitted changes) differs from base
-// for anything under the given migration folder.
-function differsFromBase(base, name) {
-  const status = git(['status', '--porcelain', '--', path.join(MIGRATIONS_DIR, name)]);
-  if (status) return true;
-  try {
-    execFileSync('git', ['diff', '--quiet', base, '--', path.join(MIGRATIONS_DIR, name)]);
-    return false;
-  } catch {
-    return true;
+function migrationDirFromRepoPath(filePath) {
+  const normalized = String(filePath ?? '').trim().replaceAll('\\', '/').replace(/^(?:\.\/)+/, '');
+  const match = /^api\/prisma\/migrations\/([^/]+)(?:\/|$)/.exec(normalized);
+  const name = match?.[1];
+  return name && /^\d+_/.test(name) ? name : null;
+}
+
+// Collect migration directories that differ from `base` via committed/staged/
+// unstaged diffs or untracked files using two batched NUL-delimited git calls
+// rather than spawning per-migration subprocesses across ~450+ directories.
+export function changedMigrationsFromBase(base, { cwd } = {}) {
+  const changed = new Set();
+  const gitOptions = {
+    ...(cwd ? { cwd } : {}),
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  };
+
+  const statusRaw = execFileSync(
+    'git',
+    ['status', '--porcelain', '-z', '--untracked-files=all', '--', MIGRATIONS_GIT_PATH],
+    gitOptions,
+  );
+  const statusTokens = statusRaw.split('\0');
+  for (let i = 0; i < statusTokens.length; i += 1) {
+    const token = statusTokens[i];
+    if (!token) continue;
+    const status = token.slice(0, 2);
+    const firstPath = token.slice(3);
+    const firstName = migrationDirFromRepoPath(firstPath);
+    if (firstName) changed.add(firstName);
+    if (status[0] === 'R' || status[0] === 'C' || status[1] === 'R' || status[1] === 'C') {
+      const secondPath = statusTokens[i + 1];
+      i += 1;
+      const secondName = migrationDirFromRepoPath(secondPath);
+      if (secondName) changed.add(secondName);
+    }
   }
+
+  const diffRaw = execFileSync(
+    'git',
+    ['diff', '--name-only', '-z', base, '--', MIGRATIONS_GIT_PATH],
+    gitOptions,
+  );
+  for (const relPath of diffRaw.split('\0')) {
+    const name = migrationDirFromRepoPath(relPath);
+    if (name) changed.add(name);
+  }
+
+  return changed;
 }
 
 function nonConcurrentIndexWarnings(sql, migrationName) {
@@ -246,22 +291,74 @@ function nonConcurrentIndexWarnings(sql, migrationName) {
   return warnings;
 }
 
+export function loadSquashManifest(squashPath = SQUASH_PATH) {
+  if (!fs.existsSync(squashPath)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(squashPath, 'utf8'));
+  } catch (error) {
+    fail(`${SQUASH_PATH} is not valid JSON: ${error.message}`);
+  }
+  if (
+    !parsed
+    || typeof parsed.baselineMigration !== 'string'
+    || !/^\d+_/.test(parsed.baselineMigration)
+    || typeof parsed.squashedThrough !== 'string'
+    || !/^\d+_/.test(parsed.squashedThrough)
+    || !Number.isInteger(parsed.squashedCount)
+    || parsed.squashedCount < 1
+  ) {
+    fail(`${SQUASH_PATH}: must be { "baselineMigration", "squashedThrough", "squashedCount" }`);
+  }
+  return parsed;
+}
+
+export function collectHistoryViolations({ atBase, current, changedFromBase, squashManifest }) {
+  const historyViolations = [];
+  const retiredPrefix = squashManifest?.squashedThrough ?? null;
+
+  if (squashManifest && !current.has(squashManifest.baselineMigration)) {
+    historyViolations.push(
+      `${squashManifest.baselineMigration}: listed in ${SQUASH_PATH} as baselineMigration but missing in ${MIGRATIONS_DIR}`,
+    );
+  }
+
+  for (const name of atBase) {
+    if (retiredPrefix && name <= retiredPrefix) continue;
+    if (!current.has(name)) {
+      historyViolations.push(`${name}: present at merge-base but missing in worktree (renamed, renumbered, or deleted?)`);
+    } else if (changedFromBase.has(name)) {
+      historyViolations.push(`${name}: content differs from merge-base; committed migrations are immutable`);
+    }
+  }
+
+  if (retiredPrefix) {
+    for (const name of current) {
+      if (name <= retiredPrefix) {
+        historyViolations.push(`${name}: pre-squash migration remained in ${MIGRATIONS_DIR} (squashedThrough ${retiredPrefix})`);
+      }
+    }
+  }
+
+  return historyViolations;
+}
+
 function main() {
   const base = resolveBase();
   const atBase = migrationsAtRef(base);
   const current = new Set(currentMigrations());
   const manifest = loadManifest();
   const manifestNames = new Set(manifest.map((entry) => entry.migration));
+  const squashManifest = loadSquashManifest();
 
-  const historyViolations = [];
+  const changedFromBase = changedMigrationsFromBase(base);
+  const historyViolations = collectHistoryViolations({
+    atBase,
+    current,
+    changedFromBase,
+    squashManifest,
+  });
   const compatibilityViolations = [];
-  for (const name of atBase) {
-    if (!current.has(name)) {
-      historyViolations.push(`${name}: present at merge-base but missing in worktree (renamed, renumbered, or deleted?)`);
-    } else if (differsFromBase(base, name)) {
-      historyViolations.push(`${name}: content differs from merge-base; committed migrations are immutable`);
-    }
-  }
 
   // A manifest entry naming a migration that does not exist would read as
   // "pending" forever on the host, draining every deploy for nothing — the
@@ -283,6 +380,7 @@ function main() {
   const baseSet = new Set(atBase);
   for (const name of current) {
     if (baseSet.has(name)) continue; // only review migrations this branch adds
+    if (squashManifest && name === squashManifest.baselineMigration) continue; // baseline mirrors schema on disk
     const sqlPath = path.join(MIGRATIONS_DIR, name, 'migration.sql');
     if (!fs.existsSync(sqlPath)) continue;
     warnings.push(...nonConcurrentIndexWarnings(fs.readFileSync(sqlPath, 'utf8'), name));
@@ -315,7 +413,14 @@ function main() {
     fail(`${historyViolations.length + compatibilityViolations.length} migration violation(s).`);
   }
 
-  console.log(`lint-migrations: ${atBase.length} committed migration(s) intact; ${current.size - baseSet.size} new; ${manifest.length} deploy-incompatible; ${warnings.length} warning(s).`);
+  const effectiveBase = squashManifest
+    ? atBase.filter((name) => name > squashManifest.squashedThrough)
+    : atBase;
+  const effectiveBaseSet = new Set(effectiveBase);
+  console.log(
+    `lint-migrations: ${effectiveBase.length} committed migration(s) intact; ${current.size - effectiveBaseSet.size} new`
+    + `${squashManifest ? ` (squashed ${squashManifest.squashedCount})` : ''}; ${manifest.length} deploy-incompatible; ${warnings.length} warning(s).`,
+  );
 }
 
 // Run only as a script; the test imports the pure functions above.

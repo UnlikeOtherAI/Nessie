@@ -44,6 +44,7 @@
       ],
       "items": [
         "Legen Sie unter <strong>Push</strong> mit <strong>Push aktiviert</strong> fest, ob Benachrichtigungen zugestellt werden. Wählen Sie unter <strong>Benachrichtigen bei</strong> die gewünschten Arten, zum Beispiel <strong>Kanalnachrichten</strong> oder <strong>Erwähnungen</strong>. Deaktivieren Sie <strong>Nachrichtentext anzeigen</strong>, damit Push-Benachrichtigungen keinen Nachrichtentext enthalten. Bei Benachrichtigungen über Direktnachrichten erscheint der Gesprächsname nur, wenn er vom Namen des Absenders abweicht.",
+        "Wenn Nachrichtentext angezeigt wird, können Benachrichtigungen zu Antworten mit mehr als 20 Wörtern eine einzeilige Zusammenfassung des Agenten anzeigen. Bei kürzeren Antworten erscheint der Nachrichtentext.",
         "Aktivieren Sie <strong>Ruhezeiten</strong> und wählen Sie <strong>Beginn</strong>, <strong>Ende</strong> und <strong>Zeitzone</strong>, um Benachrichtigungen nach einem Zeitplan zu unterdrücken.",
         "Um Benachrichtigungen auf allen Ihren Nessie-Geräten zu pausieren, wählen Sie <strong>Fokusmodus</strong> → <strong>Ablenkungen pausieren</strong>. Push-Benachrichtigungen, App-Badges und Hervorhebungen ungelesener Inhalte bleiben pausiert, bis Sie den Modus ausschalten.",
         "Aktivieren Sie in einem unterstützten Browser <strong>Browserbenachrichtigungen</strong> und erlauben Sie Benachrichtigungen, wenn der Browser danach fragt. Haben Sie sie zuvor blockiert, ändern Sie die Berechtigung in den Browsereinstellungen."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie zeigt deine Initialen, wenn dein Profilbild nicht geladen werden kann."
+      ]
+    },
+    "timeZone": {
+      "title": "Ihre Zeitzone",
+      "text": [
+        "Unter <strong>Profil</strong> → <strong>Wie Sie erscheinen</strong> ist <strong>Ihre Zeitzone</strong> die Zone, in der Ihre Agenten Uhrzeiten lesen. Auch Ihre Arbeitszeiten im <strong>Kalender</strong> gelten in ihr. Sie wird gespeichert, sobald Sie sie wählen."
+      ],
+      "items": [
+        "<strong>Automatisch</strong> — die Zeitzone des Geräts, das Sie gerade nutzen. Nessie stellt sie für Sie ein und ändert sie, wenn Ihr Gerät die Zeitzone wechselt, etwa auf Reisen.",
+        "Jede andere Zeitzone, die Sie wählen, bleibt, bis Sie sie ändern, egal wo Ihr Gerät ist.",
+        "Agenten sehen das aktuelle Datum und die Uhrzeit in Ihrer Zeitzone und wann jede Nachricht gesendet wurde. „Um 15 Uhr“ und „morgen“ bedeuten also Ihre 15 Uhr und Ihr Morgen."
+      ],
+      "after": [
+        "Eigentümer und Administratoren können unter <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Zeitzone</strong> eine Standardzeitzone für die Organisation und für jedes Team festlegen. Sie gilt für Personen ohne eigene Zeitzone und für geplante Agentenarbeit."
       ]
     },
     "calendar": {

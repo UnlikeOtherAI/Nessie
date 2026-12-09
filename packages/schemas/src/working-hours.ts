@@ -1,10 +1,18 @@
 import { z } from 'zod'
 
+import { TimeZoneNameSchema } from './time-zone.js'
+
 /**
- * The hours a person works, in their own time zone: a personal-only setting
+ * The hours a person works: a personal-only setting
  * (docs/standards/team-calendar.md → "Working hours and time off"). Shown to
  * the person's team whatever they show of their calendar, because they wrote
  * it for the team. Everything here is a clock fact; nothing reads content.
+ *
+ * The stored value is the week alone (`WorkingWeekSchema`): wall-clock hours
+ * in the person's own time zone (`clock.timeZone`, `time-zone.ts`), which is
+ * held once, so the two can never drift. A reader joins them into
+ * `WorkingHours`, the week in a named zone, which is also how a machine's
+ * hours are kept.
  */
 
 /** The person's own row in the settings cascade, at the personal level. */
@@ -15,34 +23,48 @@ export type WorkingDay = (typeof WORKING_DAYS)[number]
 
 const TimeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/u)
 
-const TimeZone = z.string().min(1).max(100).refine((value) => {
-  try { new Intl.DateTimeFormat('en', { timeZone: value }); return true } catch { return false }
-}, 'INVALID_TIME_ZONE')
-
 /** One day's hours: from `start` to a later `end` the same day. */
 const DayHours = z.object({ start: TimeOfDay, end: TimeOfDay }).strict()
   .refine((hours) => hours.start < hours.end, { message: 'END_NOT_AFTER_START', path: ['end'] })
 
+/** Each weekday's hours, or null for a day not worked. */
+export const WorkingWeekDaysSchema = z.object({
+  mon: DayHours.nullable(), tue: DayHours.nullable(), wed: DayHours.nullable(), thu: DayHours.nullable(),
+  fri: DayHours.nullable(), sat: DayHours.nullable(), sun: DayHours.nullable(),
+}).strict()
+
+const someDayWorks = (hours: { days: z.infer<typeof WorkingWeekDaysSchema> }): boolean =>
+  WORKING_DAYS.some((day) => hours.days[day] !== null)
+
 /**
- * Each weekday's hours, or null for a day the person does not work, in
- * `timeZone`. At least one day works: "never" is no hours at all.
+ * What a person stores: each weekday's hours, or null for a day they do not
+ * work, in their own time zone. At least one day works: "never" is no hours.
  */
-export const WorkingHoursSchema = z.object({
-  timeZone: TimeZone,
-  days: z.object({
-    mon: DayHours.nullable(), tue: DayHours.nullable(), wed: DayHours.nullable(), thu: DayHours.nullable(),
-    fri: DayHours.nullable(), sat: DayHours.nullable(), sun: DayHours.nullable(),
-  }).strict(),
-}).strict().refine((hours) => WORKING_DAYS.some((day) => hours.days[day] !== null), { message: 'NO_WORKING_DAY', path: ['days'] })
+export const WorkingWeekSchema = z.object({ days: WorkingWeekDaysSchema }).strict()
+  .refine(someDayWorks, { message: 'NO_WORKING_DAY', path: ['days'] })
+export type WorkingWeek = z.infer<typeof WorkingWeekSchema>
+
+/** A week of hours in a named zone: a person's, joined with their zone, or a machine's. */
+export const WorkingHoursSchema = z.object({ timeZone: TimeZoneNameSchema, days: WorkingWeekDaysSchema }).strict()
+  .refine(someDayWorks, { message: 'NO_WORKING_DAY', path: ['days'] })
 export type WorkingHours = z.infer<typeof WorkingHoursSchema>
 
-/** Monday to Friday, 09:00 to 17:00: what a person starts with, in their own zone. */
-export const defaultWorkingHours = (timeZone: string): WorkingHours => {
+/** Monday to Friday, 09:00 to 17:00: the week a person starts with. */
+export const defaultWorkingWeek = (): WorkingWeek => {
   const day = { start: '09:00', end: '17:00' }
-  return { timeZone, days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
+  return { days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null } }
 }
 
-/** A stored value as hours, or null when there is none or it does not parse. */
+/** The usual working week in a named zone. */
+export const defaultWorkingHours = (timeZone: string): WorkingHours => ({ timeZone, ...defaultWorkingWeek() })
+
+/** A stored week, or null when there is none or it does not parse. */
+export const parseWorkingWeek = (stored: unknown): WorkingWeek | null => {
+  const parsed = WorkingWeekSchema.safeParse(stored)
+  return parsed.success ? parsed.data : null
+}
+
+/** Zoned hours, or null when there are none or they do not parse. */
 export const parseWorkingHours = (stored: unknown): WorkingHours | null => {
   const parsed = WorkingHoursSchema.safeParse(stored)
   return parsed.success ? parsed.data : null

@@ -73,7 +73,7 @@
   "chat": {
     "title": "Programoni nga një bisedë",
     "items": [
-      "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai pyet për zonën tuaj kohore nëse nuk e di.",
+      "Kërkoni çdo agjenti të bëjë diçka më vonë ose të përsëritet. Ai i lexon orët në zonën tuaj kohore, të caktuar te <strong>Cilësimet tuaja</strong> → <strong>Profili</strong>.",
       "Për një kujtesë ose shënim ekipi, jepni tekstin e saktë, destinacionin, orën dhe zonën kohore. Për shembull, kërkojini të postojë “Ju lutemi dërgoni përditësimet tuaja” këtu çdo të premte në 15:00 Europe/London. Të gjithë në një kanal të përbashkët marrin të njëjtin postim në të njëjtën kohë.",
       "Pyetni “çfarë ke planifikuar?” për të kontrolluar tekstin e ruajtur dhe dërgimin e radhës. Oraret shfaqen edhe te shkaktuesit e agjentit. Për të ndryshuar formulimin e një mesazhi të saktë, kërkojini agjentit ta anulojë dhe të ruajë zëvendësimin."
     ]

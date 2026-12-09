@@ -26,15 +26,15 @@
     "items": [
       "Een persoonlijke mailbox toont een slot en <strong>Alleen jij</strong>. Collega’s zien geen mail, bestanden, concepten, zoekresultaten of ongelezen aantallen ervan.",
       "Een teammailbox is open voor mensen in het gekozen team die er toegang toe hebben.",
-      "Een mailbox die als klantkanaal dient, beantwoord je in <clients>Klanten › Postvak IN</clients>, zodat antwoorden worden toegewezen en gevolgd.",
+      "Klantkanalen en antwoorden op Outbox-berichten die vanuit een persoonlijke mailbox zijn verzonden, worden beantwoord in <clients>Klanten › Postvak IN</clients>, zodat antwoorden worden toegewezen en gevolgd; overige persoonlijke mail blijft privé.",
       "Voordat iets uit een mailbox <strong>Alleen jij</strong> wordt gekopieerd naar een plek die je team ziet, vraagt Nessie om bevestiging."
     ]
   },
   "organise": {
     "title": "Mail lezen en ordenen",
     "items": [
-      "Bij twee of meer mailboxen toont <strong>Alle postvakken</strong> de mail samen, nieuwste eerst.",
-      "Het pijltje bij een mailbox toont de mappen: <strong>Postvak IN</strong>, <strong>Gemarkeerd</strong>, <strong>Concepten</strong>, <strong>Verzonden</strong>, <strong>Archief</strong>, <strong>Spam</strong>, <strong>Prullenbak</strong> en je eigen mappen of labels.",
+      "Bij twee of meer mailboxen toont <strong>Alle postvakken</strong> de mail samen, nieuwste eerst. Wanneer je een gesprek opent, staat het nieuwste bericht bovenaan.",
+      "Het pijltje bij een mailbox toont de mappen: <strong>Postvak IN</strong>, <strong>Gemarkeerd</strong>, <strong>Concepten</strong>, <strong>Verzonden</strong>, <strong>Archief</strong>, <strong>Spam</strong>, <strong>Prullenbak</strong> en je eigen mappen of labels. Verzonden berichten zonder antwoord blijven in Verzonden staan totdat iemand terugschrijft.",
       "Toon <strong>Alle</strong>, <strong>Ongelezen</strong>, <strong>Gemarkeerd</strong> of <strong>Bestanden</strong>. Verfijn een zoekopdracht met <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> of <code>since:2026-01-31</code>.",
       "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Open een bijlage voor een voorbeeld. Op iPhone en iPad opent die in Quick Look, op Android in de systeemviewer.",
       "Download het bestand of kies <strong>Opslaan in Documenten</strong> om een kopie in een map in <documents>Documenten</documents> te zetten.",
-      "Afbeeldingen van internet worden geblokkeerd, zodat de afzender niet weet dat je het bericht opende. Vertrouw je hem, kies dan <strong>Afbeeldingen laden</strong>."
+      "Externe afbeeldingen in e-mails van anderen worden geblokkeerd, zodat de afzender niet weet dat je het bericht opende; kies <strong>Afbeeldingen laden</strong> als je hem vertrouwt. Je eigen verzonden e-mails tonen hun afbeeldingen altijd."
     ]
   },
   "actions": {

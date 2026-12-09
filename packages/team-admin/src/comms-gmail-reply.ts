@@ -16,7 +16,9 @@ type Input = Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & {
   inReplyToMessageId: string | null; additionalTo?: string[]; cc?: string[]
   admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
 }
-type Binding = { privateOutboxItemId?: string;
+type Binding = {
+  privateEndpoint?: boolean
+  privateOutboxItemId?: string
   endpointId: string; teamId: string; connectionId: string; ownerId: string; address: string;
   subjectId: string; revision: number; scopes: Prisma.JsonValue; blocked: Prisma.JsonValue; recipient: string;
   title: string; threadId?: string; replyReference?: string; signed: SignedOutgoingMail;
@@ -38,7 +40,7 @@ export const sendSharedGmailReply = async (
   let dispatched = false
   try {
     const capability = grants(binding.scopes, binding.blocked, 'gmail.send') ? 'gmail.send' : 'gmail.compose'
-    const monitor = binding.privateOutboxItemId ? async (db: PrismaClient | Prisma.TransactionClient) => {
+    const monitor = binding.privateEndpoint ? async (db: PrismaClient | Prisma.TransactionClient) => {
       const endpoint = await db.commsEndpoint.findUnique({ where: { id: binding.endpointId } })
       if (!endpoint || input.author.kind !== 'person' || input.author.userId !== binding.ownerId) return 'denied'
       const source = await privateOutboxSource(db, endpoint, input.author.userId)
@@ -68,7 +70,7 @@ export const sendSharedGmailReply = async (
       const connection = await tx.commsConnection.findFirst({ where: { id: binding.connectionId, provider: 'google', status: 'active',
         organizationId: input.organizationId, teamId: binding.teamId, ownerUserId: binding.ownerId, transferredAt: null,
         authorizationRevision: binding.revision, providerAccountId: binding.subjectId, externalUserId: binding.address,
-        sharedClientsEndpoint: binding.privateOutboxItemId ? null :
+        sharedClientsEndpoint: binding.privateEndpoint ? null :
           { id: binding.endpointId, status: 'active', audience: 'team', monitorUserId: binding.ownerId } },
         select: { grantedScopes: true, disabledCapabilities: true } })
       const conversation = await tx.commsConversation.findFirst({ where: {
@@ -79,7 +81,7 @@ export const sendSharedGmailReply = async (
         } } },
       }, select: { assignedUserId: true, automationPausedAt: true } })
       if (!connection || !conversation || !grants(connection.grantedScopes, connection.disabledCapabilities, capability)
-        || (!binding.privateOutboxItemId &&
+        || (!binding.privateEndpoint &&
           !grants(connection.grantedScopes, connection.disabledCapabilities, 'gmail.read'))
         || await monitor(tx) !== 'allowed') throw refuse()
       const author = input.author
@@ -87,7 +89,17 @@ export const sendSharedGmailReply = async (
         ? await humanMayDispatchReply(tx, binding.endpointId, author.userId, conversation.assignedUserId)
         : !conversation.assignedUserId && !conversation.automationPausedAt
           && Boolean(await binding.agentAuthority?.(tx)) && Boolean(await input.authorizeDraftSend?.(tx))
-      if (!mayDispatch || (binding.privateOutboxItemId &&
+      const validDirectPrivateReply = !binding.privateEndpoint || Boolean(binding.privateOutboxItemId)
+        || (input.inReplyToMessageId !== null && (await tx.commsMessage.count({
+          where: {
+            clientRequestId: input.idempotencyKey,
+            conversationId: input.conversationId,
+            streamId: input.streamId,
+            replyToMessageId: { not: null },
+            conversation: { awaitingFirstReply: false },
+          },
+        })) === 1)
+      if (!mayDispatch || !validDirectPrivateReply || (binding.privateOutboxItemId &&
         !await holdsPrivateOutboxClaim(tx, binding.privateOutboxItemId,
         binding.endpointId, input.idempotencyKey, binding.ownerId))) throw refuse()
       if (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, true)) throw refuse()
@@ -96,9 +108,27 @@ export const sendSharedGmailReply = async (
       if (!claimed.count) throw refuse()
     })
     dispatched = true
+    const threadId = binding.threadId && !binding.threadId.startsWith('outbound:') ? binding.threadId : undefined
     const outcome = await sendPreparedGmailMessage(gmailFetch(deps), credential.credential.accessToken,
-      { raw, threadId: binding.threadId })
+      { raw, ...(threadId ? { threadId } : {}) })
     await settle('sent', outcome.messageId)
+    if (!threadId && outcome.threadId) {
+      await prisma.$transaction(async tx => {
+        const collision = await tx.commsStream.count({
+          where: { endpointId: binding.endpointId, externalStreamId: outcome.threadId, id: { not: input.streamId } },
+        })
+        if (collision === 0) {
+          await tx.commsStream.updateMany({
+            where: {
+              id: input.streamId,
+              endpointId: binding.endpointId,
+              externalStreamId: { startsWith: 'outbound:' },
+            },
+            data: { externalStreamId: outcome.threadId },
+          })
+        }
+      }).catch(() => {})
+    }
     return await prisma.commsMessage.findUniqueOrThrow({
       where: { clientRequestId: input.idempotencyKey }, select: { id: true, deliveryState: true },
     })

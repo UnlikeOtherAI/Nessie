@@ -44,6 +44,7 @@
       ],
       "items": [
         "Te <strong>Push</strong>, përdorni <strong>Push-i aktiv</strong> për të kontrolluar dërgimin. Te <strong>Njoftomë për</strong>, zgjidhni llojet që dëshironi, si <strong>Mesazhet e kanalit</strong> ose <strong>Përmendjet</strong>. Çaktivizoni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin jashtë njoftimeve push. Në njoftimet për mesazhet e drejtpërdrejta, emri i bisedës shfaqet vetëm nëse ndryshon nga emri i dërguesit.",
+        "Kur shfaqet teksti i mesazhit, njoftimet për përgjigjet me më shumë se 20 fjalë mund të shfaqin një përmbledhje me një rresht të shkruar nga agjenti. Për përgjigjet më të shkurtra shfaqet teksti i mesazhit.",
         "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
         "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
         "Në një shfletues të mbështetur, aktivizoni <strong>Njoftimet e shfletuesit</strong> dhe lejoni njoftimet kur shfletuesi pyet. Nëse i bllokuat më parë, ndryshoni lejen në cilësimet e shfletuesit."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie shfaq inicialet e tua nëse fotografia e profilit nuk mund të ngarkohet."
+      ]
+    },
+    "timeZone": {
+      "title": "Zona juaj kohore",
+      "text": [
+        "Te <strong>Profili</strong> → <strong>Si dukeni</strong>, <strong>Zona juaj kohore</strong> është zona në të cilën agjentët tuaj lexojnë orët. Edhe orari juaj i punës te <strong>Kalendari</strong> është në të. Ruhet sapo ta zgjidhni."
+      ],
+      "items": [
+        "<strong>Automatike</strong> — zona kohore e pajisjes që po përdorni. Nessie e cakton për ju dhe e ndryshon kur pajisja ndryshon zonë, për shembull kur udhëtoni.",
+        "Çdo zonë tjetër që zgjidhni mbetet derisa ta ndryshoni, kudo që të jetë pajisja.",
+        "Agjentët shohin datën dhe orën aktuale në zonën tuaj kohore dhe kur u dërgua çdo mesazh, prandaj “në orën 15” dhe “nesër” nënkuptojnë orën tuaj 15 dhe nesërmen tuaj."
+      ],
+      "after": [
+        "Pronarët dhe administratorët mund të caktojnë një zonë të paracaktuar për organizatën dhe për çdo ekip te <strong>Admin</strong> → <strong>Organizata</strong> → <strong>Profili</strong> → <strong>Zona kohore</strong>. Përdoret për njerëzit që nuk kanë caktuar zonën e tyre dhe për punën e planifikuar të agjentëve."
       ]
     },
     "calendar": {

@@ -142,6 +142,19 @@
     "who": "Solo tú ves los proyectos de tu T3 Code y puedes cambiar dónde se ejecuta. Los demás del equipo ven si está conectado y qué agentes pueden usarlo.",
     "agentPicks": "Eso es todo lo que necesita un agente. Ve en qué ordenadores se ejecuta tu T3 Code y los proyectos que contiene, y elige él mismo el proyecto de cada ticket; no le indicas ni proyecto ni dirección."
   },
+  "apps": {
+    "title": "Dev en las apps para iPhone y iPad",
+    "intro": "En las apps para iPhone y iPad, abre la pestaña <strong>Más</strong> y elige <strong>Dev</strong>. Se abre en su menú (<strong>Trabajo</strong>, <strong>Máquinas</strong> y <strong>Comprobaciones CI fallidas</strong>, y después los tickets que te esperan y los tickets en curso), y puedes tirar hacia abajo en cualquier pantalla para volver a leerla.",
+    "items": [
+      "<strong>Trabajo</strong>: cambia entre <strong>En curso</strong> y <strong>Terminados</strong> y abre un ticket.",
+      "Un ticket: lee su etapa, sus sesiones de programación y <strong>Qué ha pasado</strong>, y elige la plataforma o la máquina en <strong>Dónde se ejecuta</strong>. Cuando una sesión te espera, pulsa <strong>Responder en T3 Code</strong>.",
+      "El registro de una sesión: lee qué ha hecho una sesión de T3 Code. Para responderla, pulsa <strong>Abrir en T3 Code</strong>.",
+      "<strong>Máquinas</strong>: lee la <strong>Capacidad</strong> de las máquinas del equipo, tus ordenadores y los ordenadores compartidos contigo, y consulta las conexiones de T3 Code.",
+      "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días."
+    ],
+    "pages": "Las pestañas <strong>Supervisión</strong> y <strong>Sesiones</strong> de una máquina, <strong>Carga en directo</strong> en <strong>Máquinas</strong>, <strong>Comprobaciones CI fallidas</strong> y una sesión que Nessie Computer ejecuta por sí mismo se abren dentro de la app como las mismas páginas que muestra el navegador. Atrás te devuelve adonde estabas. Un teléfono en horizontal muestra todo Dev como páginas. Los tickets, las máquinas y quién puede cambiarlos son los mismos que en el navegador.",
+    "android": "En Android, la app muestra Dev como las mismas páginas que el navegador."
+  },
   "words": {
     "title": "Qué significan las palabras",
     "headers": {

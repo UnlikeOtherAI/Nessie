@@ -68,8 +68,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(judge(batch, "main0", [pull(1)], running, 0), "stale")
         self.assertEqual(judge(batch, "main0", ready + [pull(3, labels=["priority"])], running, 0), "stale")
         self.assertEqual(judge(batch, "main0", [pull(1), pull(2, labels=["priority"])], running, 0), "wait")
-        # Bookkeeping interrupted after main moved to the candidate is finished, not repeated.
-        self.assertEqual(judge(batch, "tip", [], None, 0), "merge")
+        # Main already holding the candidate is settled by the candidate's run: bookkeeping
+        # interrupted after a merge is finished, an owner's push before the run ended waits for it.
+        self.assertEqual(judge(batch, "tip", [], {"status": 1}, 0), "merge")
+        self.assertEqual(judge(batch, "tip", [], running, 0), "wait")
+        self.assertEqual(judge(batch, "tip", [], {"status": 2, "unfinished": 0}, 0), "broken")
         # Main verified by itself is the same commit as main and still waits for its run.
         alone = candidate(sha="main0", branch="queue/full")
         self.assertEqual(judge(alone, "main0", [], running, 0), "wait")
@@ -396,6 +399,42 @@ class Journey(unittest.TestCase):
         self.deployed.add("main0")
         self.tick()
         self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
+
+    def test_an_owner_push_of_the_candidate_to_main_waits_for_its_run(self):
+        self.forgejo = FakeForgejo([pull(1), pull(2)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        self.tick()
+        self.repository.refs["refs/heads/main"] = "merge2"  # an owner pushes the candidate before its run ends
+        self.finish(6)
+        self.tick()
+        self.assertEqual((self.state["verified"], self.members()), ("main0", [1, 2]))
+        self.db.execute("UPDATE action_run SET status = 1 WHERE id = ?", (self.runs,))
+        self.tick()
+        self.assertEqual((self.state["verified"], self.state["candidate"]), ("merge2", None))
+
+    def test_an_owner_push_of_a_candidate_that_then_fails_blames_main_not_the_pull_request(self):
+        self.forgejo = FakeForgejo([pull(1)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"
+        self.tick()
+        self.repository.refs["refs/heads/main"] = "merge1"
+        self.finish(2, ["Lint"])
+        self.tick()
+        self.assertEqual((self.state["verified"], self.state["unverifiable"]), ("main0", "merge1"))
+        self.assertNotIn(("label", 1, "queue-failed"), self.forgejo.events)
+
+    def test_nothing_starts_over_a_run_of_mains_own_commit(self):
+        self.forgejo = FakeForgejo([pull(1)])
+        self.repository = FakeRepository()
+        self.state["verified"] = "main0"  # recorded although main0's own run has not ended
+        self.db.execute("INSERT INTO action_run VALUES (99, 1, 99, 'ci.yml', 'push', 'refs/heads/queue/main', 'main0', 6)")
+        self.tick()
+        self.assertIsNone(self.state.get("candidate"))
+        self.db.execute("UPDATE action_run SET status = 2 WHERE id = 99")
+        self.tick()
+        # Main failed its own run: the pull request is checked in full on top of it.
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
 
     def test_a_failed_batch_is_split_and_only_the_failing_pull_request_is_sent_back(self):
         self.forgejo = FakeForgejo([pull(1), pull(2), pull(3)])

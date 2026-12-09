@@ -119,6 +119,17 @@ test('each scoped root script hands Turbo the same argv through the host shell',
   }
 });
 
+test('root lint orders uncached git/tracked gates, parallel root Turbo gates, and workspace lints', () => {
+  const segments = ROOT_SCRIPTS.lint.split('&&').map((part) => part.trim()).filter(Boolean);
+  assert.deepEqual(segments, [
+    'pnpm lint:release-notes',
+    'pnpm lint:migrations',
+    'node scripts/lint-no-screenshots.mjs',
+    'node scripts/lint-repo-gates.mjs',
+    'node scripts/with-turbo-cache.mjs run lint',
+  ]);
+});
+
 test("Turbo's exit status is the wrapper's", (t) => {
   const root = stubTree(t);
   const wrapper = join(root, 'scripts/turbo-scoped.mjs');

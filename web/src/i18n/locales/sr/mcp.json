@@ -35,7 +35,7 @@
       "intro": "Postoje dva objekta, a razlika je važna:",
       "items": [
         "<strong>Stavka kataloga</strong> je definicija servera — njegovo ime, njegov transport, kako se autentifikuje. Piše se jednom i može se deliti.",
-        "<strong>Instanca</strong> je ta stavka instalirana na jednom obimu, sa akreditivima koji do nje dopiru. Instaliranje iste stavke za dva različita tima daje dve instance."
+        "<strong>Instanca</strong> je ta stavka instalirana na jednom obimu, sa akreditivima koji do nje dopiru. Za bilo koju aplikaciju možete da povežete onoliko instanci koliko vam je potrebno — kroz različite timove ili u okviru iste publike."
       ],
       "appStore": "Otvorite <strong>Aplikacije</strong> da biste pronašli aplikaciju i upravljali njezinim vezama. Operateri mogu čitati temeljne unose i instance na adresama <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Ako server još nije u katalogu, <code>POST /api/mcp/discover</code> prima URL i čita šta server o sebi kaže, a <code>POST /api/mcp/library/import</code> preuzima stavku iz javne biblioteke servera. Veza pri prvom pokretanju može se napraviti i direktno iz URL-a sa <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Svaka aplikacija koju Nessie podržava",
       "body": "Otvorite <strong>Apps</strong> i izaberite <strong>Verified by Nessie</strong>. U odeljku <strong>Every app Nessie supports</strong> možete da pretražite svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak liste. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih sopstvenih konektora, a <strong>Reviewed by Nessie</strong> sopstveni konektor dobavljača: Nessie je proverio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa pravim nalogom.",
       "audience": "Када повезујете апликацију, изаберите ко може да користи налог. Прилагођени избор омогућава да додате људе, пројекте или све пројекте. Приступ касније можете променити на картици са налозима апликације.",
-      "accounts": "Odoo, Google Analytics, Stripe и Fermentea могу да имају по неколико именованих налога у једном тиму. Приликом повезивања унесите ознаку налога, на пример Тест или Продукција. Сваки налог има прекидач <strong>Basic tools</strong> и <strong>Full toolset</strong> под <strong>Accounts</strong>: Basic даје агентима свакодневне алате, а Full додаје сваку операцију коју услуга документује.",
+      "accounts": "Svaka aplikacija može da drži onoliko povezanih naloga koliko vam je potrebno, čak i u okviru iste publike. Prilikom povezivanja unesite neobaveznu oznaku naloga — na primer Test ili Produkcija — ili je kasnije izmenite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea, svaki nalog takođe ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> pod <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju usluga dokumentuje.",
       "required": "Сваки члан повезује сопствени налог са сваком обавезном апликацијом. Администратори тима могу да поставе апликацију као обавезну за тим, а администратори организације и за целу организацију или пројекат. После пријаве или освежавања странице изаберите Повежи поред сваке обавезне апликације. Мањи бројеви приоритета приказују се први."
     },
     "odoo": {

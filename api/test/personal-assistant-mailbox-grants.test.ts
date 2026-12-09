@@ -215,7 +215,7 @@ databaseTest('the backfill allows the assistant on private mail and keeps an ear
   } }), 1, 'the switch-off is on record, which is what the backfill reads')
 
   const sql = await readFile(new URL(
-    '../prisma/migrations/20261202120000_private_mailbox_assistant_access/migration.sql', import.meta.url), 'utf8')
+    '../prisma/historical-test-fixtures/20261202120000_private_mailbox_assistant_access/migration.sql', import.meta.url), 'utf8')
   const statements = sql.replace(/^--.*$/gm, '').split(';').map((statement) => statement.trim()).filter(Boolean)
   assert.equal(statements.length, 2, 'one statement for password mailboxes, one for Gmail')
   class RolledBack extends Error {

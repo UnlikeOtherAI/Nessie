@@ -27,6 +27,8 @@ struct ChatWorkspace: View {
             palette.list.navigationDestination(for: String.self) { path in
               if ClientsRoute(path: path) != nil {
                 ClientsPage(api: api, path: path, action: action)
+              } else if DevRoute(path: path) != nil {
+                DevPage(api: api, path: path, action: action)
               } else {
                 NativeChatPage(api: api, path: path, action: action)
               }

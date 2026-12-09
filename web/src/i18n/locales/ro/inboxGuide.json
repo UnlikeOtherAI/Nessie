@@ -26,15 +26,15 @@
     "items": [
       "O căsuță personală arată un lacăt și <strong>Doar dvs.</strong> Colegii nu îi văd mesajele, fișierele, ciornele, rezultatele căutării sau numărul de necitite.",
       "O căsuță de echipă este deschisă persoanelor din echipa selectată care au acces la ea.",
-      "O căsuță folosită drept canal pentru clienți se rezolvă în <clients>Clienți › Mesaje primite</clients>, ca răspunsurile să fie alocate și urmărite.",
+      "Canalele pentru clienți și răspunsurile la mesajele din Outbox trimise dintr-o căsuță personală se rezolvă în <clients>Clienți › Mesaje primite</clients>, ca răspunsurile să fie alocate și urmărite; restul corespondenței personale rămâne privat.",
       "Înainte de a copia ceva dintr-o căsuță <strong>Doar dvs.</strong> într-un loc vizibil echipei, Nessie cere confirmare."
     ]
   },
   "organise": {
     "title": "Citirea și organizarea e-mailului",
     "items": [
-      "Cu două sau mai multe căsuțe, <strong>Toate căsuțele</strong> afișează mesajele împreună, cele mai noi primele.",
-      "Săgeata unei căsuțe arată dosarele: <strong>Primite</strong>, <strong>Marcate</strong>, <strong>Ciorne</strong>, <strong>Trimise</strong>, <strong>Arhivă</strong>, <strong>Spam</strong>, <strong>Coș</strong> și dosarele sau etichetele dvs.",
+      "Cu două sau mai multe căsuțe, <strong>Toate căsuțele</strong> afișează mesajele împreună, cele mai noi primele. Când deschideți o conversație, cel mai nou mesaj apare sus.",
+      "Săgeata unei căsuțe arată dosarele: <strong>Primite</strong>, <strong>Marcate</strong>, <strong>Ciorne</strong>, <strong>Trimise</strong>, <strong>Arhivă</strong>, <strong>Spam</strong>, <strong>Coș</strong> și dosarele sau etichetele dvs. Mesajele trimise fără răspuns rămân în Trimise până când cineva răspunde.",
       "Afișați <strong>Toate</strong>, <strong>Necitite</strong>, <strong>Marcate</strong> sau <strong>Fișiere</strong>. În căutare, restrângeți cu <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> sau <code>since:2026-01-31</code>.",
       "Selectați mai multe conversații pentru a le marca drept citite, semnala, arhiva, muta sau arunca împreună."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Deschideți un atașament pentru previzualizare. Pe iPhone și iPad se deschide în Quick Look, iar pe Android în vizualizatorul sistemului.",
       "Descărcați fișierul sau alegeți <strong>Salvează în Documente</strong> pentru a pune o copie într-un dosar din <documents>Documente</documents>.",
-      "Imaginile de pe internet sunt blocate, ca expeditorul să nu știe că ați deschis mesajul. Dacă aveți încredere, alegeți <strong>Încarcă imaginile</strong>."
+      "Imaginile de la distanță din e-mailurile altora sunt blocate ca expeditorul să nu știe că ați deschis mesajul; alegeți <strong>Încarcă imaginile</strong> dacă aveți încredere. E-mailurile trimise de dvs. își afișează întotdeauna imaginile."
     ]
   },
   "actions": {

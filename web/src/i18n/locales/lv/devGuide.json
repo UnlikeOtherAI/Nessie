@@ -142,6 +142,19 @@
     "who": "Tikai jūs redzat sava T3 Code projektus un varat mainīt, kur tas darbojas. Pārējie komandā redz, vai tas ir savienots un kuri aģenti drīkst to izmantot.",
     "agentPicks": "Vairāk aģentam nevajag. Tas redz, kuros datoros darbojas jūsu T3 Code un kādi projekti tajā ir, un pats izvēlas projektu katram uzdevumam; projektu vai adresi tam ievadīt nevajag."
   },
+  "apps": {
+    "title": "Dev iPhone un iPad lietotnēs",
+    "intro": "iPhone un iPad lietotnēs atveriet cilni <strong>More</strong> un izvēlieties <strong>Dev</strong>. Tas atveras savā izvēlnē (<strong>Work</strong>, <strong>Machines</strong> un <strong>Failing CI</strong>, tad uzdevumi, kam vajadzīgi jūs, un uzdevumi darbā), un jebkurā ekrānā varat vilkt uz leju, lai to izlasītu vēlreiz.",
+    "items": [
+      "<strong>Work</strong>: pārslēdzieties starp <strong>In progress</strong> un <strong>Done</strong> un atveriet uzdevumu.",
+      "Uzdevums: izlasiet tā posmu, tā kodēšanas sesijas un <strong>What happened</strong>, un sadaļā <strong>Where it runs</strong> izvēlieties platformu vai mašīnu. Kad sesija gaida jūs, nospiediet <strong>Answer in T3 Code</strong>.",
+      "Sesijas žurnāls: izlasiet, ko T3 Code sesija darīja. Lai atbildētu, nospiediet <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: izlasiet komandas mašīnu, jūsu datoru un ar jums kopīgoto datoru <strong>Capacity</strong> un apskatiet T3 Code savienojumus.",
+      "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām."
+    ],
+    "pages": "Mašīnas cilnes <strong>Monitor</strong> un <strong>Sessions</strong>, <strong>Live load</strong> lapā <strong>Machines</strong>, <strong>Failing CI</strong> un sesija, ko Nessie Computer palaiž pats, lietotnē atveras kā tās pašas lapas, ko rāda pārlūks. Atpakaļ aizved jūs uz vietu, kur bijāt. Sāniski turēts tālrunis visu Dev rāda kā lapas. Uzdevumi, mašīnas un tas, kas tos drīkst mainīt, ir tādi paši kā pārlūkā.",
+    "android": "Android lietotne rāda Dev kā tās pašas lapas, ko pārlūks."
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "headers": {

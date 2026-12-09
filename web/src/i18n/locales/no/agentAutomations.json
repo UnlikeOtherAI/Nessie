@@ -73,7 +73,7 @@
   "chat": {
     "title": "Planlegg fra en samtale",
     "items": [
-      "Be en hvilken som helst agent om å gjøre noe senere eller gjentatt. Den spør etter tidssonen din hvis den ikke kjenner den.",
+      "Be en hvilken som helst agent om å gjøre noe senere eller gjentatt. Den leser klokkeslett i tidssonen din, som du angir under <strong>Dine innstillinger</strong> → <strong>Profil</strong>.",
       "For en påminnelse eller et teamnotat oppgir du nøyaktig tekst, mål, tidspunkt og tidssone. Be for eksempel agenten legge ut «Vennligst send oppdateringene dine» her hver fredag kl. 15:00 Europe/London. Alle i en delt kanal får samme innlegg samtidig.",
       "Spør «hva har du planlagt?» for å sjekke den lagrede teksten og neste levering. Tidsplanene vises også under agentens utløsere. Hvis du vil endre ordlyden i en nøyaktig melding, ber du agenten avbryte den og lagre erstatningen."
     ]

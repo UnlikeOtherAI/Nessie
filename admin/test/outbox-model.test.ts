@@ -10,6 +10,7 @@ import {
   outboxCriteria,
   outboxItemPath,
   outboxItemsIn,
+  outboxOthersWaiting,
   outboxPath,
   outboxSuggestedTime,
   type OutboxItem,
@@ -113,4 +114,15 @@ test('a stage opens all live statuses and keeps an explicit status across item n
     .map(row => ({ ...row, lifecycle: 'prospect' }))
   assert.deepEqual(outboxItemsIn(rows, all).map(row => row.id), ['a', 'b', 'd'])
   assert.deepEqual(outboxItemsIn(rows, filtered).map(row => row.id), ['d'])
+})
+
+test('outboxOthersWaiting uses both loaded items and summary counts across multi-page or filtered batches', () => {
+  const first = item('a', 'to_review')
+  const second = item('b', 'to_review')
+  assert.equal(outboxOthersWaiting(undefined, [first, second], []), 0)
+  assert.equal(outboxOthersWaiting(first, [first], []), 0)
+  assert.equal(outboxOthersWaiting(first, [first, second], []), 1)
+  assert.equal(outboxOthersWaiting(first, [first, second], [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 80 }]), 79)
+  assert.equal(outboxOthersWaiting(item('s1', 'scheduled'), [first, second],
+    [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 10 }]), 10)
 })

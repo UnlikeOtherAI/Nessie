@@ -12,7 +12,7 @@ import {
 import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
 import {
-  outboxItemsIn, type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
+  outboxItemsIn, outboxOthersWaiting, type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
 } from '../../../../facades/comms/outbox-model'
 
 /**
@@ -69,9 +69,7 @@ export const OutboxScreen = ({
   const selected = selectedItem
   const showQueue = !selectedId || adjacentReader
   const readerOnly = Boolean(selectedId && !adjacentReader)
-  const othersWaiting = selected?.requestId
-    ? outboxItemsIn(items, { view: 'to_review', request: selected.requestId }).filter((item) => item.id !== selected.id).length
-    : 0
+  const othersWaiting = outboxOthersWaiting(selected, items, requests)
   return (
     <div className="flex h-full min-h-0 w-full flex-col" ref={columnFit.ref}>
       <ScreenHeader

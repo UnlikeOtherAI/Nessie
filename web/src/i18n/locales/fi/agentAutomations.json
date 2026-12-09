@@ -73,7 +73,7 @@
   "chat": {
     "title": "Aikatauluta keskustelusta",
     "items": [
-      "Pyydä mitä tahansa agenttia tekemään jotakin myöhemmin tai toistuvasti. Se kysyy aikavyöhykettäsi, jos ei tiedä sitä.",
+      "Pyydä mitä tahansa agenttia tekemään jotakin myöhemmin tai toistuvasti. Se lukee kellonajat aikavyöhykkeessäsi, jonka asetat kohdassa <strong>Asetuksesi</strong> → <strong>Profiili</strong>.",
       "Anna muistutusta tai tiimin muistiinpanoa varten tarkka teksti, kohde, aika ja aikavyöhyke. Pyydä esimerkiksi julkaisemaan täällä joka perjantai klo 15.00 aikavyöhykkeellä Europe/London teksti “Lähettäkää päivityksenne”. Kaikki jaetun kanavan jäsenet saavat saman julkaisun samaan aikaan.",
       "Kysy “mitä olet ajastanut?” tarkistaaksesi tallennetun tekstin ja seuraavan toimituksen. Aikataulut näkyvät myös agentin käynnistimissä. Jos haluat muuttaa tarkan viestin sanamuotoa, pyydä agenttia peruuttamaan se ja tallentamaan korvaavan viestin."
     ]

@@ -67,7 +67,7 @@ services:
       dockerfile: infrastructure/docker/Dockerfile.app
     image: ${NESSIE_APP_IMAGE:-nessie-app:latest}
     command: >
-      pnpm --filter @nessie/api exec prisma migrate deploy --schema prisma/schema.prisma
+      pnpm --filter @nessie/api prisma:migrate:deploy
     environment:
       DATABASE_URL: postgresql://nessie:nessie@postgres:5432/nessie?schema=public
     depends_on:

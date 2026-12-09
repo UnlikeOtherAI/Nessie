@@ -142,6 +142,19 @@
     "who": "Doar dumneavoastră vedeți proiectele din T3 Code și puteți schimba unde rulează. Ceilalți din echipă văd dacă este conectat și ce agenți îl pot folosi.",
     "agentPicks": "Un agent nu are nevoie de altceva. Vede pe ce computere rulează T3 Code și proiectele din el și alege singur proiectul pentru fiecare tichet; nu îi introduceți nici proiect, nici adresă."
   },
+  "apps": {
+    "title": "Dev în aplicațiile pentru iPhone și iPad",
+    "intro": "În aplicațiile pentru iPhone și iPad, deschideți fila <strong>More</strong> (Mai multe) și alegeți <strong>Dev</strong>. Se deschide pe meniul său (<strong>Work</strong>, <strong>Machines</strong> și <strong>Failing CI</strong>, apoi tichetele care vă așteaptă și tichetele în lucru), iar pe orice ecran puteți trage în jos pentru a-l citi din nou.",
+    "items": [
+      "<strong>Work</strong>: comutați între <strong>In progress</strong> (În lucru) și <strong>Done</strong> (Finalizate) și deschideți un tichet.",
+      "Un tichet: citiți etapa lui, sesiunile lui de programare și <strong>What happened</strong> (Ce s-a întâmplat), apoi alegeți platforma sau mașina la <strong>Where it runs</strong> (Unde rulează). Când o sesiune vă așteaptă, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code).",
+      "Jurnalul unei sesiuni: citiți ce a făcut o sesiune T3 Code. Pentru a-i răspunde, apăsați <strong>Open in T3 Code</strong> (Deschide în T3 Code).",
+      "<strong>Machines</strong>: citiți <strong>Capacity</strong> (Capacitate) pentru mașinile echipei, computerele dumneavoastră și computerele partajate cu dumneavoastră, și vedeți conexiunile T3 Code.",
+      "O mașină: la <strong>Availability</strong> (Disponibilitate) stabiliți ce este mașina, orele pentru sesiunile de programare și compilări, <strong>Sessions at once</strong> (Sesiuni simultane) și <strong>Lend to the team</strong> (Împrumută echipei), sau apăsați <strong>Pause all work</strong> (Pune pe pauză tot lucrul) ori <strong>Resume work</strong> (Reia lucrul). Fiecare alegere se salvează când o faceți. Orele folosesc fusul orar afișat sub zile."
+    ],
+    "pages": "Filele <strong>Monitor</strong> (Monitorizare) și <strong>Sessions</strong> (Sesiuni) ale unei mașini, <strong>Live load</strong> (Încărcare în direct) din <strong>Machines</strong>, <strong>Failing CI</strong> (CI cu erori) și o sesiune pe care Nessie Computer o rulează singur se deschid în aplicație ca aceleași pagini pe care le afișează browserul. Înapoi vă duce unde ați fost. Un telefon ținut orizontal afișează tot Dev ca pagini. Tichetele, mașinile și cine le poate modifica sunt aceleași ca în browser.",
+    "android": "Pe Android, aplicația afișează Dev ca aceleași pagini ca browserul."
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "headers": {
