@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Inicia sesión con tu cuenta habitual de Nessie, elige un equipo y revisa los permisos que concedes a ChatGPT. En ese equipo puedes pedirle que busque un proyecto, actualice un ticket, muestre la lista de documentos y los lea, cree o edite un borrador de documento, edite una hoja de cálculo, consulte la ficha de un cliente, lea la bandeja de entrada de clientes o prepare un borrador de boletín. También puedes preparar un mensaje de seguimiento en la bandeja de salida o buscar un canal o un número de teléfono que el equipo ya utiliza.",
-    "dev": "Si das a ChatGPT permiso de lectura en Dev, puedes buscar sesiones de programación y consultar su estado. Para iniciar o modificar una sesión, abre Nessie.",
+    "dev": "Si das a ChatGPT permiso de lectura en Dev, puedes consultar el estado de una sesión de programación o preguntar «¿Qué máquina está trabajando en cada ticket?». Para iniciar o modificar una sesión, abre Nessie.",
     "limits": "La aplicación de ChatGPT no puede enviar mensajes de prospección, comprar números de teléfono, realizar pagos ni iniciar sesiones de programación o agentes. Para conectarla por tu cuenta, añade un servidor personalizado nuevo en ChatGPT.",
     "steps": [
       "Abre <plugins>Plugins de ChatGPT</plugins>, pulsa el botón de más y luego <strong>Añadir servidor MCP personalizado</strong>.",

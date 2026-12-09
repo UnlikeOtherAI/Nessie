@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Jelentkezzen be a szokásos Nessie-fiókjával, válasszon csapatot, és ellenőrizze a ChatGPT-nek adott engedélyeket. A csapaton belül megkérheti, hogy keressen meg egy projektet, frissítsen egy hibajegyet, listázza és olvassa el a dokumentumokat, hozzon létre vagy szerkesszen dokumentumvázlatot, szerkesszen táblázatot, keressen ki egy ügyféladatlapot, olvassa el a beérkezett ügyfélüzeneteket vagy írjon hírlevéltervezetet. A kimenő üzenetek között válaszüzenetet is előkészíthet, illetve megkereshet egy csatornát vagy a csapat egyik meglévő telefonszámát.",
-    "dev": "Ha olvasási jogosultságot ad a ChatGPT-nek a Dev részhez, megkeresheti a programozási munkameneteket, és ellenőrizheti az állapotukat. Munkamenet indításához vagy módosításához nyissa meg a Nessie-t.",
+    "dev": "Ha olvasási jogosultságot ad a ChatGPT-nek a Dev részhez, lekérdezheti egy programozási munkamenet állapotát, vagy megkérdezheti: „Melyik gép melyik hibajegyen dolgozik?” Munkamenet indításához vagy módosításához nyissa meg a Nessie-t.",
     "limits": "A ChatGPT-alkalmazás nem tud megkereséseket küldeni, telefonszámot vásárolni, fizetést indítani, illetve programozási munkamenetet vagy ügynököt futtatni. A csatlakoztatásához adjon hozzá új egyéni kiszolgálót a ChatGPT-ben.",
     "steps": [
       "Nyissa meg a <plugins>ChatGPT-bővítményeket</plugins>, válassza a plusz gombot, majd az <strong>Egyéni MCP-kiszolgáló hozzáadása</strong> lehetőséget.",

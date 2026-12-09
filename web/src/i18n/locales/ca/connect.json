@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Inicieu la sessió amb el vostre compte habitual de Nessie, trieu un equip i reviseu els permisos que concediu a ChatGPT. Dins d’aquest equip podeu demanar-li que trobi un projecte, actualitzi un tiquet, mostri la llista de documents i els llegeixi, creï o editi un esborrany de document, editi un full de càlcul, consulti la fitxa d’un client, llegeixi la bústia d’entrada de clients o prepari un esborrany de butlletí. També podeu preparar un missatge de seguiment a la safata de sortida o cercar un canal o un número de telèfon que l’equip ja utilitza.",
-    "dev": "Si concediu a ChatGPT permís de lectura a Dev, hi podeu cercar sessions de programació i consultar-ne l’estat. Per iniciar o modificar una sessió, obriu Nessie.",
+    "dev": "Si concediu a ChatGPT permís de lectura a Dev, hi podeu consultar l’estat d’una sessió de programació o preguntar «Quina màquina treballa en cada tiquet?». Per iniciar o modificar una sessió, obriu Nessie.",
     "limits": "L’aplicació de ChatGPT no pot enviar missatges de prospecció, comprar números de telèfon, fer pagaments ni executar sessions de programació o agents. Per connectar-la pel vostre compte, afegiu un servidor personalitzat nou a ChatGPT.",
     "steps": [
       "Obre <plugins>Connectors de ChatGPT</plugins>, selecciona el botó més i després <strong>Afegeix un servidor MCP personalitzat</strong>.",

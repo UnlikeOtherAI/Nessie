@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Prijavite se svojim uobičajenim Nessie nalogom, izaberite tim i proverite dozvole koje dajete aplikaciji ChatGPT. U tom timu možete da zatražite da pronađe projekat, ažurira tiket, prikaže spisak dokumenata i pročita ih, napravi ili izmeni nacrt dokumenta, izmeni tabelu, pronađe podatke o klijentu, pročita dolazne poruke klijenata ili pripremi nacrt biltena. Možete i da pripremite naknadnu poruku u odlaznoj pošti ili da pronađete kanal ili postojeći telefonski broj tima.",
-    "dev": "Ako aplikaciji ChatGPT date dozvolu za čitanje u odeljku Dev, možete da pronađete sesije programiranja i proverite njihov status. Da biste pokrenuli ili izmenili sesiju, otvorite Nessie.",
+    "dev": "Ako aplikaciji ChatGPT date dozvolu za čitanje u odeljku Dev, možete da proverite status sesije programiranja ili pitate „Koji računar radi na kom tiketu?“ Da biste pokrenuli ili izmenili sesiju, otvorite Nessie.",
     "limits": "Aplikacija za ChatGPT ne može da šalje poruke potencijalnim klijentima, kupuje telefonske brojeve, obavlja plaćanja niti pokreće sesije programiranja ili agente. Da biste je sami povezali, dodajte novi prilagođeni server u ChatGPT.",
     "steps": [
       "Otvorite <plugins>ChatGPT Plugins</plugins>, izaberite dugme plus, pa <strong>Add custom MCP server</strong>.",

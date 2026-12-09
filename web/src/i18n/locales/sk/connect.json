@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Prihláste sa svojím bežným účtom Nessie, vyberte tím a skontrolujte povolenia, ktoré udeľujete aplikácii ChatGPT. Vo vybranom tíme ju môžete požiadať, aby našla projekt, aktualizovala tiket, zobrazila zoznam dokumentov a prečítala ich, vytvorila alebo upravila koncept dokumentu, upravila tabuľku, vyhľadala záznam zákazníka, prečítala prijaté správy od zákazníkov alebo pripravila koncept newslettera. Môžete tiež pripraviť nadväzujúcu správu v odchádzajúcej pošte alebo vyhľadať kanál či existujúce telefónne číslo tímu.",
-    "dev": "Ak aplikácii ChatGPT udelíte oprávnenie na čítanie v časti Dev, môžete v nej vyhľadať programovacie relácie a skontrolovať ich stav. Reláciu spustíte alebo upravíte v Nessie.",
+    "dev": "Ak aplikácii ChatGPT udelíte oprávnenie na čítanie v časti Dev, môžete v nej zistiť stav programovacej relácie alebo sa opýtať: „Ktorý počítač pracuje na ktorom tikete?“ Reláciu spustíte alebo upravíte v Nessie.",
     "limits": "Aplikácia pre ChatGPT nemôže posielať správy potenciálnym zákazníkom, kupovať telefónne čísla, vykonávať platby ani spúšťať programovacie relácie či agentov. Ak ju chcete pripojiť sami, pridajte v ChatGPT nový vlastný server.",
     "steps": [
       "Otvorte <plugins>Pluginy ChatGPT</plugins>, vyberte tlačidlo plus a potom <strong>Pridať vlastný server MCP</strong>.",

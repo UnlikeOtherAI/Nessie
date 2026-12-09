@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Logg inn med den vanlige Nessie-kontoen din, velg et team og se gjennom tillatelsene du gir ChatGPT. I det teamet kan du be den finne et prosjekt, oppdatere en sak, vise en liste over dokumenter og lese dem, opprette eller redigere et dokumentutkast, redigere et regneark, slå opp en kunde, lese innkommende kundemeldinger eller skrive et utkast til et nyhetsbrev. Du kan også klargjøre en oppfølgingsmelding i utboksen eller finne en kanal eller et telefonnummer teamet allerede bruker.",
-    "dev": "Hvis du gir ChatGPT lesetilgang til Dev, kan du finne kodeøkter og sjekke statusen deres. Åpne Nessie for å starte eller endre en økt.",
+    "dev": "Hvis du gir ChatGPT lesetilgang til Dev, kan du sjekke statusen for en kodeøkt eller spørre: «Hvilken maskin jobber med hvilken sak?» Åpne Nessie for å starte eller endre en økt.",
     "limits": "ChatGPT-appen kan ikke sende oppsøkende meldinger, kjøpe telefonnumre, foreta betalinger eller starte kodeøkter eller agenter. For å koble den til selv legger du til en ny tilpasset server i ChatGPT.",
     "steps": [
       "Åpne <plugins>ChatGPT Plugins</plugins>, velg pluss-knappen, og deretter <strong>Add custom MCP server</strong>.",
