@@ -4,6 +4,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { McpError } from '@modelcontextprotocol/sdk/types.js'
 
+import { chatgptTools } from '../src/mcp/chatgpt-catalogue.js'
 import type { McpConnection } from '../src/mcp/connection-teams.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -169,4 +170,22 @@ test('ChatGPT document updates require the current revision of an ordinary edita
     assert.equal((await update()).isError, true)
     assert.equal(writes, 1)
   })
+})
+
+test('inbox listing resolves my queue and projects the customer, provider and canonical preview', async () => {
+  const sections = nessieMcpToolSections()
+  const source = sections.flatMap(section => section.tools).find(tool => tool.name === 'nessie_clients_conversation_list')!
+  const row = {
+    id: contactId, customer: 'Dara', provider: 'email', assignedTo: 'Mila', state: 'needs_reply',
+    latestMessage: { kind: 'inbound', preview: 'Is the studio open on Friday?', occurredAt: '2026-12-09T10:00:00Z' },
+  }
+  source.run = async (_context, input) => {
+    assert.deepEqual(input, { assignee: contactId })
+    return { conversations: [{ ...row, automation: { agentId: 'private' } }], nextCursor: 'page2' }
+  }
+  const { definition } = chatgptTools(sections).find(({ definition }) => definition.name === source.name)!
+  const context = { actorContext: { actor: { actorId: contactId } }, scopes: ['clients_read'] } as McpToolContext
+  const result = await definition.run(context, { assignee: 'me' })
+  assert.deepEqual(result, { conversations: [{ ...row,
+    latestMessage: { kind: 'inbound', preview: 'Is the studio open on Friday?' } }], nextCursor: 'page2' })
 })
