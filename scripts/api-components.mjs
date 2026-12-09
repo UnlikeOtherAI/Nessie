@@ -93,6 +93,7 @@ const EXACT_TEST_OWNER = {
   'boot-queries-db': 'conversations',
   'chat-catalog-conformance': 'conversations',
   'chat-tool-loop-content': 'conversations',
+  'chat-tool-loop-rounds': 'conversations',
   'delegated-system-dm-identity-db': 'conversations',
   'device-token-recovery-routes': 'conversations',
   'devices-routes': 'conversations',
