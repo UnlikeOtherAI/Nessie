@@ -276,9 +276,10 @@ runDatabaseTest('stop and pause reach a run waiting for a busy model service at 
   const waiting = async () => {
     const run = await createRun(prisma, seed, 'running')
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE run_id = ${run.id}::uuid`
+    // The run's own job, as its admission allows: it names the run, its agent and its thread.
+    const job = JSON.stringify({ runId: run.id, agentId: seed.agentId, threadId: seed.threadId })
     await prisma.$executeRaw`INSERT INTO queue_jobs (topic, payload, status, enqueued_at)
-      VALUES ('run.execute', ${JSON.stringify({ runId: run.id, threadId: seed.threadId })}::jsonb, 'pending',
-        now() + interval '15 minutes')`
+      VALUES ('run.execute', ${job}::jsonb, 'pending', now() + interval '15 minutes')`
     return run
   }
   const due = async (runId: string) => (await prisma.$queryRaw<Array<{ due: boolean }>>`
