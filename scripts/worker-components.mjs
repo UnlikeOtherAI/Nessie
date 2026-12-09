@@ -36,6 +36,7 @@ const NON_DB_DIR_DB_OWNER = {
   'src/run/pa-tools/todo-step-progress.test.ts': 'db-workflows',
   'src/run/pa-tools/todos.test.ts': 'db-workflows',
   'src/task-sets/finalize.test.ts': 'db-workflows',
+  'src/task-sets/processor-continuation.test.ts': 'db-workflows',
   'src/task-sets/processor.test.ts': 'db-workflows',
   'src/task-sets/recovery.test.ts': 'db-workflows',
   'src/task-sets/settlement.test.ts': 'db-workflows',
@@ -70,6 +71,7 @@ const EXACT_DB_TEST_OWNER = {
   // db-orchestration
   'automatic-membership-rate-limit': 'db-orchestration',
   'automatic-membership-stranded-claim': 'db-orchestration',
+  'compaction-replay': 'db-orchestration',
   'core-instruction-recovery': 'db-orchestration',
   'generic-worker-pipeline': 'db-orchestration',
   'global-agent-identity-tools': 'db-orchestration',
