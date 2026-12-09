@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { before, describe, test } from 'node:test'
 import { hashJsonValue } from '@deep/agent'
 import { ToolCatalog, type ProviderMessage, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -16,7 +17,9 @@ import { coverProviderInputComponent as cover } from '../../src/run/execute/prov
 import type { ExecuteToolFn } from '../../src/run/tool-batch.js'
 import { outboxReceipts } from '../../src/run/work-receipts.js'
 import { address, page, salesDirector, stuckAgent, VENUES, type ReplayCounters } from './compaction-replay.fixture.js'
-import { runDatabaseTest } from './support.js'
+
+// The database cases skip, like every database suite, when DATABASE_URL is unset.
+const databaseSuite = process.env.DATABASE_URL ? describe : describe.skip
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-compaction-replay-fixture'
@@ -123,37 +126,62 @@ const assertAppendOnlyBetweenCondensations = (counters: ReplayCounters) => {
   }
 }
 
-runDatabaseTest('the 8 Dec Sales Director run saves 30 emails on a 128k window without fetching a page twice',
-  async () => {
-    const run = await replay('compaction-replay', salesDirector, 1_500_000)
+type Replay = Awaited<ReturnType<typeof replay>>
+
+// One run of each scenario is shared by the cases that read it, so each case
+// checks one property and the database work happens once per scenario.
+databaseSuite('the 8 Dec Sales Director run, replayed on a 128k window', () => {
+  let run: Replay
+  before(async () => { run = await replay('compaction-replay', salesDirector, 1_500_000) })
+
+  test('saves all 30 emails to the Outbox, each with its findings, and ticks every plan step', () => {
     assert.equal(run.result.finalText, 'All 30 first emails wait in the Outbox.')
-    assert.ok(run.condensations >= 3, `condensed ${run.condensations} times`)
-    assert.ok(run.retired > 0, 'older originals were retired along the way')
-    assert.ok(run.counters.fetchesInSaveTurn > 0, 'a page was fetched during a save turn')
-    assert.equal(run.network.size, VENUES.length)
-    assert.deepEqual([...run.network.entries()].filter(([, count]) => count > 1), [], 'no page fetched twice')
-    assert.ok(run.counters.catalogSearches <= 1, `searched for a to-do tool ${run.counters.catalogSearches} times`)
     assert.deepEqual(run.outbox.map(item => item.address).sort(), VENUES.map((_, index) => address(index)).sort())
     assert.ok(run.outbox.every(item => item.findings.length > 0), 'every email carries its findings')
     assert.equal(run.view.work?.plan.items.filter(item => item.status === 'done').length, VENUES.length)
-    assertAppendOnlyBetweenCondensations(run.counters)
-    // A save-turn read shows its handle and a short preview; the whole page is kept.
+  })
+
+  test('fetches no page twice and searches for a to-do tool at most once', () => {
+    assert.equal(run.network.size, VENUES.length)
+    assert.deepEqual([...run.network.entries()].filter(([, count]) => count > 1), [], 'no page fetched twice')
+    assert.ok(run.counters.catalogSearches <= 1, `searched for a to-do tool ${run.counters.catalogSearches} times`)
+  })
+
+  test('condenses repeatedly, retires older originals and keeps a save-turn read as a handle and preview', () => {
+    assert.ok(run.condensations >= 3, `condensed ${run.condensations} times`)
+    assert.ok(run.retired > 0, 'older originals were retired along the way')
+    assert.ok(run.counters.fetchesInSaveTurn > 0, 'a page was fetched during a save turn')
     const preview = run.counters.requests.flat().find(message => message.role === 'tool'
       && (message.content ?? '').includes('[Save turn: the first 1,000 of'))
     assert.ok(preview && preview.content!.startsWith('[Retained evidence: '))
   })
 
-runDatabaseTest('a run that saves nothing across three condensations pauses where it is', async () => {
-  const run = await replay('compaction-stall', stuckAgent)
-  assert.equal(run.result.paused, true)
-  assert.equal(run.result.pauseReason, 'no_progress')
-  assert.equal(run.view.work?.stalled, true)
-  assert.ok(run.condensations >= 4, `condensed ${run.condensations} times`)
-  const notice = run.counters.requests.flat().find(message => message.role === 'user'
-    && (message.content ?? '').includes('condensations of your working context have passed with nothing new saved'))
-  assert.ok(notice?.content?.includes('A review of the recent work says: The same five pages again.'))
-  assert.equal(run.network.size, 5, 'each page reached the network once; every repeat was the saved copy')
-  assert.ok([...run.network.values()].every(count => count === 1))
-  assert.ok(run.counters.requests.flat().some(message => (message.content ?? '').includes(
-    '[Saved copy from earlier in this run, fetched ')), 'a repeat read answered from the saved copy')
+  test('only appends between condensations, so the cached prefix holds', () => {
+    assertAppendOnlyBetweenCondensations(run.counters)
+  })
+})
+
+databaseSuite('a run that saves nothing', () => {
+  let run: Replay
+  before(async () => { run = await replay('compaction-stall', stuckAgent) })
+
+  test('pauses where it is after three condensations with nothing new saved', () => {
+    assert.equal(run.result.paused, true)
+    assert.equal(run.result.pauseReason, 'no_progress')
+    assert.equal(run.view.work?.stalled, true)
+    assert.ok(run.condensations >= 4, `condensed ${run.condensations} times`)
+  })
+
+  test('is told after two empty condensations, with the review\'s verdict', () => {
+    const notice = run.counters.requests.flat().find(message => message.role === 'user'
+      && (message.content ?? '').includes('condensations of your working context have passed with nothing new saved'))
+    assert.ok(notice?.content?.includes('A review of the recent work says: The same five pages again.'))
+  })
+
+  test('answers every repeat read from its saved copy', () => {
+    assert.equal(run.network.size, 5, 'each page reached the network once; every repeat was the saved copy')
+    assert.ok([...run.network.values()].every(count => count === 1))
+    assert.ok(run.counters.requests.flat().some(message => (message.content ?? '').includes(
+      '[Saved copy from earlier in this run, fetched ')), 'a repeat read answered from the saved copy')
+  })
 })
