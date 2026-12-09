@@ -8,6 +8,7 @@ import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-sc
 import { ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
+import { chatgptTools } from './chatgpt-catalogue.js'
 import {
   selectConnectionTeam,
   teamIdInput,
@@ -115,7 +116,7 @@ const registerTool = (
 /** Build a fresh server per request. The credential and selected team belong to the call. */
 export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
-  catalogServices?: T3CatalogToolServices,
+  catalogServices?: T3CatalogToolServices, surface?: 'chatgpt',
 ): McpServer => {
   const multiTeam = connection.requireTeamId || connection.teams.length > 1
   const server = new McpServer(
@@ -128,7 +129,10 @@ export const buildNessieMcpServer = (
     },
     {
       maxToolInputElements: 10_000,
-      instructions: [
+      instructions: surface === 'chatgpt'
+        ? 'Use the listed tools for work in a connected Nessie team. Get team IDs with nessie_team_list. '
+          + 'Choose a team when several are connected. Customer replies and newsletters are prepared as drafts.'
+        : [
         'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, '
         + 'People and CRM, Campaigns, Channels and Phone.',
@@ -149,6 +153,26 @@ export const buildNessieMcpServer = (
   const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const teamInput = connection.pathTeamId
     ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
+  const visibleTeams = async () => {
+    const teams = await connection.listTeams?.() ?? connection.teams
+    return connection.pathTeamId
+      ? teams.map(team => ({ ...team, publicId: connection.pathTeamId }))
+      : teams
+  }
+  if (surface === 'chatgpt') {
+    const teamList = teamListTool(connection.teams)
+    server.registerTool(teamList.name, {
+      title: teamList.title, description: teamList.description, inputSchema: z.object({}).strict(),
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    }, async () => toolResult(teamListTool(await visibleTeams()).run()))
+    for (const { access, definition, annotations } of chatgptTools(sections)) {
+      server.registerTool(definition.name, {
+        title: definition.title, description: definition.description, annotations,
+        inputSchema: z.object({ ...definition.inputSchema, ...teamInput }).strict(),
+      }, input => runTool(access, connection, definition, input))
+    }
+    return server
+  }
   const sectionTools = new Map<string, {
     access: ConfigurableTeamSection | null
     tool: McpToolDefinition
@@ -167,13 +191,6 @@ export const buildNessieMcpServer = (
     tool: Omit<McpToolDefinition, 'run'>, run: (input: Record<string, unknown>) => Promise<CallToolResult>,
   ) => {
     listed.push({ name: tool.name, registered: registerTool(server, tool, run) })
-  }
-
-  const visibleTeams = async () => {
-    const teams = await connection.listTeams?.() ?? connection.teams
-    return connection.pathTeamId
-      ? teams.map(team => ({ ...team, publicId: connection.pathTeamId }))
-      : teams
   }
 
   listTool({
