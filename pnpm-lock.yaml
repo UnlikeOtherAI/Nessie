@@ -179,6 +179,9 @@ importers:
       '@lezer/highlight':
         specifier: 1.2.5
         version: 1.2.5
+      '@msgpack/msgpack':
+        specifier: 3.1.2
+        version: 3.1.2
       '@nessie/client-core':
         specifier: workspace:*
         version: link:../packages/client-core
@@ -4386,6 +4389,10 @@ packages:
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
+
+  '@msgpack/msgpack@3.1.2':
+    resolution: {integrity: sha512-JEW4DEtBzfe8HvUYecLU9e6+XJnKDlUAIve8FvPzF3Kzs6Xo/KuZkZJsDH0wJXl/qEZbeeE7edxDNY3kMs39hQ==}
+    engines: {node: '>= 18'}
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     resolution: {integrity: sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw==}
@@ -14388,6 +14395,8 @@ snapshots:
       '@cfworker/json-schema': 4.1.7
     transitivePeerDependencies:
       - supports-color
+
+  '@msgpack/msgpack@3.1.2': {}
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     optional: true

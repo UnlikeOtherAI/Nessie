@@ -17,6 +17,25 @@ Structural, never a reading of content, and never a second phone glyph.
 Web search, transcript compaction, stored files and realtime call-card scopes
 use the admitted agent kind and the channel's actual visibility; none may
 assume a Personal Assistant or private DM after admission.
+### Fish Audio Live 3 browser calls
+
+The call button prefers Fish for browsers advertising `supportsFish` when the
+agent has no saved provider-specific voice. Nessie checks Ledger’s signed
+`POST /v1/fish/call-availability` before automatic selection. Once the origin,
+key and app grant are configured, Fish is primary. An explicit
+`NESSIE_VOICE_PROVIDER=fish` requires Fish. A failed mint never retries through
+another provider. Older clients keep their supported transport.
+
+Nessie authenticates the caller, binds the agent and thread, checks call limits
+and requests a credential through Ledger's signed `POST /v1/fish/live-token`.
+The browser receives one origin-bound token with a 60-second redemption window.
+It opens `wss://api.fish.audio/v1/duplex/converse` using the bearer subprotocol.
+Fish enforces the connection duration. Reconnecting needs a new call.
+The device sends 16 kHz PCM to Fish and plays its 24 kHz reply audio. Final caller
+turns enter the bound conversation through the normal message route. Nessie sends
+the agent's readable reply text to Fish for speech and records the spoken prefix
+reported by Fish. Ledger holds usage for reconciliation with provider evidence.
+
 The selected team's number detail assigns a voice agent through
 `PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
 owned-number voice flag before saving and has its own revision. The Calls

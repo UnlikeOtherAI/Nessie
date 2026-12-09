@@ -188,7 +188,12 @@ test('mintVoiceCredential forwards locked gemini-4-live setup constraints when s
 })
 
 test('resolveCallProvider and voice resolvers prioritize gpt-live-1.1 first and gemini-4-live second', () => {
-  assert.equal(resolveCallProvider({}), 'openai')
+  assert.equal(resolveCallProvider({ env: {} }), 'openai')
+  assert.equal(resolveCallProvider({ env: {}, supportsFish: true }), 'fish')
+  const env = { NESSIE_VOICE_PROVIDER: 'fish' }
+  assert.equal(resolveCallProvider({ env, supportsFish: true }), 'fish')
+  assert.equal(resolveCallProvider({ env }), 'openai')
+  assert.equal(resolveCallProvider({ env, supportsFish: true, agentVoiceName: 'Charon' }), 'gemini')
   assert.equal(resolveCallProvider({ agentVoiceName: 'marin' }), 'openai')
   assert.equal(resolveCallProvider({ agentVoiceName: 'Charon' }), 'gemini')
   assert.equal(resolveCallProvider({ requestedProvider: 'gemini', agentVoiceName: 'marin' }), 'gemini')

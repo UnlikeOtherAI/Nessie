@@ -1,4 +1,4 @@
-import type { VoiceSessionCredential, VoiceTranscriptFragment } from '@nessie/schemas'
+import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import {
   buildSeedPayload,
@@ -15,6 +15,7 @@ import type { VoiceCallState } from './voice-call-state'
 import type { VoiceStreamSocket } from './voice-stream-socket'
 import type { TranscriptCollector } from './voice-transcript-collector'
 import { enqueueUsageReport, drainUsageOutbox } from './voice-usage-outbox'
+import { createTranscriptBatchWriter } from './voice-transcript-stream'
 import { normaliseUsage } from './voice-usage-normalization'
 import type { TeamContentContext } from '../../lib/team-content-context'
 
@@ -61,36 +62,13 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
   let resumableAfterToolResponses = true
   let pendingCatalogReload = false
   let usageSequence = 0
-  let syncedLineCount = 0
 
   const sendFrame = (payload: Record<string, unknown>): void => {
     if (!hooks.isCurrentContext()) return
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
   }
 
-  const flushBatch = async (final = false, explicitDurationMs?: number): Promise<boolean> => {
-    const collector = hooks.collector()
-    const lines = collector.lines()
-    if (lines.length <= syncedLineCount && !final) return true
-    const delta = lines.slice(syncedLineCount)
-    syncedLineCount = lines.length
-    hooks.stashTranscript()
-    const stream = hooks.streamSocket()
-    if (!stream) return false
-    const fragments: VoiceTranscriptFragment[] = delta.map((line) => ({
-      speaker: line.speaker,
-      text: line.text,
-      startMs: line.atMs,
-      endMs: line.atMs,
-    }))
-    const startedAt = hooks.getState().startedAt
-    const durationMs = explicitDurationMs ?? (startedAt ? Math.max(0, Date.now() - startedAt) : undefined)
-    return stream.sendTranscriptBatch({
-      lines: fragments,
-      ...(final ? { final: true } : {}),
-      ...(final && durationMs !== undefined ? { durationMs } : {}),
-    })
-  }
+  const flushBatch = createTranscriptBatchWriter(hooks)
 
   const recordUsage = (metadata: Record<string, unknown>): void => {
     const cred = hooks.getCredential()

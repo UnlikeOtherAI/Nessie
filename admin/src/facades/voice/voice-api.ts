@@ -96,7 +96,7 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
 
   startSession: (
     installationId: string,
-    target?: { agentId?: string; threadId?: string; provider?: VoiceProvider; sdp?: string },
+    target?: { agentId?: string; threadId?: string; provider?: VoiceProvider; supportsFish?: boolean; sdp?: string },
   ): Promise<VoiceSessionCredential> =>
     apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId, ...target }),
 

@@ -1,6 +1,8 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import type { VoiceSessionCredential } from '@nessie/schemas'
 
+import { createTranscriptBatchWriter } from './voice-transcript-stream'
+import { openFishCall } from './fish-live-transport'
 import { buildAudioPayload } from './gemini-live-protocol'
 import { createGeminiCallTransport, type GeminiCallTransport } from './gemini-live-transport'
 import {
@@ -41,6 +43,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   let micStream: MediaStream | null = null
   let openAiTransport: OpenAiCallTransport | null = null
   let geminiTransport: GeminiCallTransport | null = null
+  let fishTransport: ReturnType<typeof openFishCall> | null = null
+  let flushFish: ReturnType<typeof createTranscriptBatchWriter> | null = null
   let capture: VoiceCapture | null = null
   let playback: VoicePlayback | null = null
   let credential: VoiceSessionCredential | null = null
@@ -48,6 +52,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   let rotateTimer: ReturnType<typeof setTimeout> | null = null
   let latestCatalogSequence = 0
   let rotationInFlight = false
+  let attempt = 0
   let disposed = false
   let collector: TranscriptCollector = collectTranscript()
   let handoff: AssistantHandoff | null = null
@@ -60,7 +65,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   const isOpenAi = (): boolean => credential?.transport === 'openai-webrtc'
 
   const speakThroughModel = (text: string): void => {
-    if (isOpenAi()) openAiTransport?.speak(text)
+    if (fishTransport) fishTransport.speak(text)
+    else if (isOpenAi()) openAiTransport?.speak(text)
     else geminiTransport?.speak(text)
   }
 
@@ -76,6 +82,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   }
 
   const failCall = (rawMessage: string): void => {
+    stashCurrentTranscript()
+    if (credential) void deps.api.endSession(credential.voiceSessionId).catch(() => undefined)
     releaseTranscript?.()
     releaseTranscript = undefined
     publish({ phase: 'failed', error: redactVoiceUrlSecrets(rawMessage) })
@@ -145,6 +153,9 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       clearTimeout(rotateTimer)
       rotateTimer = null
     }
+    fishTransport?.close()
+    fishTransport = null
+    flushFish = null
     handoff?.stop()
     handoff = null
     openAiTransport?.close()
@@ -177,14 +188,17 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
     start: async (target) => {
       if (disposed || !isCurrentTeamContent(context)) return
       if (state.phase !== 'idle' && state.phase !== 'failed') return
+      const generation = ++attempt
+      const current = () => !disposed && attempt === generation && isCurrentTeamContent(context)
       publish({ ...IDLE_STATE, phase: 'connecting' })
       collector = collectTranscript()
       let preparedOffer: PreparedOpenAiWebrtcOffer | null = null
 
       try {
         assertUsageOutboxReadable(context)
-        micStream = await acquireVoiceMicrophone()
-        if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
+        const microphoneStream = await acquireVoiceMicrophone()
+        if (!current()) { microphoneStream.getTracks().forEach(track => track.stop()); return }
+        micStream = microphoneStream
 
         const candidateTransport = createOpenAiCallTransport({
           api: deps.api,
@@ -199,24 +213,22 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           isDisposed: () => disposed || !isCurrentTeamContent(context),
         })
         if (typeof RTCPeerConnection !== 'undefined') {
-          preparedOffer = await candidateTransport.prepareOffer(micStream)
+          preparedOffer = await candidateTransport.prepareOffer(micStream).catch(() => null)
         }
 
         const installationId = await deps.api.ensureInstallation()
-        if (disposed || !isCurrentTeamContent(context)) {
-          preparedOffer?.cancel({ keepStream: true })
-          await teardown()
-          return
-        }
-        credential = await deps.api.startSession(installationId, {
+        if (!current()) { preparedOffer?.cancel({ keepStream: true }); return }
+        const started = await deps.api.startSession(installationId, {
           ...target,
+          supportsFish: true,
           ...(preparedOffer ? { sdp: preparedOffer.offerSdp } : {}),
         })
-        if (disposed || !isCurrentTeamContent(context)) {
+        if (!current()) {
           preparedOffer?.cancel({ keepStream: true })
-          await teardown()
+          await deps.api.endSession(started.voiceSessionId).catch(() => undefined)
           return
         }
+        credential = started
 
         releaseTranscript = holdLiveTranscript(context, credential.voiceSessionId)
         latestCatalogSequence = credential.catalogSequence
@@ -237,6 +249,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
             },
           })
           await streamSocket.connect().catch(() => undefined)
+          if (!current()) { preparedOffer?.cancel({ keepStream: true }); return }
         }
 
         handoff = createAssistantHandoff({
@@ -250,7 +263,28 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           voiceSessionId: credential.voiceSessionId,
         })
 
-        if (credential.transport === 'openai-webrtc') {
+        if (credential.transport === 'fish-websocket') {
+          preparedOffer?.cancel({ keepStream: true })
+          playback = createVoicePlayback()
+          const session = credential
+          flushFish = createTranscriptBatchWriter({
+            collector: () => collector, streamSocket: () => streamSocket, getState: () => state,
+            stashTranscript: stashCurrentTranscript,
+          })
+          const transport = openFishCall(session.accessToken, {
+            playback, transcript: collector, publish, onFail: failCall,
+            onTranscript: () => { void flushFish?.().catch(() => undefined) },
+            onTurn: async (text, id) => {
+              const result = await handoff?.dispatch(text, `${session.voiceSessionId}:${id}`)
+              if (result?.status === 'failed') throw new Error('Could not deliver the call turn.')
+            },
+          })
+          fishTransport = transport
+          credential = { ...session, accessToken: '' }
+          const microphone = await startVoiceCapture({ onFrame: transport.audio }, micStream)
+          if (fishTransport !== transport) { await microphone.stop(); return }
+          capture = microphone
+        } else if (credential.transport === 'openai-webrtc') {
           openAiTransport = candidateTransport
           const offer = preparedOffer ?? await openAiTransport.prepareOffer(micStream)
           await openAiTransport.attachPrepared(offer, micStream, credential.sdpAnswer)
@@ -291,9 +325,11 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           }, micStream)
           await geminiTransport.open(credential.accessToken, credential.websocketUrl)
         }
-        scheduleRotation()
+        if (credential.transport !== 'fish-websocket') scheduleRotation()
       } catch (error) {
         preparedOffer?.cancel({ keepStream: true })
+        if (!current()) return
+        if (credential) void deps.api.endSession(credential.voiceSessionId).catch(() => undefined)
         releaseTranscript?.()
         releaseTranscript = undefined
         await teardown()
@@ -304,10 +340,16 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
     end: async () => {
       if (state.phase === 'idle' || state.phase === 'ending') return
+      attempt += 1
       const active = credential
       const startedAt = state.startedAt
       const activeStream = streamSocket
       const activeGemini = geminiTransport
+      if (fishTransport) {
+        fishTransport.close()
+        micStream?.getTracks().forEach(track => track.stop())
+        playback?.flush()
+      }
       publish({ phase: 'ending' })
 
       collector.finalise(Date.now())
@@ -320,6 +362,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           if (active.transport === 'openai-webrtc' && openAiTransport) {
             await openAiTransport.gracefulClose()
             streamCompleted = await openAiTransport.flushFinal(durationMs)
+          } else if (flushFish) {
+            streamCompleted = await flushFish(true, durationMs)
           } else if (activeGemini) {
             streamCompleted = await activeGemini.flushFinal(durationMs)
           }

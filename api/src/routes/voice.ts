@@ -18,6 +18,7 @@ import {
 } from '@nessie/schemas'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { fishCallingConfigured } from '../services/voice/ledger-fish-live.js'
 import { relayVoiceUsage } from '../services/voice/ledger-gemini-live.js'
 import {
   isOpenAiVoiceModel,
@@ -223,10 +224,15 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         deps.personDisplays)([actorContext.actor.actorId]),
       ])
       const fullSeedTurns = formatParticipantSeedTurns(people.get(actorContext.actor.actorId), seedTurns)
-      const provider = resolveCallProvider({
+      let provider = resolveCallProvider({
         requestedProvider: body.provider,
+        supportsFish: body.supportsFish,
         agentVoiceName: target.agent.voiceName,
       })
+      if (provider === 'fish' && !body.provider && !process.env['NESSIE_VOICE_PROVIDER']?.trim()
+          && !await fishCallingConfigured({ actorContext, ledgerIdentity }, request.headers.origin)) {
+        provider = 'openai'
+      }
       const openAi = provider === 'openai'
       const systemInstruction = openAi
         ? buildGptLiveInstructions({
@@ -260,6 +266,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         ledgerIdentity,
         threadId: target.thread.id,
         provider,
+        origin: request.headers.origin,
         sdp: body.sdp,
         ...(openAi
           ? {
@@ -281,7 +288,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       })
 
       const catalog = await voiceSessionCatalog(prisma, started.session.id, started.session.model)
-      return reply.code(201).send(
+      return reply.header('Cache-Control', 'no-store').code(201).send(
         createApiResponse(
           VoiceSessionCredentialSchema.parse({
             voiceSessionId: started.session.id,
@@ -297,7 +304,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
             newSessionExpiresAt: started.newSessionExpiresAt,
             voiceName: openAi
               ? resolveOpenAiVoiceName(target.agent.voiceName)
-              : geminiVoiceName,
+              : started.provider === 'fish' ? 'Fish default' : geminiVoiceName,
             systemInstruction,
             seedTurns: fullSeedTurns,
             functionDeclarations: catalog.functionDeclarations,
@@ -415,6 +422,9 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
       })
+      if (session.model === 'live-3') {
+        return sendApiError(reply, 409, 'VOICE_USAGE_UNSUPPORTED', 'Fish calls do not report model tokens.')
+      }
       const reportLedgerSessionId = resolveVoiceUsageGeneration(session, body.ledgerSessionId)
 
       const relayed = await relayVoiceUsage({

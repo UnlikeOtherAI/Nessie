@@ -65,9 +65,10 @@ const OPENAI_VOICE_SET = new Set<string>(GPT_LIVE_VOICES.map((voice) => voice.na
  *
  * Explicit caller preference wins, then the agent's saved voice family (a Gemini
  * voice routes to `gemini-4-live`, an OpenAI voice routes to `gpt-live-1.1`),
- * and finally deployment default (`openai`).
+ * and finally the deployment default. Only Fish-capable clients select Fish.
  */
 export const resolveCallProvider = (input: {
+  supportsFish?: boolean | undefined
   requestedProvider?: VoiceProvider | undefined
   agentVoiceName?: string | null
   env?: NodeJS.ProcessEnv
@@ -76,7 +77,8 @@ export const resolveCallProvider = (input: {
   if (input.agentVoiceName && GEMINI_VOICE_SET.has(input.agentVoiceName)) return 'gemini'
   if (input.agentVoiceName && OPENAI_VOICE_SET.has(input.agentVoiceName)) return 'openai'
   const envDefault = (input.env ?? process.env)['NESSIE_VOICE_PROVIDER']?.trim().toLowerCase()
-  return envDefault === 'gemini' ? 'gemini' : 'openai'
+  if (envDefault === 'gemini' || envDefault === 'openai') return envDefault
+  return input.supportsFish && (!envDefault || envDefault === 'fish') ? 'fish' : 'openai'
 }
 
 /** Resolves an agent's voice selection onto a Gemini Live voice. */

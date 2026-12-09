@@ -244,14 +244,14 @@
   },
   "voiceCalls": {
     "title": "Hlasové hovory s agentem",
-    "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
+    "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a Fish Audio, OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
     "steps": [
       "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce.",
       "V nastavení agenta pod položkou Hlas a styl si vyberte hlas OpenAI (gpt-live-1.1) nebo Google (gemini-4-live), pokud chcete změnit poskytovatele.",
       "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
     ],
     "notes": [
-      "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
+      "Hrubý zvuk z mikrofonu a reproduktoru jde přímo k Fish Audio, OpenAI nebo Googlu a Nessie jej nikdy neukládá ani nepřenáší jako zvuk.",
       "Části přepisu se zapisují do konverzace v číslovaných dávkách a řídí se oprávněními ke stažení a dobou uchování dané konverzace.",
       "Pokud spojení spadne před potvrzením poslední dávky, Nessie uloží přijatý text a označí záznam hovoru i stažený přepis jako částečný."
     ]

@@ -27,7 +27,7 @@ export const VoiceCapabilitySchema = z.object({
 })
 export type VoiceCapability = z.infer<typeof VoiceCapabilitySchema>
 
-export const VOICE_PROVIDERS = ['openai', 'gemini'] as const
+export const VOICE_PROVIDERS = ['fish', 'openai', 'gemini'] as const
 export const VoiceProviderSchema = z.enum(VOICE_PROVIDERS)
 export type VoiceProvider = z.infer<typeof VoiceProviderSchema>
 
@@ -184,6 +184,7 @@ export const StartVoiceSessionRequestSchema = z
     agentId: z.string().uuid().optional(),
     threadId: z.string().uuid().optional(),
     provider: VoiceProviderSchema.optional(),
+    supportsFish: z.boolean().optional(),
     sdp: z.string().min(1).max(65_536).optional(),
   })
   .strict()
@@ -236,7 +237,7 @@ export type VoiceSessionLimits = z.infer<typeof VoiceSessionLimitsSchema>
  * redeemed for a WebRTC SDP answer while Ledger's sideband meters provider usage;
  * `gemini-websocket` preserves the legacy Gemini BidiGenerateContent path.
  */
-export const VoiceSessionTransportSchema = z.enum(['openai-webrtc', 'gemini-websocket'])
+export const VoiceSessionTransportSchema = z.enum(['openai-webrtc', 'gemini-websocket', 'fish-websocket'])
 export type VoiceSessionTransport = z.infer<typeof VoiceSessionTransportSchema>
 
 /**
