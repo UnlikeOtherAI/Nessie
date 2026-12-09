@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
   AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
@@ -262,11 +263,15 @@ export const buildGptLiveInstructions = (input: {
  */
 export const loadVoiceSeedTurns = async (
   prisma: PrismaClient,
-  input: { organizationId: string; threadId: string; viewerUserId: string; sourceActor?: AuthorizedActionContext },
+  input: {
+    organizationId: string; threadId: string; viewerUserId: string
+    viewer?: { actor: AuthorizedActionContext; personDisplays: LivePersonDisplayResolver }
+  },
 ): Promise<VoiceSeedTurn[]> => {
+  const actor = input.viewer?.actor
   const page = await listThreadMessages(prisma, input.threadId, {
-    sourceActor: input.sourceActor, teamId: input.sourceActor?.tenant.teamId,
-    uoaIdentity: input.sourceActor?.actionContext.uoaIdentity,
+    sourceActor: actor, teamId: actor?.tenant.teamId,
+    uoaIdentity: actor?.actionContext.uoaIdentity, personDisplays: input.viewer?.personDisplays,
     limit: SEED_MESSAGE_LIMIT,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,

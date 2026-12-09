@@ -6,6 +6,10 @@ rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
 
+When a signed-in call starts or reconnects, Nessie reads recent messages with
+the caller's selected-team permissions and the same author directory used by
+the conversation. The voice provider receives the roles and text of the turns.
+
 The channel header's call button is **one control** whose behaviour follows the
 conversation target: in an agent conversation or agent DM it starts a live
 voice call with that agent; a shared room's General thread keeps its

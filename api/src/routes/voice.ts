@@ -215,7 +215,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
           deps, createKnowledgeAccess(deps), actorContext, target.agent.id,
         )),
         loadVoiceSeedTurns(prisma, {
-          sourceActor: actorContext,
+          viewer: { actor: actorContext, personDisplays: deps.personDisplays },
           organizationId: actorContext.tenant.organizationId,
           threadId: target.thread.id,
           viewerUserId: actorContext.actor.actorId,
