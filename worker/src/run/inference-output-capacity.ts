@@ -104,7 +104,8 @@ export const INPUT_LIMIT_DEADLINE_MS = 2_000
 /**
  * Ledger's published input limit for a run's exact hosted model, or undefined
  * when the route is not Ledger's or nothing usable is published. Advisory: a
- * failed or slow read answers undefined, never an error.
+ * failed or slow read answers undefined, never an error, and the deadline
+ * aborts a catalogue request still in flight.
  */
 export const resolveRunInputTokenLimit = async (prisma: PrismaClient, input: {
   modelConfig: ModelConfig
@@ -113,7 +114,7 @@ export const resolveRunInputTokenLimit = async (prisma: PrismaClient, input: {
   requestedModel: string
   requestHeadersForProvider?: ProviderRequestHeadersResolver
 }, deadlineMs = INPUT_LIMIT_DEADLINE_MS): Promise<number | undefined> => {
-  const read = async (): Promise<number | undefined> => {
+  const read = async (signal: AbortSignal): Promise<number | undefined> => {
     const config = await resolveStageProviderConfig(prisma, { ...input, routeSource: 'direct' })
     if (!config.baseUrl || !isLedgerEndpoint(config.baseUrl)) return undefined
     const requestHeaders = await input.requestHeadersForProvider?.(config)
@@ -121,12 +122,20 @@ export const resolveRunInputTokenLimit = async (prisma: PrismaClient, input: {
       config: { apiKey: config.apiKey, baseUrl: config.baseUrl },
       ledgerPublicUrl: new URL(config.baseUrl).origin, model: config.model, provider: config.providerKey,
       ...(requestHeaders ? { requestHeaders } : {}),
+      signal,
     })
   }
+  // The race also bounds the provider lookup and signing, which take no signal.
+  const abandoned = new AbortController()
   let timer: NodeJS.Timeout | undefined
-  const deadline = new Promise<undefined>((resolve) => { timer = setTimeout(resolve, deadlineMs, undefined) })
+  const deadline = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      abandoned.abort()
+      resolve(undefined)
+    }, deadlineMs)
+  })
   try {
-    return await Promise.race([read(), deadline])
+    return await Promise.race([read(abandoned.signal), deadline])
   } catch {
     return undefined
   } finally {
