@@ -164,7 +164,13 @@ export const buildNessieMcpServer = (
     server.registerTool(teamList.name, {
       title: teamList.title, description: teamList.description, inputSchema: z.object({}).strict(),
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-    }, async () => toolResult(teamListTool(await visibleTeams()).run()))
+    }, async () => {
+      try { return toolResult(teamListTool(await visibleTeams()).run()) }
+      catch (error) {
+        console.error('[mcp] connected teams could not be read', error)
+        return toolResult({ code: 'TEAM_UNAVAILABLE', error: 'Team access could not be verified. Retry the call.' }, true)
+      }
+    })
     for (const { access, definition, annotations } of chatgptTools(sections)) {
       server.registerTool(definition.name, {
         title: definition.title, description: definition.description, annotations,

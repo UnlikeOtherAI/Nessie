@@ -1,7 +1,12 @@
+import { isAgentCoreDocumentPage } from '@nessie/knowledge'
+import { newsletterDesignerView } from '@nessie/schemas'
+import { readNewsletterCampaign } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { McpToolDefinition } from './tool-context.js'
 import type { nessieMcpToolSections } from './tool-sections.js'
+import { openMcpDocument } from './tools/document-access.js'
+import { withNewsletter } from './tools/clients-newsletter-runtime.js'
 
 // The public contract pins both directions. New fields in a service or another client's
 // tool must not silently become arguments or appear in ChatGPT results.
@@ -35,21 +40,25 @@ const named = fields('id name')
 const meta = fields('nextCursor hasMore total')
 const reference = fields('provider teamId recordId objectId')
 const task = fields('id projectId boardId columnId title detail status priority dueDate position parentTaskId assigneeUserId')
-const board = fields('id name title projectId', { columns: fields('id name title position status') })
+const board = fields('id name projectId', { columns: fields('id name position category') })
 const file = fields('id kind filename mime sizeBytes inline')
 const comment = fields('id taskId body createdAt updatedAt', { author: fields('userId displayName') })
 const page = fields('id title summary spaceId parentPageId childPageIds kind status revision')
 const draft = fields('id name subject previewText contentRevision status')
+const leaf = fields('type text')
+const card = { ...leaf, blocks: leaf }
+const columns = { ...card, left: card, right: card, middle: card, middleRight: card }
+const draftBlocks = { ...columns, blocks: columns }
 const list = fields('id name count consentRequired')
 const crmRecord = fields('id displayName version objectId')
-const contact = fields('id label email phone lifecycle kind status', {
-  record: fields('label displayName', { key: reference }), recordLink: fields('label', { key: reference }),
+const customer = fields('label displayName', { key: reference })
+const contact = fields('id label lifecycle kind status', {
+  key: reference, record: customer, recordLink: fields('status', { key: reference, record: customer }),
 })
 const policy = fields('languages preferredLanguage handling revision')
 const followup = fields('clientLabel', { task })
-const item = fields('id status channel revision preparedAt', {
-  recipient: fields('name'), message: fields('body subject'),
-})
+const itemSummary = fields('id status channel revision preparedAt', { recipient: fields('name'), message: fields('subject') })
+const item = { ...itemSummary, message: fields('body subject') }
 const channel = fields('id label provider status repliesEnabled lastSyncedAt')
 
 const catalogue = {
@@ -65,7 +74,7 @@ const catalogue = {
     externalEdit, 'taskId columnId position', { task }),
   nessie_task_comment_list: tool('Read a page of ticket comments.', read, 'taskId cursor limit', fields('nextCursor', { comments: comment })),
   nessie_task_comment_add: tool('Add a ticket comment. Writable mirrored tickets can also post it to the connected board.',
-    externalAdd, 'taskId body', fields('propagated', { comment })),
+    externalEdit, 'taskId body', fields('propagated', { comment })),
   nessie_task_attachment_list: tool('List the files on a ticket.', read, 'taskId', { attachments: file }),
   nessie_task_attachment_get: tool('Read a ticket file. Stored images and text up to 4 MiB include their contents.',
     read, 'taskId attachmentId', fields('contentBase64', { attachment: file })),
@@ -83,7 +92,7 @@ const catalogue = {
   nessie_sheet_read_range: tool('Read displayed cell values from one A1 range, up to 10,000 cells.', read,
     'pageId sheet range', fields('range rows sheet')),
   nessie_sheet_write_range: tool('Write up to 50 rows of 20 literal values starting at one cell. Null clears a cell.',
-    edit, 'pageId sheet range rows requestId', fields('range sheet headSeq cellsWritten written changed')),
+    edit, 'pageId sheet range rows requestId', fields('range sheet written')),
   nessie_clients_conversation_list: tool('Find conversations in the customer inbox.', externalRead,
     'cursor search state contactId endpointId', fields('nextCursor', {
       conversations: fields('id topic state customer contactId assignedTo latestMessageAt unreadCount'),
@@ -96,7 +105,8 @@ const catalogue = {
   nessie_clients_note_add: tool('Add a team-only note to a customer conversation.', add, 'conversationId body', fields('id')),
   nessie_clients_conversation_update: tool('Change the topic or state of a customer conversation.', edit,
     'conversationId expectedRevision topic state', fields('revision')),
-  nessie_clients_outbox_list: tool('List draft messages awaiting review in the Outbox.', read, 'cursor', fields('nextCursor truncated', { items: item })),
+  nessie_clients_outbox_list: tool('List draft messages awaiting review in the Outbox.', read, 'cursor',
+    fields('nextCursor truncated', { items: itemSummary })),
   nessie_clients_outbox_item_get: tool('Read an Outbox message for review.', read, 'itemId', item),
   nessie_clients_outbox_followup_prepare: tool('Prepare one reply draft to an existing inbound message for review in Nessie.',
     add, 'conversationId streamId inReplyToMessageId expectedRevision expectedSendFenceRevision message idempotencyKey', fields('id')),
@@ -105,7 +115,7 @@ const catalogue = {
   nessie_clients_contact_list: tool('Find customers by name or list membership.', externalRead,
     'cursor listId q sort', { rows: contact, contacts: contact, meta }),
   nessie_clients_contact_get: tool('Read one customer’s contact details.', externalRead, 'contactId',
-    fields('status survivorId', { contact })),
+    fields('status survivorId', { contact: { ...contact, ...fields('email phone') } })),
   nessie_clients_contactlists_list: tool('List customer contact lists.', externalRead, '', { lists: list }),
   nessie_clients_contactlist_get: tool('Read one contact list and its member count.', externalRead, 'listId', list),
   nessie_clients_contactlist_create: tool('Create an empty contact list.', add, 'name', list),
@@ -132,7 +142,7 @@ const catalogue = {
     'task requestId', followup),
   nessie_newsletter_campaign_list: tool('List the 50 newest newsletter drafts.', read, '', { campaigns: draft }),
   nessie_newsletter_campaign_get: tool('Read a newsletter draft’s text, subject and content revision.', read,
-    'campaignId', { ...draft, content: { content: fields('type text html') } }),
+    'campaignId', { ...draft, designer: { blocks: draftBlocks } }),
   nessie_newsletter_campaign_create: tool('Create a blank newsletter draft.', add, 'name', draft),
   nessie_newsletter_content_set: tool('Replace a newsletter draft’s body with text blocks at the version you read.',
     edit, 'campaignId baseRevision blocks', fields('contentRevision')),
@@ -143,7 +153,7 @@ const catalogue = {
   nessie_clients_sms_team_numbers: tool('List phone numbers already assigned to this team.', externalRead, '',
     { numbers: fields('id number name country smsCapable voiceCapable') }),
   nessie_clients_phone_call_list: tool('List recent calls, statuses and durations visible to you.', read, '', {
-    calls: fields('id direction status createdAt answeredAt endedAt durationSeconds canReadHistory'),
+    calls: fields('id direction status createdAt answeredAt endedAt durationSeconds historyAvailable'),
   }),
   nessie_clients_phone_call_history_get: tool('Read one call’s status and available assistant transcript.', read, 'callId',
     fields('id status startedAt endedAt truncated transcriptKind', { entries: fields('role text receivedAt') })),
@@ -171,6 +181,24 @@ const tighterSchemas: Partial<Record<keyof typeof catalogue, z.ZodRawShape>> = {
 
 const publicScopes = new Set(['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read', 'clients_write'])
 
+// The general campaign readers also load send reports and authorizations. A draft
+// directory needs only names and versions. Reuse the campaign reader for its document.
+const newsletterDraftReads: Partial<Record<keyof typeof catalogue, McpToolDefinition['run']>> = {
+  nessie_newsletter_campaign_list: context => withNewsletter(context, 'clients_read', async scope => ({
+    campaigns: await context.prisma.newsletterCampaign.findMany({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId, status: 'draft' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50,
+      select: { id: true, name: true, subject: true, previewText: true, contentRevision: true, status: true },
+    }),
+  })),
+  nessie_newsletter_campaign_get: (context, input) => withNewsletter(context, 'clients_read', async scope => {
+    const campaign = await readNewsletterCampaign(context.prisma, scope, String(input.campaignId))
+    if (campaign.status !== 'draft') return { error: 'Draft not found.' }
+    const { content, subject, previewText } = campaign
+    return { ...campaign, designer: newsletterDesignerView({ document: content, subject, previewText }) }
+  }),
+}
+
 export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>) => {
   const sources = new Map(sections.flatMap(section => section.tools.map(source =>
     [source.name, { source, access: section.access }] as const)))
@@ -188,16 +216,19 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
       name, title: source.title, description, effect: source.effect, inputSchema,
       async run(context, args) {
         const restricted = { ...context, scopes: context.scopes.filter(scope => publicScopes.has(scope)) }
-        const payload = await source.run(restricted, args)
+        if (name === 'nessie_doc_update') {
+          const admitted = await openMcpDocument(restricted, String(args.pageId), 'write')
+          if ('error' in admitted || admitted.page.kind !== 'document' || admitted.page.status !== 'draft'
+            || await isAgentCoreDocumentPage(context.prisma, admitted.page.id)) {
+            return { error: 'Choose an editable document draft.' }
+          }
+        }
+        const payload = await (newsletterDraftReads[name] ?? source.run)(restricted, args)
         if (!object(payload)) throw new Error(`Unexpected result from ${name}`)
         if (payload.error !== undefined) {
           return { code: typeof payload.code === 'string' ? payload.code : 'REQUEST_REFUSED',
             error: 'The request could not be completed. Check access, the record and the current revision.' }
         }
-        if (name === 'nessie_newsletter_campaign_list' && Array.isArray(payload.campaigns)) {
-          return project({ campaigns: payload.campaigns.filter(row => object(row) && row.status === 'draft').slice(0, 50) }, result)
-        }
-        if (name === 'nessie_newsletter_campaign_get' && payload.status !== 'draft') return { error: 'Draft not found.' }
         if (name === 'nessie_doc_get' && payload.agentInstructions) return { error: 'Document unavailable.' }
         return project(payload, result)
       },
