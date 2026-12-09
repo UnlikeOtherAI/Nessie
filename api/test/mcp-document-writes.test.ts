@@ -91,6 +91,7 @@ const contextFor = (
   },
   prisma,
   scopes: ['documents_read', 'documents_write'],
+  spreadsheet: null,
   ...overrides,
 })
 
@@ -309,13 +310,15 @@ runDatabaseTest('a default draft uses existing My Docs without a session project
       data: { visibility: 'private', userId: s.userId, metadata: { personal: true } },
     })
     const base = contextFor(prisma, s)
-    const context = {
+    const context: McpToolContext = {
       ...base,
-      actorContext: { ...base.actorContext, tenant: { ...base.actorContext.tenant, projectId: null, teamId: team.id } },
+      actorContext: AuthorizedActionContextSchema.parse({
+        ...base.actorContext, tenant: { organizationId: s.organizationId, teamId: team.id },
+      }),
       checkPolicy: async (_prisma: unknown, _actor: unknown, resource: string) => ({
         allowed: resource === 'knowledge_page', reasonCode: 'TEST',
       }),
-    } as McpToolContext
+    }
     const result = await tool('nessie_doc_create').run(context, { title: 'My draft' }) as {
       page?: { title: string; spaceId: string }
     }

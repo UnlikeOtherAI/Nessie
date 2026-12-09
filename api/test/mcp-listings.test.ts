@@ -23,7 +23,7 @@ const listing = (path: string) => read(`../../infrastructure/mcp-listings/${path
 const validator = (schemaFile: string, draft: '07' | '2020') => {
   const ajv = draft === '2020' ? new Ajv2020.default({ strict: false }) : new Ajv.default({ strict: false })
   addFormats.default(ajv)
-  return ajv.compile(read(`./fixtures/${schemaFile}`))
+  return ajv.compile<Record<string, unknown>>(read(`./fixtures/${schemaFile}`))
 }
 
 test('the MCP Registry entry is valid and says what the server reports', () => {

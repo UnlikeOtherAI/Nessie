@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { loadConfig } from '@nessie/config'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
@@ -17,7 +18,7 @@ dbTest('ChatGPT OAuth confines code exchange, refresh and standing-team calls to
   const auth = await buildApp(prisma, { actor: actorIn(member, 0) })
   t.after(() => auth.close())
   const api = Fastify()
-  const config = { api: { publicUrl: ISSUER, mcpAliasOrigins: [] }, mode: 'selfHosted' } as RouteDeps['config']
+  const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'selfHosted', NESSIE_API_PUBLIC_URL: ISSUER } })
   registerGlobalAuthHook(api, {
     config, prisma, rateLimiter: {} as never,
     authenticateRequest: async (_request, reply) => { reply?.code(401).send(); return null },

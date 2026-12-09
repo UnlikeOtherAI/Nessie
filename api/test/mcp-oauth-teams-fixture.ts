@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { registerMcpAgentAuthRoutes } from '../src/routes/mcp-agent-auth.js'
 import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
@@ -34,7 +34,7 @@ export const seed = async (prisma: PrismaClient, teamCount: number): Promise<See
   return { organizationId: org.id, teams, userId: user.id }
 }
 
-export const actorIn = (s: Seed, index: number, userId = s.userId): AuthorizedActionContext => ({
+export const actorIn = (s: Seed, index: number, userId = s.userId) => AuthorizedActionContextSchema.parse({
   actionContext: { requestId: 'multi-team-test' },
   actor: { actorId: userId, actorType: 'user', roles: ['member'] },
   tenant: { organizationId: s.organizationId, ...s.teams[index]! },
@@ -56,7 +56,7 @@ export const buildApp = async (prisma: PrismaClient, session: { actor: Authorize
     config: { api: { mcpAliasOrigins: ['https://alias.example.test'], publicUrl: ISSUER }, mode: 'selfHosted' },
     prisma,
     requireActorContext: () => session.actor,
-    requireOrgAdmin: (actor: AuthorizedActionContext) => actor.actor.roles.includes('owner'),
+    requireOrgAdmin: (actor: AuthorizedActionContext) => actor.actor.roles?.includes('owner') === true,
     personDisplays: { resolve: async () => [] },
   } as never
   registerMcpAgentAuthRoutes(app, deps)
