@@ -6,7 +6,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
 import { buildContextPlan } from '../context-window.js'
-import { resolveRunInputTokenLimit } from '../inference-output-capacity.js'
+import { INPUT_LIMIT_DEADLINE_MS, resolveRunInputTokenLimit } from '../inference-output-capacity.js'
 import { admitOrganisationModelWindow } from './organisation-model.js'
 import type { RunContext } from './types.js'
 
@@ -68,17 +68,36 @@ test('a missing, malformed or unreadable limit leaves the run on the worker tabl
   }
 })
 
-test('a slow catalogue is abandoned and a route outside Ledger is never asked', async (t) => {
+test('a slow catalogue read is aborted at the deadline and the run plans with the table', async (t) => {
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
-  const input = { modelConfig, organizationId: 'org-1', providerKey: 'openai', requestedModel: 'gpt-6.1-sol' }
-  let answerLate: (response: Response) => void = () => {}
-  globalThis.fetch = () => new Promise<Response>((resolve) => { answerLate = resolve })
-  assert.equal(await resolveRunInputTokenLimit(deps.prisma, input, 20), undefined)
-  answerLate(catalog(300_000))
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let requested: (signal: AbortSignal) => void = () => {}
+  const inFlight = new Promise<AbortSignal>((resolve) => { requested = resolve })
+  // Like fetch itself: it never answers, and rejects only when its signal aborts.
+  globalThis.fetch = (_url, init) => new Promise<Response>((_resolve, reject) => {
+    const signal = init!.signal!
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    requested(signal)
+  })
+  const context = contextFor()
+  const admission = admitOrganisationModelWindow(deps, payload, context, modelConfig)
+  const signal = await inFlight
+  t.mock.timers.tick(INPUT_LIMIT_DEADLINE_MS - 1)
+  assert.equal(signal.aborted, false)
+  t.mock.timers.tick(1)
+  assert.equal(signal.aborted, true)
+  await admission
+  assert.equal(context.run.modelContextWindowTokens, undefined)
+  assert.equal(triggerFor(context), tableTrigger)
+})
 
+test('a route outside Ledger is never asked for a limit', async (t) => {
+  const fetch = globalThis.fetch
+  t.after(() => { globalThis.fetch = fetch })
   globalThis.fetch = async () => { throw new Error('unexpected catalogue request') }
   assert.equal(await resolveRunInputTokenLimit(deps.prisma, {
-    ...input, modelConfig: { ...modelConfig, baseUrl: 'https://api.openai.com/v1' },
+    modelConfig: { ...modelConfig, baseUrl: 'https://api.openai.com/v1' },
+    organizationId: 'org-1', providerKey: 'openai', requestedModel: 'gpt-6.1-sol',
   }), undefined)
 })

@@ -463,7 +463,8 @@ is, in order:
 Ledger's figure is read when an organisation-paid run is admitted
 (`admitOrganisationModelWindow`), is held for that execution only, and is
 advisory: a missing, malformed, failed or slower-than-two-seconds answer falls
-through to the table. Inline workers run on the run's model and plan with the
+through to the table, and the two-second deadline aborts a request still in
+flight. Inline workers run on the run's model and plan with the
 same window.
 
 ## Existing-path integration gate
