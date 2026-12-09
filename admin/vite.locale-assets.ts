@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
@@ -9,6 +9,11 @@ const DEV_LOCALE_PREFIX = '/__nessie_locales/'
 
 const samePath = (left: string, right: string): boolean =>
   process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right
+
+const isInside = (root: string, path: string): boolean => {
+  const inner = relative(root, path)
+  return inner !== '' && !inner.startsWith('..') && !isAbsolute(inner)
+}
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -77,6 +82,8 @@ export const localeAssets = (adminRoot = resolve(dirname(fileURLToPath(import.me
       if (id !== RESOLVED_LOCALE_URLS_ID) return null
       const locales = discoverLocales(localesRoot)
       if (command === 'build') {
+        // Only Rollup watches folders. Vite dev treats a watched path as an import
+        // of this module and cannot import a folder; `configureServer` covers dev.
         this.addWatchFile(localesRoot)
         for (const locale of locales) this.addWatchFile(join(localesRoot, locale))
         const lines = locales.map((locale) => {
@@ -92,17 +99,17 @@ export const localeAssets = (adminRoot = resolve(dirname(fileURLToPath(import.me
       return `export default {\n${lines.join('\n')}\n}\n`
     },
     configureServer(server) {
-      // In dev a watched directory is no import: `addWatchFile` handed Vite's
-      // import analysis an absolute `C:\…` path on Windows, which it could not
-      // resolve, and every dev load of the URL map failed. The dev watcher sees
-      // a locale added or removed instead, and the map is rebuilt on next load.
-      server.watcher.add(localesRoot)
-      const rebuildMap = (path: string) => {
-        if (!samePath(dirname(path), localesRoot)) return
-        const map = server.moduleGraph.getModuleById(RESOLVED_LOCALE_URLS_ID)
-        if (map) server.moduleGraph.invalidateModule(map)
+      // A locale or catalog added or removed changes the list, so reload it.
+      // Edits need nothing: the middleware below reads the catalogs live.
+      const reloadLocaleList = (path: string) => {
+        if (!isInside(localesRoot, path)) return
+        const module = server.moduleGraph.getModuleById(RESOLVED_LOCALE_URLS_ID)
+        if (!module) return
+        server.moduleGraph.invalidateModule(module)
+        server.ws.send({ type: 'full-reload' })
       }
-      server.watcher.on('addDir', rebuildMap).on('unlinkDir', rebuildMap)
+      server.watcher.on('add', reloadLocaleList).on('unlink', reloadLocaleList)
+        .on('addDir', reloadLocaleList).on('unlinkDir', reloadLocaleList)
       const basePrefix = server.config.base.replace(/\/+$/, '')
       server.middlewares.use((request, response, next) => {
         if (request.method !== 'GET' && request.method !== 'HEAD') return next()

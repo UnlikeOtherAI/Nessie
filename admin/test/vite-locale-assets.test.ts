@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -25,6 +26,27 @@ const startMiddlewareServer = async (t: test.TestContext, middleware: Middleware
   const address = server.address()
   assert.ok(address && typeof address === 'object')
   return `http://127.0.0.1:${address.port}`
+}
+
+// The parts of Vite's dev server the plugin uses: base, middlewares, the file
+// watcher, the module graph and the HMR socket.
+const fakeDevServer = (base: string) => {
+  const watcher = new EventEmitter()
+  const localeList = { id: `\0${LOCALE_URLS_VIRTUAL_ID}` }
+  const invalidated: unknown[] = []
+  const sent: unknown[] = []
+  let middleware: Middleware | undefined
+  const server = {
+    config: { base },
+    middlewares: { use: (fn: Middleware) => { middleware = fn } },
+    watcher,
+    moduleGraph: {
+      getModuleById: (id: string) => (id === localeList.id ? localeList : undefined),
+      invalidateModule: (module: unknown) => { invalidated.push(module) },
+    },
+    ws: { send: (payload: unknown) => { sent.push(payload) } },
+  } as unknown as ViteDevServer
+  return { invalidated, localeList, middleware: () => middleware, sent, server, watcher }
 }
 
 test('discovers supported locales and merges present JSON namespaces including hyphenated family keys', () => {
@@ -92,39 +114,19 @@ test('dev middleware serves live merged JSON with Cache-Control: no-store and 40
 
   const plugin = localeAssets(tempRoot)
   ;(plugin.configResolved as (config: ResolvedConfig) => void)({ command: 'serve', base: '/app/' } as ResolvedConfig)
-  // In dev no directory becomes an import: Vite cannot resolve a Windows path as one.
   const devWatched: string[] = []
   const devCode = (plugin.load as (this: { addWatchFile: (id: string) => void }, id: string) => string | null).call(
     { addWatchFile: (id) => devWatched.push(id) },
     `\0${LOCALE_URLS_VIRTUAL_ID}`,
   )
   assert.equal(devCode, 'export default {\n  "cs": "/app/__nessie_locales/cs.json",\n}\n')
+  // Vite dev resolves every watched path as an import of the module, and a folder cannot resolve.
   assert.deepEqual(devWatched, [])
 
-  let registered: Middleware | undefined
-  const watchedRoots: string[] = []
-  const listeners = new Map<string, (path: string) => void>()
-  const invalidated: unknown[] = []
-  const map = { id: `\0${LOCALE_URLS_VIRTUAL_ID}` }
-  const watcher = {
-    add: (path: string) => { watchedRoots.push(path); return watcher },
-    on: (event: string, listener: (path: string) => void) => { listeners.set(event, listener); return watcher },
-  }
-  await (plugin.configureServer as (server: ViteDevServer) => void)({
-    config: { base: '/app/' },
-    middlewares: { use: (fn: Middleware) => { registered = fn } },
-    moduleGraph: {
-      getModuleById: (id: string) => (id === map.id ? map : undefined),
-      invalidateModule: (module: unknown) => { invalidated.push(module) },
-    },
-    watcher,
-  } as unknown as ViteDevServer)
+  const dev = fakeDevServer('/app/')
+  await (plugin.configureServer as (server: ViteDevServer) => void)(dev.server)
+  const registered = dev.middleware()
   assert.ok(registered)
-  // The dev watcher sees the locales folder; a locale added or removed rebuilds the URL map, nothing else does.
-  assert.deepEqual(watchedRoots, [join(tempRoot, 'src/i18n/locales')])
-  listeners.get('addDir')!(join(tempRoot, 'src/i18n/locales/de'))
-  listeners.get('unlinkDir')!(join(tempRoot, 'src/i18n/other'))
-  assert.deepEqual(invalidated, [map])
 
   const origin = await startMiddlewareServer(t, registered)
   const first = await fetch(`${origin}/app/__nessie_locales/cs.json?t=1`)
@@ -146,4 +148,25 @@ test('dev middleware serves live merged JSON with Cache-Control: no-store and 40
   const other = await fetch(`${origin}/app/index.html`)
   assert.equal(other.status, 404)
   assert.equal(await other.text(), 'fell through')
+})
+
+test('dev reloads the locale list when a locale or catalog is added or removed, and only then', async () => {
+  const tempRoot = join(tmpdir(), 'nessie-locale-watch')
+  const locales = join(tempRoot, 'src/i18n/locales')
+  const plugin = localeAssets(tempRoot)
+  ;(plugin.configResolved as (config: ResolvedConfig) => void)({ command: 'serve', base: '/' } as ResolvedConfig)
+  const dev = fakeDevServer('/')
+  await (plugin.configureServer as (server: ViteDevServer) => void)(dev.server)
+
+  dev.watcher.emit('change', join(locales, 'cs', 'shell.json'))
+  dev.watcher.emit('add', join(tempRoot, 'src', 'main.tsx'))
+  dev.watcher.emit('addDir', locales)
+  assert.equal(dev.sent.length, 0, 'an edit, a file elsewhere or the folder itself changes no list')
+
+  dev.watcher.emit('addDir', join(locales, 'pl'))
+  dev.watcher.emit('add', join(locales, 'pl', 'shell.json'))
+  dev.watcher.emit('unlink', join(locales, 'cs', 'shell.json'))
+  dev.watcher.emit('unlinkDir', join(locales, 'cs'))
+  assert.deepEqual(dev.invalidated, Array(4).fill(dev.localeList))
+  assert.deepEqual(dev.sent, Array(4).fill({ type: 'full-reload' }))
 })

@@ -267,6 +267,19 @@ passing one never lifts a limit, and every refusal is the one generic
 | Confirmation emails | per address one in five minutes and five a day (`newsletterSignupAddress`, `newsletterSignupAddressDay`), counted only when an email would go |
 | Flags | never a refusal; the Signups tab shows them: `disposable` (the registrable domain is on `disposable-email-domains-js`), `fast` (solved within three to five seconds), `repeated` (the address came to one of the team's forms in the last day) |
 
+The built-in layers do not stop a slow, spread-out list of strangers'
+addresses: each one passes the limits, and each one costs a confirmation email
+from the team's mailbox. In November 2026 that sent about 850 emails to
+addresses nobody confirmed from the nessie.works form, and the receiving
+Proofpoint systems blocked the mail server's address for every domain it sends
+for. A form on a public site therefore asks the managed challenge as soon as it
+is announced anywhere. The nessie.works form does (Cloudflare Turnstile, the
+team's own widget): its snippet in `web/src/home/newsletter-snippet.ts` carries
+the widget and Cloudflare's script, and the site's page policy in
+`infrastructure/docker/web-nginx.conf` names `challenges.cloudflare.com` for
+scripts, frames and connections. A site that adds the widget without the policy
+shows a form nobody can submit.
+
 A team's provider, site key and secret are Newsletter › Settings
 (`NewsletterSettingsSchema.challenge`). The secret is sealed in the secret
 store the moment it is written and only its reference is kept
