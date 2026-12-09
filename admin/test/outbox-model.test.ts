@@ -12,6 +12,7 @@ import {
   outboxItemsIn,
   outboxOthersWaiting,
   outboxPath,
+  outboxRecipientPerson,
   outboxSuggestedTime,
   type OutboxItem,
 } from '../src/facades/comms/outbox-model'
@@ -125,4 +126,14 @@ test('outboxOthersWaiting uses both loaded items and summary counts across multi
   assert.equal(outboxOthersWaiting(first, [first, second], [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 80 }]), 79)
   assert.equal(outboxOthersWaiting(item('s1', 'scheduled'), [first, second],
     [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 10 }]), 10)
+})
+
+test('a name that only repeats the business is not shown twice', () => {
+  const to = (name: string, business?: string) => ({ address: 'a@example.test', business, name, seed: 'a' })
+  assert.equal(outboxRecipientPerson(to('Restaurace Plavecká', 'Restaurace Plavecká')), null)
+  assert.equal(outboxRecipientPerson(to('  restaurace  plavecká ', 'Restaurace Plavecká')), null)
+  assert.equal(outboxRecipientPerson(to('Radniční sklípek Litoměřice', 'Radniční sklípek')), null)
+  assert.equal(outboxRecipientPerson(to('Jana Nováková', 'Restaurace Plavecká')), 'Jana Nováková')
+  assert.equal(outboxRecipientPerson(to('Dvořák', 'Café Dvořák a syn')), 'Dvořák')
+  assert.equal(outboxRecipientPerson(to('Jana Nováková')), 'Jana Nováková')
 })

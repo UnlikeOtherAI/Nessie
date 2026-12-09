@@ -6,7 +6,7 @@ import { Icon } from '../../../primitives/icons'
 import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { fullDateLabel, queueDateLabel } from '../inbox-format'
-import { messageEdited, outboxViewOf, type OutboxItem } from '../../../../facades/comms/outbox-model'
+import { messageEdited, outboxRecipientPerson, outboxViewOf, type OutboxItem } from '../../../../facades/comms/outbox-model'
 import { commsEmailPlainText } from '../comms-email-body'
 
 /**
@@ -28,6 +28,8 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, 
   const { t, i18n } = useTranslation('commsOutbox')
   const { t: comms } = useTranslation('comms')
   const title = item.recipient.business ?? item.recipient.name
+  // The person goes before the subject only where the title names their business.
+  const person = item.recipient.business ? outboxRecipientPerson(item.recipient) : null
   const preview = item.message.subject?.trim() || commsEmailPlainText(item.message.body)
   const edited = item.status === 'to_review' && messageEdited(item)
   const rewritten = item.status === 'to_review' && item.rewritten
@@ -63,7 +65,7 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, 
           </time>
         </span>
         <span className="block min-w-0 truncate text-[13px] leading-[18px] text-[color:var(--tx2)]">
-          {item.recipient.business ? `${item.recipient.name} · ${preview}` : preview}
+          {person ? `${person} · ${preview}` : preview}
         </span>
         {requestTitle || edited || rewritten || failed || bounce || showStatus ? (
           <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
