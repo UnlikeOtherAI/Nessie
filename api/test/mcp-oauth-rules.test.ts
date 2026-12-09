@@ -6,12 +6,34 @@ import {
   authorizationRedirect,
   isThisResource,
   requestedScopesOf,
+  startOAuthAuthorization,
 } from '../src/services/mcp-agent/authorization-code.js'
 import {
   isAcceptableRedirectUri,
   presentedClientCredentials,
 } from '../src/services/mcp-agent/oauth-clients.js'
 import { toolAnnotations } from '../src/mcp/server.js'
+
+test('ChatGPT authorizations default to reads and restrict explicit requests to catalog scopes', async () => {
+  const asked: string[][] = []
+  const prisma = { agentAuthorizationRequest: { create: async ({ data }: { data: { requestedScopes: string[] } }) => {
+    asked.push(data.requestedScopes)
+    return { id: 'pending' }
+  } } }
+  const resource = 'https://api.example.test/mcp/chatgpt'
+  const start = (query: Record<string, unknown>) => startOAuthAuthorization(prisma as never, {
+    client: { id: 'client', clientName: 'Example' } as never,
+    query: { code_challenge: 'A'.repeat(43), code_challenge_method: 'S256', response_type: 'code', resource, ...query },
+    redirectUri: 'https://example.test/cb', resourceOrigins: ['https://api.example.test'],
+  })
+  assert.deepEqual(await start({}), { requestId: 'pending' })
+  assert.deepEqual(await start({ scope: 'offline_access clients_write clients_send' }), { requestId: 'pending' })
+  assert.deepEqual(asked, [['boards_read', 'documents_read', 'clients_read'], ['clients_write']])
+  assert.match(JSON.stringify(await start({ scope: 'clients_send' })), /invalid_scope/)
+  for (const suffix of ['/', '?x=1', '#x', '/more']) {
+    assert.match(JSON.stringify(await start({ resource: resource + suffix })), /invalid_target/)
+  }
+})
 
 // The rules that decide where an authorization code may go and what a client
 // may ask for. Each is small; getting any one wrong hands a code, or a scope,

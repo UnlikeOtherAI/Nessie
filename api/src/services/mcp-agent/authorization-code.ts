@@ -1,4 +1,6 @@
-import { isThisResource, mcpResourceTeam } from './resource.js'
+import {
+  CHATGPT_MCP_PATH, CHATGPT_MCP_SCOPES, isThisResource, matchesMcpAudience, mcpAudience, mcpResourceTeam,
+} from './resource.js'
 export { isThisResource } from './resource.js'
 import { UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
@@ -110,6 +112,15 @@ export const startOAuthAuthorization = async (
     return { error: 'invalid_target', error_description: 'resource must name this MCP server.' }
   }
 
+  let requestedScopes = requestedScopesOf(query.scope)
+  if (typeof query.resource === 'string' && new URL(query.resource).pathname === CHATGPT_MCP_PATH) {
+    const named = typeof query.scope === 'string' ? query.scope.split(/\s+/).filter(Boolean) : []
+    requestedScopes = CHATGPT_MCP_SCOPES.filter(scope =>
+      named.length ? named.includes(scope) : scope.endsWith('_read'))
+    if (!requestedScopes.length || (query.scope !== undefined && typeof query.scope !== 'string')) {
+      return { error: 'invalid_scope', error_description: 'Request a scope supported by the ChatGPT MCP resource.' }
+    }
+  }
   const request = await prisma.agentAuthorizationRequest.create({
     data: {
       clientName: input.client.clientName,
@@ -119,7 +130,7 @@ export const startOAuthAuthorization = async (
       oauthClientId: input.client.id,
       ...(typeof query.state === 'string' ? { oauthState: query.state } : {}),
       redirectUri: input.redirectUri,
-      requestedScopes: requestedScopesOf(query.scope),
+      requestedScopes,
       ...(typeof query.resource === 'string' ? { resource: query.resource } : {}),
     },
     select: { id: true },
@@ -133,6 +144,7 @@ export type PendingOAuthAuthorization = {
   /** Allowed already, and adding further teams (authorization-teams.ts). */
   inProgress: boolean
   allTeams: boolean
+  chatgpt: boolean
   /** Where the code goes. The consent screen names its host (MCP spec §Open Redirection). */
   redirectUri: string
   requestedScopes: AgentAccessScope[]
@@ -172,6 +184,7 @@ export const loadPendingOAuthAuthorization = async (
     redirectUri: request.redirectUri,
     requestedScopes: request.requestedScopes,
     allTeams: request.allTeams,
+    chatgpt: !!request.resource && new URL(request.resource).pathname === CHATGPT_MCP_PATH,
     resourceTeamId: request.resource ? mcpResourceTeam(request.resource) : null,
   }
 }
@@ -282,11 +295,13 @@ export const exchangeAuthorizationCode = async (
     return { description: 'resource must name this MCP server.', kind: 'invalid_target' }
   }
   const resourceTeamId = request.resource ? mcpResourceTeam(request.resource) : null
-  const resourceOrigin = request.resource ? new URL(request.resource).origin
-    : typeof input.resource === 'string' ? new URL(input.resource).origin : null
-  if (typeof input.resource === 'string' && (mcpResourceTeam(input.resource) !== resourceTeamId
-    || new URL(input.resource).origin !== resourceOrigin)) {
-    return { description: 'The requested team must match the authorization request.', kind: 'invalid_target' }
+  let resourceOrigin = request.resource ? mcpAudience(request.resource) : null
+  if (typeof input.resource === 'string') {
+    const audience = mcpAudience(input.resource)
+    if (mcpResourceTeam(input.resource) !== resourceTeamId || !matchesMcpAudience(resourceOrigin, audience)) {
+      return { description: 'The resource must match the authorization request.', kind: 'invalid_target' }
+    }
+    resourceOrigin = audience
   }
   if (
     request.status !== 'approved'

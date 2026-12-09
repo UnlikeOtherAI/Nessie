@@ -4,6 +4,7 @@ import { AgentAccessScope } from '@prisma/client'
 import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendApiError } from '../lib/api.js'
 import { NESSIE_MCP_SERVER } from '../mcp/server-identity.js'
+import { CHATGPT_MCP_PATH, CHATGPT_MCP_SCOPES } from '../services/mcp-agent/resource.js'
 import { OAUTH_ANY_SITE } from './mcp-agent-oauth.js'
 import type { RouteDeps } from './types.js'
 
@@ -31,6 +32,7 @@ import type { RouteDeps } from './types.js'
 // so a client doing exactly what it was told asked for a scope the server
 // refuses. The enum is the one place scopes are defined.
 const SCOPES = Object.keys(AgentAccessScope)
+const chatgptMetadataPath = '/.well-known/oauth-protected-resource' + CHATGPT_MCP_PATH
 
 const originOrRefuse = (
   request: FastifyRequest,
@@ -61,6 +63,8 @@ export const registerWellKnownMcpResourceRoutes = (
     if (!origin) return reply
 
     const teamId = (request.params as { teamId?: string })?.teamId
+    const chatgpt = request.routeOptions.url === chatgptMetadataPath
+    const resourcePath = chatgpt ? CHATGPT_MCP_PATH : teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : '/mcp'
     return reply
       .header('cache-control', 'public, max-age=3600')
       // The document differs by the host it was asked on (an alias names
@@ -71,18 +75,18 @@ export const registerWellKnownMcpResourceRoutes = (
         bearer_methods_supported: ['header'],
         // The address the client was given, alias or not (RFC 9728 §3.3):
         // a client refuses metadata naming any other.
-        resource: `${resolveMcpResourceOrigin(request, config)}/mcp${teamId ? `/teams/${encodeURIComponent(teamId)}` : ''}`,
+        resource: resolveMcpResourceOrigin(request, config) + resourcePath,
         // How a person connects a client, on the public site: what a
         // client shows someone who has just been sent here.
         resource_documentation: NESSIE_MCP_SERVER.websiteUrl,
         resource_name: 'Nessie',
-        scopes_supported: SCOPES,
-        'x-nessie-device-authorization': {
+        scopes_supported: chatgpt ? CHATGPT_MCP_SCOPES : SCOPES,
+        ...(chatgpt ? {} : { 'x-nessie-device-authorization': {
           device_authorization_endpoint: `${origin}/mcp/auth/device`,
           grant_types_supported: ['urn:ietf:params:oauth:grant-type:device_code'],
           scopes_supported: SCOPES,
           token_endpoint: `${origin}/mcp/auth/token`,
-        },
+        } }),
       })
   }
 
@@ -91,6 +95,7 @@ export const registerWellKnownMcpResourceRoutes = (
   for (const path of [
     '/.well-known/oauth-protected-resource',
     '/.well-known/oauth-protected-resource/mcp',
+    chatgptMetadataPath,
     '/.well-known/oauth-protected-resource/mcp/teams/:teamId',
   ]) {
     app.get(path, { config: { cors: OAUTH_ANY_SITE, public: true } }, protectedResource)

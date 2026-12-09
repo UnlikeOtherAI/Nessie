@@ -13,6 +13,7 @@ import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
 import { activeAgentScopes } from './access-inheritance.js'
+import { matchesMcpAudience } from './resource.js'
 import { answerRetiredRefreshToken, sealSuccessor } from './refresh-replay.js'
 
 /**
@@ -70,7 +71,7 @@ export const refreshAgentAccessCredential = async (
   const recoverRetired = (db: Parameters<typeof answerRetiredRefreshToken>[0]) =>
     answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin, asked)
   if (!credential) return recoverRetired(prisma)
-  if (credential.resourceOrigin && input.resourceOrigin && credential.resourceOrigin !== input.resourceOrigin) {
+  if (input.resourceOrigin && !matchesMcpAudience(credential.resourceOrigin, input.resourceOrigin)) {
     return { kind: 'invalid_target' }
   }
   if (input.resourceTeamId !== undefined && (credential.resourceTeamId ?? null) !== input.resourceTeamId) return { kind: 'invalid_target' }
