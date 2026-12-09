@@ -25,10 +25,14 @@ Duplicate IDs and inconsistent scopes remain integrity failures. Switching an
 agent's setting affects fresh work only and cannot reset a continuation's strategy,
 policy, model pins or spent root allowance.
 
-The model-facing `context_view` operation is the machine-only home for inspecting
-working block IDs/revisions, retrieving retained evidence, and (only in
-Agent-managed) proposing broad edits: whole group retention/reordering, bounded
-notes and exact spans. The harness assigns roles and source dependencies. It
+The model-facing `context_view` operation is the machine-only home for the run's
+plan and work log ([below](#work-log-and-plan)), inspecting working block
+IDs/revisions, retrieving retained evidence, and (only in Agent-managed)
+proposing broad edits: whole group retention/reordering, bounded notes and exact
+spans. It is always active in a run that has a working view and is never
+released to make room in the schema room (`CONTEXT_VIEW_TOOL_ID` in
+`packages/runtime/src/tool-catalog.ts`), whatever the to-do switch says. The
+harness assigns roles and source dependencies. It
 preserves complete call/result/image groups, required interactions and protected
 ordering. Standard compaction uses the existing shared compactor with Nessie's
 canonical grouping and image estimator; it has no independent authority path.
@@ -57,8 +61,10 @@ receipts, so the run's disclosure basis and every working view's receipts are
 unchanged, and its receipts no longer count against the allowance. Never retired:
 what a current working view of the run can still expand — the archives of the
 groups still in its blocks, and evidence reads the model asked for (`format:
-'json'` spans) — and originals younger than ten minutes, which the model has just
-been handed. A `block:` span outlives its block once compaction or an edit evicts
+'json'` spans) — the originals its open plan steps name and those its work log
+touched in the current or the just-closed condensation epoch
+(`workEvidenceInUse`), and originals younger than ten minutes, which the model
+has just been handed. A `block:` span outlives its block once compaction or an edit evicts
 it, and the edit validator rejects it from then on, so it protects nothing
 (`isExpandableSpan`); without this, every group a long run ever admitted would stay
 protected and the run would still stop. Reading a retired original still checks its sources first, then
@@ -387,11 +393,62 @@ view and meaningful final assistant work before pause or completion, without
 utility inference. Calls awaiting approval or not dispatched remain in their
 separate prepared-action/effect state; they never become invented tool results.
 
+## Work log and plan
+
+A run's own record of what it did, kept on `runs.context_view` beside the
+manifest (`StoredContextView.work`; `worker/src/run/execute/run-work-state.ts`),
+not in `run_tool_effects`, which never records reads and is cleared when a run
+settles. It survives every condensation, so the agent knows it has already been
+somewhere.
+
+- **Typed receipts, never parsed text.** Each entry is `kind` (created, changed,
+  read, not found), `targetKey`, `runId` and `evidenceId`, recorded by the
+  evidence wrapper (`context-tool-evidence.ts`). A read's key comes from its own
+  arguments (`worker/src/run/work-receipts.ts`: `web_fetch`, `web_search`
+  without `present`, `kb_page_read` at an exact `versionId`, `skill_read`); a
+  write's from the structured result its tool declares (`workReceipts`:
+  `clients_message_prepare` and `clients_message_revise` name their Outbox
+  items); a catalog search that matched no granted operation is a not-found
+  receipt. Each kind of touch is kept once per target, remembering the epoch its
+  target was first reached in; 2,000 entries are kept, oldest reads folding away
+  first, writes never.
+- **The plan** is `context_view` action `plan`: steps added by text and changed
+  by id (`open`, `done`, `dropped`, and up to eight `evidenceIds` a step still
+  needs), plus up to 2,000 characters of working rules. Long text is shortened,
+  never refused; a plan of 100 steps folds finished steps away first.
+- **The block.** A condensation places one block right after the last protected
+  block: the work log (writes, then what is not available, then reads, newest
+  first, each with its handle) and the plan, open steps first. It is rebuilt only
+  then, so requests between condensations only append and the cached prefix
+  holds. It is bounded to the smaller of about 4,500 tokens (12% of the
+  condensation target) for the log and about 3,000 (8%) for the plan; what does
+  not fit is counted and left to action `work_log`, which pages the whole log
+  newest first, sixteen at a time.
+- **Handles.** `[Retained evidence: id]` is the first line of a tool result, so a
+  condensation's 2,000-character preview of the result still shows it.
+- **Saved copies.** A repeat of a read in the same run answers from its saved
+  copy, with when it was fetched; `fresh: true` fetches again, and the worker
+  strips it before the tool runs. The copy is read through the same evidence
+  reader as `context_view` action `evidence`, so its sources are rechecked; a
+  retired original or a failed read runs the tool again. Nothing is refused.
+- **A catalog search that finds nothing** answers that the operation is not
+  granted, so other words will not find it, names the plan action, and the
+  first time in a run lists the capabilities the run has.
+- **Continuations.** `inheritProtectedRunContext` clears each block's
+  `evidenceRef`; the log keeps every receipt's own run and evidence id, which
+  the predecessor-chain reader resolves, and a continuation or restart copies
+  the log and plan on. A delegated child starts its own. Receipts recorded since
+  the last commit ride on the next one; a crash in between loses only those
+  entries, never the evidence.
+
 ## Which context window a run plans with
 
-`worker/src/run/context-window.ts` plans every run against one window,
-discounted to 85% for the character-based token estimate; compaction starts at
-80% of what the transcript may use. The window is, in order:
+`worker/src/run/context-window.ts` plans every run against one window. The
+transcript budget that sizes a condensation's target is discounted to 85% for
+the character-based estimate; when a run saves and condenses is decided on the
+whole measured request against the real window, as
+[context capacity](context-capacity.md#saving-and-condensing) states. The window
+is, in order:
 
 1. what the run's own lane reports: a local model's, a personal plan's
    ([capacity](tech-and-run-budgets.md#personal-plan-context-capacity)), or, on
@@ -406,7 +463,8 @@ discounted to 85% for the character-based token estimate; compaction starts at
 Ledger's figure is read when an organisation-paid run is admitted
 (`admitOrganisationModelWindow`), is held for that execution only, and is
 advisory: a missing, malformed, failed or slower-than-two-seconds answer falls
-through to the table. Inline workers run on the run's model and plan with the
+through to the table, and the two-second deadline aborts a request still in
+flight. Inline workers run on the run's model and plan with the
 same window.
 
 ## Existing-path integration gate

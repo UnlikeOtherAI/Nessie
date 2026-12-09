@@ -1449,6 +1449,7 @@
     "continueEmpty": "Répondez pour que je réessaie, idéalement avec une demande plus ciblée.",
     "pausePartial": "⏸️ Cette exécution a été mise en pause ici. La réponse ci-dessus peut donc être incomplète. {{continuation}}",
     "pauseEmpty": "⏸️ Cette exécution a été mise en pause avant de produire une réponse. {{continuation}}",
+    "pauseNoProgress": "⏸️ J’ai mis cette exécution en pause : mon contexte de travail a été condensé trois fois de suite sans que rien de nouveau ne soit enregistré (aucun message préparé, aucune étape du plan terminée et aucune nouvelle page lue). {{continuation}}",
     "pauseContinue": "Répondez ou appuyez sur Poursuivre pour reprendre là où l’exécution s’est arrêtée.",
     "pauseRestart": "Le point d’arrêt n’a pas pu être enregistré. Répondez pour que je recommence.",
     "cancelPartial": "⚠️ Cette exécution a été annulée. La réponse ci-dessus peut être incomplète. Envoyez un nouveau message pour continuer.",

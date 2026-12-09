@@ -41,6 +41,7 @@ import { NOTIFICATION_SUMMARY_INSTRUCTION, readNotificationSummary } from './not
 import { dispatchLocalInference } from './local-inference-dispatch.js'
 import { estimatePromptTokensByAdapter } from './run-timing-stages.js'
 import { memorySectionBudgetTokens } from './memory-budget.js'
+import { contextWindowForModel } from '../context-window.js'
 import { redactInferenceFailure } from './inference-failure-redaction.js'
 import type { RunLocalInferenceBinding } from './local-inference-binding.js'
 import {
@@ -426,6 +427,8 @@ export const createRunInference = (
     }
   }
   return {
+    utilityContextWindowTokens: options.utilityModel ? contextWindowForModel(options.utilityModel.model)
+      : options.local?.binding.numCtx ?? context.run.modelContextWindowTokens ?? contextWindowForModel(runModel.model),
     lowCostHelper: {
       // A builtin tool's helper call: the organisation's Low tier, or the
       // run's own model on a person's own lane.

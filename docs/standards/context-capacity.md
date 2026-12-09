@@ -42,8 +42,73 @@ window by trimming, compaction or an index, and never refuses or fails work.
 Kept on purpose: output admission and the real window, the discovery
 no-progress review, tool-result presentation caps, inference retries,
 `MAX_REVIEWS_WITHOUT_WORK`, loop detection, the per-tool failure breaker, the
-busy-thread wait of an automatic continuation, and refusing to store a tool
+busy-thread wait of an automatic continuation, the pause after three
+condensations with nothing new saved (below), and refusing to store a tool
 original that cannot be safely redacted.
+
+## Saving and condensing
+
+A run condenses its context only when the whole request nears the model's
+real window, and it saves its work first. Written after the 8 December 2026
+Sales Director run, which condensed every few minutes, lost its unsaved
+emails each time and spent four hours redoing the same research.
+
+**The save line** (`worker/src/run/context-pressure.ts`). The measured request
+is the provider's own count of the last main call's input (`inputTokens +
+cacheReadTokens + cacheWriteTokens`, which already holds the tool schemas)
+plus a chars/4 estimate of everything appended since, divided by 0.85. The
+first call, and the first after a condensation, is the whole request
+(transcript, schemas and projected instructions) estimated the same way. The
+0.85 margin applies to estimates only, never to the window. The save turn
+starts when the measure reaches `min(0.90 × window, window − answer room −
+6,000)`; the answer room is 4,000 tokens on a hosted run (which reports no
+output limit) and the lane's reported maximum, up to 8,000, on a local one.
+That is 115,200 tokens on a 128k model and 945,000 on gpt-6.1-sol. Two
+iterations always pass between condensations.
+
+**The save turn** (`worker/src/run/save-turn.ts`,
+`loop-context-pressure.ts`). The run's next turn opens with one notice naming
+only the save tools it holds: `context_view` action `plan`, and
+`clients_message_prepare` when loaded. It asks for about 2,000 tokens of
+output; the real window bounds it, and no `max_tokens` cap is set, because a
+cut tool call would spend the run's one length recovery
+(`output-finalization.ts`) and a second would end the run. Reads in the save
+turn still run: their whole result is retained as evidence, and the model
+sees its handle, fetch time and first 1,000 characters. Condensation follows
+straight after. When the measure already passes `window − 4,000`, the run
+condenses first and the save turn follows inside the rebuilt context. A run
+without a context controller condenses at the line with no save turn.
+
+**What survives.** A condensation keeps the protected instructions and
+request, the note, the recent tail, and one block holding the run's work log
+and plan, rebuilt only at condensation so the cached prefix holds between
+them ([working context](working-context.md#work-log-and-plan)). The note is
+written by the utility model, and its input is bounded to that model's own
+window (`noteInputBound`): on a 1.05M-token run the newest steps that fit are
+summarised and the rest stay retained evidence that the work log lists, with
+every source URL still carried in the note.
+
+**Overflow is never silent.** When the provider reports a context overflow,
+or the pre-dispatch check finds the admitted request above `window − answer
+room` (`ContextManifestError` `capacity`), the run saves its log and plan and
+condenses with its note, then asks the same call again
+(`inference-retry.ts`). `trimConversationToFit` is never used for this. A
+credit refusal classifies first and fails the run as
+[payment admission](payment-admission.md) requires. Two condensations that
+still leave the request too large mean it cannot fit the real window, the
+provider's own maximum, and the call fails.
+
+**No progress.** A condensation closes an epoch of the work log. An epoch
+made progress when it saved something (an Outbox item, a changed item), ticked
+a plan step, or reached a target no earlier epoch had; a repeat read and a
+catalog miss are not progress. After two empty condensations in a row the run
+gets a notice and the existing discovery review's verdict. After three it
+pauses at a resumable checkpoint, the `paused` notice with reason
+`no_progress` tells the person, and its `run.paused` event carries the reason.
+No automatic continuation restarts it: a pause is never auto-continued. A
+person's Continue or reply carries the log and plan on and starts the count
+again. The count is never a budget: it measures saved work, not calls,
+tokens or time.
 
 ## A busy model service is a wait, never a failure
 
@@ -105,3 +170,10 @@ Focused checks: `test:context-state`, `test:context-evidence` and
 `test:run-recovery` on `@nessie/worker`, `test:tool-groups` on
 `@nessie/runtime`, and the worker and knowledge unit tests for skills and agent
 core, with `DATABASE_URL` exported for the database suites.
+`test:context-state` replays the 8 December run (`test/db/compaction-replay.test.ts`):
+30 venues on a 128k window through the real controller, with retired evidence
+and a fetch in the save turn. No page reaches the network twice, the to-do
+search happens at most once, 30 Outbox items carry findings, requests between
+condensations only append, and a run that saves nothing pauses after three
+empty condensations. `context-pressure.test.ts` covers the save line on 128k and
+1.05M windows.

@@ -135,6 +135,7 @@
       "Ce a făcut deja rămâne în conversație. Când anunțul unei rulări oprite sau puse pe pauză oferă <strong>Continuă</strong>, agentul reia de unde s-a oprit."
     ],
     "busy": "Dacă serviciul de IA este prea ocupat ca să răspundă, agentul așteaptă și apoi continuă de unde rămăsese: întâi după un minut, apoi după pauze tot mai lungi, de până la cincisprezece minute. Între timp arată în continuare că lucrează. Apăsați butonul de oprire ca să-l încheiați imediat. Dacă așteptarea durează două ore, agentul vă spune asta o dată în conversație și continuă să aștepte.",
+    "stalled": "Un agent se pune și singur pe pauză atunci când o sarcină lungă nu mai avansează: de trei ori la rând contextul său de lucru s-a umplut și a fost condensat fără să salveze nimic nou. Notificarea spune asta, iar <strong>Continuă</strong> sau un răspuns reiau sarcina.",
     "document": "Când un agent scrie un document în timp real, documentul are propriul <strong>Oprește</strong>: <strong>Oprește — nu se salvează nimic</strong>. <strong>Ascunde</strong> îl lasă să scrie în fundal."
   },
   "approvals": {

@@ -1449,6 +1449,7 @@
     "continueEmpty": "Reply to have me try again, ideally with a narrower request.",
     "pausePartial": "⏸️ This run was paused here, so the answer above may be incomplete. {{continuation}}",
     "pauseEmpty": "⏸️ This run was paused before it produced an answer. {{continuation}}",
+    "pauseNoProgress": "⏸️ I paused this run: my working context was condensed three times in a row without anything new saved (no prepared message, no finished plan step and no newly read page). {{continuation}}",
     "pauseContinue": "Reply or press Continue to pick up where it stopped.",
     "pauseRestart": "Its place could not be saved; reply to have me start again.",
     "cancelPartial": "⚠️ This run was cancelled. The answer above may be incomplete — send a new message to continue.",

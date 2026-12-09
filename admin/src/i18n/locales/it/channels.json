@@ -1449,6 +1449,7 @@
     "continueEmpty": "Rispondi per farmi riprovare, possibilmente con una richiesta più circoscritta.",
     "pausePartial": "⏸️ Questa esecuzione è stata messa in pausa qui, quindi la risposta precedente potrebbe essere incompleta. {{continuation}}",
     "pauseEmpty": "⏸️ Questa esecuzione è stata messa in pausa prima di produrre una risposta. {{continuation}}",
+    "pauseNoProgress": "⏸️ Ho messo in pausa questa esecuzione: il mio contesto di lavoro è stato condensato tre volte di seguito senza salvare nulla di nuovo (nessun messaggio preparato, nessun passaggio del piano completato e nessuna nuova pagina letta). {{continuation}}",
     "pauseContinue": "Rispondi o premi Continua per riprendere dal punto in cui si è fermata.",
     "pauseRestart": "Non è stato possibile salvare il punto di interruzione. Rispondi per farmi ricominciare.",
     "cancelPartial": "⚠️ Questa esecuzione è stata annullata. La risposta precedente potrebbe essere incompleta. Invia un nuovo messaggio per continuare.",

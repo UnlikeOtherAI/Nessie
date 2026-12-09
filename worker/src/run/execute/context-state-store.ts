@@ -34,6 +34,8 @@ export type StoredContextView = {
     length: number; format?: 'json'; assignmentId?: string; parentEvidenceId?: string }>
   priorProjection?: { hash: string; length: number }
   appliedEdits?: Record<string, { hash: string; revision: number }>
+  /** The run's work log and plan (`run-work-state.ts`); absent on views written before them. */
+  work?: import('./run-work-state.js').RunWorkState
 }
 
 /** No model-facing success is emitted when this durable write loses its fence. */

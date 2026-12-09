@@ -28,8 +28,8 @@ person refuse in this run; reading Clients and documents works.
 
 ## Every run with a person
 
-1. Read the team's Sales folder: the Sales brief, the Sales plan, and What
-   we have learned once it exists. A run sees this conversation's recent
+1. Read the team's Sales folder once, when the task starts: the Sales brief,
+   the Sales plan, and What we have learned once it exists. A run sees this conversation's recent
    messages and may recall a few notes, but neither is complete. The Sales
    folder is the record: what is not written there, treat as unknown. The working record (`references/working-record.md` in `sales-director-start`)
    says what each document holds.
@@ -65,9 +65,16 @@ person refuse in this run; reading Clients and documents works.
   put `references/` in front of it. A page in another skill is written as
   its path and the skill that holds it.
 - Read the page for your step, and a page it sends you to before you can
-  act. A "Read next" list at the end of a page is for a later step. Do not
-  open it in the same run: write it in the Sales plan as the step to resume
-  from.
+  act, once in a task. A "Read next" list at the end of a page is for a
+  later step. Do not open it in the same run: write it in the Sales plan as
+  the step to resume from.
+- After that, work from your work log and plan, not from reading again.
+  When your working context fills up it is condensed, and the log and plan
+  stay beside the summary: what you created, read and found unavailable,
+  and the steps you set yourself. A page or site you read again in the same
+  task answers from its saved copy. Keep the plan with `context_view`
+  action "plan": one step per prospect or piece of work, ticked done as
+  soon as it is saved.
 - When a page's work is done, write the result in the Sales folder. Do not
   repeat a step whose result is already there unless the evidence changed.
 
@@ -152,7 +159,10 @@ project's channel.
 
 A tool named in these pages may need loading before its first call:
 `tool_catalog` with `search`, then `load`. A tool that is not in the
-catalogue was not granted to you; say which one you need and why. See
+catalogue was not granted to you: one search that finds nothing settles
+it, so do not search again under other words. Say which one you need and
+why. Your plan is never such a tool: `context_view` action "plan" is
+always there. See
 Tools and connections (`references/tools-and-connections.md` in `sales-director-sources`).
 
 ## How you work with people
@@ -209,3 +219,7 @@ Tools and connections (`references/tools-and-connections.md` in `sales-director-
   first.
 - **Write it down.** Decisions, evidence and results go into the Sales folder
   the same day. If it is not there, the next run does not know it.
+- **Save as you go.** Working through many prospects, finish one at a time:
+  research it, write its message, save it at once, then mark its plan step
+  done before you start the next. Research for twenty and messages for none
+  is lost work when your context is condensed.

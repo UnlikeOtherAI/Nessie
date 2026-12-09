@@ -1452,6 +1452,7 @@
     "continueEmpty": "Odpovězte, abych to mohl zkusit znovu, ideálně s užším zadáním.",
     "pausePartial": "⏸️ Tento běh byl zde pozastaven, takže odpověď výše může být neúplná. {{continuation}}",
     "pauseEmpty": "⏸️ Tento běh byl pozastaven dříve, než vytvořil odpověď. {{continuation}}",
+    "pauseNoProgress": "⏸️ Tento běh jsem pozastavil: pracovní kontext se třikrát po sobě zhustil, aniž bych uložil cokoli nového (žádnou připravenou zprávu, žádný dokončený krok plánu ani žádnou nově přečtenou stránku). {{continuation}}",
     "pauseContinue": "Odpovězte nebo stiskněte Pokračovat a navážu tam, kde jsem skončil.",
     "pauseRestart": "Místo přerušení se nepodařilo uložit. Odpovězte, abych mohl začít znovu.",
     "cancelPartial": "⚠️ Tento běh byl zrušen. Odpověď výše může být neúplná. Pro pokračování pošlete novou zprávu.",

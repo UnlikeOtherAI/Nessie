@@ -26,6 +26,8 @@ import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChanne
 import { postOutboxRequestCard } from './outbox-request-card.js'
 import { agentEmailMedia } from './email-body-media.js'
 import { hashJsonValue } from '../tool-util.js'
+import type { WorkReceiptDraft } from '../execute/run-work-state.js'
+import { outboxReceipts } from '../work-receipts.js'
 export { runClientsOutboxReadTool } from './clients-outbox-read.js'
 
 /*
@@ -36,7 +38,7 @@ export { runClientsOutboxReadTool } from './clients-outbox-read.js'
  * that cannot be sent to, a size — and never because of what a message says.
  */
 
-type ToolResult = { outputPreview: string }
+type ToolResult = { outputPreview: string; workReceipts?: WorkReceiptDraft[] }
 type OutboxAgentChannel = AgentClientChannel & { provider: OutboxChannel }
 
 const isOutboxChannel = (channel: AgentClientChannel): channel is OutboxAgentChannel =>
@@ -156,7 +158,8 @@ export const runClientsMessagePrepareTool = async (
       + `Outbox for “${prepared.request.title}”, from ${args.privateFrom ?? channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
   return { outputPreview: `${JSON.stringify(result)}\n${sentence}${prepared.refused.length > 0
-    ? ' Fix the refused ones and prepare them again with this requestId.' : ''}` }
+    ? ' Fix the refused ones and prepare them again with this requestId.' : ''}`,
+  workReceipts: outboxReceipts(prepared.created, prepared.replaced) }
 }
 
 export const runClientsMessageReviseTool = async (
@@ -199,5 +202,6 @@ export const runClientsMessageReviseTool = async (
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'
-  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}` }
+  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}`,
+    workReceipts: outboxReceipts([], result.revised) }
 }
