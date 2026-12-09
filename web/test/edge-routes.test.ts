@@ -31,3 +31,14 @@ test('no website page, in any language, is claimed by an admin rule', () => {
   const claimed = addresses.filter((address) => adminRules.some((rule) => rule.test(address)))
   assert.deepEqual(claimed, [])
 })
+
+test('the page policy lets the signup form draw Cloudflare Turnstile, in both places it is set', () => {
+  const policies = [...mainServer.matchAll(/Content-Security-Policy "([^"]+)"/g)].map(([, policy = '']) => policy)
+  assert.equal(policies.length, 2)
+  for (const policy of policies) {
+    for (const directive of ['script-src', 'connect-src', 'frame-src']) {
+      const sources = policy.split('; ').find((part) => part.startsWith(`${directive} `)) ?? ''
+      assert.ok(sources.split(' ').includes('https://challenges.cloudflare.com'), `${directive} names Turnstile`)
+    }
+  }
+})
