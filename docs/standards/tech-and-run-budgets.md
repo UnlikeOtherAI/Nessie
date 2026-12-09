@@ -23,10 +23,13 @@ root budget. Checkpoint continuations, continuation chains and restarts retain
 that captured root budget; they cannot reset spending by creating a new run.
 Queue retention and a changed session cannot replace this proof.
 Project-free Clients activity rooms capture a null project without borrowing one
-from another channel or the team's setup project. Null is an exact scope value:
-physical/root joins compare it null-safely, while organisation, team, issuer and
-owner evidence remain required. A projectful admission cannot be claimed as
-project-free, or the reverse. Existing projectful origins remain immutable.
+from another channel or the team's setup project. Null is an exact scope value
+for the physical run: a projectful admission cannot be claimed as project-free,
+or the reverse. Existing projectful origins remain immutable.
+The root budget is found by its run id inside the same organisation, selected
+team and UOA organisation and team. Its project may differ: a specialist works
+in its own thread, often under another project, and still spends from the
+coordinator's root budget.
 After loading the physical run's channel, the worker replaces only the actor's
 in-memory tenant project with that channel's project, including clearing it for
 a project-free room. Provider attribution and persisted token usage therefore

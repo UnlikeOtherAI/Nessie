@@ -196,17 +196,17 @@ test('a member caps their physical continuation without registering another owne
   ])
 })
 
-test('a missing or projectful root blocks a project-free run cap before any UOA policy write', async () => {
+test('a missing or other-team root blocks a run cap before any UOA policy write', async () => {
   const physicalId = '00000000-0000-4000-8000-000000000011'
   const rootId = '00000000-0000-4000-8000-000000000010'
   const origin = { organizationId: actorContext.tenant.organizationId,
     teamId: actorContext.tenant.teamId, projectId: null,
     uoaOrgId: 'uoa-org', uoaTeamId: 'uoa-team', ownerSubject: 'original-owner',
     runId: physicalId, budgetRunId: rootId, admittedAt: new Date('2026-10-04T19:00:00.123Z') }
-  for (const projectfulRoot of [false, true]) {
+  for (const foreignRoot of [false, true]) {
     const fakePrisma = { ...prisma(), runBillingOrigin: {
       findUnique: async ({ where }: { where: { runId: string } }) => where.runId === physicalId
-        ? origin : projectfulRoot ? { ...origin, runId: rootId, budgetRunId: rootId, projectId: 'project' } : null,
+        ? origin : foreignRoot ? { ...origin, runId: rootId, budgetRunId: rootId, teamId: 'other-team' } : null,
     } }
     let sent = false
     await assert.rejects(putUoaCreditBudget(fakePrisma as never, actorContext as never, {
@@ -217,7 +217,7 @@ test('a missing or projectful root blocks a project-free run cap before any UOA 
       sent = true
       throw new Error('unexpected request')
     }) as typeof fetch }), { code: 'UOA_BILLING_CONTEXT_MISMATCH' })
-    assert.equal(sent, false, 'a null project cannot authorize a projectful or missing root')
+    assert.equal(sent, false, 'a missing or other-team root cannot authorize a cap')
   }
 })
 

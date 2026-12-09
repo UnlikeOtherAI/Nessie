@@ -32,7 +32,8 @@ const heldPayload = { actorContext: manager, agentId: AGENT, threadId: THREAD,
   creditBudgetIntent: { limitCredits: '12.125' } }
 
 const setup = (input: { changedOwner?: boolean; failRegister?: boolean;
-  installed?: boolean; revoked?: boolean; selfOwned?: boolean } = {}) => {
+  installed?: boolean; revoked?: boolean; selfOwned?: boolean;
+  rootScope?: { projectId?: string; teamId?: string } } = {}) => {
   const calls: string[] = []
   let released = false
   let installed = input.installed ?? false
@@ -49,7 +50,7 @@ const setup = (input: { changedOwner?: boolean; failRegister?: boolean;
     runBillingOrigin: { findUnique: async ({ where }: { where: { runId: string } }) =>
       where.runId === ROOT ? { ...origin,
         ownerSubject: input.changedOwner ? 'another-owner' : origin.ownerSubject,
-        runId: ROOT, budgetRunId: ROOT }
+        runId: ROOT, budgetRunId: ROOT, ...input.rootScope }
         : { ...origin, ownerSubject: input.selfOwned ? identity.subject : origin.ownerSubject,
           runId: RUN, budgetRunId: ROOT } },
   }
@@ -101,6 +102,19 @@ test('a new cap installs once after both frozen scopes and confirms readback', a
   assert.deepEqual(state.calls, [`register:${ROOT}`, `register:${RUN}`,
     'list', 'put', 'list'])
   assert.equal(state.isReleased(), true)
+})
+
+test('a root in another project releases the cap; a root in another team holds it', async () => {
+  const specialist = setup({ rootScope: { projectId: '00000000-0000-4000-8000-000000000009' } })
+  await prepareRunCreditBudget(specialist.prisma as never, payload as never,
+    specialist.deps as never)
+  assert.equal(specialist.isReleased(), true)
+
+  const foreign = setup({ rootScope: { teamId: '00000000-0000-4000-8000-000000000099' } })
+  await assert.rejects(prepareRunCreditBudget(foreign.prisma as never,
+    payload as never, foreign.deps as never), /original root billing proof/)
+  assert.equal(foreign.calls.length, 0)
+  assert.equal(foreign.isReleased(), false)
 })
 
 test('a member-owned physical continuation preserves another owner’s root ceiling', async () => {
