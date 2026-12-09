@@ -337,8 +337,7 @@
     ],
     "after": [
       "Un răspuns automat pleacă doar când fiecare mesaj la care răspunde a fost verificat și a părut un mesaj obișnuit de la un client. Când verificarea nu poate rula sau durează prea mult, răspunsul așteaptă și el ca ciornă.",
-      "Un răspuns automat cu un link către orice site în afara domeniilor de e-mail verificate ale organizației dvs. și a <strong>Site-urilor permise</strong> ale chaturilor dvs. de site web așteaptă și el ca ciornă.",
-      "Un canal verifică până la 300 de mesaje pe zi. După aceea, răspunsurile agentului așteaptă o persoană până a doua zi, iar o alertă spune asta."
+      "Un răspuns automat cu un link către orice site în afara domeniilor de e-mail verificate ale organizației dvs. și a <strong>Site-urilor permise</strong> ale chaturilor dvs. de site web așteaptă și el ca ciornă."
     ]
   },
   "email": {

@@ -108,8 +108,9 @@ production authority variant. These fixtures do not prove an upstream fence.
 
 The focused API gate includes `tool-group-campaign-funding.test.ts` and the
 campaign/route/PostgreSQL regressions. Synthetic clients cover matching policies,
-create-if-absent races, lost acknowledgements, exact tuple conflicts, canonical
-unknown/exhausted exposure, root preservation, two administrators and per-turn
+create-if-absent races, lost acknowledgements, exact tuple conflicts, a spent
+or unconfirmed organisation cap that never refuses a turn while an organisation
+with no paid credits is still refused, root preservation, two administrators and per-turn
 billing IDs with a project-free origin. The PostgreSQL gate checks immutable
 intent/origin and retained financial proof across content deletion. Regressions also cover old unknowns outside a new root without an enclosing
 cap, project-free enforce/degrade refusal, off/warn distinction, mismatched

@@ -165,6 +165,7 @@
     "title": "Spuneți-i ce să facă",
     "items": [
       "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
+      "Instrucțiunile pot fi atât de lungi cât cere munca: agentul le citește mereu integral. Când sunt lungi, <strong>Despre</strong> semnalează acest lucru, pentru că instrucțiunile mai scurte lasă mai mult loc pentru munca propriu-zisă.",
       "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
       "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
@@ -178,7 +179,7 @@
       "<strong>… o poate folosi</strong>, cu numele agentului — agentul știe că există competența și o deschide când o sarcină are nevoie de ea.",
       "<strong>O citește la începutul fiecărei sarcini</strong> — agentul primește pagina principală a competenței la începutul fiecărei sarcini. O competență poate avea și alte pagini. Agentul le primește numele și citește o pagină doar când sarcina are nevoie de ea."
     ],
-    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou."
+    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou. Dacă paginile principale ale acestor competențe sunt împreună prea lungi ca să încapă lângă sarcină, agentul le citește pe cele care nu au încăput înainte să înceapă lucrul."
   },
   "access": {
     "title": "Alegeți ce poate folosi",

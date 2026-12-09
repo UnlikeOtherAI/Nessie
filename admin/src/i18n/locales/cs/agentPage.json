@@ -55,7 +55,7 @@
       "noInstructions": "Bez pokynů",
       "folders": "Odpovídá ze složek: {{folders}}",
       "noFolders": "Žádné složky, ze kterých odpovídat",
-      "dailyLimit": "Dnes {{today}} z {{limit}} automatických odpovědí",
+      "repliesToday": "Dnes automatických odpovědí: {{today}} · upozornění správců při {{limit}}",
       "paused": "Automatické odpovědi jsou pozastavené",
       "visitorRule": "Když odpovídá návštěvníkům webu, smí tento agent používat jen vybrané složky s odpověďmi a nástroje pro odpovědi zákazníkům.",
       "disconnected": "Tento kanál je odpojený.",
@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Pokyny tohoto agenta se nepodařilo načíst.",
     "noDocumentAccess": "Můžete vidět tohoto agenta, ale ne jeho pokyny nebo dokumenty.",
-    "overTokenLimit": "Tyto pokyny jsou pro tento model příliš dlouhé. Zkraťte je před spuštěním nebo obnovením práce.",
+    "longAdvice": "Tyto pokyny jsou dlouhé. Agent se jimi i tak řídí celými, ale nese je v každém kroku, takže kratší pokyny nechají víc místa pro samotnou práci.",
     "restoreTitle": "Obnovit povinné pokyny",
     "restoreDescription": "Povinný soubor byl archivován. Obnovte ho, abyste mohli pokyny číst nebo upravit. Historie zůstane zachována.",
     "restoring": "Obnovování…",

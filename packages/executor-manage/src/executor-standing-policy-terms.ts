@@ -4,7 +4,6 @@ import {
   StandingPolicyPinnedTermsSchema,
   TicketChangedWorkConfigSchema,
   TicketQuietWakeMinutesSchema,
-  TicketTriggerLimitsSchema,
   type StandingPolicyAgentPin,
   type StandingPolicyLimits,
   type StandingPolicyPinnedTerms,
@@ -18,9 +17,10 @@ import {
  * The terms are the trigger's agent and the agent's own definition
  * (`executor-standing-policy-agent.ts`), target channel, board, start-work
  * columns and `assignOnPickup`, follow kinds and `includeSourceEvents`, end
- * columns, every instructions section verbatim, the quiet wake, and every limit — the
- * trigger's `wakesPerTicket` and `startsPerDay` and the policy's own
- * `ticketHours`, `ticketUsd` and `dailyUsd`. `triggerDigest` is the digest of
+ * columns, every instructions section verbatim, the quiet wake, and the
+ * policy's advisory targets `ticketHours`, `ticketUsd` and `dailyUsd`, which
+ * never stop work. The retired trigger limits (`wakesPerTicket`,
+ * `startsPerDay`) are no longer pinned. `triggerDigest` is the digest of
  * exactly that object. The card that confirms it (team-admin) and the binder
  * that re-checks it at every wake (`executor-standing-policy-binding.ts`)
  * compute it here, so the two can never digest a trigger differently.
@@ -31,7 +31,7 @@ type TriggerRow = { agentId: string | null; config: unknown; targetChannelId: st
 const sorted = <T extends string>(values: readonly T[]): T[] => [...values].sort()
 
 /**
- * The terms a trigger stands at now, with the policy's limits. Null when it
+ * The terms a trigger stands at now, with the policy's targets. Null when it
  * has nothing a policy could pin: no agent or channel, or a config that no
  * longer parses.
  */
@@ -59,8 +59,6 @@ export const standingPolicyTermsOf = (
       .filter((entry): entry is [string, string] => typeof entry[1] === 'string')),
     quietWakeMinutes: quiet.success ? quiet.data : TicketQuietWakeMinutesSchema.parse(undefined),
     limits: {
-      wakesPerTicket: TicketTriggerLimitsSchema.parse(config.limits).wakesPerTicket,
-      startsPerDay: TicketTriggerLimitsSchema.parse(config.limits).startsPerDay,
       ticketHours: policyLimits.ticketHours,
       ticketUsd: policyLimits.ticketUsd,
       dailyUsd: policyLimits.dailyUsd,
@@ -68,7 +66,7 @@ export const standingPolicyTermsOf = (
   })
 }
 
-/** The policy's own limits, out of its pinned terms. */
+/** The policy's own targets, out of its pinned terms. */
 export const standingPolicyLimitsOf = (terms: StandingPolicyPinnedTerms): StandingPolicyLimits => ({
   dailyUsd: terms.limits.dailyUsd,
   ticketHours: terms.limits.ticketHours,

@@ -337,8 +337,7 @@
     ],
     "after": [
       "Automaatne vastus läheb välja ainult siis, kui iga sõnum, millele see vastab, on kontrollitud ja tundus tavalise kliendi sõnumina. Kui kontrolli ei saa teha või see võtab liiga kaua, ootab vastus samuti mustandina.",
-      "Automaatne vastus lingiga mis tahes muule veebilehele kui sinu organisatsiooni kinnitatud e-posti domeenid ja sinu veebivestluste <strong>Lubatud veebilehed</strong>, ootab samuti mustandina.",
-      "Kanal kontrollib kuni 300 sõnumit päevas. Pärast seda ootavad agendi vastused inimest järgmise päevani ja teade ütleb seda."
+      "Automaatne vastus lingiga mis tahes muule veebilehele kui sinu organisatsiooni kinnitatud e-posti domeenid ja sinu veebivestluste <strong>Lubatud veebilehed</strong>, ootab samuti mustandina."
     ]
   },
   "email": {

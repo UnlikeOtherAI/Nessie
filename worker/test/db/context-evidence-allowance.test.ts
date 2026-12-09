@@ -4,12 +4,10 @@ import { PrismaClient } from '@prisma/client'
 import { admitContextBlock, createContextManifest } from '@deep/agent'
 import { runDatabaseTest } from './support.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
-import { ContextEvidenceCapacityError, commitContextView, MAX_RUN_EVIDENCE_BYTES, readContextEvidence,
+import { commitContextView, MAX_RUN_EVIDENCE_BYTES, readContextEvidence,
   retainContextEvidence, type ContextSourceReceipt, type StoredContextView,
 } from '../../src/run/execute/context-state-store.js'
 import { ContextEvidenceRetiredError } from '../../src/run/execute/context-evidence-retirement.js'
-import { classifyError, failureNoticeKeyForReason } from '../../src/run/error-classification.js'
-import { shouldRetryRunWithoutTerminalizing } from '../../src/run/tool-execution-errors.js'
 
 // A long run's tool originals pass the 32 MB allowance. Production run
 // 9a71d4bf (18 Nov 2026) died here after 634 tool calls with a notice reading
@@ -43,7 +41,7 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       // Three old originals fill three quarters of the allowance.
       const old: string[] = []
       for (const label of ['first', 'second', 'third']) {
-        old.push(await retainContextEvidence({ investigations: [],
+        old.push(await retainContextEvidence({ investigations: [], retirable: true,
           prisma, runId: run.id, payload: original(label, slice),
           sourceReceipts: [receipt(`source-${label}`)] }))
       }
@@ -67,10 +65,10 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       }
 
       // Two more originals go past the allowance: the run keeps going.
-      const fourth = await retainContextEvidence({ investigations: [],
+      const fourth = await retainContextEvidence({ investigations: [], retirable: true,
         prisma, runId: run.id, payload: original('fourth', slice),
         sourceReceipts: [receipt('source-fourth')] })
-      const fifth = await retainContextEvidence({ investigations: [],
+      const fifth = await retainContextEvidence({ investigations: [], retirable: true,
         prisma, runId: run.id, payload: original('fifth', slice),
         sourceReceipts: [receipt('source-fifth')] })
       const rows = await prisma.runContextEvidence.findMany({ where: { runId: run.id },
@@ -110,19 +108,43 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       assert.deepEqual(after, before)
 
       // The same original arriving again is retained again.
-      assert.equal(await retainContextEvidence({ investigations: [],
+      assert.equal(await retainContextEvidence({ investigations: [], retirable: true,
         prisma, runId: run.id, payload: original('second', slice),
         sourceReceipts: [receipt('source-second')] }), old[1])
       assert.deepEqual(await readContextEvidence({ prisma, runId: run.id, evidenceId: old[1]!, authorize: open }),
         original('second', slice))
 
-      // Only recent or referenced originals left: the run ends with a named reason and no queue retry.
-      const overflow = await retainContextEvidence({ investigations: [],
+      // Only recent or referenced originals left: a tool original that cannot fit is kept as its
+      // receipts only, nothing else is given up for it, and the run keeps going.
+      const retainedBefore = await prisma.runContextEvidence.count({ where: { runId: run.id, retiredAt: null } })
+      const receiptsOnly = async (id: string, sourceId: string) => {
+        const row = await prisma.runContextEvidence.findUniqueOrThrow({ where: { id } })
+        assert.ok(row.retiredAt, 'kept as its receipts only')
+        assert.equal(row.bytes, 0)
+        let seen: ContextSourceReceipt[] = []
+        const answer = await readContextEvidence({ prisma, runId: run.id, evidenceId: id,
+          authorize: async receipts => { seen = receipts } }).catch((error: unknown) => error)
+        assert(answer instanceof ContextEvidenceRetiredError, 'a plain tool answer, never a run failure')
+        assert.deepEqual(seen.map(receipt => receipt.source.id), [sourceId], 'its sources still decide who reads')
+      }
+      await receiptsOnly(await retainContextEvidence({ investigations: [], retirable: true,
         prisma, runId: run.id, payload: original('sixth', slice * 2),
-        sourceReceipts: [receipt('source-sixth')] }).catch((error: unknown) => error)
-      assert(overflow instanceof ContextEvidenceCapacityError)
-      assert.equal(failureNoticeKeyForReason(classifyError(overflow)), 'context_evidence_capacity')
-      assert.equal(shouldRetryRunWithoutTerminalizing(overflow, { attempt: 1, maxAttempts: 3 }), false)
+        sourceReceipts: [receipt('source-sixth')] }), 'source-sixth')
+      assert.equal(await prisma.runContextEvidence.count({ where: { runId: run.id, retiredAt: null } }),
+        retainedBefore, 'no original was retired for one that is not kept')
+      assert.deepEqual(await readContextEvidence({ prisma, runId: run.id, evidenceId: fifth, authorize: open }),
+        original('fifth', slice))
+      // One original larger than the whole allowance is kept as its receipts only, too.
+      await receiptsOnly(await retainContextEvidence({ investigations: [], retirable: true,
+        prisma, runId: run.id, payload: original('giant', MAX_RUN_EVIDENCE_BYTES + 1),
+        sourceReceipts: [receipt('source-giant')] }), 'source-giant')
+
+      // The archive of a group in the live view backs the working view, so it is kept even past the allowance.
+      const live = await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: original('live-group', slice * 2),
+        sourceReceipts: [receipt('source-live')] })
+      assert.deepEqual(await readContextEvidence({ prisma, runId: run.id, evidenceId: live, authorize: open }),
+        original('live-group', slice * 2))
     })
   } finally {
     try {

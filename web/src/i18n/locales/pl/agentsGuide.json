@@ -165,6 +165,7 @@
     "title": "Powiedz mu, co ma robić",
     "items": [
       "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta. Preferencje poznane w rozmowie pozostają w pamięci agenta. Aby zmienić jego stałe instrukcje, edytuj je tutaj.",
+      "Instrukcje mogą być tak długie, jak wymaga tego praca: agent zawsze czyta je w całości. Gdy są długie, <strong>O agencie</strong> o tym informuje, bo krótsze instrukcje zostawiają więcej miejsca na samą pracę.",
       "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
@@ -178,7 +179,7 @@
       "<strong>… może z tego korzystać</strong>, z nazwą agenta — agent wie, że umiejętność istnieje, i otwiera ją, gdy zadanie jej potrzebuje.",
       "<strong>Czytaj ją na początku każdego zadania</strong> — agent dostaje główną stronę umiejętności na początku każdego zadania. Umiejętność może mieć kolejne strony. Agent zna ich nazwy i czyta stronę tylko wtedy, gdy zadanie jej potrzebuje."
     ],
-    "note": "Umiejętność czytana na początku każdego zadania powinna więc mieć na głównej stronie to, czego potrzebuje każde zadanie. Jeśli umiejętność ustawiona do czytania na początku każdego zadania zostanie wycofana, agent nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana."
+    "note": "Umiejętność czytana na początku każdego zadania powinna więc mieć na głównej stronie to, czego potrzebuje każde zadanie. Jeśli umiejętność ustawiona do czytania na początku każdego zadania zostanie wycofana, agent nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana. Jeśli główne strony tych umiejętności razem są zbyt długie, by zmieścić się obok zadania, agent przed rozpoczęciem pracy czyta te, które się nie zmieściły."
   },
   "access": {
     "title": "Wybierz, z czego może korzystać",

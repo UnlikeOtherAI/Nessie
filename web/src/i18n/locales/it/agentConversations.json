@@ -134,6 +134,7 @@
       "Mostra <strong>Arresto in corso…</strong> mentre l’agente termina il passaggio in cui si trova. Si ferma in un punto sicuro, non a metà di un’azione.",
       "Ciò che ha già fatto resta nella conversazione. Quando l’avviso di un’esecuzione interrotta o in pausa offre <strong>Continua</strong>, l’agente riprende da dove si era fermato."
     ],
+    "busy": "Se il servizio di IA è troppo occupato per rispondere, l’agente aspetta e poi riprende da dove era rimasto: prima dopo un minuto, poi dopo attese più lunghe, fino a quindici minuti. Nel frattempo continua a mostrare che sta lavorando. Premi il pulsante di arresto per terminarlo subito. Se l’attesa dura due ore, l’agente te lo dice una volta nella conversazione e continua ad aspettare.",
     "document": "Quando un agente scrive un documento in diretta, il documento ha un proprio <strong>Interrompi</strong>: <strong>Interrompi — nulla viene salvato</strong>. <strong>Nascondi</strong> lascia che continui a scrivere in background."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "L’audio grezzo di microfono e altoparlante va direttamente a OpenAI o Google e non viene mai salvato né inoltrato come audio da Nessie.",
       "I frammenti della trascrizione arrivano in batch numerati secondo i permessi di download e le regole di conservazione della chat.",
-      "Se la connessione cade prima della conferma dell’ultimo batch, Nessie conserva il testo ricevuto e contrassegna record e file come parziali."
+      "Se la connessione cade prima della conferma dell’ultimo batch, Nessie conserva il testo ricevuto e contrassegna record e file come parziali.",
+      "Una chiamata dura finché ci sono crediti per pagarla. Se si esauriscono durante la chiamata, senti tre brevi segnali acustici circa un minuto prima della fine, l’agente ti saluta e il resoconto della chiamata indica che i crediti si sono esauriti."
     ]
   }
 }

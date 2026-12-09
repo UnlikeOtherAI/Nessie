@@ -1,12 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  agentCoreTokenBudget,
   canReadKnowledgePageVersion,
   canReadSpace,
   coreDocumentFilename,
   createNativeKnowledgeProvider,
   ensureCanonicalAgentCore,
-  estimateAgentCoreTokens,
   loadActiveAgentCoreDocuments,
   loadSpaceViewer,
   readCanonicalMarkdownAttachment,
@@ -176,13 +174,6 @@ export const admitRunAgentCore = async (input: {
     if (!sourceSystemManaged && admittedCore.length !== 2) {
       throw new Error('Every ordinary agent requires AGENTS.md and personality.md before a run can start')
     }
-    const estimate = estimateAgentCoreTokens(admittedCore)
-    if (estimate > agentCoreTokenBudget()) {
-      throw new Error(
-        `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit; `
-        + 'shorten AGENTS.md or personality.md before starting a new run',
-      )
-    }
     await prisma.runCoreDocumentSnapshot.createMany({
       data: admittedCore.map((document) => ({
         role: document.role,
@@ -273,13 +264,6 @@ export const admitRunAgentCore = async (input: {
       version: String(snapshot.version.versionNumber), hash: snapshot.version.sourceContentHash })
     return { markdown: source.content, role: snapshot.role, versionId: snapshot.version.id }
   }))
-  const estimate = estimateAgentCoreTokens(coreDocuments)
-  if (estimate > agentCoreTokenBudget()) {
-    throw new Error(
-      `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit; `
-      + 'shorten AGENTS.md or personality.md before resuming this run',
-    )
-  }
 
   const workId = payload.actorContext.actionContext.ticketWorkId
   if (workId && payload.actorContext.actionContext.purpose === 'ticket.work') {

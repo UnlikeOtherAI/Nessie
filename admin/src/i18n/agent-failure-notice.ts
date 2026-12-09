@@ -34,6 +34,7 @@ const runNoticeText = (notice: AgentRunNotice): string => {
   const number = (value: number) => value.toLocaleString(i18n.resolvedLanguage ?? i18n.language)
   switch (notice.key) {
     case 'cancelled': return t(notice.partial ? 'cancelPartial' : 'cancelEmpty')
+    case 'provider_wait': return t('providerWait')
     case 'paused': return t(notice.partial ? 'pausePartial' : 'pauseEmpty', {
       continuation: t(notice.continuable ? 'pauseContinue' : 'pauseRestart'),
     })

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { CONDITIONALLY_APPROVAL_GATED_TOOL_IDS, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { recordSendDecision, resolveStandingConsentForToolCall } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RunContext } from './types.js'
@@ -58,7 +58,7 @@ export const applyToolStandingConsent = async (input: {
     }
     if (
       !rawPolicyDecision.allowed
-      || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
+      || !(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName) || CONDITIONALLY_APPROVAL_GATED_TOOL_IDS.has(toolName))
       || verifiedApprovalId !== undefined
     ) {
       return rawPolicyDecision

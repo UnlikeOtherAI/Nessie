@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { PhoneBillingOperation } from './phone-paid-admission.js'
+import { PhoneBillingOperation } from './phone-call-funding.js'
 import { uoaVoiceBilling } from './uoa-voice-billing.js'
 
 /** Durable evidence precedes transport. Any lost response is replayed under
@@ -66,4 +66,20 @@ export const recordPhoneStreamEvidence = async (prisma: PrismaClient,
     } } })
   })
   if (submit) await reconcilePhoneBilling(prisma, callId)
+}
+
+/** Keeps why Nessie ended the call with its billing record, for the call history. */
+export const recordPhoneCallEnding = async (prisma: PrismaClient, callId: string,
+  endedFor: NonNullable<PhoneBillingOperation['endedFor']>) => {
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${callId}::uuid FOR UPDATE`
+    const call = await tx.phoneCall.findUniqueOrThrow({ where: { id: callId } })
+    const operation = await tx.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
+      organizationId: call.organizationId, key: callId,
+    } } })
+    if (operation.kind !== 'voice_call') throw new Error('Telephone billing record missing')
+    const saved = PhoneBillingOperation.parse(operation.input)
+    if (saved.endedFor) return
+    await tx.smsOperation.update({ where: { id: operation.id }, data: { input: { ...saved, endedFor } } })
+  })
 }

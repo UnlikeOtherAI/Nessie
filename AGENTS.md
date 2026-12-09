@@ -384,10 +384,10 @@ when one changes, the same turn updates it, not this section.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
   browser-control requests, same-device Browser presentation, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md); native SDK ownership, separate local profile references and UOA host grants, iOS source Pods/scenes, Android resource merges platform build inputs, short Windows build paths and bounded failure logs follow [embedded Kelpie](docs/plans/2026-11-08-embedded-kelpie.md) and [SDK packaging](docs/standards/build-and-release.md#embedded-kelpie-sdk-inputs).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
-  advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
+  advisory effort targets (metering, prompt suggestions, compaction), budget
   threshold alerts, and the active-run lifecycle controls.
   Read [`docs/standards/tech-and-run-budgets.md`](docs/standards/tech-and-run-budgets.md)
-  before writing code here.
+  before writing code here; fitting work to the window and busy-model waits follow [context capacity](docs/standards/context-capacity.md), and checkpoints, crash recovery and completion follow [run checkpoints](docs/standards/run-checkpoints.md).
   Main response length is guided by the shared prompt, never an application
   token ceiling; verified provider completion capacity is applied before root
   reservation and transport. The focused gate is `test:output-capacity`; provider
@@ -600,8 +600,8 @@ when one changes, the same turn updates it, not this section.
 - **Internal events.** A catalogue event is fired inside the transaction that
   made its fact durable and wakes the agent holding an enabled `event` trigger
   on it, in its scope, in a thread of its own, as itself: one indexed read,
-  one delivery per dedupe key, each subject's wakes bounded by its event's wake
-  limit, and untrusted wakes confined to their event's tool categories. A new
+  one delivery per dedupe key, an untrusted subject's wakes bounded by its
+  event's wake limit, and untrusted wakes confined to their event's tool categories. A new
   event is one catalogue entry and one fire call.
   Read [`docs/standards/internal-events.md`](docs/standards/internal-events.md)
   before writing code here.

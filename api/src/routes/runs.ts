@@ -224,7 +224,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
     }
   })
 
-  // Resume a run that stopped at a policy ceiling, seeding the new run from the
+  // Resume a run that stopped with saved work, seeding the new run from the
   // stopped run's durable checkpoint. Restart stays available and does not
   // consume the checkpoint; Continue claims it exactly once.
   app.post('/api/runs/:runId/continue', async (request, reply) => {

@@ -14,6 +14,8 @@ export type VoiceCallState = {
   assistantSpeaking: boolean
   startedAt: number | null
   agentName: string | null
+  /** Why the app ended the last call itself; null when somebody hung up. */
+  endedFor: 'credits_exhausted' | null
 }
 
 export const IDLE_STATE: VoiceCallState = {
@@ -26,6 +28,7 @@ export const IDLE_STATE: VoiceCallState = {
   assistantSpeaking: false,
   startedAt: null,
   agentName: null,
+  endedFor: null,
 }
 
 export type VoiceCall = {

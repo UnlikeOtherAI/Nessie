@@ -16,7 +16,7 @@ import type { FastifyReply } from 'fastify'
 /**
  * A chat that edits what is open beside it: the model is called in-process,
  * its words and tool calls are streamed to the browser as server-sent events,
- * and a call the server answers is fed back for another bounded turn. The
+ * and a call the server answers is fed back for another turn. The
  * Agent Designer's sidebar (`designer.ts`) and the newsletter designer
  * (`newsletter-designer.ts`) are this one loop with their own tools, prompt
  * and answers; neither owns a copy of the stream reader.
@@ -56,6 +56,12 @@ export type ChatUsageContext = {
   ledgerIdentity: LedgerIdentityService | null
   /** The model the usage records name, resolved once per request. */
   model: string
+  /**
+   * That model's real completion capacity, resolved with it
+   * (`resolveDesignerOutputTokens`); absent when nobody publishes one, and the
+   * provider applies its own. A turn carries no ceiling of its own.
+   */
+  maxOutputTokens?: number
   modelProvider: string
   prisma: PrismaClient
   /** The part of Nessie the usage is attributed to: `designer`, `newsletter-designer`. */
@@ -151,7 +157,7 @@ export const streamModelTurn = async (
       model,
       messages,
       tools,
-      max_completion_tokens: 4096,
+      ...(usageContext.maxOutputTokens === undefined ? {} : { max_completion_tokens: usageContext.maxOutputTokens }),
       stream: true,
       stream_options: { include_usage: true },
     },
@@ -292,35 +298,43 @@ export const streamModelTurn = async (
   return { reasoning, hasText: Boolean(text.trim()), toolCalls: Array.from(toolCalls.values()) }
 }
 
+/** Rounds in a row that added nothing new before the conversation is ended. */
+export const STALLED_ROUNDS = 3
+
 /**
- * The bounded rounds: a turn, then — while every call of it is one the caller
- * answers — the assistant's calls and their answers appended to `messages`
- * for the next turn. Sequential-tool models otherwise stop after their first
- * call. A turn with no calls, or with one the caller will not answer, ends the
- * rounds; running out of rounds says so (`exhausted`).
+ * The rounds: a turn, then — while every call of it is one the caller answers —
+ * the assistant's calls and their answers appended to `messages` for the next
+ * turn. Sequential-tool models otherwise stop after their first call. A turn
+ * with no calls, or with one the caller will not answer, ends the rounds, and
+ * so does a browser that has gone. There is no round count: the loop also ends
+ * when `STALLED_ROUNDS` rounds in a row only repeat calls and answers it has
+ * already had, and says so (`stalled`).
  */
 export const runToolRounds = async (input: {
   messages: ChatLoopMessage[]
-  maxRounds: number
   turn: () => Promise<ChatTurn>
   /** Whether every call of the turn is one `answer` answers. */
   answers: (toolCalls: readonly ChatToolCall[]) => boolean
   /** A call's result, as the model reads it. */
   answer: (toolCall: ChatToolCall) => Promise<string>
-  /** Discard a provisional turn and retry within the same round limit. */
+  /** Nobody is reading any more: the person closed the stream. */
+  gone: () => boolean
+  /** Discard a provisional turn and try it again; the caller says so only once. */
   retryWithoutCalls?: () => boolean
   /** After a round's calls were answered, before the next turn. */
   afterRound?: () => void
-}): Promise<{ exhausted: boolean; hasText: boolean }> => {
+}): Promise<{ stalled: boolean; hasText: boolean }> => {
   let hasText = false
-  for (let round = 0; round < input.maxRounds; round++) {
+  const seen = new Set<string>()
+  let unchanged = 0
+  while (!input.gone()) {
     const { reasoning, hasText: turnHasText, toolCalls } = await input.turn()
-    if (!toolCalls.length && round + 1 < input.maxRounds && input.retryWithoutCalls?.()) continue
+    if (!toolCalls.length && input.retryWithoutCalls?.()) continue
     hasText ||= turnHasText
 
     // No tool calls — model is done
-    if (toolCalls.length === 0) return { exhausted: false, hasText }
-    if (!input.answers(toolCalls)) return { exhausted: false, hasText }
+    if (toolCalls.length === 0) return { stalled: false, hasText }
+    if (!input.answers(toolCalls)) return { stalled: false, hasText }
 
     // Build assistant message with all tool calls for conversation history
     input.messages.push({
@@ -333,10 +347,17 @@ export const runToolRounds = async (input: {
         function: { name: tc.name, arguments: tc.argsBuffer },
       })),
     })
+    let added = false
     for (const tc of toolCalls) {
-      input.messages.push({ role: 'tool', content: await input.answer(tc), tool_call_id: tc.id })
+      const content = await input.answer(tc)
+      input.messages.push({ role: 'tool', content, tool_call_id: tc.id })
+      const step = JSON.stringify([tc.name, tc.argsBuffer, content])
+      added ||= !seen.has(step)
+      seen.add(step)
     }
+    unchanged = added ? 0 : unchanged + 1
+    if (unchanged >= STALLED_ROUNDS) return { stalled: true, hasText }
     input.afterRound?.()
   }
-  return { exhausted: true, hasText }
+  return { stalled: false, hasText }
 }

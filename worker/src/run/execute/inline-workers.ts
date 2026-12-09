@@ -12,7 +12,7 @@ import {
 import { runDelegate, type DelegateExecuteContext } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
 import { capabilityWorkerKey, INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
-import { createRunToolCatalog, runCatalogMembers } from '../tool-catalog-adapter.js'
+import { createRunToolCatalog, runCatalogMembers, runCatalogWindowTokens } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
@@ -176,7 +176,8 @@ export const createInlineWorkerExecutor = (input: {
       if (!('task' in use)) return outer(use)
       const key = capabilityWorkerKey(args)!
       const open = sessions.get(key)
-      const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use)
+      const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use,
+        runCatalogWindowTokens(catalogInput))
       if (plan && !('systemPrompt' in plan)) return outer(plan)
       return useCapability(args, use, open ?? openSession(key, plan!), signal, toolCallId)
     }

@@ -49,7 +49,7 @@
       "Abre <strong>Idiomas y traducciones</strong>. Elige <strong>En Nessie</strong> para introducir traducciones por idioma, incluidas etiquetas y mensajes del formulario, o <strong>En mi sitio web</strong> para asignar tus claves existentes. El ejemplo de conexión explica al desarrollador cómo conectar el traductor del sitio. El idioma automático sigue primero la página y luego el navegador; las traducciones que faltan usan el idioma de respaldo o el texto integrado.",
       "En <strong>Antes de que escriban</strong>, decide si pides un nombre y un correo, y si los visitantes deben aceptar tus condiciones.",
       "En <strong>Quién responde</strong>, añade a las personas que contestan, elige el agente que responde a los visitantes y, bajo <strong>Responde desde estas carpetas</strong>, las carpetas de Documentos de las que puede responder. Allí también se fijan las instrucciones del agente para este chat. Sin ninguna carpeta, cada chat va a tu equipo.",
-      "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define cuántas respuestas automáticas al día puede enviar.",
+      "En <strong>Mantenlo seguro</strong>, añade tu web en <strong>Sitios web permitidos</strong> y define a partir de cuántas respuestas automáticas al día se avisa a los gestores del chat. El agente sigue respondiendo.",
       "En <strong>Ponlo en tu web</strong>, pulsa <strong>Copiar código</strong> y pega la línea en tu sitio, justo antes de la etiqueta de cierre del body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Solo aparecen los números que puedes usar. Cuando no hay ninguno, el cuadro indica que un propietario o administrador de la organización añade números de teléfono en <strong>Admin</strong> › <strong>Números de teléfono</strong>.",
       "Un número personal abre una lista de sus conversaciones, marcadas con <strong>Solo tú</strong>.",
-      "Los SMS de un número del equipo se pagan con los créditos prepago del equipo. Tu servidor debe tener configurada la mensajería de texto; si no es así, el cuadro lo indica."
+      "Los SMS de un número del equipo se pagan con los créditos prepago del equipo. Tu servidor debe tener configurada la mensajería de texto; si no es así, el cuadro lo indica.",
+      "Las llamadas a un número del equipo se pagan con los créditos prepagados del equipo y duran mientras esos créditos las cubran, hasta cuatro horas. Si los créditos se agotan, quien llama oye tres pitidos cortos aproximadamente un minuto antes del final y después el agente se despide. La lista <strong>Llamadas</strong> del número muestra <strong>Finalizada: se agotaron los créditos</strong>."
     ]
   },
   "whatsapp": {

@@ -6,7 +6,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 
-import { writeCanonicalAgentCore } from '../src/agent-core-write.js'
+import { agentCoreTokenBudget, writeCanonicalAgentCore } from '../src/agent-core-write.js'
 
 import { KnowledgeConflictError } from '../src/errors.js'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
@@ -333,4 +333,10 @@ dbTest('the agent page’s instruction saves collapse per sitting, skip unchange
   assert.equal((await identity()).page.openVersionId, null, 'leaving the Instructions tab seals the sitting')
   await write({ systemPrompt: 'Be brief, kind and exact.', versionIntent: 'autosave' })
   assert.deepEqual((await identity()).versions.map((version) => version.versionNumber), [1, 2, 3])
+
+  // Long instructions save whole: their length is advice on the agent page, never a refusal.
+  const long = 'Postupuj pečlivě a vše ověř. '.repeat(1_000)
+  const saved = await write({ systemPrompt: long, versionIntent: 'autosave' })
+  assert.equal(saved.systemPrompt, long)
+  assert.ok(saved.estimatedTokens > agentCoreTokenBudget())
 })

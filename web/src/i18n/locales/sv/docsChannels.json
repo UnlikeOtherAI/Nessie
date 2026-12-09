@@ -49,7 +49,7 @@
       "Öppna <strong>Språk och översättningar</strong>. Välj <strong>I Nessie</strong> för att skriva översättningar för varje språk, inklusive formulärets etiketter och meddelanden, eller <strong>På min webbplats</strong> för att koppla befintliga översättningsnycklar. Anslutningsexemplet förklarar för utvecklaren hur webbplatsens översättare kopplas in. Automatiskt språk följer först sidan, sedan webbläsaren; saknade översättningar använder reservspråket eller inbyggd text.",
       "Under <strong>Innan de skriver</strong> bestämmer du om du vill fråga efter namn och e-post, och om besökare måste godkänna dina villkor.",
       "Under <strong>Vem svarar</strong> lägger du till de personer som svarar, väljer den agent som svarar besökare och, under <strong>Svarar från dessa mappar</strong>, de Dokument-mappar den får svara från. Agentens instruktioner för den här chatten ställs också in där. Utan en mapp går varje chatt till ditt team.",
-      "Under <strong>Håll den säker</strong> lägger du till din webbplats under <strong>Tillåtna webbplatser</strong> och anger hur många automatiska svar per dygn den får skicka.",
+      "Under <strong>Håll den säker</strong> lägger du till din webbplats under <strong>Tillåtna webbplatser</strong> och anger vid hur många automatiska svar per dygn chattens administratörer får besked. Agenten fortsätter svara.",
       "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Bara nummer du får använda visas. När det inte finns några visar dialogen att en ägare eller administratör för organisationen lägger till telefonnummer under <strong>Admin</strong> › <strong>Telefonnummer</strong>.",
       "Ett personligt nummer öppnar en lista över dess samtal, markerade med <strong>Endast du</strong>.",
-      "Sms på ett teamnummer betalas med teamets förbetalda krediter. Din server måste ha sms konfigurerat; om den inte har det säger dialogen det."
+      "Sms på ett teamnummer betalas med teamets förbetalda krediter. Din server måste ha sms konfigurerat; om den inte har det säger dialogen det.",
+      "Samtal på ett teamnummer betalas med teamets förbetalda krediter och pågår så länge krediterna räcker, högst fyra timmar. När krediterna tar slut hör den som ringer tre korta pip ungefär en minut före slutet, och sedan säger agenten hej då. Numrets lista <strong>Samtal</strong> visar <strong>Avslutat: krediterna tog slut</strong>."
     ]
   },
   "whatsapp": {

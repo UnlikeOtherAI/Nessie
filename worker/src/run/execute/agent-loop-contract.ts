@@ -17,8 +17,8 @@ export type RunExecutionAgentLoopInput = {
     // (resolved once per run in run-job). Cache reads are metered at this
     // weight against the token budget instead of at full input price.
     cacheReadWeight: number
-    // Mid-run org-`Budget` probe (throttled by its factory in budget-gate.ts).
-    checkBudgetBlocked: () => Promise<boolean>
+    /** Throws once another executor has taken this run over. */
+    assertRunHeld: () => void
     /**
      * Where the loop's working state goes at every safe boundary, so a run
      * whose worker dies is resumed in place. See `crash-checkpoint.ts`.

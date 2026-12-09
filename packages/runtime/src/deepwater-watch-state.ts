@@ -36,8 +36,13 @@ import { DEEP_WATER_PRODUCT_SLUG } from './integration-runs-mapping.js'
 /** A brief Ledger never confirmed is given up after a day (N5a). */
 export const DEEP_WATER_START_CONFIRM_WINDOW_HOURS = 24
 
-/** At most eight agent wakes per brief (operator decision 7). */
-export const DEEP_WATER_AGENT_WAKE_CAP = 8
+/**
+ * After this many agent wakes on one brief its person is told, once, that the
+ * agent and the planner are still going back and forth. The count is metering:
+ * every later settled turn still wakes the agent. Ledger's own per-brief
+ * `message_limit` is what ends a conversation that never converges.
+ */
+export const DEEP_WATER_AGENT_WAKE_NOTICE_AT = 8
 
 const CONFIRM_WINDOW = Prisma.sql`(CAST(${DEEP_WATER_START_CONFIRM_WINDOW_HOURS} AS integer) * interval '1 hour')`
 
@@ -347,10 +352,12 @@ export const settleStaleDeepWaterAction = async (
 
 export type DeepWaterTurnWakeDecision =
   | { kind: 'none' }
-  /** Wake this agent for the settled turn; count it with `recordDeepWaterAgentWake`. */
-  | { kind: 'wake'; turn: DeepWaterTurnRegister; agentId: string }
-  /** The cap is reached: post the one notice that says so. */
-  | { kind: 'cap_notice'; turn: DeepWaterTurnRegister }
+  /**
+   * Wake this agent for the settled turn; count it with `recordDeepWaterAgentWake`.
+   * `notice` is set once, on the wake that reaches `DEEP_WATER_AGENT_WAKE_NOTICE_AT`:
+   * tell the person as well.
+   */
+  | { kind: 'wake'; turn: DeepWaterTurnRegister; agentId: string; notice: boolean }
 
 /**
  * The per-turn wake claim (N4, C1): a planner turn wakes its agent author at
@@ -373,19 +380,18 @@ export const claimDeepWaterTurnWake = async (
 
   const author = state.turnAuthors[turn.id]
     ?? (turn.authorKind === 'agent' && run.originAgentId ? { kind: 'agent' as const, agentId: run.originAgentId } : null)
-  const capReached = author?.kind === 'agent' && run.agentWakeCount >= DEEP_WATER_AGENT_WAKE_CAP
-  const capNotice = capReached && run.wakeCapNoticeAt === null
+  const notice = author?.kind === 'agent' && run.agentWakeCount >= DEEP_WATER_AGENT_WAKE_NOTICE_AT
+    && run.wakeCapNoticeAt === null
   await tx.productIntegrationRun.update({
     where: { id: run.id },
     data: {
       lastHandledTurnSeq: turn.seq,
-      ...(capNotice ? { wakeCapNoticeAt: now } : {}),
+      ...(notice ? { wakeCapNoticeAt: now } : {}),
     },
   })
-  const claimed = { ...run, lastHandledTurnSeq: turn.seq, wakeCapNoticeAt: capNotice ? now : run.wakeCapNoticeAt }
+  const claimed = { ...run, lastHandledTurnSeq: turn.seq, wakeCapNoticeAt: notice ? now : run.wakeCapNoticeAt }
   if (author?.kind !== 'agent') return { run: claimed, decision: { kind: 'none' } }
-  if (!capReached) return { run: claimed, decision: { kind: 'wake', turn, agentId: author.agentId } }
-  return { run: claimed, decision: capNotice ? { kind: 'cap_notice', turn } : { kind: 'none' } }
+  return { run: claimed, decision: { kind: 'wake', turn, agentId: author.agentId, notice } }
 }
 
 /** Count a turn wake that was claimed or pended (a duplicate is not counted). */

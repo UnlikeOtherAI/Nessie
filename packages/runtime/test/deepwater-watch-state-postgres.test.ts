@@ -256,12 +256,17 @@ withFixture('a settled turn wakes its agent author once, in order; a person\'s t
   assert.equal((await claim())?.decision.kind, 'none')
   assert.equal((await read(fixture, run.id))?.lastHandledTurnSeq, 2)
 
+  // Past the notice count every agent turn still wakes; the person is told once.
   await fixture.pool.query(`UPDATE product_integration_runs SET agent_wake_count = 8 WHERE id = $1`, [run.id])
   await apply(fixture, run.id, result(rs, { turn: turn({ seq: 3 }) }))
-  assert.equal((await claim())?.decision.kind, 'cap_notice')
-  await apply(fixture, run.id, result(rs, { turn: turn({ seq: 4 }) }))
-  assert.equal((await claim())?.decision.kind, 'none', 'the cap notice is posted once')
+  const noticed = await claim()
+  assert.equal(noticed?.decision.kind, 'wake')
+  assert.equal(noticed?.decision.kind === 'wake' && noticed.decision.notice, true)
   assert.ok((await read(fixture, run.id))?.wakeCapNoticeAt)
+  await apply(fixture, run.id, result(rs, { turn: turn({ seq: 4 }) }))
+  const later = await claim()
+  assert.equal(later?.decision.kind, 'wake', 'the count never stops a wake')
+  assert.equal(later?.decision.kind === 'wake' && later.decision.notice, false, 'the notice is posted once')
 })
 
 withFixture('an attach that names a finished research leaves the run where the next claim reads it again', async (fixture) => {

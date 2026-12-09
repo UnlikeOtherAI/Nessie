@@ -19,19 +19,11 @@ type Env = Record<string, string | undefined>
 
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
-export const DEFAULT_AUTO_CONTINUATIONS = 2
-
+// A malformed target is no target: advice never fails a run.
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
   const value = Number(raw)
-  if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Configured effort targets must be positive finite integers')
-  return value
-}
-
-const nonNegativeInt = (raw: string | undefined, fallback: number): number => {
-  if (raw === undefined) return fallback
-  const value = Number(raw)
-  return Number.isFinite(value) && Number.isInteger(value) && value >= 0 ? value : fallback
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback
 }
 
 export const resolveRunBackstop = (
@@ -44,13 +36,11 @@ export const resolveRunBackstop = (
   maxWallclockMs: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS'], RUN_BACKSTOP_DEFAULTS.maxWallclockMs),
 })
 
-// `Agent.runLimits` is operator-authored JSON. Malformed configured limits must
-// fail closed; silently dropping one would turn its dimension into uncapped.
+// `Agent.runLimits` is operator-authored advisory JSON. A value the schema does
+// not read gives no advice; it never stops the run.
 export const parseAgentRunLimits = (raw: unknown): AgentRunLimits | null => {
-  if (raw === null || raw === undefined) return null
   const parsed = AgentRunLimitsSchema.safeParse(raw)
-  if (!parsed.success) throw new Error('Configured agent run limits are invalid')
-  return parsed.data
+  return parsed.success ? parsed.data : null
 }
 
 export const resolveEffectiveRunBudget = (
@@ -73,10 +63,7 @@ export const resolveEffectiveRunBudget = (
   }
 }
 
-/**
- * A run job retains explicit agent/deployment limits. Ticket work has no
- * automatic cumulative ceiling; individual helper/tool boundaries remain.
- */
+/** A run job's effort targets: whatever the agent or deployment configured, as advice. */
 export const resolveRunJobBudget = (
   runLimits: AgentRunLimits | null | undefined,
   actorContext: { actionContext: { purpose?: string | null | undefined } },
@@ -104,9 +91,6 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxWallclockMs: 120_000,
   toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
-
-export const resolveAutoContinuations = (env: Env = process.env): number =>
-  nonNegativeInt(env['NESSIE_RUN_AUTO_CONTINUATIONS'], DEFAULT_AUTO_CONTINUATIONS)
 
 // Cache-read weight: what a cache read costs relative to a fresh input token on
 // the run's provider+model. It is a *price* ratio, so the org's own pricing rows

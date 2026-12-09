@@ -31,6 +31,13 @@
       "Wenn das Guthaben aufgebraucht ist, wird Arbeit, für die Guthaben nötig ist, angehalten. Wählen Sie, sofern angeboten, <strong>Guthaben anfordern</strong>, um die Abrechnungsverantwortlichen zu benachrichtigen, oder wenden Sie sich an die Teamadministration. Sobald Guthaben verfügbar ist, wiederholen Sie die Aktion selbst."
     ]
   },
+  "creditBudgets": {
+    "title": "Creditbudgets",
+    "text": [
+      "Creditbudgets stoppen kostenpflichtige Arbeit nie; das tut nur aufgebrauchtes Guthaben. Ein Kreditziel für einen Lauf oder als Standard eines Agenten ist eine Empfehlung: Der Agent versucht, darin zu bleiben, und erledigt die Arbeit trotzdem.",
+      "Inhaber, Admins und Abrechnungsverantwortliche sehen jedes Budget und seinen Verbrauch unter <strong>Admin</strong> → <strong>Operative Nutzung</strong>. Wenn ein älteres Budget angibt, dass es kostenpflichtige Arbeit am Limit stoppt, wählen Sie in seiner Zeile eine andere Regel oder drücken Sie <strong>Löschen</strong>."
+    ]
+  },
   "topUp": {
     "title": "Guthaben kaufen oder automatische Aufladung einrichten",
     "steps": [

@@ -49,7 +49,7 @@
       "Deschideți <strong>Limbi și traduceri</strong>. Alegeți <strong>În Nessie</strong> pentru a introduce traduceri pentru fiecare limbă, inclusiv etichetele și mesajele formularului, sau <strong>Pe site-ul meu</strong> pentru a asocia cheile existente. Exemplul de conectare îi explică dezvoltatorului cum să conecteze traducătorul site-ului. Limba automată urmează mai întâi pagina, apoi browserul; traducerile lipsă folosesc limba de rezervă sau textul integrat.",
       "La <strong>Înainte să scrie</strong>, decideți dacă cereți un nume și o adresă de e-mail și dacă vizitatorii trebuie să accepte termenii dumneavoastră.",
       "La <strong>Cine răspunde</strong>, adăugați persoanele care răspund, alegeți agentul care răspunde vizitatorilor și, sub <strong>Răspunde din aceste dosare</strong>, dosarele din Documente din care poate răspunde. Tot acolo se setează instrucțiunile agentului pentru acest chat. Fără un dosar, fiecare chat ajunge la echipa dvs.",
-      "La <strong>Păstrați-l în siguranță</strong>, adăugați site-ul dvs. sub <strong>Site-uri permise</strong> și stabiliți câte răspunsuri automate pe zi poate trimite.",
+      "La <strong>Păstrați-l în siguranță</strong>, adăugați site-ul dvs. sub <strong>Site-uri permise</strong> și stabiliți la câte răspunsuri automate pe zi sunt anunțați administratorii chatului. Agentul răspunde în continuare.",
       "La <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Sunt listate doar numerele pe care le puteți folosi. Când nu există niciunul, dialogul spune că un proprietar sau administrator al organizației adaugă numere de telefon în <strong>Admin</strong> › <strong>Numere de telefon</strong>.",
       "Un număr personal deschide o listă cu conversațiile lui, marcate cu <strong>Doar dvs.</strong>",
-      "SMS-urile de pe un număr al echipei se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, dialogul o spune."
+      "SMS-urile de pe un număr al echipei se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, dialogul o spune.",
+      "Apelurile pe un număr al echipei sunt plătite din creditele preplătite ale echipei și durează cât timp aceste credite le acoperă, până la patru ore. Când creditele se termină, apelantul aude trei bipuri scurte cu aproximativ un minut înainte de final, apoi agentul își ia la revedere. Lista <strong>Apeluri</strong> a numărului afișează <strong>Încheiat: s-au terminat creditele</strong>."
     ]
   },
   "whatsapp": {

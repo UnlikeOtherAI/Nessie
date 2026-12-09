@@ -43,8 +43,8 @@ const contextStrategy = AgentContextStrategySchema.describe('Working context. ag
 const voice = VoiceNameSchema.nullable().describe('The voice it speaks in on a call; null for the default voice.')
 const todosEnabled = z.boolean().describe('Whether it keeps to-do checklists. Only an organisation owner or admin '
   + 'can change this; everyone who can see the agent can read the steps.')
-const defaultRunCreditCap = RunCreditLimitSchema.nullable().describe('The most credits one run may spend by '
-  + 'default, as a decimal string such as "2.5"; null for no default cap.')
+const defaultRunCreditCap = RunCreditLimitSchema.nullable().describe('Credits each run is asked to stay within '
+  + 'by default, as a decimal string such as "2.5"; null for none. Advice to the run: it never stops paid work.')
 
 export const entitlementScope = (actor: AuthorizedActionContext) => ({
   includeUnbound: isAdminActor(actor),

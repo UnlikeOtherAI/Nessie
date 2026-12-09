@@ -49,7 +49,7 @@
       "Otvorte <strong>Jazyky a preklady</strong>. Vyberte <strong>V Nessie</strong> a vyplňte preklady pre jednotlivé jazyky vrátane popisov formulára a hlásení alebo <strong>Na mojom webe</strong> a priraďte existujúce prekladové kľúče. Príklad pripojenia vysvetľuje vývojárovi, ako pripojiť prekladač webu. Automatický jazyk sa riadi najprv stránkou a potom prehliadačom; chýbajúce preklady použijú náhradný jazyk alebo vstavaný text.",
       "V časti <strong>Predtým, než napíšu</strong> rozhodnite, či sa má pýtať meno a e-mail a či musia návštevníci súhlasiť s vašimi podmienkami.",
       "V časti <strong>Kto odpovedá</strong> pridajte ľudí, ktorí odpovedajú, vyberte agenta, ktorý odpovedá návštevníkom, a pod <strong>Odpovedá z týchto priečinkov</strong> priečinky Dokumentov, z ktorých môže odpovedať. Nastavujú sa tam aj pokyny agenta pre tento chat. Bez priečinka ide každý chat k vášmu tímu.",
-      "V časti <strong>Chráňte to</strong> pridajte svoju stránku pod <strong>Povolené webové stránky</strong> a nastavte, koľko automatických odpovedí za deň smie poslať.",
+      "V časti <strong>Chráňte to</strong> pridajte svoju stránku pod <strong>Povolené webové stránky</strong> a nastavte, pri koľkých automatických odpovediach za deň dostanú správcovia četu upozornenie. Agent odpovedá ďalej.",
       "V časti <strong>Umiestnite to na svoju webovú stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte riadok na svoju stránku tesne pred uzatvárajúcu značku body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Zobrazia sa len čísla, ktoré môžete používať. Ak žiadne nie sú, dialóg uvádza, že vlastník alebo správca organizácie pridáva telefónne čísla v <strong>Admin</strong> › <strong>Telefónne čísla</strong>.",
       "Osobné číslo otvorí zoznam jeho konverzácií označených <strong>Iba vy</strong>.",
-      "SMS na tímovom čísle sa platia z predplatených kreditov tímu. Váš server musí mať nastavené odosielanie textových správ; ak nie je, dialóg to povie."
+      "SMS na tímovom čísle sa platia z predplatených kreditov tímu. Váš server musí mať nastavené odosielanie textových správ; ak nie je, dialóg to povie.",
+      "Hovory na tímovom čísle sa platia z predplatených kreditov tímu a trvajú, kým ich tieto kredity pokryjú, najviac štyri hodiny. Keď sa kredity minú, volajúci asi minútu pred koncom počuje tri krátke pípnutia a potom sa agent rozlúči. Zoznam <strong>Hovory</strong> pri čísle ukáže <strong>Ukončené: minuli sa kredity</strong>."
     ]
   },
   "whatsapp": {

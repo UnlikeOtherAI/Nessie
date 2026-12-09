@@ -4,7 +4,7 @@ import test from 'node:test'
 import { buildPromptCacheKey, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { buildModelPrompt } from './prompt.js'
 import { providerInputAdapterOf, providerInputOriginOf } from './provenanced-provider-input.js'
-import type { StoredConversationMessage } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
 test('other agents\' turns are name-prefixed; the acting agent\'s own turns are not', () => {

@@ -170,7 +170,7 @@ export type RunCompletionFollowupJobPayload = z.infer<
  * A non-interactive run's auto-continuation, waiting for its (agent, thread)
  * slot. A continuation that finds the slot taken waits for it rather than
  * leaving the stopped work to whichever run holds it
- * (docs/standards/tech-and-run-budgets.md → "Three kinds of checkpoint").
+ * (docs/standards/run-checkpoints.md).
  */
 export const RUN_AUTO_CONTINUATION_TOPIC = 'run.auto_continuation'
 

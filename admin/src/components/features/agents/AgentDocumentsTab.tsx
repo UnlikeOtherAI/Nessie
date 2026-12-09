@@ -62,8 +62,8 @@ const AgentDocumentsTeam = ({
       <div className="border-b border-[color:var(--sep)] p-3">
         <Notice className="flex flex-wrap items-center gap-2" size="sm" tone="warning">
           <span>
-            {core?.state === 'oversized'
-              ? t('documents.overTokenLimit')
+            {core?.state === 'long'
+              ? t('documents.longAdvice')
               : t('documents.guidance')}
           </span>
           {!spaceReadPending && !selectedSpace.canWrite ? <Pill tone="warning">{t('documents.readOnly')}</Pill> : null}

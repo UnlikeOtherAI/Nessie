@@ -14,6 +14,11 @@ export const loadOutcomeJobPromptFacts = async (
         where: { id: job.approvedSetupRevisionId }, select: { proposal: true },
       }) : null
   const proposal = revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
+  const effort = proposal ? [
+    proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD`,
+    proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens`,
+    proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`,
+  ].filter(Boolean).join('; ') : ''
   const agreedScope = job && proposal ? [
     `Approved outcome: ${job.outcome}`,
     `Status: ${job.status}. Resources: ${proposal.scope.resourceRefs.join('; ') || 'none listed'}.`,
@@ -23,9 +28,7 @@ export const loadOutcomeJobPromptFacts = async (
     `Destination: ${proposal.scope.destination
       ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'origin conversation'}.`,
     `Deliverables: ${proposal.deliverables.join('; ') || 'none listed'}.`,
-    `Suggested effort: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
-      + `${proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens; `}`
-      + `${proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`}.`,
+    ...(effort ? [`Suggested effort (advice, not a limit): ${effort}.`] : []),
   ].join('\n') : null
   return {
     hasStart: toolIds.has('outcome_job_start'), hasOpen: toolIds.has('outcome_job_open'),
@@ -51,7 +54,7 @@ export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string
   ...(facts.jobId ? [
     facts.hasDiscover ? 'outcome_job_discover inspects entitled systems, agents and model profiles.' : '',
     facts.hasDesign ? 'outcome_job_design requests a bounded setup design from Agent Designer for the lead.' : '',
-    facts.hasPropose ? 'outcome_job_propose submits a versioned team setup and budget for one review.' : '',
+    facts.hasPropose ? 'outcome_job_propose submits a versioned team setup for one review.' : '',
     facts.hasPresent ? 'Present the exact revision here using outcome_job_present. On Edit, inspect eligible profiles and revise before acceptance.' : '',
     facts.hasArtifact ? 'Register verified deliverables and audience with outcome_job_artifact. A chat answer can suffice.' : '',
     facts.hasAccessBlock ? 'outcome_job_access_block checkpoints effects and the missing resource, id and operation. Resume only with verified access.' : '',

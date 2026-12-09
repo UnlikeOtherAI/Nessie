@@ -124,7 +124,6 @@ test('review labels and format diagnostics reach the first durable metering writ
     run: { findUnique: async () => ({ delegationRootRunId: null, modelSubscription: null }) },
     inferenceProvider: { findFirst: async () => null },
     modelPricingProfile: { findMany: async () => [] },
-    budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async ({ data, skipDuplicates }: { data: Row[]; skipDuplicates: boolean }) => {
       assert.equal(skipDuplicates, true)
       for (const row of data) if (!ledger.has(row.inferenceInvocationId)) {

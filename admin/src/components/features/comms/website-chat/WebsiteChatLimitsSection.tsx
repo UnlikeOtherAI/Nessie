@@ -145,7 +145,7 @@ export const WebsiteChatLimitsSection = ({ editor }: { editor: WebsiteChatEditor
               />
             </div>
             <span className="whitespace-nowrap text-xs text-[color:var(--tx3)]">
-              {t('limits.autoRepliesUsed', { limit: limits.autoRepliesPerDay, used: draft.autoRepliesToday })}
+              {t('limits.autoRepliesUsed', { used: draft.autoRepliesToday })}
             </span>
           </div>
         </SettingsRow>

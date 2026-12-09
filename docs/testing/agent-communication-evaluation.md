@@ -265,7 +265,8 @@ psql "$DATABASE_URL" -v from=2026-11-01 -v to=2026-11-08 -f worker/test-harness/
 Compare two windows of the same length. The queries report uncached and cached
 input tokens by step kind (first step, step after the tool set changed, step
 with the same tool set, completion review), the share of `tool_catalog` calls
-by action with failures and `schema_budget` refusals, distinct tool sets and
+by action with failures and `schema_too_large` answers (`schema_budget` before
+8 Dec 2026), loads that released operations to make room, distinct tool sets and
 steps per run, completion reviews per run and runs sent back after one, and
 reply length by request length with counts of replies that contain bare
 identifiers or operation names. No query returns message bodies, tool arguments

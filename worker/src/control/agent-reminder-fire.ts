@@ -25,7 +25,7 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  * it, so two workers never both fire one and a crash leaves it pending.
  *
  * - **In ticket work** it is the record's `reminder` wake through the work
- *   seam — a `ticket.work` run, counted against `wakesPerTicket`, with the
+ *   seam — a `ticket.work` run, counted in its `wakeCount`, with the
  *   record's policy re-checked at bind — and one delivery row deduped on
  *   `reminder:<id>`. A wake that throws leaves a failed, retryable delivery,
  *   which the delivery-retry poller re-attempts; the reminder itself is then

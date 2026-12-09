@@ -159,11 +159,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
         }
       }
       return answer.result
-    } catch (error) {
-      const status = (error as { status?: unknown } | null)?.status
-      if (status === 429) {
-        return { ok: false, error: 'This call has used all of its tool calls.' }
-      }
+    } catch {
       return { ok: false, error: 'That did not work. Say so and carry on.' }
     }
   }

@@ -15,7 +15,7 @@ import {
 
 import {
   agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy,
-  selectedTeamIdOf,
+  selectedTeamIdOf, wakeDelayedRunJob,
 } from '@nessie/db'
 import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
@@ -97,8 +97,8 @@ export type RestartableRunSummary = {
   finishedAt: string | null
   createdAt: string
   toolCallCount: number
-  // The run's own unconsumed `RunCheckpoint`, when it stopped at a policy
-  // ceiling with durable work state. Present = the admin panel offers Continue
+  // The run's own unconsumed `RunCheckpoint`, when it stopped with durable work
+  // state. Present = the admin panel offers Continue
   // as the primary affordance; null = restart only.
   checkpointId: string | null
 }
@@ -201,6 +201,8 @@ export const requestRunCancellation = async (
       organizationId: input.organizationId, runId: input.runId, cancelledByUserId: input.cancelledByUserId,
     }))
     if (stopped.runIds.length > 0) {
+      // A run of the job that is waiting (a busy model service) stops now, not when its wait ends.
+      for (const runId of stopped.runIds) await wakeDelayedRunJob(prisma, runId)
       return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
     }
   }
@@ -223,7 +225,11 @@ export const requestRunCancellation = async (
       status = fresh.status
       continue
     }
-    if (running) return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
+    if (running) {
+      // A running run waiting for a busy model service sits as a delayed job; its claim ends it now.
+      await wakeDelayedRunJob(prisma, run.id)
+      return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
+    }
 
     await expirePendingToolApprovalsForRun(prisma, run.id)
     const closedCards = await cancelAgentCardsForRun(prisma, run.id)
@@ -287,6 +293,8 @@ export const requestRunPause = async (
     where: { id: run.id, pauseRequestedAt: null, status: 'running' },
     data: { pauseRequestedAt: new Date(), pauseRequestedByUserId: input.pausedByUserId },
   })
+  // A run waiting for a busy model service resumes now, and pauses at its first boundary.
+  await wakeDelayedRunJob(prisma, run.id)
   const fresh = await prisma.run.findUnique({
     where: { id: run.id },
     select: { pauseRequestedAt: true, status: true },

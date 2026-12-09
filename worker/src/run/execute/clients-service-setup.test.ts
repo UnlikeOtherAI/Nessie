@@ -11,6 +11,7 @@ import {
   type CommsServiceCapability,
 } from '@nessie/schemas'
 
+import { renderClientsServicePrompt } from '../../control/clients-service-prompt.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import { resolveAgentTools } from '../tool-policy.js'
@@ -18,8 +19,7 @@ import { clientsReplyRunHolds } from './clients-reply-setup.js'
 import { clientsServiceRunRefusal } from './clients-service-confinement.js'
 import {
   CLIENTS_SERVICE_NOT_A_SERVICE_RUN, buildClientsServiceApprovalHook, clientsServiceCalendarRefusal,
-  clientsServiceRequestIdOf, clientsServiceRunDeadline, clientsServiceRunHolds, clientsServiceWithheldToolIds,
-  runClientsServiceForeignToolsets,
+  clientsServiceRequestIdOf, clientsServiceRunHolds, clientsServiceWithheldToolIds, runClientsServiceForeignToolsets,
   runMaySuspend,
 } from './clients-service-setup.js'
 import { resolveWithheldRunToolIds } from './run-tool-admission.js'
@@ -51,14 +51,20 @@ const runOf = (purpose: string | undefined): AuthorizedActionContext => ({
   tenant: { organizationId: '11111111-1111-4111-8111-111111111111' as never },
 })
 
-test('a service deadline follows the durable original start on resume, and never applies to another purpose', async () => {
-  const startedAt = new Date('2026-11-04T10:00:00Z')
-  const prisma = { run: { findUniqueOrThrow: async () => ({ startedAt,
-    createdAt: new Date('2026-11-04T09:00:00Z') }) } } as unknown as PrismaClient
-  const deadline = await clientsServiceRunDeadline(prisma, 'run', runOf(CLIENTS_SERVICE_PURPOSE))
-  assert.equal(deadline?.at.toISOString(), '2026-11-04T10:10:00.000Z')
-  assert.match(deadline!.reason.message, /10 minutes/)
-  assert.equal(await clientsServiceRunDeadline({} as PrismaClient, 'run', runOf(CLIENTS_REPLY_PURPOSE)), undefined)
+test('a service run\'s effort numbers are advice in its kickoff, and its per-call check counts nothing', async () => {
+  const kickoff = renderClientsServicePrompt({ serviceName: 'Rezervace', procedure: 'Zarezervuj stůl.',
+    channelLabel: 'Facebook', input: {}, capability: CONNECTOR, senderAddress: null })
+  assert.match(kickoff, /under 40 tool calls and 10 minutes\. That is guidance, not a limit/)
+  // The fake answers only the request read: a count of calls or a read of the run's start would throw.
+  const prisma = { commsServiceRequest: {
+    updateMany: async () => ({ count: 0 }),
+    findFirst: async () => ({ id: REQUEST, status: 'running', runId: 'run', serviceRevision: 1,
+      conversationId: 'conversation', organizationId: 'organisation',
+      service: { id: 'service', name: 'Rezervace', revision: 1, pausedAt: null, capability: CONNECTOR } }),
+  } } as unknown as PrismaClient
+  assert.equal(await clientsServiceRunRefusal(prisma, { context: { run: { id: 'run' }, agent: { id: 'agent' } } as never,
+    actorContext: runOf(CLIENTS_SERVICE_PURPOSE), toolName: 'shop_order_status', args: {},
+    mcpTool: { instanceId: INSTANCE, originalToolName: 'order_status' } }), null)
 })
 
 const entry = (instanceId: string, originalToolName: string) => ({

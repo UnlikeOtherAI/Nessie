@@ -12,10 +12,19 @@ import { z } from 'zod'
 export const StoredVoiceGrant = z.object({ allocationId: z.string().uuid(), numberId: z.string().uuid(),
   resourceId: z.string(), agentId: z.string().uuid(), revision: z.number().int(),
   bindingRevision: z.number().int().nullable(), ownerSubject: z.string().nullable(),
-  direction: z.enum(['inbound', 'outbound']), destinations: z.array(z.string()), grantId: z.string().nullable() })
+  direction: z.enum(['inbound', 'outbound']), destinations: z.array(z.string()), grantId: z.string().nullable(),
+  // Grants made before calls could outlast four minutes carry no duration; they were 240 seconds.
+  maxDurationSeconds: z.number().int().optional() })
+
+/** The longest call one grant may fund: Twilio's own maximum call length and
+ * UOA's voice protocol maximum. Each call still reserves only what its
+ * organisation's credits cover; see `reservePhoneCallTime`.
+ */
+export const PHONE_CALL_MAX_SECONDS = 14_400
 
 const grantKey = (allocation: string, revision: number, direction: string) => {
-  const hex = createHash('sha256').update(`voice-grant:${allocation}:${revision}:${direction}`).digest('hex')
+  const hex = createHash('sha256')
+    .update(`voice-grant:${allocation}:${revision}:${direction}:${PHONE_CALL_MAX_SECONDS}`).digest('hex')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`
 }
 
@@ -44,11 +53,18 @@ export const configurePhoneVoiceGrants = async (input: {
   const revision = number.revision
   const existing = await prisma.smsOperation.findMany({ where: { numberId, kind: 'voice_grant',
     state: { in: ['active', 'pending', 'retiring'] } } })
+  const directions: Array<'inbound' | 'outbound'> = input.outboundDestination ? ['outbound'] : ['inbound']
+  // A shorter grant is replaced only where this request grants anew, so an
+  // outbound call never takes the number's inbound grant away.
+  const replacing = (frozen: z.infer<typeof StoredVoiceGrant>) => frozen.maxDurationSeconds !== PHONE_CALL_MAX_SECONDS
+    && directions.includes(frozen.direction)
+    && (frozen.direction === 'inbound' || frozen.destinations.includes(input.outboundDestination ?? ''))
   for (const operation of existing) {
     const frozen = StoredVoiceGrant.parse(operation.input)
     if (number.voiceAllowed && frozen.allocationId === allocation.id
       && frozen.bindingRevision === (allocation.voiceBinding?.revision ?? null)
-      && frozen.ownerSubject === allocation.personalOwnerSub && frozen.agentId === agentId) continue
+      && frozen.ownerSubject === allocation.personalOwnerSub && frozen.agentId === agentId
+      && !replacing(frozen)) continue
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retiring' } })
     if (frozen.grantId) await machine.grantRevoke({ product: 'nessie', grant_id: frozen.grantId })
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retired' } })
@@ -63,13 +79,13 @@ export const configurePhoneVoiceGrants = async (input: {
   const acquired = await prisma.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })
   if (!acquired) throw new SmsDomainError('VOICE_BILLING_UNAVAILABLE', 503)
   const billing = await createUoaBillingClient(prisma, actor, { assuranceResolver })
-  const directions: Array<'inbound' | 'outbound'> = input.outboundDestination ? ['outbound'] : ['inbound']
   for (const direction of directions) {
     const key = grantKey(allocation.id, revision, `${direction}:${input.outboundDestination ?? ''}`)
     const frozen = { allocationId: allocation.id, numberId, resourceId: acquired.id,
       agentId, revision, bindingRevision: allocation.voiceBinding?.revision ?? null,
       ownerSubject: allocation.personalOwnerSub, direction,
-      destinations: input.outboundDestination ? [input.outboundDestination] : [], grantId: null }
+      destinations: input.outboundDestination ? [input.outboundDestination] : [], grantId: null,
+      maxDurationSeconds: PHONE_CALL_MAX_SECONDS }
     const operation = await prisma.smsOperation.upsert({ where: { organizationId_key: {
       organizationId: actor.tenant.organizationId, key,
     } }, create: { organizationId: actor.tenant.organizationId, actorUserId: actor.actor.actorId,
@@ -80,7 +96,8 @@ export const configurePhoneVoiceGrants = async (input: {
     const grant = VoiceGrantSchema.parse(await billing.post(BILLING_VOICE_PATHS.grant, {
       ...createUoaBillingSubjectBody(billing.subject), idempotency_key: operation.id,
       number_id: acquired.id, allocation_id: allocation.id, delegate_id: agentId, direction,
-      purpose: 'agent_call', max_duration_seconds: 240, max_concurrent_calls: 1, destinations: frozen.destinations,
+      purpose: 'agent_call', max_duration_seconds: PHONE_CALL_MAX_SECONDS, max_concurrent_calls: 1,
+      destinations: frozen.destinations,
     }))
     if (grant.number_id !== acquired.id || grant.allocation_id !== allocation.id
       || grant.delegate_id !== agentId || grant.direction !== direction

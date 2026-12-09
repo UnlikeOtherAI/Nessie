@@ -30,7 +30,7 @@ export const NewsletterDesignerChat = ({ campaignName, onClose, ...canvas }: Omi
       {...chat}
       identity={{
         agent: DESIGNER,
-        errors: { budgetExceeded: t('builder.designer.budgetExceeded'), failed: t('builder.designer.failed') },
+        errors: { failed: t('builder.designer.failed') },
         name: t('builder.designer.name'), placeholder: t('builder.designer.placeholder'),
         // Not "Send": on this screen that word belongs to the newsletter.
         send: t('builder.designer.ask'),

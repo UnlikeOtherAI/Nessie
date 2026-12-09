@@ -49,7 +49,7 @@
       "Oscail <strong>Teangacha agus aistriúcháin</strong>. Roghnaigh <strong>In Nessie</strong> chun aistriúcháin a chur isteach do gach teanga, lipéid agus teachtaireachtaí na foirme san áireamh, nó <strong>Ar mo shuíomh gréasáin</strong> chun na heochracha aistriúcháin atá agat a cheangal. Míníonn an sampla ceangail don fhorbróir conas aistritheoir an tsuímh a cheangal. Leanann an teanga uathoibríoch an leathanach ar dtús, ansin an brabhsálaí; úsáidtear an teanga chúltaca nó an téacs ionsuite nuair atá aistriúchán ar iarraidh.",
       "Faoi <strong>Sula scríobhfaidh siad</strong>, socraigh an iarrfar ainm agus ríomhphost, agus an gcaithfidh cuairteoirí aontú le do théarmaí.",
       "Faoi <strong>Cé a fhreagraíonn</strong>, cuir leis na daoine a fhreagraíonn, roghnaigh an gníomhaire a fhreagraíonn do chuairteoirí agus, faoi <strong>Freagraíonn as na fillteáin seo</strong>, na fillteáin Doiciméad as a bhféadfaidh sé freagairt. Socraítear treoracha an ghníomhaire don chomhrá seo ansin freisin. Gan fillteán, téann gach comhrá chuig d’fhoireann.",
-      "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá is féidir leis a sheoladh.",
+      "Faoi <strong>Coinnigh sábháilte é</strong>, cuir do shuíomh leis faoi <strong>Láithreáin ghréasáin cheadaithe</strong> agus socraigh cé mhéad freagra uathoibríoch sa lá a gcuirfear bainisteoirí an chomhrá ar an eolas ina leith. Leanann an gníomhaire de bheith ag freagairt.",
       "Faoi <strong>Cuir ar do shuíomh gréasáin é</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh an líne isteach i do shuíomh, díreach roimh an gclib deiridh den chorp."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Ní liostálfar ach uimhreacha ar féidir leat iad a úsáid. Nuair nach bhfuil aon cheann ann, deir an dialóg go gcuireann úinéir nó riarthóir na heagraíochta uimhreacha gutháin leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>.",
       "Osclaíonn uimhir phearsanta liosta de na comhráite a bhaineann léi, marcáilte <strong>Tusa amháin</strong>.",
-      "Íoctar as téacsanna ar uimhir foirne as creidmheasanna réamhíocaíochta na foirne. Ní mór do do fhreastalaí teachtaireachtaí téacs a bheith socraithe; mura bhfuil, deir an dialóg sin."
+      "Íoctar as téacsanna ar uimhir foirne as creidmheasanna réamhíocaíochta na foirne. Ní mór do do fhreastalaí teachtaireachtaí téacs a bheith socraithe; mura bhfuil, deir an dialóg sin.",
+      "Íoctar as glaonna ar uimhir foirne ó chreidmheasanna réamhíoctha na foirne agus maireann siad fad is a chlúdaíonn na creidmheasanna sin iad, suas le ceithre huaire an chloig. Má ritheann na creidmheasanna amach, cloiseann an té atá ag glaoch trí bhíp ghearra timpeall nóiméad roimh an deireadh, agus ansin deir an gníomhaire slán. Taispeánann liosta <strong>Glaonna</strong> na huimhreach <strong>Críochnaithe: rith na creidmheasanna amach</strong>."
     ]
   },
   "whatsapp": {

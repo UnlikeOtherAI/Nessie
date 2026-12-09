@@ -134,6 +134,7 @@
       "Muestra <strong>Deteniendo…</strong> mientras el agente termina el paso en el que está. Se detiene en un punto seguro y no a mitad de una acción.",
       "Lo que ya hizo permanece en la conversación. Cuando el aviso de una ejecución detenida o pausada ofrece <strong>Continuar</strong>, el agente retoma donde se quedó."
     ],
+    "busy": "Si el servicio de IA está demasiado ocupado para responder, el agente espera y luego sigue desde donde estaba: primero al cabo de un minuto y después con esperas más largas, de hasta quince minutos. Mientras tanto sigue mostrando que trabaja. Pulsa el botón de detener para terminarlo al instante. Si la espera dura dos horas, el agente te lo dice una vez en la conversación y sigue esperando.",
     "document": "Cuando un agente escribe un documento en directo, el documento tiene su propio botón <strong>Detener</strong>: <strong>Detener — no se guarda nada</strong>. <strong>Ocultar</strong> hace que siga escribiendo en segundo plano."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "El audio sin procesar del micrófono y del altavoz va directo a OpenAI o Google y Nessie nunca lo almacena ni lo retransmite como audio.",
       "Los fragmentos de la transcripción se envían en lotes numerados y siguen los permisos de descarga y retención de la conversación.",
-      "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales."
+      "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales.",
+      "Una llamada dura mientras haya créditos para pagarla. Si se agotan durante la llamada, oirás tres pitidos cortos aproximadamente un minuto antes del final, el agente se despedirá y el registro de la llamada indicará que se agotaron los créditos."
     ]
   }
 }

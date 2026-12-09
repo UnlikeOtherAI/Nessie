@@ -66,10 +66,9 @@ instead of the organization's Ledger credits. Rules that must not drift:
   fails closed. Anything that merely *looks* like a subscription — unknown
   adapter, dangling pointer — is `unavailable`, never Ledger: falling back
   would move a person's spend onto the organization with nobody agreeing to it.
-- **Organization budgets gate organization spend, so they do not gate this
-  lane.** `applyBudgetGate` and its mid-run probe skip a pinned run: blocking
-  would refuse a run the organization is not paying for. No budget ever
-  substitutes a run's model. The per-run backstop envelope still applies.
+- **Organization usage targets observe organization spend, so they skip this
+  lane.** A pinned run raises no organisation budget alert. No budget ever
+  stops a run or substitutes its model.
 - **Exclusion from cost is structural**: `TokenLedgerEvent.billingSource` +
   `modelSubscriptionId` decide it, never the absence of a pricing profile.
   Attribution follows the subscription **owner**, not whoever posted, and the
@@ -122,7 +121,7 @@ are repairable through a computer connection. Anthropic is deliberately excluded
 credentials are not licensed for third-party agent platforms, and Nessie
 already serves Claude through Ledger. The invariants (own grant never a CLI
 import, vault-only token storage in a dedicated project, run-admission pinning
-with no Ledger fallback, budget gates skipped, structural `billingSource`, one
+with no Ledger fallback, no organisation budget alert, structural `billingSource`, one
 shared validator, the refresh/epoch discipline): stated above.
 Spec:
 [docs/plans/2026-09-02-personal-model-subscriptions.md](../plans/2026-09-02-personal-model-subscriptions.md).

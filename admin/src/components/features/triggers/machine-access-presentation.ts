@@ -82,8 +82,7 @@ export const machineAccessTicketLine = (ticket: TriggerMachineAccessTicket): str
       ? t('ticket.workingOn', { machine: ticket.machineLabel }) : t('ticket.working')
     case 'queued': {
       const position = ticket.position ? t('ticket.position', { position: ticket.position }) : ''
-      const reason = ticket.stateReason === 'queued_machines_offline' ? t('ticket.machinesOffline')
-        : ticket.stateReason === 'queued_daily_limit' ? t('ticket.dailyLimit') : t('ticket.machinesBusy')
+      const reason = ticket.stateReason === 'queued_machines_offline' ? t('ticket.machinesOffline') : t('ticket.machinesBusy')
       return t('ticket.queued', { position, reason })
     }
     case 'waiting_machine': return ticket.stateReason === 'machine_offline'
@@ -101,7 +100,6 @@ export const machineAccessTicketLine = (ticket: TriggerMachineAccessTicket): str
 export type MachineAccessChoices = {
   allowAnyCommand: boolean
   roots: readonly string[]
-  ticketUsd: number
 }
 
 /** A local refusal based on the machine's reviewed facts. */
@@ -119,11 +117,6 @@ export const machineOptionRefusal = (
   if ((facts.permissionMode === 'bypassPermissions' || facts.unaskedCommands === 'any') && !choices.allowAnyCommand) {
     return t('refusal.anyCommand', { machine: option.label, option: t('allowAnyCommand') })
   }
-  if (facts.turnBudgetUsd !== null && facts.turnBudgetUsd > choices.ticketUsd) {
-    return t('refusal.overBudget', {
-      machine: option.label, turnUsd: dollars(facts.turnBudgetUsd), ticketUsd: dollars(choices.ticketUsd),
-    })
-  }
   const missing = choices.roots.filter((root) => !facts.rootNames.includes(root))
   if (missing.length > 0) return t('refusal.missingRoot', { machine: option.label, roots: listed(missing) })
   return null
@@ -139,11 +132,9 @@ export const sharedCodingRoots = (options: readonly StandingPolicyMachineOption[
 export const machineOptionFacts = (option: StandingPolicyMachineOption): string | null => {
   const facts = option.facts
   if (!facts) return null
-  const budget = facts.turnBudgetUsd === null
-    ? t('facts.noTurnBudget') : t('facts.turnBudget', { amount: dollars(facts.turnBudgetUsd) })
   const merge = t(facts.mergeCommands.length === 4 ? 'facts.canMerge' : 'facts.cannotMerge')
   return t('facts.summary', {
-    budget, folders: t(facts.rootNames.length === 1 ? 'facts.folder' : 'facts.folders'),
+    folders: t(facts.rootNames.length === 1 ? 'facts.folder' : 'facts.folders'),
     roots: listed(facts.rootNames), merge,
   })
 }

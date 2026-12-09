@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { attributionFromActorContext, checkBudget, type ModelClient } from '@nessie/runtime'
+import { attributionFromActorContext, type ModelClient } from '@nessie/runtime'
 import { CommsEmailDraftSchema, type AuthorizedActionContext, type CommsEmailDraftInput } from '@nessie/schemas'
 import { z } from 'zod'
 import { loadCommsConversationAccess } from './access.js'
@@ -40,8 +40,6 @@ export const prepareCommsEmailDraft = async ({ prisma, modelClient }: {
 }, actor: AuthorizedActionContext, id: string, input: CommsEmailDraftInput) => {
   const context = await loadContext(prisma, actor, id, input)
   if (!modelClient) throw new CommsReplyFailure(503, 'MODEL_UNAVAILABLE', 'Email drafting is unavailable')
-  const budget = await checkBudget(prisma, actor.tenant, { isHuman: true })
-  if (budget.action === 'block') throw new CommsReplyFailure(402, 'BUDGET_EXCEEDED', budget.reason)
   const history = await prisma.commsMessage.findMany({
     where: { conversationId: id, streamId: input.streamId, kind: { in: ['inbound', 'outbound'] } },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: 30,

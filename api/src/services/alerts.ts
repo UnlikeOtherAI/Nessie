@@ -134,7 +134,7 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   const endpoint = alert.commsEndpoint
   if (!parsed.success || !endpoint) return null
   const { reason } = parsed.data
-  if (reason === 'channel_needs_reconnecting' || reason === 'service_paused') {
+  if (reason === 'channel_needs_reconnecting' || reason === 'service_paused' || reason === 'website_chat_busy') {
     return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
   }
   return {

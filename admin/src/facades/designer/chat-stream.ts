@@ -17,7 +17,7 @@ export type ChatMessage = {
   role: 'assistant' | 'user'
 }
 
-export type DesignerChatErrorCode = 'BUDGET_EXCEEDED' | 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
+export type DesignerChatErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
 
 export type DesignerChatError = { code: DesignerChatErrorCode }
 
@@ -33,7 +33,7 @@ export type DesignerChatState = {
 export type SetDesignerChatState = Dispatch<SetStateAction<DesignerChatState>>
 
 const errorCodeOf = (code: unknown): DesignerChatErrorCode =>
-  code === 'CREDITS_EXHAUSTED' ? 'CREDITS_EXHAUSTED' : code === 'BUDGET_EXCEEDED' ? 'BUDGET_EXCEEDED' : 'UNAVAILABLE'
+  code === 'CREDITS_EXHAUSTED' ? 'CREDITS_EXHAUSTED' : 'UNAVAILABLE'
 
 /**
  * The events every designer's stream shares: its thinking, its words, a status

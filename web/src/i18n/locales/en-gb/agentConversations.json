@@ -134,6 +134,7 @@
       "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
       "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
     ],
+    "busy": "If the AI service is too busy to answer, the agent waits and then carries on from where it was: first after a minute, then after longer waits of up to fifteen minutes. Meanwhile it keeps showing that it is working. Press stop to end it at once. If the wait lasts two hours, the agent tells you once in the conversation and keeps waiting.",
     "document": "When an agent is writing a document live, the document has its own <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> keeps it writing in the background."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "Raw microphone and speaker audio is sent directly to OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
       "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
-      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial."
+      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial.",
+      "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out."
     ]
   }
 }

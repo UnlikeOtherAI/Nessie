@@ -5,7 +5,7 @@ import { zodToJsonSchema } from 'zod-to-json-schema'
 import {
   ToolCatalog,
   capabilityPurposeBrief,
-  mainCatalogSchemaBudget,
+  catalogSchemaRoom,
   type BuiltinToolDefinition,
   type CatalogGuide,
   type CatalogOperation,
@@ -230,7 +230,7 @@ export type RunCatalogInput = {
   capabilityIds?: ReadonlySet<string> | null
   /** An admitted procedure index requires a full read before use. Complete facts do not. */
   hasProcedureIndex?: boolean
-  /** The run's model and its known window bound the schema budget on a small window. */
+  /** The run's model and its known window size the room for loaded schemas (`catalogSchemaRoom`). */
   model?: string | null
   contextWindowTokens?: number | null
 }
@@ -297,16 +297,20 @@ export const runCatalogMembers = (input: RunCatalogInput): {
   }
 }
 
+/** The run model's real context window, which sizes every room its catalogs hold schemas in. */
+export const runCatalogWindowTokens = (input: Pick<RunCatalogInput, 'contextWindowTokens' | 'model'>): number =>
+  input.contextWindowTokens && input.contextWindowTokens > 0
+    ? input.contextWindowTokens : contextWindowForModel(input.model)
+
 export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
   const { operations, guides } = runCatalogMembers(input)
-  const budget = mainCatalogSchemaBudget(input.contextWindowTokens && input.contextWindowTokens > 0
-    ? input.contextWindowTokens : contextWindowForModel(input.model))
-  const catalog = new ToolCatalog(operations, budget.bytes, guides, budget.tokens)
+  const room = catalogSchemaRoom(runCatalogWindowTokens(input))
+  const catalog = new ToolCatalog(operations, room.bytes, guides, room.tokens)
   // The first ordinary model turn can choose a focused recall directly.
-  // Membership, capability selection and schema limits still apply.
+  // Membership and capability selection still apply.
   if (catalog.hasOperation('memory_search')) catalog.execute({ action: 'load', operationIds: ['memory_search'] })
   // An admitted procedure should cost one read, not a model-led discovery walk.
-  // Membership and the schema budget still apply; dispatch rechecks the source.
+  // Membership still applies; dispatch rechecks the source.
   if (input.hasProcedureIndex && catalog.hasOperation('memory_read')) {
     catalog.execute({ action: 'load', operationIds: ['memory_read'] })
   }

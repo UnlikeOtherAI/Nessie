@@ -31,6 +31,13 @@
       "Þegar inneignir klárast stöðvast vinna sem þarf inneign. Notaðu <strong>Ask for credits</strong> þar sem það er í boði til að láta innheimtustjóra vita eða hafðu samband við teymisstjórnanda. Þegar inneign er tiltæk skaltu reyna aðgerðina sjálf(ur) aftur."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditfjárhagsáætlanir",
+    "text": [
+      "Kreditfjárhagsáætlanir stöðva aldrei greidda vinnu; það gerir aðeins það að kreditin klárast. Kreditviðmið fyrir eina keyrslu, eða sem sjálfgefið gildi umboðsmanns, er ráðgjöf: umboðsmaðurinn reynir að halda sig innan þess og lýkur samt verkinu.",
+      "Eigendur, stjórnendur og reikningsstjórar sjá hverja fjárhagsáætlun og hvað hefur verið notað undir <strong>Admin</strong> → <strong>Operations usage</strong>. Ef eldri fjárhagsáætlun segist stöðva greidda vinnu við hámark sitt skaltu velja aðra reglu í línu hennar eða ýta á <strong>Delete</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kauptu inneign eða settu upp sjálfvirka áfyllingu",
     "steps": [

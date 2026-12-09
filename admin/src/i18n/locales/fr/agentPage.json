@@ -55,7 +55,7 @@
       "noInstructions": "Aucune instruction",
       "folders": "Répond depuis : {{folders}}",
       "noFolders": "Aucun dossier pour répondre",
-      "dailyLimit": "{{today}} sur {{limit}} réponses automatiques aujourd’hui",
+      "repliesToday": "{{today}} réponses automatiques aujourd’hui · gestionnaires prévenus à {{limit}}",
       "paused": "Réponses automatiques en pause",
       "visitorRule": "Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients.",
       "disconnected": "Ce canal est déconnecté.",
@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Impossible de charger les instructions de cet agent.",
     "noDocumentAccess": "Vous pouvez voir cet agent, mais pas ses instructions ni ses documents.",
-    "overTokenLimit": "Ces instructions sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre le travail.",
+    "longAdvice": "Ces instructions sont longues. L’agent les suit quand même entièrement, mais il les reprend à chaque étape : des instructions plus courtes laissent plus de place au travail.",
     "restoreTitle": "Restaurer les instructions requises",
     "restoreDescription": "Un fichier requis a été archivé. Restaurez-le pour lire ou modifier ces instructions. Son historique sera conservé.",
     "restoring": "Restauration…",

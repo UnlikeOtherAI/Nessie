@@ -1,6 +1,6 @@
 import type { AgentRunNotice } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
-import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { isPersonApprovedTool, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import {
   APPROVAL_ACTIONS,
   ApprovalActionSchema,
@@ -88,7 +88,7 @@ const raiseApprovalAlert = async (
   },
 ): Promise<void> => {
   if (!input.userId) return
-  if (!STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)) return
+  if (!isPersonApprovedTool(input.toolName)) return
   try {
     await deps.prisma.userAlert.create({
       data: {

@@ -170,9 +170,9 @@
     "domainDuplicate": "Diese Website steht schon auf der Liste.",
     "refused": "Eine Seite auf {{origin}} hat {{when}} versucht, den Chat zu laden, und wurde abgewiesen. Fügen Sie sie hier hinzu, wenn sie Ihnen gehört.",
     "addRefused": "{{domain}} hinzufügen",
-    "autoRepliesPerDay": "Automatische Antworten pro Tag",
-    "autoRepliesUsed": "Heute {{used}} von {{limit}} verbraucht",
-    "autoRepliesHelp": "Sind die Antworten des Tages aufgebraucht, hört der Agent auf und Ihr Team antwortet weiter. Verwalter werden einmal benachrichtigt.",
+    "autoRepliesPerDay": "Verwalter ab so vielen Antworten pro Tag benachrichtigen",
+    "autoRepliesUsed": "Heute gesendet: {{used}}",
+    "autoRepliesHelp": "An Tagen, an denen der Agent so viele automatische Antworten sendet, werden die Verwalter des Kanals einmal benachrichtigt. Der Agent antwortet weiter.",
     "pause": "Automatische Antworten pausieren",
     "pauseHelp": "Personen antworten weiter.",
     "fixed": "Feste Grenzen",
@@ -262,7 +262,7 @@
       },
       "autoReplies": {
         "term": "Automatische Antworten",
-        "meaning": "Antworten, die ein Agent von sich aus sendet, angerechnet auf das Tageslimit."
+        "meaning": "Antworten, die ein Agent von sich aus sendet."
       }
     }
   },

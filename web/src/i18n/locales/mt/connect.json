@@ -58,7 +58,7 @@
       "Immarka <strong>Oħloq u tibdel aġenti</strong> meta tikkonnettja, u l-applikazzjoni tista’ tbiddel kwalunkwe aġent li tista’ teditja, bl-istess mod li jagħmel il-paġna tal-aġent f’Nessie. Staqsi b’kliem sempliċi, per eżempju “agħti lill-Copywriter il-ħila tal-bejgħ tagħna u qajmu kull jum tax-xogħol fid-9:00”."
     ],
     "items": [
-      "<strong>Settings:</strong> isem, xogħol, istruzzjonijiet, personalità, livell tal-mudell u tal-ħsieb, sforz, kuntest tax-xogħol, il-leħen li juża f’sejħa, to-dos u l-limitu default tal-krediti għal kull run.",
+      "<strong>Settings:</strong> isem, xogħol, istruzzjonijiet, personalità, livell tal-mudell u tal-ħsieb, sforz, kuntest tax-xogħol, il-leħen li juża f’sejħa, to-dos u l-mira default tal-krediti għal kull run (parir li qatt ma jwaqqaf ix-xogħol).",
       "<strong>AGENTS.md u personality.md:</strong> l-applikazzjoni taqra u tsalva dawn il-fajls bl-għodda tad-dokumenti tagħha. Jibqgħu jżommu l-ismijiet tagħhom, u biss min jista’ jeditja l-aġent jista’ jsalvahom.",
       "<strong>Ħiliet, sub-aġenti, memorji, kmamar tat-tim u trigger:</strong> liema ħiliet juża, lil min jgħaddi x-xogħol, jekk iżommx memorji, f’liema kmamar tat-tim jinsab u x’jqajmu.",
       "<strong>Għodda, browser fuq il-cloud u kompjuters:</strong> x’jista’ juża l-aġent, kif juri l-<strong>Aċċess</strong> tiegħu, u f’liema kompjuters jista’ jaħdem."
