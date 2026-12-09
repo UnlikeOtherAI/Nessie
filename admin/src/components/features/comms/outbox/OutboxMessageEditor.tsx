@@ -10,7 +10,7 @@ import { EmailComposer, type EmailComposerMedia } from '../../../shared/email-co
 import type { EmailMediaReview } from '../../../shared/email-composer/use-email-media-check'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
-  messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
+  messageEdited, outboxAddressFields, outboxRecipientPerson, outboxSelectedSender, SMS_SEGMENT,
   type OutboxEmailSender, type OutboxItem, type OutboxMessage,
 } from '../../../../facades/comms/outbox-model'
 import { OutboxFromAudiencePill, useOutboxFromAudience } from './OutboxFromAudience'
@@ -40,7 +40,7 @@ export const OutboxMessageEditor = ({
   const { t } = useTranslation('commsOutbox')
   const email = item.channel === 'email'
   const edited = editable && messageEdited(item)
-  const who = [item.recipient.name, item.recipient.role].filter(Boolean).join(', ')
+  const who = [outboxRecipientPerson(item.recipient), item.recipient.role].filter(Boolean).join(', ')
   return (
     <section aria-label={t('message.label')} className="px-[var(--page-gutter)] py-3">
       <div className="flex min-h-8 items-center gap-2">
@@ -100,7 +100,7 @@ export const OutboxMessageEditor = ({
 type PartProps = { editable: boolean; item: OutboxItem; onChange: (message: OutboxMessage) => void; who: string }
 
 const recipientLine = (item: OutboxItem, who: string) =>
-  `${who}${item.recipient.business ? ` · ${item.recipient.business}` : ''}`
+  [who, item.recipient.business].filter(Boolean).join(' · ')
 
 const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, senders, signature, who }: PartProps & {
   disabled: boolean

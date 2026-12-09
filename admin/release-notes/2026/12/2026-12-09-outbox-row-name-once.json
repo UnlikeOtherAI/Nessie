@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "pullRequest": 61,
+  "title": "Outbox rows name a business once",
+  "changes": ["When an Outbox message's recipient name only repeats the business, the list and the message's To line leave it out instead of showing the business twice."]
+}

@@ -44,6 +44,16 @@ export const outboxAddressFields = (item: OutboxItem) => {
   }
 }
 
+const comparableName = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+
+/**
+ * The person an item is addressed to, or null when the name only repeats the
+ * business: an agent with no contact saves the business, sometimes with its
+ * town, as the name too.
+ */
+export const outboxRecipientPerson = ({ business, name }: OutboxItem['recipient']): string | null =>
+  business && comparableName(name).includes(comparableName(business)) ? null : name
+
 export const outboxDeliveryName = (item: OutboxItem): string =>
   (item.channel === 'email' && item.message.to && item.message.to !== item.recipient.address ? item.message.to : null)
     ?? item.recipient.business ?? item.recipient.name
