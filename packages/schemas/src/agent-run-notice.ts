@@ -15,6 +15,8 @@ export const AgentRunNoticeSchema = z.discriminatedUnion('key', [
   z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean(),
     reason: z.literal('no_progress').optional() }),
   z.object({ ...envelope, key: z.literal('cancelled') }),
+  // The model service has been too busy to answer for two hours; the run keeps waiting.
+  z.object({ ...envelope, key: z.literal('provider_wait') }),
   z.object({ ...envelope, key: z.literal('approval_tool'), toolName: z.string() }),
   z.object({ ...envelope, key: z.literal('email_review_closed'), outcome: z.literal('expired') }),
   z.object({ ...envelope, key: z.literal('approval_review'), toolName: z.string(), reason: z.string() }),

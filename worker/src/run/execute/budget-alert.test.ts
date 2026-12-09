@@ -69,12 +69,13 @@ const makeDeps = (state: Recorded, opts: { throwOnEvent?: boolean } = {}) => {
       // The dispatch now goes through the shared Prisma `enqueueQueueJob`, the
       // same primitive every other worker enqueue uses, rather than the raw
       // pg-pool `PgQueueProvider.enqueue` with its different conflict
-      // semantics. Its tagged template interpolates topic first and the
-      // idempotency key last.
+      // semantics. Its tagged template interpolates the topic first; the
+      // idempotency key is read by what it is, not by its position.
       $executeRaw: async (query: { values: unknown[] }) => {
         state.enqueued.push({
           topic: String(query.values[0]),
-          idempotencyKey: query.values[5] as string | undefined,
+          idempotencyKey: query.values.find((value): value is string =>
+            typeof value === 'string' && value.startsWith('budget-alert:')),
         })
         return 1
       },

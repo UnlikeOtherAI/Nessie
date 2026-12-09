@@ -5,7 +5,6 @@ import { ContextPolicySchema, contextPolicyHash, evaluateContextPolicyGate, hash
   type PolicyTrial } from '@deep/agent'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AgentEditActor } from '@nessie/runtime'
-import { GoalLimitsSchema } from '@nessie/schemas'
 import { DEFAULT_CONTEXT_POLICY, requireContextPolicyOwner } from './context-policy-store.js'
 import { contextPolicyFixtureProgram, PolicyExperimentConfig, PolicyOutcome, PolicyRunReceipt,
   type PolicyRunResult, type ContextPolicyTrainingReceipt } from './context-policy-contract.js'
@@ -30,9 +29,8 @@ const loadExperiment = async (prisma: PrismaClient, actor: AgentEditActor, id: s
   const fixtures = Fixtures.parse(experiment.fixtures)
   validatePolicyFixtures(fixtures)
   for (const fixture of fixtures) contextPolicyFixtureProgram(fixture)
-  const root = await requirePolicyRunReadable(prisma, actor, experiment.rootRunId)
-  const budget = z.object({ reservations: z.array(z.object({ state: z.enum(['reserved','confirmed','unknown','unused']) }).passthrough()) }).passthrough().parse(root.goalBudgetState)
-  if (budget.reservations.some(entry => entry.state === 'unknown')) throw new Error('Unknown experiment usage requires reconciliation')
+  // Unknown usage on the root is metered liability; it never holds a proposal or a trial back.
+  await requirePolicyRunReadable(prisma, actor, experiment.rootRunId)
   return { experiment, agent, config, fixtures }
 }
 
@@ -61,9 +59,9 @@ export const startContextPolicyExperiment = async (prisma: PrismaClient, actor: 
   for (const fixture of fixtures) contextPolicyFixtureProgram(fixture)
   const required = 1 + fixtures.filter(f => f.split !== 'train').length * config.repeats * 2
   if (required > config.maxTrials) throw new Error('Finite trial allowance cannot cover the declared paired protocol')
+  // Any root of this agent: its accounting gathers the experiment's whole bill, and no numeric limit is needed.
   const root = await requirePolicyRunReadable(prisma, actor, input.rootRunId)
-  const budget = z.object({ limits: GoalLimitsSchema }).passthrough().parse(root.goalBudgetState)
-  if (budget.limits.maxCalls === undefined || budget.limits.maxCalls < required || root.agentId !== agent.id) throw new Error('Experiment requires its finite admitted agent root')
+  if (root.agentId !== agent.id) throw new Error('Experiment requires a root run of its own agent')
   const baselineRevision = agent.activeContextPolicyRevision ?? DEFAULT_CONTEXT_POLICY.revision
   const training = await admitPolicyTraining(prisma, actor, { rootRunId: root.id, fixtures, config,
     baselineRevision, receipts: input.trainingReceipts })
@@ -136,10 +134,13 @@ export const verifyContextPolicyExperiment = async (prisma: PrismaClient, actor:
   experimentId: string, requiredSplit?: 'dev') => {
   const { experiment, config, fixtures } = await loadExperiment(prisma, actor, experimentId)
   const root = await requirePolicyRunReadable(prisma, actor, experiment.rootRunId)
+  // The savings verdict compares complete bills. A call still running, or one whose usage was never
+  // counted (possibly unbounded, never rated), leaves the bill open, so no savings can be shown yet;
+  // the trials themselves never waited for it.
   const liability = z.object({ reservations: z.array(z.object({ state: z.string() }).passthrough()) })
-    .passthrough().parse(root.goalBudgetState)
+    .passthrough().parse(root.goalBudgetState ?? { reservations: [] })
   if (liability.reservations.some(entry => entry.state === 'reserved' || entry.state === 'unknown')) {
-    throw new Error('Experiment still has in-flight or unknown spending liability')
+    throw new Error('Savings cannot be shown while the root has in-flight or unknown usage')
   }
   await verifyPolicyTraining(prisma, actor, { rootRunId: experiment.rootRunId,
     fixtures, config, training: experiment.trainingRunIds })

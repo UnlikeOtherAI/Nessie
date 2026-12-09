@@ -22,6 +22,7 @@ import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
+import { buildScheduleCountApprovalHook } from '../schedule-count-gate.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
 import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
@@ -214,6 +215,7 @@ export const runExecutionAgentLoop = async (
             teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
           buildClientsBatchApprovalHook(),
+          buildScheduleCountApprovalHook(deps.prisma, context, payload.actorContext),
         ]),
         maySuspendForApproval: options.maySuspendForApproval
           ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),

@@ -134,7 +134,7 @@
       "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð.",
       "Það sem hann hefur þegar gert helst í samtalinu. Þegar tilkynning um stöðvaða eða í bið keyrslu býður upp á <strong>Halda áfram</strong> tekur umboðsmaðurinn upp þráðinn þar sem hann stöðvaðist."
     ],
-    "busy": "Ef gervigreindarþjónustan er of upptekin til að svara bíður umboðsmaðurinn og heldur svo áfram þar sem frá var horfið: fyrst eftir mínútu, síðan eftir sífellt lengri bið, allt að fimmtán mínútum. Á meðan sýnir hann áfram að hann sé að vinna. Ýttu á stöðvunarhnappinn til að ljúka honum; hann stöðvast næst þegar hann vaknar.",
+    "busy": "Ef gervigreindarþjónustan er of upptekin til að svara bíður umboðsmaðurinn og heldur svo áfram þar sem frá var horfið: fyrst eftir mínútu, síðan eftir sífellt lengri bið, allt að fimmtán mínútum. Á meðan sýnir hann áfram að hann sé að vinna. Ýttu á stöðvunarhnappinn til að ljúka honum strax. Ef biðin varir í tvær klukkustundir segir umboðsmaðurinn þér það einu sinni í samtalinu og heldur áfram að bíða.",
     "stalled": "Umboðsmaður gerir líka hlé af sjálfsdáðum þegar langt verkefni hættir að þokast áfram: þrisvar í röð fylltist vinnusamhengi hans og var þjappað saman án þess að hann vistaði neitt nýtt. Tilkynningin segir frá því og <strong>Halda áfram</strong> eða svar kemur verkefninu af stað á ný.",
     "document": "Þegar umboðsmaður skrifar skjal í rauntíma hefur skjalið sína eigin <strong>Stöðva</strong>: <strong>Stöðva — ekkert er vistað</strong>. <strong>Fela</strong> heldur honum áfram að skrifa í bakgrunni."
   },

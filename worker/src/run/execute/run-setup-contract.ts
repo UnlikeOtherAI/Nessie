@@ -4,7 +4,7 @@ import type { McpToolset } from '../mcp-toolset.js'
 import type { LoadedRunCheckpoint } from './checkpoint.js'
 import type { ConversationReader } from './conversation-arrivals.js'
 import type { ConversationWatermark } from './conversation-watermark.js'
-import type { RetrievedMemory } from './types.js'
+import type { RetrievedMemory } from './conversation-types.js'
 
 export type RunExecutionSetup = {
   allowedToolIds: Set<string>

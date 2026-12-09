@@ -34,9 +34,9 @@ import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
  * `follow_up` are refused.
  *
  * Nothing is asked when no automatic reply can follow — the channel's agent
- * is not on Replies automatically, or its website chat is paused or has spent
- * its day; the row ends `unavailable` with the reason. Every other message is
- * screened: no count per channel or day skips one.
+ * is not on Replies automatically, or a manager paused its website chat's
+ * automatic replies; the row ends `unavailable` with the reason. Every other
+ * message is screened: no count per channel or day skips one.
  */
 
 export const COMMS_SCREENING_QUESTION: DecisionQuestion = {

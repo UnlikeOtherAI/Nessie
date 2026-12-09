@@ -134,7 +134,7 @@
       "Prikazuje <strong>Zaustavlja se…</strong> dok agent završava korak na kome je. Zaustavlja se na bezbednoj tački, a ne usred radnje.",
       "Ono što je već uradio ostaje u razgovoru. Kada obaveštenje o zaustavljenom ili pauziranom izvršavanju nudi <strong>Nastavi</strong>, agent nastavlja tamo gde je stao."
     ],
-    "busy": "Ako je usluga veštačke inteligencije previše zauzeta da odgovori, agent sačeka pa nastavi tamo gde je stao: najpre posle minuta, zatim posle sve dužih pauza do petnaest minuta. U međuvremenu i dalje pokazuje da radi. Pritisnite dugme za zaustavljanje da ga prekinete; zaustaviće se kada se sledeći put probudi.",
+    "busy": "Ako je usluga veštačke inteligencije previše zauzeta da odgovori, agent sačeka pa nastavi tamo gde je stao: najpre posle minuta, zatim posle sve dužih pauza do petnaest minuta. U međuvremenu i dalje pokazuje da radi. Pritisnite dugme za zaustavljanje da ga odmah prekinete. Ako čekanje potraje dva sata, agent vam to jednom javi u razgovoru i nastavlja da čeka.",
     "stalled": "Agent se i sam pauzira kada dug zadatak prestane da napreduje: tri puta zaredom njegov radni kontekst se napunio i sažet je, a da nije sačuvao ništa novo. Obaveštenje to navodi, a <strong>Nastavi</strong> ili odgovor ponovo pokreću zadatak.",
     "document": "Kada agent piše dokument uživo, dokument ima sopstveno dugme <strong>Zaustavi</strong>: <strong>Zaustavi — ništa se ne čuva</strong>. <strong>Sakrij</strong> ga ostavlja da piše u pozadini."
   },

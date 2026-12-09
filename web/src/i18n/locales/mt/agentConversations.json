@@ -134,7 +134,7 @@
       "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni.",
       "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta n-notifika ta’ tmexxija mwaqqfa jew f’pawża toffri <strong>Kompli</strong>, l-aġent jerġa’ jibda minn fejn waqaf."
     ],
-    "busy": "Jekk is-servizz tal-IA jkun okkupat wisq biex iwieġeb, l-aġent jistenna u mbagħad ikompli minn fejn kien: l-ewwel wara minuta, imbagħad wara stennijiet itwal sa ħmistax-il minuta. Sadanittant jibqa’ juri li qed jaħdem. Agħfas il-buttuna tal-waqfien biex itemmu; jieqaf meta jerġa’ jqum id-darba li jmiss.",
+    "busy": "Jekk is-servizz tal-IA jkun okkupat wisq biex iwieġeb, l-aġent jistenna u mbagħad ikompli minn fejn kien: l-ewwel wara minuta, imbagħad wara stennijiet itwal sa ħmistax-il minuta. Sadanittant jibqa’ juri li qed jaħdem. Agħfas il-buttuna tal-waqfien biex itemmu minnufih. Jekk l-istennija ddum sagħtejn, l-aġent jgħidlek darba waħda fil-konverżazzjoni u jibqa’ jistenna.",
     "stalled": "Aġent jieqaf ukoll waħdu meta kompitu twil ma jibqax miexi: tliet darbiet wara xulxin il-kuntest tax-xogħol tiegħu mtela u ġie kkondensat mingħajr ma ssejvja xejn ġdid. L-avviż jgħid hekk, u <strong>Kompli</strong> jew tweġiba jerġgħu jibdew il-kompitu.",
     "document": "Meta aġent jikteb dokument live, id-dokument għandu l-<strong>Waqqaf</strong> tiegħu: <strong>Waqqaf — xejn ma jiġi ssejvjat</strong>. <strong>Aħbi</strong> iżomm lill-aġent jikteb fil-background."
   },

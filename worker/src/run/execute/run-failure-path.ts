@@ -20,6 +20,7 @@ import type { DocumentStreamRecorder } from './document-stream.js'
 import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { waitForProvider } from './provider-wait.js'
+import { tellLongProviderWait } from './provider-wait-notice.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { RunFencedError } from './lifecycle.js'
 import { RunInvocationFencedError } from '@nessie/team-admin'
@@ -68,9 +69,11 @@ export const handleRunFailurePath = async (
   if (input.caughtError instanceof QueueRetryAfterError) throw input.caughtError
 
   // Nor is an overloaded model service: the run waits for it with a growing
-  // delay and resumes from its crash checkpoint, writing no failure.
+  // delay and resumes from its crash checkpoint, writing no failure. After two
+  // hours of waiting the person is told once, and the run keeps waiting.
   const providerWait = await waitForProvider(deps.prisma, { error: input.caughtError,
-    queueAttempt: input.queueAttempt, runId: context.run.id, taskId: context.task.id })
+    queueAttempt: input.queueAttempt, runId: context.run.id, taskId: context.task.id,
+    tellLongWait: () => tellLongProviderWait(deps, payload, context) })
   if (providerWait) throw providerWait
 
   await input.thinkingRecorder.close()

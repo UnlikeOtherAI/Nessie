@@ -134,7 +134,7 @@
       "Muestra <strong>Deteniendo…</strong> mientras el agente termina el paso en el que está. Se detiene en un punto seguro y no a mitad de una acción.",
       "Lo que ya hizo permanece en la conversación. Cuando el aviso de una ejecución detenida o pausada ofrece <strong>Continuar</strong>, el agente retoma donde se quedó."
     ],
-    "busy": "Si el servicio de IA está demasiado ocupado para responder, el agente espera y luego sigue desde donde estaba: primero al cabo de un minuto y después con esperas más largas, de hasta quince minutos. Mientras tanto sigue mostrando que trabaja. Pulsa el botón de detener para terminarlo; se detiene la próxima vez que se reanude.",
+    "busy": "Si el servicio de IA está demasiado ocupado para responder, el agente espera y luego sigue desde donde estaba: primero al cabo de un minuto y después con esperas más largas, de hasta quince minutos. Mientras tanto sigue mostrando que trabaja. Pulsa el botón de detener para terminarlo al instante. Si la espera dura dos horas, el agente te lo dice una vez en la conversación y sigue esperando.",
     "stalled": "Un agente también se pone en pausa por su cuenta cuando una tarea larga deja de avanzar: tres veces seguidas su contexto de trabajo se llenó y se condensó sin que guardara nada nuevo. El aviso lo indica, y <strong>Continuar</strong> o una respuesta reanudan la tarea.",
     "document": "Cuando un agente escribe un documento en directo, el documento tiene su propio botón <strong>Detener</strong>: <strong>Detener — no se guarda nada</strong>. <strong>Ocultar</strong> hace que siga escribiendo en segundo plano."
   },

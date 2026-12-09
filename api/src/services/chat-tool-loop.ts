@@ -56,6 +56,12 @@ export type ChatUsageContext = {
   ledgerIdentity: LedgerIdentityService | null
   /** The model the usage records name, resolved once per request. */
   model: string
+  /**
+   * That model's real completion capacity, resolved with it
+   * (`resolveDesignerOutputTokens`); absent when nobody publishes one, and the
+   * provider applies its own. A turn carries no ceiling of its own.
+   */
+  maxOutputTokens?: number
   modelProvider: string
   prisma: PrismaClient
   /** The part of Nessie the usage is attributed to: `designer`, `newsletter-designer`. */
@@ -151,7 +157,7 @@ export const streamModelTurn = async (
       model,
       messages,
       tools,
-      max_completion_tokens: 4096,
+      ...(usageContext.maxOutputTokens === undefined ? {} : { max_completion_tokens: usageContext.maxOutputTokens }),
       stream: true,
       stream_options: { include_usage: true },
     },

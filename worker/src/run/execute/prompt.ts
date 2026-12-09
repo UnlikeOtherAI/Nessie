@@ -32,7 +32,8 @@ import { buildMemoryToolsBlock, type MemoryToolFacts } from './memory.js'
 import type { MemoryBlock } from './memory-budget.js'
 import { buildExecutorReachBlock, type ExecutorReachFacts } from './executor-reach-facts.js'
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
-import type { RunContext, StoredConversationMessage } from './types.js'
+import type { RunContext } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 import {
   coverProviderInputComponent,
 } from './provenanced-provider-input.js'

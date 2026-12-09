@@ -195,7 +195,8 @@ export const BrandSettings = ({ brand, picturesFolder }: {
   const saveTrade = (value: string) =>
     update.mutateAsync({ brand: { industry: value ? value as NewsletterStockIndustry : null } })
 
-  // Page tools (docs/standards/newsletter.md → "Current-page Site agent") write through the same state and saves.
+  // Page tools (docs/standards/newsletter-agent-parity.md → "Current-page Site agent")
+  // write through the same state and saves.
   const view = { brand, pages: pages.rows, picking: ownPictures.picking, picturesFolder: !!picturesFolder }
   usePageTools(root, { ownPictures, pages, saveTrade, view }, (read, fence) => {
     const settled = async (saved: boolean) => {

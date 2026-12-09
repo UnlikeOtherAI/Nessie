@@ -134,7 +134,7 @@
       "Mostra <strong>A parar…</strong> enquanto o agente termina o passo em que está. Para num ponto seguro, em vez de a meio de uma ação.",
       "O que já fez continua na conversa. Quando o aviso de uma execução parada ou pausada oferecer <strong>Continuar</strong>, o agente retoma de onde parou."
     ],
-    "busy": "Se o serviço de IA estiver demasiado ocupado para responder, o agente espera e depois continua de onde estava: primeiro ao fim de um minuto, depois após esperas mais longas, até quinze minutos. Entretanto, continua a mostrar que está a trabalhar. Prima o botão de parar para o terminar; para da próxima vez que retomar.",
+    "busy": "Se o serviço de IA estiver demasiado ocupado para responder, o agente espera e depois continua de onde estava: primeiro ao fim de um minuto, depois após esperas mais longas, até quinze minutos. Entretanto, continua a mostrar que está a trabalhar. Prima o botão de parar para o terminar de imediato. Se a espera durar duas horas, o agente avisa-o uma vez na conversa e continua à espera.",
     "stalled": "Um agente também se põe em pausa sozinho quando uma tarefa longa deixa de avançar: três vezes seguidas o seu contexto de trabalho encheu e foi condensado sem que guardasse nada de novo. O aviso indica-o, e <strong>Continuar</strong> ou uma resposta retomam a tarefa.",
     "document": "Quando um agente está a escrever um documento em direto, o documento tem a sua própria <strong>Parar</strong>: <strong>Parar — nada é guardado</strong>. <strong>Ocultar</strong> mantém-no a escrever em segundo plano."
   },

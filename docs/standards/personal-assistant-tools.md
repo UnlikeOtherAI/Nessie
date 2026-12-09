@@ -869,10 +869,14 @@ temporary catalog selections cannot remove them. Their schemas remain active
 in the tool catalog at startup, resume and release. Run-specific structural
 withholding and destination/owner/team checks still apply.
 
+No count of schedules refuses another. Once a person holds 25 active schedules
+with an agent, a further `schedule_task` or `schedule_message` waits for that
+person's Approve on a card in the conversation it came from (the agent owner's,
+for a run nobody started), because loop detection only catches identical calls
+and unattended runs continue on their own (`worker/src/run/schedule-count-gate.ts`).
 A one-off that has run is `done` in `list_scheduled_tasks`, as it is on the
-agent's Triggers tab, and no longer counts towards the 25 schedules an agent may
-hold for one person; `schedule_task` with its id and a new time makes it live
-again ([done schedules](done-schedules.md)).
+agent's Triggers tab, and is not counted; `schedule_task` with its id and a new
+time makes it live again ([done schedules](done-schedules.md)).
 
 Message text preserves whitespace and Unicode; detected credentials are redacted
 before saving, and the tool result explicitly reports that change.

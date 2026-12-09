@@ -5,6 +5,7 @@ import { DesignerChatBodySchema, DesignerContinueBodySchema } from '../contracts
 import { parseInput, sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
 import { resolveDesignerModel, streamDesignerChat } from '../services/designer.js'
+import { resolveDesignerOutputTokens } from '../services/designer-output-capacity.js'
 import {
   continueDesignInChat,
   GlobalAgentChatError,
@@ -34,14 +35,19 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
       return reply
     }
 
+    // So the usage record names the model actually called.
+    const designerModel = resolveDesignerModel(sharedModelClient)
+    const maxOutputTokens = await resolveDesignerOutputTokens({
+      actorContext, config: config.model, ledgerIdentity, model: designerModel, modelClient: sharedModelClient,
+    })
     await streamDesignerChat(
       reply,
       body,
       sharedModelClient,
       {
         actorContext,
-        // So the usage record names the model actually called.
-        designerModel: resolveDesignerModel(sharedModelClient),
+        designerModel,
+        ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         ledgerIdentity,
         modelProvider: config.model.provider,
         prisma,

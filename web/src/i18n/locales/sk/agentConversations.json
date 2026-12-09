@@ -134,7 +134,7 @@
       "Zobrazuje <strong>Zastavuje sa…</strong>, kým agent dokončí krok, na ktorom je. Zastaví sa na bezpečnom mieste, nie uprostred akcie.",
       "Čo už urobil, zostáva v konverzácii. Keď oznámenie o zastavenom alebo pozastavenom behu ponúkne <strong>Pokračovať</strong>, agent pokračuje tam, kde skončil."
     ],
-    "busy": "Ak je služba AI príliš vyťažená na to, aby odpovedala, agent počká a potom pokračuje tam, kde skončil: najprv po minúte, potom po stále dlhších pauzách až do pätnástich minút. Medzitým naďalej ukazuje, že pracuje. Tlačidlom zastavenia ho ukončíte; zastaví sa, keď sa nabudúce prebudí.",
+    "busy": "Ak je služba AI príliš vyťažená na to, aby odpovedala, agent počká a potom pokračuje tam, kde skončil: najprv po minúte, potom po stále dlhších pauzách až do pätnástich minút. Medzitým naďalej ukazuje, že pracuje. Tlačidlom zastavenia ho okamžite ukončíte. Ak čakanie trvá dve hodiny, agent vám to raz napíše do konverzácie a čaká ďalej.",
     "stalled": "Agent sa tiež sám pozastaví, keď sa dlhá úloha prestane posúvať: jeho pracovný kontext sa trikrát po sebe zaplnil a zhustil bez toho, aby uložil čokoľvek nové. Oznámenie to uvedie a <strong>Pokračovať</strong> alebo odpoveď úlohu znova rozbehnú.",
     "document": "Keď agent píše dokument naživo, dokument má vlastné tlačidlo <strong>Zastaviť</strong>: <strong>Zastaviť — nič sa neuloží</strong>. <strong>Skryť</strong> nechá písanie bežať na pozadí."
   },

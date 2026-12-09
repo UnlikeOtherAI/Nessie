@@ -134,7 +134,7 @@
       "Pokazuje <strong>Zatrzymywanie…</strong>, gdy agent kończy bieżący krok. Zatrzymuje się w bezpiecznym miejscu, a nie w połowie działania.",
       "To, co już zrobił, pozostaje w rozmowie. Gdy powiadomienie o zatrzymanym lub wstrzymanym uruchomieniu proponuje <strong>Kontynuuj</strong>, agent podejmuje pracę tam, gdzie przerwał."
     ],
-    "busy": "Jeśli usługa AI jest zbyt obciążona, by odpowiedzieć, agent czeka, a potem kontynuuje od miejsca, w którym przerwał: najpierw po minucie, później po coraz dłuższych przerwach, do piętnastu minut. W tym czasie nadal pokazuje, że pracuje. Naciśnij przycisk zatrzymania, aby go zakończyć; zatrzyma się, gdy następnym razem wznowi pracę.",
+    "busy": "Jeśli usługa AI jest zbyt obciążona, by odpowiedzieć, agent czeka, a potem kontynuuje od miejsca, w którym przerwał: najpierw po minucie, później po coraz dłuższych przerwach, do piętnastu minut. W tym czasie nadal pokazuje, że pracuje. Naciśnij przycisk zatrzymania, aby od razu go zakończyć. Jeśli oczekiwanie trwa dwie godziny, agent raz informuje o tym w rozmowie i czeka dalej.",
     "stalled": "Agent wstrzymuje się też sam, gdy długie zadanie przestaje posuwać się naprzód: trzy razy z rzędu jego kontekst roboczy się zapełnił i został skondensowany, a on nie zapisał niczego nowego. Powiadomienie to mówi, a <strong>Kontynuuj</strong> lub odpowiedź wznawiają zadanie.",
     "document": "Gdy agent pisze dokument na żywo, dokument ma własne <strong>Zatrzymaj</strong>: <strong>Zatrzymaj — nic nie zostanie zapisane</strong>. <strong>Ukryj</strong> pozwala mu pisać dalej w tle."
   },

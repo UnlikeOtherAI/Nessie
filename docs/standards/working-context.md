@@ -150,11 +150,14 @@ server-assigned. No generated code, grant or executable policy is accepted.
 An experiment declares repeated pairs, frozen reset/oracle hashes, configuration,
 accounting mode and a finite trial count before starting. Trial slots commit
 before execution and remain spent on uncertain failures. Every run uses the
-existing runner and shared root allowance. Ledger receipts must include physical
+existing runner and shares one ordinary root of the agent, which needs no call,
+token or time limit. Ledger receipts must include physical
 retries, exact wire evidence, cache usage, latency and comparable full provider or
-configured customer bills. Unknown or incomplete usage cannot promote a policy.
+configured customer bills. Unknown usage never holds a proposal or trial back,
+but it leaves the bill open, so it cannot promote a policy: the savings verdict
+waits for a complete bill.
 Training admission requires exact registered train-fixture reset provenance and
-complete physical ledger receipts from the same finite root; development and
+complete physical ledger receipts from the same root; development and
 heldout traces cannot be supplied as training. The development gate freezes its
 actual spending scope before heldout execution and revalidates those receipts
 after restart. The final heldout gate charges every root proposal, training,
