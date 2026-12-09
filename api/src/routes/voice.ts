@@ -350,7 +350,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
       })
       const catalog = await voiceSessionCatalog(prisma, rotated.session.id, rotated.session.model)
-      return createApiResponse(
+      return reply.header('Cache-Control', 'no-store').send(createApiResponse(
         VoiceSessionRotationSchema.parse({
           voiceSessionId: rotated.session.id,
           ledgerSessionId: rotated.session.ledgerSessionId,
@@ -367,7 +367,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
           catalogSequence: catalog.sequence,
           functionDeclarations: catalog.functionDeclarations,
         }),
-      )
+      ))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
     }

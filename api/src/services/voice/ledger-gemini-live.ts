@@ -70,7 +70,7 @@ export const ledgerDeviceId = (installationId: string, authSecret: string): stri
   ].join('-')
 }
 
-const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): LedgerVoiceCredential => {
+const parseCredential = (payload: unknown, requestedModel?: string): LedgerVoiceCredential => {
   const body = (payload ?? {}) as Record<string, unknown>
   const sessionId = body['sessionId']
   const accessToken = body['accessToken']
@@ -84,24 +84,22 @@ const parseCredential = (payload: unknown, fallbackWebsocketUrl: string): Ledger
     || typeof expiresAt !== 'string'
     || typeof newSessionExpiresAt !== 'string'
     || sessionId.length === 0
-    || accessToken.length === 0
+    || !/^auth_tokens\/[^\s/]+$/u.test(accessToken)
+    || (requestedModel !== undefined && model !== requestedModel)
+    || (body['websocketUrl'] !== undefined && body['websocketUrl'] !== DEFAULT_GEMINI_LIVE_WEBSOCKET_URL)
   ) {
     throw new LedgerVoiceError(
       'VOICE_LEDGER_RESPONSE_INVALID',
       'Ledger returned an invalid Gemini Live credential.',
     )
   }
-  const websocketUrl = body['websocketUrl']
   return {
     sessionId,
     accessToken,
     model,
     expiresAt,
     newSessionExpiresAt,
-    websocketUrl:
-      typeof websocketUrl === 'string' && websocketUrl.length > 0
-        ? websocketUrl
-        : fallbackWebsocketUrl,
+    websocketUrl: DEFAULT_GEMINI_LIVE_WEBSOCKET_URL,
   }
 }
 
@@ -143,7 +141,7 @@ export const mintVoiceCredential = async (
     systemComponent: 'voice-call',
     acceptedStatuses: [402, 403, 429],
   })
-  return parseCredential(payload, DEFAULT_GEMINI_LIVE_WEBSOCKET_URL)
+  return parseCredential(payload, input.model)
 }
 
 export type LedgerUsageRelayInput = LedgerCallInput & {

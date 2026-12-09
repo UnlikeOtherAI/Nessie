@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { redactVoiceUrlSecrets } from '../src/facades/voice/voice-stream-socket.js'
 import { createVoiceCall } from '../src/facades/voice/voice-call-client.js'
+import { prepareOpenAiWebrtcOffer } from '../src/facades/voice/openai-webrtc-connection.js'
 import type { VoiceCallState } from '../src/facades/voice/voice-call-state.js'
 
 type Frame = Record<string, unknown>
@@ -146,19 +147,23 @@ const tick = async (ms = 0): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-const installBrowserFakes = (): { tracks: Array<{ enabled: boolean; stop: () => void }>; restore: () => void } => {
+const installBrowserFakes = () => {
   const originals = new Map<string, PropertyDescriptor | undefined>()
   const set = (name: string, value: unknown): void => {
     originals.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
     Object.defineProperty(globalThis, name, { configurable: true, value, writable: true })
   }
   const tracks = [{ enabled: true, stop: () => undefined }]
+  const audio = {
+    autoplay: false, play: async () => undefined, pause: () => undefined,
+    srcObject: null as MediaStream | null,
+  }
   FakePeerConnection.instances = []
   FakeStreamSocket.instances = []
   set('window', { location: { origin: 'https://app.example.test', protocol: 'https:', host: 'app.example.test' } })
   set('RTCPeerConnection', FakePeerConnection)
   set('document', {
-    createElement: () => ({ autoplay: false, play: async () => undefined, pause: () => undefined, srcObject: null }),
+    createElement: () => audio,
   })
   set('navigator', {
     mediaDevices: {
@@ -166,6 +171,7 @@ const installBrowserFakes = (): { tracks: Array<{ enabled: boolean; stop: () => 
     },
   })
   return {
+    audio,
     tracks,
     restore: () => {
       for (const [name, descriptor] of originals) {
@@ -177,7 +183,7 @@ const installBrowserFakes = (): { tracks: Array<{ enabled: boolean; stop: () => 
 }
 
 test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbered batches, handles delegation, and closes cleanly', async () => {
-  const { tracks, restore } = installBrowserFakes()
+  const { tracks, audio, restore } = installBrowserFakes()
   let latestState: VoiceCallState | null = null
   let capturedOffer: string | undefined
 
@@ -242,8 +248,18 @@ test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbere
     assert.equal(pc.remoteDescription?.sdp, 'v=0\r\na=openai-answer\r\n')
     const dc = pc.channel!
 
+    call.setMuted(true)
+    assert.equal(tracks[0]!.enabled, false)
+    assert.deepEqual(dc.sent, [], 'application commands wait for session.started')
     dc.emit({ type: 'session.started', session: { id: 'oa-1' } })
     assert.equal(latestState?.phase, 'live')
+    assert.ok(dc.sent.some((frame) => frame['type'] === 'session.input_audio.mute'))
+    call.setMuted(false)
+    const remoteAudio = {} as MediaStream
+    pc.ontrack?.({ streams: [remoteAudio], track: { kind: 'audio' } as MediaStreamTrack })
+    assert.equal(audio.srcObject, remoteAudio)
+    assert.equal(pc.addedTracks[0], tracks[0])
+    assert.equal(tracks[0]!.enabled, true, 'the microphone stays live while remote audio plays')
 
     dc.emit({ type: 'session.input_transcript.delta', delta: 'Check Acme Corp Q4 status' })
     dc.emit({ type: 'session.delegation.created', delegation: { id: 'del-99', status: 'pending' } })
@@ -286,6 +302,20 @@ test('OpenAI gpt-live-1.1 call exchanges single-trip WebRTC SDP, streams numbere
     call.dispose()
     restore()
   }
+})
+
+test('provider selection does not spend the OpenAI data-channel handshake timeout', async (t) => {
+  const { tracks, restore } = installBrowserFakes()
+  t.after(restore)
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const offer = await prepareOpenAiWebrtcOffer({
+    mediaStream: { getTracks: () => tracks } as unknown as MediaStream,
+    onEvent() {}, onDisconnect: assert.fail,
+  })
+  t.after(() => offer.cancel({ keepStream: true }))
+  t.mock.timers.tick(30_000)
+  const connection = await offer.completeWithAnswer('v=0\r\na=openai-answer\r\n')
+  connection.close({ keepStream: true })
 })
 
 test('redactVoiceUrlSecrets redacts token, access_token, and key credentials from strings', () => {

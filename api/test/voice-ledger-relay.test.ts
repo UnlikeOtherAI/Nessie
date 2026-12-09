@@ -165,6 +165,20 @@ test('a malformed credential is refused rather than handed to a client', async (
   )
 })
 
+test('Gemini calls require a Google ephemeral token for the requested model and constrained socket', async () => {
+  const model = 'gemini-4-live'
+  for (const override of [
+    { accessToken: 'ordinary-provider-key' },
+    { model: 'another-model' },
+    { websocketUrl: 'wss://other.example/live' },
+  ]) {
+    await assert.rejects(mintVoiceCredential({
+      actorContext, deviceId: 'device-hash', env, ledgerIdentity: identity, model,
+      fetchImpl: async () => jsonResponse({ ...credentialBody, model, ...override }),
+    }), (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_RESPONSE_INVALID')
+  }
+})
+
 test('missing Ledger configuration is a 503, not a crash', async () => {
   await assert.rejects(
     mintVoiceCredential({

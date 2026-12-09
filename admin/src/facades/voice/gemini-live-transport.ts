@@ -55,6 +55,7 @@ export type GeminiCallTransport = {
 
 export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCallTransport => {
   let socket: WebSocket | null = null
+  let setupComplete = false
   /** Kept strictly in closure memory during an active call; cleared on close. */
   let activeAccessToken: string | null = null
   let resumptionHandle: string | null = null
@@ -65,7 +66,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
 
   const sendFrame = (payload: Record<string, unknown>): void => {
     if (!hooks.isCurrentContext()) return
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
+    if (setupComplete && socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload))
   }
 
   const flushBatch = createTranscriptBatchWriter(hooks)
@@ -149,7 +150,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
   const reconnect = async (): Promise<void> => {
     const cred = hooks.getCredential()
     if (hooks.isDisposed() || !cred || hooks.getState().phase === 'ending') return
-    if (Date.parse(cred.expiresAt) - Date.now() < 5_000 || !activeAccessToken) {
+    if (!resumptionHandle || Date.parse(cred.expiresAt) - Date.now() < 5_000 || !activeAccessToken) {
       await hooks.onRotate()
       return
     }
@@ -165,6 +166,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     const cred = hooks.getCredential()
     switch (event.kind) {
       case 'setup-complete':
+        setupComplete = true
         if (!resumptionHandle && cred && cred.seedTurns.length > 0) {
           sendFrame(buildSeedPayload(cred.seedTurns))
         }
@@ -242,24 +244,23 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
       const next = new WebSocket(url)
       next.binaryType = 'arraybuffer'
       socket = next
+      setupComplete = false
       let settled = false
 
       next.onopen = () => {
         const cred = hooks.getCredential()
-        if (!cred || hooks.isDisposed() || hooks.getState().phase === 'ending') {
+        if (socket !== next || !cred || hooks.isDisposed() || hooks.getState().phase === 'ending') {
           next.close()
           reject(new Error('The call ended before reconnecting.'))
           return
         }
-        sendFrame(
-          buildSetupPayload({
-            model: cred.model,
-            voiceName: cred.voiceName,
-            systemInstruction: cred.systemInstruction,
-            functionDeclarations: cred.functionDeclarations,
-            ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
-          }),
-        )
+        next.send(JSON.stringify(buildSetupPayload({
+          model: cred.model,
+          voiceName: cred.voiceName,
+          systemInstruction: cred.systemInstruction,
+          functionDeclarations: cred.functionDeclarations,
+          ...(resumptionHandle ? { sessionResumptionHandle: resumptionHandle } : {}),
+        })))
         if (previousSocket && previousSocket !== next) previousSocket.close()
         settled = true
         resolve()
@@ -285,8 +286,8 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
           return
         }
         const phase = hooks.getState().phase
-        if (phase === 'live') void reconnect()
-        else if (phase === 'connecting') hooks.onFail('The voice service closed the connection during setup.')
+        if (phase === 'live' && setupComplete) void reconnect()
+        else if (phase === 'connecting' || phase === 'live') hooks.onFail('The voice service closed the connection during setup.')
       }
     })
 
@@ -319,6 +320,7 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
     hasToolCallsInFlight: () => toolResponsesInFlight > 0,
     close: () => {
       activeAccessToken = null
+      setupComplete = false
       const closing = socket
       socket = null
       closing?.close()

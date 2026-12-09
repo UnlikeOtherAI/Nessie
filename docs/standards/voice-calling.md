@@ -255,11 +255,10 @@ focused gate, immutable migration and verification limits.
   one `buildSpeakingStyleBlock`, at the same trust tier as the system prompt.
   Browser calls use the agent selected by the authorized conversation; the native
   handoff still calls the Personal Assistant.
-- **Direct device audio & dual providers (`gpt-live-1.1` first, `gemini-4-live` second).**
-  In both providers, device microphone audio streams directly to the provider and
-  generated speech plays directly back to the device; **no raw audio touches
-  Nessie or Ledger**.
-  - **OpenAI `gpt-live-1.1` (`openai-webrtc`, primary).** The browser acquires the
+- **OpenAI and Google voices.** Selecting a voice family in **Voice and manner**
+  takes precedence over the default Fish provider. Both transports keep the
+  microphone open during playback and send audio directly to the selected provider.
+  - **OpenAI `gpt-live-1.1` (`openai-webrtc`).** The browser acquires the
     microphone and sends its WebRTC SDP offer directly with `POST /api/voice/sessions`
     (or via `POST /api/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
     workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`)
@@ -274,7 +273,10 @@ focused gate, immutable migration and verification limits.
     from recent streamed transcripts, enforces existing permissions and approval
     cards, records an idempotent outcome keyed by `delegationId` in `VoiceToolCall`,
     and returns spoken commentary (`session.commentary.append` with `delegation_id`).
-  - **Google `gemini-4-live` (`gemini-websocket`, secondary).** When an agent
+  - **Google `gemini-4-live` (`gemini-websocket`).** The browser waits for
+    Google's setup acknowledgement before sending microphone frames. The microphone
+    continues streaming during speech, and an interruption clears queued playback.
+    When an agent
     configures a Gemini voice or requests `provider: 'gemini'`, Nessie asks Ledger
     for a constrained single-use ephemeral token (`uses: 1`, ~45-second start
     window, 15-minute session expiry) locked via `bidiGenerateContentSetup` and
