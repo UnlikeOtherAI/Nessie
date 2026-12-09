@@ -882,8 +882,9 @@ jobs:
   test-legs:
     name: Test ${{ matrix.leg }}
     runs-on: ubuntu-latest
-    # The combined package leg can still be running tests at 45 minutes on a cold runner.
-    timeout-minutes: ${{ matrix.group == 'other' && 75 || 45 }}
+    # The combined package and executor legs build the same prerequisites. Cold, that
+    # alone took 20 to 45 minutes, so both can still be running tests at 45 minutes.
+    timeout-minutes: ${{ (matrix.group == 'other' || matrix.group == 'executors') && 75 || 45 }}
     strategy:
       fail-fast: false
       matrix:
