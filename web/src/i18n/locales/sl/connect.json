@@ -6,7 +6,8 @@
     "apiAddress": "Uporabite lahko tudi <code>{{apiEndpoint}}</code>. Pri poslovni namestitvi kopirajte naslov strežnika v <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Prijavite se z običajnim računom Nessie, izberite ekipo in preverite dovoljenja, ki jih dajete aplikaciji ChatGPT. V izbrani ekipi jo lahko prosite, naj poišče projekt, posodobi zahtevek, pripravi osnutek dokumenta, uredi preglednico, poišče podatke o stranki, prebere prejeta sporočila strank ali pripravi osnutek e-novic. V mapi za odpošiljanje lahko pripravite tudi nadaljnje sporočilo ali poiščete kanal oziroma telefonsko številko, ki jo ekipa že uporablja.",
+    "scope": "Prijavite se z običajnim računom Nessie, izberite ekipo in preverite dovoljenja, ki jih dajete aplikaciji ChatGPT. V izbrani ekipi jo lahko prosite, naj poišče projekt, posodobi zahtevek, prikaže seznam dokumentov in jih prebere, ustvari ali uredi osnutek dokumenta, uredi preglednico, poišče podatke o stranki, prebere prejeta sporočila strank ali pripravi osnutek e-novic. V mapi za odpošiljanje lahko pripravite tudi nadaljnje sporočilo ali poiščete kanal oziroma telefonsko številko, ki jo ekipa že uporablja.",
+    "dev": "Če aplikaciji ChatGPT omogočite branje v razdelku Dev, lahko poiščete programerske seje in preverite njihovo stanje. Za začetek ali spremembo seje odprite Nessie.",
     "limits": "Aplikacija za ChatGPT ne more pošiljati sporočil potencialnim strankam, kupovati telefonskih številk, izvajati plačil ali zaganjati programerskih sej ali agentov. Če jo želite povezati sami, v ChatGPT dodajte nov strežnik po meri.",
     "steps": [
       "Odprite <plugins>Vtičnike ChatGPT</plugins>, izberite gumb plus in nato <strong>Dodaj strežnik MCP po meri</strong>.",

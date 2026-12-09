@@ -6,7 +6,8 @@
     "apiAddress": "You can also use <code>{{apiEndpoint}}</code>. For an enterprise deployment, copy the server address in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Sign in with your usual Nessie account, choose a team and review the permissions you grant ChatGPT. In that team, ask it to find a project, update a ticket, draft a document, edit a spreadsheet, look up a customer record, read the customer inbox or draft a newsletter. You can also prepare a follow-up in the outbox or look up a channel or an existing team phone number.",
+    "scope": "Sign in with your usual Nessie account, choose a team and review the permissions you grant ChatGPT. In that team, ask it to find a project, update a ticket, list and read documents, create or edit a document draft, edit a spreadsheet, look up a customer record, read the customer inbox or draft a newsletter. You can also prepare a follow-up in the outbox or look up a channel or an existing team phone number.",
+    "dev": "If you grant Dev read access, you can look up coding sessions and check their status in ChatGPT. Open Nessie to start or change a session.",
     "limits": "The ChatGPT app cannot send outreach, buy phone numbers, make payments or run coding sessions or agents. To connect it yourself, add a new custom server in ChatGPT.",
     "steps": [
       "Open <plugins>ChatGPT Plugins</plugins>, select the plus button, then <strong>Add custom MCP server</strong>.",

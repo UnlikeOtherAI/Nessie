@@ -6,7 +6,8 @@
     "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Įmonės diegime nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parengti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį. Taip pat galite parengti tolesnę žinutę siunčiamųjų laiškų aplanke arba rasti kanalą ar komandos jau naudojamą telefono numerį.",
+    "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parodyti dokumentų sąrašą ir juos perskaityti, sukurti arba redaguoti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį. Taip pat galite parengti tolesnę žinutę siunčiamųjų laiškų aplanke arba rasti kanalą ar komandos jau naudojamą telefono numerį.",
+    "dev": "Jei suteiksite „ChatGPT“ teisę skaityti „Dev“ duomenis, galėsite ieškoti programavimo seansų ir tikrinti jų būseną. Norėdami pradėti ar pakeisti seansą, atidarykite „Nessie“.",
     "limits": "„ChatGPT“ programėlė negali siųsti žinučių potencialiems klientams, pirkti telefono numerių, atlikti mokėjimų ar paleisti programavimo seansų arba agentų. Norėdami ją prijungti patys, į „ChatGPT“ įtraukite naują pasirinktinį serverį.",
     "steps": [
       "Atidarykite <plugins>ChatGPT įskiepius</plugins>, pasirinkite pliuso mygtuką, tada <strong>Pridėti tinkintą MCP serverį</strong>.",
