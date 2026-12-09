@@ -249,7 +249,7 @@
     "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a Fish Audio, OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
     "steps": [
       "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce.",
-      "V nastavení agenta pod položkou Hlas a styl si vyberte hlas Fish Audio (Live 3), OpenAI (gpt-live-1.1) nebo Google (gemini-4-live), pokud chcete změnit poskytovatele.",
+      "O agentovi → Model → Další možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
     ],
     "notes": [

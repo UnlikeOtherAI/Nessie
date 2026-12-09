@@ -249,7 +249,7 @@
     "intro": "Starta ett röstsamtal i realtid med en agent direkt från samtalets sidhuvud. Ljudet går direkt mellan din enhet och Fish Audio, OpenAI eller Google medan texttranskriptionen strömmas in i konversationen.",
     "steps": [
       "Öppna en konversation med agenten du vill ringa och tryck på samtalsknappen i sidhuvudet.",
-      "Välj en röst från Fish Audio (Live 3), OpenAI (gpt-live-1.1) eller Google (gemini-4-live) under agentens röstinställningar för att byta leverantör.",
+      "Om → Modell → Fler alternativ → Röst — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Använd Tillbaka till chatten under samtalet för att se godkännanden, kort eller svar utan att avsluta ljudet."
     ],
     "notes": [

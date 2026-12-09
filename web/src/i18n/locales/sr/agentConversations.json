@@ -249,7 +249,7 @@
     "intro": "Započnite glasovni razgovor uživo sa agentom direktno iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i Fish Audio, OpenAI-ja ili Google-a, dok se tekstualni transkript upisuje u razgovor.",
     "steps": [
       "Otvorite razgovor sa agentom koga želite da pozovete i pritisnite dugme za poziv u zaglavlju.",
-      "Izaberite glas za Fish Audio (Live 3), OpenAI (gpt-live-1.1) ili Google (gemini-4-live) u podešavanjima agenta da biste promenili dobavljača.",
+      "O agentu → Model → Još opcija → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Koristite Nazad na ćaskanje tokom poziva da biste videli odobrenja, kartice ili odgovore bez prekidanja zvuka."
     ],
     "notes": [

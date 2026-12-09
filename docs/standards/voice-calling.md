@@ -26,7 +26,7 @@ key and app grant are configured, Fish is primary. An explicit
 `NESSIE_VOICE_PROVIDER=fish` requires Fish. A failed mint never retries through
 another provider. Older clients keep their supported transport.
 
-In the agent’s **Voice and manner** settings, choosing one of the 12 Fish
+Under **About → Model → More options → Voice**, choosing one of the 12 Fish
 presets selects Fish for a compatible browser. The device sends the preset’s
 voice library reference ID in `session.start.voice.reference_id`. With
 **Deployment default**, a Fish call uses the provider's default voice.
@@ -276,7 +276,7 @@ focused gate, immutable migration and verification limits.
   one `buildSpeakingStyleBlock`, at the same trust tier as the system prompt.
   Browser calls use the agent selected by the authorized conversation; the native
   handoff still calls the Personal Assistant.
-- **OpenAI and Google voices.** Selecting a voice family in **Voice and manner**
+- **OpenAI and Google voices.** Selecting a voice family under **More options**
   takes precedence over the default Fish provider. Both transports keep the
   microphone open during playback and send audio directly to the selected provider.
   - **OpenAI `gpt-live-1.1` (`openai-webrtc`).** The browser acquires the

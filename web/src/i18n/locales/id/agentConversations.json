@@ -249,7 +249,7 @@
     "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan Fish Audio, OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
     "steps": [
       "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header.",
-      "Pilih suara Fish Audio (Live 3), OpenAI (gpt-live-1.1) atau Google (gemini-4-live) di pengaturan agen jika ingin mengganti penyedia.",
+      "Tentang → Model → Opsi lainnya → Suara — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Gunakan Kembali ke chat selama panggilan untuk melihat persetujuan, kartu, atau balasan tanpa memutus audio."
     ],
     "notes": [

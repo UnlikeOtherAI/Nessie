@@ -249,7 +249,7 @@
     "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et Fish Audio, OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
     "steps": [
       "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête.",
-      "Choisissez une voix Fish Audio (Live 3), OpenAI (gpt-live-1.1) ou Google (gemini-4-live) dans les réglages de l’agent pour sélectionner le fournisseur.",
+      "À propos → Modèle → Plus d’options → Voix — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Utilisez Retour à la conversation pendant l’appel pour consulter les approbations, cartes ou réponses sans couper l’audio."
     ],
     "notes": [

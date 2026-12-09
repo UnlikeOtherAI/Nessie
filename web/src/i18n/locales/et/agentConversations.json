@@ -249,7 +249,7 @@
     "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja Fish Audio, OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
     "steps": [
       "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu.",
-      "Teenusepakkuja vahetamiseks vali agendi sätetes Fish Audio (Live 3), OpenAI (gpt-live-1.1) või Google’i (gemini-4-live) hääl.",
+      "Teave → Mudel → Rohkem valikuid → Hääl — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
     ],
     "notes": [

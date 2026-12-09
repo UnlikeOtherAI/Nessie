@@ -249,7 +249,7 @@
     "intro": "Avvia una chiamata vocale dal vivo con un agente dall’intestazione della conversazione. L’audio viaggia direttamente tra il tuo dispositivo e Fish Audio, OpenAI o Google, mentre la trascrizione testuale confluisce nella chat.",
     "steps": [
       "Apri una conversazione con l’agente da chiamare e premi il pulsante di chiamata nell’intestazione.",
-      "Seleziona una voce Fish Audio (Live 3), OpenAI (gpt-live-1.1) o Google (gemini-4-live) nelle impostazioni dell’agente per scegliere il fornitore.",
+      "Informazioni → Modello → Altre opzioni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Usa Torna alla chat durante la chiamata per controllare approvazioni, schede o risposte senza chiudere l’audio."
     ],
     "notes": [

@@ -249,7 +249,7 @@
     "intro": "Starten Sie ein Live-Sprachgespräch mit einem Agenten direkt über die Kopfzeile der Unterhaltung. Audio fließt direkt zwischen Ihrem Gerät und Fish Audio, OpenAI oder Google, während das Texttranskript in den Chat gestreamt wird.",
     "steps": [
       "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile.",
-      "Wählen Sie in den Agenteneinstellungen unter Stimme und Stil eine Stimme von Fish Audio (Live 3), OpenAI (gpt-live-1.1) oder Google (gemini-4-live), um den Anbieter festzulegen.",
+      "Über → Modell → Weitere Optionen → Stimme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Verwenden Sie während des Anrufs Zurück zum Chat, um Genehmigungen, Karten oder Antworten im Hauptchat zu prüfen, ohne die Leitung zu trennen."
     ],
     "notes": [

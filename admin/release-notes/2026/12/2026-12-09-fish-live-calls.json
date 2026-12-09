@@ -1,5 +1,5 @@
 {
   "schema": 1,
   "title": "Call an agent with Fish Audio Live 3",
-  "changes": ["Browser calls can use Fish Audio Live 3. Your microphone connects directly to Fish, and the selected Nessie agent answers in its conversation.", "Choose from 12 Fish voices in the agent’s Voice and manner settings, alongside the OpenAI and Google voices."]
+  "changes": ["Browser calls can use Fish Audio Live 3. Your microphone connects directly to Fish, and the selected Nessie agent answers in its conversation.", "Choose from 12 Fish voices alongside OpenAI and Google voices. On the agent’s About tab, open More options under Model and choose a voice."]
 }

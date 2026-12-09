@@ -249,7 +249,7 @@
     "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
       "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
-      "Zgjidhni një zë nga Fish Audio (Live 3), OpenAI (gpt-live-1.1) ose Google (gemini-4-live) te cilësimet e agjentit për të ndërruar ofruesin.",
+      "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
     ],
     "notes": [
