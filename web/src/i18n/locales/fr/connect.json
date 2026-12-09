@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Connectez-vous avec votre compte Nessie habituel, choisissez une équipe et vérifiez les autorisations que vous accordez à ChatGPT. Dans cette équipe, demandez-lui de trouver un projet, de mettre à jour un ticket, de lister et de lire les documents, de créer ou de modifier un brouillon de document, de modifier une feuille de calcul, de consulter une fiche client, de lire les messages entrants des clients ou de préparer un brouillon de newsletter. Vous pouvez aussi préparer une relance dans la boîte d’envoi ou rechercher un canal ou un numéro de téléphone que l’équipe utilise déjà.",
-    "dev": "Si vous accordez à ChatGPT un accès en lecture à Dev, vous pouvez y rechercher des sessions de programmation et consulter leur état. Pour démarrer ou modifier une session, ouvrez Nessie.",
+    "dev": "Si vous accordez à ChatGPT un accès en lecture à Dev, vous pouvez consulter l’état d’une session de programmation ou demander « Quelle machine travaille sur quel ticket ? » Pour démarrer ou modifier une session, ouvrez Nessie.",
     "limits": "L’application pour ChatGPT ne peut pas envoyer de messages de prospection, acheter de numéros de téléphone, effectuer de paiements ni lancer de sessions de programmation ou d’agents. Pour la connecter vous-même, ajoutez un nouveau serveur personnalisé dans ChatGPT.",
     "steps": [
       "Ouvrez <plugins>Plugins ChatGPT</plugins>, sélectionnez le bouton plus, puis <strong>Ajouter un serveur MCP personnalisé</strong>.",

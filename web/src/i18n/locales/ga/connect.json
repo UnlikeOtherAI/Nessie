@@ -7,7 +7,7 @@
   },
   "chatgpt": {
     "scope": "Sínigh isteach le do ghnáthchuntas Nessie, roghnaigh foireann agus seiceáil na ceadanna a thugann tú do ChatGPT. San fhoireann sin, is féidir leat iarraidh air tionscadal a aimsiú, ticéad a nuashonrú, doiciméid a liostú agus a léamh, dréacht de dhoiciméad a chruthú nó a chur in eagar, scarbhileog a chur in eagar, taifead custaiméara a chuardach, teachtaireachtaí isteach ó chustaiméirí a léamh nó dréacht de nuachtlitir a ullmhú. Is féidir leat teachtaireacht leantach a ullmhú sa bhosca amach freisin, nó cainéal nó uimhir theileafóin atá in úsáid ag an bhfoireann cheana féin a chuardach.",
-    "dev": "Má thugann tú cead léitheoireachta do ChatGPT sa rannán Dev, is féidir leat seisiúin ríomhchláraithe a chuardach agus a stádas a sheiceáil. Oscail Nessie chun seisiún a thosú nó a athrú.",
+    "dev": "Má thugann tú cead léitheoireachta do ChatGPT sa rannán Dev, is féidir leat stádas seisiúin ríomhchláraithe a sheiceáil nó fiafraí de “Cén ríomhaire atá ag obair ar cén ticéad?” Oscail Nessie chun seisiún a thosú nó a athrú.",
     "limits": "Ní féidir leis an aip do ChatGPT teachtaireachtaí a sheoladh chuig custaiméirí ionchasacha, uimhreacha teileafóin a cheannach, íocaíochtaí a dhéanamh ná seisiúin ríomhchláraithe nó gníomhairí a rith. Chun í a nascadh tú féin, cuir freastalaí saincheaptha nua le ChatGPT.",
     "steps": [
       "Oscail <plugins>ChatGPT Plugins</plugins>, roghnaigh an cnaipe plus, ansin <strong>Add custom MCP server</strong>.",
