@@ -255,12 +255,13 @@ test('redactRequestLogUrl strips access_token, token, and key parameters', () =>
   assert.equal(cleaned, '/api/voice/sessions/1/stream?token=[REDACTED]&access_token=[REDACTED]&key=[REDACTED]&safe=1')
 })
 
-test('assertTranscriptPlausible allows server-metered OpenAI calls and rejects uncalibrated Gemini calls', () => {
+test('direct Fish and OpenAI calls can recover transcripts without client usage reports', () => {
   assert.equal(isOpenAiVoiceModel('gpt-live-1.1'), true)
   assert.equal(isOpenAiVoiceModel('gpt-realtime-2.1'), true)
   assert.equal(isOpenAiVoiceModel('gemini-4-live'), false)
 
   const lines = [{ speaker: 'user' as const, text: 'Hello', atMs: 100 }]
+  assert.doesNotThrow(() => assertTranscriptPlausible({ model: 'live-3', lastUsageSequence: 0 }, lines))
   assert.doesNotThrow(() =>
     assertTranscriptPlausible({ model: 'gpt-live-1.1', lastUsageSequence: 0 } as never, lines),
   )

@@ -82,7 +82,7 @@ export const renderTranscriptMarkdown = (input: {
     `- Turns: ${input.lines.length}`,
     ...(input.partial ? ['- Status: Partial transcript (connection dropped before the final batch was saved).'] : []),
     '',
-    '_Transcribed on the caller’s device during the call; no raw audio is stored by Nessie._',
+    '_Nessie saves the transcript. Call audio goes directly to the voice provider._',
     '',
     '---',
     '',
@@ -392,10 +392,9 @@ export const assertTranscriptPlausible = (
   session: Pick<VoiceSession, 'model' | 'lastUsageSequence'> & { lastTranscriptBatch?: number },
   lines: VoiceTranscriptLine[],
 ): void => {
-  // OpenAI GPT-Live sessions and incremental streamed batch sessions may finalize
-  // short calls before a telemetry usage frame lands, so streamed batches or OpenAI
-  // provider calls establish authenticity alongside client usage sequence.
-  if (isOpenAiVoiceModel(session.model) || (session.lastTranscriptBatch ?? 0) > 0) return
+  // Fish has no client usage reports. Its transcript outbox can be the first
+  // delivery when the conversation socket was unavailable during the call.
+  if (session.model === 'live-3' || isOpenAiVoiceModel(session.model) || (session.lastTranscriptBatch ?? 0) > 0) return
   if (lines.length > 0 && session.lastUsageSequence === 0) {
     throw new VoiceSessionError(
       'VOICE_TRANSCRIPT_UNSUPPORTED',
