@@ -23,18 +23,13 @@ export const pageLimit = (bound: number) => z.number().int().positive().default(
 
 export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor => ({
   toolName: CONTEXT_VIEW_TOOL,
-  description: 'Your plan and work log, the exact working context revision, and retained evidence. '
-    + 'Action "plan" without items shows your plan; with items it adds steps (text) or changes them by id '
-    + '(status open, done or dropped, and the evidenceIds a step still needs); rules sets standing working '
-    + 'rules. Mark a step done as soon as it is finished. Action "work_log" pages what this run created, '
-    + 'changed, read and found unavailable, newest first; continue with nextCursor. The plan and the log '
-    + 'survive condensation, so rely on them instead of reading the same pages again. '
-    + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
-    + 'For returned generic worker references include assignmentId; for inline references include the outer '
-    + 'result parentEvidenceId. Returned archive directories stay in the exact completed work scope. '
-    + 'Directory count describes only this authorized page. A full page returns nextCursor for a next-page probe; '
-    + 'the probe may be empty. There is no archive total or promise of more entries. '
-    + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
+  description: 'Your plan, work log and retained evidence; both survive condensation, so rely on them rather '
+    + 'than reading again. plan: no items shows it; items add steps (text) or change one by id (status; '
+    + 'evidenceIds it still needs); tick a step done once saved; rules sets working rules. work_log: what you '
+    + 'created, changed, read or found unavailable, newest first (nextCursor). evidence: JSON text ranges '
+    + '(nextOffset); a returned generic worker needs assignmentId, an inline one the outer parentEvidenceId. '
+    + 'evidence_directory: that exact scope\'s archive, a page at a time; nextCursor may lead to an empty page '
+    + 'and there is no total. inspect: the view revision, 16 entries a page (nextOffset/nextSourceOffset). '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
       + 'notes or exact spans. Retained groups stay on their original side of protected requests and amendments; '
       + 'new notes describe the current invocation. Protected instructions, requests and amendments cannot be edited. '
@@ -44,8 +39,7 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
       ? ['plan', 'work_log', 'inspect', 'evidence', 'evidence_directory', 'edit']
       : ['plan', 'work_log', 'inspect', 'evidence', 'evidence_directory'] },
     items: { type: 'array', maxItems: MAX_PLAN_ITEMS, items: { type: 'object', properties: {
-      id: { type: 'string', description: 'An existing step, such as p3; omit to add a step' },
-      text: { type: 'string', maxLength: PLAN_ITEM_CHARS },
+      id: { type: 'string' }, text: { type: 'string', maxLength: PLAN_ITEM_CHARS },
       status: { type: 'string', enum: ['open', 'done', 'dropped'] },
       evidenceIds: { type: 'array', maxItems: 8, items: { type: 'string' } },
     }, additionalProperties: false } },
