@@ -57,9 +57,9 @@ function workSessions(works: AgentTicketWork[], native: Map<string, DevWorkSessi
   return [...sessions.values()]
 }
 
-async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
+async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | null, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility,
-  query: DevWorkListQuery, taskId?: string) {
+  view: DevWorkListQuery['view'], taskId?: string) {
   const viewer = taskViewerOf(actor)
   const teamId = selectedTeamIdOf(actor.tenant)
   const scope = { teamId, organizationId: actor.tenant.organizationId }
@@ -82,7 +82,8 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
   const environments = await prisma.devEnvironment.findMany({ where: { ...scope,
     id: { in: [...new Set(readableLinks.map(link => link.environmentId))] } } })
   const byTask = new Map<string, DevThreadLink[]>()
-  for (const link of await refreshDevThreads(prisma, resolver, readableLinks, environments)) {
+  const currentLinks = resolver ? await refreshDevThreads(prisma, resolver, readableLinks, environments) : readableLinks
+  for (const link of currentLinks) {
     const group = byTask.get(link.taskId) ?? []
     group.push(link)
     byTask.set(link.taskId, group)
@@ -98,8 +99,10 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
     id: { in: environments.flatMap(e => e.instanceId ? [e.instanceId] : []) } }, select: { id: true } })
   const owned = new Set(environments.filter(e => owners.some(i => i.id === e.instanceId)).map(e => e.id))
   const byMachine = new Map(machines.map(({ id, label }) => [id, { id, label }]))
-  const machineByEnv = new Map(environments.map(e => [e.id, e.machineId ? byMachine.get(e.machineId) : null]))
-  const rows: { task: (typeof candidates)[number]; item: DevWorkItem; hasActivity: boolean }[] = []
+  const machineByEnv = new Map(environments.map(e => [e.id,
+    e.machineId && (resolver || e.instanceId) ? byMachine.get(e.machineId) : null]))
+  const rows: { task: (typeof candidates)[number]; item: DevWorkItem;
+    sessions: DevWorkSession[]; hasActivity: boolean }[] = []
   for (const task of tasks) {
     if (!task.project) continue
     const work = task.agentWork.find(w => w.endedAt === null) ?? task.agentWork[0]
@@ -120,7 +123,7 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
       awaitsAnswer: Boolean(work?.awaitingAnswerAt || task.status === 'awaiting_approval'
         || sessions.some(s => s.waiting !== null) || threadLinks.some(l => l.waitingKind !== null)) })
       : { stage: 'waiting' as const, stageReason: null }
-    if (!taskId && (stage.stage === 'done') !== (query.view === 'done')) continue
+    if (!taskId && (stage.stage === 'done') !== (view === 'done')) continue
     const times = [...task.agentWork.map(w => w.startedAt.toISOString()), ...threadLinks.map(l =>
       l.startedAt.toISOString())]
     const item: DevWorkItem = { ...stage, taskId: task.id,
@@ -131,8 +134,12 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
       updatedAt: [task.updatedAt.toISOString(), admission?.createdAt.toISOString() ?? '',
         work?.updatedAt.toISOString() ?? '',
         sessions[0]?.updatedAt ?? ''].sort().at(-1)! }
-    rows.push({ task, item, hasActivity })
+    rows.push({ task, item, sessions, hasActivity })
   }
+  return { rows, other: native.other, byTask }
+}
+
+const paginate = <T extends { item: DevWorkItem }>(rows: T[], query: DevWorkListQuery) => {
   let boundary: SortKey | undefined
   if (query.cursor) {
     try { boundary = cursor.parse(JSON.parse(Buffer.from(query.cursor, 'base64url').toString())) }
@@ -141,6 +148,38 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
   const ordered = rows.filter(row => !boundary || compare(key(row.item), boundary) > 0)
     .sort((a, b) => compare(key(a.item), key(b.item)))
   const page = ordered.slice(0, query.limit)
+  return { page, nextCursor: ordered.length > page.length
+    ? Buffer.from(JSON.stringify(key(page.at(-1)!.item))).toString('base64url') : null }
+}
+
+/** Dev's admitted ticket/session summaries as last recorded, without sampling a T3 environment. */
+export async function readRecordedDevWork(prisma: PrismaClient, actor: AuthorizedActionContext,
+  visibility: ProjectTaskVisibility, query: DevWorkListQuery, taskId?: string) {
+  const { rows } = await readDevWorkRows(prisma, null, actor, visibility, query.view, taskId)
+  const inView = rows.filter(row => row.hasActivity && (row.item.stage === 'done') === (query.view === 'done'))
+  const { page, nextCursor } = paginate(inView, query)
+  return { items: page.map(row => row.item), nextCursor }
+}
+
+export async function readRecordedDevSession(prisma: PrismaClient, actor: AuthorizedActionContext,
+  visibility: ProjectTaskVisibility, input: { taskId: string; source: DevWorkSession['source']; sessionId: string }) {
+  const { rows: [row] } = await readDevWorkRows(prisma, null, actor, visibility, 'open', input.taskId)
+  const session = row?.sessions.find(s => s.id === input.sessionId && s.source === input.source)
+  return row && session ? { item: row.item, session } : null
+}
+
+export async function readRecordedMachineSessions(prisma: PrismaClient, actor: AuthorizedActionContext,
+  visibility: ProjectTaskVisibility) {
+  const { rows, other } = await readDevWorkRows(prisma, null, actor, visibility, 'open')
+  return { tickets: rows.map(({ item, sessions }) => ({ item, sessions })), other }
+}
+
+async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
+  visibility: ProjectTaskVisibility, query: DevWorkListQuery, taskId?: string) {
+  const { rows, other, byTask } = await readDevWorkRows(prisma, resolver, actor, visibility, query.view, taskId)
+  const { page, nextCursor } = paginate(rows, query)
+  const teamId = selectedTeamIdOf(actor.tenant)
+  const viewer = taskViewerOf(actor)
   for (const { task, item } of page) {
     const location = await resolveProjectTaskDetailPlacement(prisma, task)
     if (location) {
@@ -150,11 +189,10 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
     }
     const agentId = task.agentWork[0]?.agentId ?? byTask.get(task.id)?.[0]?.agentId
     if (agentId) item.agent = await prisma.agent.findFirst({ where: { AND: [buildVisibleAgentWhere({
-      organizationId: scope.organizationId, teamId, userId: viewer.userId }), { id: agentId }] },
+      organizationId: actor.tenant.organizationId, teamId, userId: viewer.userId }), { id: agentId }] },
       select: { id: true, name: true } })
   }
-  return { rows: page, other: native.other, nextCursor: ordered.length > page.length
-    ? Buffer.from(JSON.stringify(key(page.at(-1)!.item))).toString('base64url') : null }
+  return { rows: page, other, nextCursor }
 }
 
 export async function readDevWork(prisma: PrismaClient, resolver: SecretResolver, actor: AuthorizedActionContext,
