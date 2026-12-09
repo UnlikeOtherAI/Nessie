@@ -58,7 +58,7 @@
       "Vink bij het verbinden <strong>Agents maken en wijzigen</strong> aan, dan kan de app elke agent wijzigen die je mag bewerken, zoals de agentpagina in Nessie dat doet. Vraag het in gewone woorden, bijvoorbeeld „Geef de Copywriter onze verkoop-skill en wek hem elke werkdag om 9:00.”"
     ],
     "items": [
-      "<strong>Instellingen:</strong> naam, functie, instructies, persoonlijkheid, modelniveau en denken, inspanning, werkcontext, de stem waarmee hij spreekt tijdens een gesprek, to-dos en de standaard kredietlimiet per run.",
+      "<strong>Instellingen:</strong> naam, functie, instructies, persoonlijkheid, modelniveau en denken, inspanning, werkcontext, de stem waarmee hij spreekt tijdens een gesprek, to-dos en het standaard kredietdoel per run (een advies dat het werk nooit stopt).",
       "<strong>AGENTS.md en personality.md:</strong> de app leest en bewaart deze bestanden met zijn documenttools. Ze behouden hun naam, en alleen wie de agent mag bewerken, kan ze opslaan.",
       "<strong>Skills, sub-agents, geheugen, teamruimtes en triggers:</strong> welke skills hij gebruikt, aan wie hij werk doorgeeft, of hij een geheugen bewaart, in welke teamruimtes hij zit en wat hem wekt.",
       "<strong>Tools, cloudbrowser en computers:</strong> wat de agent mag gebruiken, zoals zijn <strong>Toegang</strong> het toont, en op welke computers hij mag werken."

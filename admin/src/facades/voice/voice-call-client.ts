@@ -1,4 +1,5 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { ApiClientError } from '@nessie/client-core'
 import type { VoiceSessionCredential } from '@nessie/schemas'
 
 import { createTranscriptBatchWriter } from './voice-transcript-stream'
@@ -30,11 +31,17 @@ import {
 import { collectTranscript, type TranscriptCollector } from './voice-transcript-collector'
 import { createAssistantHandoff, type AssistantHandoff } from './voice-assistant-handoff'
 import { IDLE_STATE, type VoiceCall, type VoiceCallDeps, type VoiceCallState } from './voice-call-state'
+import { CREDIT_FAREWELL_NOTICE, playCreditWarningBeeps, scheduleCreditEnding } from './voice-credit-ending'
 export type { VoiceCall, VoiceCallPhase, VoiceCallState } from './voice-call-state'
 
 /** Browser call controller; authority, delegation, and durable records stay server-side. */
 
 const ROTATE_LEAD_MS = 60_000
+const ROTATE_RETRY_MS = 5_000
+
+/** A refused rotation that may succeed on its own: the network, Nessie or Ledger was briefly unavailable. */
+const transient = (error: unknown): boolean => !(error instanceof ApiClientError)
+  || error.status >= 500 || error.status === 429 || error.status === 408
 
 export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   const context = readTeamContentContext()
@@ -53,6 +60,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   let latestCatalogSequence = 0
   let rotationInFlight = false
   let attempt = 0
+  let creditEnding: Array<ReturnType<typeof setTimeout>> | null = null
   let disposed = false
   let collector: TranscriptCollector = collectTranscript()
   let handoff: AssistantHandoff | null = null
@@ -94,6 +102,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
     if (disposed || !credential || state.phase !== 'live' || rotationInFlight) return
     rotationInFlight = true
     let prepared: PreparedOpenAiWebrtcOffer | null = null
+    let renewed = false
     try {
       if (isOpenAi() && openAiTransport && micStream && typeof RTCPeerConnection !== 'undefined') {
         prepared = await openAiTransport.prepareOffer(micStream)
@@ -128,17 +137,43 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
         if (!geminiTransport) throw new Error('Voice transport is unavailable.')
         await geminiTransport.open(rotated.accessToken, rotated.websocketUrl)
       }
+      // Credits were topped up in time: the call simply carries on.
+      cancelCreditEnding()
       scheduleRotation()
-    } catch {
+      renewed = true
+    } catch (error) {
       prepared?.cancel({ keepStream: true })
-      if (!disposed && state.phase === 'live') failCall('The call reached its limit and ended.')
+      if (disposed || state.phase !== 'live' || !credential) return
+      const left = Date.parse(credential.expiresAt) - Date.now()
+      if (error instanceof ApiClientError && error.code === 'VOICE_CREDITS_EXHAUSTED') endForCredits(left)
+      else if (transient(error) && left > ROTATE_RETRY_MS * 2) {
+        if (rotateTimer) clearTimeout(rotateTimer)
+        rotateTimer = setTimeout(() => void rotate(), ROTATE_RETRY_MS)
+      } else failCall('The call could not reconnect and ended.')
     } finally {
       rotationInFlight = false
-      if (!isOpenAi() && geminiTransport?.canRotateForCatalog()
+      // A refused renewal waits for its own retry rather than spinning on a catalog change.
+      if (renewed && !isOpenAi() && geminiTransport?.canRotateForCatalog()
         && !disposed && state.phase === 'live') {
         queueMicrotask(() => void rotate())
       }
     }
+  }
+
+  const cancelCreditEnding = (): void => {
+    for (const timer of creditEnding ?? []) clearTimeout(timer)
+    creditEnding = null
+  }
+
+  /** Until the current session runs out the call goes on: beeps, one more try, a goodbye, then hang up. */
+  const endForCredits = (left: number): void => {
+    if (creditEnding) return
+    creditEnding = scheduleCreditEnding(left, {
+      warn: () => void playCreditWarningBeeps().catch(() => undefined),
+      retry: () => void rotate(),
+      farewell: () => speakThroughModel(CREDIT_FAREWELL_NOTICE),
+      hangUp: () => void finish('credits_exhausted'),
+    })
   }
 
   const scheduleRotation = (): void => {
@@ -153,6 +188,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       clearTimeout(rotateTimer)
       rotateTimer = null
     }
+    cancelCreditEnding()
     fishTransport?.close()
     fishTransport = null
     flushFish = null
@@ -181,6 +217,81 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
     void teardown()
   }
   context.signal.addEventListener('abort', dispose, { once: true })
+
+  /** Ends the call. `credits_exhausted` is recorded with the call when the app hung up for want of credits. */
+  const finish = async (endedFor?: 'credits_exhausted'): Promise<void> => {
+    if (state.phase === 'idle' || state.phase === 'ending') return
+    attempt += 1
+    const active = credential
+    const startedAt = state.startedAt
+    const activeStream = streamSocket
+    const activeGemini = geminiTransport
+    publish({ phase: 'ending' })
+    if (fishTransport) {
+      fishTransport.close()
+      micStream?.getTracks().forEach(track => track.stop())
+      playback?.flush()
+    }
+
+    collector.finalise(Date.now())
+    const lines = collector.lines()
+    const durationMs = startedAt ? Math.max(0, Date.now() - startedAt) : 0
+    let streamCompleted = false
+
+    if (active && activeStream) {
+      if (endedFor) activeStream.endForCredits()
+      try {
+        if (active.transport === 'openai-webrtc' && openAiTransport) {
+          await openAiTransport.gracefulClose()
+          streamCompleted = await openAiTransport.flushFinal(durationMs)
+        } else if (flushFish) {
+          streamCompleted = await flushFish(true, durationMs)
+        } else if (activeGemini) {
+          streamCompleted = await activeGemini.flushFinal(durationMs)
+        }
+        activeStream.sendCallEnd(durationMs)
+        await activeStream.flushPendingBatches()
+      } catch {
+        streamCompleted = false
+      }
+    }
+
+    if (active && active.transport !== 'openai-webrtc' && activeGemini && !streamCompleted) {
+      activeGemini.recordFinalUsageIfNeeded(active.voiceSessionId, active.ledgerSessionId, active.model)
+    }
+
+    await teardown()
+
+    if (active) {
+      const isOpenAiSession = active.transport === 'openai-webrtc'
+      const finalEntry = { voiceSessionId: active.voiceSessionId, lines, durationMs, ...(endedFor ? { endedFor } : {}) }
+      if (lines.length && !streamCompleted) stashTranscript(finalEntry, context)
+      releaseTranscript?.()
+      releaseTranscript = undefined
+      if (!isOpenAiSession && !streamCompleted) {
+        await drainUsageOutbox({
+          send: (report) => deps.api.reportUsage(report),
+        }, context, active.voiceSessionId).catch(() => undefined)
+      }
+      try {
+        if (lines.length > 0 && !streamCompleted) {
+          await drainTranscriptOutbox({
+            send: async (entry) => {
+              await deps.api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs, entry.endedFor)
+              if (isCurrentTeamContent(context)) deps.onRecordWritten?.(active.threadId)
+            },
+          }, context, finalEntry)
+        } else if (!streamCompleted && isCurrentTeamContent(context)) {
+          await deps.api.endSession(active.voiceSessionId)
+        }
+      } catch {
+        // Call already terminated cleanly locally.
+      }
+    }
+
+    credential = null
+    publish({ ...IDLE_STATE, transcript: lines, endedFor: endedFor ?? null })
+  }
 
   return {
     getState: () => state,
@@ -338,78 +449,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       }
     },
 
-    end: async () => {
-      if (state.phase === 'idle' || state.phase === 'ending') return
-      attempt += 1
-      const active = credential
-      const startedAt = state.startedAt
-      const activeStream = streamSocket
-      const activeGemini = geminiTransport
-      if (fishTransport) {
-        fishTransport.close()
-        micStream?.getTracks().forEach(track => track.stop())
-        playback?.flush()
-      }
-      publish({ phase: 'ending' })
-
-      collector.finalise(Date.now())
-      const lines = collector.lines()
-      const durationMs = startedAt ? Math.max(0, Date.now() - startedAt) : 0
-      let streamCompleted = false
-
-      if (active && activeStream) {
-        try {
-          if (active.transport === 'openai-webrtc' && openAiTransport) {
-            await openAiTransport.gracefulClose()
-            streamCompleted = await openAiTransport.flushFinal(durationMs)
-          } else if (flushFish) {
-            streamCompleted = await flushFish(true, durationMs)
-          } else if (activeGemini) {
-            streamCompleted = await activeGemini.flushFinal(durationMs)
-          }
-          activeStream.sendCallEnd(durationMs)
-          await activeStream.flushPendingBatches()
-        } catch {
-          streamCompleted = false
-        }
-      }
-
-      if (active && active.transport !== 'openai-webrtc' && activeGemini && !streamCompleted) {
-        activeGemini.recordFinalUsageIfNeeded(active.voiceSessionId, active.ledgerSessionId, active.model)
-      }
-
-      await teardown()
-
-      if (active) {
-        const isOpenAiSession = active.transport === 'openai-webrtc'
-        const finalEntry = { voiceSessionId: active.voiceSessionId, lines, durationMs }
-        if (lines.length && !streamCompleted) stashTranscript(finalEntry, context)
-        releaseTranscript?.()
-        releaseTranscript = undefined
-        if (!isOpenAiSession && !streamCompleted) {
-          await drainUsageOutbox({
-            send: (report) => deps.api.reportUsage(report),
-          }, context, active.voiceSessionId).catch(() => undefined)
-        }
-        try {
-          if (lines.length > 0 && !streamCompleted) {
-            await drainTranscriptOutbox({
-              send: async (entry) => {
-                await deps.api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs)
-                if (isCurrentTeamContent(context)) deps.onRecordWritten?.(active.threadId)
-              },
-            }, context, finalEntry)
-          } else if (!streamCompleted && isCurrentTeamContent(context)) {
-            await deps.api.endSession(active.voiceSessionId)
-          }
-        } catch {
-          // Call already terminated cleanly locally.
-        }
-      }
-
-      credential = null
-      publish({ ...IDLE_STATE, transcript: lines })
-    },
+    end: () => finish(),
 
     setMuted: (muted: boolean) => {
       capture?.setMuted(muted)

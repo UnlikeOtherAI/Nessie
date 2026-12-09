@@ -337,8 +337,7 @@
     ],
     "after": [
       "Automaattinen vastaus lähtee vain, kun jokainen viesti, johon se vastaa, on tarkistettu ja vaikutti tavalliselta asiakasviestiltä. Jos tarkistus ei voi toimia tai kestää liian kauan, vastaus odottaa myös luonnoksena.",
-      "Automaattinen vastaus, jossa on linkki muulle verkkosivustolle kuin organisaatiosi vahvistetuille sähköpostin verkkotunnuksille ja verkkosivuchattiesi <strong>Sallitut verkkosivustot</strong> -kohdan sivustoille, odottaa myös luonnoksena.",
-      "Kanava tarkistaa enintään 300 viestiä päivässä. Sen jälkeen agentin vastaukset odottavat henkilöä seuraavaan päivään, ja ilmoitus kertoo siitä."
+      "Automaattinen vastaus, jossa on linkki muulle verkkosivustolle kuin organisaatiosi vahvistetuille sähköpostin verkkotunnuksille ja verkkosivuchattiesi <strong>Sallitut verkkosivustot</strong> -kohdan sivustoille, odottaa myös luonnoksena."
     ]
   },
   "email": {

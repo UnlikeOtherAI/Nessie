@@ -86,7 +86,7 @@ const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchem
  *
  * Deliberately accepts an *ended* call, not only a live one. A client that
  * died mid-call submits its transcript on a later launch, and a call can also
- * be ended by its own duration cap or by a second tab — refusing those would
+ * be ended by a lost connection or by a second tab — refusing those would
  * throw away exactly the records hardest to reproduce. The single-record
  * guarantee comes from the set-once transcript slot, not from the status.
  */

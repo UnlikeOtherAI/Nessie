@@ -6,7 +6,8 @@ import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-behavior-prompt.js'
 import { buildModelPrompt } from './prompt.js'
 import { finalizeProvenancedProviderInput, providerInputAdapterOf } from './provenanced-provider-input.js'
-import type { RunContext, StoredConversationMessage } from './types.js'
+import type { RunContext } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
 test('acting agent is told its own name in the system prompt', () => {
@@ -412,4 +413,16 @@ test('the anchor opens with how to work and closes with how to reply, after ever
     'the identifier rule is part of how to reply')
   assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
   assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
+})
+
+test('a run hears its credit cap as advice, never as a limit, and an uncapped run hears nothing', () => {
+  const context = makeContext('Aria')
+  const contentOf = (messages: ReturnType<typeof buildModelPrompt>) =>
+    messages.map((message) => typeof message.content === 'string' ? message.content : '').join('\n')
+  const capped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null, { creditCap: '2.5' }))
+  assert.match(capped, /stay within about 2\.5 credits/)
+  assert.match(capped, /guidance, not a limit/)
+  assert.match(capped, /finish the work/)
+  const uncapped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null))
+  assert.doesNotMatch(uncapped, /credits/)
 })

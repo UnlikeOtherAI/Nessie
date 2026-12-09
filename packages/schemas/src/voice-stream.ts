@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { VoiceUsageSnapshotSchema } from './voice.js'
+import { VoiceCallEndingSchema, VoiceUsageSnapshotSchema } from './voice.js'
 
 /**
  * Authenticated app-to-Nessie WebSocket protocol during a direct-audio voice call
@@ -29,6 +29,7 @@ export const VoiceStreamClientFrameSchema = z.discriminatedUnion('type', [
     lines: z.array(VoiceTranscriptFragmentSchema).max(100),
     final: z.boolean().optional(),
     durationMs: z.number().int().nonnegative().optional(),
+    endedFor: VoiceCallEndingSchema.optional(),
   }).strict(),
   z.object({
     type: z.literal('delegation.request'),

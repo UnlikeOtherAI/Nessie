@@ -21,7 +21,7 @@ import { checkpointPurpose, decodeCrashState, encodeCrashState } from './crash-s
 // and the row becomes continuable. `loadRunCheckpointForRun` skips the former,
 // so a crash checkpoint is never injected into another run as "working notes".
 //
-// See docs/standards/tech-and-run-budgets.md and
+// See docs/standards/run-checkpoints.md and
 // docs/standards/horizontal-scaling/overview.md invariant 4.
 
 export const CRASH_CHECKPOINT_REASON = 'crash'

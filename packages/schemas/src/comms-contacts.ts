@@ -233,7 +233,6 @@ export type CommsContactEvidence = z.infer<typeof CommsContactEvidenceSchema>
 // chosen, in docs/standards/comms-contacts.md.
 export const NAME_SHORTLIST_LIMIT = 5
 export const NAME_SHORTLIST_MAX_DISTANCE = 0.6
-export const NAME_JUDGE_TEAM_HOURLY_LIMIT = 200
 export const CONTACT_JUDGE_PROMPT_VERSION = 'nessie.contact_identity_judge.v1'
 
 export const ContactJudgeVerdictSchema = z.object({

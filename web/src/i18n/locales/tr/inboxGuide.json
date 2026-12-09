@@ -26,15 +26,15 @@
     "items": [
       "Kişisel posta kutusunda kilit ve <strong>Yalnızca siz</strong> ibaresi görünür. Ekip arkadaşlarınız postasını, dosyalarını, taslaklarını, arama sonuçlarını ve okunmamış sayılarını görmez.",
       "Ekip posta kutusu, seçili ekipte erişimi olan kişilere açıktır.",
-      "Müşteri kanalı olarak kullanılan posta kutusu, yanıtlar atanıp izlensin diye <clients>Müşteriler › Gelen Kutusu</clients> bölümünde yanıtlanır.",
+      "Müşteri kanalları ve kişisel bir posta kutusundan gönderilen Giden Kutusu iletilerine gelen yanıtlar, yanıtlar atanıp izlensin diye <clients>Müşteriler › Gelen Kutusu</clients> bölümünde yanıtlanır; ilgisiz kişisel postalar gizli kalır.",
       "<strong>Yalnızca siz</strong> kutusundan bir şey ekibin göreceği bir yere kopyalanmadan önce Nessie onay ister."
     ]
   },
   "organise": {
     "title": "Postayı okuma ve düzenleme",
     "items": [
-      "İki veya daha fazla posta kutusunda <strong>Tüm gelen kutuları</strong> postaları en yeniden başlayarak birlikte gösterir.",
-      "Posta kutusunun oku klasörleri açar: <strong>Gelen Kutusu</strong>, <strong>İşaretli</strong>, <strong>Taslaklar</strong>, <strong>Gönderilenler</strong>, <strong>Arşiv</strong>, <strong>İstenmeyen</strong>, <strong>Çöp</strong> ve kendi klasör ya da etiketleriniz.",
+      "İki veya daha fazla posta kutusunda <strong>Tüm gelen kutuları</strong> postaları en yeniden başlayarak birlikte gösterir. Bir konuşmayı açtığınızda en yeni ileti en üstte görünür.",
+      "Posta kutusunun oku klasörleri açar: <strong>Gelen Kutusu</strong>, <strong>İşaretli</strong>, <strong>Taslaklar</strong>, <strong>Gönderilenler</strong>, <strong>Arşiv</strong>, <strong>İstenmeyen</strong>, <strong>Çöp</strong> ve kendi klasör ya da etiketleriniz. Yanıt gelmeyen gönderdiğiniz iletiler biri yanıtlayana kadar Gönderilenler’de kalır.",
       "<strong>Tümü</strong>, <strong>Okunmamış</strong>, <strong>İşaretli</strong> veya <strong>Dosyalar</strong>'ı gösterin. Aramayı <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> veya <code>since:2026-01-31</code> ile daraltın.",
       "Birden çok konuşmayı seçip birlikte okundu yapın, işaretleyin, arşivleyin, taşıyın veya çöpe atın."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Önizlemek için eki açın. iPhone ve iPad'de Hızlı Bakış'ta, Android'de sistem görüntüleyicisinde açılır.",
       "Dosyayı indirin veya <documents>Belgeler</documents>'deki bir klasöre kopyasını koymak için <strong>Belgelere kaydet</strong>'i seçin.",
-      "İnternetten yüklenen resimler, gönderen iletiyi açtığınızı anlamasın diye engellenir. Güveniyorsanız <strong>Resimleri yükle</strong>'yi seçin."
+      "Başkalarından gelen e-postalardaki uzak resimler, gönderen iletiyi açtığınızı anlamasın diye engellenir; güveniyorsanız <strong>Resimleri yükle</strong>’yi seçin. Kendi gönderdiğiniz e-postalar resimlerini her zaman gösterir."
     ]
   },
   "actions": {

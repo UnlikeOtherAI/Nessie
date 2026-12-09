@@ -26,15 +26,15 @@
     "items": [
       "Kotak surat pribadi menampilkan gembok dan <strong>Hanya Anda</strong>. Rekan tim tidak melihat surat, file, draf, hasil pencarian, atau jumlah belum dibacanya.",
       "Kotak surat tim terbuka bagi anggota tim terpilih yang punya akses.",
-      "Kotak surat yang dipakai sebagai kanal pelanggan dibalas di <clients>Klien › Kotak Masuk</clients>, agar balasan ditugaskan dan terlacak.",
+      "Kanal pelanggan dan balasan atas pesan Kotak Keluar yang dikirim dari kotak surat pribadi ditangani di <clients>Klien › Kotak Masuk</clients>, agar balasan ditugaskan dan terlacak; email pribadi lainnya tetap privat.",
       "Sebelum apa pun dari kotak surat <strong>Hanya Anda</strong> disalin ke tempat yang terlihat tim, Nessie meminta konfirmasi."
     ]
   },
   "organise": {
     "title": "Membaca dan merapikan surat",
     "items": [
-      "Dengan dua kotak surat atau lebih, <strong>Semua Kotak Masuk</strong> menampilkan surat bersama, terbaru di atas.",
-      "Panah pada kotak surat menampilkan folder: <strong>Kotak Masuk</strong>, <strong>Ditandai</strong>, <strong>Draf</strong>, <strong>Terkirim</strong>, <strong>Arsip</strong>, <strong>Spam</strong>, <strong>Sampah</strong>, serta folder atau label Anda.",
+      "Dengan dua kotak surat atau lebih, <strong>Semua Kotak Masuk</strong> menampilkan surat bersama, terbaru di atas. Saat membuka percakapan, pesan terbaru tampil di paling atas.",
+      "Panah pada kotak surat menampilkan folder: <strong>Kotak Masuk</strong>, <strong>Ditandai</strong>, <strong>Draf</strong>, <strong>Terkirim</strong>, <strong>Arsip</strong>, <strong>Spam</strong>, <strong>Sampah</strong>, serta folder atau label Anda. Pesan yang Anda kirim tanpa balasan tetap berada di Terkirim hingga ada yang membalas.",
       "Tampilkan <strong>Semua</strong>, <strong>Belum dibaca</strong>, <strong>Ditandai</strong>, atau <strong>File</strong>. Dalam pencarian, persempit dengan <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code>, atau <code>since:2026-01-31</code>.",
       "Pilih beberapa percakapan untuk menandai dibaca, memberi bendera, mengarsipkan, memindahkan, atau membuangnya sekaligus."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Buka lampiran untuk melihat pratinjau. Di iPhone dan iPad terbuka di Quick Look, di Android di penampil sistem.",
       "Unduh file, atau pilih <strong>Simpan ke Dokumen</strong> untuk menaruh salinan di folder dalam <documents>Dokumen</documents>.",
-      "Gambar dari internet diblokir agar pengirim tidak tahu Anda membuka pesan. Jika Anda percaya, pilih <strong>Muat gambar</strong>."
+      "Gambar jarak jauh di email dari orang lain diblokir agar pengirim tidak tahu Anda membuka pesan; pilih <strong>Muat gambar</strong> jika Anda percaya. Email terkirim Anda sendiri selalu menampilkan gambarnya."
     ]
   },
   "actions": {

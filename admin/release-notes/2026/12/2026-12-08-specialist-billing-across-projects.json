@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Specialists in another project can run again",
+  "changes": [
+    "A specialist whose conversation sits in a different project from the agent that delegated to it now starts, instead of failing at once with a billing error. Its work still counts against the same job budget, and payment is still required as before.",
+    "Setting a credit limit on such a specialist run now works too."
+  ]
+}

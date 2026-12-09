@@ -1,5 +1,4 @@
 import type {
-  InferenceResult,
   InvocationRecord,
   ProviderMessage,
   ProviderToolCall,
@@ -7,6 +6,7 @@ import type {
   ToolCatalogSnapshot,
 } from '@nessie/runtime'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
+import type { ConversationalInferenceResult } from './execute/run-inference-contract.js'
 import type { LoopResumeState } from './loop-resume.js'
 import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ContextPlan } from './context-window.js'
@@ -30,6 +30,7 @@ export type LoopCallbacks = ToolBatchCallbacks & {
 
 export type LoopResult = {
   finalText: string
+  notificationSummary?: string
   iterations: number
   /** Transcript retained for the model-authored budget checkpoint. */
   messages: ProviderMessage[]
@@ -50,6 +51,8 @@ export type LoopResult = {
   cancelled: boolean
   /** A person paused the run at a settled boundary; the caller checkpoints it. */
   paused?: boolean
+  /** The run paused itself: condensations passed with no new saved work (`loop-context-pressure.ts`). */
+  pauseReason?: 'no_progress'
   /** The prepared calls ran and all succeeded, so the model was never asked. */
   preparedCompleted?: boolean
   woundDown: boolean
@@ -87,7 +90,8 @@ export type AgenticLoopInput = {
   checkPaused?: () => Promise<boolean>
   /** An explicit work owner settled this physical turn; retain work without a cancel or budget stop. */
   checkWorkSettled?: (boundary?: 'effects') => Promise<boolean>
-  checkBudgetBlocked?: () => Promise<boolean>
+  /** Throws once another executor has taken this run over; read at each iteration top. */
+  assertRunHeld?: () => void
   /** What reaches the run while it works, taken at the iteration top and after a settled batch. */
   arrivals?: LoopArrivals
   contextController?: {
@@ -95,6 +99,14 @@ export type AgenticLoopInput = {
     /** Close already-admitted work without replacing its pinned specification after an amendment. */
     captureTerminal?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
     maintain: (messages: ProviderMessage[], targetTokens: number) => Promise<ProviderMessage[]>
+    /** The run's work log and plan, kept beside the condensation note (`execute/run-work-state.ts`). */
+    workLog?: {
+      /** Condensations in a row with no write and no new target. */
+      emptyCondensations: () => number
+      /** The run pauses for no progress; a person's continuation starts the count again. */
+      markStalled: () => Promise<void>
+      reviewEvidence: () => import('./discovery-continuation.js').DiscoveryReviewEvidence
+    }
   }
   compactContext?: (input: {
     messages: ProviderMessage[]
@@ -136,7 +148,7 @@ export type AgenticLoopInput = {
     captured?: { toolResults: ExecutedToolResult[] },
     options?: { maxOutputTokens?: number; noTools?: boolean },
     snapshot?: ToolCatalogSnapshot,
-  ) => Promise<InferenceResult>
+  ) => Promise<ConversationalInferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
   /** A tool's own deadline; undefined runs the call under `budget.toolIdleLimitMs` instead. */
   toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined

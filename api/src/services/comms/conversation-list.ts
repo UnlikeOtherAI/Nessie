@@ -1,4 +1,4 @@
-import { queueCursorBinding } from '@nessie/team-admin'
+import { isPrivateOutboxBinding, queueCursorBinding } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext, CommsConversationListQuery, CommsConversationListResponse, CommsLifecycleStage,
@@ -21,9 +21,21 @@ import type { CommsStagesReader } from './overview-lifecycle.js'
 type ListResult = { state: 'ready'; value: CommsConversationListResponse }
   | { state: 'not_found' } | { state: 'invalid_cursor' } | { state: 'crm_unavailable' } | { state: 'lifecycle_unavailable' }
 
-/** A grant on every stream is required to handle the conversation. */
-const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
-  grants.every((forStream) => forStream.some((grant) => grant.role === 'responder' || grant.role === 'manager'))
+/**
+ * Whether the viewer can handle every stream (team channel, replied private Outbox, or responder/manager grant).
+ */
+const handlesEvery = (
+  endpoints: ReadonlyArray<{
+    audience: string | null
+    externalAccountId: string
+    personalOwnerUserId: string | null
+    grants: ReadonlyArray<{ role: string }>
+  }>,
+  actorUserId: string,
+): boolean => endpoints.every((endpoint) => endpoint.audience === 'team'
+  || (endpoint.audience === 'personal'
+    ? isPrivateOutboxBinding(endpoint.externalAccountId) || endpoint.personalOwnerUserId === actorUserId
+    : endpoint.grants.some((grant) => grant.role === 'responder' || grant.role === 'manager')))
 
 /** Inbox list selection and enrichment, scoped before any CRM or message read. */
 export const loadCommsConversationList = async ({ prisma, contacts, stages, actor, requestId, query }: {
@@ -58,7 +70,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
       : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
     include: { streams: { include: { stream: { include: {
       endpoint: { select: {
-        provider: true, audience: true, roomChannelId: true,
+        provider: true, audience: true, externalAccountId: true, personalOwnerUserId: true, roomChannelId: true,
         grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
       } },
     } } } } },
@@ -102,7 +114,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
         { message: latestMessages.get(row.id) ?? null, delivery: latestDeliveries.get(row.id) ?? null },
         contact,
         commsConversationAutomation(row, automation,
-          handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
+          handlesEvery(row.streams.map(({ stream }) => stream.endpoint), actor.actor.actorId)),
         {
           unreadCount: group ? group.conversationIds.reduce((sum, id) => sum + (unread.get(id) ?? 0), 0)
             : unread.get(row.id) ?? 0,

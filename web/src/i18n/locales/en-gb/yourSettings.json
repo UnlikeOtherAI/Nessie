@@ -44,6 +44,7 @@
       ],
       "items": [
         "Under <strong>Push</strong>, use <strong>Push enabled</strong> to control delivery. Under <strong>Notify me about</strong>, choose the kinds you want, such as <strong>Channel messages</strong> or <strong>Mentions</strong>. Turn off <strong>Show message text</strong> to keep message text out of push notifications. Direct message notifications show the conversation name only when it differs from the sender’s name.",
+        "When message text is shown, notifications for replies over 20 words can show a one-line summary written by the agent. Shorter replies show the message text.",
         "Turn on <strong>Quiet hours</strong> and choose <strong>Start</strong>, <strong>End</strong> and <strong>Time zone</strong> to quiet delivery on a schedule.",
         "For a pause across your Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges and unread emphasis until you turn it off.",
         "On a supported browser, turn on <strong>Browser notifications</strong> and allow notifications when the browser asks. If you previously blocked them, change the permission in your browser settings."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie shows your initials if your profile picture can’t load."
+      ]
+    },
+    "timeZone": {
+      "title": "Your time zone",
+      "text": [
+        "Under <strong>Profile</strong> → <strong>How you appear</strong>, <strong>Your time zone</strong> is the zone your agents read times in. Your working hours on the <strong>Calendar</strong> are in it too. It saves when you choose it."
+      ],
+      "items": [
+        "<strong>Automatic</strong> — the zone of the device you are using. Nessie sets it for you and changes it when your device changes zone, for example when you travel.",
+        "Any other zone you choose stays until you change it, wherever your device is.",
+        "Agents see the current date and time in your time zone and when each message was sent, so “at 3 pm” and “tomorrow” mean your 3 pm and your tomorrow."
+      ],
+      "after": [
+        "Owners and admins can set a default for the organisation and for each team under <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profile</strong> → <strong>Time zone</strong>. It is used for people who have not set their own and for scheduled agent work."
       ]
     },
     "calendar": {

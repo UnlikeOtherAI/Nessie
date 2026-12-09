@@ -119,8 +119,7 @@ export type TriggerMachineAccessView = z.infer<typeof TriggerMachineAccessViewSc
  * `GET /api/triggers/:triggerId/machine-access/machines`, for the author's
  * setup form: each private machine they paired, whether it can take the work,
  * and the facts the form re-checks as the author changes the options (the
- * bypass tick, `ticketUsd`, the roots). The server's prepare re-checks all of
- * it.
+ * bypass tick, the roots). The server's prepare re-checks all of it.
  */
 export const StandingPolicyMachineOptionSchema = z
   .object({
@@ -133,7 +132,6 @@ export const StandingPolicyMachineOptionSchema = z
       .object({
         rootNames: z.array(z.string().min(1)),
         permissionMode: z.string().min(1),
-        turnBudgetUsd: z.number().positive().nullable(),
         maxLiveSessionsPerOwner: z.number().int().min(1).nullable(),
         mergeCommands: z.array(ExecutorCodingMergeCommandSchema),
         /** The machine's signed `unaskedCommands`; null from an executor too old to sign it. */

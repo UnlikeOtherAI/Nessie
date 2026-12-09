@@ -35,7 +35,7 @@
       "intro": "Det finns två objekt, och skillnaden spelar roll:",
       "items": [
         "En <strong>katalogpost</strong> är definitionen av en server — dess namn, dess transport, hur den autentiserar. Den skrivs en gång och kan delas.",
-        "En <strong>instans</strong> är den posten installerad på en omfattning, med de autentiseringsuppgifter som når den. Att installera samma post för två olika team ger två instanser."
+        "En <strong>instans</strong> är den posten installerad på en omfattning, med de autentiseringsuppgifter som når den. Du kan ansluta så många instanser du behöver för valfri app — mellan team eller inom samma målgrupp."
       ],
       "appStore": "Öppna <strong>Appar</strong> för att hitta en listning och hantera dess anslutningar. Operatörer kan läsa de underliggande posterna och instanserna på <code>/api/mcp/catalog</code> och <code>/api/mcp/instances</code>.",
       "discovery": "Om en server inte finns i katalogen ännu tar <code>POST /api/mcp/discover</code> en URL och läser tillbaka vad servern säger om sig själv, och <code>POST /api/mcp/library/import</code> hämtar en post från det offentliga serverbiblioteket. En anslutning vid första körningen kan också skapas direkt från en URL med <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Alla appar som Nessie stöder",
       "body": "Öppna <strong>Apps</strong> och välj <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du söka bland alla tjänster som Nessie ansluter; <strong>Load more</strong> visar resten av listan. <strong>Made by Nessie</strong> anger en app som Nessie kör själv, <strong>Built into Nessie</strong> en av Nessies egna kopplingar och <strong>Reviewed by Nessie</strong> en leverantörs egen koppling: Nessie har kontrollerat att leverantören publicerar den och hur du loggar in, men har inte provat den med ett riktigt konto.",
       "audience": "När du ansluter en app väljer du vilka som får använda kontot. Med ett anpassat urval kan du lägga till personer, projekt eller alla projekt. Du kan ändra åtkomsten senare på appens kontoflik.",
-      "accounts": "Odoo, Google Analytics, Stripe och Fermentea kan var och en ha flera namngivna konton i ett team. Ange en kontoetikett när du ansluter, till exempel Sandlåda eller Live. Varje konto har en växel mellan <strong>Basic tools</strong> och <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic ger agenterna de dagliga verktygen och Full lägger till varje åtgärd som tjänsten dokumenterar.",
+      "accounts": "Varje app kan ha så många anslutna konton som du behöver, även inom samma målgrupp. Ange en valfri kontoetikett när du ansluter — till exempel Sandlåda eller Live — eller redigera den senare via Redigera målgrupp. För Odoo, Google Analytics, Stripe och Fermentea har varje konto dessutom en växel mellan <strong>Basic tools</strong> och <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic ger agenterna de dagliga verktygen och Full lägger till varje åtgärd som tjänsten dokumenterar.",
       "required": "Varje medlem ansluter sitt eget konto till varje obligatorisk app. Teamadministratörer kan göra en app obligatorisk för teamet. Organisationsadministratörer kan också kräva den för organisationen eller ett projekt. Efter inloggning eller omladdning av sidan väljer du Anslut bredvid varje obligatorisk app. Lägre prioritetstal visas först."
     },
     "odoo": {

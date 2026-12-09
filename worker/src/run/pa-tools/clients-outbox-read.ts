@@ -1,4 +1,11 @@
-import { ClientsOutboxReadInputSchema, DEFAULT_SALES_STAGES, SalesStageListSchema } from '@nessie/schemas'
+import {
+  ClientsOutboxReadInputSchema,
+  DEFAULT_SALES_STAGES,
+  OutboxItemStatusSchema,
+  outboxViewOfStatus,
+  SalesStageListSchema,
+  type OutboxViewCounts,
+} from '@nessie/schemas'
 import {
   loadOutboxItem, readOutboxToolHistory, listOutboxItems, outboxAgentReadableWhere,
   outboxItemPeople, outboxItemView, outboxPagePosition, outboxRevisionChannel,
@@ -69,12 +76,47 @@ export const runClientsOutboxReadTool = async (
       readable, evidenceEndpointIds: endpointIds, ...(args.since ? { since: new Date(args.since) } : {}),
       ...(args.until ? { until: new Date(args.until) } : {}), ...(after ? { after } : {}), limit,
     })
-  if (rows.length === 0) return { outputPreview: `No Outbox messages are in ${view ?? args.lifecycle} on your Clients channels.` }
-  const [names, outcomes, team] = await Promise.all([
+  if (rows.length === 0) {
+    const emptyHint = view === 'with_agent'
+      ? ' If the person gave feedback in conversation rather than pressing Send back in the Outbox, read waiting drafts with view="to_review" (and requestId when checking one batch).'
+      : ''
+    return { outputPreview: `No Outbox messages are in ${view ?? args.lifecycle} on your Clients channels.${emptyHint}` }
+  }
+  const batchRequestIds = view === 'with_agent'
+    ? [...new Set(rows.flatMap((row) => row.requestId ? [row.requestId] : []))]
+    : []
+  const batchGroupsPromise = batchRequestIds.length > 0 && typeof context.prisma.outboxItem?.groupBy === 'function'
+    ? context.prisma.outboxItem.groupBy({
+      by: ['requestId', 'status'],
+      where: { AND: [readable, { requestId: { in: batchRequestIds } }] },
+      _count: { _all: true },
+    })
+    : Promise.resolve([])
+  const [names, outcomes, team, batchGroups] = await Promise.all([
     toolPersonReader(context)(outboxItemPeople(rows)), sentOutcomes(context, rows),
     context.prisma.team.findUniqueOrThrow({ where: { id: scope.teamId },
       select: { salesRulesVersion: true, salesStages: true } }),
+    batchGroupsPromise,
   ])
+  const emptyCounts = (): OutboxViewCounts => ({
+    scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0,
+  })
+  const requestTitles = new Map(rows.flatMap((row) =>
+    row.requestId ? [[row.requestId, row.request?.title ?? null] as const] : []))
+  const requestCounts = new Map<string, OutboxViewCounts>()
+  for (const group of batchGroups) {
+    if (!group.requestId) continue
+    const status = OutboxItemStatusSchema.safeParse(group.status)
+    if (!status.success) continue
+    const counts = requestCounts.get(group.requestId) ?? emptyCounts()
+    counts[outboxViewOfStatus(status.data)] += group._count._all
+    requestCounts.set(group.requestId, counts)
+  }
+  const requests = batchRequestIds.map((requestId) => ({
+    requestId,
+    requestTitle: requestTitles.get(requestId) ?? null,
+    counts: requestCounts.get(requestId) ?? emptyCounts(),
+  }))
   const rules = { version: team.salesRulesVersion,
     stages: SalesStageListSchema.parse(team.salesStages ?? DEFAULT_SALES_STAGES) }
   const drafts = rows.filter(row => row.request?.agentId === context.agentId
@@ -97,7 +139,15 @@ export const runClientsOutboxReadTool = async (
   })
   const nextCursor = truncated
     ? encodeOutboxCursor(filters, outboxPagePosition(view, rows.at(-1)!, args.lifecycle)) : null
-  return { outputPreview: `${JSON.stringify({ view, items, nextCursor, rules })}\n${view === 'with_agent'
-    ? 'Rewrite each one with clients_message_revise; the note says what the person wants changed.'
+  const hasWaitingSiblings = requests.some((request) => request.counts.to_review > 0)
+  const hasScheduledSiblings = requests.some((request) => request.counts.scheduled > 0)
+  const withAgentHint = hasWaitingSiblings
+    ? ' Other drafts from the same batch are still in to_review (see requests). If the note teaches a procedural or structural rule for outreach content, or asks to check the other messages in the batch, read them with clients_outbox_read (view="to_review", requestId, following nextCursor) and revise every affected draft with clients_message_revise and expectedRevision — and save durable procedural rules (memory_save kind="procedure" or your working record) for future outreach.'
+    : ' If the note teaches a procedural or structural rule rather than a one-off change for one recipient, save that durable lesson (memory_save kind="procedure" or your working record) for future outreach.'
+  const scheduledHint = hasScheduledSiblings
+    ? ' Scheduled drafts in the batch cannot be revised until a person cancels their schedule.'
+    : ''
+  return { outputPreview: `${JSON.stringify({ view, items, nextCursor, rules, ...(requests.length ? { requests } : {}) })}\n${view === 'with_agent'
+    ? `Rewrite each one with clients_message_revise; the note says what the person wants changed.${withAgentHint}${scheduledHint}`
     : 'Use clients_message_revise on editable drafts with their current revision. A person reviews them in the Outbox.'}` }
 }

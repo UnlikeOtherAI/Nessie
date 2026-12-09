@@ -256,18 +256,20 @@ approval. The service never widens the agent: a tool its own policy does not
 grant (the Browser switch, a calendar grant, an explicit-grant connector tool)
 stays off.
 
+**Effort is advice, never a bound.** The kickoff says a request like this
+usually takes under 40 tool calls and 10 minutes
+(`CLIENTS_SERVICE_RUN_TARGETS`) and that the run should finish it properly.
+Neither number refuses a call, aborts inference or settles the request; the
+run's calls and usage are metered like any run's. A run that stalls is ended by
+the ordinary idle limit, and a person can Stop it. A request still `running`
+when its run ends settles `failed` / `no_result` and goes to a person. Rows
+written before this carry `failureReason` `budget`.
+
 **Per call** (`runToolConfinement` → `clientsServiceRunRefusal`, reason
 `clients_service_confined`), every refusal structural:
 
 - the request must be `running` and bound to this run; an edited or paused
   service ends it `failed` / `revision` and hands over;
-- 40 tool calls or 10 minutes (`CLIENTS_SERVICE_RUN_CAPS`) spent refuses every
-  call; the run's terminal transition then ends the request `failed` /
-  `budget` (or `no_result` when it never reported);
-- the run-scoped control signal also aborts inference and in-flight tools at
-  the ten-minute deadline, measured from the durable original start even on
-    resume; the execution claim preserves that original timestamp when a
-    worker takes over the service run. Terminal cleanup hands the request to a person;
 - a tool outside the capability is refused by name;
 - browser: only `session: "team"`; navigation (`browser_open`, `navigate`,
   `tab.goto`, `tabs.new`) only to a named origin; a live page found on another

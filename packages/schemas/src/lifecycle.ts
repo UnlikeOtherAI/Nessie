@@ -48,10 +48,9 @@ export const reasoningEffortForAgentEffort = (
   effort: AgentEffort,
 ): ProviderReasoningEffort => effort
 
-// Optional explicit per-run caps stored in `Agent.runLimits`. Every key is
-// optional; an absent key means that dimension is governed only by the
-// explicitly configured deployment limit (NESSIE_RUN_BACKSTOP_*), or is
-// unbounded when neither supplies one. Values are positive integers.
+// Advisory per-run effort targets stored in `Agent.runLimits`. Every key is
+// optional; the smaller of this and a deployment target (NESSIE_RUN_BACKSTOP_*)
+// feeds one prompt reminder. Nothing stops at them. Values are positive integers.
 export const AgentRunLimitsSchema = z
   .object({
     maxTokens: z.number().int().positive().optional(),

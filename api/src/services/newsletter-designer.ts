@@ -37,9 +37,6 @@ import { NEWSLETTER_DESIGNER_DESIGN_TOOLS, runNewsletterDesignerDesignCall } fro
 
 export type NewsletterDesignerChatInput = z.output<typeof NewsletterDesignerChatRequestSchema>
 
-/** A whole email, a few corrections and the closing words, without an unbounded conversation. */
-const MAX_TOOL_ROUNDS = 8
-
 const RULES = [
   'You are the newsletter designer. You edit the email open beside this chat, for the person writing it.',
   '',
@@ -154,7 +151,7 @@ export const streamNewsletterDesignerChat = async (
   try {
     const { hasText } = await runToolRounds({
       messages,
-      maxRounds: MAX_TOOL_ROUNDS,
+      gone: () => reply.raw.destroyed,
       turn: () => streamModelTurn(reply, {
         messages,
         model: usageContext.model,

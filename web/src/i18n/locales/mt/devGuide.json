@@ -142,6 +142,19 @@
     "who": "Int biss tara l-proġetti ta’ T3 Code tiegħek u tista’ tbiddel fejn taħdem. Oħrajn fit-tim jaraw jekk hijiex konnessa u liema aġenti jistgħu jużawha.",
     "agentPicks": "Dak kollu li jeħtieġ aġent. Jara fuq liema kompjuters taħdem T3 Code tiegħek u l-proġetti fiha, u jagħżel il-proġett għal kull biljett hu stess; int ma ddaħħallux proġett jew indirizz."
   },
+  "apps": {
+    "title": "Dev fl-applikazzjonijiet tal-iPhone u tal-iPad",
+    "intro": "Fl-applikazzjonijiet tal-iPhone u tal-iPad, iftaħ it-tab <strong>Aktar</strong> u agħżel <strong>Dev</strong>. Jinfetaħ fuq il-menu tiegħu (<strong>Xogħol</strong>, <strong>Magni</strong> u <strong>CI li qed tfalli</strong>, imbagħad il-biljetti li qed jistennuk u l-biljetti għaddejjin), u fuq kull skrin tista’ tiġbed 'l isfel biex terġa’ taqrah.",
+    "items": [
+      "<strong>Xogħol</strong>: aqleb bejn <strong>Għaddej</strong> u <strong>Lest</strong> u iftaħ biljett.",
+      "Biljett: aqra l-fażi tiegħu, is-sessjonijiet ta’ kodifikazzjoni tiegħu u <strong>X’ġara</strong>, u agħżel il-pjattaforma jew il-magna taħt <strong>Fejn jaħdem</strong>. Meta sessjoni qed tistennik, agħfas <strong>Wieġeb f’T3 Code</strong>.",
+      "Il-log ta’ sessjoni: aqra x’għamlet sessjoni ta’ T3 Code. Biex twieġeb, agħfas <strong>Iftaħ f’T3 Code</strong>.",
+      "<strong>Magni</strong>: aqra l-<strong>Kapaċità</strong> tal-magni tat-tim, tal-kompjuters tiegħek u tal-kompjuters maqsuma miegħek, u ara l-konnessjonijiet ta’ T3 Code.",
+      "Magna: taħt <strong>Disponibbiltà</strong>, issettja x’inhi l-magna, is-sigħat għal sessjonijiet ta’ kodifikazzjoni u builds, <strong>Sessjonijiet f’daqqa</strong> u <strong>Islef lit-tim</strong>, jew agħfas <strong>Ippawża x-xogħol kollu</strong> jew <strong>Kompli x-xogħol</strong>. Kull għażla tinħażen hekk kif tagħmilha. Is-sigħat jużaw iż-żona tal-ħin murija taħt il-jiem."
+    ],
+    "pages": "It-tabs <strong>Monitoraġġ</strong> u <strong>Sessjonijiet</strong> ta’ magna, it-<strong>Tagħbija diretta</strong> f’<strong>Magni</strong>, is-<strong>CI li qed tfalli</strong> u sessjoni li Nessie Computer iħaddem huwa stess jinfetħu ġewwa l-applikazzjoni bħala l-istess paġni li juri l-browser. Lura terġa’ teħodk fejn kont. Telefon miżmum fuq il-ġenb juri Dev kollu bħala paġni. Il-biljetti, il-magni u min jista’ jbiddilhom huma l-istess bħal fil-browser.",
+    "android": "Fuq Android, l-applikazzjoni turi Dev bħala l-istess paġni tal-browser."
+  },
   "words": {
     "title": "Xi jfissru l-kliem",
     "headers": {

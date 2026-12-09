@@ -25,6 +25,7 @@ export {
   enqueueRunExecution,
   notifyQueueTopic,
   QUEUE_NOTIFY_CHANNEL,
+  wakeDelayedRunJob,
 } from './queue.js'
 export {
   loadMailboxDeliveryStep,
@@ -79,7 +80,8 @@ export {
   taskInTeamWhere,
   teamContentProjectWhere,
 } from './team-scope.js'
-export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
+export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-clients.js'
+export { visibleUserAlertWhere } from './user-alerts.js'
 export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerVisibilityOf,
   visibleTriggerWhere } from './trigger-visibility.js'
 export type { UserAlertReaderAuthority } from './user-alert-authority.js'

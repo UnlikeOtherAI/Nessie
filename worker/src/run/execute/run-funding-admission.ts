@@ -3,14 +3,16 @@ import {
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { DeepWaterHandoffInvariantError } from '../deepwater-handoff-guard.js'
-import { applyBudgetGate, terminalizeBudgetBlockedRun } from './budget-gate.js'
+import { observeRunBudget } from './budget-alert.js'
+import { terminalizeUnstartedRun } from './unstarted-run.js'
 import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
   resolveRunLocalInferenceBinding } from './local-inference-binding.js'
 import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
-import { admitRunOrganisationModel, keepPinnedOrganisationLane } from './organisation-model.js'
+import { admitOrganisationModelWindow, admitRunOrganisationModel,
+  keepPinnedOrganisationLane } from './organisation-model.js'
 import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -19,15 +21,12 @@ export const admitRunFunding = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   handoffLocator: DeepWaterHandoffRunLocator | null,
 ) => {
-  // Which purse this run spends, decided once and pinned. Resolved BEFORE
-  // the budget gate because the gate's verdict depends on the answer: an
-  // organization cost or token cap exists to protect the organization's
-  // spend, and must not block a run the organization is not paying for.
+  // Which purse this run spends, decided once and pinned.
   keepPinnedOrganisationLane(context)
   const localLane = await resolveRunLocalInferenceBinding(deps, context)
   if (localLane.kind === 'unavailable') {
     const localOwnerUserId = runLocalInferenceScope(context).ownerUserId
-    await terminalizeBudgetBlockedRun(
+    await terminalizeUnstartedRun(
       deps,
       payload,
       context,
@@ -53,7 +52,7 @@ export const admitRunFunding = async (
   if (subscriptionLane.kind === 'unavailable') {
     // Never a quiet fallback to Ledger: that would move a person's spend onto
     // the organization without anyone agreeing to it. Fail with the remedy.
-    await terminalizeBudgetBlockedRun(
+    await terminalizeUnstartedRun(
       deps,
       payload,
       context,
@@ -92,9 +91,9 @@ export const admitRunFunding = async (
   }
 
   // A model on somebody's own computer costs no credits and a personal plan
-  // is its owner's: neither is the organisation's spend, at the door or mid-run.
+  // is its owner's: neither is the organisation's spend.
   const organizationPays = subscriptionBinding === null && localLane.kind !== 'local'
-  const beforeBlockedRunTerminalization = handoffLocator ? async () => {
+  const beforeTerminalization = handoffLocator ? async () => {
     const failed = await failDeepWaterHandoffStart(deps.prisma, { ...handoffLocator, runId: handoffLocator.runId })
     if (failed) return
     const lookup = await findDeepWaterHandoffRun(deps.prisma, handoffLocator)
@@ -107,22 +106,17 @@ export const admitRunFunding = async (
     const organisationModel = await admitRunOrganisationModel(deps.prisma, context)
     if (organisationModel.kind === 'unavailable') {
       const reason = organisationModelUnavailableReason(organisationModel)
-      await terminalizeBudgetBlockedRun(deps, payload, context, organisationModelUnavailableNotice(reason), {
-        ...(beforeBlockedRunTerminalization ? { beforeBlockedRunTerminalization } : {}),
+      await terminalizeUnstartedRun(deps, payload, context, organisationModelUnavailableNotice(reason), {
+        ...(beforeTerminalization ? { beforeTerminalization } : {}),
         terminalMessageMetadata: { organisationModelUnavailable: reason },
       })
       return null
     }
+    await observeRunBudget(deps, context, payload)
   }
-  const budgetGate = await applyBudgetGate(deps, context, payload, {
-    organizationPays,
-    ...(beforeBlockedRunTerminalization ? { beforeBlockedRunTerminalization } : {}),
-  })
-  if (budgetGate.blocked) {
-    return null
-  }
+  if (organizationPays) await admitOrganisationModelWindow(deps, payload, context)
 
-  return { localLane, subscriptionBinding, budgetGate, organizationPays }
+  return { localLane, subscriptionBinding, organizationPays }
 }
 
 export type AdmittedRunFunding = NonNullable<Awaited<ReturnType<typeof admitRunFunding>>>

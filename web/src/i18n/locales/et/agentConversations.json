@@ -134,6 +134,8 @@
       "Kuni agent lõpetab sammu, millel ta on, kuvatakse <strong>Peatamine…</strong>. Ta peatub turvalises kohas, mitte toimingu keskel.",
       "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus."
     ],
+    "busy": "Kui tehisintellekti teenus on vastamiseks liiga hõivatud, agent ootab ja jätkab siis sealt, kus pooleli jäi: esmalt minuti pärast, siis üha pikemate pausidega kuni viieteistkümne minutini. Seni näitab ta endiselt, et töötab. Peatamisnupuga saate ta kohe lõpetada. Kui ootamine kestab kaks tundi, ütleb agent seda teile vestluses ühe korra ja ootab edasi.",
+    "stalled": "Agent peatub ka ise, kui pikk ülesanne ei liigu enam edasi: kolm korda järjest täitus tema töökontekst ja see tihendati, ilma et ta oleks midagi uut salvestanud. Teade ütleb seda ning <strong>Jätka</strong> või vastus paneb ülesande uuesti käima.",
     "document": "Kui agent kirjutab dokumenti reaalajas, on dokumendil oma <strong>Peata</strong>: <strong>Peata — midagi ei salvestata</strong>. <strong>Peida</strong> jätab ta taustal kirjutama."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Töötlemata mikrofoni- ja kõlariheli liigub otse Fish Audio, OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
       "Transkriptsiooni osad saadetakse nummerdatud partiidena ning neile kehtivad vestluse allalaadimisõigused ja säilitusreeglid.",
-      "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks."
+      "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks.",
+      "Kõne kestab seni, kuni selle eest maksmiseks on krediiti. Kui see kõne ajal lõpeb, kuulete umbes minut enne lõppu kolme lühikest piiksu, agent jätab hüvasti ja kõne kirjes on märgitud, et krediit sai otsa."
     ]
   }
 }

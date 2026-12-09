@@ -12,7 +12,7 @@ import { FIRST_RUN_SETTING_KEY, FirstRunProgressSchema } from './person-first-ru
 import { DISMISSED_NOTICES_SETTING_KEY, DismissedNoticesSchema } from './person-notices.js'
 import { CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema } from './team-calendar.js'
 import { TIME_OFF_MAX_ENTRIES, TIME_OFF_SETTING_KEY, TimeOffSchema } from './time-off.js'
-import { WORKING_HOURS_SETTING_KEY, WorkingHoursSchema } from './working-hours.js'
+import { WORKING_HOURS_SETTING_KEY, WorkingWeekSchema } from './working-hours.js'
 
 /**
  * Settings that exist only at the person's own level: no organisation or team
@@ -27,9 +27,10 @@ const PERSONAL_ONLY_SETTINGS: Record<string, { schema: z.ZodType<unknown>; perso
     invalid: 'Choose guests, everything, only busy, or nothing.',
   },
   [WORKING_HOURS_SETTING_KEY]: {
-    schema: WorkingHoursSchema,
+    // The week alone: the hours are in the person's own time zone (`clock.timeZone`).
+    schema: WorkingWeekSchema,
     personal: 'Your working hours are your own to set.',
-    invalid: 'Give a time zone and, for each day you work, a start and a later end.',
+    invalid: 'For each day you work, give a start and a later end.',
   },
   [TIME_OFF_SETTING_KEY]: {
     schema: TimeOffSchema,

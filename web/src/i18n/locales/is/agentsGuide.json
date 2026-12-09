@@ -165,6 +165,7 @@
     "title": "Segðu honum hvað hann á að gera",
     "items": [
       "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
+      "Fyrirmælin mega vera eins löng og verkið krefst: umboðsmaðurinn les þau alltaf í heild. Þegar þau eru löng bendir <strong>Um</strong> á það, því styttri fyrirmæli skilja eftir meira rými fyrir sjálft verkið.",
       "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
       "Ef <strong>About</strong> sýnir <strong>Restore required instructions</strong> hefur einhver sett skrá sem umboðsmaðurinn þarf í geymslu. Sá sem stjórnar umboðsmanninum getur valið <strong>Restore required file</strong> til að endurheimta hana með vistuðum ferli.",
@@ -178,7 +179,7 @@
       "<strong>… má nota þetta</strong>, með nafni umboðsmannsins — umboðsmaðurinn veit að færnin er til og opnar hana þegar verkefni þarf á henni að halda.",
       "<strong>Lesa í upphafi hvers verkefnis</strong> — umboðsmaðurinn fær aðalsíðu færninnar í upphafi hvers verkefnis. Færni getur haft fleiri síður. Umboðsmanninum eru sögð nöfn þeirra og hann les síðu aðeins þegar verkefnið þarf á henni að halda."
     ],
-    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur."
+    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur. Ef aðalsíður þessarar færni eru samanlagt of langar til að komast fyrir við hlið verkefnisins les umboðsmaðurinn þær sem komust ekki fyrir áður en hann hefst handa."
   },
   "access": {
     "title": "Veldu hvað hann má nota",

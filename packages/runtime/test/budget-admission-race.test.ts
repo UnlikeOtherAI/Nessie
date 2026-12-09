@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { admitRunToBudget } from '../src/budget.js'
+import { observeBudget } from '../src/budget.js'
 
 const runIfDatabase = process.env.DATABASE_URL ? test : test.skip
 
@@ -47,7 +47,6 @@ const seed = async (prisma: PrismaClient, runCount: number): Promise<Fixture> =>
 }
 
 const cleanup = async (prisma: PrismaClient, fixture: Fixture): Promise<void> => {
-  await prisma.budgetReservation.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.tokenLedgerEvent.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.budget.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.run.deleteMany({ where: { id: { in: fixture.runIds } } })
@@ -70,11 +69,9 @@ for (const mode of ['warn', 'enforce', 'degrade'] as const) {
         mode, period: 'monthly', costLimitUsd: 1, tokenLimit: 1, blockHumansWhenOver: true,
         degradeModel: 'cheaper-model', degradeProvider: 'openai',
       } })
-      const results = await Promise.all(f.runIds.map((runId, index) => admitRunToBudget(prisma,
-        { organizationId: f.organizationId },
-        { runId, isHuman: index % 2 === 0, estimate: { costUsd: 100, tokens: 10_000 } })))
-      assert(results.every(result => result.decision.action === 'allow'))
-      assert(results.every(result => result.alert?.spentUsd === 0 && result.alert?.spentTokens === 0))
+      const results = await Promise.all(
+        f.runIds.map(() => observeBudget(prisma, { organizationId: f.organizationId })))
+      assert(results.every(alert => alert?.spentUsd === 0 && alert.spentTokens === 0))
       assert.equal(await prisma.budgetReservation.count({ where: { organizationId: f.organizationId } }), 0)
     } finally { await cleanup(prisma, f); await prisma.$disconnect() }
   })

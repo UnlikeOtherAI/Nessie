@@ -19,16 +19,13 @@ export const OutcomeJobScopeSchema = z.object({
 }).strict()
 export type OutcomeJobScope = z.infer<typeof OutcomeJobScopeSchema>
 
+/** Suggested effort for a job. Every figure is optional advice; none stops the work. */
 export const OutcomeJobBudgetSchema = z.object({
   maxCostCents: z.number().int().nonnegative().optional(),
   currency: z.literal('USD'),
   maxTokens: z.number().int().positive().optional(),
   maxToolCalls: z.number().int().positive().optional(),
-}).strict().refine(
-  (budget) => budget.maxCostCents !== undefined || budget.maxTokens !== undefined
-    || budget.maxToolCalls !== undefined,
-  'At least one explicit budget limit is required',
-)
+}).strict()
 export type OutcomeJobBudget = z.infer<typeof OutcomeJobBudgetSchema>
 
 export const OutcomeJobEstimateSchema = z.object({
@@ -69,7 +66,7 @@ export type OutcomeJobProposedAgent = z.infer<typeof OutcomeJobProposedAgentSche
 
 export const OutcomeJobSetupProposalSchema = z.object({
   scope: OutcomeJobScopeSchema,
-  budget: OutcomeJobBudgetSchema,
+  budget: OutcomeJobBudgetSchema.default({ currency: 'USD' }),
   estimate: OutcomeJobEstimateSchema.optional(),
   members: OutcomeJobMemberSchema.array().max(32),
   proposedAgents: OutcomeJobProposedAgentSchema.array().max(32),
@@ -162,7 +159,7 @@ export const OutcomeJobRecordSchema = z.object({
 }).strict()
 export type OutcomeJobRecord = z.infer<typeof OutcomeJobRecordSchema>
 
-/** Customer projection: internal planning rates and token caps stay private. */
+/** Customer projection: internal planning rates and token targets stay private. */
 export const CustomerOutcomeJobRecordSchema = OutcomeJobRecordSchema.extend({
   setup: OutcomeJobSetupRevisionSchema.extend({
     proposal: OutcomeJobSetupProposalSchema.omit({ budget: true, estimate: true }),

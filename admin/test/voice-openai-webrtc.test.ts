@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { redactVoiceUrlSecrets } from '../src/facades/voice/voice-stream-socket.js'
+import { createVoiceStreamSocket, redactVoiceUrlSecrets } from '../src/facades/voice/voice-stream-socket.js'
 import { createVoiceCall } from '../src/facades/voice/voice-call-client.js'
 import { prepareOpenAiWebrtcOffer } from '../src/facades/voice/openai-webrtc-connection.js'
 import type { VoiceCallState } from '../src/facades/voice/voice-call-state.js'
@@ -326,4 +326,26 @@ test('redactVoiceUrlSecrets redacts token, access_token, and key credentials fro
     output,
     'WebSocket wss://generativelanguage.googleapis.com/ws?access_token=[redacted]&key=[redacted]&token=[redacted] failed',
   )
+})
+
+test('a call the app ends for want of credits says so on its final transcript batch', async () => {
+  const { restore } = installBrowserFakes()
+  try {
+    const stream = createVoiceStreamSocket({
+      streamPath: '/api/voice/sessions/00000000-0000-4000-8000-000000000001/stream',
+      createSocket: (url) => new FakeStreamSocket(url) as unknown as WebSocket,
+    })
+    await stream.connect()
+    const socket = FakeStreamSocket.instances.at(-1)!
+    const line = { speaker: 'assistant' as const, text: 'Goodbye', startMs: 0, endMs: 0 }
+    assert.equal(await stream.sendTranscriptBatch({ lines: [line] }), true)
+    stream.endForCredits()
+    assert.equal(await stream.sendTranscriptBatch({ lines: [], final: true, durationMs: 1_000 }), true)
+    const batches = socket.sent.filter((frame) => frame['type'] === 'transcript.batch')
+    assert.equal(batches[0]!['endedFor'], undefined)
+    assert.equal(batches.at(-1)!['endedFor'], 'credits_exhausted')
+    stream.close()
+  } finally {
+    restore()
+  }
 })

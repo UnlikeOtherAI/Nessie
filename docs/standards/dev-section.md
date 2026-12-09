@@ -354,6 +354,57 @@ no person types either.
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
 Removing a registration revokes its grants and keeps the ticket history.
 
+## In the phone apps
+
+The iPhone and iPad apps draw five Dev screens natively. Android draws the same
+five where it draws its other native pages: in the chat preview
+(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`), on a phone. Every other Dev page is the
+page, shown as a web screen in the same stack, so nothing is unreachable.
+
+| Address | Screen | iOS (`mobile/modules/nessie-chat/ios`) | Android (`android-ui/dev`) |
+| --- | --- | --- | --- |
+| `/dev/work`, and `/dev` beside an iPad's list column | Work | `DevWorkPage` (`DevPage.swift`) | `AndroidDevWork` |
+| `/dev/work/:taskId` | A ticket, with where it runs | `DevTicketPage.swift` | `AndroidDevTicket` |
+| `/dev/work/:taskId/sessions/:sessionId` | A T3 Code session's log | `DevSessionLogPage.swift` | `AndroidDevSessionLog` |
+| `/dev/machines` (`view` absent or `capacity`) | Machines: capacity and T3 Code environments | `DevMachinesPage.swift` | `AndroidDevMachines` |
+| `/dev/computers/:id?view=availability` | A machine: pause and availability | `DevMachinePage.swift` | `AndroidDevMachine` |
+
+- **The page routes; the app draws.** Three tables name the same addresses and
+  the same query rule: `NATIVE_DEV_ROUTES` and `nativeDevQueryAllowed`
+  (`admin/src/navigation/native-dev-routes.ts`), `DevRoute` (iOS) and
+  `parseDevRoute` (Android). Their tests read each other's source, so a screen
+  added on one side fails until the others have it.
+- **Handoff.** A build advertises its screens as
+  `window.__nessieNativeShell.nativeDev`. A regular iOS build hands Dev over the
+  way it hands Clients over ([the native stack](../navigation/native-stack.md)):
+  every Dev page is in the app's stack, the five above as native screens, the
+  rest as web screens. That holds on an upright phone and on an iPad; a phone
+  held sideways shows Dev as pages, because only Clients has a column of its own
+  there. On an iPad the first detail beside the list is Work, so `/dev` itself is
+  the app's there and the menu's on a phone.
+- **Tabs the app does not draw** are the same address with another `view`:
+  Machines › Live load, a machine's Monitor and Sessions. A computer's page with
+  no `view` is its monitor, so it stays the page's; a row on the native Machines
+  screen opens `?view=availability`. Choosing such a tab on a native screen
+  replaces the entry with the page.
+- **Reads and writes** are the page's own endpoints, with the page's own pace:
+  lists re-read every 10 seconds while the screen is in front, a log every 4
+  seconds while its session works, and a pull reads at once. A switch or a choice
+  is saved when it is made; a machine's settings are sent one after another, and
+  a schedule the server would refuse (a day ending before it starts, no day at
+  all) waits. The Machines screen reads each listed machine's monitor every 5
+  seconds for the same reason the page does (`DevLoadDemand`,
+  `useDevLoadDemand`).
+- **Words.** `ios/Dev.xcstrings` holds the admin's own Dev keys and wording in
+  every app language, built by `node interface/dev-strings.mjs` from the admin's
+  `dev` namespace (plus the few words only the apps need). Android's copy,
+  `android-ui/dev/strings.generated.ts`, is built from the catalogue by
+  `node interface/compile.mjs`. `pnpm lint:navigation-surfaces` fails when either
+  is behind; `pnpm lint:translations` checks the catalogue.
+- **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
+  list like every section's), Failing CI, a session Nessie Computer runs itself,
+  New session and the live load boards.
+
 ## Boundaries and where each is enforced
 
 | Rule | Enforced in |
@@ -395,5 +446,8 @@ the T3 transport is simulated in the database tests.
   `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
   on `@nessie/api` and `@nessie/executor-manage`.
 - Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
+- The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
+  `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey
+  over the Dev fixture).
 
 UI suites stay out of CI ([testing](testing.md)).

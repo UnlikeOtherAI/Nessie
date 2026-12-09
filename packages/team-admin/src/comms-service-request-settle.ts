@@ -125,7 +125,6 @@ export const commsServiceHandoverReason = (serviceName: string, reason: CommsSer
     expired: 'nobody approved it in time',
     cancelled: 'a manager cancelled it',
     off_origin: 'the browser left the sites the service may use',
-    budget: 'the service run reached its limit of 40 steps or 10 minutes',
     authority: 'the person it would act for can no longer manage this channel',
     revision: 'the service was changed or paused after the customer asked',
     no_result: 'the service run ended without a result',

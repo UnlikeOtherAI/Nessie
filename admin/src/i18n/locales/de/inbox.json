@@ -65,6 +65,7 @@
     "clientsRepliesPaused": "Automatische Antworten sind pausiert: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatische Antworten in einem Kundengespräch sind pausiert",
     "clientsServicePaused": "Ein Service auf {{channel}} wurde angehalten: Wer ihn gespeichert hat, verwaltet den Kanal nicht mehr. Ein Manager speichert ihn erneut, um ihn fortzusetzen",
+    "clientsWebsiteChatBusy": "{{channel}}: Die automatischen Antworten haben heute die Meldeschwelle erreicht. Der Agent antwortet weiter",
     "clientsHotLead": "Heißer Lead laut {{agent}}: das Gespräch mit {{customer}}",
     "clientsComplaint": "{{agent}} meldet eine Beschwerde von {{customer}}",
     "clientsNeedsReview": "{{agent}} bittet Sie, sich das Gespräch mit {{customer}} anzusehen",

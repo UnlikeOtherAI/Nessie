@@ -105,7 +105,7 @@
   },
   "personSettings": {
     "title": "Jak vás vidí ostatní",
-    "description": "Vaše barva a oslovení, které používají agenti, v této organizaci.",
+    "description": "Vaše barva, oslovení, které používají agenti, a vaše časové pásmo v této organizaci.",
     "colour": "Vaše barva",
     "colourHint": "Zastupuje vás všude, kde je tým zobrazený vedle sebe.",
     "colourFailed": "Barvu se nepodařilo uložit. Zkuste to znovu.",
@@ -123,7 +123,14 @@
       "violet": "Fialová",
       "pink": "Růžová",
       "sun": "Žlutá"
-    }
+    },
+    "timeZone": "Vaše časové pásmo",
+    "timeZoneLabel": "Časové pásmo",
+    "timeZoneHint": "Agenti v něm čtou časy a jsou v něm i vaše pracovní hodiny.",
+    "timeZoneAutomatic": "Automaticky ({{zone}})",
+    "timeZoneFollows": "Řídí se tímto zařízením.",
+    "timeZoneDeviceElsewhere": "Toto zařízení má nastaveno {{zone}}.",
+    "timeZoneFailed": "Časové pásmo se neuložilo. Zkuste to znovu."
   },
   "notifications": {
     "title": "Oznámení",
@@ -565,7 +572,9 @@
       },
       "agentsGroup": "Agenti",
       "portraitTitle": "Styl portrétů agentů",
-      "portraitCustom": "Vlastní: {{description}}"
+      "portraitCustom": "Vlastní: {{description}}",
+      "timeZoneTitle": "Časové pásmo",
+      "ownerTimeZone": "Výchozí časové pásmo nastavují jen vlastníci a správci organizace."
     },
     "inOrganization": "týmu v organizaci {{organization}}",
     "inOrganizationTitle": "Tým v organizaci {{organization}}",
@@ -666,7 +675,16 @@
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
     "removeLogo": "Odebrat",
-    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace."
+    "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
+    "timeZone": {
+      "title": "Časové pásmo",
+      "description": "Pro lidi, kteří si vlastní nenastavili, a pro práci agentů, kterou nikdo nespustil, třeba plánované úlohy. Nikomu nemění jeho vlastní časové pásmo.",
+      "organisation": "Organizace",
+      "team": "Tento tým ({{team}})",
+      "none": "Nenastaveno (UTC)",
+      "sameAsOrganisation": "Stejné jako organizace",
+      "saveFailed": "Neuložilo se to. Zkuste to znovu."
+    }
   },
   "security": {
     "nessieMcp": "Nessie MCP",

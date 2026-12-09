@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createOpenAiLikeConnector } from '../src/inference/connectors/openai.js'
-import { providerHttpError } from '../src/inference/connectors/connector-invocations.js'
+import { providerHttpError, retryAfterMsFromHeader } from '../src/inference/connectors/connector-invocations.js'
 import {
   isCreditsExhaustedError,
   ProviderHttpError,
   ProviderInvocationError,
+  providerFailureDetails,
 } from '../src/inference/types.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
 import { mockInferenceTransport } from './mock-inference-transport.js'
@@ -136,4 +137,18 @@ test('providerHttpError falls back to a redacted raw body snippet', async () => 
   assert.match(error.message, /invalid request/)
   assert.doesNotMatch(error.message, /super-secret-key-12345/)
   assert.match(error.message, /\[redacted\]/)
+})
+
+test('a provider\'s Retry-After travels with its error, as seconds or a date', async () => {
+  const busy = await providerHttpError({ operation: 'chat', provider: 'deepseek',
+    response: new Response('slow down', { status: 429, headers: { 'Retry-After': '120' } }) })
+  assert.equal(busy.retryAfterMs, 120_000)
+  assert.equal(providerFailureDetails(busy)?.retryAfterMs, 120_000)
+  const plain = await providerHttpError({ operation: 'chat', provider: 'deepseek',
+    response: new Response('bad request', { status: 500 }) })
+  assert.equal(plain.retryAfterMs, undefined)
+  assert.equal('retryAfterMs' in (providerFailureDetails(plain) ?? {}), false)
+  const now = Date.parse('2026-12-08T12:00:00Z')
+  assert.equal(retryAfterMsFromHeader('Tue, 08 Dec 2026 12:05:00 GMT', now), 300_000)
+  assert.equal(retryAfterMsFromHeader('later', now), undefined)
 })

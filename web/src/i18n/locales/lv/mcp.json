@@ -35,7 +35,7 @@
       "intro": "Ir divi objekti, un atšķirība ir svarīga:",
       "items": [
         "<strong>Kataloga ieraksts</strong> ir servera definīcija — tā nosaukums, transports, autentifikācijas veids. To raksta vienreiz, un to var koplietot.",
-        "<strong>Instance</strong> ir šis ieraksts, uzstādīts vienā darbības jomā ar akreditācijas datiem, kas tam piekļūst. Tā paša ieraksta uzstādīšana divām dažādām komandām rada divas instances."
+        "<strong>Instance</strong> ir šis ieraksts, uzstādīts vienā darbības jomā ar akreditācijas datiem, kas tam piekļūst. Jebkurai lietotnei varat pievienot tik daudz instanču, cik nepieciešams — dažādās komandās vai vienā auditorijā."
       ],
       "appStore": "Atveriet <strong>Apps</strong>, lai atrastu ierakstu un pārvaldītu savienojumus. Operatori var lasīt pamatierakstus un instances adresēs <code>/api/mcp/catalog</code> un <code>/api/mcp/instances</code>.",
       "discovery": "Ja servera vēl nav katalogā, <code>POST /api/mcp/discover</code> pieņem URL un atgriež to, ko serveris par sevi saka, un <code>POST /api/mcp/library/import</code> ieved ierakstu no publiskās serveru bibliotēkas. Pirmā palaišanas savienojumu var izveidot arī tieši no URL ar <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Visas lietotnes, ko atbalsta Nessie",
       "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu.",
       "audience": "Pievienojot lietotni, izvēlieties, kas var izmantot kontu. Pielāgotajā atlasē var pievienot cilvēkus, projektus vai visus projektus. Piekļuvi vēlāk var mainīt lietotnes kontu cilnē.",
-      "accounts": "Odoo, Google Analytics, Stripe un Fermentea katrā var būt vairāki nosaukti konti vienā komandā. Pievienojot ievadiet konta nosaukumu, piemēram, Tests vai Ražošana. Katram kontam sadaļā <strong>Accounts</strong> ir pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
+      "accounts": "Jebkura lietotne var uzturēt tik daudz pievienotu kontu, cik nepieciešams, pat vienas auditorijas ietvaros. Pievienojot ievadiet neobligātu konta nosaukumu — piemēram, Tests vai Ražošana — vai mainiet to vēlāk sadaļā Rediģēt auditoriju. Odoo, Google Analytics, Stripe un Fermentea gadījumā katram kontam sadaļā <strong>Accounts</strong> ir arī pārslēgs starp <strong>Basic tools</strong> un <strong>Full toolset</strong>: Basic dod aģentiem ikdienas rīkus, bet Full pievieno katru darbību, ko dokumentē pakalpojums.",
       "required": "Katrs dalībnieks katrai obligātajai lietotnei pievieno savu kontu. Komandas administratori var noteikt lietotni par obligātu komandai, bet organizācijas administratori arī visai organizācijai vai projektam. Pēc pierakstīšanās vai lapas atsvaidzināšanas pie katras obligātās lietotnes izvēlieties Savienot. Vispirms parādās mazākie prioritātes skaitļi."
     },
     "odoo": {

@@ -58,7 +58,7 @@
       "Shënoni <strong>Krijo dhe ndrysho agjentë</strong> kur lidheni dhe aplikacioni mund të ndryshojë çdo agjent që keni leje ta redaktoni, siç e bën faqja e agjentit në Nessie. Pyesni me fjalë të thjeshta, për shembull „i jep Copywriter-it aftësinë tonë të shitjeve dhe e zgjon çdo ditë pune në 9:00“."
     ],
     "items": [
-      "<strong>Cilësimet:</strong> emri, puna, udhëzimet, personaliteti, niveli i modelit dhe i të menduarit, përpjekja, konteksti i punës, zëri me të cilin flet në një thirrje, to-dos dhe kufiri i parazgjedhur i kredive për çdo ekzekutim.",
+      "<strong>Cilësimet:</strong> emri, puna, udhëzimet, personaliteti, niveli i modelit dhe i të menduarit, përpjekja, konteksti i punës, zëri me të cilin flet në një thirrje, to-dos dhe objektivi i parazgjedhur i kredive për çdo ekzekutim (këshillë që nuk e ndalon kurrë punën).",
       "<strong>AGENTS.md dhe personality.md:</strong> aplikacioni i lexon dhe i ruan këto skedarë me mjetet e tij për dokumente. Ato e mbajnë emrin e tyre, dhe vetëm dikush që mund ta redaktojë agjentin mund t’i ruajë.",
       "<strong>Aftësi, nënagjentë, kujtesa, dhoma ekipi dhe trigerë:</strong> cilat aftësi përdor, t’i cakton punë kujt, nëse mban kujtesa, në cilat dhoma ekipi është dhe çfarë e zgjon.",
       "<strong>Mjete, shfletues në cloud dhe kompjuterë:</strong> çfarë mund të përdorë agjenti, siç e tregon <strong>Qasja</strong>, dhe në cilët kompjuterë mund të punojë."

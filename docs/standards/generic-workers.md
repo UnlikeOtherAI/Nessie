@@ -32,7 +32,7 @@ closed; no personal/local failure switches spending to cloud credits.
 | Personal subscription | Same saved agent; separate AgentDelegation/thread/run; captured subscription epoch and funding version | Existing personal funding gate revalidates the same principal and account on each resume; no grant cloning |
 | Local model | Same saved agent; separate AgentDelegation/thread/run; captured local binding revision, host epoch and model digest | Existing owner-host consent, model inventory and policy gates; exact pin on the child Run; no host/account substitution |
 | Disposable delegate | Same admitted parent route/principal; independent ToolCatalog; parent-fenced durable view and checkpoint | No independent interactive wait or task queue; interrupted effects retain unknown liability until reconciled |
-| Capability worker | Same admitted parent route/principal; ToolCatalog of one capability's (or group's) operations, all active under a 96 KB / 24k-token schema budget; one isolated context per run, capability and group | Same nested authorization, denied set, approval refusal and root metering as `delegate`; never resumes a crashed call's loop |
+| Capability worker | Same admitted parent route/principal; ToolCatalog of one capability's (or group's) operations, as many active as fit half its model's window, the rest loaded on demand; one isolated context per run, capability and group | Same nested authorization, denied set, approval refusal and root metering as `delegate`; never resumes a crashed call's loop |
 
 Nested task workers are disabled by capability projection and dispatch guards.
 Capability ids restrict discovery, never permission. A model can ask for several
@@ -49,10 +49,13 @@ worker that holds every operation of one capability, or of one of its groups,
 so the main agent never loads that group's schemas and receives only the
 result and the same evidence receipt `delegate` returns. It is `delegate`'s
 loop (`runInlineWorkerLoop`) over a catalog built from the run's own catalogue
-members, filtered to that capability and group and all made active within
-`CAPABILITY_WORKER_SCHEMA_BUDGET_*` (96 KB / 24k tokens). A group above that is
-refused in a correctable sentence naming it and its size; nothing starts and no
-sub-agent allowance is spent. The system prompt carries the capability brief,
+members, filtered to that capability and group. Its room for schemas is half
+its model's real context window (`capabilityWorkerSchemaRoom`); a group that
+fits is made active whole and the prompt says so. A larger group is never
+refused: the worker starts with its context tool and as many of the group's
+operations as fit, in order, and its prompt tells it to load any other with
+`tool_catalog` when it needs it, which releases the least recently used to make
+room. The system prompt carries the capability brief,
 the group brief, the capability's guides (bounded; the rest stay openable) and
 the sub-agent rules. It runs on the parent's `RunInference.runWorker`, so the
 lane, model, effort and local pin are the parent's. Selecting a group records
@@ -64,8 +67,8 @@ its durable working view holds the transcript: a later call for the same group
 appends one task turn to exactly the messages the previous call ended with, so
 a local model reuses the prefix and the worker keeps what it learned. Calls on
 one worker run one at a time. Each call meters only its own spend under
-`CAPABILITY_WORKER_BUDGET` (`DELEGATE_BUDGET` with its token envelope widened by
-one schema budget per iteration) and counts against the run's sub-agent
+`CAPABILITY_WORKER_BUDGET` (`DELEGATE_BUDGET` with its advisory token envelope
+widened by a typical group's schemas per iteration) and counts against the run's sub-agent
 allowance. After a crash the next call continues from the durable view; the
 crashed call's own loop is never resumed. `capability_use` is in
 `INLINE_WORKER_DENIED_TOOL_IDS`, so no inline or task worker can start one, and

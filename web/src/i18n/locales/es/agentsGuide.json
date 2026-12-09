@@ -165,6 +165,7 @@
     "title": "Dile qué debe hacer",
     "items": [
       "Las <strong>Instrucciones</strong>, en la pestaña <strong>Acerca de</strong>, son el punto de partida de cada ejecución. Indica para qué sirve el agente, cómo debe trabajar y cuándo debe preguntar. Se guardan como el documento <code>AGENTS.md</code> del agente. Las preferencias que el agente aprende en una conversación se guardan en la memoria. Para cambiar sus instrucciones permanentes, edítalas aquí.",
+      "Las instrucciones pueden ser tan largas como necesite el trabajo: el agente siempre las lee completas. Cuando son largas, <strong>Acerca de</strong> lo indica, porque unas instrucciones más breves dejan más espacio para el propio trabajo.",
       "<strong>Más opciones</strong>, bajo las instrucciones, contiene <strong>Voz y forma de hablar</strong>: cómo habla el agente con las personas (elige un estilo como <strong>Breve y directo</strong> y después edita la redacción) y la voz con la que habla en una llamada. Su estilo de trabajo se guarda en <code>personality.md</code>.",
       "<strong>Avanzado</strong> → <strong>Documentos</strong> es el espacio de documentos propio del agente. Guarda allí material de referencia y lo leerá cuando trabaje. Un documento puede compartirse de forma más restringida que el agente.",
       "Si <strong>Acerca de</strong> muestra <strong>Es necesario restaurar las instrucciones</strong>, alguien archivó un archivo que el agente necesita. La persona que gestiona el agente puede elegir <strong>Restaurar archivo necesario</strong> para recuperarlo con su historial guardado.",
@@ -178,7 +179,7 @@
       "<strong>… puede usarla</strong>, con el nombre del agente — el agente sabe que la habilidad existe y la abre cuando una tarea la necesita.",
       "<strong>Leerla al empezar cada tarea</strong> — el agente recibe la página principal de la habilidad al empezar cada tarea. Una habilidad puede tener más páginas. Se le dicen sus nombres y solo lee una página cuando la tarea la necesita."
     ],
-    "note": "Por eso, una habilidad que se lee al empezar cada tarea debe reunir en su página principal lo que necesita cada tarea. Si se retira una habilidad configurada para leerse al empezar cada tarea, el agente no puede empezar ninguna tarea hasta que se vuelva a publicar."
+    "note": "Por eso, una habilidad que se lee al empezar cada tarea debe reunir en su página principal lo que necesita cada tarea. Si se retira una habilidad configurada para leerse al empezar cada tarea, el agente no puede empezar ninguna tarea hasta que se vuelva a publicar. Si las páginas principales de esas habilidades juntas son demasiado largas para caber junto a la tarea, el agente lee las que no cupieron antes de empezar a trabajar."
   },
   "access": {
     "title": "Elige lo que puede usar",

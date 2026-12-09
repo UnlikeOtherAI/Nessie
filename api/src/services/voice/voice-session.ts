@@ -27,7 +27,6 @@ import {
   DEFAULT_MAX_INSTALLATIONS_PER_USER,
   VoiceSessionError,
   assertActiveConcurrencyCap,
-  assertDailyMintBudget,
   positiveInt,
 } from './voice-session-caps.js'
 import { voiceSessionBillingContext } from './voice-session-access.js'
@@ -39,7 +38,8 @@ export { requireActiveSession, requireRecordableSession, resolveVoiceUsageGenera
  * Voice-call lifecycle: registering an installation, starting a call, and
  * rotating its credential.
  *
- * Caps protect shared resources (see `voice-session-caps.ts`).
+ * Concurrency and installation caps protect shared resources (see
+ * `voice-session-caps.ts`). No count of past calls or reconnects refuses one.
  */
 
 export { VoiceSessionError } from './voice-session-caps.js'
@@ -209,7 +209,7 @@ const createVoiceSessionRow = async (
 }
 
 /**
- * Starts a direct-audio voice session and enforces workspace concurrency & spend caps.
+ * Starts a direct-audio voice session within the simultaneous-call caps.
  */
 export const startVoiceSession = async (
   prisma: PrismaClient,
@@ -221,7 +221,6 @@ export const startVoiceSession = async (
   const userId = input.actorContext.actor.actorId
 
   await assertActiveConcurrencyCap(prisma, { env, organizationId, teamId, userId })
-  await assertDailyMintBudget(prisma, { env, organizationId, teamId, userId })
 
   const limits = resolveVoiceLimits(env)
   const provider: VoiceProvider = input.provider ?? (input.openai ? 'openai' : 'gemini')
@@ -336,13 +335,6 @@ export const rotateVoiceSession = async (
   input: RotateVoiceSessionInput,
 ): Promise<VoiceCredentialResult> => {
   const env = input.env ?? process.env
-  await assertDailyMintBudget(prisma, {
-    env,
-    organizationId: input.session.organizationId,
-    teamId: input.session.uoaTeamId,
-    userId: input.session.userId,
-  })
-
   const billingContext = await voiceSessionBillingContext(
     prisma, input.actorContext, input.session, true, input.rosterDeps,
   )

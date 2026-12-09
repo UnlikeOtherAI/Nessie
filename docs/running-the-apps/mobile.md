@@ -625,8 +625,11 @@ The iOS `preview` profile extends `device`; Android distribution uses Gradle.
    watching) before its terminal reply: the requester receives one completion
    notification per run. A reply based on restricted sources is rechecked
    against live membership and disclosure grants immediately before delivery.
-   The addressed person sees a preview of the current message by default,
-   up to 300 Unicode characters; a revoked recipient receives no push.
+   The addressed person sees a preview of the current message by default.
+   For agent replies over 20 words, the model can supply a one-line summary
+   in the same response, limited to 140 Unicode characters. Shorter replies
+   and replies without a summary use up to 300 characters of the message.
+   A revoked recipient receives no push.
    **Settings › Notifications › Show message text** turns previews off across
    devices while retaining the sender and destination, so an agent reply then
    says “An agent reply is ready.” A DeepWater notice keeps its own generic

@@ -337,8 +337,7 @@
     ],
     "after": [
       "Ett automatiskt svar går bara iväg när varje meddelande det besvarar har kontrollerats och såg ut som ett vanligt kundmeddelande. Kan kontrollen inte köras eller tar för lång tid väntar svaret också som utkast.",
-      "Ett automatiskt svar med en länk till en annan webbplats än organisationens verifierade e-postdomäner och dina webbplatschattars <strong>Tillåtna webbplatser</strong> väntar också som utkast.",
-      "En kanal kontrollerar upp till 300 meddelanden per dag. Därefter väntar agentens svar på en person till nästa dag, och en avisering säger det."
+      "Ett automatiskt svar med en länk till en annan webbplats än organisationens verifierade e-postdomäner och dina webbplatschattars <strong>Tillåtna webbplatser</strong> väntar också som utkast."
     ]
   },
   "email": {

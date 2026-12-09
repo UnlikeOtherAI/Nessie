@@ -2,6 +2,7 @@ import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { humanMayDispatchReply } from '../comms-human-reply.js'
 import type { OutboxItem, Prisma } from '@prisma/client'
 import { newsletterSkippedEmails } from '../newsletter-suppression.js'
+import { isPrivateOutboxBinding, PRIVATE_OUTBOX_PREFIX } from './private-email-senders.js'
 import { OutboxError } from './errors.js'
 import { latestOutboxReplyAnchor } from './reply-anchor.js'
 
@@ -57,12 +58,21 @@ export async function resolveOutboxFollowupAnchor(db: Prisma.TransactionClient, 
     ...(input.channel === 'sms' ? { providerMessageId: { not: null } } : {}) },
     orderBy, select: { ...select, sendActionId: true, providerMessageId: true, dispatchedAt: true,
       clientRequestId: true,
-      stream: { select: { endpoint: { select: { mailboxConnectionId: true, gmailConnectionId: true } } } } } })
+      stream: { select: { endpoint: { select: {
+        mailboxConnectionId: true,
+        gmailConnectionId: true,
+        externalAccountId: true,
+      } } } } } })
   if (!prior) return null
   if (input.channel === 'email') {
-    const connectionId = prior.stream?.endpoint.mailboxConnectionId
-    if (prior.stream?.endpoint.gmailConnectionId && prior.providerMessageId && prior.dispatchedAt
-      && prior.clientRequestId && prior.rfcMessageId) return prior
+    const endpoint = prior.stream?.endpoint
+    const connectionId = endpoint?.mailboxConnectionId
+    const isPrivateOutbox = Boolean(endpoint?.externalAccountId && isPrivateOutboxBinding(endpoint.externalAccountId))
+    if ((endpoint?.gmailConnectionId || isPrivateOutbox)
+      && prior.providerMessageId && prior.dispatchedAt && prior.clientRequestId && prior.rfcMessageId) return prior
+    if (isPrivateOutbox && prior.sendActionId && prior.rfcMessageId && await db.mailboxSendAction.count({
+      where: { id: prior.sendActionId, messageId: prior.rfcMessageId, state: 'sent' },
+    }) > 0) return prior
     if (!connectionId || !prior.sendActionId || !prior.rfcMessageId || !await db.mailboxSendAction.count({
       where: { connectionId, id: prior.sendActionId, messageId: prior.rfcMessageId, state: 'sent' },
     })) return null
@@ -84,7 +94,9 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
     endpoint: { teamId: input.teamId, organizationId: input.organizationId, status: 'active',
       ...(input.channel === 'email' ? { provider: 'email', OR: [
         { mailboxConnection: { status: 'active', teamId: input.teamId } },
-        { audience: 'team', gmailConnection: { status: 'active', teamId: input.teamId } }] }
+        { audience: 'team', gmailConnection: { status: 'active', teamId: input.teamId } },
+        { externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX }, personalOwnerUserId: input.userId },
+      ] }
         : { provider: input.channel === 'apple_business' ? 'apple_business' : 'sms' }) },
     conversations: { some: { conversationId: scope.conversationId, conversation: {
       organizationId: input.organizationId,

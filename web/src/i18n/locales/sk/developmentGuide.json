@@ -20,7 +20,7 @@
       "Na tom počítači nainštalujte a prihláste sa do programátorských asistentov, ktorých majú agenti používať — Claude Code, Codex alebo iný nástroj príkazového riadku — pod tým istým účtom, pod ktorým beží Nessie Computer. Na macOS a Linuxe terminálové relácie tiež potrebujú tmux.",
       "V Nessie Computer na tom počítači otvorte <strong>Prístup</strong> a pridajte priečinok projektu pod <strong>Priečinky</strong>. Claude Code, Codex a T3 Code môžu bežať hneď; každý iný program sa vás na počítači najprv opýta.",
       "Potrebujete projekt s nástenkou pre prácu. Ktorýkoľvek člen projektu môže meniť jeho nastavenia nástenky.",
-      "Pri konfigurácii programovacích relácií môžete vynechať počet relácií alebo dĺžku ťahu, ak ich nechcete obmedziť. V starších konfiguráciách platia schválené limity, kým konfiguráciu znova nepoužijete."
+      "Pri konfigurácii programovacích relácií môžete vynechať počet relácií, ak ho nechcete obmedziť. V starších konfiguráciách platí schválený počet, kým konfiguráciu znova nepoužijete. Ťah programovacej relácie sa nikdy nezastaví pre svoju dĺžku ani náklady."
     ]
   },
   "repositories": {

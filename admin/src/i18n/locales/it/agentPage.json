@@ -55,7 +55,7 @@
       "noInstructions": "Nessuna istruzione",
       "folders": "Risponde da: {{folders}}",
       "noFolders": "Nessuna cartella da cui rispondere",
-      "dailyLimit": "Oggi {{today}} di {{limit}} risposte automatiche",
+      "repliesToday": "Oggi {{today}} risposte automatiche · avviso ai gestori a {{limit}}",
       "paused": "Risposte automatiche in pausa",
       "visitorRule": "Quando risponde ai visitatori del sito, questo agente può usare solo le cartelle di risposta scelte e gli strumenti per rispondere ai clienti.",
       "disconnected": "Questo canale è scollegato.",
@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Impossibile caricare le istruzioni di questo agente.",
     "noDocumentAccess": "Puoi vedere questo agente, ma non le sue istruzioni o i suoi documenti.",
-    "overTokenLimit": "Queste istruzioni sono troppo lunghe per questo modello. Accorciale prima di avviare o riprendere il lavoro.",
+    "longAdvice": "Queste istruzioni sono lunghe. L’agente le segue comunque tutte, ma le porta con sé a ogni passaggio, quindi istruzioni più brevi lasciano più spazio al lavoro.",
     "restoreTitle": "Ripristina le istruzioni obbligatorie",
     "restoreDescription": "Un file obbligatorio è stato archiviato. Ripristinalo per leggere o modificare queste istruzioni. La cronologia verrà conservata.",
     "restoring": "Ripristino…",

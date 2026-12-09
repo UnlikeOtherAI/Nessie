@@ -1,6 +1,8 @@
 import type {
-  AuthorizedActionContext, CalendarVisibility, MeetingCreate, NessieCalendarCreate, NessieEventWrite, WorkingHours,
+  AuthorizedActionContext, CalendarVisibility, MeetingCreate, NessieCalendarCreate, NessieEventWrite, WorkingWeek,
 } from '@nessie/schemas'
+
+import { setOwnTimeZone } from '../services/person-time-zone.js'
 
 import {
   createCalendarForPerson,
@@ -36,7 +38,10 @@ export type McpCalendarRuntime = {
     ReturnType<typeof readTeamWeekForPerson>
   /** The person's own working hours, time off and what the team sees of their calendar. */
   availability: (actor: AuthorizedActionContext) => ReturnType<typeof readOwnAvailability>
-  setWorkingHours: (actor: AuthorizedActionContext, hours: WorkingHours) => ReturnType<typeof setOwnWorkingHours>
+  setWorkingHours: (actor: AuthorizedActionContext, hours: WorkingWeek & { timeZone?: string | undefined }) =>
+    ReturnType<typeof setOwnWorkingHours>
+  /** The person's own time zone, as Settings › Profile sets it. */
+  setTimeZone: (actor: AuthorizedActionContext, timeZone: string) => ReturnType<typeof setOwnTimeZone>
   addTimeOff: (actor: AuthorizedActionContext, stretch: { start: string; end: string }) =>
     ReturnType<typeof addOwnTimeOff>
   removeTimeOff: (actor: AuthorizedActionContext, id: string) => ReturnType<typeof removeOwnTimeOff>
@@ -66,6 +71,7 @@ export const createMcpCalendarRuntime = (
   week: (actor, query) => readTeamWeekForPerson(deps, actor, query, options),
   availability: (actor) => readOwnAvailability(deps.prisma, actor),
   setWorkingHours: (actor, hours) => setOwnWorkingHours(deps.prisma, actor, hours),
+  setTimeZone: (actor, timeZone) => setOwnTimeZone(deps.prisma, actor, timeZone),
   addTimeOff: (actor, stretch) => addOwnTimeOff(deps.prisma, actor, stretch),
   removeTimeOff: (actor, id) => removeOwnTimeOff(deps.prisma, actor, id),
   setSharing: (actor, sharing) => setOwnCalendarSharing(deps.prisma, actor, sharing),

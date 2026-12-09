@@ -82,6 +82,7 @@ export const wrapTool = async (
     imageRefs?: ToolImageRef[]
     outputPreview: string
     pendingInput?: AgentCardSuspension
+    workReceipts?: import('./execute/run-work-state.js').WorkReceiptDraft[]
   }>,
 ): Promise<AgenticToolResult> => {
   try {
@@ -91,6 +92,7 @@ export const wrapTool = async (
       ...(result.knowledgeDiscovery ? { knowledgeDiscovery: result.knowledgeDiscovery } : {}),
       ...(result.deliveredToConversation ? { deliveredToConversation: true } : {}),
       ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
+      ...(result.workReceipts?.length ? { workReceipts: result.workReceipts } : {}),
       inputSummary,
       output: truncateToolResult(result.outputPreview),
       // Only a successful post may suspend the run: a card nobody can see is

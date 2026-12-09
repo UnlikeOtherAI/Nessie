@@ -1,43 +1,5 @@
 {
-  "title": "Budgets",
-  "description": "The most specific budget applies (team → project → organization). Unlimited scopes do not inherit a parent cap. In-flight runs may slightly exceed a soft cap.",
-  "modeOff": "Off — inherit parent",
-  "modeWarn": "Warn — track, never block",
-  "modeEnforce": "Enforce — throttle automations",
-  "modeDegrade": "Degrade — use a cheaper model over cap",
-  "modeUnlimited": "Unlimited — exempt, no cap",
-  "modeOffShort": "off",
-  "modeWarnShort": "warn",
-  "modeEnforceShort": "enforce",
-  "modeDegradeShort": "degrade",
-  "modeUnlimitedShort": "unlimited",
-  "weekly": "Weekly",
-  "monthly": "Monthly",
-  "yearly": "Yearly",
-  "thisWeek": "this week",
-  "thisMonth": "this month",
-  "thisYear": "this year",
-  "noCapLower": "no cap",
-  "blockLiveRequests": "Also block live requests from people (off by default; only automations are throttled)",
-  "fallbackProvider": "Fallback provider",
-  "clear": "Clear",
-  "configuredBudgets": "Configured budgets ({{count}})",
-  "noBudgets": "No budgets configured",
-  "loadFailed": "Failed to load budgets.",
-  "loading": "Loading budgets…",
-  "percentUsed": "{{percent}}% used",
-  "spentSummary": "{{tokens}} tokens · {{amount}} {{period}}",
-  "costCapSummary": " · cap {{amount}}",
-  "tokenCapSummary": " · cap {{tokens}} tokens",
-  "stored": "{{amount}} stored",
-  "ofStorageCap": " of {{amount}} cap",
-  "noStorageCap": " · no storage cap",
-  "edit": "Edit",
   "delete": "Delete",
-  "deleteBody": "This removes the budget for {{scope}}. You can create it again later.",
-  "deleteBudget": "Delete budget",
-  "deleteTitle": "Delete this budget?",
-  "invalidStorageCap": "The storage cap must be a non-negative number of GB. Leave blank for no cap.",
   "pricing": {
     "title": "Model pricing",
     "descriptionBefore": "Rates per million tokens convert usage into cost. Use the exact model name, or ",
@@ -97,76 +59,8 @@
     "cachedOutputRate": "Cached output $/M",
     "cachedInputRate": "Cached input $/M"
   },
-  "modelExample": "e.g. gpt-5-mini",
-  "form": {
-    "deleteBody": "{{scope}} will follow the next budget above it, if there is one. You can set a new budget later."
-  },
   "presentation": {
     "noPrice": "No price",
-    "mode": {
-      "off": "Inherit",
-      "warn": "Warn",
-      "enforce": "Stop automations",
-      "degrade": "Switch to a cheaper model",
-      "unlimited": "Unlimited"
-    },
-    "modeDescription": {
-      "off": "No budget of its own: the budget above it applies.",
-      "warn": "Tell the owners when spending reaches the warning level. Nothing is stopped.",
-      "enforce": "Over the cap, scheduled and automatic runs stop. People’s own requests keep working unless you stop them too.",
-      "degrade": "Over the cap, work carries on with a cheaper model you choose.",
-      "unlimited": "No cap here, and the budgets above it do not apply."
-    },
-    "period": {
-      "weekly": "Each week",
-      "monthly": "Each month",
-      "yearly": "Each year"
-    },
-    "scope": {
-      "organization": "Organization",
-      "team": "Team",
-      "project": "Project"
-    },
-    "removed": {
-      "organization": "The organization",
-      "team": "A removed team",
-      "project": "A removed project"
-    },
-    "cap": {
-      "cost": "an estimated {{amount}}",
-      "tokens": "{{tokens}} tokens",
-      "joiner": " or ",
-      "period": {
-        "weekly": "{{caps}} a week",
-        "monthly": "{{caps}} a month",
-        "yearly": "{{caps}} a year"
-      }
-    },
-    "rule": {
-      "inherits": "Inherits the budget above it.",
-      "unlimited": "No cap, and the budgets above it do not apply.",
-      "noCap": "Has no cap yet, so it never warns or stops anything.",
-      "warn": "Capped at {{caps}}; warns the owners at {{percent}}%.",
-      "enforce": "Over {{caps}}, automations stop; warns the owners at {{percent}}%.",
-      "enforcePeople": "Over {{caps}}, automations and people’s requests stop; warns the owners at {{percent}}%.",
-      "degrade": "Over {{caps}}, work switches to {{model}}; warns the owners at {{percent}}%.",
-      "cheaperModel": "a cheaper model"
-    },
-    "spend": {
-      "weekly": "{{tokens}} tokens and an estimated {{amount}} this week.",
-      "monthly": "{{tokens}} tokens and an estimated {{amount}} this month.",
-      "yearly": "{{tokens}} tokens and an estimated {{amount}} this year."
-    },
-    "storage": {
-      "noCap": "{{used}} stored; no storage cap.",
-      "capped": "{{used}} stored of a {{cap}} storage cap."
-    },
-    "standing": {
-      "noCap": "No cap",
-      "over": "Over its cap",
-      "used": "{{percent}}% used",
-      "inherits": "Inherits"
-    },
     "units": {
       "B": "B",
       "KB": "KB",
@@ -174,6 +68,5 @@
       "GB": "GB",
       "TB": "TB"
     }
-  },
-  "deleteFailed": "The budget could not be deleted."
+  }
 }

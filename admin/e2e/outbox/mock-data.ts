@@ -231,7 +231,9 @@ export const ITEMS: OutboxItem[] = [
     message: { body: 'Hi there,\n\nAlex from Rush Brewery…', subject: 'Local beer for The Railway' },
     preparedAt: ago(300),
     reason: 'High footfall by the station, but tied — they may not be free to choose.',
-    recipient: { address: 'manager@railway.example', business: 'The Railway Tavern', name: 'The manager', seed: 'railway' },
+    // No contact found, so the agent saved the business as the name too.
+    recipient: { address: 'manager@railway.example', business: 'The Railway Tavern', name: 'The Railway Tavern',
+      seed: 'railway' },
     requestId: 'pubs',
     skipped: { at: ago(80), by: REVIEWER },
     status: 'skipped',

@@ -73,7 +73,7 @@
   "chat": {
     "title": "Schemalägg från en konversation",
     "items": [
-      "Be vilken agent som helst att göra något senare eller återkommande. Den frågar efter din tidszon om den inte känner till den.",
+      "Be vilken agent som helst att göra något senare eller återkommande. Den läser tider i din tidszon, som du ställer in under <strong>Dina inställningar</strong> → <strong>Profil</strong>.",
       "För en påminnelse eller en teamanteckning anger du den exakta texten, destinationen, tiden och tidszonen. Du kan till exempel be den att publicera ”Skicka era uppdateringar” här varje fredag kl. 15:00 Europe/London. Alla i en delad kanal får samma inlägg samtidigt.",
       "Fråga ”vad har du schemalagt?” för att kontrollera den sparade texten och nästa leverans. Scheman visas också under agentens utlösare. Om du vill ändra ordalydelsen i ett exakt meddelande ber du agenten att avbryta det och spara ersättningen."
     ]

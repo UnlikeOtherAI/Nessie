@@ -216,7 +216,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     assert.deepEqual(payload.batchMessageIds, turn.batch, 'nothing else is folded into this run')
     assert.equal(payload.creditBudgetIntent?.limitCredits, 'creditCap' in turn
       ? turn.creditCap : undefined)
-    assert.equal(job.status, 'creditCap' in turn ? 'budget_held' : 'pending')
+    assert.equal(job.status, 'pending', 'a credit cap never holds the run')
     assert.equal(payload.interactive, turn.interactive)
     assert.equal(payload.actorContext.tenant.teamId, team.id, 'the original selected team survives pending drain')
     assert.equal(payload.actorContext.tenant.projectId, project.id, 'execution uses the conversation project')

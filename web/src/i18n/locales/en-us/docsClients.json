@@ -337,8 +337,7 @@
     ],
     "after": [
       "An automatic reply goes out only when every message it answers was checked and read as an ordinary customer message. When the check cannot run or takes too long, the reply waits as a draft too.",
-      "An automatic reply with a link to any website other than your organization’s verified email domains and your website chats’ <strong>Allowed websites</strong> also waits as a draft.",
-      "A channel checks up to 300 messages a day. After that the agent’s replies wait for a person until the next day, and an alert says so."
+      "An automatic reply with a link to any website other than your organization’s verified email domains and your website chats’ <strong>Allowed websites</strong> also waits as a draft."
     ]
   },
   "email": {

@@ -31,6 +31,13 @@
       "When credits run out, work that needs credits pauses. Use <strong>Ask for credits</strong> where offered to notify a billing manager, or contact your team admin. Once credits are available, retry the action yourself."
     ]
   },
+  "creditBudgets": {
+    "title": "Credit budgets",
+    "text": [
+      "Credit budgets never stop paid work; only running out of credits does. A credit target set for one run, or as an agent’s default, is advice: the agent aims to stay within it and still finishes the work.",
+      "Owners, admins and billing managers see each budget and what it has spent under <strong>Admin</strong> → <strong>Operations usage</strong>. If an older budget says it stops paid work at its cap, choose another rule in its row or press <strong>Delete</strong>."
+    ]
+  },
   "topUp": {
     "title": "Buy credits or set up automatic top-up",
     "steps": [

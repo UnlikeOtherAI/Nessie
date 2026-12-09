@@ -28,9 +28,9 @@ export type AppConnectionInstance = {
 }
 
 /**
- * Who an install reaches, in the product's own words ("Who can use it"). An
- * instance carries no name of its own yet, and the scope is the fact that
- * actually distinguishes two accounts of the same app today.
+ * Who an install reaches, in the product's own words ("Who can use it"). Joined
+ * with any optional `accountLabel` (and disambiguated by ordinal when multiple
+ * connections share the same display name).
  */
 const SCOPE_LABELS: Record<McpServerScopeType, string> = {
   custom: 'Selected people and projects',
@@ -104,6 +104,7 @@ export const presentAppConnection = (
       allProjects: instance.audienceAllProjects === true,
     } } : {}),
     id: instance.id,
+    ...(instance.accountLabel ? { accountLabel: instance.accountLabel } : {}),
     displayName: [instance.accountLabel, SCOPE_LABELS[instance.scopeType]].filter(Boolean).join(' · '),
     ...(instance.fullToolset !== undefined ? { fullToolset: instance.fullToolset } : {}),
     scopeType: instance.scopeType,
@@ -117,6 +118,44 @@ export const presentAppConnection = (
         : null,
     errorMessage: connectionErrorMessage(status, appName),
   }
+}
+
+/**
+ * Give identical `displayName` entries (for example two unlabeled accounts in
+ * the same scope) stable creation-ordered ordinals, leaving unique entries
+ * untouched. Never exposes URLs or hostnames.
+ */
+export const disambiguateConnectionDisplayNames = <
+  T extends Pick<AppConnectionSummaryRecord, 'id' | 'displayName'>,
+>(
+  connections: readonly T[],
+  createdAtById?: ReadonlyMap<string, Date | number>,
+): T[] => {
+  const duplicateGroups = new Map<string, T[]>()
+  for (const connection of connections) {
+    const group = duplicateGroups.get(connection.displayName)
+    if (group) group.push(connection)
+    else duplicateGroups.set(connection.displayName, [connection])
+  }
+  const ordinals = new Map<string, number>()
+  for (const group of duplicateGroups.values()) {
+    if (group.length < 2) continue
+    const ordered = [...group].sort((left, right) => {
+      const leftAt = createdAtById?.get(left.id)
+      const rightAt = createdAtById?.get(right.id)
+      const leftMs = leftAt instanceof Date ? leftAt.getTime() : (leftAt ?? 0)
+      const rightMs = rightAt instanceof Date ? rightAt.getTime() : (rightAt ?? 0)
+      if (leftMs !== rightMs) return leftMs - rightMs
+      return left.id.localeCompare(right.id)
+    })
+    ordered.forEach((connection, index) => {
+      ordinals.set(connection.id, index + 1)
+    })
+  }
+  return connections.map((connection) => {
+    const ordinal = ordinals.get(connection.id)
+    return ordinal ? { ...connection, displayName: `${connection.displayName} (${ordinal})` } : connection
+  })
 }
 
 /** Caller-visible instances grouped by the app they connect. */

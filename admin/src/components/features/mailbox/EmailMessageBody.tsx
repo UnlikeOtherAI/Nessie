@@ -25,7 +25,8 @@ const bodyOf = (message: RenderableMailMessage): { html: string | null; text: st
   return { html: message.htmlBody, text: message.textBody }
 }
 
-export const EmailMessageBody = ({ message, preview = false }: {
+export const EmailMessageBody = ({ alwaysLoadImages = false, message, preview = false }: {
+  alwaysLoadImages?: boolean
   message: RenderableMailMessage
   preview?: boolean
 }) => {
@@ -34,7 +35,10 @@ export const EmailMessageBody = ({ message, preview = false }: {
   const imageIdentity = `${message.id}:${body.html ?? ''}`
   const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('mail:loaded-images', null)
   const [darkContrast, setDarkContrast] = useTranscriptRowState<boolean>('mail:dark-contrast', false)
-  const imagesLoaded = loadedImageIdentity === imageIdentity
+  const ownMessage = alwaysLoadImages
+    || ('direction' in message && message.direction === 'outbound')
+    || ('providerSent' in message && message.providerSent === true)
+  const imagesLoaded = ownMessage || loadedImageIdentity === imageIdentity
   const previewText = useMemo(() => {
     if (!preview) return body.text
     let text = body.text

@@ -62,7 +62,7 @@ dbTest('source team migration derives references and quarantines ambiguity witho
       sourceIds[8], JSON.stringify([{ scopeType: 'project', scopeId: randomUUID() }]),
     ])
     const migration = await readFile(new URL(
-      '../prisma/migrations/20261002160000_dashboard_source_teams/migration.sql', import.meta.url,
+      '../prisma/historical-test-fixtures/20261002160000_dashboard_source_teams/migration.sql', import.meta.url,
     ), 'utf8')
     await client.query(migration)
     const { rows } = await client.query<{

@@ -852,7 +852,7 @@
         "todosEnabled": "Listas de comprobación activadas",
         "voiceName": "Voz",
         "runLimits": "Límites de ejecución",
-        "defaultRunCreditCap": "Créditos que puede gastar una ejecución"
+        "defaultRunCreditCap": "Créditos dentro de los que debería quedarse una ejecución (orientativo)"
       },
       "tools": "Herramientas activadas o desactivadas",
       "toolsOn": "Activadas:",

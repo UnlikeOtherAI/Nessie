@@ -67,7 +67,7 @@ dbTest('legacy migration repairs live workbooks only and preserves their access 
   const seed = await seedSpreadsheetFixture('sheet-publication-migration')
   try {
     const sql = await readFile(new URL(
-      '../../../api/prisma/migrations/20261031090000_spreadsheet_live_publication/migration.sql', import.meta.url,
+      '../../../api/prisma/historical-test-fixtures/20261031090000_spreadsheet_live_publication/migration.sql', import.meta.url,
     ), 'utf8')
     // Temporary tables shadow only this transaction's names. The unmodified
     // migration runs on synthetic rows, never on another test's live pages.

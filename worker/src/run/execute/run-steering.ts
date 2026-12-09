@@ -12,7 +12,9 @@ import {
   type ThoughtSteeringCandidate,
 } from '@nessie/db'
 import { isOneOnOneAgentRoom, type ProviderMessage } from '@nessie/runtime'
-import { readInvestigation, type AuthorizedActionContext, type RunExecuteJobPayload } from '@nessie/schemas'
+import {
+  DEFAULT_TIME_ZONE, readInvestigation, type AuthorizedActionContext, type RunExecuteJobPayload,
+} from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
 import { redactMessageContent } from '../message-redaction.js'
@@ -21,7 +23,9 @@ import { createConsumedSourceSink, type ConsumedSourceSink } from './disclosure-
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { renderSteeringTurns } from './prompt.js'
 import { toPersonTurn } from './prompt-conversation.js'
-import type { ExecutionDependencies, InvestigationCitation, RunContext } from './types.js'
+import { messageStamp } from './run-clock.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import type { InvestigationCitation } from './conversation-types.js'
 import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './working-marker.js'
 
 /**
@@ -151,9 +155,12 @@ export const adoptLineage = (sink: ConsumedSourceSink, lineage: ConsumedSourceSi
  * files, no card, no lineage — as a bare person turn under the same provenance
  * and redaction as a chat steer.
  */
-const thoughtTurn = (candidate: ThoughtSteeringCandidate): ProviderMessage => redactMessageContent(
-  toPersonTurn({ content: candidate.content, id: candidate.inputId, role: 'user' }, 'steering_message'),
+const thoughtTurn = (candidate: ThoughtSteeringCandidate, threadLabel: string): ProviderMessage => redactMessageContent(
+  toPersonTurn({ content: candidate.content, id: candidate.inputId, role: 'user', threadLabel }, 'steering_message'),
 )
+
+/** A steer carries when it was written, on the run's clock, as every turn in its window does. */
+const stampOf = (at: Date, timeZone: string): string => `[${messageStamp(at, timeZone)}]`
 
 /**
  * The candidates this run may take. A thought steer is addressed to the run,
@@ -202,10 +209,11 @@ export const findSteers = async (
   slot: SteeringSlot,
   readPeople?: WorkerPersonReader,
   sourceActor?: AuthorizedActionContext,
+  timeZone: string = DEFAULT_TIME_ZONE,
 ): Promise<Steer[]> => {
   const admitted = await admitSteers(deps, context, slot)
-  const chat = admitted.flatMap(({ candidate }) =>
-    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId, metadata: candidate.message.metadata }] : [])
+  const chat = admitted.flatMap(({ at, candidate }) => candidate.kind === 'chat' ? [{ content: candidate.message.content,
+    id: candidate.messageId, metadata: candidate.message.metadata, threadLabel: stampOf(at, timeZone) }] : [])
   const citations = new Map<string, InvestigationCitation>()
   const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
     files: fileServiceFor(deps.prisma),
@@ -219,7 +227,8 @@ export const findSteers = async (
   return admitted.map((steer) => ({
     ...steer,
     investigationCitation: steer.candidate.kind === 'chat' ? citations.get(steer.candidate.messageId) : undefined,
-    turn: steer.candidate.kind === 'chat' ? rendered.get(steer.candidate.messageId)! : thoughtTurn(steer.candidate),
+    turn: steer.candidate.kind === 'chat' ? rendered.get(steer.candidate.messageId)!
+      : thoughtTurn(steer.candidate, stampOf(steer.at, timeZone)),
   }))
 }
 

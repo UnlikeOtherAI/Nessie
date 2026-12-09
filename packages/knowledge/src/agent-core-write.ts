@@ -29,6 +29,11 @@ const DEFAULT_CORE_TOKEN_BUDGET = 2_000
 
 const estimatedTokens = (text: string): number => Math.ceil(text.length / 4)
 
+/**
+ * Advice, never a refusal: above this estimate the agent page says the
+ * instructions are long. Every run still admits them whole; the model's real
+ * context window is the only limit they meet.
+ */
 export const agentCoreTokenBudget = (): number => {
   const value = Number.parseInt(process.env.NESSIE_AGENT_CORE_TOKEN_BUDGET ?? '', 10)
   return Number.isSafeInteger(value) && value > 0 ? value : DEFAULT_CORE_TOKEN_BUDGET
@@ -435,12 +440,6 @@ export const writeCanonicalAgentCore = async (
       })
     }
     return existing
-  }
-  const estimate = estimatedTokens(systemPrompt) + estimatedTokens(speakingStyle)
-  if (estimate > agentCoreTokenBudget()) {
-    throw new Error(
-      `Core instructions estimate ${estimate} tokens, above the ${agentCoreTokenBudget()} token limit`,
-    )
   }
   const byRole = new Map(existing.documents.map((document) => [document.role, document]))
   const drafts: { attachmentId: string; expectedPublishedVersionId?: string; role: 'identity' | 'working_rules' }[] = []

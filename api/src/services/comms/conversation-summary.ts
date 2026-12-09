@@ -1,3 +1,4 @@
+import { isPrivateOutboxBinding } from '@nessie/team-admin'
 import type {
   CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestDelivery, CommsLatestMessage,
   CommsLifecycleStage,
@@ -14,7 +15,11 @@ type SummaryStream = {
     customerDisplayName: string | null
     /** Their network picture, stored by the profile lookup (Facebook, Instagram). */
     customerPictureAttachmentId: string | null
-    endpoint: { provider: CommsEndpoint['provider']; audience: CommsConversationSummary['audience'] }
+    endpoint: {
+      provider: CommsEndpoint['provider']
+      audience: CommsConversationSummary['audience']
+      externalAccountId?: string
+    }
   }
 }
 
@@ -30,9 +35,15 @@ type SummarySource = {
   streams: SummaryStream[]
 }
 
-/** Personal wins over team: one personal channel keeps the whole conversation its owner's. */
+/** Personal wins over team, except private Outbox bindings whose replied customer threads belong to the team queue. */
 const summaryAudience = (streams: SummaryStream[]): CommsConversationSummary['audience'] => {
-  const audiences = streams.map(({ stream }) => stream.endpoint.audience)
+  const audiences = streams.map(({ stream }) => (
+    stream.endpoint.audience === 'personal'
+    && stream.endpoint.externalAccountId
+    && isPrivateOutboxBinding(stream.endpoint.externalAccountId)
+      ? 'team'
+      : stream.endpoint.audience
+  ))
   if (audiences.includes('personal')) return 'personal'
   return audiences.length > 0 && audiences.every(audience => audience === 'team') ? 'team' : null
 }

@@ -139,7 +139,7 @@
       "steps": [
         "Odprite <strong>Clients</strong> in pritisnite <strong>Pregled</strong> pod <strong>Koledarji</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
         "Izberite <strong>Dan</strong> ali <strong>Teden</strong>. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
-        "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>.",
+        "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>. Delovni čas velja v vašem časovnem pasu.",
         "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
         "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
       ],

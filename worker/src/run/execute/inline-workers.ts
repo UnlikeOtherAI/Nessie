@@ -12,7 +12,7 @@ import {
 import { runDelegate, type DelegateExecuteContext } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
 import { capabilityWorkerKey, INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
-import { createRunToolCatalog, runCatalogMembers } from '../tool-catalog-adapter.js'
+import { createRunToolCatalog, runCatalogMembers, runCatalogWindowTokens } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
@@ -47,6 +47,7 @@ export const createInlineWorkerExecutor = (input: {
   agent: ProductAgentIdentity
   conversation?: DelegateExecuteContext['conversation']
   refreshProductAccess?: DelegateExecuteContext['refreshProductAccess']
+  model?: string | null
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
@@ -85,6 +86,7 @@ export const createInlineWorkerExecutor = (input: {
     refreshProductAccess: input.refreshProductAccess,
     selectedOperationIds: input.selectedOperationIds,
     workerContext,
+    model: input.model,
     contextWindowTokens: input.contextWindowTokens,
     outputReserveTokens: input.outputReserveTokens,
     signal,
@@ -174,7 +176,8 @@ export const createInlineWorkerExecutor = (input: {
       if (!('task' in use)) return outer(use)
       const key = capabilityWorkerKey(args)!
       const open = sessions.get(key)
-      const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use)
+      const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use,
+        runCatalogWindowTokens(catalogInput))
       if (plan && !('systemPrompt' in plan)) return outer(plan)
       return useCapability(args, use, open ?? openSession(key, plan!), signal, toolCallId)
     }
@@ -188,6 +191,7 @@ export const createInlineWorkerExecutor = (input: {
         agent: input.agent,
         conversation: input.conversation,
         workerContext,
+        model: input.model,
         contextWindowTokens: input.contextWindowTokens,
         outputReserveTokens: input.outputReserveTokens,
         signal,

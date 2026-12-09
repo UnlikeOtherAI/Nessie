@@ -73,7 +73,7 @@
   "chat": {
     "title": "Schedule from a conversation",
     "items": [
-      "Ask any agent to do something later or on repeat. It asks for your timezone if it does not know it.",
+      "Ask any agent to do something later or on repeat. It reads times in your time zone, set under <strong>Your settings</strong> → <strong>Profile</strong>.",
       "For a reminder or a team note, give the exact text, destination, time and timezone. For example, ask it to post “Please send your updates” here every Friday at 15:00 Europe/London. Everyone in a shared channel gets the same post at the same time.",
       "Ask “what have you scheduled?” to check the saved text and next delivery. The schedules also appear under the agent’s triggers. To change the wording of an exact message, ask the agent to cancel it and save the replacement."
     ]

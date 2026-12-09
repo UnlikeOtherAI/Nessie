@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { lockThreadRunSlot, observedQuestionKey } from '@nessie/db'
 import { TicketWorkPullRequestStateSchema } from '@nessie/schemas'
 
-import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
+import { addTicketWorkCostInTransaction } from './ticket-work-cost.js'
 import { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 import { forgetTicketWorkSessionsInTransaction } from './ticket-work-session-release.js'
 

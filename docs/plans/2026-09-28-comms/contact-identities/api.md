@@ -92,7 +92,6 @@ export const CommsContactEvidenceSchema = z.discriminatedUnion('kind', [
 // Bounds and pins for the model-judged path (suggestions.md §6); the one place their values live.
 export const NAME_SHORTLIST_LIMIT = 5
 export const NAME_SHORTLIST_MAX_DISTANCE = <calibrated once by wave 1, suggestions.md §6.2>
-export const NAME_JUDGE_TEAM_HOURLY_LIMIT = 200
 export const CONTACT_JUDGE_PROMPT_VERSION = 'nessie.contact_identity_judge.v1'
 export const ContactJudgeVerdictSchema = z.object({
   verdict: z.enum(['same', 'not_same', 'unsure']),

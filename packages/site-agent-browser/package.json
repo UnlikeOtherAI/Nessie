@@ -14,7 +14,7 @@
   "scripts": {
     "build": "vite build && node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.contract.json",
     "lint": "eslint src test --max-warnings 0",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
     "test:e2e:learning": "node e2e/learning/run.mjs",
     "test:e2e:embed": "node e2e/embed/run.mjs",

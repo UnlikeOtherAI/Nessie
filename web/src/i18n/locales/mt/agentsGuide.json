@@ -165,6 +165,7 @@
     "title": "Għidlu x’għandu jagħmel",
     "items": [
       "<strong>L-istruzzjonijiet</strong>, fit-tab <strong>Dwar</strong>, huma fejn tibda kull tmexxija. Għid x’inhu l-aġent għalih, kif għandu jaħdem u meta għandu jistaqsi. Jiġu ssejvjati bħala d-dokument <code>AGENTS.md</code> tal-aġent. Il-preferenzi li l-aġent jitgħallem mill-konversazzjonijiet jibqgħu fil-memorja tiegħu. Biex tibdel l-istruzzjonijiet permanenti tiegħu, editjahom hawn.",
+      "L-istruzzjonijiet jistgħu jkunu twal kemm jeħtieġ ix-xogħol: l-aġent dejjem jaqrahom kollha. Meta jkunu twal, <strong>Dwar</strong> jgħid hekk, għax istruzzjonijiet iqsar iħallu aktar spazju għax-xogħol innifsu.",
       "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Leħen u mod</strong>: kif l-aġent jitkellem man-nies (agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem) u l-leħen li jitkellem bih f’sejħa. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>.",
       "<strong>Avvanzat</strong> → <strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-aġent stess. Poġġi hemm materjal ta’ referenza, u jaqrah meta jaħdem. Dokument jista’ jiġi kondiviż b’mod iktar ristrett mill-aġent.",
       "Jekk <strong>Dwar</strong> turi <strong>Irrestawra l-istruzzjonijiet meħtieġa</strong>, xi ħadd arkivja fajl li jeħtieġ l-aġent. Il-persuna li timmaniġġja l-aġent tista’ tagħżel <strong>Irrestawra l-fajl meħtieġ</strong> biex tirrestawrah bl-istorja ssejvjata tiegħu.",
@@ -178,7 +179,7 @@
       "<strong>… jista’ jużaha</strong>, bl-isem tal-aġent — l-aġent jaf li l-ħila teżisti u jiftaħha meta kompitu jkun jeħtiġha.",
       "<strong>Taqrha fil-bidu ta’ kull kompitu</strong> — l-aġent jieħu l-paġna ewlenija tal-ħila fil-bidu ta’ kull kompitu. Ħila tista’ jkollha aktar paġni. L-aġent jingħata ismijiethom u jaqra paġna biss meta l-kompitu jkun jeħtiġha."
     ],
-    "note": "Għalhekk, ħila li tinqara fil-bidu ta’ kull kompitu għandu jkollha fuq il-paġna ewlenija dak li jeħtieġ kull kompitu. Jekk ħila ssettjata biex tinqara fil-bidu ta’ kull kompitu titneħħa, l-aġent ma jistax jibda kompitu sakemm terġa’ tiġi ppubblikata."
+    "note": "Għalhekk, ħila li tinqara fil-bidu ta’ kull kompitu għandu jkollha fuq il-paġna ewlenija dak li jeħtieġ kull kompitu. Jekk ħila ssettjata biex tinqara fil-bidu ta’ kull kompitu titneħħa, l-aġent ma jistax jibda kompitu sakemm terġa’ tiġi ppubblikata. Jekk il-paġni ewlenin ta’ dawn il-ħiliet flimkien ikunu twal wisq biex joqogħdu ħdejn il-kompitu, l-aġent jaqra dawk li ma daħlux qabel ma jibda jaħdem."
   },
   "access": {
     "title": "Agħżel x’jista’ juża",

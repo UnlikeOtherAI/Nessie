@@ -4,12 +4,13 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
   WEBSITE_CHAT_REPLY_MAX_CHARS,
+  WebsiteChatLimitsSchema,
 } from '@nessie/schemas'
 
 import { claimCommsReply, type CommsReplyClaimInput } from './comms-reply-admission.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
-import { websiteChatAutoReplyBlock, websiteChatUtcDay } from './comms-web-auto-replies.js'
+import { queueWebsiteChatReplyVolumeAlert, websiteChatUtcDay } from './comms-web-auto-replies.js'
 
 /*
  * A reply on a website chat (docs/plans/2026-10-16-website-chat/api.md →
@@ -28,8 +29,6 @@ export type CommsWebReplyErrorCode =
   | 'MESSAGE_TOO_LONG'
   | 'CONVERSATION_CHANGED'
   | 'REPLY_LIMIT_REACHED'
-  /** The widget's automatic replies for this UTC day are used up. */
-  | 'WIDGET_DAILY_LIMIT_REACHED'
   /** A manager paused the widget's automatic replies. */
   | 'AUTO_REPLIES_PAUSED'
 
@@ -51,29 +50,31 @@ export type CommsWebReplyResult = {
 }
 
 /**
- * Takes one of the widget's automatic replies for the current UTC day. Called
- * only inside the admission transaction, under the endpoint lock, so two runs
- * cannot both take the last one.
+ * Counts one automatic reply for the widget's current UTC day, telling its
+ * managers once when the day reaches their number. Called only inside the
+ * admission transaction, under the endpoint lock, so the count is exact. A
+ * manager's pause is the one refusal.
  */
-const takeWidgetAutoReply = async (
+const countWidgetAutoReply = async (
   tx: Prisma.TransactionClient,
   endpointId: string,
   now: Date,
-): Promise<'taken' | 'WIDGET_DAILY_LIMIT_REACHED' | 'AUTO_REPLIES_PAUSED' | 'REPLY_UNAVAILABLE'> => {
+): Promise<'counted' | 'AUTO_REPLIES_PAUSED' | 'REPLY_UNAVAILABLE'> => {
   const widget = await tx.commsWebsiteChatWidget.findUnique({
     where: { endpointId },
     select: { limits: true, autoRepliesDay: true, autoRepliesCount: true },
   })
   if (!widget) return 'REPLY_UNAVAILABLE'
-  const block = websiteChatAutoReplyBlock(widget, now)
-  if (block) return block
+  const limits = WebsiteChatLimitsSchema.parse(widget.limits)
+  if (limits.autoRepliesPaused) return 'AUTO_REPLIES_PAUSED'
   const day = websiteChatUtcDay(now)
-  const used = widget.autoRepliesDay?.getTime() === day.getTime() ? widget.autoRepliesCount : 0
+  const count = (widget.autoRepliesDay?.getTime() === day.getTime() ? widget.autoRepliesCount : 0) + 1
   await tx.commsWebsiteChatWidget.update({
     where: { endpointId },
-    data: { autoRepliesDay: day, autoRepliesCount: used + 1 },
+    data: { autoRepliesDay: day, autoRepliesCount: count },
   })
-  return 'taken'
+  if (count >= limits.autoRepliesPerDay) await queueWebsiteChatReplyVolumeAlert(tx, { endpointId, now })
+  return 'counted'
 }
 
 /** The author may still send here: a person owns the conversation, or an agent holds its role. */
@@ -178,8 +179,8 @@ export const sendCommsWebReply = async (
       || !conversation || message?.deliveryState !== 'pending'
       || !await authorStillSends(tx, input, endpointId, conversation, authority)) return refuse('REPLY_UNAVAILABLE')
     if (input.author.kind === 'agent') {
-      const taken = await takeWidgetAutoReply(tx, endpointId, now)
-      if (taken !== 'taken') return refuse(taken)
+      const counted = await countWidgetAutoReply(tx, endpointId, now)
+      if (counted !== 'counted') return refuse(counted)
     }
     await tx.commsMessage.update({ where: { id: message.id }, data: { dispatchedAt: now } })
     await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'sent' })

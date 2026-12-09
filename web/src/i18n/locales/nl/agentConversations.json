@@ -134,6 +134,8 @@
       "Er staat <strong>Stoppen…</strong> terwijl de agent de stap afmaakt waarmee hij bezig is. Hij stopt op een veilig moment en niet midden in een actie.",
       "Wat hij al heeft gedaan, blijft in het gesprek staan. Als de melding van een gestopte of gepauzeerde run <strong>Doorgaan</strong> aanbiedt, pakt de agent het op waar hij stopte."
     ],
+    "busy": "Is de AI-dienst te druk om te antwoorden, dan wacht de agent en gaat hij daarna verder waar hij was: eerst na een minuut, daarna na steeds langere pauzes van hooguit vijftien minuten. Intussen blijft hij laten zien dat hij bezig is. Druk op de stopknop om hem meteen te beëindigen. Duurt het wachten twee uur, dan meldt de agent dat één keer in het gesprek en wacht hij verder.",
+    "stalled": "Een agent pauzeert ook uit zichzelf wanneer een lange taak niet meer opschiet: drie keer achter elkaar raakte zijn werkcontext vol en werd die samengevat zonder dat hij iets nieuws had opgeslagen. De melding zegt dat, en <strong>Doorgaan</strong> of een antwoord zet de taak weer in gang.",
     "document": "Als een agent live een document schrijft, heeft het document zijn eigen <strong>Stoppen</strong>: <strong>Stoppen — er wordt niets opgeslagen</strong>. <strong>Verbergen</strong> laat hem op de achtergrond verder schrijven."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Ruwe microfoon- en luidsprekeraudio gaat rechtstreeks naar Fish Audio, OpenAI of Google en wordt nooit als audio opgeslagen of doorgestuurd door Nessie.",
       "Transcriptfragmenten worden in genummerde batches verzonden en volgen de downloadrechten en het bewaarbeleid van het gesprek.",
-      "Als de verbinding wegvalt vóór de laatste batch is bevestigd, bewaart Nessie de ontvangen tekst en markeert het gespreksverslag en het downloadbestand als gedeeltelijk."
+      "Als de verbinding wegvalt vóór de laatste batch is bevestigd, bewaart Nessie de ontvangen tekst en markeert het gespreksverslag en het downloadbestand als gedeeltelijk.",
+      "Een gesprek duurt zolang er credits zijn om het te betalen. Raken ze tijdens het gesprek op, dan hoort u ongeveer een minuut voor het einde drie korte piepjes, neemt de agent afscheid en vermeldt het gespreksverslag dat de credits op waren."
     ]
   }
 }

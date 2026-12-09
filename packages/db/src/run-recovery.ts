@@ -74,7 +74,7 @@ export type RunWaitKind = (typeof RUN_WAIT_KINDS)[number]
  */
 const TASK_SET_ATTEMPT_FINISHED_STATUSES = ['completed', 'failed', 'interrupted'] as const
 
-/** The idempotency-key prefix of a capped run's credit-budget preparation job (`enqueueRunExecution`). */
+/** The idempotency-key prefix of an earlier capped run's credit-budget preparation job. */
 export const RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX = 'run-credit-budget:'
 
 const SQL_ALIAS = /^[a-z_][a-z0-9_]*$/
@@ -125,9 +125,9 @@ export const runCancelDeadlinePassedSql = (run: string): Prisma.Sql => {
  * A queue job that will still be claimed: `pending`, or `processing` under a
  * valid lock or reclaimable within its failure budget. Not `dead`/`done`, and
  * not a `processing` row whose lock expired at its last attempt — the
- * dead-letter sweep takes that one. A `budget_held` run job is live only while
- * its credit-budget preparation is; a held budget that needs re-authorization
- * has its own deadline and surface.
+ * dead-letter sweep takes that one. Admission no longer holds a run for its
+ * credit cap; a `budget_held` row admitted before that is live only while its
+ * credit-budget preparation is, which now only releases it.
  */
 export const queueJobLiveSql = (job: string): Prisma.Sql => {
   const j = alias(job)

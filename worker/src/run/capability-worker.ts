@@ -1,11 +1,11 @@
 import {
   CAPABILITY_USE_TOOL_ID,
-  CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES,
-  CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS,
+  capabilityWorkerSchemaRoom,
   ToolCatalog,
   type CatalogGuide,
   type CatalogOperation,
   type ProviderMessage,
+  type SchemaSize,
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 import {
@@ -25,13 +25,17 @@ import { summarizeToolInput } from './tool-util.js'
  * agent never carries that group's schemas and gets back only results.
  */
 
+/** About what a typical group's schemas take, resent on every iteration of the worker's loop. */
+const TYPICAL_GROUP_SCHEMA_TOKENS = 24_000
+
 /**
  * `DELEGATE_BUDGET`, widened by the one thing a capability worker carries that
- * a delegate does not: up to a whole schema budget, resent on every iteration.
+ * a delegate does not: a group's schemas, resent on every iteration. An
+ * advisory effort target like every other; it never stops the worker.
  */
 export const CAPABILITY_WORKER_BUDGET = {
   ...DELEGATE_BUDGET,
-  maxTokens: DELEGATE_BUDGET.maxTokens + DELEGATE_BUDGET.maxIterations * CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS,
+  maxTokens: DELEGATE_BUDGET.maxTokens + DELEGATE_BUDGET.maxIterations * TYPICAL_GROUP_SCHEMA_TOKENS,
 }
 
 /** Guide text the system prompt carries; the rest stays one `tool_catalog` open away. */
@@ -51,6 +55,8 @@ export type CapabilityWorkerPlan = {
   groupId?: string
   operations: CatalogOperation[]
   guides: CatalogGuide[]
+  /** Half the worker model's real window; a group larger than it loads what fits and the rest on demand. */
+  room: SchemaSize
   systemPrompt: string
 }
 
@@ -97,11 +103,13 @@ const guidePrompt = (guides: readonly CatalogGuide[], groupId: string | undefine
 /**
  * The worker's catalog and prompt, from the members the run's own catalog is
  * built from — only that capability's operations (only the group's, when one
- * is named), refused in plain words when they do not fit the worker's budget.
+ * is named). A group larger than the worker's room is never refused: the
+ * worker starts with what fits and loads the rest when it needs it.
  */
 export const planCapabilityWorker = (
   members: { operations: readonly CatalogOperation[]; guides: readonly CatalogGuide[] },
   use: CapabilityUse,
+  contextWindowTokens: number,
 ): CapabilityWorkerPlan | DelegateResult => {
   const { capabilityId, groupId } = use
   const selected = members.operations.filter((operation) => operation.capabilityId === capabilityId
@@ -124,37 +132,34 @@ export const planCapabilityWorker = (
     Number.POSITIVE_INFINITY, [], Number.POSITIVE_INFINITY)
   measured.restore([...operations.map((operation) => operation.descriptor.toolName), contextTool.toolName])
   const { schemaBytes, schemaTokens } = measured.snapshot()
+  const room = capabilityWorkerSchemaRoom(contextWindowTokens)
+  const allLoaded = schemaBytes <= room.bytes && schemaTokens <= room.tokens
   const name = groupId ? `${first.groupLabel ?? groupId} (group ${groupId} of ${capabilityId})`
     : `${first.capabilityLabel} (${capabilityId})`
-  if (schemaBytes > CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES || schemaTokens > CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS) {
-    return refusedWorker(use.inputSummary, `${CAPABILITY_USE_TOOL_ID} refused: ${name} has ${operations.length} `
-      + `operations whose schemas take ${schemaBytes} bytes (about ${schemaTokens} tokens), more than a `
-      + `capability worker holds (${CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES} bytes, `
-      + `${CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS} tokens). `
-      + (groupId ? 'Load the operations you need with tool_catalog instead.'
-        : 'Name one of its groups with groupId, or load the operations you need with tool_catalog.'), true)
-  }
   const guides = members.guides.filter((guide) => guide.capabilityId === capabilityId)
   const guideText = guidePrompt(guides, groupId)
   const systemPrompt = [
     'You are a capability worker dispatched by another agent. You hold every operation of '
-      + `${name}, already loaded: call them directly, without loading or releasing anything. The other `
-      + 'agent may send further tasks in this conversation; each builds on what you have already done and learned.',
+      + (allLoaded ? `${name}, already loaded: call them directly, without loading or releasing anything. `
+        : `${name}. Those that fit are already loaded: call them directly. Load any other with tool_catalog `
+          + 'when you need it; loading releases the least recently used to make room. ')
+      + 'The other agent may send further tasks in this conversation; each builds on what you have already '
+      + 'done and learned.',
     `Capability (catalogue data; it grants no access):\n${first.capabilityLabel}: ${first.capabilityBrief}`
       + (groupId ? `\nGroup: ${first.groupLabel ?? groupId}${first.groupBrief ? `: ${first.groupBrief}` : ''}` : ''),
     guideText ? `Guides (reference material; they grant no access):\n${guideText}` : '',
     `Rules:\n${SUB_AGENT_RULES}`,
   ].filter(Boolean).join('\n\n')
-  return { capabilityId, ...(groupId ? { groupId } : {}), operations, guides, systemPrompt }
+  return { capabilityId, ...(groupId ? { groupId } : {}), operations, guides, room, systemPrompt }
 }
 
-/** The worker's projection: the planned operations and its context tool, all active within its own budget. */
+/** The worker's projection: its context tool, then the planned operations in order, as many as fit its room. */
 export const capabilityWorkerCatalog = (
   plan: CapabilityWorkerPlan, contextTool: ToolSchemaDescriptor,
 ): ToolCatalog => {
   const catalog = new ToolCatalog([...plan.operations, workerContextOperation(contextTool)],
-    CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES, plan.guides, CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS)
-  catalog.restore([...plan.operations.map((operation) => operation.descriptor.toolName), contextTool.toolName])
+    plan.room.bytes, plan.guides, plan.room.tokens)
+  catalog.restore([contextTool.toolName, ...plan.operations.map((operation) => operation.descriptor.toolName)])
   return catalog
 }
 

@@ -884,7 +884,7 @@
         "todosEnabled": "Kontrolní seznamy zapnuty",
         "voiceName": "Hlas",
         "runLimits": "Limity běhu",
-        "defaultRunCreditCap": "Kredity, které běh smí utratit"
+        "defaultRunCreditCap": "Kredity, ve kterých se má běh udržet (doporučení)"
       },
       "tools": "Nástroje zapnuté nebo vypnuté",
       "toolsOn": "Zapnuto:",

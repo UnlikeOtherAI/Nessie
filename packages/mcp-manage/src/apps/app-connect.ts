@@ -295,10 +295,8 @@ export const runConnectHandshake = async (
 }
 
 /**
- * The connection for this app at this scope, adopting the row that is already
- * there rather than colliding with it: two people connecting the same shared
- * app are one connected account, and a second attempt after a cancelled
- * sign-in must resume rather than answer 409.
+ * Creates a new connected account at this scope, or continues an explicit
+ * existing `connectionId` (verifying reach and templated-remote address match).
  *
  * The two paths carry different rights on purpose. *Creating* a connection at
  * a scope is the connector surface's manage right; *reaching* one that already
@@ -311,20 +309,15 @@ export const runConnectHandshake = async (
 export const resolveConnection = async (
   ctx: AppConnectContext,
   catalogEntryId: string,
-  scopeType: McpServerScopeType,
-  scopeId: string,
+  scopeType?: McpServerScopeType,
+  scopeId?: string,
   entry?: { defaultTransportConfig: unknown },
   accountLabel = '',
   customAudience?: ConnectAppInput['customAudience'],
-): Promise<McpInstanceRow> => {
-  if (accountLabel && !connectorAccountSlug(catalogEntryId)) {
-    forbidden('This app does not support named accounts')
-  }
+  connectionId?: string,
+): Promise<{ instance: McpInstanceRow; created: boolean }> => {
   const remote = remoteAddressConfigOf(entry?.defaultTransportConfig)
   const organizationId = ctx.actorContext.tenant.organizationId
-  const lookup = () => ctx.prisma.mcpServerInstance.findFirst({
-    where: { organizationId, catalogEntryId, scopeType, scopeId, accountLabel },
-  })
   const admitExisting = async (existing: McpInstanceRow) => {
     const allowed = await canStartOAuthForInstance(
       ctx.prisma,
@@ -342,13 +335,31 @@ export const resolveConnection = async (
     }
     return existing
   }
-  const existing = await lookup()
-  if (existing) return admitExisting(existing)
+  if (connectionId) {
+    const existing = await ctx.prisma.mcpServerInstance.findFirst({
+      where: { id: connectionId, organizationId, catalogEntryId },
+    })
+    if (
+      !existing
+      || existing.id !== connectionId
+      || existing.organizationId !== organizationId
+      || existing.catalogEntryId !== catalogEntryId
+    ) {
+      connectionNotFound()
+    }
+    return { instance: await admitExisting(existing), created: false }
+  }
+  if (!scopeType || !scopeId) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.SERVER_INVALID,
+      'scopeType and scopeId are required when creating a new connection.',
+    )
+  }
   if (scopeType !== 'custom' && !(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
     forbidden('You do not have permission to connect apps at this scope')
   }
   try {
-    return await createInstance(ctx.prisma, ctx.actorContext, {
+    const created = await createInstance(ctx.prisma, ctx.actorContext, {
       catalogEntryId,
       scopeType,
       scopeId,
@@ -360,15 +371,11 @@ export const resolveConnection = async (
       ...(remote
         ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
+    return { instance: created, created: true }
   } catch (error) {
-    if (error instanceof McpInstanceError && error.code === MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE) {
-      // A concurrent install may have claimed this name with different connection fields.
-      const winner = await lookup()
-      if (winner) return admitExisting(winner)
-    }
     // The transport guard quotes the address it refused. Every other install
-    // refusal (locked, duplicate scope, integration-managed) names a label or
-    // a caller-supplied id and travels as it is.
+    // refusal (locked, integration-managed) names a label or a caller-supplied id
+    // and travels as it is.
     if (
       error instanceof McpInstanceError
       && error.code === MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID
@@ -405,14 +412,30 @@ export const connectApp = async (
       `${app.displayName} connects on its own page in Nessie.`)
   }
 
-  const instance = await resolveConnection(
+  const { instance, created } = await resolveConnection(
     ctx, entry.id, input.scopeType, input.scopeId, entry, input.accountLabel, input.customAudience,
+    input.connectionId,
   )
-  return { app, outcome: await runConnectHandshake(ctx, entry, instance, {
-    // Connect is an explicit request to sign in, including when the scoped
-    // account already exists. Refresh capabilities owns the ordinary probe.
-    reauthorize: entry.authMethod === 'oauth2',
-  }) }
+  try {
+    return {
+      app,
+      scope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
+      outcome: await runConnectHandshake(ctx, entry, instance, {
+        // Connect is an explicit request to sign in, including when continuing an
+        // existing OAuth connection. Refresh capabilities owns the ordinary probe.
+        reauthorize: entry.authMethod === 'oauth2',
+      }),
+    }
+  } catch (error) {
+    if (created) {
+      try {
+        await deleteInstance(ctx.prisma, ctx.actorContext.tenant.organizationId, instance.id)
+      } catch {
+        // Keep the original handshake failure intact if cleanup fails.
+      }
+    }
+    throw error
+  }
 }
 
 // ─── One connected account ──────────────────────────────────────────────────
@@ -429,10 +452,14 @@ const loadConnection = async (
   return { instance, entry }
 }
 
-/** Sign in again — see `chooseConnectStep` for why this never probes first. */
+/**
+ * Sign in again by default (`verify: false`) or probe a newly saved secret
+ * (`verify: true`) — see `chooseConnectStep`.
+ */
 export const reconnectAppConnection = async (
   ctx: AppConnectContext,
   connectionId: string,
+  options: { verify?: boolean } = {},
 ): Promise<AppConnectOutcome> => {
   const { instance, entry } = await loadConnection(ctx, connectionId)
   const allowed = await canStartOAuthForInstance(
@@ -445,7 +472,7 @@ export const reconnectAppConnection = async (
     ctx.actorContext,
   )
   if (!allowed) forbidden('You do not have access to this connected account')
-  return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
+  return runConnectHandshake(ctx, entry, instance, { reauthorize: options.verify !== true })
 }
 
 /**

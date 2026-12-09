@@ -44,8 +44,8 @@ export const parametersSection = (avatarLineText: string): string[] => [
     + 'provider\'s reasoning effort ONLY; it is not a spend setting.',
   ),
   bullet(
-    'defaultRunCreditCap — optional exact credit budget for every new run. '
-    + 'A smaller launch cap still applies; UOA enforces it before paid work.',
+    'defaultRunCreditCap — optional credits each new run is asked to stay within. '
+    + 'A smaller launch cap wins. It is advice to the run and never stops paid work.',
   ),
   bullet(
     'todosEnabled — organisation owners and admins only. It authorises trigger-driven '

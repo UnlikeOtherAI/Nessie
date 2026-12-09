@@ -48,8 +48,8 @@ function parseArgs(argv) {
     }
     i += 1;
   }
-  if (!Number.isInteger(args.keepLast) || args.keepLast < 1) {
-    fail('--keep-last must be a positive integer');
+  if (!Number.isInteger(args.keepLast) || args.keepLast < 0) {
+    fail('--keep-last must be a non-negative integer');
   }
   return args;
 }
@@ -112,7 +112,7 @@ function stageBaselineMigrations(baseline) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const migrations = listMigrations();
-  if (migrations.length <= args.keepLast) {
+  if (migrations.length < args.keepLast || (migrations.length === args.keepLast && args.keepLast > 0)) {
     fail(`only ${migrations.length} migrations exist; --keep-last ${args.keepLast} leaves no baseline`);
   }
   const baseline = migrations.slice(0, migrations.length - args.keepLast);

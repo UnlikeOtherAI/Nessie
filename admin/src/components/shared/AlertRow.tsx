@@ -128,6 +128,9 @@ const describeAlert = (
       // The remedy is a manager saving the service again on the channel's page.
       return translate('alertRow.clientsServicePaused', { channel: summary.channelLabel })
     }
+    if (summary.reason === 'website_chat_busy') {
+      return translate('alertRow.clientsWebsiteChatBusy', { channel: summary.channelLabel })
+    }
     if (summary.reason === 'agent_needs_help') {
       const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
       return summary.customerLabel

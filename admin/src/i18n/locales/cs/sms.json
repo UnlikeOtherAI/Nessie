@@ -517,6 +517,8 @@
   "callStatus": { "queued": "Ve frontě", "initiated": "Vytáčí se", "ringing": "Vyzvání",
     "in-progress": "Spojeno", "completed": "Ukončeno", "failed": "Nezdařilo se",
     "busy": "Obsazeno", "no-answer": "Bez odpovědi", "canceled": "Zrušeno" },
+  "callEndedFor": { "credits_exhausted": "Ukončeno: došly kredity",
+    "time_limit": "Ukončeno: dosažena maximální délka hovoru" },
   "clientsInbox": "Schránka Klienti",
   "numberSetupTitle": "Připravujeme vaše číslo",
   "numberSetupExplanation": "Nessie automaticky nastaví příjem zpráv a připraví vaše číslo. Nastavení pokračuje i po opuštění stránky.",

@@ -134,6 +134,8 @@
       "Sie zeigt <strong>Wird gestoppt …</strong>, während der Agent den aktuellen Schritt abschließt. Er hält an einem sicheren Punkt an und nicht mitten in einer Aktion.",
       "Was er bereits getan hat, bleibt in der Unterhaltung erhalten. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortfahren</strong> an, setzt der Agent dort fort, wo er aufgehört hat."
     ],
+    "busy": "Ist der KI-Dienst zu ausgelastet, um zu antworten, wartet der Agent und macht dann dort weiter, wo er war: zuerst nach einer Minute, dann nach immer längeren Pausen von bis zu fünfzehn Minuten. Solange zeigt er weiter an, dass er arbeitet. Mit der Stopp-Schaltfläche beenden Sie ihn sofort. Dauert das Warten zwei Stunden, sagt Ihnen der Agent das einmal in der Unterhaltung und wartet weiter.",
+    "stalled": "Ein Agent pausiert auch von selbst, wenn eine lange Aufgabe nicht mehr vorankommt: Dreimal hintereinander war sein Arbeitskontext voll und wurde verdichtet, ohne dass er etwas Neues gespeichert hat. Der Hinweis sagt das, und <strong>Fortfahren</strong> oder eine Antwort nimmt die Aufgabe wieder auf.",
     "document": "Schreibt ein Agent gerade live in ein Dokument, besitzt das Dokument eine eigene Schaltfläche <strong>Stopp</strong>: <strong>Stopp – nichts wird gespeichert</strong>. <strong>Ausblenden</strong> lässt ihn im Hintergrund weiterschreiben."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Unbearbeitetes Mikrofon- und Lautsprecher-Audio geht direkt an Fish Audio, OpenAI oder Google und wird von Nessie niemals als Audiodatei gespeichert oder weitergeleitet.",
       "Transkript-Fragmente werden in nummerierten Paketen in der Unterhaltung abgelegt und unterliegen deren Berechtigungen und Aufbewahrungsregeln.",
-      "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript."
+      "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript.",
+      "Ein Anruf dauert so lange, wie Guthaben für ihn vorhanden ist. Geht es während des Anrufs aus, hören Sie etwa eine Minute vor dem Ende drei kurze Pieptöne, der Agent verabschiedet sich, und der Anrufdatensatz vermerkt, dass das Guthaben aufgebraucht war."
     ]
   }
 }

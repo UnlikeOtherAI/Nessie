@@ -148,10 +148,10 @@ test('one answer\'s changes land on the canvas in order, and what it refused is 
       assert.deepEqual(posted[2]?.body['notApplied'], [])
 
       // A refusal of the route is shown as its code, and the chat can be used again.
-      answers.push(new Response(JSON.stringify({ error: { code: 'BUDGET_EXCEEDED' } }), { status: 402 }))
+      answers.push(new Response(JSON.stringify({ error: { code: 'CREDITS_EXHAUSTED' } }), { status: 402 }))
       await act(async () => { chat.onSend('one more') })
       await settle(act)
-      assert.deepEqual([chat.error, chat.streaming], [{ code: 'BUDGET_EXCEEDED' }, false])
+      assert.deepEqual([chat.error, chat.streaming], [{ code: 'CREDITS_EXHAUSTED' }, false])
     } finally {
       retireTeamContent()
       await act(async () => root.unmount())

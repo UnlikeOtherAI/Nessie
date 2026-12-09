@@ -57,7 +57,7 @@ export const trimWorkingContext = (manifest: ContextManifest, allowance: number)
 
 /** Summaries replace only the editable span they describe, never crossing an immutable request. */
 export const compactWorkingContext = async (manifest: ContextManifest, allowance: number,
-  generateNote: (prompt: string) => Promise<string | null>): Promise<ContextBlock[]> => {
+  generateNote: (prompt: string) => Promise<string | null>, noteInputTokens?: number): Promise<ContextBlock[]> => {
   const blocks: ContextBlock[] = []
   // Utility inference receives the admitted protected context too. Its derived
   // notes keep that invocation lineage even when replacing just one editable span.
@@ -68,7 +68,7 @@ export const compactWorkingContext = async (manifest: ContextManifest, allowance
     if (estimateMessagesTokens(messages) <= span.allowance) blocks.push(...span.blocks)
     else {
       const compacted = span.allowance > 0 ? await runContextCompaction({ messages,
-        targetTokens: span.allowance, generateNote }) : null
+        targetTokens: span.allowance, generateNote, ...(noteInputTokens ? { noteInputTokens } : {}) }) : null
       const next = trimConversationToFit(compacted ?? messages, span.allowance)
       const byFirstMessage = new Map(span.blocks.map(block => [block.messages[0], block]))
       for (const [index, group] of groupMessages(next).entries()) {

@@ -31,6 +31,13 @@
       "När poängen tar slut pausas arbete som kräver poäng. Använd <strong>Be om poäng</strong> där det erbjuds för att meddela en faktureringsansvarig, eller kontakta teamadministratören. När poäng finns tillgängliga försöker du själv igen."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditbudgetar",
+    "text": [
+      "Kreditbudgetar stoppar aldrig betalt arbete; det gör bara att krediterna tar slut. Ett kreditmål för en körning, eller som en agents standard, är vägledande: agenten försöker hålla sig inom det och gör ändå klart arbetet.",
+      "Ägare, administratörer och faktureringsansvariga ser varje budget och vad den har förbrukat under <strong>Admin</strong> → <strong>Driftanvändning</strong>. Om en äldre budget säger att den stoppar betalt arbete vid sin gräns väljer du en annan regel på dess rad eller trycker på <strong>Ta bort</strong>."
+    ]
+  },
   "topUp": {
     "title": "Köp poäng eller ställ in automatisk påfyllning",
     "steps": [

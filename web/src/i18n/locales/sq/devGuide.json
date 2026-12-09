@@ -142,6 +142,19 @@
     "who": "Vetëm ju i shihni projektet e T3 Code-it tuaj dhe mund të ndryshoni ku ekzekutohet. Të tjerët në ekip shohin nëse është lidhur dhe cilët agjentë mund ta përdorin.",
     "agentPicks": "Kaq i duhet një agjenti. Ai sheh në cilët kompjuterë ekzekutohet T3 Code juaj dhe projektet në të, dhe e zgjedh vetë projektin për çdo biletë; nuk i jepni projekt apo adresë."
   },
+  "apps": {
+    "title": "Dev në aplikacionet për iPhone dhe iPad",
+    "intro": "Në aplikacionet për iPhone dhe iPad, hapni skedën <strong>Më shumë</strong> dhe zgjidhni <strong>Dev</strong>. Hapet te menuja e vet (<strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj biletat që kanë nevojë për ju dhe biletat në proces), dhe mund ta tërhiqni poshtë në çdo ekran për ta lexuar sërish.",
+    "items": [
+      "<strong>Puna</strong>: kaloni mes <strong>Në proces</strong> dhe <strong>Të përfunduara</strong> dhe hapni një biletë.",
+      "Një biletë: lexoni fazën e saj, seancat e saj të kodimit dhe <strong>Çfarë ndodhi</strong>, dhe zgjidhni platformën ose makinën te <strong>Ku ekzekutohet</strong>. Kur një seancë po ju pret, shtypni <strong>Përgjigju në T3 Code</strong>.",
+      "Regjistri i një seance: lexoni çfarë ka bërë një seancë T3 Code. Për t’i përgjigjur, shtypni <strong>Hap në T3 Code</strong>.",
+      "<strong>Makinat</strong>: lexoni <strong>Kapaciteti</strong> për makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, dhe shihni lidhjet e T3 Code.",
+      "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët."
+    ],
+    "pages": "Skedat <strong>Monitorimi</strong> dhe <strong>Seancat</strong> të një makine, <strong>Ngarkesa drejtpërdrejt</strong> te <strong>Makinat</strong>, <strong>CI që dështon</strong> dhe një seancë që Nessie Computer e ekzekuton vetë hapen brenda aplikacionit si të njëjtat faqe që shfaq shfletuesi. Mbrapa ju kthen aty ku ishit. Një telefon i mbajtur anash e shfaq gjithë Dev si faqe. Biletat, makinat dhe ata që mund t’i ndryshojnë janë të njëjtë si në shfletues.",
+    "android": "Në Android, aplikacioni e shfaq Dev si të njëjtat faqe me shfletuesin."
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "headers": {

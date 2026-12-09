@@ -37,10 +37,6 @@ import type { DesignerUsageContext } from './designer-usage.js'
  * runs on its blueprint's tier instead (`modelTier`).
  */
 export const resolveDesignerModel = (modelClient: ModelClient): string => modelClient.chatModel
-// Five independent draft fields plus a final prose turn. Tool choices are
-// batched, so this is enough for a complete ordinary draft without an
-// unbounded model conversation.
-const MAX_TOOL_ROUNDS = 10
 const ajv = new Ajv2020.default()
 const validators = new Map(DESIGNER_TOOLS.map(({ function: tool }) =>
   [tool.name, ajv.compile<Record<string, unknown>>(tool.parameters)]))
@@ -225,9 +221,9 @@ export const streamDesignerChat = async (
   try {
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
-    const { exhausted } = await runToolRounds({
+    const { stalled } = await runToolRounds({
       messages,
-      maxRounds: MAX_TOOL_ROUNDS,
+      gone: () => reply.raw.destroyed,
       turn: () => {
         // The catalog's loaded operations change between rounds; each turn declares what is loaded now.
         const snapshot = catalog.snapshot()
@@ -265,7 +261,7 @@ export const streamDesignerChat = async (
       afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
     })
     flushText()
-    if (exhausted && changed) writeSseEvent(reply, 'status', {
+    if (stalled && changed) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
     if (!hasVisibleText && !changed) reportDesignerEmptyAnswer(reply, 'agent')

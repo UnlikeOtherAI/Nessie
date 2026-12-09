@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
-const proofDir = process.env.NESSIE_CREDIT_BUDGET_PROOF_DIR
-  ?? '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/credit-budgets'
+const proofDir = process.env.NESSIE_BILLING_BUDGET_PROOF_DIR
+  ?? join(tmpdir(), 'nessie-credit-budgets')
+// An older budget UnlikeOtherAI still holds: it stops paid work at its cap.
 const budget = {
   policy_id: 'credit-budget-team', version: 2,
   scope_type: 'team', scope_id: ids.team, period: 'monthly', mode: 'enforce',
@@ -49,22 +51,15 @@ try {
       }, theme)
       const shell = createSidebarMenuFixtures()
       const writes = []
+      const asked = []
       await context.route('**/api/**', async (route) => {
         const path = new URL(route.request().url()).pathname
+        asked.push(path)
         if (path === '/api/billing/capability') return route.fulfill({ json: { data: capability } })
         if (path === '/api/billing/credit-budgets') {
           if (route.request().method() === 'PUT') writes.push(route.request().postDataJSON())
           return route.fulfill({ json: { data: list } })
         }
-        if (path === '/api/billing/credit-budgets/held-runs') return route.fulfill({ json: {
-          data: { runs: [{ run_id: ids.exec, enqueued_at: '2026-10-05T09:00:00.000Z',
-            limit_credits: '12', status: 'needs_reauthorization',
-            conversation: { channel_id: ids.general, thread_id: ids.designReview,
-              title: 'Draft the customer reply' } }, {
-            run_id: ids.leadership, enqueued_at: '2026-10-05T08:00:00.000Z',
-            limit_credits: '8', status: 'needs_reauthorization', conversation: null,
-          }] },
-        } })
         if (path === '/api/storage/quotas') return route.fulfill({ json: { data: { quotas: [
           { scopeType: 'team', scopeId: ids.team, name: 'Selected team',
             limitBytes: '10737418240', usedBytes: '2147483648' },
@@ -76,63 +71,38 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/admin/usage`)
       await page.getByRole('heading', { name: 'Credit budgets' }).waitFor()
-      // A budget's rule and cap are edited in its row and save as they change.
-      const cap = page.getByRole('textbox', { name: 'Credit limit for Selected team · Monthly' })
-      assert.equal(await cap.inputValue(), '1000.25')
+      await page.getByText('Credit budgets never stop paid work.').waitFor()
       await page.getByText('624.625 remaining').waitFor()
-      assert.equal(await page.getByRole('button', { name: /^Save/u }).count(), 0)
+      // The older stopping budget is named as such and offers only rules that never stop work.
+      await page.getByText('This older budget stops paid work at its cap.').waitFor()
+      const rule = page.getByRole('combobox', { name: 'Rule for Selected team · Monthly' })
+      assert.equal(await rule.inputValue(), 'enforce')
+      const offered = await rule.locator('option:not([disabled])').allTextContents()
+      assert.deepEqual(offered, ['Inherit', 'No cap at this scope'])
+      assert.equal(await page.getByText('Stop paid work at the cap').count(), 0)
+      // No cap is created here and no run waits for one.
+      assert.equal(await page.getByRole('button', { name: 'Add budget' }).count(), 0)
+      assert.equal(await page.getByText('Held runs').count(), 0)
+      assert.equal(asked.some((path) => path.includes('held-runs')), false)
       await page.getByRole('heading', { name: 'Storage quotas' }).waitFor()
-      await page.getByText('Draft the customer reply').waitFor()
-      assert.match(await page.getByRole('link', { name: 'Open conversation' }).getAttribute('href'),
-        /\/channels\/[^/]+\/threads\/[^/]+/u)
-      assert.equal(await page.getByRole('button', { name: 'Try again' }).count(), 1)
-      assert.equal(await page.getByRole('option', { name: /Warn only|fallback model/iu }).count(), 0)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       const visible = await page.locator('body').innerText()
       assert.doesNotMatch(visible, /tokens|provider.cost|markup|estimated dollars/iu)
       assert.deepEqual(errors, [])
-      const newLimit = page.getByLabel('Credit limit').last()
-      if (!process.argv.includes('--before')) {
-        await page.getByRole('button', { name: 'Add budget' }).click()
-        assert.equal(await newLimit.getAttribute('aria-invalid'), 'true')
-        const errorId = await newLimit.getAttribute('aria-describedby')
-        assert.ok(errorId)
-        const inlineError = page.locator(`#${errorId}`)
-        assert.equal(await inlineError.getAttribute('role'), 'alert')
-        assert.match(await inlineError.getAttribute('class') ?? '', /text-xs/u)
-        assert.match(await inlineError.getAttribute('class') ?? '', /text-\[color:var\(--danger-text\)\]/u)
-      }
       assert.equal(writes.length, 0)
-      await newLimit.scrollIntoViewIfNeeded()
-      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-light-credit-limit-invalid.png`) })
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${palette}.png`) })
       await writeFile(resolve(proofDir, `${viewport.name}-${palette}-content.txt`), visible)
-      await page.getByText('Draft the customer reply').scrollIntoViewIfNeeded()
-      await page.screenshot({ path: resolve(proofDir,
-        `${viewport.name}-${palette}-held.png`) })
-      await page.getByRole('heading', { name: 'Storage quotas' }).scrollIntoViewIfNeeded()
-      await page.screenshot({ path: resolve(proofDir,
-        `${viewport.name}-${palette}-storage.png`) })
       if (viewport.name === 'desktop' && palette === 'light') {
-        // Leaving the cap writes the whole budget over the version it was read at.
-        await cap.fill('1200')
-        await cap.press('Tab')
+        // Choosing a rule replaces the older budget over the version it was read at.
+        await rule.selectOption('unlimited')
         await expectWrites(writes, 1)
         assert.equal(writes[0].scope_type, 'team')
-        assert.equal(writes[0].limit_credits, '1200')
+        assert.equal(writes[0].mode, 'unlimited')
+        assert.equal(writes[0].limit_credits, null)
         assert.equal(writes[0].expected_version, 2)
-        await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-edited.png`) })
-        // A new budget does not exist until Add budget.
-        await page.getByLabel('Scope', { exact: true }).selectOption('project')
-        await page.getByLabel('Project', { exact: true }).selectOption(ids.delivery)
-        await newLimit.fill('700.5')
-        await page.getByRole('button', { name: 'Add budget' }).click()
-        await expectWrites(writes, 2)
-        assert.equal(writes[1].scope_type, 'project')
-        assert.equal(writes[1].scope_id, ids.delivery)
-        assert.equal(writes[1].limit_credits, '700.5')
-        assert.equal(Object.hasOwn(writes[1], 'block_humans_when_over'), false)
+        assert.equal(Object.hasOwn(writes[0], 'block_humans_when_over'), false)
+        await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-replaced.png`) })
       }
       await context.close()
     }

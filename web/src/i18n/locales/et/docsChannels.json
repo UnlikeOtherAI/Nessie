@@ -49,7 +49,7 @@
       "Avage <strong>Keeled ja tõlked</strong>. Valige <strong>Nessies</strong>, et sisestada tõlked iga keele jaoks, sealhulgas vormi sildid ja teated, või <strong>Minu veebilehel</strong>, et siduda olemasolevad tõlkevõtmed. Ühendamise näide selgitab arendajale veebilehe tõlkija ühendamist. Automaatne keel järgib esmalt lehte ja seejärel brauserit; puuduvate tõlgete asemel kasutatakse varukeelt või sisseehitatud teksti.",
       "Jaotises <strong>Enne kui nad kirjutavad</strong> otsusta, kas küsida nime ja e-posti aadressit ning kas külastajad peavad nõustuma sinu tingimustega.",
       "Jaotises <strong>Kes vastavad</strong> lisa inimesed, kes vastavad, vali agent, kes külastajatele vastab, ja jaotises <strong>Vasta nendest kaustadest</strong> dokumentide kaustad, millest ta tohib vastata. Seal seatakse ka agendi juhised selle vestluse jaoks. Kausta puudumisel läheb iga vestlus sinu meeskonnale.",
-      "Jaotises <strong>Hoia see turvaline</strong> lisa oma veebileht jaotisse <strong>Lubatud veebilehed</strong> ja määra, mitu automaatset vastust päevas see tohib saata.",
+      "Jaotises <strong>Hoia see turvaline</strong> lisa oma veebileht jaotisse <strong>Lubatud veebilehed</strong> ja määra, mitme automaatse vastuse juures päevas vestluse haldajaid teavitatakse. Agent vastab edasi.",
       "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Loetletakse ainult numbrid, mida tohid kasutada. Kui neid pole, ütleb dialoog, et organisatsiooni omanik või administraator lisab telefoninumbreid jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong>.",
       "Isiklik number avab loendi selle vestlustest, märgitud sõnadega <strong>Ainult sina</strong>.",
-      "Meeskonna numbri SMS-id makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb dialoog seda."
+      "Meeskonna numbri SMS-id makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb dialoog seda.",
+      "Meeskonna numbri kõnede eest makstakse meeskonna ettemakstud krediidist ja need kestavad seni, kuni krediiti jätkub, kõige rohkem neli tundi. Kui krediit saab otsa, kuuleb helistaja umbes minut enne lõppu kolme lühikest piiksu ja seejärel jätab agent hüvasti. Numbri loendis <strong>Kõned</strong> on kirjas <strong>Lõpetatud: krediit sai otsa</strong>."
     ]
   },
   "whatsapp": {

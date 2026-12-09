@@ -10,6 +10,8 @@ export type DesignerUsageContext = {
   actorContext: AuthorizedActionContext
   /** Resolved once per request so usage records name the model actually called. */
   designerModel: string
+  /** That model's real completion capacity (`resolveDesignerOutputTokens`), absent when unpublished. */
+  maxOutputTokens?: number
   ledgerIdentity: LedgerIdentityService | null
   modelProvider: string
   prisma: PrismaClient

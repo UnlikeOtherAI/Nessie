@@ -1,3 +1,4 @@
+import { REPEAT_READ_FRESH_PROPERTY, repeatReadSentence } from './builtin-repeat-reads.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const WEB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
@@ -10,11 +11,13 @@ export const WEB_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
     'outside information. Returns top results with titles, URLs, and snippets, ' +
     'plus a direct answer when one is available. Set `present` to show the ' +
     'person the results themselves as a search card in this conversation; ' +
-    'leave it off when you only need the facts to answer in your own words.',
+    'leave it off when you only need the facts to answer in your own words.'
+    + repeatReadSentence('Asking the same search'),
   parameters: {
     type: 'object',
     properties: {
       query: { type: 'string', description: 'The search query' },
+      ...REPEAT_READ_FRESH_PROPERTY,
       page: {
         type: 'integer',
         description:
@@ -77,10 +80,11 @@ export const WEB_FETCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'web',
   summary: 'Extract readable text from a public web page URL.',
   label: 'Web Fetch',
-  description: 'Fetch and read a public URL. Returns the text content.',
+  description: 'Fetch and read a public URL. Returns the text content.'
+    + repeatReadSentence('Fetching the same URL'),
   parameters: {
     type: 'object',
-    properties: { url: { type: 'string', description: 'The URL to fetch' } },
+    properties: { url: { type: 'string', description: 'The URL to fetch' }, ...REPEAT_READ_FRESH_PROPERTY },
     required: ['url'],
   },
   safe: true,

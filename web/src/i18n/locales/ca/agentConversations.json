@@ -134,6 +134,8 @@
       "Mostra <strong>S'està aturant…</strong> mentre l'agent acaba el pas en què és. S'atura en un punt segur, i no a mig acció.",
       "El que ja ha fet es conserva a la conversa. Quan l'avís d'una execució aturada o pausada ofereix <strong>Continua</strong>, l'agent reprèn on s'havia aturat."
     ],
+    "busy": "Si el servei d'IA està massa ocupat per respondre, l'agent espera i després continua des d'on era: primer al cap d'un minut i després amb esperes més llargues, de fins a quinze minuts. Mentrestant continua mostrant que treballa. Premeu el botó d'aturar per acabar-lo de seguida. Si l'espera dura dues hores, l'agent us ho diu una vegada a la conversa i continua esperant.",
+    "stalled": "Un agent també es posa en pausa pel seu compte quan una tasca llarga deixa d'avançar: tres vegades seguides el seu context de treball s'ha omplert i s'ha condensat sense que desés res de nou. L'avís ho indica, i <strong>Continua</strong> o una resposta reprenen la tasca.",
     "document": "Quan un agent escriu un document en directe, el document té el seu propi botó <strong>Atura</strong>: <strong>Atura — no es desa res</strong>. <strong>Amaga</strong> el deixa continuar escrivint en segon pla."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "L’àudio en brut del micròfon i de l’altaveu s’envia directament a Fish Audio, OpenAI o Google i Nessie no el desa ni el retransmet mai com a àudio.",
       "Els fragments de transcripció arriben a la conversa en lots numerats i segueixen els permisos de descàrrega i la retenció de la conversa.",
-      "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials."
+      "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials.",
+      "Una trucada dura mentre hi hagi crèdits per pagar-la. Si s’acaben durant la trucada, sentireu tres xiulets curts aproximadament un minut abans del final, l’agent s’acomiadarà i el registre de la trucada indicarà que s’han acabat els crèdits."
     ]
   }
 }

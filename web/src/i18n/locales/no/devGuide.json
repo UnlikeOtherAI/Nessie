@@ -142,6 +142,19 @@
     "who": "Bare du ser prosjektene i din T3 Code og kan endre hvor den kjører. Andre i teamet ser om den er tilkoblet og hvilke agenter som får bruke den.",
     "agentPicks": "Mer trenger ikke en agent. Den ser hvilke datamaskiner T3 Code kjører på og prosjektene i den, og velger selv prosjekt for hver sak; du skriver ikke inn prosjekt eller adresse for den."
   },
+  "apps": {
+    "title": "Dev i iPhone- og iPad-appene",
+    "intro": "I iPhone- og iPad-appene åpner du fanen <strong>Mer</strong> og velger <strong>Dev</strong>. Den åpner på menyen sin (<strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, så saker som venter på deg og saker som pågår), og du kan trekke ned på en hvilken som helst skjerm for å lese den på nytt.",
+    "items": [
+      "<strong>Arbeid</strong>: bytt mellom <strong>Pågår</strong> og <strong>Ferdig</strong>, og åpne en sak.",
+      "En sak: les stadiet, kodeøktene og <strong>Hva som har skjedd</strong>, og velg plattform eller maskin under <strong>Hvor den kjører</strong>. Når en økt venter på deg, trykker du på <strong>Svar i T3 Code</strong>.",
+      "Loggen til en økt: les hva en T3 Code-økt har gjort. For å svare på den trykker du på <strong>Åpne i T3 Code</strong>.",
+      "<strong>Maskiner</strong>: les <strong>Kapasitet</strong> for teamets maskiner, datamaskinene dine og datamaskiner som er delt med deg, og se T3 Code-tilkoblingene.",
+      "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
+    ],
+    "pages": "Fanene <strong>Overvåking</strong> og <strong>Økter</strong> på en maskin, <strong>Belastning direkte</strong> under <strong>Maskiner</strong>, <strong>Feilende CI</strong> og en økt som Nessie Computer kjører selv, åpnes i appen som de samme sidene nettleseren viser. Tilbake tar deg tilbake dit du var. En telefon som holdes på tvers, viser hele Dev som sider. Sakene, maskinene og hvem som kan endre dem er de samme som i nettleseren.",
+    "android": "På Android viser appen Dev som de samme sidene som nettleseren."
+  },
   "words": {
     "title": "Hva ordene betyr",
     "headers": {

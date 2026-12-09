@@ -134,6 +134,8 @@
       "Ajan bulunduğu adımı bitirirken <strong>Durduruluyor…</strong> görünür. Bir eylemin ortasında değil, güvenli bir noktada durur.",
       "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
     ],
+    "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Hemen sonlandırmak için durdurma düğmesine basın. Bekleme iki saat sürerse ajan bunu sohbette bir kez size bildirir ve beklemeye devam eder.",
+    "stalled": "Uzun bir görev ilerlemeyi bıraktığında ajan kendiliğinden de duraklar: çalışma bağlamı üst üste üç kez doldu ve sıkıştırıldı, ama ajan yeni hiçbir şey kaydetmedi. Bildirim bunu söyler; <strong>Devam et</strong> ya da bir yanıt görevi yeniden başlatır.",
     "document": "Bir ajan bir belgeyi canlı olarak yazarken, belgenin kendi <strong>Durdur</strong> düğmesi vardır: <strong>Durdur — hiçbir şey kaydedilmez</strong>. <strong>Gizle</strong> ise yazmaya arka planda devam etmesini sağlar."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Ham mikrofon ve hoparlör sesi doğrudan Fish Audio, OpenAI veya Google’a gönderilir; Nessie tarafından asla ses olarak saklanmaz veya aktarılmaz.",
       "Döküm parçaları numaralı paketler hâlinde iletilir ve konuşmanın indirme ile saklama kurallarına uyar.",
-      "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler."
+      "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler.",
+      "Bir arama, ödemesini karşılayacak kredi olduğu sürece devam eder. Arama sırasında kredi biterse, sonundan yaklaşık bir dakika önce üç kısa bip sesi duyarsınız, ajan vedalaşır ve arama kaydında kredinin bittiği belirtilir."
     ]
   }
 }

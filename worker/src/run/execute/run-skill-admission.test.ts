@@ -44,7 +44,7 @@ test('a delegate intersects its own grants and retains the parent’s admitted r
 })
 
 test('required skill refusals persist typed notices and never retry as a model failure', () => {
-  for (const notice of ['skill_unavailable', 'skill_context_limit', 'skill_parent_policy'] as const) {
+  for (const notice of ['skill_unavailable', 'skill_parent_policy'] as const) {
     const reason = classifyError(new RunSkillAdmissionError(notice))
     assert.equal(failureNoticeKeyForReason(reason), notice)
     assert.deepEqual(resolveRecovery(reason, 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
@@ -96,6 +96,34 @@ test('an always-loaded root names its linked pages only to a run that holds both
   const single = buildModelPrompt([], context, 'hola', null, { hasPlatformSkills: true })
   assert.doesNotMatch(systemContent(single), sentence)
   assert.equal('pages' in documents(single)[0]!, false)
+})
+
+test('always-loaded roots that did not fit are named for a read before work, never failing the run', () => {
+  const context = makeContext('Aria')
+  const [fitted, deferred] = [randomUUID(), randomUUID()]
+  const deferredRelease = randomUUID()
+  context.alwaysSkillDocuments = [{ skillId: fitted, releaseId: randomUUID(), versionId: randomUUID(),
+    contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'FITTED_ROOT', references: [] }]
+  context.deferredAlwaysSkills = [{ skillId: deferred, releaseId: deferredRelease }]
+  const sentence = new RegExp('Skills marked `readFirst` are required for every task but did not fit '
+    + 'at the start\\. Before you work')
+  const held = buildModelPrompt([], context, 'Připrav nabídku, ať je to fakt dobrý', null, { hasPlatformSkills: true })
+  assert.match(systemContent(held), sentence)
+  const skillMessage = held.find(message => message.content?.startsWith('Supplemental skill documents'))!
+  const documents = JSON.parse(skillMessage.content!.split('\n').slice(1).join('\n')) as Array<Record<string, unknown>>
+  assert.deepEqual(documents.map(document => [document['skillId'], document['body'] ?? null, document['readFirst'] ?? null]),
+    [[fitted, 'FITTED_ROOT', null], [deferred, null, true]])
+  assert.equal(documents[1]!['releaseId'], deferredRelease)
+  assert.equal(finalizeProvenancedProviderInput(held).kind, 'ready')
+  // Every root deferred still yields the list on its own.
+  context.alwaysSkillDocuments = []
+  const onlyDeferred = buildModelPrompt([], context, 'go', null, { hasPlatformSkills: true })
+  assert.match(systemContent(onlyDeferred), sentence)
+  assert.match(JSON.stringify(onlyDeferred), new RegExp(deferred))
+  // A run without the skill reader is never pointed at a tool it lacks.
+  const withheld = buildModelPrompt([], context, 'go', null, { hasPlatformSkills: false })
+  assert.doesNotMatch(systemContent(withheld), sentence)
+  assert.doesNotMatch(JSON.stringify(withheld), new RegExp(deferred))
 })
 
 test('actual prompt exposes policy-scoped pinned metadata separately from always-loaded bodies', async () => {

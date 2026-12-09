@@ -49,7 +49,7 @@
       "Åbn <strong>Sprog og oversættelser</strong>. Vælg <strong>I Nessie</strong> for at indtaste oversættelser for hvert sprog, herunder formularens etiketter og beskeder, eller <strong>På mit websted</strong> for at tilknytte eksisterende oversættelsesnøgler. Forbindelseseksemplet forklarer udvikleren, hvordan webstedets oversætter tilsluttes. Automatisk sprog følger først siden, derefter browseren; manglende oversættelser bruger reservesproget eller den indbyggede tekst.",
       "Under <strong>Før de skriver</strong> beslutter du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
       "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, vælger den agent, der svarer besøgende, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, den må svare ud fra. Agentens instruktioner til dette chat sættes også dér. Uden en mappe går hver chat til dit team.",
-      "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, hvor mange automatiske svar den må sende om dagen.",
+      "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, ved hvor mange automatiske svar om dagen chattens administratorer får besked. Agenten bliver ved med at svare.",
       "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Kun numre, du må bruge, vises. Når der ingen er, siger dialogen, at en ejer eller administrator af organisationen tilføjer telefonnumre under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
       "Et personligt nummer åbner en liste over dets samtaler, markeret med <strong>Kun dig</strong>.",
-      "SMS'er på et teamnummer betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger dialogen det."
+      "SMS'er på et teamnummer betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger dialogen det.",
+      "Opkald på et teamnummer betales af teamets forudbetalte kreditter og varer, så længe kreditterne rækker, højst fire timer. Hvis kreditterne slipper op, hører den, der ringer, tre korte bip cirka et minut før slutningen, og derefter siger agenten farvel. Nummerets liste <strong>Opkald</strong> viser <strong>Afsluttet: kreditterne slap op</strong>."
     ]
   },
   "whatsapp": {

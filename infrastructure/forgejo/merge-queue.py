@@ -65,8 +65,10 @@ def plan(ready, limit=None):
 def judge(candidate, main, ready, run, now):
     """What to do with the candidate being verified: wait, merge, failed, retry or stale."""
     members = {pr["number"]: pr["head"] for pr in candidate["prs"]}
-    if members and main == candidate["sha"]:
-        return "merge"  # main already moved to it; the bookkeeping was interrupted
+    if members and main == candidate["sha"]:  # moved there by this queue before its bookkeeping, or by an owner
+        if run is None or run["status"] not in (1, 2, 3, 4) or (candidate["branch"] == FULL and run["unfinished"]):
+            return "wait" if run or now - candidate["created"] <= 300 else "retry"
+        return {1: "merge", 2: "broken"}.get(run["status"], "retry")  # its run decides either way
     heads = {pr["number"]: pr["head"]["sha"] for pr in ready}
     urgent = {pr["number"] for pr in ready if PRIORITY in labels(pr)}
     # A run that verifies main itself always finishes: neither a later push to
@@ -248,12 +250,12 @@ class Repository:
         return result.returncode == 0
 
 
-def candidate_run(db, candidate):
+def queue_run(db, sha, branch="queue/%"):
     row = db.execute("""
         SELECT a.id, a."index", a.status FROM action_run a JOIN repository r ON r.id = a.repo_id
         WHERE lower(r.owner_name) = 'unlikeotherai' AND r.lower_name = 'nessie' AND a.workflow_id = 'ci.yml'
-          AND a.trigger_event = 'push' AND a.ref = ? AND a.commit_sha = ? ORDER BY a.id DESC LIMIT 1
-    """, ("refs/heads/" + candidate["branch"], candidate["sha"])).fetchone()
+          AND a.trigger_event = 'push' AND a.ref LIKE ? AND a.commit_sha = ? ORDER BY a.id DESC LIMIT 1
+    """, ("refs/heads/" + branch, sha)).fetchone()
     if not row:
         return None
     jobs = db.execute("SELECT name, status FROM action_run_job WHERE run_id = ? ORDER BY id", (row[0],)).fetchall()
@@ -329,6 +331,9 @@ class Queue:
                 if pr["ref"] not in in_use:
                     self.repository.delete_merged_branch(pr["ref"], pr["head"])
             print(f"main is {candidate['sha']}: merged {[pr['number'] for pr in members] or 'nothing new'}")
+        elif outcome == "broken":
+            self.state["unverifiable"] = candidate["sha"]
+            print(f"main was pushed to {candidate['sha']} before its run ended, and the run failed: {run['url']}")
         elif outcome == "checked":
             for pr in members:
                 self.state["checked"][str(pr["number"])] = pr["head"]
@@ -396,8 +401,11 @@ class Queue:
 
     def start(self, main, ready, now):
         batch = plan(ready, self.state.get("limit"))
-        verified = self.state.get("verified") == main
-        failed = self.state.get("unverifiable") == main
+        own = queue_run(self.db, main)  # a run of main's own commit, also one an owner's push adopted
+        if own and (own["status"] in (5, 6, 7) or own["unfinished"]):
+            return  # it is still going, and nothing replaces it
+        verified = self.state.get("verified") == main and (own is None or own["status"] == 1)
+        failed = self.state.get("unverifiable") == main or (own is not None and own["status"] == 2)
         # A main no run has checked yet goes first and alone: it is what
         # production deploys. Pull requests follow once it passed. On a main
         # that failed they are checked in full on top of it, but admit() keeps
@@ -435,11 +443,11 @@ class Queue:
         pulls = self.forgejo.open_pulls()
         ready = self.ready(pulls)
         candidate = self.state.get("candidate")
-        run = candidate_run(self.db, candidate) if candidate else None
+        run = queue_run(self.db, candidate["sha"], candidate["branch"]) if candidate else None
         if candidate:
             outcome = judge(candidate, main, ready, run, now)
             if outcome == "retry" and self.state.get("retries", 0) >= 2:
-                outcome = "failed"
+                outcome = "broken" if main == candidate["sha"] else "failed"
             if outcome == "merge":
                 outcome = self.admit(candidate, main, ready, run)
             if outcome != "wait":

@@ -13,7 +13,7 @@ const original = {
 }
 
 test('amending time to disk space changes the saved prompt and preserves timing, destination and authorizer', async () => {
-  const prisma = makeFakePrisma({ findFirstTrigger: original, activeCount: 25 })
+  const prisma = makeFakePrisma({ findFirstTrigger: original })
   const instructions = 'Místo času pošli volné místo na všech počítačích, pls.'
   const result = await runScheduleTaskTool(makeContext(prisma), { id: original.id, instructions })
   const update = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown>; where: unknown }
@@ -24,7 +24,6 @@ test('amending time to disk space changes the saved prompt and preserves timing,
   assert.match(result.outputPreview, /Updated scheduled task trigger-1/)
   assert.ok(result.outputPreview.includes(instructions))
   assert.equal(prisma.calls['agentTrigger.create'], undefined)
-  assert.equal(prisma.calls['agentTrigger.count'], undefined, 'an amendment does not consume another schedule slot')
 })
 
 test('a changed cadence removes obsolete schedule keys but keeps launch provenance', async (t) => {

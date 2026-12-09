@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { BudgetAlertSnapshot, BudgetEvaluation } from '@nessie/runtime'
-import { maybeEmitBudgetAlerts } from './budget-alert.js'
+import type { BudgetAlertSnapshot } from '@nessie/runtime'
+import { maybeEmitBudgetAlerts, observeRunBudget } from './budget-alert.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 const PERIOD_START = new Date('2026-07-01T00:00:00.000Z')
@@ -11,7 +11,7 @@ const snapshot = (over: Partial<BudgetAlertSnapshot> = {}): BudgetAlertSnapshot 
   organizationId: 'org-1',
   scopeType: 'organization',
   scopeId: 'org-1',
-  mode: 'enforce',
+  mode: 'warn',
   period: 'monthly',
   periodStart: PERIOD_START,
   spentUsd: 85,
@@ -69,12 +69,13 @@ const makeDeps = (state: Recorded, opts: { throwOnEvent?: boolean } = {}) => {
       // The dispatch now goes through the shared Prisma `enqueueQueueJob`, the
       // same primitive every other worker enqueue uses, rather than the raw
       // pg-pool `PgQueueProvider.enqueue` with its different conflict
-      // semantics. Its tagged template interpolates topic first and the
-      // idempotency key last.
+      // semantics. Its tagged template interpolates the topic first; the
+      // idempotency key is read by what it is, not by its position.
       $executeRaw: async (query: { values: unknown[] }) => {
         state.enqueued.push({
           topic: String(query.values[0]),
-          idempotencyKey: query.values[5] as string | undefined,
+          idempotencyKey: query.values.find((value): value is string =>
+            typeof value === 'string' && value.startsWith('budget-alert:')),
         })
         return 1
       },
@@ -85,17 +86,12 @@ const makeDeps = (state: Recorded, opts: { throwOnEvent?: boolean } = {}) => {
 
 const context = { run: { id: 'run-1' }, task: { id: 'task-1' } } as unknown as RunContext
 
-const evaluation = (
-  alert: BudgetAlertSnapshot | null,
-  decision: BudgetEvaluation['decision'] = { action: 'allow' },
-): BudgetEvaluation => ({ alert, decision })
-
 test('threshold crossing fires exactly once per period (durable dedupe)', async () => {
   const state: Recorded = { alerts: [], events: [], enqueued: [] }
   const deps = makeDeps(state)
 
-  await maybeEmitBudgetAlerts(deps, context, evaluation(snapshot()))
-  await maybeEmitBudgetAlerts(deps, context, evaluation(snapshot()))
+  await maybeEmitBudgetAlerts(deps, context, snapshot())
+  await maybeEmitBudgetAlerts(deps, context, snapshot())
 
   assert.equal(state.events.length, 1)
   assert.equal(state.events[0], 'budget.threshold_alert')
@@ -108,30 +104,33 @@ test('no alert below the warn threshold', async () => {
   const state: Recorded = { alerts: [], events: [], enqueued: [] }
   const deps = makeDeps(state)
 
-  await maybeEmitBudgetAlerts(deps, context, evaluation(snapshot({ level: 'ok', percentUsed: 40, spentUsd: 40 })))
+  await maybeEmitBudgetAlerts(deps, context, snapshot({ level: 'ok', percentUsed: 40, spentUsd: 40 }))
 
   assert.equal(state.events.length, 0)
   assert.equal(state.enqueued.length, 0)
 })
 
-test('a blocked run emits a distinct blocked alert alongside the threshold one', async () => {
+test('a run far past a historical enforce target only alerts, and carries on', async () => {
   const state: Recorded = { alerts: [], events: [], enqueued: [] }
   const deps = makeDeps(state)
+  const decimal = (value: number) => ({ toNumber: () => value })
+  Object.assign(deps.prisma, {
+    budget: { findMany: async () => [{ organizationId: 'org-1', scopeType: 'organization', scopeId: 'org-1',
+      costLimitUsd: decimal(1), tokenLimit: null, storageLimitBytes: null, mode: 'enforce', period: 'monthly',
+      warnThresholdPercent: 80 }] },
+    tokenLedgerEvent: { aggregate: async () => ({ _sum: { estimatedCostAmount: decimal(500), totalTokens: 9 } }) },
+  })
 
-  await maybeEmitBudgetAlerts(
-    deps,
-    context,
-    evaluation(snapshot({ level: 'over', percentUsed: 120, spentUsd: 120 }), {
-      action: 'block',
-      reason: 'Monthly cost budget exceeded ($120.00 of $100.00)',
-    }),
-  )
+  await observeRunBudget(deps, context, { actorContext: { tenant: { organizationId: 'org-1' } } } as never)
 
-  const kinds = state.enqueued
-    .map((e) => e.idempotencyKey?.split(':').pop())
-    .sort()
-  assert.deepEqual(kinds, ['blocked', 'threshold'])
-  assert.equal(state.events.length, 2)
+  assert.deepEqual(state.alerts.map((alert) => alert.kind), ['threshold'])
+  assert.equal(state.enqueued.length, 1)
+})
+
+test('a failed usage read never stops the run', async () => {
+  const deps = { prisma: { budget: { findMany: async () => { throw new Error('db down') } } } }
+  await assert.doesNotReject(observeRunBudget(deps as unknown as ExecutionDependencies, context,
+    { actorContext: { tenant: { organizationId: 'org-1' } } } as never))
 })
 
 test('emission is best-effort: a write failure never throws', async () => {
@@ -139,7 +138,7 @@ test('emission is best-effort: a write failure never throws', async () => {
   const deps = makeDeps(state, { throwOnEvent: true })
 
   await assert.doesNotReject(
-    maybeEmitBudgetAlerts(deps, context, evaluation(snapshot())),
+    maybeEmitBudgetAlerts(deps, context, snapshot()),
   )
 })
 
@@ -147,7 +146,7 @@ test('no snapshot means nothing is emitted', async () => {
   const state: Recorded = { alerts: [], events: [], enqueued: [] }
   const deps = makeDeps(state)
 
-  await maybeEmitBudgetAlerts(deps, context, evaluation(null))
+  await maybeEmitBudgetAlerts(deps, context, null)
 
   assert.equal(state.events.length, 0)
   assert.equal(state.enqueued.length, 0)

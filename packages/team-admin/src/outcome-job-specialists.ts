@@ -1,7 +1,7 @@
 import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer, type SpecialistAuthorityDeps } from './saved-specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutcomeJobError, requireOutcomeJob, type OutcomeJobDb } from './outcome-job-authority.js'
 import { resolveLiveProfileRoute } from './outcome-job-profiles.js'
 import { resolveSpecialistViewer } from './agent-specialist-access.js'
@@ -41,19 +41,6 @@ export const assertOutcomeJobLeadInvocation = async (
   input: { actorContext: AuthorizedActionContext; outcomeJobId: string;
     coordinatorAgentId: string; managerAgentId: string },
 ) => assertJobSystemInvocation(prisma, { ...input, targetAgentId: input.managerAgentId }, 'delivery-manager')
-
-export const getOutcomeJobExecutionBudget = async (prisma: OutcomeJobDb, outcomeJobId: string) => {
-  const job = await prisma.outcomeJob.findUnique({ where: { id: outcomeJobId } })
-  if (!job || !job.approvedSetupRevisionId || job.status === 'completed' || job.status === 'stopped') {
-    throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job has no active approved setup.', 409)
-  }
-  const revision = await prisma.outcomeJobSetupRevision.findUnique({ where: { id: job.approvedSetupRevisionId } })
-  if (!revision || !revision.approvedAt) {
-    throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job setup is not approved.', 409)
-  }
-  const budget = OutcomeJobSetupProposalSchema.parse(revision.proposal).budget
-  return { status: job.status, approvedSetupRevisionId: revision.id, ...budget }
-}
 
 export const assertOutcomeJobSpecialistInvocation = async (
   prisma: OutcomeJobDb,

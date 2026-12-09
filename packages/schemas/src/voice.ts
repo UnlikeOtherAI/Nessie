@@ -384,10 +384,13 @@ export type VoiceTranscriptLine = z.infer<typeof VoiceTranscriptLineSchema>
  * why the record renders as a client transcript and the server cross-checks it
  * against the usage turns it actually relayed for this session.
  */
+/** Set when the app ended the call because its organisation ran out of credits. */
+export const VoiceCallEndingSchema = z.literal('credits_exhausted')
 export const SubmitVoiceTranscriptRequestSchema = z
   .object({
     lines: z.array(VoiceTranscriptLineSchema).max(2_000),
     durationMs: z.number().int().nonnegative(),
+    endedFor: VoiceCallEndingSchema.optional(),
   })
   .strict()
 export type SubmitVoiceTranscriptRequest = z.infer<typeof SubmitVoiceTranscriptRequestSchema>
@@ -410,6 +413,7 @@ export const VoiceCallMessageMetadataSchema = z.object({
   /** Attachment holding the full transcript, when there was one to store. */
   transcriptAttachmentId: z.string().uuid().nullable(),
   partial: z.boolean().optional(),
+  endedFor: VoiceCallEndingSchema.optional(),
 })
 export type VoiceCallMessageMetadata = z.infer<typeof VoiceCallMessageMetadataSchema>
 
@@ -423,6 +427,7 @@ export const readVoiceCallRecord = (metadata: unknown) => {
   return parsed.success ? {
     compacted: parsed.data.compacted === true,
     partial: parsed.data.partial === true,
+    endedFor: parsed.data.endedFor ?? null,
     transcriptAttachmentId: parsed.data.transcriptAttachmentId,
   } : null
 }

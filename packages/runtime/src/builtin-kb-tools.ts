@@ -1,6 +1,7 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import { WIREFRAME_TOOL_DEFINITIONS } from './builtin-wireframe-tools.js'
 import { DOCUMENT_READ_CONTROL_DESCRIPTION, DOCUMENT_READ_CONTROL_PROPERTIES } from './builtin-document-controls.js'
+import { REPEAT_READ_FRESH_PROPERTY, repeatReadSentence } from './builtin-repeat-reads.js'
 
 // Read-only knowledge-base discovery tools shared by every agent (not gated
 // behind personalAssistantOnly): search, read a single page's full content,
@@ -59,11 +60,12 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
     + 'Publication retains source restrictions. A person can review and share the exact published body '
     + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
-    + DOCUMENT_READ_CONTROL_DESCRIPTION,
+    + DOCUMENT_READ_CONTROL_DESCRIPTION + repeatReadSentence('Reading the same exact versionId'),
   parameters: {
     type: 'object',
     properties: {
       pageId: { type: 'string', description: 'Knowledge-base page id' },
+      ...REPEAT_READ_FRESH_PROPERTY,
       ...DOCUMENT_READ_CONTROL_PROPERTIES,
       publishedOnly: { type: 'boolean', description: 'Read only the published version and its caption, without draft metadata.' },
       versionId: {

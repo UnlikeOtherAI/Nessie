@@ -73,7 +73,7 @@
   "chat": {
     "title": "Ajasta vestlusest",
     "items": [
-      "Palu mis tahes agendil teha midagi hiljem või korduvalt. Kui ta ei tea sinu ajavööndit, küsib ta seda.",
+      "Palu mis tahes agendil teha midagi hiljem või korduvalt. Ta loeb kellaaegu sinu ajavööndis, mille määrad jaotises <strong>Sinu seaded</strong> → <strong>Profiil</strong>.",
       "Meeldetuletuse või meeskonna märgukirja jaoks anna täpne tekst, sihtkoht, aeg ja ajavöönd. Näiteks, anna talle käsk postitada “Please send your updates” siinkohal igal reedel 15:00 Europe/London. Jagatud kanalis saavad kõik sama postituse samal ajal.",
       "Küsi “what have you scheduled?”, et kontrollida salvestatud teksti ja järgmist ülekannet. Kellendused ilmuvad ka agenti triggers all. Täpse sõnumi sõnastuse muutmiseks anna agentile käsk tühistada see ja salvestada asendus."
     ]

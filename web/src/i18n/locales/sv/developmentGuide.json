@@ -20,7 +20,7 @@
       "Installera och logga in i de kodassistenter du vill att agenter ska använda — Claude Code, Codex eller något annat verktyg för kommandoraden — på den datorn, under samma konto som Nessie Computer körs som. På macOS och Linux behöver terminalsessioner dessutom tmux.",
       "I Nessie Computer på den datorn öppnar du <strong>Åtkomst</strong> och lägger till projektets mapp under <strong>Mappar</strong>. Claude Code, Codex och T3 Code får köras direkt; alla andra program frågar dig på datorn först.",
       "Ha ett projekt med en tavla för arbetet. Vilken medlem som helst i projektet kan ändra dess tavlinställningar.",
-      "När du konfigurerar kodningssessioner kan du utelämna antalet sessioner eller längden på en tur om du inte vill sätta den gränsen. Tidigare konfigurationer behåller de godkända gränserna tills du tillämpar dem igen."
+      "När du konfigurerar kodningssessioner kan du utelämna antalet sessioner om du inte vill sätta någon gräns. Tidigare konfigurationer behåller det godkända antalet tills du tillämpar dem igen. En kodningstur stoppas aldrig på grund av hur länge den pågår eller vad den kostar."
     ]
   },
   "repositories": {

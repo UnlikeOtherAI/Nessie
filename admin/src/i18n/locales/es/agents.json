@@ -144,7 +144,7 @@
     "empty": "(Vacío)",
     "spaceUnavailable": "Este espacio de documentos no está disponible.",
     "loading": "Cargando documentos…",
-    "overTokenLimit": "Las instrucciones principales son demasiado largas para este modelo. Acórtalas antes de iniciar o reanudar el agente.",
+    "longAdvice": "Las instrucciones principales son largas. El agente las sigue todas igualmente, pero unas más breves dejan más espacio para el trabajo. Guarda el material de consulta en otros documentos; el agente los lee cuando una tarea los necesita.",
     "guidance": "Los archivos publicados AGENTS.md y personality.md determinan cada nueva ejecución. Los documentos pueden tener un acceso más limitado que el agente. No guardes secretos aquí.",
     "readOnly": "Solo lectura",
     "loadFailed": "No se pudieron cargar los documentos de este agente.",
@@ -304,9 +304,6 @@
   "designer": {
     "chatFailed": "El diseñador de agentes no pudo responder. Inténtalo de nuevo.",
     "configureManually": "Configurar manualmente",
-    "errors": {
-      "budgetExceeded": "El diseñador de agentes no puede responder porque se ha alcanzado el presupuesto de uso disponible. Puedes configurar el agente manualmente."
-    },
     "sections": {
       "ariaLabel": "Secciones de configuración del agente",
       "basics": "Conceptos básicos",

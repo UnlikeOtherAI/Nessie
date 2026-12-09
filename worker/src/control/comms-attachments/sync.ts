@@ -142,6 +142,7 @@ export const syncCommsMessageAttachments = async (
       conversation: { select: { organizationId: true } },
       stream: { select: { externalStreamId: true, endpoint: { select: {
         id: true, provider: true, organizationId: true, monitorUserId: true,
+        externalAccountId: true, personalOwnerUserId: true, audience: true, address: true, status: true,
         teamId: true, metaPageConnectionId: true, mailboxConnectionId: true, gmailConnectionId: true,
       } } } },
     },

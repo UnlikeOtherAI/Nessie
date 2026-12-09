@@ -30,7 +30,7 @@
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:document-links": "node --test --test-concurrency=1 --import tsx test/version-disclosure.test.ts test/version-disclosure-where.test.ts test/native-search.test.ts test/native-search-hybrid.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/platform-skills.test.ts test/platform-skill-catalogue.test.ts test/agent-skill-policy.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
     "test:agent-store": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/agent-core-documents.test.ts test/agent-core-source-recovery.test.ts test/provisioning.test.ts",
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/change-journal.test.ts test/sync-projection.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx test/task-set-sources.test.ts test/task-set-workbooks.test.ts test/task-set-artifacts.test.ts test/task-set-annotated-workbook.test.ts test/workbook-preview.test.ts test/workbook-progress.test.ts",

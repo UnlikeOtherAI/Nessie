@@ -49,7 +49,7 @@
       "Atveriet <strong>Valodas un tulkojumi</strong>. Izvēlieties <strong>Nessie</strong>, lai ievadītu tulkojumus katrai valodai, tostarp veidlapas lauku nosaukumus un ziņojumus, vai <strong>Manā vietnē</strong>, lai piesaistītu esošās tulkojumu atslēgas. Savienojuma piemērs izskaidro izstrādātājam, kā pievienot vietnes tulkotāju. Automātiskā valoda vispirms seko lapai, tad pārlūkam; trūkstošiem tulkojumiem izmanto rezerves valodu vai iebūvēto tekstu.",
       "Sadaļā <strong>Pirms viņi raksta</strong> izlemiet, vai prasīt vārdu un e-pastu un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
       "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, izvēlieties aģentu, kas atbild apmeklētājiem, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām tas drīkst atbildēt. Tur iestata arī aģenta norādījumus šai tērzēšanai. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
-      "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, cik automātisko atbilžu dienā tā drīkst nosūtīt.",
+      "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, pie cik automātiskām atbildēm dienā paziņot tērzēšanas pārvaldniekiem. Aģents turpina atbildēt.",
       "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Tiek rādīti tikai numuri, ko drīkstat izmantot. Ja tādu nav, dialogā teikts, ka organizācijas īpašnieks vai administrators pievieno tālruņu numurus sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
       "Personīgs numurs atver tā sarunu sarakstu, atzīmētu ar <strong>Tikai jums</strong>.",
-      "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka."
+      "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka.",
+      "Zvanus uz komandas numuru apmaksā no komandas priekšapmaksas kredītiem, un tie ilgst, kamēr šie kredīti tos sedz, ne ilgāk par četrām stundām. Kad kredīti beidzas, zvanītājs apmēram minūti pirms beigām dzird trīs īsus pīkstienus, pēc tam aģents atvadās. Numura sarakstā <strong>Zvani</strong> redzams <strong>Beidzies: kredīti beigušies</strong>."
     ]
   },
   "whatsapp": {

@@ -134,6 +134,8 @@
       "Den viser <strong>Stopper…</strong>, mens agenten færdiggør det trin, den er på. Den stopper på et sikkert punkt og ikke midt i en handling.",
       "Det, den allerede har gjort, bliver i samtalen. Når meddelelsen om en stoppet eller sat på pause kørsel tilbyder <strong>Fortsæt</strong>, tager agenten fat, hvor den slap."
     ],
+    "busy": "Hvis AI-tjenesten har for travlt til at svare, venter agenten og fortsætter derefter, hvor den slap: først efter et minut, derefter efter længere pauser på op til femten minutter. Imens viser den stadig, at den arbejder. Tryk på stopknappen for at afslutte den med det samme. Hvis ventetiden varer to timer, fortæller agenten dig det én gang i samtalen og venter videre.",
+    "stalled": "En agent sætter også sig selv på pause, når en lang opgave går i stå: tre gange i træk blev dens arbejdskontekst fyldt op og kondenseret, uden at den gemte noget nyt. Meddelelsen fortæller det, og <strong>Fortsæt</strong> eller et svar sætter opgaven i gang igen.",
     "document": "Når en agent skriver et dokument live, har dokumentet sin egen <strong>Stop</strong>: <strong>Stop — intet gemmes</strong>. <strong>Skjul</strong> lader den skrive videre i baggrunden."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Rå lyd fra mikrofon og højttaler sendes direkte til Fish Audio, OpenAI eller Google og gemmes eller videresendes aldrig som lyd af Nessie.",
       "Transskriptuddrag gemmes i nummererede batches og følger samtalens normale adgangs- og opbevaringsregler.",
-      "Hvis forbindelsen afbrydes før sidste batch bekræftes, bevarer Nessie den modtagne tekst og markerer opkaldsloggen og filen som delvis."
+      "Hvis forbindelsen afbrydes før sidste batch bekræftes, bevarer Nessie den modtagne tekst og markerer opkaldsloggen og filen som delvis.",
+      "Et opkald varer, så længe der er kreditter til at betale for det. Hvis de slipper op under opkaldet, hører du tre korte bip cirka et minut før slutningen, agenten siger farvel, og opkaldsposten viser, at kreditterne slap op."
     ]
   }
 }

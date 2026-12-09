@@ -56,6 +56,7 @@ import { useReconnectAppConnection, useSaveOwnAppClient } from './connection-hoo
  */
 
 export type AppConnectScope = {
+  connectionId?: string
   customAudience?: import('@nessie/schemas').AppCustomAudience
   accountLabel?: string
   /** Absent for `user` scope, where the server resolves the caller. */
@@ -70,6 +71,8 @@ export type AppConnectFlow = {
   connect: (scope: AppConnectScope) => void
   /** Reauthorize this exact existing account without creating another one. */
   reconnect: (connectionId: string) => void
+  /** Verify a saved secret on this exact existing account without forcing re-entry. */
+  verifyConnection: (connectionId: string) => void
   /** Abandon the flow and put the panel away. */
   dismiss: () => void
   /** Resume the same pending OAuth state before a user-clicked link opens it. */
@@ -141,6 +144,7 @@ export const useConnectApp = (slug: string) => {
     mutationFn: (scope: AppConnectScope) => {
       const body = {
         scopeType: scope.scopeType,
+        ...(scope.connectionId ? { connectionId: scope.connectionId } : {}),
         ...(scope.customAudience ? { customAudience: scope.customAudience } : {}),
         ...(scope.accountLabel ? { accountLabel: scope.accountLabel } : {}),
         ...(scope.scopeId ? { scopeId: scope.scopeId } : {}),
@@ -230,8 +234,9 @@ export const useAppConnectFlow = (input: {
 
   const handleRef = useRef<AuthHandle | null>(null)
   const attemptRef = useRef<
-    | { kind: 'connect'; scope: AppConnectScope }
+    | { kind: 'connect'; scope: AppConnectScope; connectionId?: string }
     | { connectionId: string; kind: 'reconnect' }
+    | { connectionId: string; kind: 'verify' }
     | null
   >(null)
   const startedAtRef = useRef<number>(0)
@@ -312,6 +317,9 @@ export const useAppConnectFlow = (input: {
           dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' })
           return
         }
+        if (result.connectionId && attemptRef.current?.kind === 'connect') {
+          attemptRef.current = { ...attemptRef.current, connectionId: result.connectionId }
+        }
         dispatch({ result, type: 'server_result' })
         if (result.status === 'authorize') {
           rememberMarker(result.connectionId, result.authorizationUrl, startedAtRef.current)
@@ -337,6 +345,14 @@ export const useAppConnectFlow = (input: {
     async (connectionId: string) => {
       attemptRef.current = { connectionId, kind: 'reconnect' }
       await runStep(() => reconnectApp.mutateAsync(connectionId))
+    },
+    [reconnectApp, runStep],
+  )
+
+  const beginVerify = useCallback(
+    async (connectionId: string) => {
+      attemptRef.current = { connectionId, kind: 'verify' }
+      await runStep(() => reconnectApp.mutateAsync({ connectionId, verify: true }))
     },
     [reconnectApp, runStep],
   )
@@ -480,9 +496,14 @@ export const useAppConnectFlow = (input: {
   const retry = useCallback(() => {
     const attempt = attemptRef.current
     if (!attempt) return
-    if (attempt.kind === 'connect') void begin(attempt.scope)
-    else void beginReconnect(attempt.connectionId)
-  }, [begin, beginReconnect])
+    if (attempt.kind === 'connect') {
+      void begin(attempt.connectionId ? { ...attempt.scope, connectionId: attempt.connectionId } : attempt.scope)
+    } else if (attempt.kind === 'verify') {
+      void beginVerify(attempt.connectionId)
+    } else {
+      void beginReconnect(attempt.connectionId)
+    }
+  }, [begin, beginReconnect, beginVerify])
 
   const followAuthorizationLink = useCallback((): boolean => {
     const { authorizationUrl, connectionId, error, phase } = state
@@ -510,6 +531,7 @@ export const useAppConnectFlow = (input: {
   const dismiss = useCallback(() => {
     handleRef.current?.close()
     handleRef.current = null
+    attemptRef.current = null
     forgetMarker()
     dispatch({ type: 'reset' })
   }, [forgetMarker])
@@ -519,6 +541,11 @@ export const useAppConnectFlow = (input: {
     [beginReconnect],
   )
 
-  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state,
+  const verifyConnection = useCallback(
+    (connectionId: string) => void beginVerify(connectionId),
+    [beginVerify],
+  )
+
+  return { connect, reconnect, verifyConnection, dismiss, followAuthorizationLink, reopenAuthorization, retry, state,
     submitClient: (client) => void submitClient(client) }
 }

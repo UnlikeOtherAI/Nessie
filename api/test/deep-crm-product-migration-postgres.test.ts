@@ -20,7 +20,7 @@ import { syncUoaProductAccountLinks } from '../src/services/integrations.js'
  */
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../prisma/migrations')
+const migrationsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../prisma/historical-test-fixtures')
 const migrationSql = readFileSync(resolve(migrationsDir, '20260929100000_deep_crm_product/migration.sql'), 'utf8')
 const categorySql = readFileSync(
   resolve(migrationsDir, '20260929095000_integrated_product_category_crm_sales/migration.sql'),

@@ -166,6 +166,10 @@ test('a connected-account row offers only its own server-authorized recovery act
     ['reconnect', 'refresh_capabilities'],
   )
   assert.deepEqual(
+    connectionRecoveryActions(connection({ status: 'connecting' })),
+    ['reconnect', 'refresh_capabilities'],
+  )
+  assert.deepEqual(
     connectionRecoveryActions(connection({ canReconnect: false, status: 'error' })),
     ['refresh_capabilities'],
   )

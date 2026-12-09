@@ -134,6 +134,8 @@
       "Shfaqet <strong>Duke u ndalur…</strong> ndërsa agjenti mbaron hapin ku ndodhet. Ndalet në një pikë të sigurt, jo në mes të një veprimi.",
       "Ajo që ka bërë tashmë mbetet në bisedë. Kur njoftimi i një ekzekutimi të ndalur ose të pezulluar ofron <strong>Vazhdo</strong>, agjenti rifillon aty ku u ndal."
     ],
+    "busy": "Nëse shërbimi i IA-së është shumë i zënë për t’u përgjigjur, agjenti pret dhe më pas vazhdon nga aty ku kishte mbetur: fillimisht pas një minute, pastaj pas pritjesh gjithnjë më të gjata, deri në pesëmbëdhjetë minuta. Ndërkohë vazhdon të tregojë se po punon. Shtypni butonin e ndalimit për ta përfunduar menjëherë. Nëse pritja zgjat dy orë, agjenti jua thotë një herë në bisedë dhe vazhdon të presë.",
+    "stalled": "Agjenti gjithashtu ndalon vetë kur një detyrë e gjatë nuk ecën më përpara: tri herë rresht konteksti i tij i punës u mbush dhe u ngjesh pa ruajtur asgjë të re. Njoftimi e thotë këtë, dhe <strong>Vazhdo</strong> ose një përgjigje e rinisin detyrën.",
     "document": "Kur një agjent shkruan një dokument drejtpërdrejt, dokumenti ka <strong>Ndalo</strong> të vetin: <strong>Ndalo — asgjë nuk ruhet</strong>. <strong>Fshih</strong> e mban duke shkruar në sfond."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te Fish Audio, OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
       "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
-      "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm."
+      "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
+      "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan."
     ]
   }
 }

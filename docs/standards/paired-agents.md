@@ -614,7 +614,8 @@ change for an agent the person may edit, and gives agents sub-agents.
   route calls:
   - `nessie_agent_update` also takes the About tab's reasoning effort, working
     context, call voice, to-dos switch (an organisation owner's or admin's) and
-    default run credit cap. `nessie_agent_get` returns them with the fixed
+    default run credit cap, which is advice to each run and never stops paid
+    work. `nessie_agent_get` returns them with the fixed
     delegation mode and surface policy, the conversations the agent is in, and
     `coreDocuments`: the `AGENTS.md` and `personality.md` page ids.
   - **Instruction files go through the docs tools.** `nessie_doc_get` marks
@@ -712,13 +713,19 @@ own settings and schedules a meeting on their own calendar.
   (`commonFreeTimeAnswer`, the page's own arithmetic). A person whose calendar
   is hidden, unreadable or not connected is named as unknown and never free.
   Events carrying the same `meeting` are one meeting on several calendars.
-  `nessie_calendar_availability_get` reads the person's own working hours,
-  time off and what the team sees.
+  `nessie_calendar_availability_get` reads the person's own time zone (the
+  zone, the level that set it and whether it follows their device), working
+  hours in that zone, time off and what the team sees.
 - **Changing** (`calendar_write`): `nessie_calendar_working_hours_set`,
-  `nessie_calendar_time_off_add`, `nessie_calendar_time_off_remove` and
-  `nessie_calendar_sharing_set` write only the person's own personal-level
-  rows; there is no tool that changes anybody else's, as there is no control
-  that does.
+  `nessie_calendar_time_zone_set`, `nessie_calendar_time_off_add`,
+  `nessie_calendar_time_off_remove` and `nessie_calendar_sharing_set` write
+  only the person's own personal-level rows; there is no tool that changes
+  anybody else's, as there is no control that does. Working hours are a week
+  of `days` in the person's time zone; a `timeZone` given with them that
+  differs becomes the person's zone, as the zone beside the hours on the page
+  does. `nessie_calendar_time_zone_set` stores any zone the runtime knows in
+  its canonical spelling and, like Settings › Profile, as chosen rather than
+  following a device ([person settings](person-settings.md#time-zone)).
 - **A meeting** (`calendar_write`, declared open-world):
   `nessie_calendar_meeting_create` puts one event on the person's own
   connected calendar and the provider invites the guests. Nobody else's
@@ -734,7 +741,7 @@ own settings and schedules a meeting on their own calendar.
   them, by the `/api/calendars` routes' own functions. Nothing is sent to
   anybody for these events, so only the meeting tool is open-world.
 
-`api/test/mcp-calendar-tools-db.test.ts` drives the seven tools through an MCP
+`api/test/mcp-calendar-tools-db.test.ts` drives the eight tools through an MCP
 client against Postgres with recorded provider answers, and holds every
 calendar tool to its scope; `api/test/nessie-calendars-db.test.ts` covers the
 Nessie calendar tools. Both run in the

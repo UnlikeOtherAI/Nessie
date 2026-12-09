@@ -134,6 +134,8 @@
       "Turi <strong>Qed jieqaf…</strong> waqt li l-aġent jispiċċa l-pass li qed jagħmel. Jieqaf f’punt sigur, mhux f’nofs azzjoni.",
       "Dak li diġà għamel jibqa’ fil-konversazzjoni. Meta n-notifika ta’ tmexxija mwaqqfa jew f’pawża toffri <strong>Kompli</strong>, l-aġent jerġa’ jibda minn fejn waqaf."
     ],
+    "busy": "Jekk is-servizz tal-IA jkun okkupat wisq biex iwieġeb, l-aġent jistenna u mbagħad ikompli minn fejn kien: l-ewwel wara minuta, imbagħad wara stennijiet itwal sa ħmistax-il minuta. Sadanittant jibqa’ juri li qed jaħdem. Agħfas il-buttuna tal-waqfien biex itemmu minnufih. Jekk l-istennija ddum sagħtejn, l-aġent jgħidlek darba waħda fil-konverżazzjoni u jibqa’ jistenna.",
+    "stalled": "Aġent jieqaf ukoll waħdu meta kompitu twil ma jibqax miexi: tliet darbiet wara xulxin il-kuntest tax-xogħol tiegħu mtela u ġie kkondensat mingħajr ma ssejvja xejn ġdid. L-avviż jgħid hekk, u <strong>Kompli</strong> jew tweġiba jerġgħu jibdew il-kompitu.",
     "document": "Meta aġent jikteb dokument live, id-dokument għandu l-<strong>Waqqaf</strong> tiegħu: <strong>Waqqaf — xejn ma jiġi ssejvjat</strong>. <strong>Aħbi</strong> iżomm lill-aġent jikteb fil-background."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil Fish Audio, OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
       "Il-frammenti tat-traskrizzjoni jintbagħtu f’lottijiet innumerati skont il-permessi tat-tniżżil u l-politika taż-żamma tal-konverżazzjoni.",
-      "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali."
+      "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali.",
+      "Sejħa ddum sakemm ikun hemm krediti biex titħallas. Jekk jispiċċaw waqt is-sejħa, madwar minuta qabel it-tmiem tisma’ tliet beeps qosra, l-aġent isellem u r-rekord tas-sejħa jgħid li l-krediti spiċċaw."
     ]
   }
 }

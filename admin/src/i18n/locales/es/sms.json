@@ -514,6 +514,8 @@
   "callStatus": { "queued": "En espera", "initiated": "Llamando", "ringing": "Sonando",
     "in-progress": "Conectada", "completed": "Finalizada", "failed": "Fallida",
     "busy": "Ocupado", "no-answer": "Sin respuesta", "canceled": "Cancelada" },
+  "callEndedFor": { "credits_exhausted": "Finalizada: se agotaron los créditos",
+    "time_limit": "Finalizada: se alcanzó la duración máxima de la llamada" },
   "clientsInbox": "Bandeja de Clientes",
   "numberSetupTitle": "Preparando tu número",
   "numberSetupExplanation": "Nessie configura los mensajes entrantes y prepara tu número automáticamente. La configuración continúa si sales de esta página.",

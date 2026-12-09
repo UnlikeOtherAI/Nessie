@@ -165,6 +165,7 @@
     "title": "Řekněte mu, co má dělat",
     "items": [
       "<strong>Pokyny</strong> na kartě <strong>O agentovi</strong> jsou místo, kde začíná každý běh. Řekněte, k čemu agent slouží, jak má pracovat a kdy se má zeptat. Ukládají se jako dokument <code>AGENTS.md</code> agenta. Preference, které agent pozná v konverzaci, zůstávají v paměti. Trvalé pokyny agenta změníte zde.",
+      "Pokyny mohou být tak dlouhé, jak práce vyžaduje: agent je vždy čte celé. Když jsou dlouhé, <strong>O agentovi</strong> na to upozorní, protože kratší pokyny nechávají víc místa pro samotnou práci.",
       "<strong>Další možnosti</strong> pod pokyny obsahují <strong>Hlas a způsob</strong>: jak agent mluví s lidmi (zvolte styl, například <strong>Stručně a věcně</strong>, a pak upravte znění) a hlas, kterým mluví při hovoru. Jeho pracovní styl je uložen v <code>personality.md</code>.",
       "<strong>Pokročilé</strong> → <strong>Dokumenty</strong> je vlastní prostor agenta pro dokumenty. Ukládejte sem referenční materiál a on ho při práci čte. Dokument lze sdílet užším okruhem, než je agent sdílen.",
       "Pokud karta <strong>O aplikaci</strong> zobrazuje <strong>Obnovit povinné pokyny</strong>, někdo archivoval soubor, který agent potřebuje. Osoba, která agenta spravuje, ho může obnovit volbou <strong>Obnovit povinný soubor</strong> i s uloženou historií.",
@@ -178,7 +179,7 @@
       "<strong>… může tuto dovednost používat</strong>, se jménem agenta — agent o dovednosti ví a otevře ji, když ji úkol potřebuje.",
       "<strong>Přečíst ji na začátku každého úkolu</strong> — agent dostane hlavní stránku dovednosti na začátku každého úkolu. Dovednost může mít další stránky. Agent zná jejich názvy a přečte stránku, jen když ji úkol potřebuje."
     ],
-    "note": "Dovednost čtená na začátku každého úkolu proto má mít na hlavní stránce to, co potřebuje každý úkol. Pokud je dovednost nastavená ke čtení na začátku každého úkolu stažena, agent nemůže začít žádný úkol, dokud se znovu nezveřejní."
+    "note": "Dovednost čtená na začátku každého úkolu proto má mít na hlavní stránce to, co potřebuje každý úkol. Pokud je dovednost nastavená ke čtení na začátku každého úkolu stažena, agent nemůže začít žádný úkol, dokud se znovu nezveřejní. Pokud se hlavní stránky těchto dovedností dohromady nevejdou vedle úkolu, agent si ty, které se nevešly, přečte dřív, než začne pracovat."
   },
   "access": {
     "title": "Vyberte, co smí používat",

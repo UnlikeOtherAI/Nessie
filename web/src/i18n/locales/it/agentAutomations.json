@@ -73,7 +73,7 @@
   "chat": {
     "title": "Pianificare da una conversazione",
     "items": [
-      "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Ti chiederà il tuo fuso orario se non lo conosce.",
+      "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Legge gli orari nel tuo fuso orario, impostato in <strong>Le tue impostazioni</strong> → <strong>Profilo</strong>.",
       "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare “Please send your updates” qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
       "Chiedi “what have you scheduled?” per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
