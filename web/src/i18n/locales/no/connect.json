@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Adressen",
-    "intro": "Hver KI-app kobler seg til Nessie på én adresse:",
+    "intro": "Bruk den generelle MCP-adressen for Claude og andre tilpassede klienter.",
     "summary": "For en KI-app som støtter ekstern MCP med OAuth, kopierer du denne adressen. Nessie åpner en innloggings- og godkjenningsside som viser appen og hvor du kommer tilbake.",
     "apiAddress": "Du kan også bruke <code>{{apiEndpoint}}</code>. For en bedriftsdistribusjon kopierer du serveradressen i <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Logg inn med den vanlige Nessie-kontoen din, velg et team og se gjennom tillatelsene du gir ChatGPT. I det teamet kan du be den finne et prosjekt, oppdatere en sak, lage et dokumentutkast, redigere et regneark, slå opp en kunde, lese innkommende kundemeldinger eller skrive et utkast til et nyhetsbrev.",
+    "limits": "ChatGPT-appen kan ikke sende oppsøkende meldinger, kjøpe telefonnumre, foreta betalinger eller starte kodeøkter eller agenter. For å koble den til selv legger du til en ny tilpasset server i ChatGPT.",
     "steps": [
       "Åpne <plugins>ChatGPT Plugins</plugins>, velg pluss-knappen, og deretter <strong>Add custom MCP server</strong>.",
       "Gi den navnet <strong>Nessie</strong>, og skriv inn <code>{{endpoint}}</code> under <strong>Connection</strong>.",

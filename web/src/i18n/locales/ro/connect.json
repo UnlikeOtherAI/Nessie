@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Adresa",
-    "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",
+    "intro": "Pentru Claude și alți clienți personalizați, folosiți adresa MCP generală.",
     "summary": "Pentru o aplicație AI care acceptă MCP la distanță cu OAuth, copiați această adresă. Nessie deschide un ecran de conectare și aprobare care arată aplicația și unde veți reveni.",
     "apiAddress": "De asemenea, puteți utiliza <code>{{apiEndpoint}}</code>. Pentru o implementare de companie, copiați adresa serverului în <strong>Setările dvs. › Securitate › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Conectați-vă cu contul Nessie obișnuit, alegeți o echipă și verificați permisiunile acordate aplicației ChatGPT. În acea echipă îi puteți cere să găsească un proiect, să actualizeze un tichet, să redacteze o ciornă de document, să editeze o foaie de calcul, să caute fișa unui client, să citească mesajele primite de la clienți sau să pregătească o ciornă de buletin informativ.",
+    "limits": "Aplicația pentru ChatGPT nu poate trimite mesaje de prospectare, cumpăra numere de telefon, efectua plăți sau porni sesiuni de programare ori agenți. Pentru a o conecta pe cont propriu, adăugați un server personalizat nou în ChatGPT.",
     "steps": [
       "Deschideți <plugins>ChatGPT Plugins</plugins>, selectați butonul plus, apoi <strong>Adăugați un server MCP personalizat</strong>.",
       "Numiți-l <strong>Nessie</strong> și, sub <strong>Conexiune</strong>, introduceți <code>{{endpoint}}</code>.",

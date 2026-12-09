@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "Het adres",
-    "intro": "Elke AI-app verbindt met Nessie op één adres:",
+    "intro": "Gebruik voor Claude en andere aangepaste clients het algemene MCP-adres.",
     "summary": "Kopieer dit adres voor een AI-app die externe MCP met OAuth ondersteunt. Nessie opent een scherm voor inloggen en goedkeuren waarop de app staat en waarnaar je terugkeert.",
     "apiAddress": "Je kunt ook <code>{{apiEndpoint}}</code> gebruiken. Kopieer bij een enterprise-implementatie het serveradres in <strong>Je instellingen › Beveiliging › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Meld je aan met je gewone Nessie-account, kies een team en controleer de rechten die je ChatGPT geeft. Binnen dat team kun je vragen om een project te zoeken, een ticket bij te werken, een document in concept op te stellen, een spreadsheet te bewerken, een klantdossier op te zoeken, binnengekomen klantberichten te lezen of een nieuwsbrief in concept op te stellen.",
+    "limits": "De ChatGPT-app kan geen acquisitieberichten versturen, telefoonnummers kopen, betalingen doen of programmeersessies of agents starten. Voeg een nieuwe aangepaste server toe in ChatGPT om de app zelf te verbinden.",
     "steps": [
       "Open <plugins>ChatGPT-plug-ins</plugins>, selecteer de plusknop en kies daarna <strong>Aangepaste MCP-server toevoegen</strong>.",
       "Noem hem <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> <code>{{endpoint}}</code> in.",

@@ -1,11 +1,13 @@
 {
   "address": {
     "heading": "주소",
-    "intro": "모든 AI 앱은 하나의 주소로 Nessie에 연결합니다.",
+    "intro": "Claude와 다른 사용자 지정 클라이언트에는 일반 MCP 주소를 사용하세요.",
     "summary": "OAuth를 지원하는 원격 MCP AI 앱이라면 이 주소를 복사하세요. Nessie가 앱과 돌아갈 위치를 보여 주는 로그인 및 승인 화면을 엽니다.",
     "apiAddress": "<code>{{apiEndpoint}}</code>도 사용할 수 있습니다. 엔터프라이즈 배포에서는 <strong>내 설정 › 보안 › Nessie MCP</strong>에 있는 서버 주소를 복사하세요."
   },
   "chatgpt": {
+    "scope": "평소 사용하는 Nessie 계정으로 로그인한 다음 팀을 선택하고 ChatGPT에 부여할 권한을 확인하세요. 선택한 팀에서 프로젝트 찾기, 티켓 업데이트, 문서 초안 작성, 스프레드시트 편집, 고객 기록 조회, 고객 수신함 읽기, 뉴스레터 초안 작성을 요청할 수 있습니다.",
+    "limits": "ChatGPT용 앱에서는 영업 메시지 발송, 전화번호 구매, 결제, 코딩 세션이나 에이전트 실행을 지원하지 않습니다. 직접 연결하려면 ChatGPT에 새 사용자 지정 서버를 추가하세요.",
     "steps": [
       "<plugins>ChatGPT 플러그인</plugins>을 열고 더하기 버튼을 누른 다음 <strong>사용자 지정 MCP 서버 추가</strong>를 선택하세요.",
       "이름을 <strong>Nessie</strong>로 입력하고, <strong>연결</strong>에 <code>{{endpoint}}</code>를 입력하세요.",
