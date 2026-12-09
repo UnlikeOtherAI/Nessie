@@ -45,7 +45,7 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
       taskId: task.id, state, role: 'implementer', title: 'private session content', credentialDigest: 'private digest',
       requestKey: randomUUID(), requestDigest: 'private launch', runId: randomUUID(), agentId: randomUUID(),
       remoteProjectId: 'private remote locator', threadId: randomUUID(), openUrl: 'https://example.test/private' } })
-    return { task, session }
+    return { task, session, title }
   }
   const context = async (teamId: string) => ({
     prisma, scopes: ['coding_sessions_read'], encryptionKeyRing: 'fixture',
@@ -129,7 +129,7 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
     assert.equal(rows[1]!.lastSeenAt, new Date(0).toISOString())
     assert.equal(rows[1]!.work[0]?.ticket.title, 'Bind pages')
     const serialized = JSON.stringify(report)
-    for (const secret of ['private', workerId, foreign.task.title, concealed.task.title, 'sessions.running']) {
+    for (const secret of ['private', workerId, foreign.title, concealed.title, 'sessions.running']) {
       assert.ok(!serialized.includes(secret), secret)
     }
     const paged = await machines.run(ctx, { limit: 1 }) as { nextOffset: number }
