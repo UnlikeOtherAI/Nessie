@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "The nessie.works newsletter form now checks that a person is signing up",
+  "changes": [
+    "The newsletter signup form on nessie.works asks visitors to pass a Cloudflare Turnstile check before it sends a confirmation email, so automated lists of other people's addresses no longer reach their inboxes.",
+    "The website's page policy now allows Cloudflare's check to load on nessie.works pages. No other page or app behaviour changes."
+  ]
+}

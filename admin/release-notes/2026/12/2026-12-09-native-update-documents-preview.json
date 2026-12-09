@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Nessie updates install again",
+  "changes": ["Choose Update to install the new version from an older Nessie release. The Documents preview no longer blocks the update."]
+}
