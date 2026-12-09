@@ -49,7 +49,7 @@ dbTest('immutable cutover retires active/pending grants and epochs, preserves se
     // Historical selections/pins remain meaningful, even though that lane is now refused.
     await client.query('CREATE TABLE saved_selection (subscription_id uuid, epoch int, model text)')
     await client.query("INSERT INTO saved_selection VALUES ($1,7,'legacy-model')", [account])
-    const migration = readFileSync(new URL('../prisma/migrations/20261013120000_retire_server_codex/migration.sql', import.meta.url), 'utf8')
+    const migration = readFileSync(new URL('../prisma/historical-test-fixtures/20261013120000_retire_server_codex/migration.sql', import.meta.url), 'utf8')
       .replace(/\bBEGIN;\s*/, '').replace(/COMMIT;\s*$/, '')
     await client.query(migration)
     const rows = (await client.query('SELECT id,status,credential_epoch,health_reason FROM model_subscriptions')).rows

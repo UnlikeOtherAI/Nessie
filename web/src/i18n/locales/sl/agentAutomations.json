@@ -73,7 +73,7 @@
   "chat": {
     "title": "Načrtovanje iz pogovora",
     "items": [
-      "Prosite katerega koli agenta, naj nekaj naredi pozneje ali večkrat. Če ne pozna vašega časovnega pasu, vas vpraša po njem.",
+      "Prosite katerega koli agenta, naj nekaj naredi pozneje ali večkrat. Čase bere v vašem časovnem pasu, ki ga nastavite v razdelku <strong>Vaše nastavitve</strong> → <strong>Profil</strong>.",
       "Za opomnik ali ekipno obvestilo navedite natančno besedilo, cilj, čas in časovni pas. Na primer: prosite ga, naj vsak petek ob 15:00 po času Europe/London sem objavi »Prosimo, pošljite svoje posodobitve«. Vsi v skupnem kanalu prejmejo isto objavo ob istem času.",
       "Vprašajte »kaj ste načrtovali?«, da preverite shranjeno besedilo in naslednjo dostavo. Urniki so prikazani tudi pod sprožilci agenta. Če želite spremeniti besedilo natančnega sporočila, prosite agenta, naj ga prekliče in shrani zamenjavo."
     ]

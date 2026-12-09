@@ -26,15 +26,15 @@
     "items": [
       "Un buzón personal muestra un candado y <strong>Solo tú</strong>. Tus compañeros no ven su correo, archivos, borradores, resultados de búsqueda ni contadores de no leídos.",
       "Un buzón de equipo está abierto a las personas del equipo seleccionado que tienen acceso a él.",
-      "Un buzón usado como canal de clientes se atiende en <clients>Clientes › Bandeja de entrada</clients>, para que las respuestas se asignen y se sigan.",
+      "Los canales de clientes y las respuestas a mensajes de la bandeja de salida enviados desde un buzón personal se atienden en <clients>Clientes › Bandeja de entrada</clients>, para asignar y seguir las respuestas; el resto del correo personal sigue siendo privado.",
       "Antes de copiar algo de un buzón <strong>Solo tú</strong> donde tu equipo pueda verlo, Nessie te pide confirmación."
     ]
   },
   "organise": {
     "title": "Leer y organizar el correo",
     "items": [
-      "Con dos o más buzones, <strong>Todas las bandejas</strong> junta su correo, el más reciente primero.",
-      "La flecha de un buzón muestra sus carpetas: <strong>Bandeja de entrada</strong>, <strong>Marcados</strong>, <strong>Borradores</strong>, <strong>Enviados</strong>, <strong>Archivo</strong>, <strong>Spam</strong>, <strong>Papelera</strong> y tus carpetas o etiquetas.",
+      "Con dos o más buzones, <strong>Todas las bandejas</strong> junta su correo, el más reciente primero. Al abrir una conversación, el mensaje más nuevo aparece arriba.",
+      "La flecha de un buzón muestra sus carpetas: <strong>Bandeja de entrada</strong>, <strong>Marcados</strong>, <strong>Borradores</strong>, <strong>Enviados</strong>, <strong>Archivo</strong>, <strong>Spam</strong>, <strong>Papelera</strong> y tus carpetas o etiquetas. Los mensajes que envías sin respuesta permanecen en Enviados hasta que alguien conteste.",
       "Muestra <strong>Todos</strong>, <strong>No leídos</strong>, <strong>Marcados</strong> o <strong>Archivos</strong>. En la búsqueda, acota con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
       "Selecciona varias conversaciones para marcarlas como leídas, señalarlas, archivarlas, moverlas o enviarlas a la papelera a la vez."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Abre un adjunto para previsualizarlo. En iPhone y iPad se abre en Vista rápida, y en Android en el visor del sistema.",
       "Descarga el archivo o elige <strong>Guardar en Documentos</strong> para dejar una copia en una carpeta de <documents>Documentos</documents>.",
-      "Las imágenes cargadas desde internet se bloquean para que el remitente no sepa que abriste el mensaje. Si confías en él, elige <strong>Cargar imágenes</strong>."
+      "Las imágenes remotas en correos de otras personas se bloquean para que el remitente no sepa que abriste el mensaje; si confías en él, elige <strong>Cargar imágenes</strong>. Tus propios correos enviados siempre muestran sus imágenes."
     ]
   },
   "actions": {

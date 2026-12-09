@@ -22,7 +22,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const migrationSql = readFileSync(resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260929170000_task_epics/migration.sql',
+  '../prisma/historical-test-fixtures/20260929170000_task_epics/migration.sql',
 ), 'utf8')
 
 /** The migration's `UPDATE`, exactly as written, with one extra condition. */

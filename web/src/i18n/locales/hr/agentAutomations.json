@@ -73,7 +73,7 @@
   "chat": {
     "title": "Zakazivanje iz razgovora",
     "items": [
-      "Zamolite bilo kojeg agenta da nešto učini kasnije ili ponavljajuće. Ako ne zna vašu vremensku zonu, pitat će za nju.",
+      "Zamolite bilo kojeg agenta da nešto učini kasnije ili ponavljajuće. Vremena čita u vašoj vremenskoj zoni, postavljenoj u odjeljku <strong>Vaše postavke</strong> → <strong>Profil</strong>.",
       "Za podsjetnik ili bilješku tima navedite točan tekst, odredište, vrijeme i vremensku zonu. Na primjer, zatražite da ovdje svakog petka u 15:00 po vremenu Europe/London objavi „Pošaljite svoje novosti”. Svi u zajedničkom kanalu dobit će istu objavu u isto vrijeme.",
       "Pitajte „što ste zakazali?” da biste provjerili spremljeni tekst i sljedeću isporuku. Rasporedi se prikazuju i među okidačima agenta. Ako želite promijeniti tekst točne poruke, zatražite od agenta da je otkaže i spremi zamjenu."
     ]

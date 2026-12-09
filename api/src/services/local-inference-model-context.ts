@@ -18,8 +18,7 @@ export const enteredModelContexts = async (db: Db, hostId: string): Promise<Map<
 /**
  * The budget a Claude Code or Codex turn is sent with. The CLI manages its own
  * window and reports none (executor docs/local-cli-engines.md §2), so its
- * owner is never asked; this is the ordinary budget of a model of unknown
- * window, the worker's `DEFAULT_CONTEXT_WINDOW_TOKENS`.
+ * owner is never asked; this is a budget below the smallest window in use.
  */
 export const LOCAL_CLI_CONTEXT_TOKENS = 100_000
 

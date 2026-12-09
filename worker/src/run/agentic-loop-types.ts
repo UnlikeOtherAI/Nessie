@@ -1,5 +1,4 @@
 import type {
-  InferenceResult,
   InvocationRecord,
   ProviderMessage,
   ProviderToolCall,
@@ -7,6 +6,7 @@ import type {
   ToolCatalogSnapshot,
 } from '@nessie/runtime'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
+import type { ConversationalInferenceResult } from './execute/run-inference-contract.js'
 import type { LoopResumeState } from './loop-resume.js'
 import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ContextPlan } from './context-window.js'
@@ -30,6 +30,7 @@ export type LoopCallbacks = ToolBatchCallbacks & {
 
 export type LoopResult = {
   finalText: string
+  notificationSummary?: string
   iterations: number
   /** Transcript retained for the model-authored budget checkpoint. */
   messages: ProviderMessage[]
@@ -136,7 +137,7 @@ export type AgenticLoopInput = {
     captured?: { toolResults: ExecutedToolResult[] },
     options?: { maxOutputTokens?: number; noTools?: boolean },
     snapshot?: ToolCatalogSnapshot,
-  ) => Promise<InferenceResult>
+  ) => Promise<ConversationalInferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
   /** A tool's own deadline; undefined runs the call under `budget.toolIdleLimitMs` instead. */
   toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined

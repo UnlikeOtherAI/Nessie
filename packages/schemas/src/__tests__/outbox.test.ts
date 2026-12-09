@@ -13,10 +13,12 @@ import {
   outboxViewOfStatus,
   readOutboxRequestRef,
 } from '../outbox.js'
-import { ClientsMessagePrepareInputSchema } from '../outbox-tools.js'
+import { ClientsMessagePrepareInputSchema, OutboxRevisionSchema } from '../outbox-tools.js'
 import { outboxSendBackContent } from '../outbox-words.js'
 
 const REQUEST = '00000000-0000-4000-8000-0000000000e1'
+const ITEM = '00000000-0000-4000-8000-0000000000a1'
+const OTHER_ITEM = '00000000-0000-4000-8000-0000000000a2'
 
 const message = (overrides: Record<string, unknown> = {}) => ({
   to: { address: 'sarah@crown.example', name: 'Sarah Mills' },
@@ -90,4 +92,23 @@ test('a sent-back note opens in the reviewer’s own language, with the note as 
   for (const language of ['en-US', 'fr', 'it', 'es'] as const) {
     assert.ok(outboxSendBackContent(language, 2, 'Pubs', note).endsWith(`\n\n${note}`), language)
   }
+})
+
+test('OutboxRevisionSchema accepts itemId, replacesItemId, or matching alias while refusing mismatches', () => {
+  assert.deepEqual(OutboxRevisionSchema.parse({ itemId: ITEM, body: 'Updated' }),
+    { itemId: ITEM, body: 'Updated' })
+  assert.deepEqual(OutboxRevisionSchema.parse({ itemId: ITEM, expectedRevision: 3, body: 'Updated' }),
+    { itemId: ITEM, expectedRevision: 3, body: 'Updated' })
+  assert.deepEqual(OutboxRevisionSchema.parse({ replacesItemId: ITEM, expectedRevision: 3, body: 'Updated' }),
+    { replacesItemId: ITEM, expectedRevision: 3, body: 'Updated', itemId: ITEM })
+  assert.deepEqual(
+    OutboxRevisionSchema.parse({ itemId: ITEM, replacesItemId: ITEM, expectedRevision: 3, body: 'Updated' }),
+    { itemId: ITEM, replacesItemId: ITEM, expectedRevision: 3, body: 'Updated' },
+  )
+  assert.equal(OutboxRevisionSchema.safeParse({ body: 'Missing id' }).success, false)
+  assert.equal(OutboxRevisionSchema.safeParse({ replacesItemId: ITEM, body: 'Missing revision' }).success, false)
+  assert.equal(
+    OutboxRevisionSchema.safeParse({ itemId: ITEM, replacesItemId: OTHER_ITEM, expectedRevision: 3, body: 'Mismatch' }).success,
+    false,
+  )
 })

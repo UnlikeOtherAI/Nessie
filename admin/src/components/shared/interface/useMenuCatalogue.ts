@@ -45,6 +45,7 @@ export function useMenuCatalogue(
     } }
   }
   const nativeStack = useNativeStack()
-  const enabled = readNativeShellInfo()?.menuColumns === 1 || (id === 'clients' && nativeStack)
+  // A regular build draws the list of a section it hands over: Clients, and Dev.
+  const enabled = readNativeShellInfo()?.menuColumns === 1 || ((id === 'clients' || id === 'dev') && nativeStack)
   useNativeCatalogue(root, nav, 'menu', enabled, location.key, read)
 }

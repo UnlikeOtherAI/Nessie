@@ -76,9 +76,9 @@ export const localeAssets = (adminRoot = resolve(dirname(fileURLToPath(import.me
     load(id) {
       if (id !== RESOLVED_LOCALE_URLS_ID) return null
       const locales = discoverLocales(localesRoot)
-      this.addWatchFile(localesRoot)
-      for (const locale of locales) this.addWatchFile(join(localesRoot, locale))
       if (command === 'build') {
+        this.addWatchFile(localesRoot)
+        for (const locale of locales) this.addWatchFile(join(localesRoot, locale))
         const lines = locales.map((locale) => {
           const payload = JSON.stringify(mergeLocaleNamespaces(localesRoot, locale, (file) => this.addWatchFile(file)))
           const refId = this.emitFile({ type: 'asset', name: `locale-${locale}.json`, source: payload })
@@ -92,6 +92,17 @@ export const localeAssets = (adminRoot = resolve(dirname(fileURLToPath(import.me
       return `export default {\n${lines.join('\n')}\n}\n`
     },
     configureServer(server) {
+      // In dev a watched directory is no import: `addWatchFile` handed Vite's
+      // import analysis an absolute `C:\…` path on Windows, which it could not
+      // resolve, and every dev load of the URL map failed. The dev watcher sees
+      // a locale added or removed instead, and the map is rebuilt on next load.
+      server.watcher.add(localesRoot)
+      const rebuildMap = (path: string) => {
+        if (!samePath(dirname(path), localesRoot)) return
+        const map = server.moduleGraph.getModuleById(RESOLVED_LOCALE_URLS_ID)
+        if (map) server.moduleGraph.invalidateModule(map)
+      }
+      server.watcher.on('addDir', rebuildMap).on('unlinkDir', rebuildMap)
       const basePrefix = server.config.base.replace(/\/+$/, '')
       server.middlewares.use((request, response, next) => {
         if (request.method !== 'GET' && request.method !== 'HEAD') return next()

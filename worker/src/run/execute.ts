@@ -1,5 +1,5 @@
 export { executeRunJob } from './execute/run-job.js'
 export {
   buildMemoryContext,
-  stripLeadingSectionTag,
 } from './execute/memory.js'
+export { stripLeadingSectionTag } from './execute/notification-summary.js'

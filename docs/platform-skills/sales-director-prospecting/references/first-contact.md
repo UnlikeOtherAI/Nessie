@@ -119,6 +119,27 @@ the Outbox by `view`: what waits for review, what is scheduled, what was
 sent and what was skipped. Its `with_agent` view holds what a person sent
 back to you with a note; rewrite those with `clients_message_revise`.
 
+When a person sends feedback on an Outbox draft — through **Send back** or
+in conversation — check whether the note is only for that recipient or
+teaches a procedural or structural rule for how outreach content should be
+written or illustrated (structure, opening, length, offer, tone, claims, or
+matching a picture or example to the recipient's trade):
+
+- **Save reusable procedural and structural rules** in What we have learned
+  in the Sales folder (and with `memory_save` `kind: "procedure"` when
+  held) so every later batch starts from that rule without being told again.
+- **Apply structural feedback across the batch.** After rewriting any
+  `with_agent` draft, check whether the batch (`requestId`) still has
+  drafts in `to_review`. If the lesson is structural, or if the reviewer asks
+  to check all the other messages (even when only one draft was marked
+  `with_agent`), read every remaining `to_review` draft for that `requestId`
+  with `clients_outbox_read` (paging `nextCursor`), recheck each draft
+  against the feedback (fit, structure, claims, embedded pictures and links),
+  and revise every draft that needs changes with `clients_message_revise`
+  using its `itemId` and `expectedRevision`. Name any `scheduled` drafts in
+  that batch that a person would need to unschedule first before they can be
+  changed.
+
 The Outbox cannot address Facebook, Instagram, WhatsApp or website chat. A
 first message on Facebook or Instagram goes from the team's browser, signed
 in to the team's account, while a person is with you in the project's

@@ -1,5 +1,5 @@
 // /docs/your-settings: what is a person's own under Your settings — how they
-// appear (docs/standards/person-settings.md), what their team sees of their
+// appear and the time zone they keep (docs/standards/person-settings.md), what their team sees of their
 // calendar and what agents read of it (team-calendar.md, microsoft-calendar.md),
 // an account that stops working (capability-health-alerts.md) and showing or
 // editing an access key (docs/secret-management-spec.md). Words in the
@@ -10,6 +10,7 @@ import { GuideSections, type GuideSection } from './guide'
 const sections: GuideSection[] = [
   { id: 'where-to-find-it', key: 'where' },
   { id: 'how-you-appear', key: 'appear' },
+  { id: 'your-time-zone', key: 'timeZone' },
   { id: 'change-appearance', key: 'appearance' },
   { id: 'arrange-navigation', key: 'navigation' },
   { id: 'notification-preferences', key: 'notifications' },

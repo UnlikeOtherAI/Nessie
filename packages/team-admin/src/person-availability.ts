@@ -1,6 +1,7 @@
 import {
+  DEFAULT_TIME_ZONE,
   parseTimeOff,
-  parseWorkingHours,
+  parseWorkingWeek,
   TIME_OFF_SETTING_KEY,
   timeOffWithin,
   WORKING_HOURS_SETTING_KEY,
@@ -9,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { readPersonalSettingRows, type SettingReader } from './personal-setting-rows.js'
+import { readTimeZones } from './person-time-zone.js'
 
 /**
  * When each person works and when they are away: their own personal-level
@@ -16,18 +18,27 @@ import { readPersonalSettingRows, type SettingReader } from './personal-setting-
  * "Working hours and time off"). They wrote both for the team, so both are
  * shown whatever the person shows of their calendar. A row that does not
  * parse is no value: no hours, no time off.
+ *
+ * The hours are a week of wall-clock times in the person's own time zone,
+ * read through the cascade beside them (`readTimeZones`) and joined here, so
+ * every reader gets the week in the zone the person keeps.
  */
 export const readWorkingHours = async (
   db: SettingReader,
-  input: { organizationId: string; userIds: readonly string[] },
+  input: { organizationId: string; teamId?: string | null; userIds: readonly string[] },
 ): Promise<Map<string, WorkingHours>> => {
-  const stored = await readPersonalSettingRows(db, { ...input, key: WORKING_HOURS_SETTING_KEY })
-  const hours = new Map<string, WorkingHours>()
-  for (const [userId, value] of stored) {
-    const parsed = parseWorkingHours(value)
-    if (parsed) hours.set(userId, parsed)
-  }
-  return hours
+  const stored = await readPersonalSettingRows(db, {
+    organizationId: input.organizationId, userIds: input.userIds, key: WORKING_HOURS_SETTING_KEY,
+  })
+  const weeks = [...stored].flatMap(([userId, value]) => {
+    const week = parseWorkingWeek(value)
+    return week ? [[userId, week] as const] : []
+  })
+  const zones = weeks.length === 0 ? new Map() : await readTimeZones(db, {
+    organizationId: input.organizationId, teamId: input.teamId ?? null, userIds: weeks.map(([userId]) => userId),
+  })
+  return new Map(weeks.map(([userId, week]) =>
+    [userId, { timeZone: zones.get(userId)?.timeZone ?? DEFAULT_TIME_ZONE, ...week }]))
 }
 
 /** Each person's time off that touches `[from, to)`, earliest first. */

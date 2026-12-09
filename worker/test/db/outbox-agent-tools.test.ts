@@ -134,6 +134,56 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
   })
 })
 
+databaseTest('sending one item back surfaces sibling to_review batch counts and revises siblings by expectedRevision',
+  async () => {
+    await withOutreachAgent(async (fixture) => {
+      const run = await context(fixture, { userId: fixture.managerId })
+      await runClientsMessagePrepareTool(run, { messages: MESSAGES, request: 'Pubs within ten miles' })
+      const items = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId },
+        orderBy: { createdAt: 'asc' } })
+      assert.equal(items.length, 4)
+
+      const emptyRead = (await runClientsOutboxReadTool(run, {})).outputPreview
+      assert.match(emptyRead, /No Outbox messages are in with_agent/u)
+      assert.match(emptyRead, /view="to_review"/u)
+
+      await fixture.prisma.$transaction((tx) => sendBackOutboxItems(tx, { organizationId: fixture.organizationId,
+        teamId: fixture.teamId, userId: fixture.managerId }, items[0]!.id, { everyWaiting: false, expectedRevision: 0,
+        note: 'Never quote a price and check all the other drafts in this batch.' }))
+
+      const withAgentRead = (await runClientsOutboxReadTool(run, {})).outputPreview
+      const withAgentPayload = JSON.parse(withAgentRead.split('\n')[0]!) as {
+        items: Array<{ id: string }>
+        requests?: Array<{ requestId: string; counts: { to_review: number; with_agent: number; scheduled: number } }>
+      }
+      assert.deepEqual(withAgentPayload.items.map((item) => item.id), [items[0]!.id])
+      assert.equal(withAgentPayload.requests?.[0]?.requestId, items[0]!.requestId)
+      assert.equal(withAgentPayload.requests?.[0]?.counts.with_agent, 1)
+      assert.equal(withAgentPayload.requests?.[0]?.counts.to_review, 3)
+      assert.match(withAgentRead, /Other drafts from the same batch are still in to_review/u)
+
+      const waitingRead = JSON.parse((await runClientsOutboxReadTool(run, {
+        view: 'to_review', requestId: items[0]!.requestId!,
+      })).outputPreview.split('\n')[0]!) as {
+        items: Array<{ id: string; canChange: boolean; revision: number }>
+      }
+      assert.equal(waitingRead.items.length, 3)
+      assert.ok(waitingRead.items.every((item) => item.canChange && item.revision === 0))
+
+      const revised = (await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, {
+        messages: [
+          { body: 'Dobrý den, pane Nováku, přijďte na nezávaznou ochutnávku.', itemId: items[0]!.id },
+          ...waitingRead.items.map((item) => ({
+            body: 'Updated sibling draft after batch feedback.', itemId: item.id, expectedRevision: item.revision,
+          })),
+        ],
+      })).outputPreview
+      assert.match(revised, /4 rewritten messages are back in To review/u)
+      const after = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId } })
+      assert.ok(after.every((row) => row.status === 'to_review' && row.rewrittenAt !== null))
+    })
+  })
+
 test('a customer’s wake holds none of the Outbox tools', () => {
   for (const tool of [CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID]) {
     assert.equal(clientsReplyRunHolds(tool), false, tool)

@@ -142,6 +142,19 @@
     "who": "Samo vi vidite projekte svojega T3 Code in lahko spremenite, kje teče. Drugi v ekipi vidijo, ali je povezan in kateri agenti ga smejo uporabljati.",
     "agentPicks": "Več agent ne potrebuje. Vidi, na katerih računalnikih teče vaš T3 Code in katere projekte vsebuje, ter sam izbere projekt za vsako nalogo; projekta ali naslova mu ni treba vnašati."
   },
+  "apps": {
+    "title": "Dev v aplikacijah za iPhone in iPad",
+    "intro": "V aplikacijah za iPhone in iPad odprite zavihek <strong>Več</strong> in izberite <strong>Dev</strong>. Odpre se na svojem meniju (<strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato naloge, ki vas potrebujejo, in naloge v teku), na kateri koli strani pa lahko povlečete navzdol in jo znova preberete.",
+    "items": [
+      "<strong>Delo</strong>: preklapljajte med <strong>V teku</strong> in <strong>Končano</strong> ter odprite nalogo.",
+      "Naloga: preberite njeno stopnjo, njene programerske seje in <strong>Kaj se je zgodilo</strong>, pod <strong>Kje se izvaja</strong> pa izberite platformo ali napravo. Ko seja čaka na vas, pritisnite <strong>Odgovori v T3 Code</strong>.",
+      "Dnevnik seje: preberite, kaj je naredila seja T3 Code. Če želite nanjo odgovoriti, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "<strong>Naprave</strong>: preberite <strong>Zmogljivost</strong> za naprave ekipe, svoje računalnike in računalnike, deljene z vami, ter si oglejte povezave T3 Code.",
+      "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi."
+    ],
+    "pages": "Zavihka <strong>Nadzor</strong> in <strong>Seje</strong> naprave, <strong>Obremenitev v živo</strong> pod <strong>Naprave</strong>, <strong>Neuspešni CI</strong> in seja, ki jo Nessie Computer izvaja sam, se v aplikaciji odprejo kot enake strani, kot jih prikazuje brskalnik. Nazaj vas vrne tja, kjer ste bili. Telefon, držan vodoravno, prikaže ves Dev kot strani. Naloge, naprave in to, kdo jih sme spreminjati, so enaki kot v brskalniku.",
+    "android": "V aplikaciji za Android je Dev prikazan kot enake strani kot v brskalniku."
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "headers": {

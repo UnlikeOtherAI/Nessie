@@ -74,7 +74,7 @@ const formatInstanceLine = (
     && !instance.credentialRef
     && instance.lifecycleState !== 'active'
   return [
-    `- ${catalogLabel} | scope=${instance.scopeType} | state=${instance.lifecycleState}`
+    `- ${catalogLabel}${instance.accountLabel ? ` (${instance.accountLabel})` : ''} | scope=${instance.scopeType} | state=${instance.lifecycleState}`
     + ` | tools=${discoveredToolCount(instance)} | instanceId=${instance.id}`,
     needsCredential ? `  ${authMethod === 'oauth2'
       ? 'Use connector_authorize for provider consent.'

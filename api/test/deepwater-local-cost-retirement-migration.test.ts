@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const migrationPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../prisma/migrations/20260720234500_retire_deepwater_local_cost_mirror/migration.sql',
+  '../prisma/historical-test-fixtures/20260720234500_retire_deepwater_local_cost_mirror/migration.sql',
 )
 
 const migrationSql = readFileSync(migrationPath, 'utf8')

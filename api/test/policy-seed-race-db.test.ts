@@ -178,7 +178,7 @@ exclusiveDbTest('runReconcile twice leaves identical row counts', async () => {
 const collapseStatement = (): string => {
   const path = resolve(
     import.meta.dirname,
-    '../prisma/migrations/20260907130000_policy_rule_seed_key/migration.sql',
+    '../prisma/historical-test-fixtures/20260907130000_policy_rule_seed_key/migration.sql',
   )
   const sql = readFileSync(path, 'utf8')
   const start = sql.indexOf('-- >>> collapse-default-policy-duplicates')

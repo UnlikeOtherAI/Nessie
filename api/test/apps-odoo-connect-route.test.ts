@@ -59,13 +59,14 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
     requireActorContext: () => seed.actorContext, rateLimiter: { guard: async () => ({ allowed: true }) },
     oauthSecretStore: secretStore, secretResolver: { resolve: async ref => secrets.get(ref) ?? null },
   } as unknown as AppsConnectDeps)
-  const connect = () => app.inject({ method: 'POST', url: `/api/apps/${slug}/connect`, payload: { scopeType: 'user' } })
-  const waiting = await connect()
+  const connect = (payload: Record<string, unknown> = { scopeType: 'user' }) =>
+    app.inject({ method: 'POST', url: `/api/apps/${slug}/connect`, payload })
+  const waiting = await connect({ connectionId: instance.id, scopeType: 'user' })
   assert.equal(waiting.statusCode, 200, waiting.body)
   assert.deepEqual(waiting.json().data, { status: 'needs_secret', connectionId: instance.id })
 
   // The canonical masked form saves through the shared secret placement, then
-  // retries the Apps connect route rather than the raw instance-test route.
+  // verifies the exact existing connection without creating a duplicate row.
   await storeInstanceSecret(prisma, secretStore, {
     instance, userId: seed.user.id, access: { role: 'member' },
     authMethod: 'api_key', authConfig: { method: 'api_key', headerName: 'Authorization', valuePrefix: 'Bearer ' },
@@ -78,7 +79,11 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
     sent.push(String(url))
     return new Response(JSON.stringify({ uid: 7 }))
   })
-  const verified = await connect()
+  const verified = await app.inject({
+    method: 'POST',
+    url: `/api/app-connections/${instance.id}/reconnect`,
+    payload: { verify: true },
+  })
   assert.equal(verified.statusCode, 200, verified.body)
   assert.deepEqual(verified.json().data, { status: 'connected', connectionId: instance.id })
   assert.deepEqual(sent, ['https://93.184.216.34/json/2/res.users/context_get'])
@@ -92,4 +97,14 @@ databaseTest('the actual Apps connect retry verifies Odoo and releases its waiti
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 1)
   assert.equal(await prisma.toolGrant.count({ where: { agentId: seed.agent.id } }), 0,
     'personal setup uses common policy and creates no automatic grants')
+
+  // Starting a brand-new connection without connectionId creates an independent account row.
+  const second = await connect({ scopeType: 'user', accountLabel: 'Second Odoo' })
+  assert.equal(second.statusCode, 200, second.body)
+  const secondData = second.json().data as { status: string; connectionId: string }
+  assert.equal(secondData.status, 'needs_secret')
+  assert.notEqual(secondData.connectionId, instance.id)
+  assert.equal(await prisma.mcpServerInstance.count({ where: {
+    organizationId: seed.organization.id, catalogEntryId: catalogId,
+  } }), 2)
 })

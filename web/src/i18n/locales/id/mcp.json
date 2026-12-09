@@ -35,7 +35,7 @@
       "intro": "Ada dua objek, dan perbedaannya penting:",
       "items": [
         "<strong>Entri katalog</strong> adalah definisi sebuah server — namanya, transportnya, cara autentikasinya. Ditulis sekali dan dapat dibagikan.",
-        "<strong>Instans</strong> adalah entri itu yang dipasang pada satu cakupan, dengan kredensial yang menjangkaunya. Memasang entri yang sama untuk dua tim yang berbeda menghasilkan dua instans."
+        "<strong>Instans</strong> adalah entri itu yang dipasang pada satu cakupan, dengan kredensial yang menjangkaunya. Anda dapat menghubungkan sebanyak mungkin instans yang diperlukan untuk aplikasi apa pun — lintas tim atau di dalam audiens yang sama."
       ],
       "appStore": "Buka <strong>Aplikasi</strong> untuk menemukan daftar dan mengelola koneksinya. Operator dapat membaca entri dan instance yang mendasarinya di <code>/api/mcp/catalog</code> dan <code>/api/mcp/instances</code>.",
       "discovery": "Jika server belum ada di katalog, <code>POST /api/mcp/discover</code> menerima URL dan membaca kembali apa yang dikatakan server tentang dirinya sendiri, dan <code>POST /api/mcp/library/import</code> mengambil entri dari pustaka server publik. Koneksi saat pertama kali dijalankan juga dapat dibuat langsung dari URL dengan <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Setiap aplikasi yang didukung Nessie",
       "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan.",
       "audience": "Saat menghubungkan aplikasi, pilih siapa yang dapat menggunakan akun. Pilihan khusus memungkinkan Anda menambahkan orang, proyek, atau semua proyek. Akses dapat diubah nanti di tab akun aplikasi.",
-      "accounts": "Odoo, Google Analytics, Stripe, dan Fermentea masing-masing dapat memiliki beberapa akun bernama dalam satu tim. Masukkan label akun saat menghubungkan, misalnya Sandbox atau Live. Setiap akun memiliki sakelar <strong>Basic tools</strong> dan <strong>Full toolset</strong> di bawah <strong>Accounts</strong>: Basic memberi agen alat sehari-hari, dan Full menambahkan setiap operasi yang didokumentasikan layanan.",
+      "accounts": "Aplikasi apa pun dapat menampung sebanyak mungkin akun terhubung yang Anda butuhkan, bahkan dalam audiens yang sama. Masukkan label akun opsional saat menghubungkan — seperti Sandbox atau Live — atau ubah nanti melalui Edit audiens. Untuk Odoo, Google Analytics, Stripe, dan Fermentea, setiap akun juga memiliki sakelar <strong>Basic tools</strong> dan <strong>Full toolset</strong> di bawah <strong>Accounts</strong>: Basic memberi agen alat sehari-hari, dan Full menambahkan setiap operasi yang didokumentasikan layanan.",
       "required": "Setiap anggota menghubungkan akun pribadi ke setiap aplikasi wajib. Admin tim dapat mewajibkan aplikasi untuk tim. Admin organisasi juga dapat mewajibkannya untuk organisasi atau proyek. Setelah masuk atau memuat ulang halaman, pilih Hubungkan di samping setiap aplikasi wajib. Nomor prioritas yang lebih kecil ditampilkan lebih dahulu."
     },
     "odoo": {

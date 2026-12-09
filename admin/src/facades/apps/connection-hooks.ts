@@ -24,7 +24,7 @@ export function useSetAppAudience() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, ...body }: { id: string; scopeType: 'user' | 'team' | 'channel' | 'project' | 'custom'
-      scopeId?: string; customAudience?: import('@nessie/schemas').AppCustomAudience }) =>
+      scopeId?: string; customAudience?: import('@nessie/schemas').AppCustomAudience; accountLabel?: string }) =>
       api.put('/api/app-connections/' + encodeURIComponent(id) + '/audience', body),
     onSuccess: () => client.invalidateQueries({ queryKey: APPS_QUERY_KEY }),
   })
@@ -40,14 +40,23 @@ export const useSetAppToolset = () => {
   })
 }
 
-/** Start the existing account's sign-in again; this never creates another row. */
+/**
+ * Start the existing account's sign-in again, or verify a newly saved key
+ * (`verify: true`); this never creates another row.
+ */
 export const useReconnectAppConnection = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (connectionId: string) =>
-      apiClient.post<unknown>(`/api/app-connections/${encodeURIComponent(connectionId)}/reconnect`, {}),
+    mutationFn: (input: string | { connectionId: string; verify?: boolean }) => {
+      const connectionId = typeof input === 'string' ? input : input.connectionId
+      const verify = typeof input === 'string' ? false : input.verify === true
+      return apiClient.post<unknown>(
+        `/api/app-connections/${encodeURIComponent(connectionId)}/reconnect`,
+        verify ? { verify: true } : {},
+      )
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },

@@ -22,7 +22,7 @@ test('a ten-minute schedule from the 21:39 preparation clock is future and keeps
 
   const clock = prompt.find(message => message.content?.startsWith('Current date and time:'))
   assert.equal(clock?.role, 'system')
-  const instant = clock?.content?.match(/^Current date and time: (\S+) \(UTC, at run preparation\)/)?.[1]
+  const instant = clock?.content?.match(/^Current date and time: .+; exactly (\S+), at run preparation\./)?.[1]
   assert.ok(instant, 'the volatile clock must expose the exact UTC preparation instant')
   assert.equal(instant, now.toISOString())
   assert.notEqual(clock?.content, later.find(message => message.content?.startsWith('Current date and time:'))?.content)

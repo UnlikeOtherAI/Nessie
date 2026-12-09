@@ -26,15 +26,15 @@
     "items": [
       "Persónulegt pósthólf sýnir lás og <strong>Aðeins þú</strong>. Samstarfsfólk sér hvorki póst, skrár, drög, leitarniðurstöður né fjölda ólesinna.",
       "Teymispósthólf er opið þeim í völdu teymi sem hafa aðgang að því.",
-      "Pósthólfi sem er notað sem viðskiptavinarás er svarað í <clients>Viðskiptavinir › Innhólf</clients> svo svörum sé úthlutað og þeim fylgt eftir.",
+      "Viðskiptavinarásum og svörum við Úthólfs-skilaboðum sem send eru úr einkapósthólfi er svarað í <clients>Viðskiptavinir › Innhólf</clients> svo svörum sé úthlutað og þeim fylgt eftir; ótengdur einkapóstur helst einkamál.",
       "Áður en eitthvað úr <strong>Aðeins þú</strong> pósthólfi er afritað þangað sem teymið sér það biður Nessie um staðfestingu."
     ]
   },
   "organise": {
     "title": "Lesa og skipuleggja póst",
     "items": [
-      "Með tveimur eða fleiri pósthólfum sýnir <strong>Öll innhólf</strong> póstinn saman, nýjast fyrst.",
-      "Örin við pósthólf sýnir möppurnar: <strong>Innhólf</strong>, <strong>Merkt</strong>, <strong>Drög</strong>, <strong>Sent</strong>, <strong>Safn</strong>, <strong>Ruslpóstur</strong>, <strong>Rusl</strong> og þínar eigin möppur eða merki.",
+      "Með tveimur eða fleiri pósthólfum sýnir <strong>Öll innhólf</strong> póstinn saman, nýjast fyrst. Þegar samtal er opnað birtist nýjasta skeytið efst.",
+      "Örin við pósthólf sýnir möppurnar: <strong>Innhólf</strong>, <strong>Merkt</strong>, <strong>Drög</strong>, <strong>Sent</strong>, <strong>Safn</strong>, <strong>Ruslpóstur</strong>, <strong>Rusl</strong> og þínar eigin möppur eða merki. Skeyti sem þú sendir án svars haldast í Sent þar til einhver svarar.",
       "Sýndu <strong>Allt</strong>, <strong>Ólesið</strong>, <strong>Merkt</strong> eða <strong>Skrár</strong>. Þrengdu leit með <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eða <code>since:2026-01-31</code>.",
       "Veldu mörg samtöl til að merkja þau lesin, flagga, setja í safn, færa eða henda þeim saman."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Opnaðu viðhengi til að forskoða það. Í iPhone og iPad opnast það í Quick Look, í Android í skoðara kerfisins.",
       "Sæktu skrána eða veldu <strong>Vista í Skjöl</strong> til að setja afrit í möppu í <documents>Skjölum</documents>.",
-      "Myndum af netinu er lokað svo sendandinn sjái ekki að þú opnaðir skilaboðin. Ef þú treystir honum skaltu velja <strong>Hlaða myndum</strong>."
+      "Fjarlægum myndum í pósti frá öðrum er lokað svo sendandinn sjái ekki að þú opnaðir skilaboðin; veldu <strong>Hlaða myndum</strong> ef þú treystir honum. Þinn eigin sendi póstur sýnir myndirnar sínar alltaf."
     ]
   },
   "actions": {

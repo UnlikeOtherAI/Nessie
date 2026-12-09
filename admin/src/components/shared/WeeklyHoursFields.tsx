@@ -2,18 +2,10 @@ import { useMemo } from 'react'
 import { WORKING_DAYS, type WorkingDay, type WorkingHours } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { supportedTimeZones, timeZoneLabel } from '../../lib/time-zones'
 import { Checkbox } from '../primitives/Checkbox'
 import './weekly-hours-fields.css'
 
-/** The zone this device keeps time in; UTC when the browser cannot say. */
-export const deviceTimeZone = (): string => {
-  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' }
-}
-
-const supportedTimeZones = (current: string): string[] => {
-  const supported = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? []
-  return supported.includes(current) ? supported : [current, ...supported]
-}
 
 // Monday 5 January 2026 and the six days after it, for the weekday names.
 const WEEKDAY_SAMPLES = WORKING_DAYS.map((_, index) => new Date(2026, 0, 5 + index))
@@ -95,7 +87,7 @@ export const WeeklyHoursFields = ({ disabled = false, hours, labels, onChange }:
           onChange={(event) => onChange({ ...hours, timeZone: event.target.value })}
           value={hours.timeZone}
         >
-          {zones.map((zone) => <option key={zone} value={zone}>{zone.replace(/_/gu, ' ')}</option>)}
+          {zones.map((zone) => <option key={zone} value={zone}>{timeZoneLabel(zone)}</option>)}
         </select>
       </label>
     </>

@@ -321,6 +321,7 @@ export const AppConnectionSummaryRecordSchema = z.object({
   canReconnect: z.boolean(),
   canRefreshCapabilities: z.boolean(),
   id: z.string().uuid(),
+  accountLabel: z.string().max(80).optional(),
   displayName: NonEmptyStringSchema,
   scopeType: McpServerScopeTypeSchema,
   scopeId: z.string().uuid(),

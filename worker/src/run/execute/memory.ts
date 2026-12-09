@@ -99,11 +99,6 @@ export const runDelegationFacts = (context: {
  */
 export { requiresMemoryDestinationContainment } from './memory-lineage.js'
 
-const LEADING_SECTION_TAG_REGEX = /^\s*\[[A-Za-z][A-Za-z\s/-]{0,24}\]\s*/
-
-export const stripLeadingSectionTag = (text: string): string =>
-  text.replace(LEADING_SECTION_TAG_REGEX, '')
-
 /**
  * The run's memory block as the prompt carries it: the thoughts and learned
  * entries a recall kept (`retrieveRunRecall` already fitted them to the
@@ -135,7 +130,7 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
     facts.hasSearch ? 'For an established procedure, decision or preference, the index is a shortlist, not a complete inventory. Do not wait for the person to mention memory. '
       + 'Make focused memory_search calls together in one turn, limit 3 each. Skip recall when the request is self-contained. Results are dated, access-checked evidence. '
       + 'Use history for prior versions. Missing results cannot disprove a past statement; past assistant conclusions are dated reports.' : '',
-    facts.hasSave ? 'Use memory_save for durable findings and reusable corrections. Confirm its result before saying something was remembered.' : '',
+    facts.hasSave ? 'Use memory_save for durable findings and reusable corrections (use kind="procedure" for procedural or structural rules). Confirm its result before saying something was remembered.' : '',
   ].filter((line) => line.length > 0)
   return lines.length > 0 ? lines.join(' ') : null
 }

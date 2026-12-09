@@ -142,6 +142,19 @@
     "who": "Só você vê os projetos do seu T3 Code e pode mudar onde ele corre. As outras pessoas da equipa veem se está ligado e que agentes o podem usar.",
     "agentPicks": "É tudo o que um agente precisa. Vê em que computadores corre o seu T3 Code e os projetos que tem, e escolhe ele próprio o projeto para cada ticket; não lhe indica projeto nem endereço."
   },
+  "apps": {
+    "title": "Dev nas aplicações para iPhone e iPad",
+    "intro": "Nas aplicações para iPhone e iPad, abra o separador <strong>More</strong> (Mais) e escolha <strong>Dev</strong>. Abre no seu menu (<strong>Work</strong>, <strong>Machines</strong> e <strong>Failing CI</strong>, depois os tickets que precisam de si e os tickets em curso), e pode puxar para baixo em qualquer ecrã para o ler de novo.",
+    "items": [
+      "<strong>Work</strong>: alterne entre <strong>In progress</strong> (Em curso) e <strong>Done</strong> (Concluídos) e abra um ticket.",
+      "Um ticket: leia a sua fase, as suas sessões de programação e <strong>What happened</strong> (O que aconteceu), e escolha a plataforma ou a máquina em <strong>Where it runs</strong> (Onde corre). Quando uma sessão estiver à sua espera, carregue em <strong>Answer in T3 Code</strong> (Responder no T3 Code).",
+      "O registo de uma sessão: leia o que uma sessão do T3 Code fez. Para lhe responder, carregue em <strong>Open in T3 Code</strong> (Abrir no T3 Code).",
+      "<strong>Machines</strong>: leia a <strong>Capacity</strong> (Capacidade) das máquinas da equipa, dos seus computadores e dos computadores partilhados consigo, e veja as ligações do T3 Code.",
+      "Uma máquina: em <strong>Availability</strong> (Disponibilidade), defina o que a máquina é, o horário das sessões de programação e das compilações, <strong>Sessions at once</strong> (Sessões em simultâneo) e <strong>Lend to the team</strong> (Emprestar à equipa), ou carregue em <strong>Pause all work</strong> (Pausar todo o trabalho) ou <strong>Resume work</strong> (Retomar o trabalho). Cada escolha fica guardada quando a faz. O horário usa o fuso horário indicado por baixo dos dias."
+    ],
+    "pages": "Os separadores <strong>Monitor</strong> (Monitorização) e <strong>Sessions</strong> (Sessões) de uma máquina, <strong>Live load</strong> (Carga em direto) em <strong>Machines</strong>, <strong>Failing CI</strong> (CI com falhas) e uma sessão que o próprio Nessie Computer executa abrem-se na aplicação como as mesmas páginas que o navegador mostra. Voltar leva-o de volta ao sítio onde estava. Um telemóvel na horizontal mostra todo o Dev como páginas. Os tickets, as máquinas e quem os pode alterar são os mesmos que no navegador.",
+    "android": "No Android, a aplicação mostra o Dev como as mesmas páginas que o navegador."
+  },
   "words": {
     "title": "O que significam as palavras",
     "headers": {

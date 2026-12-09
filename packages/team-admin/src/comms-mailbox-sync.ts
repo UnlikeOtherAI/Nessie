@@ -201,8 +201,9 @@ export const syncCommsMailboxEndpoint = async (
               mailAutomationExcluded: input.automationExcluded ?? false }, include: { conversations: true } })
         }
         if (!stream) {
-          const systemThread = remote.messages.length > 0 && remote.messages.every(message =>
-            message.automated || Boolean(message.deliveryReport))
+          const awaitingReply = !remote.messages.some((message) => (google ? message.providerSent === false
+            : message.from?.toLowerCase() !== endpoint.address.toLowerCase())
+            && !message.automated && !message.deliveryReport)
           const firstInbound = remote.messages.find((message) => google ? message.providerSent === false
             : message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
@@ -234,7 +235,7 @@ export const syncCommsMailboxEndpoint = async (
                 conversation: { create: {
                   organizationId: input.organizationId,
                   topic: remote.messages[0]?.subject || summary.subject || 'Email conversation',
-                  state: 'resolved', awaitingFirstReply: systemThread,
+                  state: 'resolved', awaitingFirstReply: awaitingReply,
                 } },
               } },
             },

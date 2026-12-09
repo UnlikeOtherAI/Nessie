@@ -142,6 +142,19 @@
     "who": "T3 Code’unuzun projelerini yalnızca siz görür ve nerede çalıştığını yalnızca siz değiştirebilirsiniz. Ekipteki diğerleri bağlı olup olmadığını ve hangi ajanların kullanabildiğini görür.",
     "agentPicks": "Bir ajanın ihtiyacı bu kadar. T3 Code’unuzun hangi bilgisayarlarda çalıştığını ve içindeki projeleri görür, her görev için projeyi kendisi seçer; bunun için proje ya da adres girmezsiniz."
   },
+  "apps": {
+    "title": "iPhone ve iPad uygulamalarında Dev",
+    "intro": "iPhone ve iPad uygulamalarında <strong>More</strong> (Diğer) sekmesini açın ve <strong>Dev</strong>’i seçin. Dev kendi menüsünde açılır (<strong>Work</strong>, <strong>Machines</strong> ve <strong>Failing CI</strong>, ardından sizi bekleyen görevler ve devam eden görevler); herhangi bir ekranda aşağı çekerek onu yeniden okuyabilirsiniz.",
+    "items": [
+      "<strong>Work</strong>: <strong>In progress</strong> (Devam eden) ile <strong>Done</strong> (Tamamlanan) arasında geçiş yapın ve bir görev açın.",
+      "Bir görev: aşamasını, kodlama oturumlarını ve <strong>What happened</strong> (Ne oldu) bölümünü okuyun; platformu ya da makineyi <strong>Where it runs</strong> (Nerede çalışır) altından seçin. Bir oturum sizi beklerken <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basın.",
+      "Bir oturumun günlüğü: bir T3 Code oturumunun neler yaptığını okuyun. Yanıtlamak için <strong>Open in T3 Code</strong> (T3 Code’da aç) düğmesine basın.",
+      "<strong>Machines</strong>: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılan bilgisayarlar için <strong>Capacity</strong> (Kapasite) bölümünü okuyun ve T3 Code bağlantılarını görün.",
+      "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
+    ],
+    "pages": "Bir makinenin <strong>Monitor</strong> (İzleme) ve <strong>Sessions</strong> (Oturumlar) sekmeleri, <strong>Machines</strong> altındaki <strong>Live load</strong> (Canlı yük), <strong>Failing CI</strong> (Başarısız CI) ve Nessie Computer’ın kendi çalıştırdığı bir oturum, uygulamada tarayıcının gösterdiği sayfaların aynısı olarak açılır. Geri sizi bulunduğunuz yere döndürür. Yatay tutulan bir telefon Dev’in tamamını sayfalar olarak gösterir. Görevler, makineler ve bunları kimin değiştirebileceği tarayıcıdakiyle aynıdır.",
+    "android": "Android’de uygulama Dev’i tarayıcıyla aynı sayfalar olarak gösterir."
+  },
   "words": {
     "title": "Sözcüklerin anlamı",
     "headers": {

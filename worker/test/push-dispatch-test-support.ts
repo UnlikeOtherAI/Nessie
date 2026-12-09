@@ -60,6 +60,7 @@ type FakeMessage = {
   content?: string
   isAnnouncement?: boolean
   deletedAt?: Date | null
+  editedAt?: Date | null
   agent: { name: string } | null
   agentId: string | null
   basisScopes: { scopeId: string; scopeType: string }[]
@@ -161,6 +162,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         role: state.message?.role ?? (state.message?.agentId ? 'assistant' : 'user'),
         content: 'hello world',
         deletedAt: null,
+        editedAt: null,
         ...(state.message ?? {
           agent: null,
           agentId: null,
@@ -315,4 +317,5 @@ export {
   member,
   payload,
   recordingSenders,
+  type FakeState,
 }

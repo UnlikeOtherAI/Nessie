@@ -396,7 +396,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       if (completion.kind === 'finish') {
         lastAssistantText = completion.text
         if (completion.text && !completion.incompleteReason) await callbacks.onTextDelta(completion.text)
-        return finish(null, completion.text, false, null, null, completion.incompleteReason)
+        const finished = await finish(null, completion.text, false, null, null, completion.incompleteReason)
+        return !completion.incompleteReason && result.notificationSummary
+          ? { ...finished, notificationSummary: result.notificationSummary }
+          : finished
       }
 
       // Preserve reasoning required by the provider for the following tool-result round.

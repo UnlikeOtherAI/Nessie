@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { parseDevRoute, type DevRoute } from './dev/devRoutes'
 import { canonicalizeInboxAddress, parseInboxRoute, type ParsedInboxRoute } from './mail/mailRoutes'
 import type { ChatSession } from './session'
 
@@ -17,6 +18,7 @@ export type WorkspaceProps = {
 export type WorkspaceLocation =
   | { kind: 'channels' | 'account' | 'web' }
   | { kind: 'inbox'; route: ParsedInboxRoute; rawPath: string }
+  | { kind: 'dev'; route: DevRoute }
   | { kind: 'creation'; form: 'channel' | 'project' | 'message' }
   | { kind: 'files' | 'info' | 'search'; channelId: string }
   | { kind: 'room'; channelId: string; threadId?: string; rootId?: string }
@@ -35,6 +37,8 @@ export function workspaceLocation(path: string): WorkspaceLocation {
     case '/compose/channel': return { kind: 'creation', form: 'channel' }
     case '/compose/project': return { kind: 'creation', form: 'project' }
   }
+  const devRoute = parseDevRoute(path)
+  if (devRoute) return { kind: 'dev', route: devRoute }
   const inboxRoute = parseInboxRoute(path)
   if (inboxRoute) {
     return { kind: 'inbox', route: inboxRoute, rawPath: canonicalizeInboxAddress(path) }

@@ -44,6 +44,7 @@
       ],
       "items": [
         "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin. Yksityisviestin ilmoituksessa keskustelun nimi näkyy vain, jos se eroaa lähettäjän nimestä.",
+        "Kun viestin teksti näytetään, yli 20 sanan vastausten ilmoituksissa voi näkyä agentin kirjoittama yksirivinen yhteenveto. Lyhyemmistä vastauksista näytetään viestin teksti.",
         "Ota <strong>Hiljaiset tunnit</strong> käyttöön ja valitse <strong>Aloita</strong>, <strong>Loppu</strong> ja <strong>Aikavyöhyke</strong>, jos haluat hiljaisen aikataulun mukaisen toimituksen.",
         "Voit keskeyttää Nessie-laitteidesi käytön käyttämällä <strong>Tarkennustilaa</strong> → <strong>Keskeytä häiriötekijät</strong>. Se keskeyttää push-ilmoitukset, sovellusmerkit ja lukemattomat korostukset, kunnes sammutat sen.",
         "Ota <strong>Selainilmoitukset</strong> käyttöön tuetussa selaimessa ja salli ilmoitukset, kun selain pyytää. Jos olet estänyt heidät aiemmin, muuta lupaa selaimesi asetuksista."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie näyttää nimikirjaimesi, jos profiilikuvaasi ei voi ladata."
+      ]
+    },
+    "timeZone": {
+      "title": "Aikavyöhykkeesi",
+      "text": [
+        "Kohdassa <strong>Profiili</strong> → <strong>Miltä näytät</strong> <strong>Aikavyöhykkeesi</strong> on vyöhyke, jossa agenttisi lukevat kellonajat. Myös työaikasi kohdassa <strong>Kalenteri</strong> ovat siinä. Se tallentuu heti, kun valitset sen."
+      ],
+      "items": [
+        "<strong>Automaattinen</strong> — käyttämäsi laitteen aikavyöhyke. Nessie asettaa sen puolestasi ja vaihtaa sitä, kun laitteen aikavyöhyke vaihtuu, esimerkiksi matkoilla.",
+        "Muu valitsemasi aikavyöhyke pysyy, kunnes vaihdat sen, missä laite sitten onkin.",
+        "Agentit näkevät nykyisen päivämäärän ja kellonajan aikavyöhykkeessäsi sekä sen, milloin kukin viesti lähetettiin, joten ”kello 15” ja ”huomenna” tarkoittavat sinun kello 15:tä ja sinun huomistasi."
+      ],
+      "after": [
+        "Omistajat ja ylläpitäjät voivat asettaa oletusaikavyöhykkeen organisaatiolle ja jokaiselle tiimille kohdassa <strong>Admin</strong> → <strong>Organisaatio</strong> → <strong>Profiili</strong> → <strong>Aikavyöhyke</strong>. Sitä käytetään henkilöille, jotka eivät ole asettaneet omaansa, ja agenttien ajastetulle työlle."
       ]
     },
     "calendar": {

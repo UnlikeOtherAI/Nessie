@@ -26,15 +26,15 @@
     "items": [
       "En personlig postboks viser en lås og <strong>Bare deg</strong>. Kolleger ser verken post, filer, utkast, søketreff eller antall uleste.",
       "En teampostboks er åpen for dem i det valgte teamet som har tilgang.",
-      "En postboks som brukes som kundekanal, besvares i <clients>Kunder › Innboks</clients>, slik at svar tildeles og følges opp.",
+      "Kundekanaler og svar på Utboks-meldinger sendt fra en personlig postboks besvares i <clients>Kunder › Innboks</clients>, slik at svar tildeles og følges opp; annen privat e-post forblir privat.",
       "Før noe fra en <strong>Bare deg</strong>-postboks kopieres dit teamet kan se det, ber Nessie om bekreftelse."
     ]
   },
   "organise": {
     "title": "Les og sorter e-post",
     "items": [
-      "Med to eller flere postbokser viser <strong>Alle innbokser</strong> posten samlet, nyeste først.",
-      "Pilen ved en postboks viser mappene: <strong>Innboks</strong>, <strong>Flagget</strong>, <strong>Utkast</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Søppelpost</strong>, <strong>Papirkurv</strong> og egne mapper eller etiketter.",
+      "Med to eller flere postbokser viser <strong>Alle innbokser</strong> posten samlet, nyeste først. Når du åpner en samtale, vises den nyeste meldingen øverst.",
+      "Pilen ved en postboks viser mappene: <strong>Innboks</strong>, <strong>Flagget</strong>, <strong>Utkast</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Søppelpost</strong>, <strong>Papirkurv</strong> og egne mapper eller etiketter. Meldinger du sender uten svar, blir i Sendt til noen svarer.",
       "Vis <strong>Alle</strong>, <strong>Uleste</strong>, <strong>Flagget</strong> eller <strong>Filer</strong>. Avgrens søk med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
       "Velg flere samtaler for å merke dem som lest, flagge, arkivere, flytte eller slette dem samtidig."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Åpne et vedlegg for å forhåndsvise det. På iPhone og iPad åpnes det i Hurtigvisning, på Android i systemets visning.",
       "Last ned filen, eller velg <strong>Lagre i Dokumenter</strong> for å legge en kopi i en mappe i <documents>Dokumenter</documents>.",
-      "Bilder fra internett blokkeres, slik at avsenderen ikke ser at du åpnet meldingen. Stoler du på den, velg <strong>Last inn bilder</strong>."
+      "Eksterne bilder i e-poster fra andre blokkeres, slik at avsenderen ikke ser at du åpnet meldingen; velg <strong>Last inn bilder</strong> hvis du stoler på den. Dine egne sendte e-poster viser alltid bildene sine."
     ]
   },
   "actions": {

@@ -73,7 +73,7 @@
   "chat": {
     "title": "Naplánujte si to v konverzaci",
     "items": [
-      "Požádejte kteréhokoli agenta, aby něco udělal později nebo opakovaně. Pokud vaše časové pásmo nezná, zeptá se na něj.",
+      "Požádejte kteréhokoli agenta, aby něco udělal později nebo opakovaně. Časy čte ve vašem časovém pásmu nastaveném v části <strong>Vaše nastavení</strong> → <strong>Profil</strong>.",
       "U připomínky nebo týmové poznámky uveďte přesné znění, místo, čas a časové pásmo. Například požádejte agenta, aby sem každý pátek v 15:00 Europe/London poslal „Pošlete prosím své aktualizace“. Všichni ve sdíleném kanálu dostanou stejnou zprávu ve stejný čas.",
       "Zeptejte se „co máš naplánované?“ a zkontrolujte uložené znění i další doručení. Plány se zobrazují také u spouštěčů agenta. Chcete-li změnit znění přesné zprávy, požádejte agenta, aby ji zrušil a uložil náhradu."
     ]

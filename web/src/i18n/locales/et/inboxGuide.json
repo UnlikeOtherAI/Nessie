@@ -26,15 +26,15 @@
     "items": [
       "Isiklikul postkastil on lukk ja märge <strong>Ainult sina</strong>. Kolleegid ei näe selle posti, faile, mustandeid, otsingutulemusi ega lugemata kirjade arvu.",
       "Meeskonna postkast on avatud valitud meeskonna liikmetele, kellel on sellele ligipääs.",
-      "Kliendikanalina kasutatavale postkastile vastatakse jaotises <clients>Kliendid › Postkast</clients>, et vastused oleksid määratud ja jälgitavad.",
+      "Kliendikanalitele ja isiklikust postkastist saadetud Väljaminevate kirjade vastustele vastatakse jaotises <clients>Kliendid › Postkast</clients>, et vastused oleksid määratud ja jälgitavad; muu isiklik post jääb privaatseks.",
       "Enne kui midagi <strong>Ainult sina</strong> postkastist kopeeritakse sinna, kus meeskond seda näeb, küsib Nessie kinnitust."
     ]
   },
   "organise": {
     "title": "Posti lugemine ja korrastamine",
     "items": [
-      "Kahe või enama postkasti korral näitab <strong>Kõik postkastid</strong> kirju koos, uuemad eespool.",
-      "Postkasti nool avab kaustad: <strong>Saabunud</strong>, <strong>Lipuga</strong>, <strong>Mustandid</strong>, <strong>Saadetud</strong>, <strong>Arhiiv</strong>, <strong>Rämpspost</strong>, <strong>Prügikast</strong> ning sinu kaustad või sildid.",
+      "Kahe või enama postkasti korral näitab <strong>Kõik postkastid</strong> kirju koos, uuemad eespool. Vestluse avamisel on uusim kiri kõige üleval.",
+      "Postkasti nool avab kaustad: <strong>Saabunud</strong>, <strong>Lipuga</strong>, <strong>Mustandid</strong>, <strong>Saadetud</strong>, <strong>Arhiiv</strong>, <strong>Rämpspost</strong>, <strong>Prügikast</strong> ning sinu kaustad või sildid. Vastuseta saadetud kirjad jäävad kausta Saadetud seni, kuni keegi vastab.",
       "Näita <strong>Kõiki</strong>, <strong>Lugemata</strong>, <strong>Lipuga</strong> või <strong>Failidega</strong> kirju. Otsingut kitsendavad <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> või <code>since:2026-01-31</code>.",
       "Vali mitu vestlust, et märkida need korraga loetuks, lisada lipp, arhiivida, teisaldada või kustutada."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Ava manus eelvaateks. iPhone’is ja iPadis avaneb see Quick Lookis, Androidis süsteemi vaaturis.",
       "Laadi fail alla või vali <strong>Salvesta dokumentidesse</strong>, et panna koopia jaotise <documents>Dokumendid</documents> kausta.",
-      "Internetist laaditavad pildid on blokeeritud, et saatja ei teaks, et avasid kirja. Kui usaldad teda, vali <strong>Laadi pildid</strong>."
+      "Teiste saadetud kirjade välised pildid on blokeeritud, et saatja ei teaks, et avasid kirja; kui usaldad teda, vali <strong>Laadi pildid</strong>. Sinu enda saadetud kirjad näitavad pilte alati."
     ]
   },
   "actions": {

@@ -26,15 +26,15 @@
     "items": [
       "Ein persönliches Postfach zeigt ein Schloss und <strong>Nur Sie</strong>. Kollegen sehen weder Mails, Dateien, Entwürfe und Suchtreffer noch Ungelesen-Zähler.",
       "Ein Team-Postfach steht den Personen im ausgewählten Team offen, die Zugriff darauf haben.",
-      "Ein Postfach, das als Kundenkanal dient, wird unter <clients>Kunden › Posteingang</clients> beantwortet, damit Antworten zugewiesen und nachverfolgt werden.",
+      "Kundenkanäle und Antworten auf Postausgangs-Nachrichten aus einem persönlichen Postfach werden unter <clients>Kunden › Posteingang</clients> beantwortet, damit Antworten zugewiesen und nachverfolgt werden; übrige private Mails bleiben privat.",
       "Bevor etwas aus einem <strong>Nur Sie</strong>-Postfach dorthin kopiert wird, wo Ihr Team es sieht, bittet Nessie um Bestätigung."
     ]
   },
   "organise": {
     "title": "E-Mails lesen und ordnen",
     "items": [
-      "Ab zwei Postfächern zeigt <strong>Alle Posteingänge</strong> die Mails gemeinsam, die neuesten zuerst.",
-      "Der Pfeil eines Postfachs öffnet die Ordner: <strong>Posteingang</strong>, <strong>Gekennzeichnet</strong>, <strong>Entwürfe</strong>, <strong>Gesendet</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Papierkorb</strong> sowie eigene Ordner oder Labels.",
+      "Ab zwei Postfächern zeigt <strong>Alle Posteingänge</strong> die Mails gemeinsam, die neuesten zuerst. Beim Öffnen einer Konversation steht die neueste Nachricht oben.",
+      "Der Pfeil eines Postfachs öffnet die Ordner: <strong>Posteingang</strong>, <strong>Gekennzeichnet</strong>, <strong>Entwürfe</strong>, <strong>Gesendet</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Papierkorb</strong> sowie eigene Ordner oder Labels. Gesendete Nachrichten ohne Antwort bleiben in Gesendet, bis jemand antwortet.",
       "Zeigen Sie <strong>Alle</strong>, <strong>Ungelesen</strong>, <strong>Gekennzeichnet</strong> oder <strong>Dateien</strong> an. In der Suche grenzen <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> oder <code>since:2026-01-31</code> die Treffer ein.",
       "Wählen Sie mehrere Unterhaltungen aus, um sie gemeinsam als gelesen zu markieren, zu kennzeichnen, zu archivieren, zu verschieben oder zu löschen."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Öffnen Sie einen Anhang zur Vorschau. Auf iPhone und iPad öffnet er in Quick Look, unter Android im Systembetrachter.",
       "Laden Sie eine Datei herunter oder legen Sie mit <strong>In Dokumente speichern</strong> eine Kopie in einem Ordner unter <documents>Dokumente</documents> ab.",
-      "Bilder aus dem Internet sind blockiert, damit der Absender nicht merkt, dass Sie die Nachricht geöffnet haben. Vertrauen Sie ihm, wählen Sie <strong>Bilder laden</strong>."
+      "Externe Bilder in Nachrichten anderer Absender sind blockiert, damit der Absender nicht merkt, dass Sie die Nachricht geöffnet haben; wählen Sie <strong>Bilder laden</strong>, wenn Sie ihm vertrauen. Ihre eigenen gesendeten E-Mails zeigen Bilder immer an."
     ]
   },
   "actions": {

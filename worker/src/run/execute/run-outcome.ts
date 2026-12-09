@@ -14,7 +14,7 @@ import { suspendRunForOutcomeAccess } from './access-suspend.js'
 import { suspendRunForKelpie } from './kelpie-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
-import { stripLeadingSectionTag } from './memory.js'
+import { stripLeadingSectionTag } from './notification-summary.js'
 import type { RunInference } from './run-inference.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from '../output-finalization.js'
 import type { RunExecutionSetup } from './run-setup.js'
@@ -265,6 +265,7 @@ export const handleRunLoopOutcome = async (
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
     responseText: context.mailDecisionCardDelivered && !context.mailAutomationToolFailed ? '' : responseText,
+    ...(input.loopResult.notificationSummary ? { notificationSummary: input.loopResult.notificationSummary } : {}),
     ...(mailOutcome ? { mailOutcome } : {}),
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),

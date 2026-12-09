@@ -9,7 +9,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('local context upgrade accepts bounded owner manifests and retains the observed-model ceiling', async () => {
   const prisma = new PrismaClient()
   const migration = await readFile(new URL(
-    '../prisma/migrations/20261009150000_owner_configured_local_context/migration.sql',
+    '../prisma/historical-test-fixtures/20261009150000_owner_configured_local_context/migration.sql',
     import.meta.url,
   ), 'utf8')
   try {

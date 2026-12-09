@@ -142,6 +142,19 @@
     "who": "Samo vi vidite projekte svog T3 Code-a i možete da menjate gde radi. Ostali u timu vide da li je povezan i koji agenti smeju da ga koriste.",
     "agentPicks": "To je sve što agentu treba. On vidi na kojim računarima radi vaš T3 Code i projekte u njemu i sam bira projekat za svaki zadatak; ne unosite mu ni projekat ni adresu."
   },
+  "apps": {
+    "title": "Dev u aplikacijama za iPhone i iPad",
+    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i izaberite <strong>Dev</strong>. Otvara se na svom meniju (<strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji vas čekaju i zadaci u toku), a na bilo kom ekranu možete povući nadole da ga ponovo učitate.",
+    "items": [
+      "<strong>Rad</strong>: prebacujte se između <strong>U toku</strong> i <strong>Završeno</strong> i otvorite zadatak.",
+      "Zadatak: pročitajte njegovu fazu, njegove sesije kodiranja i <strong>Šta se desilo</strong>, a platformu ili mašinu izaberite pod <strong>Gde se izvršava</strong>. Kada sesija čeka na vas, pritisnite <strong>Odgovori u T3 Code-u</strong>.",
+      "Dnevnik sesije: pročitajte šta je T3 Code sesija uradila. Da biste na nju odgovorili, pritisnite <strong>Otvori u T3 Code-u</strong>.",
+      "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podeljene s vama, i pogledajte T3 Code veze.",
+      "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za sesije kodiranja i buildove, <strong>Sesija odjednom</strong> i <strong>Pozajmi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se čuva čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+    ],
+    "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> jedne mašine, <strong>Opterećenje uživo</strong> pod <strong>Mašine</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer sam pokreće otvaraju se u aplikaciji kao iste stranice koje prikazuje pregledač. Nazad vas vraća tamo gde ste bili. Telefon držan vodoravno prikazuje ceo Dev kao stranice. Zadaci, mašine i ko sme da ih menja isti su kao u pregledaču.",
+    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao pregledač."
+  },
   "words": {
     "title": "Šta reči znače",
     "headers": {

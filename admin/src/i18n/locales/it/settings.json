@@ -105,7 +105,7 @@
   },
   "personSettings": {
     "title": "Come appari",
-    "description": "Il tuo colore e come ti chiamano gli agenti, in questa organizzazione.",
+    "description": "Il tuo colore, come ti chiamano gli agenti e il tuo fuso orario, in questa organizzazione.",
     "colour": "Il tuo colore",
     "colourHint": "Ti rappresenta ovunque il tuo team sia mostrato fianco a fianco.",
     "colourFailed": "Il colore non è stato salvato. Riprova.",
@@ -123,7 +123,14 @@
       "violet": "Viola",
       "pink": "Rosa",
       "sun": "Giallo"
-    }
+    },
+    "timeZone": "Il tuo fuso orario",
+    "timeZoneLabel": "Fuso orario",
+    "timeZoneHint": "Gli agenti leggono gli orari in questo fuso, e il tuo orario di lavoro è in questo fuso.",
+    "timeZoneAutomatic": "Automatico ({{zone}})",
+    "timeZoneFollows": "Segue questo dispositivo.",
+    "timeZoneDeviceElsewhere": "Questo dispositivo è impostato su {{zone}}.",
+    "timeZoneFailed": "Il fuso orario non è stato salvato. Riprova."
   },
   "notifications": {
     "title": "Notifiche",
@@ -565,7 +572,9 @@
       },
       "agentsGroup": "Agenti",
       "portraitTitle": "Stile dei ritratti degli agenti",
-      "portraitCustom": "Personalizzato: {{description}}"
+      "portraitCustom": "Personalizzato: {{description}}",
+      "timeZoneTitle": "Fuso orario",
+      "ownerTimeZone": "Solo i proprietari e gli amministratori dell’organizzazione impostano il fuso orario predefinito."
     },
     "inOrganization": "un team di {{organization}}",
     "inOrganizationTitle": "Un team di {{organization}}",
@@ -666,7 +675,16 @@
     "accessCheckFailed": "Impossibile verificare se sei un amministratore dell’organizzazione. Riprova tra poco.",
     "adminOnlyPage": "Solo gli amministratori dell’organizzazione possono vedere questa pagina.",
     "removeLogo": "Rimuovi",
-    "logoPermission": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare il logo."
+    "logoPermission": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare il logo.",
+    "timeZone": {
+      "title": "Fuso orario",
+      "description": "Per le persone che non hanno scelto il proprio e per il lavoro degli agenti che nessuno ha avviato, come le pianificazioni. Non cambia mai il fuso orario di nessuno.",
+      "organisation": "Organizzazione",
+      "team": "Questo team ({{team}})",
+      "none": "Non impostato (UTC)",
+      "sameAsOrganisation": "Uguale all’organizzazione",
+      "saveFailed": "Non è stato salvato. Riprova."
+    }
   },
   "security": {
     "nessieMcp": "Nessie MCP",

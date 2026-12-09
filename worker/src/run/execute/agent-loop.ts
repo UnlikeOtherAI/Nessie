@@ -253,6 +253,7 @@ export const runExecutionAgentLoop = async (
     refreshProductAccess,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
+    model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
     authorize: authorizeSubAgentTool,
@@ -471,7 +472,9 @@ export const runExecutionAgentLoop = async (
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
-        { prepareMessages, ...(context.run.triggerId && payload.interactive !== true ? { stream: false } : {}) },
+        { prepareMessages,
+          notificationSummary: payload.interactive === true && input.liveRequester && !input.isHandoffTurn,
+          ...(context.run.triggerId && payload.interactive !== true ? { stream: false } : {}) },
       ))
     },
     // Executor tools go in call order, on their command TTL plus a margin, and

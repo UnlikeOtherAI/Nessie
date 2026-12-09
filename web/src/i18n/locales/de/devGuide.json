@@ -142,6 +142,19 @@
     "who": "Nur Sie sehen die Projekte Ihres T3 Code und können ändern, wo es läuft. Andere im Team sehen, ob es verbunden ist und welche Agenten es nutzen dürfen.",
     "agentPicks": "Mehr braucht ein Agent nicht. Er sieht, auf welchen Computern Ihr T3 Code läuft und welche Projekte es enthält, und wählt das Projekt für jedes Ticket selbst; Sie geben ihm weder Projekt noch Adresse an."
   },
+  "apps": {
+    "title": "Dev in den Apps für iPhone und iPad",
+    "intro": "Öffnen Sie in den Apps für iPhone und iPad den Tab <strong>Mehr</strong> und wählen Sie <strong>Dev</strong>. Es öffnet sich mit seinem Menü (<strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach Tickets, die auf Sie warten, und Tickets in Arbeit). Auf jedem Bildschirm können Sie nach unten ziehen, um ihn neu zu laden.",
+    "items": [
+      "<strong>Arbeit</strong>: Wechseln Sie zwischen <strong>In Arbeit</strong> und <strong>Erledigt</strong> und öffnen Sie ein Ticket.",
+      "Ein Ticket: Lesen Sie seine Phase, seine Coding-Sitzungen und <strong>Was passiert ist</strong> und wählen Sie unter <strong>Wo es läuft</strong> die Plattform oder den Rechner. Wartet eine Sitzung auf Sie, drücken Sie <strong>In T3 Code antworten</strong>.",
+      "Das Protokoll einer Sitzung: Lesen Sie, was eine T3-Code-Sitzung getan hat. Um zu antworten, drücken Sie <strong>In T3 Code öffnen</strong>.",
+      "<strong>Rechner</strong>: Lesen Sie die <strong>Kapazität</strong> für Teamrechner, Ihre Computer und mit Ihnen geteilte Computer und sehen Sie die T3-Code-Verbindungen.",
+      "Ein Rechner: Legen Sie unter <strong>Verfügbarkeit</strong> fest, was der Rechner ist, die Zeiten für Coding-Sitzungen und Builds, <strong>Gleichzeitige Sitzungen</strong> und <strong>An das Team verleihen</strong>, oder drücken Sie <strong>Alle Arbeit pausieren</strong> oder <strong>Arbeit fortsetzen</strong>. Jede Auswahl wird sofort gespeichert. Die Zeiten gelten in der Zeitzone, die unter den Tagen steht."
+    ],
+    "pages": "Die Tabs <strong>Überwachung</strong> und <strong>Sitzungen</strong> eines Rechners, <strong>Live-Last</strong> unter <strong>Rechner</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong> und eine Sitzung, die Nessie Computer selbst ausführt, öffnen sich in der App als dieselben Seiten, die der Browser zeigt. Zurück bringt Sie dorthin, wo Sie waren. Ein quer gehaltenes Telefon zeigt ganz Dev als Seiten. Die Tickets, die Rechner und wer sie ändern darf, sind dieselben wie im Browser.",
+    "android": "Unter Android zeigt die App Dev als dieselben Seiten wie der Browser."
+  },
   "words": {
     "title": "Was die Wörter bedeuten",
     "headers": {

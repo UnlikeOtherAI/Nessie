@@ -142,6 +142,19 @@
     "who": "Ainult sina näed oma T3 Code'i projekte ja saad muuta, kus see töötab. Teised meeskonnas näevad, kas see on ühendatud ja millised agendid seda kasutada tohivad.",
     "agentPicks": "Rohkem agendil vaja pole. Ta näeb, millistes arvutites sinu T3 Code töötab ja milliseid projekte seal on, ning valib iga pileti projekti ise; sina ei sisesta talle projekti ega aadressi."
   },
+  "apps": {
+    "title": "Dev iPhone’i ja iPadi rakendustes",
+    "intro": "iPhone’i ja iPadi rakendustes ava vaheleht <strong>More</strong> ja vali <strong>Dev</strong>. See avaneb oma menüül (<strong>Work</strong>, <strong>Machines</strong> ja <strong>Failing CI</strong>, seejärel piletid, mis vajavad sind, ja töös olevad piletid) ning igal ekraanil saad alla tõmmata, et seda uuesti lugeda.",
+    "items": [
+      "<strong>Work</strong>: lülitu vaadete <strong>In progress</strong> ja <strong>Done</strong> vahel ning ava pilet.",
+      "Pilet: loe selle etappi, selle kodeerimisseansse ja jaotist <strong>What happened</strong> ning vali platvorm või masin jaotises <strong>Where it runs</strong>. Kui seanss ootab sind, vajuta <strong>Answer in T3 Code</strong>.",
+      "Seansi logi: loe, mida T3 Code’i seanss tegi. Sellele vastamiseks vajuta <strong>Open in T3 Code</strong>.",
+      "<strong>Machines</strong>: loe <strong>Capacity</strong> meeskonna masinate, sinu arvutite ja sinuga jagatud arvutite kohta ning vaata T3 Code’i ühendusi.",
+      "Masin: jaotises <strong>Availability</strong> sea, mis masin see on, kodeerimisseansside ja järkude tunnid, <strong>Sessions at once</strong> ja <strong>Lend to the team</strong>, või vajuta <strong>Pause all work</strong> või <strong>Resume work</strong>. Iga valik salvestub, kui selle teed. Tunnid kasutavad päevade all näidatud ajavööndit."
+    ],
+    "pages": "Masina vahekaardid <strong>Monitor</strong> ja <strong>Sessions</strong>, <strong>Live load</strong> lehel <strong>Machines</strong>, <strong>Failing CI</strong> ja seanss, mida Nessie Computer ise käitab, avanevad rakenduses samade lehtedena, mida brauser näitab. Tagasi viib sind sinna, kus olid. Külgasendis hoitud telefon näitab kogu Devi lehtedena. Piletid, masinad ja see, kes neid muuta tohib, on samad mis brauseris.",
+    "android": "Androidis näitab rakendus Devi samade lehtedena nagu brauser."
+  },
   "words": {
     "title": "Mida sõnad tähendavad",
     "headers": {

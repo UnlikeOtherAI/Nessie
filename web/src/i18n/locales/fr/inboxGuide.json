@@ -26,15 +26,15 @@
     "items": [
       "Une boîte personnelle affiche un cadenas et <strong>Vous seul</strong>. Vos collègues ne voient ni son courrier, ni ses fichiers, brouillons, résultats de recherche ou compteurs de non-lus.",
       "Une boîte d’équipe est ouverte aux membres de l’équipe sélectionnée qui y ont accès.",
-      "Une boîte utilisée comme canal client se traite dans <clients>Clients › Boîte de réception</clients>, pour que les réponses soient attribuées et suivies.",
+      "Les canaux clients et les réponses aux messages de la boîte d’envoi expédiés depuis une boîte personnelle sont traités dans <clients>Clients › Boîte de réception</clients>, afin d’attribuer et de suivre les réponses ; le reste du courrier personnel reste privé.",
       "Avant de copier quoi que ce soit d’une boîte <strong>Vous seul</strong> là où votre équipe le verra, Nessie vous demande confirmation."
     ]
   },
   "organise": {
     "title": "Lire et organiser le courrier",
     "items": [
-      "Avec deux boîtes ou plus, <strong>Toutes les boîtes</strong> rassemble leur courrier, le plus récent d’abord.",
-      "La flèche d’une boîte affiche ses dossiers : <strong>Boîte de réception</strong>, <strong>Marqués</strong>, <strong>Brouillons</strong>, <strong>Envoyés</strong>, <strong>Archive</strong>, <strong>Indésirables</strong>, <strong>Corbeille</strong>, ainsi que vos dossiers ou libellés.",
+      "Avec deux boîtes ou plus, <strong>Toutes les boîtes</strong> rassemble leur courrier, le plus récent d’abord. À l’ouverture d’une conversation, le message le plus récent s’affiche en haut.",
+      "La flèche d’une boîte affiche ses dossiers : <strong>Boîte de réception</strong>, <strong>Marqués</strong>, <strong>Brouillons</strong>, <strong>Envoyés</strong>, <strong>Archive</strong>, <strong>Indésirables</strong>, <strong>Corbeille</strong>, ainsi que vos dossiers ou libellés. Les messages envoyés sans réponse restent dans Envoyés tant que personne n’a répondu.",
       "Affichez <strong>Tous</strong>, <strong>Non lus</strong>, <strong>Marqués</strong> ou <strong>Fichiers</strong>. Dans la recherche, affinez avec <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
       "Sélectionnez plusieurs conversations pour les marquer comme lues, les signaler, les archiver, les déplacer ou les mettre à la corbeille ensemble."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Ouvrez une pièce jointe pour l’afficher. Sur iPhone et iPad elle s’ouvre dans Coup d’œil, sur Android dans la visionneuse du système.",
       "Téléchargez le fichier, ou choisissez <strong>Enregistrer dans les Documents</strong> pour en placer une copie dans un dossier des <documents>Documents</documents>.",
-      "Les images chargées depuis Internet sont bloquées, pour que l’expéditeur ignore que vous avez ouvert le message. Si vous lui faites confiance, choisissez <strong>Charger les images</strong>."
+      "Les images distantes des e-mails reçus d’autres personnes sont bloquées, pour que l’expéditeur ignore que vous avez ouvert le message ; choisissez <strong>Charger les images</strong> si vous lui faites confiance. Vos propres e-mails envoyés affichent toujours leurs images."
     ]
   },
   "actions": {

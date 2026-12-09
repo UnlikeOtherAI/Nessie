@@ -6,7 +6,7 @@ import { Client } from 'pg'
 
 const migrationSql = readFileSync(
   new URL(
-    '../prisma/migrations/20260912090000_versioned_at_rest_key_metadata/migration.sql',
+    '../prisma/historical-test-fixtures/20260912090000_versioned_at_rest_key_metadata/migration.sql',
     import.meta.url,
   ),
   'utf8',
@@ -30,6 +30,10 @@ const incompatibleManifest = readFileSync(
   new URL('../prisma/deploy-incompatible-migrations.json', import.meta.url),
   'utf8',
 )
+const squashManifest = JSON.parse(readFileSync(
+  new URL('../prisma/baseline-squash.json', import.meta.url),
+  'utf8',
+))
 
 const credentialTables = [
   'board_source_connection_credentials',
@@ -100,13 +104,10 @@ test('stages the incompatible metadata migration without old and new credential 
   assert.match(redeployScript, /legacy_service_containers worker/u)
   assert.match(redeployScript, /to_regclass\('_prisma_migrations'\)/u)
 
-  // Membership is what makes the gate fire for THIS migration. Retyping three
-  // key_version columns from integer to text is the reason the drain exists:
-  // old clients decode them as integers while this release writes opaque
-  // labels, so the two generations must never serve together.
-  assert.match(
-    incompatibleManifest,
-    /"20260912090000_versioned_at_rest_key_metadata"/u,
-    'the metadata migration must stay on the drain list',
+  // Membership is what makes the gate fire for THIS migration (or its fold into the squashed baseline).
+  assert.ok(
+    /"20260912090000_versioned_at_rest_key_metadata"/u.test(incompatibleManifest)
+      || squashManifest.squashedThrough >= '20260912090000_versioned_at_rest_key_metadata',
+    'the metadata migration must stay on the drain list or be covered by the squashed baseline',
   )
 })

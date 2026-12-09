@@ -1,33 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
-import { defaultWorkingHours, WorkingHoursSchema, type WorkingHours } from '@nessie/schemas'
+import { defaultWorkingWeek, WorkingWeekSchema, type WorkingHours, type WorkingWeek } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { useSetTimeZone, useTimeZone } from '../../../facades/person-settings/time-zone'
 import { useOwnAvailability, useSetWorkingHours } from '../../../facades/team-calendar/availability-settings'
-import { deviceTimeZone, WeeklyHoursFields } from '../../shared/WeeklyHoursFields'
+import { WeeklyHoursFields } from '../../shared/WeeklyHoursFields'
 
 /**
  * The hours the reader works, shown to their team on the Calendar whatever
- * they show of their calendar. A person who never set any gets Monday to
- * Friday, 09:00 to 17:00 in this device's time zone, saved for them the first
+ * they show of their calendar. They are in the person's own time zone, the
+ * one Settings › Profile shows: choosing a zone here changes that zone
+ * (docs/standards/person-settings.md → "Time zone"). A person who never set
+ * any hours gets Monday to Friday, 09:00 to 17:00, saved for them the first
  * time they open the page; every change after that saves as it is made.
  */
 export const WorkingHoursEditor = () => {
   const { t } = useTranslation('teamCalendar')
   const own = useOwnAvailability()
   const save = useSetWorkingHours()
-  const [draft, setDraft] = useState<WorkingHours | null>(null)
+  const zone = useTimeZone()
+  const saveZone = useSetTimeZone()
+  const [draft, setDraft] = useState<WorkingWeek | null>(null)
   // This visit gave the person their first hours: said in one line once they are stored.
   const [defaulted, setDefaulted] = useState(false)
   // A refused save is said under the hours; the next one that works clears it.
   const [failed, setFailed] = useState(false)
   const started = useRef(false)
 
-  // First visit: the usual working week in this device's zone, so nobody is asked a question.
+  // First visit: the usual working week, so nobody is asked a question.
   useEffect(() => {
     if (!own.isLoaded || own.hasHours || started.current) return
     started.current = true
     try {
-      void save.mutateAsync(defaultWorkingHours(deviceTimeZone()))
+      void save.mutateAsync(defaultWorkingWeek())
         .then(() => setDefaulted(true))
         .catch(() => setFailed(true))
     } catch {
@@ -38,22 +43,33 @@ export const WorkingHoursEditor = () => {
   const setForYou = defaulted && own.hasHours
 
   // A stored row that no longer reads as hours is shown as the usual week, for the person to save over.
-  const hours = draft ?? own.hours ?? (own.isLoaded && own.hasHours ? defaultWorkingHours(deviceTimeZone()) : null)
-  if (!hours) return null
+  const week = draft ?? own.week ?? (own.isLoaded && own.hasHours ? defaultWorkingWeek() : null)
+  if (!week || !zone.isLoaded) return null
+  const hours: WorkingHours = { timeZone: zone.timeZone, days: week.days }
 
   const change = (next: WorkingHours) => {
-    setDraft(next)
+    // The zone is the person's own time zone, held once: choosing one here is choosing it.
+    if (next.timeZone !== hours.timeZone) {
+      saveZone.mutate({ timeZone: next.timeZone, followsDevice: false }, {
+        onError: () => setFailed(true),
+        onSuccess: () => setFailed(false),
+      })
+      return
+    }
+    const nextWeek = { days: next.days }
+    setDraft(nextWeek)
     // A half-typed time or an end before its start waits; it is saved once it is hours again.
-    if (!WorkingHoursSchema.safeParse(next).success) return
-    save.mutate(next, {
+    const parsed = WorkingWeekSchema.safeParse(nextWeek)
+    if (!parsed.success) return
+    save.mutate(parsed.data, {
       onError: () => setFailed(true),
       onSuccess: () => {
         setFailed(false)
-        setDraft((current) => (current === next ? null : current))
+        setDraft((current) => (current === nextWeek ? null : current))
       },
     })
   }
-  const invalid = draft !== null && !WorkingHoursSchema.safeParse(draft).success
+  const invalid = draft !== null && !WorkingWeekSchema.safeParse(draft).success
 
   return (
     <div className="tcal-hours" data-working-hours="">

@@ -14,6 +14,7 @@ import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
 import type { RunExecutionSetup } from './run-setup-contract.js'
 import { holdsProjectWriteTools } from './run-tool-admission.js'
 export { runArmToolIds, type RunExecutionSetup } from './run-setup-contract.js'
+import { isSelectedTeam } from '@nessie/db'
 import { markRecallsInjected } from '@nessie/memory'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
@@ -59,6 +60,7 @@ import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 import { loadFormOfAddress } from './form-of-address.js'
+import { loadRunTimeZone } from './run-clock.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
@@ -68,8 +70,16 @@ import { loadFinanceRoutingFacts } from './finance-routing.js'
 /** An operator write whose only reader is the person asking: a new project has them as its only member. */
 const REQUESTER_OWNED_OPERATOR_WRITES: ReadonlySet<string> = new Set(['project_create'])
 
-/** Who the run reads as: the person's live entitlements (a UOA read) and the viewer they decide. */
+/**
+ * Who the run reads as: the person's live entitlements (a UOA read) and the
+ * viewer they decide, and the zone its conversation is stamped in.
+ */
 const resolveRunReader = async (deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext) => {
+  const teamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
+  const timeZone = loadRunTimeZone(deps.prisma, {
+    actorContext: payload.actorContext, organizationId: context.channel.organizationId,
+    teamId: isSelectedTeam(teamId) ? teamId : null,
+  })
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId
     ?? (payload.actorContext.actor.actorType === 'user'
@@ -87,10 +97,10 @@ const resolveRunReader = async (deps: ExecutionDependencies, payload: RunExecute
     deps.prisma,
     payload,
     context.channel.organizationId,
-    resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+    teamId,
     liveEntitlements,
   )
-  return { liveEntitlements, viewer }
+  return { liveEntitlements, timeZone: await timeZone, viewer }
 }
 
 export const prepareRunExecution = async (
@@ -118,7 +128,7 @@ export const prepareRunExecution = async (
   // The reader needs nothing tool admission decides, and tool admission never
   // reads the sink the reader's window is checked against, so the UOA read
   // runs beside the whole of it.
-  const [admission, { liveEntitlements, viewer }] = await joinInOrder(
+  const [admission, { liveEntitlements, timeZone, viewer }] = await joinInOrder(
     admitRunToolset(deps, payload, context, input),
     resolveRunReader(deps, payload, context),
   )
@@ -151,6 +161,7 @@ export const prepareRunExecution = async (
     organizationId: context.channel.organizationId,
     runId: context.run.id,
     threadId: context.run.threadId,
+    timeZone,
     ...(context.emailTriggerReply || context.sentryTriageScope ? { withholdConversation: true } : {}),
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)
@@ -338,12 +349,14 @@ export const prepareRunExecution = async (
   // enters from here on is what their request fetched, and a reply built only
   // on it is them sharing it with the room (rule 4, `roomShareOf`).
   openRunRequestedReads(context, payload, viewer, liveRequester)
+  // The clock the prompt states, and the instant a working run's next clock is measured from.
+  const preparedAt = new Date()
 
   return {
     allowedToolIds: admission.allowedToolIds,
     explicitGoalIntent,
     checkpoint,
-    conversation: { reader, watermark: window.watermark },
+    conversation: { reader, watermark: window.watermark, clockShownAt: preparedAt },
     identityToolIds: admission.identityToolIds,
     projectDelegatedToolIds,
     projectOperatorToolIds,
@@ -354,6 +367,8 @@ export const prepareRunExecution = async (
     memorySection.text, {
       memoryBlocks,
       formOfAddress,
+      now: preparedAt,
+      timeZone,
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

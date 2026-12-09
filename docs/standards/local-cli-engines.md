@@ -54,8 +54,8 @@ Nessie's side of it (contract tranche D3).
   `localComputerLabel`. The provider is the local-device lane's routing key
   (the availability projection's protocol enum names only `local/ollama` and
   `executor/chatgpt`); the engine is what tells the surfaces apart.
-- `modelContext` gives a CLI model `LOCAL_CLI_CONTEXT_TOKENS` (100,000, the
-  worker's `DEFAULT_CONTEXT_WINDOW_TOKENS`): the owner is never asked to enter
+- `modelContext` gives a CLI model `LOCAL_CLI_CONTEXT_TOKENS` (100,000, below
+  the smallest window in use): the owner is never asked to enter
   a context, and `enterModelContext` refuses one. The binding's
   `capabilitySnapshot` records `cliEngine`.
 

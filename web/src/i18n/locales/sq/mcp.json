@@ -35,7 +35,7 @@
       "intro": "Ekzistojnë dy objekte, dhe dallimi ka rëndësi:",
       "items": [
         "Një <strong>hyrje katalogu</strong> është përkufizimi i një serveri — emri, transporti i tij, si vërtetohet. Shkruhet një herë dhe mund të ndahet.",
-        "Një <strong>instancë</strong> është ajo hyrje e instaluar në një fushëveprim, me kredencialet që e arrijnë. Instalimi i së njëjtës hyrje për dy ekipe të ndryshme prodhon dy instanca."
+        "Një <strong>instancë</strong> është ajo hyrje e instaluar në një fushëveprim, me kredencialet që e arrijnë. Për çdo aplikacion mund të lidhni aq instanca sa ju duhen — në ekipe të ndryshme ose brenda së njëjtës audiencë."
       ],
       "appStore": "Hapni <strong>Aplikacionet</strong> për të gjetur një listim dhe për të menaxhuar lidhjet e tij. Operatorët mund të lexojnë hyrjet dhe instancat bazë te <code>/api/mcp/catalog</code> dhe <code>/api/mcp/instances</code>.",
       "discovery": "Nëse një server nuk është ende në katalog, <code>POST /api/mcp/discover</code> merr një URL dhe lexon ç’thotë serveri për vetveten, dhe <code>POST /api/mcp/library/import</code> tërheq një hyrje nga biblioteka publike e serverëve. Një lidhje e parë mund të krijohet edhe direkt nga një URL me <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Çdo aplikacion që mbështet Nessie",
       "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë.",
       "audience": "Kur lidhni një aplikacion, zgjidhni kush mund ta përdorë llogarinë. Me përzgjedhjen e personalizuar mund të shtoni persona, projekte ose të gjitha projektet. Qasjen mund ta ndryshoni më vonë te skeda e llogarive të aplikacionit.",
-      "accounts": "Odoo, Google Analytics, Stripe dhe Fermentea mund të mbajnë secili disa llogari me emër në një ekip. Kur lidhni, shkruani një etiketë për llogarinë, si Test ose Live. Çdo llogari ka një ndërprerës <strong>Basic tools</strong> dhe <strong>Full toolset</strong> te <strong>Accounts</strong>: Basic u jep agjentëve mjetet e përditshme, ndërsa Full shton çdo veprim që dokumenton shërbimi.",
+      "accounts": "Çdo aplikacion mund të mbajë aq llogari të lidhura sa ju duhen, edhe brenda së njëjtës audiencë. Kur lidhni, shkruani një etiketë opsionale për llogarinë — si Test ose Live — ose përpunojeni më vonë te Ndrysho audiencën. Për Odoo, Google Analytics, Stripe dhe Fermentea, çdo llogari ka gjithashtu një ndërprerës <strong>Basic tools</strong> dhe <strong>Full toolset</strong> te <strong>Accounts</strong>: Basic u jep agjentëve mjetet e përditshme, ndërsa Full shton çdo veprim që dokumenton shërbimi.",
       "required": "Çdo anëtar lidh një llogari personale me secilin aplikacion të detyrueshëm. Administratorët e ekipit mund ta bëjnë aplikacionin të detyrueshëm për ekipin, ndërsa administratorët e organizatës edhe për organizatën ose një projekt. Pas hyrjes ose rifreskimit të faqes, zgjidhni Lidh pranë çdo aplikacioni të detyrueshëm. Numrat më të vegjël të përparësisë shfaqen të parët."
     },
     "odoo": {

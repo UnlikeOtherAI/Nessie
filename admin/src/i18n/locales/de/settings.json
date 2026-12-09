@@ -105,7 +105,7 @@
   },
   "personSettings": {
     "title": "Wie Sie erscheinen",
-    "description": "Ihre Farbe und wie Agenten Sie ansprechen, in dieser Organisation.",
+    "description": "Ihre Farbe, wie Agenten Sie ansprechen und Ihre Zeitzone, in dieser Organisation.",
     "colour": "Ihre Farbe",
     "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird.",
     "colourFailed": "Ihre Farbe wurde nicht gespeichert. Versuchen Sie es erneut.",
@@ -123,7 +123,14 @@
       "violet": "Violett",
       "pink": "Pink",
       "sun": "Gelb"
-    }
+    },
+    "timeZone": "Ihre Zeitzone",
+    "timeZoneLabel": "Zeitzone",
+    "timeZoneHint": "Agenten lesen Uhrzeiten in dieser Zeitzone, und Ihre Arbeitszeiten gelten in ihr.",
+    "timeZoneAutomatic": "Automatisch ({{zone}})",
+    "timeZoneFollows": "Sie folgt diesem Gerät.",
+    "timeZoneDeviceElsewhere": "Dieses Gerät ist auf {{zone}} eingestellt.",
+    "timeZoneFailed": "Ihre Zeitzone wurde nicht gespeichert. Versuchen Sie es erneut."
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -565,7 +572,9 @@
       },
       "agentsGroup": "Agenten",
       "portraitTitle": "Stil der Agentenporträts",
-      "portraitCustom": "Eigener Stil: {{description}}"
+      "portraitCustom": "Eigener Stil: {{description}}",
+      "timeZoneTitle": "Zeitzone",
+      "ownerTimeZone": "Nur Eigentümer und Administratoren der Organisation legen die Standardzeitzone fest."
     },
     "inOrganization": "einem Team in {{organization}}",
     "inOrganizationTitle": "Ein Team in {{organization}}",
@@ -666,7 +675,16 @@
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
     "removeLogo": "Entfernen",
-    "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern."
+    "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
+    "timeZone": {
+      "title": "Zeitzone",
+      "description": "Für Personen, die keine eigene festgelegt haben, und für Agentenarbeit, die niemand gestartet hat, etwa Zeitpläne. Die eigene Zeitzone einer Person ändert sie nie.",
+      "organisation": "Organisation",
+      "team": "Dieses Team ({{team}})",
+      "none": "Nicht festgelegt (UTC)",
+      "sameAsOrganisation": "Wie die Organisation",
+      "saveFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut."
+    }
   },
   "security": {
     "nessieMcp": "Nessie MCP",
