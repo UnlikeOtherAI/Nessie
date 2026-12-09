@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Agents read times in your own time zone",
+  "changes": [
+    "Your time zone is in Your settings › Profile. Nessie takes it from your device and follows the device as you travel, until you choose a zone yourself.",
+    "Agents see the current date and time in your time zone, with its offset from UTC, and see when each message in the conversation was sent. In a long piece of work they are told the time again.",
+    "Organisation owners and admins can set a default time zone for the organisation and for a team on Admin › Organisation › Profile. It applies to people who have not set their own and to scheduled agent work.",
+    "Working hours on the Calendar are in your time zone. Changing the time zone beside them changes your time zone.",
+    "Paired apps with calendar access can read your time zone and, with permission to change the calendar, set it."
+  ]
+}

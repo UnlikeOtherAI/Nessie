@@ -91,8 +91,9 @@ export type InternalEventDefinition<
    * At most this many wakes per subject, per trigger, in any hour and any 24
    * hours; a fire past either is skipped as `wake_limit`, and a fold into a
    * kickoff still waiting is never limited. `per_subject` events only, and
-   * required when untrusted: a stranger who writes again and again otherwise
-   * keeps the agent running for as long as they write.
+   * untrusted ones only, where it is required: a stranger who writes again and
+   * again otherwise keeps the agent running for as long as they write. A
+   * trusted event's wakes are the agent's own work and are never limited.
    */
   readonly subjectWakeLimits?: InternalEventSubjectWakeLimits
   /** What the subject is called on the trigger page: "conversation", "post", "request". */

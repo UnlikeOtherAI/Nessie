@@ -9,14 +9,19 @@ agent to draft from the selected emails or the sender’s full history.
 ## What the Inbox lists
 
 The Inbox lists a conversation once its customer has written in it. A first
-message sent from **Clients → Outbox** waits under **Outbox → Sent** until the
-customer replies, and a mail thread holding only automated messages stays out
+message sent from **Clients → Outbox** — including one sent from the owner's
+private email sender (`outbox-private:`) — waits under **Outbox → Sent** until
+the customer replies, and a mail thread holding only automated messages stays out
 too. `CommsConversation.awaitingFirstReply` records the fact:
 `startCommsMailboxConversation` and `startCommsSmsConversation` set it for an
 Outbox send, mailbox sync sets it for an automated-only thread, and the
 `sales_message_arrived` trigger clears it when an inbound customer message
-lands. The rule holds in every team, before and after its
-[sales-lifecycle rollout](../deployment/clients-sales-lifecycle-rollout.md).
+lands. Once a customer replies on an `outbox-private:` thread,
+`syncPrivateOutboxEndpointReplies` imports only replies on existing streams (leaving
+unrelated personal mail unread and private), the team sees the conversation in
+**Clients → Inbox**, and the mailbox owner can reply directly while teammates
+without that personal mailbox cannot send through it. The rule holds in every team,
+before and after its [sales-lifecycle rollout](../deployment/clients-sales-lifecycle-rollout.md).
 
 `commsConversationWhere` (`packages/team-admin/src/comms-conversation-query.ts`)
 applies it as the `queue` membership. The Inbox list in every view, the menu

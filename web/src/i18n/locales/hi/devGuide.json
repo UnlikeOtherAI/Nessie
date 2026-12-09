@@ -142,6 +142,19 @@
     "who": "सिर्फ़ आप अपने T3 Code के प्रोजेक्ट देखते हैं और बदल सकते हैं कि वह कहाँ चले। टीम के दूसरे लोग देखते हैं कि वह जुड़ा है या नहीं और कौन-से एजेंट उसे इस्तेमाल कर सकते हैं।",
     "agentPicks": "एजेंट को बस इतना चाहिए। वह देखता है कि आपका T3 Code किन कंप्यूटरों पर चलता है और उसमें कौन-से प्रोजेक्ट हैं, और हर टिकट के लिए प्रोजेक्ट खुद चुनता है; आपको इसके लिए कोई प्रोजेक्ट या पता नहीं डालना पड़ता।"
   },
+  "apps": {
+    "title": "iPhone और iPad ऐप में Dev",
+    "intro": "iPhone और iPad ऐप में <strong>More</strong> टैब खोलें और <strong>Dev</strong> चुनें। यह अपने मेनू पर खुलता है (<strong>Work</strong>, <strong>Machines</strong> और <strong>Failing CI</strong>, फिर वे टिकट जिन्हें आपकी ज़रूरत है और चालू टिकट)। किसी भी स्क्रीन को दोबारा पढ़ने के लिए उसे नीचे खींचें।",
+    "items": [
+      "<strong>Work</strong>: <strong>In progress</strong> और <strong>Done</strong> के बीच बदलें और कोई टिकट खोलें।",
+      "टिकट: उसका चरण, उसके कोडिंग सेशन और <strong>What happened</strong> पढ़ें, और <strong>Where it runs</strong> में प्लैटफ़ॉर्म या मशीन चुनें। जब कोई सेशन आपका इंतज़ार करे, तो <strong>Answer in T3 Code</strong> दबाएँ।",
+      "सेशन का लॉग: पढ़ें कि T3 Code सेशन ने क्या किया। जवाब देने के लिए <strong>Open in T3 Code</strong> दबाएँ।",
+      "<strong>Machines</strong>: टीम की मशीनों, आपके कंप्यूटरों और आपके साथ साझा किए गए कंप्यूटरों की <strong>Capacity</strong> पढ़ें, और T3 Code कनेक्शन देखें।",
+      "मशीन: <strong>Availability</strong> में तय करें कि मशीन क्या है, कोडिंग सेशन और बिल्ड के घंटे, <strong>Sessions at once</strong> और <strong>Lend to the team</strong>, या <strong>Pause all work</strong> अथवा <strong>Resume work</strong> दबाएँ। हर चुनाव करते ही सेव हो जाता है। घंटे दिनों के नीचे दिखाए गए टाइम ज़ोन में हैं।"
+    ],
+    "pages": "मशीन के <strong>Monitor</strong> और <strong>Sessions</strong> टैब, <strong>Machines</strong> पर <strong>Live load</strong>, <strong>Failing CI</strong> और वह सेशन जिसे Nessie Computer खुद चलाता है, ऐप के अंदर वैसे ही पेजों के रूप में खुलते हैं जैसे ब्राउज़र दिखाता है। Back दबाने पर आप वहीं लौटते हैं जहाँ थे। आड़ा पकड़ा फ़ोन पूरा Dev पेजों के रूप में दिखाता है। टिकट, मशीनें और उन्हें बदलने का अधिकार ब्राउज़र जैसे ही हैं।",
+    "android": "Android पर ऐप Dev को ब्राउज़र जैसे ही पेजों के रूप में दिखाता है।"
+  },
   "words": {
     "title": "शब्दों का मतलब",
     "headers": {

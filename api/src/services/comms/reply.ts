@@ -15,7 +15,7 @@ import {
   recoverCommsReply,
   sendCommsMetaReply,
   sendCommsMailboxReply,
-  CommsMailboxReplyError, sharedMailboxIsActive,
+  CommsMailboxReplyError, isPrivateOutboxBinding, privateOutboxSource, sharedMailboxIsActive,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
   CommsWebReplyError,
   sendCommsWebReply,
@@ -154,7 +154,6 @@ const WEB_REFUSALS: Readonly<Record<CommsWebReplyErrorCode, { status: number; me
   MESSAGE_TOO_LONG: { status: 422, message: "The reply is longer than this channel's limit" },
   CONVERSATION_CHANGED: { status: 409, message: 'A new message or send changed this conversation' },
   REPLY_LIMIT_REACHED: { status: 409, message: 'The agent has reached its reply limit for this conversation' },
-  WIDGET_DAILY_LIMIT_REACHED: { status: 409, message: "The website chat's automatic replies for today are used up" },
   AUTO_REPLIES_PAUSED: { status: 409, message: "The website chat's automatic replies are paused" },
 }
 
@@ -341,10 +340,15 @@ export const sendHumanCommsReply = async (
       throw error
     }
   }
+  const isPrivateOutboxEmail = endpoint && isPrivateOutboxBinding(endpoint.externalAccountId)
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
-    || !sharedMailboxIsActive(endpoint)
-    || (!endpoint.mailboxConnectionId && !endpoint.gmailConnectionId) || (endpoint.audience !== 'team' && endpoint.grants.length === 0)) {
+    || (isPrivateOutboxEmail
+      ? endpoint.personalOwnerUserId !== actor.actor.actorId
+        || !await privateOutboxSource(prisma, endpoint, actor.actor.actorId).catch(() => null)
+      : !sharedMailboxIsActive(endpoint)
+        || (!endpoint.mailboxConnectionId && !endpoint.gmailConnectionId)
+        || (endpoint.audience !== 'team' && endpoint.grants.length === 0))) {
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {

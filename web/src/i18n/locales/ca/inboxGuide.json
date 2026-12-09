@@ -26,15 +26,15 @@
     "items": [
       "Una bústia personal mostra un cadenat i <strong>Només tu</strong>. Els companys no en veuen el correu, fitxers, esborranys, resultats de cerca ni comptadors de no llegits.",
       "Una bústia d’equip és oberta a les persones de l’equip seleccionat que hi tenen accés.",
-      "Una bústia usada com a canal de clients es contesta a <clients>Clients › Safata d’entrada</clients>, perquè les respostes s’assignin i se’n faci el seguiment.",
+      "Els canals de clients i les respostes a missatges de la bústia de sortida enviats des d’una bústia personal s’atenen a <clients>Clients › Safata d’entrada</clients>, perquè s’assignin i se’n faci el seguiment; la resta del correu personal continua sent privada.",
       "Abans de copiar res d’una bústia <strong>Només tu</strong> on l’equip ho pugui veure, Nessie et demana confirmació."
     ]
   },
   "organise": {
     "title": "Llegir i organitzar el correu",
     "items": [
-      "Amb dues bústies o més, <strong>Totes les bústies</strong> n’ajunta el correu, el més recent primer.",
-      "La fletxa d’una bústia en mostra les carpetes: <strong>Safata d’entrada</strong>, <strong>Marcats</strong>, <strong>Esborranys</strong>, <strong>Enviats</strong>, <strong>Arxiu</strong>, <strong>Correu brossa</strong>, <strong>Paperera</strong> i les teves carpetes o etiquetes.",
+      "Amb dues bústies o més, <strong>Totes les bústies</strong> n’ajunta el correu, el més recent primer. En obrir una conversa, el missatge més nou apareix a dalt.",
+      "La fletxa d’una bústia en mostra les carpetes: <strong>Safata d’entrada</strong>, <strong>Marcats</strong>, <strong>Esborranys</strong>, <strong>Enviats</strong>, <strong>Arxiu</strong>, <strong>Correu brossa</strong>, <strong>Paperera</strong> i les teves carpetes o etiquetes. Els missatges enviats sense resposta romanen a Enviats fins que algú respongui.",
       "Mostra <strong>Tots</strong>, <strong>No llegits</strong>, <strong>Marcats</strong> o <strong>Fitxers</strong>. A la cerca, afina amb <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
       "Selecciona diverses converses per marcar-les com a llegides, senyalar-les, arxivar-les, moure-les o llençar-les alhora."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Obre un adjunt per previsualitzar-lo. A l’iPhone i l’iPad s’obre amb Vista ràpida, i a Android amb el visor del sistema.",
       "Baixa el fitxer o tria <strong>Desa a Documents</strong> per posar-ne una còpia en una carpeta de <documents>Documents</documents>.",
-      "Les imatges carregades d’internet es bloquegen perquè el remitent no sàpiga que has obert el missatge. Si hi confies, tria <strong>Carrega les imatges</strong>."
+      "Les imatges remotes dels correus d’altres persones es bloquegen perquè el remitent no sàpiga que has obert el missatge; si hi confies, tria <strong>Carrega les imatges</strong>. Els teus propis correus enviats sempre mostren les imatges."
     ]
   },
   "actions": {

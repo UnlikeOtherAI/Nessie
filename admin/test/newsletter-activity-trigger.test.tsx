@@ -45,8 +45,8 @@ test('the page says which newsletters the agent hears of, not the whole organisa
     'Event: Recipients open, click or unsubscribe from a newsletter',
     'Listens to: The newsletters this agent follows up on, chosen in Clients › Newsletter',
     'Threads: One thread per campaign',
-    'Wake limit: At most 6 wakes an hour and 48 a day per campaign',
   ])
+  // Trusted: its wakes are the agent's own work, so the page names no wake limit.
   // Trusted: nothing in a wake was written outside the workspace, so the page does not say it was.
   assert.ok(!facts.some((fact) => fact.startsWith('What it receives')))
   for (const locale of ['en-US', 'cs', 'de', 'fr', 'it', 'es']) {
@@ -82,7 +82,7 @@ test('its form is the instructions alone, and posts the arm the server parses', 
   )
 })
 
-test('a wake the limit refused reads as a sentence about the campaign', async () => {
+test('a wake the former limit refused still reads as a sentence about the campaign', async () => {
   await i18n.changeLanguage('en-GB')
   assert.equal(
     internalEventDeliveryLine({
@@ -90,5 +90,5 @@ test('a wake the limit refused reads as a sentence about the campaign', async ()
     }),
     'Woken too often for this campaign; the next wake after the limit covers what arrived meanwhile.',
   )
-  assert.deepEqual(NEWSLETTER_ACTIVITY_INTERNAL_EVENT.subjectWakeLimits, { perHour: 6, perDay: 48 })
+  assert.equal(NEWSLETTER_ACTIVITY_INTERNAL_EVENT.subjectWakeLimits, undefined)
 })

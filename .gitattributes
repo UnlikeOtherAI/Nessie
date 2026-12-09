@@ -12,3 +12,6 @@ scripts/with-private-package-tokens.test.sh text eol=lf
 # SHA-256 in packages/mcp-manage/test/deep-water-ledger-contract.test.ts; keep
 # its LF bytes on every platform for the same reason.
 packages/mcp-manage/src/integration-plugin-manifests/deep-water.ledger-contract.json -text
+# Prisma hashes migration.sql bytes verbatim; keep LF line endings across OSes.
+api/prisma/migrations/**/*.sql text eol=lf
+api/prisma/historical-test-fixtures/**/*.sql text eol=lf

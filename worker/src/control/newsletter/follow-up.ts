@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON,
   NEWSLETTER_ACTIVITY_BOUNDS,
   NEWSLETTER_ACTIVITY_EVENT,
   NEWSLETTER_FOLLOW_UP_TOPIC,
@@ -33,16 +32,12 @@ import {
  *   finds nothing after it and fires nothing. The wake's own key is the job
  *   that looked: a job the queue hands out twice is one delivery.
  * - **It moves only when the agent was told** — a run started, queued behind
- *   another, or its payload folded into a kickoff still waiting. With no agent,
- *   no live trigger or a wake limit reached it stays, and the next wake covers
- *   the same activity and whatever came after.
- * - **A wake the limit refused is tried again by itself**, an hour on: a
- *   campaign that has gone quiet enqueues nothing more, and its last clicks
- *   would otherwise never be told.
+ *   another, or its payload folded into a kickoff still waiting. With no agent
+ *   or no live trigger it stays, and the next wake covers the same activity and
+ *   whatever came after. No count of earlier wakes holds a wake back: the
+ *   job's own ten-minute pace is how often a campaign wakes its agent.
  */
 
-/** When a wake the limit refused is tried again: the hour's limit has moved on by then. */
-export const NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS = 60 * 60 * 1000
 const TRANSACTION = { maxWait: 10_000, timeout: 30_000 } as const
 
 export type NewsletterFollowUpOutcome =
@@ -299,15 +294,5 @@ export const tellNewsletterFollowUp = (
     return { kind: 'told', agentId, until: read.until, fired }
   }
   const refused = fired.deliveries.find((delivery) => delivery.outcome === 'skipped')
-  if (refused?.skipReason === INTERNAL_EVENT_WAKE_LIMIT_SKIP_REASON) {
-    await enqueueQueueJob(tx, {
-      topic: NEWSLETTER_FOLLOW_UP_TOPIC,
-      payload: { campaignId: campaign.id },
-      delayMs: NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS,
-      idempotencyKey: [
-        'newsletter-follow-up:limited', campaign.id, Math.floor(now.getTime() / NEWSLETTER_FOLLOW_UP_LIMITED_RETRY_MS),
-      ].join(':'),
-    })
-  }
   return { kind: 'not_told', reason: refused?.skipReason ?? 'duplicate' }
 }, TRANSACTION)

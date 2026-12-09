@@ -9,6 +9,7 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { TelephoneCallHistory } from '../voice/TelephoneCallHistory'
+import { telephoneCallStatusLabel } from '../voice/telephone-call-status'
 import { useFullTeamRoster } from '../../../facades/users/team-members'
 
 const E164 = /^\+[1-9][0-9]{6,14}$/
@@ -34,11 +35,6 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
     dateStyle: 'medium', timeStyle: 'short',
   }).format(new Date(value))
-  const status = (value: string) => {
-    const known = ['queued', 'initiated', 'ringing', 'in-progress', 'completed',
-      'failed', 'busy', 'no-answer', 'canceled']
-    return known.includes(value) ? t(`callStatus.${value}`) : value
-  }
   const canStart = number.canManage && number.voiceAllowed && ['active', 'setup'].includes(number.status)
   return <Section title={t('callsTitle')}>
     {!number.voiceAllowed ? <p className="text-sm text-[color:var(--tx2)]">
@@ -80,7 +76,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
       empty={t('noCalls')} columns={[
         { key: 'number', header: t('callOtherNumber'), render: call => <div>
           <p>{call.direction === 'inbound' ? call.fromNumber : call.toNumber}</p>
-          <p className="text-xs text-[color:var(--tx3)] sm:hidden">{status(call.status)}</p>
+          <p className="text-xs text-[color:var(--tx3)] sm:hidden">{telephoneCallStatusLabel(t, call)}</p>
           <div className="text-xs text-[color:var(--tx2)] sm:hidden">
             <p>{t('callParticipant')}: {call.participantSubject
               ? names.get(call.participantSubject) ?? t('memberUnavailable') : t('callUsageOutside')}</p>
@@ -90,7 +86,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
           </div>
         </div> },
         { key: 'status', header: t('callState'), secondary: true,
-          render: call => status(call.status) },
+          render: call => telephoneCallStatusLabel(t, call) },
         { key: 'time', header: t('callTime'), secondary: true,
           render: call => date(call.createdAt) },
         { key: 'participant', header: t('callParticipant'), secondary: true,

@@ -439,7 +439,7 @@ export const runLoop = async (input: {
       // `delegate`); the loop reserves one slot, so the cap must leave room.
       budget: { maxIterations: 6, maxToolCalls: 4, maxWallclockMs: 10_000 },
       cacheReadWeight: 1,
-      checkBudgetBlocked: async () => false,
+      assertRunHeld: () => {},
       crashCheckpoint: createContextCheckpointFixture(RUN_ID),
       deepWaterHandoffGuard: quietGuard(),
       executorToolset,

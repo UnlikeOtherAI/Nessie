@@ -28,7 +28,6 @@ import {
   DEFAULT_MAX_INSTALLATIONS_PER_USER,
   VoiceSessionError,
   assertActiveConcurrencyCap,
-  assertDailyMintBudget,
   positiveInt,
 } from './voice-session-caps.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
@@ -38,7 +37,8 @@ import { authorizeUoaRequest } from '../uoa-request-authorization.js'
  * Voice-call lifecycle: registering an installation, starting a call, and
  * rotating its credential.
  *
- * Caps protect shared resources (see `voice-session-caps.ts`).
+ * Concurrency and installation caps protect shared resources (see
+ * `voice-session-caps.ts`). No count of past calls or reconnects refuses one.
  */
 
 export { VoiceSessionError } from './voice-session-caps.js'
@@ -207,7 +207,7 @@ const createVoiceSessionRow = async (
 }
 
 /**
- * Starts a direct-audio voice session and enforces workspace concurrency & spend caps.
+ * Starts a direct-audio voice session within the simultaneous-call caps.
  */
 export const startVoiceSession = async (
   prisma: PrismaClient,
@@ -219,7 +219,6 @@ export const startVoiceSession = async (
   const userId = input.actorContext.actor.actorId
 
   await assertActiveConcurrencyCap(prisma, { env, organizationId, teamId, userId })
-  await assertDailyMintBudget(prisma, { env, organizationId, teamId, userId })
 
   const limits = resolveVoiceLimits(env)
   const provider: VoiceProvider = input.provider ?? (input.openai ? 'openai' : 'gemini')
@@ -379,7 +378,7 @@ const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchem
  *
  * Deliberately accepts an *ended* call, not only a live one. A client that
  * died mid-call submits its transcript on a later launch, and a call can also
- * be ended by its own duration cap or by a second tab — refusing those would
+ * be ended by a lost connection or by a second tab — refusing those would
  * throw away exactly the records hardest to reproduce. The single-record
  * guarantee comes from the set-once transcript slot, not from the status.
  */
@@ -436,13 +435,6 @@ export const rotateVoiceSession = async (
   input: RotateVoiceSessionInput,
 ): Promise<VoiceCredentialResult> => {
   const env = input.env ?? process.env
-  await assertDailyMintBudget(prisma, {
-    env,
-    organizationId: input.session.organizationId,
-    teamId: input.session.uoaTeamId,
-    userId: input.session.userId,
-  })
-
   const billingContext = await voiceSessionBillingContext(
     prisma, input.actorContext, input.session, true, input.rosterDeps,
   )

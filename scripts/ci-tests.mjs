@@ -3,17 +3,19 @@
 //
 // CI splits the suites across runners instead (`CI_TEST_GROUP`, one leg of the
 // Test matrix): dynamic per-component API shards (`prepare-api-tests` ->
-// `api-shards`), the worker's unit and database suites, the executor packages,
-// and every other package. Per-component API pass keys (`api-comp-v1-<id>-<sha256>`)
-// are computed deterministically from git tree/file hashes with zero Postgres
-// queries or timestamps.
+// `api-shards`), DB-free worker unit component tests (`worker-unit`),
+// admin unit component tests (`admin-unit`), the executor packages, and every
+// other package (worker DB suites run locally). Per-component pass keys
+// (`api-comp-v1-<id>-<sha256>`, `worker-comp-v1-<id>-<sha256>`,
+// `admin-comp-v1-<id>-<sha256>`) are computed deterministically from git
+// tree/file hashes with zero Postgres queries or timestamps.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join, posix, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   API_COMPONENTS,
   API_COMPONENT_IDS,
@@ -21,6 +23,27 @@ import {
   classifyApiTestFile,
   resolveAffectedApiComponents,
 } from './api-components.mjs'
+import {
+  ADMIN_COMPONENTS,
+  ADMIN_COMPONENT_IDS,
+  GLOBAL_ADMIN_TRIGGER_PATHS,
+  classifyAdminUnitTestFile,
+} from './admin-components.mjs'
+import {
+  DB_WORKER_TRIGGER_PATHS,
+  GLOBAL_WORKER_TRIGGER_PATHS,
+  WORKER_COMPONENTS,
+  WORKER_COMPONENT_IDS,
+  WORKER_DB_COMPONENT_IDS,
+  WORKER_UNIT_COMPONENT_IDS,
+  classifyWorkerTestFile,
+} from './worker-components.mjs'
+
+const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const DEFAULT_ADMIN_RUN_TESTS_PATH = resolve(REPO_ROOT, 'admin/scripts/run-tests.mjs')
+const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
+  ? await import(pathToFileURL(DEFAULT_ADMIN_RUN_TESTS_PATH).href)
+  : null
 
 export const API_SHARDS_PER_COMPONENT = 2
 
@@ -32,6 +55,34 @@ export const SHARED_API_CI_HARNESS_INPUTS = [
   'scripts/api-components.mjs',
   'scripts/ci-tests.mjs',
   'turbo.json',
+]
+
+export const SHARED_WORKER_CI_HARNESS_INPUTS = [
+  '.github/workflows/ci.yml',
+  'pnpm-lock.yaml',
+  'scripts/ci-tests.mjs',
+  'scripts/worker-components.mjs',
+  'turbo.json',
+  'worker/package.json',
+  'worker/scripts/run-worker-component.mjs',
+]
+
+export const SHARED_ADMIN_CI_HARNESS_INPUTS = [
+  '.github/workflows/ci.yml',
+  'admin/package.json',
+  'admin/scripts/run-tests.mjs',
+  'pnpm-lock.yaml',
+  'scripts/admin-components.mjs',
+  'scripts/ci-tests.mjs',
+  'turbo.json',
+]
+
+const ALL_CI_HARNESS_INPUTS = [
+  ...new Set([
+    ...SHARED_API_CI_HARNESS_INPUTS,
+    ...SHARED_WORKER_CI_HARNESS_INPUTS,
+    ...SHARED_ADMIN_CI_HARNESS_INPUTS,
+  ]),
 ]
 
 export function componentOutputSlug(componentId) {
@@ -99,8 +150,8 @@ export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage',
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
-  'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
-  'worker-db': { group: 'worker', script: 'test:db', shardable: true },
+  'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
+  'admin-unit': { group: 'other', only: ['@nessie/admin'], shardable: false },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run
   // one at a time: their suites start real processes (coding-session hosts,
@@ -108,7 +159,7 @@ export const TEST_LEGS = {
   // runner another package's database suites beside them starved a session
   // host for half a minute. The leg still ends well inside the longest ones.
   executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false, concurrency: 1 },
-  other: { group: 'other', except: EXECUTOR_PACKAGES, shardable: false },
+  other: { group: 'other', except: [...EXECUTOR_PACKAGES, '@nessie/admin'], shardable: false },
 }
 
 /** The packages one leg runs, from the full scoped plan; empty when the scope left it nothing. */
@@ -222,6 +273,16 @@ export function legPassKey({ leg, shard, packages, graph, scripts }) {
 
 async function mainLeg(leg, env, keyOnly = false) {
   const shard = env.CI_TEST_SHARD?.trim() || undefined
+  if (leg === 'worker-unit' || leg === 'admin-unit') {
+    if (keyOnly) {
+      const key = computeComponentLegPassKey({ leg, shard, env })
+      if (key) console.log(`key=${key}`)
+      return
+    }
+    const ran = await runComponentLeg({ leg, shard, env })
+    if (!ran) console.log(`No ${leg} tests are in this change's scope; nothing to run.`)
+    return
+  }
   const scope = (env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
   const plan = testPlan(JSON.parse(await turbo(['test', ...scope, '--dry-run=json'], env, true)))
   const packages = legPackages(plan, leg)
@@ -434,7 +495,7 @@ export function collectRepositoryFileHashes({ cwd = process.cwd(), entries } = {
   const topLevel = tryGitOutput(['rev-parse', '--show-toplevel'], resolvedCwd)?.trim()
   const isGitRoot = topLevel && resolve(topLevel) === resolvedCwd
   if (isGitRoot && readGitTreeHashes(resolvedCwd, '', map) !== null) {
-    for (const harnessFile of SHARED_API_CI_HARNESS_INPUTS) {
+    for (const harnessFile of ALL_CI_HARNESS_INPUTS) {
       if (!map.has(harnessFile)) {
         const fullPath = join(resolvedCwd, harnessFile)
         if (existsSync(fullPath) && statSync(fullPath).isFile()) {
@@ -490,6 +551,280 @@ export function apiComponentPassKey(componentId, options = {}) {
   return computeApiComponentPassKeys({ ...options, components: [componentId] })[componentId]
 }
 
+function compilePathMatchers(patterns) {
+  return {
+    exact: new Set(patterns.filter((pattern) => !pattern.endsWith('/') && !pattern.includes('*'))),
+    dirs: patterns.filter((pattern) => pattern.endsWith('/') && !pattern.includes('*')),
+    globs: patterns
+      .filter((pattern) => pattern.includes('*'))
+      .map((pattern) => ({
+        prefix: pattern.slice(0, pattern.indexOf('*')),
+        pattern: pattern.endsWith('/') ? `${pattern}**` : pattern,
+      })),
+  }
+}
+
+function matchesCompiled(filePath, matcher) {
+  return matcher.exact.has(filePath)
+    || matcher.dirs.some((dir) => filePath === dir.slice(0, -1) || filePath.startsWith(dir))
+    || matcher.globs.some(({ prefix, pattern }) => filePath.startsWith(prefix) && posix.matchesGlob(filePath, pattern))
+}
+
+const WORKER_GLOBAL_MATCHER = compilePathMatchers(GLOBAL_WORKER_TRIGGER_PATHS)
+const WORKER_DB_MATCHER = compilePathMatchers(DB_WORKER_TRIGGER_PATHS)
+const NON_WORKER_TRIGGER_MATCHER = compilePathMatchers([
+  ...GLOBAL_WORKER_TRIGGER_PATHS,
+  ...DB_WORKER_TRIGGER_PATHS,
+  ...WORKER_COMPONENTS.flatMap((component) => [
+    ...component.ownedPaths,
+    ...component.sharedTriggerPaths,
+    ...component.docsFixtures,
+  ]),
+].filter((pattern) => !pattern.startsWith('worker/')))
+const WORKER_COMPONENT_MATCHERS = WORKER_COMPONENTS.map((component) => ({
+  id: component.id,
+  matcher: compilePathMatchers([
+    ...component.ownedPaths,
+    ...component.sharedTriggerPaths,
+    ...component.docsFixtures,
+  ]),
+}))
+const WORKER_SINGLE_FILE_COMPONENT_CACHE = new Map()
+
+export function affectedWorkerComponentsForSingleFile(rawFile) {
+  const filePath = normalizePosixPath(rawFile)
+  if (!filePath) return []
+  const cached = WORKER_SINGLE_FILE_COMPONENT_CACHE.get(filePath)
+  if (cached) return cached
+
+  let resolved
+  if ((filePath.startsWith('worker/src/') || filePath.startsWith('worker/test/')) && filePath.endsWith('.test.ts')) {
+    try {
+      resolved = [classifyWorkerTestFile(filePath)]
+    } catch {
+      resolved = WORKER_COMPONENT_IDS
+    }
+  } else if (matchesCompiled(filePath, WORKER_GLOBAL_MATCHER)) {
+    resolved = WORKER_COMPONENT_IDS
+  } else if (!filePath.startsWith('worker/') && !matchesCompiled(filePath, NON_WORKER_TRIGGER_MATCHER)) {
+    resolved = []
+  } else {
+    const affected = new Set()
+    let matchedAnyComponent = false
+    if (matchesCompiled(filePath, WORKER_DB_MATCHER)) {
+      for (const id of WORKER_DB_COMPONENT_IDS) affected.add(id)
+      matchedAnyComponent = true
+    }
+    for (const entry of WORKER_COMPONENT_MATCHERS) {
+      if (matchesCompiled(filePath, entry.matcher)) {
+        affected.add(entry.id)
+        matchedAnyComponent = true
+      }
+    }
+    resolved = !matchedAnyComponent && filePath.startsWith('worker/')
+      ? WORKER_COMPONENT_IDS
+      : WORKER_COMPONENT_IDS.filter((id) => affected.has(id))
+  }
+
+  WORKER_SINGLE_FILE_COMPONENT_CACHE.set(filePath, resolved)
+  return resolved
+}
+
+export function computeWorkerComponentPassKeys({
+  cwd = process.cwd(),
+  entries,
+  components = WORKER_COMPONENT_IDS,
+} = {}) {
+  for (const id of components) {
+    if (!WORKER_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown worker component "${id}". Expected one of: ${WORKER_COMPONENT_IDS.join(', ')}`)
+    }
+  }
+  if (components.length === 0) return {}
+  const fileHashes = collectRepositoryFileHashes({ cwd, entries })
+  const sortedEntries = [...fileHashes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  const buckets = new Map(components.map((id) => [id, []]))
+  const harnessSet = new Set(SHARED_WORKER_CI_HARNESS_INPUTS)
+
+  for (const [filePath, hash] of sortedEntries) {
+    if (harnessSet.has(filePath)) {
+      for (const bucket of buckets.values()) bucket.push([filePath, hash])
+      continue
+    }
+    const owners = affectedWorkerComponentsForSingleFile(filePath)
+    for (const id of owners) {
+      const bucket = buckets.get(id)
+      if (bucket) bucket.push([filePath, hash])
+    }
+  }
+
+  const keys = {}
+  for (const id of components) {
+    const digest = createHash('sha256')
+      .update(JSON.stringify({ schema: 'worker-comp-v1', component: id, inputs: buckets.get(id) }))
+      .digest('hex')
+    keys[id] = `worker-comp-v1-${id}-${digest}`
+  }
+  return keys
+}
+
+export function workerComponentPassKey(componentId, options = {}) {
+  return computeWorkerComponentPassKeys({ ...options, components: [componentId] })[componentId]
+}
+
+const ADMIN_GLOBAL_MATCHER = compilePathMatchers(GLOBAL_ADMIN_TRIGGER_PATHS)
+const ADMIN_COMPONENT_MATCHERS = ADMIN_COMPONENTS.map((component) => ({
+  id: component.id,
+  matcher: compilePathMatchers([...component.ownedPaths, ...component.sharedTriggerPaths]),
+}))
+
+function isAdminPureDocPath(filePath) {
+  if (filePath === 'AGENTS.md' || filePath.startsWith('docs/') || filePath.startsWith('memory/')) return true
+  return filePath.endsWith('.md') && !/(?:^|\/)(?:test|tests|fixtures|__fixtures__)\//.test(filePath)
+}
+
+function isAdminE2ePath(filePath) {
+  return filePath === 'admin/e2e' || filePath.startsWith('admin/e2e/')
+}
+
+function resolveAdminGraph(resolvedCwd, memoize = true) {
+  const resolvedAdminDir = resolve(resolvedCwd, 'admin')
+  if (!existsSync(resolve(resolvedAdminDir, 'test')) || !adminRunTestsModule?.buildAdminUnitTestGraph) {
+    return { resolvedAdminDir, graph: null }
+  }
+  return {
+    resolvedAdminDir,
+    graph: adminRunTestsModule.buildAdminUnitTestGraph({
+      adminDir: resolvedAdminDir,
+      repoRoot: resolvedCwd,
+      memoize,
+    }),
+  }
+}
+
+function resolveAdminFileOwners(filePath, { resolvedCwd, resolvedAdminDir, graph }) {
+  if (!filePath || isAdminE2ePath(filePath) || isAdminPureDocPath(filePath)) return []
+  if (matchesCompiled(filePath, ADMIN_GLOBAL_MATCHER)) return ADMIN_COMPONENT_IDS
+
+  if (filePath.startsWith('admin/test/') && /\.test\.tsx?$/.test(filePath)) {
+    const adminRel = filePath.slice('admin/'.length)
+    const absPath = resolve(resolvedAdminDir, adminRel)
+    if (graph) {
+      if (graph.uiTestSet.has(adminRel)) return []
+      if (!graph.unitTestSet.has(adminRel) && existsSync(absPath) && graph.classifier.isFileUi(absPath)) return []
+    }
+    const owners = new Set()
+    try {
+      owners.add(classifyAdminUnitTestFile(filePath))
+    } catch {
+      return ADMIN_COMPONENT_IDS
+    }
+    if (graph) {
+      for (const dep of graph.findReverseDependentUnitTests([absPath])) {
+        try {
+          owners.add(classifyAdminUnitTestFile(dep))
+        } catch {
+          return ADMIN_COMPONENT_IDS
+        }
+      }
+    }
+    return ADMIN_COMPONENT_IDS.filter((id) => owners.has(id))
+  }
+
+  const owners = new Set()
+  let matchedAnyComponent = false
+  for (const entry of ADMIN_COMPONENT_MATCHERS) {
+    if (matchesCompiled(filePath, entry.matcher)) {
+      owners.add(entry.id)
+      matchedAnyComponent = true
+    }
+  }
+
+  const absPath = filePath.startsWith('admin/')
+    ? resolve(resolvedAdminDir, filePath.slice('admin/'.length))
+    : resolve(resolvedCwd, filePath)
+
+  let hasReverseDeps = false
+  if (graph) {
+    const dependents = graph.findReverseDependentUnitTests([absPath])
+    if (dependents.length > 0) {
+      hasReverseDeps = true
+      for (const dep of dependents) {
+        try {
+          owners.add(classifyAdminUnitTestFile(dep))
+        } catch {
+          return ADMIN_COMPONENT_IDS
+        }
+      }
+    }
+  }
+
+  if (filePath.startsWith('admin/') && !matchedAnyComponent && !hasReverseDeps) {
+    const isUiHelper = filePath.startsWith('admin/test/')
+      && graph
+      && existsSync(absPath)
+      && graph.classifier.isFileUi(absPath)
+    if (isUiHelper) return []
+    return ADMIN_COMPONENT_IDS
+  }
+
+  return ADMIN_COMPONENT_IDS.filter((id) => owners.has(id))
+}
+
+export function affectedAdminComponentsForSingleFile(rawFile, { cwd, memoize = true } = {}) {
+  const filePath = normalizePosixPath(rawFile)
+  if (!filePath) return []
+  const resolvedCwd = resolve(cwd ?? (existsSync(resolve(process.cwd(), 'admin/test')) ? process.cwd() : REPO_ROOT))
+  const context = resolveAdminGraph(resolvedCwd, memoize)
+  return resolveAdminFileOwners(filePath, { resolvedCwd, ...context })
+}
+
+export function computeAdminComponentPassKeys({
+  cwd,
+  entries,
+  components = ADMIN_COMPONENT_IDS,
+  memoize = true,
+} = {}) {
+  for (const id of components) {
+    if (!ADMIN_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown admin component "${id}". Expected one of: ${ADMIN_COMPONENT_IDS.join(', ')}`)
+    }
+  }
+  if (components.length === 0) return {}
+  const defaultCwd = existsSync(resolve(process.cwd(), 'admin/test')) ? process.cwd() : REPO_ROOT
+  const resolvedCwd = resolve(cwd ?? (entries !== undefined ? defaultCwd : process.cwd()))
+  const { resolvedAdminDir, graph } = resolveAdminGraph(resolvedCwd, memoize)
+  const fileHashes = collectRepositoryFileHashes({ cwd: resolvedCwd, entries })
+  const sortedEntries = [...fileHashes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  const buckets = new Map(components.map((id) => [id, []]))
+  const harnessSet = new Set(SHARED_ADMIN_CI_HARNESS_INPUTS)
+
+  for (const [filePath, hash] of sortedEntries) {
+    if (harnessSet.has(filePath)) {
+      for (const bucket of buckets.values()) bucket.push([filePath, hash])
+      continue
+    }
+    const owners = resolveAdminFileOwners(filePath, { resolvedCwd, resolvedAdminDir, graph })
+    for (const id of owners) {
+      const bucket = buckets.get(id)
+      if (bucket) bucket.push([filePath, hash])
+    }
+  }
+
+  const keys = {}
+  for (const id of components) {
+    const digest = createHash('sha256')
+      .update(JSON.stringify({ schema: 'admin-comp-v1', component: id, inputs: buckets.get(id) }))
+      .digest('hex')
+    keys[id] = `admin-comp-v1-${id}-${digest}`
+  }
+  return keys
+}
+
+export function adminComponentPassKey(componentId, options = {}) {
+  return computeAdminComponentPassKeys({ ...options, components: [componentId] })[componentId]
+}
+
 export function shouldBypassApiPassCache(env = process.env) {
   if (env.GITHUB_EVENT_NAME === 'schedule') return true
   if (env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
@@ -510,35 +845,40 @@ function validateShardFormat(shard) {
   return trimmed
 }
 
-export function buildApiShardMatrix({
+function buildComponentShardMatrix({
   affectedComponents,
+  componentIds,
+  familyLabel,
   passKeys,
+  keyPrefix,
+  shardsForComponent,
   cacheHits = {},
   bypassCache = false,
-  shardsPerComponent = API_SHARDS_PER_COMPONENT,
+  componentById = null,
 }) {
   if (!Array.isArray(affectedComponents)) {
     throw new TypeError('affectedComponents must be an array')
   }
-  if (!Number.isInteger(shardsPerComponent) || shardsPerComponent < 1) {
-    throw new Error('shardsPerComponent must be a positive integer')
-  }
   const selectedSet = new Set()
   for (const id of affectedComponents) {
-    if (!API_COMPONENT_IDS.includes(id)) {
-      throw new Error(`Unknown API component "${id}"`)
+    if (!componentIds.includes(id)) {
+      throw new Error(`Unknown ${familyLabel} component "${id}"`)
     }
     selectedSet.add(id)
   }
-  const ordered = API_COMPONENT_IDS.filter((id) => selectedSet.has(id))
+  const ordered = componentIds.filter((id) => selectedSet.has(id))
   const cachedComponents = []
   const uncachedComponents = []
   const include = []
 
   for (const id of ordered) {
     const key = passKeys?.[id]
-    if (!key || !new RegExp(`^api-comp-v1-${id}-[0-9a-f]{64}$`).test(key)) {
-      throw new Error(`Missing or invalid pass key for API component "${id}"`)
+    if (!key || !new RegExp(`^${keyPrefix}-${id}-[0-9a-f]{64}$`).test(key)) {
+      throw new Error(`Missing or invalid pass key for ${familyLabel} component "${id}"`)
+    }
+    const shardsPerComponent = shardsForComponent(id)
+    if (!Number.isInteger(shardsPerComponent) || shardsPerComponent < 1) {
+      throw new Error(`shardsForComponent("${id}") must return a positive integer`)
     }
     const hit = !bypassCache && (cacheHits[id] === true || cacheHits[id] === 'true')
     if (hit) {
@@ -546,22 +886,47 @@ export function buildApiShardMatrix({
       continue
     }
     uncachedComponents.push(id)
+    const component = componentById?.get(id)
     for (let index = 1; index <= shardsPerComponent; index += 1) {
       include.push({
         component: id,
         shard: `${index}/${shardsPerComponent}`,
         shard_slug: `${index}-of-${shardsPerComponent}`,
         pass_key: key,
+        ...(componentById ? { requires_db: Boolean(component?.requiresDb) } : {}),
       })
     }
   }
 
   return {
     hasShards: include.length > 0,
+    ...(componentById ? { hasDbShards: include.some((entry) => entry.requires_db) } : {}),
     cachedComponents,
     uncachedComponents,
     matrix: { include },
   }
+}
+
+export function buildApiShardMatrix({
+  affectedComponents,
+  passKeys,
+  cacheHits = {},
+  bypassCache = false,
+  shardsPerComponent = API_SHARDS_PER_COMPONENT,
+}) {
+  if (!Number.isInteger(shardsPerComponent) || shardsPerComponent < 1) {
+    throw new Error('shardsPerComponent must be a positive integer')
+  }
+  return buildComponentShardMatrix({
+    affectedComponents,
+    componentIds: API_COMPONENT_IDS,
+    familyLabel: 'API',
+    passKeys,
+    keyPrefix: 'api-comp-v1',
+    shardsForComponent: () => shardsPerComponent,
+    cacheHits,
+    bypassCache,
+  })
 }
 
 export function buildApiComponentCommand({ componentId, shard, repoRoot = process.cwd() }) {
@@ -579,7 +944,146 @@ export function buildApiComponentCommand({ componentId, shard, repoRoot = proces
   }
 }
 
-export function runApiComponentShard({
+function spawnNodeScript(args, { cwd, env, label, spawnImpl = spawn }) {
+  return new Promise((resolveRun, rejectRun) => {
+    const child = spawnImpl(process.execPath, args, {
+      cwd,
+      env,
+      shell: false,
+      stdio: 'inherit',
+      windowsHide: true,
+    })
+    child.on('error', rejectRun)
+    child.on('close', (code, signal) => {
+      if (code === 0) resolveRun()
+      else rejectRun(new Error(signal ? `${label} killed (${signal})` : `${label} failed (${code})`))
+    })
+  })
+}
+
+export function resolveSelectedWorkerComponents(leg, rawAffected) {
+  if (leg !== 'worker-unit') throw new Error(`Leg "${leg}" is not a CI worker unit component leg`)
+  const trimmed = String(rawAffected ?? '').trim()
+  if (!trimmed) return [...WORKER_UNIT_COMPONENT_IDS]
+  const parsed = parseJsonArrayEnv(trimmed, [])
+  const selectedSet = new Set()
+  for (const id of parsed) {
+    if (!WORKER_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown worker component "${id}"`)
+    }
+    selectedSet.add(id)
+  }
+  return WORKER_UNIT_COMPONENT_IDS.filter((id) => selectedSet.has(id))
+}
+
+export function resolveSelectedAdminComponents(rawAffected) {
+  const trimmed = String(rawAffected ?? '').trim()
+  if (!trimmed) return [...ADMIN_COMPONENT_IDS]
+  const parsed = parseJsonArrayEnv(trimmed, [])
+  const selectedSet = new Set()
+  for (const id of parsed) {
+    if (!ADMIN_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown admin component "${id}"`)
+    }
+    selectedSet.add(id)
+  }
+  return ADMIN_COMPONENT_IDS.filter((id) => selectedSet.has(id))
+}
+
+export function computeComponentLegPassKey({
+  leg,
+  shard,
+  env = process.env,
+  cwd,
+  entries,
+  memoize = true,
+}) {
+  const rawShard = String(shard ?? env.CI_TEST_SHARD ?? '').trim()
+  if (leg === 'admin-unit') {
+    if (rawShard) throw new Error('The admin-unit leg cannot be sharded')
+    const selectedIds = resolveSelectedAdminComponents(env.AFFECTED_ADMIN_COMPONENTS)
+    if (selectedIds.length === 0) return ''
+    const passKeys = computeAdminComponentPassKeys({ cwd, entries, components: selectedIds, memoize })
+    return createHash('sha256')
+      .update(JSON.stringify([leg, '', ...selectedIds.map((id) => passKeys[id])]))
+      .digest('hex')
+  }
+  if (leg === 'worker-unit') {
+    const normalizedShard = rawShard ? validateShardFormat(rawShard) : ''
+    const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
+    if (selectedIds.length === 0) return ''
+    const passKeys = computeWorkerComponentPassKeys({ cwd, entries, components: selectedIds })
+    return createHash('sha256')
+      .update(JSON.stringify([leg, normalizedShard, ...selectedIds.map((id) => passKeys[id])]))
+      .digest('hex')
+  }
+  throw new Error(`Leg "${leg}" does not use component pass keys`)
+}
+
+export async function runComponentLeg({
+  leg,
+  shard,
+  env = process.env,
+  repoRoot = process.cwd(),
+  run = turbo,
+  spawnImpl = spawn,
+}) {
+  const rawShard = String(shard ?? env.CI_TEST_SHARD ?? '').trim()
+  const resolvedRoot = resolve(repoRoot)
+
+  if (leg === 'admin-unit') {
+    if (rawShard) throw new Error('The admin-unit leg cannot be sharded')
+    const selectedIds = resolveSelectedAdminComponents(env.AFFECTED_ADMIN_COMPONENTS)
+    if (selectedIds.length === 0) return false
+    await run(['build', `--concurrency=${buildConcurrency(env)}`, '--filter=@nessie/admin^...'], env)
+    const childEnv = { ...env }
+    delete childEnv.DATABASE_URL
+    await spawnNodeScript(
+      ['scripts/run-tests.mjs', 'unit', `--component=${selectedIds.join(',')}`],
+      {
+        cwd: resolve(resolvedRoot, 'admin'),
+        env: childEnv,
+        label: `Admin unit component(s) "${selectedIds.join(',')}"`,
+        spawnImpl,
+      },
+    )
+    return true
+  }
+
+  if (leg === 'worker-unit') {
+    const normalizedShard = rawShard ? validateShardFormat(rawShard) : undefined
+    const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
+    if (selectedIds.length === 0) return false
+    await run(
+      [
+        'build',
+        `--concurrency=${buildConcurrency(env)}`,
+        '--filter=@nessie/worker...',
+        '--filter=@nessie/local-inference-host...',
+      ],
+      env,
+    )
+    const childEnv = { ...env }
+    delete childEnv.DATABASE_URL
+    const runnerScript = resolve(resolvedRoot, 'worker/scripts/run-worker-component.mjs')
+    for (const id of selectedIds) {
+      await spawnNodeScript(
+        [runnerScript, id, ...(normalizedShard ? [`--shard=${normalizedShard}`] : [])],
+        {
+          cwd: resolvedRoot,
+          env: childEnv,
+          label: `Worker component "${id}" shard "${normalizedShard ?? 'all'}"`,
+          spawnImpl,
+        },
+      )
+    }
+    return true
+  }
+
+  throw new Error(`Leg "${leg}" is not a component leg`)
+}
+
+export async function runApiComponentShard({
   componentId,
   shard,
   env = process.env,
@@ -590,38 +1094,47 @@ export function runApiComponentShard({
     throw new Error('DATABASE_URL is required for an API test shard')
   }
   const plan = buildApiComponentCommand({ componentId, shard, repoRoot })
-  return new Promise((resolveRun, rejectRun) => {
-    const child = spawnImpl(plan.executable, plan.args, {
-      cwd: plan.cwd,
-      env,
-      shell: false,
-      stdio: 'inherit',
-      windowsHide: true,
-    })
-    child.on('error', rejectRun)
-    child.on('close', (code) => {
-      if (code === 0) resolveRun()
-      else rejectRun(new Error(`API component "${componentId}" shard "${shard ?? 'all'}" failed (${code})`))
-    })
+  return spawnNodeScript(plan.args, {
+    cwd: plan.cwd,
+    env,
+    label: `API component "${componentId}" shard "${shard ?? 'all'}"`,
+    spawnImpl,
   })
 }
 
-export function writeApiShardReceipt({ outDir, componentId, shard, passKey, sha }) {
-  if (!API_COMPONENT_IDS.includes(componentId)) {
-    throw new Error(`Unknown API component "${componentId}"`)
+function writeShardReceiptFile({
+  familyLabel,
+  validIds,
+  keyPrefix,
+  expectedTotalShards,
+  kind,
+  outDir,
+  componentId,
+  shard,
+  passKey,
+  sha,
+}) {
+  if (!validIds.includes(componentId)) {
+    throw new Error(`Unknown ${familyLabel} component "${componentId}"`)
   }
   const validShard = validateShardFormat(shard)
-  if (!passKey || !new RegExp(`^api-comp-v1-${componentId}-[0-9a-f]{64}$`).test(passKey)) {
-    throw new Error(`Invalid pass key for API component "${componentId}"`)
+  if (expectedTotalShards !== undefined && Number(validShard.split('/')[1]) !== expectedTotalShards) {
+    throw new Error(
+      `Invalid shard total in "${validShard}" for ${familyLabel} component "${componentId}" (expected ${expectedTotalShards})`,
+    )
+  }
+  if (!passKey || !new RegExp(`^${keyPrefix}-${componentId}-[0-9a-f]{64}$`).test(passKey)) {
+    throw new Error(`Invalid pass key for ${familyLabel} component "${componentId}"`)
   }
   if (!sha || !String(sha).trim()) {
-    throw new Error('sha is required for an API shard receipt')
+    throw new Error(`sha is required for ${familyLabel === 'API' ? 'an API' : 'a worker'} shard receipt`)
   }
   const slug = validShard.replace('/', '-of-')
   const resolvedOutDir = resolve(outDir)
   mkdirSync(resolvedOutDir, { recursive: true })
   const receiptPath = join(resolvedOutDir, `${componentId}__shard-${slug}.json`)
   writeFileSync(receiptPath, JSON.stringify({
+    ...(kind ? { kind } : {}),
     component: componentId,
     shard: validShard,
     passKey,
@@ -630,76 +1143,86 @@ export function writeApiShardReceipt({ outDir, componentId, shard, passKey, sha 
   return receiptPath
 }
 
-export function verifyApiTestGate({
-  scopeResult,
-  preparedResult,
-  apiShardsResult,
-  testLegsResult,
+export function writeApiShardReceipt({ outDir, componentId, shard, passKey, sha }) {
+  return writeShardReceiptFile({
+    familyLabel: 'API',
+    validIds: API_COMPONENT_IDS,
+    keyPrefix: 'api-comp-v1',
+    outDir,
+    componentId,
+    shard,
+    passKey,
+    sha,
+  })
+}
+
+function verifyComponentFamilyGate({
+  familyLabel,
+  jobLabel,
+  shardsResult,
   hasShards,
   affectedComponents,
   cachedComponents = [],
+  validIds,
+  keyPrefix,
+  shardsForComponent,
   componentPassKeys = {},
   bypassCache = false,
   shardReceiptsDir,
-  sha,
+  expectedSha,
   passMarkersDir,
-  shardsPerComponent = API_SHARDS_PER_COMPONENT,
 }) {
-  if (scopeResult !== 'success') throw new Error(`CI scope job did not succeed (${scopeResult})`)
-  if (testLegsResult !== 'success') throw new Error(`Test legs job did not succeed (${testLegsResult})`)
-  if (preparedResult !== 'success') throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
-
   const expectsShards = hasShards === true || hasShards === 'true'
-  if (expectsShards && apiShardsResult !== 'success') {
-    throw new Error(`API shards job did not succeed (${apiShardsResult})`)
+  if (expectsShards && shardsResult !== 'success') {
+    throw new Error(`${familyLabel} shards job did not succeed (${shardsResult})`)
   }
-  if (!expectsShards && apiShardsResult !== 'skipped') {
-    throw new Error(`Expected api-shards to be skipped when hasShards is false, got "${apiShardsResult}"`)
+  if (!expectsShards && shardsResult !== 'skipped') {
+    throw new Error(`Expected ${jobLabel} to be skipped when ${familyLabel === 'API' ? 'hasShards' : 'hasWorkerShards'} is false, got "${shardsResult}"`)
   }
   if (!Array.isArray(affectedComponents)) {
-    throw new TypeError('affectedComponents must be an array')
+    throw new TypeError(`${familyLabel === 'API' ? 'affectedComponents' : 'affectedWorkerComponents'} must be an array`)
   }
   for (const id of affectedComponents) {
-    if (!API_COMPONENT_IDS.includes(id)) {
-      throw new Error(`Unknown API component "${id}" in affectedComponents`)
+    if (!validIds.includes(id)) {
+      throw new Error(`Unknown ${familyLabel} component "${id}" in ${familyLabel === 'API' ? 'affectedComponents' : 'affectedWorkerComponents'}`)
     }
   }
   if (bypassCache && cachedComponents.length > 0) {
-    throw new Error('Cached API component receipts are forbidden when cache bypass is active')
+    throw new Error(`Cached ${familyLabel} component receipts are forbidden when cache bypass is active`)
   }
 
   const cachedSet = new Set(cachedComponents)
   const freshlyVerified = []
-  const expectedSha = sha ? String(sha).trim() : ''
 
   for (const id of affectedComponents) {
     const expectedKey = componentPassKeys[id]
-    if (!expectedKey || !new RegExp(`^api-comp-v1-${id}-[0-9a-f]{64}$`).test(expectedKey)) {
-      throw new Error(`Missing or invalid pass key for expected component "${id}"`)
+    if (!expectedKey || !new RegExp(`^${keyPrefix}-${id}-[0-9a-f]{64}$`).test(expectedKey)) {
+      throw new Error(`Missing or invalid pass key for expected ${familyLabel} component "${id}"`)
     }
     if (!bypassCache && cachedSet.has(id)) {
       continue
     }
     if (!shardReceiptsDir) {
-      throw new Error(`shardReceiptsDir is required to verify freshly run component "${id}"`)
+      throw new Error(`shardReceiptsDir is required to verify freshly run ${familyLabel} component "${id}"`)
     }
-    for (let index = 1; index <= shardsPerComponent; index += 1) {
-      const shard = `${index}/${shardsPerComponent}`
-      const receiptPath = join(shardReceiptsDir, `${id}__shard-${index}-of-${shardsPerComponent}.json`)
+    const totalShards = shardsForComponent(id)
+    for (let index = 1; index <= totalShards; index += 1) {
+      const shard = `${index}/${totalShards}`
+      const receiptPath = join(shardReceiptsDir, `${id}__shard-${index}-of-${totalShards}.json`)
       if (!existsSync(receiptPath)) {
-        throw new Error(`Missing API shard verification receipt for ${id} (${shard})`)
+        throw new Error(`Missing ${familyLabel} shard verification receipt for ${id} (${shard})`)
       }
       let receipt
       try {
         receipt = JSON.parse(readFileSync(receiptPath, 'utf8'))
       } catch (error) {
-        throw new Error(`Invalid API shard receipt JSON for ${id} (${shard}): ${error.message}`)
+        throw new Error(`Invalid ${familyLabel} shard receipt JSON for ${id} (${shard}): ${error.message}`)
       }
       if (receipt.component !== id || receipt.shard !== shard || receipt.passKey !== expectedKey) {
-        throw new Error(`Mismatched API shard receipt for ${id} (${shard})`)
+        throw new Error(`Mismatched ${familyLabel} shard receipt for ${id} (${shard})`)
       }
       if (expectedSha && receipt.sha !== expectedSha) {
-        throw new Error(`SHA mismatch in API shard receipt for ${id} (${shard})`)
+        throw new Error(`SHA mismatch in ${familyLabel} shard receipt for ${id} (${shard})`)
       }
     }
     freshlyVerified.push(id)
@@ -724,6 +1247,44 @@ export function verifyApiTestGate({
   }
 }
 
+export function verifyApiTestGate({
+  scopeResult,
+  preparedResult,
+  apiShardsResult,
+  testLegsResult,
+  hasShards,
+  affectedComponents,
+  cachedComponents = [],
+  componentPassKeys = {},
+  bypassCache = false,
+  shardReceiptsDir,
+  sha,
+  passMarkersDir,
+  shardsPerComponent = API_SHARDS_PER_COMPONENT,
+}) {
+  if (scopeResult !== 'success') throw new Error(`CI scope job did not succeed (${scopeResult})`)
+  if (testLegsResult !== 'success') throw new Error(`Test legs job did not succeed (${testLegsResult})`)
+  if (preparedResult !== 'success') throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
+
+  const expectedSha = sha ? String(sha).trim() : ''
+  return verifyComponentFamilyGate({
+    familyLabel: 'API',
+    jobLabel: 'api-shards',
+    shardsResult: apiShardsResult,
+    hasShards,
+    affectedComponents,
+    cachedComponents,
+    validIds: API_COMPONENT_IDS,
+    keyPrefix: 'api-comp-v1',
+    shardsForComponent: () => shardsPerComponent,
+    componentPassKeys,
+    bypassCache,
+    shardReceiptsDir,
+    expectedSha,
+    passMarkersDir,
+  })
+}
+
 function parseJsonArrayEnv(rawValue, fallback = []) {
   const trimmed = String(rawValue ?? '').trim()
   if (!trimmed) return fallback
@@ -739,6 +1300,21 @@ function writeCiOutputs(entries, env = process.env) {
   } else {
     process.stdout.write(lines)
   }
+}
+
+function resolveOutFlagDir(argv, envFallback) {
+  const outFlagIndex = argv.indexOf('--out')
+  const outInline = argv.find((arg) => arg.startsWith('--out='))
+  if (outFlagIndex !== -1) return argv[outFlagIndex + 1]
+  if (outInline) return outInline.slice('--out='.length)
+  return envFallback
+}
+
+function readCacheHitFlags(ids, env) {
+  return Object.fromEntries(ids.map((id) => {
+    const envKey = `CACHE_HIT_${componentOutputSlug(id).toUpperCase()}`
+    return [id, env[envKey] === 'true']
+  }))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -760,14 +1336,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const affected = parseJsonArrayEnv(process.env.AFFECTED_API_COMPONENTS, [])
       const passKeys = JSON.parse(process.env.COMPONENT_PASS_KEYS?.trim() || '{}')
       const bypassCache = process.env.BYPASS_CACHE === 'true'
-      const cacheHits = Object.fromEntries(API_COMPONENT_IDS.map((id) => {
-        const envKey = `CACHE_HIT_${componentOutputSlug(id).toUpperCase()}`
-        return [id, process.env[envKey] === 'true']
-      }))
       const result = buildApiShardMatrix({
         affectedComponents: affected,
         passKeys,
-        cacheHits,
+        cacheHits: readCacheHitFlags(API_COMPONENT_IDS, process.env),
         bypassCache,
       })
       writeCiOutputs({
@@ -784,13 +1356,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (!componentId) throw new Error('CI_API_COMPONENT is required')
       await runApiComponentShard({ componentId, shard, env: process.env })
     } else if (process.argv.includes('--write-shard-receipt')) {
-      const outFlagIndex = process.argv.indexOf('--out')
-      const outInline = process.argv.find((arg) => arg.startsWith('--out='))
-      const outDir = outFlagIndex !== -1
-        ? process.argv[outFlagIndex + 1]
-        : outInline
-          ? outInline.slice('--out='.length)
-          : process.env.SHARD_RECEIPTS_DIR
+      const outDir = resolveOutFlagDir(process.argv, process.env.SHARD_RECEIPTS_DIR)
       if (!outDir) throw new Error('--out or SHARD_RECEIPTS_DIR is required')
       writeApiShardReceipt({
         outDir,
@@ -818,7 +1384,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         passMarkersDir: process.env.PASS_MARKERS_DIR?.trim(),
       })
       process.stderr.write(
-        `Verified test gate for ${verified.verifiedComponents.length} API component(s): `
+        `Verified API test gate for ${verified.verifiedComponents.length} component(s): `
         + `${verified.verifiedComponents.join(', ') || '(none)'}; `
         + `freshly ran: ${verified.freshlyVerified.join(', ') || '(none)'}\n`,
       )

@@ -10,7 +10,9 @@ import {
   outboxCriteria,
   outboxItemPath,
   outboxItemsIn,
+  outboxOthersWaiting,
   outboxPath,
+  outboxRecipientPerson,
   outboxSuggestedTime,
   type OutboxItem,
 } from '../src/facades/comms/outbox-model'
@@ -113,4 +115,25 @@ test('a stage opens all live statuses and keeps an explicit status across item n
     .map(row => ({ ...row, lifecycle: 'prospect' }))
   assert.deepEqual(outboxItemsIn(rows, all).map(row => row.id), ['a', 'b', 'd'])
   assert.deepEqual(outboxItemsIn(rows, filtered).map(row => row.id), ['d'])
+})
+
+test('outboxOthersWaiting uses both loaded items and summary counts across multi-page or filtered batches', () => {
+  const first = item('a', 'to_review')
+  const second = item('b', 'to_review')
+  assert.equal(outboxOthersWaiting(undefined, [first, second], []), 0)
+  assert.equal(outboxOthersWaiting(first, [first], []), 0)
+  assert.equal(outboxOthersWaiting(first, [first, second], []), 1)
+  assert.equal(outboxOthersWaiting(first, [first, second], [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 80 }]), 79)
+  assert.equal(outboxOthersWaiting(item('s1', 'scheduled'), [first, second],
+    [{ id: REQUEST, title: 'Pubs', agentName: 'Rush', waiting: 10 }]), 10)
+})
+
+test('a name that only repeats the business is not shown twice', () => {
+  const to = (name: string, business?: string) => ({ address: 'a@example.test', business, name, seed: 'a' })
+  assert.equal(outboxRecipientPerson(to('Restaurace Plavecká', 'Restaurace Plavecká')), null)
+  assert.equal(outboxRecipientPerson(to('  restaurace  plavecká ', 'Restaurace Plavecká')), null)
+  assert.equal(outboxRecipientPerson(to('Radniční sklípek Litoměřice', 'Radniční sklípek')), null)
+  assert.equal(outboxRecipientPerson(to('Jana Nováková', 'Restaurace Plavecká')), 'Jana Nováková')
+  assert.equal(outboxRecipientPerson(to('Dvořák', 'Café Dvořák a syn')), 'Dvořák')
+  assert.equal(outboxRecipientPerson(to('Jana Nováková')), 'Jana Nováková')
 })

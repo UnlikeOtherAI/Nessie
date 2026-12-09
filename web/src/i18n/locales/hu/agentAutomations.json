@@ -73,7 +73,7 @@
   "chat": {
     "title": "Ütemezés egy beszélgetésből",
     "items": [
-      "Kérjen bármelyik ügynöktől, hogy később vagy ismétlődően végezzen el valamit. Ha nem ismeri az időzónáját, megkérdezi.",
+      "Kérjen bármelyik ügynöktől, hogy később vagy ismétlődően végezzen el valamit. Az időpontokat az Ön időzónájában értelmezi, amelyet itt állít be: <strong>Az Ön beállításai</strong> → <strong>Profil</strong>.",
       "Emlékeztetőhöz vagy csapatjegyzethez add meg a pontos szöveget, a célt, az időpontot és az időzónát. Például kérd meg, hogy minden pénteken 15:00-kor (Europe/London) tegye közzé itt ezt: „Kérlek, küldjétek el a frissítéseiteket.” A megosztott csatorna minden tagja ugyanazt a bejegyzést kapja ugyanabban az időben.",
       "A mentett szöveg és a következő kézbesítés ellenőrzéséhez kérdezd meg: „mit ütemeztél be?”. Az ütemezések az ügynök triggerei között is megjelennek. Egy pontos üzenet szövegének módosításához kérd meg az ügynököt, hogy törölje, majd mentse el a cserét."
     ]

@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 import { FormOfAddressField } from './FormOfAddressField'
 import { PersonColourChoice } from './PersonColourChoice'
+import { TimeZoneField } from './TimeZoneField'
 
 /**
  * Settings › Profile: the person's colour and what agents call them, the work
- * doorway to the same two settings the family's Me page draws
- * (docs/standards/person-settings.md).
+ * doorway to the same two settings the family's Me page draws, and the time
+ * zone they keep (docs/standards/person-settings.md).
  */
 export const PersonSettingsSection = () => {
   const { t } = useTranslation('settings')
@@ -28,6 +29,18 @@ export const PersonSettingsSection = () => {
             save: t('personSettings.save'),
             saved: t('personSettings.saved'),
             saveFailed: t('personSettings.formOfAddressFailed'),
+          }}
+        />
+      </SettingsRow>
+      <SettingsRow layout="stacked" title={t('personSettings.timeZone')}>
+        <TimeZoneField
+          labels={{
+            label: t('personSettings.timeZoneLabel'),
+            hint: t('personSettings.timeZoneHint'),
+            automatic: (zone) => t('personSettings.timeZoneAutomatic', { zone }),
+            follows: t('personSettings.timeZoneFollows'),
+            deviceElsewhere: (zone) => t('personSettings.timeZoneDeviceElsewhere', { zone }),
+            saveFailed: t('personSettings.timeZoneFailed'),
           }}
         />
       </SettingsRow>

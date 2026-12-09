@@ -142,6 +142,19 @@
     "who": "Samo vi vidite projekte svog T3 Codea i možete mijenjati gdje radi. Ostali u timu vide je li povezan i koji ga agenti smiju koristiti.",
     "agentPicks": "To je sve što agentu treba. Vidi na kojim računalima radi vaš T3 Code i projekte u njemu te sam bira projekt za svaki zadatak; ne unosite mu ni projekt ni adresu."
   },
+  "apps": {
+    "title": "Dev u aplikacijama za iPhone i iPad",
+    "intro": "U aplikacijama za iPhone i iPad otvorite karticu <strong>Više</strong> i odaberite <strong>Dev</strong>. Otvara se na svojem izborniku (<strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim zadaci koji trebaju vas i zadaci u tijeku), a povlačenjem prema dolje na bilo kojem zaslonu ponovno ga učitavate.",
+    "items": [
+      "<strong>Rad</strong>: prebacujte se između <strong>U tijeku</strong> i <strong>Dovršeno</strong> te otvorite zadatak.",
+      "Zadatak: pročitajte njegovu fazu, njegove programske sesije i <strong>Što se dogodilo</strong>, a pod <strong>Gdje se izvršava</strong> odaberite platformu ili stroj. Kad sesija čeka vas, pritisnite <strong>Odgovori u T3 Codeu</strong>.",
+      "Zapisnik sesije: pročitajte što je sesija u T3 Codeu napravila. Za odgovor pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Strojevi</strong>: pročitajte <strong>Kapacitet</strong> timskih strojeva, vaših računala i računala podijeljenih s vama te pogledajte veze s T3 Codeom.",
+      "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
+    ],
+    "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> stroja, <strong>Opterećenje uživo</strong> na stranici <strong>Strojevi</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer pokreće sam otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća ondje gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Zadaci, strojevi i tko ih smije mijenjati isti su kao u pregledniku.",
+    "android": "Na Androidu aplikacija prikazuje Dev kao iste stranice kao preglednik."
+  },
   "words": {
     "title": "Što riječi znače",
     "headers": {

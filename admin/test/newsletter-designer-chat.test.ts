@@ -72,7 +72,7 @@ test('the words, the status and an error are every designer\'s; a tool call is i
   assert.deepEqual(reduce(streaming, 'status', { message: 'Searching' }).state.status, 'Searching')
   assert.equal(reduce({ ...streaming, thinking: false }, 'reasoning.delta', { content: '…' }).state.thinking, true)
   for (const [code, shown] of [
-    ['CREDITS_EXHAUSTED', 'CREDITS_EXHAUSTED'], ['BUDGET_EXCEEDED', 'BUDGET_EXCEEDED'], ['SOMETHING_ELSE', 'UNAVAILABLE'],
+    ['CREDITS_EXHAUSTED', 'CREDITS_EXHAUSTED'], ['SOMETHING_ELSE', 'UNAVAILABLE'],
     [undefined, 'UNAVAILABLE'],
   ] as const) {
     assert.deepEqual(reduce(streaming, 'error', { code }).state.error, { code: shown })

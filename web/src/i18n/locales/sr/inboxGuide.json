@@ -26,15 +26,15 @@
     "items": [
       "Lično sanduče ima katanac i oznaku <strong>Samo vi</strong>. Kolege ne vide njegovu poštu, datoteke, nacrte, rezultate pretrage ni brojače nepročitanog.",
       "Timsko sanduče otvoreno je osobama iz odabranog tima koje imaju pristup.",
-      "Na sanduče koje služi kao kanal za klijente odgovara se u <clients>Klijenti › Premna pošta</clients>, kako bi se odgovori dodelili i pratili.",
+      "Kanali za klijente i odgovori na poruke iz Izlaznog sandučeta poslate sa ličnog sandučeta obrađuju se u <clients>Klijenti › Primljena pošta</clients>, kako bi se odgovori dodelili i pratili; ostala lična pošta ostaje privatna.",
       "Pre nego što se išta iz sandučeta <strong>Samo vi</strong> kopira tamo gdje to tim vidi, Nessie traži potvrdu."
     ]
   },
   "organise": {
     "title": "Čitanje i razvrstavanje pošte",
     "items": [
-      "Uz dva ili više sandučeta <strong>Sva sandučad</strong> prikazuju poštu zajedno, najnoviju prvu.",
-      "Strelica uz sanduče prikazuje foldere: <strong>Primljeno</strong>, <strong>Označeno</strong>, <strong>Nacrti</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše foldere ili oznake.",
+      "Uz dva ili više sandučeta <strong>Sva sandučad</strong> prikazuju poštu zajedno, najnoviju prvu. Otvaranjem razgovora najnovija poruka je na vrhu.",
+      "Strelica uz sanduče prikazuje foldere: <strong>Primljeno</strong>, <strong>Označeno</strong>, <strong>Nacrti</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše foldere ili oznake. Poruke koje pošaljete bez odgovora ostaju u Poslano dok neko ne odgovori.",
       "Prikažite <strong>Sve</strong>, <strong>Nepročitano</strong>, <strong>Označeno</strong> ili <strong>Datoteke</strong>. U pretrazi suzite rezultate sa <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ili <code>since:2026-01-31</code>.",
       "Odaberite više razgovora da ih zajedno označite pročitanim, istaknete, arhivirate, premestite ili bacite."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Otvorite prilog za pregled. Na iPhoneu i iPadu otvara se u Quick Looku, a na Androidu u sistemskom pregledniku.",
       "Preuzmite datoteku ili odaberite <strong>Sačuvaj u Dokumente</strong> da kopiju stavite u folder u <documents>Dokumentima</documents>.",
-      "Slike s interneta su blokirane kako pošiljalac ne bi znao da ste otvorili poruku. Ako mu verujete, odaberite <strong>Učitaj slike</strong>."
+      "Udaljene slike u porukama drugih su blokirane kako pošiljalac ne bi znao da ste otvorili poruku; ako mu verujete, odaberite <strong>Učitaj slike</strong>. Vaše sopstvene poslate poruke uvek prikazuju svoje slike."
     ]
   },
   "actions": {

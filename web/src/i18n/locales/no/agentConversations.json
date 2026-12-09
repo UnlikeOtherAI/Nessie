@@ -134,6 +134,8 @@
       "Den viser <strong>Stopper …</strong> mens agenten fullfører steget den er på. Den stopper på et trygt punkt, ikke midt i en handling.",
       "Det den allerede har gjort, blir i samtalen. Når meldingen om en stoppet eller pauset kjøring tilbyr <strong>Fortsett</strong>, tar agenten opp der den stoppet."
     ],
+    "busy": "Hvis KI-tjenesten har for mye å gjøre til å svare, venter agenten og fortsetter så der den slapp: først etter ett minutt, deretter etter stadig lengre pauser på opptil femten minutter. Imens viser den fortsatt at den arbeider. Trykk på stoppknappen for å avslutte den med en gang. Varer ventingen i to timer, sier agenten fra én gang i samtalen og venter videre.",
+    "stalled": "En agent setter også seg selv på pause når en lang oppgave stopper opp: tre ganger på rad ble arbeidskonteksten full og ble komprimert uten at den lagret noe nytt. Varselet sier fra om det, og <strong>Fortsett</strong> eller et svar setter oppgaven i gang igjen.",
     "document": "Når en agent skriver et dokument direkte, har dokumentet sin egen <strong>Stopp</strong>: <strong>Stopp – ingenting lagres</strong>. <strong>Skjul</strong> lar den fortsette å skrive i bakgrunnen."
   },
   "approvals": {
@@ -253,7 +255,8 @@
     "notes": [
       "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
       "Transkripsjonsdeler sendes i nummererte puljer i tråd med samtalens tilgangs- og lagringsregler.",
-      "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis."
+      "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis.",
+      "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom."
     ]
   }
 }

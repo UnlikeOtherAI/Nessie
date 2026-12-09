@@ -6,6 +6,7 @@ import { ChannelRowAvatar } from './ChatAvatar'
 import { AndroidConversation } from './Conversation'
 import { ChatAttachment } from './ConversationMedia'
 import { chatText } from './strings'
+import { recentTime } from './conversation-model'
 import {
   byChannel, byId, byRoot, label, number, record, roomAgent, roomPerson, roomThreadPath, text, urlId, useWorkspaceFeed,
   type ChatRecord, type Directory, type WorkspaceProps,
@@ -13,23 +14,6 @@ import {
 import {
   ChatButton, colors, WorkspaceInput, WorkspaceRow, WorkspaceStatus, WorkspaceText, workspaceDivider, workspaceStyles,
 } from './WorkspacePrimitives'
-
-const units: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
-  ['day', 86_400], ['hour', 3_600], ['minute', 60], ['second', 1],
-]
-
-function recentTime(timestamp: unknown, language: string | undefined): string {
-  const parsed = Date.parse(text(timestamp))
-  if (!Number.isFinite(parsed)) return ''
-  const elapsed = Math.round((parsed - Date.now()) / 1000)
-  const [unit, seconds] = units.find(([, size]) => Math.abs(elapsed) >= size) ?? ['second', 1]
-  try {
-    return new Intl.RelativeTimeFormat(language || 'en', { style: 'short', numeric: 'auto' })
-      .format(Math.round(elapsed / seconds), unit)
-  } catch {
-    return new Date(parsed).toLocaleDateString()
-  }
-}
 
 export function ConversationAccessory({ palette, timestamp, count }: {
   palette: Record<string, string>; timestamp: unknown; count: number

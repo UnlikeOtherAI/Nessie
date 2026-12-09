@@ -9,7 +9,7 @@ import { useToasts } from '../../../providers/ToastProvider'
  *
  * The worker stamps the notice message with
  * `metadata.runStop = { runId, stopReason, checkpointId?, continuable }` when a
- * run stops at a policy ceiling with durable working state saved
+ * run stops with durable working state saved
  * (docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §6). The
  * button is an affordance, not a requirement — replying in the thread resumes
  * the same checkpoint through the ordinary run path.

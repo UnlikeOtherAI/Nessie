@@ -190,7 +190,6 @@ const collect = (root: Part | undefined, into: {
 const toMessage = (
   raw: unknown,
   fallbackThreadId: string,
-  sharedHistory: boolean,
 ): GmailMailConversation['messages'][number] | null => {
   const message = raw as Message
   if (typeof message.id !== 'string') return null
@@ -220,14 +219,38 @@ const toMessage = (
     subject: bounded(header(message.payload?.headers, 'Subject') || '(no subject)', MAX_HEADER_CHARS),
     threadId: typeof message.threadId === 'string' ? message.threadId : fallbackThreadId,
     to: recipients(header(message.payload?.headers, 'To')),
-    ...(sharedHistory ? { providerSent: Array.isArray(message.labelIds) && message.labelIds.includes('SENT') } : {}),
+    providerSent: Array.isArray(message.labelIds) && message.labelIds.includes('SENT'),
     unread: Array.isArray(message.labelIds) && message.labelIds.includes('UNREAD'),
   }
 }
 
 const metadataThreadUrl = (threadId: string): string => {
-  const headers = ['From', 'Subject'].map((name) => `metadataHeaders=${name}`).join('&')
+  const headers = ['From', 'To', 'Cc', 'Subject'].map((name) => `metadataHeaders=${name}`).join('&')
   return `${GMAIL_API_BASE}/threads/${encodeURIComponent(threadId)}?format=metadata&${headers}`
+}
+
+const extractEmail = (raw: string): string => {
+  const angled = /<([^>]+)>/.exec(raw)
+  return (angled ? angled[1]! : raw).trim().toLowerCase()
+}
+
+const isSentOnlyInboxThread = (rawMessages: unknown[]): boolean => {
+  const nonDraft = rawMessages
+    .map((raw) => raw as Message)
+    .filter((message) => !Array.isArray(message.labelIds) || !message.labelIds.includes('DRAFT'))
+  if (nonDraft.length === 0) return false
+  if (!nonDraft.every((message) => Array.isArray(message.labelIds) && message.labelIds.includes('SENT'))) {
+    return false
+  }
+  return !nonDraft.some((message) => {
+    const fromEmail = extractEmail(header(message.payload?.headers, 'From'))
+    if (!fromEmail) return false
+    const toAndCc = [
+      ...recipients(header(message.payload?.headers, 'To')),
+      ...recipients(header(message.payload?.headers, 'Cc')),
+    ]
+    return toAndCc.some((entry) => extractEmail(entry) === fromEmail)
+  })
 }
 
 const hasAttachmentMetadata = (root: Part | undefined): boolean => {
@@ -329,6 +352,9 @@ export const listGmailMailThreads = async (
       providerInit(accessToken, external, GMAIL_EXTERNAL_METADATA_MAX_BYTES),
     )
     const messages = (response.body as { messages?: unknown[] }).messages ?? []
+    if (labelId === 'INBOX' && !external && !input.sharedHistory && isSentOnlyInboxThread(messages)) {
+      return null
+    }
     // The listed snippet is Gmail's whole-thread view; a filtered corpus uses only its admitted messages.
     return input.sharedHistory || external
       ? metadataSummary(ref.id, undefined, admittedMessages(messages, input.sharedHistory === true, external))
@@ -341,6 +367,22 @@ export const listGmailMailThreads = async (
     ...(typeof listed.resultSizeEstimate === 'number' ? { estimate: listed.resultSizeEstimate } : {}),
     items,
   }
+}
+
+/** Lightweight thread ID lookup from a previously sent Gmail message ID. */
+export const readGmailMessageThreadId = async (
+  fetchImpl: FetchLike,
+  accessToken: string,
+  messageId: string,
+): Promise<string | null> => {
+  const response = await requestJson(
+    fetchImpl,
+    'messages.get.threadId',
+    `${GMAIL_API_BASE}/messages/${encodeURIComponent(messageId)}?format=minimal`,
+    providerInit(accessToken, undefined, GMAIL_EXTERNAL_METADATA_MAX_BYTES),
+  )
+  const threadId = (response.body as { threadId?: unknown }).threadId
+  return typeof threadId === 'string' && threadId.length > 0 ? threadId : null
 }
 
 /** Full, sanitized messages for a single native Gmail thread. */
@@ -363,7 +405,7 @@ export const readGmailMailThread = async (
   const earlierMessagesMayExist = rawMessages.length > MAX_MESSAGES
   const normalized = rawMessages.slice(-MAX_MESSAGES)
     .flatMap((message) => {
-      const normalized = toMessage(message, threadId, sharedHistory)
+      const normalized = toMessage(message, threadId)
       return normalized ? [normalized] : []
     })
     .sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? ''))

@@ -2,7 +2,7 @@ import type { AgentAccessScope } from '@prisma/client'
 import {
   CalendarVisibilitySchema, commonFreeTimeAnswer, MEETING_MAX_GUESTS, MeetingCreateSchema,
   TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, TeamCalendarQuerySchema, TeamCalendarWeekSchema,
-  TimeOffEntrySchema, WorkingHoursSchema,
+  TimeOffEntrySchema, WorkingWeekDaysSchema, WorkingWeekSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -81,23 +81,42 @@ const teamCalendarTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_calendar_availability_get', title: 'Read your working hours and time off', effect: 'read',
     inputSchema: {},
-    description: 'Read the granting person’s own working hours, their time off (each stretch with the id that '
-      + 'removes it) and what their team sees of their calendar.',
+    description: 'Read the granting person’s own time zone (`timeZone`: the zone, `setAtScope` user for their '
+      + 'own, team or organization for a default, null for UTC, and whether it follows their device), their '
+      + 'working hours in that zone, their time off (each stretch with the id that removes it) and what their '
+      + 'team sees of their calendar.',
     run: (context) => withCalendar(context, 'calendar_read', (calendar) => calendar.availability(context.actorContext)),
   },
   {
     name: 'nessie_calendar_working_hours_set', title: 'Set your working hours', effect: 'write',
-    inputSchema: { workingHours: WorkingHoursSchema.describe('A time zone and, for each of mon to sun, '
-      + '`{ start, end }` as HH:MM or null for a day not worked. At least one working day.') },
+    inputSchema: { workingHours: z.object({
+      days: WorkingWeekDaysSchema.describe('For each of mon to sun, `{ start, end }` as HH:MM or null for a day '
+        + 'not worked. At least one working day.'),
+      timeZone: z.string().optional().describe('Omit to keep the person’s time zone. A different zone, '
+        + 'such as Europe/Prague, becomes their time zone.'),
+    }).describe('The hours, in the person’s own time zone.') },
     description: 'Replace the granting person’s own working hours. The team sees them on the Calendar, and time '
       + 'outside them is never offered for a meeting. Read the current hours first and change only what was asked.',
     run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      const hours = WorkingHoursSchema.safeParse(input.workingHours)
-      if (!hours.success) {
-        return { error: 'Give a time zone and, for each day worked, a start and a later end.' }
-      }
-      const outcome = await calendar.setWorkingHours(context.actorContext, hours.data)
-      return outcome.ok ? { workingHours: hours.data } : refused(outcome)
+      const given = z.object({ days: z.unknown(), timeZone: z.string().optional() }).safeParse(input.workingHours)
+      const week = WorkingWeekSchema.safeParse({ days: given.success ? given.data.days : undefined })
+      if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
+      const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
+        ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
+      if (!outcome.ok) return refused(outcome)
+      return { workingHours: (await calendar.availability(context.actorContext)).workingHours }
+    }),
+  },
+  {
+    name: 'nessie_calendar_time_zone_set', title: 'Set your time zone', effect: 'write',
+    inputSchema: { timeZone: z.string().min(1).max(100)
+      .describe('An IANA time zone, such as Europe/Prague, America/New_York or UTC.') },
+    description: 'Set the time zone the granting person keeps. Their working hours are in it, and their agents '
+      + 'read times in it. It stays until they change it, also when their device is elsewhere. Set it only when '
+      + 'they asked for exactly this.',
+    run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
+      const outcome = await calendar.setTimeZone(context.actorContext, z.string().min(1).max(100).parse(input.timeZone))
+      return outcome.ok ? { timeZone: outcome.timeZone } : refused(outcome)
     }),
   },
   {

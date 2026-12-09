@@ -15,9 +15,11 @@ import {
   hashContextContent, hashJsonValue, inspectManagedContext,
   type ContextBlock, type ContextManifest, type ContextSource, type ManagedContextEdit, type ManagedContextSourceText,
 } from '@deep/agent'
-import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
+import type { ProviderMessage } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
+import { EditSchema, pageLimit } from './context-view-tool.js'
+import { createContextWorkLog, isWorkStateBlock } from './context-work-log.js'
 import { estimateMessagesTokens, groupMessages } from '../context-management.js'
 import { isExpandableSpan } from './context-evidence-retirement.js'
 import { compactWorkingContext, initialContextBlocks, orderManagedContextEdit,
@@ -33,41 +35,9 @@ import { coverProviderInputComponent, providerInputAdapterOf, providerInputOrigi
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
 import { MEMORY_GROUPS, memoryGroupId, recordKeptMemories } from './context-memory-blocks.js'
+import { continuedWorkState } from './run-work-state.js'
 
-const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
-  blocks: z.array(z.discriminatedUnion('type', [
-  z.object({ type: z.literal('retain'), id: z.string().min(1) }).strict(),
-  z.object({ type: z.literal('note'), content: z.string().min(1) }).strict(),
-  z.object({ type: z.literal('span'), sourceId: z.string().min(1), start: z.number().int().nonnegative(),
-    end: z.number().int().positive() }).strict(),
-])).max(128) }).strict()
-export const CONTEXT_VIEW_TOOL = 'context_view'
-// A page asked larger than its bound is read at the bound; nextOffset or nextCursor continues it.
-const pageLimit = (bound: number) => z.number().int().positive().default(bound)
-  .transform(limit => Math.min(limit, bound))
-export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor => ({
-  toolName: CONTEXT_VIEW_TOOL,
-  description: 'Inspect the exact working context revision and evidence references, or retrieve retained evidence. '
-    + 'Evidence reads return JSON text in bounded character ranges; continue with nextOffset to reach later content. '
-    + 'For returned generic worker references include assignmentId; for inline references include the outer '
-    + 'result parentEvidenceId. Returned archive directories stay in the exact completed work scope. '
-    + 'Directory count describes only this authorized page. A full page returns nextCursor for a next-page probe; '
-    + 'the probe may be empty. There is no archive total or promise of more entries. '
-    + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
-    + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
-      + 'notes or exact spans. Retained groups stay on their original side of protected requests and amendments; '
-      + 'new notes describe the current invocation. Protected instructions, requests and amendments cannot be edited. '
-      + 'Omitted groups remain recoverable as evidence. Read the current revision before editing. ' + MEMORY_GROUPS : ''),
-  inputSchema: { type: 'object', properties: {
-    action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'evidence_directory', 'edit'] : ['inspect', 'evidence', 'evidence_directory'] },
-    cursor: { type: 'string' }, evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
-    offset: { type: 'integer', minimum: 0 }, sourceOffset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
-    blocks: { type: 'array', items: { type: 'object', properties: {
-      type: { type: 'string', enum: ['retain', 'note', 'span'] }, id: { type: 'string' },
-      content: { type: 'string' }, sourceId: { type: 'string' }, start: { type: 'integer' }, end: { type: 'integer' },
-    }, required: ['type'], additionalProperties: false } },
-  }, required: ['action'], additionalProperties: false },
-})
+export { CONTEXT_VIEW_TOOL, contextViewDescriptor } from './context-view-tool.js'
 
 const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blocks
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
@@ -143,7 +113,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (view) await authorizeViewInvestigations(view)
     return structuredClone([...new Map(receipts.map(receipt => [hashJsonValue(receipt), receipt])).values()])
   }
-  const save = async (next: StoredContextView): Promise<void> => {
+  const save = async (proposed: StoredContextView): Promise<void> => {
+    // Receipts recorded since the last commit ride on this one.
+    const staged = workLog.stage(proposed)
+    const next = staged.view
     next.investigations = indexContextInvestigations(view, next, context, inherited?.investigations)
     next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
@@ -163,8 +136,13 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     next.manifest = createContextManifest(JSON.parse(JSON.stringify(next.manifest)) as ContextManifest)
     next.spanSources = [...spans.values()]
     await commitContextView(deps.prisma, context.run.id, view?.manifest.revision ?? 0, next, contextKey)
+    staged.committed()
     view = next
   }
+  const workLog = createContextWorkLog({ runId: context.run.id, scope,
+    inherited: continuedWorkState(inherited?.work), current: () => view, save,
+    readEvidence: evidenceId => resolveEvidence(evidenceId, {},
+      receipts => authorizeContextSources(deps, payload, context, receipts)) })
   const admitGroups = async (messages: ProviderMessage[], initial: boolean) => {
     const receipt = currentContextSourceReceipt(context)
     // An inline worker's task is protected too. Imported context and recalled data cannot select a request.
@@ -371,11 +349,23 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   })
     return orderManagedContextEdit(view!.manifest, edit, candidate)
   }
-  const maintain = async (messages: ProviderMessage[], targetTokens: number,
+  // A condensation keeps the work log and plan as one rebuilt block beside its note.
+  const condensed = async (state: StoredContextView, blocks: ContextBlock[], targetTokens: number) => {
+    const placed = workLog.condensed(state.manifest, blocks.filter(block => !isWorkStateBlock(block)), targetTokens)
+    await save({ ...state, work: placed.work, manifest: createContextManifest({ ...state.manifest,
+      revision: state.manifest.revision + 1, blocks: placed.blocks }) })
+    const result = projectProviderView(view!.manifest)
+    lastProjection = { hash: messageHash(result), length: result.length }
+    return result
+  }
+  const maintain = async (messages: ProviderMessage[], fullTargetTokens: number,
     generateNote: (prompt: string) => Promise<string | null>,
-    generateEdit: (messages: ProviderMessage[]) => Promise<string>): Promise<ProviderMessage[]> => {
+    generateEdit: (messages: ProviderMessage[]) => Promise<string>,
+    options: { noteInputTokens?: number } = {}): Promise<ProviderMessage[]> => {
     await prepare(messages)
-    const state = view!
+    const state = { ...view!, manifest: { ...view!.manifest,
+      blocks: view!.manifest.blocks.filter(block => !isWorkStateBlock(block)) } }
+    const targetTokens = fullTargetTokens - workLog.blockTokens(fullTargetTokens)
     const protectedBlocks = state.manifest.blocks.filter(block => block.retention === 'protected')
     const allowance = targetTokens - estimateMessagesTokens(protectedBlocks.flatMap(block => block.messages))
     if (allowance <= 0) throw new ContextDurabilityError('Protected context exceeds the selected model allowance')
@@ -402,22 +392,18 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const edit = EditSchema.parse(JSON.parse(await generateEdit(proposalMessages)))
       const candidate = await editedView(edit)
       if (estimateMessagesTokens(projected(candidate)) > targetTokens) throw new ContextDurabilityError('Managed edit did not fit its admitted allowance')
-      await save({ ...state, manifest: candidate })
+      const result = await condensed(state, candidate.blocks, fullTargetTokens)
       await recordKeptMemories(deps.prisma, context, edit)
-      const result = projectProviderView(view!.manifest)
-      lastProjection = { hash: messageHash(result), length: result.length }
       return result
     }
-    const blocks = await compactWorkingContext(state.manifest, allowance, generateNote)
-    await save({ ...state, manifest: createContextManifest({ ...state.manifest,
-      revision: state.manifest.revision + 1, blocks }) })
-    const result = projectProviderView(view!.manifest)
-    lastProjection = { hash: messageHash(result), length: result.length }
-    return result
+    return condensed(state, await compactWorkingContext(state.manifest, allowance, generateNote,
+      options.noteInputTokens), fullTargetTokens)
   }
   const execute = async (args: Record<string, unknown>, callId: string) => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
     await authorize(view)
+    if (args.action === 'plan') return workLog.plan(args)
+    if (args.action === 'work_log') return workLog.workLog(args)
     if (args.action === 'inspect') {
       const page = z.object({ offset: z.number().int().nonnegative().default(0),
         sourceOffset: z.number().int().nonnegative().default(0),
@@ -518,5 +504,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     toolTail = result.then(() => undefined, () => undefined)
     return result
   }
-  return { prepare, captureTerminal, restore, maintain, execute: executeSerially, assertCapacity, strategy }
+  return { prepare, captureTerminal, restore, maintain, execute: executeSerially, assertCapacity, strategy,
+    workLog: { record: workLog.record, savedCopy: workLog.savedCopy, emptyCondensations: workLog.emptyCondensations,
+      markStalled: workLog.markStalled, reviewEvidence: workLog.reviewEvidence } }
 }

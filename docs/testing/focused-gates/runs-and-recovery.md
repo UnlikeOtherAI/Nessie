@@ -9,7 +9,7 @@ Project-optional billing admission and null-safe root proof use `test:run-billin
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
-[run budgets](../../standards/tech-and-run-budgets.md).
+[run checkpoints](../../standards/run-checkpoints.md).
 
 Local inference usage reconciliation and automatic recovery use worker
 `test:local-usage-recovery` through Turbo with an exclusive migrated

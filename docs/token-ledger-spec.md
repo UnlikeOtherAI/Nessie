@@ -238,7 +238,7 @@ Suggested MCP/control actions:
 > mutation routes. Finer-grained team-owner-scoped read access is not yet
 > implemented; until it is, non-owner members cannot read ledger reports.
 > Month boundaries for monthly estimates are computed in UTC, consistent with the
-> budget gate. The per-project/team/channel reporting scopes are backed by
+> budget observation. The per-project/team/channel reporting scopes are backed by
 > `(organization_id, <scope>, occurred_at DESC)` indexes on `token_ledger_events`.
 - reports must respect project/team/channel visibility boundaries.
 - pricing overrides must be auditable:

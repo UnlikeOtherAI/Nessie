@@ -73,7 +73,7 @@
   "chat": {
     "title": "Programați dintr-o conversație",
     "items": [
-      "Cereți oricărui agent să facă ceva mai târziu sau periodic. Dacă nu cunoaște fusul dvs. orar, vă va întreba.",
+      "Cereți oricărui agent să facă ceva mai târziu sau periodic. Citește orele în fusul dvs. orar, setat în <strong>Setările dvs.</strong> → <strong>Profil</strong>.",
       "Pentru un memento sau o notă pentru echipă, indicați textul exact, destinația, ora și fusul orar. De exemplu, cereți-i să publice aici „Trimiteți actualizările” în fiecare vineri la 15:00 Europe/London. Toți cei dintr-un canal partajat primesc aceeași postare în același timp.",
       "Întrebați „ce ai programat?” pentru a verifica textul salvat și următoarea livrare. Programările apar și la declanșatoarele agentului. Pentru a schimba formularea unui mesaj exact, cereți agentului să îl anuleze și să salveze înlocuitorul."
     ]

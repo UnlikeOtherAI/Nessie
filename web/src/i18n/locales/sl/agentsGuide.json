@@ -165,6 +165,7 @@
     "title": "Povejte mu, kaj naj počne",
     "items": [
       "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta. Nastavitve, ki jih agent spozna v pogovoru, ostanejo v njegovem pomnilniku. Njegova stalna navodila lahko uredite tukaj.",
+      "Navodila so lahko tako dolga, kot zahteva delo: agent jih vedno prebere v celoti. Ko so dolga, <strong>O agentu</strong> to navede, ker krajša navodila pustijo več prostora za samo delo.",
       "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in način</strong>: kako agent govori z ljudmi (izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo) in glas, s katerim govori pri klicu. Njegov način dela je shranjen v <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
       "Če je v razdelku <strong>O agentu</strong> prikazano <strong>Obnovitev zahtevanih navodil</strong>, je nekdo arhiviral datoteko, ki jo agent potrebuje. Oseba, ki upravlja agenta, lahko izbere <strong>Obnovi zahtevano datoteko</strong> in jo obnovi s shranjeno zgodovino.",
@@ -178,7 +179,7 @@
       "<strong>… lahko to uporablja</strong>, z agentovim imenom — agent ve, da veščina obstaja, in jo odpre, ko jo naloga potrebuje.",
       "<strong>Preberi jo na začetku vsake naloge</strong> — agent na začetku vsake naloge dobi glavno stran veščine. Veščina ima lahko več strani. Agent pozna njihova imena in prebere stran samo, ko jo naloga potrebuje."
     ],
-    "note": "Veščina, ki se prebere na začetku vsake naloge, naj ima zato na glavni strani, kar potrebuje vsaka naloga. Če je veščina, nastavljena za branje na začetku vsake naloge, umaknjena, agent ne more začeti nobene naloge, dokler ni spet objavljena."
+    "note": "Veščina, ki se prebere na začetku vsake naloge, naj ima zato na glavni strani, kar potrebuje vsaka naloga. Če je veščina, nastavljena za branje na začetku vsake naloge, umaknjena, agent ne more začeti nobene naloge, dokler ni spet objavljena. Če so glavne strani teh veščin skupaj predolge, da bi se vse prilegale ob nalogi, agent tiste, ki se niso, prebere, preden začne delati."
   },
   "access": {
     "title": "Izberite, kaj sme uporabljati",

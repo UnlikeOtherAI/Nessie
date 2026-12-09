@@ -12,8 +12,8 @@ import { NEWSLETTER_ACTIVITY_EVENT } from '../newsletter.js'
 import { describeAgentTriggerType } from '../trigger-configs.js'
 
 // `newsletter.activity` as the catalogue holds it (docs/standards/newsletter.md
-// → "Follow-up"): shipped under the name the job fires, trusted and limited
-// all the same, a thread per campaign in a channel of its own, and a config
+// → "Follow-up"): shipped under the name the job fires, trusted and so with
+// no wake limit, a thread per campaign in a channel of its own, and a config
 // that is the standing instructions and nothing else.
 
 const CAMPAIGN = '3f1c2a4d-5e6f-4a70-8b81-92a3b4c5d6e7'
@@ -43,10 +43,10 @@ test('it is shipped under the name the follow-up job fires, and follows every ru
   assert.equal(EVENT.purpose, NEWSLETTER_FOLLOW_UP_PURPOSE)
 })
 
-test('it is trusted and limited all the same, with a thread per campaign in a channel of its own', () => {
+test('it is trusted and so unlimited, with a thread per campaign in a channel of its own', () => {
   // Trusted: the wake holds the agent's own tools, so no categories confine it.
   assert.deepEqual([EVENT.trust, EVENT.toolCategories], ['trusted', null])
-  assert.deepEqual(EVENT.subjectWakeLimits, { perHour: 6, perDay: 48 })
+  assert.equal(EVENT.subjectWakeLimits, undefined, 'a trusted event\'s wakes are the agent\'s own work')
   assert.deepEqual([EVENT.threads, EVENT.subjectNoun, EVENT.targetChannel], ['per_subject', 'campaign', 'event_owned'])
   // Organisation-wide and not exclusive: every team's follow-up agents hold one each.
   assert.deepEqual([EVENT.scope, EVENT.oneLivePerScope, EVENT.result], [null, false, null])

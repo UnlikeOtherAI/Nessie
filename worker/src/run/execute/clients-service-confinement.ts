@@ -4,20 +4,19 @@ import { CLIENTS_SERVICE_RESULT_TOOL_ID } from '@nessie/schemas'
 
 import { clientsServiceBrowserRefusal } from '../browser-cloud/act-approval-gate.js'
 import {
-  CLIENTS_SERVICE_BUDGET_SPENT, CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_NOT_A_SERVICE_RUN,
-  CLIENTS_SERVICE_RUN_REFUSAL, clientsServiceBudgetSpent, clientsServiceCalendarRefusal, clientsServiceRequestIdOf,
-  clientsServiceRunHolds, failClientsServiceRequest, isClientsServiceRun, loadClientsServiceRun,
-  type ClientsServiceMcpTool,
+  CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_NOT_A_SERVICE_RUN, CLIENTS_SERVICE_RUN_REFUSAL,
+  clientsServiceCalendarRefusal, clientsServiceRequestIdOf, clientsServiceRunHolds, failClientsServiceRequest,
+  isClientsServiceRun, loadClientsServiceRun, type ClientsServiceMcpTool,
 } from './clients-service-setup.js'
 import type { RunContext } from './types.js'
 
 /*
  * The per-call arm of a service run's confinement (`runToolConfinement`,
  * reason `clients_service_confined`). Every call re-reads the request and its
- * service, so a request that ended, a service edited or paused since the
- * customer asked, and a run past its fixed bound are refused at the next call,
- * and every refusal is structural — a tool name, an origin, a session kind, a
- * calendar id — never a judgement of what a page or a customer said.
+ * service, so a request that ended and a service edited or paused since the
+ * customer asked are refused at the next call, and every refusal is structural
+ * — a tool name, an origin, a session kind, a calendar id — never a judgement
+ * of what a page or a customer said, and never a count or a duration.
  */
 
 type ActorLike = { actionContext: { purpose?: string | null; clientsServiceRequestId?: string } }
@@ -32,7 +31,6 @@ export const clientsServiceRunRefusal = async (
     mcpTool?: ClientsServiceMcpTool | null
     /** The person the run acts for, the account owner a calendar service must be. */
     effectiveUserId?: string | null
-    now?: Date
   },
 ): Promise<string | null> => {
   const { context, actorContext, toolName, args } = input
@@ -47,7 +45,6 @@ export const clientsServiceRunRefusal = async (
     await failClientsServiceRequest(prisma, state, { reason: 'revision', agentId: context.agent.id })
     return CLIENTS_SERVICE_CHANGED
   }
-  if (await clientsServiceBudgetSpent(prisma, context.run.id, input.now)) return CLIENTS_SERVICE_BUDGET_SPENT
   if (!clientsServiceRunHolds(state.service, toolName, input.mcpTool)) return CLIENTS_SERVICE_RUN_REFUSAL
   const capability = state.service.capability
   if (capability.kind === 'calendar' && toolName !== CLIENTS_SERVICE_RESULT_TOOL_ID

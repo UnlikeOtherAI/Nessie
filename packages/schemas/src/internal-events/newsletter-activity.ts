@@ -109,11 +109,9 @@ export const NEWSLETTER_ACTIVITY_INTERNAL_EVENT = defineInternalEvent({
   scope: null,
   threads: 'per_subject',
   subjectNoun: 'campaign',
-  // The job behind a fire runs once per campaign per ten minutes, which is the
-  // hour's limit; the day's bounds what a campaign somebody opens again and
-  // again may cost. A limited fire leaves the campaign's cursor where it was,
-  // so the next wake covers what it would have said.
-  subjectWakeLimits: { perHour: 6, perDay: 48 },
+  // No `subjectWakeLimits`: the event is trusted, so its wakes are the agent's
+  // own work. The job behind a fire runs at most once per campaign per ten
+  // minutes, and that pace is how often a campaign wakes its agent.
   // Nothing in the payload was written outside the workspace: the campaign's
   // name, subject, list and links are the team's own, a recipient's name and
   // address are the team's CRM record as the sender read it, and the scope

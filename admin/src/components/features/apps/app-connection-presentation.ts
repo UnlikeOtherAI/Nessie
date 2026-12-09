@@ -18,7 +18,7 @@ export const connectionRecoveryActions = (
   const actions: AppConnectionRecoveryAction[] = []
   if (
     connection.canReconnect
-    && (connection.status === 'error' || connection.status === 'expired')
+    && (connection.status === 'error' || connection.status === 'expired' || connection.status === 'connecting')
   ) {
     actions.push('reconnect')
   }

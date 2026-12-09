@@ -168,7 +168,7 @@ databaseTest('the ownership migration preserves references and enforces both roo
   try {
     const sql = (await Promise.all(['20261013230000_clients_project_free_rooms',
       '20261013231000_clients_project_ownership_fence'].map((name) => readFile(
-      new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8')))).join('\n')
+      new URL(`../prisma/historical-test-fixtures/${name}/migration.sql`, import.meta.url), 'utf8')))).join('\n')
     await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe('CREATE TEMP TABLE clients_room_upgrade (id text PRIMARY KEY, project_id text NOT NULL, system_channel_type text) ON COMMIT DROP')
       await tx.$executeRawUnsafe("INSERT INTO clients_room_upgrade VALUES ('client','real-project','client_channel'), ('ordinary','real-project',NULL), ('hosted','real-project','agent_email')")

@@ -16,7 +16,8 @@ import { contextViewDescriptor } from './context-controller.js'
 import { makeContext } from './prompt.fixture.js'
 import { withProductAwareness } from './product-awareness.js'
 import { estimatePromptTokensByAdapter, measurePromptSections } from './run-timing-stages.js'
-import type { RunContext, StoredConversationMessage } from './types.js'
+import type { RunContext } from './types.js'
+import type { StoredConversationMessage } from './conversation-types.js'
 
 /**
  * The prompt-size gate (docs/plans/2026-11-03-agent-learning/context-budget.md

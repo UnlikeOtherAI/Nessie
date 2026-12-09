@@ -26,15 +26,15 @@
     "items": [
       "Osobná schránka má zámok a označenie <strong>Iba vy</strong>. Kolegovia nevidia jej poštu, súbory, koncepty, výsledky hľadania ani počty neprečítaných.",
       "Tímová schránka je prístupná ľuďom z vybraného tímu, ktorí k nej majú prístup.",
-      "Schránka používaná ako zákaznícky kanál sa vybavuje v <clients>Klienti › Doručená pošta</clients>, aby sa odpovede prideľovali a sledovali.",
+      "Zákaznícke kanály a odpovede na správy z Outboxu odoslané z osobnej schránky sa vybavujú v <clients>Klienti › Doručená pošta</clients>, aby sa odpovede prideľovali a sledovali; nesúvisiaca osobná pošta zostáva súkromná.",
       "Kým sa niečo zo schránky <strong>Iba vy</strong> skopíruje tam, kde to uvidí tím, Nessie si vyžiada potvrdenie."
     ]
   },
   "organise": {
     "title": "Čítanie a triedenie pošty",
     "items": [
-      "Ak máte dve a viac schránok, <strong>Všetky schránky</strong> zobrazia ich poštu spolu od najnovšej.",
-      "Šípka pri schránke ukáže priečinky: <strong>Doručená pošta</strong>, <strong>S príznakom</strong>, <strong>Koncepty</strong>, <strong>Odoslané</strong>, <strong>Archív</strong>, <strong>Spam</strong>, <strong>Kôš</strong> a vaše vlastné priečinky alebo štítky.",
+      "Ak máte dve a viac schránok, <strong>Všetky schránky</strong> zobrazia ich poštu spolu od najnovšej. Po otvorení konverzácie je najnovšia správa navrchu.",
+      "Šípka pri schránke ukáže priečinky: <strong>Doručená pošta</strong>, <strong>S príznakom</strong>, <strong>Koncepty</strong>, <strong>Odoslané</strong>, <strong>Archív</strong>, <strong>Spam</strong>, <strong>Kôš</strong> a vaše vlastné priečinky alebo štítky. Odoslané správy bez odpovede zostávajú v priečinku Odoslané, kým niekto neodpovie.",
       "Zobrazte <strong>Všetko</strong>, <strong>Neprečítané</strong>, <strong>S príznakom</strong> alebo <strong>Súbory</strong>. Hľadanie zúžite pomocou <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> alebo <code>since:2026-01-31</code>.",
       "Vyberte viac konverzácií a naraz ich označte ako prečítané, dajte im príznak, archivujte, presuňte alebo vyhoďte."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Otvorením prílohy zobrazíte náhľad. Na iPhone a iPade sa otvorí v Quick Look, na Androide v systémovom prehliadači.",
       "Súbor stiahnite, alebo voľbou <strong>Uložiť do Dokumentov</strong> uložte kópiu do priečinka v <documents>Dokumentoch</documents>.",
-      "Obrázky z internetu sú blokované, aby odosielateľ nezistil, že ste správu otvorili. Ak mu veríte, zvoľte <strong>Načítať obrázky</strong>."
+      "Vzdialené obrázky v správach od ostatných sú blokované, aby odosielateľ nezistil, že ste správu otvorili; ak mu veríte, zvoľte <strong>Načítať obrázky</strong>. Vaše vlastné odoslané e-maily zobrazujú obrázky vždy."
     ]
   },
   "actions": {

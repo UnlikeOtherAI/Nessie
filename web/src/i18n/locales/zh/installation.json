@@ -89,7 +89,7 @@
     "heading": "配置推理",
     "chat": "对话功能兼容 OpenAI。<code>NESSIE_MODEL_BASE_URL</code> 是端点，<code>NESSIE_MODEL_API_KEY</code> 是 Bearer 令牌，<code>NESSIE_MODEL_PROVIDER</code> 则指定适配器的名称——Nessie 为 <code>openai</code>、<code>kimi</code> 和 <code>deepseek</code> 编译了适配器，其他任何提供方则通过通用的兼容 OpenAI 连接器访问。<code>NESSIE_MODEL_NAME</code> 设置部署的默认模型，但单个智能体自身选择的模型优先级更高。",
     "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。",
-    "accounting": "Nessie 自身的支出核算——每个组织的令牌账本和预算闸门——不受你指向哪个端点的影响，无论是否配置了按调用签名的归因，其运行方式都完全相同。"
+    "accounting": "Nessie 自身的支出核算——每个组织的令牌账本和预算提醒——不受你指向哪个端点的影响，无论是否配置了按调用签名的归因，其运行方式都完全相同。"
   },
   "signIn": {
     "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用启动期间会显示彩带插画。 在 iPhone 上打开频道时，应用会自动恢复会话。如果需要重新登录，应用会打开登录界面。 所有标签页共用同一登录状态。在顶部选择团队，即可为整个应用切换团队。 在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",

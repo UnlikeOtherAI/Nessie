@@ -127,4 +127,5 @@ export const asVoiceCallState = (native: NativeVoiceCallState): VoiceCallState =
   assistantSpeaking: native.assistantSpeaking,
   startedAt: native.startedAt,
   agentName: native.agentName,
+  endedFor: null,
 })

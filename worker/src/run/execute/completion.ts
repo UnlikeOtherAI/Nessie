@@ -19,7 +19,8 @@ import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-
 import { commitSuccessfulRun } from './completion-commit.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { noteSubscriptionSuccess } from './subscription-health.js'
-import type { ExecutionDependencies, RetrievedMemory, RunContext, RunPlanContext } from './types.js'
+import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
+import type { RetrievedMemory } from './conversation-types.js'
 import { foldWatchStatus } from './watch-status.js'
 import { DONE_REACTION } from './one-on-one-plan.js'
 import { setAgentReaction } from './working-marker.js'
@@ -36,6 +37,7 @@ export const completeRunExecution = async (
     iterations: number
     memories: RetrievedMemory[]
     messageMetadata?: Record<string, unknown>
+    notificationSummary?: string
     responseText: string
     rollingWatch?: { triggerId: string }
     reactionWasTheAnswer?: boolean
@@ -173,6 +175,7 @@ export const completeRunExecution = async (
         const earlier = context.oneOnOnePlan?.earlier
         const extraMetadata = {
           ...(input.messageMetadata ?? {}),
+          ...(!delegatedOwnerId && input.notificationSummary ? { notificationSummary: input.notificationSummary } : {}),
           ...(doorway ? { mailSurfaceDoorway: doorway.pointer } : {}),
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),

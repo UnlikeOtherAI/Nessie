@@ -4,8 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   budgetScopeCandidates,
-  checkBudget,
-  evaluateBudget,
+  observeBudget,
   type BudgetMode,
 } from '../src/budget.js'
 
@@ -19,12 +18,10 @@ type MockBudget = {
   scopeId: string
   costLimitUsd: number | null
   tokenLimit: number | null
-  mode: BudgetMode
+  // The stored enum still holds the two former modes.
+  mode: BudgetMode | 'enforce' | 'degrade'
   period: 'weekly' | 'monthly' | 'yearly'
   warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
 }
 
 const budget = (over: Partial<MockBudget> = {}): MockBudget => ({
@@ -33,16 +30,13 @@ const budget = (over: Partial<MockBudget> = {}): MockBudget => ({
   scopeId: 'org-1',
   costLimitUsd: 100,
   tokenLimit: null,
-  mode: 'enforce',
+  mode: 'warn',
   period: 'monthly',
   warnThresholdPercent: 80,
-  blockHumansWhenOver: false,
-  degradeModel: null,
-  degradeProvider: null,
   ...over,
 })
 
-// Minimal in-memory Prisma surface covering exactly what evaluateBudget touches:
+// Minimal in-memory Prisma surface covering exactly what observeBudget touches:
 // budget.findMany (resolveBudget) + tokenLedgerEvent.aggregate (period usage).
 const makePrisma = (budgets: MockBudget[], usage: { spentUsd: number; spentTokens: number }) => {
   const prisma = {
@@ -68,42 +62,33 @@ const makePrisma = (budgets: MockBudget[], usage: { spentUsd: number; spentToken
 
 const scope = { organizationId: 'org-1', projectId: null, teamId: null }
 
-test('warn budget below threshold: allow verdict, level ok', async () => {
+test('a target below its warning is observed at level ok', async () => {
   const prisma = makePrisma([budget({ mode: 'warn' })], { spentUsd: 50, spentTokens: 0 })
-  const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.ok(evaluation.alert)
-  assert.equal(evaluation.alert.level, 'ok')
-  assert.equal(evaluation.alert.percentUsed, 50)
+  const alert = await observeBudget(prisma, scope)
+  assert.ok(alert)
+  assert.equal(alert.level, 'ok')
+  assert.equal(alert.percentUsed, 50)
 })
 
-test('warn budget past threshold: allow verdict, level warn (no alert below)', async () => {
+test('a target past its warning is observed at level warn', async () => {
   const prisma = makePrisma([budget({ mode: 'warn' })], { spentUsd: 85, spentTokens: 0 })
-  const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert?.level, 'warn')
-  assert.equal(evaluation.alert?.percentUsed, 85)
+  const alert = await observeBudget(prisma, scope)
+  assert.equal(alert?.level, 'warn')
+  assert.equal(alert?.percentUsed, 85)
 })
 
-test('legacy enforce target over threshold: allow verdict, level over', async () => {
-  const prisma = makePrisma([budget()], { spentUsd: 120, spentTokens: 0 })
-  const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert?.level, 'over')
+test('a historical enforce or degrade target past 100% is only observed', async () => {
+  for (const mode of ['enforce', 'degrade'] as const) {
+    const prisma = makePrisma([budget({ mode })], { spentUsd: 120, spentTokens: 0 })
+    assert.equal((await observeBudget(prisma, scope))?.level, 'over')
+  }
 })
 
-test('unlimited budget produces no alert snapshot', async () => {
-  const prisma = makePrisma([budget({ mode: 'unlimited' })], { spentUsd: 999, spentTokens: 0 })
-  const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert, null)
-})
-
-test('no governing budget: allow, no alert', async () => {
-  const prisma = makePrisma([budget({ mode: 'off' })], { spentUsd: 500, spentTokens: 0 })
-  const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert, null)
+test('unlimited, off and target-less budgets produce no observation', async () => {
+  for (const row of [budget({ mode: 'unlimited' }), budget({ mode: 'off' }), budget({ costLimitUsd: null })]) {
+    const prisma = makePrisma([row], { spentUsd: 999, spentTokens: 0 })
+    assert.equal(await observeBudget(prisma, scope), null)
+  }
 })
 
 // The one hierarchy is organisation → team → project (docs/standards/team-model.md),
@@ -131,8 +116,6 @@ test('budget scopes are tried project first, then team, then organisation', () =
 const nestedScope = { organizationId: 'org-1', projectId: 'project-1', teamId: 'team-1' }
 
 test('a project budget governs over its team budget', async () => {
-  // The team would block; the project only warns. The project is narrower, so
-  // its budget is the one that applies and the run is allowed.
   const prisma = makePrisma(
     [
       budget({ scopeType: 'team', scopeId: 'team-1', mode: 'enforce' }),
@@ -140,60 +123,31 @@ test('a project budget governs over its team budget', async () => {
     ],
     { spentUsd: 120, spentTokens: 0 },
   )
-  const evaluation = await evaluateBudget(prisma, nestedScope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert?.scopeType, 'project')
+  assert.equal((await observeBudget(prisma, nestedScope))?.scopeType, 'project')
 })
 
 test('a project set to Inherit falls through to its team budget', async () => {
   const prisma = makePrisma(
     [
       budget({ scopeType: 'project', scopeId: 'project-1', mode: 'off' }),
-      budget({ scopeType: 'team', scopeId: 'team-1', mode: 'enforce' }),
+      budget({ scopeType: 'team', scopeId: 'team-1', mode: 'warn' }),
       budget({ scopeType: 'organization', scopeId: 'org-1', mode: 'warn' }),
     ],
     { spentUsd: 120, spentTokens: 0 },
   )
-  const evaluation = await evaluateBudget(prisma, nestedScope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert?.scopeType, 'team')
+  assert.equal((await observeBudget(prisma, nestedScope))?.scopeType, 'team')
 })
 
-test('an Unlimited team is exempt from the organisation cap above it', async () => {
+test('an Unlimited team is exempt from the organisation target above it', async () => {
   const prisma = makePrisma(
     [
       budget({ scopeType: 'team', scopeId: 'team-1', mode: 'unlimited' }),
-      budget({ scopeType: 'organization', scopeId: 'org-1', mode: 'enforce' }),
+      budget({ scopeType: 'organization', scopeId: 'org-1', mode: 'warn' }),
     ],
     { spentUsd: 500, spentTokens: 0 },
   )
-  const evaluation = await evaluateBudget(
-    prisma,
-    { organizationId: 'org-1', projectId: null, teamId: 'team-1' },
-    { isHuman: false },
+  assert.equal(
+    await observeBudget(prisma, { organizationId: 'org-1', projectId: null, teamId: 'team-1' }),
+    null,
   )
-  assert.equal(evaluation.decision.action, 'allow')
-  assert.equal(evaluation.alert, null)
-})
-
-// The alert layer must never change the verdict: checkBudget (verdict-only) must
-// equal evaluateBudget().decision for every scenario, human and automation.
-test('checkBudget verdict is identical to evaluateBudget.decision', async () => {
-  const scenarios: Array<{ b: MockBudget; usage: { spentUsd: number; spentTokens: number }; isHuman: boolean }> = [
-    { b: budget(), usage: { spentUsd: 50, spentTokens: 0 }, isHuman: false },
-    { b: budget(), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: false },
-    { b: budget(), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: true },
-    { b: budget({ blockHumansWhenOver: true }), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: true },
-    { b: budget({ mode: 'degrade', degradeModel: 'gpt-4o-mini', degradeProvider: 'openai' }), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: false },
-    { b: budget({ mode: 'degrade' }), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: false },
-    { b: budget({ mode: 'warn' }), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: false },
-    { b: budget({ mode: 'unlimited' }), usage: { spentUsd: 120, spentTokens: 0 }, isHuman: false },
-  ]
-  for (const { b, usage, isHuman } of scenarios) {
-    const prisma = makePrisma([b], usage)
-    const viaCheck = await checkBudget(prisma, scope, { isHuman })
-    const viaEvaluate = (await evaluateBudget(prisma, scope, { isHuman })).decision
-    assert.deepEqual(viaCheck, { action: 'allow' })
-    assert.deepEqual(viaCheck, viaEvaluate)
-  }
 })

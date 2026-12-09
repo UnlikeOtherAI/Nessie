@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Apply Outbox feedback across the batch and remember procedural rules",
+  "changes": [
+    "Sending an Outbox message back now shows live batch status counts and instructs the agent to save reusable procedural or structural content rules and apply them to sibling drafts still in To review.",
+    "Agents now recheck all remaining drafts in the batch when your feedback asks to check the others, even if only one draft was sent back, and the bulk send-back count stays accurate across paginated lists."
+  ]
+}

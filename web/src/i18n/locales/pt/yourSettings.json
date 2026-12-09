@@ -44,6 +44,7 @@
       ],
       "items": [
         "Em <strong>Push</strong>, use <strong>Push ativado</strong> para controlar a entrega. Em <strong>Avise-me sobre</strong>, escolha os tipos desejados, como <strong>Mensagens de canal</strong> ou <strong>Menções</strong>. Desative <strong>Mostrar texto da mensagem</strong> para manter o texto fora das notificações push. Nas notificações de mensagens diretas, o nome da conversa só aparece se for diferente do nome do remetente.",
+        "Quando o texto das mensagens é apresentado, as notificações de respostas com mais de 20 palavras podem apresentar um resumo de uma linha escrito pelo agente. Para respostas mais curtas, é apresentado o texto da mensagem.",
         "Ative <strong>Horário silencioso</strong> e escolha <strong>Início</strong>, <strong>Fim</strong> e <strong>Fuso horário</strong> para silenciar a entrega conforme uma programação.",
         "Para uma pausa em todos os seus dispositivos Nessie, use <strong>Modo de foco</strong> → <strong>Pausar distrações</strong>. Isso pausa notificações push, selos do aplicativo e destaque de não lidos até que você desative.",
         "Em um navegador compatível, ative <strong>Notificações do navegador</strong> e permita notificações quando o navegador perguntar. Se você as bloqueou anteriormente, altere a permissão nas configurações do navegador."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "A Nessie mostra as suas iniciais se não for possível carregar a fotografia de perfil."
+      ]
+    },
+    "timeZone": {
+      "title": "O seu fuso horário",
+      "text": [
+        "Em <strong>Perfil</strong> → <strong>Como aparece</strong>, <strong>O seu fuso horário</strong> é o fuso em que os seus agentes leem as horas. O seu horário de trabalho no <strong>Calendário</strong> também está nele. Fica guardado assim que o escolhe."
+      ],
+      "items": [
+        "<strong>Automático</strong> — o fuso do dispositivo que está a usar. O Nessie define-o por si e altera-o quando o dispositivo muda de fuso, por exemplo em viagem.",
+        "Qualquer outro fuso que escolha mantém-se até o alterar, esteja onde estiver o dispositivo.",
+        "Os agentes veem a data e a hora atuais no seu fuso horário e quando cada mensagem foi enviada, por isso «às 15h» e «amanhã» significam as suas 15h e o seu amanhã."
+      ],
+      "after": [
+        "Os proprietários e administradores podem definir um fuso predefinido para a organização e para cada equipa em <strong>Admin</strong> → <strong>Organização</strong> → <strong>Perfil</strong> → <strong>Fuso horário</strong>. Aplica-se a quem não definiu o seu e ao trabalho agendado dos agentes."
       ]
     },
     "calendar": {

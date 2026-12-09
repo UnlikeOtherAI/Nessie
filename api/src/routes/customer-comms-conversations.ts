@@ -1,5 +1,7 @@
 import type { FastifyInstance } from 'fastify'
+import { enqueueQueueJob } from '@nessie/db'
 import {
+  COMMS_ENDPOINT_SYNC_TOPIC,
   CommsAssigneeListResponseSchema,
   CommsClaimInputSchema,
   CommsConversationListQuerySchema,
@@ -12,6 +14,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { PRIVATE_OUTBOX_PREFIX } from '@nessie/team-admin'
 import {
   eligibleCommsResponders,
   loadCommsConversationAccess,
@@ -82,6 +85,31 @@ export const registerCustomerCommsConversationRoutes = (
     if (!actor) return reply
     const query = parseInput(CommsConversationListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
+    if (actor.tenant.teamId && !query.cursor) {
+      const staleBefore = new Date(Date.now() - 60_000)
+      void prisma.commsEndpoint.findMany({
+        where: {
+          organizationId: actor.tenant.organizationId,
+          teamId: actor.tenant.teamId,
+          provider: 'email',
+          status: 'active',
+          externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX },
+          personalOwnerUserId: { not: null },
+          streams: { some: {} },
+          OR: [{ lastReconciledAt: null }, { lastReconciledAt: { lt: staleBefore } }],
+        },
+        select: { id: true },
+      }).then(async (endpoints) => {
+        const bucket = Math.floor(Date.now() / 60_000)
+        for (const endpoint of endpoints) {
+          await enqueueQueueJob(prisma, {
+            topic: COMMS_ENDPOINT_SYNC_TOPIC,
+            payload: { endpointId: endpoint.id, reconcile: true },
+            idempotencyKey: `comms-endpoint-sync:${endpoint.id}:inbox:${bucket}`,
+          })
+        }
+      }).catch(() => {})
+    }
     const result = await loadCommsConversationList({
       prisma, contacts, stages, actor, requestId: request.id,
       query: { ...query, view: query.view ?? 'all', sort: query.sort ?? 'waiting' },

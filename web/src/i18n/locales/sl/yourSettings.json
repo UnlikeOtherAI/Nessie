@@ -44,6 +44,7 @@
       ],
       "items": [
         "Pod <strong>Potisna</strong> uporabite <strong>Potisna obvestila omogočena</strong>, da nadzorujete dostavo. Pod <strong>Obvesti me o</strong> izberite želene vrste, na primer <strong>Sporočila kanalov</strong> ali <strong>Omembe</strong>. Izklopite <strong>Prikaži besedilo sporočila</strong>, da besedilo sporočila ne bo v potisnih obvestilih. V obvestilih o neposrednih sporočilih se ime pogovora prikaže le, če se razlikuje od imena pošiljatelja.",
+        "Ko je prikaz besedila sporočil vklopljen, lahko obvestila o odgovorih z več kot 20 besedami prikažejo enovrstični povzetek, ki ga napiše agent. Pri krajših odgovorih se prikaže besedilo sporočila.",
         "Vklopite <strong>Mirne ure</strong> in izberite <strong>Začetek</strong>, <strong>Konec</strong> ter <strong>Časovni pas</strong>, da po urniku utišate dostavo.",
         "Če želite premor v vseh napravah Nessie, uporabite <strong>Način osredotočenosti</strong> → <strong>Začasno ustavi motnje</strong>. Ta ustavi potisna obvestila, značke aplikacije in poudarjanje neprebranih elementov, dokler ga ne izklopite.",
         "V podprtem brskalniku vklopite <strong>Obvestila brskalnika</strong> in dovolite obvestila, ko jih brskalnik zahteva. Če ste jih prej blokirali, dovoljenje spremenite v nastavitvah brskalnika."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie prikaže vaše začetnice, če se profilna slika ne more naložiti."
+      ]
+    },
+    "timeZone": {
+      "title": "Vaš časovni pas",
+      "text": [
+        "V razdelku <strong>Profil</strong> → <strong>Kako ste prikazani</strong> je <strong>Vaš časovni pas</strong> pas, v katerem vaši agenti berejo čase. V njem je tudi vaš delovni čas v razdelku <strong>Koledar</strong>. Shrani se takoj, ko ga izberete."
+      ],
+      "items": [
+        "<strong>Samodejno</strong> — časovni pas naprave, ki jo uporabljate. Nessie ga nastavi namesto vas in ga spremeni, ko naprava zamenja časovni pas, na primer na potovanju.",
+        "Vsak drug pas, ki ga izberete, ostane, dokler ga ne spremenite, ne glede na to, kje je naprava.",
+        "Agenti vidijo trenutni datum in čas v vašem časovnem pasu ter kdaj je bilo poslano posamezno sporočilo, zato »ob 15.00« in »jutri« pomenita vaših 15.00 in vaš jutri."
+      ],
+      "after": [
+        "Lastniki in skrbniki lahko nastavijo privzeti časovni pas za organizacijo in za vsako ekipo v razdelku <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Časovni pas</strong>. Uporabi se za ljudi, ki niso nastavili svojega, in za načrtovano delo agentov."
       ]
     },
     "calendar": {

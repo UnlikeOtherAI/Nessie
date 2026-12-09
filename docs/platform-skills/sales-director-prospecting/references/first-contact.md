@@ -105,12 +105,20 @@ such role. It goes from the team's browser, as described further down.
 Prepare messages with `clients_message_prepare`. Start a batch with
 `request`, a few words on what was asked, and add to the same batch with
 the `requestId` it returns. One entry per person: `to` with the address and
-the person's or business's name, `body`, and the `reason`, `findings` and
-`evidence` that justify it, so the sender sees why this person gets this
-message. An email needs a subject. A text stays under 1,600 characters. One
-call takes up to 25 messages on one email or text channel; give
-`endpointId` when you are on several. Recipients need not be in Clients.
-What you put in `to`, `findings` and `evidence` cannot be changed later.
+the person's or business's name, `body`, and the `reason`. Every message
+carries its `findings` (each fact you checked for this recipient, pointing
+at the `evidence` entry it came from) and its `evidence`, so the sender sees
+why this person gets this message. An email needs a subject. A text stays
+under 1,600 characters. Give `endpointId` when you are on several email or
+text channels. Recipients need not be in Clients. What you put in `to`,
+`findings` and `evidence` cannot be changed later.
+
+Save each message as soon as it is written: research one recipient, write
+their message, prepare it, mark that step done in your plan, then move to
+the next. One call can take up to 25 messages, but prepare one message per
+call; put several in one call only when they were finished together and you
+have not been told your working context is nearly full. When it fills, older
+work is condensed, and a message still unsaved is the work that is lost.
 
 Nothing is sent. Someone who answers on or manages that channel reads the
 messages in the Outbox and sends or schedules each one, up to 90 days
@@ -118,6 +126,27 @@ ahead. Texts use the team's prepaid credits. `clients_outbox_read` shows
 the Outbox by `view`: what waits for review, what is scheduled, what was
 sent and what was skipped. Its `with_agent` view holds what a person sent
 back to you with a note; rewrite those with `clients_message_revise`.
+
+When a person sends feedback on an Outbox draft — through **Send back** or
+in conversation — check whether the note is only for that recipient or
+teaches a procedural or structural rule for how outreach content should be
+written or illustrated (structure, opening, length, offer, tone, claims, or
+matching a picture or example to the recipient's trade):
+
+- **Save reusable procedural and structural rules** in What we have learned
+  in the Sales folder (and with `memory_save` `kind: "procedure"` when
+  held) so every later batch starts from that rule without being told again.
+- **Apply structural feedback across the batch.** After rewriting any
+  `with_agent` draft, check whether the batch (`requestId`) still has
+  drafts in `to_review`. If the lesson is structural, or if the reviewer asks
+  to check all the other messages (even when only one draft was marked
+  `with_agent`), read every remaining `to_review` draft for that `requestId`
+  with `clients_outbox_read` (paging `nextCursor`), recheck each draft
+  against the feedback (fit, structure, claims, embedded pictures and links),
+  and revise every draft that needs changes with `clients_message_revise`
+  using its `itemId` and `expectedRevision`. Name any `scheduled` drafts in
+  that batch that a person would need to unschedule first before they can be
+  changed.
 
 The Outbox cannot address Facebook, Instagram, WhatsApp or website chat. A
 first message on Facebook or Instagram goes from the team's browser, signed

@@ -239,7 +239,7 @@ dbTest('approved name remediation retains the oldest, avoids reserved suffixes a
   const rolledBack = new Error('scratch schema rolled back')
   try {
     const migration = await readFile(new URL(
-      '../../../api/prisma/migrations/20261013115900_remediate_approved_agent_name_collisions/migration.sql',
+      '../../../api/prisma/historical-test-fixtures/20261013115900_remediate_approved_agent_name_collisions/migration.sql',
       import.meta.url), 'utf8')
     await prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`)

@@ -165,6 +165,7 @@
     "title": "Vertel hem wat hij moet doen",
     "items": [
       "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent. Voorkeuren die de agent tijdens een gesprek leert, blijven in het geheugen. Je wijzigt de vaste instructies van de agent hier.",
+      "Instructies mogen zo lang zijn als het werk vraagt: de agent leest ze altijd helemaal. Zijn ze lang, dan meldt <strong>Info</strong> dat, omdat kortere instructies meer ruimte laten voor het werk zelf.",
       "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Toont <strong>Over</strong> de optie <strong>Vereiste instructies herstellen</strong>, dan heeft iemand een bestand gearchiveerd dat de agent nodig heeft. Degene die de agent beheert, kan <strong>Vereist bestand herstellen</strong> kiezen om het met de opgeslagen geschiedenis terug te zetten.",
@@ -178,7 +179,7 @@
       "<strong>… mag dit gebruiken</strong>, met de naam van de agent — de agent weet dat de skill bestaat en opent hem wanneer een taak dat nodig heeft.",
       "<strong>Lees het aan het begin van elke taak</strong> — de agent krijgt de hoofdpagina van de skill aan het begin van elke taak. Een skill kan meer pagina’s hebben. De agent kent hun namen en leest een pagina alleen als de taak dat nodig heeft."
     ],
-    "note": "Een skill die aan het begin van elke taak wordt gelezen, moet dus op zijn hoofdpagina hebben wat elke taak nodig heeft. Wordt een skill die aan het begin van elke taak gelezen moet worden ingetrokken, dan kan de agent geen taak starten tot hij weer is gepubliceerd."
+    "note": "Een skill die aan het begin van elke taak wordt gelezen, moet dus op zijn hoofdpagina hebben wat elke taak nodig heeft. Wordt een skill die aan het begin van elke taak gelezen moet worden ingetrokken, dan kan de agent geen taak starten tot hij weer is gepubliceerd. Zijn de hoofdpagina's van deze skills samen te lang om naast de taak te passen, dan leest de agent de pagina's die niet pasten voordat hij aan het werk gaat."
   },
   "access": {
     "title": "Kies wat hij mag gebruiken",

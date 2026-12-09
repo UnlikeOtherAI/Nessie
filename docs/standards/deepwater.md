@@ -698,9 +698,13 @@ Both end in the same reads, so results come back with the push switched off.
   planner turn is still open is kept, anything else ends as `unavailable`.
 - **Turn wakes.** After every applied read, `claimDeepWaterTurnWake` takes the
   settled planner turn once, in turn order, by advancing
-  `last_handled_turn_seq` under the row lock. An agent-authored turn wakes that
-  agent (at most eight wakes per brief, then one notice to the person); a
-  person's turn only advances the claim. Acks never wake.
+  `last_handled_turn_seq` under the row lock. An agent-authored turn always
+  wakes that agent; `agent_wake_count` meters the wakes, and the one that
+  reaches eight (`DEEP_WATER_AGENT_WAKE_NOTICE_AT`) also tells the person,
+  once, that the agent is still going back and forth (a `wake_cap` notice,
+  stamped `wake_cap_notice_at`). No count stops a wake: Ledger's own per-brief
+  `message_limit` ends a conversation that never converges, and the person
+  can stop the brief. A person's turn only advances the claim. Acks never wake.
 - **A wake is one run** (`wakeDeepWaterAgent`): a hidden `system` kickoff with a
   deterministic id, `metadata.deepWaterDelivery`, the run's full source basis
   and private-conversation lineage, placed under the research card; then the

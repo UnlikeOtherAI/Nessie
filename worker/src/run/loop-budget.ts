@@ -16,16 +16,9 @@ export type BudgetLimits = {
   toolIdleLimitMs?: number
 }
 
-export type BudgetExhaustionReason =
-  | 'cost'
-  | 'iterations'
-  | 'loop_detected'
-  // The organization/project/team `Budget` gate started refusing this run
-  // mid-flight (see budget-gate.ts `createBudgetBlockedProbe`).
-  | 'org_budget_blocked'
-  | 'tokens'
-  | 'tool_calls'
-  | 'wallclock'
+// The one way a loop still ends before the model does: the real context window
+// has no room left for an answer. No target or count ends it.
+export type BudgetExhaustionReason = 'tokens'
 
 // Send a proportionate-effort suggestion once; reaching it never stops work.
 export const WIND_DOWN_FRACTION = 0.8

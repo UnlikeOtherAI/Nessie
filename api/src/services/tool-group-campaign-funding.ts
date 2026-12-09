@@ -225,18 +225,9 @@ export const assertToolGroupCampaignSpendReady = async (deps: ToolGroupEvaluatio
   if (canonicalExecutorJson(current) !== canonicalExecutorJson(assertReceipt(context, context.policyReceipt))) {
     return fail('EVALUATION_FUNDING_POLICY_CHANGED', 'Prepare the campaign again to verify its current policy.')
   }
-  const applicable = list.budgets.filter(row => ['enforce', 'degrade'].includes(row.mode) && row.limit_credits !== null && (
-    row.scope_type === 'organization' && row.scope_id === context.origin.uoaOrgId
-    || row.scope_type === 'team' && row.scope_id === context.origin.uoaTeamId
-    || row.scope_type === 'run' && [context.origin.runId, context.root.runId].includes(row.scope_id)))
-  for (const budget of applicable) {
-    if (!budget.evidence_complete || budget.remaining_credits === null) {
-      return fail('EVALUATION_FUNDING_EXPOSURE_UNKNOWN', 'Canonical funding exposure remains unresolved.', 402)
-    }
-    if (new Prisma.Decimal(budget.remaining_credits).lessThanOrEqualTo(0)) {
-      return fail('EVALUATION_BUDGET_BLOCKED', 'The applicable canonical credit cap is exhausted.', 402)
-    }
-  }
-  // Generic paid admission alone does not prove complete funding exposure; the independent gate above is required.
+  // A spent organisation, team or run credit cap never refuses a turn here
+  // (docs/standards/customer-billing.md → "Credit budgets never stop work");
+  // an organisation with no paid credits is still refused by UOA funding
+  // admission at dispatch, and the exposure gate above stays required.
   return current
 }

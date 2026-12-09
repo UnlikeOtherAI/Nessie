@@ -139,7 +139,7 @@ export const AgentDocumentsResponseSchema = z.object({
     }),
   ]).nullable(),
   core: z.discriminatedUnion('state', [
-    z.object({ state: z.enum(['active', 'oversized']) }),
+    z.object({ state: z.enum(['active', 'long']) }),
     z.object({ state: z.literal('restore_required'), canRestore: z.boolean(), files: z.array(z.object({
       role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
       versionId: z.string().uuid(), filename: z.enum(['AGENTS.md', 'personality.md']),

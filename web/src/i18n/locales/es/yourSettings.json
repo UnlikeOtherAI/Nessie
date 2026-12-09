@@ -44,6 +44,7 @@
       ],
       "items": [
         "En <strong>Notificaciones push</strong>, usa <strong>Notificaciones push activadas</strong> para controlar la entrega. En <strong>Avisarme sobre</strong>, elige los tipos que quieras, como <strong>Mensajes de canales</strong> o <strong>Menciones</strong>. Desactiva <strong>Mostrar texto del mensaje</strong> para que el texto no aparezca en las notificaciones push. En las notificaciones de mensajes directos, el nombre de la conversación solo aparece si es distinto del nombre del remitente.",
+        "Si se muestra el texto de los mensajes, las notificaciones de respuestas de más de 20 palabras pueden incluir un resumen de una línea escrito por el agente. Las respuestas más cortas muestran el texto del mensaje.",
         "Activa <strong>Horas de silencio</strong> y elige <strong>Inicio</strong>, <strong>Fin</strong> y <strong>Zona horaria</strong> para silenciar la entrega según un horario.",
         "Para pausar las notificaciones en todos tus dispositivos de Nessie, usa <strong>Modo concentración</strong> → <strong>Pausar distracciones</strong>. Esto pausa las notificaciones push, las insignias de la aplicación y el énfasis en los elementos no leídos hasta que lo desactives.",
         "En un navegador compatible, activa <strong>Notificaciones del navegador</strong> y permite las notificaciones cuando el navegador lo solicite. Si las bloqueaste anteriormente, cambia el permiso en la configuración del navegador."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie muestra tus iniciales si no se puede cargar tu foto de perfil."
+      ]
+    },
+    "timeZone": {
+      "title": "Tu zona horaria",
+      "text": [
+        "En <strong>Perfil</strong> → <strong>Cómo apareces</strong>, <strong>Tu zona horaria</strong> es la zona en la que tus agentes leen las horas. Tu horario de trabajo en el <strong>Calendario</strong> también está en ella. Se guarda en cuanto la eliges."
+      ],
+      "items": [
+        "<strong>Automática</strong> — la zona del dispositivo que estás usando. Nessie la configura por ti y la cambia cuando tu dispositivo cambia de zona, por ejemplo cuando viajas.",
+        "Cualquier otra zona que elijas se mantiene hasta que la cambies, esté donde esté tu dispositivo.",
+        "Los agentes ven la fecha y la hora actuales en tu zona horaria y cuándo se envió cada mensaje, así que «a las 3 de la tarde» y «mañana» significan tus 3 de la tarde y tu mañana."
+      ],
+      "after": [
+        "Los propietarios y administradores pueden fijar una zona predeterminada para la organización y para cada equipo en <strong>Admin</strong> → <strong>Organización</strong> → <strong>Perfil</strong> → <strong>Zona horaria</strong>. Se usa para quienes no han elegido la suya y para el trabajo programado de los agentes."
       ]
     },
     "calendar": {

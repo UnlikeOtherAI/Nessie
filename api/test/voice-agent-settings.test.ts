@@ -28,7 +28,7 @@ test('the agent’s own voice wins over the deployment default', () => {
   assert.equal(resolveVoiceName('Kore', { NESSIE_VOICE_GEMINI_VOICE: 'Puck' }), 'Kore')
 })
 
-test('a migrated voice agent uses its published identity and rules and refuses an unreadable core', async () => {
+test('a migrated voice agent uses its published identity and rules, however long, and refuses an unreadable core', async () => {
   const agent = { systemManaged: false, systemPrompt: 'Previous identity', speakingStyle: 'Previous rules' }
   const documents = ['identity', 'working_rules'].map(role => ({ role })) as CanonicalAgentCore['documents']
   const core = { documents, estimatedTokens: 2, systemPrompt: 'Current identity', speakingStyle: 'Current rules' }
@@ -37,6 +37,10 @@ test('a migrated voice agent uses its published identity and rules and refuses a
   for (const unavailable of ['denied' as const, { ...core, documents: [] }]) {
     await assert.rejects(voiceAgentCore(agent, async () => unavailable), { code: 'VOICE_AGENT_CORE_UNAVAILABLE' })
   }
+  // Long instructions are advice on the agent page, never a reason to refuse a call.
+  const long = { ...core, estimatedTokens: 500_000, systemPrompt: 'Dlouhé pokyny. '.repeat(10_000) }
+  assert.deepEqual(await voiceAgentCore(agent, async () => long),
+    { agentSystemPrompt: long.systemPrompt, agentSpeakingStyle: 'Current rules' })
   assert.deepEqual(await voiceAgentCore(agent, async () => null),
     { agentSystemPrompt: 'Previous identity', agentSpeakingStyle: 'Previous rules' })
 })

@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
@@ -14,8 +14,6 @@ import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-
-const MAX_ACTIVE_SCHEDULES = 25
 
 type ParsedSchedule = {
   config: Record<string, unknown>
@@ -186,21 +184,10 @@ export const runScheduleTaskTool = async (
     }
   }
 
-  // Guard against runaway creation: a single misled/looping run could otherwise
-  // create unbounded schedules (each a recurring agent run). Cap active ones.
-  // A one-off that has already run is not one of them: it stays enabled, and
-  // counting it locked a person out of scheduling after their 25th reminder.
-  const owned = buildOwnedScheduleWhere(context, userId)
-  const activeCount = await context.prisma.agentTrigger.count({
-    where: { ...owned, enabled: true, AND: [...owned.AND, liveTriggerWhere] },
-  })
-  if (activeCount >= MAX_ACTIVE_SCHEDULES) {
-    throw new Error(
-      `You already have ${activeCount} active scheduled tasks (limit ${MAX_ACTIVE_SCHEDULES}). ` +
-        'Cancel one before scheduling another.',
-    )
-  }
-
+  // No count of the schedules a person already holds refuses another. Past
+  // their 25th active one, another waits for that person's approval on a card
+  // in this conversation (`schedule-count-gate.ts`), because loop detection
+  // only catches identical calls and an unattended run continues on its own.
   const messageDisclosure = scheduledMessage ? {
     ...scheduledMessage,
     ...(context.agentKind === 'personal_assistant' && context.run.principalUserId
@@ -279,8 +266,13 @@ type ScheduleFilter = {
   AND: Prisma.AgentTriggerWhereInput[]
 }
 
+/** Where a run's tool calls look for schedules: its agent, its team, and a dashboard's own conversation. */
+type ScheduleScope = Pick<BuiltinToolRuntimeContext, 'actorContext' | 'agentId'> & {
+  channel: { id: string; organizationId: string; dashboardId?: string | null; owningTeamId?: string | null }
+}
+
 const buildOwnedScheduleWhere = (
-  context: BuiltinToolRuntimeContext,
+  context: ScheduleScope,
   userId: string | null,
 ): ScheduleFilter => ({
   agentId: context.agentId,
@@ -298,6 +290,14 @@ const buildOwnedScheduleWhere = (
       }))),
   ],
 })
+
+/** The schedules a person holds with this agent that can still fire; a one-off that has run is not one. */
+export const countActiveOwnedSchedules = async (
+  prisma: Pick<PrismaClient, 'agentTrigger'>, context: ScheduleScope, userId: string | null,
+): Promise<number> => {
+  const owned = buildOwnedScheduleWhere(context, userId)
+  return prisma.agentTrigger.count({ where: { ...owned, enabled: true, AND: [...owned.AND, liveTriggerWhere] } })
+}
 
 const scheduleBelongsToCaller = (config: unknown, userId: string | null): boolean => {
   const record = asRecord(config)

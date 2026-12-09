@@ -49,7 +49,7 @@
       "Open <strong>Talen en vertalingen</strong>. Kies <strong>In Nessie</strong> om vertalingen per taal in te voeren, inclusief formulierlabels en meldingen, of <strong>Op mijn website</strong> om bestaande vertaalsleutels te koppelen. Het verbindingsvoorbeeld legt aan uw ontwikkelaar uit hoe de vertaler van de website wordt aangesloten. De automatische taal volgt eerst de pagina, daarna de browser; ontbrekende vertalingen gebruiken de reservetaal of ingebouwde tekst.",
       "Beslis onder <strong>Voordat ze schrijven</strong> of je om een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
       "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren, kies de agent die bezoekers beantwoordt en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit hij mag antwoorden. De instructies van de agent voor deze chat stel je daar ook in. Zonder map gaat elke chat naar je team.",
-      "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in hoeveel automatische antwoorden per dag het mag versturen.",
+      "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in bij hoeveel automatische antwoorden per dag de beheerders van de chat bericht krijgen. De agent blijft antwoorden.",
       "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Alleen nummers die je mag gebruiken, worden getoond. Als er geen zijn, vertelt het dialoogvenster dat een eigenaar of beheerder van de organisatie telefoonnummers toevoegt onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>.",
       "Een persoonlijk nummer opent een lijst met de gesprekken erbij, gemarkeerd met <strong>Alleen jij</strong>.",
-      "Sms’jes op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Je server moet sms-berichten ingesteld hebben; als dat niet zo is, zegt het dialoogvenster dat."
+      "Sms’jes op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Je server moet sms-berichten ingesteld hebben; als dat niet zo is, zegt het dialoogvenster dat.",
+      "Gesprekken op een teamnummer worden betaald uit de prepaid credits van het team en duren zolang die credits ze dekken, maximaal vier uur. Raken de credits op, dan hoort de beller ongeveer een minuut voor het einde drie korte piepjes en neemt de agent daarna afscheid. De lijst <strong>Gesprekken</strong> van het nummer toont <strong>Beëindigd: credits op</strong>."
     ]
   },
   "whatsapp": {

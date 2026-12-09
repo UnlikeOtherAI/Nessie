@@ -45,6 +45,8 @@ const api = {
   get: async (path: string) => {
     if (path === '/api/teams') return [{ ...team }]
     if (path === '/api/organizations/current') return { ...organization }
+    // The organisation's Profile also shows the default time zones: none set here.
+    if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/themes') return { themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'blckwhte', canManageOrganization: true, canManageTeam: true }
     throw new Error(`Unexpected fixture read: ${path}`)

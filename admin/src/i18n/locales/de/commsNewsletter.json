@@ -829,8 +829,7 @@
       "placeholder": "Bitten Sie um eine Änderung: „Überschrift kürzen“, „Schaltfläche zum Shop hinzufügen“…",
       "ask": "Fragen",
       "open": "Newsletter-Designer öffnen",
-      "failed": "Der Newsletter-Designer hat nicht geantwortet. Versuchen Sie es erneut.",
-      "budgetExceeded": "Der Newsletter-Designer kann nicht antworten, weil das verfügbare Budget aufgebraucht ist. Sie können die E-Mail weiter selbst bearbeiten."
+      "failed": "Der Newsletter-Designer hat nicht geantwortet. Versuchen Sie es erneut."
     },
     "emptyCanvasNarrow": "Noch nichts hier. Drücken Sie unten auf Block hinzufügen.",
     "undo": "Rückgängig",

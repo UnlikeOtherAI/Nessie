@@ -25,10 +25,14 @@ Duplicate IDs and inconsistent scopes remain integrity failures. Switching an
 agent's setting affects fresh work only and cannot reset a continuation's strategy,
 policy, model pins or spent root allowance.
 
-The model-facing `context_view` operation is the machine-only home for inspecting
-working block IDs/revisions, retrieving retained evidence, and (only in
-Agent-managed) proposing broad edits: whole group retention/reordering, bounded
-notes and exact spans. The harness assigns roles and source dependencies. It
+The model-facing `context_view` operation is the machine-only home for the run's
+plan and work log ([below](#work-log-and-plan)), inspecting working block
+IDs/revisions, retrieving retained evidence, and (only in Agent-managed)
+proposing broad edits: whole group retention/reordering, bounded notes and exact
+spans. It is always active in a run that has a working view and is never
+released to make room in the schema room (`CONTEXT_VIEW_TOOL_ID` in
+`packages/runtime/src/tool-catalog.ts`), whatever the to-do switch says. The
+harness assigns roles and source dependencies. It
 preserves complete call/result/image groups, required interactions and protected
 ordering. Standard compaction uses the existing shared compactor with Nessie's
 canonical grouping and image estimator; it has no independent authority path.
@@ -39,12 +43,15 @@ A page size above its bound (16 entries for `inspect` and `evidence_directory`,
 Each working view commits through the current run executor fence and revision
 CAS. A lost fence, changed revision or failed crash checkpoint throws before
 continuing; the tool never acknowledges durable success on a failed write. The
-working view has an 8 MB UTF-8 allowance. Available complete redacted tool outputs
-and original admitted groups are archived before the loop's truncation/eviction
-boundary in run-owned `run_context_evidence`, separately from crash/model state.
-Decoded evidence has a concurrent, aggregate 32 MB run allowance. A result already
-shortened inside an upstream reader cannot be reconstructed by this boundary;
-reader-level evidence retention must be verified separately.
+working view has no byte cap: its live blocks are what the model sees, which
+compaction keeps inside the real context window, and its receipts and source
+graph are the run's disclosure basis, which is never cut to fit a number.
+Available complete redacted tool outputs and original admitted groups are
+archived before the loop's truncation/eviction boundary in run-owned
+`run_context_evidence`, separately from crash/model state. Decoded evidence has a
+concurrent, aggregate 32 MB run allowance. A result already shortened inside an
+upstream reader cannot be reconstructed by this boundary; reader-level evidence
+retention must be verified separately.
 
 The allowance bounds what a run keeps, never how much work it does. When a new
 original would pass it, the same transaction retires the run's oldest retained
@@ -54,20 +61,30 @@ receipts, so the run's disclosure basis and every working view's receipts are
 unchanged, and its receipts no longer count against the allowance. Never retired:
 what a current working view of the run can still expand — the archives of the
 groups still in its blocks, and evidence reads the model asked for (`format:
-'json'` spans) — and originals younger than ten minutes, which the model has just
-been handed. A `block:` span outlives its block once compaction or an edit evicts
+'json'` spans) — the originals its open plan steps name and those its work log
+touched in the current or the just-closed condensation epoch
+(`workEvidenceInUse`), and originals younger than ten minutes, which the model
+has just been handed. A `block:` span outlives its block once compaction or an edit evicts
 it, and the edit validator rejects it from then on, so it protects nothing
 (`isExpandableSpan`); without this, every group a long run ever admitted would stay
 protected and the run would still stop. Reading a retired original still checks its sources first, then
 answers `ContextEvidenceRetiredError` — an ordinary tool answer saying the original
 is no longer kept and the shortened copy in the conversation is what remains; the
 same bytes arriving again are retained again. The evidence directory and worker
-receipts list retained originals only. Only when retirement cannot make room — one
-original larger than the allowance, or only referenced and recent originals left —
-does the run end, with `ContextEvidenceCapacityError`: the notice key
-`context_evidence_capacity` names the archive limit and tells the person to
-continue in a new message (a new run has a fresh allowance), and the queue does
-not retry it, because a retry rebuilds the same archive and fails the same way.
+receipts list retained originals only. The allowance never ends a run. Retirement
+is all or nothing: when the candidates cannot release enough, none is retired.
+A tool's complete result (`retirable: true`) that still does not fit — one
+original larger than the allowance, or only referenced and recent originals
+left — is kept as its receipts only, retired on arrival, so a read of it answers
+`ContextEvidenceRetiredError` like any retired original. Everything else (the
+archive of a group in the live view, a decision request, a Goal revision) backs
+the working view or an audit record and is kept even past the allowance; the
+live view it backs is bounded by the model's window. Within one call, a tool's
+originals above the same 32 MB keep the newest and drop the oldest
+(`tool-original-output.ts`); an original that cannot be safely redacted still
+ends the call, because it must never reach storage unredacted.
+`context_evidence_capacity` is never produced; the notice key stays only so
+that older messages still render.
 
 Tool-result preview caps include their generated truncation notice. A literal
 notice inside source text grants no exemption: every oversized result is cut,
@@ -133,11 +150,14 @@ server-assigned. No generated code, grant or executable policy is accepted.
 An experiment declares repeated pairs, frozen reset/oracle hashes, configuration,
 accounting mode and a finite trial count before starting. Trial slots commit
 before execution and remain spent on uncertain failures. Every run uses the
-existing runner and shared root allowance. Ledger receipts must include physical
+existing runner and shares one ordinary root of the agent, which needs no call,
+token or time limit. Ledger receipts must include physical
 retries, exact wire evidence, cache usage, latency and comparable full provider or
-configured customer bills. Unknown or incomplete usage cannot promote a policy.
+configured customer bills. Unknown usage never holds a proposal or trial back,
+but it leaves the bill open, so it cannot promote a policy: the savings verdict
+waits for a complete bill.
 Training admission requires exact registered train-fixture reset provenance and
-complete physical ledger receipts from the same finite root; development and
+complete physical ledger receipts from the same root; development and
 heldout traces cannot be supplied as training. The development gate freezes its
 actual spending scope before heldout execution and revalidates those receipts
 after restart. The final heldout gate charges every root proposal, training,
@@ -207,9 +227,11 @@ Disposable delegate and history workers use the same controller with a stable
 outer-tool-call storage key. Their manifest and resumable closed/pending protocol
 checkpoint are separate from the parent view, fenced by the parent's executor.
 They inherit exact parent requirements and retain their own initial assignment;
-context evidence retrieval is restricted to that work key. Working views have
-one aggregate 8 MB run allowance, and inline checkpoints one aggregate 8 MB
-allowance. Full nested results commit before truncation. A broad edit resolves
+context evidence retrieval is restricted to that work key. Working views and
+inline checkpoints are metered (`viewBytes`, `crashBytes`) and never capped: a
+worker's checkpoint is what keeps a resumed worker from repeating its calls, and
+its transcript is bounded by its model's window. Full nested results commit
+before truncation. A broad edit resolves
 each omitted group's original archive before acknowledging eviction. Goal source
 instructions are copied from the source run's immutable admitted protected blocks,
 with current source gates; mutable agent/document settings are never substituted.
@@ -370,6 +392,80 @@ call identities. Every normal terminal boundary saves the closed interaction
 view and meaningful final assistant work before pause or completion, without
 utility inference. Calls awaiting approval or not dispatched remain in their
 separate prepared-action/effect state; they never become invented tool results.
+
+## Work log and plan
+
+A run's own record of what it did, kept on `runs.context_view` beside the
+manifest (`StoredContextView.work`; `worker/src/run/execute/run-work-state.ts`),
+not in `run_tool_effects`, which never records reads and is cleared when a run
+settles. It survives every condensation, so the agent knows it has already been
+somewhere.
+
+- **Typed receipts, never parsed text.** Each entry is `kind` (created, changed,
+  read, not found), `targetKey`, `runId` and `evidenceId`, recorded by the
+  evidence wrapper (`context-tool-evidence.ts`). A read's key comes from its own
+  arguments (`worker/src/run/work-receipts.ts`: `web_fetch`, `web_search`
+  without `present`, `kb_page_read` at an exact `versionId`, `skill_read`); a
+  write's from the structured result its tool declares (`workReceipts`:
+  `clients_message_prepare` and `clients_message_revise` name their Outbox
+  items); a catalog search that matched no granted operation is a not-found
+  receipt. Each kind of touch is kept once per target, remembering the epoch its
+  target was first reached in; 2,000 entries are kept, oldest reads folding away
+  first, writes never.
+- **The plan** is `context_view` action `plan`: steps added by text and changed
+  by id (`open`, `done`, `dropped`, and up to eight `evidenceIds` a step still
+  needs), plus up to 2,000 characters of working rules. Long text is shortened,
+  never refused; a plan of 100 steps folds finished steps away first.
+- **The block.** A condensation places one block right after the last protected
+  block: the work log (writes, then what is not available, then reads, newest
+  first, each with its handle) and the plan, open steps first. It is rebuilt only
+  then, so requests between condensations only append and the cached prefix
+  holds. It is bounded to the smaller of about 4,500 tokens (12% of the
+  condensation target) for the log and about 3,000 (8%) for the plan; what does
+  not fit is counted and left to action `work_log`, which pages the whole log
+  newest first, sixteen at a time.
+- **Handles.** `[Retained evidence: id]` is the first line of a tool result, so a
+  condensation's 2,000-character preview of the result still shows it.
+- **Saved copies.** A repeat of a read in the same run answers from its saved
+  copy, with when it was fetched; `fresh: true` fetches again, and the worker
+  strips it before the tool runs. The copy is read through the same evidence
+  reader as `context_view` action `evidence`, so its sources are rechecked; a
+  retired original or a failed read runs the tool again. Nothing is refused.
+- **A catalog search that finds nothing** answers that the operation is not
+  granted, so other words will not find it, names the plan action, and the
+  first time in a run lists the capabilities the run has.
+- **Continuations.** `inheritProtectedRunContext` clears each block's
+  `evidenceRef`; the log keeps every receipt's own run and evidence id, which
+  the predecessor-chain reader resolves, and a continuation or restart copies
+  the log and plan on. A delegated child starts its own. Receipts recorded since
+  the last commit ride on the next one; a crash in between loses only those
+  entries, never the evidence.
+
+## Which context window a run plans with
+
+`worker/src/run/context-window.ts` plans every run against one window. The
+transcript budget that sizes a condensation's target is discounted to 85% for
+the character-based estimate; when a run saves and condenses is decided on the
+whole measured request against the real window, as
+[context capacity](context-capacity.md#saving-and-condensing) states. The window
+is, in order:
+
+1. what the run's own lane reports: a local model's, a personal plan's
+   ([capacity](tech-and-run-budgets.md#personal-plan-context-capacity)), or, on
+   the organisation's models, the `max_input_tokens` Ledger publishes for the
+   exact service and model;
+2. the worker's table. `gpt-6.1-sol` is 1,050,000, matched by that exact id
+   (`UnlikeOtherAI/nessie-computer` `src/chatgpt-models.ts`, verified
+   2026-10-13); the other entries match a model-name prefix. A sibling or alias
+   never borrows an exact entry;
+3. 128,000, the smallest window of any model in use.
+
+Ledger's figure is read when an organisation-paid run is admitted
+(`admitOrganisationModelWindow`), is held for that execution only, and is
+advisory: a missing, malformed, failed or slower-than-two-seconds answer falls
+through to the table, and the two-second deadline aborts a request still in
+flight. Inline workers run on the run's model and plan with the
+same window.
 
 ## Existing-path integration gate
 

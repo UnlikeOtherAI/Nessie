@@ -137,37 +137,6 @@ export const INTERNAL_EVENT_TARGET_CHANNEL_RULE =
 
 // ─── ticket_changed ─────────────────────────────────────────────────────────
 
-/** A trigger's per-ticket limits, as a person may set them. */
-export const TICKET_TRIGGER_LIMIT_DEFAULTS = { startsPerDay: 20, wakesPerTicket: 30 } as const
-
-/** The platform ceiling each limit is clamped to, whatever a trigger says. */
-export const TICKET_TRIGGER_LIMIT_CEILINGS = { startsPerDay: 100, wakesPerTicket: 100 } as const
-
-export const TicketTriggerLimitsSchema = z
-  .object({
-    wakesPerTicket: z
-      .number()
-      .int()
-      .min(1)
-      .max(TICKET_TRIGGER_LIMIT_CEILINGS.wakesPerTicket)
-      .default(TICKET_TRIGGER_LIMIT_DEFAULTS.wakesPerTicket)
-      .describe(
-        'Model runs one ticket\'s work may use, the pickup included. When they are used up the '
-        + 'work stops, and a person restarts it by moving the ticket out of and back into a start-work column.',
-      ),
-    startsPerDay: z
-      .number()
-      .int()
-      .min(1)
-      .max(TICKET_TRIGGER_LIMIT_CEILINGS.startsPerDay)
-      .default(TICKET_TRIGGER_LIMIT_DEFAULTS.startsPerDay)
-      .describe('Tickets this trigger may start work on in one day.'),
-  })
-  .strict()
-  .default({})
-  .describe('Limits the platform enforces on this trigger\'s work.')
-export type TicketTriggerLimits = z.infer<typeof TicketTriggerLimitsSchema>
-
 /** The quiet wake's default and bounds, in minutes. */
 export const TICKET_QUIET_WAKE_MINUTES = { default: 30, min: 15, max: 1440 } as const
 
@@ -185,8 +154,7 @@ export const TicketQuietWakeMinutesSchema = z
   .default(TICKET_QUIET_WAKE_MINUTES.default)
   .describe(
     'Minutes of quiet after which the platform wakes the agent on live work that has nothing else '
-    + 'scheduled — no reminder, no question waiting for an answer, no wake. Each quiet wake counts '
-    + 'against wakesPerTicket. null turns the quiet wake off.',
+    + 'scheduled — no reminder, no question waiting for an answer, no wake. null turns the quiet wake off.',
   )
 
 /** How long work waits for its own offline machine before another may take it, in hours. */

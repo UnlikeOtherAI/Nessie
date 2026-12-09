@@ -7,7 +7,9 @@ import {
   type ModelResidency,
   type RunOrganisationModelPin,
   type StoredAgentThinking,
+  type RunExecuteJobPayload,
 } from '@nessie/schemas'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   isOrganisationModelLane,
   resolveOrganisationModel,
@@ -16,7 +18,10 @@ import {
 } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
-import type { RunContext } from './types.js'
+import { buildDirectRoute } from '../inference.js'
+import { createProviderRequestHeadersResolver } from '../inference-identity.js'
+import { resolveRunInputTokenLimit } from '../inference-output-capacity.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
  * Which model and effort a run on the organisation's models uses: its agent's
@@ -36,7 +41,8 @@ import type { RunContext } from './types.js'
  * Rule: docs/standards/inference-model-availability.md.
  */
 
-const deploymentModelConfig: DeploymentModelConfig = loadConfig().model
+const runtimeModelConfig = loadConfig().model
+const deploymentModelConfig: DeploymentModelConfig = runtimeModelConfig
 
 export type OrganisationModelTarget = {
   agent: { teamId?: string | null }
@@ -165,4 +171,34 @@ export const admitRunOrganisationModel = async (
   const pin = organisationModelPinOf(resolution, tier, context.agent.effort)
   applyPin(context, await pinOnRun(prisma, context.run.id, pin))
   return { kind: 'admitted' }
+}
+
+/**
+ * The context window of a run the organisation pays for, from the input limit
+ * Ledger publishes for its admitted model. Held for this execution only, never
+ * on the run row, which a delegated or continued run on another model copies.
+ * With none published the run keeps the worker's own table
+ * (`context-window.ts`).
+ */
+export const admitOrganisationModelWindow = async (
+  deps: Pick<ExecutionDependencies, 'ledgerIdentity' | 'prisma'>,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  context: RunContext,
+  modelConfig = runtimeModelConfig,
+): Promise<void> => {
+  const route = buildDirectRoute(context.agent, modelConfig).stages[0]!
+  const limit = await resolveRunInputTokenLimit(deps.prisma, {
+    modelConfig,
+    organizationId: context.channel.organizationId,
+    providerKey: route.provider,
+    requestedModel: route.model,
+    // Built per read, so a refusal to attribute it is one more unread limit.
+    requestHeadersForProvider: async (config) => createProviderRequestHeadersResolver({
+      attribution: attributionFromActorContext(payload.actorContext, {
+        agentId: context.agent.id, agentKind: context.agent.agentKind, runId: context.run.id,
+      }),
+      ledgerIdentity: deps.ledgerIdentity,
+    })(config),
+  })
+  if (limit) context.run.modelContextWindowTokens = limit
 }

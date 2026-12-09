@@ -26,15 +26,15 @@
     "items": [
       "Una casella personale mostra un lucchetto e <strong>Solo tu</strong>. I colleghi non vedono posta, file, bozze, risultati di ricerca né conteggi dei non letti.",
       "Una casella di team è aperta alle persone del team selezionato che vi hanno accesso.",
-      "Una casella usata come canale clienti si gestisce in <clients>Clienti › Posta in arrivo</clients>, così le risposte vengono assegnate e seguite.",
+      "I canali clienti e le risposte ai messaggi della Posta in uscita inviati da una casella personale si gestiscono in <clients>Clienti › Posta in arrivo</clients>, così le risposte vengono assegnate e seguite; la restante posta personale resta privata.",
       "Prima di copiare qualcosa da una casella <strong>Solo tu</strong> dove il team può vederlo, Nessie ti chiede conferma."
     ]
   },
   "organise": {
     "title": "Leggere e organizzare la posta",
     "items": [
-      "Con due o più caselle, <strong>Tutte le caselle</strong> riunisce la posta, dalla più recente.",
-      "La freccia di una casella mostra le cartelle: <strong>Posta in arrivo</strong>, <strong>Contrassegnati</strong>, <strong>Bozze</strong>, <strong>Inviati</strong>, <strong>Archivio</strong>, <strong>Spam</strong>, <strong>Cestino</strong> e le tue cartelle o etichette.",
+      "Con due o più caselle, <strong>Tutte le caselle</strong> riunisce la posta, dalla più recente. Aprendo una conversazione, il messaggio più recente compare in cima.",
+      "La freccia di una casella mostra le cartelle: <strong>Posta in arrivo</strong>, <strong>Contrassegnati</strong>, <strong>Bozze</strong>, <strong>Inviati</strong>, <strong>Archivio</strong>, <strong>Spam</strong>, <strong>Cestino</strong> e le tue cartelle o etichette. I messaggi inviati senza risposta restano in Inviati finché qualcuno non risponde.",
       "Mostra <strong>Tutti</strong>, <strong>Non letti</strong>, <strong>Contrassegnati</strong> o <strong>File</strong>. Nella ricerca restringi con <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
       "Seleziona più conversazioni per segnarle come lette, contrassegnarle, archiviarle, spostarle o cestinarle insieme."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Apri un allegato per l’anteprima. Su iPhone e iPad si apre in Visualizzazione rapida, su Android nel visualizzatore di sistema.",
       "Scarica il file o scegli <strong>Salva nei Documenti</strong> per metterne una copia in una cartella di <documents>Documenti</documents>.",
-      "Le immagini caricate da internet sono bloccate, così il mittente non sa che hai aperto il messaggio. Se ti fidi, scegli <strong>Carica immagini</strong>."
+      "Le immagini remote nelle email altrui sono bloccate, così il mittente non sa che hai aperto il messaggio; scegli <strong>Carica immagini</strong> se ti fidi. Le tue email inviate mostrano sempre le immagini."
     ]
   },
   "actions": {

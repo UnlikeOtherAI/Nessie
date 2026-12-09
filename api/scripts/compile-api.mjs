@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -16,6 +15,8 @@ import { createRequire } from 'node:module'
 import { hostname } from 'node:os'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { build as esbuildBuild } from 'esbuild'
+import { computeApiExpectedOutputs, readApiBuildConfig } from './compile-api-plan.mjs'
 import { copyApiStatic } from './copy-static.mjs'
 
 const apiRoot = fileURLToPath(new URL('../', import.meta.url))
@@ -183,9 +184,7 @@ export function withCompileLock(lockFile, fn, options = {}) {
     delayMs = Math.min(maxBackoffMs, delayMs * 2)
   }
 
-  try {
-    return fn()
-  } finally {
+  const releaseLock = () => {
     try {
       const current = JSON.parse(readFileSync(lockFile, 'utf8'))
       if (current?.token === token) {
@@ -200,6 +199,25 @@ export function withCompileLock(lockFile, fn, options = {}) {
     } catch {
       /* Lock was already removed or replaced. */
     }
+  }
+
+  let released = false
+  const releaseOnce = () => {
+    if (released) return
+    released = true
+    releaseLock()
+  }
+
+  try {
+    const result = fn()
+    if (result && typeof result.then === 'function') {
+      return result.finally(releaseOnce)
+    }
+    releaseOnce()
+    return result
+  } catch (error) {
+    releaseOnce()
+    throw error
   }
 }
 
@@ -224,18 +242,61 @@ export function publishApiDist(apiDirectory, output, move = renameSync) {
   rmSync(previous, { recursive: true, force: true })
 }
 
-export function compileApi(mode = 'build', options = {}) {
+export async function compileApi(modeOrOptions = 'build', maybeOptions = {}) {
+  const isObjectArg = modeOrOptions !== null && typeof modeOrOptions === 'object'
+  const mode = normalizeCompileMode(isObjectArg ? modeOrOptions.mode : modeOrOptions)
+  const options = isObjectArg ? modeOrOptions : (maybeOptions ?? {})
   if (mode !== 'build' && mode !== 'typecheck') throw new Error('Expected build or typecheck')
+
   const apiDirectory = resolve(options.apiDirectory ?? apiRoot)
   const artifacts = resolve(apiDirectory, '.artifacts')
   const cacheRoot = resolve(artifacts, 'compile-cache')
-  const cacheDir = resolve(cacheRoot, mode)
   const lockFile = resolve(cacheRoot, `${mode}.lock`)
+
+  if (mode === 'build') {
+    await withCompileLock(lockFile, async () => {
+      const buildConfigPath = resolve(apiDirectory, 'tsconfig.build.json')
+      const buildConfig = readApiBuildConfig(apiDirectory)
+      const expected = computeApiExpectedOutputs(apiDirectory, buildConfig)
+      const entryPoints = expected.map(entry => resolve(apiDirectory, entry.source))
+      const sourcemap = buildConfig.options.inlineSourceMap
+        ? 'inline'
+        : Boolean(buildConfig.options.sourceMap)
+
+      mkdirSync(artifacts, { recursive: true })
+      const stageRoot = mkdtempSync(resolve(artifacts, `stage-${process.pid}-`))
+      const stageDistDir = resolve(stageRoot, 'dist')
+      mkdirSync(stageDistDir, { recursive: true })
+      try {
+        if (entryPoints.length > 0) {
+          await esbuildBuild({
+            entryPoints,
+            bundle: false,
+            format: 'esm',
+            platform: 'node',
+            target: 'es2022',
+            sourcemap,
+            outbase: resolve(apiDirectory, 'src'),
+            outdir: stageDistDir,
+            tsconfig: buildConfigPath,
+            logLevel: 'warning',
+          })
+        }
+        verifyApiOutputs(stageDistDir, expected)
+        copyApiStatic(stageDistDir)
+        publishApiDist(apiDirectory, stageDistDir)
+      } finally {
+        rmSync(stageRoot, { recursive: true, force: true })
+      }
+    }, options.lockOptions)
+    return
+  }
+
+  const cacheDir = resolve(cacheRoot, mode)
   mkdirSync(cacheDir, { recursive: true })
 
-  withCompileLock(lockFile, () => {
+  await withCompileLock(lockFile, () => {
     const servicesOut = resolve(cacheDir, 'services-out')
-    const cachedOutput = resolve(cacheDir, 'output')
     const servicesInfo = resolve(cacheDir, 'services.tsbuildinfo')
     const apiInfo = resolve(cacheDir, 'api.tsbuildinfo')
 
@@ -243,14 +304,10 @@ export function compileApi(mode = 'build', options = {}) {
       rmSync(servicesInfo, { force: true })
       rmSync(apiInfo, { force: true })
       rmSync(servicesOut, { recursive: true, force: true })
-      rmSync(cachedOutput, { recursive: true, force: true })
     }
 
     // If .tsbuildinfo outlived its corresponding emitted tree, discard the orphaned fingerprint first.
-    if (
-      (existsSync(servicesInfo) && !existsSync(servicesOut))
-      || (mode === 'build' && (existsSync(servicesInfo) || existsSync(apiInfo)) && !existsSync(cachedOutput))
-    ) {
+    if (existsSync(servicesInfo) && !existsSync(servicesOut)) {
       resetCache()
     }
 
@@ -280,11 +337,6 @@ export function compileApi(mode = 'build', options = {}) {
         apiDirectory,
       )
       verifyProgram(report, expected, apiDirectory)
-      if (mode === 'typecheck') return
-
-      const expectedJs = new Set(expected.map(entry => entry.compiled.replaceAll('\\', '/')))
-      pruneOrphanOutputs(cachedOutput, expectedJs)
-      verifyApiOutputs(cachedOutput, expected)
     }
 
     try {
@@ -295,19 +347,7 @@ export function compileApi(mode = 'build', options = {}) {
       resetCache()
       executeCompile()
     }
-
-    if (mode === 'typecheck') return
-
-    const stageRoot = mkdtempSync(resolve(artifacts, `stage-${process.pid}-`))
-    const stagedDist = resolve(stageRoot, 'dist')
-    try {
-      cpSync(cachedOutput, stagedDist, { recursive: true })
-      copyApiStatic(stagedDist)
-      publishApiDist(apiDirectory, stagedDist)
-    } finally {
-      rmSync(stageRoot, { recursive: true, force: true })
-    }
   }, options.lockOptions)
 }
 
-if (script === fileURLToPath(import.meta.url)) compileApi(normalizeCompileMode(process.argv[2]))
+if (script === fileURLToPath(import.meta.url)) await compileApi(normalizeCompileMode(process.argv[2]))

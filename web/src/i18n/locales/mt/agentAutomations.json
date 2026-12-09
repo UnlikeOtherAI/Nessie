@@ -73,7 +73,7 @@
   "chat": {
     "title": "Oħloq skeda minn konversazzjoni",
     "items": [
-      "Itlob lil kwalunkwe aġent biex jagħmel xi ħaġa aktar tard jew fuq repetizzjoni. Jistaqsik għaż-żona taż-żmien tiegħek jekk ma jkunx jafha.",
+      "Itlob lil kwalunkwe aġent biex jagħmel xi ħaġa aktar tard jew fuq repetizzjoni. Jaqra l-ħinijiet fiż-żona taż-żmien tiegħek, issettjata taħt <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Profil</strong>.",
       "Għal tfakkira jew nota tat-tim, agħti t-test eżatt, id-destinazzjoni, il-ħin u ż-żona tal-ħin. Pereżempju, itlobha tippubblika “Jekk jogħġbok ibagħtu l-aġġornamenti tagħkom” hawn kull Ġimgħa fil-15:00 Europe/London. Kulħadd f’kanal kondiviż jirċievi l-istess post fl-istess ħin.",
       "Staqsi “x’ippjanajt?” biex tiċċekkja t-test issejvjat u l-kunsinna li jmiss. L-iskedi jidhru wkoll taħt it-triggers tal-aġent. Biex tibdel il-kliem ta’ messaġġ eżatt, itlob lill-aġent jikkanċellah u jissejvja s-sostitut."
     ]

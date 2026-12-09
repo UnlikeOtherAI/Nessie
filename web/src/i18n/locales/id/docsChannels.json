@@ -49,7 +49,7 @@
       "Buka <strong>Bahasa dan terjemahan</strong>. Pilih <strong>Di Nessie</strong> untuk memasukkan terjemahan tiap bahasa, termasuk label dan pesan formulir, atau <strong>Di situs saya</strong> untuk memetakan kunci terjemahan yang sudah ada. Contoh koneksi menjelaskan kepada pengembang cara menghubungkan penerjemah situs. Bahasa otomatis mengikuti halaman terlebih dahulu, lalu browser; terjemahan yang tidak tersedia memakai bahasa cadangan atau teks bawaan.",
       "Di <strong>Sebelum mereka menulis</strong>, tentukan apakah akan meminta nama dan email, dan apakah pengunjung harus menyetujui ketentuan Anda.",
       "Di <strong>Siapa yang menjawab</strong>, tambahkan orang yang membalas, pilih agen yang menjawab pengunjung, dan, di bawah <strong>Menjawab dari folder ini</strong>, folder Dokumen yang boleh dijawab agen. Instruksi agen untuk obrolan ini juga diatur di sana. Tanpa folder, setiap obrolan diteruskan ke tim Anda.",
-      "Di <strong>Jaga keamanannya</strong>, tambahkan situs Anda di bawah <strong>Situs web yang diizinkan</strong> dan atur berapa banyak balasan otomatis per hari yang boleh dikirimnya.",
+      "Di <strong>Jaga keamanannya</strong>, tambahkan situs Anda di bawah <strong>Situs web yang diizinkan</strong> dan atur pada berapa balasan otomatis per hari pengelola obrolan diberi tahu. Agen tetap menjawab.",
       "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Hanya nomor yang boleh Anda gunakan yang ditampilkan. Jika tidak ada, dialog menyebutkan bahwa pemilik atau admin organisasi menambahkan nomor telepon di <strong>Admin</strong> › <strong>Nomor telepon</strong>.",
       "Nomor pribadi membuka daftar percakapannya, ditandai <strong>Hanya Anda</strong>.",
-      "Pesan teks pada nomor tim dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, dialog akan menyebutkannya."
+      "Pesan teks pada nomor tim dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, dialog akan menyebutkannya.",
+      "Panggilan di nomor tim dibayar dari kredit prabayar tim dan berlangsung selama kredit tersebut mencukupi, hingga empat jam. Jika kredit habis, penelepon mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, lalu agen berpamitan. Daftar <strong>Panggilan</strong> nomor tersebut menampilkan <strong>Berakhir: kredit habis</strong>."
     ]
   },
   "whatsapp": {

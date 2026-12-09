@@ -10,7 +10,7 @@ section's list in a column of its own ([iPad](#ipad)).
 
 The iPhone and iPad preview (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`) uses the native
 stack throughout the signed-in app. Regular Nessie iOS builds use it in Clients,
-including Mail and Calendar. On those builds, the hosted admin uses the
+including Mail and Calendar, and in Dev ([native Dev addresses](#native-dev-addresses)). On those builds, the hosted admin uses the
 surface registry to request the handoff as the person enters Clients and returns
 the WebView to the regular shell when they leave. The installed app accepts that
 request from its configured admin origin, for the current document and API
@@ -279,3 +279,13 @@ the caller and is never replayed by credential renewal.
 The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin
 and team prefix.
+
+### Native Dev addresses
+
+A build that hands Clients over can hand Dev over the same way. It advertises
+the Dev screens it draws as `nativeDev`; the page claims the stack for every
+Dev page with the same destination flag Clients uses, sends the five native
+addresses as `chat` destinations and the rest of Dev as web screens. The
+addresses, the tabs that stay the page's and the iPad's first detail are in
+[the Dev section](../standards/dev-section.md#in-the-phone-apps). Dev has no
+landscape column, so a phone held sideways shows it on the page.

@@ -98,7 +98,7 @@ re-pins anything.
   picker says whether the selected computer is shared and links to its People
   tab when it is not.
 - **Funding and attribution.** Local inference stays free (`local_device`, no
-  Ledger credits, no organisation budget gate). The run is the teammate's: its
+  Ledger credits, no organisation budget alert). The run is the teammate's: its
   authority origin, usage rows and the conversation name the teammate who
   asked, never the computer's owner.
 - **One slot.** The computer's coordinator capacity (1 by default) is shared by

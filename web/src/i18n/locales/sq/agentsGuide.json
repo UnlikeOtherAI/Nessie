@@ -165,6 +165,7 @@
     "title": "Thuajini çfarë të bëjë",
     "items": [
       "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit. Parapëlqimet që agjenti mëson nga biseda mbeten në kujtesën e tij. Për të ndryshuar udhëzimet e përhershme të agjentit, redaktojini këtu.",
+      "Udhëzimet mund të jenë aq të gjata sa kërkon puna: agjenti i lexon gjithmonë të plota. Kur janë të gjata, <strong>Rreth</strong> e tregon këtë, sepse udhëzimet më të shkurtra lënë më shumë vend për vetë punën.",
       "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Nëse <strong>Rreth</strong> tregon <strong>Rivendos udhëzimet e kërkuara</strong>, dikush ka arkivuar një skedar që i nevojitet agjentit. Personi që menaxhon agjentin mund të zgjedhë <strong>Rivendos skedarin e kërkuar</strong> për ta rikthyer me historikun e ruajtur.",
@@ -178,7 +179,7 @@
       "<strong>… can use this</strong>, me emrin e agjentit — agjenti e di që aftësia ekziston dhe e hap kur e kërkon një detyrë.",
       "<strong>Read it at the start of every task</strong> — agjenti merr faqen kryesore të aftësisë në fillim të çdo detyre. Një aftësi mund të ketë më shumë faqe. Agjentit i thuhen emrat e tyre dhe lexon një faqe vetëm kur e kërkon detyra."
     ],
-    "note": "Prandaj një aftësi që lexohet në fillim të çdo detyre duhet të mbajë në faqen kryesore çfarë i duhet çdo detyre. Nëse një aftësi e caktuar të lexohet në fillim të çdo detyre tërhiqet, agjenti nuk mund të nisë detyrë derisa të publikohet përsëri."
+    "note": "Prandaj një aftësi që lexohet në fillim të çdo detyre duhet të mbajë në faqen kryesore çfarë i duhet çdo detyre. Nëse një aftësi e caktuar të lexohet në fillim të çdo detyre tërhiqet, agjenti nuk mund të nisë detyrë derisa të publikohet përsëri. Nëse faqet kryesore të këtyre aftësive së bashku janë shumë të gjata për t’u futur pranë detyrës, agjenti lexon ato që nuk u futën para se të nisë punën."
   },
   "access": {
     "title": "Zgjidhni çfarë mund të përdorë",

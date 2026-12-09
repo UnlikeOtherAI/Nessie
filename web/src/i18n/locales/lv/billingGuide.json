@@ -31,6 +31,13 @@
       "Kad kredīti beidzas, darbs, kam tie nepieciešami, tiek apturēts. Ja pieejams, izmantojiet <strong>Ask for credits</strong>, lai paziņotu norēķinu pārvaldniekam, vai sazinieties ar komandas administratoru. Kad kredīti ir pieejami, atkārtojiet darbību pats."
     ]
   },
+  "creditBudgets": {
+    "title": "Kredītu budžeti",
+    "text": [
+      "Kredītu budžeti nekad neaptur maksas darbu; to aptur tikai kredītu beigšanās. Kredītu mērķis vienai palaišanai vai kā aģenta noklusējums ir ieteikums: aģents cenšas tajā iekļauties un tomēr pabeidz darbu.",
+      "Īpašnieki, administratori un norēķinu pārvaldītāji redz katru budžetu un tā tēriņus sadaļā <strong>Admin</strong> → <strong>Operations usage</strong>. Ja vecāks budžets norāda, ka tas aptur maksas darbu pie sava limita, tā rindā izvēlieties citu noteikumu vai nospiediet <strong>Delete</strong>."
+    ]
+  },
   "topUp": {
     "title": "Pērciet kredītus vai iestatiet automātisku papildināšanu",
     "steps": [

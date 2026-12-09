@@ -35,7 +35,7 @@
       "intro": "There are two objects, and the distinction matters:",
       "items": [
         "A <strong>catalogue entry</strong> is the definition of a server — its name, its transport, how it authenticates. It is written once and can be shared.",
-        "An <strong>instance</strong> is that entry installed at one scope, with the credentials that reach it. Installing the same entry for two different teams produces two instances."
+        "An <strong>instance</strong> is that entry installed at one scope, with the credentials that reach it. You can connect as many instances as you need for any app — across teams or within the same audience."
       ],
       "appStore": "Open <strong>Apps</strong> to find a listing and manage its connections. Operators can read the underlying entries and instances at <code>/api/mcp/catalog</code> and <code>/api/mcp/instances</code>.",
       "discovery": "If a server is not in the catalogue yet, <code>POST /api/mcp/discover</code> takes a URL and reads back what the server says about itself, and <code>POST /api/mcp/library/import</code> pulls an entry from the public server library. A first-run connection can also be created straight from a URL with <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Every app Nessie supports",
       "body": "Open <strong>Apps</strong> and choose <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> you can search every service Nessie connects; <strong>Load more</strong> shows the rest of the list. <strong>Made by Nessie</strong> marks an app Nessie runs itself, <strong>Built into Nessie</strong> one of Nessie’s own connectors, and <strong>Reviewed by Nessie</strong> a vendor’s own connector: Nessie checked that the vendor publishes it and how you sign in, but has not tried it with a real account.",
       "audience": "When connecting an app, choose who can use the account. Choose Custom to add people, projects or all projects. You can change this later under the app’s Accounts tab.",
-      "accounts": "Odoo, Google Analytics, Stripe and Fermentea can each hold several named accounts in one team. Enter an account label when you connect, such as Sandbox or Live. Each account has a <strong>Basic tools</strong> and <strong>Full toolset</strong> switch under <strong>Accounts</strong>: Basic gives agents the everyday tools, and Full adds every operation the service documents.",
+      "accounts": "Any app can hold as many connected accounts as you need, even within the same audience. Enter an optional account label when you connect — such as Sandbox or Live — or edit it later via Edit audience. For Odoo, Google Analytics, Stripe and Fermentea, each account also has a <strong>Basic tools</strong> and <strong>Full toolset</strong> switch under <strong>Accounts</strong>: Basic gives agents the everyday tools, and Full adds every operation the service documents.",
       "required": "Each member connects a personal account for each required app. Team admins can require an app for the team. Organisation admins can also require it for the organisation or a project. At sign-in or after a refresh, choose Connect beside each required app. Lower priority numbers appear first."
     },
     "odoo": {

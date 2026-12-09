@@ -47,8 +47,11 @@ destination context. In a direct message, the worker omits the subtitle when
 the conversation name matches the sender name shown to the recipient.
 Message pushes carry a text preview by default, including a
 restricted agent reply only after the worker checks the addressed reader's
-current disclosure access. The reply preview comes from the current message,
-not a queued copy. **Settings › Notifications › Show message text** is a
+current disclosure access. For interactive agent replies over 20 words, the
+model can supply a one-line `notificationSummary` in the same response. The
+worker reads that summary from the saved message. Short replies, replies with
+no summary and edited replies show an excerpt of the current message instead.
+**Settings › Notifications › Show message text** is a
 recipient preference shared by native and browser push. Turning it off retains
 the sender, context and deep link while replacing message text with generic
 wording. A DeepWater notice's already generic wording remains unchanged.

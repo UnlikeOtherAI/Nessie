@@ -55,7 +55,9 @@ const migrations = readdirSync(migrationsDir, { withFileTypes: true })
     name,
     sql: executableSql(readFileSync(resolve(migrationsDir, name, 'migration.sql'), 'utf8')),
   }))
-const contractsSql = migrations.find((migration) => migration.name === CONTRACTS_MIGRATION)?.sql ?? ''
+const contractsMigration = migrations.find((migration) => migration.name === CONTRACTS_MIGRATION)
+const squashedBaselineMigration = migrations.find((migration) => /_squashed_baseline$/.test(migration.name))
+const contractsSql = (contractsMigration ?? squashedBaselineMigration)?.sql ?? ''
 const schemaPrisma = readFileSync(resolve(apiDir, 'prisma/schema.prisma'), 'utf8')
 
 /**
@@ -64,11 +66,10 @@ const schemaPrisma = readFileSync(resolve(apiDir, 'prisma/schema.prisma'), 'utf8
  * the latest migration to mention it drops it without defining it again.
  */
 const latestDefinition = (kind: 'constraint' | 'index', name: string): string => {
-  const quoted = `"${name}"`
   const pattern = kind === 'constraint'
-    ? new RegExp(String.raw`(DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?|CONSTRAINT\s+)${quoted}`, 'g')
+    ? new RegExp(String.raw`(DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?|CONSTRAINT\s+)"?${name}"?`, 'g')
     : new RegExp(
-      String.raw`(DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?(?:"public"\.)?|CREATE\s+UNIQUE\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?)${quoted}`,
+      String.raw`(DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?(?:"?public"?\.)?|CREATE\s+UNIQUE\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+NOT\s+EXISTS\s+)?)"?${name}"?`,
       'g',
     )
   let latest: { dropped: boolean; migration: string; rest: string } | null = null
@@ -83,20 +84,22 @@ const latestDefinition = (kind: 'constraint' | 'index', name: string): string =>
   }
   assert.ok(latest, `${kind} ${name} is defined by a migration`)
   assert.equal(latest.dropped, false, `${kind} ${name} was dropped by ${latest.migration} and not defined again`)
-  // A CHECK inside CREATE TABLE ends at the next constraint; any clause ends
-  // at its statement's semicolon.
-  const end = latest.rest.search(kind === 'constraint' ? /CONSTRAINT "|;/ : /;/)
+  const end = latest.rest.search(kind === 'constraint' ? /\n\s*(?:CONSTRAINT\b|\);)|;/ : /;/)
   return end === -1 ? latest.rest : latest.rest.slice(0, end)
 }
 const constraintBody = (name: string): string => latestDefinition('constraint', name)
 const indexBody = (name: string): string => latestDefinition('index', name)
 
-/** Every `"column" IN (...)` list in a stretch of SQL, in order. */
+/** Every `"column" IN (...)` or `column = ANY (ARRAY[...])` list in a stretch of SQL, in order. */
 const inLists = (sql: string, column: string): string[][] => {
   const lists: string[][] = []
-  const pattern = new RegExp(`"${column}" IN \\(([^)]*)\\)`, 'g')
+  const pattern = new RegExp(
+    `"?${column}"?\\s*(?:IN\\s*\\(([^)]*)\\)|=\\s*ANY\\s*\\(\\s*(?:\\(\\s*)?ARRAY\\[([^\\]]*)\\])`,
+    'g',
+  )
   for (const match of sql.matchAll(pattern)) {
-    lists.push([...match[1]!.matchAll(/'([^']*)'/g)].map((value) => value[1]!))
+    const rawList = match[1] ?? match[2]!
+    lists.push([...rawList.matchAll(/'([^']*)'/g)].map((value) => value[1]!))
   }
   return lists
 }
@@ -114,8 +117,11 @@ test('the trigger enum gains the two types in Prisma, in a migration and in Zod'
     .map((line) => line.replace(/\/\/.*$/, '').trim())
     .filter(Boolean)
   sameList(prismaValues, AgentTriggerTypeSchema.options, 'AgentTriggerType')
+  const baselineEnum = contractsSql.match(/CREATE TYPE (?:public\.)?"AgentTriggerType" AS ENUM \(([^)]*)\)/s)
   for (const value of ['ticket_changed', 'document_changed']) {
-    assert.match(contractsSql, new RegExp(`ALTER TYPE "AgentTriggerType" ADD VALUE IF NOT EXISTS '${value}'`))
+    const added = new RegExp(`ALTER TYPE "AgentTriggerType" ADD VALUE IF NOT EXISTS '${value}'`).test(contractsSql)
+    const inBaseline = Boolean(baselineEnum && new RegExp(`'${value}'`).test(baselineEnum[1]!))
+    assert.ok(added || inBaseline, `AgentTriggerType includes '${value}'`)
   }
 })
 
@@ -147,12 +153,12 @@ test('the work record CHECKs are the ticket-work Zod lists', () => {
 
 test('each partial unique index covers exactly its statuses', () => {
   const oneLive = indexBody('agent_ticket_work_one_live')
-  assert.match(oneLive, /ON "agent_ticket_work"\("trigger_id", "task_id"\)/)
+  assert.match(oneLive, /ON (?:"?public"?\.)?"?agent_ticket_work"?\s*(?:USING btree\s*)?\("?trigger_id"?,\s*"?task_id"?\)/)
   sameList(inLists(oneLive, 'status')[0]!, TICKET_WORK_LIVE_STATUSES, 'one_live WHERE')
 
   const perExecutor = indexBody('agent_ticket_work_one_per_executor')
-  assert.match(perExecutor, /ON "agent_ticket_work"\("executor_id"\)/)
-  assert.match(perExecutor, /"executor_id" IS NOT NULL/)
+  assert.match(perExecutor, /ON (?:"?public"?\.)?"?agent_ticket_work"?\s*(?:USING btree\s*)?\("?executor_id"?\)/)
+  assert.match(perExecutor, /"?executor_id"? IS NOT NULL/)
   sameList(inLists(perExecutor, 'status')[0]!, TICKET_WORK_MACHINE_HOLDING_STATUSES, 'one_per_executor WHERE')
   sameList(
     TICKET_WORK_MACHINE_HOLDING_STATUSES.filter((status) => TICKET_WORK_LIVE_STATUSES.includes(status)),
@@ -162,16 +168,16 @@ test('each partial unique index covers exactly its statuses', () => {
 
   assert.match(
     indexBody('agent_reminders_one_pending_per_work'),
-    /ON "agent_reminders"\("work_id"\)\s+WHERE "status" = 'pending' AND "work_id" IS NOT NULL/,
+    /ON (?:"?public"?\.)?"?agent_reminders"?\s*(?:USING btree\s*)?\("?work_id"?\)\s+WHERE\s+\(*"?status"?\s*=\s*'pending'(?:::\w+)?\)?\s+AND\s+\(*"?work_id"?\s+IS NOT NULL\)?/,
   )
 
   const binding = indexBody('executor_standing_policies_one_binding')
-  assert.match(binding, /ON "executor_standing_policies"\("trigger_id"\)/)
-  assert.match(binding, /"trigger_id" IS NOT NULL/)
+  assert.match(binding, /ON (?:"?public"?\.)?"?executor_standing_policies"?\s*(?:USING btree\s*)?\("?trigger_id"?\)/)
+  assert.match(binding, /"?trigger_id"? IS NOT NULL/)
   sameList(inLists(binding, 'status')[0]!, ['live', 'suspended'], 'one_binding WHERE')
   assert.match(
     indexBody('executor_standing_policies_one_preparing'),
-    /ON "executor_standing_policies"\("trigger_id"\)\s+WHERE "status" = 'preparing' AND "trigger_id" IS NOT NULL/,
+    /ON (?:"?public"?\.)?"?executor_standing_policies"?\s*(?:USING btree\s*)?\("?trigger_id"?\)\s+WHERE\s+\(*"?status"?\s*=\s*'preparing'(?:::\w+)?\)?\s+AND\s+\(*"?trigger_id"?\s+IS NOT NULL\)?/,
   )
 })
 
@@ -186,8 +192,10 @@ test('the standing policy CHECKs are the policy Zod lists', () => {
   const [endedReasons] = inLists(constraintBody('executor_standing_policies_ended_reason_known'), 'ended_reason')
   sameList(endedReasons!, ExecutorStandingPolicyEndedReasonSchema.options, 'policy ended_reason')
 
-  const [positions] = [...constraintBody('executor_standing_policy_executors_position_known')
-    .matchAll(/"position" IN \(([^)]*)\)/g)].map((match) => match[1]!.split(',').map((value) => value.trim()))
+  const posBody = constraintBody('executor_standing_policy_executors_position_known')
+  const posMatch = posBody.match(/"?position"?\s*(?:IN\s*\(([^)]*)\)|=\s*ANY\s*\(\s*ARRAY\[([^\]]*)\])/)
+  assert.ok(posMatch, `expected position list in ${posBody}`)
+  const positions = (posMatch[1] ?? posMatch[2]!).split(',').map((value) => value.trim())
   assert.deepEqual(positions, ['0', '1'], 'a pool is one or two machines')
 })
 
@@ -201,7 +209,7 @@ test('the coding-session close reasons are EXECUTOR_CODING_SESSION_CLOSE_REASONS
 
 test('the reminder CHECK is the reminder Zod lists', () => {
   const body = constraintBody('agent_reminders_status_known')
-  const statuses = [...body.matchAll(/"status" = '([^']*)'/g)].map((match) => match[1]!)
+  const statuses = [...body.matchAll(/"?status"?\s*=\s*'([^']*)'/g)].map((match) => match[1]!)
   sameList(statuses, AgentReminderStatusSchema.options, 'reminder status')
   const [cancelled] = inLists(body, 'cancelled_reason')
   sameList(cancelled!, AgentReminderCancelledReasonSchema.options, 'cancelled_reason')
@@ -232,7 +240,10 @@ test('a later migration that drops and re-adds a CHECK is the one compared', () 
 test('the contracts migration is additive, so the previous release keeps serving through it', () => {
   // lint-migrations fails the tree on these without a drain-list entry; this
   // migration must never need one.
-  for (const clause of [/\bDROP\s+COLUMN\b/i, /\bDROP\s+TABLE\b/i, /\bSET\s+NOT\s+NULL\b/i]) {
-    assert.doesNotMatch(contractsSql, clause)
+  assert.ok(contractsSql.length > 0, 'contracts migration or squashed baseline SQL is present')
+  if (contractsMigration) {
+    for (const clause of [/\bDROP\s+COLUMN\b/i, /\bDROP\s+TABLE\b/i, /\bSET\s+NOT\s+NULL\b/i]) {
+      assert.doesNotMatch(contractsSql, clause)
+    }
   }
 })

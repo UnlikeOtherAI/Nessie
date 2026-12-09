@@ -142,6 +142,19 @@
     "who": "Tik jūs matote savo T3 Code projektus ir galite keisti, kur ji veikia. Kiti komandos nariai mato, ar ji prijungta ir kurie agentai gali ją naudoti.",
     "agentPicks": "Daugiau agentui nieko nereikia. Jis mato, kuriuose kompiuteriuose veikia jūsų T3 Code ir kokie joje projektai, ir pats parenka projektą kiekvienai užduočiai; nei projekto, nei adreso jam įvesti nereikia."
   },
+  "apps": {
+    "title": "Dev iPhone ir iPad programėlėse",
+    "intro": "iPhone ir iPad programėlėse atidarykite skirtuką <strong>Daugiau</strong> ir pasirinkite <strong>Dev</strong>. Jis atsidaro savo meniu (<strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau užduotys, kurioms reikia jūsų, ir vykdomos užduotys), o bet kuriame ekrane galite patraukti žemyn, kad jį perskaitytumėte iš naujo.",
+    "items": [
+      "<strong>Darbas</strong>: perjunkite <strong>Vykdoma</strong> ir <strong>Baigta</strong> ir atidarykite užduotį.",
+      "Užduotis: perskaitykite jos etapą, jos kodavimo seansus ir <strong>Kas įvyko</strong>, o skiltyje <strong>Kur ji vykdoma</strong> pasirinkite platformą arba mašiną. Kai seansas jūsų laukia, spauskite <strong>Atsakyti T3 Code</strong>.",
+      "Seanso žurnalas: perskaitykite, ką padarė T3 Code seansas. Norėdami atsakyti, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "<strong>Mašinos</strong>: perskaitykite komandos mašinų, savo kompiuterių ir su jumis bendrinamų kompiuterių <strong>Pajėgumą</strong> ir pažiūrėkite T3 Code ryšius.",
+      "Mašina: skiltyje <strong>Prieinamumas</strong> nustatykite, kas yra mašina, kodavimo seansų ir komponavimų valandas, <strong>Seansų vienu metu</strong> ir <strong>Paskolinti komandai</strong> arba spauskite <strong>Pristabdyti visą darbą</strong> ar <strong>Tęsti darbą</strong>. Kiekvienas pasirinkimas išsaugomas iškart. Valandos naudoja laiko juostą, rodomą po dienomis."
+    ],
+    "pages": "Mašinos skirtukai <strong>Stebėjimas</strong> ir <strong>Seansai</strong>, <strong>Tiesioginė apkrova</strong> puslapyje <strong>Mašinos</strong>, <strong>Nesėkmingas CI</strong> ir seansas, kurį Nessie Computer vykdo pats, programėlėje atsidaro kaip tie patys puslapiai, kuriuos rodo naršyklė. Atgal grąžina jus ten, kur buvote. Šonu laikomas telefonas visą Dev rodo kaip puslapius. Užduotys, mašinos ir tai, kas gali jas keisti, tokie patys kaip naršyklėje.",
+    "android": "Android programėlė rodo Dev kaip tuos pačius puslapius, kaip ir naršyklė."
+  },
   "words": {
     "title": "Ką reiškia žodžiai",
     "headers": {

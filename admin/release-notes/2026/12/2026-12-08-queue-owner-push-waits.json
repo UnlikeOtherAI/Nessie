@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "The merge queue waits for the run when main is pushed to the commit it is checking",
+  "changes": ["When an owner pushes main to the commit build-1 is still checking, the queue keeps that run as main's own, starts nothing over it and records main as passed or failed only when it ends."],
+  "pullRequest": 44
+}

@@ -829,8 +829,7 @@
       "placeholder": "Demandez un changement : « raccourcis le titre », « ajoute un bouton vers la boutique »…",
       "ask": "Demander",
       "open": "Ouvrir le concepteur de newsletter",
-      "failed": "Le concepteur de newsletters n’a pas répondu. Réessayez.",
-      "budgetExceeded": "Le concepteur de newsletters ne peut pas répondre, car le budget disponible est atteint. Vous pouvez continuer à modifier l’e-mail vous-même."
+      "failed": "Le concepteur de newsletters n’a pas répondu. Réessayez."
     },
     "emptyCanvasNarrow": "Rien ici pour l’instant. Appuyez sur Ajouter un bloc ci-dessous.",
     "undo": "Annuler",

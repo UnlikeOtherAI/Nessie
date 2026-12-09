@@ -35,10 +35,11 @@ test('only a worker-report run gets the tool_call id; every run keeps its retain
     output: 'Observed value.', success: true, toolCallRecordId: randomUUID(), evidenceRef: randomUUID() }
   const ordinary: ProviderMessage[] = []
   appendClosedToolExchange(ordinary, [result], { toolCallReceipts: false })
-  assert.equal(ordinary[0]?.content, `Observed value.\n[Retained evidence: ${result.evidenceRef}]`)
+  // The handle leads, so a condensation's bounded preview of the result still shows it.
+  assert.equal(ordinary[0]?.content, `[Retained evidence: ${result.evidenceRef}]\nObserved value.`)
   const worker: ProviderMessage[] = []
   appendClosedToolExchange(worker, [result], { toolCallReceipts: true })
-  assert.equal(worker[0]?.content, `Observed value.\n[Retained evidence: ${result.evidenceRef}]`
+  assert.equal(worker[0]?.content, `[Retained evidence: ${result.evidenceRef}]\nObserved value.`
     + `\n[Persisted successful tool_call id: ${result.toolCallRecordId}]`)
 })
 

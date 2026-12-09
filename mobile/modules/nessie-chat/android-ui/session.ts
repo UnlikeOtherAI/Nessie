@@ -1,3 +1,4 @@
+import { DEV_SECTIONS } from './dev/devRoutes'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { nativeChatApiOrigin } from '../../../src/lib/native-chat-origin'
 
@@ -227,6 +228,8 @@ function retire(owner: string) {
   changed()
 }
 export const androidChatModule = transport && {
+  /** The Dev screens this build draws natively (android-ui/dev), advertised to the page. */
+  devSections: [...DEV_SECTIONS],
   admit(grant: Grant, origin: string) {
     if (!nativeChatApiOrigin(origin, origin)) return
     const scope = JSON.stringify([origin, grant.generation, grant.userId, grant.organizationId, grant.teamId])

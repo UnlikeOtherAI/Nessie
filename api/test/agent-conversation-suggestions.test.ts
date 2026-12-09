@@ -9,7 +9,7 @@ import {
 import {
   generateAgentConversationSuggestions,
   loadAgentConversationSuggestions,
-  SUGGESTION_COOLDOWN_MS,
+  SUGGESTION_UNSETTLED_HOLD_MS,
 } from '@nessie/team-admin'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -80,7 +80,7 @@ async function suggestionHome(t: TestContext) {
     await drain()
     return result
   }
-  const advance = () => { clock.now = new Date(clock.now.getTime() + SUGGESTION_COOLDOWN_MS) }
+  const advance = () => { clock.now = new Date(clock.now.getTime() + SUGGESTION_UNSETTLED_HOLD_MS) }
   const addMessage = () => prisma.message.create({ data: {
     threadId: home.thread.id, userId, role: 'user', content: 'pls pomoz mi s přípravou další verze, nwm co dál',
   } })
@@ -154,7 +154,7 @@ databaseTest('an idle suggestion window waits for new activity and a terminal ru
   assert.equal(model.calls, 2, 'new conversation refreshes; an older run waiting for input does not block it')
 })
 
-databaseTest('completed history refreshes exactly one hour after the previous suggestion attempt', async t => {
+databaseTest('completed history refreshes as soon as the previous attempt saved its questions', async t => {
   const { prisma, agent, home, clock, model, refresh, addMessage } = await suggestionHome(t)
   await addMessage()
   await refresh()
@@ -165,14 +165,11 @@ databaseTest('completed history refreshes exactly one hour after the previous su
   await prisma.message.create({ data: {
     threadId: home.thread.id, agentId: agent.id, role: 'assistant', content: 'Here is the completed next-step plan.',
   } })
-  await refresh()
-  assert.equal(model.calls, 1, 'completion during cooldown keeps cached questions')
-  clock.now = new Date(clock.now.getTime() + 59 * 60 * 1000 + 59_999)
+  clock.now = new Date(clock.now.getTime() + 60_000)
   assert.deepEqual((await refresh())?.questions, questions)
-  assert.equal(model.calls, 1, 'changed history stays cached until one full hour has passed')
-  clock.now = new Date(clock.now.getTime() + 1)
-  await refresh()
-  assert.equal(model.calls, 2, 'changed history regenerates exactly one hour after the previous attempt')
+  assert.equal(model.calls, 2, 'changed history is asked about at once: no time holds a settled attempt')
+  assert.deepEqual((await refresh())?.questions, questions)
+  assert.equal(model.calls, 2, 'unchanged history is never asked about again')
 })
 
 databaseTest('a racing run releases the claimed suggestion window until the run ends', async t => {
@@ -197,7 +194,7 @@ databaseTest('edited history, disclosure and membership changes invalidate cache
   const message = await addMessage()
   await refresh()
   await prisma.message.update({ where: { id: message.id }, data: { content: 'Edited request' } })
-  assert.deepEqual((await load())?.questions, [], 'edited source invalidates derived text during cooldown')
+  assert.deepEqual((await load())?.questions, [], 'edited source invalidates derived text at once')
   assert.equal(model.calls, 1)
   advance()
   await refresh()

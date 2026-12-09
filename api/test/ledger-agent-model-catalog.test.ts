@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   assertLedgerAgentModelSelection,
+  findLedgerModelInputTokenLimit,
   findLedgerModelOutputTokenCap,
   ledgerAgentModelCatalogRequestHeaders,
   LedgerAgentModelCatalogError,
@@ -267,6 +268,20 @@ test('returns an advertised output ceiling only for the selected direct model', 
       config: catalogConfig, ledgerPublicUrl, model, provider: 'gemini',
       fetchImpl: async () => response({ data: [{ id: model, kind: 'service', service: { id: 'gemini', name: 'Gemini' }, max_output_tokens: model === 'malformed' ? '8192' : 2_147_483_648 }] }),
     }), undefined)
+  }
+})
+
+test('returns an advertised input limit only when it is a usable number', async () => {
+  const limitFor = (value: unknown, provider = 'gemini') => findLedgerModelInputTokenLimit({
+    config: catalogConfig, ledgerPublicUrl, model: 'gemini-3.5-flash', provider,
+    fetchImpl: async () => response({ data: [
+      { id: 'gemini-3.5-flash', kind: 'service', service: { id: 'gemini', name: 'Gemini' }, max_input_tokens: value },
+    ] }),
+  })
+  assert.equal(await limitFor(1_048_576), 1_048_576)
+  assert.equal(await limitFor(1_048_576, 'other'), undefined)
+  for (const value of [undefined, null, '1048576', 0, -1, 2.5, 2_147_483_648]) {
+    assert.equal(await limitFor(value), undefined, String(value))
   }
 })
 

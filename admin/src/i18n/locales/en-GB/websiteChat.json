@@ -170,9 +170,9 @@
     "domainDuplicate": "That website is already on the list.",
     "refused": "A page on {{origin}} tried to load the chat {{when}} and was refused. Add it here if it's yours.",
     "addRefused": "Add {{domain}}",
-    "autoRepliesPerDay": "Automatic replies per day",
-    "autoRepliesUsed": "{{used}} of {{limit}} used today",
-    "autoRepliesHelp": "When the day's replies are used up the agent stops and your team keeps answering. Managers are told once.",
+    "autoRepliesPerDay": "Tell managers at this many replies a day",
+    "autoRepliesUsed": "{{used}} sent today",
+    "autoRepliesHelp": "On a day the agent sends this many automatic replies, the channel's managers are told once. The agent keeps answering.",
     "pause": "Pause automatic replies",
     "pauseHelp": "People keep answering.",
     "fixed": "Built-in limits",
@@ -262,7 +262,7 @@
       },
       "autoReplies": {
         "term": "Automatic replies",
-        "meaning": "answers an agent sends on its own, counted against the day's limit."
+        "meaning": "answers an agent sends on its own."
       }
     }
   },

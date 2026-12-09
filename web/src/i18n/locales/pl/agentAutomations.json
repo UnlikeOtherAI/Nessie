@@ -73,7 +73,7 @@
   "chat": {
     "title": "Planowanie z poziomu rozmowy",
     "items": [
-      "Poproś dowolnego agenta, by coś zrobił później lub cyklicznie. Jeśli nie zna twojej strefy czasowej, zapyta o nią.",
+      "Poproś dowolnego agenta, by coś zrobił później lub cyklicznie. Odczytuje godziny w Twojej strefie czasowej ustawionej w sekcji <strong>Twoje ustawienia</strong> → <strong>Profil</strong>.",
       "W przypadku przypomnienia lub notatki dla zespołu podaj dokładny tekst, miejsce docelowe, godzinę i strefę czasową. Na przykład poproś o opublikowanie tutaj co piątek o 15:00 czasu Europe/London wiadomości „Prześlijcie swoje aktualizacje”. Wszyscy w udostępnionym kanale zobaczą ten sam wpis o tej samej porze.",
       "Zapytaj „co masz zaplanowane?”, aby sprawdzić zapisany tekst i następne dostarczenie. Harmonogramy są też widoczne w sekcji wyzwalaczy agenta. Aby zmienić treść dokładnej wiadomości, poproś agenta o jej anulowanie i zapisanie zastępczej wersji."
     ]

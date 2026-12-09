@@ -37,13 +37,16 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
 import { createStreamRedactor } from './stream-redaction.js'
+import { NOTIFICATION_SUMMARY_INSTRUCTION, readNotificationSummary } from './notification-summary.js'
 import { dispatchLocalInference } from './local-inference-dispatch.js'
 import { estimatePromptTokensByAdapter } from './run-timing-stages.js'
 import { memorySectionBudgetTokens } from './memory-budget.js'
+import { contextWindowForModel } from '../context-window.js'
 import { redactInferenceFailure } from './inference-failure-redaction.js'
 import type { RunLocalInferenceBinding } from './local-inference-binding.js'
 import {
   coverGeneratedUtilityInput,
+  coverProviderInputComponent,
   finalizeProvenancedProviderInput,
 } from './provenanced-provider-input.js'
 
@@ -130,16 +133,17 @@ export const createRunInference = (
     admittedOutputCapacity?: InferenceOutputCapacity,
     /** A utility call: no thought log shows it, so a local host is not asked to think. */
     silent?: true,
+    notificationSummary?: boolean,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     await context.assertHumanAuthority?.()
     // Keep the provider's streaming transport and idle clock. Only the final, rechecked
     // reply may expose selected evidence; intermediate text and tool bytes stay private.
-    const publishFrames = streaming && !hasInvestigation(context)
+    const publishFrames = streaming && !hasInvestigation(context) && !context.liveFramesWithheld
+    const streamRedactor = createStreamRedactor(notificationSummary)
     if (hasInvestigation(context)) await revalidateInvestigation(deps, payload, context)
     if (options.local) {
       let localTextReceived = false
-      const streamRedactor = createStreamRedactor()
       const publishSafeLocalText = async (content: string): Promise<void> => {
         await context.assertHumanAuthority?.()
         if (!publishFrames || runReplyIsRestricted(context)) return
@@ -209,8 +213,6 @@ export const createRunInference = (
       ? startIdleWatchdog(idleLimitMs, () => idle.abort(new WorkIdleError(subject, idleLimitMs)))
       : null
     const alive = (): void => watchdog?.touch()
-
-    const streamRedactor = createStreamRedactor()
     try {
       const mpr = await runInferenceGraph(deps.prisma, {
         actorContext: payload.actorContext,
@@ -425,6 +427,8 @@ export const createRunInference = (
     }
   }
   return {
+    utilityContextWindowTokens: options.utilityModel ? contextWindowForModel(options.utilityModel.model)
+      : options.local?.binding.numCtx ?? context.run.modelContextWindowTokens ?? contextWindowForModel(runModel.model),
     lowCostHelper: {
       // A builtin tool's helper call: the organisation's Low tier, or the
       // run's own model on a person's own lane.
@@ -454,10 +458,13 @@ export const createRunInference = (
       currentTurnStreamed = false
       return streamed
     },
-    runMain: (messages, tools, callOptions) => {
+    runMain: async (messages, tools, callOptions) => {
       currentTurnStreamed = false
       if (callOptions?.prepareMessages) mainPrepareMessages = callOptions.prepareMessages
-      return call(
+      const summarize = callOptions?.notificationSummary
+      if (summarize) messages = [...messages, coverProviderInputComponent({ role: 'system',
+        content: NOTIFICATION_SUMMARY_INSTRUCTION }, 'prompt_system')]
+      const result = await call(
         // Timing only: the prompt's size per source adapter, for run.stages.
         { invocationMetadata: () => ({
           memoryBudgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
@@ -465,7 +472,9 @@ export const createRunInference = (
         }) },
         messages, tools, runModel, true, callOptions?.stream !== false && !context.mailAutomation,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
+        undefined, undefined, undefined, summarize,
       )
+      return summarize ? { ...result, ...readNotificationSummary(result.outputText) } : result
     },
     runUtility: (messages, tools, utilityOptions) =>
       call(

@@ -1,0 +1,5 @@
+{
+  "baselineMigration": "20261208140000_squashed_baseline",
+  "squashedThrough": "20261208010000_dev_thread_pause_delivery",
+  "squashedCount": 999
+}

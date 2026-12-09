@@ -31,6 +31,13 @@
       "Wanneer de credits op zijn, wordt werk waarvoor credits nodig zijn gepauzeerd. Gebruik waar dat wordt aangeboden <strong>Credits aanvragen</strong> om een factureringsbeheerder te waarschuwen, of neem contact op met je teambeheerder. Probeer de actie zelf opnieuw zodra er credits beschikbaar zijn."
     ]
   },
+  "creditBudgets": {
+    "title": "Kredietbudgetten",
+    "text": [
+      "Kredietbudgetten stoppen betaald werk nooit; alleen een tegoed dat op is, doet dat. Een kredietdoel voor één run, of als standaard van een agent, is een advies: de agent probeert erbinnen te blijven en maakt het werk toch af.",
+      "Eigenaren, beheerders en factuurbeheerders zien elk budget en wat het heeft verbruikt onder <strong>Admin</strong> → <strong>Operationeel gebruik</strong>. Zegt een ouder budget dat het betaald werk stopt bij zijn limiet, kies dan een andere regel in de rij of druk op <strong>Verwijderen</strong>."
+    ]
+  },
   "topUp": {
     "title": "Credits kopen of automatisch opwaarderen instellen",
     "steps": [

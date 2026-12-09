@@ -117,7 +117,11 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
   await authorizeContextSources(deps, payload, context, sourceReceipts)
   await admitContextInvestigations(deps, payload, context, inherited, blocks)
-  return { blocks, sourceReceipts, investigations: blockInvestigationMap(inherited, blocks) }
+  // Blocks lose their evidenceRef above; the work log keeps each receipt's own
+  // run and evidence id, which the predecessor-chain reader resolves. A
+  // delegated child starts its own log.
+  return { blocks, sourceReceipts, investigations: blockInvestigationMap(inherited, blocks),
+    ...(keepWorking && inherited.work ? { work: inherited.work } : {}) }
 }
 
 /** Frozen admitted source instructions, not a reload of mutable agent/document settings. */

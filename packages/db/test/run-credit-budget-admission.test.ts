@@ -10,7 +10,7 @@ import { enqueueRunExecution } from '../src/queue.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('a capped run and its admission are one durable queue unit', async () => {
+runDatabaseTest('a capped run is admitted claimable, with its cap frozen as advice', async () => {
   const prisma = new PrismaClient()
   try {
     await assert.rejects(prisma.$transaction(async (tx) => {
@@ -52,41 +52,28 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
       const key = `test-run-cap:${run.id}`
 
       await recordRunAdmission(tx, run.id, true)
-      await tx.$executeRawUnsafe('SAVEPOINT admission_rollback')
-      await enqueueRunExecution(tx, payload, key)
-      await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT admission_rollback')
-      assert.equal(await tx.queueJob.count({ where: { idempotencyKey: key } }), 0)
+      assert.equal(await enqueueRunExecution(tx, payload, key), true)
+      assert.equal(await enqueueRunExecution(tx, payload, key), false)
+      const job = await tx.queueJob.findUniqueOrThrow({ where: { idempotencyKey: key } })
+      // A cap never holds a run: no preparation job, and the run job is pending.
+      assert.equal(job.status, 'pending')
+      assert.deepEqual((job.payload as { creditBudgetIntent: unknown }).creditBudgetIntent,
+        { limitCredits: '12.125' })
       assert.equal(await tx.queueJob.count({ where: {
         idempotencyKey: `run-credit-budget:${run.id}`,
       } }), 0)
-
-      assert.equal(await enqueueRunExecution(tx, payload, key), true)
-      assert.equal(await enqueueRunExecution(tx, payload, key), false)
-      const held = await tx.queueJob.findUniqueOrThrow({ where: { idempotencyKey: key } })
-      const prepare = await tx.queueJob.findUniqueOrThrow({ where: {
-        idempotencyKey: `run-credit-budget:${run.id}`,
-      } })
-      assert.equal(held.status, 'budget_held')
-      assert.equal(prepare.status, 'pending')
-      assert.equal((prepare.payload as { runId: string }).runId, run.id)
       const origin = await tx.runBillingOrigin.findUniqueOrThrow({ where: { runId: run.id } })
       assert.equal(origin.ownerSubject, 'uoa-owner')
       assert.equal(origin.budgetRunId, run.id)
 
-      // The production queue claim predicate admits pending, never budget_held.
+      // The production queue claim predicate admits it at once.
       const claimable = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-        SELECT id FROM queue_jobs WHERE id = ${held.id}::uuid
+        SELECT id FROM queue_jobs WHERE id = ${job.id}::uuid
           AND status = 'pending' AND enqueued_at <= now() FOR UPDATE SKIP LOCKED`)
-      assert.equal(claimable.length, 0)
-      await tx.queueJob.updateMany({ where: { id: held.id, status: 'budget_held' },
-        data: { status: 'pending' } })
-      const released = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-        SELECT id FROM queue_jobs WHERE id = ${held.id}::uuid
-          AND status = 'pending' AND enqueued_at <= now() FOR UPDATE SKIP LOCKED`)
-      assert.deepEqual(released.map((row) => row.id), [held.id])
+      assert.deepEqual(claimable.map((row) => row.id), [job.id])
 
-      // The one queue choke point applies the agent default to every producer.
-      // A scheduled/delegated job does not get a separate uncapped admission path.
+      // The one queue choke point freezes the smaller of the agent default and
+      // an explicit cap for every producer, and none of them is held.
       await tx.agent.update({ where: { id: agent.id },
         data: { defaultRunCreditCap: new Prisma.Decimal('1.5') } })
       for (const [origin, explicit, expected] of [
@@ -104,14 +91,14 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
             : { creditBudgetIntent: { limitCredits: explicit } }) } as RunExecuteJobPayload
         const nextKey = `test-${origin}-cap:${nextRun.id}`
         assert.equal(await enqueueRunExecution(tx, nextPayload, nextKey), true)
-        const nextHeld = await tx.queueJob.findUniqueOrThrow({ where: { idempotencyKey: nextKey } })
-        const nextIntent = (nextHeld.payload as { creditBudgetIntent: { limitCredits: string } })
+        const nextJob = await tx.queueJob.findUniqueOrThrow({ where: { idempotencyKey: nextKey } })
+        const nextIntent = (nextJob.payload as { creditBudgetIntent: { limitCredits: string } })
           .creditBudgetIntent.limitCredits
         assert.equal(Number(nextIntent), Number(expected), origin)
-        assert.equal(nextHeld.status, 'budget_held', origin)
+        assert.equal(nextJob.status, 'pending', origin)
         assert.equal(await tx.queueJob.count({ where: {
-          idempotencyKey: `run-credit-budget:${nextRun.id}`, status: 'pending',
-        } }), 1, origin)
+          idempotencyKey: `run-credit-budget:${nextRun.id}`,
+        } }), 0, origin)
       }
       await tx.thread.delete({ where: { id: thread.id } })
       assert.equal(await tx.run.findUnique({ where: { id: run.id } }), null)

@@ -3,6 +3,8 @@ import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePa
 import { MetaGraphError, type MetaGraphClient, type MetaMessageFile } from '@nessie/comms-meta'
 import { AT_REST_SECRET_PURPOSE, openSecret, safeFetch, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
+  isPrivateOutboxBinding,
+  privateOutboxSource,
   readConnectedMailAttachment, prepareCommsEndpointMonitor, prepareCommsSourceAuthority, CommsSourceAuthorityError,
   readCommsMediaBody, commsMediaStatusFailure, claimCommsEndpointHealth,
   CommsMediaError,
@@ -48,6 +50,8 @@ export type CommsSourceMessage = {
     externalStreamId: string
     endpoint: {
       id: string; provider: string; organizationId: string; monitorUserId: string | null
+      externalAccountId?: string; personalOwnerUserId?: string | null; audience?: string | null
+      address?: string; status?: string
       metaPageConnectionId: string | null; mailboxConnectionId: string | null; gmailConnectionId?: string | null;
         teamId?: string
     }
@@ -235,6 +239,35 @@ export const commsFileSource = (
   if (provider === 'facebook' || provider === 'instagram') return metaSource(deps, { ...message, stream }, input.sources)
   if (provider === 'whatsapp') return whatsAppSource(deps, stream.endpoint.id, message.whatsAppMediaId ?? null)
   if (provider === 'sms') return smsSource(deps, message)
+  if (provider === 'email' && stream.endpoint.externalAccountId
+    && isPrivateOutboxBinding(stream.endpoint.externalAccountId)) return async index => {
+    const { endpoint } = stream
+    if (!endpoint.personalOwnerUserId || !endpoint.teamId || !message.providerMessageId
+      || !endpoint.externalAccountId) throw gone()
+    const source = await privateOutboxSource(deps.prisma, {
+      id: endpoint.id,
+      organizationId: endpoint.organizationId,
+      teamId: endpoint.teamId,
+      address: endpoint.address ?? '',
+      status: endpoint.status ?? 'active',
+      audience: endpoint.audience ?? null,
+      personalOwnerUserId: endpoint.personalOwnerUserId,
+      externalAccountId: endpoint.externalAccountId,
+    }, endpoint.personalOwnerUserId).catch(() => null)
+    if (!source) throw gone()
+    const file = await readConnectedMailAttachment(deps.prisma,
+      { userId: endpoint.personalOwnerUserId, teamId: endpoint.teamId, organizationId: endpoint.organizationId }, {
+        source: source.source, accountId: source.accountId, threadId: stream.externalStreamId,
+        messageId: message.providerMessageId, attachmentIndex: index,
+        ...(source.source === 'mailbox' ? { folder: 'INBOX' } : {}),
+      }, {
+        encryptionSecret: deps.encryptionKeyRing,
+        threadTokenSecret: deps.threadTokenSecret,
+        fetchImpl: deps.fetchImpl,
+        sharedGmailHistory: true,
+      })
+    return { bytes: file.content, contentType: file.contentType, filename: file.filename }
+  }
   if (provider === 'email' && stream.endpoint.gmailConnectionId) return async index => {
     const { endpoint } = stream
     if (!endpoint.monitorUserId || !endpoint.teamId || !endpoint.gmailConnectionId

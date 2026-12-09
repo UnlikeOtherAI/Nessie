@@ -23,7 +23,6 @@ export const makeFakePrisma = (overrides: {
   binding?: unknown
   findFirstTrigger?: unknown
   findManyTriggers?: unknown[]
-  activeCount?: number
   updateCount?: number
 } = {}): FakePrisma => {
   const calls: Record<string, unknown[]> = {}
@@ -36,7 +35,7 @@ export const makeFakePrisma = (overrides: {
     agentTrigger: {
       count: async (args) => {
         record('agentTrigger.count', args)
-        return overrides.activeCount ?? 0
+        return 0
       },
       create: async (args) => {
         record('agentTrigger.create', args)

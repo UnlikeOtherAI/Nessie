@@ -423,16 +423,16 @@ folded-card requirement:
   card lands at call end and *references* the call window; it does not
   pretend to wrap earlier rows.
 
-## Open decision for Ondrej
+## Decided
 
-1. **Voice call caps.** §2 introduces per-call caps (wall-clock, tool
-   calls, estimated spend) and §1 per-user caps (active installations,
-   session mints per day). The *numbers* are the open decision — e.g. max
-   call length 30/60/120 min, max 2 installations per user, spend ceiling
-   per call. Everything else that was open (the credential shape) is now
-   designed in §3: a revocable server-state-backed voice credential with
-   native-side refresh, not a bare short-lived JWT — review showed the
-   stateless-JWT-with-foreground-refresh idea dies on a locked-phone call.
+1. **Voice call caps.** Call length, tool calls and spend are advice, and
+   Nessie counts no session mints per day. The caps on installations and
+   simultaneous calls guard shared resources
+   ([voice calling](../../standards/voice-calling.md#what-ends-a-call)).
+   The credential shape is designed in §3: a revocable server-state-backed
+   voice credential with native-side refresh, not a bare short-lived JWT —
+   review showed the stateless-JWT-with-foreground-refresh idea dies on a
+   locked-phone call.
 
 ## What only the live service could tell us
 

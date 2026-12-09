@@ -9,7 +9,7 @@ import { readPolicyRunEvidence } from './context-policy-evidence.js'
 export const StoredTraining = z.object({ baselineRevision: z.string().min(1),
   receipts: z.array(TrainingReceipt.extend({ ledgerHash: z.string().min(1) })).min(1).max(32) }).strict()
 
-/** Only exact server-reset training fixtures from this same finite spending root are admissible. */
+/** Only exact server-reset training fixtures from this same spending root are admissible. */
 export const admitPolicyTraining = async (prisma: PrismaClient, actor: AgentEditActor,
   input: { rootRunId: string; fixtures: PolicyFixture[]; config: PolicyExperimentConfiguration;
     baselineRevision: string; receipts: ContextPolicyTrainingReceipt[] }) => {

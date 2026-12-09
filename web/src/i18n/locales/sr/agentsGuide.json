@@ -165,6 +165,7 @@
     "title": "Recite mu šta da radi",
     "items": [
       "<strong>Uputstva</strong>, na kartici <strong>O agentu</strong>, su mesto na kome počinje svako izvršavanje. Recite čemu agent služi, kako treba da radi i kada treba da pita. Čuvaju se kao dokument agenta <code>AGENTS.md</code>. Postavke koje agent nauči iz razgovora ostaju u njegovoj memoriji. Ovde možete da promenite njegova stalna uputstva.",
+      "Uputstva mogu da budu duga koliko posao zahteva: agent ih uvek čita u celosti. Kada su duga, <strong>O agentu</strong> to navodi, jer kraća uputstva ostavljaju više prostora za sam posao.",
       "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i ton</strong>: kako agent razgovara s ljudima (izaberite stil, na primer <strong>Kratko i direktno</strong>, pa izmenite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> su prostor agentovih sopstvenih dokumenata. Stavite tu referentni materijal, i on ga čita dok radi. Dokument se može deliti uže nego sam agent.",
       "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti uputstva</strong>, neko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može odabrati <strong>Vrati potrebnu datoteku</strong> da bi je vratila sa spremljenom poviješću.",
@@ -178,7 +179,7 @@
       "<strong>… može ovo da koristi</strong>, sa imenom agenta — agent zna da veština postoji i otvara je kada je zadatak treba.",
       "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu veštine. Veština može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kada je zadatak treba."
     ],
-    "note": "Veština koja se čita na početku svakog zadatka zato treba da ima na glavnoj stranici ono što treba svaki zadatak. Ako je veština podešena za čitanje na početku svakog zadatka povučena, agent ne može da započne nijedan zadatak dok se ponovo ne objavi."
+    "note": "Veština koja se čita na početku svakog zadatka zato treba da ima na glavnoj stranici ono što treba svaki zadatak. Ako je veština podešena za čitanje na početku svakog zadatka povučena, agent ne može da započne nijedan zadatak dok se ponovo ne objavi. Ako su glavne stranice tih veština zajedno predugačke da stanu uz zadatak, agent pročita one koje nisu stale pre nego što počne da radi."
   },
   "access": {
     "title": "Izaberite šta sme da koristi",

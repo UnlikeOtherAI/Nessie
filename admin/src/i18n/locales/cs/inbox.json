@@ -65,6 +65,7 @@
     "clientsRepliesPaused": "Automatické odpovědi zákazníkovi jsou pozastavené: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatické odpovědi zákazníkovi jsou pozastavené",
     "clientsServicePaused": "Služba na kanálu {{channel}} se zastavila: kdo ji uložil, už kanál nespravuje. Správce ji obnoví tím, že ji znovu uloží",
+    "clientsWebsiteChatBusy": "{{channel}}: dnešní automatické odpovědi dosáhly počtu nastaveného pro upozornění. Agent odpovídá dál",
     "clientsHotLead": "{{agent}}: Zákazník s vážným zájmem – {{customer}}",
     "clientsComplaint": "{{agent}}: stížnost – {{customer}}",
     "clientsNeedsReview": "{{agent}} žádá o kontrolu konverzace – {{customer}}",

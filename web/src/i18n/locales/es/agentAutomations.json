@@ -73,7 +73,7 @@
   "chat": {
     "title": "Programar desde una conversación",
     "items": [
-      "Pide a cualquier agente que haga algo más tarde o de forma repetida. Te pedirá tu zona horaria si no la conoce.",
+      "Pide a cualquier agente que haga algo más tarde o de forma repetida. Lee las horas en tu zona horaria, que se fija en <strong>Tus ajustes</strong> → <strong>Perfil</strong>.",
       "Para un recordatorio o una nota del equipo, indica el texto exacto, el destino, la hora y la zona horaria. Por ejemplo, pídele que publique «Enviad vuestras actualizaciones» aquí todos los viernes a las 15:00, hora de Europa/Londres. Todas las personas de un canal compartido reciben la misma publicación a la misma hora.",
       "Pregunta «¿qué tienes programado?» para comprobar el texto guardado y la próxima entrega. Las programaciones también aparecen en los activadores del agente. Para cambiar el texto de un mensaje exacto, pídele al agente que lo cancele y guarde el reemplazo."
     ]

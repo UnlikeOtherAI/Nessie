@@ -408,11 +408,22 @@ Facts not restated there:
   one by one — and Lock: "Lock for your organisation", and for the instance
   administrator "Lock for every organisation"). Every locked app is listed
   on Company connections › Locked apps, each row linking back to its page.
-  A catalogue app has one connection row per selected scope. Connect on an
-  already-connected OAuth scope starts a fresh authorization for that same row;
-  it does not create a second account or probe the old token first. A typed
-  provider 401 during an ordinary probe likewise offers OAuth reauthorization
-  (or a replacement key for key-based auth). HTTP 403 remains an access denial,
+  A catalogue app can hold unlimited connection rows across any scope (including
+  the same scope), with an optional `accountLabel` for any app; identical
+  display names in one app receive stable creation-ordered ordinals without
+  leaking endpoint URLs. `POST /api/apps/:slug/connect` creates a new connection
+  row (and rolls back that new row if the initial handshake fails) unless
+  `connectionId` is provided to continue an existing connection; when
+  `connectionId` is provided, body `scopeType`, `customAudience`, and
+  `accountLabel` are ignored and the persisted instance scope is audited.
+  `PUT /api/app-connections/:id/audience` accepts an optional `accountLabel`
+  (`""` clears it) and preserves `requiresExplicitToolGrant` on a label-only
+  rename. Host-derived custom apps auto-suffix (`(2)`, etc., within the 64-char
+  machine-name limit) if a different endpoint already uses that host name.
+  `POST /api/app-connections/:id/reconnect` reauthorizes an existing row without
+  creating another, or probes a newly saved secret when called with
+  `{ verify: true }`. A typed provider 401 during an ordinary probe likewise
+  offers OAuth reauthorization (or a replacement key for key-based auth). HTTP 403 remains an access denial,
   and a transport failure remains unreachable. Apps lists and detail status are
   invalidated after a Connect attempt even when its probe failed, because the
   probe may already have persisted the connection's error state.

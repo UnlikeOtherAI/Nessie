@@ -44,6 +44,7 @@
       ],
       "items": [
         "Sous <strong>Push</strong>, utilisez <strong>Push activé</strong> pour contrôler la délivrance. Sous <strong>Me notifier concernant</strong>, choisissez les types que vous voulez, comme <strong>Messages de canaux</strong> ou <strong>Mentions</strong>. Désactivez <strong>Afficher le texte des messages</strong> pour garder le texte des messages hors des notifications push. Dans les notifications de messages directs, le nom de la conversation s’affiche uniquement s’il diffère du nom de l’expéditeur.",
+        "Lorsque le texte des messages est affiché, les notifications de réponses de plus de 20 mots peuvent afficher un résumé d’une ligne rédigé par l’agent. Pour les réponses plus courtes, le texte du message s’affiche.",
         "Activez <strong>Heures calmes</strong> et choisissez <strong>Début</strong>, <strong>Fin</strong> et <strong>Fuseau horaire</strong> pour calmer la délivrance selon un calendrier.",
         "Pour une pause sur vos appareils Nessie, utilisez <strong>Mode Focus</strong> → <strong>Pause des distractions</strong>. Il met en pause les notifications push, les badges de l’application et l’accent des non lus jusqu’à ce que vous le désactivez.",
         "Sur un navigateur pris en charge, activez les <strong>notifications du navigateur</strong> et autorisez les notifications lorsque le navigateur le demande. Si vous les avez bloqué auparavant, changez la permission dans les paramètres de votre navigateur."
@@ -68,6 +69,20 @@
       ],
       "after": [
         "Nessie affiche vos initiales si votre photo de profil ne peut pas être chargée."
+      ]
+    },
+    "timeZone": {
+      "title": "Votre fuseau horaire",
+      "text": [
+        "Dans <strong>Profil</strong> → <strong>Votre apparence</strong>, <strong>Votre fuseau horaire</strong> est le fuseau dans lequel vos agents lisent les heures. Vos heures de travail dans le <strong>Calendrier</strong> y sont aussi exprimées. Il est enregistré dès que vous le choisissez."
+      ],
+      "items": [
+        "<strong>Automatique</strong> — le fuseau de l’appareil que vous utilisez. Nessie le règle pour vous et le change quand votre appareil change de fuseau, par exemple en voyage.",
+        "Tout autre fuseau que vous choisissez reste jusqu’à ce que vous le changiez, où que soit votre appareil.",
+        "Les agents voient la date et l’heure actuelles dans votre fuseau horaire et l’heure d’envoi de chaque message : « à 15 h » et « demain » veulent donc dire votre 15 h et votre lendemain."
+      ],
+      "after": [
+        "Les propriétaires et administrateurs peuvent définir un fuseau par défaut pour l’organisation et pour chaque équipe dans <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Fuseau horaire</strong>. Il s’applique aux personnes qui n’ont pas choisi le leur et au travail planifié des agents."
       ]
     },
     "calendar": {

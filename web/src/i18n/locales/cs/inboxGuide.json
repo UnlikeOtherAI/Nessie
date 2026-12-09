@@ -26,15 +26,15 @@
     "items": [
       "Osobní schránka má zámek a označení <strong>Jen vy</strong>. Kolegové nevidí její poštu, soubory, koncepty, výsledky hledání ani počty nepřečtených.",
       "Týmová schránka je přístupná lidem z vybraného týmu, kteří k ní mají přístup.",
-      "Schránka používaná jako zákaznický kanál se vyřizuje v <clients>Klienti › Doručená pošta</clients>, aby se odpovědi přidělovaly a sledovaly.",
+      "Zákaznické kanály a odpovědi na zprávy z Outboxu odeslané z osobní schránky se vyřizují v <clients>Klienti › Doručená pošta</clients>, aby se odpovědi přidělovaly a sledovaly; nesouvisející osobní pošta zůstává soukromá.",
       "Než se cokoli ze schránky <strong>Jen vy</strong> zkopíruje tam, kde to uvidí tým, Nessie si vyžádá potvrzení."
     ]
   },
   "organise": {
     "title": "Čtení a třídění pošty",
     "items": [
-      "Máte-li dvě a více schránek, <strong>Všechny schránky</strong> zobrazí jejich poštu dohromady od nejnovější.",
-      "Šipka u schránky ukáže složky: <strong>Doručená pošta</strong>, <strong>S příznakem</strong>, <strong>Koncepty</strong>, <strong>Odeslané</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Koš</strong> a vaše vlastní složky nebo štítky.",
+      "Máte-li dvě a více schránek, <strong>Všechny schránky</strong> zobrazí jejich poštu dohromady od nejnovější. Po otevření konverzace se nejnovější zpráva zobrazí nahoře.",
+      "Šipka u schránky ukáže složky: <strong>Doručená pošta</strong>, <strong>S příznakem</strong>, <strong>Koncepty</strong>, <strong>Odeslané</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Koš</strong> a vaše vlastní složky nebo štítky. Vámi odeslané zprávy bez odpovědi zůstávají ve složce Odeslané, dokud někdo neodpoví.",
       "Zobrazte <strong>Vše</strong>, <strong>Nepřečtené</strong>, <strong>S příznakem</strong> nebo <strong>Soubory</strong>. Hledání zúžíte pomocí <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> nebo <code>since:2026-01-31</code>.",
       "Vyberte více konverzací a najednou je označte jako přečtené, dejte jim příznak, archivujte, přesuňte nebo vyhoďte."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Otevřením přílohy zobrazíte náhled. Na iPhonu a iPadu se otevře v Quick Look, na Androidu v systémovém prohlížeči.",
       "Soubor stáhněte, nebo volbou <strong>Uložit do Dokumentů</strong> uložte kopii do složky v <documents>Dokumentech</documents>.",
-      "Obrázky z internetu jsou blokované, aby odesílatel nepoznal, že jste zprávu otevřeli. Pokud mu věříte, zvolte <strong>Načíst obrázky</strong>."
+      "Obrázky z internetu u zpráv od ostatních jsou blokované, aby odesílatel nepoznal, že jste zprávu otevřeli; pokud mu věříte, zvolte <strong>Načíst obrázky</strong>. Vaše vlastní odeslané e-maily obrázky zobrazují vždy."
     ]
   },
   "actions": {

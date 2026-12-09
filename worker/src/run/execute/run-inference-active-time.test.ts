@@ -49,7 +49,6 @@ test('a worker beyond sibling effort targets charges actual provider time', asyn
     },
     $queryRaw: async () => [], run: { findUnique: async () => ({ delegationRootRunId: null }) },
     inferenceProvider: { findFirst: async () => null }, modelPricingProfile: { findMany: async () => [] },
-    budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
   const originalFetch = globalThis.fetch

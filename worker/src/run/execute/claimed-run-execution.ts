@@ -8,8 +8,6 @@ import type { LoopResult } from '../agentic-loop.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { resolveCacheReadWeight, resolveRunJobBudget } from '../run-budget.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
-import { createBudgetBlockedProbe } from './budget-gate.js'
-import { clientsServiceRunDeadline } from './clients-service-setup.js'
 import { isInteractiveRun } from './continuation.js'
 import { createCrashCheckpointWriter, type loadCrashCheckpoint } from './crash-checkpoint.js'
 import { loadGlobalAgentCatalogueBlock } from './global-agent-catalogue.js'
@@ -119,8 +117,6 @@ export const executeClaimedRun = async (
     utilityModel,
   })
 
-  const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, { organizationPays })
-
   onSetupDone()
   let reacted = false
   // Everything that can throw is settled before the watch starts polling.
@@ -143,8 +139,7 @@ export const executeClaimedRun = async (
     organizationId: context.channel.organizationId,
     provider: context.agent.provider,
   })
-  const deadline = await clientsServiceRunDeadline(deps.prisma, context.run.id, payload.actorContext)
-  control = watchRunControl(deps.prisma, context.run.id, deadline)
+  control = watchRunControl(deps.prisma, context.run.id)
   const loopResult = await runExecutionAgentLoop(executionDeps, payload, context, {
     allowedToolIds: setup.allowedToolIds,
     ...(signal ? { drainSignal: signal } : {}),
@@ -162,10 +157,7 @@ export const executeClaimedRun = async (
     // heartbeat has seen the takeover, so the run is abandoned at the next
     // iteration boundary instead of running to the end and only then
     // discovering it cannot write the outcome.
-    checkBudgetBlocked: async () => {
-      assertExecutorHoldsRun(context.run.id)
-      return budgetBlockedProbe()
-    },
+    assertRunHeld: () => assertExecutorHoldsRun(context.run.id),
     ...runArmToolIds(setup),
     explicitGoalIntent: setup.explicitGoalIntent,
     inference,
@@ -186,6 +178,8 @@ export const executeClaimedRun = async (
       reader: setup.conversation.reader,
       watermark: resumeState && 'conversationWatermark' in resumeState
         ? resumeState.conversationWatermark ?? null : setup.conversation.watermark,
+      // A resumed transcript holds the clock it was prepared with: its first round is told the time again.
+      clockShownAt: resumeState || recoverDurableView ? null : setup.conversation.clockShownAt,
     },
     thinkingRecorder,
     toolPolicy: setup.toolPolicy,

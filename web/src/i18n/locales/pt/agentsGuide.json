@@ -165,6 +165,7 @@
     "title": "Diga-lhe o que deve fazer",
     "items": [
       "As <strong>Instruções</strong>, no separador <strong>Sobre</strong>, são onde começa cada execução. Diga para que serve o agente, como deve trabalhar e quando deve perguntar. São guardadas como o documento <code>AGENTS.md</code> do agente. As preferências que o agente aprende numa conversa ficam na memória. Para alterar as instruções permanentes do agente, edite-as aqui.",
+      "As instruções podem ser tão longas quanto o trabalho exigir: o agente lê-as sempre na íntegra. Quando são longas, <strong>Sobre</strong> indica-o, porque instruções mais curtas deixam mais espaço para o próprio trabalho.",
       "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto) e a voz com que fala numa chamada. O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
       "<strong>Avançado</strong> → <strong>Documentos</strong> é o espaço de documentos próprio do agente. Coloque aí material de referência, e ele lê-o quando trabalha. Um documento pode ser partilhado de forma mais restrita do que o agente.",
       "Se <strong>Sobre</strong> mostrar <strong>Restaurar instruções obrigatórias</strong>, alguém arquivou um arquivo de que o agente precisa. A pessoa que gerencia o agente pode escolher <strong>Restaurar arquivo obrigatório</strong> para restaurá-lo com o histórico salvo.",
@@ -178,7 +179,7 @@
       "<strong>… pode usá-la</strong>, com o nome do agente — o agente sabe que a competência existe e abre-a quando uma tarefa precisa dela.",
       "<strong>Lê-la no início de cada tarefa</strong> — o agente recebe a página principal da competência no início de cada tarefa. Uma competência pode ter mais páginas. O agente é informado dos nomes delas e só lê uma página quando a tarefa precisa."
     ],
-    "note": "Por isso, uma competência lida no início de cada tarefa deve ter na página principal o que cada tarefa precisa. Se uma competência definida para ser lida no início de cada tarefa for retirada, o agente não pode iniciar nenhuma tarefa até voltar a ser publicada."
+    "note": "Por isso, uma competência lida no início de cada tarefa deve ter na página principal o que cada tarefa precisa. Se uma competência definida para ser lida no início de cada tarefa for retirada, o agente não pode iniciar nenhuma tarefa até voltar a ser publicada. Se as páginas principais dessas competências forem, em conjunto, longas demais para caber ao lado da tarefa, o agente lê as que não couberam antes de começar a trabalhar."
   },
   "access": {
     "title": "Escolha o que pode usar",

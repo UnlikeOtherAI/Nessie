@@ -11,7 +11,6 @@ import {
   BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
   COMMS_ENDPOINT_SWEEP_TOPIC,
 } from '@nessie/schemas'
-import { sweepSettledBudgetReservations } from './control/budget-reservation-sweep.js'
 import {
   PUSH_SEND_CLAIM_SWEEP_INTERVAL_MS,
   sweepExpiredPushSendClaims,
@@ -252,24 +251,6 @@ const workflowStepReapInterval = setInterval(async () => {
     workflowStepReapInFlight = false
   }
 }, 15_000)
-
-// Budget reservations left by runs that finished without ever recording
-// spend. Hygiene only — the admission aggregate already ignores them.
-let budgetReservationSweepInFlight = false
-const budgetReservationSweepInterval = setInterval(async () => {
-  if (budgetReservationSweepInFlight || abortSignal.aborted) {
-    return
-  }
-
-  budgetReservationSweepInFlight = true
-  try {
-    await sweepSettledBudgetReservations(prisma)
-  } catch (error) {
-    console.error('[worker.budget-reservation-sweep] failed', error)
-  } finally {
-    budgetReservationSweepInFlight = false
-  }
-}, 60_000)
 
 // Push send claims outlive the job that took them by design — a `sent` claim
 // is what stops a redelivery ringing a device twice — so nothing else ever
@@ -581,7 +562,6 @@ const executorLeaseExpiryInterval = setInterval(() => {
       clearInterval(boardSourceSweepInterval)
       clearInterval(domainRevalidationInterval)
       clearInterval(workflowStepReapInterval)
-      clearInterval(budgetReservationSweepInterval)
       clearInterval(pushClaimSweepInterval)
       clearInterval(documentSessionReapInterval)
       clearInterval(cloudBrowserReapInterval)

@@ -4,7 +4,7 @@ import type { McpToolset } from '../mcp-toolset.js'
 import type { LoadedRunCheckpoint } from './checkpoint.js'
 import type { ConversationReader } from './conversation-arrivals.js'
 import type { ConversationWatermark } from './conversation-watermark.js'
-import type { RetrievedMemory } from './types.js'
+import type { RetrievedMemory } from './conversation-types.js'
 
 export type RunExecutionSetup = {
   allowedToolIds: Set<string>
@@ -14,7 +14,8 @@ export type RunExecutionSetup = {
    * How the run reads its conversation while it works, admitted as its window
    * was, and how far the window read (`conversation-arrivals.ts`).
    */
-  conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
+  /** `clockShownAt`: when the prompt told the model the time (`createRoundClock`). */
+  conversation: { reader: ConversationReader; watermark: ConversationWatermark | null; clockShownAt: Date }
   /**
    * `personalAssistantOnly` tool ids this run's global-agent blueprint may
    * exercise (D3). Empty for every ordinary run, including the PA's — it passes

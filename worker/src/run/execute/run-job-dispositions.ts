@@ -26,7 +26,7 @@ import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.
 export type RunJobState = {
   /**
    * The claim→terminal baseline of `run.stages`. Null on every path that
-   * returns before claiming (budget-gate block, lost claim), so those non-runs
+   * returns before claiming (no model to run on, lost claim), so those non-runs
    * emit no timing.
    */
   claimedAt: Date | null

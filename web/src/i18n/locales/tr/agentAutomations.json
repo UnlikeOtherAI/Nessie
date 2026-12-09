@@ -73,7 +73,7 @@
   "chat": {
     "title": "Bir sohbetten zamanlayın",
     "items": [
-      "Herhangi bir ajandan bir şeyi daha sonra ya da tekrarlı olarak yapmasını isteyin. Saat dilimini bilmiyorsa sizden ister.",
+      "Herhangi bir ajandan bir şeyi daha sonra ya da tekrarlı olarak yapmasını isteyin. Saatleri, <strong>Ayarlarınız</strong> → <strong>Profil</strong> bölümünde ayarlanan saat diliminizde okur.",
       "Bir hatırlatıcı veya ekip notu için tam metni, hedefi, saati ve saat dilimini belirtin. Örneğin, her cuma 15:00 Europe/London'da buraya “Güncellemelerinizi gönderin” yazmasını isteyin. Paylaşılan kanaldaki herkes aynı gönderiyi aynı anda alır.",
       "Kaydedilen metni ve bir sonraki teslimatı kontrol etmek için “neyi planladın?” diye sorun. Planlar, ajanın tetikleyicileri altında da görünür. Tam bir mesajın ifadesini değiştirmek için ajandan bunu iptal etmesini ve yenisini kaydetmesini isteyin."
     ]

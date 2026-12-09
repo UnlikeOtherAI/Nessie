@@ -337,8 +337,7 @@
     ],
     "after": [
       "Samodejni odgovor odide samo, če je bilo vsako sporočilo, na katero odgovarja, preverjeno in se je zdelo navadno strankino sporočilo. Kadar preverjanje ne more teči ali traja predolgo, odgovor prav tako čaka kot osnutek.",
-      "Samodejni odgovor s povezavo na kateri koli drug spletni naslov kot preverjene e-poštne domene vaše organizacije in <strong>Dovoljena spletna mesta</strong> vaših klepetov na spletnem mestu prav tako čaka kot osnutek.",
-      "Kanal preveri do 300 sporočil na dan. Potem agentovi odgovori čakajo na osebo do naslednjega dne, opozorilo pa to sporoči."
+      "Samodejni odgovor s povezavo na kateri koli drug spletni naslov kot preverjene e-poštne domene vaše organizacije in <strong>Dovoljena spletna mesta</strong> vaših klepetov na spletnem mestu prav tako čaka kot osnutek."
     ]
   },
   "email": {

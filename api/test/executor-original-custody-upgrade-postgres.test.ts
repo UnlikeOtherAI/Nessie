@@ -61,7 +61,7 @@ test('actual old DELETE trigger defect reproduces; additive custody correction p
         token_version int, family_id uuid, connection_id text, client_domain text, assurance_id text,
         expires_at timestamp, revoked_at timestamp);
     `)
-    const original = await readFile(new URL('../prisma/migrations/20260812110000_executor_persistence/migration.sql',
+    const original = await readFile(new URL('../prisma/historical-test-fixtures/20260812110000_executor_persistence/migration.sql',
       import.meta.url), 'utf8')
     const continuations = original.match(/CREATE TABLE "executor_continuations" \([\s\S]*?\);/)
     assert.ok(continuations, 'the isolated fixture uses the original continuation table definition')
@@ -72,7 +72,7 @@ test('actual old DELETE trigger defect reproduces; additive custody correction p
     assert.ok(start > 0 && end > start)
     await client.query(original.slice(start, end))
     const assignment = await readFile(new URL(
-      '../prisma/migrations/20261108003000_executor_private_assignment_subject_authority/migration.sql', import.meta.url), 'utf8')
+      '../prisma/historical-test-fixtures/20261108003000_executor_private_assignment_subject_authority/migration.sql', import.meta.url), 'utf8')
     await client.query(assignment)
     const org = randomUUID(), project = randomUUID(), firstTeam = randomUUID(), owner = randomUUID()
     const executor = randomUUID(), grant = randomUUID(), session = randomUUID(), recipient = randomUUID()
@@ -98,10 +98,10 @@ test('actual old DELETE trigger defect reproduces; additive custody correction p
     assert.equal((await client.query('SELECT invalidated_at FROM executor_private_assignments WHERE id=$1', [grant]))
       .rows[0].invalidated_at, null, 'same external ID on a new UUID restores the old live grant before correction')
     const correction = await readFile(new URL(
-      '../prisma/migrations/20261108011000_executor_original_session_authority/migration.sql', import.meta.url), 'utf8')
+      '../prisma/historical-test-fixtures/20261108011000_executor_original_session_authority/migration.sql', import.meta.url), 'utf8')
     await client.query(correction)
     const referenceCorrection = await readFile(new URL(
-      '../prisma/migrations/20261108011004_executor_reference_invalidation/migration.sql', import.meta.url), 'utf8')
+      '../prisma/historical-test-fixtures/20261108011004_executor_reference_invalidation/migration.sql', import.meta.url), 'utf8')
     await client.query(referenceCorrection)
     const retained = (await client.query('SELECT * FROM executor_host_sessions WHERE executor_id=$1', [executor])).rows[0]
     assert.equal(retained.session_id, session)

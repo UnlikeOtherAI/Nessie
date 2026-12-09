@@ -92,6 +92,10 @@ export type LoopResumeState = {
   conversationWatermark?: ConversationWatermark | null
   /** The run-budget zero-output compaction recovery has already been spent. */
   budgetRecoveryAttempted: boolean
+  /** Where the run is in its save-then-condense turn (`save-turn.ts`). */
+  saveTurn?: import('./save-turn.js').SaveTurnState
+  /** The provider's count of the last main call's input; absent after a condensation. */
+  requestMeasurement?: import('./context-pressure.js').RequestMeasurement | null
   compactionAttempts: number
   compactionLastIteration: number | null
   /** A response that could not yield a final answer gets one mode-preserving recovery turn per run. */

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -13,11 +13,11 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { hostname } from 'node:os'
-import { isAbsolute, resolve } from 'node:path'
+import { isAbsolute, relative, resolve } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
-import { writeApiCompilePlan } from '../scripts/compile-api-plan.mjs'
+import { computeApiExpectedOutputs, writeApiCompilePlan } from '../scripts/compile-api-plan.mjs'
 import { compileApi, normalizeCompileMode, publishApiDist, withCompileLock } from '../scripts/compile-api.mjs'
 
 const apiRoot = resolve(import.meta.dirname, '..')
@@ -30,7 +30,40 @@ function fixture(t: TestContext) {
   return path
 }
 
-function writeMinimalApiFixture(root: string, files: Record<string, string>) {
+function listRelativeFiles(rootDir: string): string[] {
+  if (!existsSync(rootDir)) return []
+  const files: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = resolve(dir, entry.name)
+      if (entry.isDirectory()) {
+        walk(full)
+      } else {
+        files.push(relative(rootDir, full).replaceAll('\\', '/'))
+      }
+    }
+  }
+  walk(rootDir)
+  return files.sort()
+}
+
+function assertNoAbsolutePaths(raw: string, root: string, label: string) {
+  const lowerRaw = raw.toLowerCase()
+  const nativeRoot = root.toLowerCase()
+  const posixRoot = root.replaceAll('\\', '/').toLowerCase()
+  assert.equal(lowerRaw.includes(nativeRoot), false, `${label} must not contain native worktree path`)
+  assert.equal(lowerRaw.includes(posixRoot), false, `${label} must not contain POSIX worktree path`)
+  if (/^[a-z]:/i.test(root)) {
+    const drivePrefix = `${root.slice(0, 2).toLowerCase()}`
+    assert.equal(lowerRaw.includes(drivePrefix), false, `${label} must not contain Windows drive prefix`)
+  }
+}
+
+function writeMinimalApiFixture(
+  root: string,
+  files: Record<string, string>,
+  extraCompilerOptions: Record<string, unknown> = {},
+) {
   mkdirSync(resolve(root, 'src/newsletter-embed'), { recursive: true })
   writeFileSync(
     resolve(root, 'tsconfig.build.json'),
@@ -46,6 +79,7 @@ function writeMinimalApiFixture(root: string, files: Record<string, string>) {
         outDir: 'dist',
         rootDir: 'src',
         types: [],
+        ...extraCompilerOptions,
       },
       include: ['src/**/*.ts', 'src/**/*.d.ts'],
     }, null, 2) + '\n',
@@ -58,7 +92,7 @@ function writeMinimalApiFixture(root: string, files: Record<string, string>) {
   }
 }
 
-test('the API compile plans retain the original public output paths and isolate typecheck artifacts', t => {
+test('computeApiExpectedOutputs and typecheck plan retain public paths without leaking absolute paths', t => {
   const scratch = fixture(t)
   const readConfig = (path: string) => {
     const result = ts.getParsedCommandLineOfConfigFile(path, undefined, {
@@ -68,55 +102,64 @@ test('the API compile plans retain the original public output paths and isolate 
     return result
   }
   const base = readConfig(resolve(apiRoot, 'tsconfig.build.json'))
-  const inventory = new Map<string, string[]>()
-  for (const mode of ['build', 'typecheck'] as const) {
-    const generation = resolve(scratch, mode)
-    mkdirSync(generation)
-    writeApiCompilePlan(apiRoot, generation, mode)
-    const servicesRaw = readFileSync(resolve(generation, 'services.json'), 'utf8')
-    const mainRaw = readFileSync(resolve(generation, 'api.json'), 'utf8')
-    const outputsRaw = readFileSync(resolve(generation, 'outputs.json'), 'utf8')
-    for (const raw of [servicesRaw, mainRaw, outputsRaw]) {
-      assert.equal(raw.includes(apiRoot.replaceAll('\\', '/')), false, 'plan files must avoid absolute paths')
-      assert.equal(raw.includes(generation.replaceAll('\\', '/')), false, 'plan files must avoid cache dir paths')
-    }
-    const services = readConfig(resolve(generation, 'services.json'))
-    const main = readConfig(resolve(generation, 'api.json'))
-    assert.equal(services.options.composite, true)
-    assert.equal(services.options.emitDeclarationOnly ?? false, mode === 'typecheck')
-    assert.ok(services.options.types?.includes('@fastify/cookie'))
-    assert.ok(services.options.types?.includes('@fastify/multipart'))
-    assert.equal(main.options.incremental, true)
-    assert.equal(main.options.noEmit, mode === 'typecheck')
-    assert.equal(main.options.disableSourceOfProjectReferenceRedirect, true)
-    assert.equal(resolve(services.options.outDir ?? ''), resolve(generation, 'output'))
-    assert.equal(main.options.outDir, services.options.outDir)
-    assert.equal(resolve(services.options.declarationDir ?? ''), resolve(generation, 'services-out'))
-    assert.equal(resolve(services.options.tsBuildInfoFile ?? ''), resolve(generation, 'services.tsbuildinfo'))
-    assert.equal(resolve(main.options.tsBuildInfoFile ?? ''), resolve(generation, 'api.tsbuildinfo'))
-    assert.equal(resolve(main.projectReferences?.[0]?.path ?? ''), resolve(generation, 'services.json'))
-    assert.deepEqual(new Set(main.fileNames), new Set(base.fileNames))
-    const output = JSON.parse(outputsRaw) as Array<{
-      source: string; compiled: string; declaration?: string
-    }>
-    for (const entry of output) {
-      assert.equal(isAbsolute(entry.source), false, `source must be relative: ${entry.source}`)
-      assert.equal(isAbsolute(entry.compiled), false, `compiled must be relative: ${entry.compiled}`)
-      if (entry.declaration) {
-        assert.equal(isAbsolute(entry.declaration), false, `declaration must be relative: ${entry.declaration}`)
-      }
-    }
-    inventory.set(mode, output.map(file => file.compiled).sort())
-    const referenced = output.filter(file => file.declaration).map(file => resolve(apiRoot, file.source))
-    const implementation = services.fileNames.filter(file => !file.endsWith('.d.ts')).map(file => resolve(file))
-    assert.deepEqual(new Set(referenced), new Set(implementation))
-    assert.ok(referenced.includes(resolve(apiRoot, 'src/services/finance-money/exact.ts')))
-    assert.ok(referenced.includes(resolve(apiRoot, 'src/contracts/shared.ts')))
-    assert.ok(referenced.includes(resolve(apiRoot, 'src/services/executor-assignment-people.ts')))
-    assert.ok(!referenced.includes(resolve(apiRoot, 'src/index.ts')))
+  const expectedOutputs = computeApiExpectedOutputs(apiRoot)
+  assert.ok(expectedOutputs.length > 0)
+  for (const entry of expectedOutputs) {
+    assert.equal(isAbsolute(entry.source), false, `source must be relative: ${entry.source}`)
+    assert.equal(isAbsolute(entry.compiled), false, `compiled must be relative: ${entry.compiled}`)
+    assert.equal(entry.source.endsWith('.d.ts'), false)
+    assert.equal(entry.source.endsWith('.test.ts'), false)
   }
-  assert.deepEqual(inventory.get('build'), inventory.get('typecheck'))
-  assert.ok(inventory.get('build')?.includes('index.js'))
+  const expectedCompiled = expectedOutputs.map(entry => entry.compiled).sort()
+  assert.ok(expectedCompiled.includes('index.js'))
+  assert.ok(expectedCompiled.includes('server.js'))
+
+  const generation = resolve(scratch, 'typecheck')
+  mkdirSync(generation)
+  writeApiCompilePlan(apiRoot, generation, 'typecheck')
+  const servicesRaw = readFileSync(resolve(generation, 'services.json'), 'utf8')
+  const mainRaw = readFileSync(resolve(generation, 'api.json'), 'utf8')
+  const outputsRaw = readFileSync(resolve(generation, 'outputs.json'), 'utf8')
+  assertNoAbsolutePaths(servicesRaw, apiRoot, 'services.json')
+  assertNoAbsolutePaths(mainRaw, apiRoot, 'api.json')
+  assertNoAbsolutePaths(outputsRaw, apiRoot, 'outputs.json')
+  assertNoAbsolutePaths(servicesRaw, generation, 'services.json cache')
+  assertNoAbsolutePaths(mainRaw, generation, 'api.json cache')
+  assertNoAbsolutePaths(outputsRaw, generation, 'outputs.json cache')
+
+  const services = readConfig(resolve(generation, 'services.json'))
+  const main = readConfig(resolve(generation, 'api.json'))
+  assert.equal(services.options.composite, true)
+  assert.equal(services.options.emitDeclarationOnly, true)
+  assert.ok(services.options.types?.includes('@fastify/cookie'))
+  assert.ok(services.options.types?.includes('@fastify/multipart'))
+  assert.equal(main.options.incremental, true)
+  assert.equal(main.options.noEmit, true)
+  assert.equal(main.options.disableSourceOfProjectReferenceRedirect, true)
+  assert.equal(resolve(services.options.outDir ?? ''), resolve(generation, 'output'))
+  assert.equal(main.options.outDir, services.options.outDir)
+  assert.equal(resolve(services.options.declarationDir ?? ''), resolve(generation, 'services-out'))
+  assert.equal(resolve(services.options.tsBuildInfoFile ?? ''), resolve(generation, 'services.tsbuildinfo'))
+  assert.equal(resolve(main.options.tsBuildInfoFile ?? ''), resolve(generation, 'api.tsbuildinfo'))
+  assert.equal(resolve(main.projectReferences?.[0]?.path ?? ''), resolve(generation, 'services.json'))
+  assert.deepEqual(new Set(main.fileNames), new Set(base.fileNames))
+
+  const output = JSON.parse(outputsRaw) as Array<{
+    source: string; compiled: string; declaration?: string
+  }>
+  assert.deepEqual(output.map(entry => ({ source: entry.source, compiled: entry.compiled })), expectedOutputs)
+  for (const entry of output) {
+    if (entry.declaration) {
+      assert.equal(isAbsolute(entry.declaration), false, `declaration must be relative: ${entry.declaration}`)
+    }
+  }
+  const referenced = output.filter(file => file.declaration).map(file => resolve(apiRoot, file.source))
+  const implementation = services.fileNames.filter(file => !file.endsWith('.d.ts')).map(file => resolve(file))
+  assert.deepEqual(new Set(referenced), new Set(implementation))
+  assert.ok(referenced.includes(resolve(apiRoot, 'src/services/finance-money/exact.ts')))
+  assert.ok(referenced.includes(resolve(apiRoot, 'src/contracts/shared.ts')))
+  assert.ok(referenced.includes(resolve(apiRoot, 'src/services/executor-assignment-people.ts')))
+  assert.ok(!referenced.includes(resolve(apiRoot, 'src/index.ts')))
 })
 
 test('a complete API generation replaces stale files and preserves the previous output if publication fails', t => {
@@ -174,62 +217,84 @@ test('the losing API publisher leaves the concurrently installed output and its 
   assert.equal(readFileSync(resolve(artifacts, backup, 'former.js'), 'utf8'), 'former')
 })
 
-test('compileApi reuses incremental cache across runs without leaking absolute paths into tsbuildinfo', t => {
+test('compileApi build emits exact unbundled ESM tree with static assets and passes node --check', async t => {
   const root = fixture(t)
-  writeMinimalApiFixture(root, {
-    'src/contracts/shared.ts': 'export const SHARED_VERSION = 1\n',
-    'src/services/math.ts': "import { SHARED_VERSION } from '../contracts/shared.js'\nexport const value = () => SHARED_VERSION\n",
+  const fixtureFiles = {
+    'src/types/ambient.d.ts': 'declare global { const __FIXTURE__: boolean }\nexport {}\n',
+    'src/contracts/shared.ts': 'export interface SharedMeta { version: number }\nexport const SHARED_VERSION = 7\n',
+    'src/services/math.ts': [
+      "import { SHARED_VERSION, type SharedMeta } from '../contracts/shared.js'",
+      "export const value = (): SharedMeta['version'] => SHARED_VERSION",
+      '',
+    ].join('\n'),
     'src/routes/ping.ts': "export const ping = () => 'pong'\n",
-    'src/index.ts': "import { value } from './services/math.js'\nimport { ping } from './routes/ping.js'\nexport const out = () => `${value()}:${ping()}`\n",
-  })
+    'src/routes/ping.test.ts': "import { ping } from './ping.js'\nexport const check = () => ping()\n",
+    'src/index.ts': [
+      "import { value } from './services/math.js'",
+      "import { ping } from './routes/ping.js'",
+      'export const out = () => `${value()}:${ping()}`',
+      '',
+    ].join('\n'),
+  }
+  writeMinimalApiFixture(root, fixtureFiles)
 
-  compileApi('build', { apiDirectory: root })
+  await compileApi({ mode: 'build', apiDirectory: root })
 
-  const cacheDir = resolve(root, '.artifacts/compile-cache/build')
-  const cachedPing = resolve(cacheDir, 'output/routes/ping.js')
-  assert.equal(existsSync(resolve(cacheDir, 'services.tsbuildinfo')), true)
-  assert.equal(existsSync(resolve(cacheDir, 'api.tsbuildinfo')), true)
-  assert.equal(existsSync(resolve(cacheDir, 'services-out/services/math.d.ts')), true)
-  assert.equal(existsSync(cachedPing), true, 'cached output directory stays intact after publishApiDist')
-  assert.equal(existsSync(resolve(root, 'dist/routes/ping.js')), true)
-  assert.equal(existsSync(resolve(root, 'dist/newsletter-embed/embed.js')), true)
-
-  for (const infoName of ['services.tsbuildinfo', 'api.tsbuildinfo']) {
-    const info = readFileSync(resolve(cacheDir, infoName), 'utf8')
-    assert.equal(info.includes(root.replaceAll('\\', '/')), false, `${infoName} must remain worktree-portable`)
+  const distFiles = listRelativeFiles(resolve(root, 'dist'))
+  assert.deepEqual(distFiles, [
+    'contracts/shared.js',
+    'index.js',
+    'newsletter-embed/embed.js',
+    'routes/ping.js',
+    'services/math.js',
+  ])
+  for (const rel of distFiles) {
+    const check = spawnSync(process.execPath, ['--check', resolve(root, 'dist', rel)], {
+      encoding: 'utf8',
+      windowsHide: true,
+    })
+    assert.equal(check.status, 0, check.stderr || check.stdout)
   }
 
-  // Backdate an untouched cached JS output; a warm edit to math.ts must preserve
-  // its mtime while republishing all files.
-  const backdated = new Date(Date.now() - 120_000)
-  utimesSync(cachedPing, backdated, backdated)
-  const recordedMtime = Math.trunc(statSync(cachedPing).mtimeMs)
+  const loaded = await import(pathToFileURL(resolve(root, 'dist/index.js')).href) as { out: () => string }
+  assert.equal(loaded.out(), '7:pong')
+  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build.lock')), false)
+  assert.equal(readdirSync(resolve(root, '.artifacts')).some(name => name.startsWith('stage-')), false)
 
-  writeFileSync(
-    resolve(root, 'src/services/math.ts'),
-    "import { SHARED_VERSION } from '../contracts/shared.js'\nexport const value = () => SHARED_VERSION + 41\n",
-  )
-
-  compileApi('build', { apiDirectory: root })
-
-  assert.match(readFileSync(resolve(root, 'dist/services/math.js'), 'utf8'), /41/)
-  assert.equal(existsSync(resolve(root, 'dist/routes/ping.js')), true)
-  assert.equal(Math.trunc(statSync(cachedPing).mtimeMs), recordedMtime)
+  // Respect sourceMap when enabled in tsconfig.build.json.
+  writeMinimalApiFixture(root, fixtureFiles, { sourceMap: true })
+  await compileApi({ mode: 'build', apiDirectory: root })
+  assert.deepEqual(listRelativeFiles(resolve(root, 'dist')), [
+    'contracts/shared.js',
+    'contracts/shared.js.map',
+    'index.js',
+    'index.js.map',
+    'newsletter-embed/embed.js',
+    'routes/ping.js',
+    'routes/ping.js.map',
+    'services/math.js',
+    'services/math.js.map',
+  ])
 })
 
-test('compileApi prunes orphan JS and declaration files on deletion in build mode', t => {
+test('compileApi build removes deleted sources cleanly and preserves dist on failure', async t => {
   const root = fixture(t)
   writeMinimalApiFixture(root, {
     'src/contracts/shared.ts': 'export const SHARED_ID = "s"\n',
     'src/services/keep.ts': "import { SHARED_ID } from '../contracts/shared.js'\nexport const keep = () => SHARED_ID\n",
     'src/services/obsolete.ts': 'export const obsolete = () => 1\n',
     'src/routes/stale-route.ts': 'export const staleRoute = () => true\n',
-    'src/index.ts': "import { keep } from './services/keep.js'\nimport { staleRoute } from './routes/stale-route.js'\nexport const main = () => `${keep()}:${staleRoute()}`\n",
+    'src/index.ts': [
+      "import { keep } from './services/keep.js'",
+      "import { staleRoute } from './routes/stale-route.js'",
+      'export const main = () => `${keep()}:${staleRoute()}`',
+      '',
+    ].join('\n'),
   })
 
-  compileApi('build', { apiDirectory: root })
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build/services-out/services/obsolete.d.ts')), true)
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build/output/routes/stale-route.js')), true)
+  await compileApi({ mode: 'build', apiDirectory: root })
+  assert.equal(existsSync(resolve(root, 'dist/services/obsolete.js')), true)
+  assert.equal(existsSync(resolve(root, 'dist/routes/stale-route.js')), true)
 
   rmSync(resolve(root, 'src/services/obsolete.ts'))
   rmSync(resolve(root, 'src/routes/stale-route.ts'))
@@ -238,50 +303,80 @@ test('compileApi prunes orphan JS and declaration files on deletion in build mod
     "import { keep } from './services/keep.js'\nexport const main = () => keep()\n",
   )
 
-  compileApi('build', { apiDirectory: root })
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build/services-out/services/obsolete.d.ts')), false)
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build/output/services/obsolete.js')), false)
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build/output/routes/stale-route.js')), false)
-  assert.equal(existsSync(resolve(root, 'dist/services/obsolete.js')), false)
-  assert.equal(existsSync(resolve(root, 'dist/routes/stale-route.js')), false)
-  assert.equal(existsSync(resolve(root, 'dist/services/keep.js')), true)
+  await compileApi({ mode: 'build', apiDirectory: root })
+  assert.deepEqual(listRelativeFiles(resolve(root, 'dist')), [
+    'contracts/shared.js',
+    'index.js',
+    'newsletter-embed/embed.js',
+    'services/keep.js',
+  ])
+  assert.equal(existsSync(resolve(root, 'dist/routes')), false)
+
+  const previousIndex = readFileSync(resolve(root, 'dist/index.js'), 'utf8')
+  writeFileSync(resolve(root, 'src/index.ts'), 'export const broken = (\n')
+  await assert.rejects(() => compileApi({ mode: 'build', apiDirectory: root }))
+  assert.equal(readFileSync(resolve(root, 'dist/index.js'), 'utf8'), previousIndex)
+  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/build.lock')), false)
+  assert.equal(readdirSync(resolve(root, '.artifacts')).some(name => name.startsWith('stage-')), false)
 })
 
-test('compileApi typecheck isolates artifacts from dist and prunes deleted service declarations', t => {
+test('compileApi typecheck reuses incremental tsbuildinfo, keeps paths portable, and prunes orphans', async t => {
   const root = fixture(t)
   writeMinimalApiFixture(root, {
     'src/contracts/shared.ts': 'export const SHARED_ID = "s"\n',
     'src/services/keep.ts': "import { SHARED_ID } from '../contracts/shared.js'\nexport const keep = () => SHARED_ID\n",
+    'src/services/untouched.ts': 'export const untouched = (): string => "ok"\n',
     'src/services/obsolete.ts': 'export const obsolete = () => 1\n',
-    'src/index.ts': "import { keep } from './services/keep.js'\nexport const main = () => keep()\n",
+    'src/routes/ping.ts': "export const ping = () => 'pong'\n",
+    'src/index.ts': [
+      "import { keep } from './services/keep.js'",
+      "import { untouched } from './services/untouched.js'",
+      "import { ping } from './routes/ping.js'",
+      'export const main = () => `${keep()}:${untouched()}:${ping()}`',
+      '',
+    ].join('\n'),
   })
 
-  compileApi('typecheck', { apiDirectory: root })
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/typecheck/services-out/services/obsolete.d.ts')), true)
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/typecheck/output')), false)
+  await compileApi({ mode: 'typecheck', apiDirectory: root })
+
+  const cacheDir = resolve(root, '.artifacts/compile-cache/typecheck')
+  const untouchedDecl = resolve(cacheDir, 'services-out/services/untouched.d.ts')
+  const keepDecl = resolve(cacheDir, 'services-out/services/keep.d.ts')
+  assert.equal(existsSync(resolve(cacheDir, 'services.tsbuildinfo')), true)
+  assert.equal(existsSync(resolve(cacheDir, 'api.tsbuildinfo')), true)
+  assert.equal(existsSync(resolve(cacheDir, 'services-out/services/obsolete.d.ts')), true)
+  assert.equal(existsSync(untouchedDecl), true)
+  assert.equal(existsSync(resolve(cacheDir, 'output')), false)
   assert.equal(existsSync(resolve(root, 'dist')), false)
 
+  for (const fileName of ['services.tsbuildinfo', 'api.tsbuildinfo', 'services.json', 'api.json', 'outputs.json']) {
+    assertNoAbsolutePaths(readFileSync(resolve(cacheDir, fileName), 'utf8'), root, fileName)
+  }
+
+  // Backdate an untouched declaration and edit keep.ts; warm incremental run preserves untouched mtime.
+  const backdated = new Date(Date.now() - 120_000)
+  utimesSync(untouchedDecl, backdated, backdated)
+  const recordedMtime = Math.trunc(statSync(untouchedDecl).mtimeMs)
+
   rmSync(resolve(root, 'src/services/obsolete.ts'))
-  compileApi('typecheck', { apiDirectory: root })
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/typecheck/services-out/services/obsolete.d.ts')), false)
-  assert.equal(existsSync(resolve(root, '.artifacts/compile-cache/typecheck/services-out/services/keep.d.ts')), true)
+  writeFileSync(resolve(root, 'src/services/keep.ts'), 'export const keep = (): number => 42\n')
+
+  await compileApi({ mode: 'typecheck', apiDirectory: root })
+
+  assert.equal(existsSync(resolve(cacheDir, 'services-out/services/obsolete.d.ts')), false)
+  assert.equal(existsSync(keepDecl), true)
+  assert.match(readFileSync(keepDecl, 'utf8'), /number/)
+  assert.equal(Math.trunc(statSync(untouchedDecl).mtimeMs), recordedMtime)
+  assertNoAbsolutePaths(readFileSync(resolve(cacheDir, 'services.tsbuildinfo'), 'utf8'), root, 'warm services')
+  assertNoAbsolutePaths(readFileSync(resolve(cacheDir, 'api.tsbuildinfo'), 'utf8'), root, 'warm api')
+
+  // Self-heal if a cached service declaration is deleted externally.
+  rmSync(keepDecl)
+  await compileApi({ mode: 'typecheck', apiDirectory: root })
+  assert.equal(existsSync(keepDecl), true)
 })
 
-test('compileApi self-heals when a cached output file is deleted externally', t => {
-  const root = fixture(t)
-  writeMinimalApiFixture(root, {
-    'src/contracts/shared.ts': 'export const SHARED_ID = "s"\n',
-    'src/services/keep.ts': "import { SHARED_ID } from '../contracts/shared.js'\nexport const keep = () => SHARED_ID\n",
-    'src/index.ts': "import { keep } from './services/keep.js'\nexport const main = () => keep()\n",
-  })
-
-  compileApi('build', { apiDirectory: root })
-  rmSync(resolve(root, '.artifacts/compile-cache/build/output/services/keep.js'))
-  compileApi('build', { apiDirectory: root })
-  assert.equal(existsSync(resolve(root, 'dist/services/keep.js')), true)
-})
-
-test('withCompileLock recovers dead-PID and expired locks, serializes processes, and cleans up after failures', async t => {
+test('withCompileLock and compileApi recover dead-PID locks, serialize processes, and clean up failures', async t => {
   const root = fixture(t)
   const lockFile = resolve(root, 'compile-cache/build.lock')
   mkdirSync(resolve(root, 'compile-cache'), { recursive: true })
@@ -314,6 +409,12 @@ test('withCompileLock recovers dead-PID and expired locks, serializes processes,
   }), /boom/)
   assert.equal(existsSync(lockFile), false)
 
+  await assert.rejects(() => withCompileLock(lockFile, async () => {
+    await new Promise(done => setTimeout(done, 20))
+    throw new Error('async-boom')
+  }), /async-boom/)
+  assert.equal(existsSync(lockFile), false)
+
   // Live child holder forces parent withCompileLock to wait and succeed after release.
   const moduleUrl = pathToFileURL(resolve(apiRoot, 'scripts/compile-api.mjs')).href
   const readyFile = resolve(root, 'compile-cache/holder-ready')
@@ -333,6 +434,23 @@ test('withCompileLock recovers dead-PID and expired locks, serializes processes,
   const code = await new Promise<number | null>(done => child.on('close', done))
   assert.equal(code, 0)
   assert.equal(existsSync(lockFile), false)
+
+  // End-to-end compileApi('build', ...) recovers from a dead-PID build.lock.
+  const buildRoot = fixture(t)
+  writeMinimalApiFixture(buildRoot, {
+    'src/index.ts': 'export const ok = true\n',
+  })
+  const buildLock = resolve(buildRoot, '.artifacts/compile-cache/build.lock')
+  mkdirSync(resolve(buildLock, '..'), { recursive: true })
+  writeFileSync(buildLock, JSON.stringify({
+    token: 'dead-build',
+    pid: 999_999_999,
+    hostname: hostname(),
+    startedAt: Date.now(),
+  }))
+  await compileApi('build', { apiDirectory: buildRoot })
+  assert.equal(existsSync(resolve(buildRoot, 'dist/index.js')), true)
+  assert.equal(existsSync(buildLock), false)
 
   assert.equal(normalizeCompileMode(undefined), 'build')
   assert.equal(normalizeCompileMode('--build'), 'build')

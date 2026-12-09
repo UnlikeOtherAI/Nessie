@@ -49,7 +49,7 @@
       "Otevřete <strong>Jazyky a překlady</strong>. Zvolte <strong>V Nessie</strong> a vyplňte překlady pro jednotlivé jazyky včetně popisků formuláře a hlášek, nebo <strong>Na mém webu</strong> a přiřaďte své existující překladové klíče. Příklad připojení vysvětluje vývojáři, jak propojit překladač webu. Automatický jazyk se řídí nejprve stránkou a pak prohlížečem; chybějící překlady použijí náhradní jazyk nebo vestavěný text.",
       "V části <strong>Než napíšou</strong> rozhodněte, zda se má ptát na jméno a e-mail, a zda musí návštěvníci souhlasit s vašimi podmínkami.",
       "V části <strong>Kdo odpovídá</strong> přidejte lidi, kteří odpovídají, vyberte agenta, který odpovídá návštěvníkům, a pod <strong>Odpovídá z těchto složek</strong> složky Dokumentů, ze kterých smí odpovídat. Tam se nastavují i pokyny agenta pro tento chat. Bez složky jde každý chat vašemu týmu.",
-      "V části <strong>Zabezpečení</strong> přidejte svůj web pod <strong>Povolené weby</strong> a nastavte, kolik automatických odpovědí za den smí poslat.",
+      "V části <strong>Zabezpečení</strong> přidejte svůj web pod <strong>Povolené weby</strong> a nastavte, při kolika automatických odpovědích za den dostanou správci chatu upozornění. Agent odpovídá dál.",
       "V části <strong>Umístěte na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Zobrazují se jen čísla, která smíte používat. Když žádná nejsou, dialog řekne, že vlastník nebo správce organizace přidává telefonní čísla v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
       "Osobní číslo otevře seznam svých konverzací, označených <strong>Jen vy</strong>.",
-      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne."
+      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne.",
+      "Hovory na týmovém čísle se platí z předplacených kreditů týmu a trvají, dokud je kredity pokryjí, nejvýše čtyři hodiny. Když kredity dojdou, volající asi minutu před koncem uslyší tři krátká pípnutí a agent se pak rozloučí. Seznam <strong>Hovory</strong> u čísla ukáže <strong>Ukončeno: došly kredity</strong>."
     ]
   },
   "whatsapp": {

@@ -8,7 +8,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('the workflow upgrade preserves every instruction and existing end rules while retiring machine gates', async () => {
   const prisma = new PrismaClient()
-  const sql = await readFile(new URL('../prisma/migrations/20261002133000_project_manager_workflows/migration.sql', import.meta.url), 'utf8')
+  const sql = await readFile(new URL('../prisma/historical-test-fixtures/20261002133000_project_manager_workflows/migration.sql', import.meta.url), 'utf8')
   try {
     await prisma.$transaction(async (tx) => {
       // Transaction-local tables shadow the production names. The exact migration

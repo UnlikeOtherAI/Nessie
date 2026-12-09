@@ -58,7 +58,7 @@
       "Bifați <strong>Creați și modificați agenți</strong> când vă conectați, iar aplicația poate modifica orice agent pe care îl puteți edita, la fel cum face pagina agentului în Nessie. Cereți în cuvinte simple, de exemplu: „dați Copywriter-ului abilitatea noastră de vânzări și treziți-l în fiecare zi lucrătoare la 9:00”."
     ],
     "items": [
-      "<strong>Setări:</strong> nume, post, instrucțiuni, personalitate, nivelul modelului și al gândirii, efort, context de lucru, vocea în care vorbește într-un apel, sarcinile de făcut și limita implicită de credite pentru fiecare rulare.",
+      "<strong>Setări:</strong> nume, post, instrucțiuni, personalitate, nivelul modelului și al gândirii, efort, context de lucru, vocea în care vorbește într-un apel, sarcinile de făcut și ținta implicită de credite pentru fiecare rulare (recomandare care nu oprește niciodată munca).",
       "<strong>AGENTS.md și personality.md:</strong> aplicația citește și salvează aceste fișiere cu instrumentele sale pentru documente. Își păstrează numele, iar doar cineva care poate edita agentul le poate salva.",
       "<strong>Competențe, subagenți, amintiri, camere de echipă și declanșatori:</strong> ce competențe folosește, cui deleagă lucrul, dacă păstrează amintiri, în ce camere de echipă se află și ce îl trezește.",
       "<strong>Instrumente, browser în cloud și computere:</strong> ce poate folosi agentul, așa cum arată <strong>Accesul</strong> său, și la ce computere poate lucra."

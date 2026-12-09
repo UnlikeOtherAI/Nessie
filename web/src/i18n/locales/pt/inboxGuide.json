@@ -26,15 +26,15 @@
     "items": [
       "Uma caixa pessoal mostra um cadeado e <strong>Só você</strong>. Os colegas não veem o correio, ficheiros, rascunhos, resultados de pesquisa nem contagens de não lidas.",
       "Uma caixa de equipa está aberta às pessoas da equipa selecionada que têm acesso.",
-      "Uma caixa usada como canal de clientes é respondida em <clients>Clientes › Caixa de entrada</clients>, para que as respostas sejam atribuídas e acompanhadas.",
+      "Os canais de clientes e as respostas a mensagens da Caixa de saída enviadas a partir de uma caixa pessoal são respondidos em <clients>Clientes › Caixa de entrada</clients>, para serem atribuídos e acompanhados; o restante correio pessoal permanece privado.",
       "Antes de copiar algo de uma caixa <strong>Só você</strong> para onde a equipa possa ver, o Nessie pede confirmação."
     ]
   },
   "organise": {
     "title": "Ler e organizar o correio",
     "items": [
-      "Com duas ou mais caixas, <strong>Todas as caixas</strong> mostra o correio junto, do mais recente para o mais antigo.",
-      "A seta de uma caixa mostra as pastas: <strong>Caixa de entrada</strong>, <strong>Sinalizadas</strong>, <strong>Rascunhos</strong>, <strong>Enviadas</strong>, <strong>Arquivo</strong>, <strong>Lixo eletrónico</strong>, <strong>Reciclagem</strong> e as suas pastas ou etiquetas.",
+      "Com duas ou mais caixas, <strong>Todas as caixas</strong> mostra o correio junto, do mais recente para o mais antigo. Ao abrir uma conversa, a mensagem mais recente aparece no topo.",
+      "A seta de uma caixa mostra as pastas: <strong>Caixa de entrada</strong>, <strong>Sinalizadas</strong>, <strong>Rascunhos</strong>, <strong>Enviadas</strong>, <strong>Arquivo</strong>, <strong>Lixo eletrónico</strong>, <strong>Reciclagem</strong> e as suas pastas ou etiquetas. As mensagens enviadas sem resposta permanecem em Enviadas até alguém responder.",
       "Mostre <strong>Todas</strong>, <strong>Não lidas</strong>, <strong>Sinalizadas</strong> ou <strong>Ficheiros</strong>. Na pesquisa, restrinja com <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ou <code>since:2026-01-31</code>.",
       "Selecione várias conversas para as marcar como lidas, sinalizar, arquivar, mover ou eliminar em conjunto."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Abra um anexo para o pré-visualizar. No iPhone e iPad abre na Vista Rápida; no Android, no visualizador do sistema.",
       "Transfira o ficheiro ou escolha <strong>Guardar nos Documentos</strong> para pôr uma cópia numa pasta em <documents>Documentos</documents>.",
-      "As imagens da internet são bloqueadas, para o remetente não saber que abriu a mensagem. Se confiar nele, escolha <strong>Carregar imagens</strong>."
+      "As imagens remotas em mensagens de outras pessoas são bloqueadas para o remetente não saber que abriu a mensagem; escolha <strong>Carregar imagens</strong> se confiar nele. As suas próprias mensagens enviadas mostram sempre as imagens."
     ]
   },
   "actions": {

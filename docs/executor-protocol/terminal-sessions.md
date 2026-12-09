@@ -23,8 +23,8 @@ The existing detached coding-session host owns one session ID, owner key,
 reviewed configuration, inbox, quota and process tree. It outlives the MCP
 bridge, executor reconnect and viewer. Its program exiting, closing the
 session, losing authority or the existing prolonged-disconnection teardown
-ends it. A terminal has no turns, so the coding agents' `maxTurnMinutes` and
-idle limits never apply, and an interrupt only presses Ctrl-C: a shell that
+ends it. A terminal has no turns, so the coding agents' idle end never
+applies (no turn is cut for its length either), and an interrupt only presses Ctrl-C: a shell that
 handles it stays open. A killed terminal process is never silently restarted
 or replayed; start a new session. A reboot does not preserve a live PTY.
 

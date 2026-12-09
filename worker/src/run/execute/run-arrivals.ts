@@ -125,7 +125,8 @@ const deliver = async (
   // taken now and its message is read past by the mark, never read twice.
   const arrived = await readArrivedRows(deps.prisma, input.reader, from)
   const steers = input.slot
-    ? await findSteers(deps, context, input.slot, input.reader.readPeople, input.reader.sourceActor) : []
+    ? await findSteers(deps, context, input.slot, input.reader.readPeople, input.reader.sourceActor,
+      input.reader.timeZone) : []
   const steerMessageIds = new Set(steers.flatMap((steer) => chatIdOf(steer) ?? []))
   const arrivals = await admitArrivals(deps.prisma, input.reader,
     arrived.rows.filter((row) => !steerMessageIds.has(row.id)))
@@ -231,6 +232,11 @@ export const createRunArrivals = (
   deps: ExecutionDependencies,
   context: RunContext,
   input: {
+    /**
+     * The time, when it is due (`createRoundClock`): passing time reaches a
+     * working run at the same boundary, appended after whatever else arrived.
+     */
+    clock?: (now: Date) => ProviderMessage | null
     crashCheckpoint: CrashCheckpointWriter
     reader: ConversationReader
     requesterUserId: string | null
@@ -240,6 +246,10 @@ export const createRunArrivals = (
 ): LoopArrivals => {
   let watermark = input.watermark
   const slot = input.requesterUserId ? steeringSlotOf(context, input.requesterUserId) : null
+  const withClock = (turns: ProviderMessage[]): ProviderMessage[] => {
+    const clock = input.clock?.(new Date())
+    return clock ? [...turns, clock] : turns
+  }
   return {
     deliver: async (stateWith) => {
       try {
@@ -247,11 +257,11 @@ export const createRunArrivals = (
           crashCheckpoint: input.crashCheckpoint, reader: input.reader, slot, thoughtLog: input.thoughtLog,
         }, watermark, stateWith)
         watermark = delivered.watermark
-        return delivered.turns
+        return withClock(delivered.turns)
       } catch (error) {
         if (error instanceof InvestigationReplayError || error instanceof QueueRetryAfterError) throw error
         console.warn('[worker] could not hand what arrived to run', context.run.id, error)
-        return []
+        return withClock([])
       }
     },
     ...(slot ? { steeringWaiting: () => steeringWaiting(deps, context, slot) } : {}),

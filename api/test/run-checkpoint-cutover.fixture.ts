@@ -5,7 +5,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 /** Run the shipped upgrade on just these fixture rows, even in a shared migrated database. */
 export const migrateBaseCheckpoints = async (prisma: PrismaClient, ids: string[]) => {
   const sql = await readFile(new URL(
-    '../prisma/migrations/20261122131959_pre_investigation_checkpoint_sources/migration.sql', import.meta.url,
+    '../prisma/historical-test-fixtures/20261122131959_pre_investigation_checkpoint_sources/migration.sql', import.meta.url,
   ), 'utf8')
   await prisma.$transaction(async tx => {
     await tx.$executeRaw`CREATE TEMP TABLE run_checkpoints ON COMMIT DROP AS

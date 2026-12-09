@@ -116,7 +116,7 @@ const MailSurfaceAccountPreview = ({ account, folder, onSelect }: {
   onSelect: (threadId: string) => void
 }) => {
   const { t } = useTranslation('channels')
-  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source, folder }, {
+  const threads = useConnectedMailThreads({ accountId: account.id, source: account.source, folder: folder ?? 'INBOX' }, {
     pageSize: 10, query: '', unreadOnly: false,
   })
   const items = threads.data?.items ?? []
@@ -331,7 +331,9 @@ const MailSurfaceLauncher = ({ messageId, metadata }: {
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-testid="mail-surface-doorway-content">
             {doorway.mode === 'thread' && conversation.data ? <ConnectedMailConversationView
               scopeKey={JSON.stringify([doorway.source, doorway.accountId, doorway.folder, conversation.data.id])}
-              conversation={conversation.data} ownAddress={account?.address} onReply={(message, mode) => {
+              conversation={conversation.data} ownAddress={account?.address}
+              ownAddresses={accounts.data?.filter((item) => item.scope === 'personal').map((item) => item.address)}
+              onReply={(message, mode) => {
                 close()
                 navigate(mailReplyPath({ accountId: doorway.accountId, source: doorway.source,
                   folder: doorway.folder }, message, mode))

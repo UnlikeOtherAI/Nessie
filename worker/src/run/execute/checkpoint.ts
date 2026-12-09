@@ -13,7 +13,7 @@ import { InvestigationUnavailableError } from './investigation-note.js'
 import { admitNarrativeInvestigations, checkedNarrativeReceipts, readNarrativeSources } from './narrative-investigation.js'
 import type { RunEndReason } from './budget-stop.js'
 
-// Durable work state for a run that stopped at a policy ceiling.
+// Durable work state for a run that stopped before its work was done.
 //
 // `note` is model-written UNTRUSTED narrative over tool output and external
 // content. `sources` pairs its URL list with server-authored investigation receipts. Everything load-bearing (stop

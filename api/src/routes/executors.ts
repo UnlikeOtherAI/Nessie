@@ -49,8 +49,6 @@ import { resolveOptionalPublicOrigin } from '../lib/public-origin.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { launchExecutorRun } from '../services/executor-run-launch.js'
 import { announceExecutorRunLaunch } from './executor-run-launch-announce.js'
-import { UoaBillingError } from '../services/uoa-billing-client.js'
-import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
@@ -197,17 +195,6 @@ export const registerExecutorRoutes = (
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(ExecutorRunLaunchBodySchema, request.body, reply)
     if (!body) return reply
-    if (body.creditBudgetIntent) {
-      try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
-      } catch (error) {
-        if (error instanceof UoaBillingError) {
-          sendApiError(reply, error.statusCode, error.code, error.message)
-          return reply
-        }
-        throw error
-      }
-    }
     const { threadId } = request.params as { threadId: string }
     try {
       const launched = await launchExecutorRun(prisma, actorContext, { ...body, threadId })

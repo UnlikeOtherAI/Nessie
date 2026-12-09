@@ -3,7 +3,7 @@ import {
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY, DocumentPublicLinksSettingSchema, LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   MEMBER_AGENT_RULES_SETTING_KEY, MEMBER_SUPERVISION_SETTING_KEY, personalOnlySettingRefusal,
   SUPERVISED_INVITATIONS_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY,
-  THEME_CATALOG_KEY,
+  THEME_CATALOG_KEY, timeZoneSettingRefusal,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -269,8 +269,9 @@ export const writeScopedSetting = async (
   }
   // A personal-only setting (what teammates see of a person's calendar, their
   // colour, what agents call them) is that person's alone: no organisation or
-  // team row may exist to override it, and no lock binds it.
-  const personalRefusal = personalOnlySettingRefusal(input)
+  // team row may exist to override it, and no lock binds it. A time zone has
+  // every level but no lock (docs/standards/person-settings.md → "Time zone").
+  const personalRefusal = personalOnlySettingRefusal(input) ?? timeZoneSettingRefusal(input)
   if (personalRefusal) {
     throw new ScopedSettingError(
       personalRefusal.reason === 'scope' ? 'PERSONAL_SETTING' : 'INVALID_SETTING_VALUE', personalRefusal.message)

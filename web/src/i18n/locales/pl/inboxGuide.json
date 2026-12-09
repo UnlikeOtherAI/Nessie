@@ -26,15 +26,15 @@
     "items": [
       "Skrzynka osobista ma kłódkę i oznaczenie <strong>Tylko Ty</strong>. Współpracownicy nie widzą jej poczty, plików, szkiców, wyników wyszukiwania ani liczników nieprzeczytanych.",
       "Skrzynka zespołowa jest dostępna dla osób z wybranego zespołu, które mają do niej dostęp.",
-      "Skrzynkę używaną jako kanał klienta obsługuje się w <clients>Klienci › Skrzynka odbiorcza</clients>, aby odpowiedzi były przydzielane i śledzone.",
+      "Kanały klientów i odpowiedzi na wiadomości ze Skrzynki nadawczej wysłane z prywatnej skrzynki obsługuje się w <clients>Klienci › Skrzynka odbiorcza</clients>, aby były przydzielane i śledzone; pozostała prywatna poczta pozostaje prywatna.",
       "Zanim cokolwiek ze skrzynki <strong>Tylko Ty</strong> trafi tam, gdzie zobaczy to zespół, Nessie poprosi o potwierdzenie."
     ]
   },
   "organise": {
     "title": "Czytanie i porządkowanie poczty",
     "items": [
-      "Przy co najmniej dwóch skrzynkach <strong>Wszystkie skrzynki</strong> pokazują ich pocztę razem, od najnowszej.",
-      "Strzałka przy skrzynce pokazuje foldery: <strong>Odebrane</strong>, <strong>Oflagowane</strong>, <strong>Szkice</strong>, <strong>Wysłane</strong>, <strong>Archiwum</strong>, <strong>Spam</strong>, <strong>Kosz</strong> oraz Twoje foldery lub etykiety.",
+      "Przy co najmniej dwóch skrzynkach <strong>Wszystkie skrzynki</strong> pokazują ich pocztę razem, od najnowszej. Po otwarciu rozmowy najnowsza wiadomość jest na górze.",
+      "Strzałka przy skrzynce pokazuje foldery: <strong>Odebrane</strong>, <strong>Oflagowane</strong>, <strong>Szkice</strong>, <strong>Wysłane</strong>, <strong>Archiwum</strong>, <strong>Spam</strong>, <strong>Kosz</strong> oraz Twoje foldery lub etykiety. Wysłane wiadomości bez odpowiedzi pozostają w Wysłanych, dopóki ktoś nie odpisze.",
       "Pokaż <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong>, <strong>Oflagowane</strong> lub <strong>Pliki</strong>. W wyszukiwaniu zawęź wyniki przez <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> lub <code>since:2026-01-31</code>.",
       "Zaznacz kilka rozmów, aby razem oznaczyć je jako przeczytane, oflagować, zarchiwizować, przenieść lub usunąć."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Otwórz załącznik, aby zobaczyć podgląd. Na iPhonie i iPadzie otwiera się w Quick Look, na Androidzie w przeglądarce systemowej.",
       "Pobierz plik lub wybierz <strong>Zapisz w Dokumentach</strong>, aby umieścić kopię w folderze w <documents>Dokumentach</documents>.",
-      "Obrazy z internetu są blokowane, żeby nadawca nie wiedział, że otwarto wiadomość. Jeśli mu ufasz, wybierz <strong>Wczytaj obrazy</strong>."
+      "Zdalne obrazy w wiadomościach od innych są blokowane, żeby nadawca nie wiedział, że otwarto wiadomość; wybierz <strong>Wczytaj obrazy</strong>, jeśli mu ufasz. Twoje własne wysłane wiadomości zawsze pokazują swoje obrazy."
     ]
   },
   "actions": {

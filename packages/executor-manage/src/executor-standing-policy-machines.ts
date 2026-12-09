@@ -22,16 +22,16 @@ import { executorPrivateSessionOwnerScope } from './executor-private-session-own
  * owner** is the policy's author, which the author still administers (the
  * confirmation assigns the agent and grants it the suite), whose live
  * reviewed revision offers the local-apps pair and the coding bridge. Then the
- * unattended host profile: Claude Code with a signed per-turn budget no larger
- * than what a ticket may spend (Codex has none, so a machine offering only
- * Codex never works a ticket; one that qualifies may run either for a ticket),
- * able to run any command without asking — `bypassPermissions`, or a Bash
- * rule that allows every command, as the machine signs it (`unaskedCommands`)
- * — only when the author ticked the option, and every coding root the author
- * allowed. A machine too old to sign `unaskedCommands` is refused, as one too
- * old to sign its budget is. Prepare also wants it online; a confirm a
- * few minutes later does not, since being offline for a moment changes
- * nothing the author agreed to.
+ * unattended host profile: Claude Code, whose permission mode the profile
+ * reviews (a machine offering only Codex never works a ticket; one that
+ * qualifies may run either for a ticket), able to run any command without
+ * asking — `bypassPermissions`, or a Bash rule that allows every command, as
+ * the machine signs it (`unaskedCommands`) — only when the author ticked the
+ * option, and every coding root the author allowed. No per-turn spending cap
+ * is required or read: nothing caps what a turn spends. A machine too old to
+ * sign its session limit and `unaskedCommands` is refused. Prepare also wants
+ * it online; a confirm a few minutes later does not, since being offline for a
+ * moment changes nothing the author agreed to.
  */
 
 type Client = PrismaClient | Prisma.TransactionClient
@@ -45,7 +45,6 @@ export type StandingPolicyMachineCheck = {
   executorId: string
   organizationId: string
   requireOnline: boolean
-  ticketUsd: number
 }
 
 export type StandingPolicyMachineAssessment =
@@ -60,8 +59,6 @@ export type StandingPolicyMachineAssessment =
       localPolicyDigest: string
     }
   | { ok: false; executorId: string; label: string | null; reason: StandingPolicyMachineRefusal; sentence: string }
-
-const dollars = (amount: number): string => `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
 
 /** The live policy exactly as enforcement defines it: the latest revision, only while it is active. */
 const liveRevision = async (client: Client, executorId: string) => {
@@ -171,23 +168,13 @@ export const assessStandingPolicyMachine = async (
     || executor.lastSeenAt < executorHeartbeatCutoff(now))) {
     return refuse('offline', `${name} is ${executor.status === 'paused' ? 'paused' : 'offline'}. Bring it online first.`)
   }
-  if (facts.maxBudgetUsd === undefined || facts.maxLiveSessionsPerOwner === undefined
-    || facts.unaskedCommands === undefined) {
-    return refuse('older_executor', `${name}'s executor is too old to state its per-turn budget, its session limit `
-      + 'and which commands Claude Code runs without asking. Update it and approve the new revision.')
+  if (facts.maxLiveSessionsPerOwner === undefined || facts.unaskedCommands === undefined) {
+    return refuse('older_executor', `${name}'s executor is too old to state its session limit and which commands `
+      + 'Claude Code runs without asking. Update it and approve the new revision.')
   }
-  const budget = facts.agents.includes('claude') ? facts.maxBudgetUsd.claude : undefined
-  if (budget === undefined) {
-    return refuse('no_turn_budget', `${name} offers only Codex, which has no per-turn spending limit, so it cannot `
-      + 'work tickets unattended.')
-  }
-  if (budget === null) {
-    return refuse('no_turn_budget', `Claude Code on ${name} has no per-turn spending limit. Set maxBudgetUsd in its `
-      + 'coding-sessions configuration.')
-  }
-  if (budget > input.ticketUsd) {
-    return refuse('turn_budget_above_ticket', `Claude Code on ${name} may spend ${dollars(budget)} a turn, more than `
-      + `the ${dollars(input.ticketUsd)} a ticket may spend. Lower its maxBudgetUsd or raise ticketUsd.`)
+  if (!facts.agents.includes('claude')) {
+    return refuse('no_claude', `${name} offers only Codex, and unattended ticket work under standing access runs `
+      + 'Claude Code, whose permission mode the access reviews.')
   }
   const permissionMode = facts.permissionMode.claude ?? 'default'
   if ((permissionMode === 'bypassPermissions' || facts.unaskedCommands === 'any') && !input.allowAnyCommand) {
@@ -208,7 +195,6 @@ export const assessStandingPolicyMachine = async (
     host: {
       executorId: executor.id,
       label: name,
-      maxBudgetUsd: budget,
       maxLiveSessionsPerOwner: facts.maxLiveSessionsPerOwner,
       mergeCommands: facts.mergeCommands ?? [],
       permissionMode,

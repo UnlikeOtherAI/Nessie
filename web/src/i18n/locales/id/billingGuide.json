@@ -31,6 +31,13 @@
       "Saat kredit habis, pekerjaan yang memerlukan kredit dijeda. Gunakan <strong>Minta kredit</strong> jika tersedia untuk memberi tahu manajer penagihan, atau hubungi admin tim Anda. Setelah kredit tersedia, coba kembali tindakan tersebut sendiri."
     ]
   },
+  "creditBudgets": {
+    "title": "Anggaran kredit",
+    "text": [
+      "Anggaran kredit tidak pernah menghentikan pekerjaan berbayar; yang menghentikannya hanya kredit yang habis. Target kredit untuk satu run, atau sebagai default sebuah agen, adalah saran: agen berusaha tetap di dalamnya dan tetap menyelesaikan pekerjaan.",
+      "Pemilik, admin, dan pengelola tagihan melihat setiap anggaran dan pemakaiannya di <strong>Admin</strong> → <strong>Penggunaan operasional</strong>. Jika anggaran lama menyebut bahwa ia menghentikan pekerjaan berbayar pada batasnya, pilih aturan lain di barisnya atau tekan <strong>Hapus</strong>."
+    ]
+  },
   "topUp": {
     "title": "Beli kredit atau siapkan pengisian ulang otomatis",
     "steps": [

@@ -3,9 +3,10 @@ import type { AgenticLoopInput } from './agentic-loop-types.js'
 import type { ExecutedToolResult } from './tool-batch.js'
 import { redactMessageContent } from './message-redaction.js'
 import { normalizeLegacyCompactionNotes } from './context-compaction.js'
-import { estimateMessagesTokens, groupMessages, trimConversationToFit } from './context-management.js'
+import { groupMessages, trimConversationToFit } from './context-management.js'
 import { buildToolImagesMessage } from './tool-images.js'
 import { truncateToolResult } from './tool-util.js'
+import { saveTurnPreview } from './save-turn.js'
 import type { ContextPlan, CompactionGovernor } from './context-window.js'
 import { coverCompactedProviderInput, coverProviderInputComponent, deriveProviderInputComponent }
   from './execute/provenanced-provider-input.js'
@@ -37,20 +38,24 @@ export const createLoopTranscript = (input: AgenticLoopInput): ProviderMessage[]
 
 /**
  * Close the call/result/image group before it can be checkpointed or evicted.
- * `[Retained evidence: …]` goes on every run, because `context_view` reads it;
- * the persisted tool_call id only where the worker-report contract cites it.
+ * `[Retained evidence: …]` goes on every run, on the result's first line, so
+ * `context_view` and a condensation's bounded preview both see it; the
+ * persisted tool_call id only where the worker-report contract cites it. In
+ * the save turn a long result shows its handle and a short preview only.
  */
 export const appendClosedToolExchange = (messages: ProviderMessage[], toolResults: ExecutedToolResult[],
-  options: { toolCallReceipts: boolean }): void => {
+  options: { toolCallReceipts: boolean; saveTurnPreviewAt?: Date }): void => {
   for (const tr of toolResults) {
       // Single truncation chokepoint: every tool result — builtin, MCP, and
       // `delegate` sub-agent output — is capped here before it enters context.
       // Builtins pre-truncate in `tools.ts` (idempotent: the marker is
       // detected and not re-applied); MCP and delegate results have no other
       // cap, so this is what bounds them (audit F1).
+      const output = truncateToolResult(tr.output)
       messages.push(coverProviderInputComponent({
-        content: truncateToolResult(tr.output)
-          + (tr.evidenceRef ? `\n[Retained evidence: ${tr.evidenceRef}]` : '')
+        content: (tr.evidenceRef ? `[Retained evidence: ${tr.evidenceRef}]\n` : '')
+          + (tr.evidenceRef && options.saveTurnPreviewAt
+            ? saveTurnPreview(output, tr.evidenceRef, options.saveTurnPreviewAt) : output)
           + (options.toolCallReceipts && tr.success && tr.toolCallRecordId
             ? `\n[Persisted successful tool_call id: ${tr.toolCallRecordId}]` : ''),
         role: 'tool',
@@ -94,19 +99,15 @@ export const createLoopContextMaintenance = (input: AgenticLoopInput, options: {
   const { messages, governor: compactionGovernor, getPlan, recordAttempt, checkpoint } = options
   // Fold the elder transcript into a rolling work-state note. Safe here and
   // only here: the previous tool batch has fully settled, so no group is open.
-  // A failed or unavailable compaction degrades to emergency truncation rather
-  // than letting the transcript grow into a provider overflow.
+  // When to condense is decided by the caller on the measured request
+  // (`loop-context-pressure.ts`). Without a controller, a failed or
+  // unavailable compaction degrades to truncation rather than letting the
+  // transcript grow into a provider overflow; a controller's maintenance
+  // keeps the work log and plan beside its note.
   return async (
     iteration: number,
-    force = false,
     targetTokens = getPlan().targetTokens,
   ): Promise<void> => {
-    // The plan's thresholds already exclude the tool schemas, so only the
-    // transcript is measured against them.
-    const transcriptTokens = estimateMessagesTokens(messages)
-    if (!force && !compactionGovernor.shouldAttempt({
-      iteration, transcriptTokens, triggerTokens: getPlan().triggerTokens,
-    })) return
     compactionGovernor.recordAttempt(iteration)
     recordAttempt(iteration)
     // Persist before utility work so a crash cannot repeat recovery spending.

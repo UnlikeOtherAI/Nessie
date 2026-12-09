@@ -297,18 +297,24 @@ test('explicit saved procedures retain all slots and offer an authorized body re
     selectedOperationIds: new Set(['memory_search']) }).hasOperation('memory_read'), false)
 })
 
-test('a run catalog takes the wider schema budget, held to a quarter of a small model window', () => {
+test('a run catalog sizes its schema room from the model\'s real window and fits a load to it', () => {
   const executorDescriptors = ['desk_read', 'desk_write', 'desk_list'].map((toolName) => ({
     toolName, description: `${toolName} ${'x'.repeat(10_000)}`, inputSchema: { type: 'object' },
   }))
   const input = { builtins: [], executorDescriptors, mcpToolset: { entries: [] } as never }
   const ids = executorDescriptors.map((descriptor) => descriptor.toolName)
-  // About 7.5k estimated tokens: over the former 6k ceiling, inside the new one.
+  // About 7.5k estimated tokens: a quarter of a 200k window holds them all.
   const wide = createRunToolCatalog({ ...input, model: 'claude-opus', contextWindowTokens: null })
   assert.equal(wide.execute({ action: 'load', operationIds: ids }).success, true)
-  const small = createRunToolCatalog({ ...input, contextWindowTokens: 8_192 })
-  const refusal = small.execute({ action: 'load', operationIds: ids })
-  assert.equal(refusal.success, false)
-  assert.deepEqual((({ reason, budgetTokens }) => ({ reason, budgetTokens }))(JSON.parse(refusal.output)),
-    { reason: 'schema_budget', budgetTokens: 6_000 })
+  // A 24k window's 6k-token room holds two; the third is named, not refused.
+  const middle = createRunToolCatalog({ ...input, contextWindowTokens: 24_000 })
+  const partial = middle.execute({ action: 'load', operationIds: ids })
+  assert.deepEqual([partial.success, partial.loaded, JSON.parse(partial.output).notLoaded],
+    [true, ['desk_read', 'desk_write'], ['desk_list']])
+  // Only a schema larger than the whole room of a tiny window is left out: the real window is the limit.
+  const tiny = createRunToolCatalog({ ...input, contextWindowTokens: 8_192 })
+  const tooLarge = tiny.execute({ action: 'load', operationIds: ids })
+  assert.equal(tooLarge.success, false)
+  assert.deepEqual((({ reason, roomTokens }) => ({ reason, roomTokens }))(JSON.parse(tooLarge.output)),
+    { reason: 'schema_too_large', roomTokens: 2_048 })
 })

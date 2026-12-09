@@ -163,7 +163,7 @@ test('source and schema revision bind a collision-safe name; giant schema never 
   const catalog = new ToolCatalog([giant.operation])
   const refusal = catalog.execute({ action: 'load', operationIds: [giant.operation.descriptor.toolName] })
   assert.equal(refusal.success, false)
-  assert.match(refusal.output, /schema_budget/)
+  assert.match(refusal.output, /schema_too_large/)
   assert.deepEqual(catalog.snapshot().activeIds, [])
 })
 

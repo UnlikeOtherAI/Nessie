@@ -228,9 +228,10 @@ export const readAppAccounts = async (
   onlyId?: string,
 ): Promise<AccountRecord[]> => {
   const rows = await prisma.mcpServerInstance.findMany({
-    orderBy: { createdAt: 'asc' },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: {
       _count: { select: { toolRegistryEntries: { where: { enabled: true } } } },
+      accountLabel: true,
       catalogEntry: { select: { displayName: true, id: true, label: true, slug: true } },
       createdAt: true,
       healthLastCheckedAt: true,
@@ -245,10 +246,45 @@ export const readAppAccounts = async (
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
+  const duplicateOrdinalById = new Map<string, number>()
+  if (onlyId) {
+    const [row] = rows
+    if (row) {
+      const siblings = await prisma.mcpServerInstance.findMany({
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+        where: {
+          organizationId: viewer.organizationId,
+          scopeId: viewer.userId,
+          scopeType: 'user',
+          catalogEntryId: row.catalogEntry.id,
+          accountLabel: row.accountLabel,
+        },
+      })
+      if (siblings.length > 1) {
+        const idx = siblings.findIndex((sibling) => sibling.id === row.id)
+        if (idx >= 0) duplicateOrdinalById.set(row.id, idx + 1)
+      }
+    }
+  } else {
+    const groups = new Map<string, string[]>()
+    for (const row of rows) {
+      const key = `${row.catalogEntry.id}\0${row.accountLabel}`
+      const list = groups.get(key)
+      if (list) list.push(row.id)
+      else groups.set(key, [row.id])
+    }
+    for (const ids of groups.values()) {
+      if (ids.length < 2) continue
+      ids.forEach((id, index) => duplicateOrdinalById.set(id, index + 1))
+    }
+  }
   return Promise.all(rows.map(async (row) => projectAppAccount({
+    accountLabel: row.accountLabel || null,
     appName: row.catalogEntry.displayName ?? row.catalogEntry.label,
     capabilityCount: row._count.toolRegistryEntries,
     createdAt: row.createdAt,
+    duplicateOrdinal: duplicateOrdinalById.get(row.id),
     healthLastCheckedAt: row.healthLastCheckedAt,
     id: row.id,
     lifecycleState: row.lifecycleState,
