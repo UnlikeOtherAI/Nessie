@@ -6,7 +6,7 @@
     "apiAddress": "Du kan også bruge <code>{{apiEndpoint}}</code>. Ved en enterprise-deployment skal du kopiere serveradressen under <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Log ind med din sædvanlige Nessie-konto, vælg et team, og gennemgå de tilladelser, du giver ChatGPT. I det team kan du bede den om at finde et projekt, opdatere en sag, skrive et dokumentudkast, redigere et regneark, slå en kunde op, læse kundeindbakken eller skrive et udkast til et nyhedsbrev.",
+    "scope": "Log ind med din sædvanlige Nessie-konto, vælg et team, og gennemgå de tilladelser, du giver ChatGPT. I det team kan du bede den om at finde et projekt, opdatere en sag, skrive et dokumentudkast, redigere et regneark, slå en kunde op, læse kundeindbakken eller skrive et udkast til et nyhedsbrev. Du kan også forberede en opfølgende besked i udbakken eller finde en kanal eller et af teamets eksisterende telefonnumre.",
     "limits": "ChatGPT-appen kan ikke sende opsøgende beskeder, købe telefonnumre, foretage betalinger eller starte programmeringssessioner eller agenter. Tilføj en ny brugerdefineret server i ChatGPT for selv at forbinde appen.",
     "steps": [
       "Åbn <plugins>ChatGPT-plugins</plugins>, vælg plusknappen, og derefter <strong>Tilføj brugerdefineret MCP-server</strong>.",

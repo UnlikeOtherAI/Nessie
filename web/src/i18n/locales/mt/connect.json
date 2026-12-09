@@ -6,7 +6,7 @@
     "apiAddress": "Tista’ tuża wkoll <code>{{apiEndpoint}}</code>. Għal deployment ta’ intrapriża, ikkopja l-indirizz tas-server f’<strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Idħol bil-kont tas-soltu tiegħek ta’ Nessie, agħżel tim u ċċekkja l-permessi li tagħti lil ChatGPT. F’dak it-tim tista’ titolbu jsib proġett, jaġġorna biljett, iħejji abbozz ta’ dokument, jeditja spreadsheet, ifittex rekord ta’ klijent, jaqra l-messaġġi li jkunu bagħtu l-klijenti jew iħejji abbozz ta’ bullettin.",
+    "scope": "Idħol bil-kont tas-soltu tiegħek ta’ Nessie, agħżel tim u ċċekkja l-permessi li tagħti lil ChatGPT. F’dak it-tim tista’ titolbu jsib proġett, jaġġorna biljett, iħejji abbozz ta’ dokument, jeditja spreadsheet, ifittex rekord ta’ klijent, jaqra l-messaġġi li jkunu bagħtu l-klijenti jew iħejji abbozz ta’ bullettin. Tista’ wkoll tħejji messaġġ ta’ segwitu fil-kaxxa tal-ħruġ jew tfittex kanal jew numru tat-telefown li t-tim diġà juża.",
     "limits": "L-app għal ChatGPT ma tistax tibgħat messaġġi lil klijenti potenzjali, tixtri numri tat-telefown, tagħmel pagamenti jew tħaddem sessjonijiet ta’ programmazzjoni jew aġenti. Biex tqabbadha int, żid server personalizzat ġdid f’ChatGPT.",
     "steps": [
       "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Żid server personalizzat tal-MCP</strong>.",

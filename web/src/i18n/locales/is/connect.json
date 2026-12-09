@@ -6,7 +6,7 @@
     "apiAddress": "Þú getur einnig notað <code>{{apiEndpoint}}</code>. Fyrir fyrirtækisuppsetningu skaltu afrita netþjónsvistfangið í <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, gera uppkast að skjali, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi.",
+    "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, gera uppkast að skjali, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi. Þú getur líka undirbúið eftirfylgniskilaboð í úthólfinu eða flett upp rás eða símanúmeri sem teymið notar nú þegar.",
     "limits": "ChatGPT-forritið getur ekki sent söluskilaboð, keypt símanúmer, innt af hendi greiðslur eða ræst forritunarlotur eða fulltrúa. Til að tengja það sjálf skaltu bæta við nýjum sérsniðnum þjóni í ChatGPT.",
     "steps": [
       "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",

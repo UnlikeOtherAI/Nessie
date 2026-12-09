@@ -6,7 +6,7 @@
     "apiAddress": "Możesz też użyć <code>{{apiEndpoint}}</code>. Dla wdrożenia enterprise, skopiuj adres serwera w <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Zaloguj się na swoje dotychczasowe konto Nessie, wybierz zespół i sprawdź uprawnienia przyznawane aplikacji ChatGPT. W tym zespole możesz ją poprosić o znalezienie projektu, aktualizację zgłoszenia, przygotowanie szkicu dokumentu, edycję arkusza kalkulacyjnego, wyszukanie karty klienta, odczytanie wiadomości od klientów lub przygotowanie szkicu newslettera.",
+    "scope": "Zaloguj się na swoje dotychczasowe konto Nessie, wybierz zespół i sprawdź uprawnienia przyznawane aplikacji ChatGPT. W tym zespole możesz ją poprosić o znalezienie projektu, aktualizację zgłoszenia, przygotowanie szkicu dokumentu, edycję arkusza kalkulacyjnego, wyszukanie karty klienta, odczytanie wiadomości od klientów lub przygotowanie szkicu newslettera. Możesz też przygotować wiadomość ponawiającą kontakt w skrzynce nadawczej lub wyszukać kanał albo numer telefonu, z którego zespół już korzysta.",
     "limits": "Aplikacja ChatGPT nie może wysyłać wiadomości do potencjalnych klientów, kupować numerów telefonów, dokonywać płatności ani uruchamiać sesji programistycznych czy agentów. Aby podłączyć ją samodzielnie, dodaj nowy niestandardowy serwer w ChatGPT.",
     "steps": [
       "Otwórz <plugins>Wtyczki ChatGPT</plugins>, wybierz przycisk plus, a potem <strong>Dodaj niestandardowy serwer MCP</strong>.",
