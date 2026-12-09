@@ -59,7 +59,7 @@ function workSessions(works: AgentTicketWork[], native: Map<string, DevWorkSessi
 
 async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | null, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility,
-  view: DevWorkListQuery['view'], taskId?: string) {
+  view: DevWorkListQuery['view'] | 'all', taskId?: string) {
   const viewer = taskViewerOf(actor)
   const teamId = selectedTeamIdOf(actor.tenant)
   const scope = { teamId, organizationId: actor.tenant.organizationId }
@@ -123,7 +123,7 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
       awaitsAnswer: Boolean(work?.awaitingAnswerAt || task.status === 'awaiting_approval'
         || sessions.some(s => s.waiting !== null) || threadLinks.some(l => l.waitingKind !== null)) })
       : { stage: 'waiting' as const, stageReason: null }
-    if (!taskId && (stage.stage === 'done') !== (view === 'done')) continue
+    if (!taskId && view !== 'all' && (stage.stage === 'done') !== (view === 'done')) continue
     const times = [...task.agentWork.map(w => w.startedAt.toISOString()), ...threadLinks.map(l =>
       l.startedAt.toISOString())]
     const item: DevWorkItem = { ...stage, taskId: task.id,
@@ -170,7 +170,7 @@ export async function readRecordedDevSession(prisma: PrismaClient, actor: Author
 
 export async function readRecordedMachineSessions(prisma: PrismaClient, actor: AuthorizedActionContext,
   visibility: ProjectTaskVisibility) {
-  const { rows, other } = await readDevWorkRows(prisma, null, actor, visibility, 'open')
+  const { rows, other } = await readDevWorkRows(prisma, null, actor, visibility, 'all')
   return { tickets: rows.map(({ item, sessions }) => ({ item, sessions })), other }
 }
 

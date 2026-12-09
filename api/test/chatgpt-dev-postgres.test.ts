@@ -160,6 +160,18 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
     assert.deepEqual(await list.run(ctx, { taskId: first.task.id, view: 'done' }), { items: [], nextCursor: null })
     assert.equal(await prisma.devThreadLink.count({ where: { organizationId, lastCheckedAt: { not: null } } }), 0)
   })
+  it('reports a still-working session even after its ticket is marked done', async () => {
+    await prisma.task.update({ where: { id: first.task.id }, data: { status: 'done' } })
+    try {
+      const result = await machines.run(ctx, { machineName: 'Atlas' }) as {
+        machines: { work: { ticket: { taskId: string; stage: string }; session: { state: string } }[] }[]
+      }
+      const entry = result.machines[0]?.work.find(w => w.ticket.taskId === first.task.id)
+      assert.equal(entry?.ticket.stage, 'done')
+      assert.equal(entry?.session.state, 'working')
+      assert.deepEqual(await list.run(ctx, { taskId: first.task.id }), { items: [], nextCursor: null })
+    } finally { await prisma.task.update({ where: { id: first.task.id }, data: { status: first.task.status } }) }
+  })
   it('reports an unattached native session only while the reader holds the native session grant', async () => {
     const sessionId = randomUUID()
     await prisma.executorHostSession.create({ data: { executorId: workerId, sessionId, ownerKey: 'sha256:' + 'a'.repeat(64),
