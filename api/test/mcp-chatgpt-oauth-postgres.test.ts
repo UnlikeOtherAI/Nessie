@@ -6,6 +6,7 @@ import Fastify from 'fastify'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { RateLimiter } from '../src/services/rate-limit.js'
 import { ISSUER, actorIn, buildApp, cleanup, form, post, seed, startSignIn } from './mcp-oauth-teams-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -18,9 +19,11 @@ dbTest('ChatGPT OAuth confines code exchange, refresh and standing-team calls to
   const auth = await buildApp(prisma, { actor: actorIn(member, 0) })
   t.after(() => auth.close())
   const api = Fastify()
-  const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'selfHosted', NESSIE_API_PUBLIC_URL: ISSUER } })
+  const config = loadConfig({
+    argv: [], env: { NESSIE_MODE: 'selfHosted', NESSIE_API_PUBLIC_URL: ISSUER, NESSIE_STORAGE_PROVIDER: 's3' },
+  })
   registerGlobalAuthHook(api, {
-    config, prisma, rateLimiter: {} as never,
+    config, prisma, rateLimiter: new RateLimiter(prisma),
     authenticateRequest: async (_request, reply) => { reply?.code(401).send(); return null },
   })
   const target = member.teams[1]!
