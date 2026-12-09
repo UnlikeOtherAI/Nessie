@@ -9,12 +9,13 @@ import { voiceKeys } from './keys'
 const Transfer = z.object({ id: z.string(), to: z.string(), state: z.string(), status: z.string(),
   billingState: z.string(), deadline: z.string(), createdAt: z.string(),
   durationSeconds: z.number().int().nullable().optional(), consumedCredits: z.string().nullable().optional() })
+const CallEnding = z.enum(['credits_exhausted', 'time_limit']).nullable().optional()
 const Call = z.object({ id: z.string(), direction: z.string(), fromNumber: z.string(),
   toNumber: z.string(), status: z.string(), billingState: z.string(),
   dispatchState: z.string(), createdAt: z.string(), answeredAt: z.string().nullable(),
   endedAt: z.string().nullable(), agentId: z.string().nullable(), historyAvailable: z.boolean(),
   participantSubject: z.string().nullable(), durationSeconds: z.number().int().nullable(),
-  consumedCredits: z.string().nullable(),
+  consumedCredits: z.string().nullable(), endedFor: CallEnding,
   transfer: Transfer.nullable() })
 const Calls = z.object({ calls: z.array(Call) })
 const Usage = z.object({ month: z.string(), people: z.array(z.object({ subject: z.string().nullable(),
@@ -23,7 +24,7 @@ const Usage = z.object({ month: z.string(), people: z.array(z.object({ subject: 
 const Created = z.object({ id: z.string(), state: z.string() })
 const Ended = z.object({ id: z.string(), status: z.string() })
 const History = z.object({ id: z.string(), status: z.string(), startedAt: z.string().nullable(),
-  endedAt: z.string().nullable(), callerTranscriptAvailable: z.literal(false),
+  endedAt: z.string().nullable(), endedFor: CallEnding, callerTranscriptAvailable: z.literal(false),
   transcriptKind: z.literal('assistant_generated_text'), playbackVerified: z.literal(false),
   truncated: z.boolean(), entries: z.array(z.object({ id: z.string(), text: z.string(),
     receivedAt: z.string(), role: z.literal('assistant'),

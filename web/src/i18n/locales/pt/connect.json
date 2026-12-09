@@ -58,7 +58,7 @@
       "Marque <strong>Criar e alterar agentes</strong> ao ligar, e a aplicação pode alterar qualquer agente que você possa editar, da mesma forma que a página do agente no Nessie. Peça em linguagem simples, por exemplo: “dê ao Copywriter a nossa competência de vendas e acorde-o todos os dias úteis às 9:00”."
     ],
     "items": [
-      "<strong>Definições:</strong> nome, função, instruções, personalidade, nível do modelo e de raciocínio, esforço, contexto de trabalho, a voz com que fala numa chamada, tarefas pendentes e o limite de créditos predefinido para cada execução.",
+      "<strong>Definições:</strong> nome, função, instruções, personalidade, nível do modelo e de raciocínio, esforço, contexto de trabalho, a voz com que fala numa chamada, tarefas pendentes e o objetivo de créditos predefinido para cada execução (indicativo, nunca para o trabalho).",
       "<strong>AGENTS.md e personality.md:</strong> a aplicação lê e guarda estes ficheiros com as suas ferramentas de documentos. Mantêm os nomes, e só quem pode editar o agente os pode guardar.",
       "<strong>Competências, subagentes, memórias, salas de equipa e gatilhos:</strong> que competências usa, a quem delega trabalho, se guarda memórias, em que salas de equipa está e o que o acorda.",
       "<strong>Ferramentas, navegador na nuvem e computadores:</strong> o que o agente pode usar, como indica o seu <strong>Acesso</strong>, e em que computadores pode trabalhar."

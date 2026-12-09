@@ -10,7 +10,7 @@ import { startContextPolicyExperiment, proposeContextPolicyCandidate, evaluateCo
 import { activateContextPolicy, rollbackContextPolicy } from '../../src/run/execute/context-policy-store.js'
 
 // Synthetic durable transport receipts exercise database gates; they are not live-provider savings evidence.
-runDatabaseTest('policy promotion revalidates disjoint training, frozen dev spending, full heldout bill and rollback', async () => {
+runDatabaseTest('policy promotion on an ordinary root revalidates disjoint training, frozen dev spending, full heldout bill and rollback', async () => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `policy-${randomUUID()}` } })
   // This isolated fixture has no IdP; product code creates no duplicate SSO identity.
@@ -26,7 +26,8 @@ runDatabaseTest('policy promotion revalidates disjoint training, frozen dev spen
     ownerUserId: user.id, visibility: 'private', name: 'Policy', contextLearningEnabled: true, contextStrategy: 'agent_managed' } })
   const root = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
     status: 'completed', contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
-    goalBudgetState: initialGoalBudget({ maxCalls: 2000 }) } })
+    // An ordinary root: no call, token or time limit is needed to run an experiment on it.
+    goalBudgetState: initialGoalBudget() } })
   const actor = { organizationId: org.id, teamId: team.id, userId: user.id }
   const config = { configurationHash: hashJsonValue({ route: 'fixture-v1' }), route: { provider: 'kimi', model: 'k3',
     reasoningEffort: 'high', protocol: 'messages' }, billingBasis: 'provider_charge', measurementMode: 'priced',
@@ -89,6 +90,18 @@ runDatabaseTest('policy promotion revalidates disjoint training, frozen dev spen
     await rollbackContextPolicy(prisma, actor, { agentId: agent.id, expectedRevision: revision })
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).activeContextPolicyRevision, null)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).contextPolicyRevision, 'agent-managed:1')
+
+    // Usage that could not be counted never holds the work back: a second experiment on the same root
+    // starts and proposes. Only its savings verdict waits, because the bill is not yet complete.
+    await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: { ...initialGoalBudget(),
+      reservations: [{ invocationId: randomUUID(), tokens: 10, calls: 1, toolCalls: 0, activeMs: 0, state: 'unknown' }] } } })
+    const second = await startContextPolicyExperiment(prisma, actor, { agentId: agent.id,
+      rootRunId: root.id, config, fixtures, trainingReceipts: [{ fixtureId: fixtures[0]!.id, run: train }] })
+    await proposeContextPolicyCandidate(prisma, actor, second, async () => ({
+      policy: { prompt: 'Keep exact work.', maxNoteBytes: 1000, maxBlocks: 32 },
+      run: await physicalRun(null, 'agent-managed:1', 1) }))
+    assert.equal((await prisma.contextPolicyExperiment.findUniqueOrThrow({ where: { id: second } })).admittedTrials, 1)
+    await assert.rejects(verifyContextPolicyExperiment(prisma, actor, second, 'dev'), /unknown usage/)
   } finally {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })

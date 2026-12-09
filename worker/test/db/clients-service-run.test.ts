@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, BUILTIN_TOOL_IDS } from '@nessie/runtime'
-import { claimRunExecution } from '@nessie/db'
 
 import {
   AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID,
@@ -18,8 +17,7 @@ import { rerenderClientsReplyKickoff } from '../../src/control/clients-reply-kic
 import { startClientsServiceRequest } from '../../src/control/clients-service-start.js'
 import { clientsServiceRunRefusal } from '../../src/run/execute/clients-service-confinement.js'
 import {
-  CLIENTS_SERVICE_BUDGET_SPENT, CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_RUN_REFUSAL,
-  settleClientsServiceRunEnd,
+  CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_RUN_REFUSAL, settleClientsServiceRunEnd,
 } from '../../src/run/execute/clients-service-setup.js'
 import { runClientsServiceResultTool } from '../../src/run/pa-tools/clients-service-result.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -89,23 +87,6 @@ const resultContext = (fixture: ClientsFixture, requestId: string, runId: string
 const cleanQueue = (fixture: ClientsFixture, requestId: string) =>
   fixture.prisma.queueJob.deleteMany({ where: { idempotencyKey: { contains: requestId } } })
 
-databaseTest('taking over a service run preserves the original start and its fixed deadline', async () => {
-  await withClients(async (fixture) => {
-    const setup = await requestFor(fixture, { text: CUSTOMER_TEXT.czech })
-    await startClientsServiceRequest(fixture.prisma, { requestId: setup.requestId, startedBy: 'grant' })
-    const request = await fixture.prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: setup.requestId } })
-    assert.ok(request.runId)
-    const originalStart = new Date(Date.now() - 9 * 60_000)
-    await fixture.prisma.run.update({ where: { id: request.runId }, data: { status: 'running',
-      startedAt: originalStart, executorToken: randomUUID(), executorHeartbeatAt: new Date(0) } })
-    const claim = await claimRunExecution(fixture.prisma, request.runId, randomUUID())
-    assert.equal(claim.claimed, true)
-    const recovered = await fixture.prisma.run.findUniqueOrThrow({ where: { id: request.runId } })
-    assert.equal(recovered.startedAt?.getTime(), originalStart.getTime())
-    await cleanQueue(fixture, request.id)
-  })
-})
-
 databaseTest('a grant start runs the service as the agent for its grantor, in a thread of the request\'s own',
   async () => {
     await withClients(async (fixture) => {
@@ -140,7 +121,7 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
     })
   })
 
-databaseTest('the run refuses by name what its service does not hold, and its bound', async () => {
+databaseTest('the run refuses by name what its service does not hold, never by a count or a duration', async () => {
   await withClients(async (fixture) => {
     const { prisma } = fixture
     const setup = await requestFor(fixture, { text: CUSTOMER_TEXT.misspelled })
@@ -181,14 +162,17 @@ databaseTest('the run refuses by name what its service does not hold, and its bo
       'an off-origin navigation is refused, never escalated to a person')
     assert.equal((await clientsServiceRunRefusal(prisma, { ...serviceRun(fixture, setup.requestId, randomUUID()),
       toolName: 'browser_open', args: {} })), CLIENTS_SERVICE_ENDED, 'another run of the request holds nothing')
-    await prisma.toolCall.createMany({ data: Array.from({ length: 40 }, () => ({ runId: runId!,
+    // Past both suggested numbers, 60 calls an hour after the start, the run still works.
+    await prisma.toolCall.createMany({ data: Array.from({ length: 60 }, () => ({ runId: runId!,
       agentId: fixture.agentId,
       toolName: 'browser_observe', inputSummary: '', startedAt: new Date() })) })
-    assert.equal(await refuse('browser_open', { url: 'https://booking.example.com/', session: 'team' }),
-      CLIENTS_SERVICE_BUDGET_SPENT)
+    await prisma.run.update({ where: { id: runId! }, data: { startedAt: new Date(Date.now() - 60 * 60_000) } })
+    assert.equal(await refuse('browser_open', { url: 'https://booking.example.com/', session: 'team' }), null)
+    assert.equal((await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: setup.requestId } })).status,
+      'running')
     await settleClientsServiceRunEnd(prisma, runId!)
     const ended = await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: setup.requestId } })
-    assert.deepEqual([ended.status, ended.failureReason], ['failed', 'budget'])
+    assert.deepEqual([ended.status, ended.failureReason], ['failed', 'no_result'])
     const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: setup.conversationId } })
     assert.equal(conversation.automationPausedReason, 'agent', 'a person takes the conversation over')
     await cleanQueue(fixture, setup.requestId)

@@ -13,8 +13,8 @@ import { ContextEvidenceRetiredError, retireOldestContextEvidence } from './cont
 
 const compress = promisify(gzip)
 const decompress = promisify(gunzip)
+/** What a run keeps of its originals, never how much work it does (docs/standards/working-context.md). */
 export const MAX_RUN_EVIDENCE_BYTES = 32_000_000
-export const MAX_WORKING_VIEW_BYTES = 8_000_000
 export type ContextSourceReceipt = {
   goalRevision?: { owner: GoalOwner; revision: number; sha256: string;
     sourceLineage: GoalMetadata['revisions'][number]['sourceLineage'] }
@@ -40,14 +40,6 @@ export type StoredContextView = {
 export class ContextDurabilityError extends Error {
   override readonly name = 'ContextDurabilityError'
   readonly fatalToolExecution = true
-}
-/**
- * One original larger than the whole allowance, or a working set that the
- * run's current views still reference beyond it. A queue retry would archive
- * the same bytes and fail the same way, so the run ends with a named notice.
- */
-export class ContextEvidenceCapacityError extends ContextDurabilityError {
-  readonly repeatsOnRetry = true
 }
 export const holdContextExecutor = async (tx: Prisma.TransactionClient, runId: string): Promise<void> => {
   const token = currentExecutorToken(runId)
@@ -96,10 +88,10 @@ export const commitContextView = async (
   if (view.manifest.revision !== expectedRevision + 1) {
     throw new ContextDurabilityError('A context commit must advance exactly one revision')
   }
+  // No byte cap: the live blocks are what the model sees, which compaction keeps
+  // inside the real context window, and the receipts and source graph beside them
+  // are the run's disclosure basis, which is never cut to fit a number.
   const json = JSON.stringify(view)
-  if (Buffer.byteLength(json, 'utf8') > MAX_WORKING_VIEW_BYTES) {
-    throw new ContextDurabilityError('Working view exceeds its durable byte allowance')
-  }
   await withContextTransaction(prisma, async tx => {
     await holdContextExecutor(tx, runId)
     const prior = contextKey === 'root'
@@ -120,13 +112,6 @@ export const commitContextView = async (
       where: { runId_workerKey: { runId, workerKey: contextKey } },
       create: { runId, workerKey: contextKey }, update: {},
     })
-    const workers = await tx.runWorkerContext.aggregate({ where: { runId, workerKey: { not: contextKey } },
-      _sum: { viewBytes: true } })
-    const root = contextKey === 'root' ? 0 : Buffer.byteLength(JSON.stringify((await tx.run
-      .findUniqueOrThrow({ where: { id: runId }, select: { contextView: true } })).contextView ?? {}), 'utf8')
-    if (Buffer.byteLength(json, 'utf8') + root + (workers._sum.viewBytes ?? 0) > MAX_WORKING_VIEW_BYTES) {
-      throw new ContextDurabilityError('Run working views exceed their aggregate byte allowance')
-    }
     const updated = contextKey === 'root'
       ? await tx.run.updateMany({ where: { id: runId, contextViewRevision: expectedRevision },
         data: { contextView: JSON.parse(json) as Prisma.InputJsonValue, contextViewRevision: view.manifest.revision } })
@@ -151,14 +136,21 @@ export const retainContextEvidence = async (input: {
   investigations: InvestigationReceipt[]
   /** Tests scale the allowance down (`ExecutionDependencies.contextEvidenceAllowanceBytes`); production omits it. */
   allowanceBytes?: number | undefined
+  /**
+   * A tool's complete result, which the tool can produce again: past the
+   * allowance it is kept as its receipts only. Anything else (a live group's
+   * archive, a decision request, a Goal revision) backs the working view or an
+   * audit record and is kept even past the allowance; the live view it backs
+   * is bounded by the model's real context window.
+   */
+  retirable?: boolean
 }): Promise<string> => {
   const allowance = input.allowanceBytes ?? MAX_RUN_EVIDENCE_BYTES
   const encoded = Buffer.from(JSON.stringify(input.payload), 'utf8')
-  if (encoded.byteLength > allowance) {
-    throw new ContextEvidenceCapacityError('Evidence exceeds run byte allowance')
-  }
+  // A retirable original larger than the whole allowance is never kept whole; its receipts still are.
+  const keepable = !input.retirable || encoded.byteLength <= allowance
   const contentHash = createHash('sha256').update(encoded).digest('hex')
-  const payload = await compress(encoded)
+  const payload = keepable ? await compress(encoded) : null
   return withContextTransaction(input.prisma, async tx => {
     await holdContextExecutor(tx, input.runId)
     const prior = await tx.runContextEvidence.findUnique({
@@ -176,25 +168,30 @@ export const retainContextEvidence = async (input: {
     // run's disclosure needs whatever the run's length.
     const used = await tx.runContextEvidence.aggregate({ where: { runId: input.runId, retiredAt: null },
       _sum: { bytes: true, metadataBytes: true } })
-    const additionalBytes = prior && !prior.retiredAt ? metadataBytes - prior.metadataBytes
-      : encoded.byteLength + metadataBytes
+    const held = Boolean(prior && !prior.retiredAt)
+    const additionalBytes = held ? metadataBytes - prior!.metadataBytes : encoded.byteLength + metadataBytes
     const over = (used._sum.bytes ?? 0) + (used._sum.metadataBytes ?? 0) + additionalBytes - allowance
     // A long run keeps going: its oldest originals make room, and their
-    // shortened spans already in the conversation say what remains.
-    if (over > 0 && await retireOldestContextEvidence(tx, { runId: input.runId, needed: over,
-      keep: prior?.id }) < over) {
-      throw new ContextEvidenceCapacityError('Retained evidence exhausted the run byte allowance')
-    }
+    // shortened spans already in the conversation say what remains. When they
+    // cannot (only recent or still-referenced originals are left, or this one
+    // alone is larger than the allowance), a retirable original is kept as its
+    // receipts only, retired on arrival, and the work continues all the same.
+    const room = (held || keepable) && (over <= 0 || await retireOldestContextEvidence(tx, {
+      runId: input.runId, needed: over, keep: prior?.id }) >= over)
+    const kept = held || (keepable && (room || !input.retirable))
+    const original = kept && !held
+      ? { payload: payload!, bytes: encoded.byteLength, retiredAt: null }
+      : { payload: Buffer.alloc(0), bytes: 0, retiredAt: new Date() }
     if (prior) {
-      // The same original arriving again after its retirement is retained again, as new.
+      // The same original arriving again after its retirement is retained again, as new, when it fits.
       await tx.runContextEvidence.update({ where: { id: prior.id }, data: {
         sources: sources as unknown as Prisma.InputJsonValue, metadataBytes,
-        ...(prior.retiredAt ? { payload, bytes: encoded.byteLength, retiredAt: null, createdAt: new Date() } : {}) } })
+        ...(prior.retiredAt && kept ? { ...original, createdAt: new Date() } : {}) } })
       return prior.id
     }
     const row = await tx.runContextEvidence.create({ data: { runId: input.runId,
-      contextKey: input.contextKey ?? 'root', contentHash,
-      bytes: encoded.byteLength, metadataBytes, payload, sources: sources as unknown as Prisma.InputJsonValue } })
+      contextKey: input.contextKey ?? 'root', contentHash, metadataBytes, ...original,
+      sources: sources as unknown as Prisma.InputJsonValue } })
     return row.id
   })
 }

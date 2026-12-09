@@ -66,7 +66,7 @@ test('outbound voice intent requires the current team binding and one paid reser
           to: first.toNumber, status: 'queued' }), { status: 201 })
       } }
       const dispatchInput = { prisma: f.prisma, provider, callId: first.id,
-        publicOrigin: 'https://api.example.test' }
+        publicOrigin: 'https://api.example.test', maxDurationSeconds: 240 }
       const accepted = await dispatchOutboundPhoneCall(dispatchInput)
       assert.equal(accepted.state, 'accepted')
       assert.equal((await dispatchOutboundPhoneCall(dispatchInput)).state, 'already_claimed')

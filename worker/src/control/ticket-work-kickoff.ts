@@ -31,7 +31,7 @@ type Column = { id: string; name: string; category: string; iconEmoji?: string |
 /**
  * A trigger's work settings, each read on its own: a field that no longer
  * parses (a hand-edited instruction, say) costs that field alone, never the
- * limits the platform enforces or the kinds of change it follows.
+ * kinds of change it follows.
  */
 export const ticketWorkConfigOf = (config: unknown): {
   instructions: TicketTriggerInstructions | undefined

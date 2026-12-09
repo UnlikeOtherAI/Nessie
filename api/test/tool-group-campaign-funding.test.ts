@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { isCreditsExhaustedError, ProviderHttpError } from '@nessie/runtime'
 import { billingCreditBudgetV1ConformanceFixture, type BillingCreditBudgetV1 } from '@unlikeotherai/billing-statement-protocol'
 import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { prepareToolGroupEvaluationCampaign } from '../src/services/tool-group-campaign-funding.js'
@@ -116,7 +117,7 @@ for (const conflicting of [true, false]) {
   })
 }
 
-test('canonical applicable unknown obligations and exhausted caps fence all fresh attempts', async () => {
+test('a spent or unconfirmed organisation credit cap never refuses a fresh attempt', async () => {
   for (const unknown of [true, false]) {
     const f = setup()
     const campaign = await f.create()
@@ -127,11 +128,27 @@ test('canonical applicable unknown obligations and exhausted caps fence all fres
       remaining_credits: unknown ? null : '0', percent_used: unknown ? null : 100 })
     assert.notEqual(parseBillingCreditBudgetsV1(f.canonicalResponse()), null,
       'SCRIPTED unknown/exhausted policy data must satisfy the installed canonical response schema')
-    await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
-      { trialId: f.selector().trialId }), { code: unknown ? 'EVALUATION_FUNDING_EXPOSURE_UNKNOWN' : 'EVALUATION_BUDGET_BLOCKED' })
-    assert.equal(f.rows.length, 0)
-    assert.equal(f.usage.length, 0)
+    const result = await runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+      { trialId: f.selector().trialId })
+    assert.equal(result.state, 'completed', unknown ? 'unconfirmed spend' : 'spent cap')
+    assert.equal(f.usage[0]!.runId, campaign.campaignId)
   }
+})
+
+test('an organisation with no paid credits is still refused while its spent cap is only advice', async () => {
+  const f = setup()
+  const campaign = await f.create()
+  const policy = f.policies.get(campaign.campaignId)!
+  f.policies.set('organization-policy', { ...policy, policy_id: 'cbp_organization',
+    scope_type: 'organization', scope_id: f.actor.actionContext.uoaIdentity!.organizationId,
+    period: 'monthly', spent_credits: '100', remaining_credits: '0', percent_used: 100 })
+  Object.assign(f.deps.ledgerIdentity!, { requestHeaders: async () => {
+    throw new ProviderHttpError('No prepaid credits remain', { statusCode: 402, creditRefusal: 'ledger' })
+  } })
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId }), (error: unknown) => isCreditsExhaustedError(error))
+  assert.equal(f.rows.length, 0)
+  assert.equal(f.usage.length, 0)
 })
 
 test('SCRIPTED funding preserves the captured root cap and refuses an unrepresentable intermediate parent', async () => {

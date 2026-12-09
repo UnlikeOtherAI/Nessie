@@ -145,13 +145,12 @@ databaseTest('execution and billing follow the conversation project while origin
       assert.equal(queued.actorContext.tenant.teamId, source.tenant.teamId)
       assert.equal(source.tenant.projectId, projects[0]!.id)
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: failed.id } })).status, 'failed')
-      if (capped) {
-        const preparation = await prisma.queueJob.findUniqueOrThrow({
-          where: { idempotencyKey: `run-credit-budget:${run.id}` },
-        })
-        assert.deepEqual((preparation.payload as { authorizerActorContext: unknown }).authorizerActorContext, source,
-          'budget preparation retains its actual human authorizer')
-      }
+      // A cap is advice: the run is claimable at once and nothing prepares it.
+      assert.equal(job.status, 'pending')
+      assert.equal(queued.creditBudgetIntent?.limitCredits, capped ? '1' : undefined)
+      assert.equal(await prisma.queueJob.count({
+        where: { idempotencyKey: `run-credit-budget:${run.id}` },
+      }), 0)
     }
   }
 })

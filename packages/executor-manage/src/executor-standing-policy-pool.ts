@@ -2,7 +2,6 @@ import { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   StandingPolicyHostProfileSchema,
-  StandingPolicyPinnedTermsSchema,
   TICKET_WORK_MACHINE_HOLDING_STATUSES,
   TICKET_WORK_SWEEP_TOPIC,
   ticketWorkCodingSessionContext,
@@ -50,9 +49,9 @@ import { releaseTicketWorkSessionsInTransaction } from './ticket-work-session-re
  * sessions it leaves behind are closed there (`machine_reassigned`) and
  * forgotten. The dequeue follows the same rule.
  *
- * The policy spent its `dailyUsd` today: nothing is assigned, and the record
- * is queued with `queued_daily_limit` until the UTC day turns — the limit
- * fails only work that is running (`enforceTicketWorkLimitsInTransaction`).
+ * No spend, hours or count delays a placement: the policy's retired limits
+ * never queue, stop or refuse work (`queued_daily_limit` is only a historical
+ * reason now).
  *
  * Nothing free: the record is `queued`, with a position (ticket priority, then
  * `enqueuedAt`) and why — every machine busy, or every one offline. No policy,
@@ -61,8 +60,7 @@ import { releaseTicketWorkSessionsInTransaction } from './ticket-work-session-re
  * wake each of these gets.
  */
 
-type QueueReason = Extract<TicketWorkStateReason, 'queued_no_free_machine' | 'queued_machines_offline'
-  | 'queued_daily_limit'>
+type QueueReason = Extract<TicketWorkStateReason, 'queued_no_free_machine' | 'queued_machines_offline'>
 
 export type TicketWorkMachinePlacement =
   | { kind: 'assigned'; executorId: string; policyId: string }
@@ -229,7 +227,7 @@ export const queueTicketWorkInTransaction = async (
 export const standingPolicyPoolReason = async (
   tx: Prisma.TransactionClient,
   input: { policyId: string; now?: Date },
-): Promise<Exclude<QueueReason, 'queued_daily_limit'>> => {
+): Promise<QueueReason> => {
   const now = input.now ?? new Date()
   const pool = await tx.executorStandingPolicyExecutor.findMany({
     where: { policyId: input.policyId },
@@ -239,7 +237,7 @@ export const standingPolicyPoolReason = async (
   return online ? 'queued_no_free_machine' : 'queued_machines_offline'
 }
 
-type PlacingPolicy = { authorUserId: string; hostProfile: unknown; id: string; pinnedTerms: unknown }
+type PlacingPolicy = { authorUserId: string; hostProfile: unknown; id: string }
 type PlacedWork = {
   agentId: string
   executorId: string | null
@@ -263,7 +261,7 @@ export const placeTicketWorkOnMachineInTransaction = async (
   const policy = work.triggerId
     ? await tx.executorStandingPolicy.findFirst({
         where: { status: { in: ['live', 'suspended'] }, triggerId: work.triggerId },
-        select: { authorUserId: true, hostProfile: true, id: true, pinnedTerms: true },
+        select: { authorUserId: true, hostProfile: true, id: true },
       })
     : null
   // No policy, or a suspended one: the work waits for machine access, pinned to nothing.
@@ -289,9 +287,6 @@ export const placeTicketWorkOnMachineInTransaction = async (
     ...counts, kind: 'queued' as const, policyId: policy.id, reason,
     position: await queueTicketWorkInTransaction(tx, { now, policyId: policy.id, reason, workId: work.id }),
   })
-  if (await dailySpendUsedUp(tx, { now, pinnedTerms: policy.pinnedTerms, policyId: policy.id })) {
-    return queue('queued_daily_limit', { busy: 0, offline: 0 })
-  }
   const home = homeMachineOf(work, new Set(pool.map((row) => row.executorId)))
   // Its own machine first, then the pool's order.
   const ordered = [
@@ -327,7 +322,7 @@ export const placeTicketWorkOnMachineInTransaction = async (
 /** One pool machine for this record, by its pinned quota for the ticket's own owner key. */
 const machineStateFor = (
   tx: Prisma.TransactionClient,
-  input: { executorId: string; now: Date; own: boolean; policy: Omit<PlacingPolicy, 'pinnedTerms'>; work: PlacedWork },
+  input: { executorId: string; now: Date; own: boolean; policy: PlacingPolicy; work: PlacedWork },
 ): Promise<TicketWorkMachineState> => {
   const profile = StandingPolicyHostProfileSchema.safeParse(input.policy.hostProfile)
   const machine = profile.success
@@ -378,33 +373,17 @@ const assignTicketWork = async (
   await renumberTicketWorkQueueInTransaction(tx, input.policyId)
 }
 
-/** Whether the policy already spent its `dailyUsd` this UTC day. */
-const dailySpendUsedUp = async (
-  tx: Prisma.TransactionClient,
-  input: { now: Date; pinnedTerms: unknown; policyId: string },
-): Promise<boolean> => {
-  const terms = StandingPolicyPinnedTermsSchema.safeParse(input.pinnedTerms)
-  if (!terms.success) return false
-  const day = new Date(Date.UTC(input.now.getUTCFullYear(), input.now.getUTCMonth(), input.now.getUTCDate()))
-  const spent = await tx.executorStandingPolicyDailySpend.findUnique({
-    where: { policyId_day: { day, policyId: input.policyId } },
-    select: { costUsd: true },
-  })
-  return Number(spent?.costUsd ?? 0) >= terms.data.limits.dailyUsd
-}
-
 /**
  * The dequeue's placement (T5): one queued record onto one named machine of
  * its live policy's pool, under the pool's locks, or nothing at all. The
  * dispatcher chose the machine and the record; this says whether the machine
  * is still free for it — `held`, `offline` or `gone` for everyone, `quota` for
- * this ticket alone, `daily_limit` for the policy's whole queue today — and
- * pins it when it is.
+ * this ticket alone — and pins it when it is.
  */
 export const placeTicketWorkOnExecutorInTransaction = async (
   tx: Prisma.TransactionClient,
   input: { executorId: string; now?: Date; workId: string },
-): Promise<TicketWorkMachineState | 'daily_limit' | 'not_live'> => {
+): Promise<TicketWorkMachineState | 'not_live'> => {
   const now = input.now ?? new Date()
   const work = await tx.agentTicketWork.findUniqueOrThrow({
     where: { id: input.workId },
@@ -417,15 +396,10 @@ export const placeTicketWorkOnExecutorInTransaction = async (
     return 'not_live'
   }
   const policy = await tx.executorStandingPolicy.findUniqueOrThrow({
-    where: { id: work.policyId }, select: { authorUserId: true, hostProfile: true, id: true, pinnedTerms: true },
+    where: { id: work.policyId }, select: { authorUserId: true, hostProfile: true, id: true },
   })
   const pool = await lockStandingPolicyPool(tx, policy.id)
   if (!pool.some((row) => row.executorId === input.executorId)) return 'not_live'
-  if (await dailySpendUsedUp(tx, { now, pinnedTerms: policy.pinnedTerms, policyId: policy.id })) {
-    // The day is spent: the record waits for it to turn, saying so.
-    await tx.agentTicketWork.update({ where: { id: work.id }, data: { stateReason: 'queued_daily_limit' } })
-    return 'daily_limit'
-  }
   const own = input.executorId === homeMachineOf(work, new Set(pool.map((row) => row.executorId)))
   const state = await machineStateFor(tx, { executorId: input.executorId, now, own, policy, work })
   if (state === 'free') await assignTicketWork(tx, { executorId: input.executorId, now, policyId: policy.id, workId: work.id })

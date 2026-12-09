@@ -58,7 +58,7 @@
       "Sæt flueben ved <strong>Opret og ændr agenter</strong>, når du forbinder, så kan appen ændre enhver agent, du må redigere, på samme måde som agentens side i Nessie gør. Spørg med almindelige ord, for eksempel „Giv Copywriteren vores salgsskill, og væk den hver hverdag kl. 9.00.“"
     ],
     "items": [
-      "<strong>Indstillinger:</strong> navn, job, instruktioner, personlighed, modelniveau og tænkning, indsats, arbejdskontekst, den stemme den taler med på et opkald, to-dos og standardkreditgrænsen for hver kørsel.",
+      "<strong>Indstillinger:</strong> navn, job, instruktioner, personlighed, modelniveau og tænkning, indsats, arbejdskontekst, den stemme den taler med på et opkald, to-dos og standardkreditmålet for hver kørsel (vejledende, stopper aldrig arbejdet).",
       "<strong>AGENTS.md og personality.md:</strong> appen læser og gemmer disse filer med sine dokumentværktøjer. De beholder deres navne, og kun den, der må redigere agenten, kan gemme dem.",
       "<strong>Skills, underagenter, hukommelser, teamrum og triggers:</strong> hvilke skills den bruger, hvem den uddelegerer arbejde til, om den gemmer hukommelser, hvilke teamrum den er i, og hvad der vækker den.",
       "<strong>Værktøjer, cloudbrowser og computere:</strong> hvad agenten må bruge, som dens <strong>Adgang</strong> viser, og hvilke computere den må arbejde på."

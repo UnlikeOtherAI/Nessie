@@ -165,6 +165,7 @@
     "title": "Ütle talle, mida teha",
     "items": [
       "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>. Vestluses õpitud eelistused jäävad mällu. Agendi püsijuhiseid saad muuta siin.",
+      "Juhised võivad olla nii pikad, kui töö nõuab: agent loeb need alati täielikult läbi. Kui need on pikad, märgib <strong>Teave</strong> seda, sest lühemad juhised jätavad tööle endale rohkem ruumi.",
       "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Kui <strong>About</strong> näitab <strong>Restore required instructions</strong>, arhiveeris keegi faili, mida agent vajab. Agendi haldaja saab valida <strong>Restore required file</strong>, et taastada fail koos salvestatud ajalooga.",
@@ -178,7 +179,7 @@
       "<strong>… saab seda kasutada</strong>, agendi nimega — agent teab, et oskus on olemas, ja avab selle, kui ülesanne seda vajab.",
       "<strong>Loe iga ülesande alguses</strong> — agent saab oskuse põhilehe iga ülesande alguses. Oskusel võib olla rohkem lehti. Agendile öeldakse nende nimed ja ta loeb lehe ainult siis, kui ülesanne seda vajab."
     ],
-    "note": "Seega peaks oskus, mida loetakse iga ülesande alguses, hoidma põhilehel seda, mida iga ülesanne vajab. Kui oskus, mis on seatud lugema iga ülesande alguses, võetakse tagasi, ei saa agent ülesannet alustada, kuni see on uuesti avaldatud."
+    "note": "Seega peaks oskus, mida loetakse iga ülesande alguses, hoidma põhilehel seda, mida iga ülesanne vajab. Kui oskus, mis on seatud lugema iga ülesande alguses, võetakse tagasi, ei saa agent ülesannet alustada, kuni see on uuesti avaldatud. Kui nende oskuste põhilehed on kokku liiga pikad, et ülesande kõrvale mahtuda, loeb agent need, mis ei mahtunud, enne töö alustamist läbi."
   },
   "access": {
     "title": "Vali, mida ta tohib kasutada",

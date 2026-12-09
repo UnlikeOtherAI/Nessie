@@ -8,6 +8,9 @@ import {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, MessageRole, VoiceTranscriptLine } from '@nessie/schemas'
 
+/** The one reason an app reports for ending a call itself. */
+type VoiceCallEnding = 'credits_exhausted'
+
 import { compactCallTranscript } from './voice-compaction.js'
 import { isOpenAiVoiceModel } from './ledger-openai-live.js'
 import { VoiceSessionError } from './voice-session.js'
@@ -170,6 +173,7 @@ export type WriteCallRecordInput = {
   agentKind: AgentKind
   agentName: string
   durationMs: number
+  endedFor?: VoiceCallEnding | undefined
   fileService: FileService
   lines: VoiceTranscriptLine[]
   /** Absent on a deployment with no model service; the record still lands. */
@@ -198,6 +202,7 @@ export const callMetadata = (input: {
   compacted: boolean
   durationMs: number
   partial?: boolean
+  endedFor?: VoiceCallEnding | undefined
   session: VoiceSession
   transcriptAttachmentId: string | null
   turnCount: number
@@ -209,6 +214,8 @@ export const callMetadata = (input: {
     transcriptAttachmentId: input.transcriptAttachmentId,
     compacted: input.compacted,
     ...(input.partial ? { partial: true } : {}),
+    // Reported by the caller's app when it ended the call for want of credits.
+    ...(input.endedFor ? { endedFor: input.endedFor } : {}),
   },
 })
 
@@ -329,6 +336,7 @@ export const writeVoiceCallRecord = async (
           metadata: callMetadata({
             compacted: compaction !== null,
             durationMs: input.durationMs,
+            endedFor: input.endedFor,
             session: input.session,
             transcriptAttachmentId: attachmentId,
             turnCount: input.lines.length,

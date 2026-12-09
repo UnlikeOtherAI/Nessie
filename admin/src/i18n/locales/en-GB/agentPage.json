@@ -55,7 +55,7 @@
       "noInstructions": "No instructions",
       "folders": "Answers from: {{folders}}",
       "noFolders": "No folders to answer from",
-      "dailyLimit": "{{today}} of {{limit}} automatic replies today",
+      "repliesToday": "{{today}} automatic replies today · managers told at {{limit}}",
       "paused": "Automatic replies paused",
       "visitorRule": "When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.",
       "disconnected": "This channel is disconnected.",
@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Couldn’t load this agent’s instructions.",
     "noDocumentAccess": "You can see this agent, but not its instructions or documents.",
-    "overTokenLimit": "These instructions are too long for this model. Shorten them before the agent starts or resumes work.",
+    "longAdvice": "These instructions are long. The agent still follows all of them, but every step carries them, so shorter instructions leave more room for the work.",
     "restoreTitle": "Restore required instructions",
     "restoreDescription": "A required file was archived. Restore it to read or edit these instructions. Its saved history will be kept.",
     "restoring": "Restoring…",

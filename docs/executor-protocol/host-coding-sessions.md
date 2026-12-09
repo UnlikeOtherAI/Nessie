@@ -319,11 +319,17 @@ object (`null` withdraws the bridge, absent keeps it). That object is closed:
 `command`, `args`, `model`, `models`, `efforts`), `agentEnv` (`inheritUserSession`, `pass`, `set`),
 `maxLiveSessionsPerOwner`, `idleMinutes` (30), `maxTurnMinutes`,
 `maxBudgetUsd` and `closeOnDaemonShutdown` (false). Unknown keys are refused.
-When applying a new coding configuration, omit `maxLiveSessionsPerOwner` or
-`maxTurnMinutes` to leave that limit open. The reviewed file records each open
-limit as `null`. Files reviewed by an older version keep their signed defaults
-of three sessions and 45 minutes until the owner reapplies the configuration.
-A numeric value always enforces that limit.
+When applying a new coding configuration, omit `maxLiveSessionsPerOwner` to
+leave it open; the reviewed file records it as `null`. Files reviewed by an
+older version keep their signed default of three sessions until the owner
+reapplies the configuration. A numeric value always enforces it: it is a
+concurrency guard.
+
+`maxTurnMinutes` and `maxBudgetUsd` are retired. A turn is never interrupted
+for its length, and Claude Code is never given a spending cap. Both keys are
+still read, and kept in the normalised configuration, so a file that names
+them (or an older file that omitted `maxTurnMinutes`, signed as 45) keeps the
+digest its owner reviewed; the host applies neither.
 
 `agents` may be empty, and `roots` too unless Claude Code or Codex is
 configured: the `terminal` agent is built in and is never configured here — an
@@ -388,7 +394,7 @@ The executor then:
 - refuses the bridge unless `mcp.tools` and `mcp.call` are enabled;
 - adds `codingSessions` to the signed descriptor, inside `localPolicyDigest`:
   `{serverName, agents, permissionMode, allowedToolCount, environmentNames,
-  rootNames, configDigest, maxBudgetUsd, maxLiveSessionsPerOwner,
+  rootNames, configDigest, maxLiveSessionsPerOwner,
   mergeCommands, unaskedCommands, models, efforts}`. Claude's
   mode is its `permissionMode` (`default` when unset); Codex's is the stance
   its reviewed `args` take (`bypassApprovalsAndSandbox`, `fullAuto`,
@@ -396,13 +402,12 @@ The executor then:
   sorted and by name only, every variable `agentEnv.set` sets or
   `agentEnv.pass` passes: a `CLAUDE_CONFIG_DIR` or an `ANTHROPIC_BASE_URL`
   changes what an agent may do, or where its transcript goes, as surely as a
-  flag. `maxBudgetUsd` states, per offered agent, the most one turn may
-  spend: Claude's is the configuration's `maxBudgetUsd`, or `null` when it
-  sets none, and Codex's is always `null`, because nothing bounds a Codex
-  turn. `maxLiveSessionsPerOwner` is the quota. So the server can check both
-  (a standing policy's host profile needs them), and a review shows them. A
-  descriptor an older daemon signed has neither; that is a machine that has
-  not said, never one without limits. `mergeCommands` names which of
+  flag. `maxLiveSessionsPerOwner` is the quota, so the server can check it
+  and a review shows it. A descriptor an older daemon signed may lack it;
+  that is a machine that has not said, never one without a limit. Older
+  daemons also stated a per-turn `maxBudgetUsd`; current daemons never cap a
+  turn's spend and omit it, and the server parses an older one without
+  reading it as a limit. `mergeCommands` names which of
   `git push`, `gh pr create`, `gh pr checks` and `gh pr merge` Claude Code
   may run without being asked: all four under `bypassPermissions`, otherwise
   those an `allowedTools` Bash rule covers (`Bash`, `Bash(git *)`,
@@ -486,18 +491,15 @@ One process per live host:
   that had not started, except those it lists as `still_queued`, so a message
   the CLI dropped never keeps the session busy. Close is `end_session`, end of
   stdin, and the tree kill five seconds later.
-- `maxTurnMinutes` interrupts a turn that runs past it. Any interrupt whose
-  turn has not ended 30 s later (or after the turn limit, when that is
-  shorter) ends the agent process instead, with the session `interrupted`
-  and resumable (reason `max_turn_minutes` when the limit asked).
-- `--max-budget-usd` is counted against the CLI's per-process running total
-  (`total_cost_usd` accumulates across turns), so with `maxBudgetUsd` set, a
-  message that would start a new turn in a process that has already spent
-  something goes to a fresh process resuming the same session: every turn
-  starts with the whole budget. A process with background tasks still running
-  is kept, because a restart would end them. Whether 2.1.280 applies the
-  budget per process or per turn was not measured; the restart is right either
-  way.
+- A turn runs as long as it needs: nothing interrupts it for its length. An
+  interrupt a person asked for whose turn has not ended 30 s later ends the
+  agent process instead, with the session `interrupted` and resumable. An
+  older Nessie Computer could still report reason `max_turn_minutes`; the
+  ticket wake reads it as an interrupted turn that can resume.
+- Claude Code is started without `--max-budget-usd`, and one process takes
+  every turn of its session: what a turn costs is reported
+  (`total_cost_usd`, as the difference from the process's running total),
+  never capped.
 - A permission prompt arrives as a `can_use_tool` control request
   (`--permission-prompt-tool stdio`, verified on 2.1.319) and becomes a request
   for the session's owner (`claude-requests.ts`): Bash is a `command`, Write,

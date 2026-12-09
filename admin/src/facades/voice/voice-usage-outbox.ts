@@ -154,6 +154,7 @@ export type PendingTranscript = {
   voiceSessionId: string
   lines: Array<{ speaker: 'user' | 'assistant'; text: string; atMs: number }>
   durationMs: number
+  endedFor?: 'credits_exhausted'
 }
 
 const readTranscripts = (context: TeamContentContext): PendingTranscript[] => {

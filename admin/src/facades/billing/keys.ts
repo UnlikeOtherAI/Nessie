@@ -23,7 +23,6 @@ export const billingKeys = {
   purchaseStatus: ['uoa-billing-purchase-status'] as const,
   region: ['uoa-billing-region'] as const,
   creditBudgets: (scope: string) => ['uoa-credit-budgets', scope] as const,
-  heldRunCreditBudgets: (scope: string) => ['held-run-credit-budgets', scope] as const,
   cycles: (scope: string, cursor: string | null) =>
     ['uoa-billing-cycles', scope, cursor] as const,
   cycle: (scope: string, id: string | null) =>

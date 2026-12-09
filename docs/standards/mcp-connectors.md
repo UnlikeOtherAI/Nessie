@@ -61,7 +61,7 @@ persisting evidence, including saves that do not request a model check.
   `isMcpRegistryRowExposed` for effective reachability. Agent context offers a
   bounded `tool_catalog` brief and opens paginated guides before loading
   selected exact schemas — or loads known operation ids, or a whole operation
-  group that fits the schema budget, directly
+  group, directly, making room by releasing the least recently used
   ([personal-assistant tools](personal-assistant-tools.md) → "Integration
   setup on demand"). Team, project and channel scopes are resolved from
   the live requester's membership, not the ambient PA system channel. Team

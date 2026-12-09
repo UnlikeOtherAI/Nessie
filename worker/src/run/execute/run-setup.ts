@@ -369,6 +369,7 @@ export const prepareRunExecution = async (
       formOfAddress,
       now: preparedAt,
       timeZone,
+      creditCap: payload.creditBudgetIntent?.limitCredits ?? null,
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

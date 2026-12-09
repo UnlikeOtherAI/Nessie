@@ -829,8 +829,7 @@
       "placeholder": "Pide un cambio: «acorta el título», «añade un botón a la tienda»…",
       "ask": "Pedir",
       "open": "Abrir el diseñador de boletines",
-      "failed": "El diseñador de boletines no respondió. Inténtalo de nuevo.",
-      "budgetExceeded": "El diseñador de boletines no puede responder porque se ha alcanzado el presupuesto disponible. Puedes seguir editando el correo tú mismo."
+      "failed": "El diseñador de boletines no respondió. Inténtalo de nuevo."
     },
     "emptyCanvasNarrow": "Aquí aún no hay nada. Pulsa Añadir bloque abajo.",
     "undo": "Deshacer",

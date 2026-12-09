@@ -144,7 +144,7 @@
     "empty": "(Empty)",
     "spaceUnavailable": "This document space is not available.",
     "loading": "Loading documents…",
-    "overTokenLimit": "Core instructions are too long for this model. Shorten them before the agent starts or resumes a run.",
+    "longAdvice": "The core instructions are long. The agent still follows all of them, but shorter ones leave more room for the work. Keep reference material in other documents; the agent reads those when a task needs them.",
     "guidance": "Published AGENTS.md and personality.md shape every new run. Documents can have narrower access than this agent. Don’t store secrets here.",
     "readOnly": "Read-only",
     "loadFailed": "This agent’s documents could not be loaded.",
@@ -304,9 +304,6 @@
   "designer": {
     "chatFailed": "Agent Designer could not respond. Try again.",
     "configureManually": "Configure manually",
-    "errors": {
-      "budgetExceeded": "The Agent Designer cannot reply because the available usage budget has been reached. You can configure the agent manually."
-    },
     "sections": {
       "ariaLabel": "Agent configuration sections",
       "basics": "Basics",

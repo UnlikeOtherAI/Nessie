@@ -325,6 +325,8 @@ export interface InferenceService {
 export type ProviderFailureDetails = {
   creditRefusal?: 'ledger'
   providerCode?: string
+  /** The service's own `Retry-After`, in milliseconds: when it asked to be called again. */
+  retryAfterMs?: number
   statusCode?: number
 }
 
@@ -337,6 +339,7 @@ export type ProviderFailureDetails = {
 export class ProviderHttpError extends Error {
   readonly creditRefusal?: 'ledger'
   readonly providerCode?: string
+  readonly retryAfterMs?: number
   readonly statusCode: number
 
   constructor(
@@ -347,6 +350,7 @@ export class ProviderHttpError extends Error {
     this.name = 'ProviderHttpError'
     this.creditRefusal = details.creditRefusal
     this.providerCode = details.providerCode
+    this.retryAfterMs = details.retryAfterMs
     this.statusCode = details.statusCode
   }
 }
@@ -355,6 +359,7 @@ export class ProviderInvocationError extends Error {
   readonly creditRefusal?: 'ledger'
   readonly invocation: InvocationRecord
   readonly providerCode?: string
+  readonly retryAfterMs?: number
   readonly statusCode?: number
 
   constructor(
@@ -369,6 +374,7 @@ export class ProviderInvocationError extends Error {
     this.invocation = invocation
     this.cause = cause
     this.providerCode = details.providerCode
+    this.retryAfterMs = details.retryAfterMs
     this.statusCode = details.statusCode
   }
 }
@@ -390,6 +396,7 @@ export const providerFailureDetails = (
     return {
       ...(error.creditRefusal ? { creditRefusal: error.creditRefusal } : {}),
       ...(error.providerCode ? { providerCode: error.providerCode } : {}),
+      ...(error.retryAfterMs !== undefined ? { retryAfterMs: error.retryAfterMs } : {}),
       ...(error.statusCode !== undefined ? { statusCode: error.statusCode } : {}),
     }
   }
@@ -397,6 +404,7 @@ export const providerFailureDetails = (
     ? {
       ...(error.creditRefusal === 'ledger' ? { creditRefusal: error.creditRefusal } : {}),
       ...(error.providerCode ? { providerCode: error.providerCode } : {}),
+      ...(typeof error.retryAfterMs === 'number' ? { retryAfterMs: error.retryAfterMs } : {}),
       ...(error.statusCode !== undefined ? { statusCode: error.statusCode } : {}),
     }
     : undefined

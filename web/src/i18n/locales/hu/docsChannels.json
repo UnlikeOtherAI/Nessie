@@ -49,7 +49,7 @@
       "Nyissa meg a <strong>Nyelvek és fordítások</strong> részt. Válassza a <strong>Nessie-ben</strong> lehetőséget a nyelvenkénti fordítások, köztük az űrlapcímkék és üzenetek megadásához, vagy <strong>A weboldalamon</strong> lehetőséget a meglévő fordítási kulcsok hozzárendeléséhez. A csatlakoztatási példa megmutatja a fejlesztőnek, hogyan kapcsolja össze a weboldal fordítóját. Az automatikus nyelv először az oldalt, majd a böngészőt követi; a hiányzó fordítások a tartalék nyelvet vagy a beépített szöveget használják.",
       "A <strong>Mielőtt írnak</strong> részben döntse el, kérjen-e nevet és e-mail-címet, és hogy a látogatóknak el kell-e fogadniuk a feltételeit.",
       "A <strong>Ki válaszol</strong> lépésben adja hozzá a válaszoló személyeket, válassza ki a látogatóknak válaszoló ügynököt, és a <strong>Válaszok ezekből a mappákból</strong> alatt a Dokumentumok mappáit, amelyekből válaszolhat. Az ügynök erre a csevegésre vonatkozó utasításai is itt állíthatók be. Mappa nélkül minden csevegés a csapatához kerül.",
-      "A <strong>Védje meg</strong> részben adja hozzá a webhelyét az <strong>Engedélyezett weboldalak</strong> közé, és állítsa be, hány automatikus választ küldhet naponta.",
+      "A <strong>Védje meg</strong> részben adja hozzá a webhelyét az <strong>Engedélyezett weboldalak</strong> közé, és állítsa be, naponta hány automatikus válasznál kapjanak értesítést a csevegés kezelői. Az ügynök tovább válaszol.",
       "A <strong>Helyezze el a weboldalán</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a sort a webhelyére, közvetlenül a záró body-címke elé."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Csak azok a számok jelennek meg, amelyeket használhat. Ha nincs ilyen, a párbeszédablak azt mondja, hogy a szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt ad hozzá számokat.",
       "Személyes szám esetén megnyílik a beszélgetéseinek listája, <strong>Csak Ön</strong> jelzéssel.",
-      "A csapatszámon érkező SMS-ek díját a csapat előre fizetett kreditjeiből fedezik. A szervernek be kell lennie állítva az SMS-küldésre; ha nincs, a párbeszédablak ezt jelzi."
+      "A csapatszámon érkező SMS-ek díját a csapat előre fizetett kreditjeiből fedezik. A szervernek be kell lennie állítva az SMS-küldésre; ha nincs, a párbeszédablak ezt jelzi.",
+      "A csapat számán folytatott hívásokat a csapat előre fizetett kreditjeiből fizetik, és addig tartanak, amíg a kredit fedezi őket, legfeljebb négy óráig. Ha a kredit elfogy, a hívó körülbelül egy perccel a vége előtt három rövid sípszót hall, majd az ügynök elköszön. A szám <strong>Hívások</strong> listája ezt mutatja: <strong>Befejezve: elfogyott a kredit</strong>."
     ]
   },
   "whatsapp": {

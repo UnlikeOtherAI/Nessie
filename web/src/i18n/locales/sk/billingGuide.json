@@ -31,6 +31,13 @@
       "Keď sa kredity minú, práca, ktorá ich potrebuje, sa pozastaví. Ak sa ponúka možnosť <strong>Požiadať o kredity</strong>, použite ju na upozornenie správcu fakturácie alebo kontaktujte správcu tímu. Keď budú kredity dostupné, akciu zopakujte sami."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditové rozpočty",
+    "text": [
+      "Kreditové rozpočty nikdy nezastavia platenú prácu; zastaví ju len vyčerpanie kreditov. Cieľ kreditov nastavený pre jeden beh alebo ako predvolený pre agenta je odporúčanie: agent sa ho snaží dodržať a prácu aj tak dokončí.",
+      "Vlastníci, administrátori a správcovia fakturácie vidia každý rozpočet a jeho čerpanie v časti <strong>Správa</strong> → <strong>Prevádzkové využitie</strong>. Ak starší rozpočet uvádza, že pri svojom limite zastavuje platenú prácu, vyberte v jeho riadku iné pravidlo alebo stlačte <strong>Odstrániť</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kúpte kredity alebo nastavte automatické dobíjanie",
     "steps": [

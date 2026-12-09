@@ -141,10 +141,11 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     voiceSessionId: string,
     lines: VoiceTranscriptLine[],
     durationMs: number,
+    endedFor?: 'credits_exhausted',
   ): Promise<SubmitVoiceTranscriptResponse> =>
     apiClient.post<SubmitVoiceTranscriptResponse>(
       `/api/voice/sessions/${voiceSessionId}/transcript`,
-      { lines, durationMs },
+      { lines, durationMs, ...(endedFor ? { endedFor } : {}) },
     ),
 
   endSession: (voiceSessionId: string): Promise<void> =>

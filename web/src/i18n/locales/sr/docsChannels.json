@@ -49,7 +49,7 @@
       "Otvorite <strong>Jezici i prevodi</strong>. Izaberite <strong>U Nessie</strong> za unos prevoda za svaki jezik, uključujući oznake i poruke obrasca, ili <strong>Na mom sajtu</strong> za povezivanje postojećih ključeva prevoda. Primer povezivanja objašnjava programeru kako da poveže prevodilac sajta. Automatski jezik prvo prati stranicu, zatim pregledač; prevodi koji nedostaju koriste rezervni jezik ili ugrađeni tekst.",
       "Pod <strong>Pre nego što napišu</strong>, odlučite da li da tražite ime i imejl, i da li posetioci moraju da prihvate vaše uslove.",
       "Pod <strong>Ko odgovara</strong>, dodajte osobe koje odgovaraju, izaberite agenta koji odgovara posetiocima i, pod <strong>Odgovara iz ovih fascikli</strong>, fascikle iz Dokumenata iz kojih sme da odgovara. Tamo se podešavaju i agentova uputstva za ovaj razgovor. Bez fascikle, svaki razgovor ide vašem timu.",
-      "Pod <strong>Držite ga bezbednim</strong>, dodajte svoj sajt pod <strong>Dozvoljeni sajtovi</strong> i podesite koliko automatskih odgovora dnevno sme da pošalje.",
+      "Pod <strong>Držite ga bezbednim</strong>, dodajte svoj sajt pod <strong>Dozvoljeni sajtovi</strong> i podesite pri koliko automatskih odgovora dnevno se obaveštavaju upravnici ćaskanja. Agent nastavlja da odgovara.",
       "Pod <strong>Postavite ga na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite red u svoj sajt, odmah pre zatvarajuće oznake body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Navedeni su samo brojevi koje smete da koristite. Kada ih nema, dijalog kaže da vlasnik ili administrator organizacije dodaje brojeve telefona pod <strong>Admin</strong> › <strong>Telefonski brojevi</strong>.",
       "Lični broj otvara listu njegovih razgovora, označenih sa <strong>Samo vi</strong>.",
-      "SMS poruke na timskom broju plaćaju se iz unapred uplaćenih kredita tima. Vaš server mora imati podešeno slanje tekstualnih poruka; ako nema, dijalog to kaže."
+      "SMS poruke na timskom broju plaćaju se iz unapred uplaćenih kredita tima. Vaš server mora imati podešeno slanje tekstualnih poruka; ako nema, dijalog to kaže.",
+      "Позиви на броју тима плаћају се из унапред плаћених кредита тима и трају док их ти кредити покривају, највише четири сата. Када кредити понестану, позивалац отприлике минут пре краја чује три кратка звучна сигнала, а затим се агент поздрави. Списак <strong>Позиви</strong> за број приказује <strong>Завршено: понестало је кредита</strong>."
     ]
   },
   "whatsapp": {

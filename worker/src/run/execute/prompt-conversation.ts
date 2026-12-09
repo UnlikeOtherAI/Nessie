@@ -16,7 +16,7 @@ import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/cl
 import { conversationWindowSize } from './conversation-window.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
-import type { InvestigationCitation, StoredConversationMessage } from './types.js'
+import type { InvestigationCitation, StoredConversationMessage } from './conversation-types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'

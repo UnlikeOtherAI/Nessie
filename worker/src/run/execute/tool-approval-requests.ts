@@ -1,4 +1,4 @@
-import { CLIENTS_REPLY_TOOL_ID, CLIENTS_TEXT_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { CLIENTS_REPLY_TOOL_ID, CLIENTS_TEXT_TOOL_ID, isPersonApprovedTool } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -17,7 +17,7 @@ import type { RunContext } from './types.js'
 // is the account's owner and they may not be watching right now. Both values
 // are the shared ladder's, named there.
 const approvalExpiryFor = (toolName: string): number =>
-  STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
+  isPersonApprovedTool(toolName)
     ? APPROVAL_EXPIRY_EXTERNAL_ACCOUNT_MS
     : APPROVAL_EXPIRY_SUSPENDED_RUN_MS
 
@@ -248,7 +248,7 @@ export const createToolApprovalRequest = async (
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        input.toolName.startsWith('adgoes_') || exactPublication || STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
+        input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null

@@ -58,7 +58,7 @@
       "Setzen Sie beim Verbinden den Haken bei <strong>Agenten erstellen und ändern</strong>, dann kann die App jeden Agenten ändern, den Sie bearbeiten dürfen, so wie es die Agent-Seite in Nessie tut. Fragen Sie in einfachen Worten, zum Beispiel „Gib dem Copywriter unseren Verkaufs-Skill und wecke ihn werktags um 9:00.“"
     ],
     "items": [
-      "<strong>Einstellungen:</strong> Name, Aufgabe, Anweisungen, Persönlichkeit, Modellstufe und Denkweise, Aufwand, Arbeitskontext, die Stimme, mit der er bei einem Anruf spricht, To-dos und das Standard-Kreditlimit für jeden Lauf.",
+      "<strong>Einstellungen:</strong> Name, Aufgabe, Anweisungen, Persönlichkeit, Modellstufe und Denkweise, Aufwand, Arbeitskontext, die Stimme, mit der er bei einem Anruf spricht, To-dos und das Standard-Kreditziel für jeden Lauf (eine Empfehlung, die die Arbeit nie stoppt).",
       "<strong>AGENTS.md und personality.md:</strong> Die App liest und speichert diese Dateien mit ihren Dokumentwerkzeugen. Sie behalten ihre Namen, und nur wer den Agenten bearbeiten darf, kann sie speichern.",
       "<strong>Skills, Unter-Agenten, Erinnerungen, Team-Räume und Trigger:</strong> welche Skills er nutzt, an wen er Arbeit übergibt, ob er Erinnerungen behält, in welchen Team-Räumen er ist und was ihn weckt.",
       "<strong>Werkzeuge, Cloud-Browser und Computer:</strong> was der Agent verwenden darf, wie es sein Bereich <strong>Zugriff</strong> zeigt, und auf welchen Computern er arbeiten darf."

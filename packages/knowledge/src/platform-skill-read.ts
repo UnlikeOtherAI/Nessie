@@ -10,8 +10,7 @@ import { platformSkillCatalogueDiscovery, platformSkillCatalogueMetadataHash,
   type PlatformSkillCataloguePage } from './platform-skill-catalogue.js'
 
 export class PlatformSkillError extends Error {
-  constructor(public readonly status: number, message: string,
-    public readonly code?: 'always_skill_context_limit') { super(message) }
+  constructor(public readonly status: number, message: string) { super(message) }
 }
 
 export type PlatformReleaseDocument = { pageId: string; versionId: string }

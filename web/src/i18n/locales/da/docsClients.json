@@ -337,8 +337,7 @@
     ],
     "after": [
       "Et automatisk svar går kun ud, når hver besked, det besvarer, er tjekket og lignede en almindelig kundebesked. Kan tjekket ikke køre eller tager for lang tid, venter svaret også som udkast.",
-      "Et automatisk svar med et link til en anden hjemmeside end din organisations verificerede maildomæner og dine website-chats’ <strong>Tilladte hjemmesider</strong> venter også som udkast.",
-      "En kanal tjekker op til 300 beskeder om dagen. Derefter venter agentens svar på en person til næste dag, og en notifikation siger det."
+      "Et automatisk svar med et link til en anden hjemmeside end din organisations verificerede maildomæner og dine website-chats’ <strong>Tilladte hjemmesider</strong> venter også som udkast."
     ]
   },
   "email": {

@@ -31,6 +31,13 @@
       "Meta jispiċċaw il-krediti, ix-xogħol li jeħtieġ krediti jieqaf. Uża <strong>Itlob krediti</strong> fejn offrut biex tinnotifika maniġer tal-kontijiet, jew ikkuntattja lill-amministratur tat-tim tiegħek. Ladarba l-krediti jkunu disponibbli, erġa’ pprova l-azzjoni int stess."
     ]
   },
+  "creditBudgets": {
+    "title": "Baġits tal-krediti",
+    "text": [
+      "Il-baġits tal-krediti qatt ma jwaqqfu xogħol imħallas; iwaqqfu biss meta jispiċċaw il-krediti. Mira ta’ krediti għal run wieħed, jew bħala default ta’ aġent, hija parir: l-aġent jipprova jibqa’ fiha u xorta jlesti x-xogħol.",
+      "Is-sidien, l-amministraturi u l-maniġers tal-kontijiet jaraw kull baġit u kemm intefaq taħt <strong>Amministrazzjoni</strong> → <strong>Użu operattiv</strong>. Jekk baġit eqdem jgħid li jwaqqaf ix-xogħol imħallas fil-limitu tiegħu, agħżel regola oħra fir-ringiela tiegħu jew agħfas <strong>Ħassar</strong>."
+    ]
+  },
   "topUp": {
     "title": "Ixtri krediti jew waqqaf żieda awtomatika",
     "steps": [

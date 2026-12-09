@@ -21,6 +21,7 @@ import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
+import { buildScheduleCountApprovalHook } from '../schedule-count-gate.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { composeStructuralGates } from './structural-gates.js'
 import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
@@ -92,7 +93,7 @@ export const runExecutionAgentLoop = async (
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
   if (input.explicitGoalIntent) {
     // The person's button selected this one existing operation. It does not
-    // grant the agent a tool its policy withheld or expand the schema budget.
+    // grant the agent a tool its policy withheld or widen the room for schemas.
     if (!input.resolvedToolIds.has('create_goal') || !catalog.hasOperation('create_goal')
       || !catalog.execute({ action: 'load', operationIds: ['create_goal'] }).success) {
       throw new ExplicitGoalIntentAdmissionError()
@@ -211,6 +212,7 @@ export const runExecutionAgentLoop = async (
             teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
           }),
           buildClientsBatchApprovalHook(),
+          buildScheduleCountApprovalHook(deps.prisma, context, payload.actorContext),
         ]),
         maySuspendForApproval: options.maySuspendForApproval
           ?? runMaySuspend(payload.actorContext, input.isHandoffTurn),
@@ -416,7 +418,7 @@ export const runExecutionAgentLoop = async (
     ...(input.drainSignal ? { drainSignal: input.drainSignal } : {}),
     ...(input.runSignal ? { runSignal: input.runSignal } : {}),
     ...(input.resumeState ? { resume: input.resumeState } : {}),
-    checkBudgetBlocked: input.checkBudgetBlocked,
+    assertRunHeld: input.assertRunHeld,
     ...(input.windDownInstruction
       ? {
         windDownInstruction: input.windDownInstruction,

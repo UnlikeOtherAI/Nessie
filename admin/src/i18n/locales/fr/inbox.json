@@ -65,6 +65,7 @@
     "clientsRepliesPaused": "Les réponses automatiques à {{customer}} sont en pause",
     "clientsRepliesPausedUnnamed": "Les réponses automatiques à un client sont en pause",
     "clientsServicePaused": "Un service sur {{channel}} s’est arrêté : la personne qui l’a enregistré ne gère plus le canal. Un responsable doit l’enregistrer à nouveau pour le relancer",
+    "clientsWebsiteChatBusy": "{{channel}} : les réponses automatiques d’aujourd’hui ont atteint votre seuil d’alerte. L’agent continue de répondre",
     "clientsHotLead": "{{agent}} a marqué {{customer}} comme un prospect chaud",
     "clientsComplaint": "{{agent}} signale une réclamation de {{customer}}",
     "clientsNeedsReview": "{{agent}} vous demande de regarder la conversation avec {{customer}}",

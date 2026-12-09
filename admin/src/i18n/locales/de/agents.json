@@ -144,7 +144,7 @@
     "empty": "(Leer)",
     "spaceUnavailable": "Dieser Dokumentbereich ist nicht verfügbar.",
     "loading": "Dokumente werden geladen…",
-    "overTokenLimit": "Die Kernanweisungen sind für dieses Modell zu lang. Kürze sie, bevor der Agent startet oder fortfährt.",
+    "longAdvice": "Die Kernanweisungen sind lang. Der Agent befolgt sie trotzdem vollständig, aber kürzere lassen mehr Raum für die Arbeit. Lege Nachschlagematerial in andere Dokumente; der Agent liest sie, wenn eine Aufgabe sie braucht.",
     "guidance": "Veröffentlichte AGENTS.md und personality.md prägen jeden neuen Durchlauf. Dokumente können engeren Zugriff haben als dieser Agent. Speichere hier keine Geheimnisse.",
     "readOnly": "Schreibgeschützt",
     "loadFailed": "Die Dokumente dieses Agenten konnten nicht geladen werden.",
@@ -304,9 +304,6 @@
   "designer": {
     "chatFailed": "Der Agenten-Designer konnte nicht antworten. Bitte erneut versuchen.",
     "configureManually": "Manuell konfigurieren",
-    "errors": {
-      "budgetExceeded": "Der Agenten-Designer kann nicht antworten, weil das verfügbare Nutzungsbudget erreicht ist. Du kannst den Agenten manuell konfigurieren."
-    },
     "sections": {
       "ariaLabel": "Agentenkonfigurationsbereiche",
       "basics": "Grundlagen",

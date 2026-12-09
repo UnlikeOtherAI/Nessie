@@ -13,7 +13,6 @@ import {
   CommsContactJudgeJobPayloadSchema,
   CommsContactNameEmbedJobPayloadSchema,
   EMBEDDING_DIMENSIONS,
-  NAME_JUDGE_TEAM_HOURLY_LIMIT,
   type AuthorizedActionContext,
   type CommsContactJobOrigin,
 } from '@nessie/schemas'
@@ -434,15 +433,16 @@ dbTest('the case-4 names: no structural row, one question for the pair, none onc
   }
 })
 
-dbTest('the hourly cap re-enqueues a team over it and leaves another team alone', async () => {
+dbTest('a team that judged many names this hour is asked at once, like any other', async () => {
   const seed = await seedOrganization()
   const same = fixture.pairs.find((row) => row.a === 'Ondřej Rafaj')!
   const harness = judgeHarness(() => verdictScenario(same))
   try {
     const busy = await seed.addTeam()
     const quiet = await seed.addTeam()
+    // More judgements in the last hour than the former hourly team limit allowed.
     await prisma.commsContactJudgement.createMany({
-      data: Array.from({ length: NAME_JUDGE_TEAM_HOURLY_LIMIT }, (_, index) => ({
+      data: Array.from({ length: 250 }, (_, index) => ({
         organizationId: seed.organizationId, teamId: busy.id,
         pairKey: `merge:${busy.id}:${index}`, inputHash: String(index),
         contactId: randomUUID(), otherContactId: randomUUID(),
@@ -456,16 +456,15 @@ dbTest('the hourly cap re-enqueues a team over it and leaves another team alone'
     await hear(seed, quiet, whatsapp(same.b))
     await embedAll(seed)
     await judgeAll(seed, harness.deps())
-    assert.deepEqual(harness.calls.map((call) => call.teamId), [quiet.id], 'only the quiet team was asked')
-    const delayed = await prisma.$queryRaw<Array<{ enqueued_at: Date; key: string }>>(Prisma.sql`
-      SELECT enqueued_at, idempotency_key AS key FROM queue_jobs
+    assert.deepEqual(new Set(harness.calls.map((call) => call.teamId)), new Set([busy.id, quiet.id]),
+      'both teams were asked')
+    const delayed = await prisma.$queryRaw<Array<{ key: string }>>(Prisma.sql`
+      SELECT idempotency_key AS key FROM queue_jobs
       WHERE topic = ${COMMS_CONTACT_JUDGE_TOPIC} AND status = 'pending' AND payload->>'teamId' = ${busy.id}
     `)
-    assert.ok(delayed.length >= 1, 'the over-cap job re-enqueued itself')
-    assert.ok(delayed.every((job) => job.enqueued_at.getTime() > Date.now() + 20 * 60 * 1000),
-      'with a delay to when the rolling hour has room again')
+    assert.deepEqual(delayed, [], 'nothing waits for the hour to pass')
     const busyIdentity = await prisma.commsContactIdentity.findUniqueOrThrow({ where: { id: a.id } })
-    assert.equal(busyIdentity.judgedAt, null, 'an unwalked shortlist stays unwalked')
+    assert.ok(busyIdentity.judgedAt, 'the busy team\'s shortlist was walked')
   } finally {
     await seed.cleanup()
   }

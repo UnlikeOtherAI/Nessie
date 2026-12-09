@@ -134,6 +134,7 @@
       "Elle affiche <strong>Arrêt en cours…</strong> pendant que l’agent termine l’étape en cours. Il s’arrête à un point sûr plutôt qu’au milieu d’une action.",
       "Ce qu’il a déjà fait reste dans la conversation. Lorsque l’avis d’une exécution arrêtée ou suspendue propose <strong>Continuer</strong>, l’agent reprend là où il s’était arrêté."
     ],
+    "busy": "Si le service d’IA est trop chargé pour répondre, l’agent attend puis reprend là où il en était : d’abord au bout d’une minute, puis après des attentes plus longues, jusqu’à quinze minutes. Entre-temps, il continue d’indiquer qu’il travaille. Appuyez sur le bouton d’arrêt pour y mettre fin immédiatement. Si l’attente dure deux heures, l’agent vous le signale une fois dans la conversation et continue d’attendre.",
     "document": "Lorsqu’un agent rédige un document en direct, le document a son propre bouton <strong>Arrêter</strong> : <strong>Arrêter — rien n’est enregistré</strong>. <strong>Masquer</strong> le laisse écrire en arrière-plan."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "L’audio brut du microphone et du haut-parleur est transmis directement à OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
       "Les fragments de transcription sont envoyés par lots numérotés selon les droits d’accès et la conservation de la conversation.",
-      "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels."
+      "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels.",
+      "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés."
     ]
   }
 }

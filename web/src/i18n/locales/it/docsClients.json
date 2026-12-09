@@ -337,8 +337,7 @@
     ],
     "after": [
       "Una risposta automatica parte solo quando ogni messaggio a cui risponde è stato controllato e sembrava un normale messaggio di un cliente. Quando il controllo non può essere eseguito o richiede troppo, anche la risposta resta in attesa come bozza.",
-      "Anche una risposta automatica con un link a un sito diverso dai domini email verificati della tua organizzazione e dai <strong>Siti web consentiti</strong> delle tue chat del sito web resta in attesa come bozza.",
-      "Un canale controlla fino a 300 messaggi al giorno. Dopo, le risposte dell’agente restano in attesa di una persona fino al giorno dopo, e un avviso lo segnala."
+      "Anche una risposta automatica con un link a un sito diverso dai domini email verificati della tua organizzazione e dai <strong>Siti web consentiti</strong> delle tue chat del sito web resta in attesa come bozza."
     ]
   },
   "email": {

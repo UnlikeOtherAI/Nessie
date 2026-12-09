@@ -175,7 +175,7 @@ const InstructionsSection = ({
     }
     return (
       <>
-        {core?.state === 'oversized' ? <Notice tone="warning">{t('instructions.overTokenLimit')}</Notice> : null}
+        {core?.state === 'long' ? <Notice tone="neutral">{t('instructions.longAdvice')}</Notice> : null}
         <AgentInstructionsField form={form} readOnly={readOnly} />
         <Disclosure label={setupT('advancedForm.more')}>
           <AgentMannerFields form={form} readOnly={readOnly} />

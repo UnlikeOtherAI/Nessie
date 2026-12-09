@@ -82,9 +82,7 @@ export const claimRunExecution = async (
     ), claimed AS (
       UPDATE runs
       SET status = 'running',
-          started_at = CASE WHEN EXISTS (
-            SELECT 1 FROM comms_service_requests service WHERE service.run_id = runs.id
-          ) THEN COALESCE(runs.started_at, now()) ELSE now() END,
+          started_at = now(),
           executor_token = ${token}::uuid,
           executor_heartbeat_at = now(),
           steering_requester_user_id = ${options.steeringRequesterUserId ?? null}::uuid

@@ -19,7 +19,7 @@ const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8'
 const available = [
   ['recovery', 'billing-recovery/run.mjs'],
   ['invoices', 'billing-invoices/run.mjs'],
-  ['budget-admission', 'billing-budget-admission/run.mjs'],
+  ['credit-budgets', 'credit-budgets/run.mjs'],
   ['privacy', 'billing-privacy/run.mjs'],
   ['region', 'billing-region/run.mjs'],
   ['organisation-creation', 'billing-region/create-organisation.mjs'],

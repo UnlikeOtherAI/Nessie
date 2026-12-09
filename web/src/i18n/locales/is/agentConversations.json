@@ -134,6 +134,7 @@
       "Hún sýnir <strong>Stöðvar…</strong> á meðan umboðsmaðurinn klárar skrefið sem hann er á. Hann stöðvast á öruggum stað en ekki í miðri aðgerð.",
       "Það sem hann hefur þegar gert helst í samtalinu. Þegar tilkynning um stöðvaða eða í bið keyrslu býður upp á <strong>Halda áfram</strong> tekur umboðsmaðurinn upp þráðinn þar sem hann stöðvaðist."
     ],
+    "busy": "Ef gervigreindarþjónustan er of upptekin til að svara bíður umboðsmaðurinn og heldur svo áfram þar sem frá var horfið: fyrst eftir mínútu, síðan eftir sífellt lengri bið, allt að fimmtán mínútum. Á meðan sýnir hann áfram að hann sé að vinna. Ýttu á stöðvunarhnappinn til að ljúka honum strax. Ef biðin varir í tvær klukkustundir segir umboðsmaðurinn þér það einu sinni í samtalinu og heldur áfram að bíða.",
     "document": "Þegar umboðsmaður skrifar skjal í rauntíma hefur skjalið sína eigin <strong>Stöðva</strong>: <strong>Stöðva — ekkert er vistað</strong>. <strong>Fela</strong> heldur honum áfram að skrifa í bakgrunni."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "Hrátt hljóð frá hljóðnema og hátalara fer beint til OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
       "Bútar úr uppskrift berast í númeruðum skömmtum samkvæmt niðurhalsheimildum og varðveislureglum samtalsins.",
-      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna."
+      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna.",
+      "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast."
     ]
   }
 }

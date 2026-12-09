@@ -19,7 +19,6 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import type { RunInference } from './run-inference.js'
 
-const INLINE_CRASH_BYTES = 8_000_000
 export type IsolatedWorkerContext = Awaited<ReturnType<typeof createIsolatedWorkerContextController>>
 
 /**
@@ -75,16 +74,13 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   const invocationSink: InvocationRecord[] = []
   const onCheckpoint = async (state: LoopResumeState): Promise<void> => {
     const snapshot = { ...state, investigationReceipts: investigationReceipts(context.investigationCitations) }
+    // Metered, never capped: the checkpoint is what keeps a resumed worker from
+    // repeating its tool calls, and its transcript is bounded by the model's
+    // window through the worker's own compaction.
     const bytes = Buffer.byteLength(JSON.stringify(snapshot), 'utf8')
-    if (bytes > INLINE_CRASH_BYTES) throw new ContextDurabilityError('Worker checkpoint exceeds its durable allowance')
     const encoded = await encodeCrashState(snapshot, purpose, deps.atRestEncryptionKeyRing)
     await deps.prisma.$transaction(async tx => {
       await holdContextExecutor(tx, parent.run.id)
-      const others = await tx.runWorkerContext.aggregate({ where: { runId: parent.run.id,
-        workerKey: { not: contextKey } }, _sum: { crashBytes: true } })
-      if (bytes + (others._sum.crashBytes ?? 0) > INLINE_CRASH_BYTES) {
-        throw new ContextDurabilityError('Inline worker checkpoints exceed their aggregate allowance')
-      }
       const data = { crashBytes: bytes,
         crashState: Prisma.DbNull,
         crashArchive: encoded }
@@ -106,7 +102,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     return result.outputText
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
-    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
+    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, retirable: true,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: parent.run.id, contextKey,
       investigations: investigationReceipts(context.investigationCitations),
       payload: { toolCallId, output: redactToolOriginalOutput(result.output),

@@ -165,6 +165,7 @@
     "title": "Sagen Sie ihm, was er tun soll",
     "items": [
       "<strong>Anweisungen</strong> auf dem Tab <strong>Info</strong> sind der Ausgangspunkt jedes Laufs. Sagen Sie, wofür der Agent da ist, wie er arbeiten soll und wann er nachfragen soll. Sie werden als das Dokument <code>AGENTS.md</code> des Agenten gespeichert. Vorlieben, die der Agent im Gespräch kennenlernt, bleiben im Gedächtnis. Seine dauerhaften Anweisungen ändern Sie hier.",
+      "Anweisungen dürfen so lang sein, wie die Arbeit es verlangt: Der Agent liest sie immer vollständig. Sind sie lang, weist <strong>Info</strong> darauf hin, denn kürzere Anweisungen lassen mehr Raum für die eigentliche Arbeit.",
       "<strong>Weitere Optionen</strong> unter den Anweisungen enthalten <strong>Stimme und Art</strong>: wie der Agent mit Menschen spricht (wählen Sie einen Stil wie <strong>Knapp und direkt</strong> und bearbeiten Sie dann den Wortlaut) und die Stimme, mit der er bei einem Anruf spricht. Seine Arbeitsweise steht in <code>personality.md</code>.",
       "<strong>Erweitert</strong> → <strong>Dokumente</strong> ist der eigene Dokumentenbereich des Agenten. Legen Sie dort Referenzmaterial ab; er liest es, wenn er arbeitet. Ein Dokument lässt sich enger teilen als der Agent selbst.",
       "Wenn unter <strong>Über</strong> die Option <strong>Erforderliche Anweisungen wiederherstellen</strong> angezeigt wird, hat jemand eine benötigte Datei archiviert. Die verwaltende Person kann <strong>Erforderliche Datei wiederherstellen</strong> wählen, um sie mitsamt dem gespeicherten Verlauf wiederherzustellen.",
@@ -178,7 +179,7 @@
       "<strong>… darf sie verwenden</strong>, mit dem Namen des Agenten – der Agent weiß, dass der Skill existiert, und öffnet ihn, wenn eine Aufgabe ihn braucht.",
       "<strong>Zu Beginn jeder Aufgabe lesen</strong> – der Agent erhält die Hauptseite des Skills zu Beginn jeder Aufgabe. Ein Skill kann weitere Seiten haben. Der Agent kennt deren Namen und liest eine Seite nur, wenn die Aufgabe es verlangt."
     ],
-    "note": "Ein Skill, der zu Beginn jeder Aufgabe gelesen wird, sollte also auf seiner Hauptseite enthalten, was jede Aufgabe braucht. Wird ein Skill, der zu Beginn jeder Aufgabe gelesen werden soll, zurückgezogen, kann der Agent keine Aufgabe beginnen, bis er wieder veröffentlicht ist."
+    "note": "Ein Skill, der zu Beginn jeder Aufgabe gelesen wird, sollte also auf seiner Hauptseite enthalten, was jede Aufgabe braucht. Wird ein Skill, der zu Beginn jeder Aufgabe gelesen werden soll, zurückgezogen, kann der Agent keine Aufgabe beginnen, bis er wieder veröffentlicht ist. Sind die Hauptseiten dieser Skills zusammen zu lang, um neben die Aufgabe zu passen, liest der Agent die übrigen, bevor er mit der Arbeit beginnt."
   },
   "access": {
     "title": "Wählen Sie, was er verwenden darf",

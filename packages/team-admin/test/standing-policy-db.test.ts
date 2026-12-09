@@ -101,22 +101,14 @@ dbTest('each machine that cannot take the work is refused with its reason, and n
         },
         label: 'Old',
       })],
-      ['no_turn_budget', /Codexy offers only Codex, which has no per-turn spending limit/, world.machine({
-        codingSessions: {
-          agents: ['codex'], allowedToolCount: 0, configDigest: `sha256:${'b'.repeat(64)}`, environmentNames: [],
-          maxBudgetUsd: { codex: null }, maxLiveSessionsPerOwner: 3, mergeCommands: [], unaskedCommands: 'listed',
-          permissionMode: { codex: 'fullAuto' }, rootNames: ['nessie'], serverName: 'coding-sessions',
-        },
-        label: 'Codexy',
-      })],
-      ['turn_budget_above_ticket', /Claude Code on Spendy may spend \$50 a turn, more than the \$20 a ticket may spend/,
+      ['no_claude', /Codexy offers only Codex, and unattended ticket work under standing access runs Claude Code/,
         world.machine({
           codingSessions: {
-            agents: ['claude'], allowedToolCount: 0, configDigest: `sha256:${'b'.repeat(64)}`, environmentNames: [],
-            maxBudgetUsd: { claude: 50 }, maxLiveSessionsPerOwner: 3, mergeCommands: [], unaskedCommands: 'listed',
-            permissionMode: { claude: 'acceptEdits' }, rootNames: ['nessie'], serverName: 'coding-sessions',
+            agents: ['codex'], allowedToolCount: 0, configDigest: `sha256:${'b'.repeat(64)}`, environmentNames: [],
+            maxLiveSessionsPerOwner: 3, mergeCommands: [], unaskedCommands: 'listed',
+            permissionMode: { codex: 'fullAuto' }, rootNames: ['nessie'], serverName: 'coding-sessions',
           },
-          label: 'Spendy',
+          label: 'Codexy',
         })],
     ]
     for (const [reason, sentence, pending] of cases) {
@@ -129,6 +121,23 @@ dbTest('each machine that cannot take the work is refused with its reason, and n
     assert.match(roots.message, /Minis has no coding root named elsewhere \(it has nessie, web\)/)
     assert.equal(await prisma.executorStandingPolicy.count({ where: { triggerId: world.triggerId } }), 0)
     assert.equal(await prisma.executorContinuation.count({ where: { executorId: good } }), 0)
+  })
+})
+
+dbTest('no machine needs a per-turn spending cap, whatever the ticket\'s spend target', async () => {
+  await withWorld(async (world) => {
+    const facts = {
+      agents: ['claude'], allowedToolCount: 0, configDigest: `sha256:${'b'.repeat(64)}`, environmentNames: [],
+      maxLiveSessionsPerOwner: 3, mergeCommands: [], unaskedCommands: 'listed',
+      permissionMode: { claude: 'acceptEdits' }, rootNames: ['nessie'], serverName: 'coding-sessions',
+    }
+    // One states no turn budget at all; an older one states $50 a turn, over the $20 target.
+    const uncapped = await world.machine({ codingSessions: facts, label: 'Uncapped' })
+    const spendy = await world.machine({ codingSessions: { ...facts, maxBudgetUsd: { claude: 50 } }, label: 'Spendy' })
+    const prepared = await world.prepare({ executorIds: [uncapped, spendy], limits: { ticketUsd: 20 } })
+    const text = JSON.stringify(AgentCardSpecSchema.parse(prepared.card))
+    assert.match(text, /"label":"Coding agent","value":"Claude Code"/)
+    assert.doesNotMatch(text, /at most \$\d+ a turn/)
   })
 })
 
@@ -190,11 +199,12 @@ dbTest('one confirmation applies each machine\'s assignment, grant and tools and
     assert.match(text, /merged under your GitHub identity/)
     assert.match(text, /"label":"Starts work in","value":"In progress"/)
     assert.match(text, /"label":"Board","value":"Engineering"/)
-    assert.match(text, /Claude Code, at most \$5 a turn on Minis and \$4 a turn on Studio/)
+    assert.match(text, /"label":"Coding agent","value":"Claude Code"/)
     assert.match(text, /\*\*Studio:\*\* This machine cannot merge; tickets will stop at an open pull request\./)
     assert.doesNotMatch(text, /\*\*Minis:\*\* This machine cannot merge/)
-    assert.match(text, /At most 4 hours, \$10 and 30 wakes/)
-    assert.match(text, /At most 20 tickets started and \$60 spent/)
+    assert.match(text, /Aims for 4 hours and \$10; cost is tracked and the work never stops on it/)
+    assert.match(text, /Aims for \$60 spent; work never stops or waits on it/)
+    assert.doesNotMatch(text, /wakes|tickets started/, 'the retired trigger limits are not pinned or shown')
     // The instructions, word for word, escaped so they render as written.
     const fold = card.blocks.find((block) => block.type === 'details')
     const literal = fold?.type === 'details'

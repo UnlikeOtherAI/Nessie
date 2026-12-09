@@ -24,8 +24,11 @@ cancel a pending reminder from the ticket through
 `DELETE /api/tasks/:taskId/work/reminders/:reminderId`. Cancellation records its
 author in the work thread and audit log. Ticket readers cannot cancel it.
 
-Outside ticket work, the existing conversation reminder rules still apply:
-three pending reminders per agent/conversation and 24 creations per UTC day.
+Outside ticket work, at most three of an agent's reminders wait at once in one
+conversation (`AGENT_REMINDER_PENDING_PER_THREAD`), so a self-wake cannot
+multiply. No count per day refuses a check-back: an agent waiting on CI or a
+person checks back as often as it judges right, at most every five minutes, and
+the people in the conversation see and can cancel its pending reminders.
 These runs use purpose `agent.reminder` without an effective user, and drain
 alone. System-agent DMs and runs speaking for a person in a shared room refuse
 such reminders. Losing channel access cancels a due reminder as undeliverable.

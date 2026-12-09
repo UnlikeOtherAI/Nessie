@@ -12,7 +12,6 @@ import {
 import { readPortableAgentSkillPolicy, importPortableAgentSkillPolicy } from '../src/agent-skill-portable.js'
 import { draftPlatformSkillSnapshot } from '../src/platform-skill-review.js'
 import { getPlatformSkill } from '../src/platform-skill-library.js'
-import { PlatformSkillError } from '../src/platform-skill-read.js'
 import { createPlatformSkill, createPlatformSkillPage, updatePlatformSkill, updatePlatformSkillPage,
   publishPlatformSkill, unpublishPlatformSkill } from '../src/platform-skill-write.js'
 
@@ -76,9 +75,13 @@ dbTest('the always-load cap counts each root only, however large its linked page
     const loaded = await loadOnly(index)
     assert.deepEqual(loaded.map(row => [row.path, row.body, row.references]),
       [['SKILL.md', root, ['pricing.md', 'channels.md']]])
+    // A root larger than the share is deferred for an on-demand read; loading never fails for its size.
     const oversized = await publishSkill([{ title: 'SKILL.md', body: 'r'.repeat(80_001) }])
-    await assert.rejects(loadOnly(oversized), (error: unknown) => error instanceof PlatformSkillError
-      && error.code === 'always_skill_context_limit')
+    await prisma.agentSkillSelection.deleteMany({ where: { agentId } })
+    await prisma.agentSkillSelection.create({ data: { agentId, skillId: oversized, loadMode: 'always' } })
+    const deferred = await loadAgentAlwaysSkills(prisma, agentId, 80_000)
+    assert.equal(deferred.documents.some(row => row.skillId === oversized), false)
+    assert.deepEqual(deferred.deferred.map(row => row.skillId), [oversized])
   } finally {
     await prisma.agent.deleteMany({ where: { id: agentId } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
@@ -128,7 +131,8 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
     // The root loads whole; its linked page is listed for an on-demand read and never preloaded.
     assert.deepEqual(loaded.documents.map(row => [row.path, row.body, row.references]),
       [['SKILL.md', '[Detail](detail.md)', ['detail.md']]])
-    await assert.rejects(loadAgentAlwaysSkills(prisma, agentId, 2), /context limit/)
+    const tight = await loadAgentAlwaysSkills(prisma, agentId, 2)
+    assert.deepEqual([tight.documents.length, tight.deferred.map(row => row.skillId)], [0, [skills[0]]])
     const frozenReleases = { [skills[0]!]: read.releaseId }
     const root = await prisma.platformSkillPage.findFirstOrThrow({ where: { skillId: skills[0], path: 'SKILL.md' } })
     await updatePlatformSkillPage(prisma, userId, skills[0]!, root.id,

@@ -65,6 +65,23 @@ only its sessions, on the machine each actually started on. An offline machine
 receives its pending close when it reconnects. The agent must resolve an uncertain
 outcome before repeating the same side effect on a different computer.
 
+## Spend and turn length
+
+Nothing stops, queues or refuses ticket work over hours, spend or wakes. No
+computer needs a per-turn spending cap to take the work. Each ticket's coding
+cost is metered on its record (`costUsd`): the machine reports each session's
+running total on its heartbeat and in every coding answer that carries one,
+and each dollar is counted once (`ticket-work-heartbeat-costs.ts`,
+`ticket-work-cost.ts`).
+
+Nessie Computer never caps what a coding turn spends (`--max-budget-usd`) and
+never interrupts a turn for its length; the retired `maxBudgetUsd` and
+`maxTurnMinutes` settings are read only to keep a reviewed file's digest. Its
+guards remain: an idle provider ends after `idleMinutes`, a provider that
+ignores a person's interrupt ends 30 seconds later, and
+`maxLiveSessionsPerOwner` bounds concurrent sessions for one owner
+([host coding sessions](../executor-protocol/host-coding-sessions.md)).
+
 ## Engineering questions in the ticket session
 
 The computer owner can enable `ticketQuestions: true` in the coding-sessions configuration and review the resulting capability revision. The ticket agent reads a pending Claude Code or Codex question with `coding_session_wait`. A new ordinary question wakes the original ticket thread once, even while the provider turn is running. The owner handles permission requests, secrets, sign-in, board pickup and consent through the usual controls.
@@ -78,7 +95,9 @@ A worker reconnect reads these receipts from the original session. On exact repl
 Standing policies are ended as replaced. The former write endpoint returns 410
 and the preparation tool is no longer offered. Historical policy and session
 references remain readable for existing session ownership and audit. They cannot
-bind a new run or enforce a work limit. New sessions store their own owner and
+bind a new run, and their limits stop, queue or refuse nothing: older records
+that a limit ended keep their reason (`limit_hours`, `limit_cost`,
+`limit_wakes`) as history. New sessions store their own owner and
 context references without creating a standing policy. Existing queued/waiting
 records are resumed by the migration drain described in
 [ticket workflows](ticket-work.md#upgrade-and-retained-records).

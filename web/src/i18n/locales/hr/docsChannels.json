@@ -49,7 +49,7 @@
       "Otvorite <strong>Jezici i prijevodi</strong>. Odaberite <strong>U Nessie</strong> za unos prijevoda po jeziku, uključujući oznake i poruke obrasca, ili <strong>Na mojoj web-stranici</strong> za povezivanje postojećih ključeva prijevoda. Primjer povezivanja objašnjava razvojnom programeru kako povezati prevoditelj stranice. Automatski jezik prvo prati stranicu, zatim preglednik; nedostajući prijevodi koriste zamjenski jezik ili ugrađeni tekst.",
       "Pod <strong>Prije nego što napišu</strong> odlučite treba li tražiti ime i e-poštu te moraju li posjetitelji prihvatiti vaše uvjete.",
       "Pod <strong>Tko odgovara</strong> dodajte osobe koje odgovaraju, odaberite agenta koji odgovara posjetiteljima i, pod <strong>Odgovara iz ovih mapa</strong>, mape Dokumenti iz kojih smije odgovarati. Ondje se postavljaju i agentove upute za ovaj chat. Bez mape, svaki chat ide vašem timu.",
-      "Pod <strong>Zaštitite ga</strong> dodajte svoju stranicu pod <strong>Dopuštene web-stranice</strong> i postavite koliko automatskih odgovora dnevno smije poslati.",
+      "Pod <strong>Zaštitite ga</strong> dodajte svoju stranicu pod <strong>Dopuštene web-stranice</strong> i postavite pri koliko se automatskih odgovora dnevno obavještavaju upravitelji chata. Agent nastavlja odgovarati.",
       "Pod <strong>Postavite na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu, neposredno prije zatvarajuće oznake body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Navode se samo brojevi koje smijete koristiti. Kad ih nema, dijalog kaže da vlasnik ili administrator organizacije dodaje telefonske brojeve pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>.",
       "Osobni broj otvara popis svojih razgovora, označen s <strong>Samo vi</strong>.",
-      "Poruke na timskom broju plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, dijalog to kaže."
+      "Poruke na timskom broju plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, dijalog to kaže.",
+      "Pozivi na broju tima plaćaju se iz unaprijed plaćenih kredita tima i traju dok ih ti krediti pokrivaju, najviše četiri sata. Kad krediti ponestanu, pozivatelj otprilike minutu prije kraja čuje tri kratka zvučna signala, a zatim se agent pozdravi. Popis <strong>Pozivi</strong> za broj prikazuje <strong>Završeno: ponestalo je kredita</strong>."
     ]
   },
   "whatsapp": {

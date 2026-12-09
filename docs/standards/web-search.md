@@ -98,8 +98,8 @@ agent's call. That route:
 
 - is signed as the person who clicked (`systemComponent: 'web-search'`), so the
   spend is attributed to them and not to an agent that stopped running;
-- passes the same budget gate an interactive model call passes — a click that
-  costs money is still a cost — and answers `402 BUDGET_EXCEEDED` when blocked;
+- is never refused by a local usage target; paid funding is Ledger's decision
+  at the call itself;
 - answers `503 WEB_SEARCH_UNCONFIGURED` on a deployment with no Ledger, because
   a pager that silently 500s is worse than one that says why;
 - returns the same result fields as the posted card. When the request includes

@@ -5,8 +5,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { InferenceAbortedError } from '../inference-abort.js'
 import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import { WorkIdleError } from '../work-idle.js'
-import { RunInterruption, watchRunControl } from './run-control.js'
-import { CLIENTS_SERVICE_BUDGET_SPENT } from './clients-service-setup.js'
+import { RunInterruption } from './run-control.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
@@ -78,7 +77,6 @@ const harness = async (t: TestContext, control?: AbortSignal) => {
     $transaction: async (work: (transaction: typeof tx) => Promise<unknown>) => work(tx),
     $queryRaw: async () => [], run: { findUnique: async () => ({ delegationRootRunId: null }) },
     inferenceProvider: { findFirst: async () => null }, modelPricingProfile: { findMany: async () => [] },
-    budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
   const payload = { actorContext: { actionContext: { requestId: 'fixture' },
@@ -117,25 +115,6 @@ for (const kind of ['stop', 'pause'] as const) {
         'an unknown outcome would refuse the Continue that follows a Pause')
     })
 }
-
-test('a service deadline ends a stalled streamed inference at ten minutes without another tool call', async (t) => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.now() })
-  const watch = watchRunControl({ run: { findUnique: async () => null } } as never, 'service-run',
-    { at: new Date(Date.now() + 600_000), reason: new Error(CLIENTS_SERVICE_BUDGET_SPENT) })
-  t.after(watch.dispose)
-  const h = await harness(t, watch.signal)
-  const call = h.inference.runMain(h.messages, []).catch((error: unknown) => error)
-  await requested(h.provider)
-  h.provider.push(delta('Checking the booking'))
-  await settle()
-  t.mock.timers.tick(599_999)
-  assert.equal(watch.signal.aborted, false)
-  t.mock.timers.tick(1)
-  await settle()
-  assert.ok(await call instanceof Error)
-  assert.equal(watch.signal.reason.message, CLIENTS_SERVICE_BUDGET_SPENT)
-  assert.equal(h.provider.requests, 1, 'an expired service must not retry inference')
-})
 
 test('a streamed call that keeps streaming is never cut off, its first token waited for', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })

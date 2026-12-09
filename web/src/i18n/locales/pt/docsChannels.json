@@ -49,7 +49,7 @@
       "Abra <strong>Idiomas e traduções</strong>. Escolha <strong>No Nessie</strong> para introduzir traduções por idioma, incluindo etiquetas e mensagens do formulário, ou <strong>No meu site</strong> para associar as chaves existentes. O exemplo de ligação explica ao programador como ligar o tradutor do site. O idioma automático segue primeiro a página e depois o navegador; as traduções em falta usam o idioma de recurso ou o texto integrado.",
       "Em <strong>Antes de escreverem</strong>, decida se pede um nome e um email, e se os visitantes têm de aceitar os seus termos.",
       "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem, escolha o agente que responde aos visitantes e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que ele pode responder. As instruções do agente para este chat também se definem aí. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
-      "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina quantas respostas automáticas por dia pode enviar.",
+      "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina a partir de quantas respostas automáticas por dia os gestores do chat são avisados. O agente continua a responder.",
       "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body."
     ],
     "after": [
@@ -110,7 +110,8 @@
     "after": [
       "Só são listados os números que pode usar. Quando não há nenhum, o diálogo indica que um proprietário ou administrador da organização adiciona números de telemóvel em <strong>Admin</strong> › <strong>Números de telemóvel</strong>.",
       "Um número pessoal abre uma lista das suas conversas, marcadas com <strong>Só você</strong>.",
-      "As mensagens num número de equipa são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, o diálogo indica-o."
+      "As mensagens num número de equipa são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, o diálogo indica-o.",
+      "As chamadas num número da equipa são pagas com os créditos pré-pagos da equipa e duram enquanto esses créditos as cobrirem, até quatro horas. Se os créditos acabarem, quem liga ouve três bipes curtos cerca de um minuto antes do fim e depois o agente despede-se. A lista <strong>Chamadas</strong> do número mostra <strong>Terminada: créditos esgotados</strong>."
     ]
   },
   "whatsapp": {

@@ -69,6 +69,8 @@ export const createCatalogDispatch = (input: {
     if (input.catalog.hasOperation(name) && !input.catalog.isActive(name)) {
       return unloadedOperation(args, name)
     }
+    // A call is use: the room for schemas releases the least recently used first.
+    input.catalog.markUsed(name)
     const malformed = malformedArguments(args, name)
     if (malformed) return malformed
     const invocation = input.canonical(name, args)
@@ -104,6 +106,7 @@ export const createCatalogDispatch = (input: {
         : unavailableOperation(args)
       return { execute: async () => failure, kind: 'execute' as const }
     }
+    input.catalog.markUsed(name)
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId, {
       consumeApprovalProof: false,

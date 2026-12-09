@@ -22,7 +22,7 @@ import { findPendingKickoff, kickoffMetadata } from './ticket-work-run.js'
  * event leaves the kickoff: its delivery is written `skipped`
  * (`no_longer_applies`) and its `woken` row leaves the thread. A kickoff left
  * with nothing goes whole — its message and the pending row with it — and the
- * wake it counted against `wakesPerTicket` is given back. Returns how many
+ * wake it counted in `wakeCount` is given back. Returns how many
  * events were withdrawn.
  */
 

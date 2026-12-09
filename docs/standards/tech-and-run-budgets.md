@@ -5,6 +5,10 @@ the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
+Fitting work to the real context window and waiting for a busy model service
+follow [context capacity](context-capacity.md). Checkpoints, crash recovery,
+drain and completion follow [run checkpoints](run-checkpoints.md).
+
 Designed specialist jobs and their temporary branches share one root accounting state,
 durable inference metering and cancellation. Their advisory targets, automatic return
 and authority follow [specialist teams](specialist-teams.md).
@@ -13,7 +17,7 @@ inference factory before eager usage persistence. The first ledger row is
 immutable under the invocation's idempotency key; terminal writes cannot add
 labels afterward.
 
-UOA credit caps use the product's immutable admission metadata. The
+UOA billing attribution uses the product's immutable admission metadata. The
 `run.execute` queue insert captures `Run.createdAt`, the original UOA subject,
 and the selected team plus its optional native project in `RunBillingOrigin`, in the admission
 transaction. The shared `ai.invoke` signer reads that row and the captured
@@ -38,40 +42,39 @@ project. The original actor object, opaque human authority receipt, organisation
 team and subject remain intact. Later original-authority refreshes retain that
 current project routing instead of copying the captured session project back.
 The stored queue payload and billing origin are never rewritten.
-Verify admission, signed root proof and cap registration with `test:run-billing-origin`
-on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` through Turbo, with
+Verify admission, signed root proof and advisory cap admission with `test:run-billing-origin`
+on `@nessie/api`, `@nessie/runtime`, `@nessie/db` and `@nessie/worker` through Turbo, with
 `DATABASE_URL` exported for the dedicated migrated test database.
-Historical or system work without a captured owner has no invented run origin;
-UOA must hold an enforced run cap until the evidence is complete. These are
-stable UOA references and product run metadata, not a second identity store.
-When a billing manager or the immutable physical owner writes a run cap, the
-billing relay verifies the selected team's captured physical and original root
-origins, registers the physical birth/owner tuple and the root tuple when its
-owner matches, then writes the policy against the physical run. Another
-owner's original root and its existing ceiling remain unchanged. Missing root
-proof prevents the policy write. Paid dispatch independently registers the
-same provable tuples under the original run owner before issuing Ledger
-headers. A cap selected at launch
-uses a `budget_held` execution row and an atomic preparation job. The worker
-registers the immutable physical scope and any same-owner root, then requires UOA policy
-readback before changing the execution row to pending. The held row has no
-scheduling deadline or time-based release. Its original owner, or a current
-billing manager for that team, can inspect and reauthorise failed preparation
-without changing the original run owner or cap.
+Historical or system work without a captured owner has no invented run origin.
+These are stable UOA references and product run metadata, not a second identity store.
+Paid dispatch registers the provable physical and same-owner root tuples under
+the original run owner before issuing Ledger headers. That is the scope
+evidence UOA's own budgets read; it sets no cap.
 
-An agent may set `defaultRunCreditCap`, an exact decimal credit ceiling for
-each newly admitted run. Every `run.execute` producer goes through the same
-queue insertion: admission reads the stored default, chooses the smaller of it
-and an explicit launch cap in integer microcredits, and freezes that choice in
-the held execution job and its preparation job. A later edit cannot relax an
-already admitted run. Manual, scheduled, delegated and other background runs
-all use this path; absent a provable original human authorizer, a finite cap
-remains held rather than being installed under a service or ambient actor.
+**Credit caps are advice.** Decided by the owner on 8 December 2026: a credit
+cap a person sets never holds, refuses, stops or delays paid work. An agent may
+set `defaultRunCreditCap`, a decimal credit figure for each newly admitted run,
+and a message (`creditBudgetIntent`) or a computer-run launch may carry its own.
+Every `run.execute` producer goes through the same queue insertion: admission
+reads the stored default, chooses the smaller of it and an explicit launch cap
+in integer microcredits, freezes that figure into the job and enqueues the run
+as `pending` like any other. The run hears the figure once, beside its other
+run facts (`creditCapAdvice` in `worker/src/run/execute/credit-cap-advice.ts`):
+choose economical steps, finish the work, and say so when doing it well needs
+clearly more. Nessie registers no UOA policy for it, so setting one needs no
+billing authority. Runs admitted before this as `budget_held` are released to
+`pending` by their own pending `run.credit-budget.prepare` job, without
+contacting UOA. Nessie cannot yet alert when a run reaches its cap: customer
+credits are rated by UnlikeOtherAI, Nessie never converts tokens or estimates
+into credits, and UOA refuses a non-stopping `warn` policy and reports no
+crossing ([customer billing](customer-billing.md), "Credit budgets never stop work").
+Refusing paid work when the organisation has no paid credits left is funding
+admission, not a cap, and is unchanged ([payment admission](payment-admission.md)).
 Nessie forms do not offer per-run or agent-default credit cap inputs: chat
 composers, new conversations, computer-run launchers and agent settings omit
 them. New form submissions send no credit budget intent and agent edits leave
-any stored default untouched. API/tool credit settings and UOA enforcement
-remain available; an older unresolved message keeps its original frozen intent
+any stored default untouched. API and tool credit settings remain available as
+advice; an older unresolved message keeps its original frozen intent
 when retried. The worker's historical `Agent.runLimits` JSON supplies advisory effort targets;
 it never blocks chat or tools and is never converted to customer credits.
 Outcome-job approval cards and customer detail APIs expose team, action and
@@ -104,6 +107,17 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   as new ones; the former `GOAL_BUDGET_EXHAUSTED`, `GOAL_TOOL_LIMIT`,
   `GOAL_WALL_LIMIT` and `GOAL_USAGE_UNKNOWN` refusals no longer exist.
   - `Agent.effort` controls provider reasoning only; see [inference reasoning](inference-reasoning.md).
+  - **Targets are never stored as limits.** A new root records usage with empty
+    limits, and a delegation records no copy of its root's targets. Agent
+    `runLimits` and `NESSIE_RUN_BACKSTOP_*` only feed the prompt suggestion; a
+    malformed value is ignored. An outcome-job proposal needs no cost, token or
+    tool-call figure. The model-replacement check has its own fixed 30-second
+    transport deadline.
+  - The one loop stop left (`token_limit`) is the model's real context window
+    leaving no room for an answer. Older messages may show other stop reasons
+    (`cost_limit`, `iteration_limit`, `tool_call_limit`, `time_limit`,
+    `org_budget_blocked`, `repeated_tool_calls`), which still display and are no
+    longer written.
   - Usage, reservations, immutable root identity and replay settlement remain
     durable across continuation, helpers and crash recovery. An invocation whose
     usage could not be counted (the call threw, came back without usage, or ran
@@ -254,23 +268,22 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     wait. Each completed observation still shares the run's normal context and
     durable accounting; the model receives proportional-effort guidance.
 
-    **Ticket work** has no additional cumulative chat/tool ceiling. Its wait
-    reads for at most a minute: the agent starts or
-    steers the coding agent and ends its turn, and the turn's end wakes it
-    (T5). Around the runs sit the ticket's and the policy's own limits —
-    `wakesPerTicket` and `startsPerDay` on the trigger, `ticketHours`,
-    `ticketUsd` and `dailyUsd` on the policy (the hours are the record's
-    clock, which runs only while the work is active and owes nobody an
-    answer), a turn bounded by the machine's signed per-turn `maxBudgetUsd` —
-    enforced by the platform at every wake, by the binder, in the heartbeat
-    intake and by `ticket-work.sweep`. The coding cost counted against
-    `ticketUsd` and `dailyUsd` is what the machine itself reports for each of
-    the ticket's sessions on every heartbeat, whether or not a run reads the
-    session, and what any coding answer carries (a send, a status read, a
-    review); each is counted once. The day's spend stops only running work:
-    work that did not spend it is queued until the UTC day turns
-    ([ticket-work-machine-access.md](ticket-work-machine-access.md) →
-    "Server-side closes, limits and spend").
+    **Ticket work** has no cumulative ceiling of any kind. Its wait reads
+    for at most a minute: the agent starts or steers the coding agent and
+    ends its turn, and the turn's end wakes it (T5). Nothing stops, queues,
+    skips or refuses ticket work because of a count, a duration or a spend:
+    there is no wake or daily-start limit on a trigger, the retired standing
+    policies' `ticketHours`, `ticketUsd` and `dailyUsd` are advisory numbers
+    that no binder, heartbeat or `ticket-work.sweep` checks, and no machine
+    needs a per-turn spending cap to take the work. On the computer, Nessie
+    Computer never caps a coding turn's spend (`--max-budget-usd`) or
+    interrupts a turn for its length; its idle-provider end and the
+    30-second end of a provider that ignores a person's interrupt remain,
+    as does `maxLiveSessionsPerOwner`, a concurrency guard. Cost stays
+    metered: each ticket's `costUsd` is what the machine reports for each of
+    its sessions on every heartbeat, whether or not a run reads the session,
+    and what any coding answer carries (a send, a status read, a review);
+    each is counted once ([ticket-work-machine-access.md](ticket-work-machine-access.md)).
   - **Executor calls in one batch run in call order**, one after another; the
     batch's other tools still run in parallel beside them. A fatal executor
     call stops the ones queued behind it from dispatching (nothing claimed
@@ -458,33 +471,31 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     a specialist assignment's Run details — show it as a **Timing** section to
     a platform operator only.
 
-- **Local scoped spending targets are advisory.** `evaluateBudget`, `checkBudget`
-  and `admitRunToBudget` share one observational policy. Historical `enforce` and
-  `degrade` modes continue to select the configured scope and produce usage alerts,
-  but they cannot block humans, automations or API tools, reserve a scope ceiling,
-  or replace the selected model. Actual usage remains ledger-backed.
+- **Local scoped spending targets are advisory.** `observeBudget` is the only
+  read and returns usage against a target, never a verdict, so no run, automation
+  or API tool can be blocked, reserved against or moved to another model by one.
+  A scope is Inherit (`off`), Warn or Unlimited. Rows saved as the former
+  `enforce` or `degrade` read as Warn. Actual usage remains ledger-backed, and
+  the unused `budget_reservations` table is neither read nor written.
   Storage admission is separate: `withStorageAdmission` checks physical byte
   quotas atomically with storage usage writes, including upload and preview
-  backfill. UOA remains the authority for purchased credits and its explicit policies.
-- **Which budget governs a run, and where an owner reads it** (local ops only,
-  never UOA credits). A run's budget is its project's, then its team's, then its
+  backfill. UOA remains the authority for purchased credits; no credit budget stops paid work.
+- **Which target a run is observed against** (local ops only, never UOA
+  credits). A run's budget is its project's, then its team's, then its
   organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
-  the one hierarchy, most specific first. The resolver used to try the team
-  first, the inverted `Team.projectId` foreign key's order, while the admin's
-  copy described a third. A scope set to Inherit (`off`) falls through to the
-  one above; Unlimited stops the walk. These are private technical controls:
-  `/api/ledger/budget*` and `GET /api/ledger/usage` require a verified instance
-  super-admin, including direct API access. Customer Usage and limits
-  (`/admin/usage`) instead edits UOA-enforced credit budgets; local stored-byte
-  quotas have a separate control. The private telemetry breakdowns are in
+  the one hierarchy, most specific first. A scope set to Inherit (`off`) falls
+  through to the one above; Unlimited stops the walk. These are private technical
+  controls with no screen: `/api/ledger/budget*` and `GET /api/ledger/usage`
+  require a verified instance super-admin, including direct API access. Customer
+  Usage and limits (`/admin/usage`) instead shows UOA credit budgets, which never
+  stop work; local stored-byte quotas have a separate control. The private telemetry breakdowns are in
   Advanced › Telemetry and private model estimates in Advanced › Model pricing.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
-  UOA credits). The gate no longer only observes usage passively: `evaluateBudget`
-  (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an
-  alert snapshot, and `applyBudgetGate` fires **at most once per budget scope per
-  period** when cumulative spend first crosses `Budget.warnThresholdPercent`
-  ('threshold'). Historical blocked markers remain readable. Alert failures
-  never change the advisory allow decision.
+  UOA credits). Before a run the organisation is paying for, `observeRunBudget`
+  (`worker/src/run/execute/budget-alert.ts`) fires **at most once per budget
+  scope per period** when cumulative spend first crosses
+  `Budget.warnThresholdPercent` ('threshold'). Historical blocked markers remain
+  readable. A failed read or alert is logged and the run carries on.
   Durable crash-safe dedupe = a `budget_alerts` marker row unique on
   `(scopeType, scopeId, periodStart, kind)`; each alert emits a
   `budget.threshold_alert` `TaskEvent` and enqueues `budget.alert-dispatch`.
@@ -520,162 +531,11 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   basis. Explicitly shared room posts retain their separate live grant check.
   The focused regression route is `DATABASE_URL=… pnpm exec turbo run
   test:context-evidence --filter=@nessie/worker`.
-- **Three kinds of checkpoint, one row per run.** All three live on
-  `run_checkpoints`, which is unique on `run_id`; they never collide because
-  they occupy different columns.
-  - **Historical budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
-    and **suspension** (`run-suspend.ts`, reason `approval_required` /
-    `card_response`, with `wound_down` retained for historical records) all write the
-    model-authored `note` + `sources`: an affordance a *person* acts on, resumed
-    by a NEW run through `POST /api/runs/:id/continue` or the worker's
-    auto-continuation. Untrusted narrative, re-injected under an explicit
-    untrusted framing. New effort reminders never write a stopped-work handover
-    or Continue affordance, and they keep accepting in-run steering messages.
-  - **Who resumes one** (`loadRunCheckpointForRun`). A continuation claimed
-    for it — the Continue press, an approval or card resume, the worker's
-    auto-continuation, each after its own gate — or a person's own reply in
-    the conversation it stopped in: the same agent and Personal Assistant
-    principal, the same thread and reply root, and a checkpoint that person
-    may read, checked before the one-shot claim with the predicate run setup
-    admits it by. Every other run leaves it alone — a schedule, an event
-    trigger, a channel policy, a wake, another agent, a member who may not
-    read it. It used to go to the next run in the thread, whatever that was:
-    a schedule answered from a person's working notes and was stamped with
-    their sources, and a member who could not read them consumed them and
-    dropped them (`worker/test/db/checkpoint-resume-scope.test.ts`).
-  - **A continuation waits for a busy thread.** An auto-continuation that
-    finds its (agent, thread) slot taken queues itself again
-    (`startAutoContinuation`, topic `run.auto_continuation`; 15 s doubling to
-    5 min, twelve tries, about 45 min) instead of leaving the work to the run
-    holding the slot, which no longer takes a checkpoint it was not handed. It
-    stops once someone resumes the checkpoint, and after its last try leaves
-    it for a Continue press or reply.
-  - **An automatic continuation retains its original authority.** Before admission
-    and again under the existing thread-slot lock, its source must match the
-    stopped run's immutable `authorizationOrigin`, agent, principal, thread,
-    channel, organisation, selected team and reply placement. The checkpoint
-    must belong to that same stopped run, agent, thread and organisation and
-    is locked before consumption or claim. Existing private-ticket grants and
-    Goal-owner exclusions apply before a busy-slot retry as well. Human authority
-    is prepared outside the transaction and original custody is consumed inside
-    it before any checkpoint claim, new run, task or busy-slot retry enqueue.
-    A source withdrawn or expired between preparation and locking leaves all
-    those records untouched. A healthy newer login cannot replace the original;
-    an outage preserves the checkpoint for retry with the same source. Configured
-    agent work consumes its separate original owner grant without becoming that
-    human; pure machine work rechecks its existing product binding only.
-  - **Completion follow-ups re-admit the same completed run.** The durable queue
-    source must match its immutable original, exact completed run, task, agent,
-    thread and selected team before context is loaded. Each replay prepares that
-    original through its application-owned admission factory; protected follow-up
-    phases consume the same absolute receipt, without refreshing it between hops.
-    Missing legacy originals, expiry or withdrawal hold the queued follow-up and
-    preserve the completed answer. Dependency recovery retries the same source;
-    a newer login never substitutes for it.
-  - **Crash** (`worker/src/run/execute/crash-checkpoint.ts`, reason `crash`,
-    empty note) is machine state that nobody renders: the assembled transcript,
-    the loop iteration count, the live inference-invocation accumulator, spend
-    and wall-clock consumed, compaction attempts, loop-detection counters, the
-    tool calls already executed with their recorded results, and the tool batch
-    that was dispatching. It is written at **every agentic-loop iteration
-    boundary, immediately before each tool batch, and as each tool in that batch
-    settles**, and its point is that the SAME run resumes IN PLACE — no
-    continuation run, no new run id.
-  - **Resume rules.** `claimRunForExecution` reports the status the run carried
-    before the claim; a `running` one is a takeover, so `executeRunJob` loads
-    the crash state and hands it to the loop instead of the prompt. The loop
-    restores the transcript, iteration count, accumulator and budget; a tool
-    call whose result is recorded is answered from the record without
-    re-authorising or re-dispatching; a batch that was mid-dispatch is
-    re-entered rather than re-asked of the provider (its assistant message is
-    already the tail of the transcript). With no checkpoint the run starts from
-    the prompt exactly as before and says so in a log line.
-  - **Fencing and lifetime.** Every crash write is conditional on
-    `runs.executor_token` still equalling the token this execution claimed with,
-    so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds
-    the crash state on every terminal *and* suspended transition — a row that
-    only ever held crash state is deleted, one a stop or suspension has since
-    written its note into keeps everything but the crash columns. State up to
-    4 MB of UTF-8 bytes uses JSON; larger state uses lossless gzip in the same
-    checkpoint row and under the same executor fence. A 64 MB decoded-state
-    budget bounds both encoding and archive reads. A write failure returns
-    false and must never acknowledge a durable managed edit. A tool's images never count
-    toward it: the transcript, and a recorded tool result, hold them as
-    attachment refs, and a resumed or re-entered run reads them again from
-    `FileService` when it next builds a provider input
-    ([file-storage.md](file-storage.md)).
-  - **Drain.** The queue's per-job `AbortSignal` reaches the loop
-    (`worker/src/index.ts` → `executeRunJob` → `runAgenticLoop`). When it fires,
-    whatever is in flight gets `NESSIE_RUN_DRAIN_GRACE_MS` (default 5 s) and the
-    loop then throws `RunDrainedError`. Settled arrival delivery checks drain
-    again before advancing the iteration, writing its checkpoint or starting
-    another inference, even when a rolled-back append returns before the grace
-    timer expires. The run keeps its `running` status, its
-    executor token and heartbeat are cleared through the same fenced hand-back
-    used by every intentional queue retry, so the next worker claims it on its
-    very next poll, and the job is nacked with reason `worker_drain`. Nothing is
-    announced in the thread: a drain is this worker stopping, not this run
-    failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
-    second `ToolCall` telemetry row for a tool that did not re-run; the tool's
-    effect on the world happens once, which is the invariant that matters.
-    A takeover never waits indefinitely for its own predecessor's reservation.
-    Under the current executor fence, exact same-run invocation receipts with
-    complete confirmed usage settle idempotently. Real inference, finite decision
-    and tool admission write an owned invocation receipt atomically with the
-    aggregate reservation before dispatch. Its independent database-clock lease
-    lasts two minutes and refreshes every thirty seconds while the actual call
-    promise remains alive, including after run hand-back. A successor waits on
-    that lease without dispatching. Only the captured invocation epoch may renew
-    or settle it; an expired lease cannot be revived. Otherwise the takeover
-    **adopts** what its predecessor left and the run resumes in place
-    (`assertPhysicalRunResumeSettled`): the reservation keeps its full reserved
-    amount as `unknown` liability, never zero, and its receipt is closed
-    `owner_lease_expired`; a reservation with no receipt (local attempts, legacy
-    JSON) is written `closed_unknown` with `execution_abandoned`, an unknown the
-    predecessor settled itself is marked `execution_abandoned`, and inconsistent
-    evidence is left as it is. None of them stops the run: the successor keeps
-    spending, and every unknown stays liability. The interrupted inference is asked again as
-    a new, separately reserved request. A tool call the predecessor entered is
-    never dispatched again: its reservation replay answers the model with the
-    unknown-outcome message (`RootToolOutcomeUnknownError`, the effect ledger's
-    wording), and the model checks before calling again under a new id. Stop is
-    honoured by the claim and Pause by admission, as for any run. Sibling
-    reservations and current-epoch calls stay intact. Late evidence enriches a
-    closed-unknown row without reopening it or lowering aggregate liability below
-    reserved or observed usage, including overages. The resumed loop gives the
-    model `RUN_RESUMED_INSTRUCTION` once, before its first new turn, on interactive
-    non-handoff runs, so the model tells the person in their language that the work
-    was interrupted and carried on; nobody else is told. Evidence adoption of a
-    finished local answer and per-invocation isolation remain planned in
-    `run-liveness-and-ownership.md`.
-    Run `test:run-recovery --filter=@nessie/worker` through Turbo with an exclusive
-    migrated `DATABASE_URL` to verify receipt reconciliation, fencing, bounded
-    queue recovery, real drain/crash settlement, steering and checkpoints.
-    The focused `test:thought-steering` Turbo gate covers synchronous drain at
-    this boundary, resumed loop state and transactional arrival recovery with
-    an exclusive migrated `DATABASE_URL`.
-  - **Completion.** The final answer/fold, reply metadata, completed run, done
-    task, idle agent and a keyed completion-follow-up job share one database
-    transaction. Realtime publication, terminal cleanup and parent
-    plan/delegation/workflow transitions run from that durable job with stable
-    per-audience event keys. A fault after the answer therefore redelivers the
-    remaining work without changing the terminal status or posting the answer
-    again; a newer run's active agent state is never reset by the replay. The
-    worker verifies the completed run and its keyed follow-up after an ambiguous
-    transaction acknowledgement before entering any failure path. Verification
-    locks the run row and reads the follow-up in the same transaction, which
-    waits for an in-flight COMMIT and cannot combine two snapshots. If that
-    readback is unavailable, it hands the claim back and asks the queue for a
-    delayed retry without spending retry capacity. The
-    parent workflow's non-terminal continuation has its own stable queue key,
-    so replay after finishing its step cannot schedule it twice. Mention alerts
-    and interactive reply pushes use stable keys and retry transient persistence
-    or publication failures without duplicate notifications. Workflow
-    terminal event/card announcements retain the workflow subsystem's existing
-    best-effort contract and are outside this completion guarantee. Memory-job
-    enqueue failures redeliver the completion follow-up; only structurally
-    missing user/team attribution is a permanent skip. Pending-message drain
-    also has an independent `sweepPendingThreadMessages` recovery owner.
+- **Checkpoints, crash recovery and completion.** A stopped, paused or
+  suspended run leaves a model-authored handover; a crashed one leaves machine
+  state so the same run resumes in place; a finished one completes in one
+  transaction with a keyed follow-up. Who may resume, fencing, drain and
+  completion replay follow [run checkpoints](run-checkpoints.md).
 - Active run lifecycle controls (`api/src/routes/runs.ts` +
   `api/src/services/runs.ts`): org-scoped `GET /api/runs/active` lists live runs
   (+ recently-ended restartable ones); `POST /api/runs/:id/cancel` cancels — a
@@ -946,6 +806,22 @@ request therefore agree even after the Agent model changes.
 Local scoped usage targets never replace or refuse a pinned provider/model route.
 The selected route retains its own actual provider and UOA admission contracts.
 
+## Product loops follow the same rule
+
+- A [customer service run](clients-services.md#the-service-run) is told its
+  usual effort; no call count or duration refuses, aborts or fails it.
+- A [website chat](../plans/2026-10-16-website-chat/api.md)'s automatic replies
+  a day tell its managers once and keep sending.
+- A [task-set item](task-sets.md) has no step count, output ceiling of its own
+  or per-call wall clock. It continues a cut-off answer and blocks only when
+  its steps add nothing, its input no longer fits the model, or nothing arrives
+  for the shared idle limit.
+- The [Agent Designer and newsletter designer](newsletter.md) have no tool
+  round count and no output ceiling of their own: each turn asks for the
+  model's published completion capacity (`resolveDesignerOutputTokens` through
+  `resolveModelOutputTokenCap`, the helper the worker uses), and rounds that
+  only repeat themselves end.
+
 ## Advisory targets and authoritative receipts
 
 All positive historical technical dimensions are advice, including captured
@@ -964,10 +840,25 @@ Omitted active deadlines install no timer; helpers and ordinary tools have no
 blanket duration timer. Explicit transport contracts still expire independently.
 
 Voice tool counts and call duration are advisory too, in the API and native
-client. Complete valid Gmail messages, threads and drafts have no cumulative
+client, and no count of calls, reconnects or replies, and no length, refuses or
+ends a voice or telephone call. A call lasts as long as its credits fund it: a
+phone call reserves the longest time the credits cover (up to Twilio's four
+hours) and a browser call renews its prepaid session until UOA has no credit
+left. Then the caller hears three beeps a minute before the end and the agent
+says goodbye. What ends a call is listed in
+[voice calling](voice-calling.md#what-ends-a-call). Complete valid Gmail messages, threads and drafts have no cumulative
 HTTP/body or MIME-read allowance; iterative traversal avoids stack exhaustion.
 Human-facing mail cards retain bounded previews without refusing the underlying
 read. See [connected mailboxes](connected-mailboxes.md).
+
+Wake and call counts per period are metering too; none skips, refuses or delays
+an agent's own work. DeepWater turn wakes, document-trigger page wakes, trusted
+internal events, `schedule_task`, `check_back_in`, contact-name judgements,
+customer screening, chat card text and home suggestions carry no such count;
+each area's standard names its remaining guards. Kept, because they protect
+people or break machine loops: untrusted events' `subjectWakeLimits`, three
+pending reminders per conversation, Clients reply caps, subscriber and MCP mail
+rates, public website-chat limits and per-customer service and record caps.
 
 Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
 `TZ=UTC`, then run `pnpm exec turbo run test:soft-budgets --filter=@nessie/runtime

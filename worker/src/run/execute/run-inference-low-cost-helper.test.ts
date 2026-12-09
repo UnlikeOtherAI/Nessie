@@ -38,7 +38,7 @@ test('the low-cost helper asks the provider for a JSON object, on the Low tier, 
   const prisma = { $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(tx),
     $queryRaw: async () => [], run: { findUnique: async () => ({ delegationRootRunId: null }) },
     inferenceProvider: { findFirst: async () => null },
-    modelPricingProfile: { findMany: async () => [] }, budgetReservation: { deleteMany: async () => ({ count: 0 }) },
+    modelPricingProfile: { findMany: async () => [] },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
   const deps = { prisma, ledgerIdentity: { requestHeaders: async () => ({ 'x-fixture-principal': 'requester' }) },

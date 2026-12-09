@@ -6,7 +6,6 @@ import { DEFAULT_CACHE_READ_WEIGHT } from './loop-budget.js'
 import {
   DELEGATE_BUDGET,
   parseAgentRunLimits,
-  resolveAutoContinuations,
   resolveCacheReadWeight,
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
@@ -40,14 +39,13 @@ test('ordinary and ticket work have the same uncapped defaults and retain explic
   }
 })
 
-test('configured deployment caps remain exact and cannot be widened by an agent', () => {
+test('the smaller configured target is the advice, and a malformed one is ignored', () => {
   const env = { NESSIE_RUN_BACKSTOP_MAX_TOKENS: '900000', NESSIE_RUN_BACKSTOP_MAX_COST_CENTS: '1200' }
   assert.equal(resolveEffectiveRunBudget(null, env).maxTokens, 900_000)
   assert.equal(resolveEffectiveRunBudget({ maxTokens: 1_000_000 }, env).maxTokens, 900_000)
   assert.equal(resolveEffectiveRunBudget({ maxTokens: 100 }, env).maxTokens, 100)
   for (const raw of ['not-a-number', '0', '-1', 'Infinity', '1.5', '']) {
-    assert.throws(() => resolveEffectiveRunBudget(null, { NESSIE_RUN_BACKSTOP_MAX_TOKENS: raw }),
-      /positive finite integers/)
+    assert.equal(resolveEffectiveRunBudget(null, { NESSIE_RUN_BACKSTOP_MAX_TOKENS: raw }).maxTokens, undefined)
   }
 })
 
@@ -58,10 +56,10 @@ test('effort no longer feeds the run budget: identical agents resolve identicall
   )
 })
 
-test('malformed configured Agent.runLimits fails closed', () => {
+test('malformed advisory Agent.runLimits is ignored rather than failing the run', () => {
   assert.equal(parseAgentRunLimits(null), null)
-  assert.throws(() => parseAgentRunLimits({ maxTokens: -5 }), /invalid/)
-  assert.throws(() => parseAgentRunLimits({ nope: 1 }), /invalid/)
+  assert.equal(parseAgentRunLimits({ maxTokens: -5 }), null)
+  assert.equal(parseAgentRunLimits({ nope: 1 }), null)
   assert.deepEqual(parseAgentRunLimits({ maxTokens: 10 }), { maxTokens: 10 })
 })
 
@@ -83,11 +81,6 @@ test('the idle limit is thirty minutes unless a deployment sets its own', () => 
   }
   // A sub-agent's calls are bounded by its own small envelope, not the idle limit.
   assert.equal(DELEGATE_BUDGET.toolIdleLimitMs, undefined)
-})
-
-test('continuation counts read their env with sane defaults', () => {
-  assert.equal(resolveAutoContinuations({}), 2)
-  assert.equal(resolveAutoContinuations({ NESSIE_RUN_AUTO_CONTINUATIONS: '5' }), 5)
 })
 
 // --- Cache-read weight ---

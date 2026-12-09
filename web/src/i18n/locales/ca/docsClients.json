@@ -337,8 +337,7 @@
     ],
     "after": [
       "Una resposta automàtica només surt quan tots els missatges als quals respon s'han revisat i semblaven missatges habituals d'un client. Quan la revisió no es pot fer o triga massa, la resposta també espera com a esborrany.",
-      "Una resposta automàtica amb un enllaç a qualsevol lloc que no sigui els dominis de correu verificats de la teva organització i els <strong>Llocs web permesos</strong> dels teus xats web també espera com a esborrany.",
-      "Un canal revisa fins a 300 missatges al dia. Després, les respostes de l'agent esperen una persona fins l'endemà, i una alerta ho diu."
+      "Una resposta automàtica amb un enllaç a qualsevol lloc que no sigui els dominis de correu verificats de la teva organització i els <strong>Llocs web permesos</strong> dels teus xats web també espera com a esborrany."
     ]
   },
   "email": {

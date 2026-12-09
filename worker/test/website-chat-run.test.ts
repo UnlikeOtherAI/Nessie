@@ -10,7 +10,7 @@ import {
   type ToolCatalog,
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { websiteChatAutoReplyAlertKey, websiteChatAutoReplyBlock } from '@nessie/team-admin'
+import { websiteChatAutoRepliesPaused, websiteChatPausedAlertKey } from '@nessie/team-admin'
 
 import { renderClientsReplyKickoff, type ClientsKickoffFacts } from '../src/control/clients-reply-kickoff.js'
 import {
@@ -193,20 +193,11 @@ test('a visitor\'s kickoff says who wrote and names the folders it answers from,
   assert.match(renderClientsReplyKickoff(facts({ provider: 'facebook' })), /^A customer wrote to Harbour Books on Facebook\./)
 })
 
-test('a widget stops its agent when paused or when the UTC day\'s automatic replies are spent', () => {
-  const now = new Date('2026-10-16T23:59:00Z')
-  const today = new Date('2026-10-16T00:00:00Z')
+test('only a manager\'s pause stops a widget\'s agent, and the pause is told once a UTC day', () => {
   const limits = (patch: Record<string, unknown> = {}) => ({ allowedDomains: [], autoRepliesPerDay: 3,
     autoRepliesPaused: false, ...patch })
-  assert.equal(websiteChatAutoReplyBlock({ limits: limits(), autoRepliesDay: today, autoRepliesCount: 2 }, now), null)
-  assert.equal(websiteChatAutoReplyBlock({ limits: limits(), autoRepliesDay: today, autoRepliesCount: 3 }, now),
-    'WIDGET_DAILY_LIMIT_REACHED')
-  assert.equal(websiteChatAutoReplyBlock({ limits: limits(), autoRepliesDay: new Date('2026-10-15T00:00:00Z'),
-    autoRepliesCount: 3 }, now), null, 'yesterday\'s count counts nothing')
-  assert.equal(websiteChatAutoReplyBlock({ limits: limits({ autoRepliesPaused: true }), autoRepliesDay: null,
-    autoRepliesCount: 0 }, now), 'AUTO_REPLIES_PAUSED')
-  assert.equal(websiteChatAutoReplyAlertKey('endpoint-1', 'WIDGET_DAILY_LIMIT_REACHED', now),
-    'clients-attention:website-chat:endpoint-1:day-spent:2026-10-16')
-  assert.equal(websiteChatAutoReplyAlertKey('endpoint-1', 'AUTO_REPLIES_PAUSED', new Date('2026-10-17T00:00:01Z')),
+  assert.equal(websiteChatAutoRepliesPaused({ limits: limits() }), false)
+  assert.equal(websiteChatAutoRepliesPaused({ limits: limits({ autoRepliesPaused: true }) }), true)
+  assert.equal(websiteChatPausedAlertKey('endpoint-1', new Date('2026-10-17T00:00:01Z')),
     'clients-attention:website-chat:endpoint-1:paused:2026-10-17')
 })

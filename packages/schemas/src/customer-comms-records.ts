@@ -179,16 +179,6 @@ export const commsScreeningClear = (row: CommsScreeningRow | null | undefined): 
 export const commsScreeningFlagged = (row: CommsScreeningRow | null | undefined): boolean =>
   row?.state === 'done' && !commsScreeningClear(row)
 
-/** Why a screening ended `unavailable` without asking: no automatic reply could follow, or the day's cap. */
-export const COMMS_SCREENING_SKIPPED_REASONS = ['skipped_no_automatic_reply', 'skipped_daily_cap'] as const
-
-/**
- * How many messages one channel screens in a UTC day. Past it, messages stay
- * unscreened, so automatic replies to them are drafts, and the channel's
- * people are told once that day.
- */
-export const COMMS_SCREENING_DAILY_CAP_PER_CHANNEL = 300
-
 /** How long the send gate waits for a screening still running before the reply becomes a draft. */
 export const COMMS_SCREENING_SEND_WAIT_MS = 8_000
 

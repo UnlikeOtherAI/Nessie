@@ -161,8 +161,10 @@ and restrictions take effect immediately. An always-loaded skill loads its
 for that root only. Its linked pages are read on demand with `skill_read`, so
 text a skill needs on every task belongs in its root; a one-file skill behaves
 as it always did. There is no per-skill load mode.
-Unavailable always-loaded choices or overflow block starting the task rather
-than silently dropping content. Skills never override the separate tool policy.
+Unavailable always-loaded choices block starting the task rather than silently
+dropping content. Size never does: a root that does not fit beside the work is
+named for an on-demand read instead (see below). Skills never override the
+separate tool policy.
 Formerly published inherited defaults remain visible when withdrawn; an explicit
 exclusion lets the agent proceed. A draft default that has never had a release
 does not become a required instruction.
@@ -185,8 +187,15 @@ gains one sentence telling the model to read a page with `skill_read`, using
 that `skillId` and the page's path, when the task needs it. A run without both
 readers (website chat, an untrusted wake whose event admits no `knowledge`
 tools) receives the roots without `pages` or that sentence. The roots together
-may occupy at most a quarter of the estimated input window, capped at 80,000
-characters; linked pages do not count, however large they are.
+take a quarter of the model's estimated input window, sized from the real
+window with no fixed ceiling; linked pages do not count, however large they
+are. A root that does not fit beside the ones already loaded is never a
+failure: `loadAgentAlwaysSkills` returns it in `deferred`, and a run that holds
+the readers lists it with its `skillId`, `releaseId` and `readFirst: true` and
+is told to read each such `SKILL.md` with `skill_read` before it works on the
+task. A run without the readers keeps the roots that fit; the worker logs how
+many were left out. `skill_context_limit` is never produced; the notice key
+stays only so that older messages still render.
 External MCP agent bridges bypass this inference setup, so their Skills tab
 explains that loading is unsupported and offers no misleading edit control.
 
@@ -201,8 +210,8 @@ email-reply confinement receives neither the index nor a discovery doorway.
 The index's JSON is bounded to the smaller of 8,000 characters and one sixteenth
 of the estimated input character window. Whole entries are retained, with
 pagination metadata for the rest. If even the empty envelope cannot fit, the
-prompt retains only the ordinary reader doorway. This budget does not change
-the separate always-loaded root budget or its failure behavior.
+prompt retains only the ordinary reader doorway. This presentation size is
+separate from the always-loaded roots' share of the window.
 
 The model judges relevance from descriptions, reads a relevant `SKILL.md`
 before applying it, and follows references only as needed. It may proceed

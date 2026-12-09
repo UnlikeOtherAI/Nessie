@@ -134,6 +134,7 @@
       "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan.",
       "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
     ],
+    "busy": "Jika layanan AI terlalu sibuk untuk menjawab, agen menunggu lalu melanjutkan dari tempat ia berhenti: pertama setelah satu menit, lalu setelah jeda yang makin panjang hingga lima belas menit. Sementara itu, ia tetap menunjukkan bahwa ia sedang bekerja. Tekan tombol berhenti untuk segera mengakhirinya. Jika penantian berlangsung dua jam, agen memberi tahu Anda sekali di percakapan dan terus menunggu.",
     "document": "Ketika agen sedang menulis dokumen secara langsung, dokumen itu memiliki <strong>Berhenti</strong> sendiri: <strong>Berhenti — tidak ada yang disimpan</strong>. <strong>Sembunyikan</strong> membiarkannya terus menulis di latar belakang."
   },
   "approvals": {
@@ -253,7 +254,8 @@
     "notes": [
       "Audio mentah mikrofon dan speaker dikirim langsung ke OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
       "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
-      "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial."
+      "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial.",
+      "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis."
     ]
   }
 }

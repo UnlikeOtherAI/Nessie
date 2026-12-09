@@ -58,7 +58,7 @@
       "Bocka i <strong>Skapa och ändra agenter</strong> när du ansluter, så kan appen ändra alla agenter du får redigera, på samma sätt som agentens sida i Nessie gör. Be om det med vanliga ord, till exempel ”Ge copywritern vår försäljningsskill och väck den varje vardag kl. 9.00”."
     ],
     "items": [
-      "<strong>Inställningar:</strong> namn, uppgift, instruktioner, personlighet, modellnivå och tänkande, ansträngning, arbetskontext, rösten den talar med i ett samtal, att-göra-punkter och standardkreditgränsen för varje körning.",
+      "<strong>Inställningar:</strong> namn, uppgift, instruktioner, personlighet, modellnivå och tänkande, ansträngning, arbetskontext, rösten den talar med i ett samtal, att-göra-punkter och standardkreditmålet för varje körning (vägledande, stoppar aldrig arbetet).",
       "<strong>AGENTS.md och personality.md:</strong> appen läser och sparar dessa filer med sina dokumentverktyg. De behåller sina namn, och bara den som får redigera agenten kan spara dem.",
       "<strong>Skills, underagenter, minnen, teamrum och triggers:</strong> vilka skills den använder, vem den lämnar över arbete till, om den sparar minnen, vilka teamrum den är med i och vad som väcker den.",
       "<strong>Verktyg, molnwebbläsare och datorer:</strong> vad agenten får använda, så som dess <strong>Åtkomst</strong> visar det, och vilka datorer den får arbeta på."

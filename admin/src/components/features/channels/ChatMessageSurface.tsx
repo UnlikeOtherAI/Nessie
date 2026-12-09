@@ -128,6 +128,7 @@ export function ChatMessageSurface({
             compacted={voiceCall.compacted}
             content={displayText}
             partial={voiceCall.partial}
+            endedFor={voiceCall.endedFor}
             transcriptAttachment={transcriptAttachment}
             transcriptAttachmentId={voiceCall.transcriptAttachmentId}
           />

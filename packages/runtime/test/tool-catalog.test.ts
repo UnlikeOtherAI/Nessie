@@ -3,10 +3,8 @@ import test from 'node:test'
 
 import {
   CAPABILITY_USE_TOOL_ID,
-  DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES,
-  DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
+  DEFAULT_CATALOG_SCHEMA_ROOM,
   ToolCatalog,
-  mainCatalogSchemaBudget,
   type CatalogOperation,
 } from '../src/tool-catalog.js'
 
@@ -31,19 +29,19 @@ test('briefs and guides are discoverable without loading schemas', () => {
   assert.doesNotMatch(guide.output, /inputSchema/)
 })
 
-test('load, release and restore preserve exact stable descriptors within a byte budget', () => {
+test('load, release and restore preserve exact stable descriptors within the schema room', () => {
   const catalog = new ToolCatalog([operation('send'), operation('read')])
   assert.equal(catalog.execute({ action: 'load', operationIds: ['send', 'read'] }).success, true)
   const loaded = catalog.snapshot()
   assert.deepEqual(loaded.activeIds, ['read', 'send'])
-  assert.ok(loaded.schemaBytes <= DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES)
+  assert.ok(loaded.schemaBytes <= DEFAULT_CATALOG_SCHEMA_ROOM.bytes)
   assert.equal(catalog.execute({ action: 'release', operationIds: ['read'] }).success, true)
   assert.deepEqual(catalog.snapshot().activeIds, ['send'])
   catalog.restore(['read', 'revoked'])
   assert.deepEqual(catalog.snapshot().activeIds, ['read'])
 })
 
-test('an oversized schema never enters the provider declaration or a tool result', () => {
+test('a schema larger than the whole room never enters the provider declaration or a tool result', () => {
   const catalog = new ToolCatalog([
     operation('normal'), operation('huge', {
       type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(70_000) } },
@@ -52,7 +50,7 @@ test('an oversized schema never enters the provider declaration or a tool result
   const before = catalog.snapshot()
   const refusal = catalog.execute({ action: 'load', operationIds: ['huge'] })
   assert.equal(refusal.success, false)
-  assert.equal(JSON.parse(refusal.output).reason, 'schema_budget')
+  assert.equal(JSON.parse(refusal.output).reason, 'schema_too_large')
   assert.deepEqual(catalog.snapshot(), before)
   assert.equal(catalog.execute({ action: 'load', operationIds: ['normal'] }).success, true)
   assert.ok(catalog.snapshot().descriptors.every((d) => d.toolName !== 'huge'))
@@ -265,23 +263,25 @@ test('load with a groupId and no operationIds loads that whole group', () => {
   assert.deepEqual(explicit.snapshot().activeIds, ['send'], 'named operations win over the group')
 })
 
-test('a group over the schema budget is refused like any selection, its operations the choices', () => {
-  // Each operation fits the default budget alone; the three together do not.
+test('a group larger than the room loads what fits, names the rest, and makes room for it on demand', () => {
+  // Each operation fits the default room alone; the three together do not.
   const heavy = 'x'.repeat(22_000)
   const catalog = new ToolCatalog([
     grouped('read', 'inbox', 'mail', heavy), grouped('search', 'inbox', 'mail', heavy),
     grouped('thread', 'inbox', 'mail', heavy), grouped('send', 'outbox'),
   ])
-  const before = catalog.snapshot()
-  const refusal = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'inbox' })
-  assert.equal(refusal.success, false)
-  assert.equal(refusal.loaded, undefined)
-  const answer = JSON.parse(refusal.output) as { reason: string; choices: Array<{ id: string }> }
-  assert.equal(answer.reason, 'schema_budget')
-  assert.deepEqual(answer.choices.map((choice) => choice.id), ['read', 'search', 'thread'])
-  assert.deepEqual(catalog.snapshot(), before, 'nothing is loaded by a refused group')
-  assert.equal(catalog.execute({ action: 'load', operationIds: ['read'] }).success, true,
-    'the model picks from the choices')
+  const group = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'inbox' })
+  assert.equal(group.success, true, 'a full room never refuses a load')
+  assert.deepEqual(group.loaded, ['read', 'search'])
+  const answer = JSON.parse(group.output) as { notLoaded: string[]; advice: string }
+  assert.deepEqual(answer.notLoaded, ['thread'])
+  assert.match(answer.advice, /least recently used are released/)
+  // The model calls `read`, so `search` is now the least recently used and makes room.
+  catalog.markUsed('read')
+  const later = catalog.execute({ action: 'load', operationIds: ['thread'] })
+  assert.equal(later.success, true)
+  assert.deepEqual(JSON.parse(later.output).released, ['search'])
+  assert.deepEqual(catalog.snapshot().activeIds, ['read', 'thread'])
 })
 
 test('load with neither operationIds nor a groupId says what to name', () => {
@@ -318,7 +318,6 @@ test('catalogue selection refusals stay correctable without changing authority',
     { action: 'open', capabilityId: 'mail', groupId: 'missing' },
     { action: 'load', groupId: 'missing' },
     { action: 'load', operationIds: ['missing'] },
-    { action: 'load', operationIds: Array.from({ length: 21 }, () => 'read') },
     { action: 'load', operationIds: ['huge'] },
     { action: 'invalid' },
   ]
@@ -349,9 +348,12 @@ test('the capability-worker door is always active beside the gateway in a catalo
   const index = JSON.parse(catalog.execute({ action: 'open', capabilityId: 'mail' }).output) as {
     operations: Array<{ guide: string }> }
   assert.match(index.operations[0]!.guide, /hand the task to capability_use with this capabilityId and groupId/)
-  const refusal = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'crm' })
-  assert.equal(refusal.success, false)
-  assert.match(JSON.parse(refusal.output).advice, /hand the work to capability_use/)
+  const partial = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'crm' })
+  assert.equal(partial.success, true, 'a group past the room loads what fits')
+  assert.ok((JSON.parse(partial.output).notLoaded as string[]).length > 0)
+  assert.match(JSON.parse(partial.output).advice, /hand the work to capability_use/)
+  assert.ok(catalog.isActive(CAPABILITY_USE_TOOL_ID), 'making room never releases the door')
+  catalog.restore([])
 
   // A catalog without the door — every inline and task worker's — never mentions it.
   const worker = new ToolCatalog(members.slice(1))
@@ -360,23 +362,4 @@ test('the capability-worker door is always active beside the gateway in a catalo
   assert.doesNotMatch(worker.execute({ action: 'open', capabilityId: 'mail' }).output, /capability_use/)
   catalog.dropOperations([CAPABILITY_USE_TOOL_ID])
   assert.deepEqual(catalog.snapshot().descriptors, worker.snapshot().descriptors)
-})
-
-test('the main budget holds a whole task set on a large window and keeps 6k tokens on a small one', () => {
-  assert.equal(DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES, 64_000)
-  assert.equal(DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS, 16_000)
-  assert.deepEqual(mainCatalogSchemaBudget(200_000), { bytes: 64_000, tokens: 16_000 })
-  assert.deepEqual(mainCatalogSchemaBudget(32_768), { bytes: 32_768, tokens: 8_192 })
-  assert.deepEqual(mainCatalogSchemaBudget(8_192), { bytes: 24_000, tokens: 6_000 })
-  // An 8.5k-token selection, refused under the former 6k ceiling, now loads in one call.
-  const wide = new ToolCatalog(['a', 'b', 'c', 'd'].map((id) => operation(id, {
-    type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(8_500) } } })))
-  assert.equal(wide.execute({ action: 'load', operationIds: ['a', 'b', 'c', 'd'] }).success, true)
-  const small = mainCatalogSchemaBudget(8_192)
-  const narrow = new ToolCatalog(['a', 'b', 'c', 'd'].map((id) => operation(id, {
-    type: 'object', properties: { body: { type: 'string', description: 'x'.repeat(8_500) } } })),
-  small.bytes, [], small.tokens)
-  const refusal = narrow.execute({ action: 'load', operationIds: ['a', 'b', 'c', 'd'] })
-  assert.equal(refusal.success, false)
-  assert.equal(JSON.parse(refusal.output).reason, 'schema_budget')
 })

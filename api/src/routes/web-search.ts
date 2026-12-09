@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
-import { checkBudget, WebSearchError } from '@nessie/runtime'
+import { WebSearchError } from '@nessie/runtime'
 import { readWebSearchCard, WebSearchRequestSchema, type AuthorizedActionContext, type WebSearchRequest } from '@nessie/schemas'
 import { findInvestigationSource } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -60,7 +60,7 @@ export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): 
 }
 
 const readSearchPage = async (
-  { ledgerIdentity, prisma }: Pick<RouteDeps, 'ledgerIdentity' | 'prisma'>, actorContext: AuthorizedActionContext,
+  { ledgerIdentity }: Pick<RouteDeps, 'ledgerIdentity'>, actorContext: AuthorizedActionContext,
   body: WebSearchRequest, requestId: string, reply: FastifyReply,
 ) => {
   if (!isWebSearchConfigured(ledgerIdentity)) {
@@ -70,20 +70,6 @@ const readSearchPage = async (
       'WEB_SEARCH_UNCONFIGURED',
       'Web search is not configured on this deployment.',
     )
-    return null
-  }
-
-  const budgetDecision = await checkBudget(
-    prisma,
-    {
-      organizationId: actorContext.tenant.organizationId,
-      projectId: actorContext.tenant.projectId,
-      teamId: actorContext.tenant.teamId,
-    },
-    { isHuman: true },
-  )
-  if (budgetDecision.action === 'block') {
-    sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
     return null
   }
 

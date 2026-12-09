@@ -46,7 +46,7 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 // arrives while a run is in flight is recorded as a durable
 // `RunThreadPendingMessage` row instead of spawning a concurrent run; when the
 // in-flight run reaches a terminal state (completed, cancelled, failed —
-// including the budget-gate block), the terminal path batches ordinary pending
+// including a run that had no model to start on), the terminal path batches ordinary pending
 // rows in arrival order. Trigger deliveries and rows in `DRAINS_ALONE_PURPOSES` —
 // mailbox deliveries (peer-delegated briefs, task-set deliveries, plan and
 // workflow step mail), global-agent briefs, ticket-work and reminder wakes, DeepWater

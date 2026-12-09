@@ -27,7 +27,6 @@ const create = async (f: Fixture, lineage: unknown = { kind: 'initial' }) => {
 
 const refuseSpending = (f: Fixture): void => {
   const unexpected = () => assert.fail('A scope refusal reached expenditure admission or provider construction')
-  f.deps.budget = async () => unexpected()
   f.deps.validateModel = async () => unexpected()
   f.deps.prepareCampaignFunding = async () => unexpected()
   f.deps.assertCampaignSpendReady = async () => unexpected()

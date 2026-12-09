@@ -1,4 +1,3 @@
-import { checkBudget } from '@nessie/runtime'
 import { assertLedgerModelAdmittedForTeam } from '@nessie/team-admin'
 import { ToolGroupEvaluationCampaignCreateSchema, ToolGroupEvaluationCampaignTrialSchema,
   ToolGroupEvaluationCampaignListQuerySchema,
@@ -16,11 +15,6 @@ import { requireCampaignRevision, prepareToolGroupEvaluationCampaign, campaignFu
 
 const authority = (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext, spend = false) =>
   requireToolGroupEvaluationAuthority({ ...deps, actor, baseUrl: deps.config.baseUrl, spend })
-const checkCampaignBudget = async (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext) => {
-  const result = await (deps.budget ?? checkBudget)(deps.prisma,
-    { ...actor.tenant, projectId: undefined }, { isHuman: true })
-  if (result.action === 'block') throw new ToolGroupEvaluationError('EVALUATION_BUDGET_BLOCKED', result.reason, 402)
-}
 export const listToolGroupEvaluationSuites = async (deps: ToolGroupEvaluationDeps, actor: AuthorizedActionContext) => {
   await authority(deps, actor)
   return evaluationSuites(deps).map(row => row.manifest)
@@ -56,7 +50,6 @@ export const createToolGroupEvaluationCampaign = async (deps: ToolGroupEvaluatio
       provider: profile.serviceId, model: profile.modelName,
       requestHeaders: admitted.headers })
   }
-  await checkCampaignBudget(deps, actor)
   const campaign = await createEvaluationCampaign(deps.prisma, admitted.scope, { manifest: suite.manifest,
     plannedSelectors, lineage: body.lineage, sourceRevision: deps.sourceRevision ?? null,
     creditBudgetIntent: body.creditBudgetIntent })
@@ -73,7 +66,7 @@ export const runToolGroupEvaluationCampaignTrial = async (deps: ToolGroupEvaluat
   const { trialId } = ToolGroupEvaluationCampaignTrialSchema.parse(received)
   const admitted = await authority(deps, actor)
   const campaign = await readEvaluationCampaign(deps.prisma, admitted.scope, campaignId)
-  // Receipt readback must survive later budget/model changes, suite upgrades and response loss.
+  // Receipt readback must survive later funding/model changes, suite upgrades and response loss.
   const existing = await deps.prisma.toolGroupEvaluationAttempt.findFirst({ where: {
     campaignId, trialId, organizationId: admitted.scope.organizationId,
     teamId: admitted.scope.teamId, createdByUserId: admitted.scope.createdByUserId,
@@ -93,7 +86,6 @@ export const runToolGroupEvaluationCampaignTrial = async (deps: ToolGroupEvaluat
     organizationId: admitted.scope.organizationId, teamId: admitted.scope.teamId,
     provider: trial.profile.serviceId, model: trial.profile.modelName,
     requestHeaders: spending.headers })
-  await checkCampaignBudget(deps, actor)
   await assertToolGroupCampaignSpendReady(deps, await campaignFundingContext(deps, actor, admitted.scope,
     campaignId, { stage: 'attempt', trialId }))
   const claim = await claimEvaluationAttempt(deps.prisma, admitted.scope, campaign, selector,

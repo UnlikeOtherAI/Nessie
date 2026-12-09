@@ -31,6 +31,13 @@
       "当 credits 用尽时，需要 credits 的工作会暂停。在提供的地方使用 <strong>Ask for credits</strong> 来通知计费管理员，或联系你的团队管理员。一旦 credits 可用，请自己重试该操作。"
     ]
   },
+  "creditBudgets": {
+    "title": "积分预算",
+    "text": [
+      "积分预算从不停止付费工作；只有积分用完才会停止。为单次运行或作为代理默认值设定的积分目标只是建议：代理会尽量不超出，并且仍会完成工作。",
+      "所有者、管理员和账单管理员可在 <strong>Admin</strong> → <strong>Operations usage</strong> 中查看每项预算及其花费。如果某个旧预算说明它会在上限处停止付费工作，请在其所在行选择其他规则，或按 <strong>Delete</strong>。"
+    ]
+  },
   "topUp": {
     "title": "购买 Buy credits 或设置 automatic top-up",
     "steps": [

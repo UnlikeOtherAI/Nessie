@@ -31,6 +31,13 @@
       "Kui krediidid otsa saavad, peatub krediite vajav töö. Kasuta võimaluse korral valikut <strong>Ask for credits</strong>, et teavitada arveldushaldurit, või võta ühendust meeskonna administraatoriga. Kui krediite on saadaval, korda toimingut ise."
     ]
   },
+  "creditBudgets": {
+    "title": "Krediidieelarved",
+    "text": [
+      "Krediidieelarved ei peata kunagi tasulist tööd; seda teeb ainult krediidi lõppemine. Ühe käivituse või agendi vaikimisi krediidisiht on soovitus: agent püüab sellesse mahtuda ja teeb töö ikkagi lõpuni.",
+      "Omanikud, administraatorid ja arveldusehaldurid näevad iga eelarvet ja selle kulu jaotises <strong>Admin</strong> → <strong>Operations usage</strong>. Kui vanem eelarve ütleb, et peatab tasulise töö oma piiril, valige selle real teine reegel või vajutage <strong>Delete</strong>."
+    ]
+  },
   "topUp": {
     "title": "Osta krediite või seadista automaatne lisamine",
     "steps": [

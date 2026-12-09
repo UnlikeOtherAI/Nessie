@@ -58,7 +58,7 @@
       "Bağlanırken <strong>Ajan oluşturma ve değiştirme</strong> seçeneğini işaretlerseniz, uygulama düzenleyebileceğiniz herhangi bir ajanı, Nessie’deki ajan sayfasının yaptığı gibi değiştirebilir. Düz sözcüklerle isteyin; örneğin “Copywriter’a satış becerimizi verin ve her hafta içi onu saat 9:00’da uyandırın”."
     ],
     "items": [
-      "<strong>Ayarlar:</strong> ad, görev, talimatlar, kişilik, model düzeyi ve düşünme, çaba, çalışma bağlamı, bir görüşmede konuştuğu ses, kontrol listeleri ve her çalıştırma için varsayılan kredi sınırı.",
+      "<strong>Ayarlar:</strong> ad, görev, talimatlar, kişilik, model düzeyi ve düşünme, çaba, çalışma bağlamı, bir görüşmede konuştuğu ses, kontrol listeleri ve her çalıştırma için varsayılan kredi hedefi (öneridir, işi asla durdurmaz).",
       "<strong>AGENTS.md ve personality.md:</strong> uygulama bu dosyaları belge araçlarıyla okur ve kaydeder. Adlarını korurlar ve yalnızca ajanı düzenleyebilen biri kaydedebilir.",
       "<strong>Beceriler, alt ajanlar, anılar, ekip odaları ve tetikleyiciler:</strong> hangi becerileri kullandığı, işi kime devrettiği, anı tutup tutmadığı, hangi ekip odalarında bulunduğu ve neyin onu uyandırdığı.",
       "<strong>Araçlar, bulut tarayıcı ve bilgisayarlar:</strong> ajanın neleri kullanabileceği (<strong>Access</strong> bölümünde gösterildiği gibi) ve hangi bilgisayarlarda çalışabileceği."

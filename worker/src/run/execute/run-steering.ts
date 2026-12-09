@@ -24,7 +24,8 @@ import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { renderSteeringTurns } from './prompt.js'
 import { toPersonTurn } from './prompt-conversation.js'
 import { messageStamp } from './run-clock.js'
-import type { ExecutionDependencies, InvestigationCitation, RunContext } from './types.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import type { InvestigationCitation } from './conversation-types.js'
 import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './working-marker.js'
 
 /**
