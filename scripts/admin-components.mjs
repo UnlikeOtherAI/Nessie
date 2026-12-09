@@ -663,6 +663,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/team-invitation-label.ts',
       'admin/src/lib/teams.ts',
       'admin/src/lib/theme-storage.ts',
+      'admin/src/lib/time-zones.ts',
       'admin/src/lib/tool-group-evaluation-webmcp.ts',
       'admin/src/lib/user-display-label.ts',
       'admin/src/pages/AppDetailPage.tsx',
