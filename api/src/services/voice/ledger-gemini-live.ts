@@ -110,7 +110,7 @@ const parseCredential = (payload: unknown, requestedModel?: string): LedgerVoice
  * which is exactly why a browser or phone can hold that credential safely.
  */
 export const DEFAULT_GEMINI_LIVE_WEBSOCKET_URL =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained'
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
 
 export type MintGeminiLiveInput = LedgerCallInput & {
   deviceId: string

@@ -278,7 +278,7 @@ focused gate, immutable migration and verification limits.
     continues streaming during speech, and an interruption clears queued playback.
     When an agent
     configures a Gemini voice or requests `provider: 'gemini'`, Nessie asks Ledger
-    for a constrained single-use ephemeral token (`uses: 1`, ~45-second start
+    for a constrained `v1beta` single-use ephemeral token (`uses: 1`, ~45-second start
     window, 15-minute session expiry) locked via `bidiGenerateContentSetup` and
     `fieldMask` to the verified model, audio modality, voice, system instruction,
     tool declarations, and input/output transcription. The client keeps `accessToken`

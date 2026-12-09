@@ -89,7 +89,7 @@ test('mint sends the app key plus signed identity, and only the identity headers
   assert.equal(credential.accessToken, 'auth_tokens/abc')
   // Ledger named no socket, so the constrained endpoint is the fallback — the
   // only one an ephemeral credential may open.
-  assert.match(credential.websocketUrl, /BidiGenerateContentConstrained$/u)
+  assert.match(credential.websocketUrl, /v1beta\.GenerativeService\.BidiGenerateContentConstrained$/u)
 })
 
 test('an unexpected identity header is a defect, not something to forward', async () => {
