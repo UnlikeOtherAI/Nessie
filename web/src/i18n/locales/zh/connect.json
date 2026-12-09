@@ -6,7 +6,7 @@
     "apiAddress": "你也可以使用 <code>{{apiEndpoint}}</code>。对于企业部署，在 <strong>Your settings › Security › Nessie MCP</strong> 中复制服务器地址。"
   },
   "chatgpt": {
-    "scope": "使用平时的 Nessie 账户登录，选择团队，并核对授予 ChatGPT 的权限。在该团队内，你可以让它查找项目、更新工单、起草文档、编辑电子表格、查找客户记录、阅读客户收件箱中的消息或起草简报。",
+    "scope": "使用平时的 Nessie 账户登录，选择团队，并核对授予 ChatGPT 的权限。在该团队内，你可以让它查找项目、更新工单、起草文档、编辑电子表格、查找客户记录、阅读客户收件箱中的消息或起草简报。你还可以在发件箱中准备后续跟进消息，或查找渠道及团队现有的电话号码。",
     "limits": "ChatGPT 应用无法发送客户拓展消息、购买电话号码、付款，也无法启动编程会话或运行智能体。要自行连接，请在 ChatGPT 中添加新的自定义服务器。",
     "steps": [
       "打开 <plugins>ChatGPT 插件</plugins>，点击加号按钮，然后选择<strong>添加自定义 MCP 服务器</strong>。",

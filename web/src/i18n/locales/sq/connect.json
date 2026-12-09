@@ -6,7 +6,7 @@
     "apiAddress": "Mund të përdorni edhe <code>{{apiEndpoint}}</code>. Për një vendosje ndërmarrjeje, kopjoni adresën e serverit te <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Hyni me llogarinë tuaj të zakonshme në Nessie, zgjidhni një ekip dhe kontrolloni lejet që i jepni ChatGPT. Brenda atij ekipi mund t’i kërkoni të gjejë një projekt, të përditësojë një kërkesë, të hartojë një dokument paraprak, të redaktojë një fletëllogaritëse, të gjejë të dhënat e një klienti, të lexojë mesazhet hyrëse nga klientët ose të përgatisë një variant paraprak të buletinit.",
+    "scope": "Hyni me llogarinë tuaj të zakonshme në Nessie, zgjidhni një ekip dhe kontrolloni lejet që i jepni ChatGPT. Brenda atij ekipi mund t’i kërkoni të gjejë një projekt, të përditësojë një kërkesë, të hartojë një dokument paraprak, të redaktojë një fletëllogaritëse, të gjejë të dhënat e një klienti, të lexojë mesazhet hyrëse nga klientët ose të përgatisë një variant paraprak të buletinit. Mund të përgatisni gjithashtu një mesazh vijues në kutinë dalëse ose të kërkoni një kanal apo një numër telefoni që ekipi e përdor tashmë.",
     "limits": "Aplikacioni për ChatGPT nuk mund t’u dërgojë mesazhe klientëve të mundshëm, të blejë numra telefoni, të kryejë pagesa ose të nisë seanca programimi apo agjentë. Për ta lidhur vetë, shtoni një server të ri të personalizuar në ChatGPT.",
     "steps": [
       "Hapni <plugins>ChatGPT Plugins</plugins>, zgjidhni butonin me shenjën plus, pastaj <strong>Add custom MCP server</strong>.",

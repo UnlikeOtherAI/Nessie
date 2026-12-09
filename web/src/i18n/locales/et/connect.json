@@ -6,7 +6,7 @@
     "apiAddress": "Võid kasutada ka <code>{{apiEndpoint}}</code>. Ettevõtte juurutuse puhul kopeeri serveri aadress jaotisest <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, koostada dokumendi mustandi, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi.",
+    "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, koostada dokumendi mustandi, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi. Samuti saad väljundkaustas ette valmistada järelkirja või otsida kanalit või meeskonna olemasolevat telefoninumbrit.",
     "limits": "ChatGPT rakendus ei saa saata müügipöördumisi, osta telefoninumbreid, teha makseid ega käivitada programmeerimisseansse või agente. Rakenduse ise ühendamiseks lisa ChatGPT-s uus kohandatud server.",
     "steps": [
       "Ava <plugins>ChatGPT pistikprogrammid</plugins>, vali plussnupp ja seejärel <strong>Lisa kohandatud MCP server</strong>.",

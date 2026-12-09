@@ -6,7 +6,7 @@
     "apiAddress": "You ebilir also use <code>{{apiEndpoint}}</code>. İçiçinde bir enterprise deployment, kopya server address içinde <strong>Sizin ayarlar › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Her zamanki Nessie hesabınızla oturum açın, bir ekip seçin ve ChatGPT’ye verdiğiniz izinleri gözden geçirin. Seçtiğiniz ekipte bir projeyi bulmasını, bir destek kaydını güncellemesini, belge taslağı hazırlamasını, elektronik tabloyu düzenlemesini, müşteri kaydını bulmasını, müşteri gelen kutusunu okumasını veya bülten taslağı hazırlamasını isteyebilirsiniz.",
+    "scope": "Her zamanki Nessie hesabınızla oturum açın, bir ekip seçin ve ChatGPT’ye verdiğiniz izinleri gözden geçirin. Seçtiğiniz ekipte bir projeyi bulmasını, bir destek kaydını güncellemesini, belge taslağı hazırlamasını, elektronik tabloyu düzenlemesini, müşteri kaydını bulmasını, müşteri gelen kutusunu okumasını veya bülten taslağı hazırlamasını isteyebilirsiniz. Giden kutusunda bir takip mesajı hazırlayabilir, bir kanalı veya ekibin zaten kullandığı bir telefon numarasını da arayabilirsiniz.",
     "limits": "ChatGPT uygulaması potansiyel müşterilere mesaj gönderemez, telefon numarası satın alamaz, ödeme yapamaz, kodlama oturumu veya aracı çalıştıramaz. Uygulamayı kendiniz bağlamak için ChatGPT’ye yeni bir özel sunucu ekleyin.",
     "steps": [
       "<plugins>ChatGPT Eklentileri</plugins>’ni açın, artı düğmesini seçin, ardından <strong>Özel MCP sunucusu ekle</strong>.",

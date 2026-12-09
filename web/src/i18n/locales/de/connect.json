@@ -6,7 +6,7 @@
     "apiAddress": "Sie können auch <code>{{apiEndpoint}}</code> verwenden. Kopieren Sie bei einer Enterprise-Installation die Serveradresse unter <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Melden Sie sich mit Ihrem gewohnten Nessie-Konto an, wählen Sie ein Team und prüfen Sie die Berechtigungen, die Sie ChatGPT erteilen. In diesem Team kann die App Projekte finden, Tickets aktualisieren, Dokumente entwerfen, Tabellen bearbeiten, Kundendatensätze suchen, den Kundenposteingang lesen und Newsletter entwerfen.",
+    "scope": "Melden Sie sich mit Ihrem gewohnten Nessie-Konto an, wählen Sie ein Team und prüfen Sie die Berechtigungen, die Sie ChatGPT erteilen. In diesem Team kann die App Projekte finden, Tickets aktualisieren, Dokumente entwerfen, Tabellen bearbeiten, Kundendatensätze suchen, den Kundenposteingang lesen und Newsletter entwerfen. Sie können auch eine Nachricht zum Nachfassen im Postausgang vorbereiten oder einen Kanal oder eine vorhandene Telefonnummer des Teams suchen.",
     "limits": "Die ChatGPT-App kann keine Akquisenachrichten versenden, Telefonnummern kaufen, Zahlungen auslösen oder Programmiersitzungen und Agenten starten. Um die App selbst zu verbinden, fügen Sie in ChatGPT einen neuen benutzerdefinierten Server hinzu.",
     "steps": [
       "Öffnen Sie <plugins>ChatGPT-Plugins</plugins>, wählen Sie die Plus-Schaltfläche und dann <strong>Benutzerdefinierten MCP-Server hinzufügen</strong>.",

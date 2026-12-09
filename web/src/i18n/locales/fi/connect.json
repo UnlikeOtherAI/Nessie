@@ -6,7 +6,7 @@
     "apiAddress": "Voit myös käyttää <code>{{apiEndpoint}}</code>-koodia. Jos kyseessä on yrityskäyttöönotto, kopioi palvelimen osoite kohdasta <strong>Asetuksesi › Suojaus › Nessie MCP</strong>."
   },
   "chatgpt": {
-    "scope": "Kirjaudu tavallisella Nessie-tililläsi, valitse tiimi ja tarkista ChatGPT:lle myöntämäsi oikeudet. Voit pyytää sitä etsimään tiimin projektin, päivittämään tiketin, luonnostelemaan asiakirjan, muokkaamaan laskentataulukkoa, hakemaan asiakastiedot, lukemaan saapuneet asiakasviestit tai laatimaan uutiskirjeluonnoksen.",
+    "scope": "Kirjaudu tavallisella Nessie-tililläsi, valitse tiimi ja tarkista ChatGPT:lle myöntämäsi oikeudet. Voit pyytää sitä etsimään tiimin projektin, päivittämään tiketin, luonnostelemaan asiakirjan, muokkaamaan laskentataulukkoa, hakemaan asiakastiedot, lukemaan saapuneet asiakasviestit tai laatimaan uutiskirjeluonnoksen. Voit myös valmistella jatkoviestin lähtevien viestien kansiossa tai etsiä kanavan tai tiimillä jo käytössä olevan puhelinnumeron.",
     "limits": "ChatGPT-sovellus ei voi lähettää yhteydenottoviestejä, ostaa puhelinnumeroita, suorittaa maksuja eikä käynnistää ohjelmointi-istuntoja tai agentteja. Voit yhdistää sovelluksen itse lisäämällä ChatGPT:hen uuden mukautetun palvelimen.",
     "steps": [
       "Avaa <plugins>ChatGPT-laajennukset</plugins>, valitse plus-painike ja sitten <strong>Lisää mukautettu MCP-palvelin</strong>.",
