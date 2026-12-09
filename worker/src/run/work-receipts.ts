@@ -52,8 +52,7 @@ export const readTargetKey = (toolName: string, args: Record<string, unknown>): 
 /** A repeatable read's `fresh` belongs to the saved-copy layer; the tool itself never sees it. */
 export const withoutFresh = (toolName: string, args: Record<string, unknown>): Record<string, unknown> => {
   if (!REPEATABLE_READ_TOOLS.has(toolName) || !('fresh' in args)) return args
-  const { fresh: _fresh, ...forwarded } = args
-  return forwarded
+  return Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'fresh'))
 }
 
 /** A catalog search that found no granted operation: the negative the log keeps. */
