@@ -21,7 +21,10 @@ numbers and can offer an update after failed API reads when the client is stale.
 precompression. It includes the entry document, public boot scripts, all lazy
 screens, locale catalogs, fonts, images, workers and WASM. Preview fixtures,
 source maps, compressed duplicates and service-worker implementation files are
-excluded. The entry carries its release ID. `/.nessie-native-admin-version.json` is the small
+excluded. Installed updaters accept only `index.html` as an HTML entry. Nginx
+serves `html-prototype-preview.html` separately under its own sandbox policy.
+The build rejects other HTML documents before publishing the pointer. The
+entry carries its release ID. `/.nessie-native-admin-version.json` is the small
 current pointer; `/.nessie-native-admin/manifests/<id>.json` contains file paths, decoded
 byte lengths and SHA-256 hashes. The pointer is written last.
 

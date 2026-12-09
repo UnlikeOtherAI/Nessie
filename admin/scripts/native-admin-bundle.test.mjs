@@ -17,6 +17,7 @@ test('inventories the entire runtime and public files; regenerates the exact sam
       'admin-assets/unvisited.js': 'export const screen = 1', 'admin-assets/de.js': 'export default "Deutsch"',
       'admin-assets/worker.js': 'self.onmessage = () => {}', 'admin-assets/font.woff2': 'font',
       'admin-assets/grid.wasm': 'wasm', 'sw.js': 'worker', 'native-admin-cache-worker.js': 'cache worker',
+      'html-prototype-preview.html': 'sandboxed preview served by nginx',
       'e2e/fixture.html': 'preview only', 'admin-assets/unvisited.js.map': 'source map',
       'admin-assets/unvisited.br.js': 'compressed copy',
     })) await writeFile(join(root, path), body)
@@ -28,7 +29,10 @@ test('inventories the entire runtime and public files; regenerates the exact sam
     const descriptor = JSON.parse(await readFile(join(root, '.nessie-native-admin-version.json'), 'utf8'))
     const raw = await readFile(join(root, '.nessie-native-admin/manifests', `${first.version}.json`))
     assert.equal(createHash('sha256').update(raw).digest('hex'), descriptor.manifestSha256)
-    for (const file of JSON.parse(raw).files) {
+    const { files } = JSON.parse(raw)
+    assert.deepEqual(files.filter(({ url }) => url.endsWith('.html')).map(({ url }) => url), ['/index.html'])
+    assert.equal(await readFile(join(root, 'html-prototype-preview.html'), 'utf8'), 'sandboxed preview served by nginx')
+    for (const file of files) {
       const bytes = await readFile(join(root, file.url.slice(1)))
       assert.equal(bytes.length, file.bytes)
       assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256)
@@ -64,6 +68,18 @@ test('the default bundle uses the declared admin release series', async () => {
     const bundle = await writeNativeAdminBundle(root)
     assert.equal(await readFile(join(root, '.nessie-native-admin/release-base'), 'utf8'), version)
     assert.deepEqual(await writeNativeAdminBundle(root, { versionBase: version }), bundle)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
+
+test('an unexpected HTML document stops publication before an installed updater can discover it', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-native-admin-html-'))
+  try {
+    await writeFile(join(root, 'index.html'), '<!doctype html><head></head><body></body>')
+    const installed = await writeNativeAdminBundle(root)
+    const pointerPath = join(root, '.nessie-native-admin-version.json')
+    await writeFile(join(root, 'another-entry.html'), '<!doctype html><title>Another entry</title>')
+    await assert.rejects(writeNativeAdminBundle(root), /cannot cache this HTML document: another-entry\.html/)
+    assert.equal(JSON.parse(await readFile(pointerPath, 'utf8')).version, installed.version)
   } finally { await rm(root, { recursive: true, force: true }) }
 })
 
