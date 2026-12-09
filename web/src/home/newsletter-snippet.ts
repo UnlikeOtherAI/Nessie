@@ -14,6 +14,15 @@ import type { Catalogs } from '../i18n/catalog'
  * worse than no form.
  */
 
+/**
+ * The form's Cloudflare Turnstile widget (Clients › Newsletter › Settings › Spam
+ * protection, then the form's "Managed challenge"). The site key is public by
+ * design; the secret stays sealed in Nessie. The form refuses every post that
+ * carries no solved check, so this widget and the script below must stay on
+ * the page while the form asks for one.
+ */
+const TURNSTILE_SITE_KEY = '0x4AAAAAAGnUcfqRv7PMXaRk'
+
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -55,10 +64,12 @@ export const newsletterSignupEmbed = (copy: Catalogs['newsletter'], lang: string
 <div class="response" id="nessie-success-response" style="display:none" role="status"></div>
 </div>
 <div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_5c0f5bfa645e4018a1d3f09eb0c0a990" tabindex="-1" value="" autocomplete="off"></div>
+<div class="nessie-challenge cf-turnstile" data-sitekey="${TURNSTILE_SITE_KEY}"></div>
 <div class="clear nessie-actions"><input type="submit" name="subscribe" id="nessie-embedded-subscribe" class="button" value="${escapeHtml(copy.submit)}"></div>
 </div>
 </form>
 </div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="https://api.nessie.works/api/newsletter/embed.js" async defer></script>
 <script>(window.nessieSignup=window.nessieSignup||[]).push(${toScriptJson({
   fields: [{ kind: 'email', label: copy.emailLabel, required: true, tag: 'EMAIL' }],
