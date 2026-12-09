@@ -7,6 +7,8 @@ import { compileReleaseNotes, readReleaseNotes, writeReleaseNotes } from './rele
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const RELEASE_META = /\s*<meta name="nessie-admin-release" content="[a-f0-9]{64}">/g
 const excluded = (path) => path === 'sw.js' || path.startsWith('native-admin-cache-') && path.endsWith('.js')
+  // Nginx serves this document with its own sandbox policy.
+  || path === 'html-prototype-preview.html'
   || path === '.nessie-native-admin-version.json' || path.startsWith('native-admin-bundles/') || path.startsWith('e2e/')
   || path.startsWith('.nessie-native-admin/')
   || path.endsWith('.map') || /\.(?:br|gz)\.[^.]+$/.test(path)
@@ -17,8 +19,10 @@ const inventory = async (root, prefix = '') => {
     const path = `${prefix}${entry.name}`
     if (excluded(path)) continue
     if (entry.isDirectory()) files.push(...await inventory(root, `${path}/`))
-    else if (entry.isFile()) files.push(path)
-    else throw new Error(`Admin bundle contains a non-regular file: ${path}`)
+    else if (!entry.isFile()) throw new Error(`Admin bundle contains a non-regular file: ${path}`)
+    else if (/\.html$/i.test(path) && path !== 'index.html') {
+      throw new Error(`Installed admin updaters cannot cache this HTML document: ${path}`)
+    } else files.push(path)
   }
   return files.sort()
 }
