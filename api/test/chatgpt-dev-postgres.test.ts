@@ -135,7 +135,7 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
   it('reports an unattached native session only while the reader holds the native session grant', async () => {
     const sessionId = randomUUID()
     await prisma.executorHostSession.create({ data: { executorId: workerId, sessionId, ownerKey: 'sha256:' + 'a'.repeat(64),
-      title: 'private prompt-derived title', root: 'private local path', status: 'working', agent: 'codex',
+      title: 'private prompt-derived title', root: 'private', status: 'working', agent: 'codex',
       requestedUntil: new Date(), reportedAt: new Date() } })
     const read = async () => {
       const result = await machines.run(ctx, { machineName: 'Atlas' })
