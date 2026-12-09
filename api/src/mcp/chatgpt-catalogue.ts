@@ -93,9 +93,11 @@ const catalogue = {
     'pageId sheet range', fields('range rows sheet')),
   nessie_sheet_write_range: tool('Write up to 50 rows of 20 literal values starting at one cell. Null clears a cell.',
     edit, 'pageId sheet range rows requestId', fields('range sheet written')),
-  nessie_clients_conversation_list: tool('Find conversations in the customer inbox.', externalRead,
-    'cursor search state contactId endpointId', fields('nextCursor', {
-      conversations: fields('id topic state customer contactId assignedTo latestMessageAt unreadCount'),
+  nessie_clients_conversation_list: tool('Find inbox conversations with their channel and latest message preview. '
+    + 'Use assignee "me" for your own queue.', externalRead,
+    'cursor search state contactId endpointId assignee', fields('nextCursor', {
+      conversations: fields('id topic state customer contactId assignedTo provider latestMessageAt unreadCount',
+        { latestMessage: fields('kind preview') }),
     })),
   nessie_clients_conversation_get: tool('Read messages and internal notes in one customer conversation.', externalRead,
     'conversationId cursor', fields('olderMessagesCursor', {
@@ -172,6 +174,7 @@ const tighterSchemas: Partial<Record<keyof typeof catalogue, z.ZodRawShape>> = {
   nessie_task_attachment_add: { contentBase64: z.string().min(4).max(4 * Math.ceil(10 * 1024 * 1024 / 3)).base64() },
   nessie_clients_crm_record_get: { kind: crmKind },
   nessie_clients_crm_record_list: { kind: crmKind },
+  nessie_clients_conversation_list: { assignee: z.literal('me').optional() },
   nessie_clients_contactlist_members_add: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
   nessie_clients_contactlist_members_remove: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
   nessie_newsletter_content_set: { blocks: z.array(z.object({
@@ -223,7 +226,9 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
             return { error: 'Choose an editable document draft.' }
           }
         }
-        const payload = await (newsletterDraftReads[name] ?? source.run)(restricted, args)
+        const input = name === 'nessie_clients_conversation_list' && args.assignee === 'me'
+          ? { ...args, assignee: restricted.actorContext.actor.actorId } : args
+        const payload = await (newsletterDraftReads[name] ?? source.run)(restricted, input)
         if (!object(payload)) throw new Error(`Unexpected result from ${name}`)
         if (payload.error !== undefined) {
           return { code: typeof payload.code === 'string' ? payload.code : 'REQUEST_REFUSED',
