@@ -231,7 +231,8 @@ databaseTest('a specialist in another project keeps its root proof, never across
     } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const agent = await prisma.agent.create({ data: {
-      name: 'Work', organizationId: scope.organizationId, projectId: project.id, teamId: scope.id,
+      name: `Work ${randomUUID()}`, organizationId: scope.organizationId,
+      projectId: project.id, teamId: scope.id,
     } })
     const run = await prisma.run.create({ data: {
       ...(lineage as { delegationRootRunId?: string }),
