@@ -203,25 +203,13 @@ databaseTest('a specialist in another project keeps its root proof, never across
   const uoaOrgId = `specialist-org-${suffix}`
   const uoaTeamId = `specialist-team-${suffix}`
   const owner = `specialist-owner-${suffix}`
-  const organizationIds: string[] = []
   const jobIds: string[] = []
   const createdAt = new Date('2026-12-08T21:09:00.123Z')
   const childAt = new Date('2026-12-08T21:10:00.456Z')
-  const organization = async () => {
-    const org = await prisma.organization.create({ data: { name: `Specialist ${randomUUID()}` } })
-    organizationIds.push(org.id)
-    return org.id
-  }
-  const team = async (organizationId: string, externalOrgId: string, externalTeamId: string) => {
-    const project = await prisma.project.create({ data: { name: 'Team home', organizationId } })
-    const row = await prisma.team.create({ data: {
-      name: 'Specialist', projectId: project.id, externalOrgId, externalTeamId,
-    } })
-    return { organizationId, id: row.id, externalOrgId, externalTeamId }
-  }
-  type Team = Awaited<ReturnType<typeof team>>
+  const org = await prisma.organization.create({ data: { name: `Specialist ${suffix}` } })
+  const home = { organizationId: org.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId, id: '' }
   // One run in a project of its own, admitted the way every queued run is.
-  const admit = async (scope: Team, at: Date, lineage: Prisma.RunUncheckedUpdateInput = {}) => {
+  const admit = async (scope: typeof home, at: Date, lineage: { delegationRootRunId?: string } = {}) => {
     const project = await prisma.project.create({
       data: { name: 'Work', organizationId: scope.organizationId },
     })
@@ -235,7 +223,7 @@ databaseTest('a specialist in another project keeps its root proof, never across
       projectId: project.id, teamId: scope.id,
     } })
     const run = await prisma.run.create({ data: {
-      ...(lineage as { delegationRootRunId?: string }),
+      ...lineage,
       agentId: agent.id, threadId: thread.id, status: 'completed', createdAt: at,
     } })
     const job = await prisma.$transaction(async tx => {
@@ -270,48 +258,49 @@ databaseTest('a specialist in another project keeps its root proof, never across
   })
   assert.ok(registrar)
   try {
-    const home = await team(await organization(), uoaOrgId, uoaTeamId)
+    const homeProject = await prisma.project.create({ data: { name: 'Team home', organizationId: org.id } })
+    home.id = (await prisma.team.create({ data: {
+      name: 'Specialist', projectId: homeProject.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
+    } })).id
     const root = await admit(home, createdAt)
     const child = await admit(home, childAt, { delegationRootRunId: root.runId })
     assert.notEqual(child.projectId, root.projectId)
     const identity = { subject: owner, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7 }
-    const attribution = (scope: Team, run: { runId: string; projectId: string }): LedgerAttribution => ({
-      organizationId: scope.organizationId, teamId: scope.id, projectId: run.projectId,
+    const attribution = (run: { runId: string; projectId: string }): LedgerAttribution => ({
+      organizationId: org.id, teamId: home.id, projectId: run.projectId,
       runId: run.runId, actorId: 'specialist',
-      uoaIdentity: { ...identity, organizationId: scope.externalOrgId, teamId: scope.externalTeamId },
+      uoaIdentity: identity,
     })
-    const claims = await loadRunBillingOrigin(prisma, attribution(home, child), owner)
+    const claims = await loadRunBillingOrigin(prisma, attribution(child), owner)
     assert.deepEqual(claims, {
       run_started_at: childAt.toISOString(), run_owner_sub: owner,
       budget_run_id: root.runId, budget_run_started_at: createdAt.toISOString(),
       budget_run_owner_sub: owner,
     })
-    await registrar(attribution(home, child), identity, claims)
+    await registrar(attribution(child), identity, claims)
     assert.deepEqual(registered, [child.runId, root.runId])
 
-    const otherOrg = await organization()
-    const outsiders = [
-      // Same organisation and UOA identity, another selected team.
-      await team(home.organizationId, uoaOrgId, uoaTeamId),
-      // Another organisation carrying the same UOA identifiers.
-      await team(otherOrg, uoaOrgId, uoaTeamId),
-      // Same organisation, another UOA team.
-      await team(home.organizationId, uoaOrgId, `other-${uoaTeamId}`),
-    ]
-    for (const outsider of outsiders) {
-      const foreignRoot = await admit(outsider, createdAt)
-      const stray = await admit(home, childAt, { delegationRootRunId: foreignRoot.runId })
-      const unproven = await loadRunBillingOrigin(prisma, attribution(home, stray), owner)
+    // A root outside any one tenant boundary proves nothing.
+    const rootOrigin = await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: root.runId } })
+    for (const mismatch of [
+      { organizationId: randomUUID() }, { teamId: randomUUID() },
+      { uoaOrgId: `other-${uoaOrgId}` }, { uoaTeamId: `other-${uoaTeamId}` },
+    ]) {
+      const foreignRootId = randomUUID()
+      await prisma.runBillingOrigin.create({ data: {
+        ...rootOrigin, ...mismatch, runId: foreignRootId, budgetRunId: foreignRootId,
+      } })
+      const stray = await admit(home, childAt, { delegationRootRunId: foreignRootId })
+      const unproven = await loadRunBillingOrigin(prisma, attribution(stray), owner)
       assert.deepEqual(unproven, {
-        run_started_at: childAt.toISOString(), run_owner_sub: owner,
-        budget_run_id: foreignRoot.runId,
+        run_started_at: childAt.toISOString(), run_owner_sub: owner, budget_run_id: foreignRootId,
       })
-      await assert.rejects(registrar(attribution(home, stray), identity, unproven),
+      await assert.rejects(registrar(attribution(stray), identity, unproven),
         /original root billing ownership proof/)
     }
   } finally {
     await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
-    await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } })
+    await prisma.organization.delete({ where: { id: org.id } })
     await prisma.$disconnect()
   }
 })
