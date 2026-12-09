@@ -16,10 +16,9 @@ const avatarColour = (id: string): string => {
 const initials = (name: string): string =>
   /\s/.test(name.trim()) ? identityInitials(name, '?') : name.trim().slice(0, 2).toUpperCase() || '?'
 
-export const ProgramTeamList = ({ teams, disabled, onChoose }: {
+export const ProgramTeamList = ({ teams, onChoose }: {
   teams: readonly Team[]
-  disabled: boolean
-  onChoose: (teamId: string) => void
+  onChoose: (team: Team) => void
 }) => {
   const { t } = useTranslation('settings')
   const groups = new Map<string, Team[]>()
@@ -39,7 +38,7 @@ export const ProgramTeamList = ({ teams, disabled, onChoose }: {
         {group.map((team) => {
           const role = team.role && t(`people.${team.role}`)
           const subtitle = [!heading && orgName, role].filter(Boolean).join(' · ')
-          return <button key={team.teamId} type="button" disabled={disabled} onClick={() => onChoose(team.teamId)}
+          return <button key={team.teamId} type="button" onClick={() => onChoose(team)}
             className={'flex w-full min-w-0 items-center gap-3 rounded-[var(--radius-md)] border border-[var(--line)] '
               + 'bg-[var(--panel)] p-3 text-start hover:border-[var(--accent)] focus-visible:outline-2 '
               + 'focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-60'}>

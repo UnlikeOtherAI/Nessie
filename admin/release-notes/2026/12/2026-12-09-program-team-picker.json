@@ -2,5 +2,5 @@
   "schema": 1,
   "pullRequest": 66,
   "title": "Recognise your team when connecting a program",
-  "changes": ["The browser team picker groups teams by organisation and shows each team’s UnlikeOtherAI picture or initials. Owners and admins see their role under the team name."]
+  "changes": ["The browser team picker groups teams by organisation and shows each team’s UnlikeOtherAI picture or initials. Owners and admins see their role under the team name. After you pick a team, its program approval opens directly, including when you need to sign in again."]
 }

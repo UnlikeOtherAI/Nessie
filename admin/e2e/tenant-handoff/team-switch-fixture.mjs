@@ -40,10 +40,13 @@ const deferred = () => {
 
 /** Real documents and UI; only the API and provider boundary are synthetic. */
 export const installTeamSwitchFixture = async ({ context, scenario, before, proxy }) => {
+  const program = scenario === 'program-approval'
+  const programReads = []
+  const decisions = []
   const counters = { sourceSwitches: 0, canonicalSwitches: 0, sourceHandoffs: 0, targetHandoffs: 0,
     sourceRedemptions: 0, targetRedemptions: 0, authorizations: 0, exchanges: 0,
     unrelatedReads: 0, revocations: 0, wrongTeamReads: 0, prematureTargetHandoffs: 0 }
-  const gates = Object.fromEntries(['switch', 'sourceMint', 'source', 'targetLookup', 'exchange', 'target']
+  const gates = Object.fromEntries(['switch', 'sourceMint', 'source', 'targetLookup', 'exchange', 'target', 'approval']
     .map(name => [name, { started: deferred(), finish: deferred() }]))
   const hold = async name => { gates[name].started.release(); await gates[name].finish.promise }
   let authorized = false
@@ -57,7 +60,8 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
     user: { ...me.user, id: other ? USER_B : USER_A, displayName: other ? 'Other account' : 'Selected person' },
     context: { ...me.context, teamId: team === 'target' ? LOCAL_TARGET : ids.team },
     uoaTeams: other ? [{ organizationId: 'other-org', teamId: 'other-team', label: 'Other team', active: true }]
-      : [{ ...SOURCE, active: team === 'source' }, { ...TARGET, active: team === 'target' }],
+      : [{ ...SOURCE, ...(program && { label: 'KiloMayo', orgName: 'KiloMayo', interface: 'work' }), active: team === 'source' },
+        { ...TARGET, ...(program && { orgName: TARGET.label, interface: 'work' }), active: team === 'target' }],
     }
     return team === 'target' ? targetData(scoped) : scoped
   } })
@@ -80,17 +84,17 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
   await context.addCookies([SLOT_A, SLOT_B].map((slot, index) => ({ name: `nessie_refresh_${slot}`,
     value: index ? 'other-family-cookie' : 'source-family-cookie', domain: 'api.nessie.test', path: '/api/auth',
     secure: true, httpOnly: true, sameSite: 'None' })))
-  await context.addInitScript(({ app, source, target, a, b, slotA, slotB, automatic }) => {
+  await context.addInitScript(({ app, source, target, a, b, slotA, slotB, automatic, program }) => {
     if (sessionStorage.getItem('team-switch-fixture-seeded')) return
     sessionStorage.setItem('team-switch-fixture-seeded', '1')
-    const held = location.origin === app ? { token: b, slot: slotB }
+    const held = location.origin === app ? (program ? { token: a, slot: slotA } : { token: b, slot: slotB })
       : location.origin === source || automatic && location.origin === target ? { token: a, slot: slotA } : null
     if (!held) return
     localStorage.setItem('nessie.admin.token', held.token)
     localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: held.token, mode: 'renewable' }))
     localStorage.setItem('nessie.admin.account-slot', JSON.stringify(held))
   }, { app: APP, source: SOURCE_ORIGIN, target: TARGET_ORIGIN, a: SOURCE_TOKEN, b: OTHER_TOKEN,
-    slotA: SLOT_A, slotB: SLOT_B, automatic: scenario === 'tenant-switch-hostgate' })
+    slotA: SLOT_A, slotB: SLOT_B, automatic: program || scenario === 'tenant-switch-hostgate', program })
   await context.route('**/*', async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -184,6 +188,11 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         sourceRequest(headers)
         assert.deepEqual(request.postDataJSON().expectedTeam,
           { organizationId: TARGET.organizationId, teamId: TARGET.teamId })
+        if (program) {
+          const target = new URL(request.postDataJSON().browserHandoff.targetUrl)
+          assert.equal(target.origin, TARGET_ORIGIN)
+          assert.equal(target.searchParams.get('approvalTeam'), TARGET.teamId)
+        }
         counters.exchanges++
         await hold('exchange')
         if (scenario === 'tenant-switch-refused') return refuse(route, 'TEAM_SWITCH_ACCOUNT_MISMATCH')
@@ -193,7 +202,7 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
       if (path === '/api/hosts/resolve') {
         const hostname = url.searchParams.get('host')
         const organization = hostname === new URL(SOURCE_ORIGIN).hostname ? SOURCE : TARGET
-        return json(route, hostname === new URL(APP).hostname ? { kind: null, signInOrigin: APP }
+        return json(route, hostname === new URL(APP).hostname ? { kind: null, signInOrigin: APP, ...(program && { teamHostBaseDomain: 'nessie.test' }) }
           : { kind: 'organisation', signInOrigin: APP, teamHostBaseDomain: 'nessie.test', organisation: {
             externalOrgId: organization.organizationId, name: organization.label,
             slug: hostname === new URL(SOURCE_ORIGIN).hostname ? 'rafiki' : 'unlikeotherai' } })
@@ -215,6 +224,16 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         if (scenario === 'tenant-switch-address-null') return json(route, { url: null })
         return json(route, { url: `${TARGET_ORIGIN}/unlikeotherai` })
       }
+      if (program && path === '/api/mcp/agent-access/authorization') {
+        programReads.push({ target: headers.authorization === `Bearer ${TARGET_TOKEN}`, request: url.searchParams.get('request') })
+        await hold('approval')
+        return json(route, { clientName: 'Authenticator', requestedScopes: ['boards_read'], redirectHost: 'program.test',
+          credentialExpiresAt: '2036-12-01T12:00:00Z' })
+      }
+      if (program && path === '/api/mcp/agent-access/authorization/decide') {
+        decisions.push({ target: headers.authorization === `Bearer ${TARGET_TOKEN}`, ...request.postDataJSON() })
+        return json(route, { remaining: [], redirectTo: 'https://program.test/complete' })
+      }
       if (headers.origin === TARGET_ORIGIN && /\/api\/(channels|projects|threads)(\/|$)/.test(path)
         && headers.authorization !== `Bearer ${TARGET_TOKEN}`) counters.wrongTeamReads++
       const product = headers.authorization === `Bearer ${TARGET_TOKEN}` ? targetProduct : sourceProduct
@@ -226,6 +245,7 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         ...(isTarget && options.json ? { json: targetData(options.json) } : {}),
         headers: { ...options.headers, ...cors(request) } }) })
     }
+    if (program && url.origin === 'https://program.test') return route.fulfill({ contentType: 'text/html', body: '<h1>Connected</h1>' })
     if (url.origin === PROVIDER) {
       const params = new URLSearchParams({ state: url.searchParams.get('state') })
       params.set(scenario === 'tenant-switch-cancel' ? 'error' : 'code',
@@ -241,7 +261,7 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
     }
     return route.abort()
   })
-  return { counters, gates,
+  return { counters, gates, programReads, decisions,
     waitForSourceTargetReply: page => page.waitForResponse(response => {
       const url = new URL(response.url())
       return url.pathname === '/api/hosts/team' && response.request().headers().authorization === `Bearer ${SOURCE_TOKEN}`
