@@ -10,10 +10,7 @@ import { ShakeFeedbackProvider } from '../providers/ShakeFeedbackContext';
 import { TenantReturnHandoff } from './tenant/TenantReturnHandoff';
 import { ProductUsageProvider } from '../providers/ProductUsageProvider';
 
-import { isNativeShell } from '../lib/tenant-navigation'
-import { parseTenantReturn, readTenantReturn } from '../lib/tenant-return'
-import { hasProgramTeamBinding, programApprovalTeam } from '../lib/program-approval-team'
-import { signInContinuationOf } from '../navigation/sign-in-continuation'
+import { browserProgramEntry } from '../lib/program-approval-team'
 import { EntryHold } from '../providers/EntryStageProvider'
 
 const ProgramBrowserEntry = lazy(() => import('./tenant/ProgramBrowserEntry')
@@ -23,22 +20,15 @@ const ProgramBrowserEntry = lazy(() => import('./tenant/ProgramBrowserEntry')
 // reports the route on all screens — the native tab bar needs to know when the
 // app is on the auth gate to hide itself.
 export const RootLayout = () => {
-  const location = useLocation()
-  const params = new URLSearchParams(location.search)
-  const request = location.pathname === '/settings/security'
-    && (hasProgramTeamBinding(params) || params.get('browser') === '1') && params.get('authorize')
-  const login = location.pathname === '/login'
-  const target = login && parseTenantReturn(params.get('return') ?? readTenantReturn(), window.location.origin)
-  const continuation = login && signInContinuationOf(location.state)
+  const program = browserProgramEntry(useLocation())
   // A pending browser connection has its own surface. The workspace's call
   // subscriptions, navigation and content must not start on the old bearer.
-  if (!isNativeShell() && (request || (target && programApprovalTeam(target))
-    || (continuation && new URL(continuation, window.location.origin).searchParams.has('authorize')))) {
+  if (program) {
     return <>
       <ExternalAuthRouterBridge />
       <TenantReturnHandoff>
-        {request ? <Suspense fallback={<EntryHold />}>
-          <ProgramBrowserEntry requestId={request} />
+        {program.requestId ? <Suspense fallback={<EntryHold />}>
+          <ProgramBrowserEntry requestId={program.requestId} />
         </Suspense> : <Outlet />}
       </TenantReturnHandoff>
     </>

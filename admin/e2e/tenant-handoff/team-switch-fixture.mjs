@@ -41,6 +41,7 @@ const deferred = () => {
 /** Real documents and UI; only the API and provider boundary are synthetic. */
 export const installTeamSwitchFixture = async ({ context, scenario, before, proxy }) => {
   const program = scenario === 'program-approval'
+  const sourceContentReads = []
   const programReads = []
   const decisions = []
   const counters = { sourceSwitches: 0, canonicalSwitches: 0, sourceHandoffs: 0, targetHandoffs: 0,
@@ -107,6 +108,9 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
         return refuse(route, 'UNEXPECTED_SOURCE_REVOCATION')
       }
       if (headers.authorization === `Bearer ${OTHER_TOKEN}`) counters.unrelatedReads++
+      if (program && headers.authorization === `Bearer ${SOURCE_TOKEN}` && ![
+        '/api/auth/me', '/api/auth/session', '/api/auth/uoa/team', '/api/hosts/address', '/api/hosts/team',
+      ].includes(path)) sourceContentReads.push(path)
       if (path === '/api/auth/me') {
         if (headers.authorization === `Bearer ${SOURCE_TOKEN}`) return json(route, sourceProduct.me())
         if (headers.authorization === `Bearer ${TARGET_TOKEN}`) return json(route, targetProduct.me())
@@ -261,7 +265,7 @@ export const installTeamSwitchFixture = async ({ context, scenario, before, prox
     }
     return route.abort()
   })
-  return { counters, gates, programReads, decisions,
+  return { counters, gates, programReads, decisions, sourceContentReads,
     waitForSourceTargetReply: page => page.waitForResponse(response => {
       const url = new URL(response.url())
       return url.pathname === '/api/hosts/team' && response.request().headers().authorization === `Bearer ${SOURCE_TOKEN}`

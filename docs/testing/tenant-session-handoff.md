@@ -315,6 +315,9 @@ browser picker with KiloMayo active. Choose UnlikeOtherAI, complete the fixture
 provider's sign-in, review Authenticator's request and allow it. The fixture
 holds the membership lookup, callback exchange, proof redemption and request
 read independently. It observes workspace mounts and requests across documents
-and records the bearer used to read and decide the pending request. Callback
+and records the bearer used to read and decide the pending request. Only membership,
+session and address calls may use the previous team’s bearer. The destination
+can read its appearance after admission. The callback must spend its code once
+even when applying the exchanged session updates the navigation providers. Callback
 tests also cover another team's path on the same host and a missing prepared
 handoff. The API still verifies membership and owns the decision.

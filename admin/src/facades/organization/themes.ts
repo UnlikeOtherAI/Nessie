@@ -8,7 +8,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useMutation } from '../../providers/useContentMutation'
 
-export const useThemeSettings = () => {
+export const useThemeSettings = (enabled = true) => {
   const api = useApiClient()
   const { me, sessionState, startupSettled } = useAuthSession()
   const context = useTeamContentContext()
@@ -20,7 +20,7 @@ export const useThemeSettings = () => {
     return () => context.signal.removeEventListener('abort', retire)
   }, [context, queryKey])
   return useQuery({ queryKey,
-    enabled: sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId,
+    enabled: enabled && sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId,
     queryFn: async () => ThemeSettingsSchema.parse(await api.get('/api/themes')) }, adminQueryClient)
 }
 export const useThemeOperations = () => {
