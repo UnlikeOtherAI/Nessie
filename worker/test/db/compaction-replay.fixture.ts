@@ -91,9 +91,13 @@ export const salesDirector = (counters: ReplayCounters) => async (messages: Prov
   return answer(messages, [call('web_fetch', { url: url(reread ?? next!) })])
 }
 
-/** A run that keeps rereading the same five pages and never saves anything. */
+/**
+ * A run that keeps rereading the same five pages and never saves anything. A
+ * fragment makes each call differ, as a model's rephrasing does, so the exact
+ * repeat guard does not answer it; the page and its log entry are the same.
+ */
 export const stuckAgent = (counters: ReplayCounters) => async (messages: ProviderMessage[]) => {
   counters.requests.push(messages.map(message => ({ ...message })))
   const turn = counters.requests.length
-  return answer(messages, [call('web_fetch', { url: url(turn % 5) })])
+  return answer(messages, [call('web_fetch', { url: `${url(turn % 5)}#visit-${turn}` })])
 }

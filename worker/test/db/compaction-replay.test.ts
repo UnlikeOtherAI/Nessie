@@ -54,11 +54,11 @@ const replay = async (label: string, agent: (counters: ReplayCounters) => (messa
       const catalog = new ToolCatalog([catalogOperation('web_fetch'), catalogOperation('clients_message_prepare')])
       const missListed = { value: false }
       const dispatch: ExecuteToolFn = async (name, args, callId) => {
-        // Time passes between calls: everything archived so far is old enough to retire.
-        await prisma.$executeRaw`UPDATE run_context_evidence SET created_at = created_at - interval '1 hour'
-          WHERE run_id = ${seeded.runId}::uuid`
         if (name === 'web_fetch') {
-          const target = String(args['url'])
+          // Time passes between pages: everything archived so far is old enough to retire.
+          await prisma.$executeRaw`UPDATE run_context_evidence SET created_at = created_at - interval '1 hour'
+            WHERE run_id = ${seeded.runId}::uuid AND created_at > now() - interval '1 hour'`
+          const target = String(args['url']).split('#')[0]!
           network.set(target, (network.get(target) ?? 0) + 1)
           return { success: true, inputSummary: target, output: page(Number(target.match(/venue-(\d+)/)![1])) }
         }
@@ -141,8 +141,6 @@ runDatabaseTest('the 8 Dec Sales Director run saves 30 emails on a 128k window w
     const preview = run.counters.requests.flat().find(message => message.role === 'tool'
       && (message.content ?? '').includes('[Save turn: the first 1,000 of'))
     assert.ok(preview && preview.content!.startsWith('[Retained evidence: '))
-    assert.ok(run.counters.requests.flat().some(message => (message.content ?? '').startsWith(
-      '[Saved copy from earlier in this run')), 'a repeat read answered from the saved copy')
   })
 
 runDatabaseTest('a run that saves nothing across three condensations pauses where it is', async () => {
@@ -156,4 +154,6 @@ runDatabaseTest('a run that saves nothing across three condensations pauses wher
   assert.ok(notice?.content?.includes('A review of the recent work says: The same five pages again.'))
   assert.equal(run.network.size, 5, 'each page reached the network once; every repeat was the saved copy')
   assert.ok([...run.network.values()].every(count => count === 1))
+  assert.ok(run.counters.requests.flat().some(message => (message.content ?? '').includes(
+    '[Saved copy from earlier in this run, fetched ')), 'a repeat read answered from the saved copy')
 })
