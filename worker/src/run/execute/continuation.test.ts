@@ -346,7 +346,7 @@ test('a continuation that finds its thread busy waits for it', async () => {
 
   const [wait] = slot.waits()
   assert.ok(wait, 'it queues itself again')
-  const [, encoded, , , delayMs, key] = wait.values ?? []
+  const [, encoded, , delayMs, key] = wait.values ?? []
   assert.equal((JSON.parse(encoded as string) as RunAutoContinuationJobPayload).attempt, 2)
   assert.equal(delayMs, 15_000)
   assert.equal(key, `run:continue:wait:${CHECKPOINT_ID}:2`)
