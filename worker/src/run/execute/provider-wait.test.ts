@@ -53,11 +53,15 @@ test('after two hours of unbroken waiting the person is told once, and the run k
   const events: Array<Record<string, unknown>> = []
   const prisma = { taskEvent: {
     findFirst: async () => events.length ? { payload: events.at(-1) } : null,
-    create: async (args: { data: { payload: Record<string, unknown> } }) => { events.push(args.data.payload); return {} },
+    create: async (args: { data: { payload: Record<string, unknown> } }) => {
+      events.push(args.data.payload)
+      return {}
+    },
   } } as unknown as PrismaClient
   let told = 0
   const overloaded = http(529, 'anthropic chat request failed with HTTP 529')
-  const wait = (attempt: number) => waitForProvider(prisma, { error: overloaded, queueAttempt: { attempt, maxAttempts: 3 },
+  const wait = (attempt: number) => waitForProvider(prisma, {
+    error: overloaded, queueAttempt: { attempt, maxAttempts: 3 },
     runId: randomUUID(), taskId: randomUUID(), tellLongWait: async () => { told += 1 } })
 
   assert(await wait(1) instanceof QueueRetryAfterError)
