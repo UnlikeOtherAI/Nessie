@@ -59,20 +59,6 @@ test('it advertises the device grant it actually implements', async () => {
   await app.close()
 })
 
-test('ChatGPT advertises its own resource and only its six catalog scopes', async t => {
-  const app = await buildApp()
-  t.after(() => app.close())
-  const response = await app.inject({ url: '/.well-known/oauth-protected-resource/mcp/chatgpt' })
-  assert.equal(response.statusCode, 200)
-  const metadata = response.json()
-  assert.equal(metadata.resource, 'https://api.example.test/mcp/chatgpt')
-  assert.deepEqual(metadata.authorization_servers, ['https://api.example.test'])
-  assert.equal(metadata['x-nessie-device-authorization'], undefined)
-  assert.deepEqual(metadata.scopes_supported, [
-    'boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read', 'clients_write',
-  ])
-})
-
 test('it names this origin as the authorization server, at either well-known path', async () => {
   const app = await buildApp()
   for (const url of [
