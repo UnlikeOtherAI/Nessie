@@ -4,6 +4,7 @@ import test from 'node:test'
 import { buildPromptCacheKey } from '@nessie/runtime'
 import { TIME_ZONE_SETTING_KEY } from '@nessie/schemas'
 
+import type { StoredConversationMessage } from './conversation-types.js'
 import { makeContext } from './prompt.fixture.js'
 import { buildModelPrompt } from './prompt.js'
 import { providerInputAdapterOf } from './provenanced-provider-input.js'
@@ -15,7 +16,6 @@ import {
   messageStamp,
   preparationClock,
 } from './run-clock.js'
-import type { StoredConversationMessage } from './types.js'
 
 // The time as a run's model reads it (docs/standards/person-settings.md →
 // "Time zone"): the clock in the run's zone, every message stamped in it, and
