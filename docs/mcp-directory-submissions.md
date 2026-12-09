@@ -53,7 +53,7 @@ Only the operator can do these, and every directory below needs at least one:
   (`authentication.unlikeotherai.com`); this repository does not show which
   sign-in methods that offers, so confirm an email-and-password sign-in with no
   second step works for the account before submitting. Fill it with what the
-  test cases below use: a project with a **Website** board and a few tickets,
+  test cases below use: a project with a **Website** board and a few tickets (including one in **In progress**),
   a document space, and a few open Clients conversations on a connected
   channel. Use sample data only.
 - **Run the five ChatGPT test cases yourself** with that account, in ChatGPT
@@ -142,10 +142,11 @@ owner gives Glama a test profile, and only a verified owner can:
 The package is `infrastructure/mcp-listings/openai-plugin/`: `plugin.json`
 (listing text, five positive and three negative review cases, release notes),
 `mcp.json` (the one server, `https://api.nessie.works/mcp`), and the logo,
-which the build takes from `web/public/nessie-logo.png`. `mcp.json` declares
-no `auth` block: OAuth and dynamic registration are discovered from the
-server, as OpenAI's own published plugins do, and the Agent Plugins schema has
-no place for one.
+which the build takes from `web/public/nessie-logo.png`. For public submission,
+the server entry declares OAuth with dynamic client registration under
+`extensions.com.openai.auth`. Its three HTTPS URLs must match the production
+authorization server metadata. The review cases name the tools ChatGPT sees
+in `tools/list`, including the read and write runners.
 
 1. **Who can submit.** An OpenAI platform organization owner, or a member
    with **Apps Management Write**. Complete individual or business
@@ -162,10 +163,11 @@ no place for one.
    host `.env`, [configuration](deployment/configuration.md)) and redeploy;
    the API then serves it at
    `https://api.nessie.works/.well-known/openai-apps-challenge`. Connect, sign
-   in with the reviewer account, allow every permission including
-   **Message customers**, and wait for the tool scan.
+   in with the dedicated reviewer account. Select only the sample team and grant
+   board and document read/write access and Clients read access for these cases.
+   Leave customer sending disabled. Wait for the tool scan.
 5. **Review details.** Under **Review information › Review details** enter the
-   reviewer account, its sign-in URL (`https://app.nessie.works`) and steps.
+   reviewer account, its sign-in URL (`https://nessie.works/login`) and steps.
    The test cases and release notes are imported from the ZIP and can only be
    changed there. Add the **demo video URL**: a recording of connecting Nessie
    in ChatGPT and running the five positive cases. It is required and is not

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Prepare Nessie’s ChatGPT directory submission",
+  "changes": ["The submission package now includes the OAuth settings ChatGPT needs to connect and review cases for the tools it can discover."]
+}
