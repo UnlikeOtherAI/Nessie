@@ -28,7 +28,9 @@ test('ChatGPT authorizations default to reads and restrict explicit requests to 
   })
   assert.deepEqual(await start({}), { requestId: 'pending' })
   assert.deepEqual(await start({ scope: 'offline_access clients_write clients_send' }), { requestId: 'pending' })
-  assert.deepEqual(asked, [['boards_read', 'documents_read', 'clients_read'], ['clients_write']])
+  assert.deepEqual(await start({ scope: 'coding_sessions_read coding_sessions_execute' }), { requestId: 'pending' })
+  assert.deepEqual(asked, [['boards_read', 'documents_read', 'clients_read'], ['clients_write'], ['coding_sessions_read']])
+  assert.match(JSON.stringify(await start({ scope: 'coding_sessions_execute' })), /invalid_scope/)
   assert.match(JSON.stringify(await start({ scope: 'clients_send' })), /invalid_scope/)
   for (const suffix of ['/', '?x=1', '#x', '/more']) {
     assert.match(JSON.stringify(await start({ resource: resource + suffix })), /invalid_target/)

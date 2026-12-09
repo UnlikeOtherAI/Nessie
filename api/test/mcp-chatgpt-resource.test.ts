@@ -6,7 +6,7 @@ import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { registerWellKnownMcpResourceRoutes } from '../src/routes/well-known-mcp-resource.js'
 
-test('ChatGPT challenges at its own metadata URL and advertises its six catalog scopes', async t => {
+test('ChatGPT advertises its own resource, workspace permissions and read-only Dev access', async t => {
   const app = Fastify()
   t.after(() => app.close())
   const origin = 'https://api.example.test'
@@ -32,6 +32,7 @@ test('ChatGPT challenges at its own metadata URL and advertises its six catalog 
   assert.equal(metadata['x-nessie-device-authorization'], undefined)
   assert.deepEqual(metadata.scopes_supported, [
     'boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read', 'clients_write',
+    'coding_sessions_read',
   ])
   const issuer = (await app.inject({ url: '/.well-known/oauth-authorization-server' })).json()
   assert.equal(issuer.registration_endpoint, origin + '/mcp/oauth/register')

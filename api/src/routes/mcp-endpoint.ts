@@ -253,6 +253,7 @@ export const registerMcpEndpointRoutes = (
           ) as never
         },
         isProjectAccessibleToActor,
+        taskVisibilityFor: deps.taskVisibilityFor,
         knowledge,
         prisma,
         publicOrigin: codingSessionServices.publicOrigin,

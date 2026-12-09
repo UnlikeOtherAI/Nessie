@@ -2,6 +2,8 @@ import { isAgentCoreDocumentPage } from '@nessie/knowledge'
 import { newsletterDesignerView } from '@nessie/schemas'
 import { readNewsletterCampaign } from '@nessie/team-admin'
 import { z } from 'zod'
+import { CHATGPT_MCP_SCOPES } from '../services/mcp-agent/resource.js'
+import { chatgptDevToolNames, chatgptDevTools } from './chatgpt-dev.js'
 
 import type { McpToolDefinition } from './tool-context.js'
 import type { nessieMcpToolSections } from './tool-sections.js'
@@ -161,7 +163,7 @@ const catalogue = {
     fields('id status startedAt endedAt truncated transcriptKind', { entries: fields('role text receivedAt') })),
 }
 
-export const chatgptToolNames = ['nessie_team_list', ...Object.keys(catalogue)] as const
+export const chatgptToolNames = ['nessie_team_list', ...Object.keys(catalogue), ...chatgptDevToolNames] as const
 
 const cell = z.string().max(4_000).refine(value => !value.trimStart().startsWith('='), 'Use a literal cell value.')
 const anchor = /^[A-Z]{1,3}[1-9][0-9]{0,6}$/i
@@ -182,7 +184,7 @@ const tighterSchemas: Partial<Record<keyof typeof catalogue, z.ZodRawShape>> = {
   }).strict()).min(1).max(50) },
 }
 
-const publicScopes = new Set(['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read', 'clients_write'])
+const publicScopes = new Set(CHATGPT_MCP_SCOPES)
 
 // The general campaign readers also load send reports and authorizations. A draft
 // directory needs only names and versions. Reuse the campaign reader for its document.
@@ -205,7 +207,7 @@ const newsletterDraftReads: Partial<Record<keyof typeof catalogue, McpToolDefini
 export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>) => {
   const sources = new Map(sections.flatMap(section => section.tools.map(source =>
     [source.name, { source, access: section.access }] as const)))
-  return (Object.keys(catalogue) as (keyof typeof catalogue)[]).map(name => {
+  const workspaceTools = (Object.keys(catalogue) as (keyof typeof catalogue)[]).map(name => {
     const { description, annotations, inputs, result } = catalogue[name]
     const entry = sources.get(name)
     if (!entry) throw new Error(`Missing implementation of ${name}`)
@@ -240,4 +242,5 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
     }
     return { access, definition, annotations }
   })
+  return [...workspaceTools, ...chatgptDevTools]
 }

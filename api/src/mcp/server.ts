@@ -175,6 +175,7 @@ export const buildNessieMcpServer = (
       server.registerTool(definition.name, {
         title: definition.title, description: definition.description, annotations,
         inputSchema: z.object({ ...definition.inputSchema, ...teamInput }).strict(),
+        ...(definition.outputSchema ? { outputSchema: definition.outputSchema } : {}),
       }, input => runTool(access, connection, definition, input))
     }
     return server

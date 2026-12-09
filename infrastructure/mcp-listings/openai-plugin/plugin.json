@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nessie-workspace",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Find tickets, draft documents and catch up on customer conversations in your Nessie team.",
   "author": {
     "name": "UnlikeOtherAI s.r.o.",
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Nessie",
         "shortDescription": "Tickets, docs and customers",
-        "longDescription": "Use Nessie in ChatGPT to find projects and boards, create or move tickets, draft documents, and work with spreadsheets. Ask which tickets are in progress or write a launch checklist in My Docs.\n\nIn Clients, catch up on the customer inbox, prepare follow-ups in the outbox, work with contacts and CRM records, draft campaigns, and look up your team's channels and phone numbers. You review and send customer messages in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. You can review or revoke the connection in Nessie under Your settings › Security › Programs.\n\nNessie records your account identifier, the teams and permissions you grant, and when you last used the connection. Nessie sends the results you request to ChatGPT. Results can include ticket or document content, names, contact details and customer messages. Workspace content stays in Nessie until someone deletes it. Revoking the connection stops future access.\n\nFor security, Nessie keeps an audit record of actions, including who acted, what changed and whether it succeeded. These records currently have no scheduled deletion date. Nessie does not sell personal data or use your content for advertising.",
+        "longDescription": "Use Nessie in ChatGPT to find projects and boards, create or move tickets, draft documents, and work with spreadsheets. Ask which tickets are in progress or write a launch checklist in My Docs. With Dev read access, you can also see which machines are working on which tickets and check the last reported session status.\n\nIn Clients, catch up on the customer inbox, prepare follow-ups in the outbox, work with contacts and CRM records, draft campaigns, and look up your team's channels and phone numbers. You review and send customer messages in Nessie.\n\nWhen you connect, choose the teams and permissions to share. ChatGPT works within your existing access in each team. You can review or revoke the connection in Nessie under Your settings › Security › Programs.\n\nNessie records your account identifier, the teams and permissions you grant, and when you last used the connection. Nessie sends the results you request to ChatGPT. Results can include ticket or document content, names, contact details, customer messages, call history, machine names, or coding session titles, status and activity times. Workspace content stays in Nessie until someone deletes it. Revoking the connection stops future access.\n\nFor security, Nessie keeps an audit record of actions, including who acted, what changed and whether it succeeded. These records currently have no scheduled deletion date. Nessie does not sell personal data or use your content for advertising.",
         "developerName": "UnlikeOtherAI s.r.o.",
         "category": "Productivity",
         "capabilities": [
@@ -30,6 +30,7 @@
           "Comment on tickets and attach files",
           "Read documents and write drafts",
           "Read and edit spreadsheets",
+          "See which machines are working on which tickets and check coding session status",
           "Read customer conversations and prepare follow-ups",
           "Work with contacts, lists and CRM records",
           "Prepare newsletter drafts",

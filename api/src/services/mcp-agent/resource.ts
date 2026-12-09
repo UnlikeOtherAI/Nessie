@@ -3,6 +3,7 @@ import type { AgentAccessScope } from '@prisma/client'
 export const CHATGPT_MCP_PATH = '/mcp/chatgpt'
 export const CHATGPT_MCP_SCOPES: readonly AgentAccessScope[] = [
   'boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read', 'clients_write',
+  'coding_sessions_read',
 ]
 
 /** Legacy root/team credentials store an origin (and a separate team id). The

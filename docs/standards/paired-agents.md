@@ -254,8 +254,9 @@ when the client omits `resource`. The API checks the audience on every call.
 Connecting to the general or team MCP endpoints requires a separate grant.
 
 The ChatGPT resource supports read and write scopes for boards, documents and
-clients. Omitting `scope` requests the three read scopes. A client requests
-write scopes by name, and the person chooses which ones to allow.
+Clients, and a separate read permission for Dev session summaries. Omitting
+`scope` requests board, document and Clients reads. A client requests writes
+and `coding_sessions_read` by name, and the person chooses which to allow.
 
 These clients can open a browser and speak only the MCP authorization profile;
 none of them can be handed a pasted bearer token. So Nessie runs the

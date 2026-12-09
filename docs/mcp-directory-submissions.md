@@ -149,8 +149,10 @@ authorization server metadata. Each public operation has its own name, input
 schema and explicit read-only, destructive and open-world annotations. The five
 positive review cases name the operations a reviewer can call directly.
 
-The ChatGPT app covers projects and tickets, document drafts, spreadsheets
-and the six Clients areas. A person can read the inbox, prepare a follow-up,
+The ChatGPT app covers projects and tickets, document drafts, spreadsheets,
+read-only Dev activity and the six Clients areas. In Dev a person can ask
+which machines are working on which tickets and check the recorded status.
+In Clients they can read the inbox, prepare a follow-up,
 work with contacts and CRM records, draft a campaign, and look up channels and
 phone numbers. Sending to customers and purchasing phone numbers happen in
 Nessie. The general MCP at `/mcp` keeps its existing catalogue for other clients.

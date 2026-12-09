@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
 import { z } from 'zod'
 import { chatgptDevTools } from '../src/mcp/chatgpt-dev.js'
+import { buildNessieMcpServer } from '../src/mcp/server.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
@@ -87,6 +91,30 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })
     } finally { await prisma.$disconnect() }
+  })
+  it('returns machine activity as a named MCP operation and checks Dev admission on the next call', async t => {
+    let canReadDev = true
+    const server = buildNessieMcpServer({ teams: [], contextIn: async (_team, section) => {
+      assert.equal(section, 'dev')
+      return canReadDev ? { context: ctx } : { code: 'TEAM_SECTION_DENIED', error: 'Dev access denied.' }
+    } }, undefined, undefined, 'chatgpt')
+    const client = new Client({ name: 'reviewer', version: '1' })
+    const [caller, service] = InMemoryTransport.createLinkedPair()
+    t.after(async () => { await client.close(); await server.close() })
+    await server.connect(service)
+    await client.connect(caller)
+    const call = () => client.callTool({ name: 'nessie_dev_machine_work_list', arguments: { machineName: 'Atlas' } })
+    const response = CallToolResultSchema.parse(await call())
+    assert.equal(response.isError, false, JSON.stringify(response.content))
+    const report = z.object({ machines: z.array(z.object({
+      name: z.string(), work: z.array(z.object({ ticket: z.object({ title: z.string() }) })),
+    })) }).parse(response.structuredContent)
+    assert.deepEqual(report.machines.map(row => row.name), ['Atlas'])
+    assert.deepEqual(report.machines[0]!.work.map(row => row.ticket.title).sort(), ['Index books', 'Review chapters'])
+    canReadDev = false
+    const refused = await call()
+    assert.equal(refused.isError, true)
+    assert.match(JSON.stringify(refused.content), /TEAM_SECTION_DENIED/)
   })
   it('reports simultaneous visible ticket work per computer, stale heartbeats and empty visible work', async () => {
     const report = await machines.run(ctx, {})

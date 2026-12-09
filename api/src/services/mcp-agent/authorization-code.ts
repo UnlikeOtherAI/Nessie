@@ -116,7 +116,7 @@ export const startOAuthAuthorization = async (
   if (typeof query.resource === 'string' && new URL(query.resource).pathname === CHATGPT_MCP_PATH) {
     const named = typeof query.scope === 'string' ? query.scope.split(/\s+/).filter(Boolean) : []
     requestedScopes = CHATGPT_MCP_SCOPES.filter(scope =>
-      named.length ? named.includes(scope) : scope.endsWith('_read'))
+      named.length ? named.includes(scope) : scope.endsWith('_read') && scope !== 'coding_sessions_read')
     if (!requestedScopes.length || (query.scope !== undefined && typeof query.scope !== 'string')) {
       return { error: 'invalid_scope', error_description: 'Request a scope supported by the ChatGPT MCP resource.' }
     }
