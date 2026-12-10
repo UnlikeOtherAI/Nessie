@@ -60,6 +60,10 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const calendar = async (ownerUserId: string, scope = selected) =>
       tx.nessieCalendar.create({ data: { organizationId, teamId: scope.teamId, ownerKind: 'person',
         ownerUserId, createdByUserId: ownerUserId, name: '' } })
+    const ticket = await tx.task.create({ data: { organizationId, projectId: selected.projectId,
+      createdByUserId: fernSponsor, ownerUserId: fernSponsor, title: 'Weekly review follow-up' } })
+    await tx.scopedSetting.create({ data: { organizationId, scope: 'user', userId: ada, updatedByUserId: ada,
+      key: 'calendar.teamVisibility', value: 'nothing' } })
     const source = await calendar(ada)
     const benSource = await calendar(ben)
     const twinSource = await calendar(dev, sibling)
@@ -78,6 +82,6 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
       targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
       config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
     return { ada, ben, cy, dev, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
-      triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
-  })
+      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
+  }, { timeout: 45_000 })
 }

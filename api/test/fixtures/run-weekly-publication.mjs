@@ -26,7 +26,7 @@ try {
   exec('pnpm', ['install', '--frozen-lockfile'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:generate'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:migrate:deploy'])
-  exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api^...', '--concurrency=1'])
+  exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node', '--import', 'tsx', '--test',
     'test/fixtures/weekly-publication.product.test.mjs'])
 } finally {
