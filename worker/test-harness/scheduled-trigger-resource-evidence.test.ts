@@ -9,15 +9,16 @@ import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 
 const cases = [
-  { entry: '05.02', type: 'interval', oneOff: false },
-  { entry: '05.03', type: 'scheduled', oneOff: true },
+  { entry: '05.02', transport: 'scheduler', type: 'interval', oneOff: false },
+  { entry: '05.03', transport: 'scheduler', type: 'scheduled', oneOff: true },
+  { entry: '05.04', transport: 'worker', type: 'webhook' },
 ] as const
 
 const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const completion = 'The synthetic document permission check has ended.'
 
-test('interval and one-off REST and worker page-read evidence', { timeout: 300_000 }, async t => {
+test('interval, one-off and retry REST and worker page-read evidence', { timeout: 300_000 }, async t => {
   const address = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
     && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
@@ -63,9 +64,13 @@ test('interval and one-off REST and worker page-read evidence', { timeout: 300_0
   const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
   const { startMockPipeline } = await import('./pipeline.js')
   const { executeRunJob } = await import('../src/run/execute.js')
-  const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
+  const { RunExecuteJobPayloadSchema, TriggerWebhookDispatchJobPayloadSchema } = await import('@nessie/schemas')
   const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
   const { sweepDueScheduledTriggers } = await import('../src/control/trigger-scheduler.js')
+  const { dispatchWebhookTrigger } = await import('../src/control/trigger-webhook.js')
+  const { retryFailedTriggerDeliveries } = await import('../src/control/trigger-delivery-retry.js')
+  const { reattemptTriggerDelivery } = await import('../src/control/trigger-retry-dispatch.js')
+  const { failFirstDispatchTransaction } = await import('../test/db/trigger-dispatch-failure.js')
   const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1)
@@ -86,8 +91,8 @@ test('interval and one-off REST and worker page-read evidence', { timeout: 300_0
     return published
   }
 
-  const key = (entry: string) => ({
-    entry, transport: 'scheduler', principalMode: 'private-owner', operation: 'read-source-page',
+  const key = ({ entry, transport }: typeof cases[number]) => ({
+    entry, transport, principalMode: 'private-owner', operation: 'read-source-page',
     stage: 'read', audience: 'configured-destination',
   })
   const target = s.restrictedPage.id
@@ -99,13 +104,14 @@ test('interval and one-off REST and worker page-read evidence', { timeout: 300_0
     for (const state of ['allow', 'deny'] as const) {
       const { id: threadId } = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
       arms.push({ state, threadId, actor: s.scope.userId, workerActor: s.scope.agentId, target, fixtureRevision,
+        occurrenceKey: family.type === 'webhook' ? randomUUID() : s.occurrence.toISOString(),
         grantRevision: state === 'allow' ? 'space-member' : 'space-member-revoked',
         attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
         expectedContentSha256: state === 'allow' ? digest(s.restrictedText) : null,
         expectedApiStatus: state === 'allow' ? 200 : 403,
         expectedWorkerSignal: state === 'allow' ? 'page returned' : ACCESS_DENIED_MESSAGE })
     }
-    rows.push({ key: key(family.entry), occurrence: s.occurrence.toISOString(), arms })
+    rows.push({ key: key(family), arms })
   }
   const plan = save('plan.json', {
     sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
@@ -126,20 +132,45 @@ test('interval and one-off REST and worker page-read evidence', { timeout: 300_0
     for (const row of rows[index]!.arms) {
       const { threadId, attempts } = row
       const id = family.entry + '-' + row.state
-      const { trigger } = await s.createTrigger(threadId, family.type, 'private', family.oneOff)
+      const { trigger } = await s.createTrigger(threadId, family.type, 'private', 'oneOff' in family && family.oneOff)
       await s.prisma.knowledgeSpaceMember.upsert({ where: membershipWhere,
         create: { ...membership, organizationId: s.scope.organizationId }, update: {} })
-      const tick = { now: s.occurrence, limit: 1, humanAuthorityAdmission: s.admission }
-      await sweepDueScheduledTriggers(s.prisma, tick)
-      await sweepDueScheduledTriggers(s.prisma, tick)
+      let originalDeliveryId: string | undefined
+      if (family.type === 'webhook') {
+        const idempotencyKey = await api.webhook(trigger.id, row.occurrenceKey)
+        s.ingressKeys.push(idempotencyKey)
+        const job = await s.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey } })
+        const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
+        await assert.rejects(dispatchWebhookTrigger(failFirstDispatchTransaction(s.prisma), payload, s.admission),
+          /transient dispatch failure/)
+        const failed = await s.prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
+        originalDeliveryId = failed.id
+        assert.equal(failed.status, 'failed')
+        assert.ok(failed.nextRetryAt)
+        assert.equal(await s.prisma.run.count({ where: { threadId } }), 0)
+        save(id + '-retry-before.json', { plan, attempts, jobId: job.id, failed })
+        await s.prisma.agentTriggerDelivery.update({ where: { id: failed.id }, data: { nextRetryAt: new Date(0) } })
+        const retry = () => retryFailedTriggerDeliveries(s.prisma,
+          (prisma, input) => reattemptTriggerDelivery(prisma, input, s.admission))
+        await Promise.all([retry(), retry()])
+      } else {
+        const tick = { now: s.occurrence, limit: 1, humanAuthorityAdmission: s.admission }
+        await sweepDueScheduledTriggers(s.prisma, tick)
+        await sweepDueScheduledTriggers(s.prisma, tick)
+      }
       const deliveries = await s.prisma.agentTriggerDelivery.findMany({ where: { triggerId: trigger.id } })
       assert.equal(deliveries.length, 1)
       const delivery = deliveries[0]!
       assert.equal(delivery.status, 'delivered')
-      assert.equal(delivery.dedupeKey, 'scheduled:' + trigger.id + ':' + s.occurrence.toISOString())
       const currentTrigger = await s.prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
-      assert.equal(currentTrigger.nextRunAt?.toISOString() ?? null,
-        family.oneOff ? null : new Date(s.occurrence.getTime() + 30 * 60_000).toISOString())
+      if (family.type === 'webhook') {
+        assert.equal(delivery.id, originalDeliveryId)
+        assert.equal(delivery.dedupeKey, 'webhook:' + row.occurrenceKey)
+      } else {
+        assert.equal(delivery.dedupeKey, 'scheduled:' + trigger.id + ':' + row.occurrenceKey)
+        assert.equal(currentTrigger.nextRunAt?.toISOString() ?? null,
+          family.oneOff ? null : new Date(s.occurrence.getTime() + 30 * 60_000).toISOString())
+      }
       const admitted = await s.prisma.run.findMany({ where: { threadId } })
       assert.equal(admitted.length, 1)
       const { id: runId } = admitted[0]!
