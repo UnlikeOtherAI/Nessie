@@ -138,15 +138,124 @@ records a packed token estimate and selected memory IDs. These artifacts lack
 the delivered spans and offsets needed to identify avoidable evidence across
 packing and the whole turn.
 
-For future local synthetic runs, add an opt-in capture at the final prompt
-adapter after selection, truncation and serialization, and at the tool-result
-adapter when the reader receives a memory result. Emit ordered delivery IDs,
-byte ranges for the source memory or evidence span, and explicit whole-turn
-completion for both channels. Tokenize the delivered bytes with the pinned
-tokenizer before writing the local ledger. Retain the offset counts and stable
-synthetic IDs; no raw private context needs to be logged. Current estimates
-remain suitable for their existing budget checks.
+The original Maxis result has five observed first provider requests for six
+cases. Those five report that a search returned the exact rule. The result
+contains presence checks, model usage and tool names. It cannot account for the
+tokens in those deliberate reads or their replay. G4 remains unknown for the
+original pilot and any arms that used its capture.
 
-Run the deterministic controls with:
+## Frozen date-exception capture
 
-    node --test worker/test-harness/recall-benchmark/evidence-tokens.test.mjs
+`k08-evidence-fixture.mjs` defines a separate K08-shaped case with a request
+during a date-limited exception and one after expiry. It freezes five source
+bodies, including a related date detail, an unrelated warehouse detail and an
+incorrect rule. The expired exception is useful context because it states its
+own expiry. A deliberate delivery of an already visible full span is redundant
+in this fixture. Each case starts with a fresh run, so rendering the same
+evidence at another transport boundary in the same run cannot create a new
+placement.
+
+Use the native journey's existing observer on the final OpenAI chat request
+body, after message serialization. Before launching either case, seed exactly
+the checked-in `sources` as plain semantic saved memories scoped to the
+synthetic journey. Keep the exact bodies and bind the generated UUIDs by source
+key. Use a fresh conversation for each case, the exact fixture query, and the
+same model, tokenizer and capture revision across compared arms. Steer the runner
+through its normal chat entry point. An observer that saw a request should pass
+it to `observe` once it has a successful upstream handoff. Keep the request in
+forwarding order. Forward no utility or evaluator request to this API. Unless
+the observer can reconcile the forwarded requests against the completed run,
+leave the case missing.
+
+First verify the serving profile names the expected model and tokenizer pack,
+then compute the tokenizer pin locally. Run these commands from the repository
+root, substituting the interpreter, Strata tokenizer source and pack directory
+that the assigned server uses. The Python interpreter must have Strata's
+existing `regex` package.
+
+```powershell
+$helper = 'worker/test-harness/recall-benchmark/strata-token-offsets.py'
+$pin = (& $python -B $helper fingerprint $strataTokenizerSource $pack | ConvertFrom-Json).tokenizer
+```
+
+Pass the same fingerprint to both factories in the observer. Supply these
+independent receipts from the terminal run when calling `finish`.
+
+- `completed` is true only after the synthetic journey reaches its normal
+  terminal state.
+- `providerRequests` is the number of main invocation attempts for that run
+  from its timing or invocation ledger. A missing attempt or retry receipt
+  makes the comparison unknown.
+- `firstPackedEstimate` is the sum of `memory_cards`, `memory_procedures`,
+  `memory_thoughts` and `memory_learned` in the first main attempt's
+  `promptTokensByAdapter`. Use zero only when that receipt is present and has
+  none of those sections. This checks observer coverage. It supplies no counts
+  to the scorer.
+- `memoryToolCalls` counts `memory_search` and `memory_read` rows from
+  `tool_calls` for the run. Supply both counts, including explicit zeros.
+  A completed tool that never reached the provider makes the case missing.
+
+```js
+import { createK08EvidenceCapture } from './k08-evidence-capture.mjs'
+import { cases } from './k08-evidence-fixture.mjs'
+import { createStrataTokenOffsets } from './strata-token-offsets.mjs'
+
+const observeEvidence = createK08EvidenceCapture({
+  model, tokenizer: pin, ids: seededSyntheticIds,
+  tokenize: createStrataTokenOffsets({ python, source: strataTokenizerSource, pack, tokenizer: pin }),
+})
+const turn = observeEvidence.start('active') // Use `cases.active.query` for this journey.
+turn.observe(forwardedChatBody)
+turn.finish({ completed, providerRequests, firstPackedEstimate, memoryToolCalls })
+
+// After both journeys, write only the returned oracle and capture as local JSON.
+const { oracle, capture } = observeEvidence.result()
+```
+
+The observer accepts the checked-in synthetic bodies in the current thought
+section, plain `memory_search` results and whole `memory_read` results. It
+returns a missing turn on new formats, an unregistered body, an unknown
+placement, an incomplete delivery ledger or unresolvable token ownership.
+The ledger contains placement IDs, token ranges and fixed status text. It omits
+request bodies, user messages, reasoning, tool arguments, tool-call IDs and
+credentials. Disable any old raw request capture when using this observer.
+Send neither whole request bodies nor unregistered tool results to the
+tokenizer. The local bridge tokenizes one full message-content string at a time
+and verifies that token bytes concatenate to those exact UTF-8 bytes. This
+boundary includes the rendered memory heading, IDs and tool wrapper content.
+Server chat-template and HTTP framing are outside the measured payload.
+
+## Maxis component control
+
+On Maxis, the renderer from the built worker at `b2c948a0b8` exercised the same
+`memory-budget.ts` source blob as `8af0e3da57`. The control used the actual
+240-token budget packer and the Qwen4-35B-A3B-UD-Q4_K_M tokenizer pack
+identified by Strata PR 7774's saved profile. The content tokenizer fingerprint
+was `strata-content:utf8:sha256:88387f540fe6eaf68da78b46ef4ecd530ca9de47aba19398f40475c1e3dd10f5`.
+This identifies the offline component environment. A reserved native run
+still needs its own matching serving-profile and tokenizer receipt.
+
+| Packed case | Required | Useful optional | Irrelevant | Redundant | Harmful | Evidence | Overhead | Total | Avoidable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 May, exception active | 27 | 19 | 11 | 0 | 12 | 69 | 221 | 290 | 23 (33.33%) |
+| 8 May, exception expired | 8 | 38 | 11 | 0 | 12 | 69 | 221 | 290 | 23 (33.33%) |
+
+The control supplied each case with the same five ranked inputs. The packer
+selected all five. This is a measurement of the rendered packed component.
+The matched deterministic control separately exercises new deliberate reads
+and replays of both search and exact reads using a UTF-8 byte tokenizer.
+Live retrieval, model selection, the original K08 artifact and native
+whole-turn G4 remain unmeasured by these controls.
+
+Reproduce the packed control using the built worker's
+`dist/run/execute/memory-budget.js` from the revision under test and the pinned
+local tokenizer.
+
+```powershell
+node worker/test-harness/recall-benchmark/measure-k08-packed-fixture.mjs `
+  $renderer 'Qwen4-35B-A3B-UD-Q4_K_M' $python $strataTokenizerSource $pack $pin
+```
+
+Run the deterministic scorer and capture controls with:
+
+    node --test worker/test-harness/recall-benchmark/evidence-tokens.test.mjs worker/test-harness/recall-benchmark/k08-evidence-capture.test.mjs
