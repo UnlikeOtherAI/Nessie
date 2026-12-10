@@ -118,6 +118,9 @@ export const loadOrchestrationContext = async (
         threadId,
         role: 'assistant',
         agentId: { in: candidateAgentIds },
+        // A restricted reply's existence and author must not affect public
+        // policy results, just as its content must stay out of the window.
+        ...(policyDecision ? { basisScopes: { none: {} } } : {}),
         ...(replyRootContextId
           ? { OR: [{ rootMessageId: replyRootContextId }, { id: replyRootContextId }] }
           : {}),
