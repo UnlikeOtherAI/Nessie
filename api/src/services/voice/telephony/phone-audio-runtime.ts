@@ -14,7 +14,7 @@ import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
 import { recordPhoneCallEnding, recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import { buildVoiceSystemInstruction } from '../voice-context.js'
-import { loadTelephoneCallerContext } from './telephone-caller-context.js'
+import { loadTelephoneCallerContext, resolveTelephoneCallerScope } from './telephone-caller-context.js'
 import { executeTelephoneTool, telephoneToolDeclarations } from './telephone-caller-tools.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
@@ -93,7 +93,7 @@ export const openPaidPhoneAudio = (input: {
   const verifyCurrentCall = async () => {
     await checkOccurrence()
     if (context.viewerUserId || context.threadId) {
-      const live = await loadTelephoneCallerContext(prisma, call)
+      const live = await resolveTelephoneCallerScope(prisma, call)
       if (live.viewerUserId !== context.viewerUserId || live.threadId !== context.threadId) {
         throw new Error('Telephone conversation access changed')
       }
