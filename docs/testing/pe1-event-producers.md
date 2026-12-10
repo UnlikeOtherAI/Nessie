@@ -16,9 +16,43 @@ The effective private reader was `9e4e55db-5334-49fd-a093-7417975b9695` and the 
 
 This in-process Fastify fixture registered the production routes and request admission handler. It used the server’s `isAdminActor` predicate with a test reply adapter for the publisher check. The shared local app’s full server composition and browser session still need a separate exercise.
 
+The historical `5713e550f4` replay joined the page GET, run, ToolCall and provider result. Its delivery did not retain the immediate publisher or producer request ID. That 07.01 attribution remains open on the historical revision.
+
+## Signed producer routes and worker effects
+
+Minis ran all 12 checks at `7176f594596dc9ee4ec767ce0172c29dbdb24018` using Node 24.23.0 and a fresh, migrated PostgreSQL 16 container. All passed with zero skips. The migration check exercised both generations of queue writers, retained delivery reservations and unattributed history. The source checkout used the locked third-party dependencies and its own regenerated Prisma client. Signed routes ran through Fastify. The hosted authority and mail/SMS providers were synthetic.
+
+The frozen fixture plans and per-attempt captures are in [the event-producer register](agent-permissions/event-producer-pairs.json). Each plan fixes the six register dimensions, candidate revision, actor, resource and both arms before the first operation. The archive retains the original JSON and its SHA-256. The fixture timestamps and IDs correlate observations within an attempt. The coordinator owns physical-start and publication observations on the integrated revision.
+
+| Entry | Signed or connected product input | Worker or delivery observation |
+| --- | --- | --- |
+| 07.01 | The signed local administrator publishes a fact with a request ID. After demotion, a new POST is refused. | The delivery's immutable publisher matches the original queue job and request. A different private owner is the queued run's effective reader. Revocation prevents the pending event and the failed-delivery retry from starting work. The separately simulated hosted identity check uses the original UOA custody reference. |
+| 07.01 (scoped replay) | Two signed administrators reused one key across teams and event types. The original request retried as existing. | Four scoped queue IDs produced three matches in the configured team. After queue retention, a repeat produced zero additional deliveries. Revocation is checked on both new ingress and a previously queued event. |
+| 07.02 | A signed administrator publishes to a workflow installation with a channel-derived team. | The workflow run records its service controller while the delivery retains the original human. The demoted publisher loses access on a new request and at dispatch of a previously accepted job. |
+| 08.04 | The board editor posts a steer to the ticket work thread. A teammate without board edit access receives 403. | The editor's steer produces a delivery and one additional run. The denied request creates no message or run. The work agent has a different identity from the editor. |
+| 09.01 | The member creates a document in the watched space (201). Creation in a private space is refused. | The change worker opens a review and queues the agent. The refused write adds no delivery. |
+| 09.02 | The editor has an explicit project-scoped publication grant. Publishing the watched page succeeds. Publishing a private page outside that editor's access is refused. | The saved draft alone produces no publish review. Publication produces one review. The rejected page remains unpublished and adds no delivery. In both document cases the agent reads as itself. |
+| 11.03 | The connected mailbox poller receives a synthetic Gmail message. The mailbox owner's registered thread GET returns the marker. After disconnect it returns 404. | Native `gmail_thread_read` on the queued private actor reads the same thread as the owner. After disconnect the tool refuses before provider I/O and the wake recheck cancels. The independent allowed reads make two provider calls in total. Model-selected invocation and final publication remain open. |
+| 12.02 | A signed synthetic SMS callback and its duplicate retain the first sender verdict. | Team reply intake runs once for the eligible sender and zero times for the refused sender. The fixture has no team responder. |
+| 12.06 | The same signed callback reaches the owner's private SMS inbox. A duplicate cannot replace the first sender verdict. | The worker queues a private owner reply or a private refusal according to that original verdict. Neither path sends a text or makes a paid model call during the fixture. |
+| 12.07 | Signed status callbacks address one sent message. An invalid signature receives 403 and adds zero receipts. | Processing updates that same message, handles duplicates and late statuses, and leaves the organization run, conversation wake and message counts unchanged. The callback and settlement have distinct roles. |
+
+Only 11.03 supplies a same-principal API and native tool pair for the exact registered protected operation in this set. The remaining plans document separate ingress and worker decisions. Independent admission, actual model-selected tool execution and final publication remain with the integrated scorer.
+
+The focused lint passed. The full worker build and the additional routing unit run were stopped on Minis when the Maxis-only execution slot took effect. The disposable database had already stopped. The twelve completed checks and their raw effects remain available in the register.
+
+For the coordinated Maxis slot, use Node 24, the integrated revision's built workspace dependencies and generated Prisma client, a freshly migrated isolated `DATABASE_URL`, fixture-only signing and encryption configuration, and a new ignored directory in `NESSIE_PRODUCER_EVIDENCE`. Run Node's test runner with `--import tsx --test --test-concurrency=1` and these files from the repository root.
+
+- `worker/test/db/open-event-publisher.test.ts`
+- `worker/test/db/workflow-event-publisher.test.ts`
+- `worker/test/db/public-event-occurrence.test.ts`
+- `worker/test/db/event-producer-resource-pairs.test.ts`
+- `api/test/sms-inbound-trigger-evidence.test.ts`
+- `api/test/sms-status-trigger-evidence.test.ts`
+
 ## Entry coverage
 
-A component observation below covers only its stated boundary. Except for the private read above, the launch-capable rows still need independent, same-principal API comparisons and observation of downstream execution and effects. A successful transport fixture alone cannot close a row.
+A component observation below covers only its stated boundary. The private page and mailbox thread have same-reader comparisons. The other launch-capable rows still need independent, same-principal API comparisons. Downstream execution and publication require their own evidence. A successful transport fixture alone cannot close a row.
 
 | Register entry | Producer or comparison boundary |
 | --- | --- |
