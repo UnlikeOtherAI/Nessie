@@ -34,7 +34,7 @@ const check = (f: Awaited<ReturnType<typeof originalCodingFixture>>, scope: Exec
     signature: f.signControl('session_authority', payload) }, f.admission)
 }
 
-test('a signed session start consumes the binding’s Trigger again before the provider effect', async () => {
+test('a signed session start consumes the bindingâ€™s Trigger again before the provider effect', async () => {
   const f = await originalCodingFixture()
   try {
     const unadmitted = await f.bind(f.owner, false)
@@ -54,7 +54,7 @@ test('a signed session start consumes the binding’s Trigger again before the pro
     const { triggerDeliveryId } = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId } })
     assert.ok(triggerDeliveryId)
     const { triggerId } = await f.raw.agentTriggerDelivery.findUniqueOrThrow({ where: { id: triggerDeliveryId } })
-    await f.raw.agentTrigger.update({ where: { id: triggerId }, data: { launchRevision: { increment: 1 } } })
+    await f.raw.agentTrigger.update({ where: { id: triggerId }, data: { config: { fixtureWithdrawn: true } } })
     await assert.rejects(check(f, scope, 'command'), { code: 'EXECUTOR_COMMAND_PAYLOAD_INVALID' })
     assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: { commandId } }), 0)
   } finally { await f.cleanup() }
