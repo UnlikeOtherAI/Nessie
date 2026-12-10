@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps can link a document to a ticket",
+  "changes": [
+    "A connected app with permission to change tickets and read documents can link a document or folder you can read to a ticket you can change, with the new nessie_task_document_link_add tool.",
+    "If people in the ticket's project cannot read the document, the app links nothing and asks you to make a copy from the ticket's Documents in Nessie, because everyone in the project can read a copy.",
+    "Linking the same document again changes nothing, and the link and its audit record name you."
+  ]
+}
