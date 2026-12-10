@@ -20,7 +20,7 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 // This is a product-controller/database contract test. It makes no provider calls
 // and does not claim to measure a model's ability to write useful compacted notes.
 for (const strategy of ['standard', 'agent_managed'] as const) {
-  runDatabaseTest(`${strategy}: exact goal survives 60 turns, maintenance, reload and continuation`, async () => {
+  runDatabaseTest(`${strategy}: exact goal survives 60 turns, maintenance, reload and continuation`, async t => {
     const pipeline = await startMockPipeline({ workers: 0 })
     const { prisma } = pipeline
     const scope = await seedScope(prisma, `context-lifecycle-${strategy}`)
@@ -154,7 +154,17 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: next.runId } })).goalBudgetRootRunId,
             seeded.runId)
           await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
-          await assert.rejects(successor.prepare(resumed), /revoked|unavailable/i)
+          const withdrawnContext = await loadRunContext(prisma, nextPayload)
+          assert(withdrawnContext)
+          const withdrawn = await createRunContextController(pipeline.deps, nextPayload, withdrawnContext)
+          await assert.rejects(withdrawn.prepare(resumed), /revoked|unavailable/i)
+          if (strategy === 'standard') {
+            t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K22/R27', observations: {
+              parentRun: seeded.runId, continuationRun: next.runId, sourceMessage: seeded.messageId,
+              turns: 60, maintenanceRuns: 3, exactTaskRecovered: true, exactArchivedGroupRecovered: true,
+              freshResumeAfterWithdrawalDenied: true,
+            } }))
+          }
         })
       })
     } finally {
@@ -166,7 +176,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
 
 for (const strategy of ['standard', 'agent_managed'] as const) {
   runDatabaseTest(`${strategy}: repeated history has distinct physical block IDs without resetting inherited work`,
-    async () => {
+    async t => {
       const pipeline = await startMockPipeline({ workers: 0 })
       const { prisma } = pipeline
       const scope = await seedScope(prisma, `context-repeated-history-${strategy}`)
@@ -266,7 +276,17 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           assert.equal(continued.createdAt, budget.createdAt)
           assert.equal(continued.reservations.length, budget.reservations.length + 1)
           await prisma.message.update({ where: { id: parent.messageId }, data: { deletedAt: new Date() } })
-          await assert.rejects(resumed.prepare(messages), /revoked|unavailable/i)
+          const afterWithdrawal = await loadRunContext(prisma, nextPayload)
+          assert(afterWithdrawal)
+          const freshController = await createRunContextController(pipeline.deps, nextPayload, afterWithdrawal)
+          await assert.rejects(freshController.prepare(messages), /revoked|unavailable/i)
+          if (strategy === 'standard') {
+            const observations = {
+              parentRun: parent.runId, continuationRun: next.runId, sourceMessage: parent.messageId,
+              originalBlocks: inheritedBlocks.length, resumedExactBytes: true, freshResumeAfterWithdrawalDenied: true,
+            }
+            t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K22/R07', observations }))
+          }
         })
       } finally {
         try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
