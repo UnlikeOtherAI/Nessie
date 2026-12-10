@@ -22,6 +22,7 @@ export const memoryEvidenceBody = (memory: { content: string; metadata?: unknown
   const kind = memoryRecordKind(memory.metadata)
   const prefix = kind === 'episode'
     ? 'Run episode (unverified agent report, not proof of task success): '
-    : kind === 'user_message' ? 'User message (statement/request, not verified completion): ' : ''
+    : kind === 'user_message' ? 'User message (statement/request, not verified completion): '
+      : kind === 'summary' ? 'Derived conversation summary (check the original for exact wording and qualifiers): ' : ''
   return prefix + memory.content.trim()
 }

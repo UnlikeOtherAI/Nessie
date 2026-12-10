@@ -52,10 +52,12 @@ export const runMemoryReadTool = async (
     await db.query('COMMIT')
   } catch (error) { await db.query('ROLLBACK'); throw error } finally { db.release() }
   const end = memoryTextBoundary(content, Math.min(content.length, offset + PAGE_CHARS))
+  const kind = memoryRecordKind(memory.metadata)
   return JSON.stringify({ id: memory.id, state: linked?.state ?? learning?.state ?? null,
     content: content.slice(offset, end), nextOffset: end < content.length ? end : null,
-    evidence: memoryRecordKind(memory.metadata) === 'episode'
+    evidence: kind === 'episode'
       ? 'An episode contains unverified requests and agent replies. A successful memory_read or retained evidence '
         + 'proves this memory was retrieved, not that any earlier search, document read or task succeeded.'
-      : 'Reading is not proof that this procedure applies or succeeds.' })
+      : kind === 'summary' ? 'This is a derived conversation summary. Check the original for exact wording and qualifiers.'
+        : 'Reading is not proof that this procedure applies or succeeds.' })
 }
