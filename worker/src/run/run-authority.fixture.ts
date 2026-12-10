@@ -63,7 +63,8 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
         return [{ allowed, taskSetParentCurrent: true }]
       }
       if (sql.text.includes('INSERT INTO independent_run_admission_receipts')) {
-        const [verified, target, runId] = sql.values
+        const [verified, target] = sql.values
+        const runId = sql.values.at(-1)
         if (!runs.has(String(runId)) || target !== 'queue') return []
         if (verified === true) verifiedRuns.add(String(runId))
         return [{ run_id: runId }]
