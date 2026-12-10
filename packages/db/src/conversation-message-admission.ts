@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY, recordManualStartDelivery } from './manual-trigger-delivery.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
 
@@ -9,15 +9,15 @@ export const conversationDeliveryWhere = {
 } satisfies Prisma.AgentTriggerDeliveryWhereInput
 
 // Ingress is checked only while issuing the delivery. The delivery outlives queue retention.
-export const admitConversationMessage = async (
+const findConversationMessageAdmission = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
   input: { agentId: string; principalUserId?: string | undefined;
     channelId: string; threadId: string; messageId: string },
 ) => {
   const teamId = actor.tenant.teamId
   const identity = actor.actionContext.uoaIdentity
-  if (actor.actor.actorType !== 'user' || !teamId) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
-  if (identity && !identity.assuranceCredentialId) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  if (actor.actor.actorType !== 'user' || !teamId) return null
+  if (identity && !identity.assuranceCredentialId) return null
   const [source] = await tx.$queryRaw<{ admitted: boolean }[]>(Prisma.sql`
     SELECT EXISTS (
       SELECT 1 FROM messages m
@@ -53,10 +53,42 @@ export const admitConversationMessage = async (
             IS NOT DISTINCT FROM ${input.principalUserId ?? null}::text)
     ) AS admitted
   `)
-  if (!source?.admitted) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  if (!source?.admitted) return null
   return recordManualStartDelivery(tx, actor, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
     binding: { channelId: input.channelId, threadId: input.threadId, principalUserId: input.principalUserId ?? null,
       uoaSubject: identity?.subject ?? null },
   })
+}
+
+export const admitConversationMessage = async (...args: Parameters<typeof findConversationMessageAdmission>) => {
+  const delivery = await findConversationMessageAdmission(...args)
+  if (!delivery) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  return delivery
+}
+
+// A pre-upgrade composer turn can still prove its sender from retained ingress.
+// The drain holds the slot lock while it binds the delivery to the pending row.
+export const bindRetainedConversationMessages = async (
+  tx: Prisma.TransactionClient,
+  rows: Prisma.RunThreadPendingMessageGetPayload<{ include: {
+    message: { select: { role: true } }
+    triggerDelivery: { select: { source: true; payload: true } }
+  } }>[],
+) => {
+  for (const row of rows) {
+    if (row.message.role !== 'user' || !row.interactive || row.triggerId || row.triggerDeliveryId
+      || row.launchParentRunId || row.mailboxMessageId) continue
+    const actor = AuthorizedActionContextSchema.safeParse(row.actorContext)
+    if (!actor.success) continue
+    const receipt = await findConversationMessageAdmission(tx, actor.data, {
+      ...row, principalUserId: row.principalUserId ?? undefined,
+    })
+    if (!receipt) continue
+    const { triggerId, triggerDeliveryId } = receipt
+    const bound = await tx.runThreadPendingMessage.update({ where: { seq: row.seq }, data: { triggerId, triggerDeliveryId },
+      select: { triggerId: true, triggerDeliveryId: true, triggerDelivery: { select: { source: true, payload: true } } },
+    })
+    Object.assign(row, bound)
+  }
 }
