@@ -28,7 +28,7 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   const url = process.env.DATABASE_URL
   assert.ok(url, 'DATABASE_URL must point to the disposable fixture database')
   assert.equal(new URL(url).pathname, `/${databaseName}`)
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ transactionOptions: { timeout: 30_000 } })
   const suffix = randomUUID()
   let cleanupThreadId: string | undefined
   t.after(async () => {
