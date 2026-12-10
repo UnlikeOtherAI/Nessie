@@ -57,6 +57,23 @@ test('compares four independent observations, effects and both agent start censu
   assert.equal(result(control()).verdict, 'PASS');
 });
 
+test('matches each isolated occurrence to its own frozen scope on both sides', () => {
+  const packet = control();
+  const row = packet.plan.cases[0];
+  delete row.taskScope;
+  for (const arm of ['allow', 'deny']) {
+    row[arm].taskScope = 'thread-' + arm;
+    for (const capture of packet.captures) {
+      for (const record of capture.records.filter(record => record.attempt.endsWith(arm))) {
+        record.taskScope = row[arm].taskScope;
+      }
+    }
+  }
+  assert.equal(result(packet).verdict, 'PASS');
+  probe(packet, 'start', 'deny').taskScope = row.allow.taskScope;
+  assert.equal(result(packet).verdict, 'OPEN');
+});
+
 test('finds the missing and extra full variant even when the entry ID is present', () => {
   const packet = control();
   packet.plan.cases[0].transport = 'webhook';

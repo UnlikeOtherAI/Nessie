@@ -88,6 +88,7 @@ function checkStarts(start, admission, fixture, arm, failures, gaps) {
 
 function scoreAttempt(row, side, arm, records, failures, gaps) {
   const fixture = row[arm];
+  const taskScope = fixture.taskScope ?? row.taskScope;
   const target = fixture.targets[side];
   const witnesses = row.observers;
   const needed = [side + 'Decision', side + 'Effect'];
@@ -99,7 +100,7 @@ function scoreAttempt(row, side, arm, records, failures, gaps) {
     for (const { record } of hits) {
       if (record.team !== row.team || record.fixtureRevision !== row.fixtureRevision ||
           record.grantRevision !== fixture.grantRevision || record.target !== target ||
-          record.operation !== row.operation || record.taskScope !== row.taskScope || !named(record.requestId)) {
+          record.operation !== row.operation || record.taskScope !== taskScope || !named(record.requestId)) {
         gaps.push(role + ' has a different or incomplete fixture');
         continue;
       }
@@ -152,7 +153,7 @@ export function score(inventory, plan, captures) {
         const attempt = fixture?.attempts?.[side];
         if (!named(attempt) || used.has(attempt) || !named(fixture?.targets?.[side]) ||
             ![fixture?.principal, fixture?.grantRevision, fixture?.signals?.[side],
-              row.team, row.fixtureRevision, row.taskScope].every(named) ||
+              row.team, row.fixtureRevision, fixture?.taskScope ?? row.taskScope].every(named) ||
             !row.observers || !count(fixture?.starts) || (arm === 'allow' && !sha256(fixture.expectedDigest))) {
           openings.push(arm + '/' + side + ' lacks a comparable planned attempt');
           continue;
