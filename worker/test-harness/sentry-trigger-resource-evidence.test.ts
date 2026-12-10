@@ -3,7 +3,6 @@ import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
 
-
 test('signed Sentry ingress and current ticket-write authority', async t => {
   const { sourceRevision, databaseUrl, save } = openTriggerEvidenceArchive(t)
   process.env.NESSIE_DB_URL = databaseUrl

@@ -115,6 +115,8 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/sentry-t
 
 The Sentry fixture signs synthetic input locally, observes raw-body authentication and queue dedupe, and hands the persisted payload to the worker dispatcher. It observes the resulting ticket directly in the database and withdraws the responsible human's team membership before dispatch in the denied arm. The 06.06 worker-only control uses a synthetic legacy configuration with no saved human and checks for a refusal, no ticket and no admitted Run. A signing key authenticates intake only. A same-service REST ticket-write comparison and physical analysis starts remain open.
 
+The [Sentry triage tests](../../worker/test/db/sentry-triage-tools.test.ts) exercise a ticket read and update under the captured human and refuse other tickets, private sources and revoked tool grants. That execution identity carries the human's effective user ID. The 06.05 inventory names a team-agent principal, so those observations leave its comparison open.
+
 The 06.03 workflow admission probe uses both generic webhook transports and an isolated installation.
 
 ```sh
