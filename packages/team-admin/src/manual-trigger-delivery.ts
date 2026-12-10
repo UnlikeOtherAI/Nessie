@@ -1,1 +1,17 @@
-export { EXPLICIT_START_DELIVERY, recordManualStartDelivery } from '@nessie/db'
+import { recordManualStartDelivery as persistDelivery } from '@nessie/db'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+
+export { EXPLICIT_START_DELIVERY } from '@nessie/db'
+
+export const recordManualStartDelivery: typeof persistDelivery = async (tx, actor, target, input) => {
+  if (actor.actionContext.uoaIdentity) {
+    const live = await consumeActorHumanAuthority(tx, actor)
+    if (live.status !== 'allowed' || live.entitlements.kind !== 'uoa'
+      || live.entitlements.userId !== actor.actor.actorId
+      || live.entitlements.organizationId !== actor.tenant.organizationId
+      || !actor.tenant.teamId || !live.entitlements.teamIds.includes(actor.tenant.teamId)) {
+      throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+    }
+  }
+  return persistDelivery(tx, actor, target, input)
+}

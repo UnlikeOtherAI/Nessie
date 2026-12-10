@@ -19,10 +19,11 @@ runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred 
     tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
     actionContext: { requestId: randomUUID(), uoaIdentity: identity },
   })
+  const sender = await seed.authority.prepare(actor)
   const dispatch = async () => {
     const id = randomUUID()
     const receipt = await prisma.$transaction(async tx => {
-      const proof = await recordManualStartDelivery(tx, actor, { agentId: seed.toAgentId }, {
+      const proof = await recordManualStartDelivery(tx, sender, { agentId: seed.toAgentId }, {
         kind: 'mailbox_dispatch', subjectId: id, actionKey: id,
         binding: { channelId: seed.channelId, threadId: seed.threadId },
       })
@@ -39,6 +40,8 @@ runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred 
   }
 
   const first = await dispatch()
+  const occurrence = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: first } })
+  assert.equal((occurrence.payload as { uoaSubject: string }).uoaSubject, identity.subject)
   const run = await prisma.run.findUniqueOrThrow({ where: { triggerDeliveryId: first } })
   const second = await dispatch()
   await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { triggerDeliveryId: second } })
@@ -46,6 +49,11 @@ runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred 
   const drained = await drainPendingThreadMessages(prisma, { agentId: seed.toAgentId, threadId: seed.threadId })
   assert.ok(drained)
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: drained } })).triggerDeliveryId, second)
+  const before = await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.toAgentId } } })
+  await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
+    data: { revokedAt: new Date() } })
+  await assert.rejects(dispatch, /MANUAL_START_AUTHORITY_REQUIRED/)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.toAgentId } } }), before)
 })
 
 runDatabaseTest('a scoped mailbox retry retains original proof, payload and retry budget on refusal or outage', async t => {
