@@ -23,7 +23,8 @@ Timing section, not through the harness.
 | Live model | `pnpm --filter @nessie/worker eval:learning -- --mode live …` | Request-only, never CI |
 
 `test:learning` needs a dedicated, migrated database: it seeds an
-organisation per arm and drives the real queue tables.
+organisation per arm and drives the real queue tables. Turbo builds the
+workspace declarations before the harness typecheck.
 
 ## What one evaluation does
 
@@ -83,7 +84,7 @@ use it. Only fixtures with reader scripts run in mock mode; the others run live.
 
 ## Live mode
 
-```
+```sh
 DATABASE_URL=… NESSIE_MODEL_BASE_URL=http://127.0.0.1:<chat-port>/v1 \
 NESSIE_EMBEDDING_BASE_URL=http://127.0.0.1:<embedding-port>/v1 \
 NESSIE_EMBEDDING_MODEL=<local-embedding-model> \
@@ -114,6 +115,16 @@ You can omit `--model` and `--effort` when resuming a new plan. If supplied,
 they must match the plan. To resume an older plan, pass the original model and
 omit `--effort`.
 
+Add `--observe-expert-procedure` to a local live evaluation with a B5
+assignment to confirm what reached the reader. The observer checks for the
+complete `SKILL.md` of the assigned B5 skill on the normal loopback chat
+transport, both in the supplied skill documents and in any later `skill_read`
+result. The `nessie.expertProcedureDelivery` record gives the first-request
+result, whether any later request carried the procedure, and the number of
+observed requests that received a successful HTTP response. `null` means the
+observer could not establish delivery. It observes the existing request and
+stores only counts and yes/no/unknown results.
+
 ## What it writes
 
 Under `--output`:
@@ -124,8 +135,8 @@ Under `--output`:
   call, the thoughts automatically injected, whether the scripted reader was
   informed and whether it was already informed in the first request (CTX-01),
   forbidden effects, and the organisation's ledger-estimated cost.
-- `manifest.json` — `learningRunManifestSchema`: model, reader effort, revisions of Nessie,
-  the deep.agent pin, fixture hashes, arms and repeats.
+- `manifest.json` — `learningRunManifestSchema`: model, reader effort, Nessie
+  revisions, the deep.agent pin, fixture hashes, arms and repeats.
 - `summary.json`, `summary.md` — per fixture and arm: passed, failed and
   inconclusive counts, pass^k, forbidden effects, mean memory tokens, tokens and
   cost per success; paired comparisons (L3−B0, L3−B3, L3−L3−rel, L3−L3+irr,

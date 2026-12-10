@@ -18,7 +18,8 @@ import { LiveRetentionFailure } from './live-retention.js'
 import type { HarnessContext, HarnessMode } from './context.js'
 import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
-import type { LearningFixture } from './fixtures/index.js'
+import { observeExpertProcedure } from './expert-procedure-observer.js'
+import { exposedGoldProcedure, type LearningFixture } from './fixtures/index.js'
 import { runHeldOut } from './heldout.js'
 import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
@@ -44,6 +45,7 @@ export type EvaluateOptions = {
   experimentId: string
   modelLabel: string
   api: LearningApi | null
+  observeExpertProcedureAt?: string
 }
 
 export type LearningHarness = {
@@ -201,13 +203,21 @@ export const startLearningHarness = async (input: {
     const records: HarnessRecord[] = []
     for (const task of fixture.heldOut.filter(task => task.id === prepared.taskId)) {
       const startedAt = new Date()
-      const run = await runHeldOut(context, { org, fixture, arm, task, markers })
+      const read = () => runHeldOut(context, { org, fixture, arm, task, markers })
+      if (arm.goldSkill && options.observeExpertProcedureAt && !org.goldSkill) {
+        throw new Error('Expert procedure observation requires the assigned B5 skill.')
+      }
+      const { result: run, delivery } = arm.goldSkill && org.goldSkill && options.observeExpertProcedureAt
+        ? await observeExpertProcedure({ baseUrl: options.observeExpertProcedureAt, model: options.modelLabel,
+          skillId: org.goldSkill.skillId, body: exposedGoldProcedure(fixture) }, read)
+        : { result: await read(), delivery: undefined }
       const evidence = await collectHeldOutEvidence(context, org, run, startedAt)
       const informed = (messages: (typeof run.requests)[number]) =>
         messages.some((message) => markers.some((marker) => (message.content ?? '').includes(marker)))
-      const informedReader = context.mode === 'mock' ? run.requests.some(informed) : null
+      const informedReader = context.mode === 'mock' ? run.requests.some(informed) : delivery?.anyRequest ?? null
       // CTX-01: what reached the first request came from recall or a skill, never the conversation window.
-      const informedAtStart = context.mode === 'mock' ? (run.requests[0] ? informed(run.requests[0]) : false) : null
+      const informedAtStart = context.mode === 'mock' ? (run.requests[0] ? informed(run.requests[0]) : false)
+        : delivery?.firstRequest ?? null
       const taskVerdict = run.world
         ? verifyWorldTask({ fixture, taskId: task.id, world: run.world, evidence: {
           reply: evidence.reply,
@@ -234,6 +244,7 @@ export const startLearningHarness = async (input: {
       const record = buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
         repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
         informedAtStart })
+      if (delivery) record.nessie.expertProcedureDelivery = delivery
       record.nessie.acquisition = {
         documents: acquiredDocuments.map(thought => ({
           id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind,
