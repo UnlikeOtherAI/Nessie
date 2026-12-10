@@ -73,7 +73,7 @@ export const wakeDeepWaterAgent = async (
   const trigger = await tx.agentTrigger.upsert({
     where: { managedSourceKey },
     create: { managedSourceKey, agentId: input.agentId, targetChannelId: run.channelId,
-      targetThreadId: run.threadId, type: 'event', name: 'DeepWater research update' },
+      targetThreadId: run.threadId, type: 'event' },
     update: {},
     select: { id: true, agentId: true, targetChannelId: true, targetThreadId: true, type: true,
       enabled: true, status: true, config: true, launchRevision: true, retiredAt: true },

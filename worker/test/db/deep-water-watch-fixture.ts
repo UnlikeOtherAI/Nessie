@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { assertRunAdmission } from '@nessie/db'
 import {
   LedgerIdentityError,
@@ -14,6 +14,7 @@ import {
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import {
+  captureActorAuthorityReference,
   LedgerScopeBriefSchema,
   personalAssistantHomeKey,
   type LedgerScopeBrief,
@@ -137,11 +138,11 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
     const origin = await tx.run.create({ data: {
       agentId, principalUserId, threadId: thread.id, status: 'completed',
       triggerId: trigger.id, triggerDeliveryId: delivery.id,
+      authorizationOrigin: captureActorAuthorityReference(sourceActor) as unknown as Prisma.InputJsonValue,
     } })
     await assertRunAdmission(tx, { agentId, runId: origin.id, threadId: thread.id })
     return { id: origin.id }
   })
-  const originRun = await seedOriginRun(agent.id)
   const catalog = await prisma.mcpCatalogEntry.findFirstOrThrow({
     where: { name: 'deep-water', organizationId: null, visibility: 'public' },
     select: { id: true },
@@ -257,6 +258,7 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
     actionContext: { requestId: randomUUID(), effectiveUserId: parseUserId(requester.id),
       ...(authority ? { uoaIdentity: authority.identity(requester.id) } : {}) } }
   const sourceActor = authority ? await authority.prepare(actor) : await prepareLocalFixtureActor(prisma, actor)
+  const originRun = await seedOriginRun(agent.id)
   const ids = {
     organization: organization.id,
     project: project.id,
