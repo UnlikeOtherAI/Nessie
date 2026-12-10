@@ -31,10 +31,10 @@ export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, s
   await prisma.organizationMember.create({ data: { organizationId, userId: author.id, role: 'member' } })
   await prisma.teamMember.create({ data: { teamId, userId: author.id, role: 'member' } })
   const extra = approvals ? (await import('../../api/src/routes/approvals.js')).registerApprovalRoutes : null
-  const api = await triggerResourceApi(t, scope, author.id, member.role, (app, deps) => {
+  const api = await triggerResourceApi(t, scope, author.id, { role: member.role, extra: (app, deps) => {
     registerRunRoutes(app, deps)
     if (extra) extra(app, { ...deps, realtimeHub: { publishWs: async () => undefined } as typeof deps.realtimeHub })
-  })
+  } })
   const docs = createNativeKnowledgeProvider(prisma)
   const create = async (visibility: 'private' | 'project', marker: string) => {
     const space = await docs.createSpace({ ...tenant, visibility, createdBy: author.id, name: 'Fixture space',

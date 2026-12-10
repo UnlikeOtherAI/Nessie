@@ -6346,6 +6346,8 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Insert-time authenticated publisher of a public event, captured from the accepted job.
+  eventPublisher Json? @map("event_publisher")
   /// Server-captured Run now invoker, target agent and configured team payer.
   manualAuthority          Json?                      @map("manual_authority")
   /// Pins delivery history and retries to the original visibility authorization.

@@ -30,7 +30,7 @@ test('task-set processor rechecks assigned item input on journal recovery', {
   await prisma.taskSetItem.update({ where: { id: item.id }, data: { input: { marker }, disclosure } })
   const observation = await freezeNestedRead('15.01', 'read-assigned-item', {
     team: scope.teamId, taskScope: set.id, actor: scope.userId, requester: scope.userId, allowTarget: item.id, denyTarget: item.id })
-  const api = await triggerResourceApi(t, scope, f.user.id, 'member', registerTaskSetRoutes)
+  const api = await triggerResourceApi(t, scope, f.user.id, { extra: registerTaskSetRoutes })
   const claim = await claimTaskSetItem(prisma, set.id)
   assert.ok(claim && !('blocked' in claim))
   const fence = randomUUID()
