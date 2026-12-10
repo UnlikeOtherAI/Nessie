@@ -1,4 +1,5 @@
 import { StaleTriggerLaunchError } from '@nessie/db'
+import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -35,6 +36,7 @@ import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 export const queueWorkflowTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    publisher?: OpenEventPublisher
     dedupeKey?: string
     /** See `TriggerFireSkipRecorder`: only the webhook dispatcher passes one. */
     onSkipped?: TriggerFireSkipRecorder
@@ -125,7 +127,9 @@ export const queueWorkflowTriggerRun = async (
       `
       if (!current) return 'workflow_installation_not_ready' as const
 
+      if (!await admitOpenEventDelivery(tx, input)) return 'trigger_paused' as const
       const delivery = await upsertDelivery(tx, {
+        publisherJobId: input.publisher?.queueJobId,
         launchRevision: input.trigger.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
@@ -229,6 +233,7 @@ export const queueWorkflowTriggerRun = async (
     // sp-webhook: persist a retryable failed delivery (outside the rolled-back
     // tx) so the retry poller can re-attempt with backoff.
     await recordDeliveryFailure(prisma, {
+      publisherJobId: input.publisher?.queueJobId,
       launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,
       error,
