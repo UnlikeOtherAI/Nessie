@@ -2,8 +2,13 @@ import { redactDetectedSecrets } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildViewerThreadWhere, canReadCommunicationAgent } from '@nessie/team-admin'
-import { resolveAccessibleChannelIds, resolveActingMember } from './access.js'
+import { resolveAccessibleChannelIds } from './access.js'
+import {
+  privateAgentIdsOf,
+  readableThreads,
+  resolveHistoryReader,
+  type ReadableThread,
+} from './message-history-threads.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -67,6 +72,8 @@ const parseCardRef = (ref: unknown): { id: string; offset: number } => {
   return { id, offset }
 }
 
+const NOT_READABLE = 'That conversation is not one you can read.'
+
 const resolveLimit = (value: unknown): number => {
   const parsed = Number(value)
   if (value === undefined || value === null || !Number.isFinite(parsed)) {
@@ -81,8 +88,13 @@ const resolveLimit = (value: unknown): number => {
  * Page reads return exactly the rows `message_search` may return — accessible
  * channels, soft-deleted and basis-carrying rows excluded — and the read owes
  * the run the same provenance. What differs is only that nothing has to be
- * guessed: the page is the conversation as it happened. Exact card reads
- * also check the run's current conversation admission, including its basis.
+ * guessed: the page is the conversation as it happened. A page and an exact
+ * `threadId` read the same threads (`message-history-threads.ts`): a person by
+ * their own thread and agent visibility, a run with nobody behind it inside
+ * the agent's page reach. A page filters them in its query, before the limit,
+ * so a thread the reader may not see never takes a slot or moves the cursor.
+ * Exact card reads also check the run's current conversation admission,
+ * including its basis.
  */
 export const runMessageHistoryTool = async (
   context: BuiltinToolRuntimeContext,
@@ -92,7 +104,8 @@ export const runMessageHistoryTool = async (
   },
 ): Promise<ToolExecutionResult> => {
   let channelId = input.channelId?.trim() || context.channel.id
-  let threadId: string | null = null
+  // The threads this read may return; a page resolves them for its room below.
+  let threads: ReadableThread[] | null = null
   const card = input.cardRef === undefined ? null : parseCardRef(input.cardRef)
   if (card && (input.threadId || input.channelId || input.before || input.limit != null || input.mine)) {
     throw new Error('Use cardRef alone to reopen a card in this conversation.')
@@ -100,22 +113,19 @@ export const runMessageHistoryTool = async (
   const requestedThread = card ? context.run.threadId : input.threadId
   if (requestedThread) {
     if (!UUID.test(requestedThread)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
-    const member = await resolveActingMember(context)
-    const thread = await context.prisma.thread.findFirst({
-      where: {
-        id: requestedThread,
-        ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId),
-        ...(card || input.channelId ? { channelId } : {}),
-      }, select: { id: true, channelId: true, agentId: true, agent: { select: { visibility: true } } },
+    const reader = await resolveHistoryReader(context)
+    const [thread] = await readableThreads(context, reader, {
+      id: requestedThread, ...(card || input.channelId ? { channelId } : {}),
     })
-    if (!thread || !await canReadCommunicationAgent(context.prisma, member.actorContext,
-      thread.agentId ?? context.agentId)) throw new Error('That conversation is not one you can read.')
-    if (thread.agentId && thread.agent?.visibility === 'private') {
-      requireConsumedSources(context).add({ scopeType: 'agent', scopeId: thread.agentId })
+    if (!thread) throw new Error(NOT_READABLE)
+    for (const agentId of privateAgentIdsOf([thread])) {
+      requireConsumedSources(context).add({ scopeType: 'agent', scopeId: agentId })
     }
     if (card) {
-      const content = await context.runContext?.readSettledCard?.({
-        messageId: card.id, threadId: thread.id, viewerUserId: member.userId,
+      // A settled card is re-admitted for the run's person (`run-setup.ts`);
+      // a run with nobody behind it has no such admission, so it refuses.
+      const content = reader.kind === 'agent' ? null : await context.runContext?.readSettledCard?.({
+        messageId: card.id, threadId: thread.id, viewerUserId: reader.member.userId,
           consumedSources: requireConsumedSources(context),
       })
       if (content == null) throw new Error('That card is unavailable in this conversation.')
@@ -129,7 +139,7 @@ export const runMessageHistoryTool = async (
         toolName: 'message_history',
       }
     }
-    threadId = thread.id
+    threads = [thread]
     channelId = thread.channelId
   }
   if (card) throw new Error('That card is unavailable in this conversation.')
@@ -142,11 +152,17 @@ export const runMessageHistoryTool = async (
     ...(cursor ? [`before=${cursor.createdAt.toISOString()}`] : []),
   ].join(' ')
 
-  const accessible = threadId ? [channelId] : await resolveAccessibleChannelIds(context)
-  if (!accessible.includes(channelId)) {
+  if (!threads) {
+    const reach = await resolveAccessibleChannelIds(context)
+    // A room with no thread this reader may read is refused like one out of reach.
+    threads = reach.includes(channelId)
+      ? await readableThreads(context, await resolveHistoryReader(context, reach), { channelId })
+      : []
+  }
+  if (threads.length === 0) {
     return {
       inputSummary,
-      outputPreview: 'That conversation is not one you can read.',
+      outputPreview: NOT_READABLE,
       toolName: 'message_history',
     }
   }
@@ -178,7 +194,7 @@ export const runMessageHistoryTool = async (
     LEFT JOIN "agents" a ON a."id" = m."agent_id"
     WHERE m."deleted_at" IS NULL
       AND t."channel_id" = ${channelId}::uuid
-      ${threadId ? Prisma.sql`AND t."id" = ${threadId}::uuid` : Prisma.empty}
+      AND t."id" = ANY(${threads.map((thread) => thread.id)}::uuid[])
       AND ${UNRESTRICTED_MESSAGES_ONLY}
       ${input.mine ? Prisma.sql`AND m."agent_id" = ${context.agentId}::uuid` : Prisma.empty}
       ${cursor
@@ -196,6 +212,10 @@ export const runMessageHistoryTool = async (
     context,
     page.map((row) => ({ id: row.channel_id, visibility: row.channel_visibility })),
   )
+  const onPage = new Set(page.map((row) => row.thread_id))
+  for (const agentId of privateAgentIdsOf(threads.filter((thread) => onPage.has(thread.id)))) {
+    requireConsumedSources(context).add({ scopeType: 'agent', scopeId: agentId })
+  }
   const sources = await context.prisma.messageDisclosureSource.findMany({
     where: { messageId: { in: page.map((row) => row.id) } },
     select: { messageId: true, sourceAuthorUserId: true, sourceChannelId: true },
