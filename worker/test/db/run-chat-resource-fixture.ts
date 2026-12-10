@@ -60,7 +60,12 @@ export const setupChatResources = async (t: TestContext) => {
   const post = async (url: string, body: Record<string, unknown>) => {
     const response = await senderApi.post(url, body)
     assert.equal(response.statusCode, 201, response.body)
-    return response.json().data
+    const data = response.json().data
+    const messageId = data.message?.id ?? data.messageId
+    assert.equal(typeof messageId, 'string')
+    plan.save('ingress-' + messageId, { method: 'POST', url, body, status: response.statusCode,
+      messageId, organizationId, teamId, authenticatedUserId: userId, response: data })
+    return data
   }
   type Recipient = { agentId: string; principalUserId?: string }
   const ordinary: Recipient = { agentId: scope.agentId }
@@ -76,6 +81,10 @@ export const setupChatResources = async (t: TestContext) => {
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
     assert.equal(payload.actorContext.actor.actorId, userId)
     assert.equal(payload.actorContext.tenant.teamId, teamId)
+    plan.save('dispatch-' + randomUUID(), { jobId: job.id, messageId, threadId: payload.threadId,
+      channelId: payload.channelId, topic: job.topic, sender: payload.actorContext.actor.actorId,
+      requestId: payload.actorContext.actionContext.requestId, candidates: payload.channelAgents,
+      mentions: payload.agentMentions, purpose: payload.actorContext.actionContext.purpose })
     for (const r of recipients) assert.ok(payload.channelAgents.some(a => a.id === r.agentId
       && a.principalUserId === r.principalUserId), 'the real chat producer selected this recipient')
     const transport = { publishWs: async () => {}, publishSse: async () => {} }
