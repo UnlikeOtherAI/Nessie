@@ -18,7 +18,8 @@ export async function planPageObservers(observation: Observation, marker: string
     admission: 'verified receipt and matching physical run identity',
   }
   const config = Object.fromEntries(roles.map(role => [role, { role, calibrationDigest: digest(calibration[role]) }]))
-  const lineage = { responsible: plan.requester, configuredBy: null, invokedBy: plan.requester, source, principal: plan.actor }
+  const lineage = { responsible: plan.requester, configuredBy: null, invokedBy: plan.requester,
+    source, principal: plan.actor }
   const armPlan = (arm: 'allow' | 'deny') => ({ ...plan[arm], lineage,
     grantRevision: arm === 'allow' ? 'explicit-member' : 'removed-member',
     signals: { api: arm === 'allow' ? 'HTTP 200' : 'HTTP 403', agent: arm === 'allow' ? 'page returned' : 'access denied' },

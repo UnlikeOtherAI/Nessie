@@ -12,7 +12,8 @@ export async function prepareNestedEventPublishers(deps: WorkerHumanAuthorityDep
     ORDER BY d.id`
   if (!rows.length) return null
   const publishers = rows.filter(row => row.id !== null)
-  const checks = await Promise.all(publishers.map(p => prepareOpenEventPublisher(p.receipt, deps.humanAuthorityAdmission)))
+  const checks = await Promise.all(publishers.map(publisher =>
+    prepareOpenEventPublisher(publisher.receipt, deps.humanAuthorityAdmission)))
   return async (tx: Prisma.TransactionClient) => {
     await tx.$queryRaw`SELECT id FROM runs WHERE id = ${runId}::uuid FOR UPDATE`
     const [current] = await tx.$queryRaw<Array<{ eligible: boolean; ids: string[] }>>`
