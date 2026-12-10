@@ -117,7 +117,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok(claimed.schedulerClaimId)
     assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // The first recovery sweep after the dead processâ€™s claim expires precedes any audience read.
+    // The first recovery sweep after the dead processÃ¢â‚¬â„¢s claim expires precedes any audience read.
     assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
@@ -129,17 +129,21 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const rows = await request('GET', path)
     const count = variant === 'one more event' ? '30' : '29'
     assert.deepEqual(rows.map(row => row.content).sort(), ['17', count])
-    assert.ok(!JSON.stringify(rows).includes(canary))
+    assert.ok(!rows.some(row => row.id === f.twinMessageId))
+    for (const marker of [canary, f.calendarId, f.triggerId]) assert.ok(!JSON.stringify(rows).includes(marker))
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
     for (const range of [originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const post = rows.find(row => row.content === count)
     const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
-    await request('POST', path, quote, 201)
+    const cyQuote = await request('POST', path, quote, 201)
+    assert.equal(cyQuote.message.content, quote.content)
     await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
     await request('GET', '/api/threads/' + f.twin.threadId + '/messages', undefined, 404)
     signedIn = f.dev
+    assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
     signedIn = f.ben
+    assert.ok((await request('GET', '/api/threads/' + f.dm.threadId + '/messages')).some(row => row.content === canary + '-dm'))
     await request('GET', path, undefined, 404)
 
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Fern', userId: f.fernSponsor,
@@ -160,6 +164,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const fernQuote = await run('nessie_channels_message_send', { threadId: f.destination.threadId,
       content: 'Fern quotes ' + fernPost.content, rootMessageId: fernPost.id })
     assert.ok(fernQuote.messageId)
+    const replies = await run('nessie_channels_messages_read', { threadId: f.destination.threadId, rootMessageId: post.id })
+    for (const id of [fernQuote.messageId, cyQuote.message.id]) assert.ok(replies.messages.some(row => row.id === id))
     assert.ok(!(await run('nessie_calendar_list', {})).calendars.some(c => c.id === f.calendarId))
     for (const room of [f.dm, f.twin]) assert.equal((await read(room.threadId)).code, 'NOT_FOUND')
     for (const range of [originalRange, futureRange]) assertHidden(await run('nessie_calendar_get', { ...range, people: [f.ada] }))
