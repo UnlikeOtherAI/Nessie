@@ -1,0 +1,78 @@
+import { runTriggerContributorsAreCurrent } from '@nessie/db'
+import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
+import { AuthorizedActionContextSchema, parseAgentId, parseChannelId, parseUserId } from '@nessie/schemas'
+import {
+  createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
+} from '../human-authority.js'
+import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
+import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
+import { revalidateUnattendedTriggerRunAdmission } from './scheduled-trigger-admission.js'
+
+/** A child keeps its own tool identity. Recheck each retained sponsorship at its original destination. */
+export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+  const { prisma } = deps
+  const roots = await prisma.$queryRaw<Array<{
+    source: string; deliveryId: string; triggerId: string; rootId: string | null; requestId: string | null
+  }>>`SELECT d.source, d.id AS "deliveryId", d.trigger_id AS "triggerId", COALESCE(resumed.id, root.id) AS "rootId",
+      d.payload->>'serviceRequestId' AS "requestId"
+    FROM independent_run_admission_receipts receipt
+    JOIN agent_trigger_deliveries d ON d.id = ANY(receipt.trigger_delivery_ids)
+    LEFT JOIN runs root ON root.trigger_delivery_id = d.id AND root.continuation_of_run_id IS NULL
+      AND root.restart_of_run_id IS NULL AND (root.launch_parent_run_id IS NULL OR
+        (d.source = 'agent.reminder' AND root.launch_parent_run_id::text = d.payload->>'parentRunId'))
+    LEFT JOIN sms_operations op ON d.source IN ('personal_sms.booking_request','personal_voice.booking_request')
+      AND op.organization_id::text = d.payload->>'organizationId' AND op.key = d.id
+      AND op.input->>'rootRunId' = root.id::text AND op.kind = CASE d.source
+        WHEN 'personal_sms.booking_request' THEN 'personal_booking' ELSE 'personal_voice_booking' END
+    LEFT JOIN runs resumed ON resumed.id::text = op.input->>'runId' AND resumed.continuation_of_run_id IS NOT NULL
+      AND resumed.thread_id = root.thread_id AND resumed.agent_id = root.agent_id
+      AND resumed.authorization_origin = root.authorization_origin AND EXISTS (
+        SELECT 1 FROM independent_run_admission_receipts bound WHERE bound.run_id = resumed.id AND bound.verified
+          AND bound.nested_lineage->>'deliveryId' = d.id::text AND launch_run_contributors_current(resumed.id))
+    WHERE receipt.run_id = ${runId}::uuid AND receipt.nested_lineage IS NOT NULL
+      AND d.source IN ('channel_policy','agent.reminder','clients.service',
+        'personal_sms.booking_request','personal_voice.booking_request')`
+  if (!roots.length) return
+  if (!await runTriggerContributorsAreCurrent(prisma, runId)) throw new HumanAuthorityDeferredError('denied')
+  for (const root of roots) {
+    if (!root.rootId) throw new HumanAuthorityDeferredError('denied')
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: root.rootId }, select: {
+      id: true, agentId: true, threadId: true, principalUserId: true, authorizationOrigin: true, triggerMessageId: true,
+      thread: { select: { channel: { select: {
+        id: true, organizationId: true, teamId: true, projectId: true, visibility: true, systemChannelType: true,
+      } } } },
+    } })
+    const origin = AuthorizedActionContextSchema.safeParse(run.authorizationOrigin)
+    if (!origin.success) throw new HumanAuthorityDeferredError('denied')
+    const actor = origin.data
+    const channel = run.thread.channel
+    if (root.source === 'channel_policy') {
+      if (actor.actionContext.purpose !== 'channel.policy' || run.triggerMessageId !== root.triggerId) {
+        throw new HumanAuthorityDeferredError('denied')
+      }
+      const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: root.triggerId }, select: {
+        agentId: true, role: true, userId: true, metadata: true, onBehalfOfUserId: true, channelDecision: true,
+        basisScopes: true, disclosureSources: true,
+      } })
+      const consumedSources = createConsumedSourceSink()
+      await admitTriggerMessageLineage(prisma, consumedSources, { ...kickoff, thread: { channel } })
+      // The run authority reference omits routing. The contributor check bound this room to the original kickoff.
+      actor.actionContext.channelId = parseChannelId(channel.id)
+      await revalidateChannelPolicyRun(prisma, {
+        actorContext: actor, agentId: parseAgentId(run.agentId),
+        principalUserId: run.principalUserId ? parseUserId(run.principalUserId) : undefined,
+      }, { channel, consumedSources })
+    } else {
+      if (actor.actionContext.purpose !== root.source) throw new HumanAuthorityDeferredError('denied')
+      if (root.source === 'clients.service' && root.requestId) {
+        actor.actionContext.clientsServiceRequestId = root.requestId
+      }
+      const status = await revalidateUnattendedTriggerRunAdmission(prisma, {
+        agent: { id: run.agentId }, channel,
+        run: { ...run, triggerId: root.triggerId, triggerDeliveryId: root.deliveryId },
+      }, actor, deps.humanAuthorityAdmission)
+      if (status !== 'admitted') throw new HumanAuthorityDeferredError('denied')
+    }
+    await createWorkerHumanAuthority(deps, actor)()
+  }
+}

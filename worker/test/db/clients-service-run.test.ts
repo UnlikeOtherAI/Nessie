@@ -16,6 +16,7 @@ import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-ale
 import { rerenderClientsReplyKickoff } from '../../src/control/clients-reply-kickoff.js'
 import { startClientsServiceRequest } from '../../src/control/clients-service-start.js'
 import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
+import { checkSponsoredChild } from '../../test-harness/nested-sponsored-start.js'
 import { clientsServiceRunRefusal } from '../../src/run/execute/clients-service-confinement.js'
 import {
   CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_RUN_REFUSAL, settleClientsServiceRunEnd,
@@ -124,6 +125,9 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
       const context = { run, agent: { id: fixture.agentId }, channel: run.thread.channel }
       const admit = (acting = actor) => revalidateUnattendedTriggerRunAdmission(prisma, context, acting)
       assert.equal(await admit(), 'admitted')
+      const denied = await checkSponsoredChild(prisma, run, {
+        ...fixture, subject: fixture.memberId, root: delivery.id,
+      })
       assert.equal(await admit({ ...actor, actionContext: { ...actor.actionContext,
         effectiveUserId: randomUUID() as NonNullable<typeof actor.actionContext.effectiveUserId> } }), 'cancelled')
       const activity = await prisma.commsActivity.findFirstOrThrow({ where: { conversationId: setup.conversationId,
@@ -135,6 +139,7 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
         endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId },
       } })
       assert.equal(await admit(), 'cancelled')
+      await denied(/authorize it again/)
       await cleanQueue(fixture, setup.requestId)
     })
   })
