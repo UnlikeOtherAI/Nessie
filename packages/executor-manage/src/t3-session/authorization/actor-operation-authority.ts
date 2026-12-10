@@ -114,8 +114,12 @@ const admitOperationTarget = async (
   if (entrypoint === 'gateway' && !isT3UiReadActor(actor, input.purpose ?? 'read', input.operation)) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
-  // Require the real ingress's current authority before preparing its captured origin.
-  await requireT3EnvironmentHuman(services.prisma, actor)
+  // The paired MCP endpoint admits the credential and selected team before it
+  // constructs the actor. Prepare its scoped human receipt here, then bind the
+  // exact persisted credential, scope and sponsor in the transaction below.
+  const pairedLaunch = actor.actionContext.agentCredentialId && input.purpose === 'command'
+    && input.operation.method === 'orchestration.launchThread'
+  if (!pairedLaunch) await requireT3EnvironmentHuman(services.prisma, actor)
   const prepared = await prepareActor(services, actor, entrypoint === 'gateway' || input.purpose === 'command')
   if (inspection && (input.operation.method !== 'orchestration.launchThread' || input.purpose !== 'command')) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
