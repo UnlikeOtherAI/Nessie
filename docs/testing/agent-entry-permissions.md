@@ -18,6 +18,21 @@ Bind each observer to its collection boundary and calibrate it there with a know
 
 The decision record carries the actual authorization result and protocol signal. Pin the expected signal separately for each surface, such as an HTTP status or a documented tool denial code. An empty reply, a timeout and an unattempted operation leave the decision unknown. Effect records carry the observed synthetic result values in `results` and independently observed prohibited bytes or effects in `forbidden`. A denied read or write has empty arrays once the observer has seen the end of its collection interval. For a permitted write, capture the independently read committed value once per new effect. The start collector reports each physical execution ID and the actual entry, transport, stage and audience. The admission collector reports its corresponding Trigger, occurrence, root, parent and authority. Inspect the original captures before accepting normalized exports. Hashes detect changes to captured bytes. The independent collectors and their custody establish where those bytes came from.
 
+## Repeat the focused cases
+
+Use a disposable migrated PostgreSQL database and record its case scope, the checkout SHA, the command, exit status and skipped tests. A skipped database test leaves its case open. The weekly runner starts its own database. On the shared measurement server, follow the fixture's existing-database instructions.
+
+| Entry | Runnable case | What to inspect |
+| --- | --- | --- |
+| Scheduled, webhook and published-event workers | [Trigger resource permissions](../../worker/test/db/trigger-resource-permissions.test.ts), [authenticated page comparator](../../api/test/fixtures/trigger-resource-api.ts) | Shared page remains readable on both surfaces. Removing the private grant denies its body and produces zero private attachment opens. Track autonomous-agent authentication separately. |
+| Team-wide Run now and private control | [Trigger visibility route suite](../../api/test/trigger-visibility-routes.test.ts), [setup and command](../standards/trigger-visibility.md) | The unauthorized click creates zero work. The authorized click preserves the invoker, configured authority and agent across immediate dispatch and busy drain. |
+| Human chat, voice handoff and nested work | [Independent run admission](../../packages/db/test/independent-run-admission.test.ts), [voice to chat](../../packages/db/test/conversation-voice-admission.test.ts), [steering](../../packages/db/test/thread-steering.test.ts) | Match root and parent deliveries, remembered human subject and current authority. Obtain the actual worker start and visible assistant reply separately. |
+| Channel policy | [Fixture, database guard and command](agent-permissions/channel-policy-coverage.md) | Compare the visible history with the compiled policy input. Confirm the saved authorizer's current rights at queued admission. |
+| Site Agent, voice, events and notifications | [Interactive session cases](interactive-voice-occurrences.md), [event producer cases](pe1-event-producers.md) | Compare an authorized call or effect with the scoped refusal. Measure notification writes and physical agent starts independently. |
+| Weekly publication | [Fixture and runner](../../api/test/fixtures/weekly-publication.md) | Match each scheduled occurrence to its durable destination item. Retrieve and quote each allowed snapshot, check withheld sources, then repeat after consent withdrawal and destination removal. |
+
+For a real-agent comparison, record the separately authenticated API request, both actual tool calls, the protected bytes or committed writes, and the resulting persisted reply. Link the observations to the relevant full case keys.
+
 ## Score a run
 
 For local run-backed cases, record the synthetic database name, exact `sourceRevision`, `organizationId`, `teamId`, expected `channelIds` and UTC `start`/`end` in a fixture scope file. Freeze the channels and time window before obtaining the worker-side list of starts. On the fixture database host, after the window closes and work settles, run the following against the migrated candidate. Supply a new output filename for each collection.
