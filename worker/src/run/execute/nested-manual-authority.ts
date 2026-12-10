@@ -1,9 +1,11 @@
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../human-authority.js'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
+import { assertConversationVoiceAuthority } from './conversation-voice-authority.js'
 
-/** Recheck each contributing click against the root's destination, then admit its original payer. */
-export const assertNestedManualAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+/** Admit the original people behind voice handoffs and manual clicks before executing their descendants. */
+export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+  await assertConversationVoiceAuthority(deps, runId)
   const roots = await deps.prisma.$queryRaw<Array<{
     receipt: unknown; authority: unknown; agentId: string | null; channelId: string | null
     organizationId: string | null; triggerId: string | null; current: boolean
@@ -42,7 +44,7 @@ export const assertNestedManualAuthority = async (deps: WorkerHumanAuthorityDeps
 export const createNestedRunAuthority = (deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string) => {
   const assertActor = createWorkerHumanAuthority(deps, actor)
   return async () => {
-    await assertNestedManualAuthority(deps, runId)
+    await assertContributingRunAuthority(deps, runId)
     return assertActor()
   }
 }

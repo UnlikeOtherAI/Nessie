@@ -259,7 +259,8 @@ export const createMailboxMessage = async (
           existing.subject === (input.subject ?? null) &&
           existing.threadId === (input.threadId ?? null)
 
-        if (!matchesExistingRequest || (existing.threadId && !await canReadMailboxMessage(prisma, actor, existing.id))) {
+        if (!matchesExistingRequest
+          || (existing.threadId && !await canReadMailboxMessage(prisma, actor, existing.id))) {
           throw new MailboxError(
             MAILBOX_ERROR_CODES.CORRELATION_CONFLICT,
             'Correlation ID already belongs to a different mailbox message',
