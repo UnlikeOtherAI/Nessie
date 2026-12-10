@@ -42,3 +42,69 @@ held-out noise entries in each size and store state, zero missing baseline
 evidence, and zero newly delivered harmful entries. Apply the last two guards
 to the sensitivity tiers as well. Report individual cases regardless of net
 gain. Leave product packing unchanged unless there is separate qualification.
+
+## Held-out result
+
+**Reject the relative floor.** Across the four 480-token replay settings it
+removed only 0.2% to 1.7% of labelled noise entries. All four lost relevant
+baseline evidence. The 158 development prompts and 183 held-out prompts are
+the same across stores and budgets. Each comparison below replays the same
+183 held-out prompts, so rows are repeated conditions on one corpus.
+
+| Store | Size | Noise entries, base → margin | Evidence pairs, base → margin | Lost / gained | Harmful entries, base → margin | Added harmful pairs | Mean estimated block tokens, base → margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw | 300 | 1795 → 1791 | 109 → 101 | 9 / 1 | 28 → 23 | 0 | 463.2 → 464.1 |
+| Resolved | 300 | 1792 → 1780 | 100 → 100 | 1 / 1 | 12 → 8 | 0 | 463.0 → 463.1 |
+| Raw | 1000 | 1842 → 1818 | 110 → 101 | 9 / 0 | 20 → 19 | 0 | 462.7 → 462.2 |
+| Resolved | 1000 | 1842 → 1810 | 101 → 100 | 1 / 0 | 6 → 6 | 0 | 462.7 → 461.6 |
+
+The candidate lost nine evidence pairs in each raw run and one in each resolved
+run at both 240 and 900. It gained two in each run at 240 and none at 900. It
+introduced zero harmful query–entry pairs in these runs. Some baseline harms
+were removed, and other harms remained alongside previously available evidence
+that was lost.
+
+### Raw store of 1,000 at 480 estimated tokens
+
+| Held-out family | Prompts | Noise entries, base → margin | Evidence pairs, base → margin | Lost / gained | Harmful entries, base → margin |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unrelated negatives | 30 | 302 → 302 | 0 → 0 | 0 / 0 | 0 → 0 |
+| Look-alike negatives | 30 | 332 → 331 | 0 → 0 | 0 / 0 | 0 → 0 |
+| Look-alike distractors | 51 | 474 → 459 | 51 → 51 | 0 / 0 | 1 → 1 |
+| Explicit rule exceptions | 4 | 40 → 39 | 4 → 4 | 0 / 0 | 0 → 0 |
+| Buried facts | 21 | 225 → 220 | 10 → 9 | 1 / 0 | 0 → 0 |
+| Current correction | 8 | 82 → 82 | 6 → 4 | 2 / 0 | 8 → 7 |
+| Apply current process | 8 | 84 → 84 | 7 → 6 | 1 / 0 | 6 → 6 |
+| History | 8 | 72 → 74 | 17 → 12 | 5 / 0 | 0 → 0 |
+| Other | 23 | 231 → 227 | 15 → 15 | 0 / 0 | 5 → 5 |
+
+All 60 negative prompts still received a block with the candidate. Standing
+facts fill the space freed by ranked thoughts. With 14 facts for one person,
+the total block barely changes.
+
+- `clue/android#1` loses the applicable standing fact. Its cosine is 0.711
+  and the topical distractor anchors the floor at 0.766. The fact already
+  appears in the ranked candidates, so benchmark deduplication leaves it out of
+  the separate standing list before the score floor is applied.
+- `change/password-rotation#0` loses the current version. The fused search
+  ranks it first, with cosine 0.789, but the retired version has cosine 0.930.
+  The retired version sets a 0.830 floor and survives. The new rule can
+  override rank signals that protect corrections.
+- In the same setting, top three removes 50 noise entries and loses four
+  evidence pairs. Removing standing facts removes 1,407 noise entries and
+  loses nine evidence pairs. All four no-standing control runs lose eight or
+  nine evidence pairs. These controls also fail the evidence guard.
+
+### Reproduction
+
+From the repository root with the benchmark dependencies installed:
+
+    pnpm --filter @nessie/worker exec tsx test-harness/recall-benchmark/run-packing-ablation.ts <frozen-benchmark-directory>
+    node --test worker/test-harness/recall-benchmark/packing-ablation.test.mjs
+
+The runner asserts that its production-floor baselines match the native
+comparison receipt across all sizes, stores, and budgets before returning
+query-family deltas and the individual lost and added evidence IDs. It reads no
+embedding vectors and writes only to standard output. Maxis ran the replay
+offline using the locked budget-selector source and the existing pure token
+estimator. No runtime, retrieval, storage or visibility policy changed.
