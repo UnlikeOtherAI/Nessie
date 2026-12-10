@@ -168,6 +168,8 @@ export const personMemorySearchGenerator = (
 ): EntitySearchGenerator<'memory'> | NotOfferedGenerator => {
   const audience = resolveThoughtOutputAudience(actor).audience
   return thoughtService && audience
-    ? thoughtService.searchGenerator({ outputAudienceType: audience.audienceType, outputAudienceId: audience.audienceId })
+    ? thoughtService.searchGenerator({
+      outputAudienceType: audience.audienceType, outputAudienceId: audience.audienceId,
+    })
     : { notOffered: 'outside_search' }
 }

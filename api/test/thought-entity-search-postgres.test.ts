@@ -49,7 +49,8 @@ dbTest('memories in the shared search are the selected team\'s, admitted before 
     const home = await prisma.project.create({ data: { organizationId: org.id, name } })
     const created = await prisma.team.create({ data: { name: `${name} ${suffix}`, projectId: home.id } })
     await prisma.project.update({ where: { id: home.id }, data: { teamId: created.id } })
-    await prisma.teamMember.createMany({ data: [ada, ben].map((member) => ({ teamId: created.id, userId: member.id })) })
+    await prisma.teamMember.createMany({
+      data: [ada, ben].map((member) => ({ teamId: created.id, userId: member.id })) })
     return { teamId: created.id, projectId: home.id }
   }
   const a = await team('A')

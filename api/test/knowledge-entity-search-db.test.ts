@@ -61,7 +61,8 @@ const seed = async (prisma: PrismaClient) => {
     const home = await prisma.project.create({ data: { organizationId: org.id, name } })
     const created = await prisma.team.create({ data: { name: `${name} ${suffix}`, projectId: home.id } })
     await prisma.project.update({ where: { id: home.id }, data: { teamId: created.id } })
-    await prisma.teamMember.createMany({ data: members.map((person) => ({ teamId: created.id, userId: people[person] })) })
+    await prisma.teamMember.createMany({
+      data: members.map((person) => ({ teamId: created.id, userId: people[person] })) })
     return { teamId: created.id, projectId: home.id }
   }
   const a = await team('Harbour', ['ben', 'pam', 'pia', 'owen'])
@@ -164,7 +165,8 @@ const seed = async (prisma: PrismaClient) => {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.deleteMany({ where: { id: { in: Object.values(people) } } })
   }
-  return { org, people, a, b, spaceA, protectedSpace, spaceB, piaOwn, readable, twins, czech, czechTwin, sister, meaning,
+  return { org, people, a, b, spaceA, protectedSpace, spaceB, piaOwn, readable, twins, czech, czechTwin, sister,
+    meaning,
     meaningTwin, restricted: restricted.id, rota: rota.id, actor, cleanup, provider }
 }
 
