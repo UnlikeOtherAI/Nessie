@@ -163,5 +163,10 @@ export const startClientsServiceRequest = async (
       data: { status: 'running', ...(run ? { runId: run.runId } : {}) } })
     await appendCommsServiceActivity(tx, current, 'running')
     return run ? 'started' : 'pended'
+  }).catch((error: unknown) => {
+    if (error instanceof CommsSourceAuthorityError && error.status === 'unavailable') {
+      throw new QueueRetryAfterError('Customer service authority is temporarily unavailable', 60_000)
+    }
+    throw error
   })
 }
