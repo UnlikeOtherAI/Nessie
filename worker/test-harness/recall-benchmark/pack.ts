@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import { MEMORY_ENTRY_CHARS, packMemorySection, type MemoryEntry } from '../../src/run/execute/memory-budget.js'
 import { standingFactEntry } from '../../src/run/execute/standing-facts.js'
-import type { BenchCorpus, BenchMemory, BenchQuery, EngineRun } from './types.js'
+import type { BenchCorpus, BenchMemory, BenchQuery, EngineResult, EngineRun } from './types.js'
 import { KEPT } from './score.js'
 
 /**
@@ -38,7 +38,8 @@ export type PackedQuery = {
 }
 
 export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learned: EngineRun | null,
-  options: { standing?: boolean; thoughtFloor?: number | null } = {}): PackedQuery[] => {
+  options: { standing?: boolean; thoughtFloor?: number | null;
+    thoughtFloorForResult?: (result: EngineResult | undefined) => number } = {}): PackedQuery[] => {
   const memories = new Map([...corpus.core, ...corpus.filler].map(memory => [memory.id, memory]))
   const facts = options.standing
     ? corpus.core.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays) : []
@@ -60,9 +61,10 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
     const alreadyOffered = new Set([...recalled, ...discovered])
     const standing = facts.filter(memory => !alreadyOffered.has(memory.id))
       .map(memory => ({ ...standingFactEntry({ id: memoryUuid(memory.id), content: memory.text }), id: memory.id }))
+    const thoughtFloor = options.thoughtFloorForResult?.(result) ?? options.thoughtFloor ?? null
     for (const budget of BUDGET_TIERS) {
       const packed = packMemorySection({ budgetTokens: budget, cards: [], procedures: [],
-        thoughts: thoughtEntries, learned: learnedEntries, standing, thoughtFloor: options.thoughtFloor ?? null })
+        thoughts: thoughtEntries, learned: learnedEntries, standing, thoughtFloor })
       const kept = [...packed.selected.thoughts, ...packed.selected.learned]
       out.push({ queryId: query.id, budget, tokens: packed.tokens, kept: kept.map(entry => entry.id),
         truncated: kept.filter(entry => entry.text.trim().length + (entry.reference?.length ?? 0) + 1
