@@ -7,6 +7,7 @@
     "Ticking evals never moves a ticket; a ticket can go to Done with evals still open.",
     "Agents read and change evals with ticket_evals_read and ticket_evals_update, paired MCP clients with nessie_task_evals_read and nessie_task_evals_write, and the open ticket offers page tools for them. Ticket access already granted to an agent includes them.",
     "A new Project management skill tells agents how to write evals and when to tick them.",
-    "A ticket's description now shows in full when the ticket opens, with Edit description to change it; a long description makes the ticket scroll."
+    "A ticket's description now shows in full when the ticket opens, with Edit description to change it; a long description makes the ticket scroll.",
+    "Links written in Markdown, such as a document link in a ticket's description, now open when clicked. Before, a click that also moved focus out of a field re-drew the link and the click was lost."
   ]
 }

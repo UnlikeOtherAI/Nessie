@@ -56,17 +56,28 @@ interface MessageMarkdownProps {
   renderInlineText: (text: string) => ReactNode
 }
 
-const renderTextChildren = (
-  children: ReactNode,
-  renderInlineText: MessageMarkdownProps['renderInlineText'],
-): ReactNode =>
+/**
+ * What a caller decides about rendering, read by the tag components below.
+ * The components themselves never change identity, so a parent re-render (a
+ * field blurring, a save landing) re-renders a link or a heading in place
+ * instead of remounting it — a remount between mouse down and mouse up
+ * swallows the click on a link.
+ */
+type MarkdownRender = Pick<MessageMarkdownProps, 'renderImage' | 'renderInlineText' | 'renderLink'
+  | 'renderStandaloneLink'> & { allowRemoteImages: boolean; resolveAttachmentImages: boolean }
+const MarkdownRenderContext = createContext<MarkdownRender>({
+  allowRemoteImages: false, resolveAttachmentImages: true, renderInlineText: (text) => text,
+})
+
+const renderTextChildren = (children: ReactNode): ReactNode =>
   React.Children.map(children, (child) =>
-    typeof child === 'string' ? <MarkdownInlineText text={child} render={renderInlineText} /> : child,
+    typeof child === 'string' ? <MarkdownInlineText text={child} /> : child,
   )
 
-function MarkdownInlineText({ text, render }: { text: string; render: MessageMarkdownProps['renderInlineText'] }) {
+function MarkdownInlineText({ text }: { text: string }) {
   const inLink = useContext(MarkdownLinkContext)
-  return inLink ? text : render(text)
+  const { renderInlineText } = useContext(MarkdownRenderContext)
+  return inLink ? text : renderInlineText(text)
 }
 
 // Channel content is stored as Markdown for both humans and agents. Text nodes
@@ -90,6 +101,77 @@ const ImagePlaceholder = ({ alt }: { alt?: string }) => {
   )
 }
 
+const MarkdownImage = ({ node: _node, ...props }: ComponentProps<'img'> & ExtraProps) => {
+  const { allowRemoteImages, renderImage, resolveAttachmentImages } = useContext(MarkdownRenderContext)
+  const override = renderImage?.({ src: props.src, alt: props.alt })
+  if (override !== undefined) return override
+  if (resolveAttachmentImages && isInlineAttachmentSrc(props.src)) {
+    return <AuthedAttachmentImage alt={props.alt} src={props.src} />
+  }
+  return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
+}
+
+const MarkdownAnchor = ({ children, node: _node, ...props }: ComponentProps<'a'> & ExtraProps) => {
+  const { renderLink } = useContext(MarkdownRenderContext)
+  return (
+    <MarkdownLinkContext.Provider value>
+      {renderLink
+        ? renderLink({ href: props.href, children })
+        : <MessageLink href={props.href} title={props.title}>{children}</MessageLink>}
+    </MarkdownLinkContext.Provider>
+  )
+}
+
+const MarkdownParagraph = ({ children, node, ...props }: ComponentProps<'p'> & ExtraProps) => {
+  const { renderStandaloneLink } = useContext(MarkdownRenderContext)
+  const only = node?.children.length === 1 ? node.children[0] : undefined
+  if (renderStandaloneLink && only?.type === 'element' && only.tagName === 'a'
+    && typeof only.properties.href === 'string' && only.children.every((child) => child.type === 'text')) {
+    const text = only.children.map((child) => child.value).join('')
+    const result = renderStandaloneLink({ href: only.properties.href, text })
+    if (result !== undefined) return result
+  }
+  return <p {...props}>{renderTextChildren(children)}</p>
+}
+
+const MarkdownTable = ({ children, node: _node, ...props }: ComponentProps<'table'> & ExtraProps) => {
+  const { t } = useTranslation('channels')
+  return (
+    <ExpandableTable expandable label={t('child.markdown.messageTable')}>
+      <table {...props}>{children}</table>
+    </ExpandableTable>
+  )
+}
+
+/** Text-bearing tags pass their text through the caller's inline renderer. */
+const textTag = (tag: 'del' | 'em' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'li' | 'strong' | 'td' | 'th') => {
+  const TextTag = ({ children, node: _node, ...props }: { children?: ReactNode; node?: unknown }) =>
+    React.createElement(tag, props, renderTextChildren(children))
+  TextTag.displayName = `Markdown.${tag}`
+  return TextTag
+}
+
+const MARKDOWN_COMPONENTS: Components = {
+  a: MarkdownAnchor,
+  code: MarkdownCode,
+  del: textTag('del'),
+  em: textTag('em'),
+  h1: textTag('h1'),
+  h2: textTag('h2'),
+  h3: textTag('h3'),
+  h4: textTag('h4'),
+  h5: textTag('h5'),
+  h6: textTag('h6'),
+  img: MarkdownImage,
+  li: textTag('li'),
+  p: MarkdownParagraph,
+  pre: MessageCodeBlock,
+  strong: textTag('strong'),
+  table: MarkdownTable,
+  td: textTag('td'),
+  th: textTag('th'),
+}
+
 export const MessageMarkdown = ({
   allowRemoteImages = false,
   children,
@@ -102,90 +184,19 @@ export const MessageMarkdown = ({
   skipHtml = false,
   streaming = false,
 }: MessageMarkdownProps) => {
-  const { t } = useTranslation('channels')
-  const components = useMemo<Components>(
-    () => ({
-      img: ({ node: _node, ...props }) => {
-        const override = renderImage?.({ src: props.src, alt: props.alt })
-        if (override !== undefined) return override
-        if (resolveAttachmentImages && isInlineAttachmentSrc(props.src)) {
-          return <AuthedAttachmentImage alt={props.alt} src={props.src} />
-        }
-        return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
-      },
-      a: ({ children: linkChildren, node: _node, ...props }) => (
-        <MarkdownLinkContext.Provider value>
-          {renderLink
-            ? renderLink({ href: props.href, children: linkChildren })
-            : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>}
-        </MarkdownLinkContext.Provider>
-      ),
-      code: MarkdownCode,
-      del: ({ children: delChildren, node: _node, ...props }) => (
-        <del {...props}>{renderTextChildren(delChildren, renderInlineText)}</del>
-      ),
-      em: ({ children: emChildren, node: _node, ...props }) => (
-        <em {...props}>{renderTextChildren(emChildren, renderInlineText)}</em>
-      ),
-      h1: ({ children: headingChildren, node: _node, ...props }) => (
-        <h1 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h1>
-      ),
-      h2: ({ children: headingChildren, node: _node, ...props }) => (
-        <h2 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h2>
-      ),
-      h3: ({ children: headingChildren, node: _node, ...props }) => (
-        <h3 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h3>
-      ),
-      h4: ({ children: headingChildren, node: _node, ...props }) => (
-        <h4 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h4>
-      ),
-      h5: ({ children: headingChildren, node: _node, ...props }) => (
-        <h5 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h5>
-      ),
-      h6: ({ children: headingChildren, node: _node, ...props }) => (
-        <h6 {...props}>{renderTextChildren(headingChildren, renderInlineText)}</h6>
-      ),
-      li: ({ children: itemChildren, node: _node, ...props }) => (
-        <li {...props}>{renderTextChildren(itemChildren, renderInlineText)}</li>
-      ),
-      p: ({ children: paragraphChildren, node, ...props }) => {
-        const only = node?.children.length === 1 ? node.children[0] : undefined
-        if (renderStandaloneLink && only?.type === 'element' && only.tagName === 'a'
-          && typeof only.properties.href === 'string' && only.children.every((child) => child.type === 'text')) {
-          const text = only.children.map((child) => child.value).join('')
-          const result = renderStandaloneLink({ href: only.properties.href, text })
-          if (result !== undefined) return result
-        }
-        return <p {...props}>{renderTextChildren(paragraphChildren, renderInlineText)}</p>
-      },
-      pre: MessageCodeBlock,
-      strong: ({ children: strongChildren, node: _node, ...props }) => (
-        <strong {...props}>
-          {renderTextChildren(strongChildren, renderInlineText)}
-        </strong>
-      ),
-      table: ({ children: tableChildren, node: _node, ...props }) => (
-        <ExpandableTable expandable label={t('child.markdown.messageTable')}>
-          <table {...props}>{tableChildren}</table>
-        </ExpandableTable>
-      ),
-      td: ({ children: cellChildren, node: _node, ...props }) => (
-        <td {...props}>{renderTextChildren(cellChildren, renderInlineText)}</td>
-      ),
-      th: ({ children: cellChildren, node: _node, ...props }) => (
-        <th {...props}>{renderTextChildren(cellChildren, renderInlineText)}</th>
-      ),
-    }),
-    [allowRemoteImages, renderImage, renderInlineText, renderLink, renderStandaloneLink, resolveAttachmentImages, t],
-  )
+  const render = useMemo<MarkdownRender>(() => ({
+    allowRemoteImages, renderImage, renderInlineText, renderLink, renderStandaloneLink, resolveAttachmentImages,
+  }), [allowRemoteImages, renderImage, renderInlineText, renderLink, renderStandaloneLink, resolveAttachmentImages])
 
   return (
     <div className="admin-message-markdown">
       <MarkdownDiagramsContext.Provider value={renderDiagrams}>
       <MarkdownStreamingContext.Provider value={streaming}>
-        <Markdown components={components} remarkPlugins={[remarkGfm]} skipHtml={skipHtml}>
+      <MarkdownRenderContext.Provider value={render}>
+        <Markdown components={MARKDOWN_COMPONENTS} remarkPlugins={[remarkGfm]} skipHtml={skipHtml}>
           {normalizeMessageMarkdown(children)}
         </Markdown>
+      </MarkdownRenderContext.Provider>
       </MarkdownStreamingContext.Provider>
       </MarkdownDiagramsContext.Provider>
     </div>

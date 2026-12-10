@@ -43,13 +43,18 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const update = useEditTaskEvals()
   const creation = useDraft<{ title?: string }>(draftKey('task-evals', taskId), { initial: {} })
   const [typed, setTyped] = useState<Record<string, string>>({})
+  // A tick shows at once and holds until the stored eval says the same.
+  const [ticks, setTicks] = useState<Record<string, boolean>>({})
   const [linkDrafts, setLinkDrafts] = useState<Record<string, EvalLinkDraft[]>>({})
   const [openId, setOpenId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const writes = useAutosave<Record<string, EvalWrite>>(async (patch) => {
     for (const write of Object.values(patch)) await write()
-  }, (_patch, cause) => setError(formErrorMessage(cause, t('evals.saveError'))))
+  }, (_patch, cause) => {
+    setTicks({})
+    setError(formErrorMessage(cause, t('evals.saveError')))
+  })
   const { flush, save, saveAfterRest } = writes
   const data = query.data
 
@@ -59,6 +64,16 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
       if (caughtUp.length === 0) return current
       const next = { ...current }
       for (const key of caughtUp) delete next[key]
+      return next
+    })
+    setTicks((current) => {
+      const settled = Object.keys(current).filter((id) => {
+        const stored = data?.evals.find((entry) => entry.id === id)
+        return !stored || stored.checked === current[id]
+      })
+      if (settled.length === 0) return current
+      const next = { ...current }
+      for (const id of settled) delete next[id]
       return next
     })
   }, [data])
@@ -73,8 +88,10 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
     await edit({ action: 'add', title })
     creation.setDraft((draft) => draft.title === title ? {} : draft)
   })
-  const check = (evalId: string, checked: boolean) =>
+  const check = (evalId: string, checked: boolean) => {
+    setTicks((current) => ({ ...current, [evalId]: checked }))
     act(`check:${evalId}`, () => edit({ action: 'update', evalId, checked }))
+  }
 
   useTaskEvalsSiteAgent(root, {
     canEdit, evals: data?.evals ?? [],
@@ -88,7 +105,9 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   if (!canEdit && data.evals.length === 0) return null
   const busy = writes.state === 'saving'
   const canAdd = Boolean(newTitle.trim()) && data.evals.length < TASK_EVAL_LIMIT
-  const progress = data.progress
+  const shown = data.evals.map((entry) => ({ ...entry, checked: ticks[entry.id] ?? entry.checked }))
+  const progress = shown.length
+    ? { total: shown.length, checked: shown.filter((entry) => entry.checked).length } : null
   const heading = progress
     ? `${t('evals.title')} · ${t('evals.progress', { checked: progress.checked, total: progress.total, percent: taskEvalPercent(progress) })}`
     : t('evals.title')
@@ -109,7 +128,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
       <SectionLabel as="span" size="sm">{heading}</SectionLabel>
       {data.evals.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">{t('evals.empty')}</p> : (
         <ul className="grid min-w-0 divide-y divide-[color:var(--sep)]">
-          {data.evals.map((entry, index, list) => (
+          {shown.map((entry, index, list) => (
             <TaskEvalRow
               editing={editingId === entry.id}
               entry={entry}

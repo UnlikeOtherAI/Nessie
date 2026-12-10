@@ -64,21 +64,22 @@ export const TaskEvalLinksEditor = ({ drafts, onChange, onCommit, pending }: {
     <div className="grid min-w-0 gap-2" data-testid="task-eval-links-editor">
       <span className="text-xs font-semibold text-[color:var(--tx2)]">{t('evals.links')}</span>
       {drafts.map((draft, index) => {
-        const name = evalLinkName({ label: draft.label, url: draft.url }) || t('evals.newLink')
+        // Named by position, so a field's name holds still while its text is typed.
+        const number = index + 1
         const invalid = Boolean(draft.url.trim()) && !isTaskEvalLinkUrl(draft.url.trim())
         return (
           <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:items-start" key={index}>
             <FormField label={t('evals.linkLabel')}>
-              <Input aria-label={t('evals.linkLabelFor', { name })} maxLength={200} onBlur={onCommit}
+              <Input aria-label={t('evals.linkLabelFor', { number })} maxLength={200} onBlur={onCommit}
                 onChange={(event) => set(index, { label: event.target.value })} value={draft.label} />
             </FormField>
             <FormField error={invalid ? t('evals.linkUrlInvalid') : undefined} label={t('evals.linkUrl')}>
-              <Input aria-label={t('evals.linkUrlFor', { name })} maxLength={2000} onBlur={onCommit}
+              <Input aria-label={t('evals.linkUrlFor', { number })} maxLength={2000} onBlur={onCommit}
                 onChange={(event) => set(index, { url: event.target.value })}
                 placeholder="https://… or /knowledge-base/…" value={draft.url} />
             </FormField>
             <button
-              aria-label={t('evals.removeLink', { name })}
+              aria-label={t('evals.removeLink', { number })}
               className="admin-button admin-button-secondary h-11 w-11 self-end !p-0"
               disabled={pending}
               onClick={() => onChange(drafts.filter((_, at) => at !== index), true)}
