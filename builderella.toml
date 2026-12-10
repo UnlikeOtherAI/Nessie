@@ -752,6 +752,7 @@ inputs = [
   "api/patches",
   "api/prisma",
   "api/src",
+  "api/test/fixtures/trigger-resource-api.ts",
   "worker",
 ]
 
@@ -1200,6 +1201,7 @@ inputs = [
   "api/patches",
   "api/prisma",
   "api/src",
+  "api/test/fixtures/trigger-resource-api.ts",
   "worker",
 ]
 
