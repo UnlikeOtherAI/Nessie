@@ -24,7 +24,12 @@ for (const lane of ['cloud', 'local'] as const) {
       const resources = lane === 'local' && process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
         ? await import('../../test-harness/nested-resource-comparison.js') : null
       const goalPages = resources && await resources.prepareNestedPages(t, prisma, scope)
-      const restartPages = resources && await resources.prepareNestedPages(t, prisma, scope)
+      const resumer = resources && await prisma.user.create({ data: { displayName: 'Restart requester' } })
+      if (resumer) {
+        await prisma.organizationMember.create({ data: { organizationId: scope.organizationId, userId: resumer.id, role: 'member' } })
+        await prisma.channelMember.create({ data: { channelId: scope.channelId, userId: resumer.id } })
+      }
+      const restartPages = resources && resumer && await resources.prepareNestedPages(t, prisma, { ...scope, userId: resumer.id })
       const source = await seedRun(prisma, scope, goalPages?.assignment ?? 'Continue the exact admitted assignment.')
       runIds.push(source.runId)
       const subscription = lane === 'cloud' ? await prisma.modelSubscription.create({ data: {
@@ -83,7 +88,9 @@ for (const lane of ['cloud', 'local'] as const) {
         const restarted = JSON.parse(restart.body).data.run
         assert.equal(restarted.restartOfRunId, unrelated.runId)
         runIds.push(restarted.id)
-        await resources.compareNestedPage(prisma, restartPages, restarted.id, '16.01')
+        await resources.compareNestedPage(prisma, restartPages, restarted.id, '16.01', undefined, {
+          requestId: restart.requestId, status: restart.status, historicalActor: scope.userId,
+        })
       }
       const root = await prisma.run.findUniqueOrThrow({
         where: { id: source.runId }, select: { triggerDeliveryId: true },
