@@ -5,8 +5,8 @@ import test from 'node:test'
 
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import Fastify from 'fastify'
-import { captureActorAuthorityReference, RunExecuteJobPayloadSchema, type AuthorizedActionContext,
-  type CrmWatchEvent } from '@nessie/schemas'
+import { captureActorAuthorityReference, OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema,
+  type AuthorizedActionContext, type CrmWatchEvent } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type { BoardWatchEvent } from '@nessie/team-admin'
 import type { RouteDeps } from '../../api/src/routes/types.js'
@@ -23,12 +23,13 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const mock = await createMockLlmServer({ scenario: parseScenario({
       name: 'utility-output-observer', turns: [{ text: marker }],
     }) })
-    t.after(() => mock.close())
+    const stop: (() => Promise<unknown>)[] = [() => mock.close()]
+    t.after(async () => { for (const close of stop) await close() })
     Object.assign(process.env, { NESSIE_DB_URL: process.env.DATABASE_URL, NESSIE_MODEL_PROVIDER: 'openai',
       NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: mock.url + '/v1',
       NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token' })
 
-    const { seedScope, seedRun, startMockPipeline } = await import('./pipeline.js')
+    const { seedScope, startMockPipeline } = await import('./pipeline.js')
     const { prepareLocalFixtureActor } = await import('./local-human-authority.js')
     const { registerAlertRoutes } = await import('../../api/src/routes/alerts.js')
     const { registerThreadReplyRoutes } = await import('../../api/src/routes/thread-replies.js')
@@ -36,10 +37,12 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const { notifyBoardWatchers } = await import('../src/control/board-watch-notify.js')
     const { handleCallRingTimeout } = await import('../src/control/call-lifecycle.js')
     const { checkCrmRecordWatch } = await import('../src/control/crm-record-watch.js')
+    const { dispatchOrchestratorDecisions } = await import('../src/run/orchestrate-dispatch.js')
+    const { executeRunJob } = await import('../src/run/execute.js')
     const { resolveDeepCrmPerson } = await import('@nessie/runtime')
     const { loadConfig } = await import('@nessie/config')
-    const pipeline = await startMockPipeline()
-    t.after(() => pipeline.stop())
+    const pipeline = await startMockPipeline({ workers: 0 })
+    stop.unshift(() => pipeline.stop())
     const { prisma } = pipeline
     assert.equal(await prisma.organization.count(), 0, 'The run subscriber must only see this fixture')
     assert.equal(await prisma.queueJob.count(), 0, 'Use an empty queue')
@@ -57,20 +60,36 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       return published
     }
     const scope = await seedScope(prisma, 'utility-outputs')
-    const { runId: calibrationRunId, threadId: calibrationThreadId, payload } =
-      await seedRun(prisma, scope, 'Calibrate the physical start observer.')
-    await pipeline.enqueueRun(payload)
-    const observed = await pipeline.waitForTerminalRuns([calibrationRunId], 120_000)
-    const calibration = { runId: calibrationRunId, threadId: calibrationThreadId }
-    assert.equal(observed.get(calibrationRunId), 'completed')
-    assert.deepEqual(starts, [calibration])
-    assert.equal(await prisma.message.count({ where: { threadId: calibrationThreadId, content: marker } }), 1)
-
     const { organizationId, projectId, teamId, channelId, agentId, userId: owner } = scope
     await prisma.agent.update({ where: { id: agentId }, data: { visibility: 'team', agentKind: 'shared' } })
     const watchOwner = { actor: { actorId: owner, actorType: 'user', roles: ['owner'] },
       actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId, projectId },
     } as AuthorizedActionContext
+    const calibrationThread = await prisma.thread.create({ data: { channelId } })
+    const prompt = await prisma.message.create({ data: { threadId: calibrationThread.id,
+      content: 'Calibrate the physical start observer.', role: 'user', userId: owner } })
+    const ingress = OrchestrateDecideJobPayloadSchema.parse({ actorContext: await prepareLocalFixtureActor(prisma, watchOwner),
+      channelId, threadId: calibrationThread.id, messageId: prompt.id, role: 'user', content: prompt.content,
+      channelAgents: [{ id: agentId, name: 'Calibration agent', role: 'assistant', systemPrompt: null }],
+    })
+    await prisma.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${prompt.id}`,
+      status: 'done', completedAt: new Date(), payload: ingress as unknown as Prisma.InputJsonValue } })
+    await dispatchOrchestratorDecisions({ prisma, realtimeTransport: transport }, ingress,
+      { systemChannelType: null }, [{ agentId, action: 'reply' }])
+    const initialRun = await prisma.run.findFirstOrThrow({ where: { threadId: calibrationThread.id, agentId } })
+    const abort = new AbortController()
+    const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload),
+        { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+    }, { signal: abort.signal })
+    stop.unshift(async () => { abort.abort(); await subscription.done })
+    const observed = await pipeline.waitForTerminalRuns([initialRun.id], 120_000)
+    const calibration = { runId: initialRun.id, threadId: calibrationThread.id }
+    assert.equal(observed.get(initialRun.id), 'completed')
+    assert.deepEqual(starts, [calibration])
+    assert.equal(await prisma.message.count({ where: { threadId: calibration.threadId, content: marker } }), 1)
+    t.diagnostic(JSON.stringify({ calibration }))
+
     const binding = { externalOrgId: 'synthetic-org', externalTeamId: 'synthetic-team' }
     const authority = await prisma.commsCrmAuthority.create({ data: { organizationId, teamId,
       provider: 'deepcrm', connectionRef: 'synthetic-watch', ...binding,
@@ -108,6 +127,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     assert.equal(settled.get(admitted.id), 'cancelled')
     assert.deepEqual(starts, [calibration])
     assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 0)
+    t.diagnostic(JSON.stringify({ crmRun: admitted.id, status: settled.get(admitted.id), starts: starts.slice(1) }))
 
     const recipients = await Promise.all(['Eligible', 'Withheld'].map(displayName =>
       prisma.user.create({ data: { displayName } })))
@@ -127,7 +147,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const actors = new WeakMap<object, AuthorizedActionContext>()
     const tokenFor = (userId: string) => Array.from(readers).find(([, id]) => id === userId)![0]
     const app = Fastify()
-    t.after(() => app.close())
+    stop.unshift(() => app.close())
     app.addHook('preHandler', async (request, reply) => {
       const token = request.headers.authorization?.replace(/^Bearer /u, '') ?? ''
       if (token === crmProbeToken) {
@@ -159,6 +179,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     assert.equal(crmProbe.statusCode, 404, crmProbe.body)
     assert.equal(crmProbe.json().error.code, 'CRM_SCOPE_NOT_FOUND')
     assert.doesNotMatch(crmProbe.body, /Private synthetic CRM/u)
+    t.diagnostic(JSON.stringify({ crmRestProbe: crmProbe.statusCode, code: crmProbe.json().error.code }))
     const get = (userId: string, url: string) => app.inject({
       method: 'GET', url, headers: { authorization: `Bearer ${tokenFor(userId)}` },
     })
