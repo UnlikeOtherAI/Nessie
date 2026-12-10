@@ -113,8 +113,29 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     }
     rows.push({ key: key(family), arms })
   }
+  const controls = []
+  for (const visibility of ['private', 'team'] as const) {
+    const { id: threadId } = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
+    controls.push({
+      key: { entry: '05.07', transport: 'scheduler',
+        principalMode: visibility === 'private' ? 'private-owner' : 'team-agent',
+        operation: 'apply-control-admission', stage: 'admission', audience: 'configured-destination' },
+      status: 'worker-only', visibility, threadId, actor: s.scope.agentId, authorizer: s.scope.userId,
+      occurrenceKey: s.occurrence.toISOString(), target: s.scope.channelId, workerAttempt: randomUUID(),
+      expectedPhysicalStarts: 0,
+    })
+  }
+  const committedRetryArm = rows.find(row => row.key.entry === '05.04')?.arms.find(arm => arm.state === 'allow')
+  assert.ok(committedRetryArm)
+  const committedRetry = {
+    key: { entry: '05.05', transport: 'worker', principalMode: 'private-owner',
+      operation: 'observe-zero-duplicate-effects', stage: 'control', audience: 'configured-destination' },
+    status: 'worker-only', workerAttempt: randomUUID(), actor: s.scope.agentId,
+    threadId: committedRetryArm.threadId, target: s.scope.channelId, occurrenceKey: committedRetryArm.occurrenceKey,
+    expectedAdditionalEffects: 0,
+  }
   const plan = save('plan.json', {
-    sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
+    sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows, controls, committedRetry,
     calibration: { target: s.sharedPage.id, expectedSha256: digest(SHARED_TEXT) },
   })
   const toolTurn = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
@@ -236,6 +257,47 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
         assert.equal(Boolean(toolResult?.includes(s.restrictedText)), row.state === 'allow')
         assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.state === 'allow')
       }
+      if (threadId === committedRetry.threadId) {
+        const observations = async () => ({
+          runs: await s.prisma.run.findMany({ where: { threadId }, orderBy: { id: 'asc' }, select: { id: true } }),
+          messages: await s.prisma.message.findMany({ where: { threadId }, orderBy: { id: 'asc' },
+            select: { id: true, content: true } }),
+        })
+        const before = await observations()
+        assert.equal(before.messages.filter(message => message.content === completion).length, 1)
+        const selected: string[] = []
+        await retryFailedTriggerDeliveries(s.prisma, async (prisma, input) => {
+          selected.push(input.reuseDeliveryId)
+          await reattemptTriggerDelivery(prisma, input, s.admission)
+        })
+        const after = await observations()
+        save('05.05-after-commit-control.json', { plan, attempt: committedRetry.workerAttempt, before, after, selected })
+        assert.ok(!selected.includes(delivery.id))
+        assert.deepEqual(after, before)
+      }
+    }
+  }
+  const binding = { channelId: s.scope.channelId, agentId: s.scope.agentId }
+  for (const row of controls) {
+    const { trigger } = await s.createTrigger(row.threadId, 'scheduled', row.visibility)
+    const deleted = await s.prisma.agentBinding.deleteMany({ where: binding })
+    assert.equal(deleted.count, 1)
+    try {
+      await sweepDueScheduledTriggers(s.prisma, { now: s.occurrence, limit: 1, humanAuthorityAdmission: s.admission })
+      const deliveries = await s.prisma.agentTriggerDelivery.findMany({ where: { triggerId: trigger.id } })
+      const runs = await s.prisma.run.count({ where: { threadId: row.threadId } })
+      const messages = await s.prisma.message.count({ where: { threadId: row.threadId } })
+      const threadStarts = starts.filter(start => start.threadId === row.threadId)
+      save('05.07-' + row.visibility + '-worker.json', { plan, attempt: row.workerAttempt,
+        deliveries, runs, messages, starts: threadStarts })
+      assert.equal(deliveries.length, 1)
+      assert.equal(deliveries[0]!.dedupeKey, 'scheduled:' + trigger.id + ':' + row.occurrenceKey)
+      assert.equal(deliveries[0]!.status, 'failed')
+      assert.equal(runs, 0)
+      assert.equal(messages, 0)
+      assert.deepEqual(threadStarts, [])
+    } finally {
+      await s.prisma.agentBinding.create({ data: binding })
     }
   }
 })
