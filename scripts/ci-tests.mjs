@@ -126,6 +126,13 @@ function buildConcurrency(env) {
   return concurrency
 }
 
+async function prepareTestInputs(packages, env, run) {
+  if (packages.includes('@nessie/t3-session-source')) {
+    // The full source tests read the pinned archive and provider dependencies outside cached dist.
+    await run(['prepare:engine', '--filter=@nessie/t3-session-source'], env)
+  }
+}
+
 export async function runTests({ graph, env, run }) {
   validateDatabases(env)
   const plan = testPlan(graph)
@@ -133,6 +140,7 @@ export async function runTests({ graph, env, run }) {
   if (plan.builds.length) {
     await run(['build', `--concurrency=${buildConcurrency(env)}`, ...filters(plan.builds)], env)
   }
+  await prepareTestInputs(plan.groups.flatMap(group => group.packages), env, run)
   // --only is safe only here: the complete original graph's builds finished,
   // and the worker gets an exclusive database. Never compile during tests.
   const results = await Promise.allSettled(plan.groups.map((group) => run([
@@ -150,7 +158,7 @@ export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage',
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
-  'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
+  'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
   'admin-unit': { group: 'other', only: ['@nessie/admin'], shardable: false },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run
@@ -202,6 +210,7 @@ export async function runLeg({ leg, shard, packages, graph, scripts, env, run, r
   const builds = testPlan(graph).builds
   if (builds.length) await run(['build', `--concurrency=${buildConcurrency(env)}`, ...filters(builds)], env)
   if (!definition.script) {
+    await prepareTestInputs(packages, env, run)
     await run(['test', '--only', '--continue', `--concurrency=${definition.concurrency ?? 2}`, ...filters(packages)], env)
     return true
   }

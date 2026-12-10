@@ -105,6 +105,7 @@ export const withFixture = async (run: (fixture: CommsFixture) => Promise<void>)
       conversationId: conversation.id,
     })
   } finally {
+    await prisma.salesRelationship.deleteMany({ where: { team: { project: { organizationId: organization.id } } } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [member.id, outsider.id] } } })
     await prisma.$disconnect()

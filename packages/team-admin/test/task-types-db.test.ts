@@ -145,6 +145,8 @@ runDatabaseTest('every board creator seeds the three types, and a board made fro
   const owner = await prisma.user.create({ data: { displayName: 'Owner', email: `types-owner-${suffix}@example.test` } })
   const organization = await prisma.organization.create({ data: { name: `types-${suffix}` } })
   t.after(async () => {
+    await prisma.board.updateMany({ where: { organizationId: organization.id, archivedAt: { not: null } },
+      data: { archivedAt: null } })
     await prisma.organization.deleteMany({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: owner.id } })
     await prisma.$disconnect()

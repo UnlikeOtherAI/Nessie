@@ -152,6 +152,8 @@ export const seedTaskActivity = async (
     outsider: actor(outsider!.id),
     cleanup: async () => {
       await prisma.attachment.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.board.updateMany({ where: { organizationId: organization.id, archivedAt: { not: null } },
+        data: { archivedAt: null } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: userIds } } })
     },
