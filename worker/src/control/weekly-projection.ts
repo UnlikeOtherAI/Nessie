@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { computeNextCronRunAt, isJsonRecord } from '@nessie/runtime'
-import { projectionDestination, weeklyProjectionCadence, weeklyProjectionSubject, WEEKLY_CALENDAR_COUNT } from '@nessie/team-admin'
+import { projectionDestination, weeklyProjectionCadence, weeklyProjectionSubject,
+  WEEKLY_CALENDAR_COUNT } from '@nessie/team-admin'
 import type { TriggerRunAdmission } from './trigger-run-admission.js'
 import type { TriggerRunTarget } from './trigger-run.js'
 import { deliverScheduledMessage } from './scheduled-message.js'
