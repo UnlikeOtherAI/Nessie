@@ -38,14 +38,18 @@ export const seedLinkedTicketsWorld = async () => {
     [project('Launch'), project('Protected'), project('Ops'), project('Bravo')])
   const teamA = await prisma.team.create({ data: { projectId: launch.id, name: `A-${suffix}` } })
   const teamB = await prisma.team.create({ data: { projectId: bravo.id, name: `B-${suffix}` } })
-  await prisma.project.updateMany({ where: { id: { in: [launch.id, guarded.id, ops.id] } }, data: { teamId: teamA.id } })
+  await prisma.project.updateMany({
+    where: { id: { in: [launch.id, guarded.id, ops.id] } }, data: { teamId: teamA.id },
+  })
   await prisma.project.update({ where: { id: bravo.id }, data: { teamId: teamB.id } })
   await prisma.projectMember.createMany({ data: [
     { projectId: launch.id, userId: users.ada }, { projectId: ops.id, userId: users.ada },
     { projectId: guarded.id, userId: users.pia }, { projectId: bravo.id, userId: users.dev },
   ] })
   const space = (name: string, projectId: string, teamId: string, visibility: 'project' | 'organization') =>
-    prisma.knowledgeSpace.create({ data: { organizationId, projectId, teamId, name, visibility, createdBy: users.ada } })
+    prisma.knowledgeSpace.create({
+      data: { organizationId, projectId, teamId, name, visibility, createdBy: users.ada },
+    })
   const [launchDocs, everyone, bravoDocs] = await Promise.all([
     space('Launch Documents', launch.id, teamA.id, 'project'),
     space('Everyone', launch.id, teamA.id, 'organization'),
