@@ -72,7 +72,10 @@ artifacts were still being prepared.
   input under the same pairing owner and bare Run left zero new commands.
   The fixture also checked owner stamping, generic-call refusal and output
   denial after the pairing owner changed.
-- Seven tests in the worker bridge and local ticket receipt batch passed.
-  Three cases that start the full test CLI failed its 30-second MCP handshake.
-  A separate probe initialized that same synthetic CLI in 48.496 seconds.
-  This leaves full managed-provider start and wait unqualified on Minis.
+- All 22 worker coding-session unit tests passed, including bounded status
+  polling, wake-up behavior and one-shot inspection. Seven tests in the
+  worker bridge and local ticket receipt batch passed. Three cases that
+  start the full test CLI failed its 30-second MCP handshake. A separate
+  probe initialized that same synthetic CLI in 48.496 seconds. A fixture
+  prewarm also hit the MCP client's request deadline. Full managed-provider
+  start and wait remain open on Minis.
