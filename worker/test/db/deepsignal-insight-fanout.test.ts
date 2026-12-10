@@ -39,6 +39,8 @@ type Seed = {
   channelId: string
   externalTeamId: string
   organizationId: string
+  teamId: string
+  userId: string
 }
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -97,7 +99,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     },
   })
 
-  return { channelId: channel.id, externalTeamId, organizationId: organization.id }
+  return { channelId: channel.id, externalTeamId, organizationId: organization.id, teamId: team.id, userId: user.id }
 }
 
 runDatabaseTest('replaying an insight fan-out delivers the digest once', async () => {
@@ -153,20 +155,41 @@ runDatabaseTest('replaying an insight fan-out delivers the digest once', async (
       1,
       'the person is interrupted once',
     )
+    const accountLink = { organizationId: context.organizationId, productSlug: 'deepsignal', userId: context.userId }
     await prisma.productAccountLink.updateMany({
-      where: { organizationId: context.organizationId, productSlug: 'deepsignal' }, data: { status: 'revoked' },
+      where: accountLink, data: { status: 'revoked' },
     })
     const nextId = `insight-${randomUUID()}`
-    const withheld = await runDeepSignalInsightFanout({ prisma, realtimeTransport: transport },
+    const revokedLinkResult = await runDeepSignalInsightFanout({ prisma, realtimeTransport: transport },
       { ...job, insightId: nextId, payload: { ...job.payload, insightId: nextId } })
-    assert.deepEqual(withheld.deliveries, [])
+    assert.deepEqual(revokedLinkResult.deliveries, [])
     assert.equal(transport.published.filter(entry => entry.event === 'message.new').length, 1)
     assert.deepEqual(await prisma.message.findMany({
       where: { thread: { channelId: context.channelId } }, select: { id: true, metadata: true },
     }), messages)
     assert.equal(await prisma.run.count({ where: { agent: { organizationId: context.organizationId } } }), 0)
+    const restored = await prisma.productAccountLink.updateMany({
+      where: { ...accountLink, status: 'revoked' }, data: { status: 'linked' },
+    })
+    assert.equal(restored.count, 1)
+
+    // Same account link and live destination. Remove only selected-team
+    // membership before a newly accepted job reaches fan-out.
+    await prisma.teamMember.deleteMany({ where: { teamId: context.teamId, userId: context.userId } })
+    const withheldId = `insight-${randomUUID()}`
+    const withheld = { ...job, insightId: withheldId, payload: {
+      ...job.payload, insightId: withheldId, brief: { kind: 'risk', whatChanged: 'Fixture withheld headline' },
+    } }
+    const denied = await runDeepSignalInsightFanout({ prisma, realtimeTransport: transport }, withheld)
+    assert.deepEqual(denied, { insightId: withheldId, deliveries: [] })
+    assert.deepEqual(await prisma.message.findMany({
+      where: { thread: { channelId: context.channelId } }, select: { id: true, metadata: true },
+    }), messages, 'the denied fan-out neither posted nor folded into the existing digest')
+    assert.equal(transport.published.length, 1)
+    assert.equal(await prisma.run.count({ where: { thread: { channelId: context.channelId } } }), 0)
   } finally {
     await prisma.organization.delete({ where: { id: context.organizationId } })
+    await prisma.user.delete({ where: { id: context.userId } })
     await prisma.$disconnect()
   }
 })

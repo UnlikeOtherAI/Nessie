@@ -11,6 +11,7 @@ import { runKbPageReadTool } from '../../../worker/src/run/pa-tools/knowledge.js
 import { ACCESS_DENIED_MESSAGE } from '../../../worker/src/run/pa-tools/knowledge-page-gate.js'
 import type { BuiltinToolRuntimeContext } from '../../../worker/src/run/tool-types.js'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
+import { admitManualTriggerChild } from './nested-manual-trigger.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../../src/routes/knowledge-base-access.js'
 import { registerKnowledgeSpaceRoutes } from '../../src/routes/knowledge-spaces.js'
 
@@ -71,6 +72,7 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   const recheck = () => revalidateUnattendedTriggerRunAdmission(prisma, { agent: { id: agentId }, channel, run },
     actorContext, admission)
   assert.equal(await recheck(), 'admitted')
+  const checkChildDenied = await admitManualTriggerChild(prisma, runId, scope, admission)
   const tool = { actorContext, prisma, agentId, agentKind: 'shared', channel: { ...channel, owningTeamId: teamId },
     run: { id: runId, messageId: queued.messageId, threadId }, toolCallId: null,
     realtimeTransport: { publishDocumentEphemeral: async () => undefined },
@@ -110,6 +112,7 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
       scopeId: organizationId, resourceType: 'agent', action: 'invoke', effect: 'deny', createdBy: payer,
       bindings: { create: { actorType: 'user', actorId: invoker } } } })
     assert.equal(await recheck(), 'cancelled')
+    await checkChildDenied()
     await prisma.policyRule.delete({ where: { id: revoked.id } })
   } finally {
     await api.close()
