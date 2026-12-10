@@ -121,6 +121,7 @@ const EXACT_TEST_OWNER = {
   // knowledge
   'archive': 'knowledge',
   'canonical-share-audience-postgres': 'knowledge',
+  'entity-search-route-db': 'knowledge',
   'librarian': 'knowledge',
   'local-core-publication-db': 'knowledge',
   'private-reference-access': 'knowledge',
@@ -542,6 +543,7 @@ export const API_COMPONENTS = [
       'api/src/services/librarian.ts',
       'api/src/services/local-core-publication.ts',
       'api/src/services/reference-list.ts',
+      'api/src/services/entity-search-*.ts',
       'api/src/services/search-*.ts',
       'api/src/services/spreadsheet*.ts',
       'api/src/services/tables/',
