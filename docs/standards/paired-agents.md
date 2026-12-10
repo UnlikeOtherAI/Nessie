@@ -840,6 +840,13 @@ the nessie.works proxy above that ceiling.
 `GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
 stream or session, which is the Streamable HTTP specification's answer to both.
 
+### Finding documents and reading their history
+
+`nessie_doc_search`, `nessie_doc_versions` and `nessie_doc_get` with a
+`versionId` use `documents_read` and the same search, page admission and
+version check as the Documents routes; see
+[document search and history](document-search-and-history.md).
+
 ### Document sharing
 
 - `nessie_doc_public_link_get` and `nessie_doc_public_link_list` use

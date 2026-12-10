@@ -48,6 +48,7 @@ import { codingSessionTools } from './tools/coding-sessions.js'
 import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
 import { documentPublishTools } from './tools/document-publish.js'
+import { documentSearchTools } from './tools/document-search.js'
 import { documentSharingTools } from './tools/document-sharing.js'
 import { documentTools } from './tools/documents.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
@@ -108,6 +109,7 @@ export const nessieMcpToolSections = (
     summary: 'Find and draft knowledge pages, work with files and spreadsheets, and manage sharing.',
     tools: [
       ...documentTools(),
+      ...documentSearchTools(),
       ...documentSharingTools(),
       ...documentFileTools(),
       ...documentPackageTools(),
