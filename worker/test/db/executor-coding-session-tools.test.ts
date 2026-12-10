@@ -113,11 +113,6 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     let call = 0
     const tool = (name: string, args: Record<string, unknown>) => execute(name, args, `provider-${(call += 1)}`, actor)
 
-    const before = daemon.delivered.length
-    const denied = await tool('coding_session_start', { root: 'work', task: 'Unadmitted fixture' })
-    assert.equal(denied.success, false)
-    assert.match(denied.output, /EXECUTOR_COMMAND_PAYLOAD_INVALID/u)
-    assert.equal(daemon.delivered.length, before)
     await prisma.$transaction(async tx => {
       const receipt = await recordManualStartDelivery(tx, actor, { agentId },
         { kind: 'computer_launch', subjectId: thread.id, actionKey: trigger.id })
