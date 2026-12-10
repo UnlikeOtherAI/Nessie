@@ -1,3 +1,4 @@
+import { requireVoiceOccurrence } from './voice-occurrence.js'
 import { createHash } from 'node:crypto'
 
 import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
@@ -426,6 +427,7 @@ export const runVoiceToolCall = async (
   prisma: PrismaClient,
   input: RunVoiceToolCallInput,
 ): Promise<RunVoiceToolCallResult> => {
+  await requireVoiceOccurrence(prisma, input.context.actorContext, input.session)
   input = { ...input, context: { ...input.context,
     actorContext: await voiceSessionBillingContext(prisma, input.context.actorContext,
       input.session, true, input.context.rosterDeps) } }

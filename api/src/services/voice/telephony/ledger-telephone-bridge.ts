@@ -21,6 +21,7 @@ const SESSION_ROTATE_LEAD_MS = 60_000
  * end stops it, after three warning beeps and a goodbye the model speaks.
  */
 export const createLedgerTelephoneBridge = (input: {
+  requireOccurrence: () => Promise<unknown>
   openSocket: () => Promise<WebSocket>; session: TelephoneSession
   /** When the call's prepaid time runs out, and why it cannot be extended. */
   ending: { at: number; reason: TelephoneCallEnding }
@@ -206,6 +207,7 @@ export const createLedgerTelephoneBridge = (input: {
         const tools = farewell === 'speaking' ? [] : pendingTool
         pendingTool = []
         for (const tool of tools) {
+          await input.requireOccurrence()
           const output = await input.executeTool(tool.name, tool.args, tool.callId)
           if (output.length > 60_000) throw new Error('Telephone tool result too large')
           send({ type: 'tool.result', callId: tool.callId, output })
@@ -251,8 +253,11 @@ export const createLedgerTelephoneBridge = (input: {
       } else if (event.type === 'ledger.session.failed' || event.type === 'error') lost()
     }).catch(fail).finally(() => { queued -= 1 })
   }
+  const socketClosed = () => phase === 'closed'
   const connect = async () => {
     admissionTimer = setTimeout(fail, 15_000)
+    await input.requireOccurrence()
+    if (phase !== 'opening') return
     const next = await input.openSocket()
     // Listeners follow the live session only; a replaced socket is ignored.
     next.on('open', () => {
@@ -262,7 +267,7 @@ export const createLedgerTelephoneBridge = (input: {
     next.on('error', () => { if (socket === next) lost() })
     next.on('close', () => { if (socket === next && phase !== 'closed') lost() })
     next.on('message', (raw, binary) => { if (socket === next) receiveLedger(raw, binary) })
-    if (phase === 'closed') next.close()
+    if (socketClosed()) next.close()
     else socket = next
   }
   void connect().catch(fail)

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { requireSiteOccurrence } from './site-agent-occurrence.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   captureSiteAgentPublicationContext, SiteAgentChatInputSchema, SiteAgentModelAnswerSchema,
@@ -17,6 +19,7 @@ import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 export type SiteAgentModelRefusal = 'provider' | 'schema' | 'action_shape' | 'capability' | 'empty'
 export type SiteAgentChatDeps = {
+  durableRound?: { turnId: string; first: boolean }
   historyWarning?: 'uncertain_action'
   onModelRefusal?: (reason: SiteAgentModelRefusal) => void
   prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatResult'> | null
@@ -41,6 +44,16 @@ export const answerSiteAgent = async (
   }
   if (!deps.siteAgentDecisionClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
+  const occurrenceId = deps.durableRound?.turnId ?? input.continuation?.occurrenceId ?? randomUUID()
+  const goal = deps.durableRound?.turnId ?? [...input.messages].reverse().find(m => m.role === 'user')?.content ?? null
+  const checkOccurrence = (create: boolean) => requireSiteOccurrence(deps.prisma, actor, authority,
+    occurrenceId, input.page.instanceId, goal, create)
+  await checkOccurrence(deps.durableRound?.first ?? !input.continuation)
+  if (!deps.durableRound && input.continuation) {
+    const consumed = await deps.prisma.agentTriggerDelivery.updateMany({ where: { id: occurrenceId,
+      result: { equals: { roundId: input.continuation.roundId } } }, data: { result: { processing: true } } })
+    if (!consumed.count) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Start a new site assistance turn.')
+  }
   const agentName = authority.installation.conversationEnabled ? await deps.prisma.agent.findFirst({
     where: { id: authority.installation.agentId, organizationId: authority.installation.organizationId,
       teamId: authority.installation.teamId, deletedAt: null }, select: { name: true },
@@ -88,6 +101,7 @@ export const answerSiteAgent = async (
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const current = await loadSiteAgentAuthority({ ...deps, actor })
+  await checkOccurrence(false)
   await requireSiteAgentObservation(deps.prisma, { installationId: authority.installation.id,
     scope: authority.scope, observationId: observation.id, pageEpoch: input.page.epoch,
     instanceId: input.page.instanceId })
@@ -96,7 +110,10 @@ export const answerSiteAgent = async (
     deps.onModelRefusal?.('empty')
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
-  return { ...answer, ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
+  const continuation = action && !deps.durableRound ? { occurrenceId, roundId: randomUUID() } : null
+  if (continuation) await deps.prisma.agentTriggerDelivery.update({ where: { id: occurrenceId },
+    data: { result: { roundId: continuation.roundId } } })
+  return { ...answer, ...(continuation ? { continuation } : {}), ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
     pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId, observationId: observation.id,
     canTeach: current.canTeach }
 }

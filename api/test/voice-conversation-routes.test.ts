@@ -1,3 +1,5 @@
+import { startVoiceSession, rotateVoiceSession } from '../src/services/voice/voice-session.js'
+import { requireVoiceOccurrence } from '../src/services/voice/voice-occurrence.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
@@ -118,7 +120,7 @@ const seed = async (label: string): Promise<Seed> => {
     },
   })
 
-  return {
+  const seeded: Seed = {
     agentId: agent.id,
     channelId: channel.id,
     organizationId,
@@ -130,6 +132,8 @@ const seed = async (label: string): Promise<Seed> => {
     threadId: channel.threads[0]!.id,
     userId,
   }
+  await requireVoiceOccurrence(prisma, actorContextFor(seeded), session, true)
+  return seeded
 }
 
 const teardown = async (seeded: Seed): Promise<void> => {
@@ -275,6 +279,35 @@ dbTest('a hand-off posts as the person and starts the run a typed message would'
   }
 })
 
+dbTest('a voice call opens and rotates on one occurrence, then refuses dispatch after withdrawal', async () => {
+  const seeded = await seed('voice-occurrence')
+  const { prisma } = seeded
+  let starts = 0
+  try {
+    const installation = await prisma.voiceInstallation.findFirstOrThrow({ where: { userId: seeded.userId } })
+    const request = { actorContext: actorContextFor(seeded), authSecret: 'synthetic', ledgerIdentity: null,
+      env: { LEDGER_PUBLIC_URL: 'https://ledger.test', LEDGER_PROXY_TOKEN: 'fixture' } as NodeJS.ProcessEnv,
+      fetchImpl: async () => {
+        starts += 1
+        const expiresAt = new Date(Date.now() + 60_000).toISOString()
+        return Response.json({ sessionId: `local-${starts}`, model: 'gemini-live', accessToken: 'fixture',
+          expiresAt, newSessionExpiresAt: expiresAt })
+      } }
+    const { session } = await startVoiceSession(prisma, { ...request, installation,
+      agentId: seeded.agentId, threadId: seeded.threadId, channelId: seeded.channelId })
+    assert.equal(starts, 1)
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: session.id } })
+    assert.equal(delivery.source, 'realtime_voice')
+    const next = await rotateVoiceSession(prisma, { ...request, session })
+    assert.equal(starts, 2)
+    assert.equal(next.session.id, delivery.id)
+    await prisma.agentTrigger.update({ where: { id: delivery.triggerId }, data: { enabled: false } })
+    await assert.rejects(rotateVoiceSession(prisma, { ...request, session: next.session }),
+      (error: unknown) => (error as { code?: string }).code === 'VOICE_SESSION_AUTHORITY_REQUIRED')
+    assert.equal(starts, 2)
+  } finally { await teardown(seeded) }
+})
+
 dbTest('concurrent catalog loads serialize on the real voice row and replay exactly once', async () => {
   const seeded = await seed('catalog-concurrency')
   const second = new PrismaClient()
@@ -307,6 +340,11 @@ dbTest('concurrent catalog loads serialize on the real voice row and replay exac
     assert.equal((await seeded.prisma.voiceSession.findUniqueOrThrow({
       where: { id: seeded.sessionId },
     })).toolCallCount, 2)
+    await seeded.prisma.agentTriggerDelivery.update({ where: { id: session.id }, data: { status: 'skipped' } })
+    const count = await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } })
+    await assert.rejects(runVoiceToolCall(second, input('after-revocation', 'web_search')),
+      (error: unknown) => (error as { code?: string }).code === 'VOICE_SESSION_AUTHORITY_REQUIRED')
+    assert.equal(await seeded.prisma.voiceToolCall.count({ where: { voiceSessionId: session.id } }), count)
   } finally {
     await second.$disconnect()
     await teardown(seeded)
