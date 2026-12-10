@@ -165,6 +165,8 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
       /CHAT_START_AUTHORITY_REQUIRED/)
     await db.queueJob.delete({ where: { id: ingressId } })
     await assertRunAdmission(db, { ...replyCandidate, actorContext: owner })
+    await assert.rejects(assertRunAdmission(db, { ...replyCandidate, actorContext: owner, messageId: randomUUID() }),
+      IndependentRunAdmissionError)
     for (const other of [
       { ...owner, actor: { ...owner.actor, actorId: randomUUID() } },
       { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } },
