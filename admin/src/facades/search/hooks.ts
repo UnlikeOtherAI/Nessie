@@ -108,7 +108,7 @@ export const useEntitySearch = (
 
   const result = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam, signal }) => apiClient.get(
+    queryFn: ({ pageParam }) => apiClient.get(
       `/api/search?${new URLSearchParams({
         query: trimmed,
         mode: wireMode,
@@ -118,7 +118,6 @@ export const useEntitySearch = (
         ...(pageParam ? { cursor: pageParam } : {}),
       })}`,
       EntitySearchResponseSchema,
-      { signal },
     ),
     initialPageParam: '',
     getNextPageParam: (lastPage) => lastPage.next ?? undefined,
