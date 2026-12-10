@@ -25,10 +25,10 @@ import { runDatabaseTest } from './support.js'
  * by the only member of its DM.
  *
  * Cleanup is scoped to each test's own organisation and its own thread's queue
- * jobs â€” no global delete, no global count assertion.
+ * jobs — no global delete, no global count assertion.
  */
 
-runDatabaseTest('a handoff writes one brief, one doorway and one run â€” and a repeat converges', async (t) => {
+runDatabaseTest('a handoff writes one brief, one doorway and one run — and a repeat converges', async (t) => {
   const prisma = new PrismaClient()
   const team = await seed(prisma)
   t.after(async () => {
@@ -38,15 +38,16 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run â€” an
 
   if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
     const { seedAdmittedChat } = await import('../../../packages/db/test/chat-launch-fixture.js')
-    const { assertRunAdmission } = await import('@nessie/db')
+    const { assertRunAdmission, captureRunAuthorityOrigin } = await import('@nessie/db')
     const { actorContext } = buildContext(prisma, team)
     const kickoff = await prisma.message.create({ data: { threadId: team.threadId, role: 'user',
       userId: team.ownerId, content: 'Delegate a document review.' } })
     const parent = await prisma.run.create({ data: { agentId: team.agentId, threadId: team.threadId,
-      triggerMessageId: kickoff.id, authorizationOrigin: actorContext, status: 'running' } })
+      triggerMessageId: kickoff.id, status: 'running' } })
     await prisma.$transaction(tx => seedAdmittedChat(tx, {
       ...team, actorContext, runId: parent.id, messageId: kickoff.id,
     }))
+    await captureRunAuthorityOrigin(prisma, parent.id, actorContext)
     await assertRunAdmission(prisma, { ...team, actorContext, runId: parent.id })
     team.runId = parent.id
   }
@@ -70,7 +71,7 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run â€” an
   const homeThreadId = home.threads[0]?.id
   assert.ok(homeThreadId)
 
-  // Exactly one hidden brief, and it is a `system` row â€” never a `user` one
+  // Exactly one hidden brief, and it is a `system` row — never a `user` one
   // under the requester's id, which would render as their own words.
   const briefs = await prisma.message.findMany({
     where: { threadId: homeThreadId },
@@ -129,7 +130,7 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run â€” an
   )
 
   // The bootstrapped Designer row itself carries a slug, so `agent_handoff` is
-  // omitted from its schema array â€” it cannot hand off to itself or a peer.
+  // omitted from its schema array — it cannot hand off to itself or a peer.
   const designerToolset = resolveAgentTools(
     new Set(
       BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresExplicitGrant !== true)
@@ -146,8 +147,8 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run â€” an
   )
   assert.equal(designerToolset.allowedIds.has(AGENT_HANDOFF_TOOL_ID), false)
 
-  // A second ask inside the cooldown â€” a retry, a continuation run, or simply
-  // the person repeating themselves â€” converges on the briefing already there.
+  // A second ask inside the cooldown — a retry, a continuation run, or simply
+  // the person repeating themselves — converges on the briefing already there.
   const second = await runAgentHandoffTool(
     buildContext(prisma, team),
     { brief: 'Same thing again, phrased differently.', target: AGENT_DESIGNER_SLUG },

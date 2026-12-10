@@ -28,7 +28,7 @@ export async function triggerResourceApi(t: TestContext, scope: Pick<SeedScope, 
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async request => {
     if (!['/api/knowledge-base/pages/:pageId', '/api/task-sets/:id/items/:itemId',
-      '/api/runs/:runId/restart'].includes(request.routeOptions.url ?? '')) return
+      '/api/runs/:runId/restart', '/api/approvals/:approvalId/resolve'].includes(request.routeOptions.url ?? '')) return
     const context = request.actorContext
     assert.ok(context)
     assert.equal(context.actor.actorType, 'user')
@@ -52,11 +52,11 @@ export async function triggerResourceApi(t: TestContext, scope: Pick<SeedScope, 
     return { authorization: `Bearer ${issued.token}` }
   }
   const member = await session(scope.userId, role)
-  const authenticated = async (method: 'GET' | 'POST', url: string) => {
-    const anonymous = await app.inject({ method, url })
+  const authenticated = async (method: 'GET' | 'POST', url: string, payload?: Record<string, string>) => {
+    const anonymous = await app.inject({ method, url, payload })
     assert.equal(anonymous.statusCode, 401, anonymous.body)
     admittedRequestId = undefined
-    const response = await app.inject({ method, url, headers: member })
+    const response = await app.inject({ method, url, headers: member, payload })
     assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
     requestIds.add(admittedRequestId)
     return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
@@ -87,6 +87,7 @@ export async function triggerResourceApi(t: TestContext, scope: Pick<SeedScope, 
     },
     observeRead: (pageId: string) => authenticated('GET', '/api/knowledge-base/pages/' + pageId),
     observeItem: (setId: string, itemId: string) => authenticated('GET', `/api/task-sets/${setId}/items/${itemId}`),
+    approve: (id: string) => authenticated('POST', '/api/approvals/' + id + '/resolve', { resolution: 'approved' }),
     restart: (id: string) => authenticated('POST', '/api/runs/' + id + '/restart'),
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)

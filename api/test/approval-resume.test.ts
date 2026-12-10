@@ -384,7 +384,7 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
     const prisma = new PrismaClient()
     const seed = await seedTeam(prisma)
     t.after(async () => { await prisma.$disconnect() })
-    const pages = await prepareNestedPages(t, prisma, seed)
+    const pages = await prepareNestedPages(t, prisma, seed, true)
     const args = { pageId: pages.restricted.pageId }
     for (const arm of ['allow', 'deny'] as const) {
       const parked = await seedSuspendedApproval(prisma, seed)
@@ -394,10 +394,11 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
         reason: 'Review the assigned page read', requiredApproverUserId: seed.userId,
         resumeState: { actorContext: actorFor(seed), args, messageId: parked.run.triggerMessageId!, interactive: true },
       } })
-      const result = await resolveApprovalRequest(prisma, parked.approval.id, actorFor(seed), 'approved')
-      assert.ok(result && !('error' in result))
+      const response = await pages.api.approve(parked.approval.id)
+      assert.equal(response.status, 200, response.body)
       const child = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: parked.run.id } })
-      await compareNestedPage(prisma, pages, child.id, '16.03', { arm, id: parked.approval.id })
+      await compareNestedPage(prisma, pages, child.id, '16.03', { arm, id: parked.approval.id },
+        { requestId: response.requestId, status: response.status, historicalActor: seed.userId })
       await prisma.run.update({ where: { id: child.id }, data: { status: 'completed' } })
     }
     await prisma.organization.delete({ where: { id: seed.organizationId } })

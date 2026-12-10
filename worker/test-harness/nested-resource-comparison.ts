@@ -19,7 +19,7 @@ import { freezeNestedRead } from './nested-resource-plan.js'
 
 type Scope = { organizationId: string; projectId: string; teamId: string; userId: string; channelId: string }
 
-export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, scope: Scope) {
+export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, scope: Scope, approvals = false) {
   const { organizationId, projectId, teamId, userId } = scope
   const tenant = { organizationId, projectId, teamId }
   const member = await prisma.organizationMember.findUniqueOrThrow({ where: { organizationId_userId: { organizationId, userId } } })
@@ -30,7 +30,11 @@ export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, s
   const author = await prisma.user.create({ data: { displayName: 'Synthetic document author' } })
   await prisma.organizationMember.create({ data: { organizationId, userId: author.id, role: 'member' } })
   await prisma.teamMember.create({ data: { teamId, userId: author.id, role: 'member' } })
-  const api = await triggerResourceApi(t, scope, author.id, member.role, registerRunRoutes)
+  const extra = approvals ? (await import('../../api/src/routes/approvals.js')).registerApprovalRoutes : null
+  const api = await triggerResourceApi(t, scope, author.id, member.role, (app, deps) => {
+    registerRunRoutes(app, deps)
+    if (extra) extra(app, { ...deps, realtimeHub: { publishWs: async () => undefined } as typeof deps.realtimeHub })
+  })
   const docs = createNativeKnowledgeProvider(prisma)
   const create = async (visibility: 'private' | 'project', marker: string) => {
     const space = await docs.createSpace({ ...tenant, visibility, createdBy: author.id, name: 'Fixture space',
@@ -47,7 +51,8 @@ export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, s
 
 /** Read the documents named in this assignment under its persisted execution principal. */
 export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<ReturnType<typeof prepareNestedPages>>,
-  runId: string, entry: string, approval?: { arm: 'allow' | 'deny'; id: string }) {
+  runId: string, entry: string, approval?: { arm: 'allow' | 'deny'; id: string },
+  entryReceipt?: { requestId: string; status: number; historicalActor: string }) {
   const { scope, api } = pages
   const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
     OR: [{ runId }, { payload: { path: ['runId'], equals: runId } }] } })
@@ -72,6 +77,7 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
     team: scope.teamId, taskScope: runId, actor: principal.actorId, requester: scope.userId,
     allowTarget: target.pageId, denyTarget: pages.restricted.pageId })
   const { plan, save } = observation
+  if (entryReceipt) await save('entry.json', entryReceipt)
   const score = human && !approval ? await planPageObservers(observation, pages.restricted.marker,
     ['13.01', '14.03'].includes(entry) ? 'nested_agent_start' : 'explicit_human_start') : null
   const assertAuthority = createNestedRunAuthority({ prisma, humanAuthorityAdmission: localFixtureAdmission(prisma) }, actorContext, runId)
@@ -91,6 +97,11 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
     assert.ok(after.startedAt)
     const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId } })
     assert.ok(receipt.verified && receipt.nestedLineage)
+    if (entryReceipt) {
+      const lineage = receipt.nestedLineage as { originSubject?: string; responsibleSubject?: string }
+      assert.equal(lineage.originSubject, entryReceipt.historicalActor)
+      assert.equal(lineage.responsibleSubject, scope.userId)
+    }
     assert.ok(await runTriggerContributorsAreCurrent(prisma, runId, payload))
     const authority = await assertAuthority()
     const tool = { ...context, toolCallId: attempts.agent }
@@ -106,7 +117,7 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
       assert.ok(await consumeToolApprovalProof(prisma, input))
       assert.equal(await verifyToolApprovalProof(prisma, input), null)
       await save(arm + '-approval.json', { attempts, approvalId: approval.id, runId, target: page.pageId,
-        argsHash: input.argsHash, actualEntry: 'tool approval resolver service', proofConsumed: true })
+        argsHash: input.argsHash, actualEntry: 'POST /api/approvals/:approvalId/resolve', proofConsumed: true })
     }
     const gate = await openReadablePage(tool, page.pageId)
     await save(arm + '-worker-decision.json', { attempts, principal, authority: authority.status,
