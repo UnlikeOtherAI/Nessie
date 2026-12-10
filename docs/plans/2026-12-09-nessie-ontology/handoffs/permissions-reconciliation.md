@@ -124,3 +124,8 @@ Still to run on the integrated candidate, against the seeded fixture:
 - X-P3 on the grant route and on unknown or sibling ids;
 - X-P4 in both directions;
 - one O-H check: a hidden twin of the count, in a private channel Cy is not in, changes nothing in Cy's results.
+
+**Pending correction (Minis, 10 Dec ~19:30):**
+- Selectable membership-bounded standard rooms are stored with `visibility: 'protected'`, not `'private'`. `projectionDestination` will change to `'protected'`.
+- That still satisfies the removal check. Message search admits only `visibility: 'public'` standard channels, or channels the reader is a member of, so a protected room stays membership-bounded.
+- The fixture seed also lacks the same-team hidden count twin that O-H needs, and a matching sibling-team post. Both have been requested from the fixture owner.
