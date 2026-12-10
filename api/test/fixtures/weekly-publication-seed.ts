@@ -1,17 +1,28 @@
 import { randomUUID } from 'node:crypto'
+import { CronExpressionParser } from 'cron-parser'
 import type { PrismaClient } from '@prisma/client'
 
 export const schedule = { cron: '0 9 * * 3', timezone: 'Europe/London' }
 const hour = 3_600_000
 export const canary = 'synthetic-private-weekly'
-// The Wednesday before the UK's last Sunday in October is still on BST.
+
 function autumnWednesdays(year: number) {
-  const october31 = new Date(Date.UTC(year, 9, 31))
-  const sunday = 31 - october31.getUTCDay()
-  const firstWednesday = new Date(Date.UTC(year, 9, sunday - 4, 8))
-  const secondWednesday = new Date(Date.UTC(year, 9, sunday + 3, 9))
-  const additionalStart = new Date(+secondWednesday - 19 * hour)
-  return { firstWednesday, secondWednesday, additionalStart }
+  const occurrences = CronExpressionParser.parse(schedule.cron, {
+    tz: schedule.timezone,
+    currentDate: new Date(Date.UTC(year, 9, 1)),
+    endDate: new Date(Date.UTC(year, 10, 8)),
+  })
+  let earlier = occurrences.next()
+  while (occurrences.hasNext()) {
+    const later = occurrences.next()
+    if (later.getUTCOffset() < earlier.getUTCOffset()) {
+      const firstWednesday = earlier.toDate()
+      const secondWednesday = later.toDate()
+      return { firstWednesday, secondWednesday, additionalStart: new Date(+secondWednesday - 19 * hour) }
+    }
+    earlier = later
+  }
+  throw new Error('No autumn offset change between weekly occurrences in ' + schedule.timezone + ' in ' + year)
 }
 
 export function nextPublicationDates(now: Date) {
