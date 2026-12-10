@@ -151,9 +151,10 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   await db.task.create({ data: { organizationId: org.id, projectId: project.id,
     title: 'Shared search native task outside the projection' } })
   const search = await searchTasksForUser(db, org.id, { boardId: config.aggregateBoardId,
-    projectId: aggregateProject.id, text: 'Shared search', limit: 10 }, [project.id, aggregateProject.id], 'synthetic-cursor-secret',
-  owner.id, undefined, team.id, { mode: 'semantic', embeddingModel: null, queryEmbedding: null })
-  assert.deepEqual(search.data.map(row => row.id), [task.id], 'semantic mode cannot bypass managed membership')
+    projectId: aggregateProject.id, text: 'Shared search', limit: 10 },
+  { accessibleProjectIds: [project.id, aggregateProject.id], isOrganizationAdmin: false }, 'synthetic-cursor-secret',
+  owner.id, undefined, team.id, undefined)
+  assert.deepEqual(search.data.map(row => row.id), [task.id], 'text cannot bypass managed membership')
   onDescribe = async () => {
     await db.boardSource.update({ where: { id: source.id }, data: { container: { teamId: 'changed' } } })
   }

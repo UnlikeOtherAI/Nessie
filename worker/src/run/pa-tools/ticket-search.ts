@@ -77,6 +77,12 @@ const SearchInput = z.object({
   present: z.boolean().optional(),
 })
 
+/**
+ * The person's ticket list as the run's member reads it. `text` is the shared
+ * ticket matcher's (`listTicketTextMatches`, the words the shared search
+ * ranks), admitted inside its own query; the filters, the keyset order, the
+ * shared agent's own-project confinement and the lines below are this tool's.
+ */
 export const runTicketSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,

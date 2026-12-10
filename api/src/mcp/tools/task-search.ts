@@ -17,13 +17,14 @@ import { describeOrigin, describeWriteFailure } from './boards.js'
 /**
  * Finding tickets: the one way an agent enumerates them.
  *
- * An adapter over `searchTasksForUser`, the function the person's Search page
+ * An adapter over `searchTasksForUser`, the function the person's ticket list
  * calls, which calls `searchProjectTasks`, the read behind the assistant's
- * `ticket_search` too. Nothing here decides what a person may see: project
- * entitlement, the run-derived disclosure check, readable epics and private
- * assignees all come from that one search. A cursor is bound to the person, the
- * filters and the agent credential that asked, so another program cannot
- * continue it.
+ * `ticket_search` too; text is the shared ticket matcher's, the one the
+ * shared search (`GET /api/search`) ranks. Nothing here decides what a person
+ * may see: project entitlement, the run-derived disclosure check, readable
+ * epics and private assignees all come from that one search. A cursor is
+ * bound to the person, the filters and the agent credential that asked, so
+ * another program cannot continue it.
  */
 
 export const TASK_SEARCH_DEFAULT_LIMIT = 25
@@ -37,7 +38,8 @@ const Assignee = z.discriminatedUnion('kind', [
 
 export const taskSearchInputSchema = {
   text: z.string().trim().min(1).max(200).optional()
-    .describe('Words to find in the title, purpose, description or a mirrored ticket’s key, such as ENG-214.'),
+    .describe('Words to find, in any language and each as the start of a word, in the title, purpose, description, '
+      + 'a comment or a custom field value; or a ticket id or a mirrored ticket’s exact key, such as ENG-214.'),
   projectId: z.string().uuid().optional().describe('A project from nessie_project_list.'),
   boardId: z.string().uuid().optional().describe('A board from nessie_board_list.'),
   status: TaskStatusSchema.optional(),
@@ -139,8 +141,9 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
   effect: 'read',
   description:
     'Find tickets in the projects this account can open, newest activity first. Use it to answer "which tickets…" '
-    + 'instead of reading a whole board. `text` matches part of the title, purpose, description or a mirrored '
-    + 'ticket’s key, ignoring case. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
+    + 'instead of reading a whole board. `text` finds every ticket whose title, purpose, description, comments or '
+    + 'custom field values contain all its words (each as the start of a word, in any language), or the ticket a '
+    + 'pasted id or mirrored key names. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
     + 'isEpic or parentTaskId (an epic’s tickets). Each result is a short card; read the full ticket, its description, '
     + 'comments and linked documents with nessie_task_get. When hasMore is true the list is partial: pass nextCursor '
     + 'as cursor with the same filters for the next page. A cursor works only for this connection, for ten minutes.',
@@ -160,9 +163,9 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     })
     let page
     try {
-      page = await searchTasksForUser(context.prisma, organizationId, taskSearchFiltersOf(input), projectIds,
-        context.cursorSecret, userId, actor.actionContext.uoaIdentity, teamId, context.personDisplays,
-        undefined, credentialId)
+      page = await searchTasksForUser(context.prisma, organizationId, taskSearchFiltersOf(input),
+        { accessibleProjectIds: projectIds, isOrganizationAdmin: isAdminActor(actor) },
+        context.cursorSecret, userId, actor.actionContext.uoaIdentity, teamId, context.personDisplays, credentialId)
     } catch (error) {
       if (error instanceof TicketSearchCursorError) return describeWriteFailure({ error: 'CURSOR_INVALID' })
       throw error

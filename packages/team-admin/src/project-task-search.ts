@@ -14,6 +14,7 @@ import {
   cursorFilterKey, parseCursor, searchAnchor, decodeSearchAnchor, encodeSearchAnchor, searchOrder,
   searchCursorWhere, type SearchAnchor, type TicketSearchCursor,
 } from './ticket-search-cursor.js'
+import { listTicketTextMatches } from './ticket-search-match.js'
 
 /**
  * Searching the ticket pool — the read behind the assistant's `ticket_search`.
@@ -29,7 +30,12 @@ export const TICKET_SEARCH_LIMIT = 50
 export const TICKET_SEARCH_MAX_LIMIT = 200
 
 export type TicketSearchFilters = {
-  /** Matched against title, purpose, detail and the provider's own key. */
+  /**
+   * Words in any language, each a prefix, matched as the shared search
+   * matches them (`listTicketTextMatches`): the title, purpose and detail, a
+   * comment, a text or number field value or a chosen option's label; or a
+   * ticket id or a mirrored ticket's exact key such as ENG-214.
+   */
   text?: string
   projectId?: string
   boardId?: string
@@ -84,17 +90,6 @@ const UNMAPPED_LINK: Prisma.TaskExternalLinkWhereInput = {
   remoteAssigneeDisplay: { not: null },
 }
 
-const textWhere = (text: string): Prisma.TaskWhereInput => ({
-  OR: [
-    { title: { contains: text, mode: 'insensitive' } },
-    { purpose: { contains: text, mode: 'insensitive' } },
-    { detail: { contains: text, mode: 'insensitive' } },
-    // The provider's key is how a person refers to a mirrored ticket out loud
-    // ("what happened to ENG-214?"), so it is part of the text a search covers.
-    { externalLink: { externalKey: { contains: text, mode: 'insensitive' } } },
-  ],
-})
-
 const unmappedWhere = (needle: string): Prisma.TaskWhereInput => ({
   externalLink: {
     ...UNMAPPED_LINK,
@@ -112,7 +107,11 @@ export type ProjectTaskSearchPage = {
 }
 
 export type SearchProjectTasksOptions = {
-  /** The caller's explicit project entitlement; undefined means all org projects. */
+  /**
+   * The caller's explicit project entitlement in the selected team; undefined
+   * means all org projects, which only a filter-only list may ask for. A text
+   * search names its projects, because they are its admission.
+   */
   projectIds?: string[]
   /** Run-derived records pass the caller's canonical disclosure decision here. */
   isReadable: (task: ProjectTaskRecord) => Promise<boolean>
@@ -179,6 +178,10 @@ const canListEpicTickets = async (
  * have no project board doorway and must not appear in this search. The
  * readable callback runs during the keyset walk, so a restricted run cannot
  * make a short page, an inaccessible title, or a false next-page signal.
+ *
+ * Text narrows to the tickets the shared matcher admits inside its own query
+ * (every match, unranked: this list keeps its keyset order and paging), so a
+ * hidden ticket never reaches the walk or spends its scan budget.
  */
 export const searchProjectTasks = async (
   prisma: PrismaClient,
@@ -238,6 +241,14 @@ export const searchProjectTasks = async (
   }
   if (cursor && parentOrder && cursor.parentPosition === undefined) throw new TicketSearchCursorError('Invalid epic order cursor')
   if (filters.cursor && !cursor) throw new TicketSearchCursorError('Invalid task search cursor')
+  if (text && !options.projectIds) throw new Error('A ticket text search needs the projects it may read')
+  const textMatches = text && options.projectIds
+    ? await listTicketTextMatches(prisma, {
+        organizationId,
+        projectIds: options.projectIds,
+        includeArchived: Boolean(filters.includeArchived || managed),
+      }, text)
+    : null
   const direction = filters.direction ?? 'forward'
   const limit = Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT)
   const readable: ProjectTaskRecord[] = []
@@ -269,7 +280,7 @@ export const searchProjectTasks = async (
           ...(filters.projectId && !(managed?.aggregate && filters.projectId === board?.projectId)
             ? [{ projectId: filters.projectId }] : []),
           ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),
-          ...(text ? [textWhere(text)] : []),
+          ...(textMatches ? [{ id: { in: textMatches } }] : []),
           ...(unmapped ? [unmappedWhere(unmapped)] : []),
           ...hierarchyWhere(filters),
           ...(cursorWhere ? [cursorWhere] : []),

@@ -115,8 +115,6 @@ const QueryFlagSchema = z.enum(['true', 'false'])
 
 /** The filters that narrow a search, so a request may name one instead of text. */
 export const SEARCH_TASKS_NARROWING_FILTERS = ['boardId', 'typeId', 'isEpic', 'parentTaskId'] as const
-/** Every filter: full-text only, so a semantic request naming one is refused. */
-export const SEARCH_TASKS_FILTERS = [...SEARCH_TASKS_NARROWING_FILTERS, 'includeArchived'] as const
 
 /**
  * A human's ticket lookup. Access is decided at the route, not by a UI scope.
@@ -124,11 +122,11 @@ export const SEARCH_TASKS_FILTERS = [...SEARCH_TASKS_NARROWING_FILTERS, 'include
  * dialog's epic pickers send filters, with or without text — an epic's
  * tickets are `parentTaskId=<epic>&includeArchived=true`, the epic picker
  * `boardId=&isEpic=true`, *Add existing* `boardId=&isEpic=false&parentTaskId=none`.
+ * Text and filters always combine; ranked search with meaning is `GET /api/search`.
  * A request that names neither text nor a filter is refused.
  */
 export const SearchTasksQuerySchema = z.object({
   query: z.string().trim().min(2).max(200).optional(),
-  mode: z.enum(['fulltext', 'semantic']).optional(),
   boardId: z.string().uuid().optional(),
   typeId: IdOrNoneSchema.optional(),
   isEpic: QueryFlagSchema.optional(),

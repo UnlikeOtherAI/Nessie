@@ -281,9 +281,10 @@ an epic's tickets. Readability is always the caller's callback — the API's
   (or `none`), `isEpic`, `parentTaskId` (or `none`) and `includeArchived`, as
   `ticket_search` does. Filters alone are a query; `query` is needed only
   without one. An epic's tickets list only when the caller may read the epic
-  (`canListEpicTickets`), otherwise the page is empty. Filters are full-text
-  only: a semantic request with one is refused `SEARCH_FILTERS_FULLTEXT_ONLY`,
-  and the global search box's own request is unchanged. Searches naming an
+  (`canListEpicTickets`), otherwise the page is empty. Text and filters always
+  combine: text is the shared ticket matcher's
+  ([ticket activity](ticket-activity.md)), and ranked search with meaning is
+  `GET /api/search`, so this route has no mode. Searches naming an
   epic sort by `parentPosition ASC NULLS LAST, id ASC`; their forward/backward
   cursors carry that same rank. Other searches keep activity-time order.
 
