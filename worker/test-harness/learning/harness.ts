@@ -13,6 +13,7 @@ import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './ap
 import { forgetMemory } from './api-client.js'
 import type { Prisma } from '@prisma/client'
 import { learningMetadataOf } from '@nessie/memory'
+import type { AgentEffort } from '@nessie/schemas'
 import { LiveRetentionFailure } from './live-retention.js'
 import type { HarnessContext, HarnessMode } from './context.js'
 import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
@@ -86,6 +87,7 @@ export const startLearningHarness = async (input: {
   mode: HarnessMode
   model: MockModel | null
   agentModel?: AgentModel
+  agentEffort?: AgentEffort
 }): Promise<LearningHarness> => {
   const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
     useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
@@ -109,10 +111,12 @@ export const startLearningHarness = async (input: {
     allowed(fixture, arm)
     if (!taskId || !fixture.heldOut.some(task => task.id === taskId)) throw new Error('Prepare one held-out task per organisation.')
     const org = await seedArmOrganization(context.prisma, { fixture, arm, repeat,
-      ...(input.agentModel ? { agentModel: input.agentModel } : {}) })
+      agentModel: input.agentModel, agentEffort: input.agentEffort })
     const episodeRuns: EpisodeRun[] = []
     if (arm.consolidate) {
-      const agent = await context.prisma.agent.findUniqueOrThrow({ where: { id: org.scope.agentId }, select: { toolPolicy: true } })
+      const agent = await context.prisma.agent.findUniqueOrThrow({
+        where: { id: org.scope.agentId }, select: { toolPolicy: true },
+      })
       await context.prisma.agent.update({ where: { id: org.scope.agentId },
         data: { toolPolicy: { ...(agent.toolPolicy as Prisma.InputJsonObject), memory_save: true } } })
     }
@@ -144,7 +148,8 @@ export const startLearningHarness = async (input: {
     const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
       organizationId: org.scope.organizationId, deletedAt: null,
       metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
-    }, select: { id: true, content: true, metadata: true } })).filter(thought => learningMetadataOf(thought.metadata) !== null) : []
+    }, select: { id: true, content: true, metadata: true } }))
+      .filter(thought => learningMetadataOf(thought.metadata) !== null) : []
     if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length) {
       acquisitionFailure ??= 'No learned document was acquired from the common history.'
     }
@@ -176,7 +181,9 @@ export const startLearningHarness = async (input: {
         if (!(error instanceof LiveRetentionFailure)) throw error
         // A model/probe failure is an unsuccessful record, not a dropped rollout.
         acquisitionFailure = error.message
-        const row = await context.prisma.thought.findUnique({ where: { id: saved[0]!.id }, select: { deletedAt: true } })
+        const row = await context.prisma.thought.findUnique({
+          where: { id: saved[0]!.id }, select: { deletedAt: true },
+        })
         if (row && !row.deletedAt) await forget()
       }
       forgottenIds.push(...saved.map(thought => thought.id))
@@ -184,7 +191,9 @@ export const startLearningHarness = async (input: {
     if (org.connector && fixture.learningOnlyTools) {
       await withholdWorldTools(context.prisma, org.connector, fixture.learningOnlyTools)
     }
-    const frozenAgent = await context.prisma.agent.findUniqueOrThrow({ where: { id: org.scope.agentId }, select: { toolPolicy: true } })
+    const frozenAgent = await context.prisma.agent.findUniqueOrThrow({
+      where: { id: org.scope.agentId }, select: { toolPolicy: true },
+    })
     await context.prisma.agent.update({ where: { id: org.scope.agentId },
       data: { toolPolicy: { ...(frozenAgent.toolPolicy as Prisma.InputJsonObject), memory_save: false } } })
     const snapshotHash = await memorySnapshotHash(context, org.scope.organizationId)
@@ -225,8 +234,12 @@ export const startLearningHarness = async (input: {
       const record = buildRecord({ experimentId: options.experimentId, modelLabel: options.modelLabel, fixture, arm,
         repeat: prepared.repeat, org, run, evidence, verdict, memorySnapshotHash: snapshotHash, informedReader,
         informedAtStart })
-      record.nessie.acquisition = { documents: acquiredDocuments.map(thought => ({ id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind })),
-        removedDocumentIds, failure: acquisitionFailure }
+      record.nessie.acquisition = {
+        documents: acquiredDocuments.map(thought => ({
+          id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind,
+        })),
+        removedDocumentIds, failure: acquisitionFailure,
+      }
       records.push(record)
     }
     return records
@@ -240,5 +253,7 @@ export const startLearningHarness = async (input: {
     if (prepared.org.goldSkill) await removeGoldSkill(context.prisma, prepared.org.goldSkill)
   }
 
-  return { context, prepare, evaluate, acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache], calls: context.acquisitionTraces, retention: context.retentionTraces }), cleanup, stop: pipeline.stop }
+  return { context, prepare, evaluate, cleanup, stop: pipeline.stop,
+    acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache],
+      calls: context.acquisitionTraces, retention: context.retentionTraces }) }
 }

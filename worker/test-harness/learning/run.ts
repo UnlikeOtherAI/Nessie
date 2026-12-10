@@ -3,6 +3,7 @@
 //   --fixture  NF ids, comma-separated            --arm      arm ids (arms.ts), comma-separated
 //   --repeats  independent organisations per arm   --mode     mock (default) | live
 //   --model    live: the agent's model name        --output   results directory, outside any worktree
+//   --effort   fixture agent reasoning effort      --plan     prepared plan for an explicit phase
 //   --api-url  a running API for verifier outcomes and Forget (needs NESSIE_LEARNING_API_TOKEN)
 //   --keep     leave the seeded organisations in place for inspection
 //
@@ -26,7 +27,8 @@ const { values } = parseArgs({ args: cliArgs, options: {
   fixture: { type: 'string', default: 'NF-01' },
   arm: { type: 'string', default: 'B0,B3,B5' },
   repeats: { type: 'string', default: '1' },
-  model: { type: 'string', default: 'mock-model' },
+  model: { type: 'string' },
+  effort: { type: 'string' },
   mode: { type: 'string', default: 'mock' },
   output: { type: 'string' },
   'api-url': { type: 'string' },
@@ -51,16 +53,22 @@ if (existsSync(join(output, 'results.jsonl'))) fail('This output already contain
 if (values.phase === 'all' && existsSync(join(output, 'plan.json'))) fail('This output already contains a plan; choose a new directory.')
 if (!process.env['DATABASE_URL']) fail('DATABASE_URL must name a dedicated, migrated database')
 const mode = values.mode === 'live' ? 'live' : values.mode === 'mock' ? 'mock' : fail(`unknown --mode ${values.mode}`)
-if (mode === 'live') {
+const phase = values.phase
+if (phase !== 'all' && phase !== 'prepare' && phase !== 'evaluate') fail(`unknown --phase ${phase}`)
+const planPath = phase === 'all' ? null : values.plan ?? fail('--plan is required')
+if (phase === 'prepare' && planPath && existsSync(planPath)) fail('This plan already exists; choose a new path.')
+if (!['lexical', 'hybrid'].includes(values.retrieval ?? '')) fail('--retrieval must be lexical or hybrid')
+const retrieval = values.retrieval === 'lexical' ? 'lexical' : 'hybrid'
+
+const configureLocalModel = (modelName: string): void => {
   if (!values['local-only']) fail('Use --local-only with an existing local model; paid evaluation is disabled.')
-  for (const name of values.retrieval === 'lexical' ? ['NESSIE_MODEL_BASE_URL']
+  for (const name of retrieval === 'lexical' ? ['NESSIE_MODEL_BASE_URL']
     : ['NESSIE_MODEL_BASE_URL', 'NESSIE_EMBEDDING_BASE_URL']) {
     const url = new URL(process.env[name] ?? fail(`${name} must identify the local inference service`))
     if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) fail(`${name} must use loopback in --local-only mode`)
   }
   // Ignore installed cloud profiles and inherited paid keys in this experiment process.
   const configPath = join(output, 'local-only.config.json')
-  mkdirSync(output, { recursive: true })
   writeFileSync(configPath, '{}', 'utf8')
   process.env['NESSIE_CONFIG_PATH'] = configPath
   for (const key of ['ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'OPENROUTER_API_KEY',
@@ -68,10 +76,8 @@ if (mode === 'live') {
   Object.assign(process.env, { NESSIE_MODE: 'local', NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_BACKENDS: '',
     NESSIE_MODEL_API_KEY: 'local-eval-only', OPENAI_API_KEY: 'local-eval-only',
     NESSIE_EMBEDDING_PROVIDER: 'openai', NESSIE_EMBEDDING_API_KEY: 'local-eval-only' })
-  process.env['NESSIE_MODEL_NAME'] = values.model
+  process.env['NESSIE_MODEL_NAME'] = modelName
 }
-if (!['lexical', 'hybrid'].includes(values.retrieval ?? '')) fail('--retrieval must be lexical or hybrid')
-mkdirSync(output, { recursive: true })
 
 /** Live mode, parent: prepare with the scripted model, then evaluate on the real route, in two processes. */
 const runLive = (): void => {
@@ -89,9 +95,31 @@ const runLive = (): void => {
 }
 
 const main = async (): Promise<void> => {
-  if (mode === 'live' && values.phase === 'all') return runLive()
+  if (mode === 'live' && phase === 'all') return runLive()
+  const { parseArms } = await import('./arms.js')
+  const { fixtureById } = await import('./fixtures/index.js')
+  const { confirmationFixture } = await import('./confirmation.js')
+  const { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader } = await import('./plan.js')
+  const variant = values.variant ? Number(values.variant) : undefined
+  const fixtures = (values.fixture ?? '').split(',').map((id) => {
+    const base = fixtureById(id.trim())
+    return variant === undefined ? base : confirmationFixture(base, variant)
+  })
+  const arms = parseArms(values.arm ?? '')
+  const repeats = Number(values.repeats)
+  if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')
+  const contextWindowTokens = values['context-window'] ? Number(values['context-window']) : undefined
+  if (contextWindowTokens !== undefined && (!Number.isSafeInteger(contextWindowTokens) || contextWindowTokens < 4096)) {
+    fail('--context-window must be the observed serving capacity (an integer of at least 4096).')
+  }
+  const assignments = learningAssignments(fixtures, arms, repeats)
+  const plan = phase === 'evaluate' ? readPreparedPlan(JSON.parse(readFileSync(planPath!, 'utf8')), assignments) : null
+  const reader = resolveLearningReader({ mode, variant, model: values.model, effort: values.effort }, plan?.plan)
+  mkdirSync(output, { recursive: true })
+  if (mode === 'live') configureLocalModel(reader.model)
+
   const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
-  const scripted = mode === 'mock' || values.phase === 'prepare'
+  const scripted = mode === 'mock' || phase === 'prepare'
   const { startMockModel } = await import('./mock-model.js')
   const model = scripted ? await startMockModel() : null
   if (model) {
@@ -101,70 +129,52 @@ const main = async (): Promise<void> => {
     process.env['NESSIE_MODEL_BASE_URL'] = model.url
     process.env['NESSIE_DB_URL'] ??= process.env['DATABASE_URL']
   }
-  const { parseArms } = await import('./arms.js')
-  const { fixtureById } = await import('./fixtures/index.js')
   const { startLearningHarness } = await import('./harness.js')
   const { openResultSink, writeSummary } = await import('./report.js')
   const { buildManifest } = await import('./manifest.js')
   const { learningApiFromEnv } = await import('./api-client.js')
 
-  const { confirmationFixture } = await import('./confirmation.js')
-  const fixtures = (values.fixture ?? '').split(',').map((id) => {
-    const base = fixtureById(id.trim())
-    return values.variant ? confirmationFixture(base, Number(values.variant)) : base
-  })
-  const arms = parseArms(values.arm ?? '')
-  const repeats = Number(values.repeats)
-  if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')
-  const contextWindowTokens = values['context-window'] ? Number(values['context-window']) : undefined
-  if (contextWindowTokens !== undefined && (!Number.isSafeInteger(contextWindowTokens) || contextWindowTokens < 4096)) {
-    fail('--context-window must be the observed serving capacity (an integer of at least 4096).')
-  }
+  const agentModel = mode === 'live' ? { provider: 'openai', model: reader.model } : undefined
   const harness = await startLearningHarness({ mode, model, ...(contextWindowTokens ? { contextWindowTokens } : {}), lexicalOnly: values.retrieval === 'lexical',
-    ...(mode === 'live' ? { agentModel: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai',
-      model: values.model ?? '' } } : {}) })
+    agentModel, agentEffort: reader.effort })
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
   let summary: { manifest: ReturnType<typeof buildManifest>; records: Awaited<ReturnType<typeof harness.evaluate>>;
     expected: number } | null = null
   let complete = false
   try {
-    if (values.phase === 'prepare') {
+    if (phase === 'prepare') {
       const prepared: Awaited<ReturnType<typeof harness.prepare>>[] = []
-      for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
-        if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) continue
-        for (const task of fixture.heldOut) prepared.push(await harness.prepare(fixture, arm, repeat, task.id))
+      for (const { fixture, arm, repeat, taskId } of assignments) {
+        prepared.push(await harness.prepare(fixture, arm, repeat, taskId))
       }
-      writeFileSync(values.plan ?? fail('--plan is required'), JSON.stringify(prepared), 'utf8')
+      writeFileSync(planPath!, JSON.stringify({ version: 1, mode, variant, reader, prepared }), { encoding: 'utf8', flag: 'wx' })
       return
+    }
+    if (plan) {
+      const agents = await harness.context.prisma.agent.findMany({
+        where: { id: { in: plan.prepared.map(row => row.org.scope.agentId) } },
+        select: { id: true, organizationId: true, provider: true, model: true, effort: true },
+      })
+      assertPreparedAgents(plan.prepared, agents, agentModel, reader.effort)
     }
     const sink = await openResultSink(output)
     const records: Awaited<ReturnType<typeof harness.evaluate>> = []
-    const plan = values.phase === 'evaluate'
-      ? JSON.parse(readFileSync(values.plan ?? fail('--plan is required'), 'utf8')) as Awaited<ReturnType<typeof harness.prepare>>[]
-      : null
     const api = learningApiFromEnv(values['api-url'] ?? null)
-    summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: values.model ?? '', fixtures,
-      arms, repeats, retrieval: values.retrieval as 'hybrid' | 'lexical' }), records,
-      expected: fixtures.reduce((sum, fixture) => sum + fixture.heldOut.length * repeats
-        * arms.filter(arm => !fixture.onlyArms || fixture.onlyArms.includes(arm.id)).length, 0) }
+    summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: reader.model,
+      effort: reader.effort, fixtures, arms, repeats, retrieval }), records, expected: assignments.length }
     await writeSummary(output, summary.manifest, records)
     writeFileSync(join(output, 'completion.json'), JSON.stringify({ status: 'running', expected: summary.expected, written: 0 }))
-    for (const fixture of fixtures) for (const arm of arms) for (let repeat = 1; repeat <= repeats; repeat += 1) {
-      if (fixture.onlyArms && !fixture.onlyArms.includes(arm.id)) continue
-      for (const task of fixture.heldOut) {
-      const prepared = plan?.find((row) =>
-        row.fixtureId === fixture.id && row.armId === arm.id && row.repeat === repeat && row.taskId === task.id)
-        ?? await harness.prepare(fixture, arm, repeat, task.id)
+    for (const [index, { fixture, arm, repeat, taskId }] of assignments.entries()) {
+      const prepared = plan ? plan.prepared[index]! : await harness.prepare(fixture, arm, repeat, taskId)
       try {
         const armRecords = await harness.evaluate(fixture, arm, prepared, { experimentId,
-          modelLabel: values.model ?? '', api })
+          modelLabel: reader.model, api })
         for (const record of armRecords) {
           await sink.write(record)
           records.push(record)
         }
       } finally {
         if (!values.keep) await harness.cleanup(prepared)
-      }
       }
     }
     complete = records.length === summary.expected
