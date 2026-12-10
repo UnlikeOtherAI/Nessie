@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// A plain-text title match must never be presented as a document relationship.
+// A plain-text title match must never be presented as a document relationship,
+// and a ticket that links a document is one: the document lists it under
+// Linked tickets, the row opens it on its board and Back returns to the document.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
@@ -36,6 +38,10 @@ await create(pagePath, {
   title: 'Related note',
   body: `<p><a data-kb-page-id="${about.id}">About</a></p>`,
 })
+const ticket = await create('/api/tasks', { title: `Refresh the About page ${Date.now()}`, projectId: project.id })
+const link = await create(`/api/knowledge-base/tasks/${ticket.id}/links`, { pageId: about.id })
+assert.equal(link.status, 'linked', 'the ticket links the document in place')
+const shots = process.env.NESSIE_KNOWLEDGE_BACKLINKS_SHOTS ?? '/private/tmp'
 
 const browser = await chromium.launch({ headless: true })
 try {
@@ -48,8 +54,22 @@ try {
   assert.equal(await page.getByText(/Unlinked mentions/i).count(), 0)
   assert.equal(await page.getByText(/7_Powers \(2\) \(1\)\.pdf/).count(), 1,
     'unrelated PDF appears only as its own tree item, not as a mention')
-  await page.screenshot({ path: '/private/tmp/nessie-knowledge-backlinks.png', fullPage: true })
-  console.log('Knowledge backlinks visual check passed: explicit link shown, title-only PDF match absent')
+  await page.screenshot({ path: `${shots}/nessie-knowledge-backlinks.png`, fullPage: true })
+
+  const documentUrl = page.url()
+  await page.getByRole('button', { name: /Linked tickets \(1\)/i }).click()
+  const row = page.getByTestId('document-linked-tickets').getByRole('button', { name: new RegExp(ticket.title) })
+  await row.waitFor()
+  await page.getByTestId('document-backlinks').screenshot({ path: `${shots}/nessie-document-linked-tickets.png` })
+  await row.click()
+  await page.waitForURL((url) => url.pathname === `/projects/${project.id}/board`
+    && url.searchParams.get('task') === ticket.id)
+  await page.getByText(ticket.title).first().waitFor()
+  await page.goBack()
+  await page.waitForURL(documentUrl)
+  await page.getByRole('heading', { name: 'About', exact: true }).last().waitFor()
+  console.log('Knowledge backlinks visual check passed: explicit link shown, title-only PDF match absent,'
+    + ' linked ticket opened on its board and Back returned to the document')
 } finally {
   await browser.close()
 }
