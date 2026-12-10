@@ -114,13 +114,19 @@ export const setupTriggerResources = async (
   })
   assert.equal(owningTeamId, scope.teamId)
 
-  const createTrigger = async (threadId: string, type: TriggerType, visibility: Visibility) => {
+  const createTrigger = async (
+    threadId: string, type: TriggerType | 'interval', visibility: Visibility, oneOff = false,
+  ) => {
     const eventType = `fixture.${randomUUID()}`
     const trigger = await createAgentTrigger(prisma, scope.agentId, {
       type, visibility, targetChannelId: scope.channelId, targetThreadId: threadId,
       ...(type === 'event' ? { config: { events: [eventType] } } : {}),
       ...(type === 'scheduled' ? {
-        config: { cron: '0 9 * * *', timezone: 'UTC' }, nextRunAt: occurrence.toISOString(),
+        config: { cron: '0 9 * * *', timezone: 'UTC', ...(oneOff ? { mode: 'once' } : {}) },
+        nextRunAt: occurrence.toISOString(),
+      } : {}),
+      ...(type === 'interval' ? {
+        config: { interval_minutes: 30 }, nextRunAt: occurrence.toISOString(),
       } : {}),
     }, { actorContext: owner, launchOrigin })
     assert.ok(trigger, `${type} ${visibility} create`)
@@ -213,5 +219,5 @@ export const setupTriggerResources = async (
   }
   return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
     sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
-    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id }
+    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id, occurrence }
 }
