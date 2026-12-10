@@ -35,7 +35,7 @@ export { lockT3OperationAdmissions } from './operation-locks.js'
 export { readT3OperationReferenceStatus } from './operation-reference-status.js'
 
 export type T3OperationRequest = ExecutorT3Request | ExecutorT3HttpRequest
-export type T3OperationServices = T3CredentialServices & { publicOrigin: string }
+export type T3OperationServices = T3CredentialServices & { publicOrigin: string; launchParentRunId?: string }
 export type T3OperationReference = T3CredentialReference | T3ActorOperationReference
 const admissionSeal = Symbol('nessie.t3.operation-admission')
 export type T3OperationAdmission = Readonly<{
