@@ -153,6 +153,18 @@ runDatabaseTest('replaying an insight fan-out delivers the digest once', async (
       1,
       'the person is interrupted once',
     )
+    await prisma.productAccountLink.updateMany({
+      where: { organizationId: context.organizationId, productSlug: 'deepsignal' }, data: { status: 'revoked' },
+    })
+    const nextId = `insight-${randomUUID()}`
+    const withheld = await runDeepSignalInsightFanout({ prisma, realtimeTransport: transport },
+      { ...job, insightId: nextId, payload: { ...job.payload, insightId: nextId } })
+    assert.deepEqual(withheld.deliveries, [])
+    assert.equal(transport.published.filter(entry => entry.event === 'message.new').length, 1)
+    assert.deepEqual(await prisma.message.findMany({
+      where: { thread: { channelId: context.channelId } }, select: { id: true, metadata: true },
+    }), messages)
+    assert.equal(await prisma.run.count({ where: { agent: { organizationId: context.organizationId } } }), 0)
   } finally {
     await prisma.organization.delete({ where: { id: context.organizationId } })
     await prisma.$disconnect()

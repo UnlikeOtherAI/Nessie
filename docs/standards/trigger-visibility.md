@@ -44,7 +44,7 @@ Two kinds of row carry a person and are still the team's:
 - **A Sentry webhook** replays its installer to reach the project its issues go
   to, and files them for everybody
   ([Sentry issue triage](sentry-issue-triage.md)).
-- **A workflow's trigger** belongs to the team its installation is in.
+- **A workflow's trigger** belongs to the team its installation is in. The event worker locks the active installation and checks its organisation, team, project and channel against the matched destination before it records a delivery.
 
 A `createdByUserId` that is not a readable user id makes the trigger private
 and nobody's: it is hidden from everyone rather than shown to all, and its fire
