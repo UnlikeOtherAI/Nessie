@@ -1,4 +1,4 @@
-import { StaleTriggerLaunchError } from '@nessie/db'
+import { triggerDeliveryDedupeWhere, StaleTriggerLaunchError } from '@nessie/db'
 import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { randomUUID } from 'node:crypto'
@@ -73,7 +73,7 @@ export const queueWorkflowTriggerRun = async (
   const existingDelivery = input.dedupeKey
     ? await prisma.agentTriggerDelivery.findFirst({
         where: {
-          dedupeKey: input.dedupeKey,
+          ...triggerDeliveryDedupeWhere(input.dedupeKey),
           triggerId: input.trigger.id,
         },
         include: {

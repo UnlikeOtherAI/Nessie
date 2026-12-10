@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
+import { prepareOpenEventPublisher } from '../../control/open-event-publisher.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { AGENT_REMINDER_PURPOSE, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE, EMAIL_TRIGGER_REPLY_PURPOSE,
   readSentryWebhookSettings, triggerVisibilityRevision,
@@ -79,7 +80,8 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
-    select: { manualAuthority: true, id: true, source: true, dedupeKey: true, launchRevision: true,
+    select: { eventPublisher: true, manualAuthority: true, id: true, source: true, dedupeKey: true,
+      launchRevision: true,
       payload: true, visibilityRevision: true },
   }) : null
   if (managed || isClientsManagedSource(delivery?.source)) {
@@ -143,9 +145,11 @@ export const revalidateUnattendedTriggerRunAdmission = async (
     return 'cancelled'
   }
   if (!matchesExecutionOrigin(actor, agentId, admission.executionOrigin)) return 'cancelled'
-  const stillCurrent = await prisma.$transaction(tx => lockTriggerFireScope(tx, target, admission, {
+  const publisher = delivery.source?.startsWith('event:')
+    ? await prepareOpenEventPublisher(delivery.eventPublisher, humanAuthorityAdmission) : undefined
+  const stillCurrent = await prisma.$transaction(async tx => await lockTriggerFireScope(tx, target, admission, {
     source: delivery.source ?? '', dedupeKey: delivery.dedupeKey ?? undefined, payload: delivery.payload, retry: true,
-  }))
+  }) && (!publisher || await publisher.canCommit(tx)))
   return stillCurrent ? 'admitted' : 'cancelled'
 }
 

@@ -16,7 +16,7 @@ import {
 import { PublishEventBodySchema } from '../contracts/triggers.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RequestWithRawBody } from '../lib/server-context.js'
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueQueueJob, publicEventOccurrenceKey } from '@nessie/db'
 import { resolveTriggerFireReadiness } from '../services/trigger-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -266,7 +266,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       source: `event:${body.eventType}`,
     }
     const queueIdempotencyKey = payload.dedupeKey
-      ? `trigger-event:${actorContext.tenant.organizationId}:${payload.dedupeKey}`
+      ? publicEventOccurrenceKey(actorContext, payload.eventType, payload.dedupeKey)
       : undefined
 
     const enqueued = await enqueueQueueJob(prisma, {
