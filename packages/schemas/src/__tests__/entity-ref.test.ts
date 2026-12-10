@@ -3,17 +3,43 @@ import { describe, it } from 'node:test'
 
 import {
   buildEntityPath,
-  buildNessieResourcePath,
   decodeCompositeEntityId,
   encodeCompositeEntityId,
   EntitySearchQuerySchema,
   formatEntityRef,
   KINDS,
   OBJECT_KINDS,
+  parseEntityPath,
   parseEntityRef,
   parseObjectKind,
   SEARCH_KINDS,
+  type KindPathTargets,
+  type ObjectKind,
 } from '../index.js'
+
+const targets: { [K in ObjectKind]: KindPathTargets[K] } = {
+  agent: { id: 'a1' },
+  app: { id: 'app/1' },
+  board: { id: 'b1', projectId: 'p1' },
+  channel: { id: 'c1' },
+  computer: { id: 'm1' },
+  connection: { id: 'acct1', accountKind: 'mailbox' },
+  conversation: { id: 'th1', channelId: 'c1' },
+  crm_record: { provider: 'deepcrm', teamId: 't1', recordId: 'r1', surface: 'customers' },
+  dashboard: { id: 'd1', projectId: 'p1' },
+  document: { id: 'pg/1?x', spaceId: 'sp 1' },
+  mail_message: { id: 'em1', agentId: 'a1', conversationId: 'ec1' },
+  mail_thread: { source: 'gmail', accountId: 'ada@example.com', threadId: 'thr/1' },
+  memory: null,
+  message: { id: 'msg1', channelId: 'c1', threadId: 'th1', rootMessageId: 'root1' },
+  person: { id: 'u1', directChannelId: 'dm1' },
+  project: { id: 'p1' },
+  space: { id: 'sp1' },
+  task_set: { id: 'ts1' },
+  terminal: { id: 'ses1', computerId: 'm1' },
+  ticket: { id: 'tk1', projectId: 'p1' },
+  trigger: { id: 'tr1' },
+}
 
 describe('the kind record', () => {
   it('has one entry per kind with a label key of its own name', () => {
@@ -22,33 +48,37 @@ describe('the kind record', () => {
     for (const kind of SEARCH_KINDS) assert.ok(OBJECT_KINDS.includes(kind))
   })
 
-  // The record replaces the link formatter's switch; until the link tranche
-  // deletes that switch, both must give the same destination for every kind it knows.
-  it('gives the link formatter’s destination for each of its sixteen kinds', () => {
-    const id = 'a1/b'
-    const cases: [Record<string, unknown>, string | null][] = [
-      [{ kind: 'agent', id }, buildEntityPath('agent', { id })],
-      [{ kind: 'executor', id }, buildEntityPath('computer', { id })],
-      [{ kind: 'terminal', id, executorId: 'c1' }, buildEntityPath('terminal', { id, computerId: 'c1' })],
-      [{ kind: 'trigger', id }, buildEntityPath('trigger', { id })],
-      [{ kind: 'task_set', id }, buildEntityPath('task_set', { id })],
-      [{ kind: 'channel', id }, buildEntityPath('channel', { id })],
-      [{ kind: 'conversation', id, channelId: 'c1' }, buildEntityPath('conversation', { id, channelId: 'c1' })],
-      [{ kind: 'message', id, channelId: 'c1', threadId: 't1' },
-        buildEntityPath('message', { id, channelId: 'c1', threadId: 't1' })],
-      [{ kind: 'message', id, channelId: 'c1', threadId: 't1', rootMessageId: 'r1' },
-        buildEntityPath('message', { id, channelId: 'c1', threadId: 't1', rootMessageId: 'r1' })],
-      [{ kind: 'project', id }, buildEntityPath('project', { id })],
-      [{ kind: 'board', id, projectId: 'p1' }, buildEntityPath('board', { id, projectId: 'p1' })],
-      [{ kind: 'ticket', id, projectId: 'p1' }, buildEntityPath('ticket', { id, projectId: 'p1' })],
-      [{ kind: 'dashboard', id, projectId: 'p1' }, buildEntityPath('dashboard', { id, projectId: 'p1' })],
-      [{ kind: 'space', id }, buildEntityPath('space', { id })],
-      [{ kind: 'document', id, spaceId: 's1' }, buildEntityPath('document', { id, spaceId: 's1' })],
-      [{ kind: 'app', id }, buildEntityPath('app', { id })],
-      [{ kind: 'connection', id }, buildEntityPath('connection', { id })],
-      [{ kind: 'connection', id, accountKind: 'mailbox' }, buildEntityPath('connection', { id, accountKind: 'mailbox' })],
-    ]
-    for (const [input, path] of cases) assert.equal(buildNessieResourcePath(input), path, String(input.kind))
+  it('round-trips every linkable kind through parseEntityPath, as paths and full URLs', () => {
+    for (const kind of OBJECT_KINDS) {
+      const target = targets[kind]
+      const path = buildEntityPath(kind, target)
+      if (target === null) {
+        assert.equal(path, null)
+        continue
+      }
+      assert.ok(path)
+      for (const value of [path, `https://acme.nessie.works${path}`]) {
+        const parsed = parseEntityPath(value)
+        assert.equal(parsed?.kind, kind, value)
+        assert.deepEqual(parsed?.target, target, value)
+        assert.deepEqual(parsed && buildEntityPath(parsed.kind, parsed.target), path, value)
+      }
+    }
+    assert.equal(parseEntityPath('https://user:pw@acme.nessie.works/projects/p1'), null)
+    assert.equal(parseEntityPath('/projects/%E0%A4%A'), null)
+    assert.equal(parseEntityPath('javascript:alert(1)'), null)
+    assert.equal(parseEntityPath('/knowledge-base/spaces/sp1'), parseEntityPath('http://localhost:5455/knowledge-base/spaces/sp1/'))
+  })
+
+  it('parses older message and document search spellings and legacy connection addresses', () => {
+    assert.deepEqual(parseEntityPath('/channels/c1/threads/t1?messageId=m1'), {
+      kind: 'message', ref: { kind: 'message', id: 'm1' }, target: { id: 'm1', channelId: 'c1', threadId: 't1' },
+    })
+    assert.deepEqual(parseEntityPath('/knowledge-base?spaceId=s1&pageId=p1'), {
+      kind: 'document', ref: { kind: 'document', id: 'p1' }, target: { id: 'p1', spaceId: 's1' },
+    })
+    assert.equal(parseEntityPath('/settings/accounts/comms:acct1')?.ref.id, 'acct1')
+    assert.equal(parseEntityPath('/admin/computers/m1/sessions/s1')?.kind, 'terminal')
   })
 
   it('refuses a missing parent the way the formatter does, and a kind without a page has no path', () => {

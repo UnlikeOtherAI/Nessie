@@ -1,4 +1,4 @@
-import { buildNessieResourcePath, type AgentConversationRecord } from '@nessie/schemas'
+import { buildEntityPath, type AgentConversationRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useConversation } from '../../../../facades/threads/conversation'
@@ -14,7 +14,7 @@ export const TodoThreadLinkView = ({ threadId, conversation, unavailable }: {
   return (
     <Link
       className="text-xs text-[color:var(--thinking)] underline"
-      to={buildNessieResourcePath({ kind: 'conversation', id: conversation.id, channelId: conversation.channel.id })}
+      to={buildEntityPath('conversation', { id: conversation.id, channelId: conversation.channel.id })}
     >
       {t('todos.instances.openThread')}
     </Link>

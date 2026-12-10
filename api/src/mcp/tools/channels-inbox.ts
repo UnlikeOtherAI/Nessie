@@ -1,6 +1,6 @@
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import {
-  buildNessieResourcePath,
+  buildEntityPath,
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
   isAdminActor,
@@ -438,8 +438,7 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
           messageId: created.message.id,
           channelId: thread.channel.id,
           threadId: thread.id,
-          path: buildNessieResourcePath({
-            kind: 'message',
+          path: buildEntityPath('message', {
             channelId: thread.channel.id,
             threadId: thread.id,
             id: created.message.id,
