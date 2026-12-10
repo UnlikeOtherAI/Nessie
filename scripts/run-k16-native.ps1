@@ -19,6 +19,8 @@ $pidFile = Join-Path $runtime 'api.pid'
 $env:K16_LIVE_RECEIPTS = [IO.Path]::GetFullPath($Output)
 $env:K16_WIRE_PATH = Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl'
 $env:K16_OBSERVER = Join-Path $repo 'worker/test-harness/memory-catalogue/k16-observe-provider.mjs'
+$env:K16_TRANSPORT_MODULE = Join-Path $baseline 'packages/runtime/dist/inference/inference-transport.js'
+if (!(Test-Path -LiteralPath $env:K16_TRANSPORT_MODULE)) { throw 'The shared runtime is missing its inference transport.' }
 $pwsh = (Get-Process -Id $PID).Path
 
 function Start-Api ($Entry, $Label, $Extra) {
@@ -79,7 +81,7 @@ function Wait-Ready ($Process, $Label) {
   }
   if ($listener -ne $old) { throw 'The listener is outside the shared API process tree.' }
   [ordered]@{ runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
-    machine = 'Maxis'; retrieval = 'native hybrid with Jina'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
+    machine = 'Maxis'; retrieval = 'native hybrid with Jina'; effort = 'low'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
     bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo 'worker/test-harness/memory-catalogue/k16-bank.ts')).Hash
   } | ConvertTo-Json | Set-Content -LiteralPath $receipt
 
