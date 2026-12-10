@@ -4,7 +4,6 @@ import { createHash, createHmac, randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
-import type { RouteDeps } from '../../api/src/routes/types.js'
 
 const hash = (data: string) => createHash('sha256').update(data).digest('hex')
 
@@ -34,9 +33,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
   const { PrismaClient } = await import('@prisma/client')
   const { TriggerWebhookDispatchJobPayloadSchema } = await import('@nessie/schemas')
   const { sentryTaskId } = await import('@nessie/team-admin')
-  const { default: Fastify } = await import('fastify')
-  const { registerTriggerIntakeRoutes } = await import('../../api/src/routes/trigger-intake.js')
-  const { createServerContext } = await import('../../api/src/lib/server-context.js')
+  const { triggerWebhookEvidenceApi } = await import('../../api/test/fixtures/trigger-webhook-evidence.js')
   const { dispatchWebhookTrigger } = await import('../src/control/trigger-webhook.js')
   const { TriggerLaunchOriginError } = await import('../src/control/trigger-origin.js')
   const { seedSentry } = await import('../test/db/sentry-webhook-fixture.js')
@@ -48,11 +45,8 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
     agentId: s.agent.id, targetChannelId: s.channel.id, targetThreadId: s.thread.id,
     type: 'webhook', signingSecret: legacySecret, config: { sentry: s.settings },
   } })
-  const server = createServerContext()
-  const app = Fastify()
+  const app = triggerWebhookEvidenceApi(t)
   t.after(async () => {
-    await app.close()
-    await server.disconnectPrismaClient()
     try {
       await prisma.queueJob.deleteMany({ where: { payload: { path: ['triggerId'], equals: legacy.id } } })
       await s.cleanup()
@@ -60,12 +54,6 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
       await prisma.$disconnect()
     }
   })
-  app.removeContentTypeParser('application/json')
-  app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (request, raw, done) => {
-    Object.assign(request, { rawBody: raw })
-    try { done(null, JSON.parse(String(raw))) } catch (error) { done(error as Error) }
-  })
-  registerTriggerIntakeRoutes(app, server as RouteDeps)
 
   const rows = (['allow', 'deny', 'missing-origin'] as const).map((state, index) => {
     const issueId = String(100 + index)
