@@ -17,6 +17,9 @@ const findConversationMessageAdmission = async (
   const teamId = actor.tenant.teamId
   const identity = actor.actionContext.uoaIdentity
   if (actor.actor.actorType !== 'user' || !teamId) return null
+  const effectiveUserId = actor.actionContext.effectiveUserId
+  if (effectiveUserId && effectiveUserId !== actor.actor.actorId
+    && effectiveUserId !== input.principalUserId) return null
   if (identity && !identity.assuranceCredentialId) return null
   const [source] = await tx.$queryRaw<{ admitted: boolean }[]>(Prisma.sql`
     SELECT EXISTS (
