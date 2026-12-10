@@ -41,10 +41,6 @@ export function assertDisposableDatabase() {
 
 export async function seedWeeklyPublication(prisma: PrismaClient) {
   assertDisposableDatabase()
-  const destinationVisibility = process.env.WEEKLY_PUBLICATION_DESTINATION_VISIBILITY ?? 'protected'
-  if (destinationVisibility !== 'protected' && destinationVisibility !== 'private') {
-    throw new Error('Choose a protected or private standard channel for the weekly publication fixture')
-  }
   return prisma.$transaction(async tx => {
     const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
     const [{ dbNow }] = await tx.$queryRaw<{ dbNow: Date }[]>`SELECT clock_timestamp() AS "dbNow"`
@@ -74,15 +70,14 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const dev = await person('Dev', sibling)
     const siblingOwner = await person('Rae', sibling, 'owner')
     const channel = async (scope: typeof selected, label: string, users: string[], type: 'standard' | 'dm' = 'standard',
-      slug = 'weekly-review', visibility: 'private' | 'protected' = 'protected') => {
+      slug = 'weekly-review') => {
       const row = await tx.channel.create({ data: { ...scope, label, type, ...(type === 'standard' ? { slug } : { dmKey: randomUUID() }),
-        visibility: type === 'dm' ? 'private' : visibility,
+        visibility: type === 'dm' ? 'private' : 'protected',
         members: { create: users.map(userId => ({ userId })) } } })
       const thread = await tx.thread.create({ data: { channelId: row.id } })
       return { channelId: row.id, threadId: thread.id }
     }
-    const destination = await channel(selected, 'Weekly review', [ada, cy, fernSponsor], 'standard',
-      'weekly-review', destinationVisibility)
+    const destination = await channel(selected, 'Weekly review', [ada, cy, fernSponsor])
     const twin = await channel(sibling, 'Weekly review', [dev, siblingOwner])
     const twinItem = await tx.message.create({ data: { threadId: twin.threadId, role: 'user', userId: dev, content: '29' } })
     const sameTeamTwin = await channel(selected, 'Weekly review', [ben], 'standard', 'weekly-review-twin')
@@ -121,7 +116,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const trigger = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId: publisher,
       targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
       config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
-    return { ...dates, schedule, destinationVisibility, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
+    return { ...dates, schedule, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
       sameTeamTwin, sameTeamTwinMessageId: sameTeamTwinItem.id, twinMessageId: twinItem.id, ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
   }, { timeout: 45_000 })
 }
