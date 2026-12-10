@@ -128,7 +128,7 @@ export const assertHumanRunScope = async (
   const channel = run.thread.channel
   const legacyHumanTurn = run.authorizationOrigin === null && run.triggerMessage?.role === 'user'
     && !run.triggerMessage.agentId
-  if ((legacyHumanTurn && (actor.actor.actorType !== 'user' || run.triggerMessage?.userId !== actor.actorId))
+  if ((legacyHumanTurn && (actor.actor.actorType !== 'user' || run.triggerMessage?.userId !== actor.actor.actorId))
     || (channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
     || (run.authorizationOrigin !== null && !matchesActorAuthorityReference(run.authorizationOrigin, actor))) {
     throw new HumanAuthorityDeferredError('denied')
