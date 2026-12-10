@@ -21,7 +21,9 @@ export type NessieMetrics = {
   /** Ledger scope, distinct from the independent common-history cluster. */
   costScopeId?: string
   acquisition?: { documents: Array<{ id: string; kind: 'procedure' | 'template' | 'example' }>;
-    removedDocumentIds: string[]; failure: string | null; issue?: AcquisitionIssue | null; steps?: AcquisitionStep[] }
+    removedDocumentIds: string[]; failure: string | null; issue?: AcquisitionIssue | null; steps?: AcquisitionStep[];
+    savedByKind?: { procedure: number; knowledge: number }; readProcedureIds?: string[];
+    behaviorStatus?: 'Passed' | 'Failed' | 'Inconclusive' | 'Blocked' }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number
@@ -167,7 +169,8 @@ export const writeSummary = async (directory: string, manifest: LearningRunManif
   entries: readonly HarnessRecord[]): Promise<ArmSummary[]> => {
   const validated = manifest.comparisonArms.length >= 2 ? learningRunManifestSchema.parse(manifest) : manifest
   const rows = summarize(entries)
-  const comparisons = [['L3', 'B0'], ['L3', 'B3'], ['L3', 'L3-rel'], ['L3', 'L3+irr'], ['B5', 'B0']]
+  const comparisons = [['L3', 'B0'], ['L3', 'B3'], ['L3', 'L3-rel'], ['L3', 'L3+irr'], ['B5', 'B0'],
+    ['L3-corrective', 'L3-neutral']]
     .map(([better, worse]) => pairedComparison(entries, better!, worse!))
   await writeFile(join(directory, 'manifest.json'), `${JSON.stringify(validated, null, 2)}\n`, 'utf8')
   await writeFile(join(directory, 'summary.json'), `${JSON.stringify({ rows, comparisons }, null, 2)}\n`, 'utf8')

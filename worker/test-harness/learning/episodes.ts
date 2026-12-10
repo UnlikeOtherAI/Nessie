@@ -5,7 +5,8 @@
 // `memory.run.consolidate` handler over each episode run (L3 arms only).
 import { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } from '../../src/run/memory-consolidation.js'
 import { executeRunJob } from '../../src/run/execute.js'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { OrchestrateDecideJobPayloadSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema,
+  type RunExecuteJobPayload } from '@nessie/schemas'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import type { HarnessContext } from './context.js'
@@ -19,6 +20,10 @@ import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-e
 import { frozenExtractor, type ExtractionCache } from './frozen-extraction.js'
 import { runInferenceGraph } from '../../src/run/inference.js'
 import { missingAcquisitionEpisode, type AcquisitionProgress, type AcquisitionStep } from './acquisition-progress.js'
+import { acquisitionFixture } from './prospective-feedback.js'
+import type { ArmSpec } from './arms.js'
+import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
+import { executeRunCompletionFollowup } from '../../src/run/execute/completion-followup.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -71,14 +76,63 @@ export const replayEpisode = async (context: HarnessContext, org: ArmOrganizatio
         throw new Error(`Native reference tools did not all succeed; inspect run ${run.runId} in organisation ${org.scope.organizationId}.`)
       }
     }
-    await context.prisma.message.create({ data: { threadId: run.threadId, role: 'user', content: episode.feedback,
-      userId: org.scope.userId } })
+    if (episode.feedback) {
+      await context.prisma.message.create({ data: { threadId: run.threadId, role: 'user', content: episode.feedback,
+        userId: org.scope.userId } })
+    }
     const messages = await context.prisma.message.findMany({ where: { threadId: run.threadId },
       orderBy: { createdAt: 'asc' }, select: { id: true } })
     return { ...run, messageIds: messages.map((message) => message.id) }
   } finally {
     context.worlds.release(org.scope.organizationId)
   }
+}
+
+export const replayFeedbackStudy = async (context: HarnessContext, org: ArmOrganization, fixture: LearningFixture,
+  treatment: NonNullable<ArmSpec['feedbackTreatment']>): Promise<EpisodeRun[]> => {
+  if (!context.model || !fixture.feedbackStudy) throw new Error('The registered study requires scripted training.')
+  const model = context.model
+  const initial = await replayEpisode(context, org, acquisitionFixture(431), fixture.episodes[0]!)
+  const episode = fixture.episodes[1]!
+  const { postLearningFollowup } = await import('../../../api/test-harness/learning-followup.js')
+  const messageId = await postLearningFollowup(context.prisma, org.scope, initial.threadId,
+    fixture.feedbackStudy[treatment])
+  const decide = await context.prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `orchestrate:${messageId}` },
+  })
+  await executeOrchestrateDecideJob(context.deps, OrchestrateDecideJobPayloadSchema.parse(decide.payload))
+  const run = await context.prisma.run.findFirstOrThrow({
+    where: { triggerMessageId: messageId, agentId: org.scope.agentId },
+  })
+  if (run.threadId !== initial.threadId) throw new Error('The follow-up must wake the agent in the original thread.')
+  const job = await context.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', runId: run.id } })
+  const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  const world = acquisitionFixture(593)
+  context.worlds.activate(org.scope.organizationId, openWorld(world, episode.snapshot, 'learning'))
+  model.setPhase({ kind: 'episode', scenario: episodeScenario(world, episode.id, episode.calls, episode.reply) })
+  try {
+    if (await runToCompletion(context, payload) !== 'completed') throw new Error('The follow-up run did not complete.')
+    const names = episode.calls.map(call => exposedToolName(call.tool))
+    const actual = await context.prisma.toolCall.findMany({
+      where: { runId: run.id, toolName: { in: names } }, orderBy: { startedAt: 'asc' },
+      select: { toolName: true, success: true },
+    })
+    if (actual.length !== names.length || actual.some((call, index) => !call.success || call.toolName !== names[index])) {
+      throw new Error('The scripted second training example did not produce its frozen tool transcript.')
+    }
+  } finally {
+    model.setPhase({ kind: 'idle' })
+    context.worlds.release(org.scope.organizationId)
+  }
+  const completion = await context.prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `run-completion-followup:${run.id}`,
+  } })
+  const followup = RunCompletionFollowupJobPayloadSchema.parse(completion.payload)
+  await executeRunCompletionFollowup(context.deps, followup)
+  const messages = await context.prisma.message.findMany({ where: { threadId: run.threadId },
+    orderBy: { createdAt: 'asc' }, select: { id: true } })
+  return [initial, { episodeId: episode.id, runId: run.id, threadId: run.threadId, payload,
+    toolNames: [...new Set(episode.calls.map(call => exposedToolName(call.tool)))], messageIds: messages.map(row => row.id) }]
 }
 
 /**
@@ -118,23 +172,38 @@ export const scriptedExtraction = (fixture: LearningFixture, run: EpisodeRun, la
 
 export const consolidateEpisodes = async (context: HarnessContext, fixture: LearningFixture,
   runs: readonly EpisodeRun[], freeze: { cache: ExtractionCache; key: string },
-  record: (step: AcquisitionStep) => void): Promise<void> => {
+  record: (step: AcquisitionStep) => void, followupOnly = false): Promise<void> => {
   const missing = missingAcquisitionEpisode(fixture.episodes.map(episode => episode.id), runs.map(run => run.episodeId))
   if (missing) {
     record(missing)
     return
   }
-  for (const [index, run] of runs.entries()) {
+  for (const [index, run] of (followupOnly ? runs.slice(-1) : runs).entries()) {
     const observe = (progress: AcquisitionProgress) => record({ ...progress, sourceRunId: run.runId })
     context.model?.setUtilityAnswer(context.mode === 'mock'
-      ? scriptedExtraction(fixture, run, index === runs.length - 1) : null)
+      ? scriptedExtraction(fixture, run, followupOnly || index === runs.length - 1) : null)
     try {
       observe({ stage: 'source', code: 'checking' })
+      const job = followupOnly ? await context.prisma.queueJob.findUniqueOrThrow({
+        where: { idempotencyKey: `memory-run-consolidate:${run.runId}` },
+      }) : null
       const payload = buildRunMemoryConsolidationJobPayload(run.payload)
-      await executeRunMemoryConsolidationJob({
-        observe,
-        candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
-          createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
+      if (followupOnly) {
+        const [source, followup] = await Promise.all([
+          context.prisma.run.findUniqueOrThrow({ where: { id: run.runId }, select: { finishedAt: true } }),
+          context.prisma.message.findUniqueOrThrow({ where: { id: run.payload.messageId },
+            select: { createdAt: true, threadId: true, role: true } }),
+        ])
+        if (!source.finishedAt || followup.threadId !== run.threadId || followup.role !== 'user') {
+          throw new Error('Follow-up source has no valid human cutoff.')
+        }
+        const included = followup.createdAt <= source.finishedAt
+        observe({ stage: 'source', code: included ? 'feedback_cutoff' : 'feedback_outside_cutoff',
+          postedAt: followup.createdAt.toISOString(), cutoff: source.finishedAt.toISOString() })
+        if (!included) throw new Error('Follow-up was posted after its run cutoff.')
+      }
+      const extract = createMemoryCandidateExtractor({
+        prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
             runInference: async (prisma, request) => {
               const result = await runInferenceGraph(prisma, { ...request, onInferenceAttempt: async attempt => {
                 observe({ stage: 'extraction', code: 'provider_request_ready' })
@@ -147,14 +216,26 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
                   reasoningEffort: request.reasoningEffort ?? null,
                   maxOutputTokens: request.maxOutputTokensOverride ?? null,
                   responseFormat: request.responseFormat?.type ?? null },
-                output: typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
+                output: !followupOnly && typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
               return result
             } },
-            { origin: payload.origin, sourceRunId: payload.runId, observe }), observe),
+            { origin: payload.origin, sourceRunId: payload.runId, observe })
+      await executeRunMemoryConsolidationJob({
+        observe,
+        candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`, async input => {
+          if (followupOnly) {
+            const received = input.messages.some(message => message.id === run.payload.messageId
+              && message.role === 'user')
+            observe({ stage: 'extraction', code: received ? 'followup_received' : 'followup_missing',
+              messageCount: input.messages.length })
+            if (!received) throw new Error('Writer input did not contain the admitted second human turn.')
+          }
+          return extract(input)
+        }, observe),
         captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),
         prisma: context.prisma,
-      }, payload)
+      }, job?.payload ?? payload)
     } finally {
       context.model?.setUtilityAnswer(null)
     }

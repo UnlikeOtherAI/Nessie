@@ -131,6 +131,8 @@ export const extractConsolidationCandidates = async (
     await input.extract(extractionInput),
   )
   input.observe?.({ stage: 'extraction', code: 'complete', candidateCount: parsed.candidates.length,
+    procedureCount: parsed.candidates.filter(candidate => candidate.kind === 'procedure').length,
+    knowledgeCount: parsed.candidates.filter(candidate => candidate.kind === 'knowledge').length,
     learnedCandidateCount: parsed.candidates.filter(candidate => isLearnedRole(candidate.kind)).length })
   input.observe?.({ stage: 'admission', code: 'checking' })
   const messagesById = new Map(eligible.map((message) => [message.id, message]))
