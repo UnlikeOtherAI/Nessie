@@ -43,6 +43,7 @@ test('replays the exact pending mention after its agent is invited', async () =>
         messageWhere = where
         return {
           content: '@Hardware Watch\u00a0all good?',
+          metadata: { mentions: { agentMentions: [{ type: 'agent', agentId }] } },
           id: messageId,
           role: 'user',
           threadId,
