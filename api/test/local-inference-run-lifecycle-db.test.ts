@@ -202,10 +202,13 @@ databaseTest('a queued attempt reaches its host and its sibling within 100 ms; o
   const f = await fixture(t)
   const sibling = await f.connect(f.sibling.id, f.siblingKey)
   await delay(200) // the LISTEN connection is established on the first subscription
-  const notifiedAt = Date.now()
-  await f.prisma.$transaction((tx) => notifyLocalInferenceAttempt(tx, {
-    attemptId: f.request.attemptId, event: 'queued', hostId: f.host.id,
-  }))
+  const notifiedAt = await f.prisma.$transaction(async (tx) => {
+    await notifyLocalInferenceAttempt(tx, {
+      attemptId: f.request.attemptId, event: 'queued', hostId: f.host.id,
+    })
+    // PostgreSQL delivers NOTIFY at commit. Exclude connection acquisition and statement execution.
+    return Date.now()
+  })
   const own = await f.socket.box.next((message) => message.type === 'attempt_available')
   const heard = await sibling.box.next((message) => message.type === 'attempt_available')
   assert.ok(Number(own.at) - notifiedAt < 100, `host heard after ${Number(own.at) - notifiedAt} ms`)

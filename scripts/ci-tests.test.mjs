@@ -222,6 +222,21 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
   }), /cannot be sharded/)
 })
 
+test('the source suite prepares pinned inputs even when its build was restored from cache', async () => {
+  const calls = []
+  const name = '@nessie/t3-session-source'
+  await runLeg({
+    env, graph: { tasks: [{ package: name, task: 'build', command: 'build' }] },
+    leg: 'other', packages: [name],
+    run: async (args) => { calls.push(args) },
+  })
+  assert.deepEqual(calls, [
+    ['build', '--concurrency=2', `--filter=${name}`],
+    ['prepare:engine', `--filter=${name}`],
+    ['test', '--only', '--continue', '--concurrency=2', `--filter=${name}`],
+  ])
+})
+
 test('a leg with nothing in scope builds and runs nothing', async () => {
   const unexpected = async () => { throw new Error('unexpected') }
   const ran = await runLeg({

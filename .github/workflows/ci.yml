@@ -889,7 +889,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { leg: worker unit, group: worker-unit, shard: '' }
+          - { leg: worker unit 1/2, group: worker-unit, shard: '1/2' }
+          - { leg: worker unit 2/2, group: worker-unit, shard: '2/2' }
           - { leg: admin unit, group: admin-unit, shard: '' }
           - { leg: executors, group: executors, shard: '' }
           - { leg: other packages, group: other, shard: '' }

@@ -136,8 +136,7 @@ databaseTest('project archive routes preserve content and shared datasets, enfor
   } finally {
     await app.close()
     await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { archivedAt: null } })
-    await prisma.dashboardWidget.updateMany({ where: { organizationId: organization.id },
-      data: { archivedProjectDatasetId: null } })
+    await prisma.dashboardWidget.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, outsider.id] } } })
     await prisma.$disconnect()

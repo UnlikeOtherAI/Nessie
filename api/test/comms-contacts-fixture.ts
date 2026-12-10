@@ -200,6 +200,7 @@ export const seedContacts = async (prisma: PrismaClient) => {
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs WHERE payload->>'organizationId' = ${organization.id}
       `)
+      await prisma.salesRelationship.deleteMany({ where: { team: { project: { organizationId: organization.id } } } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: [manager.id, responder.id, outsider.id] } } })
     },
