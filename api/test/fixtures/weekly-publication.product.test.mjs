@@ -121,6 +121,8 @@ for (const { variant, database } of weeklyPublicationCases) {
     assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
       c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
     const adaProposal = await request('GET', endpoint)
+    const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
     signedIn = f.ben
     assert.equal((await request('GET', endpoint)).eligible, false)
     await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
@@ -149,8 +151,20 @@ for (const { variant, database } of weeklyPublicationCases) {
       await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
       return effects(sql)
     }
+    const deliveryAt = async at => {
+      const dedupeKey = 'scheduled:' + f.triggerId + ':' + at.toISOString()
+      const row = await db.agentTriggerDelivery.findUniqueOrThrow({
+        where: { triggerId_dedupeKey: { triggerId: f.triggerId, dedupeKey } },
+        select: { id: true, status: true, result: true },
+      })
+      assert.equal(row.status, 'delivered', dedupeKey)
+      assert.equal(typeof row.result?.messageId, 'string', dedupeKey)
+      assert.deepEqual(row.result, { messageId: row.result.messageId, projectionGrantId: grant.id })
+      return { id: row.id, dedupeKey, postId: row.result.messageId }
+    }
     assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
     assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
+    const firstDelivery = await deliveryAt(firstWednesday)
     if (variant === 'one more event') {
       await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
@@ -164,17 +178,22 @@ for (const { variant, database } of weeklyPublicationCases) {
       const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
       assert.ok(claimed.schedulerClaimId)
       assert.deepEqual(claimed.nextRunAt, secondWednesday)
-      await consent(false)
-      // Recover the expired claim before either recipient reads the committed post.
-      assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     } else {
       assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
-      await consent(false)
+    }
+    const secondDelivery = await deliveryAt(secondWednesday)
+    assert.notEqual(firstDelivery.postId, secondDelivery.postId)
+    const deliveries = [firstDelivery, secondDelivery]
+    await consent(false)
+    if (variant === 'original') {
+      // Recover the expired claim before any recipient reads either post.
+      assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     }
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
     assert.deepEqual(results.map(row => row.status), ['delivered', 'delivered', 'skipped'])
+    assert.deepEqual(results.slice(0, 2).map(row => ({ id: row.id, dedupeKey: row.dedupeKey, postId: row.result.messageId })), deliveries)
     assert.deepEqual(results[2].result, { reason: 'weekly_projection_not_authorized' })
     const path = '/api/threads/' + f.destination.threadId + '/messages'
     signedIn = f.cy
@@ -185,15 +204,11 @@ for (const { variant, database } of weeklyPublicationCases) {
     for (const marker of [canary, f.calendarId, f.triggerId, grant.id, 'projectionGrantId']) {
       assert.ok(!JSON.stringify(rows).includes(marker))
     }
-    const posts = results.slice(0, 2).map((receipt, index) => {
-      const occurrence = [firstWednesday, secondWednesday][index].toISOString()
-      assert.equal(receipt.dedupeKey, 'scheduled:' + f.triggerId + ':' + occurrence)
-      const published = rows.find(row => row.id === receipt.result.messageId)
-      assert.equal(published?.content, values[index], occurrence)
-      assert.deepEqual(receipt.result, { messageId: published.id, projectionGrantId: grant.id })
+    const posts = deliveries.map((delivery, index) => {
+      const published = rows.find(row => row.id === delivery.postId)
+      assert.equal(published?.content, values[index], delivery.dedupeKey)
       return published
     })
-    assert.notEqual(posts[0].id, posts[1].id)
     for (const published of posts) {
       const snapshot = await db.message.findUniqueOrThrow({ where: { id: published.id }, select: {
         metadata: true, basisScopes: { select: { scopeId: true } }, disclosureSources: { select: { messageId: true } },
@@ -239,8 +254,6 @@ for (const { variant, database } of weeklyPublicationCases) {
       .some(row => row.id === f.sameTeamTwinMessageId))
     await request('GET', path, undefined, 404)
 
-    const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
-      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
     const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools(), ...taskActivityTools()]
     const run = async (name, input, credential = paired) => {
       const verified = await verifyAgentAccessCredential(db, credential.token)
@@ -254,12 +267,19 @@ for (const { variant, database } of weeklyPublicationCases) {
         personDisplays: authority.personDisplays }, input)
     }
     const read = threadId => run('nessie_channels_messages_read', { threadId })
-    const lastPost = posts[1]
-    const fernPost = (await read(f.destination.threadId)).messages.find(row => row.id === lastPost.id)
-    assert.equal(fernPost.content, lastPost.content)
-    const fernQuote = await run('nessie_channels_message_send', { threadId: f.destination.threadId,
-      content: 'Paired reader quotes ' + fernPost.content, rootMessageId: fernPost.id })
-    assert.ok(fernQuote.messageId)
+    const pairedPage = await read(f.destination.threadId)
+    assert.equal(pairedPage.threadId, f.destination.threadId)
+    const pairedQuotes = new Map()
+    for (const [index, delivery] of deliveries.entries()) {
+      const matching = pairedPage.messages.filter(row => row.id === delivery.postId)
+      assert.deepEqual(matching.map(row => row.content), [values[index]])
+      const [source] = matching
+      const quote = await run('nessie_channels_message_send', { threadId: pairedPage.threadId,
+        content: 'Paired reader quotes ' + source.content, rootMessageId: source.id })
+      assert.equal(quote.threadId, pairedPage.threadId)
+      assert.ok(quote.messageId)
+      pairedQuotes.set(source.id, quote.messageId)
+    }
     assert.ok(!(await run('nessie_calendar_list', {})).calendars.some(c => c.id === f.calendarId))
     for (const room of [f.dm, f.twin, f.sameTeamTwin]) assert.equal((await read(room.threadId)).code, 'NOT_FOUND')
     for (const range of [firstRange, originalRange, futureRange]) assertHidden(await run('nessie_calendar_get', { ...range, people: [f.ada] }))
@@ -272,20 +292,23 @@ for (const { variant, database } of weeklyPublicationCases) {
     const readAsCy = () => run('nessie_channels_messages_read', { threadId: f.destination.threadId }, pairedCy)
     const channelRows = (await readAsCy()).messages
     for (const post of posts) assert.equal(channelRows.find(row => row.id === post.id)?.content, post.content)
-    await checkPairedTicketQuote(db, f, run, paired, pairedCy, lastPost)
+    await checkPairedTicketQuote(db, f, run, paired, pairedCy, posts[1])
     await withNativeFern(db, f, async fern => {
-      for (const post of posts) {
+      for (const [index, post] of posts.entries()) {
         const nativeQuote = await fern.quoteSnapshot(post)
         const { messages } = await run('nessie_channels_messages_read', { threadId: f.destination.threadId, rootMessageId: post.id })
-        const expected = [cyQuotes.get(post.id), nativeQuote.id]
-        if (post.id === lastPost.id) expected.push(fernQuote.messageId)
+        const expected = [cyQuotes.get(post.id), pairedQuotes.get(post.id), nativeQuote.id]
         assert.deepEqual(messages.map(row => row.id).sort(), expected.sort())
         const cyReply = messages.find(row => row.id === cyQuotes.get(post.id))
         assert.deepEqual([cyReply.rootMessageId, cyReply.userId, cyReply.content], [post.id, f.cy, 'Published count: ' + post.content])
+        const pairedReply = messages.find(row => row.id === pairedQuotes.get(post.id))
+        assert.deepEqual([pairedReply.rootMessageId, pairedReply.userId, pairedReply.content],
+          [post.id, f.fernSponsor, 'Paired reader quotes ' + post.content])
         const fernReply = messages.find(row => row.id === nativeQuote.id)
         assert.deepEqual([fernReply.rootMessageId, fernReply.agentId, fernReply.content],
           [post.id, f.fern, 'Fern quotes the published count: ' + post.content])
-        t.diagnostic(JSON.stringify({ postId: post.id, value: post.content, cyReplyId: cyReply.id,
+        t.diagnostic(JSON.stringify({ deliveryId: deliveries[index].id, occurrence: deliveries[index].dedupeKey,
+          postId: post.id, value: post.content, cyReplyId: cyReply.id, pairedReplyId: pairedReply.id,
           fernReplyId: fernReply.id, replies: messages.length }))
       }
       await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
