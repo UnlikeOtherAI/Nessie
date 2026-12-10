@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { BoardResearchAuthorityError, prepareBoardResearchSponsor } from '@nessie/team-admin'
+import { BoardResearchAuthorityError, isUuid, prepareBoardResearchSponsor } from '@nessie/team-admin'
 import { carryPrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, HumanAuthorizationOriginSchema, TICKET_WORK_PURPOSE,
@@ -8,11 +8,12 @@ import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, HumanAuthoriz
 export const conversationReminderAuthorityIsCurrent = async (
   prisma: Pick<PrismaClient, '$queryRaw'>, id: string | undefined,
 ): Promise<boolean> => {
-  if (!id) return false
+  if (!id || !isUuid(id)) return false
   const [current] = await prisma.$queryRaw<{ id: string }[]>`
-    SELECT delivery.id FROM agent_trigger_deliveries delivery
-    JOIN agent_reminders reminder ON reminder.id::text = delivery.dedupe_key
-    WHERE delivery.source = ${AGENT_REMINDER_PURPOSE} AND delivery.dedupe_key = ${id}
+    SELECT delivery.id FROM agent_triggers rule
+    JOIN agent_trigger_deliveries delivery ON delivery.trigger_id = rule.id AND delivery.dedupe_key = ${id}
+    JOIN agent_reminders reminder ON reminder.id = ${id}::uuid
+    WHERE rule.managed_source_key = ${`agent-reminder:${id}`} AND delivery.source = ${AGENT_REMINDER_PURPOSE}
       AND conversation_reminder_delivery_current(delivery.id)
       AND launch_run_contributors_current(reminder.created_by_run_id)
   `
