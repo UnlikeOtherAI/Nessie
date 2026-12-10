@@ -51,21 +51,22 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall,
       { input: { path: ['direction'], equals: call.direction } },
       ...(call.direction === 'outbound' ? [{ input: { path: ['destinations'], array_contains: [call.toNumber] } }] : []),
     ] }, orderBy: { createdAt: 'desc' }, take: 20 })
-  const stored = operations.map(item => StoredVoiceGrant.parse(item.input)).find(item =>
+  const selected = operations.map(operation => ({ operation, stored: StoredVoiceGrant.parse(operation.input) })).find(({ stored: item }) =>
     item.allocationId === call.allocationId && item.agentId === call.agentId
     && item.bindingRevision === (allocation.voiceBinding?.revision ?? null)
     && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction
     && (call.direction === 'inbound' || item.destinations.includes(call.toNumber)) && item.grantId)
-  if (!stored?.grantId) throw new Error('Telephone grant unavailable')
+  const stored = selected?.stored
+  if (!selected || !stored?.grantId) throw new Error('Telephone grant unavailable')
   const grant = await readGrant({ product: 'nessie', grant_id: stored.grantId })
-  if (grant.state !== 'active' || !grant.billing_origin || grant.delegate_id !== call.agentId
+  if (grant.id !== stored.grantId || grant.state !== 'active' || !grant.billing_origin || grant.delegate_id !== call.agentId
     || grant.number_id !== stored.resourceId || grant.allocation_id !== call.allocationId
     || grant.direction !== call.direction || grant.purpose !== 'agent_call'
     || grant.billing_origin.organisation_id !== call.organizationId
     || grant.billing_origin.team_id !== call.teamId) {
     throw new Error('Telephone grant scope changed')
   }
-  return { grant, allocation }
+  return { grant, allocation, authorizerId: selected.operation.actorUserId, sponsor: stored.sponsorOrigin }
 }
 
 export const phoneLedgerAttribution = (call: PhoneCall,

@@ -18,7 +18,7 @@ class Socket extends EventEmitter {
   message(value: unknown) { this.emit('message', Buffer.from(JSON.stringify(value)), false) }
 }
 const flush = async () => { await new Promise(resolve => setImmediate(resolve)) }
-const setup = async (options: { maxResponses?: number; tools?: string[]
+const setup = async (options: { requireOccurrence?: () => Promise<void>; maxResponses?: number; tools?: string[]
   ending?: { at: number; reason: TelephoneCallEnding } } = {}) => {
   const sockets: Socket[] = []
   const maxResponses = options.maxResponses ?? 4
@@ -26,7 +26,9 @@ const setup = async (options: { maxResponses?: number; tools?: string[]
   const endings: Array<TelephoneCallEnding | null> = []
   const text: unknown[] = []
   let clears = 0
+  const executed: string[] = []
   const promise = createLedgerTelephoneBridge({
+    requireOccurrence: options.requireOccurrence ?? (async () => {}),
     openSocket: async () => {
       const opened = new Socket()
       sockets.push(opened)
@@ -41,6 +43,7 @@ const setup = async (options: { maxResponses?: number; tools?: string[]
     sendAudio: frame => audio.push(frame), markAudio: mark => marks.push(mark), clearAudio: () => { clears++ },
     executeTool: async name => {
       if (!options.tools?.includes(name)) throw new Error('No tools authorized')
+      executed.push(name)
       return 'Found it'
     },
     onAssistantText: async entry => { text.push(entry) },
@@ -54,7 +57,7 @@ const setup = async (options: { maxResponses?: number; tools?: string[]
   }
   admit(socket)
   const bridge = await promise
-  return { socket, sockets, admit, bridge, audio, marks, receipts, endings, text, clears: () => clears }
+  return { socket, sockets, executed, admit, bridge, audio, marks, receipts, endings, text, clears: () => clears }
 }
 const media = (audio: Buffer) => ({ event: { event: 'media' as const, streamSid: 'stream', sequenceNumber: '2',
   media: { track: 'inbound' as const, chunk: '1', timestamp: '0', payload: audio.toString('base64') } },
@@ -223,6 +226,28 @@ test('hanging up while a session is being replaced opens no further paid session
   await flush()
   assert.equal(f.sockets.length, 1)
   assert.deepEqual(f.receipts, ['recorded'])
+})
+
+test('withdrawn call admission stops tool execution and replacement provider sessions', async () => {
+  for (const boundary of ['tool', 'successor'] as const) {
+    let allowed = true
+    const f = await setup({ maxResponses: 1, tools: ['web_search'], requireOccurrence: async () => {
+      if (!allowed) throw new Error('Call authority withdrawn')
+    } })
+    try {
+      allowed = boundary === 'successor'
+      f.socket.message({ type: 'response.function_call_arguments.done', name: 'web_search',
+        call_id: 'test-tool', arguments: '{"query":"trains"}' })
+      finished(f.socket)
+      await flush()
+      assert.deepEqual(f.executed, boundary === 'tool' ? [] : ['web_search'])
+      allowed = false
+      f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+      await flush()
+      assert.equal(f.sockets.length, 1)
+      assert.deepEqual(f.receipts, ['held'])
+    } finally { await f.bridge.close() }
+  }
 })
 
 test('a successor keeps the newest turns within what Ledger accepts', () => {
