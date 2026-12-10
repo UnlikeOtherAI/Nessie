@@ -1,3 +1,4 @@
+import { requireVoiceOccurrence } from './voice-occurrence.js'
 import type { VoiceSession } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { detectSecrets } from '@nessie/schemas'
@@ -47,6 +48,9 @@ export const postVoiceConversationMessage = async (
   },
 ): Promise<VoiceHandoffPostResult> => {
   const { prisma, sharedModelClient } = deps
+  await requireVoiceOccurrence(prisma, input.actorContext, input.session)
+  const handoffActor = { ...input.actorContext, actionContext: { ...input.actorContext.actionContext,
+    purpose: 'voice.handoff', correlationId: input.session.id } }
   const thread = await requireVoiceThreadWriteAccess(prisma, input.actorContext, input.session, 'user')
 
   if (detectSecrets(input.text).length > 0) {
@@ -64,7 +68,7 @@ export const postVoiceConversationMessage = async (
       content: input.text,
       threadId: thread.id,
       userId: input.actorContext.actor.actorId,
-      actorContext: input.actorContext,
+      actorContext: handoffActor,
       ...(input.idempotencyKey ? { clientMessageId: input.idempotencyKey.slice(0, 200) } : {}),
       embedding: messageEmbeddingForSender(sharedModelClient, input.actorContext),
     })
@@ -100,7 +104,7 @@ export const postVoiceConversationMessage = async (
       realtimeHub: deps.realtimeHub,
     },
     {
-      actorContext: input.actorContext,
+      actorContext: handoffActor,
       log: input.log as never,
       result,
       thread,

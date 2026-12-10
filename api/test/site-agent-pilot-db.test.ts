@@ -64,7 +64,6 @@ dbTest('a helper registered before the address move admits canonical and tenant 
         payload: { ...input, continuation: { occurrenceId: randomUUID(), roundId: randomUUID() } } })
       assert.equal(denied.statusCode, 403, denied.body)
       assert.equal(f.modelCalls.length, calls, 'an unknown continuation never reaches decision dispatch')
-
     }
     const row = await f.prisma.siteAgentInstallation.findUniqueOrThrow({ where: { id: f.installation.id } })
     assert.equal(row.frontendOrigin, ORIGIN, 'Recovery never rewrites the live registration')
