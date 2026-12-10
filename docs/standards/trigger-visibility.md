@@ -207,10 +207,24 @@ a migrated `DATABASE_URL` exported:
   identity the queued run carries, and what a change of visibility moves.
 - `worker/src/control/trigger-identity.test.ts`: the execution origin of a
   private trigger of each type and of a team-wide schedule.
-- `worker/test/db/trigger-resource-permissions.test.ts`: scheduler, webhook and
-  open-event runs read a shared document and check a private stored file
-  against the queued identity and current grant. The busy-thread case checks
-  FIFO delivery and ordinary conversation batching.
+- `worker/test/db/trigger-resource-permissions.test.ts` compares the signed-in
+  member's page GET with the worker's `kb_page_read` on the same restricted
+  and shared pages. Each schedule, webhook and open event gets separate runs
+  and delivery receipts for a granted member, a member whose grant was removed
+  after queueing, and the team agent. Webhook and event requests pass through
+  Fastify and write real dispatch jobs. The test calls the worker dispatchers
+  with those rows and invokes the read tool with the stored run payload.
+  It also counts private attachment storage opens. The busy-thread case checks
+  FIFO delivery and conversation batching.
+
+  The autonomous run carries the team agent's ID with no effective user.
+  Page GET accepts a human session. The global auth hook confines paired-agent
+  bearers to MCP, where `verifyAgentAccessCredential` identifies the granting
+  human. Neither endpoint currently offers an authenticated page read as this
+  autonomous agent. Its shared-page read and private-page refusal are worker
+  checks. The fixture uses local membership and does not exercise hosted UOA,
+  queue leasing or a model-driven conversation.
+
 - `worker/test/db/designer-agent-placement.test.ts`: live visibility changes
   in Agent Designer and private trigger filtering in a shared project room.
 - `api/test/mcp-agent-edit-tools.test.ts`: MCP visibility refusal, schema
