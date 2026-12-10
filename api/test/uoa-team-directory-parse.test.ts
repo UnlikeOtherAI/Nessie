@@ -148,7 +148,7 @@ test('an older UOA build without the labels still yields its teams', async () =>
     ...ORG_ME_BODY,
     org: {
       ...ORG_ME_BODY.org,
-      team_directory: ORG_ME_BODY.org.team_directory.map(({ slug, orgSlug, ...rest }) => rest),
+      team_directory: ORG_ME_BODY.org.team_directory.map(({ slug: _slug, orgSlug: _orgSlug, ...rest }) => rest),
     },
   }
   const directory = await call(withoutSlugs)
