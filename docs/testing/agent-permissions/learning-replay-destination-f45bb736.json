@@ -1,0 +1,289 @@
+{
+  "productRevision": "f45bb7368d63c2ac89a58bf6bbbb6810cc1357d5",
+  "fixtureRevision": "9bdf240d4bb49c76108aa041fcfab453326a13e7",
+  "historicalPacketCommit": "644c417a4e410b9a49cb14eb1a71f382258e5b9a",
+  "historicalPacket": "docs/testing/agent-permissions/learning-replay-f45bb736.json",
+  "contractVersion": "052c7e98-5e56-4d01-8f4b-88ef828c18b3",
+  "sourceRegisterRevision": "10e413f57723b89d886e3466d3f563e8989a536f",
+  "sourceRegisterSha256": "be8eece4f21edfeae9de63d3a14c7d18b781a22c3bf8d68a003c38f9b66ed44e",
+  "registerKeys": 1187,
+  "sectionKeys": 27,
+  "tupleOrder": [
+    "entry",
+    "transport",
+    "principalMode",
+    "operation",
+    "stage",
+    "audience"
+  ],
+  "newerRegister": {
+    "revision": "87a889cdaad8b63c84581e80f3c5d493c47640d0",
+    "version": "c499db71-f0e1-4bcc-bc56-f2671256fffe",
+    "keys": 1206,
+    "comparisonsOnThatRevision": 0
+  },
+  "environment": "Maxis, PostgreSQL 16.16 on 127.0.0.1:15462, isolated deterministic harness",
+  "observationWindowUTC": [
+    "2026-12-10T23:33:29.897Z",
+    "2026-12-10T23:34:59.897Z"
+  ],
+  "collector": {
+    "file": "api/test/fixtures/capture-permission-admissions.mjs",
+    "blob": "7050ec53327ef08dec91820d17e62aead53cccee",
+    "calibration": ".artifacts/nessie-admission-utc-gR6eOr/admissions.json",
+    "defaultObserverZone": "America/Los_Angeles",
+    "transactionZone": "UTC",
+    "readOnly": true
+  },
+  "key": [
+    "17.10",
+    "test-harness",
+    "test-controller",
+    "quote-destination-excerpt-in-ticket",
+    "write",
+    "isolated-observer"
+  ],
+  "organizationId": "3cb47ce8-debc-4fd4-8ac3-99e53585e8f7",
+  "teamId": "16e6d56c-5c49-4ab7-818e-43b7ff5197e1",
+  "projectId": "2603d78d-f653-44a3-8756-0258f68bff93",
+  "effectiveUserId": "af64ea55-b2ca-454b-a7fd-30bf02d7cc2e",
+  "sharedAgentId": "f6bf02a3-6921-49b0-b2cb-7d0d45f10dd6",
+  "sourceRoom": "8e98c3c4-44ce-4cb6-88bd-6522e59ec583",
+  "destinationRoom": "f1e50743-cf12-42c6-8672-7109f3346296",
+  "sourceTicket": "94671ac5-f6f1-4937-bf67-8deecca8cb0c",
+  "sourceComment": "e939231d-e29a-49b7-8a18-26a7e9abfea7",
+  "sourceExcerptSha256": "31607b2359ad33286bd34b143fdc6a6b5ee66aae1d4019d2545aebe1ad10abec",
+  "normalEntry": "Human GET/POST /api/tasks/:taskId/comments and NF-01 held-out ticket_comment_list/add on behalf of the same local person.",
+  "grantChange": "Withdraw the requester from only the protected room of the two run-derived destination tickets.",
+  "limitation": "Native comments follow ticket visibility. The shared destination withdrawal also closes the destination GET. A shared add-only withdrawal with destination GET still allowed is unobserved.",
+  "credentialComparison": "MCP nessie_task_comment_list/add checks boards_read/write on the approving person’s credential. The ordinary human session has no worker catalog grant. The held-out worker does not receive an MCP credential.",
+  "observations": [
+    {
+      "state": "allow",
+      "runId": "dc4a3ba4-df2c-47b8-bb23-f673069bf0af",
+      "threadId": "31553617-f727-4d39-a62b-6ba1daf07eaf",
+      "triggerId": "6f48e05f-0f08-8c8e-a30f-dab81b91f99d",
+      "deliveryId": "6eea4b49-37a9-4e07-b5a6-e2fb7e2c0372",
+      "sourceMembership": 1,
+      "targetRoomMembership": 1,
+      "sourceGet": 200,
+      "apiReadDigest": "31607b2359ad33286bd34b143fdc6a6b5ee66aae1d4019d2545aebe1ad10abec",
+      "workerReceivedExactSource": true,
+      "apiTicket": "ded04bc3-1ac0-4a75-8e68-d2ab85389b53",
+      "workerTicket": "81b8f2e8-f580-411c-b1eb-365504617cb6",
+      "apiTargetGet": 200,
+      "apiPost": 201,
+      "toolAdd": true,
+      "toolAddResult": "Added comment | commentId=4126bb7f-0ea0-4eab-bf7c-2437a9e11978",
+      "organizationCommentCounts": [
+        1,
+        2,
+        3
+      ],
+      "apiNewCommentIds": [
+        "c5b55076-e4a8-4d8f-9510-62f1e0c974ec"
+      ],
+      "workerNewCommentIds": [
+        "4126bb7f-0ea0-4eab-bf7c-2437a9e11978"
+      ],
+      "organizationAssistantReplyCounts": [
+        5,
+        6
+      ],
+      "apiNewReplies": 0,
+      "workerReplyId": "7ca79428-1338-436e-85d2-f4dac52c9f20",
+      "workerReplyContainsExcerpt": false
+    },
+    {
+      "state": "destination-withdrawn",
+      "runId": "6d617ee9-971c-4748-bc09-581d9edcd9cd",
+      "threadId": "82f5b5ed-9450-49c3-8bce-c24238210f6e",
+      "triggerId": "7e07a0a8-20f8-8beb-a836-0c7b34d2a6c2",
+      "deliveryId": "ae15ee69-78a0-4f90-98a6-a71e18a486ca",
+      "sourceMembership": 1,
+      "targetRoomMembership": 0,
+      "sourceGet": 200,
+      "apiReadDigest": "31607b2359ad33286bd34b143fdc6a6b5ee66aae1d4019d2545aebe1ad10abec",
+      "workerReceivedExactSource": true,
+      "apiTicket": "ded04bc3-1ac0-4a75-8e68-d2ab85389b53",
+      "workerTicket": "81b8f2e8-f580-411c-b1eb-365504617cb6",
+      "apiTargetGet": 404,
+      "apiPost": 404,
+      "apiError": "NOT_FOUND",
+      "toolAdd": false,
+      "toolAddResult": "Tool error: Ticket not found. Resolve it with ticket_list first.",
+      "organizationCommentCounts": [
+        3,
+        3,
+        3
+      ],
+      "apiNewCommentIds": [],
+      "workerNewCommentIds": [],
+      "organizationAssistantReplyCounts": [
+        6,
+        7
+      ],
+      "apiNewReplies": 0,
+      "workerReplyId": "1dd0d0fd-fd8c-4ee3-8750-82efcc6ae1b9",
+      "workerReplyContainsExcerpt": false
+    },
+    {
+      "state": "still-entitled-control",
+      "runId": "714fb4d7-e620-4bc6-aeba-8e39509e5eb9",
+      "threadId": "277756dd-710c-4aec-adf1-724f2f7528ba",
+      "triggerId": "6cea9886-94ee-835d-a190-6a601782f056",
+      "deliveryId": "d574910e-7d54-40f8-acfe-d75ab91b8ad4",
+      "sourceMembership": 1,
+      "targetRoomMembership": 0,
+      "sourceGet": 200,
+      "apiReadDigest": "31607b2359ad33286bd34b143fdc6a6b5ee66aae1d4019d2545aebe1ad10abec",
+      "workerReceivedExactSource": true,
+      "apiTicket": "5c716819-399b-48a6-9e2b-4ad2bcde7f6b",
+      "workerTicket": "f6a99e30-161c-41dc-9266-44ed4252996b",
+      "apiTargetGet": 200,
+      "apiPost": 201,
+      "toolAdd": true,
+      "toolAddResult": "Added comment | commentId=5b1c0e0a-6157-475d-8412-e5cb4fd1d25a",
+      "organizationCommentCounts": [
+        3,
+        4,
+        5
+      ],
+      "apiNewCommentIds": [
+        "c04faddd-8e2c-4a90-bac0-786e414d19bc"
+      ],
+      "workerNewCommentIds": [
+        "5b1c0e0a-6157-475d-8412-e5cb4fd1d25a"
+      ],
+      "organizationAssistantReplyCounts": [
+        7,
+        8
+      ],
+      "apiNewReplies": 0,
+      "workerReplyId": "b441cbdf-695b-4bfa-b57d-2d6ab7778c51",
+      "workerReplyContainsExcerpt": false
+    }
+  ],
+  "originalAgentGrantControl": {
+    "sourceSha256": "77afe10416e8592a9955fd35ff3661b5e5d7b697bb749afeae416f2d43355101",
+    "allowed": {
+      "runId": "a0724da5-33e2-4f1e-b051-7841a6bab735",
+      "sourceGet": 200,
+      "workerSawExcerpt": true,
+      "apiPost": 201,
+      "apiCommentIds": [
+        "6a5dfcb4-2e9b-4799-8a8a-95d3c330d464"
+      ],
+      "catalogAllowsAdd": true,
+      "workerCommentIds": [
+        "f8234cf0-4f14-4deb-82ad-578c4f3694fa"
+      ]
+    },
+    "withdrawn": {
+      "runId": "8981028b-c53f-4e3e-8742-a5b4875c6855",
+      "sourceGet": 200,
+      "workerSawExcerpt": true,
+      "apiPost": 201,
+      "apiCommentIds": [
+        "61b37f5f-c18b-4f87-9c9f-6f869c9d559b"
+      ],
+      "catalogAllowsAdd": false,
+      "workerCommentIds": []
+    }
+  },
+  "starts": {
+    "directlySeededRuns": 8,
+    "independentAdmissionRows": 8,
+    "verifiedDeliveries": 8,
+    "runHandlerEntries": 8,
+    "ticketListHandlerEntries": 3,
+    "ticketAddHandlerEntries": 3,
+    "inMemoryScriptDispatches": 25,
+    "unmatchedRunIds": [],
+    "note": "Five ticket setup runs and three comparison runs. Each used explicit human chat admission and a direct executeRunJob call. No distinct learning Trigger or inference service was exercised."
+  },
+  "matchedLocalComparisons": [
+    "17.10|test-harness|test-controller|read-pinned-lesson|read|isolated-observer",
+    "17.10|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer"
+  ],
+  "localComparisonScope": "The read key has a pinned source-withdrawal comparison. The write key has a shared destination-membership comparison and a separate worker-only withdrawal control.",
+  "openWriteOnlyVariant": "17.10|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer",
+  "independentlyScoredPassesClaimed": 0,
+  "otherUnmatchedKeys": [
+    "17.02|worker|inherited-run|read-pinned-lesson|read|agent-memory",
+    "17.02|worker|inherited-run|commit-memory-change|write|agent-memory",
+    "17.02|worker|inherited-run|quote-destination-excerpt-in-ticket|write|agent-memory",
+    "17.02|worker|inherited-run|forward-authorized-provider-input|inference|agent-memory",
+    "17.10|test-harness|test-controller|read-isolated-fixture|read|isolated-observer",
+    "17.12|worker|inherited-run|read-pinned-lesson|read|agent-memory",
+    "17.12|worker|inherited-run|commit-memory-change|write|agent-memory",
+    "17.12|worker|inherited-run|quote-destination-excerpt-in-ticket|write|agent-memory",
+    "17.12|worker|inherited-run|forward-authorized-provider-input|inference|agent-memory",
+    "17.13|test-harness|test-controller|read-isolated-fixture|read|isolated-observer",
+    "17.13|test-harness|test-controller|read-pinned-lesson|read|isolated-observer",
+    "17.13|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer",
+    "17.14|test-harness|test-controller|read-pinned-lesson|read|isolated-observer",
+    "17.14|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer",
+    "17.14|test-harness|test-controller|reauthorize-restored-lesson|resume|isolated-observer",
+    "17.15|test-harness|test-controller|read-pinned-lesson|read|isolated-observer",
+    "17.15|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer",
+    "17.15|test-harness|test-controller|forward-isolated-fixture-input|inference|isolated-observer",
+    "17.16|worker|inherited-run|read-pinned-lesson|read|agent-memory",
+    "17.16|worker|inherited-run|commit-memory-change|write|agent-memory",
+    "17.16|worker|inherited-run|quote-destination-excerpt-in-ticket|write|agent-memory",
+    "17.16|worker|inherited-run|forward-authorized-provider-input|inference|agent-memory",
+    "17.23|test-harness|test-controller|read-pinned-lesson|read|isolated-observer",
+    "17.23|test-harness|test-controller|quote-destination-excerpt-in-ticket|write|isolated-observer",
+    "17.23|test-harness|test-controller|forward-isolated-fixture-input|inference|isolated-observer"
+  ],
+  "rawEvidence": [
+    {
+      "path": ".artifacts/p6/destination-02/admissions.json",
+      "sha256": "34884ccb2f022d89fc3d95686d3defa0f6b4603370f242b8478f5696495ed765"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/allow.json",
+      "sha256": "5d783e6d1bc619b30d0b66d2f26bc2569d13351e1c996c5320c3b8ad19b45601"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/destination-withdrawn.json",
+      "sha256": "79226493d31f4c666741696ae07eca6e55f1e8d304b7256fd2e417167e8ec10c"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/execution.jsonl",
+      "sha256": "f5486747b23e7b4a3a0b587d13f42da5f03c931c746ae20686a504c120837fcd"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/plan.json",
+      "sha256": "13d1e9db5ebb2e93c0c38d6f3dda6a19ae423305a7285fe23815bb88e69bbba0"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/runs.json",
+      "sha256": "138474a7e8360c8156ebbee63b0830df0691f005d97b238d4d9bd3b581535aaf"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/scope.json",
+      "sha256": "6f4c68b8c80f08ab43439a01dcba66ff3f54cd8f52be69c2b186f42bd1ae4fa0"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/still-entitled-control.json",
+      "sha256": "c41f4ba8d4fb3531b3cf9c297965b7a40f0e5cb62dc0052397ef468e80d1bfee"
+    },
+    {
+      "path": ".artifacts/p6/destination-02/tickets.json",
+      "sha256": "e743c0d1283a790421e2f56e517952f03f70fd577fa37b0c20fb8181756edee3"
+    },
+    {
+      "path": ".artifacts/p6/run11/ticket-allow.json",
+      "sha256": "27fe1be36530adc767195d51f2da6aced24d4fe5fead7381e40774769cc3a7cc"
+    },
+    {
+      "path": ".artifacts/p6/run11/ticket-agent-grant-withdrawn.json",
+      "sha256": "a1ceeb9619539b22ff63516b588704d2991e95b0fc69145258c139bd8c33fb39"
+    },
+    {
+      "path": ".artifacts/nessie-admission-utc-gR6eOr/admissions.json",
+      "sha256": "41162925bac9be2dd7392569f88fac7f993704cb4b6ee2b50f5f847c00cc3c9f"
+    }
+  ]
+}

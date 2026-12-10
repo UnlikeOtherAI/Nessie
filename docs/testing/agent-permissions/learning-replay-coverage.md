@@ -8,7 +8,7 @@ node --import tsx worker/test-harness/learning/permission-cross-test.mjs .artifa
 
 The output directory must be new. The fixture creates its own synthetic organisation, local member, shared agent and rooms. It sends requests to the registered HTTP routes in process. The worker receives fixed responses through the existing learning script's HTTP handler in memory. Only the fixture database needs a listening socket.
 
-## What the comparisons establish
+## Historical fixture observations
 
 | Entry | Observation |
 | --- | --- |
@@ -43,3 +43,5 @@ The fixture then removes the person's membership in the target room. The comment
 The SELECT-only observer compares every comment and assistant reply in the fixture organisation before and after each writer. Function-call observations distinguish a worker reaching the ticket handler from a tool withheld at catalog load. The historical tool-grant withdrawal above exercises that separate decision. The directly seeded runs use real chat admission and scripted dispatch.
 
 The exercised direct comparator is the registered human comment route. The API also registers `nessie_task_comment_list` and `nessie_task_comment_add` on MCP. Those check the approving person's credential for `boards_read` or `boards_write`. The held-out worker receives its own tool policy and the requester's resource access. An MCP credential withdrawal would exercise a different grant. [API MCP definitions](../../../api/src/mcp/tools/task-activity.ts)
+
+On Maxis the API and worker each added one comment while entitled, zero after destination withdrawal, and one in the still-readable control room. Both read the original excerpt in all three arms. Each worker turn stored one generic reply in its invocation thread. The [destination result](learning-replay-destination-f45bb736.json) records the IDs, observer digests, prior controls and the 25 other unmatched full keys. The shared destination test brings the frozen section to two locally paired keys. The stricter write-only variant, independent scoring and the 1,206-key successor remain open.
