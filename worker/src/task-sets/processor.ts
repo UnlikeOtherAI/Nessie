@@ -1,5 +1,6 @@
 import { readRunAuthorityOrigin } from '@nessie/db'
 import { createWorkerHumanAuthority } from '../run/human-authority.js'
+import { createNestedRunAuthority } from '../run/execute/nested-manual-authority.js'
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
 import {
@@ -100,7 +101,7 @@ export const processTaskSetItem = async (
 ): Promise<{ result: string; disclosure: TaskSetDisclosure }> => {
   const { set, item, attempt } = claim
   const actorContext = AuthorizedActionContextSchema.parse(set.launchOrigin)
-  const assertAuthority = createWorkerHumanAuthority(deps, actorContext)
+  const assertAuthority = createNestedRunAuthority(deps, actorContext, attempt.runId)
   await assertAuthority()
   await assertTaskSetActor(deps.prisma, actorContext)
   const context = await buildTaskSetRunContext(deps, claim)

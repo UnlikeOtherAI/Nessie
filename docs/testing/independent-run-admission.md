@@ -41,6 +41,10 @@ receives a one-time Trigger. Its parent and root Trigger IDs are stored on that
 Trigger. The admission receipt records the delivery, historical origin and
 responsible subject. Hosted installations use the captured UOA subject. Local
 installations use the local user ID. These references carry no read permission.
+For explicit human starts, admission matches the subject saved by the delivery
+to the current reference in its original organization and team. For a team-wide
+manual trigger, the worker checks the original invoker against the original
+agent and destination and rechecks the payer before protected child work.
 
 A checkpoint or goal continuation retains the source occurrence. A second
 physical attempt of the same task-set item retains its occurrence and checks
