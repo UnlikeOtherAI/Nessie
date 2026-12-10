@@ -93,9 +93,11 @@ test('ticket reminder uses its retained claimant and current board scope for pro
       { toolName: 'ticket_read', arguments: { ticketId: task.id } },
       { toolName: 'ticket_read', arguments: { ticketId: otherTicket.id } },
     ]])
-  assert.ok(result.sent.includes('Detail (Markdown): ' + permitted), 'current ticket bytes never reached the loopback provider')
+  assert.ok(result.sent.includes('Detail (Markdown): ' + permitted),
+    'current ticket bytes never reached the loopback provider')
   assert.ok(!result.sent.includes(restricted), 'a restricted ticket body reached the loopback provider')
-  assert.ok(/only on the project|Ticket not found|outside the selected team|limited to its assigned ticket/i.test(result.sent), 'ticket tool did not refuse the unrelated resource')
+  const deniedByScope = /only on the project|Ticket not found|outside the selected team|limited to its assigned ticket/i
+  assert.ok(deniedByScope.test(result.sent), 'ticket tool did not refuse the unrelated resource')
   assert.equal(result.posted.agentId, s.agentId)
   console.log(JSON.stringify({ section: 'ticket-reminder-protected-ticket-read',
     API: { principalKind: 'user', principal: s.editorId, teamId: s.teamId,
