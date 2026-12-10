@@ -44,7 +44,7 @@
   "can": {
     "heading": "Mitä se voi tehdä",
     "items": [
-      "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
+      "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja, linkittää dokumentteja, joita voit lukea, sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
       "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön.",
       "<strong>Agentit:</strong> lue agentit, jotka näet, ja miten kukin on määritetty. Valinnalla <strong>Luo ja muokkaa agentteja</strong> voit myös luoda agentteja ja muokata niitä, joita saat muokata."

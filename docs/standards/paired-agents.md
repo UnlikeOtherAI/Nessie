@@ -828,6 +828,22 @@ A paired app with `boards_write` can delete a native ticket by passing its
 `taskId` to `nessie_task_delete` through the delete runner. Deletion removes
 the ticket and its comments. Mirrored tickets are managed at their source.
 
+`nessie_task_document_link_add` links an existing document or folder to a
+ticket through the write runner. It needs both `boards_write` and
+`documents_read`, and takes the route's `{ taskId, pageId }`. It follows
+`POST /api/knowledge-base/tasks/:taskId/links` step for step: Projects section
+admission in the selected team, the ticket read gate, the `knowledge_page`
+`view` policy, the person's document viewer, the shared `addTaskDocumentLink`
+command, then the `task.activity` event. The link and its one
+`kb.page.ticket_linked` audit record name the person who approved the
+credential; a retry adds neither again. When the ticket's project cannot read
+the document, the answer is `copy_required` with a `personStep`: the person
+makes the copy from the ticket's Documents in Nessie. That answer links,
+copies, audits and announces nothing. Its one permitted write is the shared
+command's own: it creates the project's Documents space, with its journal
+entry, if the project has none. There is no MCP tool to remove a link and no
+built-in agent tool for links; both wait until a use case asks for them.
+
 Pass the project ID to `nessie_table_list` for the project’s own tables.
 Use the returned key with `nessie_table_describe`, then `nessie_table_query`
 to read rows. For a spreadsheet in a document folder, pass its page ID to

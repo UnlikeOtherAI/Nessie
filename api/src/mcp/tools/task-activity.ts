@@ -78,7 +78,11 @@ const reachableTask = async (
   taskId: string,
 ): Promise<TaskWithOrigin | null> => context.getTask(taskId)
 
-const announce = async (
+/**
+ * The content-free `task.activity` event the ticket routes publish after a
+ * comment, file or document link change, so an open ticket dialog refreshes.
+ */
+export const announceTaskActivity = async (
   context: McpToolContext,
   taskId: string,
   projectId: string | null,
@@ -176,7 +180,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId)
       const note = propagationNote(task, result.propagated)
       return {
         comment: result.comment,
@@ -210,7 +214,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId)
       return { comment: result.comment }
     },
   },
@@ -236,7 +240,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId)
       return { deleted: true }
     },
   },
@@ -341,7 +345,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
           undefined, { onlyUnreferenced: true })
         return { error: TASK_NOT_REACHABLE }
       }
-      await announce(context, task.id, 'error' in linked ? null : linked.projectId)
+      await announceTaskActivity(context, task.id, 'error' in linked ? null : linked.projectId)
       const alt = attachment.filename.replace(/[[\]]/g, '')
       return { attachment, markdown: `![${alt}](${inlineAttachmentPath(attachment.id)})` }
     },
@@ -426,7 +430,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId)
       return { removed: true, attachment: result.attachment }
     },
   },
