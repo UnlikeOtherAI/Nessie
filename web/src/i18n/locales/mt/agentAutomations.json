@@ -64,7 +64,7 @@
     "items": [
       "Agħżel il-viżibbiltà meta jidher il-kamp <strong>Għal min hu</strong>. Il-viżibbiltà tal-avvenimenti tal-katalgu u tal-webhooks ta’ Sentry hija fissa. Skeda ġdida tibda bħala <strong>privata</strong>; webhook, avveniment jew trigger manwali jibda bħala <strong>tat-tim</strong>. Tista’ tbiddel l-għażla aktar tard fl-editur tat-trigger.",
       "<strong>Privat</strong> — int biss tara t-trigger u int biss tista’ tbiddlu. Jaħdem f’ismek, għalhekk l-aġent jista’ juża l-fajls u l-kontijiet konnessi li għandek aċċess għalihom int.",
-      "<strong>Għat-tim kollu</strong> — jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika għat-tħaddim awtomatiku. Meta tagħfas <strong>Ħaddem</strong>, jintużaw il-permessi ta’ aċċess tiegħek.",
+      "<strong>Għat-tim kollu</strong> — jaħdem bl-aċċess tal-aġent stess fit-tim, qatt bil-fajls personali tiegħek. Dan japplika wkoll meta tagħfas <strong>Ħaddem</strong>.",
       "Is-sidien u l-amministraturi tal-organizzazzjoni jaraw fil-listi t-triggers tat-tim li jistgħu jaċċessaw u t-triggers privati tagħhom stess. Ħadd ieħor ma jara trigger privat, lanqas sid tal-organizzazzjoni jew amministratur.",
       "It-triggers tal-Assistent Personali huma dejjem privati. It-triggers <strong>Bidla fil-biljett</strong> u <strong>Bidla fid-dokument</strong> huma dejjem għat-tim kollu.",
       "Meta tagħmel webhook ġeneriku privat, tinbidel iċ-ċavetta API tiegħu. Għal talbiet mhux iffirmati, issettja ċ-ċavetta l-ġdida fl-integrazzjoni li għandha tibgħat it-talbiet. Għal talbiet iffirmati, daħħal sigriet tal-iffirmar differenti meta tissejvja u ssettjah ukoll għand il-mittent."

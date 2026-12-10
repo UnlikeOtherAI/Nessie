@@ -1100,7 +1100,7 @@
     "private": "Privat",
     "team": "Teamweit",
     "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-    "teamHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team. Wenn Sie Jetzt starten wählen, gelten Ihre eigenen Rechte.",
+    "teamHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. Automatische Ausführungen und Jetzt starten verwenden die Rechte des Agenten in diesem Team.",
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
     "teamFact": "Teamweit. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team.",

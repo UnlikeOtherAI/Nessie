@@ -64,7 +64,7 @@
     "items": [
       "Válassza ki a láthatóságot, ha megjelenik a <strong>Kinek szól</strong> mező. A katalógusesemények és a Sentry-webhookok láthatósága rögzített. Az új ütemezés <strong>privátként</strong> indul; a webhook, az esemény vagy a kézi trigger a <strong>csapatéként</strong>. A választást később a trigger szerkesztőjében módosíthatja.",
       "<strong>Privát</strong> — a triggert csak Ön látja, és csak Ön módosíthatja. Az Ön nevében fut, így az ügynök használhatja azokat a fájlokat és összekapcsolt fiókokat, amelyekhez Önnek van hozzáférése.",
-      "<strong>Az egész csapaté</strong> — az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a <strong>Futtatás</strong> gombra kattintasz, a saját hozzáférésed érvényes.",
+      "<strong>Az egész csapaté</strong> — az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez akkor is így van, ha a <strong>Futtatás</strong> gombra kattint.",
       "A szervezet tulajdonosai és adminisztrátorai a listákon az elérhető csapattriggereket és a saját privát triggereiket látják. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
       "A Személyi asszisztens triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi.",
       "Ha egy általános webhookot priváttá tesz, az API-kulcsa lecserélődik. Aláírás nélküli kérésekhez állítsa be az új kulcsot a küldő integrációban. Aláírt kérésekhez mentéskor adjon meg egy másik aláírási titkot, és állítsa be a küldőnél is."

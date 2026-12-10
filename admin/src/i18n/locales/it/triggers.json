@@ -1100,7 +1100,7 @@
     "private": "Privato",
     "team": "Per tutto il team",
     "privateHelp": "Solo tu vedi questo trigger. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-    "teamHelp": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. Le esecuzioni automatiche usano i permessi dell’agente in questo team. Se premi Esegui ora, si applicano i tuoi permessi.",
+    "teamHelp": "I proprietari e gli amministratori dell’organizzazione con accesso all’agente vedono questo trigger. Sia le esecuzioni automatiche sia Esegui ora usano i permessi dell’agente in questo team.",
     "privateTitle": "Solo tu vedi questo trigger, che viene eseguito con il tuo accesso",
     "privateFact": "Privato. Lo vedi solo tu e viene eseguito con il tuo accesso ai file e agli account collegati.",
     "teamFact": "Per tutto il team. Le esecuzioni automatiche usano i permessi dell’agente in questo team.",

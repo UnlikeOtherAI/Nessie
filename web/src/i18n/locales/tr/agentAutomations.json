@@ -64,7 +64,7 @@
     "items": [
       "<strong>Kimin için</strong> alanı görünüyorsa görünürlüğü seçin. Katalog olaylarının ve Sentry webhook’larının görünürlüğü sabittir. Yeni bir zamanlama <strong>özel</strong> olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici <strong>tüm ekip için</strong> başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
       "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
-      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. <strong>Çalıştır</strong>’a bastığınızda sizin erişim izinleriniz kullanılır.",
+      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. <strong>Çalıştır</strong> düğmesine bastığınızda da aynı izinler kullanılır.",
       "Kuruluş sahipleri ve yöneticiler listelerde erişebildikleri ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
       "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir.",
       "Genel bir webhook’u özel yaptığınızda API anahtarı değiştirilir. İmzasız istekler için yeni anahtarı istekleri gönderecek entegrasyonda ayarlayın. İmzalı istekler için kaydederken farklı bir imzalama sırrı girin ve bu sırrı gönderende de ayarlayın."

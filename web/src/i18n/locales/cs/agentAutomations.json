@@ -64,7 +64,7 @@
     "items": [
       "Viditelnost vyberte, pokud se zobrazí pole <strong>Pro koho je</strong>. U událostí z katalogu a webhooků pro Sentry tato volba není. Nový plán začíná jako <strong>soukromý</strong>; webhook, událost nebo ruční spouštěč začíná jako <strong>týmový</strong>. Volbu můžete později změnit v editoru spouštěče.",
       "<strong>Soukromý</strong> — spouštěč vidíte jen vy a jen vy ho můžete měnit. Běží vaším jménem, takže agent může používat soubory a propojené účty, ke kterým máte přístup vy.",
-      "<strong>Pro celý tým</strong> — běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. To platí pro automatická spuštění. Když zvolíte <strong>Spustit nyní</strong>, použije se váš přístup.",
+      "<strong>Pro celý tým</strong> — běží s vlastním přístupem agenta v týmu, nikdy s vašimi osobními soubory. Totéž platí, když zvolíte <strong>Spustit nyní</strong>.",
       "Vlastníci a správci organizace v seznamech vidí týmové spouštěče, ke kterým mají přístup, a své soukromé spouštěče. Soukromý spouštěč nevidí nikdo jiný, ani vlastník nebo správce organizace.",
       "Spouštěče Osobního asistenta jsou vždy soukromé. Spouštěče <strong>Změna úkolu</strong> a <strong>Změna dokumentu</strong> jsou vždy pro celý tým.",
       "Když běžný webhook nastavíte jako soukromý, starý klíč API přestane fungovat. U nepodepsaných požadavků nastavte nový klíč v integraci, která má požadavky odesílat. U podepsaných požadavků při ukládání zadejte jiný podpisový klíč a nastavte ho v integraci."
