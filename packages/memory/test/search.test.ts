@@ -456,6 +456,48 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
   assert.deepEqual(results, [])
 })
 
+// docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5: a slow
+// embedding must never hold a pooled connection or an open transaction.
+const recordingPool = (events: string[]): Pool => ({
+  connect: async () => {
+    events.push('connect')
+    return {
+      query: async (sql: string) => {
+        if (sql === 'BEGIN') events.push('BEGIN')
+        return { rowCount: 0, rows: [] }
+      },
+      release: () => undefined,
+    }
+  },
+}) as unknown as Pool
+
+test('both recall searches ask the model for the vector before taking a connection', async () => {
+  for (const kind of ['person', 'run'] as const) {
+    const events: string[] = []
+    const modelClient = {
+      embed: async () => {
+        events.push('embed')
+        return [0.25, 0.5, 0.75]
+      },
+    }
+    if (kind === 'person') {
+      await searchAndLogThoughts({
+        mode: 'hybrid', organizationId: '33333333-3333-3333-3333-333333333333',
+        outputAudienceId: '77777777-7777-7777-7777-777777777777', outputAudienceType: 'user',
+        query: 'embed first', teamId: '99999999-9999-9999-9999-999999999999',
+        userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      }, { modelClient, pool: recordingPool(events) })
+    } else {
+      await searchAndLogThoughtsInScopes({
+        audienceIds: ['66666666-6666-6666-6666-666666666666'], audienceTypes: ['channel'],
+        channelId: '66666666-6666-6666-6666-666666666666', organizationId: '33333333-3333-3333-3333-333333333333',
+        query: 'embed first', runningAgentId: '99999999-9999-9999-9999-999999999999', userId: null,
+      }, { modelClient, pool: recordingPool(events) })
+    }
+    assert.deepEqual(events.slice(0, 3), ['embed', 'connect', 'BEGIN'], kind)
+  }
+})
+
 test('searchAndLogThoughts keeps hybrid lexical search when inference is unavailable', async () => {
   let embedCalled = false
   const pool = createPoolStub((sql, params) => {
