@@ -108,7 +108,7 @@ runDatabaseTest('message_send requires present destination access even for the w
 
   const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: seed.organizationId } })
   const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id } })
-  const sibling = await prisma.channel.create({ data: { label: 'Sibling', visibility: 'public',
+  const sibling = await prisma.channel.create({ data: { label: 'Sibling', slug: 'sibling', visibility: 'public',
     organizationId: seed.organizationId, projectId: siblingProject.id, teamId: siblingTeam.id } })
   const siblingThread = await prisma.thread.create({ data: { channelId: sibling.id } })
   const siblingDenied = await execute(sibling.id, siblingThread.id)
@@ -127,12 +127,21 @@ runDatabaseTest('message_send requires present destination access even for the w
   assert.deepEqual(afterService.filter(message => message.userId === seed.userId), published)
   assert.equal(afterService.find(message => message.userId === null)?.content, announcement)
 
-  await prisma.channelMember.create({ data: { channelId: seed.channelId, userId: seed.userId } })
-  await prisma.channel.update({ where: { id: seed.channelId }, data: { adminOnlyPosting: true } })
-  assert.equal((await execute(seed.channelId, thread.id))?.errorMessage,
+  const announcements = await prisma.channel.create({ data: {
+    label: 'Announcements', slug: 'announcements', organizationId: seed.organizationId,
+    projectId: seed.projectId, teamId: seed.teamId,
+    members: { create: { userId: seed.userId } },
+  } })
+  const announcementsThread = await prisma.thread.create({ data: { channelId: announcements.id } })
+  assert.equal((await execute(announcements.id, announcementsThread.id, 'service'))?.errorMessage,
     'Message target is unavailable for this workflow run.')
-  assert.deepEqual(await readMessages(thread.id), afterService)
-  assert.equal(await prisma.run.count({ where: { threadId: { in: [thread.id, siblingThread.id] } } }), 0)
+  await prisma.channel.update({ where: { id: announcements.id }, data: { adminOnlyPosting: true } })
+  assert.equal((await execute(announcements.id, announcementsThread.id))?.errorMessage,
+    'Message target is unavailable for this workflow run.')
+  assert.deepEqual(await readMessages(announcementsThread.id), [])
+  assert.equal(await prisma.run.count({ where: {
+    threadId: { in: [thread.id, siblingThread.id, announcementsThread.id] },
+  } }), 0)
   assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: { in: runIds } } }), 0)
 })
 

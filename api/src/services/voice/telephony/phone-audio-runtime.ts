@@ -11,10 +11,11 @@ import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { LEDGER_SESSION_MAX_RESPONSES, LEDGER_SESSION_MAX_SECONDS } from './ledger-telephone-session.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
+import { phoneCallFingerprint } from './phone-call-funding.js'
 import { recordPhoneCallEnding, recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import { buildVoiceSystemInstruction } from '../voice-context.js'
-import { loadTelephoneCallerContext } from './telephone-caller-context.js'
+import { loadTelephoneCallerContext, resolveTelephoneCallerScope } from './telephone-caller-context.js'
 import { executeTelephoneTool, telephoneToolDeclarations } from './telephone-caller-tools.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
@@ -32,15 +33,20 @@ export const openPaidPhoneAudio = (input: {
     organizationId: call.organizationId, key: call.id,
   } } })
   const saved = PhoneBillingOperation.parse(operation.input)
-  if (saved.reservationId !== call.billingReservationId || saved.grantId !== grant.id || !authorizerId) {
+  const model = { provider: call.modelProvider, model: call.modelId, voice: call.voiceId } as const
+  if (operation.kind !== 'voice_call' || saved.callId !== call.id || !saved.reservationId
+    || saved.reservationId !== call.billingReservationId || saved.grantId !== grant.id || !authorizerId
+    || saved.fingerprint !== phoneCallFingerprint(call, grant.id, model, saved.maxDurationSeconds)) {
     throw new Error('Telephone reservation changed')
   }
   const checkOccurrence = async (create = false) => {
     const current = await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
     const live = await phoneBillingGrant(prisma, current)
-    if (current.agentId !== call.agentId || current.callerSubject !== call.callerSubject
-      || current.callerTokenVersion !== call.callerTokenVersion || current.streamSid !== call.streamSid
-      || current.callerAccessScope !== call.callerAccessScope
+    const boundFields = ['agentId', 'organizationId', 'teamId', 'allocationId', 'bindingRevision', 'direction',
+      'fromNumber', 'toNumber', 'callerSubject', 'callerTokenVersion', 'streamSid', 'callerAccessScope',
+      'initiatedBySubject', 'providerCallSid', 'modelProvider', 'modelId', 'voiceId',
+      'billingReservationId', 'billingState'] as const
+    if (boundFields.some(field => current[field] !== call[field])
       || live.grant.id !== saved.grantId || live.authorizerId !== authorizerId
       || !current.agentId || !live.grant.billing_origin) throw new Error('Telephone scope changed')
     const origin = live.grant.billing_origin
@@ -93,7 +99,7 @@ export const openPaidPhoneAudio = (input: {
   const verifyCurrentCall = async () => {
     await checkOccurrence()
     if (context.viewerUserId || context.threadId) {
-      const live = await loadTelephoneCallerContext(prisma, call)
+      const live = await resolveTelephoneCallerScope(prisma, call)
       if (live.viewerUserId !== context.viewerUserId || live.threadId !== context.threadId) {
         throw new Error('Telephone conversation access changed')
       }

@@ -30,10 +30,10 @@ export async function verifySessionOccurrence(db: PrismaClient, id: string, star
     binding.teamId, binding.responsibleUserId])
   return db.$transaction(async tx => {
     if (create) {
-      const trigger = await tx.agentTrigger.upsert({ where: { managedSourceKey },
-        create: { managedSourceKey, agentId: start.agentId, type: 'event',
-          config: { createdByUserId: start.responsibleUserId, interactiveSource: start.source } },
-        update: {}, select: { id: true, enabled: true, status: true, retiredAt: true } })
+      await tx.agentTrigger.createMany({ data: { managedSourceKey, agentId: start.agentId, type: 'event',
+        config: { createdByUserId: start.responsibleUserId, interactiveSource: start.source } }, skipDuplicates: true })
+      const trigger = await tx.agentTrigger.findUniqueOrThrow({ where: { managedSourceKey },
+        select: { id: true, enabled: true, status: true, retiredAt: true } })
       if (!trigger.enabled || trigger.status !== 'active' || trigger.retiredAt) return false
       await tx.agentTriggerDelivery.createMany({ data: { id, triggerId: trigger.id, source: start.source,
         dedupeKey: id, status: 'delivered', deliveredAt: new Date(), payload: binding }, skipDuplicates: true })

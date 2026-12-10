@@ -1,4 +1,4 @@
-export { EXPLICIT_START_DELIVERY, recordManualStartDelivery } from './manual-trigger-delivery.js'
+export { EXPLICIT_START_DELIVERY, ManualStartAuthorityError, recordManualStartDelivery } from './manual-trigger-delivery.js'
 export { admitConversationMessage, conversationDeliveryWhere } from './conversation-message-admission.js'
 export * from './team-section-access.js'
 export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
