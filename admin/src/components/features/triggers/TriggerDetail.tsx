@@ -82,7 +82,9 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
           {...(agentName ? { agentName } : {})} />
       ) : null}
 
-      {trigger.type === 'scheduled' && trigger.visibility === 'private' ? <WeeklyProjectionPermission triggerId={trigger.id} /> : null}
+      {trigger.type === 'scheduled' && trigger.visibility === 'private' ? (
+        <WeeklyProjectionPermission triggerId={trigger.id} />
+      ) : null}
 
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList

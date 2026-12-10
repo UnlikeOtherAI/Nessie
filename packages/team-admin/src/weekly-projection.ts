@@ -21,6 +21,7 @@ export const projectionDestination = (input: {
   channelId: string; teamId: string; organizationId: string; userId: string
 }): Prisma.ChannelWhereInput => ({
   id: input.channelId, teamId: input.teamId, organizationId: input.organizationId,
-  type: 'standard', visibility: 'protected', systemChannelType: null, dashboardId: null, archivedAt: null, deletedAt: null,
+  type: 'standard', visibility: 'protected', systemChannelType: null, dashboardId: null,
+  archivedAt: null, deletedAt: null,
   adminOnlyPosting: false, members: { some: { userId: input.userId } },
 })

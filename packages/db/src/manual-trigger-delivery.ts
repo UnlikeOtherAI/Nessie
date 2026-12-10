@@ -30,6 +30,12 @@ export const recordManualStartDelivery = async (
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
   const actorId = actor.actor.actorId
+  const identity = actor.actionContext.uoaIdentity
+  if ((actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actorId)
+    || (actor.actionContext.teamId && actor.actionContext.teamId !== teamId)
+    || (identity && (!identity.assuranceCredentialId || identity.tokenVersion == null))) {
+    throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+  }
   const dedupeKey = createHash('sha256').update(JSON.stringify([
     organizationId, teamId, actorId, target.agentId ?? null, target.workflowInstallationId ?? null,
     input.kind, input.subjectId, input.actionKey,
@@ -38,11 +44,32 @@ export const recordManualStartDelivery = async (
   await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(
     hashtextextended(${`manual-start:${dedupeKey}`}, 0)
   )`
+  // A local actor id has meaning only in its original organisation and team.
+  // Lock the references through this transaction, including when replaying.
+  const source = await tx.$queryRaw<{ id: string }[]>`
+    SELECT person.id FROM users person
+    JOIN organizations org ON org.id = ${organizationId}::uuid
+    JOIN teams team ON team.id = ${teamId}::uuid
+    JOIN projects project ON project.id = team.project_id AND project.organization_id = org.id
+    WHERE person.id = ${actorId}::uuid
+      AND NOT team.system_managed
+      AND ((org.external_org_id IS NULL AND person.uoa_sub IS NULL
+        AND team.external_team_id IS NULL AND team.external_org_id IS NULL AND ${identity?.subject ?? null}::text IS NULL)
+        OR (person.uoa_sub = ${identity?.subject ?? null} AND org.external_org_id = ${identity?.organizationId ?? null}
+          AND team.external_org_id = org.external_org_id AND team.external_team_id = ${identity?.teamId ?? null}))
+    FOR SHARE OF person, team, org, project
+  `
+  if (!source.length) throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
   const existing = await tx.agentTriggerDelivery.findUnique({
     where: { triggerId_dedupeKey: { triggerId, dedupeKey } },
-    select: { id: true, triggerId: true },
+    select: { id: true, triggerId: true, payload: true },
   })
-  if (existing) return { triggerId: existing.triggerId, triggerDeliveryId: existing.id, replay: true }
+  if (existing) {
+    const payload = existing.payload
+    if (identity && (!payload || typeof payload !== 'object' || Array.isArray(payload)
+      || payload.uoaSubject !== identity.subject)) throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+    return { triggerId: existing.triggerId, triggerDeliveryId: existing.id, replay: true }
+  }
 
   const now = new Date()
   const trigger = await tx.agentTrigger.create({
@@ -63,7 +90,8 @@ export const recordManualStartDelivery = async (
       source: EXPLICIT_START_DELIVERY,
       status: 'delivered',
       deliveredAt: now,
-      payload: { ...input.binding, kind: input.kind, subjectId: input.subjectId, actorId, organizationId, teamId },
+      payload: { ...input.binding, kind: input.kind, subjectId: input.subjectId, actorId, organizationId, teamId,
+        ...(identity ? { uoaSubject: identity.subject } : {}) },
     },
     select: { id: true },
   })

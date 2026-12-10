@@ -45,7 +45,13 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
     app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
-    const deps = { prisma: db, ...authority, requireActorContext: authority.install(app, sourceActor),
+    // Supply the historical database clock at construction of this fixture grant only.
+    const routeDb = db.$extends({ query: { weeklyProjectionGrant: { create({ args, query }) {
+      assert.equal(args.data.triggerId, f.triggerId)
+      assert.equal(args.data.userId, f.ada)
+      return query({ ...args, data: { ...args.data, grantedAt: new Date('2026-10-13T12:00Z') } })
+    } } } })
+    const deps = { prisma: routeDb, ...authority, requireActorContext: authority.install(app, sourceActor),
       requireUserActor: actor => actor.actor.actorType === 'user',
       isTriggerAccessibleToActor: (actor, trigger) => isAgentTriggerAccessibleToActor(db, actor, trigger),
       encryptionKeyRing: 'weekly-fixture-calendar',
@@ -83,9 +89,6 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
       c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
     await consent(true)
-    // Move ONLY the new grant's fixture timestamp to the historical scenario's creation day.
-    assert.equal((await db.weeklyProjectionGrant.updateMany({ where: { triggerId: f.triggerId, withdrawnAt: null },
-      data: { grantedAt: new Date('2026-10-13T12:00Z') } })).count, 1)
     if (variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
       for (const event of events) {
@@ -114,7 +117,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok(claimed.schedulerClaimId)
     assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // The first recovery sweep after the dead process’s claim expires precedes any audience read.
+    // The first recovery sweep after the dead processâ€™s claim expires precedes any audience read.
     assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })

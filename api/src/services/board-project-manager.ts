@@ -33,12 +33,10 @@ export const openBoardProjectManager = async (
       select: { id: true },
     })
     if (existing) return
-    const receipt = actor.actor.actorType === 'user'
-      ? await recordManualStartDelivery(tx, actor, { agentId: home.agentId }, {
-        kind: 'board_project_manager', subjectId: input.boardId, actionKey: actor.actionContext.requestId,
-      })
-      : undefined
-    if (receipt?.replay) return
+    const receipt = await recordManualStartDelivery(tx, actor, { agentId: home.agentId }, {
+      kind: 'board_project_manager', subjectId: input.boardId, actionKey: actor.actionContext.requestId,
+    })
+    if (receipt.replay) return
     await deliverGlobalAgentBrief(tx, { claimThreadRunOrPend, enqueueRunExecution }, {
       agentId: home.agentId,
       content: 'The person opened Project Manager from Configure Board Settings. '
@@ -53,7 +51,7 @@ export const openBoardProjectManager = async (
       organizationId: actor.tenant.organizationId,
       requesterActorContext: requester,
       threadId: home.threadId,
-    }, receipt?.triggerDeliveryId)
+    }, receipt.triggerDeliveryId)
   })
   return home
 }
