@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import type { TestContext } from 'node:test'
+
+export const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
+
+export const openTriggerEvidenceArchive = (t: TestContext) => {
+  const databaseUrl = process.env.DATABASE_URL
+  assert.ok(databaseUrl, 'Set DATABASE_URL before running the fixture')
+  const address = new URL(databaseUrl)
+  assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
+    && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
+    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test',
+  'Use a newly migrated loopback database named private_trigger_evidence_test')
+  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
+  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a new evidence folder')
+  const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  const sourceRevision = git(['rev-parse', 'HEAD'])
+  assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')
+  const dir = resolve(output)
+  mkdirSync(dir)
+  const files: { file: string; sha256: string }[] = []
+  const save = (file: string, data: unknown) => {
+    const bytes = JSON.stringify(data, null, 2) + '\n'
+    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
+    const receipt = { file, sha256: digest(bytes) }
+    files.push(receipt)
+    return receipt
+  }
+  t.after(() => t.diagnostic(JSON.stringify({ dir, index: save('index.json', { sourceRevision, files }) })))
+  return { sourceRevision, databaseUrl, save }
+}

@@ -1,32 +1,11 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { createHash, createHmac, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
 
 test('bearer and signed workflow webhook admission evidence', async t => {
-  const address = new URL(process.env.DATABASE_URL ?? '')
-  assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
-    && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
-    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test')
-  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
-  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a fresh evidence directory')
-  process.env.NESSIE_DB_URL = process.env.DATABASE_URL
-  const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-  assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '')
-  const sourceRevision = git(['rev-parse', 'HEAD'])
-  const dir = resolve(output)
-  mkdirSync(dir)
-  const files: { file: string; sha256: string }[] = []
-  const save = (file: string, data: unknown) => {
-    const bytes = JSON.stringify(data, null, 2) + '\n'
-    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
-    const receipt = { file, sha256: createHash('sha256').update(bytes).digest('hex') }
-    files.push(receipt)
-    return receipt
-  }
-  t.after(() => t.diagnostic(JSON.stringify(save('index.json', { sourceRevision, files }))))
+  const { sourceRevision, databaseUrl, save } = openTriggerEvidenceArchive(t)
+  process.env.NESSIE_DB_URL = databaseUrl
   const { PrismaClient } = await import('@prisma/client')
   const { AuthorizedActionContextSchema, TriggerWebhookDispatchJobPayloadSchema } = await import('@nessie/schemas')
   const { createWorkflowTrigger, issueWebhookSecret } = await import('@nessie/team-admin')
