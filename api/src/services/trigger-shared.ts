@@ -4,12 +4,14 @@ import {
   computeNextRetryAt,
 } from '@nessie/runtime'
 import {
+  HumanAuthorizationOriginSchema,
   parseRunId,
   type AgentTriggerRecord,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
 import { toTimestamp } from '@nessie/team-admin'
 import type { AgentTriggerDeliveryRecord } from '../contracts/triggers.js'
+import { manualTriggerDedupeNamespace } from './manual-start-visibility.js'
 import { toInputJson } from '../db/prisma-json.js'
 import { isWorkflowInstallationRunnable } from './workflow-templates.js'
 
@@ -39,9 +41,12 @@ export type WorkflowTriggerPrismaLike = Pick<
 const stripDedupeNamespace = (
   dedupeKey: string | null,
   source: string | null,
+  manualAuthority: unknown,
 ): string | null => {
   if (!dedupeKey || !source) return dedupeKey
-  const prefix = `${source}:`
+  const invoker = source === 'manual' && manualAuthority && typeof manualAuthority === 'object'
+    && 'invokerOrigin' in manualAuthority ? HumanAuthorizationOriginSchema.safeParse(manualAuthority.invokerOrigin) : null
+  const prefix = invoker?.success ? `${manualTriggerDedupeNamespace(invoker.data)}:` : `${source}:`
   return dedupeKey.startsWith(prefix) ? dedupeKey.slice(prefix.length) : dedupeKey
 }
 
@@ -51,6 +56,7 @@ export const mapTriggerDeliveryRecord = (delivery: {
   deliveredAt: Date | null
   errorMessage: string | null
   id: string
+  manualAuthority?: unknown
   payload: unknown
   // `status` is selected only where the run's outcome matters (the deliveries
   // list); dispatch-time callers create the run as `pending` and omit it.
@@ -66,7 +72,7 @@ export const mapTriggerDeliveryRecord = (delivery: {
   // predictable `scheduled:<id>:<ISO>` key, but that namespace is a server
   // detail: a client that reads a delivery back and replays its key must get
   // the same idempotent result, not a double-prefixed miss.
-  dedupeKey: stripDedupeNamespace(delivery.dedupeKey, delivery.source) ?? undefined,
+  dedupeKey: stripDedupeNamespace(delivery.dedupeKey, delivery.source, delivery.manualAuthority) ?? undefined,
   status: delivery.status,
   source: delivery.source ?? undefined,
   payload: delivery.payload,

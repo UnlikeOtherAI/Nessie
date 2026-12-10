@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { drainPendingThreadMessages } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
 
 import { revalidateUnattendedTriggerRunAdmission } from '../../../worker/src/run/execute/scheduled-trigger-admission.js'
 import { runKbPageReadTool } from '../../../worker/src/run/pa-tools/knowledge.js'
@@ -13,7 +13,7 @@ import type { BuiltinToolRuntimeContext } from '../../../worker/src/run/tool-typ
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
 import { admitManualTriggerChild } from './nested-manual-trigger.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../../src/routes/knowledge-base-access.js'
-import { registerKnowledgeSpaceRoutes } from '../../src/routes/knowledge-spaces.js'
+import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page-reads.js'
 
 export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: FastifyInstance, scope: {
   agentId: string; channelId: string; threadId: string; triggerId: string; organizationId: string
@@ -39,7 +39,8 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
 
   const first = await fire('permitted')
   assert.equal(first.statusCode, 202, first.body)
-  const replay = await fire('permitted')
+  assert.equal(first.json().data.delivery.dedupeKey, 'permitted')
+  const replay = await fire(first.json().data.delivery.dedupeKey)
   assert.equal(replay.statusCode, 202, replay.body)
   assert.equal(first.json().data.delivery.id, replay.json().data.delivery.id)
   assert.equal(replay.json().data.existing, true)
@@ -82,29 +83,33 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   const privateSpaces = await Promise.all([payer, invoker].map(createdBy =>
     provider.createSpace({ ...tenant, createdBy, visibility: 'private', name: 'Personal notes' })))
   await prisma.policyRule.create({ data: { organizationId, scope: 'organization', scopeId: organizationId,
-    resourceType: 'knowledge_space', action: 'view', effect: 'allow', createdBy: payer,
+    resourceType: 'knowledge_page', action: 'read', effect: 'allow', createdBy: payer,
     bindings: { create: { actorType: 'agent', actorId: agentId } } } })
+  const pageIds: string[] = []
   for (const [index, space] of [shared, ...privateSpaces].entries()) {
     const page = await provider.createPage({ ...tenant, spaceId: space.id, createdBy: space.createdBy ?? payer,
       authorId: space.createdBy ?? payer, authorType: 'user', title: space.name, body: '<p>Fixture contents</p>' })
+    pageIds.push(page.id)
     const result = await runKbPageReadTool(tool, { pageId: page.id }, {})
     if (index === 0) assert.match(result.outputPreview, /Fixture contents/)
     else assert.equal(result.outputPreview, ACCESS_DENIED_MESSAGE)
   }
-  const comparator = AuthorizedActionContextSchema.parse({ actor: { actorId: agentId, actorType: 'agent' },
-    tenant, actionContext: { requestId: randomUUID() } })
+  // Ordinary REST session tokens represent people. Exercise the actual resource handler at its
+  // admitted-actor boundary without assigning a human credential to the fixture agent.
+  const independentAgent = buildAgentActorContext({ ...tenant, agentId, channelId: scope.channelId, threadId, source: 'manual' })
   const api = Fastify({ logger: false })
-  let reader = comparator
+  let reader = independentAgent
   const deps = { prisma, knowledgeProvider: provider, requireActorContext: () => reader } as unknown as KnowledgeRouteDeps
-  registerKnowledgeSpaceRoutes(api, deps, createKnowledgeAccess(deps))
+  registerKnowledgePageReadRoutes(api, deps, createKnowledgeAccess(deps))
   try {
-    for (reader of [comparator, actorContext]) {
-      const read = (id: string) => api.inject({ method: 'GET', url: `/api/knowledge-base/spaces/${id}` })
-      const allowed = await read(shared.id)
+    for (reader of [independentAgent, actorContext]) {
+      const read = (id: string) => api.inject({ method: 'GET', url: `/api/knowledge-base/pages/${id}` })
+      const allowed = await read(pageIds[0]!)
       assert.equal(allowed.statusCode, 200, allowed.body)
-      assert.equal(allowed.json().data.id, shared.id)
-      for (const space of privateSpaces) {
-        const denied = await read(space.id)
+      assert.equal(allowed.json().data.id, pageIds[0])
+      assert.match(allowed.body, /Fixture contents/)
+      for (const id of pageIds.slice(1)) {
+        const denied = await read(id)
         assert.equal(denied.statusCode, 403, denied.body)
       }
     }
@@ -114,6 +119,19 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
     assert.equal(await recheck(), 'cancelled')
     await checkChildDenied()
     await prisma.policyRule.delete({ where: { id: revoked.id } })
+    await prisma.run.update({ where: { id: runId }, data: { status: 'completed' } })
+    const nextClick = await fire('next-click')
+    assert.equal(nextClick.statusCode, 202, nextClick.body)
+    const immediateRunId = nextClick.json().data.runId
+    assert.ok(immediateRunId)
+    assert.notEqual(immediateRunId, runId)
+    const immediateJob = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+      payload: { path: ['runId'], equals: immediateRunId } } })
+    const immediate = RunExecuteJobPayloadSchema.parse(immediateJob.payload).actorContext
+    assert.deepEqual(immediate.actor, actorContext.actor)
+    assert.deepEqual(immediate.tenant, actorContext.tenant)
+    assert.deepEqual(immediate.actionContext.authorizerOrigin, actorContext.actionContext.authorizerOrigin)
+    assert.equal(immediate.actionContext.effectiveUserId, undefined)
   } finally {
     await api.close()
   }
