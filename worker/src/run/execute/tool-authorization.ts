@@ -176,7 +176,7 @@ export const authorizeToolExecution = async (
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
   if (blocksExactSpaceEgress({ args, context, isExternal: isExternalContentName, toolName,
-    operatorVerb: auth.projectOperatorToolIds?.has(toolName) })) {
+    operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true })) {
     const reason = 'private_space_disclosure_required'
     await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'exact_space_egress_gate' }, reason)
     return { decision: 'deny', result: toolDeniedResult(toolName, args, {
