@@ -258,6 +258,20 @@
         "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto. Em cima, as <strong>Tabelas</strong> listam as tabelas que pertencem ao projeto."
       ]
     },
+    "linkedTickets": {
+      "title": "Ver os tickets associados a um documento",
+      "text": [
+        "Um ticket pode ligar documentos e pastas a partir da sua secção <strong>Documentos</strong>; consulte <boards>Quadros e tickets</boards>. Cada documento ligado lista depois esses tickets em <strong>Tickets associados</strong>, por baixo do seu texto."
+      ],
+      "steps": [
+        "Abra o documento e desloque-se para baixo do texto.",
+        "Prima <strong>Tickets associados</strong> para mostrar a lista. O número ao lado conta os tickets apresentados, e um + significa que há mais.",
+        "Escolha um ticket para o abrir no respetivo quadro. <strong>Voltar</strong> leva-o de volta ao documento."
+      ],
+      "after": [
+        "Só vê os tickets que pode abrir, e só enquanto o projeto do ticket ainda puder ler o documento. Os outros tickets são omitidos e não são contados. <strong>Mostrar mais tickets</strong> carrega os seguintes."
+      ]
+    },
     "agents": {
       "title": "Agentes e documentos",
       "text": [

@@ -258,6 +258,20 @@
         "Każdy projekt ma własny folder dokumentów, widoczny w projekcie pod <strong>Dokumenty</strong> oraz w Dokumentach pod <strong>Projekty</strong>. To ten sam folder w obu miejscach. Każdy członek projektu może w nim czytać i pisać, tak samo jak agenci pracujący w projekcie. <strong>Tabele</strong> na górze pokazują tabele należące do projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobacz zgłoszenia powiązane z dokumentem",
+      "text": [
+        "Zgłoszenie może powiązać dokumenty i foldery ze swojej sekcji <strong>Dokumenty</strong>; zobacz <boards>Tablice i zgłoszenia</boards>. Każdy powiązany dokument wyświetla potem te zgłoszenia w sekcji <strong>Powiązane zgłoszenia</strong>, pod swoim tekstem."
+      ],
+      "steps": [
+        "Otwórz dokument i przewiń pod jego tekst.",
+        "Naciśnij <strong>Powiązane zgłoszenia</strong>, aby pokazać listę. Liczba obok oznacza liczbę wyświetlonych zgłoszeń, a znak + oznacza, że jest ich więcej.",
+        "Wybierz zgłoszenie, aby otworzyć je na jego tablicy. <strong>Wstecz</strong> wraca do dokumentu."
+      ],
+      "after": [
+        "Widzisz tylko zgłoszenia, które możesz otworzyć, i tylko dopóki projekt zgłoszenia może jeszcze czytać dokument. Pozostałe zgłoszenia są pomijane i nie są liczone. <strong>Pokaż więcej zgłoszeń</strong> wczytuje kolejne."
+      ]
+    },
     "agents": {
       "title": "Agenci i dokumenty",
       "text": [

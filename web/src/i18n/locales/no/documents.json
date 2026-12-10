@@ -258,6 +258,20 @@
         "Hvert prosjekt har sin egen mappe med dokumenter, vist i prosjektet under <strong>Dokumenter</strong> og i Dokumenter under <strong>Prosjekter</strong>. Det er den samme mappen begge steder. Alle i prosjektet kan lese og skrive i den, og det samme kan agentene som jobber i prosjektet. <strong>Tabeller</strong> øverst viser tabellene som hører til prosjektet."
       ]
     },
+    "linkedTickets": {
+      "title": "Se sakene som er koblet til et dokument",
+      "text": [
+        "En sak kan koble dokumenter og mapper fra delen <strong>Dokumenter</strong>; se <boards>Tavler og saker</boards>. Hvert koblede dokument viser deretter disse sakene under <strong>Koblede saker</strong>, under teksten sin."
+      ],
+      "steps": [
+        "Åpne dokumentet og rull ned under teksten.",
+        "Trykk på <strong>Koblede saker</strong> for å vise listen. Tallet ved siden av teller sakene som vises, og et + betyr at det finnes flere.",
+        "Velg en sak for å åpne den på tavlen sin. <strong>Tilbake</strong> tar deg tilbake til dokumentet."
+      ],
+      "after": [
+        "Du ser bare saker du kan åpne, og bare så lenge sakens prosjekt fortsatt kan lese dokumentet. Andre saker utelates og telles ikke. <strong>Vis flere saker</strong> laster inn de neste."
+      ]
+    },
     "agents": {
       "title": "Agenter og dokumenter",
       "text": [

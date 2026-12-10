@@ -258,6 +258,20 @@
         "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu. <strong>Tabele podataka</strong>, na vrhu, navode tabele koje pripadaju projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Pogledajte tikete povezane s dokumentom",
+      "text": [
+        "Tiket može povezati dokumente i fascikle iz svog odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te tikete pod <strong>Povezani tiketi</strong>, ispod svog teksta."
+      ],
+      "steps": [
+        "Otvorite dokument i pomaknite se ispod njegovog teksta.",
+        "Pritisnite <strong>Povezani tiketi</strong> da prikažete popis. Broj pored toga prebrojava prikazane tikete, a znak + znači da ih ima još.",
+        "Odaberite tiket da ga otvorite na njegovoj ploči. <strong>Nazad</strong> vas vraća na dokument."
+      ],
+      "after": [
+        "Vidite samo tikete koje možete otvoriti, i to samo dok projekt tiketa još može čitati dokument. Ostali tiketi su izostavljeni i ne računaju se. <strong>Prikaži još tiketa</strong> učitava sljedeće."
+      ]
+    },
     "agents": {
       "title": "Agenti i dokumenti",
       "text": [

@@ -258,6 +258,20 @@
         "Cada proyecto tiene su propia carpeta de documentos, que se muestra en el proyecto bajo <strong>Documentos</strong> y en Documentos bajo <strong>Proyectos</strong>. Es la misma carpeta en ambos sitios. Todos los del proyecto pueden leer y escribir en ella, y también los agentes que trabajan en el proyecto. <strong>Tablas</strong>, en la parte superior, enumera las tablas que pertenecen al proyecto."
       ]
     },
+    "linkedTickets": {
+      "title": "Ver los tickets vinculados a un documento",
+      "text": [
+        "Un ticket puede vincular documentos y carpetas desde su sección <strong>Documentos</strong>; consulta <boards>Tableros y tickets</boards>. Cada documento vinculado muestra entonces esos tickets en <strong>Tickets vinculados</strong>, debajo de su texto."
+      ],
+      "steps": [
+        "Abre el documento y desplázate por debajo de su texto.",
+        "Pulsa <strong>Tickets vinculados</strong> para mostrar la lista. El número que aparece al lado cuenta los tickets mostrados, y un + significa que hay más.",
+        "Elige un ticket para abrirlo en su tablero. <strong>Atrás</strong> te devuelve al documento."
+      ],
+      "after": [
+        "Solo ves los tickets que puedes abrir, y solo mientras el proyecto del ticket pueda leer el documento. Los demás tickets se omiten y no se cuentan. <strong>Mostrar más tickets</strong> carga los siguientes."
+      ]
+    },
     "agents": {
       "title": "Agentes y documentos",
       "text": [

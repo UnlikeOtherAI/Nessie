@@ -258,6 +258,20 @@
         "Çdo projekt ka dosjen e vet të dokumenteve, e shfaqur te projekti nën <strong>Dokumentet</strong> dhe te Dokumentet nën <strong>Projektet</strong>. Është e njëjta dosje në të dy vendet. Gjithë projekti mund të lexojë dhe shkruajë në të, dhe po kështu agjentët që punojnë në projekt. <strong>Tabelat</strong>, në krye të saj, listojnë tabelat që i përkasin projektit."
       ]
     },
+    "linkedTickets": {
+      "title": "Shihni biletat e lidhura me një dokument",
+      "text": [
+        "Një biletë mund të lidhë dokumente dhe dosje nga seksioni i saj <strong>Dokumentet</strong>; shihni <boards>Tabelat dhe detyrat</boards>. Çdo dokument i lidhur i radhit më pas ato bileta te <strong>Bileta të lidhura</strong>, poshtë tekstit të tij."
+      ],
+      "steps": [
+        "Hapni dokumentin dhe zbrisni poshtë tekstit të tij.",
+        "Shtypni <strong>Bileta të lidhura</strong> për të shfaqur listën. Numri pranë saj numëron biletat e shfaqura, dhe një + do të thotë se ka më shumë.",
+        "Zgjidhni një biletë për ta hapur në tabelën e saj. <strong>Prapa</strong> ju kthen te dokumenti."
+      ],
+      "after": [
+        "Shihni vetëm biletat që mund t'i hapni, dhe vetëm për sa kohë projekti i biletës mund ta lexojë ende dokumentin. Biletat e tjera lihen jashtë dhe nuk numërohen. <strong>Shfaq më shumë bileta</strong> ngarkon të tjerat."
+      ]
+    },
     "agents": {
       "title": "Agjentët dhe dokumentet",
       "text": [

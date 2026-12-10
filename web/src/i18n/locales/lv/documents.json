@@ -258,6 +258,20 @@
         "Katram projektam ir sava dokumentu mape, kas projektā redzama zem <strong>Dokumenti</strong>, un Dokumentos zem <strong>Projekti</strong>. Abās vietās tā ir viena un tā pati mape. Ikviens projektā var lasīt un rakstīt tajā, un tāpat var aģenti, kas strādā projektā. Mapes augšdaļā esošās <strong>Tabulas</strong> rāda tabulas, kas pieder projektam."
       ]
     },
+    "linkedTickets": {
+      "title": "Skatiet ar dokumentu saistītos uzdevumus",
+      "text": [
+        "Uzdevums var saistīt dokumentus un mapes no savas sadaļas <strong>Dokumenti</strong>; skatiet <boards>Projektu dēļi un uzdevumi</boards>. Pēc tam katrs saistītais dokuments zem sava teksta sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šos uzdevumus."
+      ],
+      "steps": [
+        "Atveriet dokumentu un ritiniet zem tā teksta.",
+        "Nospiediet <strong>Saistītie uzdevumi</strong>, lai parādītu sarakstu. Blakus esošais skaitlis norāda parādīto uzdevumu skaitu, un + nozīmē, ka to ir vairāk.",
+        "Izvēlieties uzdevumu, lai atvērtu to tā dēlī. <strong>Back</strong> atgriež jūs dokumentā."
+      ],
+      "after": [
+        "Redzat tikai uzdevumus, ko varat atvērt, un tikai tik ilgi, kamēr uzdevuma projekts joprojām var lasīt dokumentu. Pārējie uzdevumi tiek izlaisti un netiek skaitīti. <strong>Rādīt vairāk uzdevumu</strong> ielādē nākamos."
+      ]
+    },
     "agents": {
       "title": "Aģenti un dokumenti",
       "text": [
