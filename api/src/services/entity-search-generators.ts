@@ -7,15 +7,20 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { createConnectedMailSearchGenerator, createTicketSearchGenerator } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
+import { createChannelSearchGenerator } from './channel-search.js'
 import {
   createDeepCrmSearchGenerator, DEEPCRM_SEARCH_ADMISSION_CONFIRMED, deepCrmRecordSearch,
 } from './comms/crm-records/deepcrm-search-generator.js'
 import { createCrmRecordService } from './comms/crm-records/service.js'
 import { deepCrmConnectionFor } from './comms/customer-provider-resolution.js'
+import { createPersonMessageSearchGenerator } from './message-search.js'
 
-/** What remote and mailbox kinds need beyond the database: the secrets and identities their owners already use. */
+/**
+ * What remote, mailbox and message kinds need beyond the database: the secrets,
+ * identities and directory their owners already use.
+ */
 export type PersonSearchServices = Pick<RouteDeps,
-  'authSecret' | 'config' | 'deepCrmMcpIdentity' | 'encryptionKeyRing' | 'uoaAssuranceResolver'>
+  'authSecret' | 'config' | 'deepCrmMcpIdentity' | 'encryptionKeyRing' | 'personDisplays' | 'uoaAssuranceResolver'>
 
 /**
  * The kinds `GET /api/search` offers a signed-in person, one decision per
@@ -40,9 +45,9 @@ export const personSearchGenerators = async (
     ticket: await canUseTeamSection(prisma, actor, 'projects')
       ? createTicketSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
       : { notOffered: 'section_disabled' },
-    message: outside,
+    message: createPersonMessageSearchGenerator(prisma, actor, services.personDisplays),
     document: outside,
-    channel: outside,
+    channel: createChannelSearchGenerator(prisma),
     project: outside,
     person: outside,
     agent: outside,

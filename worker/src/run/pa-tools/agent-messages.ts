@@ -1,44 +1,14 @@
-import { Prisma } from '@prisma/client'
 import { canUserReadDisclosureBasis } from '@nessie/runtime'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveAccessibleChannelIds, resolveEffectiveUserId } from './access.js'
-import {
-  recordMessageChannelRead,
-  recordPrivateConversationMessageRead,
-  UNRESTRICTED_MESSAGES_ONLY,
-} from './message-search-basis.js'
+import { presentMessageHits, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
 import {
   insertMessageBasis,
   insertPrivateConversationSources,
   resolveToolPostBasis,
 } from './tool-message-basis.js'
-import {
-  buildSnippet,
-  clampLimit,
-  formatMessageLine,
-  formatSection,
-  MAX_SEARCH_RESULTS,
-} from './tool-output.js'
-
-type MessageSearchRow = {
-  id: string
-  thread_id: string
-  channel_id: string
-  channel_label: string
-  channel_visibility: string
-  content: string
-  created_at: Date
-  author_name: string | null
-  project_name: string
-  team_name: string
-  root_message_id: string | null
-  role: string
-  agent_id: string | null
-  metadata: unknown
-  on_behalf_of_user_id: string | null
-  user_id: string | null
-}
+import { clampLimit, formatSection, MAX_SEARCH_RESULTS } from './tool-output.js'
 
 export const runMessageSearchTool = async (
   context: BuiltinToolRuntimeContext,
@@ -62,87 +32,11 @@ export const runMessageSearchTool = async (
     }
   }
 
-  // Full-text search mirroring the api searchMessages service: english
-  // tsvector match, soft-deleted rows excluded, scoped to visible channels.
-  const rows = await context.prisma.$queryRaw<MessageSearchRow[]>(Prisma.sql`
-    SELECT
-      m."id",
-      m."thread_id",
-      m."root_message_id",
-      c."id" AS channel_id,
-      c."label" AS channel_label,
-      c."visibility" AS channel_visibility,
-      p."name" AS project_name,
-      tm."name" AS team_name,
-      m."content",
-      m."role",
-      m."agent_id",
-      m."metadata",
-      m."on_behalf_of_user_id",
-      m."user_id",
-      m."created_at",
-      COALESCE(u."display_name", a."name") AS author_name
-    FROM "messages" m
-    JOIN "threads" t ON t."id" = m."thread_id"
-    JOIN "channels" c ON c."id" = t."channel_id"
-    JOIN "teams" tm ON tm."id" = c."team_id"
-    JOIN "projects" p ON p."id" = tm."project_id"
-    LEFT JOIN "users" u ON u."id" = m."user_id"
-    LEFT JOIN "agents" a ON a."id" = m."agent_id"
-    WHERE m."deleted_at" IS NULL
-      AND t."channel_id" IN (${Prisma.join(
-        // `threads.channel_id` is `uuid`; Prisma sends a bare string parameter
-        // as `text`, and Postgres has no `uuid = text` operator, so an uncast
-        // list fails the whole query with 42883 at runtime. Cast each element,
-        // matching `conversation-search.ts`.
-        channelIds.map((id) => Prisma.sql`${id}::uuid`),
-      )})
-      AND to_tsvector('english', m."content") @@ plainto_tsquery('english', ${searchQuery})
-      AND ${UNRESTRICTED_MESSAGES_ONLY}
-    ORDER BY m."created_at" DESC
-    LIMIT ${take}
-  `)
-
-  // The snippets below are content from these channels, so the run's reply
-  // inherits their scope.
-  recordMessageChannelRead(
-    context,
-    rows.map((row) => ({ id: row.channel_id, visibility: row.channel_visibility })),
-  )
-  const sources = await context.prisma.messageDisclosureSource.findMany({
-    where: { messageId: { in: rows.map((row) => row.id) } },
-    select: { messageId: true, sourceAuthorUserId: true, sourceChannelId: true },
-  })
-  const sourcesByMessage = new Map<string, typeof sources>()
-  for (const source of sources) {
-    const current = sourcesByMessage.get(source.messageId) ?? []
-    current.push(source)
-    sourcesByMessage.set(source.messageId, current)
-  }
-  recordPrivateConversationMessageRead(context, rows.map((row) => ({
-    agentId: row.agent_id,
-    channelId: row.channel_id,
-    channelVisibility: row.channel_visibility,
-    disclosureSources: sourcesByMessage.get(row.id) ?? [],
-    metadata: row.metadata,
-    onBehalfOfUserId: row.on_behalf_of_user_id,
-    role: row.role,
-    userId: row.user_id,
-  })))
-
-  const lines = rows.map((row, index) =>
-    formatMessageLine({
-      author: row.author_name ?? 'Unknown',
-      channelId: row.channel_id,
-      channelLabel: `#${row.channel_label} (${row.project_name} / ${row.team_name})`,
-      createdAt: row.created_at.toISOString(),
-      messageId: row.id,
-      rootMessageId: row.root_message_id,
-      snippet: buildSnippet(row.content, searchQuery),
-      threadId: row.thread_id,
-      threadLabel: null,
-    }).replace(/^-\s/, `${index + 1}. `),
-  )
+  // The shared search, best match first; the snippets are content from these
+  // rooms, so the run inherits exactly the returned messages' scope.
+  const hits = await searchRunMessages(context, { query: searchQuery, channelIds, take })
+  const { returned, lines } = await presentMessageHits(context, hits, { query: searchQuery, withThreadTitle: false })
+  stampReturnedMessages(context, returned)
 
   return {
     inputSummary: `query=${searchQuery}`,

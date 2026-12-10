@@ -6,6 +6,8 @@ import type {
   SearchSourceCoverage,
 } from '@nessie/schemas'
 
+import type { MessageHitBasis } from './messages.js'
+
 /**
  * Who a search answers for. The selected team is required and every generator
  * checks it before any other rule; an id of another team answers exactly as a
@@ -62,7 +64,7 @@ export type SearchHitBasis = {
   mail_message: { mailboxId: string; conversationId: string; sourceVersion: string; sourceHash: string }
   mail_thread: { source: string; accountId: string }
   memory: { thoughtId: string }
-  message: { channelId: string; threadId: string }
+  message: MessageHitBasis
   person: null
   project: { projectId: string }
   ticket: { projectId: string }
