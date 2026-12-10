@@ -49,3 +49,79 @@ for the complete packed block on unrelated and look-alike negatives. An empty
 block on an answerable request can lose evidence. The replay observes whole
 blocks with a token estimate. Agent use, answer quality and exact G4 remain
 unmeasured.
+
+## Exploratory results
+
+**Reject the three-fact cosine selector for rollout.** It removed 71–72% of
+noisy entries, but each store lost four applicable buried evidence pairs. Four
+other buried pairs were gained, masking the loss in the aggregate. The result
+failed the frozen evidence guard in both store states.
+
+### Development threshold selection
+
+The 158 development prompts are repeated across the two store states. Counts
+are query–entry pairs or entries summed across those two conditions.
+
+| Minimum cosine | Lost evidence pairs | Added harmful pairs | Noise entries removed |
+| ---: | ---: | ---: | ---: |
+| **0.45** | **20** | **0** | **2,044** |
+| 0.50 | 30 | 0 | 2,452 |
+| 0.55 | 30 | 0 | 2,670 |
+| 0.60 | 30 | 0 | 2,709 |
+
+### Previously exposed reserved comparison
+
+Each state replays 183 matched prompts. Available evidence is 132 pairs in the
+raw store and 123 in the resolved store. Nine historical versions needed by
+resolved-store prompts were unavailable. All 123 answerable prompts had frozen
+labels. The 60 negative prompts intentionally label no relevant evidence.
+There were zero missing ranked or packed observations.
+
+| Store | Arm | Noise entries | Evidence kept / available | Missed pairs | Lost / gained against matched baseline | Harmful entries | Added harmful pairs | Total estimated block tokens |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw | Original production reference | 1,842 | 110 / 132 | 22 | 0 / 0 | 20 | 0 | 84,666 |
+| Raw | Matched baseline | 1,761 | 110 / 132 | 22 | — | 20 | — | 84,499 |
+| Raw | Cosine selector | 515 | 110 / 132 | 22 | 4 / 4 | 20 | 0 | 28,987 |
+| Raw | Standing abstain | 154 | 101 / 132 | 31 | 9 / 0 | 20 | 0 | 12,216 |
+| Resolved | Original production reference | 1,842 | 101 / 123 | 22 | 0 / 0 | 6 | 0 | 84,672 |
+| Resolved | Matched baseline | 1,757 | 101 / 123 | 22 | — | 6 | — | 84,463 |
+| Resolved | Cosine selector | 492 | 101 / 123 | 22 | 4 / 4 | 6 | 0 | 27,930 |
+| Resolved | Standing abstain | 132 | 92 / 123 | 31 | 9 / 0 | 6 | 0 | 11,224 |
+
+For both states the four losses were `clue/colour-blind#1`,
+`clue/colour-blind#2`, `clue/moving#1`, and `clue/moving#2`. The gains were
+`clue/linux-laptop#0` and all three `clue/dpo` requests. The baseline and
+selector each delivered 10 of the 21 available buried prompt–fact pairs.
+Look-alike distractors kept 51 pairs, rule exceptions kept four, and current
+corrections kept six in both states. Current-process task prompts each kept
+seven. Historical prompts kept 17 pairs raw and eight resolved in both the
+baseline and selector. The same labelled harmful entries survived in every
+matched arm.
+
+| Negative group | Store | Arm | No keyed fact in block / 30 | Entire block empty / 30 |
+| --- | --- | --- | ---: | ---: |
+| Unrelated | Both | Matched baseline | 0 | 0 |
+| Unrelated | Both | Cosine selector | 20 | 20 |
+| Unrelated | Both | Standing abstain | 30 | 29 |
+| Look-alike | Both | Matched baseline | 0 | 0 |
+| Look-alike | Both | Cosine selector | 3 | 2 |
+| Look-alike | Raw | Standing abstain | 30 | 13 |
+| Look-alike | Resolved | Standing abstain | 30 | 14 |
+
+This comparison shows which prompt–fact pairs a small cosine-gated list swaps.
+It does not establish equivalent grounding, especially for facts whose
+relevance depends on an indirect consequence. No model saw these blocks.
+
+### Reproduction
+
+From the repository root with the benchmark dependencies installed:
+
+    pnpm --filter @nessie/worker exec tsx test-harness/recall-benchmark/run-standing-selector.ts <frozen-benchmark-directory>
+    node --test worker/test-harness/recall-benchmark/standing-selector.test.mjs
+
+The runner reads the corpus, embedding manifest and cache, and the two
+1,000-memory thought receipts. It aborts on missing observations or required
+vectors. Its JSON output lists both arms' deliveries and matched differences
+for every reserved query. Maxis ran from existing source and cache using the
+locked budget selector. No provider, database, or product runtime changes
+were needed.
