@@ -54,7 +54,7 @@ Set `DATABASE_URL` for the disposable writer and `ADMISSION_OBSERVER_DATABASE_UR
 pnpm exec prisma migrate deploy --schema api/prisma/schema.prisma
 pnpm exec prisma generate --schema api/prisma/schema.prisma
 pnpm exec turbo run build --filter=@nessie/db
-docker exec nessie-admission-utc psql -U admission_writer -d nessie_admission_calibration -v ON_ERROR_STOP=1 -c "CREATE ROLE admission_observer LOGIN; GRANT SELECT ON runs, threads, channels, projects, teams, independent_run_admission_receipts, agent_trigger_deliveries, agent_triggers TO admission_observer; ALTER ROLE admission_observer SET TimeZone = 'America/Los_Angeles'; ALTER ROLE admission_observer SET default_transaction_read_only = on;"
+docker exec nessie-admission-utc psql -U admission_writer -d nessie_admission_calibration -v ON_ERROR_STOP=1 -c "CREATE ROLE admission_observer LOGIN; GRANT SELECT ON runs, threads, channels, projects, teams, independent_run_admission_receipts, agent_trigger_deliveries, agent_triggers, queue_jobs TO admission_observer; ALTER ROLE admission_observer SET TimeZone = 'America/Los_Angeles'; ALTER ROLE admission_observer SET default_transaction_read_only = on;"
 node api/test/fixtures/calibrate-permission-admissions-utc.mjs
 docker stop nessie-admission-utc
 ```
