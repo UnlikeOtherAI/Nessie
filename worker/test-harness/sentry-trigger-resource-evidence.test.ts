@@ -80,12 +80,16 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
   })
   const plan = save('plan.json', {
     sourceRevision,
-    key: { entry: '06.04', transport: 'http-webhook', principalMode: 'configured-service',
-      operation: 'create-ticket', stage: 'write', audience: 'configured-board' },
-    controlKey: { entry: '06.06', transport: 'worker', principalMode: 'configured-service',
-      operation: 'apply-control-admission', stage: 'admission', audience: 'configured-destination' },
-    status: 'partial', apiBoundary: 'signed event intake only', workerBoundary: 'ticket mutation',
-    fixture: { triggerId: s.trigger.id, teamId: s.team.id, boardId: s.board.id }, rows,
+    fixture: { triggerId: s.trigger.id, teamId: s.team.id, boardId: s.board.id },
+    rows: [
+      { key: { entry: '06.04', transport: 'http-webhook', principalMode: 'configured-service',
+        operation: 'create-ticket', stage: 'write', audience: 'configured-board' },
+      status: 'partial', apiBoundary: 'signed event intake only', workerBoundary: 'ticket mutation',
+      arms: rows.filter(row => row.state !== 'missing-origin') },
+      { key: { entry: '06.06', transport: 'worker', principalMode: 'configured-service',
+        operation: 'apply-control-admission', stage: 'admission', audience: 'configured-destination' },
+      status: 'worker-only', arms: rows.filter(row => row.state === 'missing-origin') },
+    ],
   })
   for (const row of rows) {
     const raw = JSON.stringify({ action: 'created', data: { issue: {
@@ -108,6 +112,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
       replay: { status: replay.statusCode, body: replay.body } })
     assert.equal(refused.statusCode, 401)
     assert.equal(accepted.statusCode, 202)
+    assert.equal(accepted.json().data.existing, false)
     assert.equal(replay.json().data.existing, true)
     const jobs = await prisma.queueJob.findMany({ where: { topic: 'trigger.webhook.dispatch',
       AND: [{ payload: { path: ['triggerId'], equals: row.actor } },
