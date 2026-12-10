@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import type { startRoomHarness } from '../../../worker/test/db/room-run-harness.js'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { drainPendingThreadMessages } from '@nessie/db'
@@ -19,7 +20,7 @@ import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page
 export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: FastifyInstance, scope: {
   agentId: string; channelId: string; threadId: string; triggerId: string; organizationId: string
   projectId: string; teamId: string; payer: string; invoker: string
-}) => {
+}, worker?: Pick<Awaited<ReturnType<typeof startRoomHarness>>, 'execute'>) => {
   const { agentId, triggerId, threadId, organizationId, projectId, teamId, payer, invoker } = scope
   const fire = (dedupeKey: string) => app.inject({ method: 'POST', url: `/api/triggers/${triggerId}/fire`,
     payload: { dedupeKey, payload: { manualAuthority: { userId: payer } } } })
@@ -150,17 +151,19 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
     assert.deepEqual(immediate.tenant, actorContext.tenant)
     assert.deepEqual(immediate.actionContext.authorizerOrigin, actorContext.actionContext.authorizerOrigin)
     assert.equal(immediate.actionContext.effectiveUserId, undefined)
-    const { startRoomHarness } = await import('../../../worker/test/db/room-run-harness.js')
-    const worker = await startRoomHarness()
-    try {
+    if (worker) {
+      const { resolveUtilityModel } = await import('../../../worker/src/run/execute/utility-model.js')
+      const utility = await resolveUtilityModel(prisma, { organizationId, teamId }, 'medium')
+      assert.equal(utility?.provider, 'openai')
+      assert.equal(utility?.model, 'gpt-5-mini')
       // Serve a fixed loopback reply. The ordinary queue handler must write it as this agent.
       const text = 'The team trigger completed its fixture run.'
       const result = await worker.execute(immediateRunId, text)
       assert.equal(result.posted.agentId, agentId)
       assert.equal(result.posted.threadId, threadId)
-      assert.ok(result.requests.length > 0)
-    } finally {
-      await worker.close()
+      const calls = result.requests.map(body => JSON.parse(body) as { model: string; tools?: unknown[] })
+      assert.ok(calls.some(call => call.tools?.length), 'the loopback sink received the executor turn')
+      assert.ok(calls.every(call => call.model === 'gpt-5-mini'), 'every observed stage used the fixture model')
     }
   } finally {
     await api.close()

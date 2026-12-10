@@ -165,6 +165,7 @@ const seedRoom = async (
 
 export const startRoomHarness = async (options: {
   completionReview?: string
+  configureSink?: (baseUrl: string) => void
   onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
 } = {}) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
@@ -179,6 +180,7 @@ export const startRoomHarness = async (options: {
   })
   const proxy = await startRecordingProxy(mock.url, requests)
   process.env['NESSIE_MODEL_BASE_URL'] = `${proxy.url}/v1`
+  options.configureSink?.(`${proxy.url}/v1`)
   const { startMockPipeline } = await import('../../test-harness/pipeline.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { executeRunJob } = await import('../../src/run/execute.js')
