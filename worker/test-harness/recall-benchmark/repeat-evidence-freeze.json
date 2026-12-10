@@ -48,6 +48,11 @@
       "version": "v1",
       "text": "OK"
     },
+    "byte-windows": {
+      "id": "byte-windows",
+      "version": "v1",
+      "text": "Cold roof. Cold roof."
+    },
     "unicode": {
       "id": "unicode",
       "version": "v1",
@@ -414,6 +419,74 @@
       "rows": [
         {
           "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "compaction-kept-only-the-pointer",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [
+        {
+          "source": "cold-room",
+          "kind": "reference"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant"
+        }
+      ],
+      "initial": [
+        "reference"
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "utf8-truncation-in-the-middle-of-a-character",
+      "mode": "search",
+      "view": [
+        {
+          "source": "unicode",
+          "prefixBytes": 4
+        }
+      ],
+      "rows": [
+        {
+          "source": "unicode",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "same-version-identical-text-at-another-byte-offset",
+      "mode": "search",
+      "view": [
+        {
+          "source": "byte-windows",
+          "beginBytes": 0,
+          "endBytes": 10
+        }
+      ],
+      "rows": [
+        {
+          "source": "byte-windows",
+          "beginBytes": 11,
+          "endBytes": 21,
           "class": "required"
         }
       ],
