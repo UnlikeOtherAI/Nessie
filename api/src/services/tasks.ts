@@ -269,12 +269,14 @@ export const searchTasksForUser = async (
     mode: 'fulltext' | 'semantic'
     queryEmbedding: number[] | null
   } = { embeddingModel: null, mode: 'fulltext', queryEmbedding: null },
+  /** The agent credential a paired program searches with; its cursors continue for it alone. */
+  credentialId?: string,
 ) => {
   const canonical = filters.boardId ? await linearReadableProjectIds(prisma, filters.boardId, {
     organizationId, userId, teamId, isOrganizationAdmin: accessibleProjectIds === 'all' }) : undefined
   const options = {
     ...(canonical ? { projectIds: canonical } : accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
-    continuation: { secret: cursorSecret, userId },
+    continuation: { secret: cursorSecret, userId, ...(credentialId ? { credentialId } : {}) },
     isReadable: async (task: ProjectTaskRecord) => (
       await runIsSearchSafe(prisma, task.runId)
       && canUserReadRunDerivedRecord(prisma, {

@@ -138,6 +138,13 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   a connection to several teams, pass the selected `teamId` on the runner call
   or as a direct tool argument.
 
+- **Finding tickets:** `nessie_task_search` finds tickets by words in the
+  title, description or a mirrored ticket's key, and by project, board,
+  status, priority, assignee, type, epic or an epic's tickets. Each result is a
+  short card; `nessie_task_get` reads the full ticket, including the linked
+  documents you can read. Results come 25 at a time (up to 50); pass
+  `nextCursor` back to read the next page. A cursor works only for the
+  connection that received it.
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.

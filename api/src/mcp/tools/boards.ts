@@ -34,6 +34,7 @@ import {
 } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { readTaskDocuments } from './task-documents.js'
 
 /**
  * Boards, whichever system they came from.
@@ -275,6 +276,8 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'be written through Nessie, its labels, its attachments and how many '
       + 'comments it has (read them with nessie_task_comment_list). `task.parent` is '
       + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
+      + '`documents` lists the linked pages this person may read (open one with nessie_doc_get); '
+      + 'without documents_read, `documentsNotRead` says why none were read. '
       + 'Set includeWork to see whether a board change started agent work, why a pickup was skipped, '
       + 'and the work status visible to this ticket’s reader. '
       + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
@@ -318,6 +321,7 @@ export const boardTools = (): McpToolDefinition[] => [
         attachments: 'error' in files ? [] : await projectTicketAttachments(context.prisma, files.attachments,
           viewer),
         commentCount: task.commentCount ?? 0,
+        ...await readTaskDocuments(context, task.id),
       }
     },
   },

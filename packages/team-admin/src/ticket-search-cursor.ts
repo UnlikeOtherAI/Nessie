@@ -12,6 +12,8 @@ export type TicketSearchCursor = {
   inclusive: boolean
   organizationId: string
   userId: string
+  /** The agent credential that issued it; absent for a person's own session. */
+  credentialId?: string
   parentPosition?: number | null
   version: 1
 }
@@ -48,6 +50,7 @@ export const parseCursor = (value: unknown): TicketSearchCursor | null => {
     || typeof cursor.inclusive !== 'boolean'
     || typeof cursor.organizationId !== 'string'
     || typeof cursor.userId !== 'string'
+    || (cursor.credentialId !== undefined && typeof cursor.credentialId !== 'string')
     || (cursor.parentPosition !== undefined && cursor.parentPosition !== null
       && !Number.isSafeInteger(cursor.parentPosition))
     || cursor.version !== 1

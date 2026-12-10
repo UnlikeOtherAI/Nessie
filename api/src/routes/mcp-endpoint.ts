@@ -226,6 +226,7 @@ export const registerMcpEndpointRoutes = (
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
+        cursorSecret: deps.authSecret,
         fileService: deps.fileService,
         clients,
         publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
