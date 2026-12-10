@@ -86,7 +86,7 @@ writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 const observations = new Map()
 const supplemental = new Map()
 for (const line of tap.split(/\r?\n/)) {
-  const part = /^# catalogue-(list|grant|source|baseline) (.+)$/.exec(line)
+  const part = /^# catalogue-(list|grant|source|baseline|readable-list) (.+)$/.exec(line)
   if (part) {
     const { pair, ...observation } = JSON.parse(part[2])
     assert.ok(assigned.has(pair))
@@ -111,8 +111,8 @@ const rows = register.map(row => {
   const observation = observations.get(row.pair)
   if (!observation) return { ...row, status: 'failed', reason: 'Expected fixture observation absent; see raw.tap' }
   const extra = supplemental.get(row.pair)
-  if (['K02/R18', 'K04/R18'].includes(row.pair) && (!extra?.list || !extra?.grant)) {
-    return { ...row, status: 'failed', reason: 'Expected list and grant receipts missing; see raw.tap', observation }
+  if (['K02/R18', 'K04/R18'].includes(row.pair) && (!extra?.list || !extra?.grant || !extra?.['readable-list'])) {
+    return { ...row, status: 'failed', reason: 'Expected list, authority and grant receipts missing; see raw.tap', observation }
   }
   const [status, reason] = expectation
   return { ...row, status, reason, observation: { ...observation, ...extra } }
