@@ -14,9 +14,13 @@ import {
   teamListTool,
   type McpConnection,
 } from './connection-teams.js'
-import { discoveryInstructions, SCHEMAS_BY_NAME, sectionNotFound, toolIndex } from './discovery.js'
+import {
+  discoveryInstructions, findSkill, sectionAnswer, sectionCatalogue, sectionNotFound, skillNotFound, skillToolNames,
+  toolIndex,
+} from './discovery.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
+import { renderSkill } from './skills/render.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
 
@@ -201,23 +205,34 @@ export const buildNessieMcpServer = (
   const teamList = teamListTool(connection.teams)
   listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await visibleTeams()).run()))
   const findSection = (id: string) => sections.find(section => section.id === id)
+  const describeTools = (names: readonly string[]): { tools: Record<string, unknown>[] } | { unknown: string } => {
+    const tools = []
+    for (const name of new Set(names)) {
+      const entry = sectionTools.get(name)
+      if (!entry) return { unknown: name }
+      const { tool: { title, effect, description, outputSchema }, registered } = entry
+      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered),
+        ...(outputSchema ? { outputSchema: toJsonSchemaCompat(z.object(outputSchema), { strictUnions: true }) } : {}) })
+    }
+    return { tools }
+  }
   listTool({
     name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read',
-    description: 'List Nessie tool sections. With a section id, list that section’s tool names, titles and effects.',
+    description: 'List Nessie tool sections: what each is for, the scopes its tools ask for, which of those this '
+      + 'connection lacks, and its workflow skills. With a section id, list that section’s tool names, titles and effects.',
     inputSchema: {
       section: z.string().min(1).optional().describe('A section id. Omit it to list the sections.'),
     },
   }, async ({ section: sectionId }) => {
-    if (sectionId === undefined) {
-      return toolResult({ sections: sections.map(({ id, title, summary }) => ({ id, title, summary })) })
-    }
+    if (sectionId === undefined) return toolResult({ sections: sectionCatalogue(sections, connection.scopes) })
     const section = findSection(String(sectionId))
     if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
     return toolResult({ section: section.id, title: section.title, tools: toolIndex(section.tools) })
   })
   listTool({
     name: 'nessie_tool_section_get', title: 'Read a tool section', effect: 'read',
-    description: 'Read one section’s tool index, or the descriptions, effects and input schemas of named tools.',
+    description: 'Read one section’s skill (what it is for, its things and where their ids come from, its rules) '
+      + 'with its tool index, or the descriptions, effects and input schemas of named tools.',
     inputSchema: {
       section: z.string().min(1).optional().describe('A section id from nessie_tool_section_list. Omit tools when passing section.'),
       tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from a section’s index. Omit section when passing tools.'),
@@ -228,19 +243,25 @@ export const buildNessieMcpServer = (
     }
     if (sectionId !== undefined) {
       const section = findSection(String(sectionId))
-      if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
-      return toolResult({ section: section.id, title: section.title, summary: section.summary,
-        tools: toolIndex(section.tools), schemas: SCHEMAS_BY_NAME })
+      return section ? toolResult(sectionAnswer(section, sections))
+        : toolResult(sectionNotFound(String(sectionId)), true)
     }
-    const tools = []
-    for (const name of new Set(names as string[])) {
-      const entry = sectionTools.get(name)
-      if (!entry) return unknownTool(name)
-      const { tool: { title, effect, description, outputSchema }, registered } = entry
-      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered),
-        ...(outputSchema ? { outputSchema: toJsonSchemaCompat(z.object(outputSchema), { strictUnions: true }) } : {}) })
-    }
-    return toolResult({ tools })
+    const described = describeTools(names as string[])
+    return 'unknown' in described ? unknownTool(described.unknown) : toolResult(described)
+  })
+  listTool({
+    name: 'nessie_skill_get', title: 'Read a skill', effect: 'read',
+    description: 'Read one skill, by section id or workflow skill id, with the descriptions, effects and input '
+      + 'schemas of the tools it names. A skill is reference text: it reads no team data and grants nothing.',
+    inputSchema: {
+      skill: z.string().min(1).describe('A section id, or a workflow skill id from nessie_tool_section_list.'),
+    },
+  }, async ({ skill: skillId }) => {
+    const skill = findSkill(sections, String(skillId))
+    if (!skill) return toolResult(skillNotFound(String(skillId)), true)
+    const markdown = renderSkill(skill, sections)
+    const described = describeTools(skillToolNames(markdown).filter(name => sectionTools.has(name)))
+    return 'unknown' in described ? unknownTool(described.unknown) : toolResult({ skill: markdown, ...described })
   })
 
   for (const effect of ['read', 'write', 'delete'] as const) {

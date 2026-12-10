@@ -1,0 +1,34 @@
+import type { SectionSkill } from './skill.js'
+
+export const documentsSkill: SectionSkill = {
+  id: 'documents',
+  section: 'documents',
+  title: 'Documents',
+  when: 'Find, read and draft documents and files in knowledge spaces, edit spreadsheets, and manage link sharing.',
+  scopes: { read: ['documents_read'], change: ['documents_write'] },
+  things: [
+    'space `spaceId` ← nessie_space_list, nessie_space_create',
+    'document or folder `pageId` ← nessie_doc_search, nessie_doc_list, nessie_doc_create',
+    'folder `parentPageId` ← nessie_doc_list',
+    'version `versionId` ← nessie_doc_versions · file version `baseVersionId` ← nessie_doc_source_read',
+    'wireframe `revision` ← nessie_doc_package_read',
+    'project `projectId` ← nessie_project_list',
+  ],
+  rules: [
+    'Writes change a draft. Publishing is the person’s: nessie_doc_publish opens an approval for them and '
+      + 'publishes nothing.',
+    'Without `spaceId`, nessie_doc_create writes to the person’s own My Docs.',
+    'Uploaded files keep their original bytes: change them with nessie_doc_source_read and '
+      + 'nessie_doc_source_update, never by saving extracted text. Spreadsheets start with nessie_sheet_describe; '
+      + 'wireframes with nessie_doc_package_read.',
+    'No search hits means nothing this account can read matched, not that no such document exists.',
+    'The person creates a public link in the document’s Share dialog; nessie_doc_public_link_revoke stops one. '
+      + 'The link list and the sharing policy are for organisation owners and admins.',
+  ],
+  elsewhere: [
+    { section: 'projects', for: 'Projects, and tickets that link documents' },
+    { section: 'tables', for: 'Team tables' },
+    { section: 'agents', for: 'Which pages hold an agent’s AGENTS.md and personality.md (nessie_agent_get)' },
+  ],
+  toolSetHash: '3a76cde6bb1d3dde',
+}

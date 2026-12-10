@@ -255,7 +255,7 @@ const findChannelTool = (name: string) => channelsInboxTools().find(tool => tool
 
 test('tools/list keeps the team and tool dispatch envelope while Mail (18) and Channels · Inbox (6) are discoverable', async () => {
   const context = buildContext(['mail_read', 'channels_read'])
-  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+  const server = buildNessieMcpServer({ teams: [], scopes: context.scopes, contextIn: async () => ({ context }) })
   const client = new Client({ name: 'parity-test', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
   try {
@@ -265,6 +265,7 @@ test('tools/list keeps the team and tool dispatch envelope while Mail (18) and C
     assert.deepEqual(
       listed.tools.map(t => t.name).sort(),
       [
+        'nessie_skill_get',
         'nessie_team_list',
         'nessie_team_target',
         'nessie_tool_run_delete',

@@ -1,3 +1,4 @@
+import type { AgentAccessScope } from '@prisma/client'
 import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { z, type ZodTypeAny } from 'zod'
 
@@ -29,6 +30,11 @@ export type McpConnection = {
   requireTeamId?: boolean
   /** Whether this deployment enables the Tables section and tools (`NESSIE_TEAM_DATA`). */
   tablesEnabled?: boolean
+  /**
+   * The scopes the credential holds, so the section list can say which a
+   * section needs and this connection lacks. Every tool still checks its own.
+   */
+  scopes: readonly AgentAccessScope[]
 }
 
 export type McpRefusal = { code: string; error: string; teams?: TeamSummary[] }

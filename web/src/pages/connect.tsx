@@ -95,6 +95,7 @@ codex mcp login nessie`}</code></pre>
 
       <h2 id="how-apps-find-tools">{copy.tools.heading}</h2>
       <p>{copy.tools.body}</p>
+      <p>{copy.tools.skills}</p>
 
       <GuideSection copy={copy.agents} id="change-agents" />
 

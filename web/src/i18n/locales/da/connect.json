@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Sådan finder en app værktøjerne",
-    "body": "Nessie samler sine værktøjer i sektioner, f.eks. Projekter og opgaver, Dokumenter, Mail og Økonomi. Når en app forbinder, får den én linje om hver sektion. Den åbner en sektion for at se værktøjernes navne og læser kun input til de værktøjer, den har brug for. Hvert svar forbliver kort, så appen har plads til dit arbejde."
+    "body": "Nessie samler sine værktøjer i sektioner, f.eks. Projekter og opgaver, Dokumenter, Mail og Økonomi. Når en app forbinder, får den én linje om hver sektion. Den åbner en sektion for at se værktøjernes navne og læser kun input til de værktøjer, den har brug for. Hvert svar forbliver kort, så appen har plads til dit arbejde.",
+    "skills": "Hver sektion har en kort vejledning, som appen læser først: hvad sektionen er til, hvor hvert id, den skal bruge, kommer fra, og hvilke trin der er dine, f.eks. godkendelser, adgangskoder og betaling. En vejledning giver ingen adgang: hvert værktøj kører stadig med din adgang og de tilladelser, du satte flueben ved."
   },
   "agents": {
     "title": "Ændr en agent fra en tilsluttet app",

@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Wie eine App die Werkzeuge findet",
-    "body": "Nessie ordnet seine Werkzeuge in Bereiche, etwa Projekte und Tickets, Dokumente, Mail und Finanzen. Wenn sich eine App verbindet, erhält sie zu jedem Bereich eine Zeile. Sie öffnet einen Bereich, um die Namen seiner Werkzeuge zu sehen, und liest nur die Eingaben der Werkzeuge, die sie braucht. Jede Antwort bleibt kurz, sodass der App Platz für Ihre Arbeit bleibt."
+    "body": "Nessie ordnet seine Werkzeuge in Bereiche, etwa Projekte und Tickets, Dokumente, Mail und Finanzen. Wenn sich eine App verbindet, erhält sie zu jedem Bereich eine Zeile. Sie öffnet einen Bereich, um die Namen seiner Werkzeuge zu sehen, und liest nur die Eingaben der Werkzeuge, die sie braucht. Jede Antwort bleibt kurz, sodass der App Platz für Ihre Arbeit bleibt.",
+    "skills": "Zu jedem Bereich gibt es eine kurze Anleitung, die die App zuerst liest: wofür der Bereich da ist, woher jede benötigte ID kommt und welche Schritte bei Ihnen bleiben, etwa Freigaben, Passwörter und Zahlungen. Eine Anleitung gewährt nichts: Jedes Werkzeug läuft weiterhin mit Ihrem Zugriff und den Berechtigungen, die Sie angehakt haben."
   },
   "agents": {
     "title": "Einen Agenten aus einer verbundenen App ändern",

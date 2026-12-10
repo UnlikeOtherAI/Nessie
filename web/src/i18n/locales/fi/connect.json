@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Miten sovellus löytää työkalut",
-    "body": "Nessie jakaa työkalunsa osioihin, kuten Projektit ja tiketit, Dokumentit, Posti ja Talous. Kun sovellus muodostaa yhteyden, se saa jokaisesta osiosta yhden rivin. Se avaa osion nähdäkseen sen työkalujen nimet ja lukee vain tarvitsemiensa työkalujen syötteet. Jokainen vastaus pysyy lyhyenä, joten sovellukselle jää tilaa työllesi."
+    "body": "Nessie jakaa työkalunsa osioihin, kuten Projektit ja tiketit, Dokumentit, Posti ja Talous. Kun sovellus muodostaa yhteyden, se saa jokaisesta osiosta yhden rivin. Se avaa osion nähdäkseen sen työkalujen nimet ja lukee vain tarvitsemiensa työkalujen syötteet. Jokainen vastaus pysyy lyhyenä, joten sovellukselle jää tilaa työllesi.",
+    "skills": "Jokaisella osiolla on lyhyt opas, jonka sovellus lukee ensin: mihin osio on tarkoitettu, mistä jokainen tarvittava tunniste saadaan ja mitkä vaiheet jäävät sinulle, kuten hyväksynnät, salasanat ja maksut. Opas ei anna mitään oikeuksia: jokainen työkalu toimii edelleen sinun käyttöoikeuksillasi ja valitsemillasi luvilla."
   },
   "agents": {
     "title": "Muokkaa agenttia yhdistetystä sovelluksesta",

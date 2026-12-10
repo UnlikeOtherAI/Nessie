@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Bir uygulama araçları nasıl bulur",
-    "body": "Nessie araçlarını Projeler ve talepler, Belgeler, E-posta ve Finans gibi bölümlerde toplar. Bir uygulama bağlandığında her bölüm hakkında bir satır alır. Ardından araçlarının adlarını görmek için bir bölümü açar ve yalnızca ihtiyaç duyduğu araçların girdilerini okur. Her yanıt kısa kalır, böylece uygulamada sizin işiniz için yer kalır."
+    "body": "Nessie araçlarını Projeler ve talepler, Belgeler, E-posta ve Finans gibi bölümlerde toplar. Bir uygulama bağlandığında her bölüm hakkında bir satır alır. Ardından araçlarının adlarını görmek için bir bölümü açar ve yalnızca ihtiyaç duyduğu araçların girdilerini okur. Her yanıt kısa kalır, böylece uygulamada sizin işiniz için yer kalır.",
+    "skills": "Her bölüm, uygulamanın önce okuduğu kısa bir kılavuzla gelir: bölümün ne işe yaradığı, ihtiyaç duyduğu her kimliğin nereden geldiği ve onaylar, parolalar ve ödeme gibi hangi adımların size kaldığı. Bir kılavuz hiçbir yetki vermez: her araç yine sizin erişiminizle ve işaretlediğiniz izinlerle çalışır."
   },
   "agents": {
     "title": "Bağlı bir uygulamadan bir ajanı değiştirin",

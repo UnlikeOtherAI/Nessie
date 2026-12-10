@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Come un’app trova gli strumenti",
-    "body": "Nessie raggruppa i suoi strumenti in sezioni, come Progetti e ticket, Documenti, Posta e Finanze. Quando un’app si collega, riceve una riga per ogni sezione. Apre una sezione per vedere i nomi dei suoi strumenti e legge solo gli input degli strumenti che le servono. Ogni risposta resta breve, così all’app resta spazio per il tuo lavoro."
+    "body": "Nessie raggruppa i suoi strumenti in sezioni, come Progetti e ticket, Documenti, Posta e Finanze. Quando un’app si collega, riceve una riga per ogni sezione. Apre una sezione per vedere i nomi dei suoi strumenti e legge solo gli input degli strumenti che le servono. Ogni risposta resta breve, così all’app resta spazio per il tuo lavoro.",
+    "skills": "Ogni sezione ha una breve guida che l’app legge per prima: a cosa serve la sezione, da dove arriva ogni identificativo che le serve e quali passaggi restano a te, come approvazioni, password e pagamenti. Una guida non concede nulla: ogni strumento continua a funzionare con il tuo accesso e i permessi che hai selezionato."
   },
   "agents": {
     "title": "Modificare un agente da un’app collegata",

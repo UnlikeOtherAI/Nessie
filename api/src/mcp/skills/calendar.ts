@@ -1,0 +1,30 @@
+import type { SectionSkill } from './skill.js'
+
+export const calendarSkill: SectionSkill = {
+  id: 'calendar',
+  section: 'calendar',
+  title: 'Calendar',
+  when: 'See who is busy, away or free, keep the person’s hours and time off, schedule meetings, keep Nessie calendars.',
+  scopes: { read: ['calendar_read'], change: ['calendar_write'] },
+  things: [
+    'calendar kept in Nessie `calendarId` ← nessie_calendar_list, nessie_calendar_create',
+    'event on it `eventId` ← nessie_calendar_get, nessie_calendar_event_create',
+    'time off `id` ← nessie_calendar_availability_get',
+    'project `projectId` ← nessie_project_list',
+  ],
+  rules: [
+    'nessie_calendar_get shows each person as far as they share; a hidden, unconnected or unreadable calendar is '
+      + 'never free time. `freeMinutes` finds times everyone checked is free.',
+    'nessie_calendar_meeting_create writes the person’s own calendar and their account sends the invitations at '
+      + 'once: confirm title, time and guests first. If the calendar did not confirm, read before calling again.',
+    'Working hours, time zone, time off and calendar sharing are the person’s own: change them only when they '
+      + 'asked for exactly that.',
+    'Events on calendars kept in Nessie send nothing to anybody.',
+    'nessie_calendar_remove deletes a calendar and every event on it, for good.',
+  ],
+  elsewhere: [
+    { section: 'projects', for: 'Projects and the tickets due' },
+    { section: 'mail', for: 'Answering a calendar invite received by mail (nessie_mail_calendar_rsvp)' },
+  ],
+  toolSetHash: '72ed6ea039cfd2fe',
+}

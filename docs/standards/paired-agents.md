@@ -645,32 +645,39 @@ agent output without a consumed source.
 
 ## Tool sections
 
-A connected app sees seven tools in `tools/list`.
+`tools/list` holds the discovery and runner tools only, the same for every
+connection.
 
 1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
-2. Use `nessie_tool_section_list` for the sections: each one's id, title and
-   summary, with no tool names. Pass a `section` id for that section's tool
-   index: each tool's name, title and effect.
-3. Use `nessie_tool_section_get` with a `section` id for the same index, or
-   with a `tools` list of names for each tool's description, effect and JSON
-   input schema. A section answer carries no schemas; it says to ask for them
-   by name.
-4. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
+2. Use `nessie_tool_section_list` for the sections: each one's id, title,
+   `when` line, the scopes its tools ask for (`scopes.read`, `scopes.change`),
+   the ones this credential lacks (`missingScopes`) and its workflow skills,
+   with no tool names. Pass a `section` id for that section's tool index: each
+   tool's name, title and effect.
+3. Use `nessie_tool_section_get` with a `section` id for that section's skill
+   and the same index, or with a `tools` list of names for each tool's
+   description, effect and JSON input schema. A section answer carries no
+   schemas; it says to ask for them by name.
+4. `nessie_skill_get` reads one skill, by section id or workflow skill id, with
+   the schemas of the tools it names.
+5. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
    according to the effect. Pass `{ name, arguments }` and put `teamId` beside
    those fields on a multi-team connection. A wrong-effect refusal names the
    runner to use.
 
 `nessie_tool_section_list` is the list of sections. The handshake
 instructions are generated from the same registry (`discoveryInstructions` in
-`api/src/mcp/discovery.ts`): how to call, one line per section, then teams and
-authority. Tables is listed only where it is enabled. Document sharing is in
-Documents.
+`api/src/mcp/discovery.ts`): how to call, one line per section from its
+skill's `when`, then teams and authority. Tables is listed only where it is
+enabled. Document sharing is in Documents.
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.
 Section discovery gives schema information. Running a tool still requires
 the scope it declares, including `clients_send` for customer messages,
-newsletter sending, spending and calls.
+newsletter sending, spending and calls. The `missingScopes` list is advice
+from the credential's scopes; team section access is still checked on each
+call.
 
 Every result is compact JSON. A tool whose text result passes 50,000
 characters, the point where Claude Code saves a result to a file instead of
@@ -680,9 +687,38 @@ showing it, logs a warning with its name; the answer is not cut.
 registry, Tables and the bound coding-session operations included, and fails
 when the section list passes 16,000 characters, a section answer 12,000 or the
 instructions 3,000, or when the section list names a tool. It also holds
-`tools/list` and the instructions byte-identical for credentials with
-different scopes. Version `2.0.0` (`NESSIE_MCP_SERVER`) is the release where a
-section answer stopped carrying schemas.
+`tools/list`, the instructions and every skill byte-identical for credentials
+with different scopes and teams. Version `2.0.0` (`NESSIE_MCP_SERVER`) is the
+release where a section answer stopped carrying schemas.
+
+### Section skills
+
+Every section has a skill: short, model-facing English that says what the
+section is for, its things and the tools that give each id, its rules
+(authority, the person's own steps, what cannot be undone) and where to look
+next. It is typed code, one file per section in `api/src/mcp/skills/`, and
+`ToolSection.skill` is required, so a section without one does not compile.
+`renderSkill` turns it into Markdown from the skill and the registry alone; it
+takes no connection, team or viewer, so every connection gets the same bytes.
+The title, the team section line and the scope line are generated.
+
+A skill grants nothing. Reading one needs no scope and reads no team data;
+every tool it names still checks its scope, the team and the section.
+
+Section skills ship in their minimum form: `when`, `things`, `rules` and
+`elsewhere`. Connections, steps and workflow skills are added only after a
+measured workflow pilot shows they help an agent more than text of the same
+length. Backticks are reserved for scopes and input parameters; tool names are bare.
+A skill never counts tools, speaks about the viewer or carries an address.
+
+`api/test/mcp-skills.test.ts` holds the drift checks D1 to D11: every named
+tool exists in the section or one it points to; every backticked word is a
+scope or a parameter; every thing names a source tool; the declared scopes
+equal what the section's tools refuse without (probed per scope and per `mode`
+or `action`); sizes (2,600 characters a skill, 110 a `when` line, 32,000 for a
+skill with its schemas); and `toolSetHash`, which fails when a section's tools
+change and prints the new value, so the skill is read again before it is
+updated.
 
 ## The tools
 

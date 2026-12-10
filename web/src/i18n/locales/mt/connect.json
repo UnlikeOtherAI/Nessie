@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Kif app issib l-għodod",
-    "body": "Nessie jiġbor l-għodod tiegħu f’taqsimiet, bħal Proġetti u biljetti, Dokumenti, Posta u Finanzi. Meta app tikkonnettja, tirċievi linja waħda dwar kull taqsima. Imbagħad tiftaħ taqsima biex tara l-ismijiet tal-għodod tagħha, u taqra biss l-input tal-għodod li għandha bżonn. Kull tweġiba tibqa’ qasira, u għalhekk l-app ikollha spazju għax-xogħol tiegħek."
+    "body": "Nessie jiġbor l-għodod tiegħu f’taqsimiet, bħal Proġetti u biljetti, Dokumenti, Posta u Finanzi. Meta app tikkonnettja, tirċievi linja waħda dwar kull taqsima. Imbagħad tiftaħ taqsima biex tara l-ismijiet tal-għodod tagħha, u taqra biss l-input tal-għodod li għandha bżonn. Kull tweġiba tibqa’ qasira, u għalhekk l-app ikollha spazju għax-xogħol tiegħek.",
+    "skills": "Kull taqsima tiġi b’gwida qasira li l-app taqra l-ewwel: għal xiex inhi t-taqsima, minn fejn jiġi kull ID li għandha bżonn, u liema passi jibqgħu f’idejk, bħal approvazzjonijiet, passwords u ħlas. Gwida ma tagħti xejn: kull għodda xorta taħdem bl-aċċess tiegħek u bil-permessi li mmarkajt."
   },
   "agents": {
     "title": "Ibdel aġent minn applikazzjoni konnessa",

@@ -154,7 +154,7 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
       encryptionKeyRing: KEY_RING, getTask: async () => null, isProjectAccessibleToActor: async () => true,
       knowledge: null, prisma, scopes, spreadsheet: null,
     } satisfies McpToolContext
-    const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
+    const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [], scopes })
     const client = new Client({ name: 'calendar-tools-client', version: '1' })
     const [caller, service] = InMemoryTransport.createLinkedPair()
     t.after(async () => { await client.close(); await server.close() })

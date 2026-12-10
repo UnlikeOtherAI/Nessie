@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Cum găsește o aplicație instrumentele",
-    "body": "Nessie își grupează instrumentele în secțiuni, cum ar fi Proiecte și tichete, Documente, E-mail și Finanțe. Când o aplicație se conectează, primește câte un rând despre fiecare secțiune. Apoi deschide o secțiune ca să vadă numele instrumentelor ei și citește doar datele de intrare ale instrumentelor de care are nevoie. Fiecare răspuns rămâne scurt, așa că aplicației îi rămâne loc pentru munca dumneavoastră."
+    "body": "Nessie își grupează instrumentele în secțiuni, cum ar fi Proiecte și tichete, Documente, E-mail și Finanțe. Când o aplicație se conectează, primește câte un rând despre fiecare secțiune. Apoi deschide o secțiune ca să vadă numele instrumentelor ei și citește doar datele de intrare ale instrumentelor de care are nevoie. Fiecare răspuns rămâne scurt, așa că aplicației îi rămâne loc pentru munca dumneavoastră.",
+    "skills": "Fiecare secțiune vine cu un scurt ghid pe care aplicația îl citește mai întâi: la ce folosește secțiunea, de unde provine fiecare ID de care are nevoie și ce pași rămân în sarcina dumneavoastră, cum ar fi aprobările, parolele și plățile. Un ghid nu acordă nimic: fiecare instrument rulează în continuare cu accesul dumneavoastră și permisiunile pe care le-ați bifat."
   },
   "agents": {
     "title": "Modificați un agent dintr-o aplicație conectată",

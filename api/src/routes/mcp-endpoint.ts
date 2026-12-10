@@ -360,6 +360,7 @@ export const registerMcpEndpointRoutes = (
         teams: target ? [target] : connected,
         // A context built without the team databases (a partial test of other tools) has no Tables.
         tablesEnabled: deps.teamData?.settings.enabled === true,
+        scopes: credential.scopes,
       }, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({

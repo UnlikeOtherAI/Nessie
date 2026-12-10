@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Com troba les eines una aplicació",
-    "body": "Nessie agrupa les seves eines en seccions, com ara Projectes i tiquets, Documents, Correu i Finances. Quan una aplicació es connecta, rep una línia sobre cada secció. Després obre una secció per veure'n les eines pel nom i només llegeix les dades d'entrada de les eines que necessita. Cada resposta és breu, i així a l'aplicació li queda espai per a la teva feina."
+    "body": "Nessie agrupa les seves eines en seccions, com ara Projectes i tiquets, Documents, Correu i Finances. Quan una aplicació es connecta, rep una línia sobre cada secció. Després obre una secció per veure'n les eines pel nom i només llegeix les dades d'entrada de les eines que necessita. Cada resposta és breu, i així a l'aplicació li queda espai per a la teva feina.",
+    "skills": "Cada secció inclou una guia breu que l'aplicació llegeix primer: per a què serveix la secció, d'on surt cada identificador que necessita i quins passos et queden a tu, com ara les aprovacions, les contrasenyes i els pagaments. Una guia no concedeix res: cada eina continua funcionant amb el teu accés i els permisos que vas marcar."
   },
   "agents": {
     "title": "Canvia un agent des d’una aplicació connectada",
