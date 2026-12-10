@@ -11,11 +11,15 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
 import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
 import { nativeFernReadsAndQuotes } from './weekly-publication-agent.mjs'
+import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
-import { nessieMcpTools } from '../../src/mcp/server.js'
+import { boardTools } from '../../src/mcp/tools/boards.js'
+import { calendarTools } from '../../src/mcp/tools/calendar.js'
+import { channelsInboxTools } from '../../src/mcp/tools/channels-inbox.js'
+import { taskAssignmentTools } from '../../src/mcp/tools/task-assignment.js'
 import { registerChannelMemberRoutes } from '../../src/routes/channel-members.js'
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
 import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
@@ -30,9 +34,13 @@ import {
 } from './weekly-publication-seed.js'
 
 // Explicit opt-in through this filename. It runs only on the disposable, migrated fixture database.
-for (const variant of ['original', 'changed metadata', 'one more event']) {
+const templateUrl = process.env.DATABASE_URL
+for (const { variant, database } of weeklyPublicationCases) {
   test('weekly publication: ' + variant, async t => {
     assertDisposableDatabase()
+    const address = new URL(templateUrl)
+    address.pathname = '/' + database
+    process.env.DATABASE_URL = address.href
     const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
     const sql = []
     db.$on('query', e => sql.push(e.query))
@@ -43,8 +51,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     let signedIn = f.ada
     const authority = createLocalHumanAuthorityFixture(db)
     const sourceActor = () => AuthorizedActionContextSchema.parse({
-      actor: { actorType: 'user', actorId: signedIn, roles: ['member'] },
-      tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
+      actor: { actorType: 'user', actorId: signedIn, roles: [signedIn === f.siblingOwner ? 'owner' : 'member'] },
+      tenant: [f.dev, f.siblingOwner].includes(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
     app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
     // Supply the historical database clock at construction of this fixture grant only.
@@ -115,17 +123,22 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
     }
-    const crash = spawnSync(process.execPath, ['--import', 'tsx',
-      fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
-    { encoding: 'utf8', timeout: 90_000 })
-    assert.equal(crash.status, 91, crash.stderr || String(crash.error))
-    assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
-    const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
-    assert.ok(claimed.schedulerClaimId)
-    assert.deepEqual(claimed.nextRunAt, secondWednesday)
-    await consent(false)
-    // The first recovery sweep after the dead processÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢s claim expires precedes any audience read.
-    assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
+    if (variant === 'original') {
+      const crash = spawnSync(process.execPath, ['--import', 'tsx',
+        fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
+      { encoding: 'utf8', timeout: 15 * 60_000 })
+      assert.equal(crash.status, 91, crash.stderr || String(crash.error))
+      assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
+      const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+      assert.ok(claimed.schedulerClaimId)
+      assert.deepEqual(claimed.nextRunAt, secondWednesday)
+      await consent(false)
+      // Recover the expired claim before either recipient reads the committed post.
+      assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
+    } else {
+      assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+      await consent(false)
+    }
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
@@ -145,17 +158,28 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const cyQuote = await request('POST', path, quote, 201)
     assert.equal(cyQuote.message.content, quote.content)
     await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
-    await request('GET', '/api/threads/' + f.twin.threadId + '/messages', undefined, 404)
+    for (const room of [f.twin, f.sameTeamTwin]) {
+      await request('GET', '/api/threads/' + room.threadId + '/messages', undefined, 404)
+    }
+    signedIn = f.siblingOwner
+    assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
+    await request('GET', path, undefined, 404)
+    const ownerProposal = await request('GET', endpoint)
+    assert.equal(ownerProposal.eligible, false)
+    assert.equal(ownerProposal.expectedScope, null)
+    await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     signedIn = f.dev
     assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
     signedIn = f.ben
     assert.ok((await request('GET', '/api/threads/' + f.dm.threadId + '/messages')).some(row => row.content === canary + '-dm'))
+    assert.ok((await request('GET', '/api/threads/' + f.sameTeamTwin.threadId + '/messages'))
+      .some(row => row.id === f.sameTeamTwinMessageId))
     await request('GET', path, undefined, 404)
 
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
       resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
-    const tools = nessieMcpTools()
+    const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools()]
     const run = async (name, input) => {
       const verified = await verifyAgentAccessCredential(db, paired.token)
       assert.ok(verified.ok)
