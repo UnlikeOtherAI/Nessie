@@ -105,6 +105,14 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/schedule
 
 The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after scheduling, so its expected physical start count is still one.
 
+The Sentry probe covers a partial 06.04 ticket-create comparison with the same disposable database and its own fresh evidence folder.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/sentry-trigger-resource-evidence.test.ts
+```
+
+The Sentry fixture signs synthetic input locally, observes raw-body authentication and queue dedupe, and hands the persisted payload to the worker dispatcher. It observes the resulting ticket directly in the database and withdraws the responsible human's team membership before dispatch in the denied arm. A signing key authenticates intake only. A same-service REST ticket-write comparison and physical analysis starts remain open.
+
 Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.
 
 A space created through `POST /api/knowledge-base/spaces` can have private visibility and explicit members with a null `userId`. Current and older rows can have this shape. The first capture recorded HTTP and tool-level permission for an explicit member, followed by a provider turn that failed closed because the scope had no traceable source. The live exact-space basis lets the authorised member reuse the protected version while the membership holds. The commit check locks each observed version and its current placement, so a moved page requires a fresh read. The fixture moves a page to a space the caller cannot open and exercises the commit guard with the original mixed-source receipt. Recipient reads still need access to the exact space. Older outputs that lack its ID remain untraceable.
