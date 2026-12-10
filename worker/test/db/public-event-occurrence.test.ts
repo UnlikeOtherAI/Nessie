@@ -50,8 +50,9 @@ runDatabaseTest('07.01 public event keys keep independent publishers, selected t
   const jobs = await f.prisma.queueJob.findMany({ where })
   assert.equal(jobs.length, 4)
   assert.equal(new Set(jobs.map(j => j.idempotencyKey)).size, 4)
-  const source = jobs.find(j => TriggerEventDispatchJobPayloadSchema.parse(j.payload).actorContext.actionContext.requestId
-    === first.headers['x-fixture-request-id'])
+  const requestId = first.headers['x-fixture-request-id']
+  const source = jobs.find(j =>
+    TriggerEventDispatchJobPayloadSchema.parse(j.payload).actorContext.actionContext.requestId === requestId)
   assert.ok(source)
   observe('allow', 'api', { status: first.statusCode, requestId: first.headers['x-fixture-request-id'] },
     { acceptedJob: source.id, identicalReplay: replay.json().data.existing })
@@ -128,7 +129,8 @@ runDatabaseTest('the upgrade and both writer generations reserve the same in-fli
       (gen_random_uuid(),${trigger.id}::uuid,${'event:' + trigger.id + ':' + key},NULL,${envelope.source},now()),
       (gen_random_uuid(),${trigger.id}::uuid,${'event:' + trigger.id + ':' + key + '.known'},
         ${stored}::jsonb,${envelope.source},now()),
-      (gen_random_uuid(),${trigger.id}::uuid,${'event:' + trigger.id + ':' + key + '.unknown'},NULL,${envelope.source},now())`
+      (gen_random_uuid(),${trigger.id}::uuid,${'event:' + trigger.id + ':' + key + '.unknown'},
+        NULL,${envelope.source},now())`
     for (const [statement] of reservations) assert.equal(await tx.$executeRawUnsafe(statement), 1)
     const history = await tx.$queryRaw<{ key: string | null; publisher: unknown }[]>`
       SELECT event_occurrence_key AS key,event_publisher AS publisher FROM pg_temp.agent_trigger_deliveries`

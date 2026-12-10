@@ -80,7 +80,8 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
-    select: { eventPublisher: true, manualAuthority: true, id: true, source: true, dedupeKey: true, launchRevision: true,
+    select: { eventPublisher: true, manualAuthority: true, id: true, source: true, dedupeKey: true,
+      launchRevision: true,
       payload: true, visibilityRevision: true },
   }) : null
   if (managed || isClientsManagedSource(delivery?.source)) {
