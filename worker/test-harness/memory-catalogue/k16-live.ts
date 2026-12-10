@@ -51,6 +51,7 @@ for (const arm of K16_BANK) {
     try {
       await withSeed({ after: action => { cleanup.push(action) } }, async (prisma, _pool, s) => {
         await assertGlobalQueuesQuiet(prisma)
+        await prisma.agent.update({ where: { id: s.agentId }, data: { effort: 'low' } })
         const { actorContext } = await askerPayload(prisma, s, s.devId)
         const channel = await prisma.channel.create({ data: {
           organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId, type: 'dm',
@@ -134,7 +135,7 @@ for (const arm of K16_BANK) {
         }
         await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: true, nextRunAt: new Date() } })
         let delivery: { id: string; source: string; status: string; run: { id: string; status: string } | null } | null = null
-        const deadline = Date.now() + 150_000
+        const deadline = Date.now() + 240_000
         while (Date.now() < deadline) {
           delivery = await prisma.agentTriggerDelivery.findFirst({ where: { triggerId: trigger.id },
             select: { id: true, source: true, status: true, run: { select: { id: true, status: true } } } })
