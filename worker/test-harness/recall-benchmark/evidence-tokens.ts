@@ -11,7 +11,7 @@ type OracleQuery = {
 type Oracle = {
   revision: string
   tokenizer: string
-  histories: Array<{ id: string; queries: OracleQuery[] }>
+  histories: Array<{ id: string; answerable: boolean; queries: OracleQuery[] }>
 }
 
 type TokenRange = {
@@ -87,6 +87,19 @@ function scorePayloads(payloads: Payload[], query: OracleQuery, payloadIds: Set<
   return counts
 }
 
+const average = (values: number[]): number | null =>
+  values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length
+
+const summarisePrimary = (ratios: number[], unknown: boolean) => {
+  const worstDecileCount = Math.ceil(ratios.length / 10)
+  const worstDecile = [...ratios].sort((a, b) => b - a).slice(0, worstDecileCount)
+  return {
+    equalHistoryAvoidableRatio: unknown ? null : average(ratios),
+    worstDecileAvoidableRatio: unknown ? null : average(worstDecile),
+    worstDecileCount: unknown ? null : worstDecileCount,
+  }
+}
+
 /** Offline accounting. The capture adapter supplies token ranges on the actual delivered payloads. */
 export function scoreEvidenceTokens(oracle: Oracle, capture: Capture) {
   if (!oracle.revision || capture.oracleRevision !== oracle.revision || !oracle.tokenizer
@@ -103,10 +116,13 @@ export function scoreEvidenceTokens(oracle: Oracle, capture: Capture) {
   let missingQueries = 0
   const histories = oracle.histories.map(history => {
     if (!history.id || historyIds.has(history.id)) throw new Error(`Invalid or duplicate history ${history.id}`)
+    if (typeof history.answerable !== 'boolean') throw new Error(`Missing answerable cohort for history ${history.id}`)
     historyIds.add(history.id)
     if (history.queries.length === 0) throw new Error(`No oracle queries for history ${history.id}`)
     const queryIds = new Set<string>()
     const totals = emptyCounts()
+    const packedTotals = emptyCounts()
+    const readTotals = emptyCounts()
     let missing = 0
     const queries = history.queries.map(query => {
       if (!query.id || queryIds.has(query.id)) throw new Error(`Invalid or duplicate query ${query.id}`)
@@ -127,19 +143,35 @@ export function scoreEvidenceTokens(oracle: Oracle, capture: Capture) {
       add(counts, packed)
       add(counts, reads)
       add(totals, counts)
+      add(packedTotals, packed)
+      add(readTotals, reads)
       return { id: query.id, status: 'complete' as const, packed: metrics(packed), reads: metrics(reads),
         total: metrics(counts) }
     })
     missingQueries += missing
     add(observedTotals, totals)
     const observedMetrics = metrics(totals)
-    return { id: history.id, missingQueries: missing, queries, observed: observedMetrics,
+    return { id: history.id, answerable: history.answerable, missingQueries: missing, queries,
+      packed: metrics(packedTotals), reads: metrics(readTotals), observed: observedMetrics,
       avoidableRatio: missing > 0 ? null : observedMetrics.avoidableRatio }
   })
   if (observed.size > 0) throw new Error(`Observation outside the frozen oracle: ${observed.keys().next().value}`)
   const ratios = histories.flatMap(history => history.avoidableRatio === null ? [] : [history.avoidableRatio])
+  const packedRatios = histories.flatMap(history => history.missingQueries > 0 || history.packed.avoidableRatio === null
+    ? [] : [history.packed.avoidableRatio])
+  const answerable = histories.filter(history => history.answerable)
+  const unknown = missingQueries > 0
   return { oracleRevision: oracle.revision, tokenizer: oracle.tokenizer, missingQueries, histories,
     observed: metrics(observedTotals), historiesWithDefinedRatio: ratios.length,
-    equalHistoryAvoidableRatio: missingQueries > 0 || ratios.length === 0
-      ? null : ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length }
+    equalHistoryAvoidableRatio: unknown ? null : average(ratios),
+    conditional: {
+      packed: { histories: packedRatios.length, equalHistoryAvoidableRatio: unknown ? null : average(packedRatios) },
+      wholeTurn: { histories: ratios.length, equalHistoryAvoidableRatio: unknown ? null : average(ratios) },
+    },
+    primary: {
+      answerableHistories: answerable.length,
+      packed: summarisePrimary(answerable.map(history => history.packed.avoidableRatio ?? 0), unknown),
+      wholeTurn: summarisePrimary(answerable.map(history => history.avoidableRatio ?? 0), unknown),
+    },
+  }
 }

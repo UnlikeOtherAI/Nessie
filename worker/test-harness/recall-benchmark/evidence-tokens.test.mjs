@@ -7,7 +7,7 @@ const tokenizer = 'synthetic-tokenizer@sha256:fixture'
 const revision = 'oracle-fixture'
 const query = (id, placements = {}) => ({ id, placements })
 const oracle = (...histories) => ({ revision, tokenizer,
-  histories: histories.map(([id, ...queries]) => ({ id, queries })) })
+  histories: histories.map(([id, ...queries]) => ({ id, answerable: true, queries })) })
 const capture = (...turns) => ({ oracleRevision: revision, tokenizer, turns })
 const turn = (history, queryId, packed = [], reads = []) =>
   ({ history, query: queryId, status: 'complete', packed, reads })
@@ -77,4 +77,43 @@ test('rejects duplicate evidence placements, mixed tokenizer versions, and incom
   assert.throws(() => scoreEvidenceTokens(fixture, { ...capture(), tokenizer: 'different' }), /tokenizer must match/)
   assert.throws(() => scoreEvidenceTokens(fixture, capture(turn('history', 'q'), turn('history', 'q'))),
     /Duplicate observation/)
+})
+
+test('primary includes observed empty answerable histories and excludes declared no-answer controls', () => {
+  const fixture = oracle(['answerable', query('q', { initial: label('required'), read: label('harmful') })],
+    ['empty', query('q')], ['no-answer', query('q', { noise: label('irrelevant') })])
+  fixture.histories[2].answerable = false
+  const input = capture(turn('answerable', 'q', [payload('packed', 2, range('initial', 0, 2))],
+    [payload('read', 2, range('read', 0, 2))]), turn('empty', 'q'),
+    turn('no-answer', 'q', [payload('noise', 5, range('noise', 0, 5))]))
+  const report = scoreEvidenceTokens(fixture, input)
+  assert.deepEqual(report.primary, {
+    answerableHistories: 2,
+    packed: { equalHistoryAvoidableRatio: 0, worstDecileAvoidableRatio: 0, worstDecileCount: 1 },
+    wholeTurn: { equalHistoryAvoidableRatio: 0.25, worstDecileAvoidableRatio: 0.5, worstDecileCount: 1 },
+  })
+  assert.deepEqual(report.conditional, {
+    packed: { histories: 2, equalHistoryAvoidableRatio: 0.5 },
+    wholeTurn: { histories: 2, equalHistoryAvoidableRatio: 0.75 },
+  })
+  assert.equal(report.histories[0].packed.avoidableTokens, 0)
+  assert.equal(report.histories[0].observed.avoidableTokens, 2)
+  assert.equal(report.histories[1].queries[0].total.avoidableTokens, 0)
+  assert.equal(report.histories[1].avoidableRatio, null)
+  const incomplete = scoreEvidenceTokens(fixture, capture(input.turns[0], input.turns[2]))
+  assert.equal(incomplete.primary.packed.equalHistoryAvoidableRatio, null)
+  assert.equal(incomplete.primary.wholeTurn.worstDecileAvoidableRatio, null)
+  delete fixture.histories[2].answerable
+  assert.throws(() => scoreEvidenceTokens(fixture, input), /Missing answerable cohort/)
+})
+
+test('worst-decile history count rounds up before averaging the largest history ratios', () => {
+  const fixture = oracle(...Array.from({ length: 11 }, (_, n) => [`h${n}`,
+    query('q', { bad: label('irrelevant'), good: label('required') })]))
+  const input = capture(turn('h0', 'q', [payload('p', 1, range('bad', 0, 1))]),
+    turn('h1', 'q', [payload('p', 2, range('bad', 0, 1), range('good', 1, 2))]),
+    ...Array.from({ length: 9 }, (_, n) => turn(`h${n + 2}`, 'q')))
+  const report = scoreEvidenceTokens(fixture, input)
+  assert.equal(report.primary.wholeTurn.worstDecileCount, 2)
+  assert.equal(report.primary.wholeTurn.worstDecileAvoidableRatio, 0.75)
 })
