@@ -105,7 +105,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   }
 
   const recipientCalibration = new Map<string, { id: string; marker: string }>()
-  const planned = (manualOnly ? [manual] : cases).flatMap(family => (['allow', 'deny'] as const).map(state => ({ family, state })))
+  const families = manualOnly ? [manual] : cases
+  const planned = families.flatMap(family => (['allow', 'deny'] as const).map(state => ({ family, state })))
   const rows = []
   const retained = { family: manualOnly ? manual : cases[0], state: 'revoke-after-read' as const }
   for (const { family, state } of spaceVisibility === 'private' ? [...planned, retained] : planned) {
@@ -309,7 +310,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     })
   }
 
-  save('autonomous-comparator.json', { disposition: 'open', response: await api.checkAgentCredentialScope(s.sharedPage.id) })
+  const autonomous = await api.checkAgentCredentialScope(s.sharedPage.id)
+  save('autonomous-comparator.json', { disposition: 'open', response: autonomous })
   if (manualOnly && process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1') {
     save('observer-ready.json', { plan, capturedAt: new Date().toISOString() })
     const deadline = Date.now() + 120_000

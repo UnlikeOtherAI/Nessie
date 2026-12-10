@@ -10,8 +10,8 @@ import { authorizeExactSpacePublication } from '../src/run/execute/exact-space-p
 import type { ContextSourceReceipt } from '../src/run/execute/context-state-store.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 
-type SignedApi = Pick<Awaited<ReturnType<typeof import('../../api/test/fixtures/trigger-resource-api.js').triggerResourceApi>>,
-  'observeRecipient'>
+type ResourceApi = typeof import('../../api/test/fixtures/trigger-resource-api.js').triggerResourceApi
+type SignedApi = Pick<Awaited<ReturnType<ResourceApi>>, 'observeRecipient'>
 
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
 
@@ -63,8 +63,8 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
       if (!api) return undefined
       const thread = `/api/threads/${threadId}/messages`
       const reply = messages.find(message => message.content?.includes(s.restrictedText)) ?? messages[0]
-      const search = (query: string) =>
-        api.observeRecipient(`/api/channels/${scope.channelId}/messages/search?query=${encodeURIComponent(query)}`, userId)
+      const searchPath = `/api/channels/${scope.channelId}/messages/search`
+      const search = (query: string) => api.observeRecipient(`${searchPath}?query=${encodeURIComponent(query)}`, userId)
       const listing = await api.observeRecipient(thread, userId)
       const direct = reply ? await api.observeRecipient(`${thread}/${reply.id}`, userId) : null
       const results = await search(s.restrictedText)
@@ -146,7 +146,8 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
     }
     return { messages, memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
       writeRelease, revoked, signedMember, signedDeniedDestination, signedRevoked,
-      signedSearch: signedMember?.results.body.includes(s.restrictedText) ? 'returned' : 'withheld' }
+      ...(signedMember ? { signedSearch: signedMember.results.body.includes(s.restrictedText) ? 'returned' : 'withheld' }
+        : {}) }
   }
 }
 
