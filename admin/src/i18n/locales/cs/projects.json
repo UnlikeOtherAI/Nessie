@@ -474,6 +474,7 @@
     "linkLabelFor": "Název odkazu {{number}}",
     "linkUrl": "Adresa",
     "linkUrlFor": "Adresa odkazu {{number}}",
+    "linkUrlPlaceholder": "https://… nebo /knowledge-base/…",
     "linkUrlInvalid": "Použijte adresu v Nessie, která začíná znakem /, nebo webovou adresu začínající https://.",
     "removeLink": "Odstranit odkaz {{number}}",
     "linkDocument": "Odkázat na dokument",

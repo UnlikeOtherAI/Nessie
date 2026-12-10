@@ -146,7 +146,7 @@
       "Sæt kryds ved et tjek, når arbejdet består det. Alt gemmes, efterhånden som du ændrer det."
     ],
     "after": [
-      "Tjek flytter aldrig et ticket: du kan flytte det til <strong>Færdig</strong>, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før."
+      "Tjek flytter aldrig et ticket: du kan flytte det til Færdig, selvom tjekkene stadig står uafkrydsede. Når du vælger et dokumentlink, åbnes dokumentet i Documents, hvor en fil kan downloades; et link giver ingen adgang til et dokument, de ikke kunne åbne før."
     ]
   },
   "finish": {
