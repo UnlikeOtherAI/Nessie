@@ -258,6 +258,20 @@
         "Hvert projekt har sin egen mappe med dokumenter, vist i projektet under <strong>Docs</strong> og i Dokumenter under <strong>Projekter</strong>. Det er den samme mappe begge steder. Alle i projektet kan læse og skrive i den, og det samme gælder de agenter, der arbejder i projektet. <strong>Tabeller</strong> øverst lister de tabeller, der hører til projektet."
       ]
     },
+    "linkedTickets": {
+      "title": "Se de tickets, der er knyttet til et dokument",
+      "text": [
+        "Et ticket kan knytte dokumenter og mapper fra sin sektion <strong>Dokumenter</strong>; se <boards>Tavler og opgaver</boards>. Hvert tilknyttet dokument viser derefter disse tickets under <strong>Tilknyttede tickets</strong>, under sin tekst."
+      ],
+      "steps": [
+        "Åbn dokumentet, og rul ned under teksten.",
+        "Tryk på <strong>Tilknyttede tickets</strong> for at vise listen. Tallet ved siden af tæller de viste tickets, og et + betyder, at der er flere.",
+        "Vælg et ticket for at åbne det på dets tavle. <strong>Tilbage</strong> fører dig tilbage til dokumentet."
+      ],
+      "after": [
+        "Du ser kun tickets, du kan åbne, og kun så længe ticketets projekt stadig kan læse dokumentet. Andre tickets udelades og tælles ikke med. <strong>Vis flere tickets</strong> henter de næste."
+      ]
+    },
     "agents": {
       "title": "Agenter og dokumenter",
       "text": [

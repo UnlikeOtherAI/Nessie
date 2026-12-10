@@ -258,6 +258,20 @@
         "Každý projekt má vlastný priečinok dokumentov, zobrazený v projekte pod <strong>Dokumenty</strong> a v Dokumentoch pod <strong>Projekty</strong>. Je to ten istý priečinok na oboch miestach. Každý v projekte v ňom môže čítať a zapisovať, rovnako ako agenti pracujúci v projekte. Navrchu <strong>Tabuľky</strong> zobrazujú tabuľky, ktoré patria projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobrazenie úloh prepojených s dokumentom",
+      "text": [
+        "Úloha môže prepojiť dokumenty a priečinky zo svojej sekcie <strong>Dokumenty</strong>; pozrite <boards>Nástenky a úlohy</boards>. Každý prepojený dokument potom tieto úlohy uvádza pod <strong>Prepojené úlohy</strong>, pod svojím textom."
+      ],
+      "steps": [
+        "Otvorte dokument a posuňte sa pod jeho text.",
+        "Stlačením <strong>Prepojené úlohy</strong> zobrazíte zoznam. Číslo vedľa neho udáva počet zobrazených úloh a znamienko + znamená, že ich je viac.",
+        "Vyberte úlohu, aby sa otvorila na svojej nástenke. <strong>Späť</strong> vás vráti k dokumentu."
+      ],
+      "after": [
+        "Vidíte len úlohy, ktoré môžete otvoriť, a len dovtedy, kým projekt úlohy môže dokument čítať. Ostatné úlohy sa vynechajú a nepočítajú sa. <strong>Zobraziť ďalšie úlohy</strong> načíta ďalšie."
+      ]
+    },
     "agents": {
       "title": "Agenti a dokumenty",
       "text": [

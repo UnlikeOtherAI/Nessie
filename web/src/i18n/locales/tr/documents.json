@@ -258,6 +258,20 @@
         "Her projenin kendi belge klasörü vardır; projede <strong>Belgeler</strong> altında ve Belgeler’de <strong>Projeler</strong> altında gösterilir. İki yerde de aynı klasördür. Projedeki herkes içine okuyup yazabilir; projede çalışan ajanlar da öyle. <strong>Tablolar</strong>, klasörün en üstünde, projeye ait tabloları listeler."
       ]
     },
+    "linkedTickets": {
+      "title": "Bir belgeye bağlı görevleri görün",
+      "text": [
+        "Bir görev, kendi <strong>Belgeler</strong> bölümünden belge ve klasör bağlayabilir; bkz. <boards>Panolar ve işler</boards>. Bağlanan her belge daha sonra bu görevleri metninin altında <strong>Bağlı görevler</strong> başlığı altında listeler."
+      ],
+      "steps": [
+        "Belgeyi açın ve metninin altına kaydırın.",
+        "Listeyi göstermek için <strong>Bağlı görevler</strong> düğmesine basın. Yanındaki sayı gösterilen görevleri sayar, + işareti daha fazlası olduğunu belirtir.",
+        "Bir görevi panosunda açmak için seçin. <strong>Back</strong> sizi belgeye geri götürür."
+      ],
+      "after": [
+        "Yalnızca açabildiğiniz görevleri ve yalnızca görevin projesi belgeyi hâlâ okuyabildiği sürece görürsünüz. Diğer görevler dışarıda bırakılır ve sayılmaz. <strong>Daha fazla görev göster</strong> sonrakileri yükler."
+      ]
+    },
     "agents": {
       "title": "Ajanlar ve belgeler",
       "text": [

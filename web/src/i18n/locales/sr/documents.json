@@ -258,6 +258,20 @@
         "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mesta. Svi u projektu mogu da čitaju i pišu u njoj, kao i agenti koji rade u projektu. <strong>Tabele</strong>, na vrhu, prikazuju tabele koje pripadaju projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Pogledajte zadatke povezane sa dokumentom",
+      "text": [
+        "Zadatak može povezati dokumente i fascikle iz svog odeljka <strong>Dokumenti</strong>; pogledajte <boards>Table i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svog teksta."
+      ],
+      "steps": [
+        "Otvorite dokument i pomerite se ispod njegovog teksta.",
+        "Pritisnite <strong>Povezani zadaci</strong> da se prikaže spisak. Broj pored njega broji prikazane zadatke, a znak + znači da ih ima još.",
+        "Izaberite zadatak da ga otvorite na njegovoj tabli. <strong>Nazad</strong> vas vraća na dokument."
+      ],
+      "after": [
+        "Vidite samo zadatke koje možete da otvorite, i to samo dok projekat zadatka još može da čita dokument. Ostali zadaci se izostavljaju i ne broje se. <strong>Prikaži još zadataka</strong> učitava sledeće."
+      ]
+    },
     "agents": {
       "title": "Agenti i dokumenti",
       "text": [
