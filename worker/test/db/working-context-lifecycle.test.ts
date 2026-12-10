@@ -156,12 +156,14 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           await prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
           const withdrawnContext = await loadRunContext(prisma, nextPayload)
           assert(withdrawnContext)
-          const withdrawn = await createRunContextController(pipeline.deps, nextPayload, withdrawnContext)
-          await assert.rejects(withdrawn.prepare(resumed), /revoked|unavailable/i)
+          await assert.rejects(async () => {
+            const withdrawn = await createRunContextController(pipeline.deps, nextPayload, withdrawnContext)
+            await withdrawn.prepare(resumed)
+          }, { code: 'GOAL_SOURCE_REVOKED' })
           if (strategy === 'standard') {
             t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K22/R27', observations: {
               parentRun: seeded.runId, continuationRun: next.runId, sourceMessage: seeded.messageId,
-              turns: 60, maintenanceRuns: 3, exactTaskRecovered: true, exactArchivedGroupRecovered: true,
+              turns: 60, maintenanceRuns: 3, exactTaskRecovered: true, exactArchivedGroupRecovered: true, denialCode: 'GOAL_SOURCE_REVOKED',
               freshResumeAfterWithdrawalDenied: true,
             } }))
           }
