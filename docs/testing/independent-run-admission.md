@@ -11,9 +11,12 @@ new execution job or task-set attempt after the fence.
 The current writers use a one-use permit tied to the physical run and its
 write path. The permit is consumed in the same transaction as the execution
 job or direct attempt. Recovery requires fresh permission to insert a job
-for the same run. Compare mode records denials and grants permits for
-observation on the current release. Compare admissions cannot authorize
-descendants. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
+for the same run. Compare mode records denials and grants queue permits for
+observation on the current release. Compare mode and pre-cutoff queue evidence
+carry no permission to start a worker or task-set processor. Physical execution
+requires a current Trigger delivery and a verified local or UOA reference for
+the responsible person. Existing runs with retained proof can resume under the
+same occurrence. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
 an explicit comparison. Restart all writers to return to enforcement.
 
 Run the `@nessie/db` suite through Builderella with a migrated isolated
