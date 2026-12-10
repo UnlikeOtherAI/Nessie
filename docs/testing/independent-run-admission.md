@@ -58,6 +58,12 @@ records the person who pressed Restart alongside the historical origin. A
 source whose responsible human cannot be established cannot start nested work.
 Existing completed records retain their original evidence.
 
+An ordinary chat message can steer a run that is already working. Both offering
+and claiming the steer require the conversation delivery and the current local
+or UOA reference for the requester. An input whose proof changes between those
+steps remains pending and adds no steer event or contributing delivery to the
+run.
+
 Inspect `IndependentRunAdmissionReceipt.nestedLineage` for the physical
 Run. Compare its `deliveryId` with the Trigger delivery and follow
 `parentTriggerId` and `rootTriggerId`. A task-set attempt also records the
