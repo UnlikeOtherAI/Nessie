@@ -207,3 +207,63 @@ runDatabaseTest('K25 held page rejects a revoked grant while the same exact revi
     } }))
   })
 })
+
+runDatabaseTest('local memory continuation skips denied source rows without changing candidate offsets', async t => {
+  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  let queryCount = 0
+  prisma.$on('query', () => { queryCount++ })
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  t.after(async () => { await pool.end(); await prisma.$disconnect() })
+  const f = await seedLocalMemory(prisma)
+  try {
+    const deps = { prisma, pool, client: null, connection: null }
+    const actor = await prepareLocalFixtureActor(prisma, f.actor())
+    const revoked = await prisma.message.create({ data: {
+      threadId: f.thread.id, role: 'user', userId: f.user.id, content: 'Authorize these saved memories.',
+    } })
+    const roomFact = { memoryCategory: 'fact', audienceType: 'channel', audienceId: f.channel.id,
+      ownerType: 'agent', ownerId: f.agent.id, userId: null } as const
+    const seed = async (name: string, order: number, sourceId?: string, procedure = false) => {
+      const thought = await f.save(name, sourceId ? { source_message_id: sourceId } : {})
+      await prisma.thought.update({ where: { id: thought.id }, data: { ...roomFact,
+        memoryType: procedure ? 'procedural' : 'semantic', createdAt: new Date(Date.UTC(2025, 0, 1, 0, 0, order)) } })
+      return 'local.' + thought.id
+    }
+    const second = await seed('Échéance procedure B', 200, undefined, true)
+    const first = await seed('Échéance knowledge A', 220)
+    const hiddenFirst = await seed('Échéance denied ahead', 210, revoked.id)
+    for (let i = 0; i < 100; i++) await seed('Échéance denied tail ' + i, i + 20, revoked.id)
+    await seed('Outside the query', 215)
+    const list = (offset = 0) => listLocalMemories(deps, actor, f.agent.id,
+      { scope: 'personal', query: 'éCHÉANCE', limit: 2, offset })
+    const ids = (page: Awaited<ReturnType<typeof list>>) => page.records.map(row => row.revisionId)
+    const permitted = await list()
+    assert.deepEqual(ids(permitted), [first, hiddenFirst], 'matched control is readable while its source is live')
+    assert.equal(permitted.nextOffset, 2, 'existing numeric continuation points to the third candidate')
+    assert.equal(ids(await list(permitted.nextOffset!))[0], second)
+
+    await prisma.message.update({ where: { id: revoked.id }, data: { deletedAt: new Date() } })
+    const before = queryCount
+    const terminal = await list()
+    const terminalQueryCount = queryCount - before
+    assert.ok(terminalQueryCount < 50, 'authority checks must batch the 103 candidates')
+    assert.deepEqual(ids(terminal), [first, second])
+    assert.equal(terminal.nextOffset, null, 'a full page with only unreadable candidates after it must terminate')
+
+    const last = await seed('Échéance procedure C', 19, undefined, true)
+    const page = await list()
+    assert.deepEqual(ids(page), [first, second], 'early denied candidates do not shorten the readable page')
+    assert.ok(page.nextOffset! >= 100, 'the next readable candidate is in a later batch')
+    const continuation = await list(page.nextOffset!)
+    assert.deepEqual(ids(continuation), [last], 'returned offset keeps the next readable item exactly once')
+    assert.equal(continuation.nextOffset, null)
+    assert.deepEqual(ids(await list(permitted.nextOffset!)), [second, last], 'older raw offsets retain their meaning')
+    for (const pair of ['K02/R18', 'K04/R18']) {
+      t.diagnostic('catalogue-readable-list ' + JSON.stringify({ pair, terminalFullPage: true,
+        hiddenSourceExcluded: hiddenFirst, earlyHiddenDidNotShortenPage: true, continuationOffset: page.nextOffset,
+        legacyRawOffsetPreserved: permitted.nextOffset, terminalQueryCount, visibleControlBeforeRevocation: true, queryRetained: true }))
+    }
+  } finally {
+    await cleanLocalMemory(prisma, f)
+  }
+})
