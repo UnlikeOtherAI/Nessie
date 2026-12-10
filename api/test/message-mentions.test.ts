@@ -22,7 +22,7 @@ test('a card can address the PA bound to its home DM without a shared-room prese
   const resolved = await resolveAgentMentionsForSend(prisma, input)
   assert.equal(resolved.kind, 'valid')
   if (resolved.kind !== 'valid') return
-  assert.deepEqual(resolved.mentionedAgentIds, [agent.id])
+  assert.deepEqual(resolved.ordinaryMentionIds, [agent.id])
   assert.ok(resolved.boundOrdinaryIds.has(agent.id))
   assert.equal(calls.agentFindManyWhere.length, 0)
   for (const agentMentions of [[{ ...mention, agentId: 'other' }], [{ ...mention, principalUserId: 'other' }]]) {
