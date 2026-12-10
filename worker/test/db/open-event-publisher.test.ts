@@ -4,6 +4,8 @@ import test from 'node:test'
 import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
+import { prepareOpenEventPublisher } from '../../src/control/open-event-publisher.js'
+import { createBoundWorkerAuthorityFixture } from '../../src/run/uoa-human-authority.fixture.js'
 import { recordDeliveryFailure } from '../../src/control/trigger-delivery-retry.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
 import { planProducerCase } from '../../test-harness/producer-observation.js'
@@ -45,7 +47,8 @@ test('07.01 the signed event publisher remains distinct from the private reader 
       { acceptedJobId: allowed.job.id })
     await dispatch(allowed)
     const delivery = await f.prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: rule.id } })
-    const receipt = { userId: f.authorId, organizationId, teamId, requestId: allowed.requestId, queueJobId: allowed.job.id }
+    const receipt = { userId: f.authorId, organizationId, teamId,
+      requestId: allowed.requestId, queueJobId: allowed.job.id }
     assert.deepEqual(delivery.eventPublisher, receipt)
     const run = await f.prisma.run.findUniqueOrThrow({ where: { triggerDeliveryId: delivery.id } })
     const effective = (await f.queuedPayload(run.id)).actorContext.actionContext.effectiveUserId
@@ -88,3 +91,22 @@ test('07.01 the signed event publisher remains distinct from the private reader 
       retryPublisher: skipped.eventPublisher, retryStatus: skipped.status },
     { newRuns: runs - 1, newDeliveries: history.length - 2, originalRun: run.id })
   })
+
+test('hosted publisher rechecks its original subject, remote administrator role and custody at commit', async () => {
+  const f = createBoundWorkerAuthorityFixture()
+  const scope = { organizationId: f.organizationId, teamId: f.teamId, userId: f.userId, uoaIdentity: f.identity }
+  const prepare = (captured: unknown) => prepareOpenEventPublisher(captured, f.admission)
+  f.state.role = 'admin'
+  const active = await prepare(scope)
+  assert.ok(await active.canCommit(f.prisma))
+  assert.ok(f.state.requests > 0)
+  f.state.role = 'member'
+  assert.equal(await (await prepare(scope)).canCommit(f.prisma), false)
+  f.state.role = 'admin'
+  assert.equal(await (await prepare({ ...scope, uoaIdentity: { ...f.identity, teamId: randomUUID() } }))
+    .canCommit(f.prisma), false)
+  const original = await prepare(scope)
+  f.credential.revokedAt = new Date()
+  assert.equal(await original.canCommit(f.prisma), false)
+  assert.equal(await (await prepare(null)).canCommit(f.prisma), false)
+})
