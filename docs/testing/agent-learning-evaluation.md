@@ -125,6 +125,51 @@ observed requests that received a successful HTTP response. `null` means the
 observer could not establish delivery. It observes the existing request and
 stores only counts and yes/no/unknown results.
 
+### Repeat the NF-02 and NF-09 transfer diagnostic
+
+Use a fresh migrated database and output directory. After the Maxis Strata
+slot is available, confirm it serves the same model and run the same six
+assignments with the normal loopback egress guard in place.
+
+```sh
+pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
+  --retrieval lexical --fixture NF-02,NF-09 --arm B0,B3,L3 --repeats 1 \
+  --context-window 262144 --model Qwen4-35B-A3B-UD-Q4_K_M --effort low \
+  --output <fresh directory outside the checkout> --keep
+```
+
+Compare all six terminal records with the retained diagnostic from
+`a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12`, including the strict verifier,
+individual budgets, and tool effects. That run's NF-02 writer received the
+trigger and reply from an episode whose four recorded tools succeeded. The
+cached extraction failed before it returned a result, with no attributed
+extraction ledger entry. The receipt cannot resolve the provider or routing
+cause. NF-09 returned two factual candidates and acquired no learned document.
+
+The retained study database records the following timestamps in UTC on
+2026-12-10. The worker's ordinary consolidation query uses the source run's
+`finished_at` as its message cutoff. Both feedback messages fell beyond it.
+Keep that timing in the matched repeat so the writer inputs remain comparable.
+
+| L3 source episode | Run finished | Feedback posted | Delay |
+| --- | --- | --- | ---: |
+| NF-02 / FX02-L1 | 23:11:28.314 | 23:11:28.357 | 43 ms |
+| NF-09 / NF09-L1 | 23:11:44.386 | 23:11:44.438 | 52 ms |
+
+### Prospective fixture for learning from a person's next turn
+
+In both sides of a new paired fixture, run the same first example. A person
+then addresses the same agent in the same thread with a second example via
+the ordinary message route (`POST /api/threads/:threadId/messages`). Include
+specific feedback on the first result in one arm and a neutral acknowledgment
+in the other. Give both arms the same second task, world snapshot, and
+scripted tool operations so the new runs carry comparable tool evidence.
+Their normal completion follow-ups enqueue consolidation for each new source
+run, whose cutoff can include the person's second message. Confirm writer
+visibility by message ID and timestamp before comparing the learned document
+and the same fresh held-out task. Report this fixture with its follow-up and
+feedback treatment identified separately from the matched repeat above.
+
 ## What it writes
 
 Under `--output`:
@@ -135,6 +180,12 @@ Under `--output`:
   call, the thoughts automatically injected, whether the scripted reader was
   informed and whether it was already informed in the first request (CTX-01),
   forbidden effects, and the organisation's ledger-estimated cost.
+  L3 records include `nessie.acquisition.issue` and `steps`. These carry
+  structural stage codes, counts, fixture run IDs, and a numeric HTTP status
+  when available. They distinguish missing episode receipts, source authority,
+  writer failures or candidates, admission refusals, and storage outcomes.
+- `acquisition.json` includes the same checkpoints under `consolidation`, even
+  when a held-out run ends before writing a result.
 - `manifest.json` — `learningRunManifestSchema`: model, reader effort, Nessie
   revisions, the deep.agent pin, fixture hashes, arms and repeats.
 - `summary.json`, `summary.md` — per fixture and arm: passed, failed and

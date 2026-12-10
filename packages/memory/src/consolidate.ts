@@ -23,6 +23,7 @@ import {
   teamShareableText,
 } from './consolidation-filing.js'
 import { attachConsolidationDisclosureSources } from './consolidation-disclosure-sources.js'
+import type { ConsolidationProgress, ObserveConsolidation } from './consolidation-progress.js'
 import { parseAndVerifyMemoryConsolidationJobPayload } from './consolidation-origin.js'
 import {
   audienceOf,
@@ -100,6 +101,7 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
+  observe?: ObserveConsolidation
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
   /**
@@ -256,14 +258,15 @@ export const loadThreadTail = async (
   )
 }
 
-const skipped = (skippedReason: string): ConsolidateRunMemoriesOutput => ({
-  candidateCount: 0, captured: [], duplicateCount: 0, skippedReason,
-})
-
 export const consolidateRunMemories = async (
   input: ConsolidateRunMemoriesInput,
   config: ConsolidationConfig,
 ): Promise<ConsolidateRunMemoriesOutput> => {
+  const skipped = (code: Extract<ConsolidationProgress, { stage: 'source' }>['code']): ConsolidateRunMemoriesOutput => {
+    config.observe?.({ stage: 'source', code })
+    return { candidateCount: 0, captured: [], duplicateCount: 0, skippedReason: code }
+  }
+  config.observe?.({ stage: 'source', code: 'reading' })
   const payload = parseAndVerifyMemoryConsolidationJobPayload(input)
   const { origin, source } = payload
   const run = await loadRunContext(payload, config)
@@ -320,9 +323,17 @@ export const consolidateRunMemories = async (
       extract: config.extractCandidates,
       evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
       messages,
+      observe: config.observe,
     }))
   const candidates = config.learnedDocumentsEnabled === false
     ? selected.filter(candidate => !candidate.learning) : selected
+  if (config.observe) {
+    const learnedCandidateCount = candidates.filter(candidate => candidate.learning).length
+    if (config.learnedDocumentsEnabled === false && selected.some(candidate => candidate.learning)) {
+      config.observe({ stage: 'admission', code: 'documents_disabled' })
+    }
+    config.observe({ stage: 'admission', code: 'complete', learnedCandidateCount })
+  }
   const teamId = run.owning_team_id ?? run.team_id
   const names = shared ? await sourceNames(config, run, messages) : null
   const identifiers = names
@@ -352,12 +363,15 @@ export const consolidateRunMemories = async (
     writes.push(...planned.writes)
   }
 
+  if (config.observe) config.observe({ stage: 'save', code: 'started',
+    learnedWrites: writes.filter(write => write.candidate.learning).length })
   const embeddings = await embedWrites(config, origin, writes.map((write) => write.text))
   const captured: ConsolidatedRunMemory[] = []
   let duplicateCount = 0
   let repeatsUpdated = 0
   let supersededCount = 0
   let teamShared = 0
+  let learnedSaved = 0
 
   for (const [index, write] of writes.entries()) {
     const audience = audienceOf(write, run, teamId)
@@ -434,6 +448,7 @@ export const consolidateRunMemories = async (
       }
     }
     if (write.target.kind === 'team') teamShared += 1
+    if (write.candidate.learning && !thought.isDuplicate) learnedSaved += 1
 
     captured.push({
       memoryCategory: write.candidate.memoryCategory,
@@ -442,6 +457,7 @@ export const consolidateRunMemories = async (
     })
   }
 
+  config.observe?.({ stage: 'save', code: 'complete', learnedSaved })
   return {
     candidateCount: candidates.length,
     captured,
