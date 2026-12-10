@@ -64,7 +64,11 @@ export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: Authoriz
   for (const row of rows) {
     if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
   }
-  return { card: null, nextOffset: rows.length === limit ? offset + limit : null, records, retrieval: 'list', scope: input.scope }
+  // Offsets count candidates so a denied row does not shift subsequent pages.
+  const nextOffset = offset + rows.length
+  const more = rows.length === limit && (await findExplicitPersonalThoughtCandidates(deps.prisma, scope,
+    { offset: nextOffset, query: input.query, limit: 1 })).length > 0
+  return { card: null, nextOffset: more ? nextOffset : null, records, retrieval: 'list', scope: input.scope }
 }
 
 export const readLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,

@@ -1,5 +1,6 @@
 import { learningMetadataOf, markRecallApplied } from '@nessie/memory'
 
+import { memoryTextBoundary } from '../execute/memory-budget.js'
 import { recallMemories } from '../execute/memory.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { requireMemoryRun } from './memory-tools.js'
@@ -31,6 +32,7 @@ export const runMemoryReadTool = async (
     version: linked.revisionId, hash: linked.bundleHash })
   const content = linked?.content ?? memory.content
   if (offset >= content.length) throw new Error('The offset is beyond this memory.')
+  if (memoryTextBoundary(content, offset) !== offset) throw new Error('The offset must start at a Unicode character boundary.')
   // recallMemories stamped all lineage into the sink before returning these bytes.
   const db = await capture.pool.connect()
   try {
@@ -49,7 +51,7 @@ export const runMemoryReadTool = async (
     }
     await db.query('COMMIT')
   } catch (error) { await db.query('ROLLBACK'); throw error } finally { db.release() }
-  const end = Math.min(content.length, offset + PAGE_CHARS)
+  const end = memoryTextBoundary(content, Math.min(content.length, offset + PAGE_CHARS))
   return JSON.stringify({ id: memory.id, state: linked?.state ?? learning?.state ?? null,
     content: content.slice(offset, end), nextOffset: end < content.length ? end : null,
     evidence: memoryRecordKind(memory.metadata) === 'episode'
