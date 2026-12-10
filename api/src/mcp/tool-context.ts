@@ -3,6 +3,7 @@ import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
 import type {
   KnowledgePageRecord,
+  KnowledgePageVersionRecord,
   KnowledgeProvider,
   SpaceViewer,
   SpreadsheetServiceDeps,
@@ -180,6 +181,11 @@ export type TaskWithOrigin = {
 export type KnowledgeAccess = {
   buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
   buildViewer: (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements) => Promise<SpaceViewer>
+  /** One version's source boundary, asked after the page itself is admitted. */
+  canReadVersion: (
+    viewer: SpaceViewer,
+    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
+  ) => boolean
   filterReadablePages: (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],
