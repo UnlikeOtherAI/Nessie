@@ -25,6 +25,7 @@ export async function nativeFernReadsAndQuotes(db, f, post) {
   const can = id => authorizeToolCall(id, selection.allowedBuiltinIds, BUILTIN_TOOL_DEFINITIONS, agent.toolPolicy,
     agent.parentAgentId, agent.agentKind)
   for (const id of ['message_search', 'message_history']) assert.deepEqual(can(id), { allowed: true }, id)
+  for (const id of ['calendar_list', 'calendar_events_list']) assert.equal(can(id).allowed, false, id)
   for (const id of ['ticket_read', 'ticket_update']) {
     assert.deepEqual(can(id), { allowed: false, reason: 'personal_assistant_only' }, id)
   }
