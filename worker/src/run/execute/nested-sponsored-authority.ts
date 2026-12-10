@@ -35,8 +35,9 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
         SELECT 1 FROM independent_run_admission_receipts bound WHERE bound.run_id = resumed.id AND bound.verified
           AND bound.nested_lineage->>'deliveryId' = d.id::text AND launch_run_contributors_current(resumed.id))
     WHERE receipt.run_id = ${runId}::uuid AND receipt.nested_lineage IS NOT NULL
-      AND d.source IN ('channel_policy','agent.reminder','clients.service',
-        'personal_sms.booking_request','personal_voice.booking_request')`
+      AND (d.source IN ('channel_policy','agent.reminder','clients.service',
+        'personal_sms.booking_request','personal_voice.booking_request') OR (d.source LIKE 'event:%'
+          AND EXISTS (SELECT 1 FROM agent_triggers rule WHERE rule.id = d.trigger_id AND rule.agent_id IS NOT NULL)))`
   if (!roots.length) return
   if (!await runTriggerContributorsAreCurrent(prisma, runId)) throw new HumanAuthorityDeferredError('denied')
   for (const root of roots) {
@@ -68,7 +69,9 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
         principalUserId: run.principalUserId ? parseUserId(run.principalUserId) : undefined,
       }, { channel, consumedSources })
     } else {
-      if (actor.actionContext.purpose !== root.source) throw new HumanAuthorityDeferredError('denied')
+      if (!root.source.startsWith('event:') && actor.actionContext.purpose !== root.source) {
+        throw new HumanAuthorityDeferredError('denied')
+      }
       if (root.source === 'clients.service' && root.requestId) {
         actor.actionContext.clientsServiceRequestId = root.requestId
       }

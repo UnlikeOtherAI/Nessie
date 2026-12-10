@@ -376,3 +376,32 @@ for (const [toolName, provider, quiet] of [
         quiet ? 'Email Cancel only updates its original card' : 'Other actions retain their terminal notice')
     })
 }
+
+if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
+  runDatabaseTest('an approved page read still needs current source access on its continuation', async t => {
+    const { prepareNestedPages, compareNestedPage } = await import('../../worker/test-harness/nested-resource-comparison.js')
+    const { hashJsonValue } = await import('../../worker/src/run/tool-util.js')
+    const prisma = new PrismaClient()
+    const seed = await seedTeam(prisma)
+    t.after(async () => { await prisma.$disconnect() })
+    const pages = await prepareNestedPages(t, prisma, seed, true)
+    const args = { pageId: pages.restricted.pageId }
+    for (const arm of ['allow', 'deny'] as const) {
+      const parked = await seedSuspendedApproval(prisma, seed)
+      await prisma.approvalRequest.update({ where: { id: parked.approval.id }, data: {
+        toolName: 'kb_page_read', argsHash: hashJsonValue(args),
+        context: { inputSummary: JSON.stringify(args), toolName: 'kb_page_read' },
+        reason: 'Review the assigned page read', requiredApproverUserId: seed.userId,
+        resumeState: { actorContext: actorFor(seed), args, messageId: parked.run.triggerMessageId!, interactive: true },
+      } })
+      const response = await pages.api.approve(parked.approval.id)
+      assert.equal(response.status, 200, response.body)
+      const child = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: parked.run.id } })
+      await compareNestedPage(prisma, pages, child.id, '16.03', { arm, id: parked.approval.id },
+        { requestId: response.requestId, status: response.status, historicalActor: seed.userId })
+      await prisma.run.update({ where: { id: child.id }, data: { status: 'completed' } })
+    }
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [seed.userId, pages.author] } } })
+  })
+}

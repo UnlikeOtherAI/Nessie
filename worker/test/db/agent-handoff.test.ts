@@ -36,13 +36,31 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     await prisma.$disconnect()
   })
 
+  if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
+    const { seedAdmittedChat } = await import('../../../packages/db/test/chat-launch-fixture.js')
+    const { assertRunAdmission, captureRunAuthorityOrigin } = await import('@nessie/db')
+    const { actorContext } = buildContext(prisma, team)
+    const kickoff = await prisma.message.create({ data: { threadId: team.threadId, role: 'user',
+      userId: team.ownerId, content: 'Delegate a document review.' } })
+    const parent = await prisma.run.create({ data: { agentId: team.agentId, threadId: team.threadId,
+      triggerMessageId: kickoff.id, status: 'running' } })
+    await prisma.$transaction(tx => seedAdmittedChat(tx, {
+      ...team, actorContext, runId: parent.id, messageId: kickoff.id,
+    }))
+    await captureRunAuthorityOrigin(prisma, parent.id, actorContext)
+    await assertRunAdmission(prisma, { ...team, actorContext, runId: parent.id })
+    team.runId = parent.id
+  }
   const context = buildContext(prisma, team, {
     // A privileged source the requester themselves satisfies: this is exactly
     // what the subtraction exists for.
     consumed: [{ scopeId: team.ownerId, scopeType: 'user' }],
   })
+  const pages = process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
+    ? await (await import('../../test-harness/nested-resource-comparison.js'))
+      .prepareNestedPages(t, prisma, { ...team, userId: team.ownerId }) : null
   const first = await runAgentHandoffTool(context, {
-    brief: 'They want an agent that triages inbound support mail every morning.',
+    brief: pages?.assignment ?? 'They want an agent that triages inbound support mail every morning.',
     target: AGENT_DESIGNER_SLUG,
   })
   const firstOutput = JSON.parse(first.outputPreview) as { status: string; channelId: string }
@@ -101,6 +119,11 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     where: { organizationId: team.organizationId, systemSlug: AGENT_DESIGNER_SLUG },
     select: { id: true, systemSlug: true, toolPolicy: true },
   })
+  if (pages) {
+    const { compareNestedPage } = await import('../../test-harness/nested-resource-comparison.js')
+    const child = await prisma.run.findFirstOrThrow({ where: { agentId: designerAgent.id, threadId: homeThreadId } })
+    await compareNestedPage(prisma, pages, child.id, '13.01')
+  }
   assert.equal(
     await prisma.run.count({ where: { agentId: designerAgent.id, threadId: homeThreadId } }),
     1,
