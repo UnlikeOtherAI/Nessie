@@ -8,7 +8,7 @@ it is built. Every "today" claim is cited in the six research reports under
 
 Nessie already has an ontology. It is implicit, and every subsystem keeps its
 own partial copy: 635 Prisma models, at least 13 unrelated ways to name a thing
-by kind and id, about 433 agent tools and about 567 MCP tools declared
+by kind and id, roughly 430 agent tools and over 500 MCP tools declared
 separately, three event vocabularies, and nine search requests merged in the
 browser. We propose to make it explicit as **a registry declared in code** —
 object types, link types, action types and event types, the way
@@ -41,15 +41,15 @@ predicates Nessie already has.
 | An id does not address a thing | `buildNessieResourcePath` knows 16 kinds; 7 need a parent id (a ticket needs `projectId`). The admin has 181 path builders and spells `/admin/agents/${` 61 times | [E §5](research/e-actions-tools-events.md), [F §0](research/f-extensibility-links-search-ui.md) |
 | Links go one way | Ticket→document is read by ticket only. Message mentions and message→ticket refs sit in JSON with no reverse index. A customer page shows no tickets although the link table exists. A file cannot say where it is used | [A §2](research/a-domain-model.md), [F §6](research/f-extensibility-links-search-ui.md) |
 | Agents search worse than people | People get hybrid search over messages and tickets; the agent's `message_search` is English full-text and `ticket_search` is substring. Four separate fusion implementations | [B §2](research/b-retrieval-and-context.md) |
-| Related things cost round trips | "State of the Acme deal and what we promised last week": 5 tool calls over 4 model requests. "Everything about ticket X": 4–6 calls over 2–3 requests. "What changed around document Y and who needs to know": not answerable | [B §3](research/b-retrieval-and-context.md) |
-| Memory is not about anything | A memory records its speaker and source run; it has no typed subject for a deal, ticket or document. A keyed read recovered facts ranked search put zero of in the prompt | [B §4, §6](research/b-retrieval-and-context.md) |
-| Loading a tool is expensive | About 8 tools sit in the prompt; about 86,000 tokens of tool text sit behind `tool_catalog` in a 16,000-token room. Each load costs a model request and voids the provider cache | [E §4](research/e-actions-tools-events.md) |
-| Smaller prompts did not make replies faster | 25 November benchmark: opening input 8,769 → 4,956 tokens, 21/21 correct both ways, median visible latency 12.26 → 14.74 s. Round trips, not prompt size, are what is left to cut | [B §6](research/b-retrieval-and-context.md) |
+| Related things cost round trips | Traced from code, not measured: "State of the Acme deal and what we promised last week" takes 5 tool calls over 4 model requests. "Everything about ticket X" takes 4–6 calls over 2–3 requests. "What changed around document Y and who needs to know" gets a partial answer in 3 calls and 3 requests: no tool lists a page's versions or its audience | [B §3](research/b-retrieval-and-context.md) |
+| Memory is not about anything | A memory records its speaker, its source run and a free-text `about`; it has no typed reference to a deal, ticket or document. In the recall benchmark's two buried-clue samples a keyed read recovered facts that ranked search put none of in the prompt | [B §4, §6](research/b-retrieval-and-context.md) |
+| Loading a tool is expensive | About 8 tools sit in the prompt; roughly 85,000 tokens of tool text (an estimate at 4 characters per token) sit behind `tool_catalog` in a 16,000-token room. Each load costs a model request and voids the provider cache | [E §4](research/e-actions-tools-events.md) |
+| A smaller prompt alone did not make replies faster | 25 November benchmark, one model on a warm host with concurrent compilation: opening input 8,769 → 4,956 tokens, 21/21 correct both ways, median visible latency 12.26 → 14.74 s. That run does not show prompt size buying speed, which points at round trips as the thing to cut | [B §6](research/b-retrieval-and-context.md) |
 | One verb, several declarations | Ticket create has four argument schemas that already disagree (`parentTicketId` vs `parentTaskId`). Effect has five vocabularies; approval is declared in three places; MCP scope is 166 calls inside function bodies | [E §2, §3](research/e-actions-tools-events.md) |
-| Three event vocabularies | 3 typed internal events, 44 realtime events, 313 audit actions, no mapping between them | [E §1.3](research/e-actions-tools-events.md) |
-| Screens refetch instead of patch | 561 cache invalidations against 69 patches. One ticket occupies six cache entries. A comment on one ticket refetches the project's task list. A ticket dialog opens with 12 reads | [F §4](research/f-extensibility-links-search-ui.md) |
+| Three event vocabularies | 3 typed internal events, 44 realtime events (the enum lists 45 names), 313 audit actions, no mapping between them | [E §1.3](research/e-actions-tools-events.md) |
+| Screens refetch instead of patch | 852 cache invalidations against 169 patches. One ticket occupies six cache entries. A comment on one ticket refetches the project's task list. A ticket dialog opens with at least 12 reads | [F §4](research/f-extensibility-links-search-ui.md) |
 | "A team adds a field" is built six ways | Five separate type vocabularies. Only DeepCRM's has a reference type. Custom field values are invisible to search | [F §1](research/f-extensibility-links-search-ui.md) |
-| Adding a kind is expensive and incomplete | Tables touched about 47 cross-cutting files and still never reached global search, links, alerts or favourites. One new event touched 74 files; its definition is 50 lines | [F §7](research/f-extensibility-links-search-ui.md), [E §8](research/e-actions-tools-events.md) |
+| Adding a kind is expensive and incomplete | Tables touched at least 47 cross-cutting files (a lower bound) and still never reached global search, the link builder or alerts. The commit that added one event touched 74 files, about 61 of them for the event; its definition is 50 lines | [F §7](research/f-extensibility-links-search-ui.md), [E §8](research/e-actions-tools-events.md) |
 | Disclosure is stamped too early in places | Attachment listing stamps up to 200 candidate messages before selecting files; thought recall stamps lineage before packing | [B §7](research/b-retrieval-and-context.md) |
 
 Two places already do it right and are the pattern to copy:
@@ -75,32 +75,41 @@ conclusions this proposal relies on:
    calls rebuilding entities and relations from text, and extraction recovers
    only about two-thirds of answer entities (Han et al. 2025). Nessie's graph is
    typed rows and foreign keys. Microsoft's Fabric IQ ontology binds to source
-   data and makes graph materialisation optional; LazyGraphRAG defers all model
-   work to query time.
+   data and makes graph materialisation optional; LazyGraphRAG drops
+   index-time summarisation and pays at query time instead, which this
+   proposal does not need to do either, because nothing has to be summarised
+   to find a neighbour.
 2. **Graph retrieval is not a default win.** Three 2025–2026 evaluations
    (Han et al.; GraphRAG-Bench, ICLR 2026; Zeng et al.) find it often trails
    plain retrieval on simple lookups and that earlier gains were inflated by
-   judge bias. It wins on multi-hop questions: +27 points in RAGSearch (2026).
+   judge bias. It wins on multi-hop questions: single-shot graph retrieval
+   gained 27 points on multi-hop QA and 0.5 on general QA in RAGSearch (2026).
    So: bounded typed expansion on top of hybrid search, gated by measurement.
-3. **Lexical search stays first-stage.** "BM25 Wins at Scale" (2026) has it
-   overtaking agent exploration and dense retrieval as the corpus grows; graph
-   and agent reasoning work best after ranked discovery.
+3. **Lexical search stays first-stage.** "BM25 Wins at Scale" (2026, a
+   preprint on one benchmark family) has it overtaking file-system agent
+   exploration at about 10M corpus tokens and leading dense retrieval beyond
+   that; graph and agent reasoning work best after ranked discovery. Nessie's
+   teams are smaller, so the crossover is something to measure, not assume.
 4. **The expansion methods that fit an explicit graph** are personalised
    PageRank over entities plus passages (HippoRAG 2, ICML 2025) and short typed
    paths (PathRAG, AAAI 2026). Neither needs a model call at read time.
 5. **Authorize every hop.** "Retrieval Pivot Attacks" (2026) shows seed-only
-   filtering leaks through graph expansion in up to 95% of benign queries;
-   per-hop checks removed all measured leakage.
+   filtering leaks through graph expansion — in 95% of benign queries on its
+   synthetic corpus; per-hop checks removed all measured leakage.
 6. **Raw-history search is the baseline to beat.** ReFind (2026) beat
-   HippoRAG 2 on about 2,800 memory questions with no index at all. A graph
+   HippoRAG 2 on about 2,800 memory questions with plain BM25 and no
+   model-built index. A graph
    feature that cannot beat hybrid search and agent-driven lexical search does
    not ship.
 7. **Operational ontologies are objects, links and actions under one
-   permission system.** Palantir's Ontology and its MCP server expose each
-   object type as a query tool and each action type as its own tool, with
-   server-side validation. MCP annotations are hints, not authority.
+   permission system.** Palantir's Ontology MCP server exposes each object
+   type through a query tool and each action type as its own tool, under the
+   caller's permissions
+   ([Palantir docs](https://www.palantir.com/docs/foundry/ontology-mcp/overview/)).
+   MCP annotations are hints, not authority.
 8. **Compile the ontology into tools so constraints hold at call time**
-   (Zhou et al. 2026), and validate model-proposed plans deterministically with
+   ([Zhou et al. 2026](https://arxiv.org/abs/2602.03439), checked directly;
+   it is not in reports C or D), and validate model-proposed plans deterministically with
    an explicit "unknown" outcome (Allemang and Sequeda, ISWC 2024).
 9. **Facts need two timelines and a lifecycle.** Zep/Graphiti's bi-temporal
    model (when it held, when we learned it); AgentMemGate (2026) found Mem0 and
@@ -178,10 +187,10 @@ Five parts, each detailed in its own file:
 | A person on a customer | Conversations, notes, follow-ups | Also: tickets, mail threads, documents, table rows that reference them |
 | A person searching | Nine requests, per-kind lists, no ranking across kinds; comments, custom fields, files, calendar and table rows not searchable | One request, one ranking, every registered kind |
 | An agent asked about ticket X | 4–6 tool calls, 2–3 model requests | One `related` call returning cards, dated evidence and continuation handles: 2 model requests (design target, to be measured) |
-| An agent asked what changed around a document | Cannot answer | `history` + `related` over versions, linked tickets and their people |
+| An agent asked what changed around a document | A partial answer: the page, its comments and a channel search; no version list, no audience | `history` + `related` over versions, linked tickets and their people |
 | An agent choosing a tool | Search catalog → load → call; each load costs a request and the cache | Three generic reads always loaded; writes found by object type |
 | A team adding a field | Six mechanisms, five type vocabularies, no references, not searchable | One property vocabulary with a reference type; agents read definitions through one `describe`; values searchable |
-| A developer adding a kind | About 47 cross-cutting files and still missing from search, links, alerts, favourites | One registry entry and its reader; the rules test fails until search, card, path, disclosure and doorway exist |
+| A developer adding a kind | At least 47 cross-cutting files and still missing from search, links and alerts | One registry entry and its reader; the rules test fails until search, card, path, disclosure and doorway exist |
 | A developer adding a verb | Up to four hand-written schemas across builtin, MCP, route and catalog | One `defineAction` |
 
 ## What this is not
@@ -209,11 +218,11 @@ Phase 3 harness measures them ([phases.md](phases.md#measurements)).
 
 | Measure | Baseline | Target |
 | --- | --- | --- |
-| Model requests for the three representative questions | 4, 2–3, unanswerable | 2–3, 2, 2–3 |
-| Tool calls for the same | 5, 4–6, — | 2, 1, 2 |
-| Requests to open a ticket dialog | 12 | ≤ 5 |
+| Model requests for the three representative questions (traced, not measured) | 4, 2–3, 3 for a partial answer | 3, 2, 2–3 |
+| Tool calls for the same | 5, 4–6, 3 | 2, 1, 1–2 |
+| Requests to open a ticket dialog | at least 12 | ≤ 5 |
 | Global search requests | 9 | 1 |
-| Cross-cutting files to add a first-class kind | about 47 (Tables) | ≤ 10, with search, links and alerts included |
+| Cross-cutting files to add a first-class kind | at least 47 (Tables) | ≤ 10, with search, links and alerts included |
 | Files to add a verb on both surfaces | up to 4 schemas by hand | 1 declaration + handler + tests + docs |
 | Reference schemes | 13+ | 1 |
 | Unauthorized items returned by any read arm | not measured | 0, enforced by a property test over the registry |
@@ -259,8 +268,9 @@ The owner's, each with the default the plan assumes:
    (`docs/standards/admin/architecture.md:17`). The proposal adds none of
    those: it adds shared primitives and one resolver inside the existing
    navigation framework. Default: amend the sentence to say so in Phase 1.
-5. **remember.ninja anchors.** Default: memories gain `about` references in
-   Phase 3, which needs a matching tranche in the memory service.
+5. **remember.ninja anchors.** Default: memories gain typed references in
+   Phase 3, beside the free-text `about` they already carry, which needs a
+   matching tranche in the memory service.
 
 ## Sources
 
@@ -273,7 +283,7 @@ reports C and D.
 | Chen et al., *PathRAG* | AAAI 2026, [arXiv:2502.14902](https://arxiv.org/abs/2502.14902) | Bounded typed paths |
 | Sharma, Kumar and Li, *OG-RAG* | EMNLP 2025, [arXiv:2412.15235](https://arxiv.org/abs/2412.15235) | Ontology-grounded minimal context cover |
 | Edge et al., *LazyGraphRAG* | [Microsoft Research](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) | Deferring model work to query time |
-| Han et al., *RAG vs. GraphRAG* | [arXiv:2502.11371](https://arxiv.org/abs/2502.11371) | When graphs help; extraction coverage |
+| Han et al., *RAG vs. GraphRAG* | KDD 2026, [arXiv:2502.11371](https://arxiv.org/abs/2502.11371) | When graphs help; extraction coverage |
 | Xiang et al., *When to use Graphs in RAG* (GraphRAG-Bench) | ICLR 2026, [arXiv:2506.05690](https://arxiv.org/abs/2506.05690) | Task taxonomy; context caps |
 | Zeng et al., *How Significant Are the Real Performance Gains?* | [arXiv:2506.06331](https://arxiv.org/abs/2506.06331) | Judge-bias controls |
 | Fan et al., *Do We Still Need GraphRAG?* (RAGSearch) | [arXiv:2604.09666](https://arxiv.org/abs/2604.09666) | Agentic search versus graph structure |

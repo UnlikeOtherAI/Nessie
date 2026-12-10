@@ -18,7 +18,8 @@ capability ([personal-assistant tools](../../standards/personal-assistant-tools.
 | `searchEntities(viewer, query, opts)` | text; optional kinds, container, time window | One ranked list of cards with a matched passage each | One shared query embedding, one lexical and one vector query per searched kind, one fusion |
 | `contextPack(viewer, request, sink)` | seed references and/or a query, a purpose, a token budget | A bounded bundle: seed cards, related descriptors, evidence passages, continuation handles; stamps the sink for exactly what it emits | Composes the three above; no model call |
 
-A fifth, `entityHistory(viewer, ref, window)`, arrives with the activity log
+The package also holds `describeKind` ([kernel](kernel.md#what-describekind-returns))
+and, with the activity log, `entityHistory(viewer, ref, window)`
 ([actions-and-events.md](actions-and-events.md#activity)).
 
 ### The viewer
@@ -64,7 +65,7 @@ per-kind address table, and the model being told which extra ids a link needs.
 3. Resolve each link type's far ends:
    - `fk` and `join`: one indexed query, team-filtered in SQL, capped at the
      link's fan-out plus one (to know whether there is more).
-   - `content`, `asserted`, `identity`: one query on `entity_links` by
+   - `content`, `asserted`, `identity`, `field`: one query on `entity_links` by
      `(team_id, kind, id, link_type)`, confirmed edges only unless asked.
    - `external`: the owning service's own read, with its own timeout; a
      failure yields an "unavailable" group, never an empty one.
@@ -84,13 +85,15 @@ It is one hop. It never traverses through a node the viewer cannot read.
 | Epic and its tickets | `ticket.parent`, `ticket.children` | `Task.parentTaskId` |
 | Customer conversations | `ticket.customer_conversations` | `comms_conversation_tickets` |
 | Customer | via the conversation's contact and its CRM record | `identity` and `fk` |
-| Presented in | `message.presents` inverse | `entity_links` projected from `metadata.taskIds[]` |
+| Presented in | `message.presents` inverse | `entity_links` projected from `metadata.taskListPresentation.taskIds` |
 | Mentioned in | `message.mentions`, `document.links_to` inverse | `entity_links`, `knowledge_page_links` |
 | People | `ticket.assignee`, `ticket.reporter`, commenters | `fk` |
 | Agent work | `run.worked_on` inverse | `AgentTicketWork`, action records |
 | Board and project | `ticket.board`, `ticket.project` | `fk` |
 
-Four of these have no doorway today
+"Presented in" has no doorway today, "Mentioned in" cannot exist until things
+are mentionable, and the reverse of the conversation link — a customer's
+tickets — is missing from the customer's page
 ([F §6](research/f-extensibility-links-search-ui.md)).
 
 ## Search
@@ -130,9 +133,12 @@ values, files by name and extracted text, calendar events, table rows (through
 the Tables service, which owns the per-team database), CRM records (through
 DeepCRM's own search), mail across the mailboxes the viewer may read.
 
-Lexical search stays the first stage. It needs no model call to build and
-overtakes agent exploration and dense retrieval as a corpus grows
-([Wang et al. 2026](research/c-literature-graph-retrieval-memory.md)).
+Lexical search stays the first stage. It needs no model call to build, and in
+one 2026 scaling study it overtook file-system agent exploration at about 10M
+corpus tokens and led dense retrieval beyond that
+([Wang et al. 2026](research/c-literature-graph-retrieval-memory.md)). That
+is one benchmark family; Nessie's per-team corpora are smaller, so where the
+crossover sits here is measured in Phase 2.
 
 ## Context packs
 
@@ -221,10 +227,14 @@ memory and the clock, so it never touches the cacheable prefix
 ([B §6](research/b-retrieval-and-context.md)). An ordinary chat turn with no
 structured reference gets no automatic pack: the model asks with a tool.
 
-Runs that skip recall today — confined customer runs, mail-trigger runs,
-delegated assignments, personal-inference snapshots — keep their confinement.
-A pack for a confined run is built by that run's confined viewer and may name
-only what its event's tool categories admit.
+Runs that skip recall today — ticket work, delegated assignments, confined
+customer runs, mail-trigger and Sentry-triage runs, the package designer and
+personal-inference snapshots (`worker/src/run/execute/run-setup.ts`) — keep
+their confinement. A pack is not recall: it carries no memory arm for these
+runs. Ticket work is isolated to its ticket, so its pack is seeded by that
+ticket alone and built under that isolation. A pack for a confined run is
+built by that run's confined viewer and may name only what its event's tool
+categories admit.
 
 ## The agent's three read tools
 
@@ -244,9 +254,11 @@ next call takes a reference instead of quoting a `link=` string
 ([E §5](research/e-actions-tools-events.md)).
 
 This takes the opening declaration set from about eight tools to about eleven.
-Eight compact declarations measured 1,774 tokens
-([B §6](research/b-retrieval-and-context.md)), so three more cost roughly 650
-tokens on every opening request. The harness must show that the avoided
+Eight compact declarations measured 1,774 tokens on one historical request,
+and today's fixture ceiling for tool schemas is 2,139
+([B §6](research/b-retrieval-and-context.md)), so three more cost very
+roughly 650–800 tokens on every opening request — an extrapolation, to be
+measured. The harness must show that the avoided
 catalog loads and round trips repay that; if they do not on small windows, the
 8,192-token local profile keeps `find` only.
 
@@ -259,7 +271,7 @@ After is the design target, to be measured in Phase 3.
 | --- | --- | --- |
 | State of the Acme deal and what we promised last week | 5 tool calls, 4 model requests; the date filter is on last activity, so promises are found by reading | `find("Acme", kinds: customer, deal)` then `related(customer, purpose: dossier, since: 7 days)`: the deal's typed fields with revision, and dated messages. 2 calls, 3 requests |
 | Everything about ticket X | 4 calls for metadata, 6 with bodies; 2–3 requests | `related(ticket:X, purpose: dossier)`: assignee, comments, documents, files, conversations, agent work, with evidence passages. 1 call, 2 requests |
-| What changed around document Y this month and who needs to know | Not answerable: no version history tool, no audience | `related(document:Y, purpose: changes, since)`: versions and their authors, linked tickets and their assignees, people who commented or follow. 1–2 calls, 2–3 requests |
+| What changed around document Y this month and who needs to know | 3 calls, 3 requests for a partial answer: the page, its comments and a channel search. `kb_page_diff` needs both version ids, which only a document-trigger wake supplies; no tool lists a page's versions or its audience | `related(document:Y, purpose: changes, since)`: versions and their authors, linked tickets and their assignees, people who commented or follow. 1–2 calls, 2–3 requests |
 
 "Who needs to know" is returned as evidence — who is linked and how — and the
 model judges. No rule decides relevance.
@@ -271,15 +283,19 @@ Three changes, all inside the existing memory rules
 [agent learning](../2026-11-03-agent-learning/overview.md)).
 
 1. **A memory is about something.** Consolidation already records the source
-   run, task, thread and speaker. Add `about: EntityRef[]`, stored as
-   `memory.about` rows in `entity_links` with the memory's own audience as the
-   edge's source. The model proposes the references from the structured
+   run, task, thread and speaker, a free-text `about` and a coarse `subject`
+   (`agent`, `other` or `person`). Add typed references beside them —
+   `aboutRefs: EntityRef[]` — stored as `memory.about` rows in `entity_links`
+   with the memory's own audience as the edge's source. The model proposes the references from the structured
    references in the conversation it is consolidating; a reference that does
    not resolve under the memory's audience is dropped.
 2. **Recall gains an "in play" arm.** Alongside the scoped ranking query, read
    memories that are about the run's seeds and their one-hop neighbours. This
-   is a keyed read, which the recall benchmark showed recovers facts that
-   ranked search misses ([B §6](research/b-retrieval-and-context.md)). It obeys
+   is a keyed read. In the recall benchmark's two buried-clue samples a keyed
+   read put every fact in the prompt at the 900-token tier where ranked search
+   put none, but only 5–7% of them at 240 tokens
+   ([B §6](research/b-retrieval-and-context.md)), so on small windows this arm
+   competes for the same budget and must be ranked, not appended. It obeys
    rule 3: only what the whole room may read, unless a person asks.
 3. **Facts have a state and two times.** A plan is not a fact: an extracted
    statement starts `pending`, becomes `confirmed` by a later statement or a

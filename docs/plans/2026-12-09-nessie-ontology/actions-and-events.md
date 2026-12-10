@@ -7,8 +7,9 @@ Part of [the ontology proposal](overview.md). Evidence for "today" is
 
 ### Today
 
-- About 433 builtin tools (`BuiltinToolDefinition`) and about 567 MCP tools
-  (`McpToolDefinition`); 51 share a name.
+- Roughly 430 builtin tools (`BuiltinToolDefinition`; 407–433 depending on how
+  factory-made tools are counted) and over 500 MCP tools (`McpToolDefinition`;
+  497 literal names plus templated ones); about 51 share a name.
 - The shared function underneath is real for tickets, triggers and agents, but
   nothing checks it: no field on a tool names the function or the route it
   mirrors.
@@ -21,7 +22,8 @@ Part of [the ontology proposal](overview.md). Evidence for "today" is
   (`STRUCTURALLY_APPROVAL_GATED_TOOL_IDS`), and in policy data.
 - MCP scope is 166 `requireScope` calls inside `run` bodies.
 - Parity gaps run both ways: Finance has 78 MCP tools and no builtin; board
-  columns have a builtin and no MCP tool.
+  columns have a builtin and no MCP tool; within Clients, CRM, outreach and
+  templates have builtins while channels, outbox, import and SMS are MCP-only.
 
 ### One declaration
 
@@ -55,8 +57,16 @@ The handler is bound in the owning package, exactly once:
 
 ```ts
 // packages/team-admin/src/ontology/ticket-actions.ts
-bindAction(ticketCreate, (ctx, input) => createProjectTask(ctx.viewer, toCreateTaskInput(input)))
+bindAction(ticketCreate, (ctx, input) => createTicketAs(ctx, toCreateTaskInput(input)))
 ```
+
+`createTicketAs` is a name for something that is two things today: the API's
+route and MCP tool reach `createProjectTask(prisma, …)` through
+`createHumanTask` (`api/src/services/tasks.ts`), which applies the caller's
+authority, while the worker's builtin calls `createProjectTask` from its own
+handler (`worker/src/run/pa-tools/tickets.ts`). Binding an action means first
+making those one adapter in a package both can import. That is real work per
+area, and it is the part of this phase that removes drift.
 
 ### What is derived
 
@@ -94,10 +104,11 @@ In order, on every surface:
 7. Emit the declared events inside the handler's transaction.
 8. Return `output`, with references.
 
-Steps 1–2 are the "compile the ontology into tools" and "validate before
-execution, allow unknown" results from the literature
-([C §4.5](research/c-literature-graph-retrieval-memory.md),
-[overview](overview.md#what-the-literature-supports)). Authorization stays in
+Steps 1–2 follow two results from the literature: compiling type declarations
+into tools so constraints hold at call time
+([Zhou et al. 2026](https://arxiv.org/abs/2602.03439)), and validating a
+model-proposed plan deterministically with an explicit "unknown" outcome
+([C §4.5](research/c-literature-graph-retrieval-memory.md)). Authorization stays in
 step 6: the declaration describes; the handler decides.
 
 ### What category stops doing
@@ -135,11 +146,11 @@ models.
 | Order | Area | Why first |
 | --- | --- | --- |
 | 1 | Tickets, boards, labels, comments | Four schemas already disagree; the area has the most surfaces |
-| 2 | Documents and spreadsheets | Twelve `sheet_*` tools already mirror one to one |
+| 2 | Documents and spreadsheets | The twelve `sheet_*` builtins each have an MCP twin (MCP has a thirteenth, import) |
 | 3 | Tables, retained import | Already table-driven; a mechanical move |
 | 4 | Calendar | Same verb name with two backings (Nessie calendars over MCP, Google in the builtin) needs one action with a `calendar` reference |
 | 5 | Agents, triggers | Shared function already exists |
-| 6 | Clients | Largest MCP-only family; person-only steps stay person-only ([paired agents](../../standards/paired-agents.md)) |
+| 6 | Clients | The largest and most uneven family: some areas on both surfaces, most MCP-only; person-only steps stay person-only ([paired agents](../../standards/paired-agents.md)) |
 | 7 | Finance | A program prepares, the person posts; whether agents get builtins at all is the Finance owner's call |
 
 Each area ends with its hand-written definitions deleted. A lint counts
@@ -163,9 +174,9 @@ Three vocabularies describe what happened, with no mapping between them
 | Realtime events (`WsEventMap`) | 44 (the enum says 45) | Screens |
 | Audit actions (`AuditActionSchema`) | 313 | The audit chain |
 
-Screens answer realtime events with 561 invalidations against 69 patches,
-spread over 24 admin files, because an event says "something changed here"
-rather than "this thing changed"
+The admin holds 852 cache invalidations against 169 patches, and about two
+dozen files each decide what an event means, because an event says
+"something changed here" rather than "this thing changed"
 ([F §4.3](research/f-extensibility-links-search-ui.md)).
 
 ### One declaration
@@ -182,7 +193,7 @@ export const ticketAssigned = defineEvent({
     container: 'project',
   },
   summarySchema: z.object({ previousAssignee: ref(['person', 'agent']).nullable() }),  // metadata only
-  realtime: { scope: 'project', patch: ['ticket'] },   // which cards a client may patch
+  realtime: { scope: 'team' },                         // payload is references only
   audit: { action: 'task.assigned' },                  // the existing audit action it replaces
   activity: true,                                      // written to entity_events
   trigger: null,                                       // or the internal-event fields: scope, trust, wake limits, tool admission
@@ -191,7 +202,7 @@ export const ticketAssigned = defineEvent({
 
 | Derivation | Rule |
 | --- | --- |
-| Realtime | The payload carries `refs`. The client patches the cards it holds and invalidates detail reads by reference ([surfaces](surfaces.md#the-admin-data-layer)). The scope stays a fan-out address; content admission still follows the viewer |
+| Realtime | The payload carries references and nothing else. Realtime stays content-free — "Never put a comment body, filename, label name or type name in the payload"; "the client's refetch is the entitlement check" ([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free)). The client re-resolves the cards it holds and invalidates detail reads by reference ([surfaces](surfaces.md#the-admin-data-layer)). The scope stays a fan-out address |
 | Audit | One row with the registry's kind ids in `resourceType`. The hash chain is unchanged |
 | Activity | One row in `entity_events` plus its reference rows |
 | Trigger | Opt-in. An event becomes installable on an agent only when it declares the catalogue's fields: scope, trust, wake limits, tool admission ([internal events](../../standards/internal-events.md)). Nothing about that standard loosens |
@@ -226,8 +237,9 @@ entity_event_refs    event_id, role, kind, id
   viewer could not otherwise see.
 - **Retention is stated per event type**, and "the window is older than
   retention" is a distinct answer from "nothing happened".
-- `TaskEvent`, the knowledge change journal and the CRM journal stay the
-  authorities for their own histories; `entityHistory` reads them through each
+- `TaskEvent`, the knowledge change journal and DeepCRM's own journal (read
+  through its facade; Nessie stores none) stay the authorities for their own
+  histories; `entityHistory` reads them through each
   kind's registered history reader where one exists, and from `entity_events`
   otherwise.
 
@@ -245,7 +257,8 @@ wake-limit rules.
 
 ## Decision records
 
-The gap the context-graph discussion names is real: when an agent acts, the
+The context-graph thesis has no independent evaluation behind it, but the gap
+it names is visible in Nessie's own schema: when an agent acts, the
 evidence it used, the rule it followed, who approved and what came of it are
 recorded in different places and not linked
 ([D §2](research/d-literature-operational-ontologies.md)). Nessie already
@@ -274,9 +287,10 @@ outcome. No separate store.
 ## Time
 
 Validity is not added schema-wide. [A §5](research/a-domain-model.md) found
-one model with an explicit validity pair and one subsystem (Finance native
-events) with effective and known time; the rest answer different historical
-questions from different journals.
+one model with an `effectiveFrom`/`effectiveTo` pair, three finance and
+payroll models with effective and recorded or superseded dates, and Finance
+native events with effective and known time; the rest answer different
+historical questions from different journals.
 
 | Where | What is added |
 | --- | --- |

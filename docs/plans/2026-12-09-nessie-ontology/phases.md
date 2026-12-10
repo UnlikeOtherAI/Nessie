@@ -56,6 +56,8 @@ tickets. Agents get `related`; MCP gets `nessie_related` and resource reads.
 | `relatedEntities` and `GET /api/entities/:kind/:id/related` | `packages/ontology-read/`, `api/src/routes/entities.ts` |
 | `EntityPill`, `EntityPeek`, `RelatedPanel`, `useOpenEntity` | `admin/src/components/primitives/`, `admin/src/navigation/` |
 | Placements | ticket dialog, knowledge side panel (beside `BacklinksPanel`, which it absorbs), `CrmRecordDetail` |
+| A person's page, if owner decision 1 stands | `/people/:userId` route and page; `IdentityTile` opens it |
+| Structured references to things in messages and comments, projected to `entity_links` | the mention picker and the message and comment writers |
 | Amend the admin architecture sentence | `docs/standards/admin/architecture.md` |
 | New standard | `docs/standards/entity-references.md`, routed from `AGENTS.md` in one sentence |
 
@@ -76,11 +78,12 @@ field values, files, calendar events and table rows become findable; agents'
 | Work | Where |
 | --- | --- |
 | `searchEntities`, one fusion | `packages/ontology-read/`, `packages/retrieval/src/fusion.ts` |
-| Candidate generators per kind, moved from their current homes | `api/src/services/message-search.ts`, `packages/team-admin/src/project-task-hybrid-search.ts`, `packages/knowledge/src/native-search-hybrid.ts`, the mail search service |
+| Candidate generators per kind, moved from their current homes | `api/src/services/message-search.ts`, `packages/team-admin/src/project-task-hybrid-search.ts`, `packages/knowledge/src/native-search-hybrid.ts`, `packages/runtime/src/agent-mail-search.ts` |
+| Pickers (mention, link, assignee, record) call the same endpoint with a kind filter | `admin/src/components/` pickers |
 | New generators | ticket comments, ticket field values, attachments by name and extracted text, `NessieCalendarEvent`, Tables (through `@nessie/team-data`), DeepCRM search |
 | `GET /api/search` (single) and the admin's `useGlobalSearch` reduced to one read | `api/src/routes/search.ts`, `admin/src/facades/search/hooks.ts` |
 | Agent `find`; `message_search` and `ticket_search` call the shared service | `worker/src/run/pa-tools/` |
-| Fix: embed outside the transaction in automatic recall; bound version hydration in knowledge search; one `getSpace` per distinct space | `worker/src/run/execute/memory.ts`, `packages/knowledge/src/native-search-hybrid.ts`, the `kb_search` wrapper |
+| Fix: embed outside the transaction in automatic recall; bound version hydration in knowledge search; one `getSpace` per distinct space | `packages/memory/src/search.ts` (the embedding runs between its `BEGIN` and `COMMIT`), `packages/knowledge/src/native-search-hybrid.ts`, the `kb_search` wrapper |
 | Lexical configuration experiment (`simple` plus always-fused vector arm) | measured on fixtures in several languages |
 
 **Deletes:** three of the four fusion implementations; the client-side merge
@@ -102,7 +105,7 @@ wakes start with a pack; memories are about things.
 | Pack at wake for ticket work, document triggers, internal events, structured references in a message | `worker/src/run/execute/run-setup.ts`, `prompt.ts` (volatile tail) |
 | `find`, `open`, `related` always loaded | `packages/runtime/src/tool-catalog.ts` (the start set), `worker/src/run/pa-tools/` |
 | Sink stamping after selection | `packages/runtime/src/consumed-source-sink.ts` callers; fix `attachment_list` and thought recall while there |
-| Memory `about` references and the "in play" recall arm | `packages/memory/src/consolidation-writes.ts`, `worker/src/run/execute/memory.ts`; a remember.ninja tranche |
+| Typed memory references (`aboutRefs`, beside the existing free-text `about`) and the "in play" recall arm | `packages/memory/src/consolidation-candidates.ts`, `consolidation-writes.ts`, `worker/src/run/execute/memory.ts`; a remember.ninja tranche |
 | The evaluation harness | beside the agent-learning harness ([evals](../2026-11-03-agent-learning/evals.md)) |
 | Experiments: personalised PageRank; the `act` runner | behind flags, in the harness only |
 
@@ -146,14 +149,13 @@ answer "what changed"; screens patch instead of refetch.
 | --- | --- |
 | `defineEvent`, `emit(tx)` | `packages/ontology/src/events/`, generalising `packages/schemas/src/internal-event-definition.ts` |
 | `entity_events`, `entity_event_refs` | migration; retention per event type |
-| Realtime payloads carry references; one shell subscriber | `packages/schemas/src/realtime-ws-event-map.ts`, `packages/runtime/src/realtime-durable-publish.ts`, `admin/src/facades/` (the 24 files) |
+| Realtime payloads carry references only (still content-free); one shell subscriber that re-resolves cards | `packages/schemas/src/realtime-ws-event-map.ts`, `packages/runtime/src/realtime-durable-publish.ts`, `admin/src/facades/` (about two dozen files) |
 | `entityHistory` and `related(history)` | `packages/ontology-read/` |
 | Decision record on agent-executed writes | the action wrapper |
 | Watches as one shape; existing triggers as presets | `packages/team-admin/src/trigger-create.ts` and the trigger standards |
 
-**Deletes:** per-file realtime branches as each area migrates; the server's
-event-to-section table; `agent.iteration`, which is published and consumed
-nowhere.
+**Deletes:** per-file realtime branches as each area migrates;
+`agent.iteration`, which is published in one place and consumed nowhere.
 
 **Gate:** multi-instance smoke (no duplicate activity rows, publish order is
 commit order); readers ship one release before writers; an event never names a
@@ -172,6 +174,7 @@ cards, search and Related; agents read every definition through one
 | Reference type for ticket fields and its projection | `TaskFieldDefinition` type enum (readers first), `packages/team-admin` field writer |
 | Reference column kind, outbox and projector for Tables | `packages/team-data/src/catalog/`, worker |
 | Tables as team object types | `packages/team-data/src/ontology/` |
+| A calendar event may carry a reference to what it is about | `NessieCalendarEvent` (readers first), `packages/team-admin/src/nessie-calendars.ts` |
 | Field values in ticket search | the ticket candidate generator |
 
 **Gate:** a table reference edge survives a worker crash (outbox and sweep);
@@ -184,7 +187,7 @@ nessie.works/docs sections for references in fields.
 
 | Work | Where |
 | --- | --- |
-| `UserAlert`: generated `subject_kind`/`subject_id` columns computed from the 30 nullable columns, which keep their foreign keys | one migration; `packages/db/src/user-alerts.ts`, `user-alert-team.ts` |
+| `UserAlert`: generated `subject_kind`/`subject_id` columns computed from the 28 nullable subject columns, which keep their foreign keys (the two actor columns are untouched) | one migration; `packages/db/src/user-alerts.ts`, `user-alert-team.ts` |
 | `getAlertLink` replaced by `openEntity` | `admin/src/facades/alerts/hooks.ts` |
 | `Favorite.targetType` widened to registry kinds (readers first) | Prisma enum to text with a registry check in the writer |
 | Attachment owner arms generated from the registry; a "used in" group | `packages/db/src/attachment-ownership.ts`, the attachment access service |
@@ -261,7 +264,7 @@ verb" exercise.
 | The abstraction outgrows its use | Each phase has a delete list and a fan-out measurement. A primitive with fewer than three users is removed. The kernel is eight primitives and stays eight |
 | A registry file grows past 500 lines | One declaration per file, as internal events do |
 | Small models do worse with generic tools | Per-kind tools stay in the catalog until the gate passes on a 4–8B model; shorter descriptors and one hop for small windows |
-| Extra always-loaded tools cost tokens on every request | About 650 tokens for three; the 8,192-token profile can keep `find` only |
+| Extra always-loaded tools cost tokens on every request | Very roughly 650–800 tokens for three (an extrapolation); the 8,192-token profile can keep `find` only |
 | Blue-green overlap | New kinds, link types, enum members and realtime shapes ship readers one release before writers |
 | DeepCRM or UOA is slow or down | External resolvers have their own timeout; a group reads "unavailable", never empty; no durable copy is kept |
 | Identity links merge the wrong people | They merge nothing. Pending until confirmed, never cross-team, never a grant |

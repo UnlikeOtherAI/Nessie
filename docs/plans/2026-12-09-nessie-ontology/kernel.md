@@ -89,12 +89,12 @@ Rules:
 | Global search result kinds | 9 | `EntityCard[]` from `searchEntities` |
 | Mention entities | 2 (`user`, `agent`) | Any kind declared `mentionable` |
 | `Favorite.targetType/targetId` | 3 | Any kind declared `starrable`; column stores the kind id |
-| `UserAlert` subject columns | 30 nullable, 29 kinds | Columns stay (they keep real foreign keys); a generated `subject_kind`/`subject_id` pair gives every reader one shape. See [phases](phases.md#phase-7--alerts-favourites-and-attachments-on-references-m) |
+| `UserAlert` subject columns | 28 nullable subject ids (plus 2 actor ids), 29 kinds | Columns stay (they keep real foreign keys); a generated `subject_kind`/`subject_id` pair gives every reader one shape. See [phases](phases.md#phase-7--alerts-favourites-and-attachments-on-references-m) |
 | Consumed-version receipts | 8 kinds | `EntityRef` with `version` plus hash; the receipt keeps its extra fields |
 | Message reference lists | 3 (`documents`, `email`, `crm`) | `EntityRef[]` |
 | Message metadata keys per presentation | 28 | One `refs: EntityRef[]` beside the presentation payload |
 | Attachment owner columns | 7 outgoing | Columns stay; owner arm handling is generated from the registry |
-| Dashboard embed and grant targets | 2 + 6 | `EntityRef` |
+| Dashboard embed targets, grant resources, grant subjects | 2, 3, 6 | `EntityRef` |
 | Outcome artifacts | 4 kinds | `EntityRef` |
 | Audit `resourceType`/`resourceId` | about 109 literal strings | Kind ids from the registry; a lint ratchet stops new literals |
 | Realtime scopes | 8 | Unchanged as fan-out addresses; payloads carry `refs` |
@@ -129,6 +129,8 @@ The declaration carries no database code. The owning package binds it:
 
 ```ts
 // packages/team-admin/src/ontology/ticket-reader.ts
+// `readableTaskIds` and `projectScopeOf` are new, thin names in this sketch;
+// `taskInTeamWhere` and `scopeForVisibility` exist today.
 registerObjectReader(ticket, {
   // Team first, then the existing predicate. Never a second rule.
   readable: (viewer, ids) => readableTaskIds(viewer, ids),     // wraps taskInTeamWhere + ticket visibility
@@ -146,7 +148,7 @@ Obligations, each enforced by the rules test:
 | --- | --- |
 | `readable` takes a viewer whose selected team is required, and returns only ids in that team | The team is checked before every other arm ([team model](../../standards/team-model.md#how-it-is-enforced)) |
 | `readable` is the function the kind's HTTP route already uses, or wraps it | One enforcement, not two. A test asserts the route and the registry reach the same predicate |
-| `scope` uses the shared `scopeForVisibility` (`packages/memory/src/scopes.ts`) | "Resolve a source's scope with the shared `scopeForVisibility` rather than a second mapping" ([disclosure](../../standards/disclosure-boundaries.md)) |
+| `scope` uses the shared `scopeForVisibility` (`packages/memory/src/scopes.ts`) | "resolve a source's scope with the shared `scopeForVisibility` rather than a second mapping beside your reader" ([disclosure](../../standards/disclosure-boundaries.md)) |
 | `card` returns metadata only, at most about 40 tokens rendered | Descriptors first, bodies on request |
 | `path` resolves parents itself | A reference alone must open the thing |
 | `home` and at least one `doorway` are named | Rule zero check 1 becomes a compile-time field |
@@ -224,15 +226,18 @@ Rules:
   contract: written in the transaction that writes its source, fenced by the
   source hash, and swept when the source is gone
   ([embeddings](../../standards/embeddings.md)). The sweep takes
-  `withSweepLock` ([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
+  `withSweepLock` ([work durability](../../standards/horizontal-scaling/work-durability.md)).
 - **An edge is visible only when both ends and its source are readable** to
   the viewer. An edge read from a private message is not shown to someone who
   cannot read that message, even if they can read both ends.
 - **Invalidation appends.** `invalidated_at` is set; the row stays, so "what
   did we believe last month" has an answer.
 - **Identity links never merge rows and never grant access.** They say "this
-  contact and this CRM record are the same person, per this evidence". UOA and
-  the CRM authority stay the owners
+  contact and this CRM record are the same person, per this evidence". UOA
+  stays the owner of people ([team model](../../standards/team-model.md)) and
+  the selected CRM authority the owner of its records
+  ([CRM records](../../standards/clients-crm-records.md)); contact merging
+  keeps its structural-evidence rules
   ([comms contacts](../../standards/comms-contacts.md)). No identity link
   crosses a team.
 - **An extracted or model-suggested link starts `pending`** and is confirmed by
@@ -301,7 +306,7 @@ Modelled on `internalEventRuleViolations`. `pnpm lint` fails when any entry:
 And one ratchet in the root `eslint.config.js`, beside the egress and
 horizontal-scaling blocks: a new `switch` or `if` chain over kind literals
 outside the registry is an error, with today's offenders on an allowlist that
-only shrinks (`getAlertLink`'s 170 lines, the search result marker, the
+only shrinks (`getAlertLink`'s roughly 170 lines, the search result marker, the
 favourite target mapping, `buildNessieResourcePath`).
 
 ## What `describeKind` returns

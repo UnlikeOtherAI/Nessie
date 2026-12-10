@@ -35,7 +35,7 @@ has one. It takes a reference and nothing else. Its data is the card from
 `POST /api/entities/resolve`, read through the shared card cache, so a message
 with twelve references makes one request.
 
-It replaces the 33 chat surface components' own link rendering and the
+It replaces the roughly 33 chat surface components' own link rendering and the
 per-kind chips, one area at a time. A reference the viewer cannot read renders
 as plain "unavailable" text with no kind and no title: an unreadable thing and
 a missing one look the same.
@@ -43,8 +43,9 @@ a missing one look the same.
 ### `EntityPeek`
 
 Pointing at or pressing a pill opens a small preview: the card, up to three of
-its most relevant related groups as counts, and Open. No hover preview exists
-for any kind today. On a phone it is a sheet through the one overlay framework
+its most relevant related groups as counts, and Open. No shared preview exists
+today: a calendar event has its own hover card and a document's note
+highlights open a card; no other kind has one. On a phone it is a sheet through the one overlay framework
 ([navigation](../../navigation/overview.md)).
 
 ### `RelatedPanel`
@@ -61,7 +62,7 @@ First placements, each closing a gap F lists:
 
 | Placement | Groups that are new to a person |
 | --- | --- |
-| Ticket dialog | Customer conversations and customer; presented in (messages); mentioned in; agent work |
+| Ticket dialog | The customer behind a linked conversation (the conversation line itself exists today); presented in (messages); mentioned in; agent work |
 | Document side panel | Tickets that link it; mentioned in; table rows that reference it |
 | Customer page | Tickets from their conversations; mail threads; documents; table rows |
 | Person page | Open tickets across boards; conversations they handle; documents they own or last edited |
@@ -103,7 +104,9 @@ Today a person has no page by id, no `GET /api/users/:userId`, and
 person is working on **in the selected team**, built from the `assignable`
 interface and the Related panel. It shows what the viewer may already read,
 nothing more: a ticket on a board the viewer cannot see is not listed and not
-counted. Profile data stays UOA's and is read live
+counted. Profile data stays UOA's, read through the existing directory
+readers; reading it live everywhere is the standard's target and local
+mirrors are still migration debt
 ([team model](../../standards/team-model.md)). Supervision rules are
 unchanged ([member supervision](../../standards/member-supervision.md)).
 
@@ -142,11 +145,12 @@ or a ticket description, stored as a structured reference beside the text.
 
 - 92 key modules, 111 key families; keys name reads, not things.
 - One ticket occupies six cache entries, one agent five.
-- 561 invalidations against 69 patches; a comment on one ticket refetches the
+- 852 invalidations against 169 patches; a comment on one ticket refetches the
   project's task list.
-- Event handling is spread over 24 files; the central handler lives in the
-  agents facade and runs twice per tab.
-- A ticket dialog opens with 12 reads; a channel with at least 10.
+- About two dozen files each decide what a realtime event means; the central
+  handler lives in the agents facade and is installed twice per tab.
+- A ticket dialog opens with at least 12 reads; a channel with at least 10.
+  These are floors counted from the code.
 
 ### Proposed
 
@@ -161,18 +165,21 @@ one root per kind for full reads. Existing facades keep their hooks and move
 their keys under it one area at a time, so a ticket has one detail entry
 instead of six.
 
-**Realtime patches by reference.** Events carry `refs` and, where the event
-declares it, the changed card fields
-([events](actions-and-events.md#one-declaration)). One subscriber in the shell:
+**Realtime refreshes by reference.** Events carry references and nothing
+else. Realtime stays content-free, and "the client's refetch is the
+entitlement check"
+([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free),
+[events](actions-and-events.md#one-declaration-1)). One subscriber in the
+shell:
 
-1. patches the card cache for each referenced thing it holds;
+1. collects the references of the cards it holds and re-resolves them in one
+   batched `resolve` request, which is where entitlement is checked;
 2. invalidates `detail` only for the referenced things, not their container's
    list;
-3. inserts or removes a row in a list the event names, where the list is
-   loaded.
+3. marks a loaded list stale only when the event names that list's container.
 
-The per-file event branches migrate to it and are deleted. The server's own
-event-to-section table goes with them.
+The gain is narrower refetching, not content in the payload. The per-file
+event branches migrate to the subscriber and are deleted.
 
 **Fewer requests to open a screen.** A detail read may return the cards of the
 things it references (assignee, project, board, type), which removes the
@@ -180,10 +187,11 @@ directory reads a dialog makes only to draw names. Target for a ticket dialog:
 at most five reads — the ticket with its embedded cards, its Related groups,
 its comments, its field definitions, its files.
 
-**Native shells.** The native admin cache and the read cache key by the same
-reference, so a cached card on a phone is the same object as in the browser
-([native admin cache](../../standards/native-admin-cache.md)). Client-side
-snapshots stay non-authoritative.
+**Native shells.** The phone's saved-read cache (`useSavedProductRead`) keys
+card reads by the same reference. The native admin cache holds the app bundle
+only — "API responses are never saved there"
+([native admin cache](../../standards/native-admin-cache.md)) — and is
+unaffected. Client-side snapshots stay non-authoritative.
 
 **First load.** The registry's client half is labels, icons and link names:
 small and static. It loads with the shell. Feature code still loads on demand
@@ -237,7 +245,7 @@ an entity reference; the cell renders an `EntityPill`.
   cannot share a transaction with the row write. The Tables service writes an
   outbox row beside the cell; a worker claims it and upserts the edge with an
   idempotency key, and a reconcile sweep under `withSweepLock` catches what a
-  crash dropped ([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
+  crash dropped ([work durability](../../standards/horizontal-scaling/work-durability.md)).
   The main database still holds no copy of table content — an edge is two ids.
 
 That makes a table row traversable: a row in a "Renewals" table that points at
