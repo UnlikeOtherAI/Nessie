@@ -236,8 +236,8 @@ export const recordRunAdmission = async (
           COALESCE(controller.trigger_delivery_id, r.task_set_controller_delivery_id, mail.task_set_controller_delivery_id)
         END,
         COALESCE(controller.admission_actor_context, controller.execution_actor_context, task_set.launch_origin),
-        COALESCE(prior_attempt.run_id, prior_step.agent_run_id),
-        CASE WHEN prior_step.agent_run_id IS NOT NULL THEN controller.execution_actor_context END,
+        COALESCE(prior_attempt.run_id, prior_work.run_id),
+        CASE WHEN prior_work.run_id IS NOT NULL THEN controller.execution_actor_context END,
         r.continuation_of_run_id IS NOT NULL, r.restart_of_run_id IS NOT NULL, r.trigger_delivery_id,
         run_channel.organization_id, ${verified})
       END,
@@ -268,8 +268,19 @@ export const recordRunAdmission = async (
     LEFT JOIN workflow_step_runs prior_step ON prior_step.workflow_run_id = prior_controller.id
       AND prior_step.sequence = step.sequence AND prior_step.step_key = step.step_key
       AND prior_step.step_type = step.step_type
+    LEFT JOIN LATERAL (
+      SELECT (array_agg(previous.id))[1] AS run_id, count(*) AS matches
+      FROM agent_mailbox_messages previous_mail
+      JOIN messages previous_kickoff ON previous_kickoff.client_message_id = 'mailbox:' || previous_mail.id::text
+        AND previous_kickoff.role = 'system' AND (previous_mail.thread_id IS NULL OR previous_mail.thread_id = previous_kickoff.thread_id)
+      JOIN threads previous_thread ON previous_thread.id = previous_kickoff.thread_id AND previous_thread.channel_id = previous_mail.channel_id
+      JOIN runs previous ON previous.trigger_message_id = previous_kickoff.id AND previous.thread_id = previous_kickoff.thread_id
+        AND previous.agent_id = previous_mail.to_agent_id AND previous.continuation_of_run_id IS NULL AND previous.restart_of_run_id IS NULL
+      WHERE previous_mail.workflow_step_run_id = prior_step.id AND previous_mail.workflow_run_id = prior_controller.id
+        AND previous_mail.organization_id = controller.organization_id
+    ) prior_work ON prior_step.id IS NOT NULL
     LEFT JOIN independent_run_admission_receipts prior_receipt
-      ON prior_receipt.run_id = COALESCE(prior_attempt.run_id, prior_step.agent_run_id)
+      ON prior_receipt.run_id = COALESCE(prior_attempt.run_id, prior_work.run_id)
     LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
       AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
     LEFT JOIN plans plan ON plan.id = COALESCE(controller.plan_id, mail.plan_id)
@@ -285,6 +296,10 @@ export const recordRunAdmission = async (
     LEFT JOIN threads source_thread ON source_thread.id = parent.thread_id
     LEFT JOIN channels source_channel ON source_channel.id = source_thread.channel_id
     WHERE r.id = ${runId}::uuid
+      AND (prior_step.id IS NULL OR (prior_work.matches <= 1
+        AND (prior_step.agent_run_id IS NULL OR prior_step.agent_run_id = prior_work.run_id)
+        AND (prior_work.run_id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM agent_mailbox_messages delivered
+          WHERE delivered.workflow_step_run_id = prior_step.id AND delivered.status = 'delivered'))))
       AND (mail.originating_run_id IS NULL OR r.restart_of_run_id IS NOT NULL OR r.continuation_of_run_id IS NOT NULL
         OR mail.originating_run_id = r.launch_parent_run_id)
       AND (parent.id IS NULL OR (source_channel.organization_id = run_channel.organization_id

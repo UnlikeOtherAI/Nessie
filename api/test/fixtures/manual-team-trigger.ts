@@ -48,7 +48,8 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: first.json().data.delivery.id } })
   const tenant = { organizationId, projectId, teamId }
   assert.deepEqual(receipt.manualAuthority, {
-    agentId, configuredByUserId: payer, invokerOrigin: { ...tenant, userId: invoker }, authorizerOrigin: { ...tenant, userId: payer },
+    agentId, configuredByUserId: payer, invokerOrigin: { ...tenant, userId: invoker },
+    authorizerOrigin: { ...tenant, userId: payer },
   })
   const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { triggerDeliveryId: receipt.id } })
   assert.equal(AuthorizedActionContextSchema.parse(pending.actorContext).actor.actorId, agentId)
@@ -99,7 +100,9 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   const independentAgent = buildAgentActorContext({ ...tenant, agentId, channelId: scope.channelId, threadId, source: 'manual' })
   const api = Fastify({ logger: false })
   let reader = independentAgent
-  const deps = { prisma, knowledgeProvider: provider, requireActorContext: () => reader } as unknown as KnowledgeRouteDeps
+  const deps = {
+    prisma, knowledgeProvider: provider, requireActorContext: () => reader,
+  } as unknown as KnowledgeRouteDeps
   registerKnowledgePageReadRoutes(api, deps, createKnowledgeAccess(deps))
   try {
     for (reader of [independentAgent, actorContext]) {

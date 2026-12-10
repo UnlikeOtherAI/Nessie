@@ -111,7 +111,9 @@ export const realtime = {
 } as unknown as PgRealtimeTransport
 
 /** A completed sender run with the same consumed chat ingress as a real peer producer. */
-export const seedMailboxParent = (prisma: PrismaClient, seed: Seed, userId = seed.requesterId) => prisma.$transaction(async tx => {
+export const seedMailboxParent = (
+  prisma: PrismaClient, seed: Seed, userId = seed.requesterId,
+) => prisma.$transaction(async tx => {
   const message = await tx.message.create({ data: {
     threadId: seed.threadId, role: 'user', userId, content: 'Send the peer briefing.',
   } })
