@@ -4,7 +4,8 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { assertRunAdmission, IndependentRunAdmissionError, recordRunAdmission, runTriggerContributorsAreCurrent } from '../src/independent-run-admission.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { seedAdmittedChat } from './chat-launch-fixture.js'
+import { drainPendingThreadMessages } from '../src/thread-serialization.js'
+import { seedAdmittedChat, seedConsumedChatIngress } from './chat-launch-fixture.js'
 import { admitConversationMessage } from '../src/conversation-message-admission.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
@@ -220,6 +221,36 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
     { ...actor, actionContext: { requestId: randomUUID() } }, input)), /CHAT_START_AUTHORITY_REQUIRED/)
   const row = await db.agentTriggerDelivery.findUniqueOrThrow({ where: { id: one.triggerDeliveryId } })
   assert.equal((row.payload as Prisma.JsonObject)['uoaSubject'], identity.subject)
+})
+
+databaseTest('a legacy pending message needs its own authenticated sender and target', async t => {
+  const db = new PrismaClient()
+  const seed = await seedLiveness(db)
+  const { agentId, threadId, organizationId } = seed
+  const { channel } = await db.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
+  const person = await db.user.create({ data: { displayName: 'Sender' } })
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
+    tenant: { organizationId, teamId: channel.teamId }, actionContext: { requestId: randomUUID() } })
+  t.after(async () => {
+    await seed.cleanup()
+    await db.user.delete({ where: { id: person.id } })
+    await db.$disconnect()
+  })
+  const pending = async () => {
+    const message = await db.message.create({ data: { threadId, role: 'user', userId: person.id, content: 'Reply here' } })
+    const source = { actorContext: actor, agentId, threadId, messageId: message.id, channelId: channel.id }
+    await db.runThreadPendingMessage.create({ data: { ...source, interactive: true } })
+    return source
+  }
+  const denied = await pending()
+  const permitted = await pending()
+  await seedConsumedChatIngress(db, permitted)
+  const runId = await drainPendingThreadMessages(db, { agentId, threadId })
+  assert.ok(runId)
+  const run = await db.run.findUniqueOrThrow({ where: { id: runId }, include: { triggerDelivery: true } })
+  assert.deepEqual(run.drainedMessageIds, [permitted.messageId])
+  assert.equal((run.triggerDelivery?.payload as Prisma.JsonObject)['subjectId'], permitted.messageId)
+  assert.equal(await db.runThreadPendingMessage.count({ where: { messageId: denied.messageId } }), 0)
 })
 
 databaseTest('every retained contributor must still have the admitted trigger generation', async (t) => {
