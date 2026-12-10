@@ -258,6 +258,20 @@
         "Každý projekt má vlastní složku dokumentů, zobrazenou v projektu pod <strong>Dokumenty</strong> a v Dokumentech pod <strong>Projekty</strong>. Je to tatáž složka na obou místech. Každý v projektu v ní může číst a psát a stejně tak agenti, kteří v projektu pracují. Položka <strong>Tabulky</strong> nahoře v ní ukazuje tabulky, které patří k projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobrazení úkolů propojených s dokumentem",
+      "text": [
+        "Úkol může propojit dokumenty a složky ze své sekce <strong>Dokumenty</strong>; viz <boards>Nástěnky a úkoly</boards>. Každý propojený dokument pak tyto úkoly uvádí pod <strong>Propojené úkoly</strong>, pod svým textem."
+      ],
+      "steps": [
+        "Otevřete dokument a posuňte se pod jeho text.",
+        "Klepnutím na <strong>Propojené úkoly</strong> zobrazíte seznam. Číslo vedle něj udává počet zobrazených úkolů a znaménko + znamená, že jich je víc.",
+        "Úkol otevřete na jeho nástěnce výběrem. Tlačítko <strong>Zpět</strong> vás vrátí k dokumentu."
+      ],
+      "after": [
+        "Vidíte jen úkoly, které můžete otevřít, a jen dokud projekt úkolu může dokument číst. Ostatní úkoly se vynechají a nepočítají. <strong>Zobrazit další úkoly</strong> načte další."
+      ]
+    },
     "agents": {
       "title": "Agenti a dokumenty",
       "text": [

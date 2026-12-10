@@ -258,6 +258,20 @@
         "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin. Léiríonn <strong>Tablaí</strong>, ag barr an fhillteáin, na tablaí a bhaineann leis an tionscadal."
       ]
     },
+    "linkedTickets": {
+      "title": "Féach ar na ticéid atá nasctha le doiciméad",
+      "text": [
+        "Is féidir le ticéad doiciméid agus fillteáin óna chuid <strong>Doiciméid</strong> a nascadh; féach <boards>Cláir agus ticéid</boards>. Ansin liostálann gach doiciméad nasctha na ticéid sin faoi <strong>Ticéid nasctha</strong>, faoina théacs."
+      ],
+      "steps": [
+        "Oscail an doiciméad agus scrollaigh faoina théacs.",
+        "Brúigh <strong>Ticéid nasctha</strong> chun an liosta a thaispeáint. Comhaireann an uimhir lena thaobh na ticéid a thaispeántar, agus ciallaíonn + go bhfuil tuilleadh ann.",
+        "Roghnaigh ticéad chun é a oscailt ar a chlár. Tugann <strong>Back</strong> ar ais chuig an doiciméad thú."
+      ],
+      "after": [
+        "Ní fheiceann tú ach ticéid ar féidir leat a oscailt, agus ar feadh an ama is féidir le tionscadal an ticéid an doiciméad a léamh. Fágtar na ticéid eile ar lár agus ní chomhairtear iad. Luchtaíonn <strong>Taispeáin tuilleadh ticéad</strong> na cinn eile."
+      ]
+    },
     "agents": {
       "title": "Gníomhairí agus doiciméid",
       "text": [

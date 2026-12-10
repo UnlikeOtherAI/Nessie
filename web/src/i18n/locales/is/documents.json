@@ -258,6 +258,20 @@
         "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka. <strong>Gagnatöflur</strong> efst listar þær töflur sem tilheyra verkefninu."
       ]
     },
+    "linkedTickets": {
+      "title": "Sjá verkbeiðnir sem tengjast skjali",
+      "text": [
+        "Verkbeiðni getur tengt skjöl og möppur úr hlutanum <strong>Skjöl</strong>; sjá <boards>Spjöld og verkbeiðnir</boards>. Hvert tengt skjal sýnir síðan þessar verkbeiðnir undir <strong>Tengdar verkbeiðnir</strong>, fyrir neðan textann sinn."
+      ],
+      "steps": [
+        "Opnaðu skjalið og skrunaðu niður fyrir textann.",
+        "Ýttu á <strong>Tengdar verkbeiðnir</strong> til að sýna listann. Talan við hliðina telur verkbeiðnirnar sem sjást og + þýðir að þær eru fleiri.",
+        "Veldu verkbeiðni til að opna hana á spjaldinu sínu. <strong>Til baka</strong> fer með þig aftur í skjalið."
+      ],
+      "after": [
+        "Þú sérð aðeins verkbeiðnir sem þú getur opnað, og aðeins á meðan verkefni verkbeiðninnar getur enn lesið skjalið. Aðrar verkbeiðnir eru ekki sýndar og ekki taldar. <strong>Sýna fleiri verkbeiðnir</strong> hleður þeim næstu."
+      ]
+    },
     "agents": {
       "title": "Umboðsmenn og skjöl",
       "text": [

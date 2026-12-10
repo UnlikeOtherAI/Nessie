@@ -258,6 +258,20 @@
         "Kull proġett għandu l-folder tiegħu tad-dokumenti, muri fil-proġett taħt <strong>Dokumenti</strong> u f’Dokumenti taħt <strong>Proġetti</strong>. Huwa l-istess folder fiż-żewġ postijiet. Kulmin fil-proġett jista’ jaqra u jikteb fih, u hekk ukoll l-aġenti li jaħdmu fil-proġett. <strong>Tabelli</strong> fil-quċċata jelenkaw it-tabelli li jappartjenu lill-proġett."
       ]
     },
+    "linkedTickets": {
+      "title": "Ara l-biljetti marbutin ma' dokument",
+      "text": [
+        "Biljett jista' jorbot dokumenti u folders mit-taqsima <strong>Dokumenti</strong> tiegħu; ara <boards>Bordijiet u biljetti</boards>. Kull dokument marbut imbagħad jelenka dawk il-biljetti taħt <strong>Biljetti marbutin</strong>, taħt it-test tiegħu."
+      ],
+      "steps": [
+        "Iftaħ id-dokument u żerżaq 'l isfel mit-test tiegħu.",
+        "Agħfas <strong>Biljetti marbutin</strong> biex turi l-lista. In-numru ħdejha jgħodd il-biljetti murija, u + ifisser li hemm aktar.",
+        "Agħżel biljett biex tiftaħ fuq il-bord tiegħu. <strong>Lura</strong> iroddok lura għad-dokument."
+      ],
+      "after": [
+        "Tara biss il-biljetti li tista' tiftaħ, u biss sakemm il-proġett tal-biljett jista' jkompli jaqra d-dokument. Il-biljetti l-oħra jitħallew barra u ma jingħaddux. <strong>Uri aktar biljetti</strong> igħabbi dawk li jmiss."
+      ]
+    },
     "agents": {
       "title": "Aġenti u dokumenti",
       "text": [

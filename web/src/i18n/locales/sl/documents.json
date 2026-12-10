@@ -258,6 +258,20 @@
         "Vsak projekt ima svojo mapo dokumentov, prikazano v projektu pod <strong>Dokumenti</strong> in v Dokumentih pod <strong>Projekti</strong>. Na obeh mestih je ista mapa. Vsi v projektu lahko berejo in pišejo vanjo, prav tako agenti, ki delajo v projektu. <strong>Tabele</strong>, na vrhu, prikazujejo tabele, ki pripadajo projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Oglejte si naloge, povezane z dokumentom",
+      "text": [
+        "Naloga lahko poveže dokumente in mape iz svojega razdelka <strong>Dokumenti</strong>; glejte <boards>Table in naloge</boards>. Vsak povezani dokument nato te naloge navaja pod <strong>Povezane naloge</strong>, pod svojim besedilom."
+      ],
+      "steps": [
+        "Odprite dokument in se pomaknite pod njegovo besedilo.",
+        "Pritisnite <strong>Povezane naloge</strong>, da se prikaže seznam. Število ob njem šteje prikazane naloge, znak + pa pomeni, da jih je več.",
+        "Izberite nalogo, da jo odprete na njeni tabli. <strong>Nazaj</strong> vas vrne k dokumentu."
+      ],
+      "after": [
+        "Vidite samo naloge, ki jih lahko odprete, in samo dokler lahko projekt naloge še bere dokument. Druge naloge so izpuščene in se ne štejejo. <strong>Pokaži več nalog</strong> naloži naslednje."
+      ]
+    },
     "agents": {
       "title": "Agenti in dokumenti",
       "text": [

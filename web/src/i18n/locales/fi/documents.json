@@ -258,6 +258,20 @@
         "Jokaisella projektilla on oma dokumenttikansionsa, joka näkyy projektissa kohdassa <strong>Docs</strong> ja Dokumenteissa kohdassa <strong>Projektit</strong>. Se on sama kansio molemmissa paikoissa. Kaikki projektissa voivat lukea ja kirjoittaa siihen, ja samoin voivat projektissa työskentelevät agentit. Sen yläreunassa oleva <strong>Tietotaulut</strong> luettelee projektiin kuuluvat tietotaulut."
       ]
     },
+    "linkedTickets": {
+      "title": "Katso dokumenttiin linkitetyt tiketit",
+      "text": [
+        "Tiketti voi linkittää dokumentteja ja kansioita omasta <strong>Dokumentit</strong>-osiostaan; katso <boards>Taulut ja tiketit</boards>. Jokainen linkitetty dokumentti listaa nämä tiketit tämän jälkeen kohdassa <strong>Linkitetyt tiketit</strong> tekstinsä alla."
+      ],
+      "steps": [
+        "Avaa dokumentti ja vieritä sen tekstin alle.",
+        "Paina <strong>Linkitetyt tiketit</strong>, niin luettelo tulee näkyviin. Vieressä oleva luku laskee näytetyt tiketit, ja + tarkoittaa, että niitä on lisää.",
+        "Valitse tiketti avataksesi sen omalla taululla. <strong>Takaisin</strong> palauttaa sinut dokumenttiin."
+      ],
+      "after": [
+        "Näet vain tiketit, jotka voit avata, ja vain niin kauan kuin tiketin projekti voi vielä lukea dokumenttia. Muut tiketit jätetään pois eikä niitä lasketa. <strong>Näytä lisää tikettejä</strong> lataa seuraavat."
+      ]
+    },
     "agents": {
       "title": "Agentit ja dokumentit",
       "text": [
