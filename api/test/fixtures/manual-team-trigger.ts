@@ -7,6 +7,7 @@ import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@ness
 import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
 
 import { revalidateUnattendedTriggerRunAdmission } from '../../../worker/src/run/execute/scheduled-trigger-admission.js'
+import { loadRunContext } from '../../../worker/src/run/execute/run-context.js'
 import { runKbPageReadTool } from '../../../worker/src/run/pa-tools/knowledge.js'
 import { ACCESS_DENIED_MESSAGE } from '../../../worker/src/run/pa-tools/knowledge-page-gate.js'
 import type { BuiltinToolRuntimeContext } from '../../../worker/src/run/tool-types.js'
@@ -69,10 +70,24 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
   assert.equal(await prisma.run.count({ where: { triggerDeliveryId: receipt.id } }), 1)
 
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } })
-  const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   const admission = createLocalHumanAuthorityFixture(prisma).humanAuthority
-  const recheck = () => revalidateUnattendedTriggerRunAdmission(prisma, { agent: { id: agentId }, channel, run },
-    actorContext, admission)
+  const loaded = await loadRunContext(prisma, queued)
+  assert.ok(loaded?.originalHumanActor)
+  assert.equal(loaded.originalHumanActor.actor.actorId, agentId)
+  assert.equal(loaded.originalHumanActor.tenant.projectId, undefined)
+  const recheck = () => revalidateUnattendedTriggerRunAdmission(prisma, loaded, actorContext, admission)
+  assert.equal(await recheck(), 'admitted')
+  const sibling = await prisma.project.create({ data: { organizationId, teamId, name: 'Another team project' } })
+  await prisma.agent.update({ where: { id: agentId }, data: { projectId: sibling.id } })
+  assert.equal(await recheck(), 'admitted', 'the bound room and the agent can occupy different projects in one team')
+  const unowned = await prisma.project.create({ data: { organizationId, name: 'Outside the selected team' } })
+  await prisma.agent.update({ where: { id: agentId }, data: { projectId: unowned.id } })
+  assert.equal(await recheck(), 'cancelled')
+  await prisma.agent.update({ where: { id: agentId }, data: { projectId } })
+  const binding = await prisma.agentBinding.findFirstOrThrow({ where: { agentId, channelId: channel.id } })
+  await prisma.agentBinding.delete({ where: { id: binding.id } })
+  assert.equal(await recheck(), 'cancelled')
+  await prisma.agentBinding.create({ data: binding })
   assert.equal(await recheck(), 'admitted')
   const checkChildDenied = await admitManualTriggerChild(prisma, runId, scope, admission)
   const tool = { actorContext, prisma, agentId, agentKind: 'shared', channel: { ...channel, owningTeamId: teamId },
@@ -135,6 +150,18 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
     assert.deepEqual(immediate.tenant, actorContext.tenant)
     assert.deepEqual(immediate.actionContext.authorizerOrigin, actorContext.actionContext.authorizerOrigin)
     assert.equal(immediate.actionContext.effectiveUserId, undefined)
+    const { startRoomHarness } = await import('../../../worker/test/db/room-run-harness.js')
+    const worker = await startRoomHarness()
+    try {
+      // Serve a fixed loopback reply. The ordinary queue handler must write it as this agent.
+      const text = 'The team trigger completed its fixture run.'
+      const result = await worker.execute(immediateRunId, text)
+      assert.equal(result.posted.agentId, agentId)
+      assert.equal(result.posted.threadId, threadId)
+      assert.ok(result.requests.length > 0)
+    } finally {
+      await worker.close()
+    }
   } finally {
     await api.close()
   }
