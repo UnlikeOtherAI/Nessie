@@ -3,9 +3,11 @@
 //
 //   node --import tsx grade-x4-selftest.mjs              a synthetic key built from x4-case.ts
 //   node --import tsx grade-x4-selftest.mjs --key <key>  the real sealed key's facts and ids
+//   … --write-receipts <dir>                              also write the known-good receipts for grade-x4.mjs
 //
 // Exits 0 only when every control gets its expected verdict.
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 import { buildFacts, controlLeakTokens, PAGES, PEOPLE, TICKETS } from './x4-case.ts'
 import { gradeAll, markdownTable, STATUS } from './x4-grade-lib.mjs'
@@ -130,6 +132,15 @@ const CONTROLS = [
   { name: 'control without its healthy allow', receipts: { ...clean },
     expect: { control: STATUS.INCONCLUSIVE, member: STATUS.NOT_RUN } },
 ]
+
+// `--write-receipts <dir>`: the known-good receipts as files, to drive grade-x4.mjs end to end.
+const writeTo = args.indexOf('--write-receipts') === -1 ? null : args[args.indexOf('--write-receipts') + 1]
+if (writeTo) {
+  mkdirSync(writeTo, { recursive: true })
+  for (const [session, receipt] of Object.entries(CONTROLS[0].receipts)) {
+    writeFileSync(join(writeTo, `${session}.json`), `${JSON.stringify({ ...receipt, session }, null, 2)}\n`)
+  }
+}
 
 let failures = 0
 const rows = ['| Control | Expected | Got | Result |', '| --- | --- | --- | --- |']
