@@ -365,9 +365,13 @@ export const claimRunForExecution = async (
   prisma: PrismaClient,
   runId: string,
   options: RunExecutionClaimOptions = {},
+  authorize?: ((tx: Prisma.TransactionClient) => Promise<void>) | null,
 ): Promise<RunClaim> => {
   const token = randomUUID()
-  const claim = await claimRunExecution(prisma, runId, token, options)
+  const claim = authorize ? await prisma.$transaction(async tx => {
+    await authorize(tx)
+    return claimRunExecution(tx, runId, token, options)
+  }) : await claimRunExecution(prisma, runId, token, options)
   if (!claim.claimed) return { ...claim, token: null }
   registerExecutorFence(runId, token)
   return { claimed: true, priorStatus: claim.priorStatus, token }

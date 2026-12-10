@@ -4,8 +4,11 @@ import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
 import { assertConversationVoiceAuthority } from './conversation-voice-authority.js'
 import { assertNestedSponsoredAuthority } from './nested-sponsored-authority.js'
 
-/** Admit the original people behind voice handoffs and manual clicks before executing their descendants. */
+import { prepareNestedEventPublishers } from './nested-event-publishers.js'
+
 export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+  const publishers = await prepareNestedEventPublishers(deps, runId)
+  if (publishers) await deps.prisma.$transaction(publishers)
   await assertConversationVoiceAuthority(deps, runId)
   await assertNestedSponsoredAuthority(deps, runId)
   const roots = await deps.prisma.$queryRaw<Array<{
