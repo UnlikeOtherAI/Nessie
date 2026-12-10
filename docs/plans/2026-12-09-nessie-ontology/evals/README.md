@@ -22,6 +22,8 @@ and recorded, and nothing is built for it. Nothing on the
 [cut list](../phases.md#what-is-cut-and-what-would-bring-it-back) is built or
 scored as a feature.
 
+**Goal:** every applicable case passes, with evidence. The per-case ledger is [goal.md](goal.md).
+
 ## How to read it
 
 | File | Covers |
