@@ -92,17 +92,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   })
 
   // The agent is mid-run, so everything below pends.
-  const schedule = await prisma.agentTrigger.create({ data: {
-    agentId: agent.id, type: 'scheduled', scopeProjectId: project.id, config: {},
+  const kickoff = await prisma.message.create({ data: {
+    threadId: thread.id, role: 'user', content: 'Check staging', userId: person.id,
   } })
-  const busyReceipt = await prisma.agentTriggerDelivery.create({
-    data: { triggerId: schedule.id, status: 'delivered', source: 'scheduler' },
-  })
+  const original = { agentId: agent.id, threadId: thread.id, channelId: channel.id,
+    messageId: kickoff.id, actorContext: personContext() }
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, original))
   const busy = await prisma.run.create({ data: {
     agentId: agent.id, threadId: thread.id, status: 'running',
-    triggerId: schedule.id, triggerDeliveryId: busyReceipt.id,
+    ...delivery, triggerMessageId: kickoff.id,
   } })
-  await assertRunAdmission(prisma, { runId: busy.id, agentId: agent.id, threadId: thread.id })
+  await assertRunAdmission(prisma, { ...original, runId: busy.id })
   // `messages.created_at` is `timestamp(3)`; state the arrival order rather
   // than race the clock for it.
   const base = Date.now()

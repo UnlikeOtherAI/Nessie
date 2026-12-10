@@ -270,7 +270,8 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
     await db.$disconnect()
   })
   await db.organization.update({ where: { id: organizationId }, data: { externalOrgId: identity.organizationId } })
-  await db.team.update({ where: { id: channel.teamId }, data: { externalTeamId: identity.teamId } })
+  await db.team.update({ where: { id: channel.teamId },
+    data: { externalOrgId: identity.organizationId, externalTeamId: identity.teamId } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
     tenant: { organizationId, teamId: channel.teamId },
       actionContext: { requestId: randomUUID(), uoaIdentity: identity } })
@@ -297,6 +298,19 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
   await assert.rejects(assertRunAdmission(db, execution), IndependentRunAdmissionError)
   await assertRunAdmission(db, { ...execution, actorContext: { ...actor,
     actionContext: { ...actor.actionContext, effectiveUserId: presence.id } } })
+  await db.run.update({ where: { id: run.id }, data: { status: 'completed' } })
+  const legacyTurn = await db.message.create({ data: { role: 'user', userId: person.id,
+    threadId, content: 'And here?' } })
+  const legacy = { ...input, messageId: legacyTurn.id, principalUserId: presence.id }
+  await seedConsumedChatIngress(db, { ...legacy, actorContext: actor })
+  await db.runThreadPendingMessage.create({ data: { ...legacy, interactive: true, actorContext: {
+    ...actor, actionContext: { ...actor.actionContext, effectiveUserId: presence.id },
+  } } })
+  const followup = await drainPendingThreadMessages(db, { agentId, threadId, principalUserId: presence.id })
+  assert.ok(followup)
+  const bound = await db.run.findUniqueOrThrow({ where: { id: followup }, include: { triggerDelivery: true } })
+  assert.equal(bound.principalUserId, presence.id)
+  assert.equal((bound.triggerDelivery?.payload as Prisma.JsonObject)['actorId'], person.id)
 })
 
 databaseTest('a legacy pending message needs its own authenticated sender and target', async t => {
