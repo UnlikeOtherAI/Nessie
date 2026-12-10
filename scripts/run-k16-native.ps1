@@ -1,0 +1,106 @@
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)][string]$CoordinatorRoot,
+  [Parameter(Mandatory)][string]$SharedRuntime,
+  [Parameter(Mandatory)][string]$ExpectedModel,
+  [Parameter(Mandatory)][string]$Output,
+  [Parameter(Mandatory)][string]$ExpectedRevision
+)
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot -Parent
+$revision = (git -C $repo rev-parse HEAD).Trim()
+if ($revision -ne $ExpectedRevision -or (git -C $repo status --porcelain)) {
+  throw 'The checkout must match the pinned, clean evaluation revision.'
+}
+$runtime = (Resolve-Path -LiteralPath $SharedRuntime).Path
+$baseline = (Resolve-Path -LiteralPath (Join-Path $runtime '../..')).Path
+$originalEntry = Join-Path $runtime 'start-api.ps1'
+$pidFile = Join-Path $runtime 'api.pid'
+$env:K16_LIVE_RECEIPTS = [IO.Path]::GetFullPath($Output)
+$env:K16_WIRE_PATH = Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl'
+$env:K16_OBSERVER = Join-Path $repo 'worker/test-harness/memory-catalogue/k16-observe-provider.mjs'
+$pwsh = (Get-Process -Id $PID).Path
+
+function Start-Api ($Entry, $Label, $Extra) {
+  $options = @{
+    ArgumentList = @('-NoProfile','-File',$Entry) + $Extra
+    WorkingDirectory = $baseline
+    WindowStyle = 'Hidden'
+    RedirectStandardOutput = Join-Path $env:K16_LIVE_RECEIPTS "$Label.log"
+    RedirectStandardError = Join-Path $env:K16_LIVE_RECEIPTS "$Label.err.log"
+    PassThru = $true
+  }
+  Start-Process $pwsh @options
+}
+
+function Wait-Ready ($Process, $Label) {
+  for ($attempt = 0; $attempt -lt 65; $attempt++) {
+    if ($Process.HasExited) { throw "$Label API exited" }
+    try {
+      $direct = Invoke-RestMethod 'http://127.0.0.1:15454/api/health/ready' -TimeoutSec 2
+      $proxy = Invoke-RestMethod 'http://127.0.0.1:15455/api/health/ready' -TimeoutSec 2
+      if ($direct.data.ready -and $direct.data.checks.worker -eq 'up' -and $proxy.data.ready) {
+        @{ worker = $direct.data.checks.worker; direct = $direct.data.ready; proxy = $proxy.data.ready } |
+          ConvertTo-Json | Set-Content (Join-Path $env:K16_LIVE_RECEIPTS "$Label-readiness.json")
+        return
+      }
+    } catch {}
+    Start-Sleep -Seconds 1
+  }
+  throw "$Label API readiness timed out"
+}
+
+& (Join-Path $CoordinatorRoot 'run-local-eval.ps1') -Coordinator Maxis -Action {
+  $health = Invoke-RestMethod -Uri 'http://127.0.0.1:18080/health' -TimeoutSec 5
+  if ($health.model -ne $ExpectedModel) { throw 'The loaded Maxis Strata model changed.' }
+  $receipt = Join-Path $env:K16_LIVE_RECEIPTS 'execution.json'
+  if (Test-Path -LiteralPath $receipt) { throw 'Use a new receipt directory.' }
+  New-Item -ItemType Directory -Force $env:K16_LIVE_RECEIPTS | Out-Null
+  . (Join-Path $runtime 'programme-env.ps1')
+  $env:NESSIE_DB_URL = $env:DATABASE_URL
+  $env:K16_PREFLIGHT = $null
+  $env:K16_IDLE_CHECK = '1'
+  Push-Location (Join-Path $repo 'worker')
+  try {
+    & node --import tsx test-harness/memory-catalogue/k16-live.ts
+    if ($LASTEXITCODE) { throw 'Shared database activity prevents restarting the observer' }
+  } finally {
+    Pop-Location
+    $env:K16_IDLE_CHECK = $null
+  }
+  $old = [int](Get-Content -LiteralPath $pidFile)
+  $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$old"
+  if (!$owner -or $owner.CommandLine.Replace('\','/') -notlike "*$($originalEntry.Replace('\','/'))*") {
+    throw 'The current listener owner is not the expected shared API launcher.'
+  }
+  $listener = (Get-NetTCPConnection -LocalPort 15454 -State Listen | Select-Object -First 1).OwningProcess
+  for ($depth = 0; $depth -lt 16 -and $listener -ne $old -and $listener -gt 1; $depth++) {
+    $listener = (Get-CimInstance Win32_Process -Filter "ProcessId=$listener").ParentProcessId
+  }
+  if ($listener -ne $old) { throw 'The listener is outside the shared API process tree.' }
+  [ordered]@{ runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
+    machine = 'Maxis'; retrieval = 'native hybrid with Jina'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
+    bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo 'worker/test-harness/memory-catalogue/k16-bank.ts')).Hash
+  } | ConvertTo-Json | Set-Content -LiteralPath $receipt
+
+  taskkill.exe /PID $old /T /F | Out-Null
+  if ($LASTEXITCODE) { throw 'Could not stop the idle shared API to install the observer.' }
+  $observed = $null
+  try {
+    $observed = Start-Api (Join-Path $PSScriptRoot 'start-k16-observed-api.ps1') 'observed-api' @('-SharedRuntime', $runtime)
+    Wait-Ready $observed 'observed'
+    $env:K16_MAXIS_LEASE = 'held'
+    New-Item -ItemType File (Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl.armed') | Out-Null
+    Push-Location (Join-Path $repo 'worker')
+    try {
+      & node --import tsx test-harness/memory-catalogue/k16-live.ts *> (Join-Path $env:K16_LIVE_RECEIPTS 'native.log')
+      if ($LASTEXITCODE) { throw 'K16 did not pass every arm. Inspect observations.jsonl and native.log.' }
+    } finally { Pop-Location }
+  } finally {
+    $env:K16_MAXIS_LEASE = $null
+    if ($observed -and !$observed.HasExited) { taskkill.exe /PID $observed.Id /T /F | Out-Null }
+    $restored = Start-Api $originalEntry 'restored-api' @()
+    $restored.Id | Set-Content -LiteralPath $pidFile
+    Wait-Ready $restored 'restored'
+  }
+}
