@@ -60,3 +60,20 @@ Freeze these counters for the result:
 
 This is a machine-only offline experiment. It does not alter memory saving,
 search admission, exact-read authorization or any product default.
+
+## Reproduce the comparison
+
+Use the redacted receipt directory with the frozen artifact hashes. Point the
+runner at the local Python, Strata tokenizer source and pack that produce the
+frozen fingerprint. The tokenizer reads synthetic payloads from a pipe. This
+command makes no provider call.
+
+```powershell
+node worker/test-harness/recall-benchmark/run-repeat-evidence.mjs `
+  $nativeReceipts $python $strataTokenizerSource $pack
+```
+
+The stress comparison renders synthetic tool-result content for both sides.
+Report its exact token savings separately from the native attribution and
+from history replay. The terminal answers and G4 scores in the recorded runs
+belong to the original provider requests.
