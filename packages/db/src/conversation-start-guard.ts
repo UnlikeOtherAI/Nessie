@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client'
 // NULL leaves an unrelated launch to its own admission rules. A chat start is
 // decided here even when an old queue row or a previous write permit exists.
 export const conversationStartAdmission = (
-  team: Prisma.Sql, organization: Prisma.Sql, actorTeam: Prisma.Sql, subject: Prisma.Sql,
+  team: Prisma.Sql, organization: Prisma.Sql, actorTeam: Prisma.Sql, subject: Prisma.Sql, effectiveUser: Prisma.Sql,
   matchesMessage = Prisma.sql`true`,
 ) => Prisma.sql`
   SELECT COALESCE(
@@ -17,6 +17,7 @@ export const conversationStartAdmission = (
     AND delivery.payload->>'organizationId' = c.organization_id::text AND (${organization}) = c.organization_id::text
     AND delivery.payload->>'teamId' = (${team})::text AND (${actorTeam}) = delivery.payload->>'teamId'
     AND delivery.payload->>'principalUserId' IS NOT DISTINCT FROM origin.principal_id::text
+    AND COALESCE(${effectiveUser}, origin.actor_id) = COALESCE(origin.principal_id::text, origin.actor_id)
     AND delivery.payload->>'uoaSubject' IS NOT DISTINCT FROM (${subject}), false) AS allowed
   FROM (SELECT 1) anchor
   LEFT JOIN messages m ON m.id = origin.message_id
