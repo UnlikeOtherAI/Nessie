@@ -46,11 +46,15 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   const modelMessages: { at: string; messages: readonly ProviderMessage[] }[] = []
   const base = parseScenario({ name: 'private-trigger-resource', turns: [{ text: completion }] })
   let scenario = base
+  let quoteResult: ((messages: readonly ProviderMessage[]) => string | undefined) | undefined
   const server = await createMockLlmServer({
     scenario: base,
     mainScenarioResolver: ({ messages, isMain }) => {
       if (isMain) modelMessages.push({ at: new Date().toISOString(), messages })
-      return scenario
+      const quote = isMain ? quoteResult?.(messages) : undefined
+      return quote
+        ? { ...scenario, turns: [...scenario.turns.slice(0, -1), { latencyMs: 0, text: quote, toolCalls: [], usage: {} }] }
+        : scenario
     },
   })
   t.after(() => server.close())
@@ -71,15 +75,25 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const api = await triggerResourceApi(t, s.scope, s.authorId)
+  const observePublication = spaceVisibility === 'private'
+    ? await (await import('./trigger-resource-publication.js')).privateSpacePublicationProbe(s)
+    : undefined
+  if (observePublication) {
+    save('ownerless-private-space-rest.json', await api.createMemberGrantedPrivateSpace())
+    quoteResult = messages => messages.some(message => message.role === 'tool' && message.toolCallId === 'private-page'
+      && message.content.includes(s.restrictedText)) ? s.restrictedText : undefined
+  }
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
 
   const starts: { executionId: string; threadId: string; observedAt: string; frame: unknown }[] = []
+  const liveFrames: { threadId: string; event: string; frame: unknown }[] = []
   const realtime = pipeline.deps.realtimeTransport
   const publishSse = realtime.publishSse.bind(realtime)
   realtime.publishSse = async (...args: Parameters<typeof publishSse>) => {
     const [threadId, event, frame] = args
     const published = await publishSse(...args)
+    liveFrames.push({ threadId, event, frame })
     if (event === 'stream.start' && frame && typeof frame === 'object' && 'runId' in frame
       && typeof frame.runId === 'string') {
       starts.push({ executionId: frame.runId, threadId, observedAt: new Date().toISOString(), frame })
@@ -223,6 +237,13 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         assert.equal(toolResult.includes(s.restrictedText), row.state === 'allow')
         assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.state === 'allow')
         if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
+      }
+      if (observePublication) {
+        const frames = liveFrames.filter(frame => frame.threadId === threadId)
+        assert.equal(JSON.stringify(frames).includes(s.restrictedText), false,
+          'Restricted page content reached an unfiltered realtime frame')
+        save(id + '-publication.json', { plan, attempts, frames,
+          ...(await observePublication(runId, threadId, row.state)) })
       }
     })
   }
