@@ -11,6 +11,7 @@ import { recordTriggerHealthFailureInTransaction } from '../../control/trigger-h
 import { assertTriggerRunAdmission, type TriggerRunAdmission } from '../../control/trigger-run-admission.js'
 import { TriggerLaunchOriginError, type TriggerExecutionOrigin } from '../../control/trigger-origin.js'
 import type { RunContext } from './types.js'
+import { revalidateCrmWatchRun } from './crm-watch-run-admission.js'
 
 type QueuedTriggerContext = {
   agent: Pick<RunContext['agent'], 'id'>
@@ -21,7 +22,7 @@ type QueuedTriggerContext = {
 
 const isUnattendedTriggerSource = (purpose: string | undefined): boolean => purpose === 'scheduler'
   || purpose === 'webhook' || purpose === 'comms.sync' || purpose === 'mailbox.events'
-  || purpose === EMAIL_TRIGGER_REPLY_PURPOSE || Boolean(purpose?.startsWith('event:'))
+  || purpose === EMAIL_TRIGGER_REPLY_PURPOSE || purpose === 'crm_record_watch' || Boolean(purpose?.startsWith('event:'))
 
 const matchesExecutionOrigin = (actor: AuthorizedActionContext, agentId: string,
   origin: TriggerExecutionOrigin): boolean => actor.actor.actorType === 'agent'
@@ -52,21 +53,29 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const trigger = await prisma.agentTrigger.findUnique({ where: { id: triggerId }, select: {
     agent: { select: { agentKind: true, organizationId: true, projectId: true, teamId: true } },
-    agentId: true, config: true, enabled: true, eventName: true, id: true,
+    agentId: true, config: true, crmWatchId: true, enabled: true, eventName: true, id: true,
     launchRevision: true, nextRunAt: true, status: true,
     targetChannelId: true, targetThreadId: true, type: true, workflowInstallationId: true,
   } })
   if (!trigger) return 'cancelled'
-  if (trigger.workflowInstallationId || (trigger.type === 'event' && trigger.eventName)
+  const crmWatchRun = trigger.crmWatchId || actor.actionContext.purpose === 'crm_record_watch'
+  if (!crmWatchRun && (trigger.workflowInstallationId || (trigger.type === 'event' && trigger.eventName)
     || (trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config))
     || (trigger.type !== 'scheduled' && trigger.type !== 'interval' && trigger.type !== 'webhook'
-      && trigger.type !== 'event')) return 'admitted'
+      && trigger.type !== 'event'))) return 'admitted'
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
     select: { id: true, source: true, dedupeKey: true, launchRevision: true, payload: true, visibilityRevision: true },
   }) : null
   if (!delivery) return 'cancelled'
+  if (crmWatchRun || delivery.source === 'crm_record_watch') {
+    if (!trigger.crmWatchId || delivery.source !== 'crm_record_watch' || !delivery.dedupeKey) return 'cancelled'
+    return revalidateCrmWatchRun(prisma, { actor, watchId: trigger.crmWatchId, triggerId, deliveryId: delivery.id,
+      launchRevision: delivery.launchRevision, eventKey: delivery.dedupeKey, agentId: context.agent.id,
+      organizationId: context.channel.organizationId, channelId: context.channel.id, threadId: context.run.threadId,
+    }, humanAuthorityAdmission)
+  }
   if (delivery.source === 'manual' || delivery.source === 'connector-recovery') {
     return actor.actor.actorType === 'user' ? 'admitted' : 'cancelled'
   }

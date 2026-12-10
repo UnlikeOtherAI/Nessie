@@ -2,7 +2,7 @@ import { canReadExecutorStatus, canReadExecutorSession } from '@nessie/executor-
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { approvalAudienceWhere } from '../services/approval-visibility.js'
-import { isSelectedTeam, memberCanUseTeamSection } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam, memberCanUseTeamSection } from '@nessie/db'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type ConfigurableTeamSection, type UoaSessionIdentity } from '@nessie/schemas'
 
@@ -26,6 +26,7 @@ export type DocumentDeliveryIdentity = {
  */
 export type RealtimeDeliveryEntitlements = {
   canAccessSection?: (reader: DocumentDeliveryIdentity, section: ConfigurableTeamSection) => Promise<boolean>
+  canAccessCallInviteEvent?: (input: DocumentDeliveryIdentity & { callId: string; inviteeId: string }) => Promise<boolean>
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessApprovalEvent?: (input: DocumentDeliveryIdentity & { approvalId: string }) => Promise<boolean>
@@ -130,17 +131,32 @@ export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
   humanAuthority?: HumanAuthorityAdmission,
 ): RealtimeDeliveryEntitlements => {
-  const admitted = async (input: DocumentDeliveryIdentity): Promise<boolean> => {
+  const admitted = async (input: DocumentDeliveryIdentity, fresh = false): Promise<boolean> => {
     const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
       select: { externalOrgId: true } })
     if (!organization) return false
     if (!organization.externalOrgId) return !input.uoaIdentity
     if (!humanAuthority || !isSelectedTeam(input.teamId)) return false
-    return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
+    const scope = { ...input, teamId: input.teamId }
+    const decision = fresh ? (await humanAuthority.prepare(scope, { fresh: true })).decision : await humanAuthority(scope)
+    return decision.status === 'allowed'
   }
   return {
   canAccessSection: async (reader, section) => isSelectedTeam(reader.teamId)
     && memberCanUseTeamSection(prisma, reader.teamId, reader.userId, section),
+  canAccessCallInviteEvent: async (input) => {
+    if (!isSelectedTeam(input.teamId) || !await admitted(input, true)) return false
+    const { organizationId, teamId, userId, inviteeId } = input
+    if (!input.uoaIdentity && !await localTeamRole(prisma, { organizationId, teamId, userId })) return false
+    // Old and current envelopes carry only a call ID. Resolve the current room
+    // and audience from the call, even for a live event on an open connection.
+    return await prisma.call.count({ where: {
+      id: input.callId,
+      ...(userId === inviteeId ? {} : { startedById: userId }),
+      invites: { some: { userId: inviteeId } },
+      channel: { ...channelInTeamWhere(teamId), organizationId, deletedAt: null, members: { some: { userId } } },
+    } }) === 1
+  },
   canAccessApprovalEvent: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     const scope = { organizationId: input.organizationId, userId: input.userId, teamId: input.teamId }
