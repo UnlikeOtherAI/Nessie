@@ -49,3 +49,31 @@ pnpm --filter @nessie/worker exec node --import tsx --test --test-concurrency=1 
 ```
 
 The fixtures seed the database and provide actor context at the HTTP or worker boundary. Their assertions establish the observed effects within that boundary. They do not produce calibrated collection files for the scorer, establish a production sign-in journey or substitute for a physical queue worker observer.
+
+## CRM agent entry and notification recipient follow-up
+
+The [recipient fixture](../../../worker/test-harness/output-recipient-permissions.test.ts) uses one newly migrated loopback PostgreSQL database named `utility_outputs_test`. It sets up a synthetic CRM watch and uses a local scripted response for the admitted worker. Run it from the worker package after preparing workspace dependencies.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/output-recipient-permissions.test.ts
+```
+
+- **19.05** uses the actual watch check, Trigger delivery and queue consumer. The queue record retains the agent and the configuring human as effective user. On this branch the CRM watch creates an event Trigger without a named internal event or generic destination. The unattended-trigger guard cancels its queued run before model dispatch. A separate chat fixture calibrates the `stream.start` observer. The local watch actor has no signed DeepCRM identity. `resolveDeepCrmPerson` needs the effective user and a verified identity for the bound team. The CRM record HTTP route calls `visibleCommsTeamIds`, which admits people and uses their own actor IDs. The fixture probes the route with the captured agent context to check that it refuses that principal. A human HTTP request would change the principal. The positive signed DeepCRM provider read and a same-principal public resource comparison remain open.
+- **20.01** calls the board-watch worker and reads the durable bell through `GET /api/alerts`. Both fixture users are team members and have watch rows. The project member receives a bell and the person without project access receives none. Withdrawing the eligible watcher’s project membership must hide the retained item and suppress a new notification. This writer has no push operation.
+- **20.03** calls the actual ring-timeout handler for a private room and compares the bell with the committed thread message. An invitee can read both, and a same-team nonparticipant can read neither. The pre-change visibility predicate still returned one bell after the invitee’s room membership was withdrawn. The shared predicate now checks current room participation for alert reads and badge counts while retaining the historical row. Attention push independently checks destination access before sending. The fixture does not use a push device. Closing a ringing invitation uses a scoped cancellation signal and is a separate effect.
+
+The observer forwards frames through the worker’s real Postgres transport. It records `stream.start` only for actual worker executions. The board and call assertions also check the committed alert rows, ordinary HTTP responses and independently queried run and queue records. These follow-up cases and the earlier 15 worker and five card-text checks are separate measurements. Full-key scoring, live sign-in and absent provider comparisons remain open.
+
+Each run freezes its exact Git revision, fixture and both attempts before exercising the planned operation. The fixture writes immutable plan and capture files under `.artifacts/output-permissions-*`, alongside the prepared full-key register and SHA-256 index. The raw files retain HTTP response bodies, destination-scoped worker frames, durable rows and the calibrated start observation at their own boundaries. The prepared register carries the following frozen keys.
+
+| Entry | Transport | Principal mode | Operation | Stage | Audience |
+| --- | --- | --- | --- | --- | --- |
+| 19.05 | `worker` | `configured-service` | `read-input` | `inference` | `crm-watch-audience` |
+| 20.03 | `realtime` | `call-recipient` | `send-to-recipient` | `delivery` | `eligible-call-recipient` |
+| 20.03 | `realtime` | `call-recipient` | `observe-zero-unexpected-starts` | `control` | `eligible-call-recipient` |
+
+The CRM watch feed and agent execution have separate plans. The local feed receives the watch's captured human authority and stops after that person's selected-team membership is withdrawn. The resource REST probe uses the queued agent identity and has no public credential for it. The structural CRM watch does not exercise `forward-authorized-provider-input` or `read-scoped-result`.
+
+The board fixture's durable bell is a supplemental `bell` transport observation. The board-watch writer has no realtime or push operation, so its bell receipts cannot close the frozen transport keys. The call fixture observes recipient-targeted writes to the actual Postgres transport, and separately compares ordinary recipient HTTP reads of the committed room message. Client socket delivery and device push are outside the fixture. These captures support the prepared register. Same-operation parity and any absent observer remain open in the full scorer.
+
+The call publisher builds `call.invite.updated` user scopes from saved invites and the organization ID. A separate synthetic probe of `shouldDeliverWsNotification` accepted that scope for a former room member who still belonged to the organization, without consulting the room gate. Realtime delivery to a revoked invitee remains open. [Call transition publisher](../../../packages/team-admin/src/call-realtime.ts) and [socket scope gate](../../../api/src/realtime/notification-scopes.ts).
