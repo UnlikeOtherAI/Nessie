@@ -61,7 +61,8 @@ runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred 
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: drained } })).triggerDeliveryId, second)
   const delivered = occurrence.payload as { kind: string; subjectId: string }
   const replay = { kind: delivered.kind, subjectId: delivered.subjectId, actionKey: delivered.subjectId }
-  assert.deepEqual(await persist(actor, replay), { triggerId: occurrence.triggerId, triggerDeliveryId: first, replay: true })
+  assert.deepEqual(await persist(actor, replay),
+    { triggerId: occurrence.triggerId, triggerDeliveryId: first, replay: true })
   const before = await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.toAgentId } } })
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
