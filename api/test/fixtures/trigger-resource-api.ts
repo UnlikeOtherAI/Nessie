@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { issueWebhookSecret } from '@nessie/team-admin'
-import { createServerContext } from '../../src/lib/server-context.js'
+import { createServerContext, type ServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page-reads.js'
 import { registerKnowledgeSpaceRoutes } from '../../src/routes/knowledge-spaces.js'
@@ -15,24 +15,32 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string) {
-  const server = createServerContext()
-  t.after(() => server.disconnectPrismaClient())
+export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, options: {
+  server?: ServerContext
+  role?: 'member' | 'admin'
+  register?: (app: FastifyInstance, deps: RouteDeps) => void
+} = {}) {
+  const server = options.server ?? createServerContext()
+  if (!options.server) t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
   await prisma.$transaction(tx => seedDefaultPolicies(tx, scope.organizationId, scope.userId))
   const app = Fastify()
   t.after(() => app.close())
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
+  let ingressRequestId: string | undefined
+  let observedActor: { principal: string; team: string | undefined } | undefined
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async request => {
+    ingressRequestId = request.actorContext?.actionContext.requestId
     if (request.routeOptions.url !== '/api/knowledge-base/pages/:pageId') return
     const context = request.actorContext
     assert.ok(context)
     assert.equal(context.actor.actorType, 'user')
     assert.equal(context.actor.actorId, scope.userId)
-    assert.deepEqual(context.actor.roles, ['member'])
+    assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
     admittedRequestId = context.actionContext.requestId
+    observedActor = { principal: context.actor.actorId, team: context.tenant.teamId }
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
   })
@@ -41,6 +49,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   registerKnowledgePageReadRoutes(app, deps, knowledge)
   registerKnowledgeSpaceRoutes(app, deps, knowledge)
   registerTriggerIntakeRoutes(app, deps)
+  options.register?.(app, deps)
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
       teamId: scope.teamId, providerId: 'local', providerType: 'local-bootstrap' as const }
@@ -48,7 +57,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
-  const member = await session(scope.userId, 'member')
+  const member = await session(scope.userId, options.role ?? 'member')
   return {
     async createMemberGrantedPrivateSpace() {
       const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
@@ -64,6 +73,11 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       assert.equal(space.visibility, 'private')
       assert.ok(space.members.some(member => member.userId === authorId))
       return { body: response.body, status: response.statusCode, space }
+    },
+    async request(method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) {
+      ingressRequestId = undefined
+      const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
+      return { status: response.statusCode, body: response.body, requestId: ingressRequestId }
     },
     async checkAgentCredentialScope(pageId: string) {
       // This route refuses the credential class before looking up any token.
@@ -81,7 +95,8 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       const response = await app.inject({ method: 'GET', url, headers: member })
       assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
       requestIds.add(admittedRequestId)
-      return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
+      return { status: response.statusCode, body: response.body, requestId: admittedRequestId,
+        pageId, ...observedActor }
     },
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)
