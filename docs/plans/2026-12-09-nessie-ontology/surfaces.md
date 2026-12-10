@@ -52,8 +52,9 @@ query. The server ranks across kinds ([retrieval](retrieval.md#search)).
   whole lists.
 - Result rows are cards, with one matched passage.
 - Kind filters are chips built from the exhaustive kind record.
-- Coverage per kind is published on the docs page, so "not found" can be told
-  from "not searched".
+- Coverage per kind is published on the docs page, and each response names
+  the kinds it searched and left out, so "not found" can be told from "not
+  searched".
 
 ## The admin data layer
 
@@ -84,5 +85,5 @@ vocabularies; an adapter over them would be a seventh.
 Every kind label, link label, group name and action title is a translation key
 in all admin locales; `pnpm lint:translations` gates it. Each phase that ships
 a visible surface ships its nessie.works/docs section in the same PR
-([product docs skill](../../../skills/product-docs/SKILL.md)): Related, Search,
-a person's page, references in fields.
+([product docs skill](../../../skills/product-docs/SKILL.md)): Related, Search
+and Activity.

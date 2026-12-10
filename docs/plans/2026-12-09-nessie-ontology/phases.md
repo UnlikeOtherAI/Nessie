@@ -95,7 +95,7 @@ the English query are deleted; a test asserts one network read per submitted
 query; the kind unions they used no longer exist. **Also:** fixtures with
 non-English, slang and misspelled queries; restricted content never appears as
 a snippet; an exact id gets the same admission as any hit; coverage per kind
-is published.
+is published, and each response names the kinds it searched and left out.
 
 **Stop:** if tail latency, remote work or coverage regresses against step 0,
 ship the server merge of today's families and the agent fix without new
@@ -203,6 +203,7 @@ Each states what it can answer and for how long. No shared event log.
 | A person's page | The work it would list is tickets only | A second and third assignable kind |
 | Typed memory anchors | The memory service cannot return them yet, and ordinary prose yields no structured reference | remember.ninja returning anchors; measured anchor coverage |
 | Automatic context packs; an always-loaded registry map | A preload bypasses dispatch; about 18% of a small window | A wake family whose own read admits every item, measured on that lane |
+| A generated description of a team's tables (synonyms, joins confirmed against the data, saved calculations), as NVIDIA's Auto Ontology drafts for a warehouse ([G](research/g-nvidia-auto-ontology.md)) | No recorded failure of the plain-language table question caused by missing meaning; the method stores sampled values and runs SQL a model wrote, and Tables allows neither | A recorded run where that question fails for lack of meaning; the join check run as the asking person, with no value stored |
 | A file-count target for "adding a kind" | Tables' cost was mostly database wiring, credential rotation and worker lifecycle, which no declaration removes | — |
 
 ## Risks

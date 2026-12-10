@@ -139,6 +139,13 @@ service for both.
    passages under their entity.
 6. **Authorize at materialisation**, then return cards with one matched
    passage each and the exact version it came from.
+7. **Say what was searched.** The response names the kinds it searched, the
+   kinds it left out on a timeout and the kinds the viewer has no connection
+   for, so "not found" can be told from "not searched" when the question is
+   asked. Coverage is stated per kind, never per result, so it says nothing
+   about a row the viewer may not read. NVIDIA's Auto Ontology does the same
+   with `check_answerable` and `check_readiness`
+   ([G](research/g-nvidia-auto-ontology.md#what-is-taken)).
 
 Lexical configuration: the agent's message search uses an English text-search
 configuration today. Intent must work in any language

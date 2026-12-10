@@ -34,7 +34,7 @@ extracted knowledge graph, no new permission model.
 | [phases.md](phases.md) | **The authority on scope.** Seven steps, each a doorway or a complete replacement; what is cut and what would bring it back |
 | [review-response.md](review-response.md) | What claim verification and four adversarial reviews found, and what changed |
 | [reviews/](reviews/) | The four reviews: one on whether the contracts are safe, three on what would stay broken |
-| [research/](research/) | Six evidence reports: A domain model, B retrieval and context, C retrieval and memory literature, D operational ontology literature, E actions and events, F extensibility, links, search and UI |
+| [research/](research/) | Seven evidence reports: A domain model, B retrieval and context, C retrieval and memory literature, D operational ontology literature, E actions and events, F extensibility, links, search and UI, G NVIDIA Auto Ontology |
 
 ## What is wrong today, with numbers
 
@@ -132,6 +132,14 @@ conclusions this proposal relies on:
 13. **Return compact descriptors first, full content on a follow-up read.**
     Larger subgraphs add noise (GraphRAG-Bench); provider guidance on context
     engineering says the same.
+14. **A generated ontology is a first draft.** NVIDIA's Auto Ontology (2026)
+    infers terms and joins from a database nobody described, keeps an
+    inferred join only when the data confirms it, and leaves certification to
+    people. AutoOntologyBench (2026) measured ontologies built by agents at
+    6.1 points over retrieval and 13.0 below one built by experts. Nessie's
+    structure is declared in code, so the method has one possible use here,
+    a team's own tables, and the plan does not take it
+    ([G](research/g-nvidia-auto-ontology.md)).
 
 ## What is built
 
@@ -222,7 +230,7 @@ So a step's check is one of three honest kinds, and each step says which:
 | --- | --- |
 | A test or type error that fails if the old path returns | Deleted hooks and unions; a parity fixture for a verb's surfaces; one network read per search query |
 | A fixture that proves a hidden row changes nothing | Results, order and "more" identical with and without private rows |
-| A recorded run compared with step 0 | Requests per screen and per event; tool calls and time to a usable answer from a cold catalog; a real agent conversation |
+| A recorded run compared with step 0 | Requests per screen and per event; tool calls and time to a usable answer from a cold catalog; a real agent conversation. The comparison lists what the change fixed and what it broke, and gives no headline when more than 5% of runs produced no output ([G](research/g-nvidia-auto-ontology.md#evidence)) |
 
 There is no file-count target and no "13 schemes to 1".
 
@@ -279,4 +287,6 @@ reports C and D.
 | Guizzardi et al., *UFO* | *Applied Ontology* 17(1), 2022 | Kinds, roles, phases, relators |
 | Berti et al., *OCEL 2.0* | [arXiv:2403.01975](https://arxiv.org/abs/2403.01975) | Events that reference several objects |
 | Gupta and Garg, *Context graphs* | [Foundation Capital, 2025](https://foundationcapital.com/ideas/context-graphs-ais-trillion-dollar-opportunity) | Decision records (thesis, not evidence) |
+| NVIDIA, *Auto Ontology* | [repository](https://github.com/NVIDIA/auto-ontology), read 2026-12-10 | Generated semantic layers; answerability; a curated tool list |
+| Shao et al., *AutoOntologyBench* | [arXiv:2611.27734](https://arxiv.org/abs/2611.27734) (abstract only) | How far agent-built ontologies trail expert ones |
 | Gan and Sun, *RAG-MCP* | [arXiv:2505.03275](https://arxiv.org/abs/2505.03275) | Tool retrieval limits |
