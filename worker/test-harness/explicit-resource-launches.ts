@@ -21,6 +21,13 @@ export const entryKinds = {
 export type Entry = keyof typeof entryKinds
 
 export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline) {
+  const executorId = randomUUID()
+  if (entry === '04.04') t.after(async () => {
+    const { prisma } = pipeline
+    await prisma.executorCommand.deleteMany({ where: { binding: { executorId } } })
+    await prisma.executorBinding.deleteMany({ where: { executorId } })
+    await prisma.executor.deleteMany({ where: { id: executorId } })
+  })
   const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
   const { prisma, scope } = s
   const { organizationId, userId, teamId, projectId, agentId, channelId } = scope
@@ -42,7 +49,6 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     id: boardId, organizationId, projectId, name: 'Synthetic project board', position: 0,
   } })
   await prisma.agent.update({ where: { id: agentId }, data: { todosEnabled: true } })
-  const executorId = randomUUID()
   const computerBase = '/api/executors/' + executorId + '/coding-sessions'
   if (entry === '04.04') {
     const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId, userId })
@@ -59,7 +65,8 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     switch (entry) {
       case '04.01': {
         const created = await post('/api/agents/' + agentId + '/todos', {
-          title: 'Read the synthetic document ' + state, steps: [{ key: 'read', title: 'Read the document' }],
+          title: 'Read the synthetic document ' + state,
+          steps: [{ key: 'read', title: 'Read the document', instructions: 'Read the synthetic fixture.' }],
         })
         assert.equal(created.status, 201, created.body)
         return post('/api/agents/' + agentId + '/todos/' + JSON.parse(created.body).data.id + '/run', {
