@@ -302,19 +302,10 @@ export type CommsServiceResult = z.infer<typeof CommsServiceResultSchema>
  * approval effect on Approve (`approval`, naming who pressed it).
  */
 export const CLIENTS_SERVICE_START_JOB = 'clients-service-start'
-export const ClientsServiceStartJobSchema = z.object({
-  requestId: z.string().uuid(),
-  startedBy: z.enum(['grant', 'approval']),
-  approverUserId: z.string().uuid().optional(),
-}).strict().superRefine((job, context) => {
-  if ((job.startedBy === 'approval') !== (job.approverUserId !== undefined)) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ['approverUserId'],
-      message: 'An approval start names its approver; a grant start names none',
-    })
-  }
-})
+export const ClientsServiceStartJobSchema = z.discriminatedUnion('startedBy', [
+  z.object({ requestId: z.string().uuid(), startedBy: z.literal('grant'), approverUserId: z.never().optional() }).strict(),
+  z.object({ requestId: z.string().uuid(), startedBy: z.literal('approval'), approverUserId: z.string().uuid() }).strict(),
+])
 export type ClientsServiceStartJob = z.infer<typeof ClientsServiceStartJobSchema>
 
 /** The effort a service run's kickoff suggests. Advice only: the run continues past either number. */
