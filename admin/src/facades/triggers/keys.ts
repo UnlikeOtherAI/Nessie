@@ -8,6 +8,8 @@ export const triggerKeys = {
   /** One trigger by id: its own page, for a viewer who cannot read the whole list. */
   detail: (triggerId: string | undefined) => ['triggers', 'detail', triggerId] as const,
   personalAuthorization: (triggerId: string) => ['triggers', 'personal-authorization', triggerId] as const,
+  weeklyProjection: (triggerId: string, generation: string) =>
+    ['triggers', triggerId, 'weekly-projection', generation] as const,
   // An absent id keeps its slot rather than collapsing to a placeholder, so a
   // disabled render and an enabled one agree on cache identity.
   history: (triggerId: string | undefined, limit: number) =>
