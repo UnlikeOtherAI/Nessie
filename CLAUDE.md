@@ -4,7 +4,7 @@
 
 ## Agent starts and permissions
 
-Every independent agent start requires an admitted Trigger with the responsible human’s verified stable UOA subject. Preserve the configurator, human invoker when present, immediate source, effective principal and root/parent lineage across delegation, retries and restarts. Recheck current rights at each protected effect. An authenticated service may invoke only its explicitly authorized scope. Hold unattributable human-required work.
+Every independent agent start requires an admitted Trigger. Record the responsible person’s verified UOA subject on a UOA-bound installation or their stable local ID on an installation without an identity provider. Preserve who configured the Trigger, who invoked this occurrence, the authenticated source, the effective principal and the root and parent occurrences across delegation, retries and restarts. A deliberate restart also records the person who requested it. Recheck current rights at each protected effect. An authenticated service may act only within its authorized scope. Hold human-required work when the responsible person cannot be verified.
 
 For unattended personal-data publication require a separate revocable grant for the precise source, transformation, cadence, team and destination. After commit the published snapshot and its permitted quotes follow destination access and retention, including before first read. Destination access never grants the original, omitted fields, credentials, private conversations or future values.
 
