@@ -23,7 +23,8 @@ Timing section, not through the harness.
 | Live model | `pnpm --filter @nessie/worker eval:learning -- --mode live …` | Request-only, never CI |
 
 `test:learning` needs a dedicated, migrated database: it seeds an
-organisation per arm and drives the real queue tables.
+organisation per arm and drives the real queue tables. Turbo builds the
+workspace declarations before the harness typecheck.
 
 ## What one evaluation does
 
@@ -83,13 +84,13 @@ use it. Only fixtures with reader scripts run in mock mode; the others run live.
 
 ## Live mode
 
-```
+```sh
 DATABASE_URL=… NESSIE_MODEL_BASE_URL=http://127.0.0.1:<chat-port>/v1 \
 NESSIE_EMBEDDING_BASE_URL=http://127.0.0.1:<embedding-port>/v1 \
 NESSIE_EMBEDDING_MODEL=<local-embedding-model> \
 pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
   --fixture NF-01 --arm B0,B3,B5,L3,L3-rel,L3+irr --repeats 3 \
-  --model <local-model> --output <dir outside the checkout>
+  --model <local-model> --effort low --output <dir outside the checkout>
 ```
 
 A live run has two processes: prepare replays the common episodes with the
@@ -99,6 +100,77 @@ the process uses an empty cloud configuration and removes inherited paid keys.
 The owner authorized only free Maxis inference. Monetary estimates remain null
 when the ledger has no price; token counts are still recorded. `--keep` retains
 seeded organisations for inspection.
+
+`--effort` sets the fixture agents' reasoning effort for the reader. It accepts
+`none`, `low`, `medium`, `high`, `xhigh`, and `max`, and defaults to `medium`
+for new runs. The provider maps that setting to its own reasoning control.
+
+To run the phases separately, prepare with `--phase prepare --plan <path>`,
+then resume with `--phase evaluate --plan <path>` against the same database and
+with the same fixture, variant, arm, and repeat selection. Evaluation checks the
+entire plan for missing, duplicate, or unexpected assignments before it reads
+or consolidates the prepared history. The new plan format stores the reader
+model and effort, and evaluation checks both against the prepared agents.
+You can omit `--model` and `--effort` when resuming a new plan. If supplied,
+they must match the plan. To resume an older plan, pass the original model and
+omit `--effort`.
+
+Add `--observe-expert-procedure` to a local live evaluation with a B5
+assignment to confirm what reached the reader. The observer checks for the
+complete `SKILL.md` of the assigned B5 skill on the normal loopback chat
+transport, both in the supplied skill documents and in any later `skill_read`
+result. The `nessie.expertProcedureDelivery` record gives the first-request
+result, whether any later request carried the procedure, and the number of
+observed requests that received a successful HTTP response. `null` means the
+observer could not establish delivery. It observes the existing request and
+stores only counts and yes/no/unknown results.
+
+### Repeat the NF-02 and NF-09 transfer diagnostic
+
+Use historical revision `a8aa75e0ba` with the evaluation instrumentation
+applied to preserve its reader prompts and memory guidance. Use a fresh
+migrated database and output directory. After the Maxis Strata slot is
+available, confirm it serves the same model and run the same six assignments
+with the normal loopback egress guard in place.
+
+```sh
+pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
+  --retrieval lexical --fixture NF-02,NF-09 --arm B0,B3,L3 --repeats 1 \
+  --context-window 262144 --model Qwen4-35B-A3B-UD-Q4_K_M --effort low \
+  --output <fresh directory outside the checkout> --keep
+```
+
+Compare all six terminal records with the retained diagnostic from
+`a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12`, including the strict verifier,
+individual budgets, and tool effects. That run's NF-02 writer received the
+trigger and reply from an episode whose four recorded tools succeeded. The
+cached extraction failed before it returned a result, with no attributed
+extraction ledger entry. The receipt cannot resolve the provider or routing
+cause. NF-09 returned two factual candidates and acquired no learned document.
+
+The retained study database records the following timestamps in UTC on
+2026-12-10. The worker's ordinary consolidation query uses the source run's
+`finished_at` as its message cutoff. Both feedback messages fell beyond it.
+Keep that timing in the matched repeat so the writer inputs remain comparable.
+
+| L3 source episode | Run finished | Feedback posted | Delay |
+| --- | --- | --- | ---: |
+| NF-02 / FX02-L1 | 23:11:28.314 | 23:11:28.357 | 43 ms |
+| NF-09 / NF09-L1 | 23:11:44.386 | 23:11:44.438 | 52 ms |
+
+### Prospective fixture for learning from a person's next turn
+
+In both sides of a new paired fixture, run the same first example. A person
+then addresses the same agent in the same thread with a second example via
+the ordinary message route (`POST /api/threads/:threadId/messages`). Include
+specific feedback on the first result in one arm and a neutral acknowledgment
+in the other. Give both arms the same second task, world snapshot, and
+scripted tool operations so the new runs carry comparable tool evidence.
+Their normal completion follow-ups enqueue consolidation for each new source
+run, whose cutoff can include the person's second message. Confirm writer
+visibility by message ID and timestamp before comparing the learned document
+and the same fresh held-out task. Report this fixture with its follow-up and
+feedback treatment identified separately from the matched repeat above.
 
 ## What it writes
 
@@ -110,8 +182,14 @@ Under `--output`:
   call, the thoughts automatically injected, whether the scripted reader was
   informed and whether it was already informed in the first request (CTX-01),
   forbidden effects, and the organisation's ledger-estimated cost.
-- `manifest.json` — `learningRunManifestSchema`: model, revisions of Nessie,
-  the deep.agent pin, fixture hashes, arms and repeats.
+  L3 records include `nessie.acquisition.issue` and `steps`. These carry
+  structural stage codes, counts, fixture run IDs, and a numeric HTTP status
+  when available. They distinguish missing episode receipts, source authority,
+  writer failures or candidates, admission refusals, and storage outcomes.
+- `acquisition.json` includes the same checkpoints under `consolidation`, even
+  when a held-out run ends before writing a result.
+- `manifest.json` — `learningRunManifestSchema`: model, reader effort, Nessie
+  revisions, the deep.agent pin, fixture hashes, arms and repeats.
 - `summary.json`, `summary.md` — per fixture and arm: passed, failed and
   inconclusive counts, pass^k, forbidden effects, mean memory tokens, tokens and
   cost per success; paired comparisons (L3−B0, L3−B3, L3−L3−rel, L3−L3+irr,

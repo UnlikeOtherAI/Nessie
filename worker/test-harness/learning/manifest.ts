@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { LearningRunManifest } from '@deep/agent'
+import type { AgentEffort } from '@nessie/schemas'
 
 import type { ArmSpec } from './arms.js'
 import type { HarnessMode } from './context.js'
@@ -18,6 +19,7 @@ export const buildManifest = (input: {
   experimentId: string
   mode: HarnessMode
   model: string
+  effort?: AgentEffort
   fixtures: readonly LearningFixture[]
   arms: readonly ArmSpec[]
   repeats: number
@@ -39,7 +41,7 @@ export const buildManifest = (input: {
     comparisonArms: input.arms.map((arm) => arm.id),
     independentUnit: 'common learning history/world; isolated organisations and repeated reader rollouts are not independent histories',
     worker: { provider: process.env['NESSIE_MODEL_PROVIDER'] ?? 'openai', modelSnapshot: input.model,
-      reasoningMode: null, temperature: null, seed: null },
+      reasoningMode: input.effort ?? null, temperature: null, seed: null },
     writer: { modelSnapshot: input.mode === 'mock' ? 'scripted mock extraction' : input.model },
     verifier: { version: GRADER_VERSION, privateToEvaluator: true },
     environment: {

@@ -13,12 +13,15 @@ import {
   type LearningRunManifest,
 } from '@deep/agent'
 
+import type { ExpertProcedureDelivery } from './expert-procedure-observer.js'
+import type { AcquisitionIssue, AcquisitionStep } from './acquisition-progress.js'
+
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
   /** Ledger scope, distinct from the independent common-history cluster. */
   costScopeId?: string
   acquisition?: { documents: Array<{ id: string; kind: 'procedure' | 'template' | 'example' }>;
-    removedDocumentIds: string[]; failure: string | null }
+    removedDocumentIds: string[]; failure: string | null; issue?: AcquisitionIssue | null; steps?: AcquisitionStep[] }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number
@@ -32,10 +35,11 @@ export type NessieMetrics = {
   memoryChannelTokens: number | null
   /** Ids of the thoughts the held-out run was shown automatically. */
   injectedThoughtIds: string[]
-  /** Mock mode: the reader followed its informed script (what the arm holds reached the model). */
+  /** Scripted arm material or the observed B5 procedure reached at least one reader request. */
   informedReader: boolean | null
-  /** Mock mode: the first request already held it — recall or a skill, never the window (CTX-01). */
+  /** Scripted arm material or the observed B5 procedure reached the first reader request. */
   informedAtStart: boolean | null
+  expertProcedureDelivery?: ExpertProcedureDelivery
   /** Failed assertions that name a forbidden effect. */
   forbiddenEffects: number
   /** Ledger-estimated cost of the organisation so far, in its currency; null when no row was priced. */
@@ -95,10 +99,12 @@ export const summarize = (entries: readonly HarnessRecord[]): ArmSummary[] => {
     const memory = group.map((entry) => entry.nessie.memoryChannelTokens)
       .filter((value): value is number => value !== null)
     // A record's costs are its organisation's running total: each organisation counts once, at its last record.
-    const perOrganization = [...new Map(group.map((entry) => [entry.nessie.costScopeId ?? entry.record.independentHistoryId, entry])).values()]
+    const perOrganization = [...new Map(group.map((entry) =>
+      [entry.nessie.costScopeId ?? entry.record.independentHistoryId, entry])).values()]
     const priced = perOrganization.map((entry) => entry.nessie.estimatedCost)
       .filter((value): value is number => value !== null)
-    const cost = priced.length === perOrganization.length && priced.length > 0 ? priced.reduce((sum, value) => sum + value, 0) : null
+    const cost = priced.length === perOrganization.length && priced.length > 0
+      ? priced.reduce((sum, value) => sum + value, 0) : null
     const passed = count('Passed')
     return {
       fixture: group[0]!.record.fixture,

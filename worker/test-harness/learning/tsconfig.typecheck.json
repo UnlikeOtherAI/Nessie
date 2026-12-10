@@ -1,0 +1,8 @@
+{
+  "extends": ["../../tsconfig.json", "../../tsconfig.workspace-declarations.json"],
+  "compilerOptions": { "noEmit": true, "composite": false, "resolveJsonModule": true },
+  "include": ["./**/*.ts", "../../../api/src/types/fastify.d.ts", "../pipeline.ts", "../../test/learning-engine-replay.test.ts",
+    "../../test/learning-isolation.test.ts", "../../test/learning-freeze.test.ts", "../../test/learning-plan.test.ts",
+    "../../test/learning-expert-procedure.test.ts", "../../test/learning-report.test.ts", "../../test/learning-confirmation.test.ts",
+    "../../test/db/learning-pipeline.test.ts"]
+}
