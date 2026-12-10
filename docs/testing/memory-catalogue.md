@@ -1,0 +1,18 @@
+# Deterministic memory casebook
+
+Use the frozen memory retrieval catalogue v1.1 export from the [scorecard](https://unlikeotherai.nessie.works/unlikeotherai/projects/74661481-3c1e-4ea4-b147-e0373dcbf4df/docs/spaces/7c620145-de39-4162-ad73-0088c811bedc/items/fdd90ac3-f76c-4921-a448-c000c822a5a9). The runner checks the file hash and retains the case and route expectations for all 143 pairs in its output.
+
+Run from the repository root with workspace dependencies prepared, Prisma generated, and the worker's dependency outputs available. Set DATABASE_URL to an already migrated, dedicated loopback PostgreSQL fixture database named with the prefix memory_baseline_. The tests seed and clean up synthetic organisations and identities. Run serially on that database.
+
+```sh
+node scripts/eval-memory-catalogue.mjs /path/to/memory-retrieval-eval-catalog-v1.1.json .artifacts/memory-catalogue/run
+```
+
+The runner writes raw.tap and register.json. Use a new output directory for each run. The register records the Git revision, working-tree status, command, database name, observations and dispositions. A failed or skipped assigned fixture produces a nonzero exit. Review the raw TAP when recovering a failed run.
+
+- **Pass** means the assigned history met the deterministic pair's expectations.
+- **Component-only** records a passing assertion and names the remaining requirement.
+- **Failed** means the assigned observation is absent. The raw receipt distinguishes an assertion failure from a harness failure.
+- **Not-run** identifies a missing fixture, external dependency or delegated scope.
+
+The suite exercises the shipped memory tools and local memory service against PostgreSQL. Its vectors and message histories are synthetic. Model-generated answers, connected Remember retrieval and a human using the app need their own receipts.

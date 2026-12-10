@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const [cataloguePath, outputPath] = process.argv.slice(2)
+assert.ok(cataloguePath && outputPath, 'Usage: node scripts/eval-memory-catalogue.mjs <catalogue.json> <receipt-directory>')
+const catalogueBytes = readFileSync(cataloguePath)
+const catalogueHash = createHash('sha256').update(catalogueBytes).digest('hex')
+assert.equal(catalogueHash, '93ecb3df5c5040acf1eead5206d670e0dfcafaa44a668228100ea1f5291f6135', 'Use the frozen v1.1 catalogue')
+const catalogue = JSON.parse(catalogueBytes)
+const database = new URL(process.env.DATABASE_URL)
+assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(database.hostname), 'Use a loopback PostgreSQL fixture')
+assert.match(database.pathname, /^\/memory_baseline_[a-z0-9_]+$/, 'Use a dedicated memory baseline fixture database')
+
+const assigned = new Map([
+  ['K02/R03', ['pass', 'exact current body, trailing qualifier, equivalent denials and no denied receipt']],
+  ['K02/R18', ['component-only', 'Unicode paging and invalid offsets; packing budgets and list hard caps are pending']],
+  ['K04/R06', ['component-only', 'procedure index, authorized trailing precondition and denied twin; actual tool outcome pending']],
+  ['K05/R06', ['component-only', 'template index, authorized trailing field and denied twin; application to a document pending']],
+  ['K06/R06', ['component-only', 'example index, authorized trailing applicability and denied twin; application to a new target pending']],
+  ['K07/R07', ['component-only', 'current vs retired reads, five-entry cap and forgotten-chain stop; expiry and model date selection pending']],
+  ['K15/R03', ['component-only', 'exact prior capture linked to original message; wrong-ID and paging variants pending']],
+  ['K15/R05', ['component-only', 'deliberate search omits current copy; native automatic vs deliberate comparison pending']],
+  ['K15/R25', ['component-only', 'raw provenance and no verified pass; derived-summary contrast pending']],
+  ['K17/R03', ['component-only', 'episode body labels past claims as unverified; linked receipt retrieval pending']],
+  ['K17/R22', ['component-only', 'own-run recall receipt records use without a verified outcome; independent effect proof pending']],
+  ['K18/R03', ['component-only', 'explicit saved body and hidden twin checked; lifecycle and pagination are separate']],
+  ['K18/R06', ['component-only', 'complete search body and application receipt, independent effect pending']],
+  ['K18/R07', ['component-only', 'local immutable correction and source revocation; history-chain breadth is covered separately']],
+  ['K18/R28', ['component-only', 'local Forget removes list and exact reads; independent-copy and retry controls pending']],
+  ['K23/R03', ['component-only', 'legacy exact read and hidden twin; full metadata matrix and multi-page recovery pending']],
+  ['K25/R03', ['component-only', 'thought revision and stale source proof; other source families and spans pending']],
+])
+function dependency(k, r) {
+  if (k === 'K08') return 'Coordinator owns the K08 history and native-model pilot'
+  if (r === 'R09' || r === 'R13') return 'Mac owns team-scoped SQL evidence'
+  if (r === 'R20') return 'Model-grounded answer or independently verified action required'
+  if (k === 'K19') return 'Official paired Remember source required'
+  if (k === 'K20') return 'Authorized installed Agent Store fixture needed'
+  if (k === 'K21' || r === 'R24') return 'Publication and independent destination fixture needed'
+  if (r === 'R21') return 'Human/published app doorway check required'
+  return 'No exact-history fixture assigned in this revision'
+}
+
+const paths = new Map(catalogue.pathChecks.map(path => [path.id, path]))
+const register = catalogue.cases.flatMap(kind => kind.requiredPathChecks.map(route => {
+  const path = paths.get(route)
+  assert.ok(path, 'Unknown catalogue path ' + route)
+  return { pair: kind.id + '/' + route, kind: kind.title, path: path.title,
+    caseFixture: kind.fixture, caseExpected: kind.pass, pathExercise: path.exercise, pathExpected: path.pass }
+}))
+assert.equal(catalogue.cases.length, 28)
+assert.equal(paths.size, 28)
+assert.equal(register.length, 143)
+assert.equal(new Set(register.map(row => row.pair)).size, 143)
+for (const pair of assigned.keys()) assert.ok(register.some(row => row.pair === pair))
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+const revisionResult = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' })
+assert.equal(revisionResult.status, 0)
+const diff = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
+assert.equal(diff.status, 0)
+const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-timeout=180000',
+  '--import', 'tsx', 'test/db/memory-catalogue.test.ts']
+const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+const tap = run.stdout ?? ''
+const observations = new Map()
+for (const line of tap.split(/\r?\n/)) {
+  if (!line.startsWith('# catalogue ')) continue
+  const row = JSON.parse(line.slice('# catalogue '.length))
+  assert.ok(assigned.has(row.pair), 'Unexpected observation ' + row.pair)
+  assert.ok(!observations.has(row.pair), 'Duplicate observation ' + row.pair)
+  observations.set(row.pair, row.observations)
+}
+
+const rows = register.map(row => {
+  const expectation = assigned.get(row.pair)
+  if (!expectation) {
+    const [kind, route] = row.pair.split('/')
+    return { ...row, status: 'not-run', reason: dependency(kind, route) }
+  }
+  const observation = observations.get(row.pair)
+  if (!observation) return { ...row, status: 'failed', reason: 'Expected fixture observation absent; see raw.tap' }
+  const [status, reason] = expectation
+  return { ...row, status, reason, observation }
+})
+const counts = Object.fromEntries(['pass', 'component-only', 'failed', 'not-run'].map(status =>
+  [status, rows.filter(row => row.status === status).length]))
+mkdirSync(outputPath, { recursive: true })
+writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
+writeFileSync(resolve(outputPath, 'register.json'), JSON.stringify({
+  revision: revisionResult.stdout.trim(), workingTree: diff.stdout.trim(), catalogueHash,
+  command: [process.execPath, ...args], database: database.pathname.slice(1),
+  childExit: run.status, childSignal: run.signal, counts, rows,
+}, null, 2) + '\n')
+console.log(JSON.stringify(counts))
+if (run.status !== 0 || counts.failed) process.exitCode = 1
