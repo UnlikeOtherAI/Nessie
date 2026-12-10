@@ -25,6 +25,7 @@ import { registerChannelMemberRoutes } from '../../src/routes/channel-members.js
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
 import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
 import { getTask } from '../../src/services/tasks.js'
+import { registerSearchRoutes } from '../../src/routes/search.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
@@ -83,6 +84,7 @@ for (const { variant, database } of weeklyPublicationCases) {
     registerTriggerRoutes(app, deps)
     registerChannelMemberRoutes(app, deps)
     registerThreadRoutes(app, deps)
+    registerSearchRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
     const windowMs = 168 * 3_600_000
@@ -177,6 +179,14 @@ for (const { variant, database } of weeklyPublicationCases) {
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
     for (const range of [originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const post = rows.find(row => row.content === count)
+    const searchPaths = ['/api/messages/search', '/api/channels/' + f.destination.channelId + '/messages/search']
+    const search = (url, query) => request('GET', url + '?' + new URLSearchParams({ query, mode: 'fulltext' }))
+    for (const url of searchPaths) {
+      const hits = await search(url, count)
+      assert.equal(hits.find(row => row.id === post.id)?.snippet, count)
+      assert.ok(hits.every(row => ![f.twinMessageId, f.sameTeamTwinMessageId].includes(row.id)))
+      assert.deepEqual(await search(url, canary), [])
+    }
     const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
     const cyQuote = await request('POST', path, quote, 201)
     assert.equal(cyQuote.message.content, quote.content)
@@ -203,8 +213,8 @@ for (const { variant, database } of weeklyPublicationCases) {
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
       resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
     const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools()]
-    const run = async (name, input) => {
-      const verified = await verifyAgentAccessCredential(db, paired.token)
+    const run = async (name, input, credential = paired) => {
+      const verified = await verifyAgentAccessCredential(db, credential.token)
       assert.ok(verified.ok)
       return tools.find(tool => tool.name === name).run({ ...verified, prisma: db,
         getTask: async id => getTask(db, id, f.selected.organizationId, await deps.taskVisibilityFor(verified.actorContext),
@@ -227,8 +237,14 @@ for (const { variant, database } of weeklyPublicationCases) {
     await assert.rejects(run('nessie_task_assign', { taskId: f.ticketId, assignee: null }),
       err => err instanceof McpScopeError && err.required === 'boards_write')
     signedIn = f.cy
+    const pairedCy = await mintAgentAccessCredential(db, { ...f.selected, label: 'Cy channel reader', userId: f.cy,
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read'] })
+    const readAsCy = () => run('nessie_channels_messages_read', { threadId: f.destination.threadId }, pairedCy)
+    assert.equal((await readAsCy()).messages.find(row => row.id === post.id)?.content, count)
     await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
     await request('GET', path, undefined, 404)
+    for (const url of searchPaths) assert.deepEqual(await search(url, count), [])
+    assert.equal((await readAsCy()).code, 'NOT_FOUND')
     assert.equal((await read(f.destination.threadId)).messages.find(row => row.id === post.id).content, count)
     const nativeQuote = await nativeFernReadsAndQuotes(db, f, post)
     const nativeReply = (await run('nessie_channels_messages_read', { threadId: f.destination.threadId,
