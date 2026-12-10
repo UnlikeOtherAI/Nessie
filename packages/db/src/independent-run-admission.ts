@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { conversationStartAdmission } from './conversation-start-guard.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
 
 type Reader = Pick<PrismaClient, '$queryRaw'>
@@ -82,22 +83,24 @@ const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
 
 export const assertRunAdmission = async (
   db: Reader, input: {
-    runId: string; agentId: string; threadId: string;
-    actorContext?: { actor: { actorType: string; actorId: string } }
+    runId: string; agentId: string; threadId: string; messageId?: string | undefined;
+    actorContext?: { actor: { actorType: string; actorId: string };
+      tenant?: { organizationId: string; teamId?: string | undefined };
+      actionContext?: { uoaIdentity?: { subject: string } | undefined } }
   },
   pendingSeq?: bigint,
 ): Promise<void> => {
   const actor = input.actorContext?.actor
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
-  const [result] = await db.$queryRaw<{ allowed: boolean; taskSetParentCurrent: boolean }[]>(Prisma.sql`
-    SELECT (
+  const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null; taskSetParentCurrent: boolean }[]>(Prisma.sql`
+    SELECT (chat.allowed) AS "conversationAllowed", COALESCE(chat.allowed, (
       ${launchOrigin(Prisma.sql`run_scope.team_id`)}
       OR CASE WHEN delegation.target_run_id = r.id THEN
         launch_delegation_origin_is_admitted(r.id, delegation.id, fence.cutoff)
       ELSE false END
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
-    ) AND (launch_run_contributors_current(r.id)) AS allowed,
+    )) AND (launch_run_contributors_current(r.id)) AS allowed,
     launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, run_scope.team_id) AS "taskSetParentCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
@@ -109,6 +112,8 @@ export const assertRunAdmission = async (
       AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
     CROSS JOIN LATERAL (
       SELECT r.id AS run_id, r.agent_id, r.principal_user_id AS principal_id,
+        (r.trigger_message_id IS NOT DISTINCT FROM COALESCE(${input.messageId ?? null}::uuid, r.trigger_message_id)
+          AND (p.seq IS NULL OR p.message_id = r.trigger_message_id OR p.todo_template_id IS NOT NULL)) AS matches_message,
         ${actorId}::text AS actor_id, COALESCE(p.message_id, r.trigger_message_id) AS message_id,
         r.trigger_id, r.trigger_delivery_id AS delivery_id,
         COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
@@ -116,10 +121,15 @@ export const assertRunAdmission = async (
     ) origin
     -- Keep the owning-team lookup out of each admission branch's plan.
     CROSS JOIN LATERAL (SELECT ${owningTeam} AS team_id OFFSET 0) run_scope
+    LEFT JOIN LATERAL (${conversationStartAdmission(Prisma.sql`run_scope.team_id`,
+      Prisma.sql`${input.actorContext?.tenant?.organizationId ?? null}::text`,
+      Prisma.sql`${input.actorContext?.tenant?.teamId ?? null}::text`,
+      Prisma.sql`${input.actorContext?.actionContext?.uoaIdentity?.subject ?? null}::text`, Prisma.sql`origin.matches_message`)}) chat ON true
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
-  if (result?.taskSetParentCurrent === false || !admit(result?.allowed === true, input.runId)) {
+  if (result?.conversationAllowed === false || result?.taskSetParentCurrent === false
+    || !admit(result?.allowed === true, input.runId)) {
     throw new IndependentRunAdmissionError()
   }
   await recordRunAdmission(db, input.runId, result?.allowed === true)
@@ -136,10 +146,13 @@ export const pendingRunAdmissionJoins = Prisma.sql`
           THEN p.actor_context #>> '{actor,actorId}' END AS actor_id, p.trigger_id,
         p.trigger_delivery_id AS delivery_id, p.launch_parent_run_id AS parent_id
     ) origin
+    LEFT JOIN LATERAL (${conversationStartAdmission(owningTeam,
+      Prisma.sql`p.actor_context #>> '{tenant,organizationId}'`, Prisma.sql`p.actor_context #>> '{tenant,teamId}'`,
+      Prisma.sql`p.actor_context #>> '{actionContext,uoaIdentity,subject}'`)}) chat ON true
 `
-const pendingOriginIsAdmitted = Prisma.sql`(p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)})`
+const pendingOriginIsAdmitted = Prisma.sql`COALESCE(chat.allowed, (p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)}))`
 const pendingContributorIsCurrent = Prisma.sql`
-  (p.trigger_delivery_id IS NULL OR
+  chat.allowed IS DISTINCT FROM false AND (p.trigger_delivery_id IS NULL OR
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
   AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
     AND NOT (launch_run_contributors_current(parent.id)))
@@ -158,7 +171,10 @@ export const pendingRunSweepAdmission = () => {
   const admitted = process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
     ? pendingContributorIsCurrent
     : Prisma.sql`${pendingContributorIsCurrent} AND ${pendingOriginIsAdmitted}`
-  return Prisma.sql`((${admitted}) OR (p.trigger_id IS NOT NULL AND p.trigger_delivery_id IS NOT NULL
+  return Prisma.sql`((${admitted}) OR (p.interactive AND p.trigger_id IS NULL AND p.trigger_delivery_id IS NULL
+    AND p.launch_parent_run_id IS NULL AND p.mailbox_message_id IS NULL
+    AND EXISTS (SELECT 1 FROM messages m WHERE m.id = p.message_id AND m.role = 'user'))
+    OR (p.trigger_id IS NOT NULL AND p.trigger_delivery_id IS NOT NULL
     AND EXISTS (${staleStandingDelivery})))`
 }
 

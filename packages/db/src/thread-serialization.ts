@@ -9,6 +9,7 @@ import {
   GLOBAL_AGENT_BRIEF_PURPOSE,
   isInternalEventPurpose,
   MAILBOX_DELIVERY_PURPOSE,
+  matchesActorAuthorityReference,
   parseAgentId,
   parseChannelId,
   parseRunId,
@@ -31,6 +32,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
+import { bindRetainedConversationMessages } from './conversation-message-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
 import { filterPendingTicketQuestions } from './ticket-kickoff-withdrawal.js'
@@ -188,6 +190,7 @@ export const drainPendingThreadMessages = async (
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: {
         message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        triggerDelivery: { select: { source: true, payload: true } },
         mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
       },
     })
@@ -196,6 +199,7 @@ export const drainPendingThreadMessages = async (
       const candidates = await readCandidates()
       if (candidates.length === 0) return null
 
+      await bindRetainedConversationMessages(tx, candidates)
       const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
       const rejected = candidates.filter(row => !admissions.has(row.seq))
       if (rejected.length > 0) {
@@ -223,13 +227,19 @@ export const drainPendingThreadMessages = async (
       }
       if (pendings.length === 0 && rejected.length === 0 && !withdrewAny) return null
     } while (pendings.length === 0)
+    const first = pendings[0]!
+    const isChat = (row: typeof first) => row.triggerDelivery?.source === 'explicit_human_start'
+      && (row.triggerDelivery.payload as Prisma.JsonObject | null)?.['kind'] === 'conversation_message'
+    const firstActor = AuthorizedActionContextSchema.parse(first.actorContext)
     const firstAloneIndex = pendings.findIndex((pending) => {
-      const purpose = AuthorizedActionContextSchema.parse(pending.actorContext).actionContext.purpose
+      const actor = AuthorizedActionContextSchema.parse(pending.actorContext)
       // A delivery keeps its own kickoff and authority. A parent run or credit
       // cap also belongs to one launch and cannot be inherited by a batch.
-      return Boolean(pending.triggerDeliveryId || pending.launchParentRunId
+      if (isChat(pending) !== isChat(first) || (isChat(pending)
+        && !matchesActorAuthorityReference(firstActor, actor))) return true
+      return Boolean((pending.triggerDeliveryId && !isChat(pending)) || pending.launchParentRunId
         || pending.promptOverride || pending.creditBudgetIntent)
-        || purposeDrainsAlone(purpose)
+        || purposeDrainsAlone(actor.actionContext.purpose)
     })
     // Preserve arrival order. Drain ordinary work before the first row that
     // drains alone as its usual batch; drain such a first row alone. Later
@@ -313,7 +323,7 @@ export const drainPendingThreadMessages = async (
         // is the second, and the rule was always "a hidden root cannot own a
         // reply". Structural either way — derived from the row, never content.
         replyPlacement:
-          latest.replyPlacement ?? (latest.triggerId || latest.message.role === 'system' ? 'channel' : null),
+          latest.replyPlacement ?? ((latest.triggerId && !isChat(latest)) || latest.message.role === 'system' ? 'channel' : null),
         status: 'pending',
         triggerMessageId: scheduledKickoff?.id ?? latest.messageId,
         triggerId: latest.triggerId ?? null,

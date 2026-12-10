@@ -16,7 +16,7 @@ import {
 
 import { assertRunAdmission } from '../src/independent-run-admission.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../src/thread-serialization.js'
-import { seedConsumedChatIngress } from './chat-launch-fixture.js'
+import { seedAdmittedChat } from './chat-launch-fixture.js'
 
 // A ticket-work wake is a hidden `system` kickoff rebuilt from its work record,
 // and its run acts as the agent with no effective user. Folded into an ordinary
@@ -139,6 +139,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     { role: 'system' as const, content: 'Ticket work wake: ticket_commented.', context: wakeContext(), interactive: false },
     { role: 'user' as const, content: 'Also check the mobile app.', context: personContext(), interactive: true },
   ]
+  const receipts = new Map<string, { triggerId: string; triggerDeliveryId: string }>()
   const messageIds: string[] = []
   for (const [index, arrival] of arrivals.entries()) {
     const message = await prisma.message.create({ data: {
@@ -148,18 +149,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
       threadId: thread.id,
       ...(arrival.role === 'user' ? { userId: person.id } : {}),
     } })
-    if (arrival.role === 'user') {
-      await seedConsumedChatIngress(prisma, {
+    const receipt = arrival.role === 'user' ? await prisma.$transaction(tx => seedAdmittedChat(tx, {
         actorContext: arrival.context, agentId: agent.id, channelId: channel.id,
         messageId: message.id, threadId: thread.id,
-      })
-    }
+      })) : null
+    if (receipt) receipts.set(message.id, receipt.delivery)
     messageIds.push(message.id)
     assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
       agentId: agent.id,
       threadId: thread.id,
       pending: {
-        actorContext: arrival.context,
+        ...receipt?.delivery, actorContext: arrival.context,
         channelId: channel.id,
         interactive: arrival.interactive,
         messageId: message.id,
@@ -197,8 +197,9 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     assert.equal(run.replyPlacement, turn.replyPlacement)
     assert.deepEqual(run.drainedMessageIds, turn.batch)
     assert.equal(run.launchParentRunId, turn.actorType === 'agent' ? busy.id : null)
-    assert.deepEqual(run.drainedTriggerDeliveryIds, [])
-    assert.equal(run.triggerDeliveryId, null)
+    const deliveries = turn.batch.flatMap(id => receipts.get(id)?.triggerDeliveryId ?? [])
+    assert.deepEqual(run.drainedTriggerDeliveryIds, deliveries)
+    assert.equal(run.triggerDeliveryId, deliveries.at(-1) ?? null)
     if (turn.batch.includes(firstAsk)) {
       assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
         agentId: agent.id, threadId: thread.id,
@@ -209,7 +210,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     }
     const ticketWake = turn.purpose === TICKET_WORK_PURPOSE
     assert.equal(run.ticketWorkId, ticketWake ? ticketWork!.id : null)
-    assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : null)
+    assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : receipts.get(run.triggerMessageId!)?.triggerId ?? null)
 
     const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:batch:${runId}` } })
     const payload = job.payload as RunExecuteJobPayload

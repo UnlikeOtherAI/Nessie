@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseProjectId } from '@nessie/schemas'
 import { assertRunAdmission } from '@nessie/db'
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { runDatabaseTest } from './support.js'
 
 // A chat/completions service: the mock provider speaks chat, and Ledger's
@@ -84,7 +84,7 @@ runDatabaseTest('physical channel projects reach paid headers and usage without 
       // Preserve the stale ambient project in the retained job to exercise worker-side routing.
       const job = await prisma.$transaction(async tx => {
         await tx.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
-        const ingress = await seedConsumedChatIngress(tx, { ...seeded.payload, channelId: scope.channelId })
+        const ingress = await seedAdmittedChat(tx, { ...seeded.payload, channelId: scope.channelId })
         await assertRunAdmission(tx, seeded.payload)
         await tx.queueJob.delete({ where: { id: ingress.id } })
         return tx.queueJob.create({ data: { topic: 'run.execute', payload: seeded.payload } })

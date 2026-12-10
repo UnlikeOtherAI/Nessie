@@ -68,7 +68,7 @@ export const payload = (content: string) => ({
   actorContext: {
     actionContext: { requestId: 'one-on-one' },
     actor: { actorId: PERSON_ID, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: ORGANIZATION_ID },
+    tenant: { organizationId: ORGANIZATION_ID, teamId: DM_ID },
   },
   channelAgents: [agent],
   channelId: DM_ID,
@@ -158,7 +158,7 @@ export const roomFixture = (options: {
     decidedAt: Date
   }
   const runs: ChatRun[] = []
-  const authority = createRunAuthorityFixture(ORGANIZATION_ID)
+  const authority = createRunAuthorityFixture(ORGANIZATION_ID, null, { teamId: DM_ID, projectId: null })
   authority.seedIngress({
     messageId: TRIGGER_ID, threadId: THREAD_ID, channelId: DM_ID,
     userId: PERSON_ID, agentId: AGENT_ID, principalUserId: null,
@@ -170,7 +170,10 @@ export const roomFixture = (options: {
         return { role: 'user', agentId: null, metadata: options.ticketReply?.metadata ?? null }
       },
     },
-    $queryRaw: async (...args: unknown[]) => authority.query(...args) ?? [{ default_run_credit_cap: null }],
+    agentTrigger: { create: async ({ data }: { data: { id: string } }) => ({ id: data.id }) },
+    agentTriggerDelivery: { findUnique: async () => null, create: async () => ({ id: E4 }) },
+    $queryRaw: async (...args: unknown[]) => authority.query(...args)
+      ?? [{ admitted: true, default_run_credit_cap: null }],
     $executeRaw: async (...args: unknown[]) => authority.execute(...args) ?? 1,
     run: {
       findFirst: async () => null,

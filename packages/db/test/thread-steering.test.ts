@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { seedAdmittedChat } from './chat-launch-fixture.js'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -95,11 +96,14 @@ const pend = async (
     ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   } })
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: contextOf(s, input.userId, input.purpose),
+    agentId: s.agent.id, channelId: s.channel.id, threadId: s.thread.id, messageId: message.id }))
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: s.agent.id,
     threadId: s.thread.id,
     pending: {
-      actorContext: contextOf(s, input.userId, input.purpose),
+      ...delivery, actorContext: contextOf(s, input.userId, input.purpose),
       channelId: s.channel.id,
       interactive: true,
       messageId: message.id,
