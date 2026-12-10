@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Measure evidence tokens in synthetic memory runs",
+  "changes": ["The offline recall harness measures evidence in packed memory and deliberate memory reads for a synthetic date-exception fixture. This has no visible effect in Nessie."]
+}
