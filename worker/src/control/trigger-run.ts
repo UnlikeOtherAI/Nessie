@@ -352,7 +352,8 @@ export const queueTriggerRun = async (
         visibilityRevision,
       })
 
-      if (await deliverWeeklyProjection(tx, { trigger: input.trigger, origin: executionOrigin, deliveryId: delivery.id,
+      if (await deliverWeeklyProjection(tx, { trigger: input.trigger, admission,
+        deliveryId: delivery.id,
         payload: input.payload, source: input.source, dedupeKey: input.dedupeKey })) return
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,

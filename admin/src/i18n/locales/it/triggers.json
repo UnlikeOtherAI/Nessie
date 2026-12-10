@@ -1113,7 +1113,7 @@
   },
   "weeklyProjection": {
     "label": "Pubblica il conteggio settimanale degli eventi",
-    "description": "Secondo la pianificazione {{cron}} ({{zone}}), pubblica in {{channel}} solo il numero di eventi del mio calendario personale iniziati nelle 168 ore precedenti. Questo sostituisce l’esecuzione pianificata. Disattivando l’opzione si interrompono le pubblicazioni future. Quelle precedenti restano nel canale.",
+    "description": "Secondo la pianificazione {{cron}} ({{zone}}), pubblica nel canale privato {{channel}} solo il numero di eventi del mio calendario personale iniziati nelle 168 ore precedenti. Questo sostituisce l’esecuzione pianificata. Disattivando l’opzione si interrompono le pubblicazioni future. Quelle precedenti restano nel canale.",
     "stale": "L’autorizzazione non corrisponde più all’attività. Disattivala prima di concederla di nuovo.",
     "error": "Impossibile modificare l’autorizzazione. Controlla l’attività e riprova."
   }

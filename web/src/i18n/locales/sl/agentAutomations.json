@@ -55,7 +55,7 @@
       "Pri preverjanju, ki ponavadi ne najde ničesar, vklopite <strong>Tihe zagone združi v eno sporočilo o stanju</strong>: zagon brez novosti uredi zadnje sporočilo namesto da doda novo.",
       "Pritisnite <strong>Ustvari sprožilec</strong>."
     ],
-    "instructions": "Ob vsakem prebujanju agent dela po svojih navodilih. Zapišite v njih, kaj naj naredi ob načrtovanem zagonu, ali pa agenta v pogovoru prosite, naj shrani nalogo skupaj z urnikom. Odprite zasebni tedenski urnik in vklopite štetje dogodkov, da objavite število dogodkov v osebnem koledarju, ki so se začeli v preteklih 168 urah. Z izklopom ustavite prihodnje objave. Prejšnji seštevki ostanejo v izbranem kanalu.",
+    "instructions": "Ob vsakem prebujanju agent dela po svojih navodilih. Zapišite v njih, kaj naj naredi ob načrtovanem zagonu, ali pa agenta v pogovoru prosite, naj shrani nalogo skupaj z urnikom. Odprite zasebni tedenski urnik in vklopite štetje dogodkov, da objavite število dogodkov v osebnem koledarju, ki so se začeli v preteklih 168 urah. Z izklopom ustavite prihodnje objave. Prejšnji seštevki ostanejo v izbranem kanalu. Izberite zasebni kanal.",
     "figureAlt": "Ustvarjanje sprožilca: urnik Cron, ki se ponavlja ob delavnikih ob 9:00 v časovnem pasu Europe/London",
     "figureCaption": "Urnik: kdaj se ponovi, v katerem časovnem pasu in ali tihi zagoni ostanejo tihi."
   },
