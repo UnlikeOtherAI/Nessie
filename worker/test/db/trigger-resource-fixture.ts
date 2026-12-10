@@ -176,13 +176,15 @@ export const setupTriggerResources = async (
     }
     return prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
   }
-  const assertResources = async (runId: string, visibility: Visibility, canReadPrivate: boolean) => {
+  const assertResources = async (runId: string, visibility: Visibility, canReadPrivate: boolean, manual = false) => {
     const payload = await queuedPayload(runId)
     const { actorContext } = payload
-    assert.equal(actorContext.actor.actorType, 'agent')
-    assert.equal(actorContext.actor.actorId, scope.agentId)
+    assert.equal(actorContext.actor.actorType, manual ? 'user' : 'agent')
+    assert.equal(actorContext.actor.actorId, manual ? scope.userId : scope.agentId)
     assert.equal(actorContext.tenant.teamId, scope.teamId)
-    assert.equal(actorContext.actionContext.effectiveUserId, visibility === 'private' ? scope.userId : undefined)
+    const effectiveUser = actorContext.actionContext.effectiveUserId
+      ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined)
+    assert.equal(effectiveUser, visibility === 'private' ? scope.userId : undefined)
     assert.deepEqual(actorContext.actionContext.authorizerOrigin, visibility === 'team' ? launchOrigin : undefined)
     const authority = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission: admission }, actorContext)()
     assert.equal(authority.status, visibility === 'private' ? 'allowed' : 'machine')
@@ -218,6 +220,6 @@ export const setupTriggerResources = async (
       sourceReceipt: sourceReceiptFromSink(runId, consumedSources) }
   }
   return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
-    sharedPage, restrictedPage, restrictedText, createTrigger, fire, fireIngress, queuedPayload, assertResources,
+    sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
     restrictedSpace: privateSpace, privateSpaceId: privateSpace.id, occurrence }
 }

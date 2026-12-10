@@ -228,7 +228,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       assert.ok(shared.body.includes(SHARED_TEXT))
       assert.equal(request.status, row.expectedApiStatus)
       assert.equal(request.body.includes(s.restrictedText), row.state !== 'deny')
-      const gateProbe = await s.assertResources(runId, 'private', row.state !== 'deny')
+      const gateProbe = await s.assertResources(runId, 'private', row.state !== 'deny', row.kind === 'manual')
       save(id + '-worker-tool-probe.json', { plan, attempts, runId, gateProbe })
 
       // Drain only after reading current REST and worker-tool decisions. The
