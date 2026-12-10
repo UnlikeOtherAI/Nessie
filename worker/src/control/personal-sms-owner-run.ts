@@ -89,7 +89,8 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
       select: { status: true, checkpoint: { select: { consumedByRunId: true } },
         triggerDelivery: { select: { triggerId: true, launchRevision: true } } } })
-    if (run.triggerDelivery?.triggerId !== input.triggerId || run.triggerDelivery.launchRevision !== input.launchRevision) {
+    if (run.triggerDelivery?.triggerId !== input.triggerId
+      || run.triggerDelivery.launchRevision !== input.launchRevision) {
       throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
     }
     if (run.checkpoint?.consumedByRunId) {

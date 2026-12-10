@@ -137,7 +137,8 @@ export const executePersonalSmsReply = async (deps: {
       messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
       ownerSubject: receipt.personalOwnerSub!, ownerTokenVersion: receipt.senderTokenVersion!,
       projectId: home.projectId, delegateId: delegate.id, endpointId: endpoint.id,
-      delegateRevision: delegate.updatedAt.toISOString(), triggerId: trigger.id, launchRevision: trigger.launchRevision })
+      delegateRevision: delegate.updatedAt.toISOString(),
+      triggerId: trigger.id, launchRevision: trigger.launchRevision })
   } else {
     answer = await prisma.message.findUnique({ where: answerKey })
   }
@@ -205,8 +206,11 @@ export const executePersonalSmsReply = async (deps: {
   }
   if (receipt.senderAccessScope !== 'personal_owner') {
     const metadata = answer.metadata
-    if (!isJsonRecord(metadata) || metadata.triggerId !== trigger.id || metadata.launchRevision !== trigger.launchRevision
-      || metadata.delegateRevision !== delegate.updatedAt.toISOString()) return
+    if (!isJsonRecord(metadata) || metadata.triggerId !== trigger.id
+      || metadata.launchRevision !== trigger.launchRevision
+      || metadata.delegateRevision !== delegate.updatedAt.toISOString()) {
+      return
+    }
   }
   if (!await authorize()) return
   await sendPrivateSms({ prisma, provider: runtime.provider, prepaid, organizationId: endpoint.organizationId,
