@@ -174,32 +174,151 @@ const isApiRequest = (request) => {
   }
 }
 
-const isStream = (request) => /\/stream(?:$|\?)/.test(request.url())
-  || (request.headers().accept ?? '').includes('text/event-stream')
+/** How a request is known to be an event stream before it is answered: `url`, `accept`, or null. */
+const streamByRequest = (request) => {
+  if (/\/stream(?:$|\?)/.test(request.url())) return 'url'
+  if ((request.headers().accept ?? '').includes('text/event-stream')) return 'accept'
+  return null
+}
+
+// --- Periodic background requests ---------------------------------------------
+//
+// An open screen keeps telling the server it is there. These requests are not
+// reads that open the screen, and they never stop, so they must not hold the
+// counting window open. Every occurrence of a named one is periodic.
+export const NAMED_PERIODIC = [
+  { method: 'POST', path: '/api/knowledge-base/pages/:id/presence',
+    source: 'admin/src/components/shared/presence/useCollaborationPresence.ts (PRESENCE_HEARTBEAT_MS)' },
+  { method: 'POST', path: '/api/push-surfaces/heartbeat',
+    source: 'admin/src/bridges/PushSurfacePresenceHeartbeat.tsx (on surface or focus change, then every 25 s)' },
+  { method: 'POST', path: '/api/presence/heartbeat',
+    source: 'admin/src/providers/PresenceProvider.tsx (on state change, then every 25 s)' },
+]
+const NAMED_PERIODIC_KEYS = new Set(NAMED_PERIODIC.map(({ method, path }) => `${method} ${path}`))
+
+// Any other request template (method, path and query) that repeats on a steady
+// interval: at least STEADY_MIN_COUNT starts, every gap at least
+// STEADY_MIN_GAP_MS and within STEADY_TOLERANCE of the median gap. Its first
+// occurrence still counts as a read that opens the screen; the repeats are periodic.
+// Three starts are not enough: on dictator, boot-time refetches of
+// GET /api/threads/activity (about 0.6 s apart) and the retries of a 503
+// GET /api/billing/capability looked steady by chance.
+const STEADY_MIN_COUNT = 4
+const STEADY_MIN_GAP_MS = 1000
+const STEADY_TOLERANCE = 0.2
+
+export const PERIODIC_RULE = {
+  named: NAMED_PERIODIC,
+  namedRule: 'every occurrence of a named template is periodic',
+  steadyRepeat: { minCount: STEADY_MIN_COUNT, minGapMs: STEADY_MIN_GAP_MS, tolerance: STEADY_TOLERANCE,
+    rule: 'same method, path template and query, started at least minCount times, every gap >= minGapMs and '
+      + 'within tolerance of the median gap; the first occurrence counts as a read, the repeats are periodic' },
+  streams: 'event streams are never counted in total and never hold the window open. A stream is known by its URL '
+    + '(/stream), its Accept header, or, new in v2, a text/event-stream response (streamBy: response-content-type); '
+    + 'the first harness counted that last kind in total',
+}
+
+const templateKey = (record) => `${record.method} ${record.path}${record.query ? `?${record.query}` : ''}`
+const periodicLabel = (record) => `${record.method} ${record.path}`
+
+export const median = (values) => {
+  if (values.length === 0) return null
+  const sorted = [...values].sort((a, b) => a - b)
+  const middle = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+}
+
+const isSteady = (starts) => {
+  if (starts.length < STEADY_MIN_COUNT) return false
+  const gaps = starts.slice(1).map((at, index) => at - starts[index])
+  const typical = median(gaps)
+  return gaps.every((gap) => gap >= STEADY_MIN_GAP_MS && Math.abs(gap - typical) <= typical * STEADY_TOLERANCE)
+}
+
+/**
+ * Marks each record `periodic: 'named' | 'steady-repeat' | false`. Streams stay
+ * `false`; they are excluded from every count anyway.
+ */
+export const classifyPeriodic = (records) => {
+  const starts = new Map()
+  for (const record of records) {
+    if (record.stream) continue
+    const key = templateKey(record)
+    starts.set(key, [...(starts.get(key) ?? []), record.startedMs])
+  }
+  const seen = new Map()
+  for (const record of records) {
+    if (record.stream) {
+      record.periodic = false
+      continue
+    }
+    if (NAMED_PERIODIC_KEYS.has(periodicLabel(record))) {
+      record.periodic = 'named'
+      continue
+    }
+    const key = templateKey(record)
+    const occurrence = (seen.get(key) ?? 0) + 1
+    seen.set(key, occurrence)
+    record.periodic = occurrence > 1 && isSteady(starts.get(key)) ? 'steady-repeat' : false
+  }
+  return records
+}
 
 /**
  * Counts every /api/ request a page makes while recording is on. Streams (SSE)
  * are listed apart and never hold up idle. Each finished request keeps its
  * method, path template, status, client timing and the server's Server-Timing.
+ * Periodic requests (see PERIODIC_RULE) are tracked as they happen, so the
+ * window can close on non-periodic quiet alone.
  */
 export const trackApiRequests = (page) => {
   let recording = false
   let started = 0
+  let lastNonPeriodicActivity = 0
   const records = []
   const open = new Map()
+  const startsByKey = new Map()
+  // Decided when the request starts, from what has been seen so far in this window.
+  const livePeriodic = (record) => {
+    if (NAMED_PERIODIC_KEYS.has(periodicLabel(record))) return true
+    const starts = startsByKey.get(templateKey(record)) ?? []
+    return starts.length > 1 && isSteady(starts)
+  }
   page.on('request', (request) => {
     if (!recording || !isApiRequest(request)) return
     const template = pathTemplate(request.url())
+    const streamBy = streamByRequest(request)
     const record = { method: request.method(), path: template.path, query: template.query,
-      stream: isStream(request), startedMs: Date.now() - started, status: null, failed: null,
+      stream: streamBy !== null, streamBy, startedMs: Date.now() - started, status: null, failed: null,
       clientMs: null, serverTiming: null, responseChars: null }
     records.push(record)
-    if (!record.stream) open.set(request, record)
+    if (record.stream) return
+    const key = templateKey(record)
+    startsByKey.set(key, [...(startsByKey.get(key) ?? []), record.startedMs])
+    const live = livePeriodic(record)
+    if (!live) lastNonPeriodicActivity = Date.now()
+    open.set(request, { record, live })
+  })
+  // An event stream read through fetch() may send no `Accept: text/event-stream`
+  // (the document live lane, admin/src/facades/knowledge/presence-lane.ts:41). Its
+  // response says what it is; from then on it is a stream like any other: not
+  // counted in total and never holding the window open.
+  page.on('response', (response) => {
+    const entry = open.get(response.request())
+    if (!entry) return
+    if (!(response.headers()['content-type'] ?? '').includes('text/event-stream')) return
+    open.delete(response.request())
+    entry.record.stream = true
+    entry.record.streamBy = 'response-content-type'
+    entry.record.status = response.status()
+    if (!entry.live) lastNonPeriodicActivity = Date.now()
   })
   const settle = async (request, failure) => {
-    const record = open.get(request)
-    if (!record) return
+    const entry = open.get(request)
+    if (!entry) return
     open.delete(request)
+    const { record, live } = entry
+    if (!live) lastNonPeriodicActivity = Date.now()
     if (failure) {
       record.failed = failure
       return
@@ -224,34 +343,80 @@ export const trackApiRequests = (page) => {
     start: () => {
       records.length = 0
       open.clear()
+      startsByKey.clear()
       started = Date.now()
+      lastNonPeriodicActivity = started
       recording = true
     },
     /** Stops recording; requests still open are kept with `status: null`. */
     stop: async () => {
       recording = false
+      const openNonPeriodicAtStop = [...open.values()].filter(({ live }) => !live).length
       await Promise.allSettled([...pending])
       const summary = summarize(records.map((record) => ({ ...record })))
       open.clear()
-      return summary
+      return { ...summary, openNonPeriodicAtStop }
     },
     inflight: () => open.size,
+    inflightNonPeriodic: () => [...open.values()].filter(({ live }) => !live).length,
     lastActivityMs: () => Math.max(0, ...records.map((record) => record.startedMs)) + started,
+    /** Wall-clock time of the last start or finish of a request not (yet) known to be periodic. */
+    lastNonPeriodicActivityAt: () => lastNonPeriodicActivity,
+    startedAt: () => started,
   }
 }
 
 export const summarize = (records) => {
+  classifyPeriodic(records)
   const counted = records.filter((record) => !record.stream)
+  const periodic = {}
+  for (const record of counted) {
+    if (!record.periodic) continue
+    const label = periodicLabel(record)
+    periodic[label] = (periodic[label] ?? 0) + 1
+  }
   return {
     total: counted.length,
+    totalExcludingPeriodic: counted.filter((record) => !record.periodic).length,
+    periodic,
     streamsOpened: records.length - counted.length,
+    streamsByResponseContentType: records.filter((record) => record.streamBy === 'response-content-type').length,
     requests: records,
   }
 }
 
-/** Idle: no unfinished non-stream /api/ request for `quietMs`. Returns whether it settled before `timeoutMs`. */
-export const waitForApiIdle = async (tracker, { quietMs = 1500, timeoutMs = 60_000 } = {}) => {
+/**
+ * The counting window after a screen's marker appeared: it closes when no
+ * non-periodic /api/ request has started, finished or been open for `quietMs`
+ * (measured from the marker at the earliest), or `settleMs` after the marker,
+ * whichever comes first. Returns which one happened.
+ */
+export const waitForSettle = async (tracker, { markerAt, settleMs = 5000, quietMs = 1500 }) => {
+  const deadline = markerAt + settleMs
+  while (Date.now() < deadline) {
+    if (tracker.inflightNonPeriodic() === 0) {
+      const quietSince = Math.max(markerAt, tracker.lastNonPeriodicActivityAt())
+      if (Date.now() - quietSince >= quietMs) return { end: 'quiet', endAt: Date.now() }
+    }
+    await new Promise((done) => setTimeout(done, 50))
+  }
+  return { end: 'settle', endAt: Date.now() }
+}
+
+/**
+ * Idle: no unfinished non-stream /api/ request for `quietMs`. Returns whether it settled before `timeoutMs`.
+ * With `ignorePeriodic`, periodic requests (PERIODIC_RULE) neither hold it open nor restart the quiet time.
+ */
+export const waitForApiIdle = async (tracker, { quietMs = 1500, timeoutMs = 60_000, ignorePeriodic = false } = {}) => {
   const deadline = Date.now() + timeoutMs
+  if (ignorePeriodic) {
+    while (Date.now() < deadline) {
+      await new Promise((done) => setTimeout(done, 100))
+      if (tracker.inflightNonPeriodic() > 0) continue
+      if (Date.now() - tracker.lastNonPeriodicActivityAt() >= quietMs) return true
+    }
+    return false
+  }
   let quietSince = tracker.inflight() === 0 ? Date.now() : null
   while (Date.now() < deadline) {
     await new Promise((done) => setTimeout(done, 100))
@@ -330,11 +495,88 @@ export const signInThroughUi = async (browser, credentials) => {
  * (admin/src/components/shared/PageArrival.tsx:228, styles.css:4925), and the
  * /api/ traffic it started is idle.
  */
-export const waitForShell = async (page, tracker) => {
+export const waitForShell = async (page, tracker, { ignorePeriodic = false } = {}) => {
   await page.waitForFunction(() => !document.querySelector('[data-route-loading]')
     && !document.querySelector('.page-arrival[data-arrival="deciding"], .page-arrival[data-arrival="holding"]'),
   null, { timeout: 60_000 }).catch(() => undefined)
-  return waitForApiIdle(tracker, { quietMs: 2000, timeoutMs: 60_000 })
+  return waitForApiIdle(tracker, { quietMs: 2000, timeoutMs: 60_000, ignorePeriodic })
+}
+
+/**
+ * Notices a dev-server reload or any other full navigation of the page while a
+ * sample is recorded. Sources:
+ * - `Page.frameNavigated` over CDP for the main frame: one event per new
+ *   document (a same-document pushState or replaceState is
+ *   `Page.navigatedWithinDocument` instead, so the app's own routing is not one);
+ * - Playwright's `framenavigated` for the main frame, kept as evidence (it also
+ *   fires for same-document navigations);
+ * - console output containing `[vite]` (the dev client announces a lost
+ *   connection and a reload);
+ * - `performance.timeOrigin` read at `markDocument()` and at `stop()`: a new
+ *   document has a new one.
+ */
+export const watchNavigations = async (page) => {
+  let recording = false
+  let started = 0
+  let documentOrigin = null
+  const documentNavigations = []
+  const framenavigated = []
+  const viteConsole = []
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Page.enable')
+  cdp.on('Page.frameNavigated', ({ frame, type }) => {
+    if (!recording || frame.parentId) return
+    documentNavigations.push({ atMs: Date.now() - started, url: frame.url, type: type ?? null })
+  })
+  page.on('framenavigated', (frame) => {
+    if (!recording || frame !== page.mainFrame()) return
+    framenavigated.push({ atMs: Date.now() - started, url: frame.url() })
+  })
+  page.on('console', (message) => {
+    if (!recording) return
+    const text = message.text()
+    if (text.includes('[vite]')) viteConsole.push({ atMs: Date.now() - started, type: message.type(), text: text.slice(0, 300) })
+  })
+  const timeOrigin = () => page.evaluate(() => performance.timeOrigin).catch(() => null)
+  return {
+    start: () => {
+      documentNavigations.length = 0
+      framenavigated.length = 0
+      viteConsole.length = 0
+      documentOrigin = null
+      started = Date.now()
+      recording = true
+    },
+    startedAt: () => started,
+    /** Remembers the document the sample is about; call it once that document has loaded. */
+    markDocument: async () => {
+      documentOrigin = await timeOrigin()
+    },
+    /**
+     * Stops recording. `expectedDocumentNavigations` is 1 for a direct load (its own
+     * page.goto) and 0 for in-app navigation. Returns the evidence and the reasons
+     * the sample is invalid, if any.
+     */
+    stop: async ({ expectedDocumentNavigations }) => {
+      const finalOrigin = await timeOrigin()
+      recording = false
+      const reasons = []
+      if (documentNavigations.length !== expectedDocumentNavigations) {
+        reasons.push(`document-navigation: ${documentNavigations.length} full navigation(s), expected ${expectedDocumentNavigations}`)
+      }
+      if (viteConsole.length > 0) reasons.push(`vite-console: ${viteConsole.length} [vite] message(s)`)
+      const documentChanged = documentOrigin !== null && finalOrigin !== null && documentOrigin !== finalOrigin
+      if (documentChanged) reasons.push('document-changed: performance.timeOrigin differs at the end of the window')
+      return {
+        documentNavigations: documentNavigations.map((entry) => ({ ...entry })),
+        expectedDocumentNavigations,
+        framenavigated: framenavigated.map((entry) => ({ ...entry })),
+        viteConsole: viteConsole.map((entry) => ({ ...entry })),
+        documentChanged,
+        reasons,
+      }
+    },
+  }
 }
 
 /** Client-side navigation through the app's own router (createBrowserRouter listens to popstate). */

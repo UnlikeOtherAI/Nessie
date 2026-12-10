@@ -157,14 +157,20 @@ Every field the seed writes directly was checked against
 | Variable | Used by | Value |
 | --- | --- | --- |
 | `BASELINE_OUT_DIR` | all | Required. An absolute folder outside every git checkout. The scripts refuse a path inside one |
-| `DATABASE_URL` | seed, questions | Required. The same value the instance uses; the host must be loopback. Never printed |
-| `BASELINE_DATABASE_NAME` | seed, questions | Required. Must equal the database name in `DATABASE_URL` |
+| `DATABASE_URL` | seed, questions, UI | Required for the seed and the questions. Optional for the UI capture, which then reads the realtime backlog (read-only). The same value the instance uses; the host must be loopback. Never printed |
+| `BASELINE_DATABASE_NAME` | seed, questions, UI | Required with `DATABASE_URL`. Must equal the database name in it |
 | `BASELINE_CHECKOUT` | all | The baseline checkout, used to read its revision. The default is three folders above the script |
 | `API_URL` | questions, search fallback, MCP | Default `http://127.0.0.1:15454` |
 | `BASE_URL` | UI, search, MCP approval | Default `http://localhost:15455` |
 | `CHROMIUM_PATH` | UI, search, MCP | Path to a Chromium-based browser |
 | `BASELINE_THEME` | UI | Default `nessie`, the product default. The step-1 "After" pictures must use the same value |
 | `BASELINE_NEUTRAL_PATH` | UI, search | Default `/settings/appearance`. This is where the shell settles before a screen opens |
+| `BASELINE_SETTLE_MS` | UI | Default 5,000. The counting window closes this long after the screen's marker appears, unless non-periodic requests went quiet first |
+| `BASELINE_QUIET_MS` | UI | Default 1,500. Non-periodic quiet that closes the window early, measured from the marker at the earliest |
+| `BASELINE_SAMPLES` | UI | Default 3. Valid samples per screen and mode |
+| `BASELINE_MAX_ATTEMPTS` | UI | Default 3 × `BASELINE_SAMPLES`. Attempts per screen and mode, rejected ones included |
+| `BASELINE_SCREENS` | UI | Optional comma list of screen ids (`ticket,document,channel,clientConversation,agent`) |
+| `BASELINE_ADMIN_SERVE` | UI | Optional free text recorded in the receipt: how the admin was served |
 | `ONTOLOGY_BASELINE_INFERENCE_LOCK` | questions | Must be `held`. Set it only inside the lock wrapper's `-Action` block |
 | `BASELINE_RUN_IDLE_LIMIT_MS` | questions | Default 1,200,000. There is no total timeout; the script stops only after this long with no progress |
 | `BASELINE_QUEUE_DRAIN_MS` | questions | Default 120,000. How long to wait for jobs the run queued |
@@ -191,7 +197,11 @@ Run everything on Maxis, one step at a time. Steps 3 to 6 run from
    as JSON and written to `fixture.json`. The passwords go only to
    `credentials.json`. Run it in the same calendar month as the questions,
    because document Y's versions must fall "this month".
-3. **UI reads and pictures.** Run `node api/scripts/ontology-baseline/ui-capture.mjs`.
+3. **UI reads and pictures.** Serve a built admin, not the Vite dev server:
+   `pnpm --filter @nessie/admin build`, then `pnpm --filter @nessie/admin preview`
+   with the same `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`, so `/api` reaches
+   the API. A dev server reload is rejected as it happens, but it costs a retake.
+   Run `node api/scripts/ontology-baseline/ui-capture.mjs`.
    This writes `ui/screens.json` and six PNGs:
    `backlinks-{desktop-1440x900,phone-390x844}-{collapsed,expanded,expanded-viewport}.png`.
 4. **Search reads.** Run `node api/scripts/ontology-baseline/search-reads.mjs`;
@@ -243,18 +253,68 @@ permission, run steps 3 to 5 on Maxis.
 
 ## What each output holds
 
-- **`ui/screens.json`**, per screen:
+- **`ui/screens.json`**, per screen. The first harness (`8bd1621d5b`) took one
+  sample per mode and waited for full idle; the open document never reached
+  it. This one (`harness: ui-capture/v2`) changes the following and keeps every
+  field the first one wrote:
+  - **Periodic requests are counted apart.** Every `POST` to
+    `/api/knowledge-base/pages/:id/presence`, `/api/push-surfaces/heartbeat`
+    and `/api/presence/heartbeat` is periodic, and so is every repeat of a
+    request that starts at least four times, every gap at least 1 s and within
+    20% of the median gap (its first occurrence still counts). Three starts
+    were not enough: boot-time refetches and retries looked steady by chance.
+    `periodicRule` in the receipt states the rule.
+    Periodic requests never hold the window open. `total` still counts them;
+    `totalExcludingPeriodic` does not; `periodic` gives their counts per path.
+  - **Event streams are also known by their response.** A `text/event-stream`
+    response is a stream even when the request had no `/stream` URL and no
+    `Accept` header. The document live lane
+    (`GET /api/knowledge-base/pages/:id/live`, read through `fetch()`) is one.
+    The first harness counted it in `total` and waited on it forever.
+    `streamBy` says how each stream was known, and
+    `streamsByResponseContentType` counts the new kind, so the first harness's
+    `total` is `total + streamsByResponseContentType`.
+  - **The window settles.** It closes `BASELINE_QUIET_MS` (1.5 s) after the
+    last non-periodic request, measured from the marker at the earliest, or
+    `BASELINE_SETTLE_MS` (5 s) after the marker, whichever is first.
+    `window.end` is `quiet`, `settle` or `no-marker`; `idle` is
+    `window.end === 'quiet'`.
+  - **The realtime backlog is recorded.** A fresh tab opens
+    `/api/events/stream` without `Last-Event-ID`, so the server replays every
+    retained realtime event the member may receive (24 h retention,
+    `listRealtimeEventsAfter` in `packages/runtime/src/realtime.ts`). Opening
+    the channel writes a `thread.read` event each time, and each replayed one
+    makes a direct load re-read `GET /api/channels` and
+    `GET /api/threads/activity`. Direct counts therefore depend on what ran
+    before. In-app samples absorb the replay while the shell settles. With
+    `DATABASE_URL` set, each sample records `realtimeBacklogAtStart` (events by
+    type), and `median.realtimeBacklogEvents` lists them. Compare direct counts
+    only at equal backlogs: on a fresh fixture, in the script's order, ticket
+    and document see 0, the channel's direct samples see 3 to 5, and Clients
+    and the agent see 6.
+  - **Reloads are rejected, and each mode has three valid samples.** A sample
+    is invalid when the page loads a new document after its own first load
+    (CDP `Page.frameNavigated` on the main frame, or a changed
+    `performance.timeOrigin`), when the console prints `[vite]`, when the
+    marker never appears, or, in-app, when the shell never settled. An invalid
+    sample is kept under `rejected` with its reasons and retaken.
+
+  Per mode:
   - `inApp`: reads made while the app's own router opens the screen from the
-    settled neutral route. The window ends when the screen's marker is visible
-    and no `/api/` request has been open for 1.5 s. Each request has its
-    method, path template (ids become `:id`), query, status, client
-    milliseconds and Server-Timing (`api/src/lib/request-timing.ts:25-30`).
-  - `totalExcludingPreWindowTemplates`: the count without request templates
-    that also fired during a 3-second quiet window before navigation, which
-    is shell polling.
-  - `direct`: the same screen loaded directly, with the shell included.
-  - `markerSeen: false` or `idle: false` means the screen's count is
-    INCONCLUSIVE.
+    settled neutral route. `direct`: the same screen loaded directly, with the
+    shell included. Each request has its method, path template (ids become
+    `:id`), query, status, client milliseconds, Server-Timing
+    (`api/src/lib/request-timing.ts:25-30`) and `periodic`.
+  - The mode's top-level fields are the representative sample's: the valid
+    sample whose `totalExcludingPeriodic` is the median.
+  - `median`: the median of each count over the valid samples, `periodic`
+    per path, and each sample's `window.end`.
+  - `samples`: every valid sample in full. `rejected`: every invalid one.
+  - `totalExcludingPreWindowTemplates` (in-app): the count without request
+    templates that also fired during a 3-second quiet window before
+    navigation, which is shell polling.
+  - `complete: false` means fewer valid samples than wanted, and the screen's
+    count is INCONCLUSIVE.
 - **`search/search-reads.json`**: one entry each for the top bar and the
   results page. Each lists every read of the fan-out, with
   `messageSearch` and `docsSearch` picked out, and server total milliseconds.
@@ -328,6 +388,17 @@ no remote host.
 | `questions.mjs --dry-run` without a fixture | Prints the plan with placeholders and sends nothing |
 | `questions.mjs --question ticket` without the lock flag | Refuses with exit 4 before reading anything |
 | `BASELINE_OUT_DIR` inside a checkout | Refused, and no folder is created |
+
+The `ui-capture/v2` changes were checked on dictator against a local
+`a8aa75e0ba` stack with a built admin:
+
+| Check | Result |
+| --- | --- |
+| `node --check` on `ui-capture.mjs` and `baseline-lib.mjs` | Pass |
+| `watchNavigations` with a `location.reload()` after the first load | Rejected twice over: 2 full navigations where 1 was expected, and a changed `timeOrigin` |
+| `watchNavigations` with a `[vite] server connection lost` console line | Rejected |
+| `watchNavigations` with an in-app `pushState` only | Valid: 1 full navigation, as expected |
+| `summarize` on synthetic records | The three named POSTs are periodic every time; a steady 1 s poll is periodic after its first start; an irregular repeat, a pair, a stream, and the boot-time refetches and 503 retries seen on dictator are not |
 
 ## Afterwards
 
