@@ -94,12 +94,17 @@ test('quiet inference rechecks its original authority and aborts without overlap
 
 test('run routing scope is checked before loading agent or conversation content', async () => {
   const actor = original()
+  delete actor.actionContext.uoaIdentity
   const run = { agentId: id, authorizationOrigin: null, authorityCapturePending: false,
+    triggerMessage: { role: 'user', userId: id, agentId: null },
     thread: { id, channel: { id, organizationId: id, organization: { externalOrgId: null } } } }
   const db = { run: { findUnique: async () => run }, channel: { findFirst: async () =>
     ({ projectId: null, systemChannelType: 'client_channel', teamId: id }) } } as unknown as PrismaClient
   await assertHumanRunScope(db, id, actor)
   const other = '00000000-0000-4000-8000-000000000002'
+  await assert.rejects(assertHumanRunScope(db, id, {
+    ...actor, actor: { ...actor.actor, actorId: other },
+  }), HumanAuthorityDeferredError)
   for (const changed of [
     { ...actor, tenant: { ...actor.tenant, organizationId: other } },
     { ...actor, tenant: { ...actor.tenant, teamId: other } },
