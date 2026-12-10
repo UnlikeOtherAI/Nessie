@@ -1,5 +1,13 @@
 # Independent run admission
 
+In ordinary shared chat, selecting an agent in the composer addresses that
+agent. Selecting only people keeps the exchange between people. A typed name
+or an `@` string carries no recipient ID. For these messages, including
+`nessie_channels_message_send`, the worker checks the original speaker's
+current authority and room access before asking the engagement model which
+room participant should respond. Each resulting run still needs its own
+admitted delivery. The same source checks apply when an engagement job retries.
+
 Apply the admission migrations as part of the server upgrade. The database
 sets the cutoff when the queue and task-attempt write fences are installed.
 Already committed work keeps its persisted launch evidence. The standard

@@ -214,6 +214,8 @@ export const OrchestrateDecideJobPayloadSchema = z.object({
   // Explicit agent targets from the message metadata. Ordinary agents are
   // keyed by agent id; a PA presence also carries its owner id.
   agentMentions: AgentMentionSchema.array().optional(),
+  /** Current room members selected by the composer and validated by the message producer. */
+  selectedMentionUserIds: z.array(z.string().uuid()).optional(),
   channelId: ChannelIdSchema,
   // Empty for an attachment-only post, a pasted screenshot sent on its own:
   // its files are the message, and the decision reads their inventory line in

@@ -174,13 +174,12 @@ export const createThreadMessage = async (
   const target = ticketReference?.target
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
-    content: input.content,
     teamId: mentionTeamId,
     userId: input.userId,
     agentMentions: target ? [target] : input.agentMentions,
   })
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
-  const { agentMentions, mentionedAgentIds } = resolvedAgentMentions
+  const { agentMentions, ordinaryMentionIds } = resolvedAgentMentions
   const resolvedChannelAgents = target
     ? resolvedAgentMentions.channelAgents.filter(agent =>
       agent.id === target.agentId && agent.principalUserId === target.principalUserId)
@@ -203,7 +202,7 @@ export const createThreadMessage = async (
 
   const mergedMentions = {
     ...mentions,
-    agentIds: mentionedAgentIds,
+    agentIds: ordinaryMentionIds,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
   }
   // Built here from server-resolved facts only; no client metadata reaches a
@@ -365,7 +364,8 @@ export const createThreadMessage = async (
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
-        agentMentions, channelId: thread.channel.id })
+        agentMentions, channelId: thread.channel.id,
+        selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
         linkedAttachmentCount,
         alertedUserIds: alerted,
@@ -472,7 +472,8 @@ export const createThreadMessage = async (
       })
       const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
-        agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered) })
+        agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered),
+        selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
         message: created,
         linkedAttachmentCount,
@@ -515,13 +516,7 @@ export const createThreadMessage = async (
   }
 
   const pendingAgentInvites = ticketReference || input.directTextRecipientId
-    ? [] : await findPendingAgentInvites(prisma, {
-      channel: thread.channel,
-      content: input.content,
-      teamId: mentionTeamId,
-      userId: input.userId,
-      resolved: resolvedAgentMentions,
-    })
+    ? [] : findPendingAgentInvites(resolvedAgentMentions)
 
   return {
     kind: 'created',
