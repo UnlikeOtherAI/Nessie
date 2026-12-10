@@ -1,11 +1,19 @@
 import { canReadSpace, canWriteSpace, viewerHoldsPageShare, isAgentCoreDocumentPage, type KnowledgePageRecord,
-  type KnowledgeSpaceRecord } from '@nessie/knowledge'
+  type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
   prepareActorHumanAuthority } from '@nessie/runtime'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
 import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
 import { admitMcpAgentActor } from './agents.js'
+
+export const NOT_AVAILABLE = {
+  error: 'The knowledge base is not available on this deployment.',
+} as const
+
+export const PAGE_UNREACHABLE = {
+  error: 'Document not found, or not one this account can use.',
+} as const
 
 /** The MCP actor is reconstructed for the selected team, so its proof must be prepared there. */
 export const documentViewer = async (context: McpToolContext, access: KnowledgeAccess) => {
@@ -50,35 +58,34 @@ export const openMcpEditableDocument = async (context: McpToolContext, pageId: s
   // authority above supplies the edit permission for this bound page.
   const admitted = await admitMcpDocument(context, pageId, 'read')
   if ('error' in admitted) return admitted
-  if (admitted.page.publishedReadOnly) return { error: 'Document not found, or not one this account can use.' }
+  if (admitted.page.publishedReadOnly) return PAGE_UNREACHABLE
   return { ...admitted, core }
 }
 
 /** The document authorization after the calling tool checks its scope. */
 export const admitMcpDocument = async (
   context: McpToolContext, pageId: string, mode: 'read' | 'write',
-): Promise<{ page: KnowledgePageRecord; space: KnowledgeSpaceRecord } | { error: string }> => {
+): Promise<{ page: KnowledgePageRecord; space: KnowledgeSpaceRecord; viewer: SpaceViewer } | { error: string }> => {
   const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page',
     mode === 'read' ? 'read' : 'edit')
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
   const access = context.knowledge
-  if (!access) return { error: 'The knowledge base is not available on this deployment.' }
-  const unavailable = { error: 'Document not found, or not one this account can use.' }
+  if (!access) return NOT_AVAILABLE
   const organizationId = context.actorContext.tenant.organizationId
   const { viewer, error } = await documentViewer(context, access)
   if (!viewer) return { error }
   const page = await access.provider.getPage(organizationId, pageId)
-  if (!page) return unavailable
+  if (!page) return PAGE_UNREACHABLE
   const space = await access.provider.getSpace(organizationId, page.spaceId)
-  if (!space) return unavailable
+  if (!space) return PAGE_UNREACHABLE
   const allowed = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
   if (!allowed && !await viewerHoldsPageShare(context.prisma, {
     organizationId, actorType: context.actorContext.actor.actorType, page, viewer,
     minimum: mode === 'read' ? 'view' : 'edit',
-  })) return unavailable
+  })) return PAGE_UNREACHABLE
   const readable = (await access.filterReadablePages(viewer, [page]))[0]
-  if (!readable || mode === 'write' && readable.publishedReadOnly) return unavailable
-  return { page: readable, space }
+  if (!readable || mode === 'write' && readable.publishedReadOnly) return PAGE_UNREACHABLE
+  return { page: readable, space, viewer }
 }
 
 /**

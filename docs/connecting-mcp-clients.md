@@ -162,6 +162,10 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   `archiveMode` can keep a ZIP, unpack it into a sibling folder, or import a
   `.wf.zip` as an editable wireframe. A document created without naming a
   space goes to your own My Docs. See [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
+- **Finding documents:** `nessie_doc_search` finds documents you can read by
+  what they say, in every space or one. `nessie_doc_versions` lists a
+  document's versions, newest first, and `nessie_doc_get` with a `versionId`
+  reads an earlier one. See [document search and history](standards/document-search-and-history.md).
 - **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
   state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
   you have permission. Organisation owners and admins can use

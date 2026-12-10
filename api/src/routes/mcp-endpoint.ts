@@ -123,6 +123,7 @@ export const registerMcpEndpointRoutes = (
     knowledge = {
       buildDisclosureViewer: access.buildDisclosureViewer,
       buildViewer: access.buildViewer,
+      canReadVersion: access.canReadVersion,
       filterReadablePages: access.filterReadablePages,
       provider: access.provider,
     }
