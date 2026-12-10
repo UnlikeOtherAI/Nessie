@@ -142,7 +142,7 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_finance_association_review', 'nessie_finance_credit_review', 'nessie_finance_invoice_review',
     'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
     'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
-    'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread',
+    'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread', 'nessie_task_search',
   ])
   for (const tool of nessieMcpTools()) {
     if (tool.name === 'nessie_finance_report_export' || tool.name === 'nessie_channels_mark_read') {

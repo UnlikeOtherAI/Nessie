@@ -75,6 +75,11 @@ export type McpToolContext = {
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput
   /**
+   * The secret the ticket Search route seals its cursors with. Optional for
+   * partial test contexts; absent, `nessie_task_search` is unavailable.
+   */
+  cursorSecret?: string
+  /**
    * What the Clients tools are built with (`McpClientsRuntime`). Optional for
    * partial test contexts; absent, those tools say Clients is unavailable.
    */

@@ -64,6 +64,18 @@ export type TicketSearchFilters = {
 }
 
 /**
+ * Every `TicketSearchFilters` key, at runtime. The record type makes a new
+ * filter a compile error here until it is listed, and a caller that mirrors the
+ * filters (`nessie_task_search`) holds a parity test against this list.
+ */
+const FILTER_KEYS: Record<keyof TicketSearchFilters, true> = {
+  text: true, projectId: true, boardId: true, status: true, priority: true, assigneeUserId: true,
+  assigneeAgentId: true, unmappedAssignee: true, unassigned: true, typeId: true, isEpic: true,
+  parentTaskId: true, includeArchived: true, cursor: true, direction: true, limit: true,
+}
+export const TICKET_SEARCH_FILTER_KEYS = Object.keys(FILTER_KEYS) as (keyof TicketSearchFilters)[]
+
+/**
  * `remoteAssigneeDisplay` is written only when no identity link resolved
  * (`board-source-apply.ts`), so "has a display name" is the durable test for
  * unmapped, and it is the same one the board card and its filter use.
@@ -104,8 +116,12 @@ export type SearchProjectTasksOptions = {
   projectIds?: string[]
   /** Run-derived records pass the caller's canonical disclosure decision here. */
   isReadable: (task: ProjectTaskRecord) => Promise<boolean>
-  /** Human paging binds a hidden-candidate continuation to this exact viewer. */
-  continuation?: { secret: string; userId: string }
+  /**
+   * Human paging binds a hidden-candidate continuation to this exact viewer.
+   * `credentialId` also binds it to the agent credential that issued it, so
+   * another credential of the same person cannot continue it.
+   */
+  continuation?: { secret: string; userId: string; credentialId?: string }
 }
 
 export class TicketSearchCursorError extends Error {}
@@ -206,6 +222,7 @@ export const searchProjectTasks = async (
         || decoded.filterKey !== filterKey
         || decoded.organizationId !== organizationId
         || decoded.userId !== options.continuation.userId
+        || (decoded.credentialId ?? null) !== (options.continuation.credentialId ?? null)
       ) throw new TicketSearchCursorError('Invalid task search cursor')
       cursor = {
         anchorVisible: decoded.anchorVisible,
@@ -303,6 +320,7 @@ export const searchProjectTasks = async (
       inclusive: Boolean(cursorOptions.inclusive),
       organizationId,
       userId: options.continuation.userId,
+      ...(options.continuation.credentialId ? { credentialId: options.continuation.credentialId } : {}),
       ...(parentOrder ? { parentPosition: anchor.parentPosition ?? null } : {}),
       version: 1,
     } satisfies TicketSearchCursor)

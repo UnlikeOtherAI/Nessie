@@ -809,6 +809,21 @@ newsletter sending, spending and calls.
 ## The tools
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
+
+`nessie_task_search` (`boards_read`) calls the Search page's
+`searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its
+inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;
+limit 25, at most 50); `TASK_SEARCH_EXCLUDED_FILTERS` names the ones it leaves
+out, and a parity test fails on a filter that is neither. It returns compact
+cards without description, custom fields or nulls; `nessie_task_get` reads the
+full ticket. Its cursor is bound to the person, filters, projects and issuing
+credential, and is refused (`CURSOR_INVALID`) for any other credential.
+
+`documents` on `nessie_task_get` lists the linked pages the person may read
+(`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
+withheld link, including one whose page or folder access changed, is left out
+and not counted; `documentsNotRead` says why when none could be read.
+
 A paired app with `boards_write` can delete a native ticket by passing its
 `taskId` to `nessie_task_delete` through the delete runner. Deletion removes
 the ticket and its comments. Mirrored tickets are managed at their source.
