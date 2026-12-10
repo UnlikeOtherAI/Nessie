@@ -100,7 +100,10 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
       assert.ok(request.runId)
       const run = await prisma.run.findUniqueOrThrow({ where: { id: request.runId },
         select: { id: true, threadId: true, triggerMessageId: true, triggerId: true, triggerDeliveryId: true,
-          thread: { select: { agentId: true, metadata: true, channel: { select: { systemChannelType: true, id: true, organizationId: true } } } } } })
+          thread: { select: { agentId: true, metadata: true,
+            channel: { select: { systemChannelType: true, id: true, organizationId: true } },
+          } },
+        } })
       assert.deepEqual([run.thread.agentId, run.thread.metadata, run.thread.channel.systemChannelType],
         [fixture.agentId, { clientsServiceRequestId: setup.requestId }, 'client_channel'])
       const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId! } })
