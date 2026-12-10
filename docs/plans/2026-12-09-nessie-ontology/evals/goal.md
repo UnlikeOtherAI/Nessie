@@ -536,7 +536,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | the local fixture and grader are being built (`ontology/x4-local-fixture`) |
+| X4 | open | the local fixture and grader are ready (`handoffs/x4/`, `0e05b054b6`), with 11/11 grader controls and cleanup verified. The model sessions are waiting on the Maxis slot. The agent session is NOT RUN at baseline: B1, a project agent can't reach tickets |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
