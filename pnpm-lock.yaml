@@ -1646,6 +1646,9 @@ importers:
       '@nessie/executor-support':
         specifier: workspace:*
         version: link:../../executor/packages/support
+      '@nessie/retrieval':
+        specifier: workspace:*
+        version: link:../retrieval
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../schemas

@@ -59,7 +59,7 @@ export type SearchHitBasis = {
   channel: { channelId: string }
   crm_record: { provider: string; teamId: string }
   document: { spaceId: string; versionId: string }
-  mail_message: { mailboxId: string; conversationId: string; sourceVersion: string | null; sourceHash: string | null }
+  mail_message: { mailboxId: string; conversationId: string; sourceVersion: string; sourceHash: string }
   mail_thread: { source: string; accountId: string }
   memory: { thoughtId: string }
   message: { channelId: string; threadId: string }
