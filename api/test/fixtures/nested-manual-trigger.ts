@@ -11,7 +11,9 @@ export const admitManualTriggerChild = async (prisma: PrismaClient, parentRunId:
   const agent = await prisma.agent.create({ data: {
     name: 'Delegated worker', organizationId: scope.organizationId, teamId: scope.teamId,
   } })
-  const child = await prisma.run.create({ data: { threadId: scope.threadId, agentId: agent.id, launchParentRunId: parentRunId } })
+  const child = await prisma.run.create({ data: {
+    threadId: scope.threadId, agentId: agent.id, launchParentRunId: parentRunId,
+  } })
   await assertRunAdmission(prisma, { runId: child.id, agentId: agent.id, threadId: scope.threadId })
   const [lineage] = await prisma.$queryRaw<Array<{ subject: string; root: string }>>`
     SELECT nested_lineage->>'responsibleSubject' AS subject, nested_lineage->>'rootTriggerId' AS root
