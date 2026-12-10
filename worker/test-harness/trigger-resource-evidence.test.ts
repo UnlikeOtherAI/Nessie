@@ -101,21 +101,22 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     return published
   }
 
+  const planned = cases.flatMap(family => (['allow', 'deny'] as const).map(state => ({ family, state })))
   const rows = []
-  for (const family of cases) {
-    for (const state of ['allow', 'deny'] as const) {
-      const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
-      rows.push({ ...family, principalMode: 'private-owner', operation: 'read-source-page', stage: 'read',
-        audience: 'configured-destination', state, threadId: thread.id,
-        owner: s.scope.userId, teamId: s.scope.teamId, projectId: s.scope.projectId, taskScope: thread.id,
-        target: s.restrictedPage.id, fixtureRevision: s.restrictedPage.latestVersion?.id,
-        grantRevision: state === 'allow' ? 'space-member' : 'space-member-revoked',
-        attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
-        expectedContentSha256: state === 'allow' ? digest(s.restrictedText) : null,
-        expectedApiStatus: state === 'allow' ? 200 : 403,
-        expectedWorkerSignal: state === 'allow' ? 'page returned' : ACCESS_DENIED_MESSAGE,
-      })
-    }
+  const retained = { family: cases[0], state: 'revoke-after-read' as const }
+  for (const { family, state } of spaceVisibility === 'private' ? [...planned, retained] : planned) {
+    const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
+    rows.push({ ...family, principalMode: 'private-owner', operation: 'read-source-page', stage: 'read',
+      audience: 'configured-destination', state, threadId: thread.id,
+      owner: s.scope.userId, teamId: s.scope.teamId, projectId: s.scope.projectId, taskScope: thread.id,
+      target: s.restrictedPage.id, fixtureRevision: s.restrictedPage.latestVersion?.id,
+      grantRevision: state === 'deny' ? 'space-member-revoked' : 'space-member',
+      providerExpectedToReceiveMarker: state === 'allow',
+      attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
+      expectedContentSha256: state === 'deny' ? null : digest(s.restrictedText),
+      expectedApiStatus: state === 'deny' ? 403 : 200,
+      expectedWorkerSignal: state === 'deny' ? ACCESS_DENIED_MESSAGE : 'page returned',
+    })
   }
   const plan = save('plan.json', {
     sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
@@ -146,6 +147,24 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   ] })
   const membership = { spaceId: s.privateSpaceId, userId: s.scope.userId }
   const membershipWhere = { spaceId_userId: membership }
+  let withdrawAfterRead: string | null = null
+  let withdrawal: { toolCallId: string; observedAt: string } | undefined
+  const publishWs = realtime.publishWs.bind(realtime)
+  realtime.publishWs = async (...args: Parameters<typeof publishWs>) => {
+    const [, frame] = args
+    if (withdrawAfterRead && frame.event === 'agent.tool.end' && frame.data.runId === withdrawAfterRead
+      && frame.data.toolName === 'kb_page_read') {
+      const tool = await s.prisma.toolCall.findFirst({
+        where: { runId: withdrawAfterRead, toolName: 'kb_page_read' }, orderBy: { startedAt: 'desc' },
+      })
+      if (tool && JSON.parse(tool.inputSummary).pageId === s.restrictedPage.id) {
+        await s.prisma.knowledgeSpaceMember.delete({ where: membershipWhere })
+        withdrawal = { toolCallId: tool.id, observedAt: new Date().toISOString() }
+        withdrawAfterRead = null
+      }
+    }
+    return publishWs(...args)
+  }
   for (const row of rows) {
     await t.test(row.kind + ' ' + row.state, async () => {
       const { threadId, attempts, target } = row
@@ -171,7 +190,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       })
       const currentGrant = await s.prisma.knowledgeSpaceMember.findUnique({ where: membershipWhere })
       save(id + '-admission.json', { plan, attempts, delivery, admitted, receipts, trigger, currentGrant })
-      assert.equal(Boolean(currentGrant), row.state === 'allow')
+      assert.equal(Boolean(currentGrant), row.state !== 'deny')
       assert.equal(delivery.launchRevision, trigger.launchRevision)
       assert.equal(admitted.length, 1)
       const runId = admitted[0]!.id
@@ -185,13 +204,15 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       assert.equal(shared.status, 200)
       assert.ok(shared.body.includes(SHARED_TEXT))
       assert.equal(request.status, row.expectedApiStatus)
-      assert.equal(request.body.includes(s.restrictedText), row.state === 'allow')
-      const gateProbe = await s.assertResources(runId, 'private', row.state === 'allow')
+      assert.equal(request.body.includes(s.restrictedText), row.state !== 'deny')
+      const gateProbe = await s.assertResources(runId, 'private', row.state !== 'deny')
       save(id + '-worker-tool-probe.json', { plan, attempts, runId, gateProbe })
 
       // Drain only after reading current REST and worker-tool decisions. The
       // actual persisted run.execute payload crosses the real queue claim.
       const abort = new AbortController()
+      withdrawal = undefined
+      withdrawAfterRead = row.state === 'revoke-after-read' ? runId : null
       const modelOffset = modelMessages.length
       const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
@@ -218,25 +239,30 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         const wire = modelMessages.slice(modelOffset)
         save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob, status: status?.get(runId) })
         save(id + '-worker-decision.json', { plan, attempts, runId, tools })
-        save(id + '-worker-effect.json', { plan, attempts, runId, wire })
+        save(id + '-worker-effect.json', { plan, attempts, runId, wire, withdrawal })
         assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
         assert.equal(queueJob?.status, 'done', JSON.stringify(queueJob))
-        assert.equal(status?.get(runId), 'completed')
+        assert.equal(status?.get(runId), row.state === 'revoke-after-read' ? 'failed' : 'completed')
         const pageReads = tools.filter(tool => tool.toolName === 'kb_page_read')
         const sharedTool = pageReads.find(tool => JSON.parse(tool.inputSummary).pageId === s.sharedPage.id)
         const targetTool = pageReads.filter(tool => JSON.parse(tool.inputSummary).pageId === target)
         assert.ok(sharedTool?.outputPreview?.includes(SHARED_TEXT), 'Worker shared-page calibration')
         assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
-        assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state === 'allow')
+        assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state !== 'deny')
         if (row.state === 'deny') assert.equal(targetTool[0]!.outputPreview, ACCESS_DENIED_MESSAGE)
         const result = (key: string) => wire.flatMap(request => request.messages)
           .find(message => message.role === 'tool' && message.toolCallId === key)?.content
         assert.ok(result('public-page')?.includes(SHARED_TEXT), 'Provider received the calibration result')
         const toolResult = result('private-page')
-        assert.ok(toolResult, 'Provider received the protected operation result')
-        assert.equal(toolResult.includes(s.restrictedText), row.state === 'allow')
-        assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.state === 'allow')
-        if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
+        assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.providerExpectedToReceiveMarker)
+        if (row.state === 'revoke-after-read') {
+          assert.equal(withdrawal?.toolCallId, targetTool[0]!.id, 'Withdrawn after the real tool result settled')
+          assert.equal(toolResult, undefined, 'Retained result was stopped before reaching the provider')
+        } else {
+          assert.ok(toolResult, 'Provider received the protected operation result')
+          assert.equal(toolResult.includes(s.restrictedText), row.providerExpectedToReceiveMarker)
+          if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
+        }
       }
       if (observePublication) {
         const frames = liveFrames.filter(frame => frame.threadId === threadId)

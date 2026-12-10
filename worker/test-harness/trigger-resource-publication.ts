@@ -38,7 +38,7 @@ export async function privateSpacePublicationProbe(s: Fixture) {
       teamId: who.teamId, requiredScopes: basis,
     }))
 
-  return async (runId: string, threadId: string, state: 'allow' | 'deny') => {
+  return async (runId: string, threadId: string, state: 'allow' | 'deny' | 'revoke-after-read') => {
     const messages = await prisma.message.findMany({
       where: { threadId, role: 'assistant' },
       include: { basisScopes: true, disclosureSources: true, thread: { select: { channelId: true } } },
@@ -48,9 +48,14 @@ export async function privateSpacePublicationProbe(s: Fixture) {
       previews: await loadRunToolCalls(prisma, scope.agentId, runId, { visibility }),
     })
     const containsMarker = (rows: typeof messages) => rows.some(message => message.content?.includes(s.restrictedText))
-    if (state === 'deny') {
+    if (state !== 'allow') {
       assert.equal(containsMarker(messages), false)
-      return { messages, eligible: await read(eligible) }
+      const memberRead = await read(eligible)
+      if (state === 'revoke-after-read') {
+        assert.deepEqual(memberRead.previews, [])
+        assert.equal(await visibleAt(eligible), false)
+      }
+      return { messages, memberRead }
     }
     assert.ok(containsMarker(messages), 'The loopback provider used the actual tool result in its reply')
     const persisted = await prisma.runBasisScope.findMany({ where: { runId } })
