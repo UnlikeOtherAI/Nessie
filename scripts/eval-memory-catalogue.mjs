@@ -81,10 +81,12 @@ const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-t
   'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts', 'test/db/working-context-lifecycle.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
+mkdirSync(outputPath, { recursive: true })
+writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 const observations = new Map()
 const supplemental = new Map()
 for (const line of tap.split(/\r?\n/)) {
-  const part = /^# catalogue-(list|grant|source) (.+)$/.exec(line)
+  const part = /^# catalogue-(list|grant|source|baseline) (.+)$/.exec(line)
   if (part) {
     const { pair, ...observation } = JSON.parse(part[2])
     assert.ok(assigned.has(pair))
@@ -127,8 +129,6 @@ const changes = previous ? rows.flatMap((row, index) => {
 
 const counts = Object.fromEntries(['pass', 'component-only', 'failed', 'not-run'].map(status =>
   [status, rows.filter(row => row.status === status).length]))
-mkdirSync(outputPath, { recursive: true })
-writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 writeFileSync(resolve(outputPath, 'register.json'), JSON.stringify({
   revision: revisionResult.stdout.trim(), workingTree: diff.stdout.trim(), catalogueHash,
   command: [process.execPath, ...args], database: database.pathname.slice(1),
