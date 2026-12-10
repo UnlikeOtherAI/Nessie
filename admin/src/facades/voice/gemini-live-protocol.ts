@@ -9,7 +9,7 @@
  */
 
 export const GEMINI_LIVE_URL =
-  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained'
+  'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
 
 /** One seeded conversation turn. Roles are preserved from the DM. */
 export type SeedTurn = {

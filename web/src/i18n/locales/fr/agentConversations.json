@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Appels vocaux avec un agent",
-    "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
+    "intro": "Lancez un appel vocal en direct avec un agent depuis l’en-tête de la conversation. L’audio circule directement entre votre appareil et Fish Audio, OpenAI ou Google, tandis que la transcription s’affiche dans la conversation.",
     "steps": [
       "Ouvrez une conversation avec l’agent souhaité et appuyez sur le bouton d’appel dans l’en-tête.",
-      "Choisissez une voix OpenAI (gpt-live-1.1) ou Google (gemini-4-live) dans les réglages de l’agent pour sélectionner le fournisseur.",
+      "À propos → Modèle → Plus d’options → Voix — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Utilisez Retour à la conversation pendant l’appel pour consulter les approbations, cartes ou réponses sans couper l’audio."
     ],
     "notes": [
-      "L’audio brut du microphone et du haut-parleur est transmis directement à OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
+      "L’audio brut du microphone et du haut-parleur est transmis directement à Fish Audio, OpenAI ou Google et n’est jamais stocké ni relayé par Nessie.",
       "Les fragments de transcription sont envoyés par lots numérotés selon les droits d’accès et la conservation de la conversation.",
       "Si la connexion coupe avant la validation du dernier lot, Nessie conserve le texte reçu et marque l’enregistrement et le fichier téléchargeable comme partiels.",
       "Un appel dure tant qu’il reste des crédits pour le payer. S’ils s’épuisent pendant l’appel, vous entendez trois bips courts environ une minute avant la fin, l’agent vous dit au revoir et le compte rendu de l’appel indique que les crédits étaient épuisés."

@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Hanghívások egy ügynökkel",
-    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
+    "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
     "steps": [
       "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot.",
-      "Válassz OpenAI (gpt-live-1.1) vagy Google (gemini-4-live) hangot az ügynök beállításaiban, ha szolgáltatót szeretnél váltani.",
+      "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
     ],
     "notes": [
-      "A mikrofon és a hangszóró nyers hangja közvetlenül az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
+      "A mikrofon és a hangszóró nyers hangja közvetlenül a Fish Audio, az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
       "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
       "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
       "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit."

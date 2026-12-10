@@ -1,10 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
   AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   buildSpeakingStyleBlock,
   DEFAULT_OPENAI_VOICE_NAME,
   DEFAULT_VOICE_NAME,
+  findFishLiveVoice,
   GEMINI_LIVE_VOICES,
   GPT_LIVE_VOICES,
   LEGACY_GEMINI_TO_OPENAI_VOICE,
@@ -65,18 +67,21 @@ const OPENAI_VOICE_SET = new Set<string>(GPT_LIVE_VOICES.map((voice) => voice.na
  *
  * Explicit caller preference wins, then the agent's saved voice family (a Gemini
  * voice routes to `gemini-4-live`, an OpenAI voice routes to `gpt-live-1.1`),
- * and finally deployment default (`openai`).
+ * and finally the deployment default. Only Fish-capable clients select Fish.
  */
 export const resolveCallProvider = (input: {
+  supportsFish?: boolean | undefined
   requestedProvider?: VoiceProvider | undefined
   agentVoiceName?: string | null
   env?: NodeJS.ProcessEnv
 }): VoiceProvider => {
   if (input.requestedProvider) return input.requestedProvider
+  if (input.supportsFish && findFishLiveVoice(input.agentVoiceName)) return 'fish'
   if (input.agentVoiceName && GEMINI_VOICE_SET.has(input.agentVoiceName)) return 'gemini'
   if (input.agentVoiceName && OPENAI_VOICE_SET.has(input.agentVoiceName)) return 'openai'
   const envDefault = (input.env ?? process.env)['NESSIE_VOICE_PROVIDER']?.trim().toLowerCase()
-  return envDefault === 'gemini' ? 'gemini' : 'openai'
+  if (envDefault === 'gemini' || envDefault === 'openai') return envDefault
+  return input.supportsFish && (!envDefault || envDefault === 'fish') ? 'fish' : 'openai'
 }
 
 /** Resolves an agent's voice selection onto a Gemini Live voice. */
@@ -258,11 +263,15 @@ export const buildGptLiveInstructions = (input: {
  */
 export const loadVoiceSeedTurns = async (
   prisma: PrismaClient,
-  input: { organizationId: string; threadId: string; viewerUserId: string; sourceActor?: AuthorizedActionContext },
+  input: {
+    organizationId: string; threadId: string; viewerUserId: string
+    viewer?: { actor: AuthorizedActionContext; personDisplays: LivePersonDisplayResolver }
+  },
 ): Promise<VoiceSeedTurn[]> => {
+  const actor = input.viewer?.actor
   const page = await listThreadMessages(prisma, input.threadId, {
-    sourceActor: input.sourceActor, teamId: input.sourceActor?.tenant.teamId,
-    uoaIdentity: input.sourceActor?.actionContext.uoaIdentity,
+    sourceActor: actor, teamId: actor?.tenant.teamId,
+    uoaIdentity: actor?.actionContext.uoaIdentity, personDisplays: input.viewer?.personDisplays,
     limit: SEED_MESSAGE_LIMIT,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,

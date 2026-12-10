@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Apeluri vocale cu un agent",
-    "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și OpenAI sau Google, iar transcrierea text intră în conversație.",
+    "intro": "Începeți o conversație vocală live cu un agent direct din antetul conversației. Sunetul circulă direct între dispozitivul dvs. și Fish Audio, OpenAI sau Google, iar transcrierea text intră în conversație.",
     "steps": [
       "Deschideți o conversație cu agentul dorit și apăsați butonul de apel din antet.",
-      "Alegeți o voce OpenAI (gpt-live-1.1) sau Google (gemini-4-live) în setările agentului pentru a schimba furnizorul.",
+      "Despre → Model → Mai multe opțiuni → Voce — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Folosiți Înapoi la chat în timpul apelului pentru a vedea aprobările, cardurile sau răspunsurile fără a întrerupe sunetul."
     ],
     "notes": [
-      "Sunetul brut de la microfon și difuzor ajunge direct la OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
+      "Sunetul brut de la microfon și difuzor ajunge direct la Fish Audio, OpenAI sau Google și nu este stocat sau retransmis ca audio de către Nessie.",
       "Fragmentele de transcriere sunt trimise în loturi numerotate conform permisiunilor și politicii de păstrare a conversației.",
       "Dacă legătura cade înainte de confirmarea ultimului lot, Nessie păstrează textul primit și marchează înregistrarea și fișierul ca parțiale.",
       "Un apel durează cât timp există credite pentru a-l plăti. Dacă se termină în timpul apelului, veți auzi trei bipuri scurte cu aproximativ un minut înainte de final, agentul își va lua la revedere, iar înregistrarea apelului va arăta că s-au terminat creditele."

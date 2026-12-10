@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Häälkõned agendiga",
-    "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
+    "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja Fish Audio, OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
     "steps": [
       "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu.",
-      "Teenusepakkuja vahetamiseks vali agendi sätetes OpenAI (gpt-live-1.1) või Google’i (gemini-4-live) hääl.",
+      "Teave → Mudel → Rohkem valikuid → Hääl — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
     ],
     "notes": [
-      "Töötlemata mikrofoni- ja kõlariheli liigub otse OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
+      "Töötlemata mikrofoni- ja kõlariheli liigub otse Fish Audio, OpenAI-le või Google’ile ning Nessie ei salvesta ega edasta seda helina kunagi.",
       "Transkriptsiooni osad saadetakse nummerdatud partiidena ning neile kehtivad vestluse allalaadimisõigused ja säilitusreeglid.",
       "Kui ühendus katkeb enne viimase partii kinnitamist, jätab Nessie saadud teksti alles ning märgib kõnekirje ja faili osaliseks.",
       "Kõne kestab seni, kuni selle eest maksmiseks on krediiti. Kui see kõne ajal lõpeb, kuulete umbes minut enne lõppu kolme lühikest piiksu, agent jätab hüvasti ja kõne kirjes on märgitud, et krediit sai otsa."

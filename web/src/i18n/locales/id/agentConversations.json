@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Panggilan suara dengan agen",
-    "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
+    "intro": "Mulai percakapan suara langsung dengan agen dari header percakapan. Audio mengalir langsung antara perangkat Anda dan Fish Audio, OpenAI atau Google, sementara transkrip teks masuk ke percakapan.",
     "steps": [
       "Buka percakapan dengan agen yang ingin dihubungi lalu tekan tombol panggilan di header.",
-      "Pilih suara OpenAI (gpt-live-1.1) atau Google (gemini-4-live) di pengaturan agen jika ingin mengganti penyedia.",
+      "Tentang → Model → Opsi lainnya → Suara — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Gunakan Kembali ke chat selama panggilan untuk melihat persetujuan, kartu, atau balasan tanpa memutus audio."
     ],
     "notes": [
-      "Audio mentah mikrofon dan speaker dikirim langsung ke OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
+      "Audio mentah mikrofon dan speaker dikirim langsung ke Fish Audio, OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
       "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
       "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial.",
       "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis."
