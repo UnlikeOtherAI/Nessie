@@ -65,6 +65,9 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const scope = await seedScope(prisma, 'utility-outputs')
     const { organizationId, projectId, teamId, channelId, agentId, userId: owner } = scope
     await prisma.agent.update({ where: { id: agentId }, data: { visibility: 'team', agentKind: 'shared' } })
+    // Revocation may publish a setup notice through the installation's PA.
+    await prisma.agent.create({ data: { organizationId, name: 'Personal Assistant', agentKind: 'personal_assistant',
+      systemManaged: true, visibility: 'team', surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
     const watchOwner = { actor: { actorId: owner, actorType: 'user', roles: ['owner'] },
       actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId, projectId },
     } as AuthorizedActionContext
@@ -172,6 +175,10 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     assert.equal(deniedWatch.cursor, withheldWatch.cursor)
     assert.equal(deniedFeedReads, 0)
     assert.equal(admittedRuns, 1)
+    const healthNotice = await prisma.commsCrmWatchDelivery.findUniqueOrThrow({ where: { watchId_eventKey: {
+      watchId: watch.id, eventKey: `${watch.revision}:health:needs_sign_in`,
+    } } })
+    assert.equal(await prisma.agentTriggerDelivery.count({ where: { id: healthNotice.id } }), 0)
     feedPlan.capture('withheld-feed-effect', { attempt: feedPlan.arm('deny').attempts.worker,
       health: deniedWatch.health, cursor: deniedWatch.cursor, heldEventId: deniedEvent.id, deniedFeedReads })
     entryPlan.capture('withheld-worker-admission', { attempt: entryPlan.arm('deny').attempts.worker,
@@ -257,7 +264,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       apiComparator: 'GET /api/alerts reads the recipient’s persisted bell. No board-watch realtime or push sender.',
     })
     const boardOffset = starts.length
-    assert.deepEqual(await notifyBoardWatchers(prisma, [boardEvent], { delivery: 'webhook' }), { told: 1 })
+    const notified = await notifyBoardWatchers(prisma, [boardEvent], { delivery: 'webhook' })
+    assert.deepEqual(notified, { told: 1 })
     const boardAlerts = await prisma.userAlert.findMany({ where: { taskId: task.id } })
     assert.deepEqual(boardAlerts.map(alert => alert.userId), [allowed])
     for (const side of ['allow', 'deny'] as const) {
@@ -267,6 +275,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       assert.deepEqual(listed.map(alert => alert.id), rows.map(alert => alert.id))
       boardPlan.capture(side + '-worker-bell', { attempt: arm.attempts.worker, rows })
     }
+    boardPlan.capture('worker-dispatch-outcome', { notified, fingerprint: boardEvent.fingerprint,
+      attempts: { allow: boardPlan.arm('allow').attempts.worker, deny: boardPlan.arm('deny').attempts.worker } })
     await prisma.projectMember.deleteMany({ where: { projectId, userId: allowed } })
     assert.deepEqual(await notifyBoardWatchers(prisma, [{ ...boardEvent, fingerprint: randomUUID() }],
       { delivery: 'webhook' }), { told: 0 })
@@ -322,19 +332,26 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       assert.equal(read.statusCode, response.statusCode)
     }
     await prisma.channelMember.deleteMany({ where: { channelId, userId: allowed } })
-    assert.equal((await get(allowed, url)).statusCode, 404)
-    assert.deepEqual(await bells(allowed), [], 'The bell must not reveal a revoked private call')
-    assert.equal(await prisma.userAlert.count({ where: { callId: call.id } }), 1)
+    const revoked = await get(allowed, url)
+    const revokedBell = await bells(allowed)
+    const retained = await prisma.userAlert.count({ where: { callId: call.id } })
+    assert.equal(revoked.statusCode, 404)
+    assert.deepEqual(revokedBell, [], 'The bell must not reveal a revoked private call')
+    assert.equal(retained, 1)
+    callPlan.capture('revoked-room-additional-observation', { principal: allowed,
+      response: { status: revoked.statusCode, body: revoked.body }, alerts: revokedBell, retained })
 
     await sleep(1_100)
     const outputStarts = starts.slice(1)
     assert.deepEqual(outputStarts, [])
-    assert.deepEqual((await prisma.run.findMany({ select: { id: true } })).map(run => run.id).sort(),
-      [calibration.runId, admitted.id].sort())
-    assert.equal(await prisma.queueJob.count({ where: { topic: 'run.execute' } }), 2)
+    const runs = await prisma.run.findMany({ select: { id: true, status: true, startedAt: true, triggerDeliveryId: true } })
+    const jobs = await prisma.queueJob.findMany({ where: { topic: 'run.execute' }, select: { id: true, status: true } })
+    assert.deepEqual(runs.map(run => run.id).sort(), [calibration.runId, admitted.id].sort())
+    assert.equal(jobs.length, 2)
     noStartPlan.capture('independent-start-observation', { calibration, callId: call.id, starts: starts.slice(callOffset),
       attempts: { allow: noStartPlan.arm('allow').attempts.worker, deny: noStartPlan.arm('deny').attempts.worker },
       before: callOffset, after: starts.length })
+    noStartPlan.capture('database-run-census', { runs, jobs })
     t.diagnostic(JSON.stringify({ calibration, crmRun: { id: admitted.id, status: settled.get(admitted.id) },
       crmRestProbe: crmProbe.statusCode, outputStarts,
       boardAlerts: boardAlerts.map(a => a.id), callAlerts: callAlerts.map(a => a.id), callMessage: message.id }))
