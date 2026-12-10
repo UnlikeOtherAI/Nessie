@@ -1,6 +1,9 @@
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
-import { runTriggerContributorsAreCurrent } from '@nessie/db'
+import {
+  IndependentRunAdmissionError, lockRunTriggerContributors, RunAuthorityOriginError,
+  runTriggerContributorsAreCurrent, validateRunExecutionOrigin,
+} from '@nessie/db'
 import { AuthorizedActionContextSchema, TaskSetSourceSchema, TaskSetDisclosureSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { TaskSetSourceError } from '@nessie/knowledge'
@@ -28,7 +31,7 @@ const PendingOutcomeSchema = z.union([
 
 /** Cursor, result, run and next wakeup commit together under the current fence. */
 export const settleTaskSetItem = async (
-  deps: Pick<Deps, 'prisma'>, claim: TaskSetClaim, fence: string, outcome: Outcome,
+  deps: Pick<Deps, 'prisma'>, claim: TaskSetClaim, fence: string, proposed: Outcome,
 ): Promise<boolean> => deps.prisma.$transaction(async (tx) => {
   await lockTaskSet(tx, claim.set.id)
   await assertTaskSetFence(tx, claim, fence)
@@ -37,6 +40,16 @@ export const settleTaskSetItem = async (
   if (set.currentItemId !== item.id || item.currentAttemptId !== claim.attempt.id) {
     throw new RunFencedError(claim.attempt.runId)
   }
+  let withdrawn = false
+  if ('result' in proposed) {
+    try {
+      await lockRunTriggerContributors(tx, claim.attempt.runId)
+    } catch (error) {
+      if (!(error instanceof IndependentRunAdmissionError)) throw error
+      withdrawn = true
+    }
+  }
+  const outcome = withdrawn ? { reason: 'independent_run_admission_required', waiting: false } : proposed
   const run = await tx.run.findUniqueOrThrow({ where: { id: claim.attempt.runId } })
   if (run.inferenceResourceAdmissionId) {
     const released = await releaseLocalInferenceResource(tx, { admissionId: run.inferenceResourceAdmissionId })
@@ -99,6 +112,8 @@ export const settleTaskSetItem = async (
 const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
   if (error instanceof HumanAuthorityDeferredError) return { reason: 'task_set_authorization', waiting: true }
   if (error instanceof TaskSetWait) return { reason: error.reason, waiting: true, offline: error.offline }
+  if (error instanceof IndependentRunAdmissionError) return { reason: 'independent_run_admission_required', waiting: false }
+  if (error instanceof RunAuthorityOriginError) return { reason: 'task_set_authorization', waiting: false }
   if (error instanceof TaskSetBlocked) return { reason: error.reason, waiting: false }
   if (error instanceof TaskSetError) return { reason: error.code.toLowerCase(), waiting: false }
   if (error instanceof TaskSetSourceError) return { reason: error.code, waiting: false }
@@ -152,23 +167,27 @@ export const executeTaskSet = async (
       const heartbeat = startExecutorHeartbeat(deps.prisma, admitted.attempt.runId)
       try {
         let outcome: Outcome
-        if (admitted.attempt.status === 'settling') {
-          outcome = PendingOutcomeSchema.parse(admitted.attempt.pendingOutcome)
-        } else {
-          try {
+        try {
+          if (!await runTriggerContributorsAreCurrent(deps.prisma, admitted.attempt.runId)) {
+            throw new TaskSetBlocked('independent_run_admission_required')
+          }
+          await validateRunExecutionOrigin(deps.prisma, admitted.attempt.runId,
+            AuthorizedActionContextSchema.parse(admitted.set.launchOrigin),
+            { agentId: admitted.set.executionAgentId, threadId: admitted.set.executionThreadId })
+          await authorize()
+          if (admitted.attempt.status === 'settling') {
+            outcome = PendingOutcomeSchema.parse(admitted.attempt.pendingOutcome)
+          } else {
             if (['paused', 'cancelled'].includes(admitted.set.status)) throw new TaskSetWait('paused')
-            if (!await runTriggerContributorsAreCurrent(deps.prisma, admitted.attempt.runId)) {
-              throw new TaskSetBlocked('independent_run_admission_required')
-            }
-            await authorize()
             outcome = await processTaskSetItem({
               ...deps,
               searchTools: deps.searchTools ?? ((entry, context) => buildTaskSetSearchTools(deps, entry, context)),
             }, admitted, execution.token, execution.priorStatus, signal)
-          } catch (error) {
-            if (error instanceof RunFencedError || signal?.aborted) throw error
-            outcome = classify(error)
+            await authorize()
           }
+        } catch (error) {
+          if (error instanceof RunFencedError || signal?.aborted) throw error
+          outcome = classify(error)
         }
         await settleTaskSetItem(deps, admitted, execution.token, outcome)
       } finally { heartbeat.stop() }

@@ -6231,6 +6231,9 @@ model RunThreadPendingMessage {
 
 model AgentTrigger {
   weeklyProjectionGrants WeeklyProjectionGrant[]
+  /// Historical trigger references survive deletion of a source rule.
+  nestedParentTriggerId String? @map("nested_parent_trigger_id") @db.Uuid
+  nestedRootTriggerId String? @map("nested_root_trigger_id") @db.Uuid
   retiredAt DateTime? @map("retired_at")
   ticketEventsAfter DateTime? @map("ticket_events_after")
   /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
@@ -20567,6 +20570,7 @@ model IndependentRunAdmissionFence {
 
 /// Records a server-validated admission so recovery does not depend on source retention.
 model IndependentRunAdmissionReceipt {
+  nestedLineage Json? @map("nested_lineage")
   runId       String  @id @map("run_id") @db.Uuid
   verified    Boolean @default(true)
   writePermit String? @map("write_permit")

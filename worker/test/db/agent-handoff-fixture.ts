@@ -81,7 +81,9 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const run = await prisma.run.create({
     data: { agentId: agent.id, status: 'running', threadId: thread.id,
-      triggerId: trigger.id, triggerDeliveryId: delivery.id },
+      triggerId: trigger.id, triggerDeliveryId: delivery.id, authorityCapturePending: false,
+      authorizationOrigin: { actor: { actorType: 'user', actorId: owner.id },
+        tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: 'handoff' } } },
   })
   await assertRunAdmission(prisma, { agentId: agent.id, threadId: thread.id, runId: run.id })
 

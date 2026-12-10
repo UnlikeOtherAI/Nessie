@@ -4,11 +4,12 @@ import type { PrismaClient } from '@prisma/client'
 import {
   channelRoomTeamId,
   mailboxDeliveryRunSource,
+  IndependentRunAdmissionError, readRunAuthorityOrigin,
   recordMailboxDeliveryRun,
   resolveChannelOwningTeamId,
   teamOrOrganizationScope,
 } from '@nessie/db'
-import { consumeActorHumanAuthority, type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
+import { consumeActorHumanAuthority, matchesCapturedHumanAuthority, type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   parseAgentId,
   parseChannelId,
@@ -17,6 +18,7 @@ import {
   parseRunId,
 } from '@nessie/schemas'
 import type { WsScope } from '@nessie/schemas'
+import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
 import { ensureDefaultThread } from './channels.js'
 import { buildMailboxActorContext } from './mailbox-actor-context.js'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -126,6 +128,20 @@ export const dispatchNextMailboxMessage = async (
       organizationId: thread.channel.organizationId,
     } as const)
 
+  let requesterIdentity = message.uoaIdentity
+  if (message.workflowRunId && message.workflowStepRunId && message.actorType === 'user') {
+    const source = await loadWorkflowExecutionActorContext(prisma, message.workflowRunId)
+    const roomTeam = await resolveChannelOwningTeamId(prisma, {
+      channelId: thread.channelId, organizationId: message.organizationId,
+    })
+    if (source.actor.actorType !== 'user' || source.actor.actorId !== message.actorId
+      || source.tenant.organizationId !== message.organizationId || !roomTeam
+      || (source.tenant.teamId ?? source.actionContext.teamId) !== roomTeam) {
+      await deadLetterMailboxMessage(prisma, message)
+      return true
+    }
+    requesterIdentity = source.actionContext.uoaIdentity ?? null
+  }
   const baseActorContext = buildMailboxActorContext({
     actorId: message.actorId ?? message.fromAgentId ?? message.toAgentId,
     actorType: resolveMailboxActorType(message),
@@ -137,7 +153,7 @@ export const dispatchNextMailboxMessage = async (
     peerDelegationDepth: message.peerDelegationDepth,
     taskSetId: message.taskSetId,
     threadId: targetThreadId,
-    uoaIdentity: message.uoaIdentity,
+    uoaIdentity: requesterIdentity,
   })
   try {
     await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, baseActorContext)()
@@ -168,8 +184,15 @@ export const dispatchNextMailboxMessage = async (
 
   const publishPayload = await prisma.$transaction(async (tx) => {
     // A stamped peer brief can only descend from the sender's run in this
-    // exact conversation. Older mail has no stamp and retains its delivery semantics.
+    // exact conversation, under the same captured requester.
     const launchParentRunId = message.originatingRunId
+    if (message.peerDelegationDepth != null && (!launchParentRunId ||
+      !matchesCapturedHumanAuthority(await readRunAuthorityOrigin(tx, {
+        runId: launchParentRunId, organizationId: message.organizationId,
+      }), baseActorContext))) {
+      await deadLetterMailboxMessage(tx, message)
+      return null
+    }
     if (launchParentRunId && (
       message.peerDelegationDepth == null || message.actorType !== 'user' || !message.actorId
       || !message.fromAgentId || message.fromAgentId === message.toAgentId
@@ -331,7 +354,7 @@ export const dispatchNextMailboxMessage = async (
             taskSetId: message.taskSetId,
             taskId: task.id,
             threadId: targetThreadId,
-            uoaIdentity: message.uoaIdentity,
+            uoaIdentity: requesterIdentity,
           }),
           agentId: parseAgentId(message.toAgentId),
           messageId: promptMessage.id,
@@ -389,6 +412,10 @@ export const dispatchNextMailboxMessage = async (
           : null,
     }
   }).catch(async (error: unknown) => {
+    if (error instanceof IndependentRunAdmissionError) {
+      await deadLetterMailboxMessage(prisma, message)
+      return null
+    }
     if (!(error instanceof HumanAuthorityDeferredError)) throw error
     await prisma.agentMailboxMessage.updateMany({ where: { id: message.id, status: 'processing' }, data: {
       status: 'queued', claimedAt: null, attempts: { decrement: 1 }, visibleAt: new Date(Date.now() + error.delayMs),
