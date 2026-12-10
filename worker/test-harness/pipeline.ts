@@ -6,7 +6,8 @@
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
-import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueRunExecution, getPrismaClient } from '@nessie/db'
+import { assertRunAdmission, captureRunAuthorityOrigin, disconnectPrismaClient,
+  enqueueRunExecution, getPrismaClient } from '@nessie/db'
 import {
   createLocalInferenceFrameRelay,
   createModelClient,
@@ -45,6 +46,7 @@ export const seedRun = async (
   prisma: PrismaClient,
   scope: SeedScope,
   messageContent: string,
+  dispatch: 'queue' | 'direct' = 'queue',
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const message = await prisma.message.create({
@@ -98,6 +100,8 @@ export const seedRun = async (
   payload.actorContext = await prepareLocalFixtureActor(prisma, payload.actorContext)
   await prisma.$transaction(async tx => {
     await recordHandledChatIngress(tx, payload, scope.channelId, messageContent)
+    // A direct test dispatch has no enqueue step to validate its Trigger occurrence.
+    if (dispatch === 'direct') await assertRunAdmission(tx, payload)
     await captureRunAuthorityOrigin(tx, run.id, payload.actorContext)
   })
 

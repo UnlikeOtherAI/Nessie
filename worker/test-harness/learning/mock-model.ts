@@ -41,7 +41,7 @@ const scriptTurns = (fixture: LearningFixture, calls: Array<EpisodeCall & { echo
   reply: string, loadAlso: readonly string[] = []) => {
   const names = [...new Set([...calls.map((call) => toolNameFor(fixture, call.tool)), ...loadAlso])]
   return [
-    ...(names.length > 0 ? [{ text: '', usage: NO_USAGE, toolCalls: [{ toolName: 'tool_catalog',
+    ...(names.length > 0 && calls[0]?.tool !== 'tool_catalog' ? [{ text: '', usage: NO_USAGE, toolCalls: [{ toolName: 'tool_catalog',
       arguments: { action: 'load', operationIds: names } }] }] : []),
     ...calls.map((call) => ({ text: '', usage: NO_USAGE, toolCalls: [{ toolName: toolNameFor(fixture, call.tool),
       arguments: call.arguments, ...(call.echo ? { toolResultEcho: call.echo } : {}) }] })),

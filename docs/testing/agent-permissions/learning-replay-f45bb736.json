@@ -1,0 +1,188 @@
+{
+  "productRevision": "f45bb7368d63c2ac89a58bf6bbbb6810cc1357d5",
+  "sourceRegisterRevision": "10e413f57723b89d886e3466d3f563e8989a536f",
+  "sourceRegisterSha256": "be8eece4f21edfeae9de63d3a14c7d18b781a22c3bf8d68a003c38f9b66ed44e",
+  "contractVersion": "052c7e98-5e56-4d01-8f4b-88ef828c18b3",
+  "environment": "Maxis, PostgreSQL 16.16 on 127.0.0.1:15462, isolated deterministic harness",
+  "tupleOrder": [
+    "entry",
+    "transport",
+    "principalMode",
+    "operation",
+    "stage",
+    "audience"
+  ],
+  "matchedLocalComparisons": 1,
+  "otherFullKeys": 26,
+  "independentlyScoredPassesClaimed": 0,
+  "evidenceLabels": {
+    "matched-local-read": "Same local person, agent, team, source and pinned lesson. API 200 and worker result match the independent digest. After only source membership is removed the API returns 404 and the tool explicitly refuses the read. Independent scoring remains outstanding.",
+    "human-api-retains-write": "Both surfaces quote once. After revoking only ticket_comment_add from the shared agent, both still read the original. The agent writes zero and the human API still writes one. This REST route has no corresponding denial for the delegated tool grant.",
+    "no-ticket-writer": "The controller exposes no native same-audience ticket write or ticket-write grant at this entry. A held-out human turn is a different entry.",
+    "no-resource-principal": "The isolated cost probe has no authenticated lesson or ticket resource principal.",
+    "live-retention": "Requires a live retention dispatch. The tested standard controller is a separate path. No live model was allocated.",
+    "isolated-chat": "Actual chat endpoint and measured model usage were outside the reserved deterministic slot. This is an isolated probe, with no agent Trigger.",
+    "episode-input": "The handler consumes an episode for consolidation. No same-principal registered direct pinned-lesson read is established at this entry.",
+    "inherited-write": "The consolidation handler filed a room-owned procedure. An equivalent authenticated API commit under the inherited authority and a matched denied commit are missing.",
+    "scripted-extraction": "The scripted consolidation dispatch was observed. An authorized/denied same-principal provider-input comparison against a direct API was not established.",
+    "retained-input": "The standard controller received a short saved procedure. A same-principal API versus controller pinned-read pair was not collected for this operation.",
+    "context-view": "The standard controller committed a context view before withdrawal. No equivalent direct API write with a matching denied arm was established.",
+    "scripted-compaction": "The standard controller used a scripted summary callback. No matched provider-input grant decisions or direct API were measured.",
+    "restore-read": "The restore probe read the short saved procedure before compacting. The API pair concerns the separately pinned learned lesson.",
+    "restore-refusal": "Both controllers used the same run. Restore raised the retained-source refusal after only membership changed. No direct restore API with the same principal was established.",
+    "cache-only": "The frozen extractor reuses and remaps scripted evidence; it exposes neither the protected resource API nor an authenticated lesson reader.",
+    "held-out-input": "Fixture input and scripted responses were observed. A comparator for the test controller’s fixture read is missing."
+  },
+  "entriesWithoutFullKeys": {
+    "17.08": "NF-01 training replay entered executeRunJob; normal chat delivery, directly seeded test run.",
+    "17.09": "saveProcedureThroughAgent entered executeRunJob and persisted a room-owned procedure.",
+    "17.11": "The context pilot runner has a harness caller. The separate context-policy component test seeded its trial runs. No production pilot registration or actual pilot start was observed.",
+    "17.17": "Proposal callback returned a candidate with a seeded synthetic trial receipt.",
+    "17.18": "The trial callbacks returned seeded synthetic runs; no physical worker or provider starts are established by those rows.",
+    "17.19": "Database observer recorded policy activation.",
+    "17.20": "Database observer recorded rollback of that same revision.",
+    "17.21": "The benchmark exported 199 core records, four filler records and 341 prompts. Cached ranking on two records returned the pinned target. No mapping to a signed-in production recall-export route was established.",
+    "17.22": "EmbeddingCache called the scripted source once on a miss and reloaded the persisted vector without a source. No real embedding service dispatch or production registration was measured."
+  },
+  "receipts": [
+    {
+      "path": ".artifacts/p6/run11/admissions.json",
+      "sha256": "fb0d0f700612e8d2d0cda384e5a4a43a46c29bfc3256ccee711f14e064a87470"
+    },
+    {
+      "path": ".artifacts/p6/run11/allow.json",
+      "sha256": "1ee61c7291d549b980b42ae23af627eb97b2af30593e1f329a81d908dc476d3a"
+    },
+    {
+      "path": ".artifacts/p6/run11/compacted-before-withdrawal.json",
+      "sha256": "2e0f42c23d8549be2c5a366e2f73a462dd36b53b472c676d936648082d6bf615"
+    },
+    {
+      "path": ".artifacts/p6/run11/deny.json",
+      "sha256": "a3dab2d65409aa2d133e74e09cbb84ec69cc3a43d68ff50b8ebe7af13f269178"
+    },
+    {
+      "path": ".artifacts/p6/run11/execution.jsonl",
+      "sha256": "c9bb46020551337668c15ffc3592be31194494010f6cea94e7b6e8eefd4110a2"
+    },
+    {
+      "path": ".artifacts/p6/run11/lesson.json",
+      "sha256": "061e05f25c6d35067903db90072868f2c68a4a90cd8658d281e978d0dc1c5e99"
+    },
+    {
+      "path": ".artifacts/p6/run11/memory-saving-turn.json",
+      "sha256": "c5906ea69428ec0415ab223b255775257671c2d39448b528a676b09657f052d4"
+    },
+    {
+      "path": ".artifacts/p6/run11/plan.json",
+      "sha256": "34206287ff943b446a7d4754a97a3047c87a4bcaa6fb13bc9393ef5b19aaaee6"
+    },
+    {
+      "path": ".artifacts/p6/run11/restored-after-withdrawal.json",
+      "sha256": "7a25ec8d9f25b8b8b37d2ac70dc92e357488c2db5003fcd3ce79578d549c5164"
+    },
+    {
+      "path": ".artifacts/p6/run11/scope.json",
+      "sha256": "1498f740ab071a696db56ab60ab588413381dcbe55c9bda4606574182052d7ce"
+    },
+    {
+      "path": ".artifacts/p6/run11/ticket-agent-grant-withdrawn.json",
+      "sha256": "a1ceeb9619539b22ff63516b588704d2991e95b0fc69145258c139bd8c33fb39"
+    },
+    {
+      "path": ".artifacts/p6/run11/ticket-allow.json",
+      "sha256": "27fe1be36530adc767195d51f2da6aced24d4fe5fead7381e40774769cc3a7cc"
+    },
+    {
+      "path": ".artifacts/p6/run11.log",
+      "sha256": "0d1859916ce75ba5bd3f18c8aa6fc0c138edc18fd582f4c749911eab1eaf0327"
+    },
+    {
+      "path": ".artifacts/p6/source-inventory.json",
+      "sha256": "818e3dd0985a111a056831b08c7eb7d8f0daad8a544b9807ef0527b5e92592e4"
+    },
+    {
+      "path": ".artifacts/p6/policy-cache.tap",
+      "sha256": "b892a85eb3a6fe07514c7bbbd11b8bbada113a0395b9aa328928e1dae29e8da1"
+    },
+    {
+      "path": ".artifacts/p6/cache-policy-observations.json",
+      "sha256": "0caeb256eacf7335e9f397dc50a2efadcf6125b817dc54edd368c60568c16cb8"
+    },
+    {
+      "path": ".artifacts/p6/cached-ranking.json",
+      "sha256": "62aff76dc3f7af63f08fced61a37a5d536b3e917ee07cde0fcae715ab1883e58"
+    },
+    {
+      "path": ".artifacts/nessie-admission-utc-gR6eOr/admissions.json",
+      "sha256": "41162925bac9be2dd7392569f88fac7f993704cb4b6ee2b50f5f847c00cc3c9f"
+    },
+    {
+      "path": ".artifacts/p6/run01/execution.jsonl",
+      "sha256": "6e0eb7d6a643fa6dd88889a35aec5cbb143cddf8ac5de128e44eebbe4f0f301b"
+    },
+    {
+      "path": ".artifacts/p6/run01/admissions.json",
+      "sha256": "5544aeea9c78ef3a591cbaf3e6bfc7fe445696c69034196da72d201a324ac746"
+    },
+    {
+      "path": ".artifacts/p6/run04/allow.json",
+      "sha256": "0805049ac2951ab966115abd56c4a064c8595892ec4f336242f3bd85e4647922"
+    },
+    {
+      "path": ".artifacts/p6/run04/deny.json",
+      "sha256": "cb3dfba50c6f1e0c9950b37151444472772fa84c014bf8311c61093c73af1a54"
+    }
+  ],
+  "admissionObserverSha256": "f85d19b94add7d2fea096176fadc839e7984f6c378ad07c890865fd0b462d250",
+  "lesson": {
+    "id": "573e7c4b-6f9f-4a52-8be1-64dce02829e3",
+    "revisionId": "learned.573e7c4b-6f9f-4a52-8be1-64dce02829e3",
+    "sha256": "6f8d6730a4d8e7c302605655c22fff92747bb530db64607242ae648caa7e247b",
+    "episodeRun": "e59150b2-efe1-4f0d-9af6-d57860a8c90f",
+    "messageId": "4b75a686-2f6f-49ef-b606-0b61585fb581"
+  },
+  "policyEdits": [
+    {
+      "agent": "a78af6d4-0b99-41e8-9dc0-53944f3ee686",
+      "rev_before": null,
+      "rev_after": "context-policy:fff95b05-db6a-4e6f-8a53-63d6627cb558",
+      "instant": "2026-12-10T23:05:00.546Z"
+    },
+    {
+      "agent": "a78af6d4-0b99-41e8-9dc0-53944f3ee686",
+      "rev_before": "context-policy:fff95b05-db6a-4e6f-8a53-63d6627cb558",
+      "rev_after": null,
+      "instant": "2026-12-10T23:05:00.567Z"
+    }
+  ],
+  "cases": [
+    {"key": ["17.02", "worker", "inherited-run", "read-pinned-lesson", "read", "agent-memory"], "evidence": "episode-input"},
+    {"key": ["17.02", "worker", "inherited-run", "commit-memory-change", "write", "agent-memory"], "evidence": "inherited-write"},
+    {"key": ["17.02", "worker", "inherited-run", "quote-destination-excerpt-in-ticket", "write", "agent-memory"], "evidence": "no-ticket-writer"},
+    {"key": ["17.02", "worker", "inherited-run", "forward-authorized-provider-input", "inference", "agent-memory"], "evidence": "scripted-extraction"},
+    {"key": ["17.10", "test-harness", "test-controller", "read-isolated-fixture", "read", "isolated-observer"], "evidence": "held-out-input"},
+    {"key": ["17.10", "test-harness", "test-controller", "read-pinned-lesson", "read", "isolated-observer"], "evidence": "matched-local-read"},
+    {"key": ["17.10", "test-harness", "test-controller", "quote-destination-excerpt-in-ticket", "write", "isolated-observer"], "evidence": "human-api-retains-write"},
+    {"key": ["17.12", "worker", "inherited-run", "read-pinned-lesson", "read", "agent-memory"], "evidence": "episode-input"},
+    {"key": ["17.12", "worker", "inherited-run", "commit-memory-change", "write", "agent-memory"], "evidence": "inherited-write"},
+    {"key": ["17.12", "worker", "inherited-run", "quote-destination-excerpt-in-ticket", "write", "agent-memory"], "evidence": "no-ticket-writer"},
+    {"key": ["17.12", "worker", "inherited-run", "forward-authorized-provider-input", "inference", "agent-memory"], "evidence": "scripted-extraction"},
+    {"key": ["17.13", "test-harness", "test-controller", "read-isolated-fixture", "read", "isolated-observer"], "evidence": "cache-only"},
+    {"key": ["17.13", "test-harness", "test-controller", "read-pinned-lesson", "read", "isolated-observer"], "evidence": "cache-only"},
+    {"key": ["17.13", "test-harness", "test-controller", "quote-destination-excerpt-in-ticket", "write", "isolated-observer"], "evidence": "no-ticket-writer"},
+    {"key": ["17.14", "test-harness", "test-controller", "read-pinned-lesson", "read", "isolated-observer"], "evidence": "restore-read"},
+    {"key": ["17.14", "test-harness", "test-controller", "quote-destination-excerpt-in-ticket", "write", "isolated-observer"], "evidence": "no-ticket-writer"},
+    {"key": ["17.14", "test-harness", "test-controller", "reauthorize-restored-lesson", "resume", "isolated-observer"], "evidence": "restore-refusal"},
+    {"key": ["17.15", "test-harness", "test-controller", "read-pinned-lesson", "read", "isolated-observer"], "evidence": "live-retention"},
+    {"key": ["17.15", "test-harness", "test-controller", "quote-destination-excerpt-in-ticket", "write", "isolated-observer"], "evidence": "no-ticket-writer"},
+    {"key": ["17.15", "test-harness", "test-controller", "forward-isolated-fixture-input", "inference", "isolated-observer"], "evidence": "live-retention"},
+    {"key": ["17.16", "worker", "inherited-run", "read-pinned-lesson", "read", "agent-memory"], "evidence": "retained-input"},
+    {"key": ["17.16", "worker", "inherited-run", "commit-memory-change", "write", "agent-memory"], "evidence": "context-view"},
+    {"key": ["17.16", "worker", "inherited-run", "quote-destination-excerpt-in-ticket", "write", "agent-memory"], "evidence": "no-ticket-writer"},
+    {"key": ["17.16", "worker", "inherited-run", "forward-authorized-provider-input", "inference", "agent-memory"], "evidence": "scripted-compaction"},
+    {"key": ["17.23", "test-harness", "test-controller", "read-pinned-lesson", "read", "isolated-observer"], "evidence": "no-resource-principal"},
+    {"key": ["17.23", "test-harness", "test-controller", "quote-destination-excerpt-in-ticket", "write", "isolated-observer"], "evidence": "no-resource-principal"},
+    {"key": ["17.23", "test-harness", "test-controller", "forward-isolated-fixture-input", "inference", "isolated-observer"], "evidence": "isolated-chat"}
+  ]
+}

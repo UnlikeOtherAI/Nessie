@@ -30,6 +30,7 @@ Use a disposable migrated PostgreSQL database and record its case scope, the che
 | Channel policy | [Fixture, database guard and command](agent-permissions/channel-policy-coverage.md) | Compare the visible history with the compiled policy input. Confirm the saved authorizer's current rights at queued admission. |
 | Site Agent, voice, events and notifications | [Interactive session cases](interactive-voice-occurrences.md), [event producer cases](pe1-event-producers.md) | Compare an authorized call or effect with the scoped refusal. Measure notification writes and physical agent starts independently. |
 | Weekly publication | [Fixture and runner](../../api/test/fixtures/weekly-publication.md) | Match each scheduled occurrence to its durable destination item. Retrieve and quote each allowed snapshot, check withheld sources, then repeat after consent withdrawal and destination removal. |
+| Learning and replay | [Held-out lesson and ticket comparisons](agent-permissions/learning-replay-coverage.md) | Match source membership and delegated ticket writes independently. Reconcile direct handler starts and controller restoration with the UTC admission snapshot. |
 
 For a real-agent comparison, record the separately authenticated API request, both actual tool calls, the protected bytes or committed writes, and the resulting persisted reply. Link the observations to the relevant full case keys.
 

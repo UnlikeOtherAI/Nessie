@@ -12,7 +12,7 @@ import type { ArmOrganization } from './seed.js'
 /** An actual durable compaction is readable before Forget, then refused on a fresh controller's resume. */
 export const forgetWithResumeProbe = async (harness: HarnessContext, org: ArmOrganization, id: string,
   forget: () => Promise<void>): Promise<readonly unknown[]> => {
-  const seeded = await seedRun(harness.prisma, org.scope, 'Continue the saved report format.')
+  const seeded = await seedRun(harness.prisma, org.scope, 'Continue the saved report format.', 'direct')
   return withRunExecutorFence(seeded.runId, async () => {
     if (!(await claimRunForExecution(harness.prisma, seeded.runId)).claimed) throw new Error('Resume probe claim failed.')
     const heartbeat = startExecutorHeartbeat(harness.prisma, seeded.runId)
@@ -29,7 +29,8 @@ export const forgetWithResumeProbe = async (harness: HarnessContext, org: ArmOrg
         return context
       }
       const context = await load()
-      const read = JSON.parse(await runMemoryReadTool({ prisma: harness.prisma, actorContext: seeded.payload.actorContext,
+      const read = JSON.parse(await runMemoryReadTool({
+        prisma: harness.prisma, actorContext: seeded.payload.actorContext,
         runContext: context, memoryCaptureConfig: { modelClient: harness.deps.modelClient, pool: harness.pool },
       } as BuiltinToolRuntimeContext, { id })) as { content: string }
       const controller = await createRunContextController(harness.deps, seeded.payload, context)

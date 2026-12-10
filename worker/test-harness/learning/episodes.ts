@@ -38,7 +38,7 @@ const runToCompletion = async (context: HarnessContext, payload: RunExecuteJobPa
 const scriptedTurn = async (context: HarnessContext, org: ArmOrganization, fixture: LearningFixture,
   episode: Pick<LearningEpisode, 'id' | 'prompt' | 'calls' | 'reply'>): Promise<EpisodeRun> => {
   if (!context.model) throw new Error('Episodes replay through the scripted model; prepare them in mock mode.')
-  const seeded = await seedRun(context.prisma, org.scope, episode.prompt)
+  const seeded = await seedRun(context.prisma, org.scope, episode.prompt, 'direct')
   context.model.setPhase({ kind: 'episode', scenario: episodeScenario(fixture, episode.id, episode.calls, episode.reply) })
   try {
     const status = await runToCompletion(context, seeded.payload)
