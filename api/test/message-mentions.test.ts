@@ -149,7 +149,7 @@ const makePrisma = () => {
   return { prisma, calls }
 }
 
-test('createThreadMessage dispatches only bound agents and lists non-members as pending invites', async () => {
+test('unselected names leave the bound roster for engagement and offer no invitations', async () => {
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
@@ -170,8 +170,7 @@ test('createThreadMessage dispatches only bound agents and lists non-members as 
     ['agent-bound'],
   )
 
-  // The @mentioned non-member agent is surfaced for invitation, not dispatched.
-  assert.deepEqual(result.pendingAgentInvites, [{ id: 'agent-scout', name: 'Scout' }])
+  assert.deepEqual(result.pendingAgentInvites, [])
   assert.ok(!result.channelAgents.some((a) => a.id === 'agent-scout'))
 })
 

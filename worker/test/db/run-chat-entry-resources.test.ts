@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { claimSteeringMessages, drainPendingThreadMessages } from '@nessie/db'
 import { ensurePersonalAssistantHome } from '@nessie/team-admin'
-import type { DecisionModelClient } from '@nessie/runtime'
+import { createUoaHumanAdmission, type DecisionModelClient } from '@nessie/runtime'
 import { requireVoiceOccurrence } from '../../../api/src/services/voice/voice-occurrence.js'
 import { assertConversationVoiceAuthority } from '../../src/run/execute/conversation-voice-authority.js'
 import { setupChatResources } from './run-chat-resource-fixture.js'
@@ -48,6 +48,9 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
       channelMentionUserIds: [personal.principalUserId] })
     await s.dispatch(selected.message.id, [], decision)
     const { message } = await s.post(url, { content: 'zpráva s @textem' })
+    const unavailable = createUoaHumanAdmission(prisma)
+    unavailable.prepare = async () => ({ decision: { status: 'unavailable' } })
+    await assert.rejects(s.dispatch(message.id, [], decision, unavailable), /is unavailable/)
     const membership = await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
     try {
       await assert.rejects(s.dispatch(message.id, [], decision), /authorize it again/)
