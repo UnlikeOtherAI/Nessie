@@ -92,6 +92,9 @@ const findConversationMessageAdmission = async (
   return recordManualStartDelivery(tx, issuer, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
     binding: { ...binding, ...parent },
+  }).catch((error: unknown) => {
+    if (error instanceof ManualStartAuthorityError) return null
+    throw error
   })
 }
 
@@ -117,9 +120,6 @@ export const bindRetainedConversationMessages = async (
     if (!actor.success) continue
     const receipt = await findConversationMessageAdmission(tx, actor.data, {
       ...row, principalUserId: row.principalUserId ?? undefined,
-    }).catch((error: unknown) => {
-      if (error instanceof ManualStartAuthorityError) return null
-      throw error
     })
     if (!receipt) continue
     const { triggerId, triggerDeliveryId } = receipt
