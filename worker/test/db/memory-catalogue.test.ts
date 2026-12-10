@@ -204,7 +204,9 @@ runDatabaseTest('K15 retrieves the older request and excludes the current captur
     assert.ok(memoryIdsIn(result).includes(prior.thought.id))
     assert.ok(!memoryIdsIn(result).includes(current.thought.id))
     assert.match(result, /not proof that work was completed/)
-    const currentReceipts = await prisma.thoughtRecall.count({ where: { thoughtId: current.thought.id, runId: run.run.id } })
+    const currentReceipts = await prisma.thoughtRecall.count({
+      where: { thoughtId: current.thought.id, runId: run.run.id },
+    })
     assert.equal(currentReceipts, 0)
     const priorBody = JSON.parse(await runMemoryReadTool(context, { id: prior.thought.id })) as BodyPage
     assert.equal(priorBody.content, prior.message.content)
