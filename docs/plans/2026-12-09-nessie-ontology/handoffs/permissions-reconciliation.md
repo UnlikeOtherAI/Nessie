@@ -181,3 +181,26 @@ The discovery check now uses the candidate's way of setting the grant clock (a
 Prisma extension on create), and its hidden twin room gets its own slug. Its
 imports resolve at `64092db7ec`. It has not been run yet: it needs the shared
 PostgreSQL (an isolated fixture database) on its loopback host.
+
+## Publication qualification candidate `5fbc467412`
+
+This candidate includes native Fern and the twins (`4b71bad493`), the
+withdrawal and departure fixture, and producer `83fb7ec39f`. Its merge base is
+still the baseline.
+
+Since `64092db7ec`, 64 files changed. Three of them are in the inventory:
+- `trigger-dispatch.ts`: the manual dedupe namespace was extracted into a helper. No change to who the run reads as.
+- `voice-record-access.ts` and `voice-session-access.ts`: voice access only.
+
+Two other changes are on the authority side:
+- `run-job.ts` now uses `createNestedRunAuthority` for nested runs.
+- New migrations `nested_explicit_start_subject` and `nested_voice_root`.
+
+The discovery surfaces are unchanged since the baseline: search and its basis
+rule, the read model, the run viewer, pa-tools access, the search and thread
+routes, and the MCP tools. The C1 to C3 findings stand.
+
+The overlay at `51e2c4b196` is unchanged. The seed's return shape still
+includes every key the overlay uses: `ada`, `ben`, `cy`, `dev`, `selected`,
+`sibling`, `destination`, `twin`, `triggerId`, `sameTeamTwinMessageId` and
+`twinMessageId`.
