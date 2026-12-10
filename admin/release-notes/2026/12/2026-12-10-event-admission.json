@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Event-driven work checks the current permission before starting",
+  "changes": [
+    "Hosted email skips a pending decision if the mailbox trigger changed while the agent was deciding how to handle the message.",
+    "Workflow events check that the installation is still active in its original destination. Personal SMS replies check the owner and sign-in revision recorded when the message arrived."
+  ]
+}
