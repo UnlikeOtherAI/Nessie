@@ -1,6 +1,6 @@
 // Ontology discovery checks for the weekly publication (X-P2 search, X-P3, X-P4, O-H).
 //
-// Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later (fixture 823c1e80bc).
+// Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later; fixture d2ffec74b2 adds the seeded twins.
 // To run it, copy this file to api/test/fixtures/ in the same
 // checkout as the permissions candidate and the fixture branch
 // (t3/weekly-publication-fixtures). Run it against the disposable loopback
@@ -115,6 +115,18 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   record('X-P4.allow', 'Dev', 'finds own sibling-team post', true, devFinds, devFinds)
   const cySees = (await search(f.cy, '29')).some(hit => (hit.messageId ?? hit.id) === sibling.id)
   record('X-P4.reverse', 'Cy', 'does not see sibling-team post', false, cySees, !cySees)
+
+  // O-H on the fixture's own twins (fixture d2ffec74b2 or later): Cy never sees them; their members do.
+  if (f.sameTeamTwinMessageId) {
+    const cyTwin = (await search(f.cy, '29')).some(hit => (hit.messageId ?? hit.id) === f.sameTeamTwinMessageId)
+    record('O-H.fixture', 'Cy', 'same-team hidden twin absent', false, cyTwin, !cyTwin)
+    const benTwin = (await search(f.ben, '29')).some(hit => (hit.messageId ?? hit.id) === f.sameTeamTwinMessageId)
+    record('O-H.fixture.allow', 'Ben', 'twin member finds the twin', true, benTwin, benTwin)
+  }
+  if (f.twinMessageId) {
+    const devTwin = (await search(f.dev, '29')).some(hit => (hit.messageId ?? hit.id) === f.twinMessageId)
+    record('X-P4.fixture.allow', 'Dev', 'sibling member finds the sibling twin', true, devTwin, devTwin)
+  }
 
   // O-H: a same-team hidden twin plus a dominating cluster changes nothing in Cy's results.
   const before = strip(await search(f.cy, '29'))
