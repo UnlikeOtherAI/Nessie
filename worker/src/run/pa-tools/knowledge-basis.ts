@@ -123,11 +123,13 @@ export const recordKnowledgeVersionRead = (
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
     & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'
       | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
+  knowledgeSpaceId?: string,
 ): void => {
   const sink = context.consumedSources
   if (!sink) return
   if (version.id && version.versionNumber !== undefined) sink.recordAdmittedVersion?.({
     kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
+    ...(knowledgeSpaceId ? { knowledgeSpaceId } : {}),
     ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
     hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
   })
