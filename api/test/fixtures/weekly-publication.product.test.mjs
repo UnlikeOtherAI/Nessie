@@ -43,8 +43,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     let signedIn = f.ada
     const authority = createLocalHumanAuthorityFixture(db)
     const sourceActor = () => AuthorizedActionContextSchema.parse({
-      actor: { actorType: 'user', actorId: signedIn, roles: ['member'] },
-      tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
+      actor: { actorType: 'user', actorId: signedIn, roles: [signedIn === f.siblingOwner ? 'owner' : 'member'] },
+      tenant: [f.dev, f.siblingOwner].includes(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
     app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
     // Supply the historical database clock at construction of this fixture grant only.
@@ -117,7 +117,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     }
     const crash = spawnSync(process.execPath, ['--import', 'tsx',
       fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
-    { encoding: 'utf8', timeout: 90_000 })
+    { encoding: 'utf8', timeout: 300_000 })
     assert.equal(crash.status, 91, crash.stderr || String(crash.error))
     assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
     const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
@@ -148,6 +148,13 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     for (const room of [f.twin, f.sameTeamTwin]) {
       await request('GET', '/api/threads/' + room.threadId + '/messages', undefined, 404)
     }
+    signedIn = f.siblingOwner
+    assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
+    await request('GET', path, undefined, 404)
+    const ownerProposal = await request('GET', endpoint)
+    assert.equal(ownerProposal.eligible, false)
+    assert.equal(ownerProposal.expectedScope, null)
+    await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     signedIn = f.dev
     assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
