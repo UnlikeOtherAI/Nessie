@@ -56,7 +56,9 @@ export const clientsManagedRunAdmitted = async (
     const operation = await prisma.smsOperation.findFirst({ where: { organizationId: org,
       key: delivery.id, kind: personalGuestBookingKind(purpose), input: { path: ['runId'], equals: context.run.id },
     }, select: { input: true } })
+    const transportId = purpose === 'personal_sms.booking_request' ? 'receiptId' : 'callId'
     return delivery.dedupeKey === delivery.id && isJsonRecord(operation?.input)
+      && typeof payload[transportId] === 'string' && operation.input[transportId] === payload[transportId]
       && operation.input.allocationId === delivery.trigger.guestBookingAllocationId
       && delivery.trigger.guestBookingKind === (purpose === 'personal_sms.booking_request' ? 'sms' : 'voice')
       && operation.input.responderId === payload.responderId
