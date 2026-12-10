@@ -178,3 +178,21 @@ export const blocksPrivateConversationWrite = (input: {
     || (OUTSIDER_SENDS.has(input.toolName) && input.requesterReadsEverySource !== true)
     || (releasedByRequester(input.toolName, input.operatorVerb === true) && input.requesterReadsEverySource !== true)
   )
+
+const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', 'web_fetch', 'web_picture_save', 'http_fetch'])
+
+/** Membership permits an exact document read. It supplies no external recipient. */
+export const blocksExactSpaceEgress = (input: {
+  context: Pick<RunContext, 'consumedSources'>
+  isExternal: boolean
+  operatorVerb?: boolean
+  toolName: string
+  args?: Record<string, unknown>
+}): boolean => input.context.consumedSources.list().some(scope => scope.scopeType === 'space') && (
+  input.isExternal
+  || isBrowserWriteTool(input.toolName, input.args)
+  || PUBLIC_NETWORK_TOOL_IDS.has(input.toolName)
+  || OUTSIDER_SENDS.has(input.toolName)
+  || UNSCOPED_CONTENT_SINKS.has(input.toolName)
+  || releasedByRequester(input.toolName, input.operatorVerb === true)
+)
