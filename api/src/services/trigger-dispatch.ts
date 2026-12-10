@@ -26,7 +26,7 @@ import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision,
   StaleTriggerLaunchError, triggerVisibilityOf } from '@nessie/db'
 import { dispatchWorkflowTrigger } from './trigger-dispatch-workflow.js'
 import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
-import { manualStartViewer, withoutManualStarts } from './manual-start-visibility.js'
+import { manualStartViewer, manualTriggerDedupeNamespace, withoutManualStarts } from './manual-start-visibility.js'
 import { TriggerOperationChanged, triggerOperationWhere, triggerRevisionWhere,
   type AdmittedTriggerOperation } from './trigger-operation-scope.js'
 import {
@@ -64,7 +64,7 @@ export const dispatchAgentTrigger = async (
   // silently cancelling a schedule from a member-level endpoint. Callers only
   // ever name a key *within* their own route's namespace.
   const viewer = input.source === 'manual' && input.actorContext ? manualStartViewer(input.actorContext) : null
-  const dedupeNamespace = viewer ? `manual:${viewer.organizationId}:${viewer.teamId}:${viewer.userId}` : input.source
+  const dedupeNamespace = viewer ? manualTriggerDedupeNamespace(viewer) : input.source
   const dedupeKey = input.dedupeKey ? `${dedupeNamespace}:${input.dedupeKey}` : undefined
   const admittedWhere = input.operation
     ? triggerOperationWhere(input.operation.scope, triggerRevisionWhere(input.operation.revision), withoutManualStarts)

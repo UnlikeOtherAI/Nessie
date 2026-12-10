@@ -5,6 +5,12 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export const EXPLICIT_START_DELIVERY = 'explicit_human_start'
 
+export class ManualStartAuthorityError extends Error {
+  readonly code = 'MANUAL_START_AUTHORITY_REQUIRED'
+  readonly statusCode = 403
+  constructor() { super('Sign in and select the team again to start this work.') }
+}
+
 type ManualStartTarget =
   | { agentId: string; workflowInstallationId?: never }
   | { agentId?: never; workflowInstallationId: string }
@@ -34,7 +40,7 @@ export const recordManualStartDelivery = async (
   if ((actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actorId)
     || (actor.actionContext.teamId && actor.actionContext.teamId !== teamId)
     || (identity && (!identity.assuranceCredentialId || identity.tokenVersion == null))) {
-    throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+    throw new ManualStartAuthorityError()
   }
   const dedupeKey = createHash('sha256').update(JSON.stringify([
     organizationId, teamId, actorId, target.agentId ?? null, target.workflowInstallationId ?? null,
@@ -59,7 +65,7 @@ export const recordManualStartDelivery = async (
           AND team.external_org_id = org.external_org_id AND team.external_team_id = ${identity?.teamId ?? null}))
     FOR SHARE OF person, team, org, project
   `
-  if (!source.length) throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+  if (!source.length) throw new ManualStartAuthorityError()
   const existing = await tx.agentTriggerDelivery.findUnique({
     where: { triggerId_dedupeKey: { triggerId, dedupeKey } },
     select: { id: true, triggerId: true, payload: true },
@@ -67,7 +73,7 @@ export const recordManualStartDelivery = async (
   if (existing) {
     const payload = existing.payload
     if (identity && (!payload || typeof payload !== 'object' || Array.isArray(payload)
-      || payload.uoaSubject !== identity.subject)) throw new Error('MANUAL_START_AUTHORITY_REQUIRED')
+      || payload.uoaSubject !== identity.subject)) throw new ManualStartAuthorityError()
     return { triggerId: existing.triggerId, triggerDeliveryId: existing.id, replay: true }
   }
 

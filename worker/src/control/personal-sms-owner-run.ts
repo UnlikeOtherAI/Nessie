@@ -13,14 +13,17 @@ export const PERSONAL_SMS_REPLY_LIFETIME_MS = 24 * 60 * 60_000
 export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
   receiptId: string; receivedAt: Date; organizationId: string; teamId: string; numberId: string
   allocationId: string; agentId: string; channelId: string; threadId: string; messageId: string
-  ownerUserId: string; grantorUserId: string; projectId: string | null
+  ownerSubject: string; ownerTokenVersion: number; ownerUserId: string; grantorUserId: string; projectId: string | null
   delegateRevision: string; delegateId: string; endpointId: string
 }) => {
   const expiresAt = new Date(input.receivedAt.getTime() + PERSONAL_SMS_REPLY_LIFETIME_MS)
   if (Date.now() >= expiresAt.getTime()) throw new SmsDomainError('PERSONAL_SMS_REPLY_EXPIRED')
   const owner = await captureClientsReplyBillingOrigin(prisma, { organizationId: input.organizationId,
     teamId: input.teamId, grantorUserId: input.ownerUserId })
-  if (!owner?.uoaIdentity) throw new SmsDomainError('PERSONAL_SMS_OWNER_AUTHORITY_UNAVAILABLE')
+  if (!owner?.uoaIdentity || owner.uoaIdentity.subject !== input.ownerSubject
+    || owner.uoaIdentity.tokenVersion !== input.ownerTokenVersion) {
+    throw new SmsDomainError('PERSONAL_SMS_OWNER_AUTHORITY_UNAVAILABLE')
+  }
   const key = personalSmsInferenceKey(input.receiptId)
   const runId = await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
@@ -41,7 +44,7 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     }
     const allocation = await tx.smsAllocation.findFirst({
       where: { id: input.allocationId, endpointId: input.endpointId, numberId: input.numberId,
-        endedAt: null, messagingSharedAt: null, personalOwnerSub: { not: null } },
+        endedAt: null, messagingSharedAt: null, personalOwnerSub: input.ownerSubject },
       select: { id: true },
     })
     if (!allocation) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')

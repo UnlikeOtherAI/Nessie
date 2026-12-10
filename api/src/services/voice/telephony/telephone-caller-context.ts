@@ -11,10 +11,10 @@ export type TelephoneCallerContext = {
 /** Resolve a real conversation only for the admitted member who can read it.
  * A personal guest and an outbound recipient never inherit the owner's DM.
  */
-export const loadTelephoneCallerContext = async (
+export const resolveTelephoneCallerScope = async (
   prisma: PrismaClient, call: PhoneCall,
-): Promise<TelephoneCallerContext> => {
-  const empty = { viewerUserId: null, threadId: null, history: [] }
+): Promise<Pick<TelephoneCallerContext, 'viewerUserId' | 'threadId'>> => {
+  const empty = { viewerUserId: null, threadId: null }
   if (call.direction !== 'inbound' || !call.callerSubject || !call.agentId
     || !['personal_owner', 'team_member'].includes(call.callerAccessScope ?? '')) return empty
   const link = await prisma.productAccountLink.findFirst({ where: {
@@ -44,9 +44,15 @@ export const loadTelephoneCallerContext = async (
     orderBy: { updatedAt: 'desc' }, select: { id: true } })
     threadId = thread?.id ?? null
   }
-  if (!threadId) return { ...empty, viewerUserId: link.userId }
+  return { viewerUserId: link.userId, threadId }
+}
+
+export const loadTelephoneCallerContext = async (
+  prisma: PrismaClient, call: PhoneCall,
+): Promise<TelephoneCallerContext> => {
+  const scope = await resolveTelephoneCallerScope(prisma, call)
+  if (!scope.threadId || !scope.viewerUserId) return { ...scope, history: [] }
   const turns = await loadVoiceSeedTurns(prisma, { organizationId: call.organizationId,
-    threadId, viewerUserId: link.userId })
-  return { viewerUserId: link.userId, threadId,
-    history: turns.map(turn => ({ role: turn.role === 'model' ? 'assistant' : 'user', text: turn.text })) }
+    threadId: scope.threadId, viewerUserId: scope.viewerUserId })
+  return { ...scope, history: turns.map(turn => ({ role: turn.role === 'model' ? 'assistant' : 'user', text: turn.text })) }
 }

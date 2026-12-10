@@ -1,20 +1,21 @@
+import { verifySessionOccurrence } from '../../interactive-session-occurrence.js'
 import { readTelephoneAgentCore } from './telephone-agent-core.js'
-import type { TelephoneAdmission } from './uoa-telephone-service.js'
 import { voiceAgentCore } from '../voice-agent-core.js'
 import { personalGuestTelephoneInstructions } from './telephone-guest-calendar.js'
 import WebSocket from 'ws'
 import { recordPhoneAssistantText } from './phone-call-transcript.js'
 import type { PrismaClient } from '@prisma/client'
-import type { FileService, LedgerIdentityService } from '@nessie/runtime'
-import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
+import type { FileService, LedgerIdentityService, UoaAssuranceResolver } from '@nessie/runtime'
+import { resolveSelectedTeamManagement, twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { LEDGER_SESSION_MAX_RESPONSES, LEDGER_SESSION_MAX_SECONDS } from './ledger-telephone-session.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
+import { phoneCallFingerprint } from './phone-call-funding.js'
 import { recordPhoneCallEnding, recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import { buildVoiceSystemInstruction } from '../voice-context.js'
-import { loadTelephoneCallerContext } from './telephone-caller-context.js'
+import { loadTelephoneCallerContext, resolveTelephoneCallerScope } from './telephone-caller-context.js'
 import { executeTelephoneTool, telephoneToolDeclarations } from './telephone-caller-tools.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
@@ -22,36 +23,70 @@ import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
  * remain available to verified guests; no telephone caller receives a browser session.
  */
 export const openPaidPhoneAudio = (input: {
-  files: FileService; prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
+  assuranceResolver: UoaAssuranceResolver; files: FileService; prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
 }): OpenPhoneAudioConversation => async ({ call, sendAudio, clearAudio, markAudio }) => {
   const { prisma, sms, identity } = input
   if (!call.providerCallSid || call.modelProvider !== 'openai' || !call.modelId || !call.voiceId
     || call.billingState !== 'reserved') throw new Error('Telephone model admission missing')
-  const { grant, allocation } = await phoneBillingGrant(prisma, call)
+  const { grant, authorizerId } = await phoneBillingGrant(prisma, call)
+  const operation = await prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
+    organizationId: call.organizationId, key: call.id,
+  } } })
+  const saved = PhoneBillingOperation.parse(operation.input)
+  const model = { provider: call.modelProvider, model: call.modelId, voice: call.voiceId } as const
+  if (operation.kind !== 'voice_call' || saved.callId !== call.id || !saved.reservationId
+    || saved.reservationId !== call.billingReservationId || saved.grantId !== grant.id || !authorizerId
+    || saved.fingerprint !== phoneCallFingerprint(call, grant.id, model, saved.maxDurationSeconds)) {
+    throw new Error('Telephone reservation changed')
+  }
+  const checkOccurrence = async (create = false) => {
+    const current = await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
+    const live = await phoneBillingGrant(prisma, current)
+    const boundFields = ['agentId', 'organizationId', 'teamId', 'allocationId', 'bindingRevision', 'direction',
+      'fromNumber', 'toNumber', 'callerSubject', 'callerTokenVersion', 'streamSid', 'callerAccessScope',
+      'initiatedBySubject', 'providerCallSid', 'modelProvider', 'modelId', 'voiceId',
+      'billingReservationId', 'billingState'] as const
+    if (boundFields.some(field => current[field] !== call[field])
+      || live.grant.id !== saved.grantId || live.authorizerId !== authorizerId
+      || !current.agentId || !live.grant.billing_origin) throw new Error('Telephone scope changed')
+    const origin = live.grant.billing_origin
+    const sponsor = live.sponsor
+    if (!sponsor || sponsor.actor.actorType !== 'user' || sponsor.actor.actorId !== authorizerId
+      || sponsor.tenant.organizationId !== current.organizationId || sponsor.tenant.teamId !== current.teamId
+      || sponsor.actionContext.uoaIdentity?.subject !== origin.subject) throw new Error('Telephone grant needs confirmation')
+    const access = await resolveSelectedTeamManagement(prisma, sponsor, { assuranceResolver: input.assuranceResolver })
+    if (!access.canManageTeam || !access.isTeamMember || access.teamId !== current.teamId) {
+      throw new Error('Telephone grant authorizer no longer has access')
+    }
+    let verifiedCaller
+    if (current.direction === 'inbound') {
+      const admission = await uoaTelephoneService().callAdmission({ organizationId: current.organizationId,
+        teamId: current.teamId, callId: current.id, number: current.fromNumber, ownerSubject: live.allocation.personalOwnerSub })
+      if (admission.status !== 'admitted' || admission.subject !== current.callerSubject
+        || admission.tokenVersion !== current.callerTokenVersion) throw new Error('Telephone caller revoked')
+      verifiedCaller = admission
+    }
+    if (!await verifySessionOccurrence(prisma, call.id, { source: 'telephone', agentId: current.agentId,
+      organizationId: current.organizationId, teamId: current.teamId, responsibleUserId: authorizerId,
+      responsibleSubject: origin.subject, effectiveActorId: current.agentId,
+      standingAuthorizationId: live.grant.id, invokingSubject: current.initiatedBySubject,
+      scope: [live.grant.id, current.allocationId, current.bindingRevision, current.direction, current.fromNumber,
+        current.toNumber, current.providerCallSid, current.callerAccessScope, current.callerSubject, current.callerTokenVersion] }, create)) {
+      throw new Error('Telephone call authority unavailable')
+    }
+    return verifiedCaller
+  }
+  const memberAdmission = await checkOccurrence(true)
   const agent = await prisma.agent.findFirst({ where: { id: call.agentId!, organizationId: call.organizationId,
     deletedAt: null }, select: { id: true, name: true, systemPrompt: true, agentKind: true,
       visibility: true, systemManaged: true, speakingStyle: true } })
   if (!agent) throw new Error('Telephone agent unavailable')
-  let memberAdmission: Extract<TelephoneAdmission, { status: 'admitted' }> | undefined
-  if (call.direction === 'inbound') {
-    const admission = await uoaTelephoneService().callAdmission({ organizationId: call.organizationId,
-      teamId: call.teamId, callId: call.id, number: call.fromNumber,
-      ownerSubject: allocation.personalOwnerSub })
-    if (admission.status !== 'admitted' || admission.subject !== call.callerSubject
-      || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
-    memberAdmission = admission
-  }
   const context = await loadTelephoneCallerContext(prisma, call)
   const viewer = context.viewerUserId
   const memberCore = viewer && memberAdmission
     ? await voiceAgentCore(agent, () => readTelephoneAgentCore(prisma, input.files, memberAdmission!, viewer, agent.id))
     : null
   const tools = telephoneToolDeclarations(context, call)
-  const operation = await prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
-    organizationId: call.organizationId, key: call.id,
-  } } })
-  const saved = PhoneBillingOperation.parse(operation.input)
-  if (saved.reservationId !== call.billingReservationId) throw new Error('Telephone reservation changed')
   await recordPhoneStreamEvidence(prisma, call.id, 'start', false)
   await twilioLimitVoiceCall(sms.provider, { sid: call.providerCallSid, from: call.fromNumber,
     to: call.toNumber, maxDurationSeconds: saved.maxDurationSeconds })
@@ -61,6 +96,15 @@ export const openPaidPhoneAudio = (input: {
   const answeredAt = Math.min(started.answeredAt?.getTime() ?? Date.now(),
     started.streamClaimedAt?.getTime() ?? Date.now())
   // Each Ledger session of this call is separately signed and admitted.
+  const verifyCurrentCall = async () => {
+    await checkOccurrence()
+    if (context.viewerUserId || context.threadId) {
+      const live = await resolveTelephoneCallerScope(prisma, call)
+      if (live.viewerUserId !== context.viewerUserId || live.threadId !== context.threadId) {
+        throw new Error('Telephone conversation access changed')
+      }
+    }
+  }
   const openSocket = async () => {
     const auth = await telephoneLedgerHeaders({ identity,
       attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
@@ -74,7 +118,7 @@ export const openPaidPhoneAudio = (input: {
     reason: saved.creditLimited ? 'credits_exhausted' as const : 'time_limit' as const }
   let ended = false
   let authorityTimer: ReturnType<typeof setInterval> | undefined
-  const bridge = await createLedgerTelephoneBridge({ openSocket,
+  const bridge = await createLedgerTelephoneBridge({ openSocket, requireOccurrence: verifyCurrentCall,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
       instructions: memberCore
         ? buildVoiceSystemInstruction({ agentName: agent.name, ...memberCore,
@@ -115,17 +159,7 @@ export const openPaidPhoneAudio = (input: {
   authorityTimer = setInterval(() => {
     if (checking) return
     checking = true
-    void (async () => {
-      const current = await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
-      const live = await phoneBillingGrant(prisma, current)
-      if (call.direction === 'inbound') {
-        const admission = await uoaTelephoneService().callAdmission({ organizationId: call.organizationId,
-          teamId: call.teamId, callId: call.id, number: call.fromNumber,
-          ownerSubject: live.allocation.personalOwnerSub })
-        if (admission.status !== 'admitted' || admission.subject !== call.callerSubject
-          || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
-      }
-    })().catch(async () => { await bridge.close() }).finally(() => { checking = false }).catch(() => undefined)
+    void verifyCurrentCall().catch(async () => { await bridge.close() }).finally(() => { checking = false }).catch(() => undefined)
   }, 15_000)
   authorityTimer.unref()
   return { receive: bridge.receive, close: async signedStop => {

@@ -11,7 +11,8 @@ import type { RouteDeps } from './types.js'
 export const registerPhoneMediaRoute = (app: FastifyInstance, deps: RouteDeps,
   sms: CommsSmsRuntime | null, open: OpenPhoneAudioConversation | null = null): void => {
   const backend = open ?? (sms && deps.ledgerIdentity
-    ? openPaidPhoneAudio({ files: deps.fileService, prisma: deps.prisma, sms, identity: deps.ledgerIdentity }) : null)
+    ? openPaidPhoneAudio({ assuranceResolver: deps.uoaAssuranceResolver, files: deps.fileService,
+      prisma: deps.prisma, sms, identity: deps.ledgerIdentity }) : null)
   app.get('/realtime/twilio/media/', { websocket: true, config: { public: true } },
     (socket, request) => {
       if (!sms || !backend || request.url !== '/realtime/twilio/media/'
