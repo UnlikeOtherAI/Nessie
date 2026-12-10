@@ -284,7 +284,8 @@ test('paired credential scope is current but cannot create a fresh broker inspec
   const id = routing.executorId
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
     tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'paired-origin', agentCredentialId: id } })
-  const request = snapshotT3ToolRequest(launchOperation, decodeExecutorT3ToolInput(launchOperation, launchArgs()), routing)
+  const input = decodeExecutorT3ToolInput(launchOperation, launchArgs())
+  const request = snapshotT3ToolRequest(launchOperation, input, routing)
   const credential = { kind: 'actor' as const, actor }
   let accessScopes = ['coding_sessions_execute']
   const tx = { agentAccessCredential: { findUnique: async () => ({

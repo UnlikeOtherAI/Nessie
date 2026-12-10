@@ -229,7 +229,8 @@ test('with grants available, Confirm swaps the new sign-in proof for the compute
     f.as(phone)
     const path = `/api/executors/${f.executorId}/owner-confirmation`
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const first = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)!
+    const original = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const first = custodyOf(original.pairingUoaIdentity)!
     const grant = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: first } })
     assert.equal(grant.kind, 'agent_grant', 'the computer now holds its own grant, not the sign-in')
     assert.equal(grant.subject, phone.actionContext.uoaIdentity!.subject)
@@ -241,7 +242,8 @@ test('with grants available, Confirm swaps the new sign-in proof for the compute
     // UOA later refuses the grant (the worker's renewal revokes it); the owner confirms once more.
     await f.raw.uoaAssuranceCredential.update({ where: { id: first }, data: { revokedAt: new Date() } })
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const second = custodyOf((await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })).pairingUoaIdentity)
+    const updated = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const second = custodyOf(updated.pairingUoaIdentity)
     assert.notEqual(second, first)
     assert.equal((await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: second! } })).kind, 'agent_grant')
     assert.ok(f.grantCalls.some(call => call.path.endsWith('/revoke')), 'the replaced grant is revoked in UOA')
@@ -299,6 +301,7 @@ test('owner confirmation enrolls future sessions on an older computer without ad
     assert.equal((await f.app.inject({ method: 'GET',
       url: `/api/executors/${legacy.id}/coding-sessions/${sessionId}/view?conversation=1` })).statusCode, 404)
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    assert.deepEqual(await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: legacy.id } }), owner)
+    const retainedOwner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: legacy.id } })
+    assert.deepEqual(retainedOwner, owner)
   } finally { await f.cleanup() }
 })

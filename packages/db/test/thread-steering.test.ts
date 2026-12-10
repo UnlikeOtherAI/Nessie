@@ -312,7 +312,9 @@ runDatabaseTest('chat steering rechecks the saved human at claim and records onl
   const original = contextOf(s, s.person.id)
   await prisma.$transaction([
     prisma.organization.update({ where: { id: s.organization.id }, data: { externalOrgId: organizationId } }),
-    prisma.team.update({ where: { id: s.channel.teamId }, data: { externalOrgId: organizationId, externalTeamId: teamId } }),
+    prisma.team.update({ where: { id: s.channel.teamId }, data: {
+      externalOrgId: organizationId, externalTeamId: teamId,
+    } }),
     prisma.user.update({ where: { id: s.person.id }, data: { uoaSub: subject } }),
     prisma.runThreadPendingMessage.update({ where: { seq: permitted.seq }, data: {
       actorContext: { ...original, actionContext: { ...original.actionContext, uoaIdentity: {

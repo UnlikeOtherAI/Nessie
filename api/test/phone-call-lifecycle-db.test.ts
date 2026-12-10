@@ -138,7 +138,9 @@ test('signed guest SMS and voice intake each create one private owner booking re
         assert.equal(actorContext.actionContext.effectiveUserId, owner.id)
         assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma,
           { run, channel: run.thread.channel, agent: { id: home.agentId } },
-          { ...actorContext, actionContext: { ...actorContext.actionContext, effectiveUserId: parseUserId(guestSubject) } },
+          { ...actorContext, actionContext: {
+            ...actorContext.actionContext, effectiveUserId: parseUserId(guestSubject),
+          } },
         ), 'cancelled', 'the transport caller cannot substitute for the review owner')
       }
       await prisma.commsEndpointAgentAccess.delete({ where: { id: delegate.id } })

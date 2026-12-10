@@ -95,7 +95,9 @@ export const revalidateClientsReplyRunAdmission = async (
       select: { id: true, answerRecoveryRunId: true, streamId: true, inboundMessageId: true,
         conversationRevision: true, sendFenceRevision: true } }) : null
       if (question) {
-        const deps = { humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver }
+        const deps = {
+          humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver,
+        }
         if (question.answerRecoveryRunId === context.run.id) {
           const release = await prepareCommsQuestionReplyAuthority(prisma, { organizationId: endpoint.organizationId,
             agentId: context.agent.id, runId: context.run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId,

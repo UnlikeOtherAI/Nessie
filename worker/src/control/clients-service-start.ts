@@ -7,7 +7,8 @@ import {
   type CommsServiceFailureReason, type CommsServiceInput,
 } from '@nessie/schemas'
 import {
-  appendCommsServiceActivity, prepareCommsServiceApproverAuthority, commsServiceHandoverReason, CommsSourceAuthorityError,
+  appendCommsServiceActivity, prepareCommsServiceApproverAuthority, commsServiceHandoverReason,
+  CommsSourceAuthorityError,
   ensureCommsServiceRequestThread, lockCommsConversation, prepareCommsServiceGrantAuthority,
   settleCommsServiceRequestInTransaction, type CommsSourceAuthorityDeps,
 } from '@nessie/team-admin'
