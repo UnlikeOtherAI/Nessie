@@ -1,4 +1,5 @@
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { assertNestedManualAuthority } from '../run/execute/nested-manual-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
 import {
   IndependentRunAdmissionError, lockRunTriggerContributors, RunAuthorityOriginError,
@@ -139,6 +140,7 @@ export const executeTaskSet = async (
     if (!['running', 'waiting', 'importing'].includes(set.status) && !set.currentItemId) return
     const authorize = async () => {
       const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+      if (claim) await assertNestedManualAuthority(deps, claim.attempt.runId)
       await createWorkerHumanAuthority(deps, actor)()
       await assertTaskSetActor(deps.prisma, actor)
       await assertTaskSetDisclosure(deps.prisma, actor, set.disclosure)
@@ -157,6 +159,7 @@ export const executeTaskSet = async (
     if (admitted === 'stale') return
     if (!admitted) { await finalizeTaskSet(deps, id); return }
     if ('blocked' in admitted) throw new TaskSetBlocked(admitted.blocked)
+    await assertNestedManualAuthority(deps, admitted.attempt.runId)
     claim = admitted
     await withRunExecutorFence(claim.attempt.runId, async () => {
       // A task set's pause and cancel set the attempt run's `cancel_requested_at`;
