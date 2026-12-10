@@ -849,7 +849,7 @@
   "pairedAgents": {
     "t3Launch": {
       "title": "Start coding sessions",
-      "description": "Choose a T3 environment and the Nessie agent that may approve starts from this program in this team.",
+      "description": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team.",
       "empty": "No eligible T3 environment or Nessie agent is available.",
       "failed": "The T3 launch permission couldn’t be loaded or changed.",
       "unavailable": "Unavailable",

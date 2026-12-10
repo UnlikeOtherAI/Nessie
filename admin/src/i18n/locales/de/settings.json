@@ -849,7 +849,7 @@
   "pairedAgents": {
     "t3Launch": {
       "title": "Programmiersitzungen starten",
-      "description": "Wähle eine T3-Umgebung und den Nessie-Agenten aus, der Starts für dieses Programm in diesem Team autorisieren darf.",
+      "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
       "empty": "Es ist keine geeignete T3-Umgebung oder kein geeigneter Nessie-Agent verfügbar.",
       "failed": "Die T3-Startberechtigung konnte nicht geladen oder geändert werden.",
       "unavailable": "Nicht verfügbar",

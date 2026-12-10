@@ -849,7 +849,7 @@
   "pairedAgents": {
     "t3Launch": {
       "title": "Spouštění relací pro programování",
-      "description": "Vyberte prostředí T3 a agenta Nessie, který v tomto týmu smí povolit spuštění z tohoto programu.",
+      "description": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu.",
       "empty": "Není k dispozici žádné vhodné prostředí T3 nebo agent Nessie.",
       "failed": "Oprávnění ke spuštění T3 se nepodařilo načíst nebo změnit.",
       "unavailable": "Nedostupné",
