@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
+import { assertRunAdmission, recordManualStartDelivery } from '@nessie/db'
 import { executorCodingSessionOwnerKey } from '@nessie/executor-manage'
 import { AuthorizedActionContextSchema, type ExecutorCodingSessionsFacts } from '@nessie/schemas'
 
@@ -163,6 +164,30 @@ runDatabaseTest('the bridge gets the binding’s owner, other programs none, and
     const bridgeEcho = echoIn(toBridge.output)
     assert.deepEqual(bridgeEcho.echoed, {})
     assert.equal(bridgeEcho.meta?.['nessie/owner'], ownerKey, 'the reserved key names the binding’s owner')
+
+    const startArgs = { root: 'nessie', task: 'Synthetic coding session' }
+    const beforeStart = await commands()
+    const deniedStart = await execute('coding_session_start', startArgs, 'unadmitted-start', actor)
+    assert.equal(deniedStart.success, false)
+    assert.match(deniedStart.output, /EXECUTOR_COMMAND_PAYLOAD_INVALID/u)
+    assert.equal(await commands(), beforeStart)
+
+    await prisma.$transaction(async tx => {
+      const receipt = await recordManualStartDelivery(tx, actor, { agentId },
+        { kind: 'computer_launch', subjectId: thread.id, actionKey: trigger.id })
+      await tx.run.update({ where: { id: run.id }, data: { triggerDeliveryId: receipt.triggerDeliveryId } })
+      await assertRunAdmission(tx, { runId: run.id, agentId, threadId: thread.id,
+        messageId: trigger.id, actorContext: actor })
+    })
+    const admittedStart = await execute('coding_session_start', startArgs, 'admitted-start', actor)
+    assert.equal(admittedStart.success, true, admittedStart.output)
+    assert.deepEqual(delivered.at(-1), {
+      args: { arguments: { root: 'nessie', prompt: 'Synthetic coding session', agent: 'claude' },
+        server: 'coding-sessions', tool: 'session_start' },
+      operationKey: 'mcp.call',
+      owner,
+    })
+    assert.equal(await commands(), beforeStart + 1)
 
     // While its own tools are offered, the generic pair does not reach the bridge at all.
     const beforeGeneric = await commands()
