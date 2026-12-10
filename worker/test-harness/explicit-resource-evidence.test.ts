@@ -16,9 +16,10 @@ const call = (toolCallId: string, toolName: string, args: Record<string, unknown
 
 test('explicit launch resource API and admitted worker evidence', { timeout: 900_000 }, async t => {
   const address = new URL(process.env.DATABASE_URL ?? '')
+  const poolOptions = ['connection_limit', 'connect_timeout', 'pool_timeout']
   assert.ok(['postgresql:', 'postgres:'].includes(address.protocol) && address.hostname === '127.0.0.1'
     && address.pathname === '/explicit_resource_evidence_test'
-    && [...address.searchParams.keys()].every(key => ['connection_limit', 'connect_timeout', 'pool_timeout'].includes(key)))
+    && [...address.searchParams.keys()].every(key => poolOptions.includes(key)))
   const output = process.env.NESSIE_EXPLICIT_EVIDENCE
   assert.ok(output)
   const dir = resolve(output)
@@ -59,11 +60,14 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
   const { startMockPipeline } = await import('./pipeline.js')
   const { setupExplicitLaunch, entryKinds } = await import('./explicit-resource-launches.js')
   const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
+  const { createServerContext } = await import('../../api/src/lib/server-context.js')
   const { executeRunJob } = await import('../src/run/execute.js')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
   const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
+  const server = createServerContext()
+  assert.equal(server.prisma, pipeline.prisma)
   const { prisma } = pipeline
   pipeline.deps.executorCommandEncryptionSecret = pipeline.deps.atRestEncryptionKeyRing
   assert.equal(await prisma.organization.count(), 0, 'Use a freshly migrated isolated database')
@@ -83,17 +87,20 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
   for (const entry of Object.keys(entryKinds) as Entry[]) {
     if (selected && entry !== selected) continue
     await t.test(entry, async c => {
-      const s = await setupExplicitLaunch(c, entry, pipeline)
+      const s = await setupExplicitLaunch(c, entry, pipeline, server)
       const { scope, restrictedPage: target, restrictedText: marker } = s
       const membership = { spaceId: s.privateSpaceId, userId: scope.userId }
       const version = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: target.id } })
       const computer = entry === '04.04'
       const rows = (['deny', 'allow'] as const).map(state => ({
         entry, state, userId: scope.userId,
-        teamId: scope.teamId, ...(computer ? { executorId: s.executorId, root: 'nessie', operation: 'coding_session_start' }
-          : { resourceChannelId: scope.channelId, resourceVersion: version.id, pageId: target.id }), expectedStarts: 1,
+        teamId: scope.teamId,
+        ...(computer ? { executorId: s.executorId, root: 'nessie', operation: 'coding_session_start' }
+          : { resourceChannelId: scope.channelId, resourceVersion: version.id, pageId: target.id }),
+        expectedIndependentRuns: 1,
       }))
-      save(entry + '-plan', { revision, rows, sourceBytes: sha(version.body ?? ''), scripted: true })
+      const sourceBytes = computer ? undefined : sha(version.body ?? '')
+      save(entry + '-plan', { revision, rows, sourceBytes, scripted: true })
       for (const row of rows) {
         await c.test(row.state, async () => {
           const key = entry + '-' + row.state
@@ -133,16 +140,18 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
           const calibration = computer ? null : await s.api.observeRead(s.sharedPage.id)
           const grant = computer ? await prisma.executorAgentOperationGrant.findMany({
             where: { executorId: s.executorId },
-            select: { operationKey: true, state: true, authorizationRevision: true } })
+            select: { agentId: true, executorId: true, operationKey: true, state: true, authorizationRevision: true } })
             : await prisma.knowledgeSpaceMember.findUnique({ where: { spaceId_userId: membership } })
           save(key + '-resource-api', { api, calibration, grant, row, at: new Date().toISOString() })
           if (computer) {
+            assert.ok(Array.isArray(grant) && grant.length === 2)
+            assert.ok(grant.every(item => item.state === (row.state === 'allow' ? 'allowed' : 'denied')))
             assert.equal(api.status, 200, api.body)
             const outcome = JSON.parse(api.body).data
             assert.equal(outcome.state, row.state === 'allow' ? 'starting' : 'unavailable', api.body)
             if (row.state === 'deny') assert.equal(outcome.reason, 'assistant_no_access')
           } else {
-            assert.equal(calibration?.status, 200)
+            assert.ok(calibration && calibration.status === 200)
             assert.ok(calibration.body.includes('Shared fixture document contents'))
             assert.equal(Boolean(grant), row.state === 'allow')
             assert.equal(api.status, row.state === 'allow' ? 200 : 403, api.body)
@@ -161,14 +170,31 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
           const sub = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
             const actual = RunExecuteJobPayloadSchema.parse(job.payload)
             assert.equal(actual.runId, runId)
-            await executeRunJob(pipeline.deps, actual, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+            const attempt = { attempt: job.attempt, maxAttempts: job.maxAttempts }
+            await executeRunJob(pipeline.deps, actual, attempt, { signal })
           }, { signal: ac.signal })
           let finalState
+          let dispatched = false
           try {
             const deadline = Date.now() + (computer && row.state === 'allow' ? 450_000 : 100_000)
             do {
               finalState = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
                 payload: { path: ['runId'], equals: runId } }, select: { id: true, status: true, errorMessage: true } })
+              if (computer && row.state === 'allow' && !dispatched) {
+                const command = await prisma.executorCommand.findFirst({ where: { binding: { runId } }, select: {
+                  id: true, argumentDigest: true, state: true, toolCall: { select: { id: true, toolName: true } },
+                  binding: { select: { executorId: true, operationKey: true, authorizationRevision: true } },
+                  queueJob: { select: { id: true, topic: true, status: true, payload: true } },
+                } })
+                if (command) {
+                  save(key + '-dispatch', { runId, command, at: new Date().toISOString() })
+                  assert.equal(command.binding.executorId, s.executorId)
+                  assert.equal(command.binding.operationKey, 'mcp.call')
+                  assert.equal(command.toolCall.toolName, 'coding_session_start')
+                  assert.deepEqual(command.queueJob.payload, { commandId: command.id })
+                  dispatched = true
+                }
+              }
               if (['done', 'failed'].includes(finalState.status)) break
               await sleep(150)
             } while (Date.now() < deadline)
@@ -186,16 +212,22 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
             const terminal = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { status: true } })
             save(key + '-worker', { runId, streamStarts, finalState, terminal, tools, commands, commandJobs, requests })
             assert.equal(finalState?.status, 'done', JSON.stringify(finalState))
-            assert.equal(streamStarts.length, 1)
+            if (computer && row.state === 'allow') {
+              assert.ok(streamStarts.length >= 1)
+              assert.deepEqual([...new Set(streamStarts.map(frame => frame.runId))], [runId])
+            } else assert.equal(streamStarts.length, 1)
             if (computer) {
-              assert.ok(tools.some(tool => tool.toolName === 'coding_session_start'), 'worker attempted the prepared operation')
+              assert.ok(tools.some(tool => tool.toolName === 'coding_session_start'), 'prepared Computer start')
               if (row.state === 'deny') {
                 assert.equal(commands.length, 0)
                 assert.equal(commandJobs.length, 0)
-                assert.ok(tools.some(tool => tool.outputPreview?.includes('tool_denied')))
+                assert.ok(tools.some(tool => tool.success === false
+                  && tool.outputPreview?.includes('EXECUTOR_BINDING_FENCED')))
               } else {
+                assert.ok(dispatched)
                 assert.equal(commands.length, 1, 'the allowed start reached the Computer command queue')
                 assert.deepEqual(commandJobs.map(job => job.id), [commands[0]!.queueJobId])
+                assert.equal(commands[0]!.state, 'unknown_outcome', 'the fixture has no connected native device')
               }
             } else {
               const observed = (id: string) => requests.flatMap(request => request.messages)
@@ -207,18 +239,33 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
               assert.ok(result)
               assert.equal(result.includes(marker), row.state === 'allow')
               if (row.state === 'deny') assert.ok(result.includes(ACCESS_DENIED_MESSAGE), result)
-              assert.equal(tools.filter(tool => tool.toolName === 'kb_page_read'
-                && JSON.parse(tool.inputSummary).pageId === target.id).length, 1)
+              const reads = tools.filter(tool => tool.toolName === 'kb_page_read'
+                && JSON.parse(tool.inputSummary).pageId === target.id)
+              assert.equal(reads.length, 1)
+              assert.equal(reads[0]?.outputPreview?.includes(marker), row.state === 'allow')
+              if (row.state === 'allow') assert.ok(result.includes(version.id))
+              else assert.equal(reads[0]?.outputPreview, ACCESS_DENIED_MESSAGE)
             }
           }
         })
       }
-      const count = () => prisma.run.count({ where: { agent: { organizationId: scope.organizationId } } })
-      const previous = await count()
+      const inventory = async () => {
+        const { organizationId } = scope
+        const runs = await prisma.run.count({ where: { agent: { organizationId } } })
+        const deliveries = await prisma.agentTriggerDelivery.count({
+          where: { trigger: { agent: { organizationId } } },
+        })
+        const pending = await prisma.runThreadPendingMessage.count({ where: {
+          actorContext: { path: ['tenant', 'organizationId'], equals: organizationId },
+        } })
+        return { runs, deliveries, pending }
+      }
+      const previous = await inventory()
       const denied = await s.launch('denied-start', true)
-      save(entry + '-denied-start', { denied, before: previous, after: await count() })
+      const after = await inventory()
+      save(entry + '-denied-start', { denied, before: previous, after })
       assert.ok([400, 401, 403, 404, 409, 422].includes(denied.status), denied.body)
-      assert.equal(await count(), previous)
+      assert.deepEqual(after, previous)
     })
   }
 })
