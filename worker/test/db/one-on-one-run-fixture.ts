@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { assertRunAdmission, captureRunAuthorityOrigin } from '@nessie/db'
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createServer, request as httpRequest } from 'node:http'
 
@@ -308,7 +308,7 @@ export const startOneOnOneHarness = async () => {
       })
       const original = await prepareLocalFixtureActor(prisma, payload.actorContext)
       await prisma.$transaction(async tx => {
-        await seedConsumedChatIngress(tx, { ...payload, actorContext: original, channelId: room.channelId })
+        await seedAdmittedChat(tx, { ...payload, actorContext: original, channelId: room.channelId })
         await assertRunAdmission(tx, { ...payload, actorContext: original })
         await captureRunAuthorityOrigin(tx, run.id, original)
       })
@@ -336,13 +336,13 @@ export const startOneOnOneHarness = async () => {
       }
       const sourceActor = await prepareLocalFixtureActor(prisma, personContext(room, userId))
       const outcome = await prisma.$transaction(async tx => {
-        await seedConsumedChatIngress(tx, { actorContext: sourceActor, agentId: room.agentId,
+        const { delivery } = await seedAdmittedChat(tx, { actorContext: sourceActor, agentId: room.agentId,
           channelId: room.channelId, messageId: sent.id, threadId: room.threadId })
         return claimThreadRunOrPend(tx, {
           agentId: room.agentId,
           threadId: room.threadId,
           pending: {
-            actorContext: sourceActor,
+            ...delivery, actorContext: sourceActor,
             channelId: room.channelId,
             interactive: true,
             messageId: sent.id,

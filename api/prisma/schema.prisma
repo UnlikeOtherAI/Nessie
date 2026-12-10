@@ -6230,6 +6230,7 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  weeklyProjectionGrants WeeklyProjectionGrant[]
   retiredAt DateTime? @map("retired_at")
   ticketEventsAfter DateTime? @map("ticket_events_after")
   /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
@@ -20908,4 +20909,26 @@ model DevThreadLink {
   @@unique([environmentId, threadId])
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
+}
+
+/// Consent history. Only withdrawnAt may change after a grant is issued.
+model WeeklyProjectionGrant {
+  id String @id @default(uuid()) @db.Uuid
+  triggerId String @map("trigger_id") @db.Uuid
+  trigger AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  launchRevision String @map("launch_revision")
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  subject String
+  calendarId String @map("calendar_id") @db.Uuid
+  channelId String @map("channel_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  operation String
+  cron String
+  timezone String
+  grantedAt DateTime @default(now()) @map("granted_at")
+  withdrawnAt DateTime? @map("withdrawn_at")
+  @@index([triggerId, grantedAt])
+  @@map("weekly_projection_grants")
 }

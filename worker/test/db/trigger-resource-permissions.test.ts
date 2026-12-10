@@ -10,7 +10,7 @@ import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@ness
 import { createAgentTrigger } from '@nessie/team-admin'
 import { PrismaClient } from '@prisma/client'
 
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
@@ -188,9 +188,10 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
   const busy = await s.prisma.run.create({ data: { agentId, threadId, status: 'running' } })
   const pendChat = (text: string) => s.prisma.$transaction(async (tx) => {
     const message = await tx.message.create({ data: { content: text, role: 'user', userId, threadId } })
-    await seedConsumedChatIngress(tx, { actorContext: s.owner, agentId, channelId, threadId, messageId: message.id })
+    const { delivery } = await seedAdmittedChat(tx, {
+      actorContext: s.owner, agentId, channelId, threadId, messageId: message.id })
     const claim = await claimThreadRunOrPend(tx, { agentId, threadId, pending: {
-      actorContext: s.owner, channelId, interactive: true, messageId: message.id,
+      ...delivery, actorContext: s.owner, channelId, interactive: true, messageId: message.id,
     } })
     assert.equal(claim, 'pended')
     return message.id

@@ -542,3 +542,4 @@ export * from './supervisor-concern-delivery.js'
 export * from './safeguarding-review.js'
 
 export { findInvestigationSource } from './message-investigation.js'
+export * from './weekly-projection.js'

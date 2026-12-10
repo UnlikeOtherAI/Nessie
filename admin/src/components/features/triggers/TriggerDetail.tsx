@@ -1,3 +1,4 @@
+import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
@@ -80,6 +81,8 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
         <PersonalAutomationPermission agentId={trigger.agentId ?? null} key={trigger.id} triggerId={trigger.id}
           {...(agentName ? { agentName } : {})} />
       ) : null}
+
+      {trigger.type === 'scheduled' && trigger.visibility === 'private' ? <WeeklyProjectionPermission triggerId={trigger.id} /> : null}
 
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList

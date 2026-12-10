@@ -55,7 +55,7 @@
       "Genellikle hiçbir şey bulmayan bir kontrol için <strong>Sessiz çalışmaları tek bir durum mesajında topla</strong> seçeneğini açın: yeni bir şey olmayan bir çalıştırma, yeni bir mesaj eklemek yerine son mesajını günceller.",
       "<strong>Tetikleyici oluştur</strong> düğmesine basın."
     ],
-    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder.",
+    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder. Özel haftalık zamanlamanızı açın ve kişisel takviminizde önceki 168 saat içinde başlayan etkinliklerin sayısını yayımlamak için sayımı etkinleştirin. Kapatmak gelecekteki gönderileri durdurur. Önceki sayılar seçili kanalda kalır.",
     "figureAlt": "Tetikleyici oluşturma: Europe/London saat diliminde hafta içi her gün saat 9:00’da tekrarlanan bir Cron zamanlaması",
     "figureCaption": "Bir zamanlama: ne zaman tekrarlandığı, hangi saat diliminde çalıştığı ve sessiz çalışmaların sessiz kalıp kalmayacağı."
   },

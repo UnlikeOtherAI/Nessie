@@ -1110,5 +1110,11 @@
     "webhookSigningSecret": "Nouveau secret de signature",
     "webhookSigningSecretHelp": "Saisissez un autre secret de signature de 16 caractères minimum. Après avoir enregistré, renseignez-le dans l’intégration qui envoie les événements.",
     "webhookSigningSecretReused": "Le nouveau secret de signature doit être différent de l’ancien."
+  },
+  "weeklyProjection": {
+    "label": "Publier mon nombre de rendez-vous chaque semaine",
+    "description": "Selon l’horaire {{cron}} ({{zone}}), publier dans {{channel}} uniquement le nombre d’événements de mon calendrier personnel qui ont commencé au cours des 168 heures précédentes. Cette publication remplace l’exécution prévue. La désactivation arrête les publications futures. Les précédentes restent dans le canal.",
+    "stale": "Cette autorisation ne correspond plus à la tâche. Désactivez-la avant de la renouveler.",
+    "error": "Impossible de modifier l’autorisation. Vérifiez la tâche et réessayez."
   }
 }

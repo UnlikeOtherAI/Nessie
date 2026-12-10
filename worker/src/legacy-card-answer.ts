@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { drainPendingThreadMessages, lockThreadRunSlot } from '@nessie/db'
+import { admitConversationMessage, conversationDeliveryWhere, drainPendingThreadMessages, lockThreadRunSlot } from '@nessie/db'
 import { consumeActorHumanAuthority, createUoaHumanAdmission, prepareActorHumanAuthority,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AgentCardMessageMetadataSchema, AgentCardResponseMetadataSchema, AgentCardSpecSchema,
@@ -34,7 +34,10 @@ export const recoverLegacyCardAnswer = async (
   const { agentId, channelId, threadId, organizationId, userId, responseMessageId, runId } = answer
   const pendingWhere = {
     agentId, principalUserId: null, threadId, channelId, messageId: responseMessageId, interactive: true,
-    promptOverride: null, triggerId: null, triggerDeliveryId: null, todoTemplateId: null, mailboxMessageId: null,
+    promptOverride: null, OR: [
+      { triggerId: null, triggerDeliveryId: null },
+      { triggerDelivery: { is: conversationDeliveryWhere } },
+    ], todoTemplateId: null, mailboxMessageId: null,
     creditBudgetIntent: { equals: Prisma.DbNull }, creditBudgetAuthorizerContext: { equals: Prisma.DbNull },
   }
   const [pending] = await prisma.runThreadPendingMessage.findMany({
@@ -78,7 +81,9 @@ export const recoverLegacyCardAnswer = async (
       run: { status: 'waiting_input', threadId, agentId, cancelRequestedAt: null, pauseRequestedAt: null,
         authorityCapturePending: false, principalUserId: null, promptOverride: null, replyRootMessageId: null,
         goalOwnerId: null, goalOwnerKind: null, OR: [{ goalBudgetRootRunId: null }, { goalBudgetRootRunId: runId }],
-        ticketWorkId: null, triggerId: null, outcomeJobId: null, restartOfRunId: null, continuationOfRunId: null,
+        ticketWorkId: null, AND: [{ OR: [
+          { triggerId: null }, { triggerDelivery: { is: conversationDeliveryWhere } },
+        ] }], outcomeJobId: null, restartOfRunId: null, continuationOfRunId: null,
         delegationRootRunId: null, delegationInvocationId: null, triggerMessage: { ...readableMessage, role: 'user', userId } },
     }, select: { messageId: true, spec: true, resolvedActionKey: true, respondentUserIds: true,
       message: { select: { metadata: true } },
@@ -107,7 +112,8 @@ export const recoverLegacyCardAnswer = async (
     const markers = await tx.runThreadPendingMessage.count({ where: { agentId, principalUserId: null,
       threadId, messageId: responseMessageId } })
     const exact = await tx.runThreadPendingMessage.findFirst({ where: { ...pendingWhere, seq: pending.seq,
-      actorContext: { equals: pending.actorContext as Prisma.InputJsonValue } }, select: { seq: true } })
+      actorContext: { equals: pending.actorContext as Prisma.InputJsonValue } },
+      select: { seq: true, triggerId: true, triggerDeliveryId: true } })
     if (!exact || markers !== 1) return
     const current = await consumeActorHumanAuthority(tx, reader)
     if (current.status !== 'allowed') return
@@ -118,6 +124,11 @@ export const recoverLegacyCardAnswer = async (
     const delivered = await tx.run.findFirst({ where: { agentId, threadId, triggerMessageId: responseMessageId },
       select: { id: true } })
     if (delivered) return
+    if (!exact.triggerId && !exact.triggerDeliveryId) {
+      const { triggerId, triggerDeliveryId } = await admitConversationMessage(tx, actor,
+        { agentId, channelId, threadId, messageId: responseMessageId })
+      await tx.runThreadPendingMessage.update({ where: { seq: exact.seq }, data: { triggerId, triggerDeliveryId } })
+    }
     const ended = await tx.run.updateMany({ where: { id: runId, status: 'waiting_input', cancelRequestedAt: null },
       data: { status: 'completed', finishedAt: new Date() } })
     if (ended.count !== 1) return

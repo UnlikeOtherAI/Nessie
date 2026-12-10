@@ -55,7 +55,7 @@
       "Para uma verificação que normalmente não encontra nada, ative <strong>Agrupar execuções silenciosas numa única mensagem de estado</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
       "Carregue em <strong>Criar gatilho</strong>."
     ],
-    "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento.",
+    "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento. Abra o seu agendamento semanal privado e ative a contagem para publicar o número de eventos do seu calendário pessoal que começaram nas 168 horas anteriores. Desativar esta opção impede novas publicações. As contagens anteriores permanecem no canal selecionado.",
     "figureAlt": "A criar um gatilho: um agendamento Cron que se repete em dias úteis às 9:00, no fuso horário Europe/London",
     "figureCaption": "Um agendamento: quando se repete, em que fuso horário e se as execuções silenciosas continuam silenciosas."
   },

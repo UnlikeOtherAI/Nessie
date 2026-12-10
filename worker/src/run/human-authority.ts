@@ -120,12 +120,16 @@ export const assertHumanRunScope = async (
 ): Promise<void> => {
   const run = await prisma.run.findUnique({ where: { id: runId }, select: {
     agentId: true, authorizationOrigin: true, authorityCapturePending: true,
+    triggerMessage: { select: { role: true, userId: true, agentId: true } },
     thread: { select: { id: true, channel: { select: { id: true, organizationId: true,
       organization: { select: { externalOrgId: true } } } } } },
   } })
   if (!run) return
   const channel = run.thread.channel
-  if ((channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
+  const legacyHumanTurn = run.authorizationOrigin === null && run.triggerMessage?.role === 'user'
+    && !run.triggerMessage.agentId
+  if ((legacyHumanTurn && (actor.actor.actorType !== 'user' || run.triggerMessage?.userId !== actor.actorId))
+    || (channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
     || (run.authorizationOrigin !== null && !matchesActorAuthorityReference(run.authorizationOrigin, actor))) {
     throw new HumanAuthorityDeferredError('denied')
   }

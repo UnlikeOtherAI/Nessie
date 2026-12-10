@@ -1110,5 +1110,11 @@
     "webhookSigningSecret": "Nový podpisový klíč",
     "webhookSigningSecretHelp": "Zadejte jiný podpisový klíč s alespoň 16 znaky. Po uložení ho nastavte v odesílající integraci.",
     "webhookSigningSecretReused": "Nový podpisový klíč se musí lišit od předchozího."
+  },
+  "weeklyProjection": {
+    "label": "Zveřejňovat týdenní počet událostí",
+    "description": "Podle rozvrhu {{cron}} ({{zone}}) se v kanálu {{channel}} zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
+    "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
+    "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
   }
 }

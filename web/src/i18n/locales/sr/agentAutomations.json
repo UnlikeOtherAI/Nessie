@@ -55,7 +55,7 @@
       "Za proveru koja obično ništa ne nađe uključite <strong>Sažmi tiha izvršavanja u jednu poruku statusa</strong>: izvršavanje bez ičega novog menja njegovu poslednju poruku umesto da doda novu.",
       "Pritisnite <strong>Napravi okidač</strong>."
     ],
-    "instructions": "Svaki put kada se probudi, agent radi prema sopstvenim uputstvima. U njima recite šta zakazano izvršavanje treba da uradi, ili zamolite agenta u razgovoru, što čuva zadatak zajedno s rasporedom.",
+    "instructions": "Svaki put kada se probudi, agent radi prema sopstvenim uputstvima. U njima recite šta zakazano izvršavanje treba da uradi, ili zamolite agenta u razgovoru, što čuva zadatak zajedno s rasporedom. Otvorite privatni nedeljni raspored i uključite brojanje da biste objavili koliko je događaja u ličnom kalendaru počelo tokom prethodnih 168 sati. Isključivanjem zaustavljate buduće objave. Raniji zbirovi ostaju u izabranom kanalu.",
     "figureAlt": "Pravljenje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
     "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i da li tiha izvršavanja ostaju tiha."
   },
