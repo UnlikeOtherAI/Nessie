@@ -1931,6 +1931,7 @@ model Organization {
   outcomeJobs                           OutcomeJob[]
   inferenceRoutingProfileRevisions      InferenceRoutingProfileRevision[]
   taskChecklists                        TaskChecklist[]
+  taskEvals                             TaskEval[]
   budgets                               Budget[]
   plans                                 Plan[]
   ticketCommentPublications              TicketCommentPublication[]
@@ -7990,6 +7991,8 @@ model Task {
   externalLink            TaskExternalLink?
   boardWatchNotifications BoardWatchNotification[]
   checklist               TaskChecklist?
+  /// How the ticket is judged done: ordered tick boxes (docs/standards/ticket-activity.md → "Ticket evals").
+  evals                   TaskEval[]
   labels                  TaskLabelLink[]
   comments                TaskComment[]
   externalAssets          TaskExternalAsset[]
@@ -8105,6 +8108,29 @@ model TaskChecklistStep {
   @@unique([checklistId, key])
   @@index([checklistId])
   @@map("task_checklist_steps")
+}
+
+/// One way to tell a ticket is done: a tick box with its own description and
+/// links (docs/standards/ticket-activity.md → "Ticket evals"). Ticking them all
+/// never moves the ticket; the board shows how many are ticked.
+model TaskEval {
+  id             String       @id @default(uuid()) @db.Uuid
+  taskId         String       @map("task_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  sequence       Int
+  title          String
+  description    String       @default("")
+  /// `[{ label, url }]`: an in-app path or an http(s) address, validated by `TaskEvalLinkSchema`.
+  links          Json         @default("[]")
+  checkedAt      DateTime?    @map("checked_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  task           Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, sequence])
+  @@index([organizationId])
+  @@map("task_evals")
 }
 
 model TaskEvent {

@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentáre, súbory, dokumenty a štítky",
     "text": [
-      "Kliknutím na kartu ju otvoríte. Každé pole sa uloží hneď, ako ho zmeníte."
+      "Kliknutím na kartu ju otvoríte. Každé pole sa uloží hneď, ako ho zmeníte.",
+      "Tiket zobrazuje celý popis, keď ho otvoríte; dlhý popis spôsobí, že sa tiket posúva. Vyberte <strong>Upraviť popis</strong> alebo kliknite na text, ak ho chcete zmeniť."
     ],
     "items": [
       "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
       "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť.",
-      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu.",
+      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu. Vyberte prepojený dokument, aby sa otvoril v Dokumentoch, kde sa dá súbor stiahnuť.",
       "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky."
     ]
   },
@@ -130,6 +131,22 @@
       "Dajte kontrolnému zoznamu názov a vyberte <strong>Vytvoriť kontrolný zoznam</strong>.",
       "Napíšte každý krok a vyberte <strong>Pridať krok</strong>. <strong>Upraviť krok</strong> pridá pokyny; šípky zmenia poradie; <strong>Odstrániť</strong> krok zmaže.",
       "Odškrtnite krok, keď je hotový, a pod ním napíšte výsledok."
+    ]
+  },
+  "evals": {
+    "title": "Kontroly",
+    "text": [
+      "Kontroly ukazujú, ako spoznáte, že tiket je hotový. Každá je zaškrtávacie políčko s krátkym názvom a môže mať popis toho, čo overiť, a odkazy na dokumenty alebo stránky, ktoré pomáhajú. Ľudia a agenti ich odškrtávajú, ako práca prechádza každou kontrolou.",
+      "Podiel odškrtnutých sa zobrazuje ako malé percento pod prioritnými pruhmi tiketu: na kartách nástenky, v zobrazení Zoznam a v zozname tiketov epiku."
+    ],
+    "steps": [
+      "Otvorte tiket. <strong>Kontroly</strong> sú pod popisom.",
+      "Napíšte, ako spoznáte, že práca je hotová, do <strong>Nová kontrola</strong> a vyberte <strong>Pridať kontrolu</strong>. Pridajte jednu kontrolu pre každú vec, ktorú treba overiť.",
+      "Kliknutím na názov kontroly zobrazíte jej popis a odkazy. <strong>Upraviť</strong> mení jej názov a popis a pridáva odkazy: <strong>Prepojiť dokument</strong> vyberie ľubovoľný dokument, ktorý môžete otvoriť v Dokumentoch, a <strong>Pridať odkaz</strong> prijme webovú adresu. Šípky menia poradie kontrol; <strong>Odstrániť</strong> jednu zmaže.",
+      "Odškrtnite kontrolu, keď ju práca splní. Všetko sa ukladá hneď, ako to meníte."
+    ],
+    "after": [
+      "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril."
     ]
   },
   "finish": {

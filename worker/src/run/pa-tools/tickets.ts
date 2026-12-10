@@ -144,6 +144,10 @@ export const runTicketReadTool = async (
         + `${ticket.labels.length ? ticket.labels.map((label) => `${label.name} (labelId=${label.id})`).join(', ') : 'none'}`,
       `Attachments: ${ticket.attachmentCount}`,
       `Comments: ${ticket.commentCount}`,
+      // How the ticket is judged done; their wording and links are one ticket_evals_read away.
+      `Evals: ${ticket.evalProgress
+        ? `${ticket.evalProgress.checked} of ${ticket.evalProgress.total} ticked (read them with ticket_evals_read)`
+        : 'none'}`,
       `iterationId=${ticket.iterationId ?? 'none'} storyPoints=${ticket.storyPoints ?? 'none'}`,
     ].join('\n'),
   )

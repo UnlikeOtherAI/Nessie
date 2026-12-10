@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentari, datoteke, dokumenti i oznake",
     "text": [
-      "Kliknite karticu da je otvorite. Svako polje se sprema čim ga promijenite."
+      "Kliknite karticu da je otvorite. Svako polje se sprema čim ga promijenite.",
+      "Zadatak prikazuje cijeli opis kad ga otvorite; dug opis čini da se zadatak pomiče. Odaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u okvir na dnu i odaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",
       "<strong>Prilozi</strong>: <strong>Učitaj datoteku</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti.",
-      "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku.",
+      "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Odaberite povezani dokument da ga otvorite u Dokumentima, gdje se datoteka može preuzeti.",
       "<strong>Oznake</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka ploče."
     ]
   },
@@ -130,6 +131,22 @@
       "Dajte popisu naslov i odaberite <strong>Stvori popis provjere</strong>.",
       "Upišite svaki korak i odaberite <strong>Dodaj korak</strong>. <strong>Uredi korak</strong> dodaje upute; strelice mijenjaju redoslijed; <strong>Ukloni</strong> briše korak.",
       "Označite korak kad je gotov i ispod njega napišite rezultat."
+    ]
+  },
+  "evals": {
+    "title": "Provjere",
+    "text": [
+      "Provjere pokazuju kako ćete znati da je zadatak završen. Svaka je kvačica s kratkim naslovom, a može imati opis onoga što treba provjeriti i poveznice na dokumente ili stranice koje pomažu. Osobe i agenti označavaju ih kako rad prolazi svaku provjeru.",
+      "Udio označenih prikazuje se kao mali postotak ispod traka prioriteta zadatka: na karticama ploče, u prikazu Popis i na popisu zadataka epica."
+    ],
+    "steps": [
+      "Otvorite zadatak. <strong>Provjere</strong> su ispod opisa.",
+      "Napišite kako ćete znati da je posao gotov u <strong>Nova provjera</strong> i odaberite <strong>Dodaj provjeru</strong>. Dodajte jednu provjeru za svaku stvar koju treba provjeriti.",
+      "Kliknite naslov provjere da vidite njezin opis i poveznice. <strong>Uredi</strong> mijenja naslov i opis te dodaje poveznice: <strong>Poveži dokument</strong> odabire bilo koji dokument koji možete otvoriti u Dokumentima, a <strong>Dodaj poveznicu</strong> prima web adresu. Strelice mijenjaju redoslijed provjera; <strong>Ukloni</strong> briše jednu.",
+      "Označite provjeru kad rad prolazi kroz nju. Sve se sprema čim to promijenite."
+    ],
+    "after": [
+      "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti."
     ]
   },
   "finish": {

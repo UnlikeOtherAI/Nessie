@@ -24,6 +24,7 @@ import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
 import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
+import { TaskEvalsSection } from './TaskEvalsSection'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
@@ -389,6 +390,7 @@ const TaskDialogEditor = ({
           />
           {isEdit && task ? (
             <>
+              <TaskEvalsSection canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <TaskClientConversationLine taskId={task.id} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               {task.type?.role === 'epic' ? (

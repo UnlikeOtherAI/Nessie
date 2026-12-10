@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Komentari, fajlovi, dokumenti i oznake",
     "text": [
-      "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promenite."
+      "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promenite.",
+      "Zadatak prikazuje ceo opis kada ga otvorite; dug opis čini da se zadatak pomera. Izaberite <strong>Izmeni opis</strong> ili kliknite na tekst da ga promenite."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje na dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje fajl, kao dokument ili kao prilog. Svoje komentare možete izmeniti ili obrisati iz njihovog menija.",
       "<strong>Prilozi</strong>: <strong>Otpremi fajl</strong>, ili prevucite fajlove na spisak. Uklanjanje fajla ga označava kao uklonjenog, sa vašim imenom i opcionim razlogom; i dalje se može preuzeti.",
-      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite fajl, ili pokrenite <strong>Nova beleška</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku.",
+      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite fajl, ili pokrenite <strong>Nova beleška</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku. Izaberite povezani dokument da se otvori u Dokumentima, gde se fajl može preuzeti.",
       "<strong>Oznake</strong>: izaberite postojeće ili ukucajte novo ime i napravite ga. <strong>Upravljaj oznakama…</strong> otvara podešavanja oznaka table."
     ]
   },
@@ -130,6 +131,22 @@
       "Dajte kontrolnoj listi naslov i izaberite <strong>Napravi kontrolnu listu</strong>.",
       "Ukucajte svaki korak i izaberite <strong>Dodaj korak</strong>. <strong>Izmeni korak</strong> dodaje uputstva; strelice menjaju redosled; <strong>Ukloni</strong> briše korak.",
       "Štiklirajte korak kada je završen, i napišite ishod ispod njega."
+    ]
+  },
+  "evals": {
+    "title": "Provere",
+    "text": [
+      "Provere pokazuju kako ćete znati da je zadatak završen. Svaka je polje za štikliranje sa kratkim naslovom, a može imati opis onoga što treba proveriti i veze ka dokumentima ili stranicama koje pomažu. Ljudi i agenti ih štikliraju dok rad prolazi kroz svaku proveru.",
+      "Udeo štikliranih prikazuje se kao mali procenat ispod prioritetnih traka zadatka: na karticama table, u prikazu Lista i na spisku zadataka epika."
+    ],
+    "steps": [
+      "Otvorite zadatak. <strong>Provere</strong> su ispod opisa.",
+      "Napišite kako ćete znati da je rad završen u <strong>Nova provera</strong> i izaberite <strong>Dodaj proveru</strong>. Dodajte jednu proveru za svaku stvar koju treba proveriti.",
+      "Kliknite naslov provere da vidite njen opis i veze. <strong>Izmeni</strong> menja njen naslov i opis i dodaje veze: <strong>Poveži dokument</strong> bira bilo koji dokument koji možete otvoriti u Dokumentima, a <strong>Dodaj link</strong> prihvata veb adresu. Strelice menjaju redosled provera; <strong>Ukloni</strong> briše jednu.",
+      "Štiklirajte proveru kada rad prođe kroz nju. Sve se čuva čim menjate."
+    ],
+    "after": [
+      "Provere nikada ne pomeraju zadatak: možete ga pomeriti u Završeno sa neštikliranim proverama. Izbor veze ka dokumentu otvara dokument u Dokumentima, gde se fajl može preuzeti; veza nikome ne daje pristup dokumentu koji nije mogao da otvori ranije."
     ]
   },
   "finish": {

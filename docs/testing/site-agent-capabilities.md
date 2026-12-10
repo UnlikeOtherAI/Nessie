@@ -78,6 +78,7 @@ The newsletter report's first 24 hours and the Performance trend use it;
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
 | Workflow designer | Inspect/select/move steps, validate connections, open Add and removal confirmation through existing owners |
 | Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
+| Ticket evals | Inspect the open ticket's evals (title, tick, description, links, progress), tick or untick an inspected eval and add one, through the Evals section's own tick and add handlers and its save queue |
 | Kanban board | Open inspected cards through their normal details owner, scroll each visible column independently (including read-only boards), inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner; use `after` for column append, `inside` for grouping, and epic group refs only for within-column reorder |
 | Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
 | Uploaded document | Original source chunks and browser-local staging followed by a version-fenced ordinary file upload, regardless of format |

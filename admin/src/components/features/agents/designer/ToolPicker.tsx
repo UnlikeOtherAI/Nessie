@@ -6,7 +6,7 @@ import type {
   DesignerToolGroup,
   DesignerToolOption,
 } from '../../../../facades/designer/tool-catalog'
-import { isChecklistIncludedWithTickets, isToolEnabled } from '../../../../facades/designer/tool-catalog'
+import { isIncludedWithTicketAccess, isToolEnabled } from '../../../../facades/designer/tool-catalog'
 import { DEEP_CRM_TOOLS_ANCHOR } from '../../../../facades/integrations/deep-crm-hooks'
 import { Switch } from '../../../primitives/Switch'
 import { QueryState } from '../../../shared/QueryState'
@@ -139,7 +139,7 @@ const ToolRow = ({
 }) => {
   const { t } = useTranslation('agents')
   const enabled = isToolEnabled(tool, toolState)
-  const included = isChecklistIncludedWithTickets(tool, toolState)
+  const included = isIncludedWithTicketAccess(tool, toolState)
   const inert = readOnly || tool.locked === true || included
   // A channel grants its services' two tools (docs/standards/clients-services.md); the row says so.
   const channelGranted = tool.key === CLIENTS_SERVICES_TOOL_ID || tool.key === CLIENTS_SERVICE_REQUEST_TOOL_ID
