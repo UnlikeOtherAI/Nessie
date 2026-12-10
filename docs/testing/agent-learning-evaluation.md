@@ -127,9 +127,11 @@ stores only counts and yes/no/unknown results.
 
 ### Repeat the NF-02 and NF-09 transfer diagnostic
 
-Use a fresh migrated database and output directory. After the Maxis Strata
-slot is available, confirm it serves the same model and run the same six
-assignments with the normal loopback egress guard in place.
+Use historical revision `a8aa75e0ba` with the evaluation instrumentation
+applied to preserve its reader prompts and memory guidance. Use a fresh
+migrated database and output directory. After the Maxis Strata slot is
+available, confirm it serves the same model and run the same six assignments
+with the normal loopback egress guard in place.
 
 ```sh
 pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
