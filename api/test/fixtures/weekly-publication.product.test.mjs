@@ -11,6 +11,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
 import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
 import { nativeFernReadsAndQuotes } from './weekly-publication-agent.mjs'
+import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
@@ -33,9 +34,13 @@ import {
 } from './weekly-publication-seed.js'
 
 // Explicit opt-in through this filename. It runs only on the disposable, migrated fixture database.
-for (const variant of ['original', 'changed metadata', 'one more event']) {
+const templateUrl = process.env.DATABASE_URL
+for (const { variant, database } of weeklyPublicationCases) {
   test('weekly publication: ' + variant, async t => {
     assertDisposableDatabase()
+    const address = new URL(templateUrl)
+    address.pathname = '/' + database
+    process.env.DATABASE_URL = address.href
     const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
     const sql = []
     db.$on('query', e => sql.push(e.query))
