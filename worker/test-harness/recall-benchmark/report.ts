@@ -3,9 +3,10 @@ import { resolve } from 'node:path'
 
 import { cluePool, summariseClues, type CluePool, type ClueSummary } from './clues.js'
 import { storeAt } from './corpus.js'
+import { diagnoseFamilies, observedSearches, observePacked, type FamilyDiagnostic } from './diagnostics.js'
 import type { EmbeddingCache } from './embeddings.js'
 import { BUDGET_TIERS, packRuns, summarisePack, type PackSummary } from './pack.js'
-import { cosineFacts, policySweep, quantile, summarise, type PolicyRow, type RunSummary } from './score.js'
+import { KEPT, cosineFacts, policySweep, quantile, summarise, type PolicyRow, type RunSummary } from './score.js'
 import { supersedeChecks, type SupersedeCheck } from './supersede.js'
 import type { BenchCorpus, EngineRun } from './types.js'
 
@@ -34,6 +35,7 @@ type Report = {
     relevantP50: number; offP50: number; offP95: number; nearP50: number; nearP95: number }>
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
   packs: Array<{ size: number; store: string; tiers: PackSummary[]; searched: PackSummary[] }>
+  diagnostics: Array<{ source: string; store: EngineRun['store']; size: number; stage: string; families: FamilyDiagnostic[] }>
   supersede: Array<{ size: number; checks: SupersedeCheck[] }>
   clues: { runs: ClueSummary[]; pool: CluePool }
 }
@@ -47,6 +49,10 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
   const manifest = JSON.parse(readFileSync(resolve(out, 'embedding.json'), 'utf8')) as { model: string }
   const raw = runs.filter(run => run.store === 'raw')
   const sizes = [...new Set(runs.map(run => run.size))].sort((a, b) => a - b)
+  const diagnostics: Report['diagnostics'] = runs.map(run => ({
+    source: run.engine, store: run.store, size: run.size, stage: 'Search',
+    families: diagnoseFamilies(storeAt(corpus, run.size), run.store, observedSearches(corpus.queries, [run], KEPT)),
+  }))
   const report: Report = {
     embeddingModel: manifest.model,
     corpus: { labelled: corpus.core.length, filler: corpus.filler.length, queries: corpus.queries.length },
@@ -64,10 +70,24 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
     packs: sizes.flatMap(size => (['raw', 'resolved'] as const).flatMap(store => {
       const thoughts = runs.find(run => run.engine === 'thoughts' && run.size === size && run.store === store) ?? null
       const learned = runs.find(run => run.engine === 'remember' && run.size === size && run.store === store) ?? null
-      return thoughts || learned
-        ? [{ size, store, tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned, { standing: true })),
-          searched: summarisePack(corpus, packRuns(corpus, thoughts, learned)) }] : []
+      if (!thoughts && !learned) return []
+      const engines = [thoughts, learned].filter((run): run is EngineRun => run !== null)
+      const source = engines.map(run => run.engine).join(' + ')
+      const searches = observedSearches(corpus.queries, engines, KEPT)
+      const stored = storeAt(corpus, size)
+      const searched = packRuns(corpus, thoughts, learned)
+      const withStanding = packRuns(corpus, thoughts, learned, { standing: true })
+      for (const budget of BUDGET_TIERS) {
+        for (const [stage, packed] of [
+          [`Packed ${budget}, search alone`, searched], [`Packed ${budget}, with standing facts`, withStanding],
+        ] as const) {
+          diagnostics.push({ source, size, store, stage,
+            families: diagnoseFamilies(stored, store, observePacked(searches, packed, budget)) })
+        }
+      }
+      return [{ size, store, tiers: summarisePack(corpus, withStanding), searched: summarisePack(corpus, searched) }]
     })),
+    diagnostics,
     supersede: sizes.map(size => ({ size, checks: supersedeChecks(corpus, storeAt(corpus, size), cache) })),
     // Each engine's own results packed alone, so the block columns say what that engine's recall delivered.
     clues: { pool: cluePool(corpus, cache), runs: runs.map((run) => {
@@ -157,6 +177,19 @@ const render = (report: Report): string => {
         'Wrong answer in the block', 'Entries cut short', 'Tokens (unrelated prompt)', 'Tokens (look-alike prompt)'],
       tiers.flatMap((tier, index) => [packRow(`${tier.budget}, search alone`, searched[index]!),
         packRow(`${tier.budget}, with standing facts`, tier)])), '')
+  }
+  parts.push('## Evidence and noise by query family', '',
+    'Counts are per query and stage. Misses use the available evidence denominator. '
+    + 'Harmful entries are included in noise. Empty blocks and searches measure recall abstention.', '')
+  for (const { source, size, store, stage, families } of report.diagnostics) {
+    parts.push(`### ${source}, ${size}, ${store} · ${stage}`, '',
+      table(['Family', 'Queries', 'Missing from store', 'Missed / available', 'Noise / entries', 'Harmful',
+        'Empty / meant to be empty', 'Unexpectedly empty', 'Search evidence dropped', 'Evidence added outside search'],
+      families.map(row => [row.family, String(row.queries), String(row.unavailableEvidence),
+        `${row.missedEvidence}/${row.labelledEvidence - row.unavailableEvidence}`, `${row.noiseEntries}/${row.entries}`,
+        String(row.harmfulEntries), `${row.intentionalEmpty}/${row.intentionalEmptyQueries}`, String(row.unexpectedEmpty),
+        stage === 'Search' ? '–' : String(row.searchEvidenceDropped),
+        stage === 'Search' ? '–' : String(row.evidenceAddedOutsideSearch)])), '')
   }
   parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms', 'Standing facts read, median ms'],
     report.runs.filter(run => run.store === 'raw').map(run =>
