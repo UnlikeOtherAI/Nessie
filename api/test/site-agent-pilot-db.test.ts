@@ -19,7 +19,7 @@ import { AGENTS_ROUTE, ORIGIN, fixture } from './site-agent-pilot-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 assert.ok((SITE_AGENT_ROUTE_TEMPLATES as readonly string[]).includes(AGENTS_ROUTE))
 
-dbTest('a helper registered before the address move admits canonical and tenant pages through the same frame', async () => {
+dbTest('a helper registered before the address move admits canonical and tenant pages through the same frame', async t => {
   const f = await fixture()
   const app = Fastify()
   const canonical = 'https://example.test'
@@ -41,6 +41,7 @@ dbTest('a helper registered before the address move admits canonical and tenant 
     }
     registerSiteAgentPilotRoutes(app, deps, { authorize: f.deps.authorize })
     registerSiteAgentEmbedRoutes(app, deps, { authorize: f.deps.authorize })
+    const originalPage = f.input()
     for (const hostOrigin of [canonical, 'https://acme.example.test', 'https://design.acme.example.test']) {
       const pilot = await app.inject({ method: 'GET', url: '/api/site-agent/pilot', headers: { origin: hostOrigin } })
       assert.equal(pilot.statusCode, 200, pilot.body)
@@ -52,12 +53,18 @@ dbTest('a helper registered before the address move admits canonical and tenant 
       assert.equal(config.statusCode, 200, config.body)
       assert.equal(config.json().data.hostOrigin, hostOrigin)
       assert.equal(config.json().data.canTeach, false)
-      const input = f.input()
-      input.page.instanceId = randomUUID()
+      const input = hostOrigin === canonical ? originalPage : f.input()
+      if (hostOrigin === canonical) t.diagnostic(JSON.stringify({ build: process.env.NESSIE_PERMISSION_BUILD, cases: [{
+        entry: '18.01', transport: 'site-member-http', principalMode: 'site-session-member',
+        operation: 'admit-site-turn-with-current-authority', stage: 'admission', audience: 'site-chat',
+        target: f.installation.id, actor: consumer.actor.actorId, team: consumer.tenant.teamId,
+        allow: 'current member', deny: 'revoked membership', hostOrigin, instance: input.page.instanceId,
+      }] }))
       const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`,
         headers: { origin: canonical, 'x-nessie-site-origin': hostOrigin }, payload: input })
       assert.equal(chat.statusCode, 200, chat.body)
       assert.equal(f.modelCalls.at(-1)!.usage!.teamId, consumer.tenant.teamId)
+      if (hostOrigin === canonical) t.diagnostic(JSON.stringify({ memberAllow: chat.body, status: chat.statusCode, decisionCalls: f.modelCalls.length }))
       const calls = f.modelCalls.length
       const denied = await app.inject({ method: 'POST', url: `${prefix}/chat`,
         headers: { origin: canonical, 'x-nessie-site-origin': hostOrigin },
@@ -70,6 +77,13 @@ dbTest('a helper registered before the address move admits canonical and tenant 
     assert.equal((await app.inject({ method: 'GET', url: '/api/site-agent/pilot',
       headers: { origin: 'https://attacker.test' } })).statusCode, 403)
     f.revoke()
+    const decisions = f.modelCalls.length
+    const deniedTurn = await app.inject({ method: 'POST', url: '/api/site-agent/embed/' + f.installation.publicId + '/chat',
+      headers: { origin: canonical, 'x-nessie-site-origin': canonical }, payload: originalPage })
+    assert.equal(deniedTurn.statusCode, 403, deniedTurn.body)
+    assert.equal(f.modelCalls.length, decisions)
+    t.diagnostic(JSON.stringify({ memberDecisions: decisions, revokedStatus: deniedTurn.statusCode, body: deniedTurn.body,
+      refusal: deniedTurn.json().error.code, additionalDecisions: f.modelCalls.length - decisions }))
     const revoked = await app.inject({ method: 'GET', url: '/api/site-agent/pilot', headers: { origin: canonical } })
     assert.equal(revoked.statusCode, 403)
   } finally { await app.close(); await f.close() }
