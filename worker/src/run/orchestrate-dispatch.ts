@@ -1,3 +1,4 @@
+import { admitConversationMessage } from '@nessie/db'
 import { type OrchestratorDecision, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   type OrchestrateDecideJobPayload, parseAgentId, parseRunId,
@@ -130,7 +131,14 @@ export const dispatchOrchestratorDecisions = async (
         const launchParentRunId = sourceRun
           ? (await tx.run.findUnique({ where: sourceRun, select: { id: true } }))?.id
           : undefined
+        if (sourceRun && !launchParentRunId) throw new Error('CONVERSATION_PARENT_REQUIRED')
         const interactive = !isPolicyWork && !sourceRun && actorContext.actor.actorType === 'user'
+        const receipt = !isPolicyWork && !sourceRun
+          ? await admitConversationMessage(tx, actorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+          }) : undefined
+        if (receipt?.replay) return { kind: 'duplicate' }
+        const delivery = receipt && { triggerId: receipt.triggerId, triggerDeliveryId: receipt.triggerDeliveryId }
         const claim = await claimThreadRunOrPend(tx, {
           agentId: decision.agentId,
           ...(candidate.principalUserId
@@ -138,6 +146,7 @@ export const dispatchOrchestratorDecisions = async (
             : {}),
           threadId,
           pending: {
+            ...delivery,
             actorContext: runActorContext,
             ...(creditBudgetIntent ? { creditBudgetIntent,
               creditBudgetAuthorizerContext: actorContext } : {}),
@@ -160,6 +169,7 @@ export const dispatchOrchestratorDecisions = async (
         // for the retry to trip over.
         const createdRun = await tx.run.create({
           data: {
+            ...delivery,
             agentId: decision.agentId,
             principalUserId: candidate.principalUserId ?? null,
             // threadId is ThreadId-branded; Prisma's generated types accept branded strings

@@ -1,3 +1,4 @@
+import { admitConversationMessage } from '../src/conversation-message-admission.js'
 import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -21,4 +22,16 @@ export const seedConsumedChatIngress = (
       },
     },
   })
+}
+
+/** Fixtures which bypass dispatch must persist the same occurrence as the worker. */
+export const seedAdmittedChat = async (
+  tx: Prisma.TransactionClient,
+  input: Parameters<typeof seedConsumedChatIngress>[1] & { runId?: string },
+) => {
+  const ingress = await seedConsumedChatIngress(tx, input)
+  const { triggerId, triggerDeliveryId } = await admitConversationMessage(tx, input.actorContext, input)
+  const delivery = { triggerId, triggerDeliveryId }
+  if (input.runId) await tx.run.update({ where: { id: input.runId }, data: delivery })
+  return { ...ingress, delivery }
 }

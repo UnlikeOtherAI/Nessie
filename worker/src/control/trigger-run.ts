@@ -1,3 +1,4 @@
+import { deliverWeeklyProjection } from './weekly-projection.js'
 import { StaleTriggerLaunchError } from '@nessie/db'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
@@ -351,6 +352,8 @@ export const queueTriggerRun = async (
         visibilityRevision,
       })
 
+      if (await deliverWeeklyProjection(tx, { trigger: input.trigger, origin: executionOrigin, deliveryId: delivery.id,
+        payload: input.payload, source: input.source, dedupeKey: input.dedupeKey })) return
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })

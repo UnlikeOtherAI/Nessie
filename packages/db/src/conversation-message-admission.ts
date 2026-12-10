@@ -1,0 +1,62 @@
+import { Prisma } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { EXPLICIT_START_DELIVERY, recordManualStartDelivery } from './manual-trigger-delivery.js'
+import { channelOwningTeamIdSql } from './team-scope.js'
+
+const CHAT_START = 'conversation_message'
+export const conversationDeliveryWhere = {
+  source: EXPLICIT_START_DELIVERY, payload: { path: ['kind'], equals: CHAT_START },
+} satisfies Prisma.AgentTriggerDeliveryWhereInput
+
+// Ingress is checked only while issuing the delivery. The delivery outlives queue retention.
+export const admitConversationMessage = async (
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  input: { agentId: string; principalUserId?: string | undefined;
+    channelId: string; threadId: string; messageId: string },
+) => {
+  const teamId = actor.tenant.teamId
+  const identity = actor.actionContext.uoaIdentity
+  if (actor.actor.actorType !== 'user' || !teamId) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  if (identity && !identity.assuranceCredentialId) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  const [source] = await tx.$queryRaw<{ admitted: boolean }[]>(Prisma.sql`
+    SELECT EXISTS (
+      SELECT 1 FROM messages m
+      JOIN threads t ON t.id = m.thread_id JOIN channels c ON c.id = t.channel_id
+      JOIN organizations org ON org.id = c.organization_id JOIN users person ON person.id = m.user_id
+      JOIN teams team ON team.id = ${teamId}::uuid
+      JOIN agents target ON target.id = ${input.agentId}::uuid AND target.organization_id = org.id
+        AND (target.team_id IS NULL OR target.team_id = team.id)
+      JOIN queue_jobs ingress ON ingress.topic = 'orchestrate.decide' AND (
+        ingress.idempotency_key IN ('orchestrate:' || m.id, 'orchestrate:invite:' || m.id || ':' || ${input.agentId}::text)
+        OR (ingress.idempotency_key = 'orchestrate:outbox:' || m.id AND EXISTS (
+          SELECT 1 FROM outbox_items item WHERE item.sent_back_message_id = m.id AND item.organization_id = org.id))
+        OR EXISTS (SELECT 1 FROM agent_cards card WHERE card.response_message_id = m.id
+          AND card.thread_id = t.id AND card.organization_id = org.id AND card.agent_id = ${input.agentId}::uuid
+          AND ingress.idempotency_key = 'orchestrate:card:' || card.id))
+      WHERE m.id = ${input.messageId}::uuid AND t.id = ${input.threadId}::uuid AND c.id = ${input.channelId}::uuid
+        AND c.organization_id = ${actor.tenant.organizationId}::uuid AND team.id = (${channelOwningTeamIdSql(Prisma.sql`c`)})
+        AND m.role = 'user' AND m.agent_id IS NULL AND m.user_id = ${actor.actor.actorId}::uuid
+        AND m.metadata->>'delegatedFromRunId' IS NULL
+        AND ingress.payload->>'messageId' = m.id::text AND ingress.payload->>'threadId' = t.id::text
+        AND ingress.payload->>'channelId' = c.id::text
+        AND ingress.payload #>> '{actorContext,actor,actorType}' = 'user'
+        AND ingress.payload #>> '{actorContext,actor,actorId}' = person.id::text
+        AND ingress.payload #>> '{actorContext,tenant,organizationId}' = org.id::text
+        AND ingress.payload #>> '{actorContext,tenant,teamId}' = team.id::text
+        AND ingress.payload #> '{actorContext,actionContext,uoaIdentity}' IS NOT DISTINCT FROM
+          ${identity ? JSON.stringify(identity) : null}::jsonb
+        AND ((org.external_org_id IS NULL AND person.uoa_sub IS NULL AND ${identity?.subject ?? null}::text IS NULL)
+          OR (org.external_org_id = ${identity?.organizationId ?? null} AND team.external_team_id = ${identity?.teamId ?? null}
+            AND person.uoa_sub = ${identity?.subject ?? null}))
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(ingress.payload->'channelAgents') candidate
+          WHERE candidate->>'id' = ${input.agentId} AND candidate->>'principalUserId'
+            IS NOT DISTINCT FROM ${input.principalUserId ?? null}::text)
+    ) AS admitted
+  `)
+  if (!source?.admitted) throw new Error('CHAT_START_AUTHORITY_REQUIRED')
+  return recordManualStartDelivery(tx, actor, { agentId: input.agentId }, {
+    kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
+    binding: { channelId: input.channelId, threadId: input.threadId, principalUserId: input.principalUserId ?? null,
+      uoaSubject: identity?.subject ?? null },
+  })
+}

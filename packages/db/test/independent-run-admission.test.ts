@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { assertRunAdmission, IndependentRunAdmissionError, recordRunAdmission, runTriggerContributorsAreCurrent } from '../src/independent-run-admission.js'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { seedAdmittedChat } from './chat-launch-fixture.js'
+import { admitConversationMessage } from '../src/conversation-message-admission.js'
 import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -143,7 +146,32 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
       payload: { messageId: message.id, threadId, channelId: thread.channelId, channelAgents: [{ id: agentId }],
         actorContext: { actor: { actorType: 'user', actorId: person.id } } },
     } })
-    await assertRunAdmission(db, replyCandidate)
+    await assert.rejects(assertRunAdmission(db, replyCandidate), IndependentRunAdmissionError)
+    const channel = await db.channel.findUniqueOrThrow({ where: { id: thread.channelId } })
+    const owner = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
+      tenant: { organizationId: channel.organizationId, teamId: channel.teamId },
+      actionContext: { requestId: randomUUID() } })
+    const source = { agentId, threadId, messageId: message.id, channelId: channel.id }
+    await assert.rejects(db.$transaction(tx => admitConversationMessage(tx, owner, source)),
+      /CHAT_START_AUTHORITY_REQUIRED/)
+    await db.queueJob.delete({ where: { idempotencyKey: `orchestrate:${message.id}` } })
+    const { delivery, id: ingressId } = await db.$transaction(tx => seedAdmittedChat(tx, {
+      ...source, actorContext: owner, runId: reply.id,
+    }))
+    assert.deepEqual(await db.$transaction(tx => admitConversationMessage(tx, owner, source)),
+      { ...delivery, replay: true })
+    await assert.rejects(db.$transaction(tx =>
+      admitConversationMessage(tx, owner, { ...source, agentId: randomUUID() })),
+      /CHAT_START_AUTHORITY_REQUIRED/)
+    await db.queueJob.delete({ where: { id: ingressId } })
+    await assertRunAdmission(db, { ...replyCandidate, actorContext: owner })
+    for (const other of [
+      { ...owner, actor: { ...owner.actor, actorId: randomUUID() } },
+      { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } },
+      { ...owner, actionContext: { uoaIdentity: { subject: 'different-human' } } },
+    ]) await assert.rejects(assertRunAdmission(db, { ...replyCandidate, actorContext: other }),
+      IndependentRunAdmissionError)
+
   } finally {
     await db.user.delete({ where: { id: person.id } })
   }
@@ -154,6 +182,42 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
     SELECT count(*)::int AS count FROM independent_run_admission_receipts WHERE run_id = ${bare.id}::uuid
   `)
   assert.equal(count, 0)
+})
+
+databaseTest('a UOA chat admits each addressed agent once under the original subject', async t => {
+  const db = new PrismaClient()
+  const seed = await seedLiveness(db)
+  const { agentId, threadId, organizationId } = seed
+  const { channel } = await db.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
+  const identity = { subject: randomUUID(), organizationId: randomUUID(), teamId: randomUUID(),
+    assuranceCredentialId: randomUUID(), tokenVersion: 1 }
+  const person = await db.user.create({ data: { uoaSub: identity.subject } })
+  const second = await db.agent.create({ data: { name: 'Second recipient', organizationId, teamId: channel.teamId } })
+  t.after(async () => {
+    await db.agent.delete({ where: { id: second.id } })
+    await seed.cleanup()
+    await db.user.delete({ where: { id: person.id } })
+    await db.$disconnect()
+  })
+  await db.organization.update({ where: { id: organizationId }, data: { externalOrgId: identity.organizationId } })
+  await db.team.update({ where: { id: channel.teamId }, data: { externalTeamId: identity.teamId } })
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
+    tenant: { organizationId, teamId: channel.teamId },
+      actionContext: { requestId: randomUUID(), uoaIdentity: identity } })
+  const message = await db.message.create({ data: { role: 'user', userId: person.id, threadId, content: 'Review together' } })
+  const input = { agentId, threadId, channelId: channel.id, messageId: message.id }
+  await db.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
+    payload: { ...input, actorContext: actor, channelAgents: [{ id: agentId }, { id: second.id }] } } })
+  const admit = (target: string) => db.$transaction(tx =>
+    admitConversationMessage(tx, actor, { ...input, agentId: target }))
+  const [one, retry, two] = await Promise.all([admit(agentId), admit(agentId), admit(second.id)])
+  assert.equal(one.triggerDeliveryId, retry.triggerDeliveryId)
+  assert.notEqual(one.replay, retry.replay)
+  assert.notEqual(one.triggerDeliveryId, two.triggerDeliveryId)
+  await assert.rejects(db.$transaction(tx => admitConversationMessage(tx,
+    { ...actor, actionContext: { requestId: randomUUID() } }, input)), /CHAT_START_AUTHORITY_REQUIRED/)
+  const row = await db.agentTriggerDelivery.findUniqueOrThrow({ where: { id: one.triggerDeliveryId } })
+  assert.equal((row.payload as Prisma.JsonObject)['uoaSubject'], identity.subject)
 })
 
 databaseTest('every retained contributor must still have the admitted trigger generation', async (t) => {

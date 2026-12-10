@@ -1,0 +1,83 @@
+import { randomUUID } from 'node:crypto'
+import type { PrismaClient } from '@prisma/client'
+
+export const firstWednesday = new Date('2026-10-21T08:00:00.000Z')
+export const secondWednesday = new Date('2026-10-28T09:00:00.000Z')
+export const schedule = { cron: '0 9 * * 3', timezone: 'Europe/London' }
+const hour = 3_600_000
+export const canary = 'synthetic-private-weekly'
+export const additionalStart = new Date('2026-10-27T14:00:00Z')
+
+export function assertDisposableDatabase() {
+  const db = new URL(process.env.DATABASE_URL ?? '')
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(db.hostname)
+    || !/^\/weekly_projection_test(?:_[a-z0-9]+)*$/.test(db.pathname)
+    || db.searchParams.has('host')) throw new Error('Use a disposable loopback weekly_projection_test database')
+}
+
+export async function seedWeeklyPublication(prisma: PrismaClient) {
+  assertDisposableDatabase()
+  return prisma.$transaction(async tx => {
+    const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
+    const organizationId = org.id
+    const team = async (name: string) => {
+      const project = await tx.project.create({ data: { name, organizationId } })
+      const row = await tx.team.create({ data: { projectId: project.id, name } })
+      await tx.project.update({ where: { id: project.id }, data: { teamId: row.id } })
+      return { organizationId, projectId: project.id, teamId: row.id }
+    }
+    const selected = await team('Studio')
+    const sibling = await team('Workshop')
+    const person = async (displayName: string, scope = selected) => {
+      const user = await tx.user.create({ data: { displayName, uoaSub: null } })
+      await tx.organizationMember.create({ data: { organizationId, userId: user.id, role: 'member' } })
+      await tx.teamMember.create({ data: { teamId: scope.teamId, userId: user.id } })
+      await tx.projectMember.create({ data: { projectId: scope.projectId, userId: user.id } })
+      return user.id
+    }
+    const ada = await person('Ada')
+    const ben = await person('Ben')
+    const cy = await person('Cy')
+    const fernSponsor = await person('Fern sponsor')
+    const dev = await person('Dev', sibling)
+    const channel = async (scope: typeof selected, label: string, users: string[], type: 'standard' | 'dm' = 'standard') => {
+      const row = await tx.channel.create({ data: { ...scope, label, type, visibility: 'private',
+        members: { create: users.map(userId => ({ userId })) } } })
+      const thread = await tx.thread.create({ data: { channelId: row.id } })
+      return { channelId: row.id, threadId: thread.id }
+    }
+    const destination = await channel(selected, 'Weekly review', [ada, cy, fernSponsor])
+    const twin = await channel(sibling, 'Weekly review', [dev])
+    const dm = await channel(selected, 'Ada and Ben', [ada, ben], 'dm')
+    await tx.message.create({ data: { threadId: dm.threadId, role: 'user', userId: ben, content: canary + '-dm' } })
+    const agent = async (name: string) => {
+      const row = await tx.agent.create({ data: { ...selected, name, agentKind: 'shared' } })
+      await tx.agentBinding.create({ data: { agentId: row.id, channelId: destination.channelId } })
+      return row.id
+    }
+    const publisher = await agent('Weekly reporter')
+    const fern = await agent('Fern')
+    const calendar = async (ownerUserId: string, scope = selected) =>
+      tx.nessieCalendar.create({ data: { organizationId, teamId: scope.teamId, ownerKind: 'person',
+        ownerUserId, createdByUserId: ownerUserId, name: '' } })
+    const source = await calendar(ada)
+    const benSource = await calendar(ben)
+    const twinSource = await calendar(dev, sibling)
+    const event = (start: number, record = source) => ({ organizationId, teamId: record.teamId,
+      calendarId: record.id, createdByUserId: record.ownerUserId!, startsAt: new Date(start),
+      endsAt: new Date(start + hour), title: canary + '-title', location: canary + '-location', notes: canary + '-notes' })
+    const starts = (end: Date, size: number) =>
+      Array.from({ length: size }, (_, i) => i === size - 1 ? +end - 1 : +end - 168 * hour + i * hour)
+    await tx.nessieCalendarEvent.createMany({ data: [
+      ...starts(firstWednesday, 17).map(start => event(start)),
+      ...starts(secondWednesday, 29).map(start => event(start)),
+      event(+firstWednesday - 168 * hour - 1), event(+firstWednesday), event(+secondWednesday),
+      event(+secondWednesday - hour, benSource), event(+secondWednesday - hour, twinSource),
+    ] })
+    const trigger = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId: publisher,
+      targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
+      config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
+    return { ada, ben, cy, dev, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
+      triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
+  })
+}
