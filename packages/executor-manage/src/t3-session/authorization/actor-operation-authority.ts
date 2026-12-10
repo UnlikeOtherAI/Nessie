@@ -190,11 +190,11 @@ export const consumeT3ActorReference = async (
     || reference.actor.actionContext.agentId !== prepared.actor.actionContext.agentId
     || Date.parse(reference.expiresAt) <= Date.now() || !reference.target.sources.length) return denied()
   await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
+  await consumeT3ActorToolGrant(tx, prepared.actor, reference.purpose, reference.operation,
+    reference.initiation.entrypoint)
   if (reference.purpose === 'command' && reference.operation.method === 'orchestration.launchThread') {
     await consumeT3LaunchOrigin(tx, prepared.actor, reference.initiation.launchOrigin)
   }
-  await consumeT3ActorToolGrant(tx, prepared.actor, reference.purpose, reference.operation,
-    reference.initiation.entrypoint)
   const admissions: T3EnvironmentAdmission[] = []
   for (const original of reference.target.sources) {
     const current = await consumeT3EnvironmentScope(tx, prepared.human, reference.target.publicOrigin, {
