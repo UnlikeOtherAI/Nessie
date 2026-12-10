@@ -55,7 +55,7 @@
       "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
       "Tekan <strong>Buat pemicu</strong>."
     ],
-    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya. Buka jadwal mingguan pribadi dan aktifkan penghitungan kalender untuk memposting jumlah acara di kalender pribadi yang dimulai dalam 168 jam sebelumnya. Menonaktifkannya menghentikan postingan berikutnya. Jumlah yang sudah diposting tetap ada di kanal yang dipilih.",
+    "instructions": "Setiap kali dibangunkan, agen bekerja berdasarkan instruksinya sendiri. Tuliskan di sana apa yang harus dilakukan saat dijalankan terjadwal, atau minta agen dalam percakapan, yang akan menyimpan tugas bersama jadwalnya. Buka jadwal mingguan pribadi dan aktifkan penghitungan kalender untuk memposting jumlah acara di kalender pribadi yang dimulai dalam 168 jam sebelumnya. Menonaktifkannya menghentikan postingan berikutnya. Jumlah yang sudah diposting tetap ada di kanal yang dipilih. Pilih kanal pribadi.",
     "figureAlt": "Membuat pemicu: jadwal Cron yang berulang setiap hari kerja pukul 9:00 dalam zona waktu Europe/London",
     "figureCaption": "Sebuah jadwal: kapan ia berulang, dalam zona waktu apa, dan apakah eksekusi sepi tetap sepi."
   },
