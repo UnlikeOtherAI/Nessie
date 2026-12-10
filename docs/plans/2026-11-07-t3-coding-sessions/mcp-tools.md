@@ -84,18 +84,21 @@ and root to the protected initiation reference. It rechecks both against the
 original actor, selected team and current Trigger contributors before execution
 admission. That reference participates in inspection, receipt and reconciliation
 identity. The paired MCP path authenticates the selected-team human grantor and
-consumes the current credential and access-token execute scopes. It can
-reconcile a recorded attempt under the original broker identity. A fresh paired
-launch requires a Trigger target and is refused before inspection or runtime
-selection. The pairing identifies a program and its human grantor, and the
-original tool targets a T3 environment and thread. Neither identifies a Nessie
-agent or workflow installation for the existing human-start issuer. Computer
-assignments and operation grants allow a Nessie agent to use a computer, so they
-cannot determine which agent a paired program intends to start.
-Supporting fresh paired starts requires a product admission binding for the
-external T3 environment or an explicitly selected, authorized Nessie agent
-or workflow target. A program credential must not choose that target on its
-own or borrow the Trigger of an existing worker Run.
+consumes the current credential and access-token execute scopes. The owner
+approves an exact T3 environment and a Nessie sponsor from the program detail
+under Your settings → Security → Nessie MCP. The computer's Sessions tab opens
+that settings surface. The approval changes no credential scope.
+Existing pairs have no automatic sponsor grant.
+
+The protected broker verifies the selected team, reviewer, active program,
+current sponsor visibility and named tool grant, and whole-source command
+authority. First admission records an explicit human-start Trigger occurrence
+for the sponsor with the program's credential ID and exact command-input digest.
+The broker's native inspection and command receipt bind that occurrence into
+their original authority references. Restoration repeats grant, sponsor, Trigger
+and source checks before native effects. An unbound program may reconcile an
+eligible historical attempt using its recorded broker identity. It cannot
+create a fresh launch.
 
 The gateway requires matching outer and original input `commandId`, preserves
 the original input and all extracted targets, and invokes

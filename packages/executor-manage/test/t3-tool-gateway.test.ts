@@ -12,6 +12,7 @@ import { createT3CodingSessionToolGateway, createT3FiniteReadGateway, type T3Cod
 import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { prepareT3BrokerExecution } from '../src/t3-session/broker/inspection-create.js'
+import { consumeT3PairedLaunchOrigin } from '../src/t3-session/authorization/paired-launch-origin.js'
 import { readT3ActorToolGrantStatus } from '../src/t3-session/authorization/actor-tool-grant.js'
 import type { T3BrokerDeps } from '../src/t3-session/broker/exchange.js'
 import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
@@ -297,11 +298,49 @@ test('paired credential scope is current but cannot create a fresh broker inspec
   assert.equal((await readT3ActorToolGrantStatus(tx, actor, 'command', method)).current, false)
   accessScopes = ['coding_sessions_execute']
   let touchedBroker = false
-  const deps = { get authorization() {
+  const deps = { authorization: { inspect: async () => ({ initiation: null }) }, get prisma() {
     touchedBroker = true
-    throw new Error('unexpected live admission')
+    throw new Error('unexpected inspection write')
   } } as unknown as T3BrokerDeps
   await assert.rejects(() => prepareT3BrokerExecution(deps, credential, request, AbortSignal.timeout(1000)),
     /T3_LAUNCH_ORIGIN_REQUIRED/)
   assert.equal(touchedBroker, false)
+})
+
+test('paired start consumes the approved sponsor and occurrence again before the effect', async () => {
+  const id = routing.executorId
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'paired-effect', agentCredentialId: id } })
+  const grant = { id, credentialId: id, agentId: id }
+  const scopeKeys = ['coding_sessions_execute', launchOperation.name]
+  let liveGrant: typeof grant | null = grant
+  let sponsorEnabled = true
+  let deliveryCurrent = true
+  const tx = {
+    $executeRaw: async () => 0,
+    $queryRaw: async (query: { sql: string }) => query.sql.includes('launch_delivery_is_current') && deliveryCurrent
+      ? [{ id }] : [],
+    t3PairedLaunchGrant: { findFirst: async () => liveGrant },
+    agent: { findUnique: async () => ({ organizationId: id, deletedAt: null,
+      toolPolicy: Object.fromEntries(scopeKeys.map(key => [key, sponsorEnabled])) }),
+    findFirst: async () => ({ id }) },
+    toolRegistryEntry: { findMany: async () => scopeKeys.map(toolId => ({ toolId })) },
+  } as unknown as T3CredentialDb
+  const target = { executorId: routing.executorId, environmentId: routing.environmentId }
+  const origin = { grantId: id, commandId: 'paired-start', triggerId: id, deliveryId: id, requestDigest: '0'.repeat(64) }
+  const effects: string[] = []
+  const attempt = async () => {
+    await consumeT3PairedLaunchOrigin(tx, actor, target, origin)
+    effects.push('synthetic-start')
+  }
+  await attempt()
+  deliveryCurrent = false
+  await assert.rejects(attempt)
+  deliveryCurrent = true
+  sponsorEnabled = false
+  await assert.rejects(attempt)
+  sponsorEnabled = true
+  liveGrant = null
+  await assert.rejects(attempt)
+  assert.deepEqual(effects, ['synthetic-start'])
 })
