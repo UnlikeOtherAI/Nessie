@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useProgramT3LaunchGrants } from '../../../facades/agent-access/t3-launch-grants'
 import { Card } from '../../shared/Card'
 import { FormError } from '../../shared/FormActions'
+import { FormField } from '../../shared/FormField'
+import { Select } from '../../shared/FormControls'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { SectionLabel } from '../../primitives/SectionLabel'
@@ -38,20 +40,18 @@ export function ProgramT3LaunchGrants({ credentialId, teamId }: { credentialId: 
             event.preventDefault()
             if (environment && sponsor) approve.mutate({ routeKey, agentId, environmentId: environment.environmentId })
           }}>
-          <label className="grid min-w-0 gap-1 text-sm">
-            {t('pairedAgents.t3Launch.environment')}
-            <select className="admin-input min-w-0" value={routeKey} onChange={event => setRouteKey(event.target.value)}>
+          <FormField label={t('pairedAgents.t3Launch.environment')}>
+            <Select value={routeKey} onChange={event => setRouteKey(event.target.value)}>
               <option value="">{t('pairedAgents.t3Launch.chooseEnvironment')}</option>
               {environments.map(row => <option key={row.routeKey} value={row.routeKey}>{row.label}</option>)}
-            </select>
-          </label>
-          <label className="grid min-w-0 gap-1 text-sm">
-            {t('pairedAgents.t3Launch.sponsor')}
-            <select className="admin-input min-w-0" value={agentId} onChange={event => setAgentId(event.target.value)}>
+            </Select>
+          </FormField>
+          <FormField label={t('pairedAgents.t3Launch.sponsor')}>
+            <Select value={agentId} onChange={event => setAgentId(event.target.value)}>
               <option value="">{t('pairedAgents.t3Launch.chooseSponsor')}</option>
               {sponsors.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
-            </select>
-          </label>
+            </Select>
+          </FormField>
           <button type="submit" className="admin-button admin-button-primary" disabled={pending || !environment || !sponsor}>
             {t('pairedAgents.t3Launch.approve')}
           </button>
