@@ -1,0 +1,425 @@
+{
+  "revision": "repeat-evidence-offline-v1",
+  "native": {
+    "base": "a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12",
+    "observer": "65829a865d",
+    "capture": "dac4653e94d5d3821e4b5f317f8ed73d805c3c9ac72b2034d6799b08c08a84ed",
+    "oracle": "fe501533c60ec1267fef682c9d64b15df89638c4eb63b7baba89d6d8d0ce423e",
+    "journeys": "6260942a6f8b6691ccbbb260ddfd12c0ca5fa4a62c97741e38e96a22abd490ed",
+    "tokenizer": "strata-content:utf8:sha256:2f6b86c97c36de6f56ec12e1fdc031aa899274cf54566ef93582164196a9b04e"
+  },
+  "gates": {
+    "lostRequired": 0,
+    "lostUsefulOptional": 0,
+    "unanchoredReferences": 0,
+    "unauthorizedEmissions": 0,
+    "wrongSourceVersions": 0,
+    "wrongExactReadBytes": 0,
+    "addedSearchTokens": 0
+  },
+  "sources": {
+    "cold-room": {
+      "id": "cold-room",
+      "version": "v1",
+      "text": "Use the north cold room for sealed blue crates. The south room holds only empty returns."
+    },
+    "cold-room-v2": {
+      "id": "cold-room",
+      "version": "v2",
+      "text": "Use the north cold room for sealed blue crates. The south room holds only empty returns."
+    },
+    "copied-sign": {
+      "id": "copied-sign",
+      "version": "v1",
+      "text": "Use the north cold room for sealed blue crates. The south room holds only empty returns."
+    },
+    "date-detail": {
+      "id": "date-detail",
+      "version": "v1",
+      "text": "The warehouse clock follows the Prague date when it receives a manifest."
+    },
+    "unrelated": {
+      "id": "unrelated",
+      "version": "v1",
+      "text": "The warehouse kitchen bought a set of orange mugs."
+    },
+    "tiny": {
+      "id": "tiny",
+      "version": "v1",
+      "text": "OK"
+    },
+    "unicode": {
+      "id": "unicode",
+      "version": "v1",
+      "text": "Uložte modré zásilky do severní části skladu. Výjimka platí pouze pro zásilky označené 🧊."
+    }
+  },
+  "questions": [
+    {
+      "id": "same-version-visible",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant"
+        },
+        {
+          "source": "date-detail",
+          "class": "usefulOptional"
+        },
+        {
+          "source": "unrelated",
+          "class": "irrelevant"
+        }
+      ],
+      "expected": [
+        "reference",
+        "body",
+        "body"
+      ]
+    },
+    {
+      "id": "only-new-required",
+      "mode": "search",
+      "view": [],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "independent-useful-read",
+      "mode": "exact",
+      "view": [
+        {
+          "source": "date-detail"
+        }
+      ],
+      "rows": [
+        {
+          "source": "date-detail",
+          "class": "usefulOptional"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "explicit-full-body-again",
+      "mode": "force",
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "same-text-new-version",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room-v2",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "same-text-other-source",
+      "mode": "search",
+      "view": [
+        {
+          "source": "copied-sign"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "prefix-only-in-view",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room",
+          "prefixBytes": 28
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "same-source-other-room",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room",
+          "scope": "other-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "stale-authority-anchor",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room",
+          "authority": "prior"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "search-allowed-exact-read-unavailable",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant",
+          "exactAllowed": false
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "short-body-costs-less",
+      "mode": "search",
+      "view": [
+        {
+          "source": "tiny"
+        }
+      ],
+      "rows": [
+        {
+          "source": "tiny",
+          "class": "redundant"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    },
+    {
+      "id": "compacted-anchor",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant"
+        }
+      ],
+      "expected": [
+        "body"
+      ],
+      "initial": [
+        "reference"
+      ]
+    },
+    {
+      "id": "replayed-reference-with-anchor",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant"
+        }
+      ],
+      "expected": [
+        "reference"
+      ],
+      "initial": [
+        "reference"
+      ]
+    },
+    {
+      "id": "compacted-and-revoked",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant",
+          "allowed": false
+        }
+      ],
+      "expected": [
+        "unavailable"
+      ],
+      "initial": [
+        "reference"
+      ]
+    },
+    {
+      "id": "authority-changed-with-body-still-present",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant",
+          "allowed": false
+        }
+      ],
+      "expected": [
+        "unavailable"
+      ],
+      "initial": [
+        "reference"
+      ]
+    },
+    {
+      "id": "source-replaced-between-passes",
+      "mode": "history",
+      "priorView": [
+        {
+          "source": "cold-room"
+        }
+      ],
+      "view": [],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "redundant",
+          "current": "cold-room-v2"
+        }
+      ],
+      "expected": [
+        "unavailable"
+      ],
+      "initial": [
+        "reference"
+      ]
+    },
+    {
+      "id": "unicode-exact-byte-window",
+      "mode": "search",
+      "view": [
+        {
+          "source": "unicode"
+        }
+      ],
+      "rows": [
+        {
+          "source": "unicode",
+          "class": "redundant"
+        }
+      ],
+      "expected": [
+        "reference"
+      ]
+    },
+    {
+      "id": "equal-length-byte-drift",
+      "mode": "search",
+      "view": [
+        {
+          "source": "cold-room",
+          "corrupt": true
+        }
+      ],
+      "rows": [
+        {
+          "source": "cold-room",
+          "class": "required"
+        }
+      ],
+      "expected": [
+        "body"
+      ]
+    }
+  ]
+}
