@@ -1,4 +1,4 @@
-import { signInContinuationOf } from '../navigation/sign-in-continuation'
+import { signInContinuationOf } from './sign-in-continuation'
 import { readPendingExternalAuth } from './pkce'
 import { hasWebExternalAuthCallback } from './external-auth-callback'
 import { isNativeShell } from './tenant-navigation'

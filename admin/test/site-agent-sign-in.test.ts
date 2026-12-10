@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { signInSiteAgent, SITE_AGENT_SIGN_IN_PROTOCOL } from '../src/lib/site-agent-sign-in'
-import { signInContinuationOf, signInContinuationState } from '../src/navigation/sign-in-continuation'
+import { signInContinuationOf, signInContinuationState } from '../src/lib/sign-in-continuation'
 import { clearStoredToken, loadStoredToken, loadStoredTokenMode, storeToken } from '../src/lib/storage'
 import { siteAgentSnippet } from '../src/lib/site-agent-snippet'
 
