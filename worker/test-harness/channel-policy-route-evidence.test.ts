@@ -87,7 +87,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const { startMockPipeline } = await import('./pipeline.js')
   const { seed } = await import('../../api/test/disclosure-read-fixtures.js')
   const { channelPolicySignedApi } = await import('../../api/test/fixtures/channel-policy-signed-api.js')
-  const { DEFAULT_CHANNEL_DECISION_POLICY, OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema } =
+  const { ChannelDecisionSnapshotSchema, DEFAULT_CHANNEL_DECISION_POLICY,
+    OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema } =
     await import('@nessie/schemas')
   const { executeOrchestrateDecideJob } = await import('../src/run/orchestrate.js')
   const { executeRunJob } = await import('../src/run/execute.js')
@@ -136,6 +137,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
     .map(row => Object.fromEntries(axes.map(axis => [axis, row[axis]])))
   assert.equal(keys.length, 21)
   const frozen = save('plan.json', { keys, team: team.teamId, manager: team.insiderId, speaker: team.outsiderId,
+    principalByPhase: { signedRead: 'speaker', policyConfiguration: 'manager', policyClassification: 'speaker',
+      configuredWork: 'manager', automatedReactionAuthor: team.agentId },
     cases: fixtures.map(({ allowed, forbidden, ...row }) => ({ ...row, protectedResourceSha256: hash(forbidden),
       permittedResourceSha256: hash(allowed), expectedReplySha256: hash(reply),
       expectedStarts: Number(row.variant === 'configured-allow'),
@@ -223,8 +226,14 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       let settledIngress
       try { settledIngress = await settle(ingress.id) } finally { decide.abort(); await deciding.done }
       const decisions = classifier.slice(fromClassifier)
-      save(`${variant}-decision.json`, { base, settledIngress, decisions })
+      const persisted = await observer.message.findUniqueOrThrow({ where: { id: messageId }, select: { channelDecision: true } })
+      save(`${variant}-decision.json`, { base, settledIngress, decisions, snapshot: persisted.channelDecision })
       assert.equal(settledIngress.status, 'done', settledIngress.errorMessage ?? '')
+      const chosen = ChannelDecisionSnapshotSchema.parse(persisted.channelDecision)
+      assert.equal(chosen.choices?.find(choice => choice.questionId === 'engagement')?.choice,
+        variant === 'reaction' ? 'acknowledge' : 'no_action')
+      assert.equal(chosen.choices?.find(choice => choice.questionId === 'custom_record')?.choice,
+        configured ? 'file' : 'skip')
       assert.equal(decisions.length, 1)
       assert.equal(decisions[0]!.input.usage.actorId, team.outsiderId)
       assert.ok(JSON.stringify(decisions).includes(allowed))
@@ -279,14 +288,14 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       const settledHandlers = startedHandlers.slice(fromHandlers)
       const history = await api('speaker', 'GET', route + `?rootMessageId=${messageId}`)
       const reactionHistory = variant === 'reaction' ? await api('speaker', 'GET', route) : null
-      save(`${variant}-worker.json`, { base, wire, physical, settledHandlers, settledRun, finalRun,
-        frames: frames.filter(item => (item as { threadId: string }).threadId === threadId) })
+      const threadFrames = frames.filter(item => (item as { threadId: string }).threadId === threadId)
+      save(`${variant}-worker.json`, { base, wire, physical, settledHandlers, settledRun, finalRun, frames: threadFrames })
       save(`${variant}-effect.json`, { base, committed, reaction, history, reactionHistory })
       assert.equal(history.status, 200, history.body)
       assert.equal(physical.length, Number(configured && !revoked))
       assert.equal(settledHandlers.length, Number(configured))
       assert.equal(wire.length > 0, configured && !revoked)
-      assert.equal(JSON.stringify({ wire, committed, history, reactionHistory }).includes(forbidden), false)
+      assert.equal(JSON.stringify({ wire, committed, history, reactionHistory, threadFrames }).includes(forbidden), false)
       assert.equal(reaction.length, Number(variant === 'reaction'))
       if (variant === 'reaction') {
         assert.equal(reaction[0]?.emoji, DEFAULT_CHANNEL_DECISION_POLICY.reactions[0]?.emoji)
