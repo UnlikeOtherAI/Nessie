@@ -88,18 +88,26 @@ const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvid
 const { LocalBackProvider } = await import('../src/navigation/LocalBackContext.js')
 const { TopBarSearch } = await import('../src/layouts/admin-shell/TopBarSearch.js')
 
-// A public project the reader is not in: listed with a link and a letter tile,
+// A public project the reader is not in: listed with a link and a folder tile,
 // so the list draws without asking for a picture.
-const PROJECT = { access: 'limited', description: null, id: 'project-1', name: 'Topic planning', visibility: 'public' }
+const SEARCH_RESPONSE = {
+  query: 'topic',
+  mode: 'lexical',
+  hits: [{
+    card: {
+      ref: { kind: 'project', id: 'project-1' }, title: 'Topic planning', context: null,
+      state: null, updatedAt: null, destination: '/projects/project-1',
+      visual: { type: 'project', avatarAttachmentId: null, avatarEmoji: null, visibility: 'public' },
+    },
+    passage: null,
+    exact: false,
+  }],
+  coverage: [],
+  next: null,
+}
 
 const client = {
-  get: async (path: string) => {
-    if (path.startsWith('/api/apps')) return { apps: [], pagination: { total: 0 } }
-    if (path.startsWith('/api/projects/search')) return [PROJECT]
-    return []
-  },
-  getPage: async () => ({ data: [], pagination: { nextCursor: null } }),
-  post: async () => [],
+  get: async (path: string) => path.startsWith('/api/search') ? SEARCH_RESPONSE : [],
 } as never
 
 const mount = async () => {

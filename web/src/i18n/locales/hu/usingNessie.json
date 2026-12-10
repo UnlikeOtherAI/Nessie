@@ -13,10 +13,13 @@
       "steps": [
         "Nyisd meg a <strong>Keresés</strong> lehetőséget. Számítógépen használd a felső sávot, vagy nyomd meg a <strong>Ctrl+K</strong> billentyűt (<strong>⌘K</strong> Macen), amikor a keresőmező látható. Telefonos böngészőben az alsó navigációban használd a <strong>Keresés</strong> lehetőséget.",
         "Írj be legalább két karaktert. A <strong>Teljes szöveg</strong> lehetőséget akkor használd, ha ismered a keresendő szavakat. A <strong>Szemantikus</strong> lehetőség megtartja ezeket a találatokat, és ahol elérhető, jelentés alapján is megtalálja az üzeneteket, jegyeket, dokumentumokat és emlékeket.",
-        "Válassz ki egy találatot a megnyitásához. A felső sáv találatai közül a teljes keresési oldal megnyitásához válaszd az <strong>Összes találat megtekintése</strong> lehetőséget."
+        "Válassz ki egy találatot a megnyitásához. A felső sáv találatai közül a teljes keresési oldal megnyitásához válaszd az <strong>Összes találat megtekintése</strong> lehetőséget.",
+        "A felső sáv keresése gépelés közben ellenőrzi csapata helyi tartalmát. A teljes keresési oldalon a csoport alatti <strong>Továbbiak</strong> betölti a következő oldalt az adott típusból, és a csatlakoztatott postafiókokat is átkutatja.",
+        "Egy pontos elem megnyitásához illesszen be egy Nessie-hivatkozást, vagy írja be a hivatkozását, például <code>ticket:6a1f</code>."
       ],
       "after": [
-        "A keresés a kiválasztott csapatban fut. Ha valamit egy másik csapatban keresel, válts arra a csapatra, és keress újra."
+        "A keresés a kiválasztott csapatban fut. Ha valamit egy másik csapatban keresel, válts arra a csapatra, és keress újra.",
+        "Ha egy csatlakoztatott postafiók még nincs összekapcsolva, ki van kapcsolva vagy túl lassan válaszol, a keresőmező alatti sor jelzi ezt."
       ]
     },
     "alerts": {

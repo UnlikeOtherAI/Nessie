@@ -80,6 +80,30 @@ export const SearchPassageSchema = z.object({
   label: z.string().max(120).nullable(),
 }).strict()
 export type SearchPassage = z.infer<typeof SearchPassageSchema>
+export type SearchPassageField = SearchPassage['field']
+
+export type SearchKindCapability = {
+  authority: 'local' | 'remote'
+  arms: readonly ('words' | 'meaning' | 'exact')[]
+  fields: readonly SearchPassageField[]
+}
+
+/** Published in docs/standards/search.md; held to every generator's passages by test. */
+export const SEARCH_KIND_CAPABILITIES: Readonly<Record<SearchKind, SearchKindCapability>> = {
+  ticket: { authority: 'local', arms: ['words', 'meaning', 'exact'],
+    fields: ['title', 'body', 'comment', 'custom_field', 'external_key'] },
+  message: { authority: 'local', arms: ['words', 'meaning', 'exact'], fields: ['body'] },
+  document: { authority: 'local', arms: ['words', 'meaning', 'exact'], fields: ['title', 'body'] },
+  channel: { authority: 'local', arms: ['words', 'exact'], fields: ['name', 'description'] },
+  project: { authority: 'local', arms: ['words', 'exact'], fields: ['name', 'description'] },
+  person: { authority: 'local', arms: ['words', 'exact'], fields: ['name', 'email'] },
+  agent: { authority: 'local', arms: ['words', 'exact'], fields: ['name', 'role'] },
+  app: { authority: 'local', arms: ['words', 'exact'], fields: ['name', 'description'] },
+  memory: { authority: 'local', arms: ['words', 'meaning', 'exact'], fields: ['body'] },
+  mail_message: { authority: 'local', arms: ['words', 'meaning', 'exact'], fields: ['subject', 'body'] },
+  mail_thread: { authority: 'remote', arms: ['words', 'exact'], fields: ['body'] },
+  crm_record: { authority: 'remote', arms: ['words', 'exact'], fields: ['name'] },
+}
 
 export const EntitySearchHitSchema = z.object({
   card: EntityCardSchema,
