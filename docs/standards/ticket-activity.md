@@ -61,6 +61,24 @@ require project modification access; read-only Knowledge access is sufficient
 because linking does not edit the source. Audit events record the link change and the
 content-free `task.activity` event refreshes open tickets.
 
+The same links are read from the document: an open document lists the tickets
+that link it under **Linked tickets** in its backlinks panel, and each row
+opens the ticket on its board through `useOpenRoute`, so Back returns to the
+document. `listDocumentLinkedTickets` in the same service applies every rule
+above in this direction: the person must read the page as the ticket side
+requires (including every retained version, so a published-only reader gets
+nothing), each ticket must pass `findAccessibleTask`'s predicate
+(`personReadableTaskWhere`) inside the selected team, and the ticket's board
+audience must read the page and its current folder descendants. The board
+rule is asked once per project and every rule is decided before ordering and
+the page limit, so a ticket the person cannot open is omitted, never counted,
+and `more` needs another readable ticket. Rows are newest link first over the
+page-leading `task_document_links(page_id)` index, with a link-time-and-ticket
+cursor. `GET /api/knowledge-base/pages/:pageId/tickets?limit=&after=` asks the
+knowledge `view` policy before any lookup and answers a missing, unreadable or
+another team's page with the same 404. The focused gate is
+`test:ticket-documents` (`api/test/task-document-links-tickets.test.ts`).
+
 ## Access: one predicate, asked everywhere
 
 - **`findAccessibleTask` / `isTaskAccessibleToUser` (`task-access.ts`) is the
