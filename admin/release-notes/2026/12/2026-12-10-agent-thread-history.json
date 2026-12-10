@@ -1,8 +1,10 @@
 {
   "schema": 1,
-  "title": "Scheduled agents can read the conversation they were given",
+  "title": "Agents read conversation history only where they may, and schedules can read the conversation they were given",
   "changes": [
     "A run with no person behind it (a team-wide schedule, an event trigger or ticket work) can now read an exact conversation with message_history. It reaches the threads of rooms the agent is bound to in its team, and its own conversations there. Before, every such read was refused.",
-    "Such a run still cannot read another agent's conversation, a room or direct message the agent is not bound to, another team's conversation, a deleted room, a dashboard chat or a mail conversation. A person's own run reads exactly as before."
+    "Reading a room's history without naming a conversation now returns only the conversations the same reader could open by name. Before, it returned every conversation in the room.",
+    "A person's run no longer receives another person's private agent's conversation, a mail conversation their mailbox access refuses, a deleted room or a dashboard chat. A run with no person behind it no longer receives another agent's conversation, a deleted room, a dashboard chat or a mail conversation.",
+    "Hidden conversations no longer take room on a page of history or shift where the next page starts. A dashboard chat's run keeps reading its history from its own conversation."
   ]
 }
