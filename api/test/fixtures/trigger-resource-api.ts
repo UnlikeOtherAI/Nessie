@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify from 'fastify'
-import { issueWebhookSecret } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, issueWebhookSecret } from '@nessie/team-admin'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page-reads.js'
@@ -13,6 +13,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 import { AGENT_CREDENTIAL_PREFIX } from '../../src/services/mcp-agent/agent-credential.js'
 import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
+import { createUoaIdentityDirectory } from '../../src/services/uoa-identity-directory.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
 export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string,
@@ -42,7 +43,8 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   registerKnowledgePageReadRoutes(app, deps, knowledge)
   registerKnowledgeSpaceRoutes(app, deps, knowledge)
   registerTriggerIntakeRoutes(app, deps)
-  register?.(app, { ...deps, sharedModelClient: null, messageMemoryCaptureConfig: null })
+  register?.(app, { ...deps, sharedModelClient: null, messageMemoryCaptureConfig: null,
+    personDisplays: createLivePersonDisplayResolver(), uoaIdentityDirectory: createUoaIdentityDirectory() })
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
       teamId: scope.teamId, providerId: 'local', providerType: 'local-bootstrap' as const }

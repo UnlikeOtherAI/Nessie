@@ -74,7 +74,8 @@ export const setupChatResources = async (t: TestContext) => {
     assert.equal(payload.actorContext.tenant.teamId, teamId)
     for (const r of recipients) assert.ok(payload.channelAgents.some(a => a.id === r.agentId
       && a.principalUserId === r.principalUserId), 'the real chat producer selected this recipient')
-    const realtimeTransport = { publishWs: async () => {}, publishSse: async () => {} } as unknown as PgRealtimeTransport
+    const transport = { publishWs: async () => {}, publishSse: async () => {} }
+    const realtimeTransport = transport as unknown as PgRealtimeTransport
     const modelClient = { chat: async () => '{"action":"none"}' } as unknown as ModelClient
     await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient }, payload)
   }
@@ -107,17 +108,17 @@ export const setupChatResources = async (t: TestContext) => {
       const sender = await senderApi.observeRead(page.id)
       assert.equal(sender.status, index === 0 ? 200 : 403, sender.body)
       const api = recipient.principalUserId ? await presenceApi.observeRead(page.id) : sender
-      plan.save(arm.apiAttempt + '-decision', { arm, requestId: api.requestId, status: api.status,
+      plan.save(arm.attempts.api + '-decision', { arm, requestId: api.requestId, status: api.status,
         senderRequestId: sender.requestId, senderStatus: sender.status })
-      plan.save(arm.apiAttempt + '-effect', { arm, requestId: api.requestId, body: api.body, senderBody: sender.body })
+      plan.save(arm.attempts.api + '-effect', { arm, requestId: api.requestId, body: api.body, senderBody: sender.body })
       assert.equal(api.status, arm.arm === 'allow' ? 200 : 403, api.body)
       assert.equal(api.body.includes(page.marker), arm.arm === 'allow')
       const gate = await openReadablePage(context, page.id)
-      plan.save(arm.agentAttempt + '-decision', { arm, runId, occurrence,
+      plan.save(arm.attempts.worker + '-decision', { arm, runId, occurrence,
         grantDecision: 'refused' in gate ? gate.refused : 'allow',
         triggerIds: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, payload: d.payload })) })
-      const sink = await scriptedPageRead(context, page.id, arm.agentAttempt)
-      plan.save(arm.agentAttempt + '-effect', { arm, runId, occurrence, ...sink })
+      const sink = await scriptedPageRead(context, page.id, arm.attempts.worker)
+      plan.save(arm.attempts.worker + '-effect', { arm, runId, occurrence, ...sink })
       const [output] = sink.effects
       assert.ok(output)
       assert.equal('refused' in gate, arm.arm === 'deny')
