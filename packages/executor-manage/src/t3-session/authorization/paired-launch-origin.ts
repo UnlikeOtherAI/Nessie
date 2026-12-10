@@ -113,6 +113,7 @@ export const consumeT3PairedLaunchOrigin = async (
       AND trigger.agent_id = ${grant.agentId}::uuid AND delivery.source = 'explicit_human_start'
       AND delivery.payload->>'kind' = 'paired_t3_launch' AND delivery.payload->>'grantId' = ${grant.id}
       AND delivery.payload->>'actorId' = ${grant.reviewerId} AND delivery.payload->>'teamId' = ${grant.teamId}
+      AND delivery.payload->>'uoaSubject' IS NOT DISTINCT FROM ${grant.reviewerSubject}::text
       AND delivery.payload->>'credentialId' = ${grant.credentialId}
       AND delivery.payload->>'executorId' = ${grant.executorId} AND delivery.payload->>'subjectId' = ${grant.environmentId}
       AND delivery.payload->>'requestDigest' = ${origin.requestDigest}

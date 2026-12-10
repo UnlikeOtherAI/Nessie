@@ -46,7 +46,8 @@ export const listT3PairedLaunchGrantChoices = async (
     t3EnvironmentOwnerWhere(deps.prisma, human),
     deps.prisma.$transaction(tx => listT3LaunchSponsors(tx, human)),
     deps.prisma.t3PairedLaunchGrant.findMany({
-      where: { credentialId, teamId: human.tenant.teamId!, reviewerId: human.actor.actorId, revokedAt: null },
+      where: { credentialId, teamId: human.tenant.teamId!, reviewerId: human.actor.actorId,
+        reviewerSubject: human.actionContext.uoaIdentity?.subject ?? null, revokedAt: null },
       select: { id: true, environmentId: true, agentId: true }, take: 100, orderBy: { createdAt: 'desc' },
     }),
   ])
@@ -73,11 +74,14 @@ export const approveT3PairedLaunchGrant = async (
     })
     const where = { credentialId, teamId: scope.teamId, executorId: scope.executorId, environmentId: scope.environmentId,
       revokedAt: null }
-    const existing = await tx.t3PairedLaunchGrant.findFirst({ where, select: { id: true, agentId: true } })
-    if (existing?.agentId === input.agentId) return { id: existing.id }
+    const reviewerSubject = human.actionContext.uoaIdentity?.subject ?? null
+    const existing = await tx.t3PairedLaunchGrant.findFirst({ where,
+      select: { id: true, agentId: true, reviewerId: true, reviewerSubject: true } })
+    if (existing?.agentId === input.agentId && existing.reviewerId === human.actor.actorId
+      && existing.reviewerSubject === reviewerSubject) return { id: existing.id }
     if (existing) await tx.t3PairedLaunchGrant.update({ where: { id: existing.id }, data: { revokedAt: new Date() } })
     return tx.t3PairedLaunchGrant.create({ data: { ...where, agentId: input.agentId,
-      reviewerId: human.actor.actorId, reviewerSubject: human.actionContext.uoaIdentity?.subject ?? null }, select: { id: true } })
+      reviewerId: human.actor.actorId, reviewerSubject }, select: { id: true } })
   })
 }
 

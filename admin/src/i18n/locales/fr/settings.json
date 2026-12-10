@@ -849,7 +849,7 @@
   "pairedAgents": {
     "t3Launch": {
       "title": "Démarrer des sessions de programmation",
-      "description": "Choisissez un environnement T3 et l’agent Nessie qui pourra autoriser les démarrages de ce programme dans cette équipe.",
+      "description": "Choisissez l’environnement T3 que ce programme peut utiliser et l’agent Nessie dont il peut utiliser les autorisations pour démarrer des sessions dans cette équipe.",
       "empty": "Aucun environnement T3 ou agent Nessie éligible n’est disponible.",
       "failed": "Impossible de charger ou de modifier l’autorisation de démarrage T3.",
       "unavailable": "Indisponible",
