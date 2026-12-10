@@ -23,3 +23,13 @@ test('the model-floor comparison uses ranked cosine and keeps unknown scores and
   assert.deepEqual(new Set(filtered.at(-1)!.kept), new Set(ranked.slice(1)))
   assert.deepEqual(packRuns(corpus, thoughts, learned, { thoughtFloor: thoughtFloorFor('unregistered') }), baseline)
 })
+
+test('a learned result and its standing fact occupy one place in the prompt', () => {
+  const bank = buildCorpus(0)
+  const fact = bank.core.find(memory => memory.standing)!
+  const query = bank.queries.find(item => item.relevant.includes(fact.id))!
+  const corpus = { core: [fact], filler: [], queries: [query] }
+  const learned: EngineRun = { engine: 'remember', store: 'raw', size: 1, embeddingProfile: 'asymmetric',
+    results: [{ queryId: query.id, ranked: [fact.id], cosine: [0.8], nearest: [], elapsedMs: 0 }] }
+  for (const row of packRuns(corpus, null, learned, { standing: true })) assert.deepEqual(row.kept, [fact.id])
+})
