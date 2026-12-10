@@ -258,7 +258,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
       const identity = actorContext.actionContext.uoaIdentity
       await requireVoiceThreadReadAccess(prisma, actorContext, { channelId: target.channel.id,
-        threadId: target.thread.id, organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+        threadId: target.thread.id, organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
         uoaSubject: identity?.subject ?? null, uoaOrganizationId: identity?.organizationId ?? null,
         uoaTeamId: identity?.teamId ?? null })
       const started = await startVoiceSession(prisma, {

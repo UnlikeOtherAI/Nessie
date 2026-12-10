@@ -2,7 +2,8 @@ import { Prisma, type PrismaClient, type RunSteeringInputDropReason } from '@pri
 import { AuthorizedActionContextSchema, isPersonAuthoredMessageMetadata } from '@nessie/schemas'
 
 import { conversationDeliveryWhere } from './conversation-message-admission.js'
-import { readPendingRunAdmissions } from './independent-run-admission.js'
+import { pendingRunAdmissionJoins } from './independent-run-admission.js'
+import { channelOwningTeamIdSql } from './team-scope.js'
 import { acquireThreadRunLock, RUN_STEERED_EVENT, runPrincipalWhere } from './thread-run-claim.js'
 import { purposeDrainsAlone } from './thread-serialization.js'
 
@@ -66,8 +67,25 @@ export type ThoughtSteeringCandidate = {
 
 export type SteeringCandidate = ChatSteeringCandidate | ThoughtSteeringCandidate
 
+const owningTeam = channelOwningTeamIdSql(Prisma.sql`c`)
+
 const arrivedAt = (candidate: SteeringCandidate): number =>
   (candidate.kind === 'chat' ? candidate.message.createdAt : candidate.createdAt).getTime()
+
+const readChatSteerAdmissions = async (
+  db: Pick<PrismaClient, '$queryRaw'>, seqs: bigint[], requesterUserId: string,
+): Promise<Map<bigint, string>> => {
+  const rows = await db.$queryRaw<Array<{ seq: bigint; deliveryId: string }>>(Prisma.sql`
+    SELECT p.seq, delivery.id AS "deliveryId" FROM run_thread_pending_messages p
+    ${pendingRunAdmissionJoins}
+    JOIN agent_trigger_deliveries delivery ON delivery.id = p.trigger_delivery_id
+    WHERE p.seq IN (${Prisma.join(seqs)}) AND chat.allowed IS TRUE
+      AND delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' = 'conversation_message'
+      AND delivery.payload->>'actorId' = ${requesterUserId}
+      AND nested_explicit_start_subject(delivery.payload::jsonb, c.organization_id, ${owningTeam}) IS NOT NULL
+  `)
+  return new Map(rows.map((row) => [row.seq, row.deliveryId]))
+}
 
 /**
  * Chat steers the run may take: the person it works for wrote them, live, in a
@@ -83,12 +101,17 @@ const arrivedAt = (candidate: SteeringCandidate): number =>
  * mark, which no relayed post, voice hand-off or server-authored row carries.
  * What cannot be proved an ordinary message stays where it is.
  */
-const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promise<ChatSteeringCandidate[]> => {
+const findChatSteers = async (
+  prisma: Pick<PrismaClient, 'runThreadPendingMessage' | '$queryRaw'>,
+  input: SteeringSlot,
+  seqs?: readonly bigint[],
+): Promise<Array<ChatSteeringCandidate & { triggerDeliveryId: string }>> => {
   const rows = await prisma.runThreadPendingMessage.findMany({
     where: {
       agentId: input.agentId,
       threadId: input.threadId,
       ...runPrincipalWhere(input.principalUserId),
+      ...(seqs ? { seq: { in: [...seqs] } } : {}),
       interactive: true,
       mailboxMessageId: null,
       promptOverride: null,
@@ -111,10 +134,11 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       message: { select: STEERING_MESSAGE_SELECT },
       messageId: true,
       seq: true,
+      triggerDeliveryId: true,
     },
   })
   if (!rows.length) return []
-  const admitted = await readPendingRunAdmissions(prisma, rows.map(row => row.seq))
+  const admitted = await readChatSteerAdmissions(prisma, rows.map(row => row.seq), input.requesterUserId)
   return rows.flatMap((row) => {
     const actorContext = AuthorizedActionContextSchema.safeParse(row.actorContext)
     const ordinary = row.creditBudgetIntent === null
@@ -123,7 +147,11 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       && actorContext.data.actor.actorId === input.requesterUserId
       && !purposeDrainsAlone(actorContext.data.actionContext.purpose)
       && isPersonAuthoredMessageMetadata(row.message.metadata)
-    return ordinary && admitted.has(row.seq) ? [{ kind: 'chat' as const, message: row.message, messageId: row.messageId, seq: row.seq }] : []
+    const deliveryId = admitted.get(row.seq)
+    return ordinary && deliveryId && deliveryId === row.triggerDeliveryId ? [{
+      kind: 'chat' as const, message: row.message, messageId: row.messageId, seq: row.seq,
+      triggerDeliveryId: deliveryId,
+    }] : []
   })
 }
 
@@ -165,25 +193,13 @@ export const findSteeringCandidates = async (
  */
 export const claimSteeringMessages = async (
   tx: Prisma.TransactionClient,
-  input: ThreadSlot & { runId: string; seqs: readonly bigint[]; taskId: string },
+  input: SteeringSlot & { seqs: readonly bigint[]; taskId: string },
 ): Promise<Array<{ messageId: string; seq: bigint }>> => {
   await acquireThreadRunLock(tx, input.agentId, input.principalUserId, input.threadId)
-  const waiting = await tx.runThreadPendingMessage.findMany({
-    where: {
-      agentId: input.agentId,
-      threadId: input.threadId,
-      ...runPrincipalWhere(input.principalUserId),
-      seq: { in: [...input.seqs] },
-    },
-    orderBy: { seq: 'asc' },
-    select: { messageId: true, seq: true, triggerDeliveryId: true },
-  })
-  if (waiting.length === 0) return []
-  const admitted = await readPendingRunAdmissions(tx, waiting.map(row => row.seq))
-  const claimed = waiting.filter(row => admitted.has(row.seq) && row.triggerDeliveryId)
+  const claimed = await findChatSteers(tx, input, input.seqs)
   if (!claimed.length) return []
   await tx.run.update({ where: { id: input.runId, agentId: input.agentId, threadId: input.threadId },
-    data: { drainedTriggerDeliveryIds: { push: claimed.map(row => row.triggerDeliveryId!) } } })
+    data: { drainedTriggerDeliveryIds: { push: claimed.map(row => row.triggerDeliveryId) } } })
   await tx.runThreadPendingMessage.deleteMany({
     where: { seq: { in: claimed.map((row) => row.seq) } },
   })

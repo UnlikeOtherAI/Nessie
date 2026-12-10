@@ -91,3 +91,13 @@ test('an omitted ownerAgentId projection fails loudly instead of publishing unsc
   )
   assert.deepEqual(consumedSources.list(), [])
 })
+
+test('an ownerless private space records its own resource audience and grant keys cannot substitute it', () => {
+  const consumedSources = createConsumedSourceSink()
+  recordKnowledgeSpaceRead({ consumedSources }, [space({ visibility: 'private' })])
+  const basis = [{ scopeId: 'space-1', scopeType: 'space' }]
+  assert.deepEqual(consumedSources.list(), basis)
+  assert.equal(viewerSatisfiesBasis(basis, { kind: 'user', userId: 'member', scopes: basis }), true)
+  assert.equal(viewerSatisfiesBasis(basis, { kind: 'user', userId: 'outsider', scopes: [] },
+    new Set(['space:space-1'])), false)
+})

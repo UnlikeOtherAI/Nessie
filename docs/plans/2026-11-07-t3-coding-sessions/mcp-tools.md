@@ -78,6 +78,28 @@ need both the protected named operation key and `coding_sessions_execute` in
 the current agent policy; external callers need that scope on their current
 credential. Read permission alone does not permit launch.
 
+For a worker launch, the run-owned composition supplies the immediate Run from
+its execution context. The broker binds that Run's verified Trigger occurrence
+and root to the protected initiation reference. It rechecks both against the
+original actor, selected team and current Trigger contributors before execution
+admission. That reference participates in inspection, receipt and reconciliation
+identity. The paired MCP path authenticates the selected-team human grantor and
+consumes the current credential and access-token execute scopes. The owner
+approves an exact T3 environment and a Nessie sponsor from the program detail
+under Your settings → Security → Nessie MCP. The computer's Sessions tab opens
+that settings surface. The approval changes no credential scope.
+Existing pairs have no automatic sponsor grant.
+
+The protected broker verifies the selected team, reviewer, active program,
+current sponsor visibility and named tool grant, and whole-source command
+authority. First admission records an explicit human-start Trigger occurrence
+for the sponsor with the program's credential ID and exact command-input digest.
+The broker's native inspection and command receipt bind that occurrence into
+their original authority references. Restoration repeats grant, sponsor, Trigger
+and source checks before native effects. An unbound program may reconcile an
+eligible historical attempt using its recorded broker identity. It cannot
+create a fresh launch.
+
 The gateway requires matching outer and original input `commandId`, preserves
 the original input and all extracted targets, and invokes
 `reconcileT3LaunchToolOperation` before any runtime selection on every launch.

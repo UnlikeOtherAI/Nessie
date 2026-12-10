@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { personalSmsScope } from './personal-sms-scope.js'
+import { personalSmsOwnerHome, personalSmsScope } from './personal-sms-scope.js'
 import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureRunBillingOrigin } from './run-billing-origin.js'
@@ -51,6 +51,13 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       bindingRevision: input.origin.bindingRevision }
   await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
+    const home = await personalSmsOwnerHome(tx, { organizationId: input.organizationId,
+      teamId: input.teamId, ownerSubject: identity.subject })
+    if (!home || home.ownerUserId !== input.ownerUserId || home.agentId !== input.agentId
+      || home.id !== input.channelId || home.projectId !== input.projectId
+      || (input.origin.kind === 'voice' && input.origin.ownerSubject !== identity.subject)) {
+      throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+    }
     const existing = await tx.smsOperation.findUnique({ where: { organizationId_key: {
       organizationId: input.organizationId, key } } })
     if (existing) {
@@ -127,6 +134,9 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
     const delivery = await tx.agentTriggerDelivery.create({ data: {
       id: key, triggerId: trigger.id, dedupeKey: key, source: purpose,
       status: 'delivered', deliveredAt,
+      payload: { actorId: input.ownerUserId, organizationId: input.organizationId, teamId: input.teamId,
+        uoaSubject: identity.subject, responderId: input.responderId,
+        ...(origin.kind === 'sms' ? { receiptId: origin.receiptId } : { callId: origin.callId }) },
     }, select: { id: true } })
     await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: deliveredAt } })
     // This isolated thread is reachable in the owner's PA Conversations list.

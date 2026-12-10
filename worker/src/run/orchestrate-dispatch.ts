@@ -1,4 +1,4 @@
-import { admitConversationMessage } from '@nessie/db'
+import { admitConversationMessage, recordChannelPolicyDelivery } from '@nessie/db'
 import { type OrchestratorDecision, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   type OrchestrateDecideJobPayload, parseAgentId, parseRunId,
@@ -109,6 +109,7 @@ export const dispatchOrchestratorDecisions = async (
         async (tx): Promise<
           | { kind: 'pended' }
           | { kind: 'duplicate' }
+          | { kind: 'denied' }
           | {
               kind: 'claimed'
               run: { agentId: string; id: string; status: string; threadId: string }
@@ -136,10 +137,15 @@ export const dispatchOrchestratorDecisions = async (
         // Drain and ingress acquire these locks in the same order.
         await lockThreadRunSlot(tx, { agentId: candidate.id, threadId,
           ...(candidate.principalUserId ? { principalUserId: candidate.principalUserId } : {}) })
-        const receipt = !isPolicyWork && !sourceRun
-          ? await admitConversationMessage(tx, actorContext, {
+        const receipt = isPolicyWork && !sourceRun
+          ? await recordChannelPolicyDelivery(tx, actorContext, runActorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+            kickoffId: triggerMessageId,
+          })
+          : !isPolicyWork && !sourceRun ? await admitConversationMessage(tx, actorContext, {
             agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
           }) : undefined
+        if (isPolicyWork && !sourceRun && !receipt) return { kind: 'denied' }
         if (receipt?.replay) return { kind: 'duplicate' }
         const delivery = receipt && { triggerId: receipt.triggerId, triggerDeliveryId: receipt.triggerDeliveryId }
         const claim = await claimThreadRunOrPend(tx, {
@@ -252,7 +258,7 @@ export const dispatchOrchestratorDecisions = async (
         )
         continue
       }
-      if (outcome.kind === 'duplicate') {
+      if (outcome.kind === 'duplicate' || outcome.kind === 'denied') {
         // At-least-once redelivery of a decide job that already committed:
         // the run (or pending marker) for this exact message exists, so this
         // delivery must not reply again.

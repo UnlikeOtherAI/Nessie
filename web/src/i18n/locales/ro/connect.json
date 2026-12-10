@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Pentru a porni sesiuni de programare dintr-o aplicație conectată, deschide Setările tale → Securitate → Nessie MCP. Selectează aplicația, un mediu T3 și un agent Nessie, apoi confirmă permisiunea. O poți revoca pe aceeași pagină.",
   "address": {
     "heading": "Adresa",
     "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",

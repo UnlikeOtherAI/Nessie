@@ -23,7 +23,11 @@ import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
  * remain available to verified guests; no telephone caller receives a browser session.
  */
 export const openPaidPhoneAudio = (input: {
-  assuranceResolver: UoaAssuranceResolver; files: FileService; prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
+  assuranceResolver: UoaAssuranceResolver
+  files: FileService
+  prisma: PrismaClient
+  sms: CommsSmsRuntime
+  identity: LedgerIdentityService
 }): OpenPhoneAudioConversation => async ({ call, sendAudio, clearAudio, markAudio }) => {
   const { prisma, sms, identity } = input
   if (!call.providerCallSid || call.modelProvider !== 'openai' || !call.modelId || !call.voiceId
@@ -61,7 +65,8 @@ export const openPaidPhoneAudio = (input: {
     let verifiedCaller
     if (current.direction === 'inbound') {
       const admission = await uoaTelephoneService().callAdmission({ organizationId: current.organizationId,
-        teamId: current.teamId, callId: current.id, number: current.fromNumber, ownerSubject: live.allocation.personalOwnerSub })
+        teamId: current.teamId, callId: current.id, number: current.fromNumber,
+        ownerSubject: live.allocation.personalOwnerSub })
       if (admission.status !== 'admitted' || admission.subject !== current.callerSubject
         || admission.tokenVersion !== current.callerTokenVersion) throw new Error('Telephone caller revoked')
       verifiedCaller = admission
@@ -71,7 +76,8 @@ export const openPaidPhoneAudio = (input: {
       responsibleSubject: origin.subject, effectiveActorId: current.agentId,
       standingAuthorizationId: live.grant.id, invokingSubject: current.initiatedBySubject,
       scope: [live.grant.id, current.allocationId, current.bindingRevision, current.direction, current.fromNumber,
-        current.toNumber, current.providerCallSid, current.callerAccessScope, current.callerSubject, current.callerTokenVersion] }, create)) {
+        current.toNumber, current.providerCallSid, current.callerAccessScope, current.callerSubject,
+        current.callerTokenVersion] }, create)) {
       throw new Error('Telephone call authority unavailable')
     }
     return verifiedCaller
@@ -159,7 +165,10 @@ export const openPaidPhoneAudio = (input: {
   authorityTimer = setInterval(() => {
     if (checking) return
     checking = true
-    void verifyCurrentCall().catch(async () => { await bridge.close() }).finally(() => { checking = false }).catch(() => undefined)
+    void verifyCurrentCall()
+      .catch(async () => { await bridge.close() })
+      .finally(() => { checking = false })
+      .catch(() => undefined)
   }, 15_000)
   authorityTimer.unref()
   return { receive: bridge.receive, close: async signedStop => {

@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Za zagon sej programiranja iz povezane aplikacije odprite Vaše nastavitve → Varnost → Nessie MCP. Izberite aplikacijo, okolje T3 in agenta Nessie ter potrdite dovoljenje. Prekličete ga lahko na isti strani.",
   "address": {
     "heading": "Naslov",
     "intro": "Vsaka aplikacija z AI se z Nessie poveže na enem naslovu:",

@@ -1,12 +1,18 @@
 import { Prisma } from '@prisma/client'
+import { DEEP_WATER_DELIVERY_PURPOSE } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 import { mailRoutingTriggerWhere, withoutMailRoutingTriggers } from './mail-routing-trigger-access.js'
 import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 
-// Interactive decisions are admitted only at the Site Agent, voice and telephone entry points.
+// Source-bound admissions are owned by their entry points, outside configurable triggers.
 const configurableTrigger: Prisma.AgentTriggerWhereInput = { OR: [
-  { managedSourceKey: null }, { NOT: { managedSourceKey: { startsWith: 'interactive:' } } },
+  { managedSourceKey: null },
+  { NOT: { OR: [
+    { managedSourceKey: { startsWith: 'interactive:' } },
+    { managedSourceKey: { startsWith: 'agent-reminder:' } },
+    { managedSourceKey: { startsWith: `${DEEP_WATER_DELIVERY_PURPOSE}:` } },
+  ] } },
 ] }
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }

@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Öffne Deine Einstellungen → Sicherheit → Nessie MCP, um Programmiersitzungen aus einer verbundenen App zu starten. Wähle die App, eine T3-Umgebung und einen Nessie-Agenten aus und bestätige die Berechtigung. Auf derselben Seite kannst du sie widerrufen.",
   "address": {
     "heading": "Die Adresse",
     "intro": "Jede KI-App verbindet sich unter genau einer Adresse mit Nessie:",

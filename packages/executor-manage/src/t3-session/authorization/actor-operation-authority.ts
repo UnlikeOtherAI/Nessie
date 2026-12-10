@@ -13,10 +13,15 @@ import { lockT3HumanAuthorityRows } from './authority-locks.js'
 import { isT3UiReadActor } from './ui-read-policy.js'
 import { T3EnvironmentError } from './errors.js'
 import { requireT3InspectionTargets } from './operation-inspection-policy.js'
+import { readT3LaunchOrigin, consumeT3LaunchOrigin, type T3LaunchOrigin } from './launch-origin.js'
+import { prepareT3PairedLaunchOrigin, consumeT3PairedLaunchOrigin, type T3PairedLaunchOrigin,
+  type T3PairedLaunchCommand } from './paired-launch-origin.js'
 
-type Services = T3CredentialServices & { publicOrigin: string }
+type Services = T3CredentialServices & { publicOrigin: string; launchParentRunId?: string }
 export type T3ActorInitiationReference = Readonly<{
   version: 1; entrypoint: 'mcp' | 'gateway'; actorType: 'user' | 'agent'; actorId: string
+  launchOrigin?: T3LaunchOrigin
+  pairedLaunchOrigin?: T3PairedLaunchOrigin
 }>
 type SourceFence = Pick<T3EnvironmentAdmission, 'scope' | 'sourceBinding' | 'authorizationRevision' | 'connectionEpoch'>
 export type T3ActorOperationReference = Readonly<{
@@ -28,6 +33,8 @@ export type T3ActorOperationReference = Readonly<{
 export type T3ActorTargetInput = {
   executorId: string; environmentId: string; targets: readonly ExecutorT3Target[]; purpose?: 'read' | 'command'
   operation: T3ActorToolOperation
+  launchCommand?: T3PairedLaunchCommand
+  mintPairedOrigin?: boolean
 }
 const routingSeal = Symbol('nessie.t3.actor-routing-admission')
 export type T3ActorRoutingAdmission = Readonly<{
@@ -122,7 +129,14 @@ const admitOperationTarget = async (
   const purpose = input.purpose ?? 'read'
   const admitted = await services.prisma.$transaction(async tx => {
     await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
+    const launchOrigin = purpose === 'command' && input.operation.method === 'orchestration.launchThread'
+      ? await readT3LaunchOrigin(tx, prepared.actor, services.launchParentRunId) : undefined
     const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation, entrypoint)
+    const pairedLaunchOrigin = prepared.actor.actionContext.agentCredentialId && input.launchCommand
+      ? await prepareT3PairedLaunchOrigin(tx, prepared.actor,
+        { executorId: input.executorId, environmentId: input.environmentId },
+        input.launchCommand, input.mintPairedOrigin === true)
+      : undefined
     const admissions: T3EnvironmentAdmission[] = []
     for (const scope of scopes) admissions.push(await consumeT3EnvironmentScope(tx, prepared.human,
       services.publicOrigin, { routeKey: route.routeKey, expectedEnvironmentId: input.environmentId, scope, purpose }))
@@ -130,7 +144,7 @@ const admitOperationTarget = async (
     if (!inspection && input.operation.method !== 'orchestration.launchThread') {
       await consumeT3OperationTargets(tx, source, input.targets)
     }
-    return { source, expiresAt: new Date(Math.min(toolDeadline?.getTime() ?? Infinity,
+    return { source, launchOrigin, pairedLaunchOrigin, expiresAt: new Date(Math.min(toolDeadline?.getTime() ?? Infinity,
       ...admissions.map(row => Date.parse(row.expiresAt)))).toISOString() }
   })
   signal.throwIfAborted()
@@ -142,7 +156,9 @@ const admitOperationTarget = async (
       actionContext: { ...captureActorAuthorityReference(prepared.actor).actionContext,
         ...(prepared.actor.actionContext.agentId ? { agentId: prepared.actor.actionContext.agentId } : {}) } },
     initiation: { version: 1, entrypoint, actorType: prepared.actor.actor.actorType === 'agent' ? 'agent' : 'user',
-      actorId: prepared.actor.actor.actorId },
+      actorId: prepared.actor.actor.actorId,
+      ...(admitted.launchOrigin ? { launchOrigin: admitted.launchOrigin } : {}),
+      ...(admitted.pairedLaunchOrigin ? { pairedLaunchOrigin: admitted.pairedLaunchOrigin } : {}) },
     target: { executorId: first.executorId, environmentId: first.environmentId, routeKey: first.routeKey,
       publicOrigin: services.publicOrigin, sources: admitted.source.admissions.map(fence) },
     purpose, operation: { ...input.operation }, expiresAt: admitted.expiresAt,
@@ -187,6 +203,12 @@ export const consumeT3ActorReference = async (
   await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
   await consumeT3ActorToolGrant(tx, prepared.actor, reference.purpose, reference.operation,
     reference.initiation.entrypoint)
+  if (reference.purpose === 'command' && reference.operation.method === 'orchestration.launchThread') {
+    await consumeT3LaunchOrigin(tx, prepared.actor, reference.initiation.launchOrigin)
+    if (reference.initiation.pairedLaunchOrigin) {
+      await consumeT3PairedLaunchOrigin(tx, prepared.actor, reference.target, reference.initiation.pairedLaunchOrigin)
+    }
+  }
   const admissions: T3EnvironmentAdmission[] = []
   for (const original of reference.target.sources) {
     const current = await consumeT3EnvironmentScope(tx, prepared.human, reference.target.publicOrigin, {

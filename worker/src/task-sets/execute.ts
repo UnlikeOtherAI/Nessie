@@ -3,7 +3,7 @@ import { assertContributingRunAuthority } from '../run/execute/nested-manual-aut
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
 import {
   IndependentRunAdmissionError, lockRunTriggerContributors, RunAuthorityOriginError,
-  runTriggerContributorsAreCurrent, validateRunExecutionOrigin,
+  runHasCurrentStartOccurrence, validateRunExecutionOrigin,
 } from '@nessie/db'
 import { AuthorizedActionContextSchema, TaskSetSourceSchema, TaskSetDisclosureSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -159,7 +159,15 @@ export const executeTaskSet = async (
     if (admitted === 'stale') return
     if (!admitted) { await finalizeTaskSet(deps, id); return }
     if ('blocked' in admitted) throw new TaskSetBlocked(admitted.blocked)
-    await assertContributingRunAuthority(deps, admitted.attempt.runId)
+    if (admitted.attempt.status !== 'settling'
+      && !await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
+      const previous = await deps.prisma.run.findUniqueOrThrow({
+        where: { id: admitted.attempt.runId }, select: { startedAt: true },
+      })
+      if (!previous.startedAt) throw new TaskSetBlocked('independent_run_admission_required')
+    } else {
+      await assertContributingRunAuthority(deps, admitted.attempt.runId)
+    }
     claim = admitted
     await withRunExecutorFence(claim.attempt.runId, async () => {
       // A task set's pause and cancel set the attempt run's `cancel_requested_at`;
@@ -171,7 +179,7 @@ export const executeTaskSet = async (
       try {
         let outcome: Outcome
         try {
-          if (!await runTriggerContributorsAreCurrent(deps.prisma, admitted.attempt.runId)) {
+          if (!await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
             throw new TaskSetBlocked('independent_run_admission_required')
           }
           await validateRunExecutionOrigin(deps.prisma, admitted.attempt.runId,
@@ -182,6 +190,9 @@ export const executeTaskSet = async (
             outcome = PendingOutcomeSchema.parse(admitted.attempt.pendingOutcome)
           } else {
             if (['paused', 'cancelled'].includes(admitted.set.status)) throw new TaskSetWait('paused')
+            if (!await runHasCurrentStartOccurrence(deps.prisma, admitted.attempt.runId)) {
+              throw new TaskSetBlocked('independent_run_admission_required')
+            }
             outcome = await processTaskSetItem({
               ...deps,
               searchTools: deps.searchTools ?? ((entry, context) => buildTaskSetSearchTools(deps, entry, context)),
