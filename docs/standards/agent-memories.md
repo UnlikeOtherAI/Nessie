@@ -81,6 +81,34 @@ agent, by its ID, inside one team; a shared memory of a team role (knowledge,
 experience, procedure, template, example) is readable by every agent of that
 team.
 
+### Same-machine development pairing
+
+The official Remember pairing requires two HTTPS paths. Nessie posts signed
+learning requests to the origin in `NESSIE_REMEMBER_URL` through its pinned
+public egress transport. Remember calls back to
+`RN_LEARNING_NESSIE_ISSUER` at `/api/internal/remember/source-authorize` before
+it accepts a learning request. The two configured origins are also signed
+protocol identifiers.
+
+The Maxis local test installation cannot pair over its current loopback
+addresses. Nessie's egress rejects loopback, and Remember's server exposes a
+TCP host and port without a TLS socket listener or a configurable socket for
+the source callback. The injected transports used in protocol tests are
+in-process test seams. The toolkit has no local socket setting to enable.
+
+Local pairing requires coordinated transport support in both services. A
+development-only transport must authenticate TLS against the configured
+origins over operator-controlled local endpoints. Limit that transport to
+learning POSTs and the exact source-authorization callback. Keep signed
+issuer, audience and request bindings, source authorization and redirect
+rejection on both legs.
+
+After that support is available, use the existing test slot to run the
+pairing probe, then admit synthetic evidence and recall it under an
+authorized agent and team. Verify a denied source decision separately.
+Protocol tests with injected responses cannot establish that these round
+trips work against the official service.
+
 ### The pairing check
 
 `checkRememberPairing` (`packages/memory/src/remember/pairing-check.ts`) asks
