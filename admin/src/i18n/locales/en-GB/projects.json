@@ -472,6 +472,7 @@
     "linkLabelFor": "Name of link {{number}}",
     "linkUrl": "Address",
     "linkUrlFor": "Address of link {{number}}",
+    "linkUrlPlaceholder": "https://… or /knowledge-base/…",
     "linkUrlInvalid": "Use an address in Nessie that starts with /, or a web address that starts with https://.",
     "removeLink": "Remove link {{number}}",
     "linkDocument": "Link a document",

@@ -146,7 +146,7 @@
       "Marca una comprovació quan la feina la superi. Tot es desa en canviar-ho."
     ],
     "after": [
-      "Les comprovacions mai no mouen un tiquet: pots moure'l a <strong>Fet</strong> amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans."
+      "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans."
     ]
   },
   "finish": {

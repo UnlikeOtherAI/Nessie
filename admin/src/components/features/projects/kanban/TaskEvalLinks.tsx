@@ -76,7 +76,7 @@ export const TaskEvalLinksEditor = ({ drafts, onChange, onCommit, pending }: {
             <FormField error={invalid ? t('evals.linkUrlInvalid') : undefined} label={t('evals.linkUrl')}>
               <Input aria-label={t('evals.linkUrlFor', { number })} maxLength={2000} onBlur={onCommit}
                 onChange={(event) => set(index, { url: event.target.value })}
-                placeholder="https://… or /knowledge-base/…" value={draft.url} />
+                placeholder={t('evals.linkUrlPlaceholder')} value={draft.url} />
             </FormField>
             <button
               aria-label={t('evals.removeLink', { number })}
