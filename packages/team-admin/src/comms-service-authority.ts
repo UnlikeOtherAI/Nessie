@@ -3,7 +3,7 @@ import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, isAdminRole } fro
 
 import { prepareCommsServiceGrantAuthority } from './comms-endpoint-service-records.js'
 import { prepareCommsQuestionReplyAuthority, type CommsQuestionReplyReceipt } from './comms-question-reply-authority.js'
-import { prepareCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
+import { CommsSourceAuthorityError, prepareCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
 /*
  * Who a customer service acts for (docs/standards/clients-services.md → "The
@@ -48,12 +48,19 @@ export const prepareCommsServiceApproverAuthority = async (
   const actor = AuthorizedActionContextSchema.safeParse(saved.effectActorContext)
   if (saved.effectActorContext !== null && (!actor.success || actor.data.actor.actorType !== 'user'
     || actor.data.actor.actorId !== input.approverUserId)) return null
+  const onDenied = (error: unknown): never | null => {
+    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return null
+    throw error
+  }
   const source = await prepareCommsSourceAuthority(prisma, { organizationId: input.organizationId,
-    teamId: input.teamId, userId: input.approverUserId }, saved.effectActorContext, deps)
+    teamId: input.teamId, userId: input.approverUserId }, saved.effectActorContext, deps).catch(onDenied)
+  if (!source) return null
   return async tx => {
     const current = await tx.approvalRequest.findFirst({ where, select })
     if (!current) return false
-    const { decision } = await source(tx, current.effectActorContext)
+    const admitted = await source(tx, current.effectActorContext).catch(onDenied)
+    if (!admitted) return false
+    const { decision } = admitted
     if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(input.teamId)) return false
     const grant = await tx.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
       endpointId: input.endpointId, userId: input.approverUserId,
