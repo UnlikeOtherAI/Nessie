@@ -33,7 +33,10 @@ type TriggerIntake = Pick<
   'publish' | 'webhook'
 >
 
-export const setupTriggerResources = async (t: TestContext) => {
+export const setupTriggerResources = async (
+  t: TestContext,
+  options: { traceableRestrictedSpace?: boolean } = {},
+) => {
   const prisma = new PrismaClient()
   const scope = await seedScope(prisma, 'trigger-resources', 'member')
   const author = await prisma.user.create({ data: { displayName: 'Fixture document author' } })
@@ -81,7 +84,10 @@ export const setupTriggerResources = async (t: TestContext) => {
   })
   const privateSpace = await documents.createSpace({
     ...tenant, createdBy: author.id, memberUserIds: [scope.userId],
-    name: 'Private fixture space', visibility: 'private',
+    name: 'Restricted fixture space',
+    ...(options.traceableRestrictedSpace
+      ? { visibility: 'channel', channelId: scope.channelId }
+      : { visibility: 'private' }),
   })
   const privatePage = await documents.createPage({
     ...tenant, attachmentId: attachment.id, authorId: author.id, authorType: 'user', createdBy: author.id,
@@ -202,5 +208,5 @@ export const setupTriggerResources = async (t: TestContext) => {
   }
   return { prisma, scope, owner, ingressKeys, createTrigger, admission, authorId: author.id,
     sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
-    privateSpaceId: privateSpace.id }
+    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id }
 }
