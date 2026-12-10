@@ -26,8 +26,10 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   t.after(() => app.close())
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
+  let ingressRequestId: string | undefined
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async request => {
+    ingressRequestId = request.actorContext?.actionContext.requestId
     if (request.routeOptions.url !== '/api/knowledge-base/pages/:pageId') return
     const context = request.actorContext
     assert.ok(context)
@@ -52,8 +54,9 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   const member = await session(scope.userId, options.role ?? 'member')
   return {
     async request(method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) {
+      ingressRequestId = undefined
       const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
-      return { status: response.statusCode, body: response.body }
+      return { status: response.statusCode, body: response.body, requestId: ingressRequestId }
     },
     async checkAgentCredentialScope(pageId: string) {
       // This route refuses the credential class before looking up any token.
