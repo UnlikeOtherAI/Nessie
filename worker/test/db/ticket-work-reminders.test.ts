@@ -225,7 +225,7 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
 
   const set = await executeBuiltinTool('check_back_in', { minutes: 20, note: 'see if the release went out' }, context)
   assert.equal(set.success, true, set.output)
-  assert.match(set.output, /wake as yourself, with nobody behind the run/)
+  assert.match(set.output, /wake as yourself in this conversation/)
   const [reminder] = await pendingOf(prisma, { threadId: thread.id })
   assert.equal(reminder?.workId, null)
   await dueNow(prisma, reminder!.id)
@@ -246,7 +246,7 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId! } })
   assert.equal(kickoff.role, 'system')
   assert.match(kickoff.content, /Your note: "see if the release went out"/)
-  assert.match(kickoff.content, /Nobody is behind this run/)
+  assert.match(kickoff.content, /No person is waiting for a reply/)
 
   const occurrence = await prisma.agentTriggerDelivery.findMany({
     where: { source: AGENT_REMINDER_PURPOSE, dedupeKey: reminder!.id },

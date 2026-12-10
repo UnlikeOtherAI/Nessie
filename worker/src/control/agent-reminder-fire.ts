@@ -60,7 +60,7 @@ const conversationKickoff = (reminder: { note: string; createdAt: Date; dueAt: D
   return [
     `You asked at ${at(reminder.createdAt)} to check back in this conversation after ${minutes} minutes, `
       + `and it is now ${at(now)}. Your note: ${JSON.stringify(reminder.note)}.`,
-    'Nobody is behind this run: you act as yourself, and nothing needs a person\'s answer right now. Check what '
+    'Act as yourself. No person is waiting for a reply right now. Check what '
       + 'you were waiting for, and say here what the people in this conversation should know. If it is still not '
       + 'ready, you may call check_back_in again.',
   ].join('\n')
@@ -105,8 +105,11 @@ const fireConversationReminder = async (
       },
     })
     await lockThreadRunSlot(tx, reminder)
+    const cancel = () => tx.agentReminder.update({
+      where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' },
+    })
     if (await agentReminderThreadRefusal(tx, reminder)) {
-      await tx.agentReminder.update({ where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' } })
+      await cancel()
       return
     }
     const teamId = await resolveChannelOwningTeamId(tx, {
@@ -114,12 +117,18 @@ const fireConversationReminder = async (
     })
     if (sponsor.organizationId !== thread.channel.organizationId || sponsor.teamId !== teamId
       || (thread.channel.members.length === 0
-        && (thread.channel.type !== 'standard' || thread.channel.visibility !== 'public'))) return
+        && (thread.channel.type !== 'standard' || thread.channel.visibility !== 'public'))) {
+      await cancel()
+      return
+    }
     const agent = await tx.agent.findFirst({
       where: { id: reminder.agentId, organizationId: sponsor.organizationId, teamId, deletedAt: null },
       select: { visibility: true, ownerUserId: true },
     })
-    if (!agent || (agent.visibility === 'private' && agent.ownerUserId !== sponsor.userId)) return
+    if (!agent || (agent.visibility === 'private' && agent.ownerUserId !== sponsor.userId)) {
+      await cancel()
+      return
+    }
 
     const [parent] = await tx.$queryRaw<{ id: string; parentTriggerId: string; rootTriggerId: string }[]>`
       SELECT r.id,
@@ -129,10 +138,15 @@ const fireConversationReminder = async (
       WHERE r.id = ${reminder.createdByRunId}::uuid AND r.agent_id = ${reminder.agentId}::uuid
         AND r.thread_id = ${reminder.threadId}::uuid
     `
-    if (!parent?.parentTriggerId || !parent.rootTriggerId) return
-    const parentActor = await readRunAuthorityOrigin(tx, { runId: parent.id, organizationId: sponsor.organizationId })
-    if (!isDeepStrictEqual(parentActor?.actionContext.authorizerOrigin, sponsor)
-      || !await runTriggerContributorsAreCurrent(tx, parent.id)) return
+    const parentActor = parent && await readRunAuthorityOrigin(tx, {
+      runId: parent.id, organizationId: sponsor.organizationId,
+    })
+    if (!parent?.parentTriggerId || !parent.rootTriggerId
+      || !isDeepStrictEqual(parentActor?.actionContext.authorizerOrigin, sponsor)
+      || !await runTriggerContributorsAreCurrent(tx, parent.id)) {
+      await cancel()
+      return
+    }
 
     const decision = await consumePrivateTicketOwnerGrant(tx, prepared.grant, {
       ownerUserId: sponsor.userId, organizationId: sponsor.organizationId, teamId: sponsor.teamId, origin: sponsor,

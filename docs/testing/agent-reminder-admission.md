@@ -16,7 +16,7 @@ pnpm --filter @nessie/worker exec node --import tsx --test --test-concurrency=1 
 ```
 
 The database fixture calls the registered tool and runs the due sweep. It inspects
-the resulting run, execution job and delivery, then revokes team membership
+the resulting run, execution job and delivery after both direct and busy-room wakes. It revokes team membership
 before draining and observes zero runs for the denied delivery. It also exercises
 replay, lost room binding, service-only authoring, historical rows without the
 standing Trigger, and the separate ticket wake. Worker admission in these tests

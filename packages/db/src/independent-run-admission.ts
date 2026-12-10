@@ -199,7 +199,10 @@ const staleStandingDelivery = Prisma.sql`
   WHERE delivery.id = p.trigger_delivery_id AND trigger.id = p.trigger_id
     AND trigger.type <> 'manual' AND delivery.status IN ('pending', 'delivered')
     AND (delivery.launch_revision <> trigger.launch_revision
-      OR (delivery.source = 'agent.reminder' AND NOT conversation_reminder_delivery_current(delivery.id)))
+      OR (delivery.source = 'agent.reminder' AND (
+        NOT conversation_reminder_delivery_current(delivery.id)
+        OR NOT COALESCE(launch_run_contributors_current(p.launch_parent_run_id), false)
+      )))
 `
 
 export const pendingRunSweepAdmission = () => {
@@ -219,7 +222,9 @@ export const settleStalePendingTriggerDeliveries = async (
   // Preserve any adopted receipt, even after its run or workflow completes.
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries delivery
-    SET status = 'skipped', error_message = 'trigger_paused', next_retry_at = NULL
+    SET status = 'skipped', next_retry_at = NULL,
+      error_message = CASE WHEN delivery.source = 'agent.reminder' THEN 'reminder_authority_lapsed'
+        ELSE 'trigger_paused' END
     FROM run_thread_pending_messages p
     WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
       AND delivery.status IN ('pending', 'delivered')
