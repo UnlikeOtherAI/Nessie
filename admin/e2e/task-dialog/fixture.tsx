@@ -6,6 +6,7 @@ import { applyDelegatedFixture } from './delegated-fixture'
 import { applyOverflowFixture } from './overflow-fixture'
 import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
+import { createEvalsFixture } from './evals-fixture'
 import { createTaskDocumentsFixture } from './documents-fixture'
 import { createColumnsFixture, createFixtureBoard } from './columns-fixture'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -284,6 +285,7 @@ const projects = [
 ]
 
 const checklistFixture = createChecklistFixture(TASK)
+const evalsFixture = createEvalsFixture(TASK)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
   params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')
 const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)
@@ -297,6 +299,7 @@ const get = async (path: string) => {
   if (params.get('fail') === route) throw new ApiClientError('Unavailable', 'INTERNAL', 500)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.get(route)
   if (checklistFixture.handles(route)) return checklistFixture.get()
+  if (evalsFixture.handles(route)) return evalsFixture.get()
   if (taskTypeFixture.handles(route)) return taskTypeFixture.get(route)
   if (route === '/api/users' || route === '/api/tasks/assignees') return users
   if (route === '/api/agents') return agents
@@ -332,6 +335,7 @@ const mutate = (method: string) => async (path: string, body?: Record<string, un
   if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)
   if (checklistFixture.handles(route)) return checklistFixture.mutate(method, route, body)
+  if (evalsFixture.handles(route)) return evalsFixture.mutate(method, route, body)
   if (taskTypeFixture.handles(route)) return taskTypeFixture.mutate(method, route, body)
   if (method === 'POST' && route === `/api/projects/${PROJECT}/boards/${BOARD}/labels`) {
     const name = String(body?.name)
