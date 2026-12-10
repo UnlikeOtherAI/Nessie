@@ -99,9 +99,34 @@ saved authorizer cannot acquire somebody's personal access.
   searches public conversations only, with the public filter applied before
   matching and pagination; the person's UI list keeps its own full search.
 - `message_history` accepts the returned `threadId` to read that exact
-  conversation, rechecking the requester. Its ordinary channel-only mode keeps
-  its existing memory-access boundary. Reads record their source scopes and
-  original private authors; they do not make private material public.
+  conversation; without one it pages a room. Both reads admit the same
+  threads, through one rule (`worker/src/run/pa-tools/message-history-threads.ts`),
+  and a page applies it inside its query before the limit, so a hidden thread
+  never takes a slot or moves `nextBefore`. A page also stays inside the
+  run's room reach (`resolveAccessibleChannelIds`), as it always did.
+  A person's run (a live requester, or the Personal Assistant acting for its
+  owner) reads a thread when the API's own conversation reads would show it to
+  that person (`buildViewerThreadWhere`: room reach in the run's team, a
+  mailbox's reader rule over a mail conversation, no deleted room or dashboard
+  chat) and they can read its agent (`canReadCommunicationAgent`, the run's own
+  agent for a room's own thread). A private agent's thread stays its owner's
+  even in a public room, and reading it stamps `agent:<id>`.
+  A run with nobody behind it (a team-wide schedule, an event trigger, ticket
+  work) acts as the agent. It reads only in rooms its channel-page reach holds
+  (`resolveAccessibleChannelIds`: rooms it is bound to in the run's team, never
+  a Clients activity room), and there only the room's own threads (`agentId`
+  null) and its own conversations. Nothing in the access model lets one agent
+  read another agent's conversation, so that is refused even in a room both
+  share. A soft-deleted room, a dashboard chat and a mail conversation are
+  refused too: each opens only through person-shaped access.
+  A thread or room the reader may not read, another team's included, is
+  refused in the words a missing one gets. This holds for the run's own room
+  too: a dashboard chat's run reads its history from its own transcript, not
+  from this tool. `cardRef` stays refused for a run
+  with nobody behind it, because only a person's run re-admits a settled card.
+  Reads record their source scopes and original private authors; they do not
+  make private material public. `message_search` and `team_search` still
+  filter by room only.
 - `agent_communications_list` and `agent_communication_read` expose the same
   permitted specialist and peer exchanges as the UI. Tool cursors belong to
   the current run. Lists and details both record consumed provenance.
