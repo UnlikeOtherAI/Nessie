@@ -30,13 +30,19 @@ export const freezeChatResourcePlan = (t: TestContext, scope: { userId: string; 
   }
   const rows = entries.flatMap(([label, entry, transport, principalMode, audience]) => {
     const asPresence = label === 'presence' || label === 'multiple-personal'
-    return pages.map((page, index) => ({ label, entry, transport, principalMode, audience,
+    return pages.map((page, index) => {
+      const allow = index === (asPresence ? 1 : 0)
+      const attempts = { api: randomUUID(), worker: randomUUID() }
+      return { label, entry, transport, principalMode, audience,
       operation: 'read-source-page', stage: 'read', build, team: scope.teamId, target: page.id,
       fixtureRevision: page.versionId, grantRevision: JSON.stringify([page.spaceId, page.members]),
       expectedDigest: createHash('sha256').update(page.marker).digest('hex'),
       invokedBy: scope.userId, principal: asPresence ? presence.userId : scope.userId,
       recipient: asPresence || label === 'dm' ? presence.agentId : scope.agentId,
-      arm: index === (asPresence ? 1 : 0) ? 'allow' : 'deny', apiAttempt: randomUUID(), agentAttempt: randomUUID() }))
+      taskScope: `${scope.teamId}/${label}`, arm: allow ? 'allow' : 'deny', expectedApiStatus: allow ? 200 : 403,
+      expectedWorkerSignal: allow ? 'page returned' : 'You do not have access to this knowledge page.',
+      attempts }
+    })
   })
   save('plan', { sourceRevision: build, rows })
   return { rows, save }
