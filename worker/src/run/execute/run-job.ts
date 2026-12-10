@@ -2,7 +2,7 @@ import { IndependentRunAdmissionError, runTriggerContributorsAreCurrent } from '
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
-import { createWorkerHumanAuthority } from '../human-authority.js'
+import { createNestedRunAuthority } from './nested-manual-authority.js'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
@@ -74,7 +74,7 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  const assertHumanAuthority = createWorkerHumanAuthority(deps, payload.actorContext)
+  const assertHumanAuthority = createNestedRunAuthority(deps, payload.actorContext, payload.runId)
   deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
