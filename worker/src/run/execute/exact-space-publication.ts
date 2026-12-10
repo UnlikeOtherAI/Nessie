@@ -46,7 +46,9 @@ export const authorizeExactSpacePublication = async (
     ORDER BY id FOR SHARE
   `)
   const readable = await tx.knowledgeSpace.findMany({
-    where: { ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId, organizationRole }), id: { in: scopeIds } },
+    where: {
+      ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId, organizationRole }), id: { in: scopeIds },
+    },
     select: { id: true, visibility: true, userId: true, ownerAgentId: true },
   })
   if (readable.length !== scopeIds.length || readable.some(space => exactSpaceIds.has(space.id)
