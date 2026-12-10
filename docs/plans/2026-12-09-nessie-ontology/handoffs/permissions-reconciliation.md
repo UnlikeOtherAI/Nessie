@@ -298,3 +298,32 @@ runs on candidates without that fixture. Neither `5fbc467412` nor `83fb7ec39f`
 contains `0aedff685f`, so these rows first run on a candidate that integrates
 it. Owner rows with the destination team selected stay out: they depend on the
 protected-room owner rule, which is not an X-P4 question.
+
+## Overlay update: prospective consent timing
+
+Minis found that the 2026 fixture's consent date is supplied by an override.
+The test database and Node clocks read 13 October 2026, but Prisma's insert
+recorded the real December 2026 time. The 17/29 results above remain valid
+under the fixture's declared clock. They do not show that consent was
+committed before a real October fire.
+
+For the prospective timing case, the fixture moves to these times:
+
+| Event | Time |
+| --- | --- |
+| First fire | Wed 27 Oct 2027, 09:00 Europe/London (08:00Z) |
+| Second fire | Wed 3 Nov 2027, 09:00 Europe/London (09:00Z) |
+| Withdrawal | 10 Nov 2027, 09:00Z |
+
+- **Windows:** [20 Oct 08Z, 27 Oct 08Z) and [27 Oct 09Z, 3 Nov 09Z).
+- **Expected:** 17/29; 17/29 with metadata only; 17/30 with the added start.
+
+The overlay now back-dates the grant only when the fixture's first fire is
+already in the past, which keeps the 2026 runs reproducible. On a prospective
+fixture it keeps the real commit time and adds one row:
+
+| Id | Actor | Pass |
+| --- | --- | --- |
+| X-P2.consent | db | The grant's `grantedAt` is earlier than the first scheduled instant |
+
+Every other row is unchanged and still reads the posts 17 and 29.

@@ -48,10 +48,13 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
     tenant: inSibling(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
   })
   app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
-  // As in the product test: supply the historical clock when this fixture's grant is created.
-  const routeDb = db.$extends({ query: { weeklyProjectionGrant: { create({ args, query }) {
+  // A historical fixture (2026 fires, already past) needs the grant back-dated, as in the product test.
+  // A prospective fixture (first fire after now, e.g. 27 Oct 2027) keeps the real commit time, so the
+  // check also holds that consent was committed before the first scheduled instant.
+  const historical = new Date(firstWednesday).getTime() < Date.now()
+  const routeDb = historical ? db.$extends({ query: { weeklyProjectionGrant: { create({ args, query }) {
     return query({ ...args, data: { ...args.data, grantedAt: new Date('2026-10-13T12:00Z') } })
-  } } } })
+  } } } }) : db
   const deps = { prisma: routeDb, ...authority, requireActorContext: authority.install(app, actor),
     requireUserActor: a => a.actor.actorType === 'user',
     isTriggerAccessibleToActor: (a, trigger) => isAgentTriggerAccessibleToActor(db, a, trigger),
@@ -79,6 +82,11 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   const proposal = (await call(f.ada, 'GET', grantUrl)).body.data
   assert.equal(proposal.eligible, true)
   assert.equal((await call(f.ada, 'POST', grantUrl, { authorize: true, expectedScope: proposal.expectedScope })).status, 200)
+  if (!historical) {
+    const grant = await db.weeklyProjectionGrant.findFirst({ where: { triggerId: f.triggerId }, orderBy: { grantedAt: 'desc' } })
+    const before = grant && grant.grantedAt.getTime() < new Date(firstWednesday).getTime()
+    record('X-P2.consent', 'db', 'consent committed before the first scheduled instant', true, Boolean(before), Boolean(before))
+  }
   for (const at of [firstWednesday, secondWednesday]) {
     await assertDue(db, f.triggerId, at)
     await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
