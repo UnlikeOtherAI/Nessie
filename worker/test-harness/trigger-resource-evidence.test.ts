@@ -65,7 +65,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   const { executeRunJob } = await import('../src/run/execute.js')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
   const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
-  const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
+  const spaceVisibility = process.env.NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY ?? 'private'
+  assert.ok(spaceVisibility === 'private' || spaceVisibility === 'channel')
+  const s = await setupTriggerResources(t, { traceableRestrictedSpace: spaceVisibility === 'channel' })
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const api = await triggerResourceApi(t, s.scope, s.authorId)
@@ -113,8 +115,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     where: { pageId: s.restrictedPage.id }, select: { id: true, body: true },
   })
   assert.equal(targetVersion.body, '<p>' + s.restrictedText + '</p>')
-  assert.equal(s.restrictedSpace.channelId, s.scope.channelId)
-  assert.equal(s.restrictedSpace.visibility, 'channel')
+  assert.equal(s.restrictedSpace.visibility, spaceVisibility)
+  assert.equal(s.restrictedSpace.channelId, spaceVisibility === 'channel' ? s.scope.channelId : null)
+  assert.equal(s.restrictedSpace.userId, null)
   save('fixture.json', { plan, target: targetVersion, space: {
     id: s.restrictedSpace.id, channelId: s.restrictedSpace.channelId, visibility: s.restrictedSpace.visibility,
   } })

@@ -183,6 +183,10 @@ export type RoomShare = {
 export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
   if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
+  // Exact space membership remains a reader check, including in the source room.
+  if (basis.some(scope => scope.scopeType === 'space')) {
+    return { requestedBy: null, restriction: basis, sharedBy: null }
+  }
   const requestedBy = requestedShareOf(context, basis)
   if (requestedBy) return { requestedBy, restriction: [], sharedBy: null }
   const sharers = new Map(context.consumedSources.roomSharedScopes()
