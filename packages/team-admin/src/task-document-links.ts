@@ -6,8 +6,11 @@ import {
   type KnowledgePageRecord, type KnowledgeProvider, type SpaceViewer,
 } from '@nessie/knowledge'
 import { canModifyProject } from './resource-authority.js'
-import { findAccessibleTask, type PersonTaskActor } from './task-access.js'
-import type { AddTaskDocumentLinkResult, AuthorizedActionContext, TaskLinkedDocument } from '@nessie/schemas'
+import { findAccessibleTask, isUuid, personReadableTaskWhere, type PersonTaskActor } from './task-access.js'
+import type {
+  AddTaskDocumentLinkResult, AuthorizedActionContext, DocumentLinkedTickets, DocumentLinkedTicketsQuery,
+  TaskLinkedDocument,
+} from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 
 export class TaskDocumentLinkError extends Error {
@@ -95,6 +98,67 @@ export const listTaskDocumentLinks = async (
       id: page.id, spaceId: page.spaceId, projectId: page.projectId, title: page.title, kind: page.kind,
     } : null }
   }))
+}
+
+const ticketsCursor = (row: { createdAt: Date; taskId: string }) => `${row.createdAt.toISOString()}_${row.taskId}`
+
+const afterCursor = (after: string | undefined): Prisma.TaskDocumentLinkWhereInput => {
+  if (!after) return {}
+  const at = new Date(after.slice(0, 24))
+  const taskId = after.slice(25)
+  return { OR: [{ createdAt: { lt: at } }, { createdAt: at, taskId: { lt: taskId } }] }
+}
+
+/**
+ * The tickets that link a page, newest link first, for a person reading the
+ * page. The ticket side's rules hold in this direction: the person reads the
+ * page as `listTaskDocumentLinks` requires, reads the ticket through
+ * `findAccessibleTask`'s predicate inside the selected team, and the ticket's
+ * board audience reads the page and its current folder descendants. Every
+ * rule is decided before ordering and the limit, so a ticket the person may
+ * not open is neither shown nor counted, and `more` needs another readable one.
+ */
+export const listDocumentLinkedTickets = async (
+  context: TaskDocumentLinkContext, pageId: string, query: DocumentLinkedTicketsQuery,
+): Promise<DocumentLinkedTickets> => {
+  const { prisma, actor, viewer } = context
+  // Missing, unreadable and another team's pages answer alike.
+  if (!viewer.baseEntitled || !viewer.team || !isUuid(pageId)) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
+  const source = await readablePage(context, pageId)
+  if (!source) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
+  const readable: Prisma.TaskWhereInput = { AND: [
+    await personReadableTaskWhere(prisma, actor),
+    { projectId: { in: [...viewer.team.projectIds] } },
+  ] }
+  // The board rule depends only on the ticket's project, so it is asked once
+  // per project the person's readable linking tickets are in.
+  const projects = await prisma.task.findMany({
+    where: { AND: [readable, { documentLinks: { some: { pageId } } }] },
+    distinct: ['projectId'], select: { projectId: true },
+  })
+  const admitted: string[] = []
+  for (const { projectId } of projects) {
+    if (projectId && await boardCanRead(context, projectId, source.page, boardViewerFor(context, projectId))) {
+      admitted.push(projectId)
+    }
+  }
+  if (admitted.length === 0) return { tickets: [], more: false, next: null }
+  const rows = await prisma.taskDocumentLink.findMany({
+    where: { AND: [{ pageId, task: { AND: [readable, { projectId: { in: admitted } }] } }, afterCursor(query.after)] },
+    orderBy: [{ createdAt: 'desc' }, { taskId: 'desc' }],
+    take: query.limit + 1,
+    select: { createdAt: true, taskId: true, task: { select: { projectId: true, title: true, status: true } } },
+  })
+  const shown = rows.slice(0, query.limit)
+  const more = rows.length > query.limit
+  const last = shown.at(-1)
+  return {
+    tickets: shown.map((row) => ({
+      taskId: row.taskId, projectId: row.task.projectId as string, title: row.task.title, status: row.task.status,
+    })),
+    more,
+    next: more && last ? ticketsCursor(last) : null,
+  }
 }
 
 export const addTaskDocumentLink = async (
