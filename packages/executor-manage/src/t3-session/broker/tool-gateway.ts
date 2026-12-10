@@ -78,6 +78,9 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         // pending attempts return here, without a current runtime or enqueue.
         if (attempt.disposition === 'recorded') return t3LaunchReconciliationToolResult(attempt.reconciliation)
         requireT3(attempt.disposition === 'unrecorded', 'T3_LAUNCH_RECONCILIATION_REQUIRED')
+        // A paired program can reconcile its effects, but cannot direct a fresh
+        // start without an admitted Nessie Trigger target.
+        requireT3(!actor.actionContext.agentCredentialId, 'T3_LAUNCH_ORIGIN_REQUIRED')
       }
       const targetInput = { executorId: input.executorId,
         environmentId: input.environmentId, targets: requestTargets(input), purpose: launch ? 'command' : 'read',
