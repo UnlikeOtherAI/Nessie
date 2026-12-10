@@ -1113,7 +1113,7 @@
   },
   "weeklyProjection": {
     "label": "Zveřejňovat týdenní počet událostí",
-    "description": "Podle rozvrhu {{cron}} ({{zone}}) se v chráněném kanálu {{channel}} zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
+    "description": "{{cron}} ({{zone}}). V chráněném kanálu {{channel}} se zveřejní pouze počet událostí z mého osobního kalendáře, které začaly v předchozích 168 hodinách. Tím se nahradí naplánované spuštění. Po vypnutí se další příspěvky nezveřejní. Dosavadní zůstanou v kanálu.",
     "stale": "Oprávnění již neodpovídá úloze. Před opětovným udělením ho vypněte.",
     "error": "Oprávnění se nepodařilo změnit. Zkontrolujte úlohu a zkuste to znovu."
   }

@@ -1113,7 +1113,7 @@
   },
   "weeklyProjection": {
     "label": "Post my weekly calendar count",
-    "description": "At {{cron}} ({{zone}}), publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
+    "description": "{{cron}} ({{zone}}). Publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
     "stale": "This permission no longer matches the task. Turn it off before granting permission again.",
     "error": "Permission could not be changed. Review the task and try again."
   }
