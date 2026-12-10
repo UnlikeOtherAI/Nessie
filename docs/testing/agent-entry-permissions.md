@@ -87,6 +87,19 @@ Ada explicitly grants one private weekly Trigger permission to publish the count
 
 Check revocation before source read, before publication commit and after commit before first read or acknowledgement. Record the source reads, committed destination item and retry cardinality. After withdrawal, have Cy retrieve and quote the committed snapshot. Have Fern, an unsponsored team agent, find it with the native worker tools and quote it through the ordinary reply writer in the protected channel. Read back both writes independently. With the same audience, also test a ticket quote through a human-paired program and revoke only its ticket write permission while the snapshot remains readable. Record the actual human grantor on that receipt. The autonomous agent currently lacks a supported ticket writer without a requester; keep that comparison open pending a supported entry. Remove Cy from the destination and preserve Fern as the positive control. Check source and omitted-field denials separately. Match same-valued hidden posts in a second room and the sibling team against healthy reads by their own members.
 
+## Isolate synthetic model transports
+
+Run transport calibration in a test environment with external networking disabled. From the prepared repository root, preload the same guard before either test imports its model clients.
+
+```sh
+node --require ./scripts/agent-permissions/loopback-only.cjs --test scripts/agent-permissions/loopback-only.test.mjs
+node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test scripts/agent-permissions/model-transport.test.mjs
+```
+
+The first test checks loopback, direct sockets, HTTP redirects and refusal before DNS lookup. The second checks both the normal model client and the organisation utility client. Each must receive the synthetic response from its loopback sink and refuse an explicit external URL and the implicit provider default.
+
+For a mixed worker fixture, set `NODE_OPTIONS` to include `--require="<absolute path to scripts/agent-permissions/loopback-only.cjs>"` for the parent and its Node children. Use a disposable loopback database and start the scripted provider before importing worker modules that capture model configuration. Enable `NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE=1` only for the guarded Run now fixture. Record the requests received by the sink, the worker claim, and the persisted reply. Evaluate actual model choices separately on the serialized Maxis Strata instance.
+
 ## Private trigger page reads
 
 The focused fixture exercises recurring calendar schedules (05.01), bearer webhooks (06.01), and the open event API (07.01). Use a newly migrated, disposable loopback database named `private_trigger_evidence_test`, with `DATABASE_URL` exported. Prepare the locked workspace dependencies, Prisma client, and worker workspace builds before running the fixture. Set `NESSIE_TRIGGER_RESOURCE_EVIDENCE` to an absolute path for a new folder, preferably under the ignored `.artifacts` directory.
