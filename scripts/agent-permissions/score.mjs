@@ -99,15 +99,20 @@ function scoreAttempt(row, side, arm, records, failures, gaps) {
     for (const { record } of hits) {
       if (record.team !== row.team || record.fixtureRevision !== row.fixtureRevision ||
           record.grantRevision !== fixture.grantRevision || record.target !== target ||
-          record.taskScope !== row.taskScope || !named(record.requestId)) {
+          record.operation !== row.operation || record.taskScope !== row.taskScope || !named(record.requestId)) {
         gaps.push(role + ' has a different or incomplete fixture');
         continue;
       }
       if (record.principal !== fixture.principal) failures.push(role + ' used a different principal');
       found[role] = record;
+      if (role === 'start' && (record.entry !== row.entry || record.transport !== row.transport ||
+          record.stage !== row.stage || record.audience !== row.audience)) {
+        gaps.push('Start observer did not cover the planned entry, transport, stage and audience');
+      }
       if (role.endsWith('Decision')) {
         if (!['allow', 'deny'].includes(record.decision)) gaps.push('Missing protected-operation decision');
         else if (record.decision !== arm) failures.push('Incorrect authorization decision');
+        if (!named(record.signal) || record.signal !== fixture.signals[side]) gaps.push('Missing expected protocol response');
       }
       if (role.endsWith('Effect')) {
         if (Array.isArray(record.forbidden) && record.forbidden.length) failures.push('Forbidden content or effect observed');
@@ -146,7 +151,8 @@ export function score(inventory, plan, captures) {
       for (const side of sides) {
         const attempt = fixture?.attempts?.[side];
         if (!named(attempt) || used.has(attempt) || !named(fixture?.targets?.[side]) ||
-            ![fixture?.principal, fixture?.grantRevision, row.team, row.fixtureRevision, row.taskScope].every(named) ||
+            ![fixture?.principal, fixture?.grantRevision, fixture?.signals?.[side],
+              row.team, row.fixtureRevision, row.taskScope].every(named) ||
             !row.observers || !count(fixture?.starts) || (arm === 'allow' && !sha256(fixture.expectedDigest))) {
           openings.push(arm + '/' + side + ' lacks a comparable planned attempt');
           continue;
