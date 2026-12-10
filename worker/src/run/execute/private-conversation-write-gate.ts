@@ -183,7 +183,7 @@ const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', 'web_fetch', 'web_picture
 
 /** Membership permits an exact document read. It supplies no external recipient. */
 export const blocksExactSpaceEgress = (input: {
-  context: Pick<RunContext, 'consumedSources'>
+  context: { consumedSources: Pick<RunContext['consumedSources'], 'list'> }
   isExternal: boolean
   operatorVerb?: boolean
   toolName: string
