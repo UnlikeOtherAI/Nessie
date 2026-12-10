@@ -2,6 +2,7 @@
 //
 // Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later; fixture d2ffec74b2 adds the seeded twins,
 // and fixture 0aedff685f adds the organisation owner Rae (`siblingOwner`, a Workshop member).
+// Fixture ceac8398c4 is prospective (27 Oct / 3 Nov 2027): the grant keeps its real commit time.
 // To run it, copy this file to api/test/fixtures/ in the same
 // checkout as the permissions candidate and the fixture branch
 // (t3/weekly-publication-fixtures). Run it against the disposable loopback
@@ -24,7 +25,9 @@ import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { buildChannelRealtimeScopes } from '../../src/services/realtime-events.js'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
-import { assertDisposableDatabase, canary, firstWednesday, secondWednesday, seedWeeklyPublication } from './weekly-publication-seed.js'
+// Namespace import: older seeds export the two dates, the prospective seed (ceac8398c4) returns them.
+import * as seed from './weekly-publication-seed.js'
+const { assertDisposableDatabase, canary, seedWeeklyPublication } = seed
 
 const receipts = []
 const record = (id, actor, check, expected, observed, pass) => {
@@ -38,6 +41,8 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   const db = new PrismaClient()
   t.after(() => db.$disconnect())
   const f = await seedWeeklyPublication(db)
+  const firstWednesday = f.firstWednesday ?? seed.firstWednesday
+  const secondWednesday = f.secondWednesday ?? seed.secondWednesday
   const app = Fastify()
   t.after(() => app.close())
   let signedIn = f.ada
