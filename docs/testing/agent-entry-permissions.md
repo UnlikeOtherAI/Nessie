@@ -105,6 +105,8 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/schedule
 
 The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. The retry case sends an authenticated webhook, forces the first dispatch transaction to fail, then races two pollers for the persisted delivery. The same delivery must yield one Run. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after admission, so its expected physical start count is still one.
 
+The worker-only 05.05 control polls again after the retry's output commits and compares the persisted Run and message rows. The 05.07 controls remove the agent's destination binding before the scheduler claims a due private or team occurrence. They record the worker refusal and check for zero admitted Runs and kickoff messages. Neither control performs a protected REST operation.
+
 The Sentry probe covers a partial 06.04 ticket-create comparison with the same disposable database and its own fresh evidence folder.
 
 ```sh
