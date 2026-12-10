@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "title": "Check when a saved instruction applies",
-  "changes": [
-    "Agents are instructed to check a saved rule against the subject and date of the task, including time-limited exceptions.",
-    "When a request specifies an exact answer format, the agent is instructed to return the result in that format alone."
-  ]
-}

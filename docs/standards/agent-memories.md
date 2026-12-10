@@ -375,10 +375,7 @@ does not start.
     (`recordKeptMemories`; a kept index line is not one). Search body
     results are marked together in one transaction; an index descriptor alone
     is not a body read. These are body-read/citation receipts, not proof that
-    every returned item influenced the answer. When a recalled rule has a
-    subject or effective dates, the agent checks those against the task and
-    its requested date. Verify the decision in the final answer or resulting
-    action, including a case after the rule expires. `markRecallApplied` records it
+    every returned item influenced the answer. `markRecallApplied` records it
     once per (run, thought) —
     on the run's newest recall row of it, or on a new row when the run read it
     without recalling it — bumps `thoughts.applied_count` in the same
