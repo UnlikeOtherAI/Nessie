@@ -49,7 +49,13 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
     payload: { triggerId: id, scheduledFor: at.toISOString() },
     trigger: { ...row, agentId, targetChannelId: channelId, targetThreadId: thread.id,
       agent: { agentKind: 'shared', organizationId, teamId, projectId } } })
-  const first = computeNextCronRunAt({ config, currentDate: new Date(Date.now() + 60_000) })!
+  const consent = await prisma.weeklyProjectionGrant.findFirstOrThrow({ where: { triggerId: id, withdrawnAt: null } })
+  const first = computeNextCronRunAt({ config, currentDate: consent.grantedAt })!
+  assert.ok(first > consent.grantedAt)
+  const past = computeNextCronRunAt({ config, currentDate: new Date(consent.grantedAt.getTime() - 14 * 86_400_000) })!
+  assert.ok(past < consent.grantedAt)
+  await fire(past)
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 0)
   const second = computeNextCronRunAt({ config, currentDate: first })!
   const event = async (startsAt: Date) => prisma.nessieCalendarEvent.create({ data: { organizationId,
     teamId, calendarId: calendar.id, startsAt, endsAt: new Date(startsAt.getTime() + 60_000),
