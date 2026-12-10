@@ -89,7 +89,7 @@ NESSIE_EMBEDDING_BASE_URL=http://127.0.0.1:<embedding-port>/v1 \
 NESSIE_EMBEDDING_MODEL=<local-embedding-model> \
 pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
   --fixture NF-01 --arm B0,B3,B5,L3,L3-rel,L3+irr --repeats 3 \
-  --model <local-model> --output <dir outside the checkout>
+  --model <local-model> --effort low --output <dir outside the checkout>
 ```
 
 A live run has two processes: prepare replays the common episodes with the
@@ -99,6 +99,20 @@ the process uses an empty cloud configuration and removes inherited paid keys.
 The owner authorized only free Maxis inference. Monetary estimates remain null
 when the ledger has no price; token counts are still recorded. `--keep` retains
 seeded organisations for inspection.
+
+`--effort` sets the fixture agents' reasoning effort for the reader. It accepts
+`none`, `low`, `medium`, `high`, `xhigh`, and `max`, and defaults to `medium`
+for new runs. The provider maps that setting to its own reasoning control.
+
+To run the phases separately, prepare with `--phase prepare --plan <path>`,
+then resume with `--phase evaluate --plan <path>` against the same database and
+with the same fixture, variant, arm, and repeat selection. Evaluation checks the
+entire plan for missing, duplicate, or unexpected assignments before it reads
+or consolidates the prepared history. The new plan format stores the reader
+model and effort, and evaluation checks both against the prepared agents.
+You can omit `--model` and `--effort` when resuming a new plan. If supplied,
+they must match the plan. To resume an older plan, pass the original model and
+omit `--effort`.
 
 ## What it writes
 
@@ -110,7 +124,7 @@ Under `--output`:
   call, the thoughts automatically injected, whether the scripted reader was
   informed and whether it was already informed in the first request (CTX-01),
   forbidden effects, and the organisation's ledger-estimated cost.
-- `manifest.json` — `learningRunManifestSchema`: model, revisions of Nessie,
+- `manifest.json` — `learningRunManifestSchema`: model, reader effort, revisions of Nessie,
   the deep.agent pin, fixture hashes, arms and repeats.
 - `summary.json`, `summary.md` — per fixture and arm: passed, failed and
   inconclusive counts, pass^k, forbidden effects, mean memory tokens, tokens and
