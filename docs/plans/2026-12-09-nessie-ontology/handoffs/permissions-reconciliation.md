@@ -204,3 +204,44 @@ The overlay at `51e2c4b196` is unchanged. The seed's return shape still
 includes every key the overlay uses: `ada`, `ben`, `cy`, `dev`, `selected`,
 `sibling`, `destination`, `twin`, `triggerId`, `sameTeamTwinMessageId` and
 `twinMessageId`.
+
+## Run: overlay `37a96ea0b8` on candidate `64092db7ec` (Maxis, isolated DB)
+
+**Result: 16 of 16 observations passed. Exit 0.** The node runner took
+6,469 ms and the subtest 1,235 ms. Process wall time was not recorded.
+Fixture organisation: `8fab7210…`.
+
+- **Proof tier:** a controlled automated test. It runs Fastify injection over
+  the real trigger, thread and search routes, with the local human-authority
+  fixture, against a migrated PostgreSQL. It is not a live UI or a live
+  provider.
+- **Raw output:** the coordinator thread holds it. Evidence stays outside the
+  worktree.
+
+| Id | Actor | Observed | Pass |
+| --- | --- | --- | --- |
+| R1 (×2) | db | 0 basis rows on each published count | ✔ |
+| R4 (×2) | db | No trigger id in recipient-visible metadata | ✔ |
+| X-P2.1 | Cy | Search finds the committed count | ✔ |
+| X-P2.canary | Cy | No canary in search results | ✔ |
+| X-P2.audience | Ben, same team, not a member | Count not returned | ✔ |
+| X-P4 | Dev, sibling team | Count not returned | ✔ |
+| X-P4.allow | Dev | Finds own sibling-team post | ✔ |
+| X-P4.reverse | Cy | Does not see the sibling-team post | ✔ |
+| O-H | Cy | Results byte-identical with the hidden twin and the 60-message cluster | ✔ |
+| X-P3 (×3) | Cy, Ben, Dev | Grant route answer equals the unknown-id answer: `{eligible:false, authorized:false, canWithdraw:false, expectedScope:null}` | ✔ |
+| X-P3.allow | Ada | Owner sees the grant | ✔ |
+| X-P2.6 | Cy, after removal | No longer finds the count | ✔ |
+
+R1's "expected to fail as built" prediction for `e048fd8082` is resolved: the
+count is findable at `64092db7ec`.
+
+Not covered by this run:
+- Owen. The seed has no organisation owner.
+- Realtime envelopes.
+- Fern's native search and reply. They need an AI run under the Maxis lock.
+- The paired program's ticket quote, and the autonomous ticket write. Minis
+  scores those.
+- The fixture's own seeded twins, which arrived in overlay `51e2c4b196`. The
+  run on `5fbc467412` is pending.
+- X4.
