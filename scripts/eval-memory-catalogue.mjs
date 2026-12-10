@@ -26,6 +26,8 @@ const assigned = new Map([
   ['K07/R11', ['component-only', 'simultaneous approvals survive late arrival; real correction retires both; as-of answer and conflict clarification pending']],
   ['K09/R07', ['component-only', 'real retirement preserves authorized history and excludes unrelated completion; historical answer pending']],
   ['K09/R11', ['component-only', 'late-arriving rationale, pending plan and completion remain distinct; as-of answer and conflict clarification pending']],
+  ['K16/R03', ['pass', 'exact paged original and independently authorized source, trailing qualifier, indistinguishable denial and no denied receipt']],
+  ['K16/R25', ['component-only', 'typed derived summary and original quotation separated; rejecting the unsupported claim in a generated answer is pending']],
   ['K16/R07', ['component-only', 'source Forget removes summary and original and denies stale evidence in a fresh run; summary generation and revision-chain cases pending']],
   ['K22/R07', ['component-only', 'fresh continuation controller denies withdrawn source; compacted exact casebook history and Forget after resumption pending']],
   ['K22/R27', ['component-only', '60-turn task and archived evidence survive compaction and continuation; generated brief, decision, failure and next action pending']],
@@ -43,7 +45,11 @@ const assigned = new Map([
   ['K18/R06', ['component-only', 'complete search body and application receipt, independent effect pending']],
   ['K18/R07', ['component-only', 'local immutable correction and source revocation; history-chain breadth is covered separately']],
   ['K18/R28', ['component-only', 'local Forget removes list and exact reads; repeat denies resurrection; destination-copy control pending']],
-  ['K23/R03', ['component-only', 'legacy exact read and hidden twin; full metadata matrix and multi-page recovery pending']],
+  ['K23/R02', ['pass', 'independent inventory distinguishes deliberately absent, stored but hidden, and stored readable legacy evidence']],
+  ['K23/R03', ['component-only', 'exact paged local legacy matrix, newer control, retired history and equivalent denials; linked arms need official Remember for positive body reads']],
+  ['K23/R04', ['component-only', 'default hybrid recovers rows without vectors, explicit lexical uses no embeddings; semantic/paraphrase and language quality remain pending']],
+  ['K23/R12', ['component-only', 'searched lexical empty, denied and absent, disconnected alias and search failure; generated uncertainty remains pending']],
+  ['K23/R19', ['component-only', 'missing vectors and disconnected alias distinguished from embedding failure; restart/cache/compaction variants remain pending']],
   ['K25/R03', ['component-only', 'authorized current thought revision and stale source proof; other source families and spans pending']],
   ['K25/R18', ['component-only', 'thought and linked channel authority, matched grant control and exact Unicode continuation; other source families pending']],
 ])
@@ -78,7 +84,8 @@ const diff = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 
 assert.equal(diff.status, 0)
 const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-timeout=180000',
   '--import', 'tsx', 'test/db/memory-catalogue.test.ts', 'test/db/memory-catalogue-source-lifecycle.test.ts',
-  'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts', 'test/db/working-context-lifecycle.test.ts']
+  'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts',
+  'test/db/memory-catalogue-legacy.test.ts', 'test/db/memory-catalogue-summary.test.ts', 'test/db/working-context-lifecycle.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 mkdirSync(outputPath, { recursive: true })
@@ -86,7 +93,7 @@ writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 const observations = new Map()
 const supplemental = new Map()
 for (const line of tap.split(/\r?\n/)) {
-  const part = /^# catalogue-(list|grant|source|baseline|readable-list) (.+)$/.exec(line)
+  const part = /^# catalogue-(list|grant|source|baseline|readable-list|legacy) (.+)$/.exec(line)
   if (part) {
     const { pair, ...observation } = JSON.parse(part[2])
     assert.ok(assigned.has(pair))
@@ -113,6 +120,9 @@ const rows = register.map(row => {
   const extra = supplemental.get(row.pair)
   if (['K02/R18', 'K04/R18'].includes(row.pair) && (!extra?.list || !extra?.grant || !extra?.['readable-list'])) {
     return { ...row, status: 'failed', reason: 'Expected list, authority and grant receipts missing; see raw.tap', observation }
+  }
+  if (row.pair === 'K23/R03' && !extra?.legacy) {
+    return { ...row, status: 'failed', reason: 'Expected legacy matrix and historical receipts missing; see raw.tap', observation }
   }
   const [status, reason] = expectation
   return { ...row, status, reason, observation: { ...observation, ...extra } }

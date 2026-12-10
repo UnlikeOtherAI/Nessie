@@ -77,20 +77,20 @@ export const runMemorySearchTool = async (
   const query = redactDetectedSecrets(input.query).trim()
   if (!query) throw new Error('memory_search needs a query.')
   const asker = run.consumedSources.requester()
+  const exactId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query) ? query : undefined
   const deps = {
     learnedMemory: context.learnedMemory ?? null,
     prisma: context.prisma,
     searchConfig: { modelClient: capture.modelClient, pool: capture.pool, lexicalOnly: capture.lexicalOnly },
   }
-  const { learned, lineages, memories } = await recallMemories(
+  const { learned, lineages, localSearch, memories } = await recallMemories(
     deps,
     run,
     { actorContext: context.actorContext },
     query,
     undefined,
     { limit: searchLimit(input.limit), requestedBy: asker,
-      ...(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query)
-        ? { exactMemoryId: query } : {}) },
+      ...(exactId ? { exactMemoryId: exactId } : {}) },
   )
   // What the model asked for is what it chose to use: these thoughts are
   // referenced, not just loaded (the recall ledger's `referenced`).
@@ -121,7 +121,9 @@ export const runMemorySearchTool = async (
   ].filter((item) => !admitted.has(item.id))
   const searchedAs = asker ? 'as the person asking' : 'within what this conversation may read'
   const total = memories.length + fromService.length
+  if (localSearch === 'unsearched') return 'No memory search ran for this conversation.'
   if (total === 0) return `No memories matched (searched ${searchedAs}).`
+    + (localSearch === 'lexical' ? ' Local retrieval used lexical search only.' : '')
   const byId = new Map(lineages.map((lineage) => [lineage.thoughtId, lineage]))
   // Earlier versions only when asked for: each one goes through the same exact read, as this person.
   const earlier = new Map<string, EarlierVersion[]>()

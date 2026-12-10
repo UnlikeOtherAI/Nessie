@@ -137,6 +137,7 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
 
 /** What one recall took, in rank order, and the lineage each brought into the run. */
 export type RecalledMemories = {
+  localSearch: 'unsearched' | 'exact' | 'lexical' | 'hybrid'
   lineages: ThoughtDisclosureLineage[]
   memories: SearchResult[]
   /** What the memory service added: null when it is not set up, off for the agent, or there is no person. */
@@ -190,7 +191,7 @@ export const recallMemories = async (
   liveEntitlements?: LiveEntitlements,
   options: RecallMemoriesOptions = {},
 ): Promise<RecalledMemories> => {
-  const nothing: RecalledMemories = { learned: null, lineages: [], memories: [],
+  const nothing: RecalledMemories = { localSearch: 'unsearched', learned: null, lineages: [], memories: [],
     standing: { facts: [], lineages: [] } }
   if (context.run.personalInferenceSnapshot != null) {
     if (options.requestedBy) throw new Error(
@@ -453,7 +454,7 @@ export const recallMemories = async (
     hash: hashJsonValue(memory.content),
   })
   return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results],
-    standing }
+    localSearch: options.exactMemoryId ? 'exact' : deps.searchConfig.lexicalOnly ? 'lexical' : 'hybrid', standing }
 }
 
 /**
