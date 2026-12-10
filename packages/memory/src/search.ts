@@ -30,7 +30,13 @@ export type SearchThoughtsInput = {
   sessionId?: string
   channelId?: string
   projectId?: string | null
-  teamId?: string | null
+  /**
+   * The selected team. Only its thoughts are candidates: the team is admitted
+   * inside the search query, before ranking and the limit, so nothing of
+   * another team (or of none) is ranked, returned, marked accessed or logged
+   * as recalled. Null admits nothing.
+   */
+  teamId: string | null
   threadId?: string | null
   taskId?: string | null
   runId?: string | null
@@ -236,7 +242,7 @@ export const searchThoughts = async (
         organizationId: input.organizationId,
         userId: input.userId,
         projectId: input.projectId ?? null,
-        teamId: input.teamId ?? null,
+        teamId: input.teamId,
         channelId: input.channelId ?? null,
         sessionId: input.sessionId ?? null,
         threadId: input.threadId ?? null,
@@ -266,6 +272,7 @@ export const searchThoughts = async (
       outputAudienceType: input.outputAudienceType,
       query: input.query,
       queryEmbedding,
+      teamId: input.teamId,
       threshold: input.threshold,
       userId: input.userId,
     },
@@ -274,6 +281,8 @@ export const searchThoughts = async (
   const mappedResults = mapThoughtRows(thoughts, mode)
   const recalls = buildRecallLogEntries(mappedResults, input, queryEmbedding)
 
+  // Only what the admitted query returned is marked accessed: the team is
+  // already inside it, so no other team's thought is ever touched here.
   await bumpThoughtAccess(
     mappedResults.map((result) => result.id),
     config.pool,
