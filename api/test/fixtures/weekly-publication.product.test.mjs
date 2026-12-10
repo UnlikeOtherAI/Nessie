@@ -103,7 +103,7 @@ for (const { variant, database } of weeklyPublicationCases) {
       assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
       return res.statusCode === 204 ? undefined : res.json().data
     }
-    const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.' + f.destinationVisibility + '-channel.v1'
+    const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
     const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
     const consent = async authorize => {
       signedIn = f.ada

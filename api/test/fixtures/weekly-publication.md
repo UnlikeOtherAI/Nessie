@@ -6,7 +6,7 @@ Run the product candidate and fixture in the same checkout. The focused check us
 node api/test/fixtures/run-weekly-publication.mjs
 ```
 
-The destination defaults to a protected standard channel. To replay grant commit `db5099c830`, export `WEEKLY_PUBLICATION_DESTINATION_VISIBILITY=private` for both seed and test commands. The test checks the exact operation returned by consent and stored in the grant. Each private delivery receipt links the published message to that grant. Recipients see the count without either the grant or trigger identifier.
+The destination and both control channels are protected standard channels. Each control thread contains a matching `29` post. Ben can open the Studio control (`sameTeamTwin.threadId`, `sameTeamTwinMessageId`). Dev and Rae can open the Workshop control (`twin.threadId`, `twinMessageId`). Cy and the bound Fern agent can open the destination. The consent and delivery checks use `personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1`. Each private delivery receipt links the published message to the grant. Recipients see only the count.
 
 The runner starts an empty loopback database, applies the product migrations, then copies the empty database once per scenario. Each real scheduler sees only its own due trigger. The runner builds API dependencies and runs the three scenarios. It stops its container at exit.
 
