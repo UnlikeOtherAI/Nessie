@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Run team triggers with the agent’s access",
+  "changes": [
+    "Run now uses the same agent permissions as an automatic team-wide trigger. Its delivery records who pressed the button."
+  ]
+}

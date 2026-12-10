@@ -64,7 +64,7 @@
     "items": [
       "Pilih visibilitas saat kolom <strong>Untuk siapa</strong> muncul. Visibilitas peristiwa katalog dan webhook Sentry sudah ditentukan. Jadwal baru dimulai sebagai <strong>pribadi</strong>; webhook, peristiwa, atau pemicu manual dimulai <strong>untuk seluruh tim</strong>. Anda dapat mengubah pilihan itu nanti di editor pemicu.",
       "<strong>Pribadi</strong> — hanya Anda yang melihat pemicu ini dan hanya Anda yang dapat mengubahnya. Pemicu berjalan atas nama Anda, sehingga agen dapat menggunakan file dan akun terhubung yang dapat Anda akses.",
-      "<strong>Seluruh tim</strong> — pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini berlaku untuk proses yang berjalan otomatis. Saat Anda menekan <strong>Jalankan</strong>, proses tersebut menggunakan akses Anda.",
+      "<strong>Seluruh tim</strong> — pemicu berjalan dengan akses agen sendiri di dalam tim, tidak pernah dengan file pribadi Anda. Ini juga berlaku saat Anda menekan <strong>Jalankan</strong>.",
       "Pemilik dan admin organisasi melihat pemicu tim yang dapat mereka akses serta pemicu pribadi milik mereka dalam daftar. Tidak ada orang lain yang melihat pemicu pribadi, bahkan pemilik atau admin organisasi.",
       "Pemicu Asisten Pribadi selalu bersifat pribadi. Pemicu <strong>Perubahan tiket</strong> dan <strong>Perubahan dokumen</strong> selalu untuk seluruh tim.",
       "Saat webhook umum dijadikan pribadi, kunci API-nya diganti. Untuk permintaan tanpa tanda tangan, pasang kunci baru di integrasi pengirim yang dimaksud. Untuk permintaan bertanda tangan, masukkan rahasia penandatanganan yang berbeda saat menyimpan dan pasang rahasia itu pada pengirim."

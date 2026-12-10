@@ -64,7 +64,7 @@
     "items": [
       "On a shared agent, choose <strong>Private</strong> or <strong>Team-wide</strong> when <strong>Who it is for</strong> appears. Catalog events and Sentry webhooks are always team-wide. The default is Private for schedules and intervals. Generic webhooks, open events and manual triggers start as Team-wide. You can change the choice later in the trigger’s editor.",
       "<strong>Private</strong> — only you see the trigger and only you can change it. It runs as you, so the agent can use the files and connected accounts you can.",
-      "<strong>Team-wide</strong> — automatic runs use the agent’s access to the team’s resources. If you press <strong>Run now</strong>, the run uses your access.",
+      "<strong>Team-wide</strong> — automatic runs and <strong>Run now</strong> use the agent’s access in this team.",
       "Organization owners and admins see team-wide triggers they can access and their own private triggers in the trigger lists. Nobody else sees a private trigger, not even an organization owner or admin.",
       "A Personal Assistant’s triggers are always private. <strong>Ticket change</strong> and <strong>Document change</strong> triggers are always team-wide.",
       "Making a generic webhook private replaces its API key. For unsigned requests, update the intended sender with the new key. For signed requests, enter a different signing secret when you save and configure that secret on the sender."

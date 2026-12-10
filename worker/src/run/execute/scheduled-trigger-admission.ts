@@ -1,4 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
+import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
+import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { EMAIL_TRIGGER_REPLY_PURPOSE, readSentryWebhookSettings, triggerVisibilityRevision,
   type AuthorizedActionContext } from '@nessie/schemas'
@@ -40,7 +42,9 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   const actor = context.originalHumanActor ?? actorContext
-  const fromTrigger = actor.actor.actorType === 'agent' && isUnattendedTriggerSource(actor.actionContext.purpose)
+  const manualAgent = actor.actor.actorType === 'agent' && actor.actionContext.purpose === 'manual'
+  const fromTrigger = manualAgent || (actor.actor.actorType === 'agent'
+    && isUnattendedTriggerSource(actor.actionContext.purpose))
   if (!context.run.triggerId && !context.run.triggerDeliveryId && !fromTrigger) return 'admitted'
 
   const lineage = context.run.triggerId && context.run.triggerDeliveryId
@@ -60,14 +64,29 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   if (trigger.workflowInstallationId || (trigger.type === 'event' && trigger.eventName)
     || (trigger.type === 'webhook' && readSentryWebhookSettings(trigger.config))
     || (trigger.type !== 'scheduled' && trigger.type !== 'interval' && trigger.type !== 'webhook'
-      && trigger.type !== 'event')) return 'admitted'
+      && trigger.type !== 'event' && trigger.type !== 'manual')) return manualAgent ? 'cancelled' : 'admitted'
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
-    select: { id: true, source: true, dedupeKey: true, launchRevision: true, payload: true, visibilityRevision: true },
+    select: { manualAuthority: true, id: true, source: true, dedupeKey: true, launchRevision: true, payload: true, visibilityRevision: true },
   }) : null
+  // Synthetic manual rules also hold explicit starts for other entry points.
+  if (trigger.type === 'manual' && delivery?.source !== 'manual') return manualAgent ? 'cancelled' : 'admitted'
   if (!delivery) return 'cancelled'
-  if (delivery.source === 'manual' || delivery.source === 'connector-recovery') {
+  if (delivery.source === 'manual') {
+    if (triggerVisibilityOf(trigger) === 'private') {
+      return actor.actor.actorType === 'user' && actor.actor.actorId === privateTriggerOwnerOf(trigger)
+        && delivery.launchRevision === trigger.launchRevision ? 'admitted' : 'cancelled'
+    }
+    if (!manualAgent || actor.tenant.projectId !== (trigger.agent?.projectId ?? undefined)
+      || !await manualInvokerIsCurrent(prisma, delivery.manualAuthority, {
+        agentId: context.agent.id, triggerId, channelId: context.channel.id,
+        organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+        authorizerOrigin: actor.actionContext.authorizerOrigin,
+      }, humanAuthorityAdmission)) return 'cancelled'
+  }
+  if (manualAgent && delivery.source !== 'manual') return 'cancelled'
+  if (delivery.source === 'connector-recovery') {
     return actor.actor.actorType === 'user' ? 'admitted' : 'cancelled'
   }
   if (!trigger.enabled || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, delivery))
@@ -88,6 +107,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
       humanAuthorityAdmission, { prepareForCommit: true })
   } catch (error) {
     if (!(error instanceof TriggerLaunchOriginError)) throw error
+    if (delivery.source === 'manual') return 'cancelled'
     await failCurrentDelivery(prisma, trigger, delivery.id, error)
     return 'cancelled'
   }

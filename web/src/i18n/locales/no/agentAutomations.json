@@ -64,7 +64,7 @@
     "items": [
       "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som <strong>privat</strong>; en webhook, en hendelse eller en manuell utløser starter som <strong>teamets</strong>. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på <strong>Kjør</strong>, brukes dine egne tilgangsrettigheter.",
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder også når du trykker på <strong>Kjør</strong>.",
       "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
       "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
       "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."

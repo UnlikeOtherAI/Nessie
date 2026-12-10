@@ -64,7 +64,7 @@
     "items": [
       "Izberite vidnost, ko se prikaže polje <strong>Komu je namenjen</strong>. Vidnost dogodkov iz kataloga in webhookov Sentry je določena vnaprej. Nov urnik se začne kot <strong>zaseben</strong>; webhook, dogodek ali ročni sprožilec se začne kot <strong>ekipni</strong>. Izbiro lahko pozneje spremenite v urejevalniku sprožilca.",
       "<strong>Zaseben</strong> — sprožilec vidite samo vi in samo vi ga lahko spreminjate. Deluje v vašem imenu, zato lahko agent uporablja datoteke in povezane račune, do katerih imate dostop vi.",
-      "<strong>Za vso ekipo</strong> — deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja za samodejne zagone. Ko kliknete <strong>Zaženi</strong>, se uporabijo vaša dovoljenja za dostop.",
+      "<strong>Za vso ekipo</strong> — deluje z agentovim lastnim dostopom v ekipi, nikoli z vašimi osebnimi datotekami. To velja tudi, ko kliknete <strong>Zaženi</strong>.",
       "Lastniki in skrbniki organizacije na seznamih vidijo ekipne sprožilce, do katerih imajo dostop, in svoje zasebne sprožilce. Zasebnega sprožilca ne vidi nihče drug, niti lastnik ali skrbnik organizacije.",
       "Sprožilci Osebnega pomočnika so vedno zasebni. Sprožilci <strong>Sprememba naloge</strong> in <strong>Sprememba dokumenta</strong> so vedno za vso ekipo.",
       "Ko splošni webhook nastavite kot zaseben, se njegov ključ API zamenja. Za nepodpisane zahteve nastavite novi ključ v integraciji, ki bo pošiljala zahteve. Za podpisane zahteve ob shranjevanju vnesite drugo skrivnost za podpisovanje in jo nastavite pri pošiljatelju."

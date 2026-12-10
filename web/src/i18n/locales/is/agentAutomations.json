@@ -64,7 +64,7 @@
     "items": [
       "Veldu sýnileika þegar reiturinn <strong>Fyrir hvern hún er</strong> birtist. Sýnileiki atburða úr skránni og Sentry-vefkróka er fyrirfram ákveðinn. Ný tímaáætlun byrjar sem <strong>einkakveikja</strong>; vefkrókur, atburður eða handvirk kveikja byrjar sem <strong>kveikja teymisins</strong>. Þú getur breytt valinu síðar í ritli kveikjunnar.",
       "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
-      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á <strong>Keyra</strong> er þinn aðgangur notaður.",
+      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á líka við þegar þú ýtir á <strong>Keyra</strong>.",
       "Eigendur og stjórnendur fyrirtækisins sjá kveikjur teymisins sem þeir hafa aðgang að og sínar eigin einkakveikjur á listunum. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
       "Kveikjur Persónulega aðstoðarmannsins eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið.",
       "Þegar almennur vefkrókur er gerður að einkakveikju er API-lyklinum skipt út. Fyrir óundirritaðar beiðnir stillirðu nýja lykilinn hjá þeim sem á að senda beiðnirnar. Fyrir undirritaðar beiðnir skaltu slá inn nýjan undirritunarlykil við vistun og stilla hann líka hjá sendanda."
