@@ -34,14 +34,17 @@ export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityD
       || actor.tenant.organizationId !== root.organizationId || actor.actionContext.purpose !== 'manual'
       || actor.actionContext.effectiveUserId || actor.actionContext.uoaIdentity || !actor.actionContext.authorizerOrigin
       || !await manualInvokerIsCurrent(deps.prisma, root.receipt, {
-        agentId: root.agentId, triggerId: root.triggerId, channelId: root.channelId, organizationId: root.organizationId,
+        agentId: root.agentId, triggerId: root.triggerId, channelId: root.channelId,
+        organizationId: root.organizationId,
         teamId: actor.tenant.teamId, authorizerOrigin: actor.actionContext.authorizerOrigin,
       }, deps.humanAuthorityAdmission)) throw new HumanAuthorityDeferredError('denied')
     await createWorkerHumanAuthority(deps, actor)()
   }
 }
 
-export const createNestedRunAuthority = (deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string) => {
+export const createNestedRunAuthority = (
+  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string,
+) => {
   const assertActor = createWorkerHumanAuthority(deps, actor)
   return async () => {
     await assertContributingRunAuthority(deps, runId)
