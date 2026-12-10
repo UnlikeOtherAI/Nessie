@@ -47,10 +47,12 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     const selected = await s.post(url, { content: '@Fixture PA member koukni pls.',
       channelMentionUserIds: [personal.principalUserId] })
     await s.dispatch(selected.message.id, [], decision)
+    assert.equal(calls, 0)
     const { message } = await s.post(url, { content: 'zpráva s @textem' })
     const unavailable = createUoaHumanAdmission(prisma)
     unavailable.prepare = async () => ({ decision: { status: 'unavailable' } })
     await assert.rejects(s.dispatch(message.id, [], decision, unavailable), /is unavailable/)
+    assert.equal(calls, 0)
     const membership = await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
     try {
       await assert.rejects(s.dispatch(message.id, [], decision), /authorize it again/)
