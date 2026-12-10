@@ -21,7 +21,13 @@ export async function prepareT3BrokerExecution(deps: T3BrokerDeps, credential: T
   request: ExecutorT3LaneOperation, signal: AbortSignal, initiation?: T3OperationInitiation
 ): Promise<{ authority: T3BrokerAuthority; digest: { digest: string; version: string } }> {
   requireT3(isT3NativeLaunchOperation(request), 'T3_OPERATION_UNBOUND')
-  const authority = await deps.authorization.inspect(request, credential, signal, initiation)
+  const paired = credential.kind === 'actor' && Boolean(credential.actor.actionContext.agentCredentialId)
+  const producer = paired && credential.kind === 'actor' ? { ...credential, mintPairedOrigin: true } : credential
+  const authority = await deps.authorization.inspect(request, producer, signal, initiation)
+  if (paired) {
+    requireT3(authority.initiation && 'pairedLaunchOrigin' in authority.initiation
+      && authority.initiation.pairedLaunchOrigin, 'T3_LAUNCH_ORIGIN_REQUIRED')
+  }
   const encoded = encodeExecutorT3LaneOperation(request)
   const inspectionId = await deps.prisma.$transaction(async tx => {
     await lockT3BrokerAuthorities(tx, [authority])

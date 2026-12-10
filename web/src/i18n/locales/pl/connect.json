@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Aby uruchamiać sesje programowania z połączonej aplikacji, otwórz Twoje ustawienia → Bezpieczeństwo → Nessie MCP. Wybierz aplikację, środowisko T3 i agenta Nessie, a następnie potwierdź uprawnienie. Możesz je wycofać na tej samej stronie.",
   "address": {
     "heading": "Adres",
     "intro": "Każda aplikacja AI łączy się z Nessie pod jednym adresem:",

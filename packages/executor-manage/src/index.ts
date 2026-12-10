@@ -401,3 +401,6 @@ export * from './dev-agent-session.js'
 export { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
 export * from './dev-linked-interrupts.js'
 export { liveDevThreadStates } from './dev-machine-state.js'
+
+export { approveT3PairedLaunchGrant, listT3PairedLaunchGrantChoices, revokeT3PairedLaunchGrant }
+  from './t3-session/authorization/paired-launch-grants.js'

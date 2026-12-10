@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Open Je instellingen → Beveiliging → Nessie MCP om programmeersessies vanuit een verbonden app te starten. Kies de app, een T3-omgeving en een Nessie-agent en bevestig de toestemming. Je kunt die op dezelfde pagina intrekken.",
   "address": {
     "heading": "Het adres",
     "intro": "Elke AI-app verbindt met Nessie op één adres:",

@@ -847,6 +847,20 @@
     }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Programmiersitzungen starten",
+      "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
+      "empty": "Es ist keine geeignete T3-Umgebung oder kein geeigneter Nessie-Agent verfügbar.",
+      "failed": "Die T3-Startberechtigung konnte nicht geladen oder geändert werden.",
+      "unavailable": "Nicht verfügbar",
+      "revoke": "Widerrufen",
+      "environment": "T3-Umgebung",
+      "chooseEnvironment": "Umgebung auswählen",
+      "sponsor": "Nessie-Agent",
+      "chooseSponsor": "Agent auswählen",
+      "approve": "Starts erlauben",
+      "doorway": "Damit eine verbundene App hier Programmiersitzungen starten kann, öffne ihre Einstellungen und wähle diese Umgebung und einen Nessie-Agenten aus."
+    },
     "allRequested": "Alle angeforderten Berechtigungen",
     "chooseIndividually": "Entfernen Sie das Häkchen, um Berechtigungen einzeln auszuwählen.",
     "tickAll": "Alle auswählen",

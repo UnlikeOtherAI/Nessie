@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Ha egy csatlakoztatott alkalmazásból szeretnél kódolási munkamenetet indítani, nyisd meg a Saját beállítások → Biztonság → Nessie MCP lapot. Válaszd ki az alkalmazást, a T3-környezetet és a Nessie-ügynököt, majd erősítsd meg az engedélyt. Ugyanitt vissza is vonhatod.",
   "address": {
     "heading": "A cím",
     "intro": "Minden MI-alkalmazás egyetlen címen kapcsolódik a Nessie-hez:",

@@ -14,7 +14,7 @@ import type { T3CredentialReference } from '../authorization/credential-access.j
 import { object, requireT3 } from './validation.js'
 
 export type T3BrokerCredential = Parameters<typeof prepareT3OperationAdmission>[1]['credential']
-  | { readonly kind: 'actor'; readonly actor: AuthorizedActionContext }
+  | { readonly kind: 'actor'; readonly actor: AuthorizedActionContext; readonly mintPairedOrigin?: boolean }
   | { readonly kind: 'ui'; readonly actor: AuthorizedActionContext }
 export type T3BrokerAuthorityServices = Parameters<typeof prepareT3OperationAdmission>[0]
 export type T3BrokerAuthority = Pick<T3OperationAdmission,
@@ -78,7 +78,8 @@ export function createT3BrokerAuthorization(services: T3BrokerAuthorityServices)
       signal: AbortSignal, initiation?: T3OperationInitiation) {
       requireT3(credential.kind !== 'ui', 'T3_OPERATION_UNBOUND')
       return wrap(credential.kind === 'actor'
-        ? await prepareT3ActorOperationInspection(services, { request, actor: credential.actor }, signal)
+        ? await prepareT3ActorOperationInspection(services, { request, actor: credential.actor,
+          ...(credential.mintPairedOrigin ? { mintPairedOrigin: true } : {}) }, signal)
         : await prepareT3OperationInspection(services, { request, credential, initiation }, signal))
     },
     async restoreInspection(input: Parameters<typeof refreshT3OperationInspection>[1], signal: AbortSignal) {
