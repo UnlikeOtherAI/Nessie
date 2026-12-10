@@ -52,6 +52,10 @@
     "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
     "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
   },
+  "tools": {
+    "heading": "Ako aplikácia nájde nástroje",
+    "body": "Nessie zoskupuje svoje nástroje do sekcií, napríklad Projekty a tikety, Dokumenty, Pošta a Financie. Keď sa aplikácia pripojí, dostane o každej sekcii jeden riadok. Potom otvorí sekciu, aby videla názvy jej nástrojov, a načíta vstupy len tých nástrojov, ktoré potrebuje. Každá odpoveď zostáva krátka, takže aplikácii zostáva miesto na vašu prácu."
+  },
   "agents": {
     "title": "Zmena agenta z pripojenej aplikácie",
     "text": [

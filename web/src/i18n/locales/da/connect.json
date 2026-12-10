@@ -52,6 +52,10 @@
     "phoneVerification": "Bekræft dit telefonnummer ved at åbne linket fra appen og indtaste sms-koden i Nessie.",
     "start": "Start en samtale med noget som „vis mine Nessie-projekter“."
   },
+  "tools": {
+    "heading": "Sådan finder en app værktøjerne",
+    "body": "Nessie samler sine værktøjer i sektioner, f.eks. Projekter og opgaver, Dokumenter, Mail og Økonomi. Når en app forbinder, får den én linje om hver sektion. Den åbner en sektion for at se værktøjernes navne og læser kun input til de værktøjer, den har brug for. Hvert svar forbliver kort, så appen har plads til dit arbejde."
+  },
   "agents": {
     "title": "Ændr en agent fra en tilsluttet app",
     "text": [

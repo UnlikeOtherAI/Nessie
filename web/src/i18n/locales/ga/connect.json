@@ -52,6 +52,10 @@
     "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
   },
+  "tools": {
+    "heading": "Conas a aimsíonn aip na huirlisí",
+    "body": "Grúpálann Nessie a chuid uirlisí i rannóga, mar shampla Tionscadail agus ticéid, Doiciméid, Ríomhphost agus Airgeadas. Nuair a nascann aip, faigheann sí líne amháin faoi gach rannóg. Osclaíonn sí rannóg chun ainmneacha a huirlisí a fheiceáil, agus ní léann sí ach ionchur na n-uirlisí a theastaíonn uaithi. Fanann gach freagra gearr, rud a fhágann spás ag an aip do d’obair."
+  },
   "agents": {
     "title": "Gníomhaire a athrú ó aip nasctha",
     "text": [

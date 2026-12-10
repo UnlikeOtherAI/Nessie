@@ -52,6 +52,10 @@
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
   },
+  "tools": {
+    "heading": "Com troba les eines una aplicació",
+    "body": "Nessie agrupa les seves eines en seccions, com ara Projectes i tiquets, Documents, Correu i Finances. Quan una aplicació es connecta, rep una línia sobre cada secció. Després obre una secció per veure'n les eines pel nom i només llegeix les dades d'entrada de les eines que necessita. Cada resposta és breu, i així a l'aplicació li queda espai per a la teva feina."
+  },
   "agents": {
     "title": "Canvia un agent des d’una aplicació connectada",
     "text": [

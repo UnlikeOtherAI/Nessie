@@ -52,6 +52,10 @@
     "phoneVerification": "Da potvrdite svoj broj telefona, otvorite link koji vam aplikacija da i unesite SMS kod u Nessie.",
     "start": "Započnite razgovor nečim poput „spisak mojih Nessie projekata“."
   },
+  "tools": {
+    "heading": "Kako aplikacija pronalazi alate",
+    "body": "Nessie grupiše svoje alate u odjeljke, kao što su Projekti i tiketi, Dokumenti, Pošta i Finansije. Kada se aplikacija poveže, dobije po jedan red o svakom odjeljku. Zatim otvori odjeljak da vidi nazive njegovih alata i čita ulazne podatke samo za alate koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad."
+  },
   "agents": {
     "title": "Izmjena agenta iz povezane aplikacije",
     "text": [

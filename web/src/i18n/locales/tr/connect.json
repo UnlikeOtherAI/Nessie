@@ -52,6 +52,10 @@
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
     "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
   },
+  "tools": {
+    "heading": "Bir uygulama araçları nasıl bulur",
+    "body": "Nessie araçlarını Projeler ve talepler, Belgeler, E-posta ve Finans gibi bölümlerde toplar. Bir uygulama bağlandığında her bölüm hakkında bir satır alır. Ardından araçlarının adlarını görmek için bir bölümü açar ve yalnızca ihtiyaç duyduğu araçların girdilerini okur. Her yanıt kısa kalır, böylece uygulamada sizin işiniz için yer kalır."
+  },
   "agents": {
     "title": "Bağlı bir uygulamadan bir ajanı değiştirin",
     "text": [

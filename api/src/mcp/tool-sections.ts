@@ -76,7 +76,7 @@ import { taskSearchTools } from './tools/task-search.js'
 import { taskTypeTools } from './tools/task-types.js'
 import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
-type ToolSection = {
+export type ToolSection = {
   access: ConfigurableTeamSection | null
   id: string
   title: string

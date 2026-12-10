@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { noteLargeResult } from '../src/mcp/server.js'
+import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-fixture.js'
+
+// MC-S1 and MC-S2 of docs/plans/2026-12-10-mcp-sections-and-skills/evals.md.
+// Discovery once returned every tool of every section (81,056 characters) and
+// a section's every schema (171,778 for Clients · People and CRM). These
+// ceilings fail if either dump comes back, measured on the whole registry.
+const CEILINGS = { sectionList: 16_000, sectionGet: 12_000, instructions: 3_000 }
+
+test('MC-S1: discovery answers stay under their ceilings on the full registry', async () => {
+  const sections = fullRegistrySections()
+  const toolNames = sections.flatMap(section => section.tools.map(tool => tool.name))
+  for (const teams of [1, 2]) {
+    const mcp = await connectFullRegistry({ teams, scopes: ['boards_read'] })
+    try {
+      const instructions = mcp.client.getInstructions() ?? ''
+      assert.ok(instructions.length <= CEILINGS.instructions,
+        `instructions are ${instructions.length} characters with ${teams} team(s)`)
+      for (const { id } of sections) assert.ok(instructions.includes(`\n${id} — `), `the instructions name ${id}`)
+
+      const list = await mcp.call('nessie_tool_section_list')
+      assert.equal(list.isError, false)
+      assert.ok(list.text.length <= CEILINGS.sectionList, `the section list is ${list.text.length} characters`)
+      assert.deepEqual((list.payload.sections as { id: string }[]).map(({ id }) => id), sections.map(({ id }) => id))
+      const named = toolNames.filter(name => list.text.includes(`"${name}"`))
+      assert.deepEqual(named, [], 'the section list names no tools')
+
+      for (const section of sections) {
+        const got = await mcp.call('nessie_tool_section_get', { section: section.id })
+        assert.equal(got.isError, false)
+        assert.ok(got.text.length <= CEILINGS.sectionGet,
+          `nessie_tool_section_get ${section.id} is ${got.text.length} characters`)
+        assert.ok(!got.text.includes('inputSchema'), `${section.id} returns no schemas`)
+        assert.deepEqual((got.payload.tools as { name: string }[]).map(({ name }) => name),
+          section.tools.map(({ name }) => name))
+        // MC-J3: a client that expected schemas is told where they are.
+        assert.match(String(got.payload.schemas), /nessie_tool_section_get/)
+
+        const index = await mcp.call('nessie_tool_section_list', { section: section.id })
+        assert.deepEqual(index.payload.tools, got.payload.tools)
+      }
+    } finally {
+      await mcp.close()
+    }
+  }
+})
+
+test('MC-S1: the section answers say what is missing and where to look', async () => {
+  const mcp = await connectFullRegistry()
+  try {
+    for (const name of ['nessie_tool_section_list', 'nessie_tool_section_get']) {
+      const missing = await mcp.call(name, { section: 'no-such-section' })
+      assert.equal(missing.isError, true)
+      assert.equal(missing.payload.code, 'MCP_TOOL_SECTION_NOT_FOUND')
+    }
+    // MC-F8: a tool in any section is found by name without a full list.
+    const named = await mcp.call('nessie_tool_section_get', { tools: ['nessie_finance_overview', 'nessie_task_search'] })
+    assert.deepEqual((named.payload.tools as { name: string; inputSchema: { type: string } }[])
+      .map(({ name, inputSchema }) => [name, inputSchema.type]),
+    [['nessie_finance_overview', 'object'], ['nessie_task_search', 'object']])
+  } finally {
+    await mcp.close()
+  }
+})
+
+test('MC-S2: tools/list and the instructions are byte-identical across credentials', async () => {
+  const read = async (scopes: Parameters<typeof connectFullRegistry>[0]) => {
+    const mcp = await connectFullRegistry(scopes)
+    try {
+      return {
+        instructions: mcp.client.getInstructions(),
+        tools: JSON.stringify(await mcp.client.listTools()),
+        sections: (await mcp.call('nessie_tool_section_list')).text,
+        section: (await mcp.call('nessie_tool_section_get', { section: 'projects' })).text,
+      }
+    } finally {
+      await mcp.close()
+    }
+  }
+  const reader = await read({ scopes: ['boards_read'] })
+  const writer = await read({ scopes: ['boards_read', 'boards_write', 'documents_read', 'clients_send', 'finance_write'] })
+  assert.equal(writer.instructions, reader.instructions)
+  assert.equal(writer.tools, reader.tools)
+  assert.equal(writer.section, reader.section)
+  // MC-S3: the same answer twice.
+  assert.equal((await read({ scopes: ['boards_read'] })).sections, reader.sections)
+  // The instructions differ only by what already differs: several teams.
+  const twoTeams = await read({ scopes: ['boards_read'], teams: 2 })
+  assert.equal(twoTeams.tools, reader.tools)
+  assert.notEqual(twoTeams.instructions, reader.instructions)
+})
+
+test('results are compact JSON', async () => {
+  const mcp = await connectFullRegistry()
+  try {
+    const list = await mcp.call('nessie_tool_section_list')
+    assert.equal(list.text, JSON.stringify(list.payload))
+  } finally {
+    await mcp.close()
+  }
+})
+
+test('a text result over 50,000 characters is logged by tool name and returned whole', t => {
+  const warnings: string[] = []
+  t.mock.method(console, 'warn', (message: string) => { warnings.push(message) })
+  const text = (length: number) => ({ content: [{ type: 'text' as const, text: 'x'.repeat(length) }] })
+  assert.equal(noteLargeResult('nessie_board_get', text(50_000)).content[0]!.text.length, 50_000)
+  assert.deepEqual(warnings, [])
+  const large = noteLargeResult('nessie_board_get', text(50_001))
+  assert.equal((large.content[0] as { text: string }).text.length, 50_001, 'nothing is cut')
+  assert.equal(warnings.length, 1)
+  assert.match(warnings[0]!, /nessie_board_get returned 50001 characters/)
+})

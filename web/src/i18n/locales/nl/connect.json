@@ -52,6 +52,10 @@
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
     "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
   },
+  "tools": {
+    "heading": "Hoe een app de tools vindt",
+    "body": "Nessie deelt zijn tools in secties in, zoals Projecten en tickets, Documenten, Mail en Financiën. Als een app verbinding maakt, krijgt die één regel per sectie. De app opent een sectie om de namen van de tools te zien en leest alleen de invoer van de tools die hij nodig heeft. Elk antwoord blijft kort, zodat de app ruimte overhoudt voor jouw werk."
+  },
   "agents": {
     "title": "Een agent wijzigen vanuit een verbonden app",
     "text": [

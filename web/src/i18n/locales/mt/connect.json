@@ -52,6 +52,10 @@
     "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
     "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
   },
+  "tools": {
+    "heading": "Kif app issib l-għodod",
+    "body": "Nessie jiġbor l-għodod tiegħu f’taqsimiet, bħal Proġetti u biljetti, Dokumenti, Posta u Finanzi. Meta app tikkonnettja, tirċievi linja waħda dwar kull taqsima. Imbagħad tiftaħ taqsima biex tara l-ismijiet tal-għodod tagħha, u taqra biss l-input tal-għodod li għandha bżonn. Kull tweġiba tibqa’ qasira, u għalhekk l-app ikollha spazju għax-xogħol tiegħek."
+  },
   "agents": {
     "title": "Ibdel aġent minn applikazzjoni konnessa",
     "text": [

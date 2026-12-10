@@ -30,7 +30,7 @@ for (const uoaIdentity of [undefined,
       assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify({
         code: 'UOA_SESSION_REQUIRED',
         error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.',
-      }, null, 2) }])
+      }) }])
     } finally {
       await client.close()
       await server.close()

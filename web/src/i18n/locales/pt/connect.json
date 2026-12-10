@@ -52,6 +52,10 @@
     "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
     "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
   },
+  "tools": {
+    "heading": "Como uma aplicação encontra as ferramentas",
+    "body": "O Nessie agrupa as suas ferramentas em secções, como Projetos e pedidos, Documentos, Correio e Finanças. Quando uma aplicação se liga, recebe uma linha sobre cada secção. Depois abre uma secção para ver os nomes das suas ferramentas e lê apenas as entradas das ferramentas de que precisa. Cada resposta mantém-se curta, para que a aplicação tenha espaço para o seu trabalho."
+  },
   "agents": {
     "title": "Alterar um agente a partir de uma aplicação ligada",
     "text": [

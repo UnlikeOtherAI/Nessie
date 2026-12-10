@@ -127,12 +127,14 @@ a program, open it in **Programs** and revoke its credential.
 ### Workspace tools
 
 Start a conversation with something like “List my Nessie projects.” A
-connected app sees seven tools. It can use `nessie_tool_section_list` to find
-Projects and tickets, then `nessie_tool_section_get` for the
-`nessie_project_list` inputs. It passes that name and its arguments to
-`nessie_tool_run_read`. Changes and deletions use `nessie_tool_run_write`
-and `nessie_tool_run_delete` respectively. Scripts can also call a tool by
-its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
+connected app sees seven tools. The connection's instructions name every
+section in one line each. `nessie_tool_section_get` with the `projects`
+section lists its tools by name, title and effect, and with
+`tools: ["nessie_project_list"]` it returns that tool's inputs. The app passes
+the name and its arguments to `nessie_tool_run_read`. Changes and deletions
+use `nessie_tool_run_write` and `nessie_tool_run_delete` respectively.
+Scripts can also call a tool by its own name. See
+[Tool sections](standards/paired-agents.md#tool-sections).
 
 - **Teams:** `nessie_team_list` names the teams this connection can reach. For
   a connection to several teams, pass the selected `teamId` on the runner call

@@ -14,6 +14,7 @@ import {
   teamListTool,
   type McpConnection,
 } from './connection-teams.js'
+import { discoveryInstructions, SCHEMAS_BY_NAME, sectionNotFound, toolIndex } from './discovery.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
@@ -21,8 +22,9 @@ import { nessieMcpToolSections } from './tool-sections.js'
 
 export { nessieMcpTools } from './tool-sections.js'
 
+// Compact: every byte of whitespace is paid for in every answer.
 const toolResult = (payload: unknown, isError?: boolean): CallToolResult => ({
-  content: [{ text: JSON.stringify(payload, null, 2), type: 'text' }],
+  content: [{ text: JSON.stringify(payload), type: 'text' }],
   // Tools return policy and access refusals as structured errors the client can act on.
   isError: isError ?? (typeof payload === 'object' && payload !== null && 'error' in payload && payload.error !== undefined),
 })
@@ -54,10 +56,30 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
     : { type: 'object', properties: {} }
 }
 
+/**
+ * Past this, Claude Code saves a result to a file instead of showing it. The
+ * answer is not cut, because a cut answer reads as a complete one; the warning
+ * names the tool, so the log lists the next shapes to bound.
+ */
+const LARGE_RESULT_CHARACTERS = 50_000
+
+export const noteLargeResult = (name: string, result: CallToolResult): CallToolResult => {
+  const characters = result.content.reduce((total, part) => total + (part.type === 'text' ? part.text.length : 0), 0)
+  if (characters > LARGE_RESULT_CHARACTERS) {
+    console.warn(`[mcp] ${name} returned ${characters} characters of text, over ${LARGE_RESULT_CHARACTERS}`)
+  }
+  return result
+}
+
 const runTool = async (
   section: ConfigurableTeamSection | null, connection: McpConnection,
   tool: McpToolDefinition, input: Record<string, unknown>,
-) => {
+) => noteLargeResult(tool.name, await runAdmittedTool(section, connection, tool, input))
+
+const runAdmittedTool = async (
+  section: ConfigurableTeamSection | null, connection: McpConnection,
+  tool: McpToolDefinition, input: Record<string, unknown>,
+): Promise<CallToolResult> => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
@@ -98,7 +120,8 @@ const runTool = async (
 const unknownTool = (name: string) => toolResult({
   code: 'MCP_TOOL_NOT_FOUND',
   name,
-  error: 'That tool is unavailable. Use nessie_tool_section_list to find a tool and nessie_tool_section_get for its effect and input schema.',
+  error: 'That tool is unavailable. Use nessie_tool_section_get with a section id to find a tool, '
+    + 'then with tools set to its name for its effect and input schema.',
 }, true)
 
 const registerTool = (
@@ -117,7 +140,8 @@ export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
 ): McpServer => {
-  const multiTeam = connection.requireTeamId || connection.teams.length > 1
+  const multiTeam = connection.requireTeamId === true || connection.teams.length > 1
+  const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const server = new McpServer(
     {
       icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
@@ -128,25 +152,10 @@ export const buildNessieMcpServer = (
     },
     {
       maxToolInputElements: 10_000,
-      instructions: [
-        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
-        'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, '
-        + 'People and CRM, Campaigns, Channels and Phone.',
-        'Mail works with live Gmail, Microsoft 365, and IMAP mailboxes available to this connection through '
-        + 'mailbox selection or the account’s access setting. Channels · Inbox reads unreads, followed threads, '
-        + 'channels and DMs. Clients · Inbox searches customer channel history.',
-        'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
-        'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
-        'Use nessie_team_list to find connected teams and nessie_team_target for a team endpoint.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
-        'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
-        'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
-        'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
-        'In Finance the person records money, signs off statements, issues invoices and credits and sends them; those tools answer with the page where they do it.',
-      ].join('\n'),
+      instructions: discoveryInstructions(sections, multiTeam),
     },
   )
 
-  const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const teamInput = connection.pathTeamId
     ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
   const sectionTools = new Map<string, {
@@ -191,33 +200,40 @@ export const buildNessieMcpServer = (
   })
   const teamList = teamListTool(connection.teams)
   listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await visibleTeams()).run()))
+  const findSection = (id: string) => sections.find(section => section.id === id)
   listTool({
-    name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
-    description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',
-  }, async () => toolResult({
-    sections: sections.map(({ id, title, summary, tools }) => ({
-      id, title, summary, tools: tools.map(({ name, title }) => ({ name, title })),
-    })),
-  }))
+    name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read',
+    description: 'List Nessie tool sections. With a section id, list that section’s tool names, titles and effects.',
+    inputSchema: {
+      section: z.string().min(1).optional().describe('A section id. Omit it to list the sections.'),
+    },
+  }, async ({ section: sectionId }) => {
+    if (sectionId === undefined) {
+      return toolResult({ sections: sections.map(({ id, title, summary }) => ({ id, title, summary })) })
+    }
+    const section = findSection(String(sectionId))
+    if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
+    return toolResult({ section: section.id, title: section.title, tools: toolIndex(section.tools) })
+  })
   listTool({
-    name: 'nessie_tool_section_get', title: 'Read tool schemas', effect: 'read',
-    description: 'Read the descriptions, effects and available schemas for one section or a list of named tools.',
+    name: 'nessie_tool_section_get', title: 'Read a tool section', effect: 'read',
+    description: 'Read one section’s tool index, or the descriptions, effects and input schemas of named tools.',
     inputSchema: {
       section: z.string().min(1).optional().describe('A section id from nessie_tool_section_list. Omit tools when passing section.'),
-      tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from nessie_tool_section_list. Omit section when passing tools.'),
+      tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from a section’s index. Omit section when passing tools.'),
     },
   }, async ({ section: sectionId, tools: names }) => {
     if ((sectionId === undefined) === (names === undefined)) {
       return toolResult({ code: 'MCP_TOOL_SELECTION_REQUIRED', error: 'Provide either a section id or a list of tool names.' }, true)
     }
-    const section = sections.find(({ id }) => id === sectionId)
-    if (sectionId !== undefined && !section) {
-      return toolResult({ code: 'MCP_TOOL_SECTION_NOT_FOUND', section: sectionId,
-        error: 'That section is unavailable. Use a section id from nessie_tool_section_list.' }, true)
+    if (sectionId !== undefined) {
+      const section = findSection(String(sectionId))
+      if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
+      return toolResult({ section: section.id, title: section.title, summary: section.summary,
+        tools: toolIndex(section.tools), schemas: SCHEMAS_BY_NAME })
     }
-    const selected = section ? section.tools.map(({ name }) => name) : names as string[]
     const tools = []
-    for (const name of new Set(selected)) {
+    for (const name of new Set(names as string[])) {
       const entry = sectionTools.get(name)
       if (!entry) return unknownTool(name)
       const { tool: { title, effect, description, outputSchema }, registered } = entry

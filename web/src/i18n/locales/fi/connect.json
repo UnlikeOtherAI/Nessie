@@ -52,6 +52,10 @@
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
   },
+  "tools": {
+    "heading": "Miten sovellus löytää työkalut",
+    "body": "Nessie jakaa työkalunsa osioihin, kuten Projektit ja tiketit, Dokumentit, Posti ja Talous. Kun sovellus muodostaa yhteyden, se saa jokaisesta osiosta yhden rivin. Se avaa osion nähdäkseen sen työkalujen nimet ja lukee vain tarvitsemiensa työkalujen syötteet. Jokainen vastaus pysyy lyhyenä, joten sovellukselle jää tilaa työllesi."
+  },
   "agents": {
     "title": "Muokkaa agenttia yhdistetystä sovelluksesta",
     "text": [

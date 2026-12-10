@@ -52,6 +52,10 @@
     "phoneVerification": "A telefonszámod ellenőrzéséhez nyisd meg az alkalmazástól kapott hivatkozást, és írd be az SMS-kódot a Nessie-ben.",
     "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
   },
+  "tools": {
+    "heading": "Hogyan találja meg az alkalmazás az eszközöket",
+    "body": "A Nessie szakaszokba rendezi az eszközeit, például Projektek és jegyek, Dokumentumok, Levelezés és Pénzügyek. Amikor egy alkalmazás csatlakozik, minden szakaszról egy sort kap. Ezután megnyit egy szakaszt, hogy lássa az eszközei nevét, és csak a szükséges eszközök bemeneteit olvassa be. Minden válasz rövid marad, így az alkalmazásnak marad helye az Ön munkájához."
+  },
   "agents": {
     "title": "Ügynök módosítása csatlakoztatott alkalmazásból",
     "text": [

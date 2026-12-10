@@ -648,25 +648,41 @@ agent output without a consumed source.
 A connected app sees seven tools in `tools/list`.
 
 1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
-2. Use `nessie_tool_section_list` to find a section and see its tool names and
-   titles.
-3. Use `nessie_tool_section_get` with a `section` id or a `tools` list of names.
-   It returns each tool's description, effect and JSON input schema.
+2. Use `nessie_tool_section_list` for the sections: each one's id, title and
+   summary, with no tool names. Pass a `section` id for that section's tool
+   index: each tool's name, title and effect.
+3. Use `nessie_tool_section_get` with a `section` id for the same index, or
+   with a `tools` list of names for each tool's description, effect and JSON
+   input schema. A section answer carries no schemas; it says to ask for them
+   by name.
 4. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
    according to the effect. Pass `{ name, arguments }` and put `teamId` beside
    those fields on a multi-team connection. A wrong-effect refusal names the
    runner to use.
 
-The sections are Projects and tickets, Documents, Tables (when enabled),
-Agents, Calendar, Coding sessions, Finance, Website, Mail, Clients · Inbox, Clients · Outbox and email,
-Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
-Clients · Phone. Document sharing is in Documents.
+`nessie_tool_section_list` is the list of sections. The handshake
+instructions are generated from the same registry (`discoveryInstructions` in
+`api/src/mcp/discovery.ts`): how to call, one line per section, then teams and
+authority. Tables is listed only where it is enabled. Document sharing is in
+Documents.
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.
 Section discovery gives schema information. Running a tool still requires
 the scope it declares, including `clients_send` for customer messages,
 newsletter sending, spending and calls.
+
+Every result is compact JSON. A tool whose text result passes 50,000
+characters, the point where Claude Code saves a result to a file instead of
+showing it, logs a warning with its name; the answer is not cut.
+
+`api/test/mcp-discovery-shapes.test.ts` builds the server from the whole
+registry, Tables and the bound coding-session operations included, and fails
+when the section list passes 16,000 characters, a section answer 12,000 or the
+instructions 3,000, or when the section list names a tool. It also holds
+`tools/list` and the instructions byte-identical for credentials with
+different scopes. Version `2.0.0` (`NESSIE_MCP_SERVER`) is the release where a
+section answer stopped carrying schemas.
 
 ## The tools
 
