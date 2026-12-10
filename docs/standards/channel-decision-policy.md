@@ -124,6 +124,13 @@ target agent is already running and the message must wait.
 Configured work has a distinct hidden system kickoff, keyed by the original
 message, agent and optional PA principal. Its snapshot includes only that
 target's policy work and carries the original message's disclosure provenance.
+An independent kickoff records one internal `channel.policy` Trigger occurrence
+in the same transaction that queues or pends the work. It keeps the original
+speaker, the saved policy authorizer and the addressed agent binding distinct.
+Queue admission and worker execution check the occurrence against the saved
+authorizer, channel, team and binding. Redelivery reuses the occurrence. A queued
+follow-up stops before inference when its authorizer loses access to its saved
+sources.
 Its canonical message basis and private-source rows are written in that same
 transaction, so every reader retains the provenance independently of the snapshot.
 The source's current restrictions are unioned with the classification snapshot:
