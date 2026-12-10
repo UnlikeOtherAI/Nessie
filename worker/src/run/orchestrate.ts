@@ -1,3 +1,4 @@
+import { assertVoiceHandoffAccess } from './execute/conversation-voice-authority.js'
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
@@ -221,6 +222,13 @@ export const executeOrchestrateDecideJob = async (
     role,
     threadId,
   } = payload
+  if (actorContext.actionContext.purpose === 'voice.handoff') {
+    const sessionId = actorContext.actionContext.correlationId
+    const teamId = actorContext.tenant.teamId
+    if (!sessionId || !teamId || actorContext.actor.actorType !== 'user') throw new Error('VOICE_HANDOFF_SOURCE_REQUIRED')
+    await assertVoiceHandoffAccess(deps, { id: sessionId, teamId, channelId, threadId,
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId })
+  }
   const channel = await deps.prisma.channel.findUnique({
     where: { id: channelId },
     select: {
