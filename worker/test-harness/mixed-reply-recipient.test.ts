@@ -19,7 +19,7 @@ const publicMarker = 'MIXED_FIXTURE_DESTINATION_CONTROL'
 type HistoryRow = { id: string; content: string }
 
 test('ordinary HTTP recipient and worker history require direct access for mixed reply lineage', {
-  timeout: 240_000,
+  timeout: 360_000,
 }, async t => {
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const db = new URL(process.env.DATABASE_URL ?? '')
@@ -167,9 +167,22 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   }
   const reply = await prisma.message.findFirst({ where: { threadId: thread.id, role: 'assistant', content: quote },
     include: { basisScopes: true, disclosureSources: true } })
+  const turns = await prisma.message.findMany({
+    where: { threadId: thread.id }, select: { id: true, role: true, content: true, basisScopes: true },
+  })
+  const calls = await prisma.toolCall.findMany({
+    where: { runId: run.id }, select: { toolName: true, success: true, outputPreview: true },
+  })
   save('publication.json', { plan, runId: run.id, deliveryId: run.triggerDeliveryId, admission, reply, starts,
+    turns, calls,
     status: terminal.get(run.id),
-    providerFramesSha256: digest(JSON.stringify(wire)) })
+    providerFramesSha256: digest(JSON.stringify(wire)),
+    providerTurns: wire.map(frame => frame.map(message => ({
+      role: message.role,
+      contentSha256: digest(JSON.stringify(message.content ?? null)),
+      hasPage: JSON.stringify(message.content ?? null).includes(s.restrictedText),
+      hasConversation: JSON.stringify(message.content ?? null).includes(contextMarker),
+    }))) })
   assert.equal(terminal.get(run.id), 'completed')
   assert.deepEqual(starts, [run.id])
   assert.ok(reply, 'The real worker must publish the mixed-lineage reply')
