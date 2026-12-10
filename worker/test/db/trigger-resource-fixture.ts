@@ -17,6 +17,8 @@ import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { sourceReceiptFromSink } from '../../src/run/execute/context-source-receipt.js'
 import { ACCESS_DENIED_MESSAGE } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import { runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -178,8 +180,9 @@ export const setupTriggerResources = async (
     assert.deepEqual(actorContext.actionContext.authorizerOrigin, visibility === 'team' ? launchOrigin : undefined)
     const authority = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission: admission }, actorContext)()
     assert.equal(authority.status, visibility === 'private' ? 'allowed' : 'machine')
+    const consumedSources = createConsumedSourceSink()
     const context = {
-      actorContext, agentId: scope.agentId, agentKind: 'shared', prisma, toolCallId: null,
+      actorContext, consumedSources, agentId: scope.agentId, agentKind: 'shared', prisma, toolCallId: null,
       channel: { ...channel, organizationId: actorContext.tenant.organizationId, owningTeamId },
       run: { id: payload.runId, interactive: payload.interactive, messageId: payload.messageId,
         threadId: payload.threadId, batchMessageIds: payload.batchMessageIds },
@@ -205,7 +208,8 @@ export const setupTriggerResources = async (
     return { storageReads, actorId: actorContext.actor.actorId, authority: authority.status,
       effectiveUserId: actorContext.actionContext.effectiveUserId ?? null,
       requestId: actorContext.actionContext.requestId,
-      outputs: { shared, restricted, attachment: result } }
+      outputs: { shared, restricted, attachment: result },
+      sourceReceipt: sourceReceiptFromSink(runId, consumedSources) }
   }
   return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
     sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,

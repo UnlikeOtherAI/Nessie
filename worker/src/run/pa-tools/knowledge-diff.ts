@@ -48,8 +48,8 @@ export const runKbPageDiffTool = async (
 
   // Past every gate, for both sides: stamp both before either's text is read.
   recordKnowledgeSpaceRead(context, [readable.space])
-  recordKnowledgeVersionRead(context, from)
-  recordKnowledgeVersionRead(context, to)
+  recordKnowledgeVersionRead(context, from, readable.space.id)
+  recordKnowledgeVersionRead(context, to, readable.space.id)
 
   const [before, after] = await Promise.all([
     versionPlainText(context, from, dependencies),
