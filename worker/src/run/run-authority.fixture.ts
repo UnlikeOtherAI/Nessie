@@ -50,7 +50,7 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
     query: (...args: unknown[]) => {
       const sql = fixtureSql(args)
       if (sql.text.includes('AS "taskSetParentCurrent"')) {
-        const [, , runId, agentId, threadId] = sql.values
+        const [runId, agentId, threadId] = sql.values.slice(-3)
         const row = runs.get(String(runId))
         const scope = row?.scope
         if (!scope || scope.agentId !== agentId || scope.threadId !== threadId) return []
