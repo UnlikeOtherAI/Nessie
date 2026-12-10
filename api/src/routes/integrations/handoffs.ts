@@ -3,6 +3,8 @@ import {
   BuildMeProjectHandoffRequestSchema,
   DeepTestReviewHandoffRequestSchema,
 } from '@nessie/schemas'
+import { ManualStartAuthorityError } from '@nessie/db'
+import { AgentAccessUnavailableError } from '@nessie/runtime'
 import { TeamHomeUnavailableError } from '@nessie/team-admin'
 
 import { ChannelRecordSchema } from '../../contracts/team.js'
@@ -26,6 +28,7 @@ import {
 type IntegrationHandoff = Awaited<ReturnType<typeof createPersonalAssistantIntegrationHandoff>>
 
 const sendHandoffFailure = (reply: FastifyReply, error: unknown) => {
+  if (error instanceof ManualStartAuthorityError || error instanceof AgentAccessUnavailableError) throw error
   if (error instanceof TeamHomeUnavailableError) {
     sendApiError(reply, error.statusCode, error.code, error.message)
     return
