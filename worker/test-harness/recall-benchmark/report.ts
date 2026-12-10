@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { thoughtFloorFor } from '../../src/run/execute/memory-budget.js'
 import { cluePool, summariseClues, type CluePool, type ClueSummary } from './clues.js'
 import { storeAt } from './corpus.js'
 import { diagnoseFamilies, observedSearches, observePacked, type FamilyDiagnostic } from './diagnostics.js'
@@ -34,7 +35,8 @@ type Report = {
   cosine: Array<{ engine: string; size: number; relevantFound: number; relevantP05: number; relevantP25: number
     relevantP50: number; offP50: number; offP95: number; nearP50: number; nearP95: number }>
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
-  packs: Array<{ size: number; store: string; tiers: PackSummary[]; searched: PackSummary[] }>
+  packs: Array<{ size: number; store: string; tiers: PackSummary[]; searched: PackSummary[]
+    modelFloor: { threshold: number; tiers: PackSummary[] } | null }>
   diagnostics: Array<{ source: string; store: EngineRun['store']; size: number; stage: string; families: FamilyDiagnostic[] }>
   supersede: Array<{ size: number; checks: SupersedeCheck[] }>
   clues: { runs: ClueSummary[]; pool: CluePool }
@@ -85,7 +87,11 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
             families: diagnoseFamilies(stored, store, observePacked(searches, packed, budget)) })
         }
       }
-      return [{ size, store, tiers: summarisePack(corpus, withStanding), searched: summarisePack(corpus, searched) }]
+      const threshold = thoughts ? thoughtFloorFor(manifest.model) : null
+      const modelFloor = threshold === null ? null : { threshold,
+        tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned, { standing: true, thoughtFloor: threshold })) }
+      return [{ size, store, tiers: summarisePack(corpus, withStanding), searched: summarisePack(corpus, searched),
+        modelFloor }]
     })),
     diagnostics,
     supersede: sizes.map(size => ({ size, checks: supersedeChecks(corpus, storeAt(corpus, size), cache) })),
@@ -171,12 +177,14 @@ const render = (report: Report): string => {
   const packRow = (label: string, tier: PackSummary): string[] => [label, num(tier.answerable.tokens, 0),
     num(tier.answerable.entries), pct(tier.answerable.hit), pct(tier.answerable.noiseShare),
     pct(tier.answerable.harmfulAny), pct(tier.answerable.truncated), num(tier.off.tokens, 0), num(tier.near.tokens, 0)]
-  for (const { size, store, tiers, searched } of report.packs) {
+  for (const { size, store, tiers, searched, modelFloor } of report.packs) {
     parts.push(`### ${size} memories, ${store} store`, '',
       table(['Budget', 'Tokens (answerable)', 'Entries', 'Right one in the block', 'Noise share of entries',
         'Wrong answer in the block', 'Entries cut short', 'Tokens (unrelated prompt)', 'Tokens (look-alike prompt)'],
       tiers.flatMap((tier, index) => [packRow(`${tier.budget}, search alone`, searched[index]!),
-        packRow(`${tier.budget}, with standing facts`, tier)])), '')
+        packRow(`${tier.budget}, with standing facts`, tier),
+        ...(modelFloor ? [packRow(`${tier.budget}, standing facts and model floor ${modelFloor.threshold}`,
+          modelFloor.tiers[index]!)] : [])])), '')
   }
   parts.push('## Evidence and noise by query family', '',
     'Counts are per query and stage. Misses use the available evidence denominator. '

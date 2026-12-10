@@ -105,6 +105,14 @@ The report is `report.md` beside `report.json`. "What a floor would do" ranks
 by cosine alone and applies a floor and a margin the engines do not have, to
 show what such a rule would keep and drop.
 
+For an embedding model with a configured thought floor, the packed-block table
+also shows the same results and standing facts passed to the worker's packer
+with that floor enabled. The input is the recorded cosine for each ranked
+thought. A thought with unknown cosine keeps its ordinary eligibility. Learned
+entries and facts read by key keep their own selection rules. Compare this row
+with the standing-facts row at the same budget to measure the cost in missed
+evidence and the reduction in irrelevant entries.
+
 ### Evidence and noise by query family
 
 The report also shows counts by family for each engine's top five and for the
