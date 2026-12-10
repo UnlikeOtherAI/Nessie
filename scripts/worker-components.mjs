@@ -36,6 +36,7 @@ const NON_DB_DIR_DB_OWNER = {
   'src/run/pa-tools/todo-step-progress.test.ts': 'db-workflows',
   'src/run/pa-tools/todos.test.ts': 'db-workflows',
   'src/task-sets/finalize.test.ts': 'db-workflows',
+  'src/task-sets/nested-lineage.test.ts': 'db-workflows',
   'src/task-sets/processor-continuation.test.ts': 'db-workflows',
   'src/task-sets/processor.test.ts': 'db-workflows',
   'src/task-sets/recovery.test.ts': 'db-workflows',
