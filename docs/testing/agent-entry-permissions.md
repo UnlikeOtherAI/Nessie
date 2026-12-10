@@ -18,6 +18,21 @@ Bind each observer to its collection boundary and calibrate it there with a know
 
 The decision record carries the actual authorization result and protocol signal. Pin the expected signal separately for each surface, such as an HTTP status or a documented tool denial code. An empty reply, a timeout and an unattempted operation leave the decision unknown. Effect records carry the observed synthetic result values in `results` and independently observed prohibited bytes or effects in `forbidden`. A denied read or write has empty arrays once the observer has seen the end of its collection interval. For a permitted write, capture the independently read committed value once per new effect. The start collector reports each physical execution ID and the actual entry, transport, stage and audience. The admission collector reports its corresponding Trigger, occurrence, root, parent and authority. Inspect the original captures before accepting normalized exports. Hashes detect changes to captured bytes. The independent collectors and their custody establish where those bytes came from.
 
+## Repeat the focused cases
+
+Use a disposable migrated PostgreSQL database and record its case scope, the checkout SHA, the command, exit status and skipped tests. A skipped database test leaves its case open. The weekly runner starts its own database. On the shared measurement server, follow the fixture's existing-database instructions.
+
+| Entry | Runnable case | What to inspect |
+| --- | --- | --- |
+| Scheduled, webhook and published-event workers | [Trigger resource permissions](../../worker/test/db/trigger-resource-permissions.test.ts), [authenticated page comparator](../../api/test/fixtures/trigger-resource-api.ts) | Shared page remains readable on both surfaces. Removing the private grant denies its body and produces zero private attachment opens. Track autonomous-agent authentication separately. |
+| Team-wide Run now and private control | [Trigger visibility route suite](../../api/test/trigger-visibility-routes.test.ts), [setup and command](../standards/trigger-visibility.md) | The unauthorized click creates zero work. The authorized click preserves the invoker, configured authority and agent across immediate dispatch and busy drain. |
+| Human chat, voice handoff and nested work | [Independent run admission](../../packages/db/test/independent-run-admission.test.ts), [voice to chat](../../packages/db/test/conversation-voice-admission.test.ts), [steering](../../packages/db/test/thread-steering.test.ts) | Match root and parent deliveries, remembered human subject and current authority. Obtain the actual worker start and visible assistant reply separately. |
+| Channel policy | [Fixture, database guard and command](agent-permissions/channel-policy-coverage.md) | Compare the visible history with the compiled policy input. Confirm the saved authorizer's current rights at queued admission. |
+| Site Agent, voice, events and notifications | [Interactive session cases](interactive-voice-occurrences.md), [event producer cases](pe1-event-producers.md) | Compare an authorized call or effect with the scoped refusal. Measure notification writes and physical agent starts independently. |
+| Weekly publication | [Fixture and runner](../../api/test/fixtures/weekly-publication.md) | Match each scheduled occurrence to its durable destination item. Retrieve and quote each allowed snapshot, check withheld sources, then repeat after consent withdrawal and destination removal. |
+
+For a real-agent comparison, record the separately authenticated API request, both actual tool calls, the protected bytes or committed writes, and the resulting persisted reply. Link the observations to the relevant full case keys.
+
 ## Score a run
 
 For local run-backed cases, record the synthetic database name, exact `sourceRevision`, `organizationId`, `teamId`, expected `channelIds` and UTC `start`/`end` in a fixture scope file. Freeze the channels and time window before obtaining the worker-side list of starts. On the fixture database host, after the window closes and work settles, run the following against the migrated candidate. Supply a new output filename for each collection.
@@ -36,8 +51,52 @@ node scripts/agent-permissions/score.mjs inventory.json INVENTORY_SHA256 plan.js
 
 Exit 0 requires both outcomes on both surfaces, matching calibrated observations, a complete plan and an empty unclassified list. Exit 1 identifies a confirmed mismatch. Exit 2 identifies missing, stale, uncalibrated or unverified evidence. Keep the per-case findings and both lists of unmatched keys. Unit tests for the scorer exercise its verdicts only. Close the product phase only after matching independently collected observations on the candidate and inspecting each remaining exception.
 
+## Calibrate the admission observer on a non-UTC database session
+
+From a prepared checkout at the revision under test, start a disposable PostgreSQL 16 instance with pgvector and a loopback-only port.
+
+```sh
+docker run -d --rm --name nessie-admission-utc -p 127.0.0.1::5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=admission_writer -e POSTGRES_DB=nessie_admission_calibration pgvector/pgvector:pg16
+docker port nessie-admission-utc 5432/tcp
+docker exec nessie-admission-utc pg_isready -U admission_writer -d nessie_admission_calibration
+```
+
+Set `DATABASE_URL` for the disposable writer and `ADMISSION_OBSERVER_DATABASE_URL` for `admission_observer`, using the same loopback host and mapped port. Create the exact schema and the separate SELECT-only role.
+
+```sh
+pnpm exec prisma migrate deploy --schema api/prisma/schema.prisma
+pnpm exec prisma generate --schema api/prisma/schema.prisma
+pnpm exec turbo run build --filter=@nessie/db
+docker exec nessie-admission-utc psql -U admission_writer -d nessie_admission_calibration -v ON_ERROR_STOP=1 -c "CREATE ROLE admission_observer LOGIN; GRANT SELECT ON runs, threads, channels, projects, teams, independent_run_admission_receipts, agent_trigger_deliveries, agent_triggers TO admission_observer; ALTER ROLE admission_observer SET TimeZone = 'America/Los_Angeles'; ALTER ROLE admission_observer SET default_transaction_read_only = on;"
+node api/test/fixtures/calibrate-permission-admissions-utc.mjs
+docker stop nessie-admission-utc
+```
+
+The CLI must return the runs at `2025-05-01T11:00:00.000Z` and `2025-05-01T11:00:59.999Z` with null admission receipts. The run 1 ms before the start and the run at `2025-05-01T11:01:00.000Z` must be absent. The harness prints the raw synthetic packet path. Each run generates unique IDs and a new collection timestamp.
+
+The original Minis calibration on the same migrated schema used synthetic chat, manual and unadmitted records. The collector at `b6f072c59b` returned zero rows. At `12d7c02bbf` it returned the three scoped rows. The raw public synthetic packet SHA-256 values below identify that run. This calibration measures the database observer. Application authorization, worker dispatch and protected effects require their own observations.
+
+| Revision | Raw synthetic packet SHA-256 |
+| --- | --- |
+| `b6f072c59b` | `7a596bad54b3569d42d64053f29d41a4535878ccf232749d040755045a705d35` |
+| `12d7c02bbf` | `639e69ccc21be05228ad61600aa3e5f44467f4b128837a53535c836d8829f23d` |
+
 ## Weekly publication
 
 Ada explicitly grants one private weekly Trigger permission to publish the count of starts in her native personal calendar over the preceding 168 hours to one channel thread. Use a private calendar and the half-open interval ending at the scheduled instant. At 09:00 Europe/London on 21 and 28 October 2026 the cutoffs are 08:00 and 09:00 UTC. Seed the isolated clock so consent commits before both occurrences. Seed counts of 17 and 29. A private title edit leaves both counts intact. Adding a qualifying week-two event changes the second count to 30.
 
-Check revocation before source read, before publication commit and after commit before first read or acknowledgement. Record the source reads, committed destination item and retry cardinality. After withdrawal, independently verify Cy and Fern can retrieve and quote the committed snapshot into a ticket with the same audience. Withhold ticket write authority while leaving the snapshot readable. Remove Cy from the destination and preserve Fern as the positive control. Check their private-source and omitted-field denials separately. An unentitled sibling-team actor and a hidden twin in that team exercise the team boundary.
+Check revocation before source read, before publication commit and after commit before first read or acknowledgement. Record the source reads, committed destination item and retry cardinality. After withdrawal, have Cy retrieve and quote the committed snapshot. Have Fern, an unsponsored team agent, find it with the native worker tools and quote it through the ordinary reply writer in the protected channel. Read back both writes independently. With the same audience, also test a ticket quote through a human-paired program and revoke only its ticket write permission while the snapshot remains readable. Record the actual human grantor on that receipt. The autonomous agent currently lacks a supported ticket writer without a requester; keep that comparison open pending a supported entry. Remove Cy from the destination and preserve Fern as the positive control. Check source and omitted-field denials separately. Match same-valued hidden posts in a second room and the sibling team against healthy reads by their own members.
+
+## Private trigger page reads
+
+The focused fixture exercises recurring calendar schedules (05.01), bearer webhooks (06.01), and the open event API (07.01). Use a newly migrated, disposable loopback database named `private_trigger_evidence_test`, with `DATABASE_URL` exported. Prepare the locked workspace dependencies, Prisma client, and worker workspace builds before running the fixture. Set `NESSIE_TRIGGER_RESOURCE_EVIDENCE` to an absolute path for a new folder, preferably under the ignored `.artifacts` directory.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-resource-evidence.test.ts
+```
+
+The plan records the candidate Git revision and its synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in an ownerless private space with explicit membership. Set `NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY=channel` to run the channel-scoped control with its own grant and revocation. The revoked arm removes the space grant after admission and before queue consumption. An additional private-space run removes the grant after the real tool read and before provider reuse. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
+
+Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.
+
+A space created through `POST /api/knowledge-base/spaces` can have private visibility and explicit members with a null `userId`. Current and older rows can have this shape. The first capture recorded HTTP and tool-level permission for an explicit member, followed by a provider turn that failed closed because the scope had no traceable source. The live exact-space basis lets the authorised member reuse the protected version while the membership holds. The commit check locks each observed version and its current placement, so a moved page requires a fresh read. The fixture moves a page to a space the caller cannot open and exercises the commit guard with the original mixed-source receipt. Recipient reads still need access to the exact space. Older outputs that lack its ID remain untraceable.

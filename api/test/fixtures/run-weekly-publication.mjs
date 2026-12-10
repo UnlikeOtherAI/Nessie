@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
+import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
 
 const container = 'weekly-projection-' + randomUUID()
 const dbName = 'weekly_projection_test'
@@ -13,7 +14,9 @@ exec('docker', ['run', '--detach', '--rm', '--name', container, '-p', '127.0.0.1
 try {
   const port = exec('docker', ['port', container, '5432/tcp'], true).trim().match(/^127\.0\.0\.1:(\d+)$/)?.[1]
   if (!port) throw new Error('Expected an ephemeral loopback database port')
-  process.env.DATABASE_URL = 'postgresql://postgres@127.0.0.1:' + port + '/' + dbName
+  const address = new URL('postgresql://postgres@127.0.0.1:' + port + '/' + dbName)
+  address.search = new URLSearchParams({ connection_limit: '6', connect_timeout: '45', pool_timeout: '60' }).toString()
+  process.env.DATABASE_URL = address.href
   for (let attempt = 0; ; attempt++) {
     try {
       exec('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'], true)
@@ -26,6 +29,9 @@ try {
   exec('pnpm', ['install', '--frozen-lockfile'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:generate'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:migrate:deploy'])
+  for (const { database } of weeklyPublicationCases) {
+    exec('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', dbName, database])
+  }
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node', '--import', 'tsx', '--test',
     'test/fixtures/weekly-publication.product.test.mjs'])

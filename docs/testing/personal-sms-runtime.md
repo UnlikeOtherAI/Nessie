@@ -245,4 +245,4 @@ migrated pgvector database, the rendered owner approval journey, real Google
 mutation and live telephone proof remain outstanding. No provider calls or
 shared database mutations were performed for this verification.
 
-Owner reply admission compares the current account link's subject and token version with the verified receipt and checks the allocation still belongs to that subject before creating a run.
+Owner reply admission compares the current account link's subject and token version with the verified receipt and checks the allocation still belongs to that subject before creating a run. Before dispatching a completed reply, it compares the original run delivery's Trigger ID and revision with the current responder's Trigger. Replacing or renewing that Trigger withholds the old reply.

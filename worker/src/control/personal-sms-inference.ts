@@ -12,7 +12,8 @@ export const personalSmsInferenceKey = (receiptId: string): string => {
 /** One use across workers and responder changes. Unknown model completion is never another paid turn. */
 export const claimPersonalSmsInference = async (prisma: PrismaClient, input: {
   receiptId: string; organizationId: string; numberId: string; actorUserId: string;
-  allocationId: string; agentId: string; threadId: string; triggerId: string; launchRevision: string; delegateRevision: string
+  allocationId: string; agentId: string; threadId: string
+  triggerId: string; launchRevision: string; delegateRevision: string
 }): Promise<string> => {
   const key = personalSmsInferenceKey(input.receiptId)
   return prisma.$transaction(async tx => {

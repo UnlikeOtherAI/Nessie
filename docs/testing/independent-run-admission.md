@@ -11,9 +11,12 @@ new execution job or task-set attempt after the fence.
 The current writers use a one-use permit tied to the physical run and its
 write path. The permit is consumed in the same transaction as the execution
 job or direct attempt. Recovery requires fresh permission to insert a job
-for the same run. Compare mode records denials and grants permits for
-observation on the current release. Compare admissions cannot authorize
-descendants. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
+for the same run. Compare mode records denials and grants queue permits for
+observation on the current release. Compare mode and pre-cutoff queue evidence
+carry no permission to start a worker or task-set processor. Physical execution
+requires a current Trigger delivery and a verified local or UOA reference for
+the responsible person. Existing runs with retained proof can resume under the
+same occurrence. Set `NESSIE_INDEPENDENT_RUN_ADMISSION_MODE=compare` only during
 an explicit comparison. Restart all writers to return to enforcement.
 
 Run the `@nessie/db` suite through Builderella with a migrated isolated
@@ -45,13 +48,31 @@ For explicit human starts, admission matches the subject saved by the delivery
 to the current reference in its original organization and team. For a team-wide
 manual trigger, the worker checks the original invoker against the original
 agent and destination and rechecks the payer before protected child work.
+A child of a voice-origin conversation records the chat delivery as its
+parent and the voice session delivery as its root. Both remain contributors.
+
+A configured channel follow-up records the speaker who invoked the rule.
+Before a descendant acts, the worker checks that the saved rule owner can
+still run the rule and read the kickoff’s sources. Customer service requests,
+guest booking reviews and conversation reminders retain their admitted sponsor.
+The worker rechecks each original grant at its own destination before dependent
+work. Each child uses its own execution identity.
 
 A checkpoint or goal continuation retains the source occurrence. A second
 physical attempt of the same task-set item retains its occurrence and checks
-the original execution authority. Restart creates a manual occurrence and
+the original execution authority. A workflow retry that keeps its controller
+delivery also reuses the step's admitted child occurrence. For older steps,
+the worker can identify the original child from its exact mailbox kickoff.
+Restart creates a manual occurrence and
 records the person who pressed Restart alongside the historical origin. A
 source whose responsible human cannot be established cannot start nested work.
 Existing completed records retain their original evidence.
+
+An ordinary chat message can steer a run that is already working. Both offering
+and claiming the steer require the conversation delivery and the current local
+or UOA reference for the requester. An input whose proof changes between those
+steps remains pending and adds no steer event or contributing delivery to the
+run.
 
 Inspect `IndependentRunAdmissionReceipt.nestedLineage` for the physical
 Run. Compare its `deliveryId` with the Trigger delivery and follow

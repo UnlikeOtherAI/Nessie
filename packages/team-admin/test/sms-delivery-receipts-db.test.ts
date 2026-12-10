@@ -56,6 +56,13 @@ test('Twilio statuses stamp a sent reply delivered, then read, and never move it
       const reply = () => f.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: key } })
       assert.equal((await reply()).deliveredAt, null, 'Twilio accepting a message is not a delivery')
 
+      const replyWork = () => Promise.all([
+        f.prisma.run.count({ where: { agent: { organizationId: f.organizationId } } }),
+        f.prisma.queueJob.count({ where: { topic: 'comms.agent.wake',
+          payload: { path: ['conversationId'], equals: conversation.id } } }),
+        f.prisma.commsMessage.count({ where: { conversationId: conversation.id } }),
+      ])
+      const beforeReceipts = await replyWork()
       await status('delivered')
       const delivered = await reply()
       assert.equal(delivered.deliveryState, 'sent')
@@ -81,6 +88,7 @@ test('Twilio statuses stamp a sent reply delivered, then read, and never move it
       // A failure reported after the read is out of order too.
       await status('undelivered', '30003')
       assert.deepEqual(await reply(), read)
+      assert.deepEqual(await replyWork(), beforeReceipts, 'status changes cannot start a run, queue a wake or add a reply')
     } finally {
       await f.prisma.commsEndpointGrant.deleteMany({ where: { userId: user.id } })
       await f.prisma.commsConversation.updateMany({ where: { organizationId: f.organizationId },

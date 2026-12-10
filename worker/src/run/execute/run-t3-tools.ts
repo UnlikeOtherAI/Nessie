@@ -27,7 +27,7 @@ export async function attachRunT3Tools(deps: ExecutionDependencies, context: Run
     || !sourceActor.tenant.teamId) return toolset
   const services = { prisma: deps.prisma,
     humanAuthority: deps.humanAuthorityAdmission, encryptionKeyRing: deps.executorCommandEncryptionSecret,
-    publicOrigin: new URL(configuredOrigin).origin }
+    publicOrigin: new URL(configuredOrigin).origin, launchParentRunId: context.run?.id }
   const gateway = createT3CodingSessionToolGateway(services)
   const implementations = boundCodingSessionTools(gateway)
   const readGrants = async (actorFor: (name: string) => AuthorizedActionContext) => {

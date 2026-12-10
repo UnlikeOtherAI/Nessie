@@ -10,6 +10,7 @@ import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
+import { ProgramT3LaunchGrants } from './ProgramT3LaunchGrants'
 import { CredentialMailboxes } from './CredentialMailboxes'
 import type { PairedAgentRow } from './PairedAgentsTable'
 import {
@@ -29,8 +30,8 @@ type PairedAgentDetailProps = {
 /**
  * What one paired agent can actually reach.
  *
- * The row can only afford a phrase — "Read and change boards, draft documents"
- * — and a phrase is not enough to revoke on. Here every permission is named
+ * The row can only afford a phrase â€” "Read and change boards, draft documents"
+ * â€” and a phrase is not enough to revoke on. Here every permission is named
  * with the sentence that says what it means, granted or not, so the question a
  * person came with ("can this thing edit my documents?") is answered without
  * them having to decode a summary.
@@ -66,7 +67,7 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
                       : 'bg-[color:var(--overlay-weak)] text-[color:var(--tx3)]',
                   ].join(' ')}
                 >
-                  {held ? '✓' : '—'}
+                  {held ? 'âœ“' : 'â€”'}
                 </span>
                 <div className="min-w-0">
                   <div
@@ -76,7 +77,7 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
                     ].join(' ')}
                   >
                     {t(`pairedAgents.scopes.${scope}.label`)}
-                    {held ? '' : ` — ${t('pairedAgents.notGranted')}`}
+                    {held ? '' : ` â€” ${t('pairedAgents.notGranted')}`}
                   </div>
                   <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
                     {t(`pairedAgents.scopes.${scope}.detail`)}
@@ -110,6 +111,11 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
         || (ownCredential && hasMailScope(credential.scopes)) ? (
         <CredentialMailboxes active={lifecycle === 'active'} credentialId={credential.id} />
       ) : null}
+
+      {ownCredential && (home || connected) && currentId && lifecycle === 'active'
+        && credential.scopes.includes('coding_sessions_execute') ? (
+          <ProgramT3LaunchGrants key={selectionKey} credentialId={credential.id} teamId={currentId} />
+        ) : null}
 
       <Card as="section">
         <SectionLabel>{t('pairedAgents.credential')}</SectionLabel>

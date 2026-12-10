@@ -1,9 +1,12 @@
 import { prepareClientsAnswerSource } from '../../control/clients-answer-source.js'
 import { readClientsRunAuthoritySource } from '../../control/clients-run-authority-binding.js'
 import type { PrismaClient } from '@prisma/client'
-import { clientsResponderOwnsMailArrival, type RunExecuteJobPayload } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, clientsResponderOwnsMailArrival, type RunExecuteJobPayload } from '@nessie/schemas'
 import { isJsonRecord, QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError, findChannelResponder, resolveRunTriggerDelivery } from '@nessie/team-admin'
+import {
+  CommsQuestionError, CommsSourceAuthorityError, findChannelResponder, prepareCommsAgentEndpointAuthority,
+  prepareCommsQuestionReplyAuthority, resolveRunTriggerDelivery,
+} from '@nessie/team-admin'
 
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunContext } from './types.js'
@@ -89,17 +92,32 @@ export const revalidateClientsReplyRunAdmission = async (
       if (!await authority(prisma)) continue
       const question = source ? await prisma.commsQuestion.findFirst({ where: {
         answerKickoffMessageId: source.messageId, conversationId, agentId: context.agent.id },
-    select: { id: true } }) : null
+      select: { id: true, answerRecoveryRunId: true, streamId: true, inboundMessageId: true,
+        conversationRevision: true, sendFenceRevision: true } }) : null
       if (question) {
-        const answer = await prepareClientsAnswerSource(prisma, { questionId: question.id,
-          organizationId: endpoint.organizationId, teamId: endpoint.teamId },
-        { humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver })
-        if (!answer || !await answer(prisma)) continue
+        const deps = {
+          humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver,
+        }
+        if (question.answerRecoveryRunId === context.run.id) {
+          const release = await prepareCommsQuestionReplyAuthority(prisma, { organizationId: endpoint.organizationId,
+            agentId: context.agent.id, runId: context.run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId,
+            receipt: { c: conversationId, s: question.streamId, m: question.inboundMessageId,
+              r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
+          }, deps)
+          if (!release || !await prisma.$transaction(tx => release(tx))) continue
+        } else {
+          const answer = await prepareClientsAnswerSource(prisma, { questionId: question.id,
+            organizationId: endpoint.organizationId, teamId: endpoint.teamId }, deps)
+          if (!answer || !await answer(prisma)) continue
+        }
       }
       return 'admitted'
     } catch (error) {
-      if (!(error instanceof CommsSourceAuthorityError)) throw error
-      if (error.status === 'unavailable') throw new QueueRetryAfterError('Channel authority unavailable', 60_000)
+      if (error instanceof CommsQuestionError ? error.httpStatus === 503
+        : error instanceof CommsSourceAuthorityError && error.status === 'unavailable') {
+        throw new QueueRetryAfterError('Channel authority unavailable', 60_000)
+      }
+      if (!(error instanceof CommsQuestionError || error instanceof CommsSourceAuthorityError)) throw error
     }
   }
   return 'cancelled'

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
-import { assertRunAdmission } from '@nessie/db'
+import { assertRunAdmission, captureRunAuthorityOrigin, drainPendingThreadMessages } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import {
   AGENT_REMINDER_PENDING_PER_THREAD,
   AGENT_REMINDER_PURPOSE,
+  HumanAuthorizationOriginSchema,
   RunExecuteJobPayloadSchema,
   TICKET_WORK_PURPOSE,
   TicketWorkThreadEventSchema,
@@ -14,6 +15,8 @@ import {
 import { ensureTicketWorkCheckBack, TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
 
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
+import { checkSponsoredChild } from '../../test-harness/nested-sponsored-start.js'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
@@ -178,7 +181,10 @@ const agentRunContext = async (
 ): Promise<BuiltinToolRuntimeContext> => onRealRun(prisma, {
   actorContext: {
     actor: { actorId: s.agentId, actorType: 'agent', roles: ['system'] },
-    actionContext: { purpose: AGENT_REMINDER_PURPOSE, requestId: randomUUID() },
+    actionContext: { purpose: 'scheduler', requestId: randomUUID(),
+      authorizerOrigin: HumanAuthorizationOriginSchema.parse({
+        organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId,
+      }) },
     tenant: { organizationId: s.organizationId, teamId: s.teamId },
   },
   agentId: s.agentId,
@@ -215,17 +221,19 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   await prisma.run.update({ where: { id: context.run.id }, data: {
     triggerId: trigger.id, triggerDeliveryId: delivery.id,
   } })
+  await captureRunAuthorityOrigin(prisma, context.run.id, context.actorContext)
   await assertRunAdmission(prisma, { runId: context.run.id, agentId: s.agentId, threadId: thread.id })
 
   const set = await executeBuiltinTool('check_back_in', { minutes: 20, note: 'see if the release went out' }, context)
   assert.equal(set.success, true, set.output)
-  assert.match(set.output, /wake as yourself, with nobody behind the run/)
+  assert.match(set.output, /wake as yourself in this conversation/)
   const [reminder] = await pendingOf(prisma, { threadId: thread.id })
   assert.equal(reminder?.workId, null)
   await dueNow(prisma, reminder!.id)
-  await sweepDueAgentReminders(prisma, { limit: 20 })
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
 
   assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder!.id } })).status, 'fired')
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
   const run = await prisma.run.findFirstOrThrow({ where: { threadId: thread.id, status: 'pending' } })
   const job = await prisma.queueJob.findFirstOrThrow({
     where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
@@ -239,7 +247,60 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId! } })
   assert.equal(kickoff.role, 'system')
   assert.match(kickoff.content, /Your note: "see if the release went out"/)
-  assert.match(kickoff.content, /Nobody is behind this run/)
+  assert.match(kickoff.content, /No person is waiting for a reply/)
+
+  const occurrence = await prisma.agentTriggerDelivery.findMany({
+    where: { source: AGENT_REMINDER_PURPOSE, dedupeKey: reminder!.id },
+  })
+  assert.equal(occurrence.length, 1, 'a scheduler replay creates no second occurrence')
+  assert.equal(run.triggerDeliveryId, occurrence[0]!.id)
+  assert.equal(run.triggerId, occurrence[0]!.triggerId)
+  assert.equal(run.launchParentRunId, context.run.id)
+  const deniedChild = await checkSponsoredChild(prisma, run, {
+    ...s, root: delivery.id, subject: s.editorId,
+  })
+  assert.equal(payload.actorContext.actionContext.authorizerOrigin?.userId, s.editorId)
+  assert.deepEqual(await createWorkerHumanAuthority({
+    prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  }, payload.actorContext)(), { status: 'machine' })
+
+  const busySet = await executeBuiltinTool('check_back_in', { minutes: 5, note: 'busy but authorized' }, context)
+  assert.equal(busySet.success, true, busySet.output)
+  const [busyAccepted] = await pendingOf(prisma, { threadId: thread.id })
+  await dueNow(prisma, busyAccepted!.id)
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+  const acceptedMarker = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId: thread.id } })
+  await finishRuns(prisma, thread.id)
+  const drainedId = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: thread.id })
+  assert.ok(drainedId)
+  const drained = await prisma.run.findUniqueOrThrow({ where: { id: drainedId } })
+  assert.deepEqual(
+    [drained.triggerId, drained.triggerDeliveryId, drained.launchParentRunId, drained.triggerMessageId],
+    [acceptedMarker.triggerId, acceptedMarker.triggerDeliveryId, context.run.id, acceptedMarker.messageId],
+  )
+
+  // A busy conversation retains the exact occurrence, and a revoked sponsor never starts it.
+  const later = await executeBuiltinTool('check_back_in', { minutes: 5, note: 'busy while waiting' }, context)
+  assert.equal(later.success, true, later.output)
+  const [busy] = await pendingOf(prisma, { threadId: thread.id })
+  assert.ok(busy)
+  await dueNow(prisma, busy.id)
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+  const marker = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId: thread.id } })
+  assert.ok(marker.triggerId)
+  assert.ok(marker.triggerDeliveryId)
+  await prisma.teamMember.delete({ where: { teamId_userId: { teamId: s.teamId, userId: s.editorId } } })
+  await deniedChild(/authorize it again/)
+  await assert.rejects(createWorkerHumanAuthority({
+    prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  }, payload.actorContext)(), HumanAuthorityDeferredError)
+  await finishRuns(prisma, thread.id)
+  assert.equal(await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: thread.id }), null)
+  assert.equal(await prisma.run.count({ where: { triggerDeliveryId: marker.triggerDeliveryId } }), 0)
+  assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({
+    where: { id: marker.triggerDeliveryId! },
+  })).status, 'skipped')
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.editorId } })
 
   // The agent left the room before its next reminder came due: nobody to wake.
   await prisma.run.updateMany({ where: { threadId: thread.id }, data: { status: 'completed' } })
@@ -247,11 +308,11 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   const [next] = await pendingOf(prisma, { threadId: thread.id })
   await dueNow(prisma, next!.id)
   await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId, channelId: s.channelId } })
-  await sweepDueAgentReminders(prisma, { limit: 20 })
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
   const undelivered = await prisma.agentReminder.findUniqueOrThrow({ where: { id: next!.id } })
   assert.deepEqual([undelivered.status, undelivered.cancelledReason], ['cancelled', 'undeliverable'])
   const woken = await prisma.run.count({ where: { threadId: thread.id, triggerMessageId: { not: null } } })
-  assert.equal(woken, 1, 'no second run')
+  assert.equal(woken, 2, 'only the direct and drained authorized runs started')
 })
 
 runDatabaseTest('outside ticket work check_back_in is refused in a system conversation and for a presence, and never counted per day', async (t) => {
@@ -401,4 +462,32 @@ runDatabaseTest('live ticket work is checked at least hourly: longer waits are s
   assert.ok(['done', 'cancelled', 'failed'].includes(ended.status), `ended, not ${ended.status}`)
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), false)
   assert.deepEqual(await pendingOf(prisma, { workId: work.id }), [])
+})
+
+runDatabaseTest('a service-only or untraceable conversation never produces an occurrence or a protected start', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId, title: 'Service' } })
+  const context = await agentRunContext(prisma, s, thread.id, { id: s.channelId })
+  const service = structuredClone(context.actorContext)
+  delete service.actionContext.authorizerOrigin
+  const attempt = await executeBuiltinTool('check_back_in', { minutes: 5, note: 'service only' }, {
+    ...context, actorContext: service,
+  })
+  assert.equal(attempt.success, false)
+  assert.match(attempt.output, /needs a verified person/)
+  assert.equal(await prisma.agentReminder.count({ where: { threadId: thread.id } }), 0)
+  const dueAt = new Date(Date.now() - 1_000)
+  await prisma.agentReminder.createMany({ data: [
+    { agentId: s.agentId, threadId: thread.id, dueAt, note: 'legacy' },
+    { agentId: s.agentId, threadId: thread.id, dueAt, note: 'old human sponsor without an admitted trigger',
+      authorizationOrigin: { kind: 'human', origin: context.actorContext.actionContext.authorizerOrigin! } },
+    { agentId: s.agentId, threadId: thread.id, dueAt, note: 'old service-only',
+      authorizationOrigin: { kind: 'machine', purpose: AGENT_REMINDER_PURPOSE } },
+  ] })
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+  assert.equal(await prisma.agentTrigger.count({ where: { targetThreadId: thread.id } }), 0)
+  assert.equal(await prisma.run.count({ where: { threadId: thread.id, triggerMessageId: { not: null } } }), 0)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: thread.id } }), 0)
 })

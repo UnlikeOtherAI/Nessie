@@ -129,7 +129,7 @@ export const runKbDraftWriteTool = async (
       }
       const base = await loadReadableVersion(context, opened, input.baseVersionId)
       if ('refused' in base) throw new Error(base.refused)
-      recordKnowledgeVersionRead(context, base)
+      recordKnowledgeVersionRead(context, base, opened.space.id)
       amendmentCaption = knowledgeVersionCaption(base.body)
     } else {
       if (!(await canReadPageVersions(context, existingPage, disclosureViewer))) {
@@ -362,7 +362,7 @@ export const runKbPublishRequestTool = async (
   const metadataReadable = !publishedOnlyKnowledgeRead(context, input.publishedOnly)
     && await canReadPageVersions(context, page, disclosureViewer)
   if (metadataReadable) await recordPageVersionRead(context, page)
-  else recordKnowledgeVersionRead(context, draft)
+  else recordKnowledgeVersionRead(context, draft, page.spaceId)
 
   // Review stays on the version-gated document surface. Never copy private
   // titles/reasons into broader approval records or treat publishing as release.

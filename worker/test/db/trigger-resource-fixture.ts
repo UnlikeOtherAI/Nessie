@@ -6,13 +6,19 @@ import type { TestContext } from 'node:test'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema, RunExecuteJobPayloadSchema,
+  TriggerEventDispatchJobPayloadSchema, TriggerWebhookDispatchJobPayloadSchema,
+} from '@nessie/schemas'
 import { createAgentTrigger } from '@nessie/team-admin'
 import { PrismaClient } from '@prisma/client'
 
+import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { sourceReceiptFromSink } from '../../src/run/execute/context-source-receipt.js'
 import { ACCESS_DENIED_MESSAGE } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import { runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -24,12 +30,20 @@ export const SHARED_TEXT = 'Shared fixture document contents'
 const occurrence = new Date('2020-01-01T09:00:00.000Z')
 type TriggerType = 'scheduled' | 'webhook' | 'event'
 type Visibility = 'private' | 'team'
+type TriggerIntake = Pick<
+  Awaited<ReturnType<typeof import('../../../api/test/fixtures/trigger-resource-api.js').triggerResourceApi>>,
+  'publish' | 'webhook'
+>
 
-export const setupTriggerResources = async (t: TestContext) => {
+export const setupTriggerResources = async (
+  t: TestContext,
+  options: { traceableRestrictedSpace?: boolean } = {},
+) => {
   const prisma = new PrismaClient()
   const scope = await seedScope(prisma, 'trigger-resources', 'member')
   const author = await prisma.user.create({ data: { displayName: 'Fixture document author' } })
   const ingressKeys: string[] = []
+  const extraUserIds: string[] = []
   t.after(async () => {
     try {
       await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: ingressKeys } } })
@@ -37,7 +51,7 @@ export const setupTriggerResources = async (t: TestContext) => {
         payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: scope.organizationId },
       } })
       await prisma.organization.delete({ where: { id: scope.organizationId } })
-      await prisma.user.deleteMany({ where: { id: { in: [scope.userId, author.id] } } })
+      await prisma.user.deleteMany({ where: { id: { in: [scope.userId, author.id, ...extraUserIds] } } })
     } finally {
       await prisma.$disconnect()
     }
@@ -73,7 +87,10 @@ export const setupTriggerResources = async (t: TestContext) => {
   })
   const privateSpace = await documents.createSpace({
     ...tenant, createdBy: author.id, memberUserIds: [scope.userId],
-    name: 'Private fixture space', visibility: 'private',
+    name: 'Restricted fixture space',
+    ...(options.traceableRestrictedSpace
+      ? { visibility: 'channel', channelId: scope.channelId }
+      : { visibility: 'private' }),
   })
   const privatePage = await documents.createPage({
     ...tenant, attachmentId: attachment.id, authorId: author.id, authorType: 'user', createdBy: author.id,
@@ -132,6 +149,27 @@ export const setupTriggerResources = async (t: TestContext) => {
       topic: 'run.execute', payload: { path: ['runId'], equals: runId },
     } })).payload,
   )
+  const fireIngress = async (api: TriggerIntake, threadId: string, type: TriggerType, visibility: Visibility) => {
+    if (type === 'scheduled') return fire(threadId, type, visibility)
+    const { trigger, eventType } = await createTrigger(threadId, type, visibility)
+    const key = randomUUID()
+    const idempotencyKey = type === 'webhook' ? await api.webhook(trigger.id, key) : await api.publish(eventType, key)
+    ingressKeys.push(idempotencyKey)
+    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey } })
+    if (type === 'webhook') {
+      assert.equal(job.topic, 'trigger.webhook.dispatch')
+      const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
+      assert.ok(payload.eventPosition)
+      await dispatchWebhookTrigger(prisma, payload, admission)
+    } else {
+      assert.equal(job.topic, 'trigger.event.dispatch')
+      const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
+      assert.equal(payload.actorContext.actor.actorId, author.id)
+      assert.ok(payload.eventPosition)
+      await dispatchEventTriggers(prisma, payload, {}, admission, job.id)
+    }
+    return prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
+  }
   const assertResources = async (runId: string, visibility: Visibility, canReadPrivate: boolean) => {
     const payload = await queuedPayload(runId)
     const { actorContext } = payload
@@ -142,8 +180,9 @@ export const setupTriggerResources = async (t: TestContext) => {
     assert.deepEqual(actorContext.actionContext.authorizerOrigin, visibility === 'team' ? launchOrigin : undefined)
     const authority = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission: admission }, actorContext)()
     assert.equal(authority.status, visibility === 'private' ? 'allowed' : 'machine')
+    const consumedSources = createConsumedSourceSink()
     const context = {
-      actorContext, agentId: scope.agentId, agentKind: 'shared', prisma, toolCallId: null,
+      actorContext, consumedSources, agentId: scope.agentId, agentKind: 'shared', prisma, toolCallId: null,
       channel: { ...channel, organizationId: actorContext.tenant.organizationId, owningTeamId },
       run: { id: payload.runId, interactive: payload.interactive, messageId: payload.messageId,
         threadId: payload.threadId, batchMessageIds: payload.batchMessageIds },
@@ -167,8 +206,12 @@ export const setupTriggerResources = async (t: TestContext) => {
     const shared = await read(sharedPage.id)
     assert.ok(shared.includes(SHARED_TEXT), shared)
     return { storageReads, actorId: actorContext.actor.actorId, authority: authority.status,
-      effectiveUserId: actorContext.actionContext.effectiveUserId ?? null }
+      effectiveUserId: actorContext.actionContext.effectiveUserId ?? null,
+      requestId: actorContext.actionContext.requestId,
+      outputs: { shared, restricted, attachment: result },
+      sourceReceipt: sourceReceiptFromSink(runId, consumedSources) }
   }
-  return { prisma, scope, owner, ingressKeys, createTrigger, admission, authorId: author.id,
-    sharedPage, restrictedPage, restrictedText, fire, queuedPayload, assertResources, privateSpaceId: privateSpace.id }
+  return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
+    sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
+    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id }
 }

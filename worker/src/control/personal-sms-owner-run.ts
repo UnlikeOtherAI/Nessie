@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { lockTriggerLaunchRevision } from '@nessie/db'
 import { QueueRetryAfterError, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { SmsDomainError } from '@nessie/team-admin'
 import { lockThreadRunSlot, isThreadRunSlotBusy } from '../run/thread-serialization.js'
@@ -14,7 +15,7 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
   receiptId: string; receivedAt: Date; organizationId: string; teamId: string; numberId: string
   allocationId: string; agentId: string; channelId: string; threadId: string; messageId: string
   ownerSubject: string; ownerTokenVersion: number; ownerUserId: string; grantorUserId: string; projectId: string | null
-  delegateRevision: string; delegateId: string; endpointId: string
+  delegateRevision: string; delegateId: string; endpointId: string; triggerId: string; launchRevision: string
 }) => {
   const expiresAt = new Date(input.receivedAt.getTime() + PERSONAL_SMS_REPLY_LIFETIME_MS)
   if (Date.now() >= expiresAt.getTime()) throw new SmsDomainError('PERSONAL_SMS_REPLY_EXPIRED')
@@ -55,7 +56,10 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
       select: { personalSmsTrigger: { select: { id: true, enabled: true, status: true } } },
     })
     const trigger = delegate?.personalSmsTrigger
-    if (!trigger?.enabled || trigger.status !== 'active') throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
+    if (!trigger?.enabled || trigger.status !== 'active' || trigger.id !== input.triggerId) {
+      throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
+    }
+    await lockTriggerLaunchRevision(tx, trigger.id, input.launchRevision)
     const counts = await Promise.all([60 * 60_000, 24 * 60 * 60_000].map(window => tx.message.count({
       where: { threadId: input.threadId, role: 'user', clientMessageId: { startsWith: 'personal-sms:' },
         createdAt: { gte: new Date(Date.now() - window) } } })))
@@ -67,7 +71,7 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
       source: PERSONAL_SMS_OWNER_PURPOSE })
     const deliveredAt = new Date()
     const delivery = await tx.agentTriggerDelivery.create({ data: {
-      triggerId: trigger.id, dedupeKey: key, source: PERSONAL_SMS_OWNER_PURPOSE,
+      triggerId: trigger.id, launchRevision: input.launchRevision, dedupeKey: key, source: PERSONAL_SMS_OWNER_PURPOSE,
       status: 'delivered', deliveredAt,
     }, select: { id: true } })
     await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: deliveredAt } })
@@ -83,7 +87,12 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
   })
   if (runId) {
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
-      select: { status: true, checkpoint: { select: { consumedByRunId: true } } } })
+      select: { status: true, checkpoint: { select: { consumedByRunId: true } },
+        triggerDelivery: { select: { triggerId: true, launchRevision: true } } } })
+    if (run.triggerDelivery?.triggerId !== input.triggerId
+      || run.triggerDelivery.launchRevision !== input.launchRevision) {
+      throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
+    }
     if (run.checkpoint?.consumedByRunId) {
       throw new QueueRetryAfterError('Waiting for the personal SMS continuation', 1000,
         { reason: 'personal_sms_run', expiresAt })

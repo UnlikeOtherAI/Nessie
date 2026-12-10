@@ -19,7 +19,9 @@ const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(va
 /** Source-specific access is checked by the caller. A delivery records that decision,
  * never grants resource access, and contains no page text, phone numbers or credentials. */
 export async function verifySessionOccurrence(db: PrismaClient, id: string, start: SessionStart, create: boolean) {
-  if (![start.responsibleUserId, start.responsibleSubject, start.teamId, start.effectiveActorId].every(Boolean)) return false
+  if (![start.responsibleUserId, start.responsibleSubject, start.teamId, start.effectiveActorId].every(Boolean)) {
+    return false
+  }
   const binding = {
     responsibleUserId: start.responsibleUserId, responsibleSubject: start.responsibleSubject,
     effectiveActorId: start.effectiveActorId, organizationId: start.organizationId, teamId: start.teamId,

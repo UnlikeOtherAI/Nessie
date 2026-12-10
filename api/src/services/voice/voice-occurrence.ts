@@ -15,7 +15,8 @@ export async function requireVoiceOccurrence(db: PrismaClient, actor: Authorized
       responsibleUserId: actor.actor.actorId, responsibleSubject: subject?.subject ?? actor.actor.actorId,
       effectiveActorId: actor.actor.actorId,
       organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
-      scope: [call.channelId, call.threadId, call.installationId, subject?.organizationId ?? null, subject?.teamId ?? null] }, create)) {
+      scope: [call.channelId, call.threadId, call.installationId,
+        subject?.organizationId ?? null, subject?.teamId ?? null] }, create)) {
     throw new VoiceSessionError('VOICE_SESSION_AUTHORITY_REQUIRED', 'Start a new call to verify access.', 403)
   }
 }

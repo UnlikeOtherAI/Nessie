@@ -25,6 +25,7 @@ export const currentContextSourceReceipt = (context: RunContext): ContextSourceR
 export const authorizeContextSources = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
   receipts: readonly ContextSourceReceipt[],
+  onAuthorizedRole?: (role: string | null) => void,
 ): Promise<void> => {
   // A provider or native tool may outlive the previous admission receipt.
   // Renew the same captured human before consuming its current entitlement proof.
@@ -133,9 +134,11 @@ export const authorizeContextSources = async (
         releasedBody = true
       }
       if (!row || !space || row.page.deletedAt || !canReadSpace(space, spaceViewer)
+        || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
         || String(row.versionNumber) !== source.version
         || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash
         || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
     }
   }
+  onAuthorizedRole?.(spaceViewer.organizationRole)
 }

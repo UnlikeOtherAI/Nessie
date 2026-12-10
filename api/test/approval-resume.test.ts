@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { assertRunAdmission } from '@nessie/db'
+import { seedAdmittedChat } from '../../packages/db/test/chat-launch-fixture.js'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -57,6 +58,7 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: user.id, role: 'owner',
   } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'owner' } })
   return {
     agentId: agent.id,
     channelId: channel.id,
@@ -98,15 +100,10 @@ const seedSuspendedApproval = async (prisma: PrismaClient, seed: Seed) => {
   })
   // The real run has already been admitted before it parks on a checkpoint.
   // Use the normal chat ingress proof, then simulate queue retention.
-  const ingress = await prisma.queueJob.create({ data: {
-    topic: 'orchestrate.decide',
-    status: 'done',
-    idempotencyKey: `orchestrate:${message.id}`,
-    payload: {
-      actorContext: actorFor(seed), messageId: message.id, threadId: seed.threadId,
-      channelId: seed.channelId, channelAgents: [{ id: seed.agentId }],
-    },
-  } })
+  const ingress = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: actorFor(seed), messageId: message.id, threadId: seed.threadId,
+    channelId: seed.channelId, agentId: seed.agentId, runId: run.id,
+  }))
   await assertRunAdmission(prisma, {
     runId: run.id, agentId: seed.agentId, threadId: seed.threadId, actorContext: actorFor(seed),
   })
@@ -187,6 +184,13 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
     where: { continuationOfRunId: suspended.run.id },
   })
   assert.ok(continuation)
+  const [proof] = await prisma.$queryRaw<Array<{ original: string; occurrence: string; subject: string }>>`
+    SELECT parent.trigger_delivery_id::text AS original, receipt.nested_lineage->>'deliveryId' AS occurrence,
+      receipt.nested_lineage->>'responsibleSubject' AS subject FROM independent_run_admission_receipts receipt
+    JOIN runs parent ON parent.id = ${suspended.run.id}::uuid WHERE receipt.run_id = ${continuation.id}::uuid`
+  assert.ok(proof?.original)
+  assert.equal(proof.occurrence, proof.original)
+  assert.equal(proof.subject, seed.userId)
   assert.equal((await prisma.run.findUnique({ where: { id: suspended.run.id } }))?.status, 'completed')
   assert.equal((await prisma.runCheckpoint.findUnique({ where: { id: suspended.checkpoint.id } }))?.consumedByRunId,
     continuation?.id)

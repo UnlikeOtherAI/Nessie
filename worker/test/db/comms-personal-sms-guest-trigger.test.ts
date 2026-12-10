@@ -19,7 +19,8 @@ runDatabaseTest('guest SMS claims one delivery and a paused responder cannot cla
         agentId: agent.id, type: 'event' } })
       const input = { receiptId: randomUUID(), organizationId: f.organizationId, numberId: f.number.id,
         actorUserId: grantor.id, allocationId: allocation.id, agentId: agent.id, threadId: randomUUID(),
-        triggerId: trigger.id, launchRevision: trigger.launchRevision, delegateRevision: delegate.updatedAt.toISOString() }
+        triggerId: trigger.id, launchRevision: trigger.launchRevision,
+        delegateRevision: delegate.updatedAt.toISOString() }
       const key = await claimPersonalSmsInference(f.prisma, input)
       const delivery = await f.prisma.agentTriggerDelivery.findUniqueOrThrow({
         where: { triggerId_dedupeKey: { triggerId: trigger.id, dedupeKey: key } },

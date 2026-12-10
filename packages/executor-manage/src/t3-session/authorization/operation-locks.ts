@@ -6,6 +6,8 @@ import { lockT3HumanAuthorityRows } from './authority-locks.js'
 import { consumeT3ActorToolGrant } from './actor-tool-grant.js'
 import { codingSessionActorGrantKeys } from '../../coding-session-actor-grants.js'
 import { acquireAgentToolPolicyLock } from '@nessie/runtime'
+import { consumeT3LaunchOrigin } from './launch-origin.js'
+import { consumeT3PairedLaunchOrigin } from './paired-launch-origin.js'
 
 const locked = new WeakMap<object, Set<T3OperationAdmission>>()
 
@@ -76,6 +78,15 @@ export const lockT3OperationAdmissions = async (
       tx, reference.actor, reference.purpose, reference.operation, reference.initiation.entrypoint,
     )
   }
+  const launches = references.flatMap(reference => reference.kind === 'actor' && reference.initiation.launchOrigin
+    ? [{ actor: reference.actor, origin: reference.initiation.launchOrigin }] : [])
+  launches.sort((a, b) => a.origin.rootTriggerId.localeCompare(b.origin.rootTriggerId)
+    || a.origin.parentRunId.localeCompare(b.origin.parentRunId))
+  for (const { actor, origin } of launches) await consumeT3LaunchOrigin(tx, actor, origin)
+  const paired = references.flatMap(reference => reference.kind === 'actor' && reference.initiation.pairedLaunchOrigin
+    ? [{ ...reference, origin: reference.initiation.pairedLaunchOrigin }] : [])
+  paired.sort((a, b) => a.origin.grantId.localeCompare(b.origin.grantId))
+  for (const { actor, target, origin } of paired) await consumeT3PairedLaunchOrigin(tx, actor, target, origin)
   for (const id of [...families].sort()) {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM executor_t3_credential_families WHERE id = ${id}::uuid FOR UPDATE`)
   }

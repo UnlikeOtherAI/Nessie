@@ -292,7 +292,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         let answer
         try {
           answer = await latest.current.api.chat(
-            { page, ...(continuation ? { continuation } : {}), locale: latest.current.transport?.getLanguage?.() || latest.current.locale,
+            { page, ...(continuation ? { continuation } : {}),
+              locale: latest.current.transport?.getLanguage?.() || latest.current.locale,
               messages: context.messages, ...(progress.length ? { progress } : {}),
               ...(context.result ? { result: context.result } : {}) },
             controller.signal,

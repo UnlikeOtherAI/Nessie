@@ -26,7 +26,9 @@ test('concurrent attempts and a changed responder share one durable inference cl
   const tx = {
     $queryRaw: async () => [{ id: 'trigger' }],
     agentTrigger: { update: async () => undefined },
-    agentTriggerDelivery: { create: async ({ data }: { data: { triggerId: string } }) => deliveries.push(data.triggerId) },
+    agentTriggerDelivery: {
+      create: async ({ data }: { data: { triggerId: string } }) => deliveries.push(data.triggerId),
+    },
     smsOperation: { createMany: async (args: { data: Array<{ key: string }> }) => {
       const key = args.data[0]!.key
       if (keys.has(key)) return { count: 0 }
@@ -34,7 +36,9 @@ test('concurrent attempts and a changed responder share one durable inference cl
       return { count: 1 }
     } },
   }
-  const prisma = { $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx) } as unknown as PrismaClient
+  const prisma = {
+    $transaction: (work: (client: typeof tx) => Promise<unknown>) => work(tx),
+  } as unknown as PrismaClient
   const input = { receiptId: 'receipt', organizationId: 'org', numberId: 'number', actorUserId: 'payer',
     allocationId: 'allocation', agentId: 'pa', threadId: 'thread', triggerId: 'trigger',
     launchRevision: 'revision', delegateRevision: 'grant' }

@@ -48,6 +48,11 @@ for (const lane of ['cloud', 'local'] as const) {
         select: runContinuationContextSelect })
       const dispatch = { owner: goal.owner, revision: 1,
         cursor: 0, sourceRunId: source.runId, actorContext: source.payload.actorContext }
+      const unrelated = await seedRun(prisma, scope, 'A separate assignment for the same agent.')
+      runIds.push(unrelated.runId)
+      assert.equal(await dispatchGoalContinuation(prisma, { ...dispatch, sourceRunId: unrelated.runId },
+        pipeline.deps.humanAuthorityAdmission), null)
+      assert.equal(await prisma.run.count({ where: { continuationOfRunId: source.runId } }), 0)
       if (lane === 'local') {
         await prisma.runCheckpoint.create({ data: { organizationId: scope.organizationId, runId: source.runId,
           agentId: scope.agentId, threadId: source.threadId, reason: 'wound_down', note: 'Continue the search.' } })
@@ -65,6 +70,16 @@ for (const lane of ['cloud', 'local'] as const) {
       const successorId = await dispatchGoalContinuation(prisma, dispatch, pipeline.deps.humanAuthorityAdmission)
       assert(successorId)
       runIds.push(successorId)
+      const root = await prisma.run.findUniqueOrThrow({
+        where: { id: source.runId }, select: { triggerDeliveryId: true },
+      })
+      assert.ok(root.triggerDeliveryId)
+      const [receipt] = await prisma.$queryRaw<Array<{ occurrence: string; origin: string; subject: string }>>`
+        SELECT nested_lineage->>'deliveryId' AS occurrence, nested_lineage->>'rootDeliveryId' AS origin,
+          nested_lineage->>'responsibleSubject' AS subject FROM independent_run_admission_receipts WHERE run_id = ${successorId}::uuid`
+      assert.deepEqual(receipt, {
+        occurrence: root.triggerDeliveryId, origin: root.triggerDeliveryId, subject: scope.userId,
+      })
       const successor = await prisma.run.findUniqueOrThrow({ where: { id: successorId }, select: {
         ...runContinuationContextSelect, continuationOfRunId: true,
         goalOwnerKind: true, goalOwnerId: true, goalRevision: true,
