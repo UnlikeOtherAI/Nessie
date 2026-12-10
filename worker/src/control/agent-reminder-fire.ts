@@ -151,7 +151,18 @@ const fireConversationReminder = async (
     const decision = await consumePrivateTicketOwnerGrant(tx, prepared.grant, {
       ownerUserId: sponsor.userId, organizationId: sponsor.organizationId, teamId: sponsor.teamId, origin: sponsor,
     })
+    if (decision.status === 'denied') {
+      await cancel()
+      return
+    }
     if (decision.status !== 'allowed') return
+    if (decision.entitlements.kind === 'local' && !await tx.teamMember.findUnique({
+      where: { teamId_userId: { teamId: sponsor.teamId, userId: sponsor.userId } },
+      select: { userId: true },
+    })) {
+      await cancel()
+      return
+    }
 
     const [trigger] = await tx.$queryRaw<{ id: string; launchRevision: string }[]>`
       SELECT id, launch_revision AS "launchRevision" FROM agent_triggers

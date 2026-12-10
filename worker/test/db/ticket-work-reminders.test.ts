@@ -289,8 +289,18 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   const marker = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId: thread.id } })
   assert.ok(marker.triggerId)
   assert.ok(marker.triggerDeliveryId)
+  const beforeFire = await executeBuiltinTool('check_back_in', { minutes: 5, note: 'revoke before due' }, context)
+  assert.equal(beforeFire.success, true, beforeFire.output)
+  const [notAdmitted] = await pendingOf(prisma, { threadId: thread.id })
+  assert.ok(notAdmitted)
+  await dueNow(prisma, notAdmitted.id)
   await prisma.teamMember.delete({ where: { teamId_userId: { teamId: s.teamId, userId: s.editorId } } })
   await deniedChild(/authorize it again/)
+  await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+  assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: notAdmitted.id } })).status, 'cancelled')
+  assert.equal(await prisma.agentTriggerDelivery.count({
+    where: { source: AGENT_REMINDER_PURPOSE, dedupeKey: notAdmitted.id },
+  }), 0)
   await assert.rejects(createWorkerHumanAuthority({
     prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
   }, payload.actorContext)(), HumanAuthorityDeferredError)
