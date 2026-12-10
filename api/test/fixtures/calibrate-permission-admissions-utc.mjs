@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 
 const database = 'nessie_admission_calibration'
@@ -51,6 +50,7 @@ try {
     const organization = await tx.organization.create({ data: { name: 'Synthetic admission UTC calibration' } })
     const project = await tx.project.create({ data: { organizationId: organization.id, name: 'Calibration' } })
     const team = await tx.team.create({ data: { projectId: project.id, name: 'Calibration' } })
+    await tx.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     const channel = await tx.channel.create({ data: {
       organizationId: organization.id, projectId: project.id, teamId: team.id, label: 'Calibration', slug: 'calibration',
     } })
@@ -68,7 +68,8 @@ try {
       channelIds: [channel.id], start, end }, expected }
   })
 
-  const outputDir = mkdtempSync(join(tmpdir(), 'nessie-admission-utc-'))
+  mkdirSync('.artifacts', { recursive: true })
+  const outputDir = mkdtempSync(resolve('.artifacts/nessie-admission-utc-'))
   const scopePath = join(outputDir, 'scope.json')
   const outputPath = join(outputDir, 'admissions.json')
   writeFileSync(scopePath, JSON.stringify(scope), { flag: 'wx', mode: 0o600 })
