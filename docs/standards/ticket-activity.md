@@ -434,9 +434,24 @@ reads say who made the change and how the call was authenticated.
   as the other ticket tools do ([global agents](../global-agents.md) → "Project
   tickets from the Personal Assistant"): what the run read beyond what the
   project's readers already read goes in only when the person asking can read
-  it ([requester authority](disclosure-boundaries/requester-authority.md)). Comment bodies are not searched in v1:
-  search fails closed on anything carrying a basis, and comment text has not
-  been given one.
+  it ([requester authority](disclosure-boundaries/requester-authority.md)).
+- **Ticket search reads comments and custom field values.** A comment's
+  audience is its ticket's (there is no comment audience column, and a
+  narrower-audience provider comment is never imported, above), so every
+  reader of the ticket may find it by a comment's words, as opening the ticket
+  already shows the comment. Text and number field values match as words, a
+  choice by its option's label; a person field is not searched (names are
+  UOA's). Deleted comments never match. One matcher serves every surface:
+  `packages/team-admin/src/ticket-search-match.ts` holds the admission (the
+  viewer's projects, a live project, not archived unless a list asks, and the
+  search-safe rule for a run-derived ticket) inside each arm's own query, in
+  the `simple` configuration, which assumes no language. `GET /api/search`
+  ranks it (`ticket-search-generator.ts`, with the meaning arm in `hybrid`);
+  `searchProjectTasks` narrows its filters and keyset pages to every match it
+  admits, so `ticket_search`, `nessie_task_search`, `GET /api/tasks/search`
+  and the pickers find the same set. A passage quotes the comment, or names the
+  custom field it matched in; a ticket that fails the search-safe rule is not
+  matched at all, so none of its comments is ever a passage.
 - MCP tool definitions carry no category ([tool-categories.md](tool-categories.md));
   the builtins are `category: 'projects'`.
 
