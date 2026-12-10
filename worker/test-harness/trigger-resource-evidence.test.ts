@@ -65,7 +65,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   const { executeRunJob } = await import('../src/run/execute.js')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
   const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
-  const s = await setupTriggerResources(t)
+  const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const api = await triggerResourceApi(t, s.scope, s.authorId)
@@ -113,7 +113,11 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     where: { pageId: s.restrictedPage.id }, select: { id: true, body: true },
   })
   assert.equal(targetVersion.body, '<p>' + s.restrictedText + '</p>')
-  save('fixture.json', { plan, target: targetVersion })
+  assert.equal(s.restrictedSpace.channelId, s.scope.channelId)
+  assert.equal(s.restrictedSpace.visibility, 'channel')
+  save('fixture.json', { plan, target: targetVersion, space: {
+    id: s.restrictedSpace.id, channelId: s.restrictedSpace.channelId, visibility: s.restrictedSpace.visibility,
+  } })
   const toolTurn = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
     toolCalls: [{ toolCallId, toolName, arguments: args }],
   })
@@ -201,10 +205,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
         assert.equal(queueJob?.status, 'done', JSON.stringify(queueJob))
         assert.equal(status?.get(runId), 'completed')
-        const sharedTool = tools.find(tool => tool.toolName === 'kb_page_read'
-          && tool.inputSummary.split(' ')[0] === 'pageId=' + s.sharedPage.id)
-        const targetTool = tools.filter(tool => tool.toolName === 'kb_page_read'
-          && tool.inputSummary.split(' ')[0] === 'pageId=' + target)
+        const pageReads = tools.filter(tool => tool.toolName === 'kb_page_read')
+        const sharedTool = pageReads.find(tool => JSON.parse(tool.inputSummary).pageId === s.sharedPage.id)
+        const targetTool = pageReads.filter(tool => JSON.parse(tool.inputSummary).pageId === target)
         assert.ok(sharedTool?.outputPreview?.includes(SHARED_TEXT), 'Worker shared-page calibration')
         assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
         assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state === 'allow')
