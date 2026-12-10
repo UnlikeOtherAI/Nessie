@@ -100,3 +100,16 @@ with 48.3 ms on the base. The p95 was 75.1 ms, compared with 71.3 ms. The
 two requests used 22 SQL queries, up from 20. A board whose tickets all had
 saved rule IDs needed no assignment-event query. With the measured rule
 active, p95 was 75.3 ms, compared with 77.0 ms on the base.
+## Voice handoffs to chat
+
+An accepted voice handoff binds the recipient's conversation Trigger to the
+call's original `realtime_voice` delivery. The source is the voice route's
+`voice.handoff` queue context and session ID. The message body and metadata
+cannot select a parent. Each recipient delivery retains `parentDeliveryId`
+and `parentTriggerId`; follow-up runs keep the voice delivery in their
+contributor history after the orchestration job expires.
+
+An ended call can finish work it already handed to chat. Device revocation,
+loss of conversation access or withdrawal of the voice Trigger stops further
+work. The worker checks the call's original human and selected team before
+inference and checks the contributing voice sessions when a run resumes.
