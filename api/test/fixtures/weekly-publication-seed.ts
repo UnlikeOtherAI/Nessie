@@ -41,7 +41,8 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const fernSponsor = await person('Fern sponsor')
     const dev = await person('Dev', sibling)
     const channel = async (scope: typeof selected, label: string, users: string[], type: 'standard' | 'dm' = 'standard') => {
-      const row = await tx.channel.create({ data: { ...scope, label, type, visibility: type === 'dm' ? 'private' : 'protected',
+      const row = await tx.channel.create({ data: { ...scope, label, type, ...(type === 'standard' ? { slug: 'weekly-review' } : { dmKey: randomUUID() }),
+        visibility: type === 'dm' ? 'private' : 'protected',
         members: { create: users.map(userId => ({ userId })) } } })
       const thread = await tx.thread.create({ data: { channelId: row.id } })
       return { channelId: row.id, threadId: thread.id }
