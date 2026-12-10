@@ -517,7 +517,9 @@ dbSuite('paired-agent document search and history', () => {
     // Pam joins the protected roster: the whole history opens to her.
     await prisma.projectMember.create({ data: { projectId: ids.protectedProject, userId: ids.pam, role: 'member' } })
     assert.deepEqual(await versionsParity('pam:a', pages.rota.id), [rotaVersions.draft, rotaVersions.published])
-    const found = (await searchParity('pam:a', { query: 'lighthouse' })).find((hit) => hit.id === pages.rota.id)
+    // Within team A's space: Pam now reads 18 twins plus three single mentions, more than one page of 20.
+    const found = (await searchParity('pam:a', { query: 'lighthouse', spaceId: ids.spaceA }))
+      .find((hit) => hit.id === pages.rota.id)
     assert.equal(found?.title, 'Keeper rota')
     assert.equal(await versionsParity('sam:a', pages.rota.id), null, 'Sam is still outside it')
   })

@@ -113,7 +113,10 @@ const runLexicalQuery = (
     ${selectedVersionJoin(input)}
     WHERE ${sharedChunkWhere(input)}
       AND c.search_vector @@ websearch_to_tsquery('english', ${query})
-    ORDER BY ts_rank_cd(c.search_vector, websearch_to_tsquery('english', ${query})) DESC
+    -- Equal ranks are common (the same words, the same count). The chunk id
+    -- settles them, so a candidate's rank, and with it the fused order and
+    -- which pages make a limited list, is the same on every run of a search.
+    ORDER BY ts_rank_cd(c.search_vector, websearch_to_tsquery('english', ${query})) DESC, c.id ASC
     LIMIT ${CHANNEL_CANDIDATE_LIMIT}
   `)
 
