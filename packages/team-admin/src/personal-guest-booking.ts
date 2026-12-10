@@ -135,7 +135,8 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       id: key, triggerId: trigger.id, dedupeKey: key, source: purpose,
       status: 'delivered', deliveredAt,
       payload: { actorId: input.ownerUserId, organizationId: input.organizationId, teamId: input.teamId,
-        uoaSubject: identity.subject, responderId: input.responderId, ...sourceBinding },
+        uoaSubject: identity.subject, responderId: input.responderId,
+        ...(origin.kind === 'sms' ? { receiptId: origin.receiptId } : { callId: origin.callId }) },
     }, select: { id: true } })
     await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: deliveredAt } })
     // This isolated thread is reachable in the owner's PA Conversations list.
