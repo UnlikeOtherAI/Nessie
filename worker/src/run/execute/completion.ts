@@ -76,7 +76,9 @@ export const completeRunExecution = async (
   const exactSource = context.consumedSources.list().some(scope => scope.scopeType === 'space')
     ? currentContextSourceReceipt(context) : null
   let publicationRole: string | null = null
-  if (exactSource) await authorizeContextSources(deps, payload, context, [exactSource], role => { publicationRole = role })
+  if (exactSource) {
+    await authorizeContextSources(deps, payload, context, [exactSource], role => { publicationRole = role })
+  }
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
