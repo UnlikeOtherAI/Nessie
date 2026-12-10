@@ -33,6 +33,15 @@ function measuredPayload(id, text, annotations, tokenize) {
 
 const missing = (history, reason) => ({ history, query: 'route', status: 'missing', reason })
 
+const threadLabel = /^\[(?:in )?#[a-f0-9]{6}(?: [A-Za-z]{3} \d{4}-\d{2}-\d{2} \d{2}:\d{2})?\] /u
+
+export function hasK08Query(body, history) {
+  const query = cases[history]?.query
+  return typeof query === 'string' && Array.isArray(body?.messages) && body.messages.some(message =>
+    (message?.role === 'user' || message?.role === 'system') && typeof message.content === 'string'
+    && message.content.replace(threadLabel, '') === query)
+}
+
 /** Wrap the dedicated synthetic journey's exact OpenAI chat request boundary. No raw text is returned. */
 export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
   if (!model || !tokenizer || typeof tokenize !== 'function' || Object.keys(ids).length !== Object.keys(sources).length) {
@@ -52,7 +61,6 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
   function start(history) {
     if (!Object.hasOwn(cases, history) || started.has(history)) throw new Error('Invalid or duplicate synthetic case')
     started.add(history)
-    const { query } = cases[history]
     const packed = []
     const reads = []
     const originalPacked = new Set()
@@ -85,8 +93,7 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
     function observe(body) {
       if (finished) throw new Error('Synthetic capture already closed')
       if (invalid) return
-      if (body?.model !== model || !Array.isArray(body.messages)
-        || !body.messages.some(message => message?.role === 'user' && message.content === query)) {
+      if (body?.model !== model || !hasK08Query(body, history)) {
         invalid = 'Provider wire missing the frozen synthetic request or model binding'
         return
       }
@@ -139,11 +146,14 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
     function finish({ completed, providerRequests, firstPackedEstimate, memoryToolCalls }) {
       if (finished) throw new Error('Synthetic capture already closed')
       finished = true
-      if (!invalid && (completed !== true || accepted < 1 || providerRequests !== accepted
-        || firstPackedEstimate !== packedEstimate
-        || Object.keys(counts).some(name => memoryToolCalls?.[name] !== counts[name])
-        || [...calls].some(([id, name]) => isMemoryTool(name) && !delivered.has(id)))) {
-        invalid = 'Journey completion, packed observation or delivered memory tools could not be reconciled'
+      if (!invalid) {
+        if (completed !== true) invalid = 'Journey completion receipt was not available'
+        else if (accepted < 1 || providerRequests !== accepted) invalid = 'Observed requests did not match main attempts'
+        else if (firstPackedEstimate !== packedEstimate) invalid = 'First packed payload did not match the worker receipt'
+        else if (Object.keys(counts).some(name => memoryToolCalls?.[name] !== counts[name])
+          || [...calls].some(([id, name]) => isMemoryTool(name) && !delivered.has(id))) {
+          invalid = 'Observed memory tool results did not match the worker receipts'
+        }
       }
       turns.set(history, invalid ? missing(history, invalid) : { history, query: 'route', status: 'complete', packed, reads })
     }
