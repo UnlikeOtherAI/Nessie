@@ -3,6 +3,7 @@ import { canGrantDisclosure, resolveDisclosureViewer, viewerSatisfiesBasis } fro
 import { filterReadableAgentMessages } from '../../api/src/services/agent-read-disclosure.js'
 import { loadRunToolCalls } from '../../api/src/services/agent-read-model.js'
 import { resolveWriteRelease } from '../src/run/execute/requester-authority.js'
+import { blocksExactSpaceEgress } from '../src/run/execute/private-conversation-write-gate.js'
 import { teamAudienceBeyondTeamReadable } from '../src/run/execute/team-audience.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 
@@ -65,6 +66,9 @@ export async function privateSpacePublicationProbe(s: Fixture) {
       assert.ok(message.basisScopes.some(scope => scope.scopeType === 'space' && scope.scopeId === s.privateSpaceId))
     }
     const sources = { list: () => persisted, privateConversationSources: () => [] }
+    const egress = { context: { consumedSources: { list: sources.list } }, isExternal: false }
+    assert.equal(blocksExactSpaceEgress({ ...egress, toolName: 'web_fetch' }), true)
+    assert.equal(blocksExactSpaceEgress({ ...egress, toolName: 'kb_page_read' }), false)
     const [memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant, writeRelease] =
       await Promise.all([
         read(eligible), read(sameTeam), read(sibling), visibleAt(eligible), visibleAt(sibling),
