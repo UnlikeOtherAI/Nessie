@@ -12,7 +12,7 @@ import { createTeamQueryState } from './team-query-state'
 import { readCacheScope } from './read-cache-policy'
 
 /** Mounted once per generation. Late optimistic rollbacks keep their retired client. */
-export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
+export const TeamQueryProvider = ({ children, realtime = true }: PropsWithChildren<{ realtime?: boolean }>) => {
   const { me } = useAuthSession()
   const sessionClient = useQueryClient()
   const state = useMemo(createTeamQueryState, [])
@@ -48,7 +48,10 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
   }, [state])
   return (
     <SessionQueryClientProvider value={sessionClient}>
-      <QueryClientProvider client={state.client}><DirectoryRealtimeBridge />{children}</QueryClientProvider>
+      <QueryClientProvider client={state.client}>
+        {realtime && <DirectoryRealtimeBridge />}
+        {children}
+      </QueryClientProvider>
     </SessionQueryClientProvider>
   )
 }

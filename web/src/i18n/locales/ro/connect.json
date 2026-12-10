@@ -37,7 +37,7 @@
   },
   "decide": {
     "heading": "Ce decideți când vă conectați",
-    "intro": "Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
+    "intro": "În browser, alege echipa după numele organizației și după imaginea sau inițialele echipei. Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
       "<strong>Ce poate face.</strong> Inițial sunt selectate toate permisiunile solicitate. Debifați opțiunea pentru a le alege individual sau bifați-le pe toate și eliminați-le pe cele pe care nu doriți să le acordați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."

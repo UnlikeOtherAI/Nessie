@@ -261,6 +261,8 @@ export const MeMembershipSchema = z.object({
 export type MeMembership = z.infer<typeof MeMembershipSchema>
 
 export const UoaTeamDirectoryEntrySchema = z.object({
+  // Optional chooser subtitle from UOA. Access checks use live admission.
+  role: z.enum(['owner', 'admin']).optional(),
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
   // The local team id is only present when this person belongs to the Nessie

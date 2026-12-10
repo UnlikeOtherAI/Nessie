@@ -74,6 +74,8 @@ test('the directory is read from team_directory, across organisations', async ()
       ['uoa-org-2', 'uoa-team-2', 'Design'],
     ],
   )
+  assert.equal(directory.entries[0]?.role, 'owner')
+  assert.equal(directory.entries[1]?.role, undefined)
   assert.equal(directory.entries[0]?.orgName, 'Nessie Works')
   assert.equal(directory.entries[1]?.orgName, 'KiloMayo')
 })

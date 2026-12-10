@@ -37,7 +37,7 @@
   },
   "decide": {
     "heading": "Amit Ön dönt el a csatlakozáskor",
-    "intro": "A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
+    "intro": "A böngészőben válassza ki csapatát a szervezet neve és a csapat képe vagy kezdőbetűi alapján. A <strong>Program csatlakoztatása</strong> oldalon ellenőrizd a fiókot, a csapatot és a visszatérési címet. Csak akkor folytasd, ha éppen most indítottad el a kapcsolatot ebben az alkalmazásban.",
     "items": [
       "<strong>Mit tehet.</strong> Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Dokumentum közzététele soha nem engedély: az alkalmazás csak kérhet, és minden egyes közzétételt Ön hagy jóvá.",
       "<strong>Mely csapatok.</strong> Ha a kapcsolat választást kínál, kezdd az aktuális csapatoddal, vagy válaszd az <strong>Összes csapatom</strong> lehetőséget. Ez a később csatlakozó csapatokat is tartalmazza. Az alkalmazás egyszerre egy csapatban működik, és minden csapat szabályai érvényesek."
