@@ -46,7 +46,8 @@ const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
     })
     return db.agentTriggerDelivery.create({ data: {
       triggerId: trigger.id, source: 'explicit_human_start', status: 'delivered',
-      payload: { actorId: user.id, organizationId, teamId, channelId: channel.id, ...(hosted ? { uoaSubject: subject } : {}), ...payload },
+      payload: { actorId: user.id, organizationId, teamId, channelId: channel.id,
+        ...(hosted ? { uoaSubject: subject } : {}), ...payload },
     } })
   }
   const createKickoff = (extra: { clientMessageId?: string; metadata?: Prisma.InputJsonObject } = {}) =>
@@ -90,7 +91,9 @@ const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
     assert.equal(delegated.responsibleSubject, subject)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id }), true)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: todo.id }), false)
-    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id, batchMessageIds: [todo.id] }), false)
+    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, {
+      messageId: brief.id, batchMessageIds: [todo.id],
+    }), false)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id, promptOverride: 'Other input' }), false)
     await assertRunAdmission(db, childCandidate)
     assert.deepEqual(await lineage(child.id), delegated)
@@ -106,7 +109,8 @@ const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
         const receipt = await createReceipt({ ...restartBinding, uoaSubject: wrong })
         const refused = await db.run.create({ data: { agentId, threadId: target.id,
           restartOfRunId: successor.id, triggerDeliveryId: receipt.id } })
-        await assert.rejects(assertRunAdmission(db, { ...childCandidate, runId: refused.id }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+        await assert.rejects(assertRunAdmission(db, { ...childCandidate, runId: refused.id }),
+          /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
       }
     }
     const restarted = await createReceipt({ ...restartBinding, ...(hosted ? { uoaSubject: resumerRef.uoaSub } : {}) })
@@ -184,7 +188,8 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
   })
   await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
   await db.queueJob.update({ where: { id: job.id }, data: { enqueuedAt: old } })
-  await assert.rejects(assertRunAdmission(db, { ...candidate, runId: childOfUnadmitted.id }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+  await assert.rejects(assertRunAdmission(db, { ...candidate, runId: childOfUnadmitted.id }),
+    /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
   await assertRunAdmission(db, candidate)
   await db.queueJob.delete({ where: { id: job.id } })
   await assertRunAdmission(db, candidate)
