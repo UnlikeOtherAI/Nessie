@@ -1,15 +1,34 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isTaskEvalLinkUrl, TASK_EVAL_LINK_LIMIT, type TaskEvalLink } from '@nessie/schemas'
-import { knowledgeDocumentPath } from '../../../../navigation/knowledge-document-path'
+import { useKnowledgePage } from '../../../../facades/knowledge/hooks'
+import { knowledgeDocumentPath, readKnowledgeDocumentPath } from '../../../../navigation/knowledge-document-path'
 import { Icon } from '../../../primitives/icons'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { isInAppPath, MessageLink } from '../../../shared/MessageLink'
 import { KnowledgeDocumentPicker } from '../../knowledge/KnowledgeDocumentPicker'
 
-/** What a link is called on screen: its name, else its address. */
-export const evalLinkName = (link: TaskEvalLink): string => link.label || link.url
+/** The document an in-app Documents address opens, if it opens one. */
+export const evalLinkDocumentId = (url: string): string | null => {
+  if (!isInAppPath(url) || !/^\/(knowledge-base|projects)\//.test(url)) return null
+  const address = new URL(url, 'https://nessie.invalid')
+  return address.searchParams.get('pageId') ?? readKnowledgeDocumentPath(address.pathname)?.at(-1) ?? null
+}
+
+/**
+ * What a link is called on screen. A link picked from Documents stores no
+ * title: each reader sees the document's name through their own read of it,
+ * so a ticket never shows a document's name to someone who cannot open it.
+ */
+const EvalLinkName = ({ link }: { link: TaskEvalLink }) => {
+  const { t } = useTranslation('projects')
+  const documentId = link.label ? null : evalLinkDocumentId(link.url)
+  const page = useKnowledgePage(documentId ?? undefined)
+  if (link.label) return <>{link.label}</>
+  if (!documentId) return <>{link.url}</>
+  return <>{page.data?.title ?? t('evals.documentLink')}</>
+}
 
 /**
  * An eval's links. A path inside Nessie opens through the navigation
@@ -27,7 +46,7 @@ export const TaskEvalLinkList = ({ links }: { links: readonly TaskEvalLink[] }) 
           title={link.url}
         >
           <Icon className="shrink-0 text-[color:var(--tx3)]" name={isInAppPath(link.url) ? 'file' : 'link'} size="sm" />
-          <span className="min-w-0 truncate">{evalLinkName(link)}</span>
+          <span className="min-w-0 truncate"><EvalLinkName link={link} /></span>
         </MessageLink>
       </li>
     ))}
@@ -96,9 +115,8 @@ export const TaskEvalLinksEditor = ({ drafts, onChange, onCommit, pending }: {
             onSelect={({ spaceId, page }) => {
               if (!page) return
               setPicking(false)
-              onChange([...drafts, {
-                label: page.title, url: knowledgeDocumentPath('/knowledge-base', spaceId, [page.id]),
-              }], true)
+              // The address only: the name is each reader's own read of the document.
+              onChange([...drafts, { label: '', url: knowledgeDocumentPath('/knowledge-base', spaceId, [page.id]) }], true)
             }} />
           <div><button className="admin-button admin-button-secondary admin-button-compact"
             onClick={() => setPicking(false)} type="button">{t('evals.cancel')}</button></div>

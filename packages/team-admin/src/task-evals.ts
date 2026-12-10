@@ -29,14 +29,23 @@ const present = (taskId: string, rows: TaskEval[]): TaskEvalsRecord => ({
   progress: taskEvalProgress(rows),
 })
 
-/** Every door asks the ticket's selected-team entitlement first, as Checklist does. */
+/**
+ * A ticket's evals for a door that has already applied the ticket's own read
+ * policy (the REST and MCP ticket reads): whoever may read the ticket's
+ * description may read how it is judged done.
+ */
+export const readTaskEvals = async (
+  prisma: Pick<PrismaClient, 'taskEval'>, taskId: string,
+): Promise<TaskEvalsRecord> =>
+  present(taskId, await prisma.taskEval.findMany({ where: { taskId }, orderBy }))
+
+/** The agents' read: the ticket's selected-team entitlement first, as Checklist does. */
 export const getTaskEvals = async (
   prisma: PrismaClient, actor: TaskActor, taskId: string,
 ): Promise<TaskEvalsOutcome> => {
   const task = await findAccessibleTask(prisma, actor, taskId)
   if (!task) return { error: 'NOT_FOUND' }
-  const rows = await prisma.taskEval.findMany({ where: { taskId: task.id }, orderBy })
-  return { evals: present(task.id, rows), projectId: task.projectId }
+  return { evals: await readTaskEvals(prisma, task.id), projectId: task.projectId }
 }
 
 // Two phases avoid collisions with the unique (taskId, sequence) index.
@@ -63,6 +72,10 @@ export const writeTaskEvals = async (
   if (!task) return { error: 'NOT_FOUND' }
   return prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, task.id)
+    // Reach is asked again under the lock: a move or a sync may have taken the
+    // ticket out of the caller's projects while this write waited for it.
+    const locked = await findAccessibleTask(tx, actor, task.id)
+    if (!locked) return { error: 'NOT_FOUND' }
     const rows = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
     switch (change.action) {
@@ -106,6 +119,6 @@ export const writeTaskEvals = async (
         ...('checked' in change && change.checked !== undefined ? { checked: change.checked } : {}) },
     } })
     const updated = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
-    return { evals: present(task.id, updated), projectId: task.projectId }
+    return { evals: present(task.id, updated), projectId: locked.projectId }
   })
 }

@@ -476,6 +476,7 @@
     "linkUrlInvalid": "Usa una dirección de Nessie que empiece por / o una dirección web que empiece por https://.",
     "removeLink": "Eliminar el enlace {{number}}",
     "linkDocument": "Vincular un documento",
+    "documentLink": "Documento",
     "chooseDocument": "Documento",
     "addLink": "Añadir enlace",
     "cancel": "Cancelar"
