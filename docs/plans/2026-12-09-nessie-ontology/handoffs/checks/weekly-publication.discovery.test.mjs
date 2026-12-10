@@ -1,6 +1,7 @@
 // Ontology discovery checks for the weekly publication (X-P2 search, X-P3, X-P4, O-H).
 //
-// Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later; fixture d2ffec74b2 adds the seeded twins.
+// Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later; fixture d2ffec74b2 adds the seeded twins,
+// and fixture 0aedff685f adds the organisation owner Rae (`siblingOwner`, a Workshop member).
 // To run it, copy this file to api/test/fixtures/ in the same
 // checkout as the permissions candidate and the fixture branch
 // (t3/weekly-publication-fixtures). Run it against the disposable loopback
@@ -41,9 +42,10 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   t.after(() => app.close())
   let signedIn = f.ada
   const authority = createLocalHumanAuthorityFixture(db)
+  const inSibling = id => id === f.dev || (f.siblingOwner && id === f.siblingOwner)
   const actor = () => AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: signedIn, roles: ['member'] },
-    tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
+    actor: { actorType: 'user', actorId: signedIn, roles: [f.siblingOwner && signedIn === f.siblingOwner ? 'owner' : 'member'] },
+    tenant: inSibling(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
   })
   app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
   // As in the product test: supply the historical clock when this fixture's grant is created.
@@ -128,6 +130,20 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
     record('X-P4.fixture.allow', 'Dev', 'sibling member finds the sibling twin', true, devTwin, devTwin)
   }
 
+  // X-P4 for the organisation owner (fixture 0aedff685f or later): Rae, with Workshop selected, never
+  // reaches the other team's destination; matched allow is her own team's twin.
+  if (f.siblingOwner) {
+    const raeHits = await search(f.siblingOwner, '29')
+    const raeLeak = raeHits.some(hit => posts.some(p => p.id === (hit.messageId ?? hit.id)))
+    record('X-P4.owner', 'Rae', 'search does not return the other team\'s count', false, raeLeak, !raeLeak)
+    const raeTwin = raeHits.some(hit => (hit.messageId ?? hit.id) === f.twinMessageId)
+    record('X-P4.owner.allow', 'Rae', 'finds her own team\'s twin', true, raeTwin, raeTwin)
+    const unknownThread = await call(f.siblingOwner, 'GET', '/api/threads/' + randomUUID() + '/messages')
+    const raeThread = await call(f.siblingOwner, 'GET', '/api/threads/' + f.destination.threadId + '/messages')
+    const same = raeThread.status === unknownThread.status && JSON.stringify(raeThread.body) === JSON.stringify(unknownThread.body)
+    record('X-P4.owner.thread', 'Rae', 'destination thread answers as an unknown thread', true, same, same)
+  }
+
   // O-H: a same-team hidden twin plus a dominating cluster changes nothing in Cy's results.
   const before = strip(await search(f.cy, '29'))
   const hidden = await db.channel.create({ data: { ...f.selected, label: 'Weekly review archive', type: 'standard',
@@ -142,7 +158,7 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   // X-P3: the grant route answers non-owners, sibling-team callers and unknown ids alike. Matched allow: Ada.
   const unknown = '/api/triggers/' + randomUUID() + '/weekly-projection'
   const refusal = JSON.stringify((await call(f.ada, 'GET', unknown)).body)
-  for (const [name, who] of [['Cy', f.cy], ['Ben', f.ben], ['Dev', f.dev]]) {
+  for (const [name, who] of [['Cy', f.cy], ['Ben', f.ben], ['Dev', f.dev], ...(f.siblingOwner ? [['Rae', f.siblingOwner]] : [])]) {
     const res = await call(who, 'GET', grantUrl)
     record('X-P3', name, 'grant route equals unknown-id answer', refusal, JSON.stringify(res.body),
       JSON.stringify(res.body) === refusal)

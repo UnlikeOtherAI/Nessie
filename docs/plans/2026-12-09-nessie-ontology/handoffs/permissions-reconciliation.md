@@ -278,3 +278,23 @@ organisation: `4e015132…`.
 
 Still not covered: Owen, realtime envelopes, Fern's native search and reply
 (an AI run under the Maxis lock), the rows Minis scores, and X4.
+
+## Overlay update: organisation owner rows
+
+Fixture `0aedff685f` (t3/weekly-publication-fixtures) seeds Rae
+(`siblingOwner`), an organisation owner who is a member of the Workshop team.
+The overlay now scores the X-P4 row for an organisation owner with the
+sibling team selected:
+
+| Id | Actor | Pass |
+| --- | --- | --- |
+| X-P4.owner | Rae, with Workshop selected | Search does not return the other team's weekly counts |
+| X-P4.owner.allow | Rae | Finds her own team's twin post |
+| X-P4.owner.thread | Rae | The destination thread answers exactly as an unknown thread id does |
+| X-P3 (Rae) | Rae | The grant route answers exactly as an unknown trigger id does |
+
+The rows run only when the seed returns `siblingOwner`, so the overlay still
+runs on candidates without that fixture. Neither `5fbc467412` nor `83fb7ec39f`
+contains `0aedff685f`, so these rows first run on a candidate that integrates
+it. Owner rows with the destination team selected stay out: they depend on the
+protected-room owner rule, which is not an X-P4 question.
