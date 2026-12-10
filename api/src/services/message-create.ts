@@ -174,13 +174,12 @@ export const createThreadMessage = async (
   const target = ticketReference?.target
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
-    content: input.content,
     teamId: mentionTeamId,
     userId: input.userId,
     agentMentions: target ? [target] : input.agentMentions,
   })
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
-  const { agentMentions, mentionedAgentIds } = resolvedAgentMentions
+  const { agentMentions, ordinaryMentionIds } = resolvedAgentMentions
   const resolvedChannelAgents = target
     ? resolvedAgentMentions.channelAgents.filter(agent =>
       agent.id === target.agentId && agent.principalUserId === target.principalUserId)
@@ -203,7 +202,7 @@ export const createThreadMessage = async (
 
   const mergedMentions = {
     ...mentions,
-    agentIds: mentionedAgentIds,
+    agentIds: ordinaryMentionIds,
     ...(agentMentions.length > 0 ? { agentMentions } : {}),
   }
   // Built here from server-resolved facts only; no client metadata reaches a

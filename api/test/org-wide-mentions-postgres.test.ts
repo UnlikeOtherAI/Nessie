@@ -481,7 +481,6 @@ dbTest('structured mentions resolve global agents in the selected organization f
     }
     const resolve = (agentId: string) => resolveAgentMentionsForSend(prisma, {
       channel,
-      content: '@Project Manager, help',
       teamId,
       userId: authorId,
       agentMentions: [{ agentId, type: 'agent' }],

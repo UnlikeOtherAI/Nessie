@@ -58,7 +58,7 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
       ...delivery, actorContext: s.owner, channelId, interactive: true, messageId: message.id,
     } })
     assert.equal(claim, 'pended')
-    return message.id
+    return { messageId: message.id, deliveryId: delivery.triggerDeliveryId }
   })
   const firstBatch = [await pendChat('First chat turn'), await pendChat('Second chat turn')]
   const privateDelivery = await s.fire(threadId, 'webhook', 'private')
@@ -69,7 +69,9 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
   const pending = await s.prisma.runThreadPendingMessage.findMany({
     where: { threadId, triggerDeliveryId: { not: null } }, orderBy: { seq: 'asc' },
   })
-  assert.deepEqual(pending.map((row) => row.triggerDeliveryId), [privateDelivery.id, teamDelivery.id])
+  assert.deepEqual(pending.map(row => row.triggerDeliveryId), [
+    ...firstBatch.map(row => row.deliveryId), privateDelivery.id, teamDelivery.id, ...lastBatch.map(row => row.deliveryId),
+  ])
   assert.equal(await s.prisma.run.count({ where: { threadId } }), 1)
   const finish = (id: string) => s.prisma.run.update({ where: { id }, data: { status: 'completed' } })
   await finish(busy.id)
@@ -79,10 +81,11 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
     assert.ok(id, 'the next pending row or batch gets a run')
     return { run: await s.prisma.run.findUniqueOrThrow({ where: { id } }), payload: await s.queuedPayload(id) }
   }
-  const assertChatBatch = async (messageIds: string[]) => {
+  const assertChatBatch = async (batch: typeof firstBatch) => {
+    const messageIds = batch.map(row => row.messageId)
     const { run, payload } = await next()
-    assert.equal(run.triggerDeliveryId, null)
-    assert.deepEqual(run.drainedTriggerDeliveryIds, [])
+    assert.equal(run.triggerDeliveryId, batch.at(-1)!.deliveryId)
+    assert.deepEqual(run.drainedTriggerDeliveryIds, batch.map(row => row.deliveryId))
     assert.deepEqual(run.drainedMessageIds, messageIds)
     assert.deepEqual(payload.batchMessageIds, messageIds)
     assert.equal(payload.messageId, messageIds.at(-1))
@@ -97,7 +100,7 @@ runDatabaseTest('busy threads drain each trigger with its own authority between 
     assert.equal(run.triggerId, delivery.triggerId)
     assert.deepEqual(run.drainedTriggerDeliveryIds, [delivery.id])
     assert.deepEqual(run.drainedMessageIds, [payload.messageId])
-    assert.equal(payload.messageId, pending[index]?.messageId)
+    assert.equal(payload.messageId, pending.find(row => row.triggerDeliveryId === delivery.id)?.messageId)
     assert.deepEqual(payload.batchMessageIds, [payload.messageId])
     await s.assertResources(run.id, index === 0 ? 'private' : 'team', index === 0)
     await finish(run.id)

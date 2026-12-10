@@ -175,6 +175,7 @@ test('structural answers still come first: Jev is not asked about an @mention', 
   const generative = model('{}')
   const decisions = await decideAgentEngagement(generative.client, {
     agents: [aria, beck], content: '@Beck mrkneš na to?', recentMessages: [], triggerIsHuman: true,
+    agentMentions: [{ type: 'agent', agentId: beck.id }],
     decisionClient: client, usage,
   })
 

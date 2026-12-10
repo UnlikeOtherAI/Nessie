@@ -48,7 +48,8 @@ export const assertChatRoomAccess = async (db: WorkerHumanAuthorityDeps['prisma'
   actor: AuthorizedActionContext, liveEntitlements: Extract<HumanAuthorityDecision, { status: 'allowed' }>['entitlements'],
 ): Promise<void> => {
   const role = liveEntitlements.kind === 'uoa' ? liveEntitlements.organizationRole
-    : (await db.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
+    : (await db.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null,
+      user: { teamMembers: { some: { teamId } } } },
       select: { role: true } }))?.role
   if (!role) return deny()
   actor.actor = { ...actor.actor, roles: [role] }

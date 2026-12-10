@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import type { DecisionModelClient, ModelClient, PgRealtimeTransport } from '@nessie/runtime'
+import type { DecisionModelClient, HumanAuthorityAdmission, ModelClient, PgRealtimeTransport } from '@nessie/runtime'
 import { OrchestrateDecideJobPayloadSchema } from '@nessie/schemas'
 import { addPersonalAssistantPresence } from '@nessie/team-admin'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
@@ -89,7 +89,8 @@ export const setupChatResources = async (t: TestContext) => {
       organizationId, teamId, authenticatedUserId: userId, response: result })
     return result.messageId as string
   }
-  const dispatch = async (messageId: string, recipients: Recipient[], decisionClient?: DecisionModelClient) => {
+  const dispatch = async (messageId: string, recipients: Recipient[], decisionClient?: DecisionModelClient,
+    humanAuthorityAdmission?: HumanAuthorityAdmission) => {
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:${messageId}` } })
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
     assert.equal(payload.actorContext.actor.actorId, userId)
@@ -97,14 +98,15 @@ export const setupChatResources = async (t: TestContext) => {
     plan.save('dispatch-' + randomUUID(), { jobId: job.id, messageId, threadId: payload.threadId,
       channelId: payload.channelId, topic: job.topic, sender: payload.actorContext.actor.actorId,
       requestId: payload.actorContext.actionContext.requestId, candidates: payload.channelAgents,
-      mentions: payload.agentMentions, purpose: payload.actorContext.actionContext.purpose })
+      mentions: payload.agentMentions, selectedPeople: payload.selectedMentionUserIds,
+      purpose: payload.actorContext.actionContext.purpose })
     for (const r of recipients) assert.ok(payload.channelAgents.some(a => a.id === r.agentId
       && a.principalUserId === r.principalUserId), 'the real chat producer selected this recipient')
     const transport = { publishWs: async () => {}, publishSse: async () => {} }
     const realtimeTransport = transport as unknown as PgRealtimeTransport
     const modelClient = { chat: async () => '{"action":"none"}' } as unknown as ModelClient
     await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient,
-      ...(decisionClient ? { decisionClient } : {}) }, payload)
+      ...(decisionClient ? { decisionClient } : {}), ...(humanAuthorityAdmission ? { humanAuthorityAdmission } : {}) }, payload)
   }
   const observe = async (label: string, runId: string, recipient: Recipient, occurrence: string,
     requestedArm: 'allow' | 'deny') => {

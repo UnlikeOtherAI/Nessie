@@ -31,13 +31,12 @@ export type ResolvedAgentMentions = {
   boundOrdinaryIds: Set<string>
   structuredOrdinaryAgents: Map<string, { id: string; name: string }>
   channelAgents: ChannelAgent[]
-  mentionedAgentIds: string[]
 }
 
 /** Validate structural agent identities before any message side effect. */
 export const resolveAgentMentionsForSend = async (
   prisma: PrismaClient,
-  input: { channel: AgentMentionChannel; content: string; userId: string;
+  input: { channel: AgentMentionChannel; userId: string;
     /** The sender's selected team: only its agents are summoned. */
     teamId: string
     agentMentions?: AgentMention[] },
@@ -105,7 +104,7 @@ export const resolveAgentMentionsForSend = async (
   const resolvedChannelAgents = channel.systemChannelType === 'personal_assistant'
     ? channelAgents.slice(0, 1) : channelAgents
   return { kind: 'valid', agentMentions, ordinaryMentionIds, boundOrdinaryIds,
-    structuredOrdinaryAgents, channelAgents: resolvedChannelAgents, mentionedAgentIds: ordinaryMentionIds }
+    structuredOrdinaryAgents, channelAgents: resolvedChannelAgents }
 }
 
 /** An unbound agent mention offers an invite after the human post commits. */
@@ -133,7 +132,7 @@ export const findPendingAgentInvitesForStoredMessage = async (
   prisma: PrismaClient,
   input: {
     channel: AgentMentionChannel
-    message: { content: string; metadata: unknown }
+    message: { metadata: unknown }
     teamId: string
     userId: string
   },
@@ -142,15 +141,13 @@ export const findPendingAgentInvitesForStoredMessage = async (
   // since become read-only or a single-agent system conversation.
   if (input.channel.adminOnlyPosting || input.channel.systemChannelType
     || readTicketReference(input.message.metadata)) return []
-  const content = input.message.content
   const agentMentions = storedAgentMentionsOf(input.message)
   if (!agentMentions.length) return []
   const resolved = await resolveAgentMentionsForSend(prisma, {
     channel: input.channel,
-    content,
     teamId: input.teamId,
     userId: input.userId,
-    ...(agentMentions.length > 0 ? { agentMentions } : {}),
+    agentMentions,
   })
   if (resolved.kind !== 'valid') return []
   return findPendingAgentInvites(resolved)
