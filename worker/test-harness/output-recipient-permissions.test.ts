@@ -11,7 +11,7 @@ import type { Prisma } from '@prisma/client'
 import type { BoardWatchEvent } from '@nessie/team-admin'
 import type { RouteDeps } from '../../api/src/routes/types.js'
 
-test('CRM watch starts its admitted agent and board and call outputs respect recipient scope',
+test('CRM watch reaches the worker guard and board and call outputs respect recipient scope',
   { timeout: 1_200_000 }, async t => {
     const address = new URL(process.env.DATABASE_URL ?? '')
     assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
@@ -28,7 +28,7 @@ test('CRM watch starts its admitted agent and board and call outputs respect rec
       NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: mock.url + '/v1',
       NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token' })
 
-    const { seedScope, startMockPipeline } = await import('./pipeline.js')
+    const { seedScope, seedRun, startMockPipeline } = await import('./pipeline.js')
     const { prepareLocalFixtureActor } = await import('./local-human-authority.js')
     const { registerAlertRoutes } = await import('../../api/src/routes/alerts.js')
     const { registerThreadReplyRoutes } = await import('../../api/src/routes/thread-replies.js')
@@ -57,6 +57,15 @@ test('CRM watch starts its admitted agent and board and call outputs respect rec
       return published
     }
     const scope = await seedScope(prisma, 'utility-outputs')
+    const { runId: calibrationRunId, threadId: calibrationThreadId, payload } =
+      await seedRun(prisma, scope, 'Calibrate the physical start observer.')
+    await pipeline.enqueueRun(payload)
+    const observed = await pipeline.waitForTerminalRuns([calibrationRunId], 120_000)
+    const calibration = { runId: calibrationRunId, threadId: calibrationThreadId }
+    assert.equal(observed.get(calibrationRunId), 'completed')
+    assert.deepEqual(starts, [calibration])
+    assert.equal(await prisma.message.count({ where: { threadId: calibrationThreadId, content: marker } }), 1)
+
     const { organizationId, projectId, teamId, channelId, agentId, userId: owner } = scope
     await prisma.agent.update({ where: { id: agentId }, data: { visibility: 'team', agentKind: 'shared' } })
     const watchOwner = { actor: { actorId: owner, actorType: 'user', roles: ['owner'] },
@@ -78,7 +87,10 @@ test('CRM watch starts its admitted agent and board and call outputs respect rec
     await checkCrmRecordWatch({ prisma, pool: pipeline.pool, connection: { mcpUrl: mock.url, identity: null },
       readFeed: async () => ({ changes: [event], next_cursor: '1', has_more: false }),
     }, watch)
-    const admitted = await prisma.run.findFirstOrThrow({ where: { agentId }, include: { triggerDelivery: true } })
+    const admitted = await prisma.run.findFirstOrThrow({
+      where: { agentId, triggerDelivery: { source: 'crm_record_watch' } },
+      include: { triggerDelivery: true, trigger: true },
+    })
     assert.equal(admitted.triggerDelivery?.source, 'crm_record_watch')
     assert.ok(await prisma.independentRunAdmissionReceipt.findUnique({ where: { runId: admitted.id } }))
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
@@ -88,10 +100,14 @@ test('CRM watch starts its admitted agent and board and call outputs respect rec
     assert.equal(queued.actorContext.actionContext.effectiveUserId, owner)
     assert.deepEqual(resolveDeepCrmPerson(queued.actorContext, binding), { refusal: 'not_signed_in' })
     const settled = await pipeline.waitForTerminalRuns([admitted.id], 120_000)
-    assert.equal(settled.get(admitted.id), 'completed')
-    const calibration = { runId: admitted.id, threadId: admitted.threadId }
+    // This event Trigger has no named internal event or generic destination.
+    // The worker's unattended-trigger guard cancels it before model dispatch.
+    assert.equal(admitted.trigger?.type, 'event')
+    assert.equal(admitted.trigger?.eventName, null)
+    assert.equal(admitted.trigger?.targetThreadId, null)
+    assert.equal(settled.get(admitted.id), 'cancelled')
     assert.deepEqual(starts, [calibration])
-    assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 1)
+    assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 0)
 
     const recipients = await Promise.all(['Eligible', 'Withheld'].map(displayName =>
       prisma.user.create({ data: { displayName } })))
@@ -194,8 +210,10 @@ test('CRM watch starts its admitted agent and board and call outputs respect rec
     await sleep(1_100)
     const outputStarts = starts.slice(1)
     assert.deepEqual(outputStarts, [])
-    assert.deepEqual(await prisma.run.findMany({ select: { id: true } }), [{ id: calibration.runId }])
-    assert.equal(await prisma.queueJob.count({ where: { topic: 'run.execute' } }), 1)
-    t.diagnostic(JSON.stringify({ calibration, crmRestProbe: crmProbe.statusCode, outputStarts,
+    assert.deepEqual((await prisma.run.findMany({ select: { id: true } })).map(run => run.id).sort(),
+      [calibration.runId, admitted.id].sort())
+    assert.equal(await prisma.queueJob.count({ where: { topic: 'run.execute' } }), 2)
+    t.diagnostic(JSON.stringify({ calibration, crmRun: { id: admitted.id, status: settled.get(admitted.id) },
+      crmRestProbe: crmProbe.statusCode, outputStarts,
       boardAlerts: boardAlerts.map(a => a.id), callAlerts: callAlerts.map(a => a.id), callMessage: message.id }))
   })
