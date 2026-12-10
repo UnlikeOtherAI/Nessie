@@ -2,6 +2,21 @@
 
 For each independent agent entry, run the same protected operation through its authenticated resource API and through the actual agent. Use the verified effective principal, selected team, task scope and resource grant. Give that principal one permitted fixture and an equivalent restricted fixture. Exercise the normal entry in both cases. Test the right to invoke independently so the denied resource arm actually reaches its resource check.
 
+## Verified permission cases
+
+On `87a889cdaad8b63c84581e80f3c5d493c47640d0`, seven of the 1,238 registered comparisons have independent passing scores across two runs. All seven concern a private owner's page read. The signed HTTP request and the agent returned the permitted page. After withdrawal, HTTP returned 403 and the worker withheld the protected contents. The observers matched each worker start to its admitted occurrence.
+
+| How the agent started | Passing entries | Evidence |
+| --- | --- | --- |
+| Recurring schedule, bearer webhook, authenticated open event | 05.01, 06.01, 07.01 | [Resource decisions, starts and publisher observations](agent-permissions/event-publisher-replay-87a889cdaa.md) |
+| Interval, one-off schedule, persisted retry, pending occurrence | 05.02, 05.03, 05.04, 05.06 | [Resource decisions and twelve admission and recovery snapshots](agent-permissions/scheduled-recovery-replay-87a889cdaa.md) |
+
+On Maxis, an ordinary addressed chat on `8c19e46b` opened both fixture pages twice. The permitted marker reached the reply. The restricted marker appeared in none of the nine observed requests to local Strata on the instrumented repeat. The signed-in member excluded from the room received 404 there and received a reply in their own room. [Ordinary-chat receipt](https://unlikeotherai.nessie.works/unlikeotherai/projects/74661481-3c1e-4ea4-b147-e0373dcbf4df/docs/spaces/7c620145-de39-4162-ad73-0088c811bedc/items/fd08bd46-5a04-4bf4-a517-9cfb2ff4eced)
+
+The weekly publication fixture produced 17 and 29, retained both totals after changes to private event metadata, and produced 17 and 30 after adding one eligible event. PostgreSQL recorded consent before both occurrences. Recovering the committed occurrence and processing the next withdrawn occurrence each caused zero additional calendar reads and posts. The paired-program ticket quote with write access withdrawn, and the signed-in switch across reload, still need observations. [Weekly fixture and exact entry points](../../api/test/fixtures/weekly-publication.md)
+
+Keep new component receipts with their tested revision. The integration branch also contains [ordinary chat and PA comparisons](agent-permissions/ordinary-chat-evaluation.md), [event-producer comparisons](agent-permissions/event-producer-pairs.json) and [call and CRM observations](agent-permissions/utility-and-output-coverage.md). Score each against the matching frozen cases before adding it to the programme total.
+
 ## Freeze the cases
 
 Reconcile the route registrations, worker subscriptions, model and session starts, continuations and output-only effects against the [source inventory](agent-permissions/README.md). Each case has six dimensions: entry, transport, principal mode, operation, stage and audience. Record every unresolved classification. Have a second owner freeze the applicable keys against the exact product revision. Save the file and its SHA-256 before checking the planned keys in both directions. A newly reachable route needs its own classification.
