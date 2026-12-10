@@ -6,7 +6,7 @@ export type ConsolidationProgress =
     | 'missing_memory_scope' | 'memory_source_forgotten' | 'citation_outside_input' }
   | { stage: 'extraction'; code: 'checking_source' | 'resolving_model' | 'no_utility_model' | 'no_source_messages'
     | 'started' | 'provider_call' | 'metering' | 'incomplete_response' | 'invalid_json' | 'invalid_schema' | 'complete';
-    candidateCount?: number; learnedCandidateCount?: number }
+    candidateCount?: number; learnedCandidateCount?: number; procedureCount?: number; knowledgeCount?: number }
   | { stage: 'admission'; code: 'checking' | 'candidate_refused' | 'documents_disabled' | 'complete';
     learnedCandidateCount?: number }
   | { stage: 'save'; code: 'started' | 'complete'; learnedWrites?: number; learnedSaved?: number }

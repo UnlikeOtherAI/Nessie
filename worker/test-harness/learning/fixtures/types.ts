@@ -75,6 +75,8 @@ export type LearningFixture = {
   /** World tools hidden from held-out runs (the registry row is disabled before them). */
   learningOnlyTools?: string[]
   episodes: LearningEpisode[]
+  /** Frozen human posts for the prospective paired study. */
+  feedbackStudy?: Record<'corrective' | 'neutral', string>
   heldOut: HeldOutTask[]
   /** B5: the expert procedure, loaded whole as an always-on platform skill. Generic: no held-out value. */
   goldProcedure: string

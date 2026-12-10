@@ -30,13 +30,17 @@ export const buildManifest = (input: {
     dependencies?: Record<string, string> }
   const fixtureHashes = Object.fromEntries(input.fixtures.map((fixture) =>
     [fixture.id, hashOf({ public: fixture, private: privateFixtureMaterial(fixture) })]))
+  const pairedFeedback = input.arms.some(arm => arm.feedbackTreatment)
   return {
     experimentId: input.experimentId,
     owner: process.env['NESSIE_LEARNING_OWNER'] ?? git(['config', 'user.name']),
     date: new Date().toISOString().slice(0, 10),
-    hypothesis: 'Learned memory (L3) is at least the raw-history (B3) and stateless (B0) baselines on paired held-out '
+    hypothesis: pairedFeedback ? 'Corrective human feedback improves learned procedure acquisition and held-out success.'
+      : 'Learned memory (L3) is at least the raw-history (B3) and stateless (B0) baselines on paired held-out '
       + 'success at no more than the per-turn memory budget (evals.md, wave-1 gates).',
-    studyDesign: 'Frozen audit over scripted common-history episodes with real extraction and readers: '
+    studyDesign: pairedFeedback
+      ? 'Same two scripted training examples, one actual human follow-up per arm, with disjoint held-out variants.'
+      : 'Frozen audit over scripted common-history episodes with real extraction and readers: '
       + 'one organisation per (fixture, arm, repeat, held-out task), consolidation only before the task.',
     comparisonArms: input.arms.map((arm) => arm.id),
     independentUnit: 'common learning history/world; isolated organisations and repeated reader rollouts are not independent histories',

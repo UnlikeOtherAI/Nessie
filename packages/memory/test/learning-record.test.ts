@@ -45,7 +45,7 @@ test('consolidation reports document admission and citation refusals without exp
     extract: async () => ({ candidates: [{ ...candidate, procedure: { toolNames: ['unobserved_tool'] } }] }) })
   assert.deepEqual(refused, [])
   assert.deepEqual(progress, [{ stage: 'extraction', code: 'started' },
-    { stage: 'extraction', code: 'complete', candidateCount: 1, learnedCandidateCount: 1 },
+    { stage: 'extraction', code: 'complete', candidateCount: 1, learnedCandidateCount: 1, procedureCount: 1, knowledgeCount: 0 },
     { stage: 'admission', code: 'checking' }, { stage: 'admission', code: 'candidate_refused' }])
   await assert.rejects(extractConsolidationCandidates({ ...base,
     extract: async () => ({ candidates: [{ ...candidate, sourceMessageIds: ['00000000-0000-4000-8000-000000000099'] }] }) }),
