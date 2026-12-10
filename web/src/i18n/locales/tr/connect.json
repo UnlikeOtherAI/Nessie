@@ -37,7 +37,7 @@
   },
   "decide": {
     "heading": "Bağlanırken neye karar verirsiniz",
-    "intro": "On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
+    "intro": "Tarayıcıda kuruluş adına ve takımın resmine veya baş harflerine bakarak takımınızı seçin. On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
     "items": [
       "<strong>Neler yapabilir.</strong> Başlangıçta istenen tüm izinler seçilidir. İzinleri tek tek seçmek için işareti kaldırın veya tümünü seçip vermek istemediklerinizin işaretini kaldırın. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
       "<strong>Hangi teams.</strong> İçiçinde connections that offer bir choice, başlat ile sizin geçerli ekip veya select <strong>Tümü my teams</strong>. Şu includes teams siz join later. The app works içinde one ekip at bir saat ve each ekip’s rules apply."

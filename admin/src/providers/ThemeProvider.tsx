@@ -119,15 +119,17 @@ const systemPrefersDark = (mediaQuery?: MediaQueryList): boolean => {
   return window.matchMedia(SYSTEM_THEME_QUERY).matches
 }
 
-export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
+export const ThemeProvider = ({ children, renderPending, teamAppearance = true }: PropsWithChildren<{
+  teamAppearance?: boolean
   renderPending?: (state: { error: boolean; onRetry: () => void }) => ReactNode
 }>) => {
   const { me, sessionState, startupSettled } = useAuthSession()
   const { mutate: updatePreferences } = useUpdatePreferences()
-  const organizationQuery = useCurrentOrganization()
+  const organizationQuery = useCurrentOrganization(teamAppearance)
   const { data: organization, isPending: organizationPending } = organizationQuery
-  const themesQuery = useThemeSettings()
-  const { data: themeSettings, isLoading: themesLoading } = themesQuery
+  const themesQuery = useThemeSettings(teamAppearance)
+  const { isLoading: themesLoading } = themesQuery
+  const themeSettings = teamAppearance ? themesQuery.data : undefined
   // On a tenant hostname the organisation is known before anybody signs in, so
   // the palette is too. Everywhere else this resolves to nothing and the rest
   // of this file behaves exactly as it did.
@@ -158,12 +160,12 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   // is looking at the tenant they are actually in, which a hostname can only
   // suggest. The hostname's palette is what paints before that exists.
   const tenantTheme = tenantHost?.kind ? tenantHost.organisation.theme : null
-  const savedTheme = organization?.theme ?? tenantTheme
+  const savedTheme = (teamAppearance ? organization?.theme : null) ?? tenantTheme
   const savedEvaluated = useMemo(
     () => (savedTheme ? evaluateOrganizationTheme(savedTheme) : null),
     [savedTheme],
   )
-  const signedIn = sessionState === 'authenticated'
+  const signedIn = teamAppearance && sessionState === 'authenticated'
   const accountChoice = pendingChoice && (pendingChoice.owner === null || pendingChoice.owner === me?.user.id)
     ? pendingChoice.choice : null
   const requestedChoice = signedIn ? serverChoice ?? accountChoice : localChoice
@@ -172,7 +174,7 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   const organizationHasTheme = preview !== null || savedEvaluated !== null
 
   const { applied, choice } = resolveThemeChoice({
-    localChoice: signedIn ? accountChoice : localChoice,
+    localChoice: signedIn ? accountChoice : (!teamAppearance && serverChoice) || localChoice,
     organizationHasTheme,
     serverChoice,
     signedIn,
@@ -218,14 +220,14 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
     // without leaving the page still paints from cache.
     const cachedCss = customTheme ? customThemeCss(customTheme)
       : savedEvaluated ? organizationThemeCss(savedEvaluated) : null
-    writeOrganizationThemeCss(cachedCss)
+    if (teamAppearance) writeOrganizationThemeCss(cachedCss)
 
     document.documentElement.dataset.theme = applied
     document.documentElement.dataset.shell = shell
-    writeAppliedTheme(applied)
+    if (teamAppearance) writeAppliedTheme(applied)
     document.documentElement.dataset.appearance = 'ready'
     setPaintedScope(scope)
-  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope, shell])
+  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope, shell, teamAppearance])
 
   useEffect(() => {
     if (choice !== 'system' || typeof window === 'undefined') return undefined

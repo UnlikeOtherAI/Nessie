@@ -37,7 +37,7 @@
   },
   "decide": {
     "heading": "Co rozhodujete při připojení",
-    "intro": "Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
+    "intro": "V prohlížeči vyberte tým podle názvu organizace a obrázku nebo iniciál týmu. Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
     "items": [
       "<strong>Co smí dělat.</strong> Ve výchozím nastavení jsou vybrána všechna požadovaná oprávnění. Zrušte zaškrtnutí této možnosti a vyberte jednotlivá oprávnění, nebo zaškrtněte všechna a některá odeberte. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
       "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."

@@ -1,5 +1,7 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
 import { readTeamAddressHandoffUrl, readTenantHandoffUrl } from './browser-handoff'
+import { parseTenantReturn } from './tenant-return'
+import { programApprovalTeam } from './program-approval-team'
 import { readChatMessageTarget } from './chat-message-link'
 import { readInvitationTarget } from './invitation-return'
 import { CHOOSE_USE_PATH } from './family-sign-up'
@@ -162,7 +164,23 @@ export const completeExternalAuthCallback = async (input: {
   }
 
   const carriesDestination = !pending.addAccount && !invitationReturn
-  const handoffTarget = carriesDestination ? input.browserHandoffTarget ?? null : null
+  // The launch owns a selected program return across the provider round trip.
+  // Another remembered tenant must not redirect this callback to its workspace.
+  const resume = new URL(successPath, 'https://nessie.invalid')
+  const selectedReturn = pending.targetTeam && resume.pathname === LOGIN_PATH
+    ? parseTenantReturn(resume.searchParams.get('return'), new URL(redirectUri).origin) : null
+  const selection = selectedReturn && programApprovalTeam(selectedReturn)
+  if (selection && (selection.organizationId !== pending.targetTeam?.organizationId
+    || selection.teamId !== pending.targetTeam?.teamId)) {
+    return finish({ claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath })
+  }
+  const programReturn = pending.targetTeam && captured.pathname === '/settings/security'
+    && captured.searchParams.get('browser') === '1' && captured.searchParams.has('authorize')
+  if (programReturn && (!selection || selection.requestId !== captured.searchParams.get('authorize'))) {
+    return finish({ claimed: true, messageKey: 'failed', outcome: 'failed', returnPath: failurePath })
+  }
+  const handoffTarget = carriesDestination
+    ? (selection ? selectedReturn?.href : input.browserHandoffTarget) ?? null : null
   // Only the team landing: any other arrival is routed on this origin first,
   // where the router decides whether it is a team's screen at all.
   const teamDomain = carriesDestination && !handoffTarget && successPath === DEFAULT_RETURN_PATH
@@ -211,6 +229,13 @@ export const completeExternalAuthCallback = async (input: {
   const tenantHandoffUrl = handoffTarget
     ? readTenantHandoffUrl(payload, new URL(handoffTarget).origin)
     : teamDomain !== null ? readTeamAddressHandoffUrl(payload, teamDomain) : null
+  // Teams in an organisation share an origin. A prepared handoff has to
+  // preserve the selected team's path and this pending request as well.
+  const destination = tenantHandoffUrl && new URL(tenantHandoffUrl)
+  if (selection && destination && (destination.pathname !== selectedReturn?.pathname
+    || destination.search !== selectedReturn?.search)) {
+    return finish({ claimed: true, outcome: 'completed', returnPath: successPath })
+  }
   return finish({
     claimed: true, outcome: 'completed', returnPath: successPath,
     ...(tenantHandoffUrl ? { tenantHandoffUrl } : {}),
