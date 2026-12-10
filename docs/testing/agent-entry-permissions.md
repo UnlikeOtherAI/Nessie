@@ -97,13 +97,13 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-
 
 The plan records the candidate Git revision and its synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in an ownerless private space with explicit membership. Set `NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY=channel` to run the channel-scoped control with its own grant and revocation. The revoked arm removes the space grant after admission and before queue consumption. An additional private-space run removes the grant after the real tool read and before provider reuse. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
 
-Run the interval (05.02), one-off (05.03), and delivery retry (05.04) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
+Run the interval (05.02), one-off (05.03), delivery retry (05.04), and pending-occurrence recovery (05.06) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
 
 ```sh
 pnpm --filter @nessie/worker exec node --import tsx --test test-harness/scheduled-trigger-resource-evidence.test.ts
 ```
 
-The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. The retry case sends an authenticated webhook, forces the first dispatch transaction to fail, then races two pollers for the persisted delivery. The same delivery must yield one Run. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after admission, so its expected physical start count is still one.
+The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. The retry case sends an authenticated webhook, forces the first dispatch transaction to fail, then races two pollers for the persisted delivery. The recovery case pends a calendar occurrence behind a busy thread, simulates a terminal update without a normal drain, and lets the worker's progress sweep recover the original delivery. Each delivery must yield one Run. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after admission, so its expected physical start count is still one.
 
 The worker-only 05.05 control polls again after the retry's output commits and compares the persisted Run and message rows. The 05.07 controls remove the agent's destination binding before the scheduler claims a due private or team occurrence. They record the worker refusal and check for zero admitted Runs and kickoff messages. Neither control performs a protected REST operation.
 

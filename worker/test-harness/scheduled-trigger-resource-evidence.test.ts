@@ -12,6 +12,7 @@ const cases = [
   { entry: '05.02', transport: 'scheduler', type: 'interval', oneOff: false },
   { entry: '05.03', transport: 'scheduler', type: 'scheduled', oneOff: true },
   { entry: '05.04', transport: 'worker', type: 'webhook' },
+  { entry: '05.06', transport: 'worker', type: 'scheduled', recovery: true },
 ] as const
 
 const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
@@ -71,6 +72,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
   const { retryFailedTriggerDeliveries } = await import('../src/control/trigger-delivery-retry.js')
   const { reattemptTriggerDelivery } = await import('../src/control/trigger-retry-dispatch.js')
   const { failFirstDispatchTransaction } = await import('../test/db/trigger-dispatch-failure.js')
+  const { sweepPendingThreadMessages } = await import('../src/run/thread-serialization.js')
   const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1)
@@ -176,23 +178,44 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
         await Promise.all([retry(), retry()])
       } else {
         const tick = { now: s.occurrence, limit: 1, humanAuthorityAdmission: s.admission }
-        await sweepDueScheduledTriggers(s.prisma, tick)
-        await sweepDueScheduledTriggers(s.prisma, tick)
+        if ('recovery' in family) {
+          const blocker = await s.prisma.run.create({ data: {
+            agentId: s.scope.agentId, threadId, status: 'running',
+          } })
+          await sweepDueScheduledTriggers(s.prisma, tick)
+          const pending = await s.prisma.runThreadPendingMessage.findMany({ where: { threadId } })
+          assert.equal(pending.length, 1)
+          const pendingDeliveryId = pending[0]!.triggerDeliveryId
+          assert.ok(pendingDeliveryId)
+          assert.equal(await s.prisma.run.count({ where: { threadId } }), 1)
+          save(id + '-recovery-before.json', { plan, attempts, blocker, pending })
+          // Model a terminal update whose normal drain did not run.
+          await s.prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
+          assert.equal(await sweepPendingThreadMessages(s.prisma), 1)
+          assert.equal(await sweepPendingThreadMessages(s.prisma), 0)
+          assert.equal(await s.prisma.runThreadPendingMessage.count({ where: { threadId } }), 0)
+          originalDeliveryId = pendingDeliveryId
+        } else {
+          await sweepDueScheduledTriggers(s.prisma, tick)
+          await sweepDueScheduledTriggers(s.prisma, tick)
+        }
       }
       const deliveries = await s.prisma.agentTriggerDelivery.findMany({ where: { triggerId: trigger.id } })
       assert.equal(deliveries.length, 1)
       const delivery = deliveries[0]!
       assert.equal(delivery.status, 'delivered')
       const currentTrigger = await s.prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+      if (originalDeliveryId) assert.equal(delivery.id, originalDeliveryId)
       if (family.type === 'webhook') {
-        assert.equal(delivery.id, originalDeliveryId)
         assert.equal(delivery.dedupeKey, 'webhook:' + row.occurrenceKey)
       } else {
         assert.equal(delivery.dedupeKey, 'scheduled:' + trigger.id + ':' + row.occurrenceKey)
-        assert.equal(currentTrigger.nextRunAt?.toISOString() ?? null,
-          family.oneOff ? null : new Date(s.occurrence.getTime() + 30 * 60_000).toISOString())
+        if ('oneOff' in family) {
+          assert.equal(currentTrigger.nextRunAt?.toISOString() ?? null,
+            family.oneOff ? null : new Date(s.occurrence.getTime() + 30 * 60_000).toISOString())
+        }
       }
-      const admitted = await s.prisma.run.findMany({ where: { threadId } })
+      const admitted = await s.prisma.run.findMany({ where: { threadId, triggerDeliveryId: { not: null } } })
       assert.equal(admitted.length, 1)
       const { id: runId } = admitted[0]!
       assert.equal(admitted[0]!.startedAt, null)
