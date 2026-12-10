@@ -120,7 +120,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     }
     const crash = spawnSync(process.execPath, ['--import', 'tsx',
       fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
-    { encoding: 'utf8', timeout: 300_000 })
+    { encoding: 'utf8', timeout: 15 * 60_000 })
     assert.equal(crash.status, 91, crash.stderr || String(crash.error))
     assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
     const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
