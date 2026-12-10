@@ -155,15 +155,18 @@ test('a structured mention addresses only the selected duplicate-named agent', a
   }])
 })
 
-test('plain @PA never addresses a presence', async () => {
+test('the engagement model can stay silent when plain text names a PA', async () => {
   const principalUserId = '33333333-3333-3333-3333-333333333333'
-  const decisions = await decideAgentEngagement(forbiddenModel(), {
+  let calls = 0
+  const model = makeModel(JSON.stringify({ action: 'none' }), () => { calls++ })
+  const decisions = await decideAgentEngagement(model, {
     agents: [{ ...aria, name: 'PA', principalUserId }],
     content: '@PA can you take this?',
     recentMessages: [],
     triggerIsHuman: true,
   })
 
+  assert.equal(calls, 1)
   assert.deepEqual(decisions, [])
 })
 
