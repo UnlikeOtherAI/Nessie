@@ -69,7 +69,9 @@ runDatabaseTest('K02/R03 reads the right renewal and trailing exception with mat
     observe(t, 'K25/R03', { id, sourceKind: 'thought', staleVersionRejected: true, revisedBodyReadable: true })
     await assert.rejects(runMemoryReadTool(context, { id, offset: -1 }), /nonnegative/)
     await assert.rejects(runMemoryReadTool(context, { id, offset: content.length }), /beyond/)
-    observe(t, 'K02/R18', { id, unicodeRoundTrip: true, pageLimit: 4000, invalidOffsetsRejected: true })
+    t.diagnostic('catalogue-baseline ' + JSON.stringify({
+      pair: 'K02/R18', id, unicodeRoundTrip: true, pageLimit: 4000, invalidOffsetsRejected: true,
+    }))
   })
 })
 
