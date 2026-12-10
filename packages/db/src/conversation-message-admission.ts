@@ -26,13 +26,16 @@ const findConversationMessageAdmission = async (
       JOIN teams team ON team.id = ${teamId}::uuid
       JOIN agents target ON target.id = ${input.agentId}::uuid AND target.organization_id = org.id
         AND (target.team_id IS NULL OR target.team_id = team.id)
-      JOIN queue_jobs ingress ON ingress.topic = 'orchestrate.decide' AND (
-        ingress.idempotency_key IN ('orchestrate:' || m.id, 'orchestrate:invite:' || m.id || ':' || ${input.agentId}::text)
-        OR (ingress.idempotency_key = 'orchestrate:outbox:' || m.id AND EXISTS (
-          SELECT 1 FROM outbox_items item WHERE item.sent_back_message_id = m.id AND item.organization_id = org.id))
-        OR EXISTS (SELECT 1 FROM agent_cards card WHERE card.response_message_id = m.id
-          AND card.thread_id = t.id AND card.organization_id = org.id AND card.agent_id = ${input.agentId}::uuid
-          AND ingress.idempotency_key = 'orchestrate:card:' || card.id))
+      JOIN LATERAL (
+        SELECT 'orchestrate:' || m.id AS key
+        UNION ALL SELECT 'orchestrate:invite:' || m.id || ':' || target.id
+        UNION ALL SELECT 'orchestrate:outbox:' || m.id FROM outbox_items item
+          WHERE item.sent_back_message_id = m.id AND item.organization_id = org.id
+        UNION ALL SELECT 'orchestrate:card:' || card.id FROM agent_cards card
+          WHERE card.response_message_id = m.id AND card.thread_id = t.id
+            AND card.organization_id = org.id AND card.agent_id = target.id
+      ) source ON true
+      JOIN queue_jobs ingress ON ingress.idempotency_key = source.key AND ingress.topic = 'orchestrate.decide'
       WHERE m.id = ${input.messageId}::uuid AND t.id = ${input.threadId}::uuid AND c.id = ${input.channelId}::uuid
         AND c.organization_id = ${actor.tenant.organizationId}::uuid AND team.id = (${channelOwningTeamIdSql(Prisma.sql`c`)})
         AND m.role = 'user' AND m.agent_id IS NULL AND m.user_id = ${actor.actor.actorId}::uuid
@@ -86,7 +89,12 @@ export const bindRetainedConversationMessages = async (
     })
     if (!receipt) continue
     const { triggerId, triggerDeliveryId } = receipt
-    const bound = await tx.runThreadPendingMessage.update({ where: { seq: row.seq }, data: { triggerId, triggerDeliveryId },
+    if (receipt.replay && await tx.run.findFirst({ where: {
+      agentId: row.agentId, threadId: row.threadId, principalUserId: row.principalUserId,
+      OR: [{ triggerDeliveryId }, { drainedTriggerDeliveryIds: { has: triggerDeliveryId } }],
+    }, select: { id: true } })) continue
+    const bound = await tx.runThreadPendingMessage.update({
+      where: { seq: row.seq }, data: { triggerId, triggerDeliveryId },
       select: { triggerId: true, triggerDeliveryId: true, triggerDelivery: { select: { source: true, payload: true } } },
     })
     Object.assign(row, bound)
