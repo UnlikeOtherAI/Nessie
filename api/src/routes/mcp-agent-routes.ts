@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 
+import { registerMcpT3LaunchGrantRoutes } from './mcp-agent-t3-launch-grants.js'
 import { registerMcpTeamAccessRoutes } from './mcp-agent-team-access.js'
 import { registerMcpAgentAuthRoutes } from './mcp-agent-auth.js'
 import { registerMcpAgentConsentRoutes } from './mcp-agent-consent.js'
@@ -20,4 +21,5 @@ export const registerMcpAgentRoutes = (app: FastifyInstance, deps: RouteDeps): v
   registerMcpAgentOAuthRoutes(app, deps)
   registerMcpAgentConsentRoutes(app, deps)
   registerMcpAgentMailboxRoutes(app, deps)
+  registerMcpT3LaunchGrantRoutes(app, deps)
 }

@@ -847,6 +847,20 @@
     }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Spouštění relací pro programování",
+      "description": "Vyberte prostředí T3 a agenta Nessie, který v tomto týmu smí povolit spuštění z tohoto programu.",
+      "empty": "Není k dispozici žádné vhodné prostředí T3 nebo agent Nessie.",
+      "failed": "Oprávnění ke spuštění T3 se nepodařilo načíst nebo změnit.",
+      "unavailable": "Nedostupné",
+      "revoke": "Odebrat",
+      "environment": "Prostředí T3",
+      "chooseEnvironment": "Vyberte prostředí",
+      "sponsor": "Agent Nessie",
+      "chooseSponsor": "Vyberte agenta",
+      "approve": "Povolit spouštění",
+      "doorway": "Chcete-li zde povolit spouštění relací z připojené aplikace, otevřete její nastavení a vyberte toto prostředí a agenta Nessie."
+    },
     "allRequested": "Všechna požadovaná oprávnění",
     "chooseIndividually": "Pro výběr jednotlivých oprávnění zrušte zaškrtnutí.",
     "tickAll": "Zaškrtnout vše",

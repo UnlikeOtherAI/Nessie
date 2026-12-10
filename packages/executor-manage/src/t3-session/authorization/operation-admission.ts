@@ -31,6 +31,8 @@ export { projectT3OperationResult, type T3OperationReply } from './operation-res
 export { admitT3ActorOperationTarget, admitT3UiOperationTarget, type T3ActorRoutingAdmission,
   type T3ActorOperationReference, type T3ActorInitiationReference } from './actor-operation-authority.js'
 export { supportsT3ActorFiniteOperation } from './read-result-policy.js'
+import { t3PairedLaunchInputDigest } from './paired-launch-origin.js'
+
 export { lockT3OperationAdmissions } from './operation-locks.js'
 export { readT3OperationReferenceStatus } from './operation-reference-status.js'
 
@@ -164,7 +166,8 @@ export const prepareT3ActorOperationAdmission = async (
 ): Promise<T3OperationAdmission> => prepareActorOperation(services, input, signal, 'mcp')
 
 export const prepareT3ActorOperationInspection = async (
-  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest },
+  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest;
+    mintPairedOrigin?: boolean },
   signal: AbortSignal,
 ): Promise<T3OperationAdmission> => prepareActorOperation(services, input, signal, 'mcp', 'inspection')
 
@@ -177,7 +180,8 @@ export const prepareT3UiOperationAdmission = async (
 ): Promise<T3OperationAdmission> => prepareActorOperation(services, input, signal, 'gateway')
 
 const prepareActorOperation = async (
-  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest },
+  services: T3OperationServices, input: { actor: AuthorizedActionContext; request: T3OperationRequest;
+    mintPairedOrigin?: boolean },
   signal: AbortSignal,
   entrypoint: 'mcp' | 'gateway',
   mode: T3OperationAdmission['mode'] = 'operation',
@@ -186,7 +190,10 @@ const prepareActorOperation = async (
   if (mode === 'inspection') requireT3LaunchInspection(request)
   const target = { executorId: request.executorId,
     environmentId: request.environmentId, targets: targetsOf(request), purpose: t3OperationPurpose(request),
-    operation: actorOperation(request) }
+    operation: actorOperation(request),
+    ...(request.kind === 'request' && request.method === 'orchestration.launchThread' && request.commandId
+      ? { launchCommand: { commandId: request.commandId, input: request.input } } : {}),
+    ...(input.mintPairedOrigin ? { mintPairedOrigin: true } : {}) }
   const routing = mode === 'inspection'
     ? await admitT3ActorInspectionTarget(services, input.actor, target, signal) : entrypoint === 'gateway'
     ? await admitT3UiOperationTarget(services, input.actor, target, signal)
@@ -238,7 +245,7 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
   // Legacy paired attempts retain inspection authority for receipt metadata.
   // Promotion and restored native effects require a bound launch origin.
   if (mode === 'operation' && operation.method === 'orchestration.launchThread'
-    && !reference.initiation.launchOrigin) {
+    && !reference.initiation.launchOrigin && !reference.initiation.pairedLaunchOrigin) {
     throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED')
   }
   if (operation.method !== reference.operation.method || operation.command !== reference.operation.command
@@ -250,6 +257,11 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
     throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   }
   const targets = targetsOf(request)
+  if (reference.initiation.pairedLaunchOrigin && (request.kind !== 'request'
+    || reference.initiation.pairedLaunchOrigin.commandId !== request.commandId
+    || reference.initiation.pairedLaunchOrigin.requestDigest !== t3PairedLaunchInputDigest(request.input))) {
+    throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED')
+  }
   if (mode === 'inspection') {
     requireT3LaunchInspection(request)
     requireT3InspectionTargets(request.environmentId, targets)

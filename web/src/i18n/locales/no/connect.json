@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "For å starte kodeøkter fra en tilkoblet app, åpne Dine innstillinger → Sikkerhet → Nessie MCP. Velg appen, et T3-miljø og en Nessie-agent, og bekreft tillatelsen. Du kan trekke den tilbake på samme side.",
   "address": {
     "heading": "Adressen",
     "intro": "Hver KI-app kobler seg til Nessie på én adresse:",

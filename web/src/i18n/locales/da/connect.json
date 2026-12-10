@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Åbn Dine indstillinger → Sikkerhed → Nessie MCP for at starte kodningssessioner fra en tilsluttet app. Vælg appen, et T3-miljø og en Nessie-agent, og bekræft tilladelsen. Du kan tilbagekalde den på samme side.",
   "address": {
     "heading": "Adressen",
     "intro": "Hver AI-app forbinder til Nessie på én adresse:",
