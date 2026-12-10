@@ -259,11 +259,12 @@ runDatabaseTest('K18 inspects native typed saves through immutable correction, s
       revisedReadable: true, revokedSourceDenied: true, restoredSourceReadable: true })
     await changeLocalMemory(deps, actor, f.agent.id, next, null)
     await assert.rejects(read(next))
+    await assert.rejects(changeLocalMemory(deps, actor, f.agent.id, next, null))
     assert.ok(!(await records()).some(item => item.revisionId === next))
     assert.equal((await read(localMemoryId(knowledge.id))).role, 'knowledge')
     assert.equal((await read(localMemoryId(procedure.id))).role, 'procedure')
     observe(t, 'K18/R28', { forgotten: next, absentFromList: true, exactReadDenied: true,
-      independentKnowledgeAndProcedureReadable: true, remotePairingUsed: false })
+      independentKnowledgeAndProcedureReadable: true, retryDeniedWithoutResurrection: true, remotePairingUsed: false })
   } finally {
     await cleanLocalMemory(prisma, f)
   }
