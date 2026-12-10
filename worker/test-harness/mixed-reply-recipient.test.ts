@@ -58,7 +58,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const model = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
     if (!isMain) return scenario
     wire.push(messages)
-    const sawPage = messages.some(message => message.role === 'tool' && typeof message.content === 'string'
+    const sawPage = messages.some(message => message.role === 'tool' && message.toolCallId === 'fixture-page'
+      && typeof message.content === 'string'
       && message.content.includes('Restricted ordinary-page fixture'))
     const sawConversation = messages.some(message => typeof message.content === 'string' && message.content.includes(contextMarker))
     return sawPage && sawConversation ? { ...scenario, turns: [...scenario.turns.slice(0, -1),
@@ -132,10 +133,19 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const tool = (toolCallId: string, toolName: string, args: Record<string, unknown>) =>
     ({ toolCalls: [{ toolCallId, toolName, arguments: args }] })
   scenario = parseScenario({ ...scenario, turns: [
+    // The loopback engine advances for each assistant frame, including both stored historical turns.
+    { text: 'Historical conversation source.' },
+    { text: 'Historical destination control.' },
     tool('load-page', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
     tool('fixture-page', 'kb_page_read', { pageId: s.restrictedPage.id }),
     { text: 'Fixture fallback. No protected material was composed.' },
   ] })
+  const calibrationApi = await triggerResourceApi(t, scope, s.authorId)
+  const sourcePage = await calibrationApi.request('GET', '/api/knowledge-base/pages/' + s.restrictedPage.id)
+  assert.equal(sourcePage.status, 200, sourcePage.body)
+  assert.ok(sourcePage.body.includes(s.restrictedText))
+  save('source-page-calibration.json', { plan, requestId: sourcePage.requestId, status: sourcePage.status,
+    bodySha256: digest(sourcePage.body) })
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
   await prisma.$transaction(tx => enqueueRunExecution(tx, seeded.payload, 'run:' + seeded.runId))
