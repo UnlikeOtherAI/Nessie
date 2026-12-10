@@ -68,6 +68,8 @@ databaseTest('queue history preserves source, team and agent privacy for organis
     createMailboxMessage(prisma, actor, input), createMailboxMessage(prisma, actor, input),
   ])
   assert.equal(replay.id, dispatch.id)
+  const otherSender = { ...actor, actor: { ...actor.actor, actorId: fixture.insiderId, roles: ['member'] } }
+  await assert.rejects(createMailboxMessage(prisma, otherSender, input), { code: 'MAILBOX_CORRELATION_CONFLICT' })
   const mail = await prisma.agentMailboxMessage.findUniqueOrThrow({
     where: { id: dispatch.id }, include: { triggerDelivery: { include: { trigger: true } } },
   })
