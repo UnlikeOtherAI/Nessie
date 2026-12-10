@@ -37,9 +37,15 @@ export const recordManualStartDelivery = async (
   const teamId = selectedTeamIdOf(actor.tenant)
   const actorId = actor.actor.actorId
   const identity = actor.actionContext.uoaIdentity
-  if ((actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actorId)
+  // Chat ingress verifies the addressed personal agent's principal before supplying this binding.
+  const chatPrincipal = input.kind === 'conversation_message' ? input.binding?.principalUserId : undefined
+  const effectiveUserId = actor.actionContext.effectiveUserId
+  if ((effectiveUserId && effectiveUserId !== actorId && effectiveUserId !== chatPrincipal)
     || (actor.actionContext.teamId && actor.actionContext.teamId !== teamId)
     || (identity && (!identity.assuranceCredentialId || identity.tokenVersion == null))) {
+    throw new ManualStartAuthorityError()
+  }
+  if (input.binding?.uoaSubject != null && input.binding.uoaSubject !== identity?.subject) {
     throw new ManualStartAuthorityError()
   }
   const dedupeKey = createHash('sha256').update(JSON.stringify([
@@ -62,7 +68,16 @@ export const recordManualStartDelivery = async (
       AND ((org.external_org_id IS NULL AND person.uoa_sub IS NULL
         AND team.external_team_id IS NULL AND team.external_org_id IS NULL AND ${identity?.subject ?? null}::text IS NULL)
         OR (person.uoa_sub = ${identity?.subject ?? null} AND org.external_org_id = ${identity?.organizationId ?? null}
-          AND team.external_org_id = org.external_org_id AND team.external_team_id = ${identity?.teamId ?? null}))
+          AND team.external_org_id = org.external_org_id AND team.external_team_id = ${identity?.teamId ?? null}
+          AND EXISTS (
+            SELECT 1 FROM uoa_assurance_credentials proof
+            WHERE proof.id = ${identity?.assuranceCredentialId ?? null}::uuid AND proof.subject = person.uoa_sub
+              AND proof.token_version = ${identity?.tokenVersion ?? null}::int
+              AND proof.revoked_at IS NULL AND proof.expires_at > clock_timestamp()
+              AND ((proof.kind = 'agent_grant' AND proof.all_teams)
+                OR (proof.organization_id = org.external_org_id AND proof.team_id = team.external_team_id))
+            FOR SHARE OF proof
+          )))
     FOR SHARE OF person, team, org, project
   `
   if (!source.length) throw new ManualStartAuthorityError()
