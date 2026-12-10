@@ -154,12 +154,21 @@ export {
 } from './native-page-info.js'
 export { buildKnowledgeRoot, ROOT_SHARED_SPACE_CAP } from './native-root.js'
 export {
+  documentSnippet,
   groupFusedChunksByPage,
+  searchDocumentMatches,
   searchNativePagesHybrid,
   snippetAroundMatch,
   truncateSnippet,
 } from './native-search-hybrid.js'
-export type { GroupedPageHit } from './native-search-hybrid.js'
+export type {
+  DocumentSearchMatch,
+  DocumentSearchQuery,
+  DocumentSearchScope,
+  GroupedPageHit,
+} from './native-search-hybrid.js'
+export { createDocumentSearchGenerator, searchDocumentsOnce } from './document-search-generator.js'
+export type { DocumentSearchPage } from './document-search-generator.js'
 export {
   extractWikilinks,
   replaceKnowledgePageLinks,

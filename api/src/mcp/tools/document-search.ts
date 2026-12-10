@@ -83,7 +83,10 @@ export const documentSearchTools = (): McpToolDefinition[] => [
       const admitted = await documentViewer(context, access)
       if (!admitted.viewer) return { error: admitted.error }
       const { actor, viewer } = admitted
-      const result = await searchKnowledgePages(access, context.sharedModelClient, actor, viewer, {
+      // The shared search, as the person's search box asks it: admission is
+      // inside every query before its limit, so a page this account cannot
+      // read moves no hit, order or cursor.
+      const result = await searchKnowledgePages(context.prisma, access, context.sharedModelClient, actor, viewer, {
         query: input.query as string,
         ...(typeof input.spaceId === 'string' ? { spaceId: input.spaceId } : {}),
         ...(typeof input.limit === 'number' ? { limit: input.limit } : {}),

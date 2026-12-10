@@ -76,7 +76,7 @@ export const registerKnowledgePageReadRoutes = (
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'search')
     if (!decision) return reply
     const viewer = await buildViewer(actorContext)
-    const result = await searchKnowledgePages(access, deps.sharedModelClient, actorContext, viewer, body)
+    const result = await searchKnowledgePages(prisma, access, deps.sharedModelClient, actorContext, viewer, body)
     // `total` omitted: hybrid search is ranked (RRF-fused, score-ordered) and
     // never cursor-paged, and the keyword fallback's matching predicate lives
     // in the provider's raw SQL (native-search.ts), so a separate count would
