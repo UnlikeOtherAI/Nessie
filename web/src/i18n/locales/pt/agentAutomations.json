@@ -64,7 +64,7 @@
     "items": [
       "Escolha a visibilidade quando aparecer o campo <strong>Para quem é</strong>. Os eventos do catálogo e os webhooks do Sentry têm visibilidade fixa. Um novo agendamento começa como <strong>privado</strong>; um webhook, um evento ou um gatilho manual começa <strong>para toda a equipa</strong>. Pode alterar a escolha mais tarde no editor do gatilho.",
       "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
-      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em <strong>Executar</strong>, são usadas as suas permissões.",
+      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto também se aplica quando clica em <strong>Executar</strong>.",
       "Os proprietários e administradores da organização veem nas listas os gatilhos de equipa a que têm acesso e os seus próprios gatilhos privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
       "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa.",
       "Ao tornar privado um webhook genérico, a chave de API é substituída. Para pedidos não assinados, configure a nova chave na integração que deve enviar os pedidos. Para pedidos assinados, introduza um segredo de assinatura diferente ao guardar e configure-o também no remetente."

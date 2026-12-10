@@ -6339,6 +6339,8 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Server-captured Run now invoker, target agent and configured team payer.
+  manualAuthority          Json?                      @map("manual_authority")
   /// Pins delivery history and retries to the original visibility authorization.
   visibilityRevision       String?                    @map("visibility_revision") @db.Uuid
   /// Captured on first admission; retries always use the original rule generation.

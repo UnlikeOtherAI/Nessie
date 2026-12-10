@@ -1100,7 +1100,7 @@
     "private": "Privé",
     "team": "Pour toute l’équipe",
     "privateHelp": "Vous seul voyez ce déclencheur. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
-    "teamHelp": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe. Si vous cliquez sur Exécuter, vos droits s’appliquent.",
+    "teamHelp": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Les exécutions automatiques et le bouton Exécuter utilisent les droits de l’agent dans cette équipe.",
     "privateTitle": "Vous seul voyez ce déclencheur, et il s’exécute avec votre accès",
     "privateFact": "Privé. Vous seul le voyez, et il s’exécute avec votre accès aux fichiers et aux comptes connectés.",
     "teamFact": "Pour toute l’équipe. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe.",

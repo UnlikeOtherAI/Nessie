@@ -64,7 +64,7 @@
     "items": [
       "Odaberite vidljivost kad se pojavi polje <strong>Za koga je</strong>. Događaji iz kataloga i Sentry webhookovi imaju fiksnu vidljivost. Novi raspored počinje kao <strong>privatan</strong>, a webhook, događaj ili ručni okidač kao <strong>timski</strong>. Izbor možete kasnije da promenite u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo vi možete da ga menjate. Radi u vaše ime, pa agent može da koristi datoteke i povezane naloge kojima vi imate pristup.",
-      "<strong>Za ceo tim</strong> — radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete <strong>Pokreni</strong>, koriste se vaše dozvole.",
+      "<strong>Za ceo tim</strong> — radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi i kada pritisnete <strong>Pokreni</strong>.",
       "Vlasnici i administratori organizacije u listama vide timske okidače kojima imaju pristup i svoje privatne okidače. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
       "Okidači Ličnog asistenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim.",
       "Kad običan webhook učinite privatnim, njegov API ključ se menja. Za nepotpisane zahteve podesite novi ključ u integraciji koja šalje zahteve. Za potpisane zahteve unesite drugu tajnu za potpisivanje pri čuvanju i podesite je i kod pošiljaoca."

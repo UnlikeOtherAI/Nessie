@@ -64,7 +64,7 @@
     "items": [
       "Izvēlieties redzamību, ja ir redzams lauks <strong>Kam tas paredzēts</strong>. Kataloga notikumu un Sentry webhook redzamība ir fiksēta. Jauns grafiks sākas kā <strong>privāts</strong>; webhook, notikums vai manuāls trigeris sākas kā <strong>komandas</strong> trigeris. Izvēli vēlāk varat mainīt trigera redaktorā.",
       "<strong>Privāts</strong> — trigeri redzat tikai jūs, un tikai jūs varat to mainīt. Tas darbojas jūsu vārdā, tāpēc aģents var izmantot failus un saistītos kontus, kuriem piekļuve ir jums.",
-      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas uz automātiskām palaišanām. Nospiežot <strong>Palaist</strong>, tiek izmantotas jūsu piekļuves tiesības.",
+      "<strong>Visai komandai</strong> — tas darbojas ar paša aģenta piekļuvi komandā un nekad ar jūsu personīgajiem failiem. Tas attiecas arī uz pogu <strong>Palaist</strong>.",
       "Organizācijas īpašnieki un administratori sarakstos redz komandas trigerus, kuriem var piekļūt, un savus privātos trigerus. Privātu trigeri neredz neviens cits, pat organizācijas īpašnieks vai administrators.",
       "Personīgā asistenta trigeri vienmēr ir privāti. Trigeri <strong>Uzdevuma izmaiņa</strong> un <strong>Dokumenta izmaiņa</strong> vienmēr ir visai komandai.",
       "Padarot parastu webhook privātu, tā API atslēga tiek nomainīta. Neparakstītiem pieprasījumiem iestatiet jauno atslēgu integrācijā, kurai jāsūta pieprasījumi. Parakstītiem pieprasījumiem saglabājot ievadiet citu parakstīšanas noslēpumu un iestatiet to arī pie sūtītāja."

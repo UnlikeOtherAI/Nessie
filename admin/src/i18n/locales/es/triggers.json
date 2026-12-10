@@ -1100,7 +1100,7 @@
     "private": "Privado",
     "team": "Para todo el equipo",
     "privateHelp": "Solo tú ves este activador. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
-    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Las ejecuciones automáticas usan los permisos del agente en este equipo. Si pulsas Ejecutar ahora, se usan tus permisos.",
+    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Tanto las ejecuciones automáticas como Ejecutar ahora usan los permisos del agente en este equipo.",
     "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
     "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
     "teamFact": "Para todo el equipo. Las ejecuciones automáticas usan los permisos del agente en este equipo.",

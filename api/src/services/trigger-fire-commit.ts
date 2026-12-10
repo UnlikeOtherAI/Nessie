@@ -24,6 +24,7 @@ export const recordManualTriggerDispatchFailure = async (
     admittedWhere: Prisma.AgentTriggerWhereInput | undefined
     dedupeKey: string | undefined
     error: unknown
+    manualAuthority?: Prisma.InputJsonObject | undefined
     launchRevision: string
     payload: Prisma.InputJsonValue
     triggerId: string
@@ -38,6 +39,7 @@ export const recordManualTriggerDispatchFailure = async (
           dedupeKey: input.dedupeKey,
           errorMessage: input.error instanceof Error ? input.error.message : String(input.error),
           launchRevision: input.launchRevision,
+          manualAuthority: input.manualAuthority,
           nextRetryAt: null,
           payload: input.payload,
           source: 'manual',

@@ -64,7 +64,7 @@
     "items": [
       "Pasirinkite matomumą, kai rodomas laukas <strong>Kam jis skirtas</strong>. Katalogo įvykių ir „Sentry“ webhookų matomumas yra fiksuotas. Naujas tvarkaraštis pradedamas kaip <strong>privatus</strong>; webhook, įvykis ar rankinis paleidiklis pradedamas kaip <strong>komandos</strong>. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
       "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
-      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus <strong>Vykdyti</strong>, naudojamos jūsų prieigos teisės.",
+      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai galioja ir paspaudus <strong>Vykdyti</strong>.",
       "Organizacijos savininkai ir administratoriai sąrašuose mato jiems pasiekiamus komandos paleidiklius ir savo privačius paleidiklius. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
       "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai.",
       "Kai įprastą webhooką padarote privatų, jo API raktas pakeičiamas. Nepasirašytoms užklausoms nustatykite naują raktą užklausas siunčiančioje integracijoje. Jei užklausos pasirašomos, išsaugodami įveskite kitą pasirašymo slaptąjį raktą ir nustatykite jį siuntėjo pusėje."

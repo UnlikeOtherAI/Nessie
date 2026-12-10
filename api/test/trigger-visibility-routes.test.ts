@@ -12,6 +12,7 @@ import { registerTriggerRoutes } from '../src/routes/triggers.js'
 import { readAccountUsedIn } from '../src/services/accounts/account-used-in.js'
 import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
 import { triggerOperationScope } from '../src/services/trigger-operation-scope.js'
+import { verifyManualTeamTrigger } from './fixtures/manual-team-trigger.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 /**
@@ -199,6 +200,30 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
         scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
         bindings: { create: { actorType: 'user', actorId: colleague!.id } } } })
+      await verifyManualTeamTrigger(prisma, app, {
+        organizationId: organization.id, projectId: project.id, teamId: team.id, agentId: agent.id,
+        channelId: channel.id, threadId: threads[1]!.id, triggerId: teams.id, payer: owner!.id, invoker: colleague!.id,
+      })
+      signedIn = owner!
+      await prisma.policyRule.create({ data: { organizationId: organization.id, scope: 'organization',
+        scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: owner!.id,
+        bindings: { create: { actorType: 'user', actorId: owner!.id } } } })
+      const ownClick = await app.inject({ method: 'POST', url: `/api/triggers/${mine.id}/fire`,
+        payload: { dedupeKey: 'private-owner' } })
+      assert.equal(ownClick.statusCode, 202, ownClick.body)
+      const ownReceipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+        where: { id: ownClick.json().data.delivery.id },
+      })
+      assert.deepEqual(ownReceipt.manualAuthority, {
+        agentId: agent.id, configuredByUserId: owner!.id, invokerOrigin: originOf(owner!),
+      })
+      const ownPending = await prisma.runThreadPendingMessage.findFirstOrThrow({
+        where: { triggerDeliveryId: ownReceipt.id },
+      })
+      const ownExecutor = AuthorizedActionContextSchema.parse(ownPending.actorContext)
+      assert.equal(ownExecutor.actor.actorType, 'user')
+      assert.equal(ownExecutor.actor.actorId, owner!.id)
+      signedIn = colleague!
       for (const [method, action, status] of [
         ['GET', '', 'active'], ['POST', '/pause', 'active'], ['POST', '/resume', 'paused'],
         ['POST', '/reauthorize', 'needs_reauthorization'], ['POST', '/fire', 'active'],
@@ -225,14 +250,14 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       }
 
       const manual = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'manual',
-        config: { prompt: 'Original' }, targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
+        config: { prompt: 'Original', authorizerOrigin: originOf(owner!) }, targetChannelId: channel.id, targetThreadId: threads[1]!.id } })
       const actor = sourceFor(colleague!, 'admin')
       const scope = triggerOperationScope(actor, manual.id)
       const dispatch = (client: PrismaClient, revision: typeof manual, dedupeKey: string) =>
         dispatchAgentTrigger(client, { actorContext: actor, operation: { scope, revision }, dedupeKey,
           source: 'manual', triggerId: manual.id })
       const changeAtDispatch = prisma.$extends({ query: { agentBinding: { async findFirst({ args, query }) {
-        await prisma.agentTrigger.update({ where: { id: manual.id }, data: { config: { prompt: 'Edited' } } })
+        await prisma.agentTrigger.update({ where: { id: manual.id }, data: { config: { prompt: 'Edited', authorizerOrigin: originOf(owner!) } } })
         return query(args)
       } } } }) as unknown as PrismaClient
       assert.deepEqual(await dispatch(changeAtDispatch, manual, 'stale-at-commit'),
