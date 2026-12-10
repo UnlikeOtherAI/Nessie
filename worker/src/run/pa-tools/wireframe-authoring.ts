@@ -46,7 +46,7 @@ export const wireframeAuthoringProvider = async (
   const sink = context.consumedSources
   if (!sink) throw new Error('Shared authoring requires retained source provenance.')
   const space = await context.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: page.spaceId },
-    select: { organizationId: true, ownerAgentId: true, projectId: true, teamId: true,
+    select: { id: true, organizationId: true, ownerAgentId: true, projectId: true, teamId: true,
       channelId: true, userId: true, visibility: true } })
   const basisScopes = sharedWireframeOutputBasis(sink, {
     channelId: context.channel.id, userId: authoring.userId,

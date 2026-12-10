@@ -111,6 +111,7 @@ export const readMarkdownDocument = async (
       space: {
         select: {
           channelId: true,
+          id: true,
           organizationId: true,
           ownerAgentId: true,
           projectId: true,
