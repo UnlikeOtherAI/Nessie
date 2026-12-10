@@ -5,10 +5,12 @@ import { resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@n
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { ModelClient, PgRealtimeTransport } from '@nessie/runtime'
 import { OrchestrateDecideJobPayloadSchema } from '@nessie/schemas'
+import { addPersonalAssistantPresence } from '@nessie/team-admin'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
 import { registerAgentConversationRoutes } from '../../../api/src/routes/agent-conversations.js'
 import { registerCreateThreadMessageRoute } from '../../../api/src/routes/thread-message-create.js'
 import { registerVoiceRoutes } from '../../../api/src/routes/voice.js'
+import { ensurePersonalAssistantAgent } from '../../../api/src/services/personal-assistant.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { assertContributingRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
@@ -30,9 +32,9 @@ export const setupChatResources = async (t: TestContext) => {
   await prisma.projectMember.create({ data: { projectId, userId: presence.id } })
   await prisma.teamMember.create({ data: { teamId, userId: presence.id } })
   await prisma.channelMember.create({ data: { channelId, userId: presence.id } })
-  const pa = await prisma.agent.create({ data: { ...tenant, name: 'Fixture personal assistant',
-    agentKind: 'personal_assistant', visibility: 'team' } })
-  await prisma.agentBinding.create({ data: { channelId, agentId: pa.id, principalUserId: presence.id } })
+  const assistantId = await ensurePersonalAssistantAgent(prisma, organizationId)
+  const joined = await addPersonalAssistantPresence(prisma, { organizationId, teamId, channelId, userId: presence.id })
+  assert.equal(joined.kind, 'created')
   const makePage = async (spaceId: string) => {
     const marker = randomUUID()
     const page = await createNativeKnowledgeProvider(prisma).createPage({ ...tenant, spaceId,
@@ -45,7 +47,7 @@ export const setupChatResources = async (t: TestContext) => {
   const otherSpace = await createNativeKnowledgeProvider(prisma).createSpace({ ...tenant, createdBy: authorId,
     name: 'PA member fixture space', visibility: 'private', memberUserIds: [presence.id] })
   const pages = [await makePage(s.privateSpaceId), await makePage(otherSpace.id)] as const
-  const plan = freezeChatResourcePlan(t, scope, { userId: presence.id, agentId: pa.id }, pages)
+  const plan = freezeChatResourcePlan(t, scope, { userId: presence.id, agentId: assistantId }, pages)
   const senderApi = await triggerResourceApi(t, scope, authorId, (app, deps) => {
     registerAgentConversationRoutes(app, deps)
     registerCreateThreadMessageRoute(app, deps)
@@ -59,7 +61,7 @@ export const setupChatResources = async (t: TestContext) => {
   }
   type Recipient = { agentId: string; principalUserId?: string }
   const ordinary: Recipient = { agentId: scope.agentId }
-  const personal: Recipient = { agentId: pa.id, principalUserId: presence.id }
+  const personal: Recipient = { agentId: assistantId, principalUserId: presence.id }
   const send = async (threadId: string, recipients: Recipient[], rootMessageId?: string): Promise<string> => {
     const data = await post(`/api/threads/${threadId}/messages`, { content: 'Podívej se prosím na obě stránky.',
       agentMentions: recipients.map(recipient => ({ type: 'agent', ...recipient })), rootMessageId })
