@@ -156,7 +156,7 @@ const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
   await assertRunAdmission(db, mailCandidate)
 }
 
-databaseTest('bound human starts use a private homeÃ¢â‚¬â„¢s owning team and exact kickoff', t => verifyBoundStart(t, false))
+databaseTest('bound human starts use a private home’s owning team and exact kickoff', t => verifyBoundStart(t, false))
 databaseTest('hosted restart uses the subject captured by each explicit start', t => verifyBoundStart(t, true))
 
 databaseTest('run admission needs causal evidence and preserves a proven legacy job', async (t) => {
