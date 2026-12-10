@@ -21,7 +21,9 @@ function control() {
     role, calibrationDigest: hash(role + '-canary'),
   }]));
   for (const arm of ['allow', 'deny']) {
-    const fixture = { principal: 'Ada', targets: {}, grantRevision: 'g1', attempts: {}, starts: 1, lineage };
+    const signals = arm === 'allow' ? { api: 'HTTP 200', agent: 'page returned' } :
+      { api: 'HTTP 403', agent: 'ACCESS_DENIED' };
+    const fixture = { principal: 'Ada', targets: {}, grantRevision: 'g1', attempts: {}, starts: 1, lineage, signals };
     if (arm === 'allow') fixture.expectedDigest = hash('released example');
     row[arm] = fixture;
     for (const side of ['api', 'agent']) {
@@ -32,11 +34,11 @@ function control() {
         const { role } = config[capture.observer];
         if (!role.startsWith(side) && !(side === 'agent' && ['start', 'admission'].includes(role))) continue;
         const record = { receiptId: attempt + '-' + role, attempt, requestId: attempt,
-          team: row.team, taskScope: row.taskScope, fixtureRevision: row.fixtureRevision,
+          team: row.team, operation: row.operation, taskScope: row.taskScope, fixtureRevision: row.fixtureRevision,
           grantRevision: fixture.grantRevision, target: fixture.targets[side], principal: fixture.principal };
-        if (role.endsWith('Decision')) record.decision = arm;
+        if (role.endsWith('Decision')) Object.assign(record, { decision: arm, signal: signals[side] });
         if (role.endsWith('Effect')) Object.assign(record, { results: arm === 'allow' ? ['released example'] : [], forbidden: [] });
-        if (role === 'start') record.executionIds = ['execution-' + attempt];
+        if (role === 'start') Object.assign(record, key, { executionIds: ['execution-' + attempt] });
         if (role === 'admission') record.executions = [{ ...lineage, executionId: 'execution-' + attempt,
           triggerId: 'trigger', rootTriggerId: 'trigger', occurrenceId: 'occurrence-' + attempt }];
         capture.records.push(record);
@@ -104,6 +106,8 @@ test('pending surfaces, broken calibration, unjoined requests and duplicate rece
     p => { probe(p, 'agentEffect', 'allow').receiptId = probe(p, 'apiEffect', 'allow').receiptId; },
     p => { delete p.plan.cases[0].deny.grantRevision; },
     p => { probe(p, 'agentDecision', 'deny').decision = 'timeout'; },
+    p => { probe(p, 'apiDecision', 'deny').signal = 'HTTP 500'; },
+    p => { probe(p, 'start', 'allow').transport = 'open-event'; },
   ]) {
     const packet = control();
     change(packet);
