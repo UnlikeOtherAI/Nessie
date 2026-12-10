@@ -12,6 +12,7 @@ export const conversationStartAdmission = (
     AND delivery.source = 'explicit_human_start' AND delivery.status = 'delivered'
     AND rule.type = 'manual' AND rule.agent_id = origin.agent_id AND rule.id = origin.trigger_id
     AND delivery.payload->>'kind' = 'conversation_message'
+    AND launch_delivery_is_current(delivery.id, rule.id)
     AND delivery.payload->>'subjectId' = m.id::text AND delivery.payload->>'threadId' = t.id::text
     AND delivery.payload->>'channelId' = c.id::text AND delivery.payload->>'actorId' = origin.actor_id
     AND delivery.payload->>'organizationId' = c.organization_id::text AND (${organization}) = c.organization_id::text

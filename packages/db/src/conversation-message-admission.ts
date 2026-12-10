@@ -21,9 +21,10 @@ const findConversationMessageAdmission = async (
   if (effectiveUserId && effectiveUserId !== actor.actor.actorId
     && effectiveUserId !== input.principalUserId) return null
   if (identity && !identity.assuranceCredentialId) return null
-  const [source] = await tx.$queryRaw<{ admitted: boolean }[]>(Prisma.sql`
-    SELECT EXISTS (
-      SELECT 1 FROM messages m
+  type Ingress = { admitted: boolean; voiceHandoff: boolean; parentId: string | null }
+  const [source] = await tx.$queryRaw<Ingress[]>(Prisma.sql`
+      SELECT true AS admitted, origin.action->>'purpose' = 'voice.handoff' AS "voiceHandoff",
+        origin.action->>'correlationId' AS "parentId" FROM messages m
       JOIN threads t ON t.id = m.thread_id JOIN channels c ON c.id = t.channel_id
       JOIN organizations org ON org.id = c.organization_id JOIN users person ON person.id = m.user_id
       JOIN teams team ON team.id = ${teamId}::uuid
@@ -39,6 +40,11 @@ const findConversationMessageAdmission = async (
             AND card.organization_id = org.id AND card.agent_id = target.id
       ) source ON true
       JOIN queue_jobs ingress ON ingress.idempotency_key = source.key AND ingress.topic = 'orchestrate.decide'
+      LEFT JOIN queue_jobs original ON original.idempotency_key = 'orchestrate:' || m.id
+        AND original.topic = ingress.topic
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(original.payload, ingress.payload) #> '{actorContext,actionContext}' AS action
+      ) origin
       WHERE m.id = ${input.messageId}::uuid AND t.id = ${input.threadId}::uuid AND c.id = ${input.channelId}::uuid
         AND c.organization_id = ${actor.tenant.organizationId}::uuid AND team.id = (${channelOwningTeamIdSql(Prisma.sql`c`)})
         AND m.role = 'user' AND m.agent_id IS NULL AND m.user_id = ${actor.actor.actorId}::uuid
@@ -57,13 +63,29 @@ const findConversationMessageAdmission = async (
         AND EXISTS (SELECT 1 FROM jsonb_array_elements(ingress.payload->'channelAgents') candidate
           WHERE candidate->>'id' = ${input.agentId} AND candidate->>'principalUserId'
             IS NOT DISTINCT FROM ${input.principalUserId ?? null}::text)
-    ) AS admitted
+      LIMIT 1
   `)
   if (!source?.admitted) return null
+  const binding = { channelId: input.channelId, threadId: input.threadId,
+    principalUserId: input.principalUserId ?? null, uoaSubject: identity?.subject ?? null }
+  let parent: { parentDeliveryId: string; parentTriggerId: string } | undefined
+  if (source.voiceHandoff || actor.actionContext.purpose === 'voice.handoff') {
+    if (!source.voiceHandoff || !source.parentId) return null
+    const scope = { ...binding, actorId: actor.actor.actorId, organizationId: actor.tenant.organizationId, teamId }
+    const [current] = await tx.$queryRaw<{ parentDeliveryId: string; parentTriggerId: string }[]>(Prisma.sql`
+      SELECT d.id AS "parentDeliveryId", d.trigger_id AS "parentTriggerId"
+      FROM agent_trigger_deliveries d JOIN agent_triggers rule ON rule.id = d.trigger_id
+      WHERE d.id = CASE WHEN pg_input_is_valid(${source.parentId}::text, 'uuid') THEN ${source.parentId}::uuid END
+        AND conversation_voice_parent_current(d.id, d.trigger_id,
+        ${JSON.stringify(scope)}::jsonb)
+      FOR SHARE OF d, rule
+    `)
+    if (!current) return null
+    parent = current
+  }
   return recordManualStartDelivery(tx, actor, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
-    binding: { channelId: input.channelId, threadId: input.threadId, principalUserId: input.principalUserId ?? null,
-      uoaSubject: identity?.subject ?? null },
+    binding: { ...binding, ...parent },
   })
 }
 
