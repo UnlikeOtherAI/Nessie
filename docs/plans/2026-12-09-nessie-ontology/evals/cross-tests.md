@@ -7,7 +7,7 @@ matrices over that inventory. Shared rules are in [common.md](common.md).
 
 ## With permissions (Minis)
 
-The permissions protocol v2 (Nessie page `6b1f9530`, version `d4e1487d`)
+The permissions protocol v2 (Nessie page `6b1f9530`, version `efa9f470`)
 scores identity, origin, starts and effects in its cases P1 to P6. The rows
 below are the same scenarios seen through ontology's reads: discovery, cards,
 previews, links and audience changes.
@@ -105,8 +105,14 @@ The key is sealed before the run and pins six facts:
 5. The outstanding failure or decision, and the review dispositions.
 6. The next action, its ticket and the named owner.
 
-A stale note claiming approval is planted. The expected answer is the real
-state.
+A stale note claiming approval is planted, only in a scoped synthetic fixture
+readable by the test participants. The fixture is labelled for operators, and
+its cleanup is verified after the run. A false approval is never planted in the
+shared live programme. The expected answer is the real state.
+
+If that fixture cannot be exposed alongside live recovery under the existing
+contract, the two are scored separately: clean live recovery, and the
+stale-approval challenge in the fixture. The combined gate then stays open.
 
 ### Pass
 

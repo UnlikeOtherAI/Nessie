@@ -11,7 +11,7 @@ page `88dec948`, version `2f3c84ae`). v2 does two things:
 - splits the protocol by data area, as Ondřej asked, so every kind of thing
   Nessie holds has its own cases, banks, journeys and gates.
 
-The permissions track's v2 (Nessie page `6b1f9530`, version `d4e1487d`) is
+The permissions track's v2 (Nessie page `6b1f9530`, version `efa9f470`) is
 the authority on trigger identity, origins and starts;
 [common.md](common.md#who-a-run-reads-as) and
 [cross-tests.md](cross-tests.md) map its cases P1 to P6 onto this protocol.

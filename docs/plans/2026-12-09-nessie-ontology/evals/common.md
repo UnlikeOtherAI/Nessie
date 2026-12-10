@@ -112,7 +112,8 @@ A machine event with no attributable human cannot start agent work.
 Sources:
 - [trigger visibility](../../../standards/trigger-visibility.md);
 - [disclosure boundaries](../../../standards/disclosure-boundaries.md);
-- the permissions protocol v2 (Nessie page `6b1f9530`, version `d4e1487d`). Its scored cases P1 to P6 are the authority for identity,
+- the permissions protocol v2 (Nessie page `6b1f9530`, version `efa9f470`; its
+  per-entry register `c0cde62f`). Its scored cases P1 to P6 are the authority for identity,
   origin and start observation.
 
 ## Published items
