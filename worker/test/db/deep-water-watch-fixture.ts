@@ -138,6 +138,7 @@ export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => 
     const origin = await tx.run.create({ data: {
       agentId, principalUserId, threadId: thread.id, status: 'completed',
       triggerId: trigger.id, triggerDeliveryId: delivery.id,
+      authorityCapturePending: false,
       authorizationOrigin: captureActorAuthorityReference(sourceActor) as unknown as Prisma.InputJsonValue,
     } })
     await assertRunAdmission(tx, { agentId, runId: origin.id, threadId: thread.id })
