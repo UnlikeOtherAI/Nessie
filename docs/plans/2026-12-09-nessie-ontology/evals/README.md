@@ -119,7 +119,7 @@ about 250 per lane, so each area's question bank would scale by about 3.3.
 | D1 | Non-inferiority convention and sizes | One-sided 95% bound; search ≥ 250 pooled pairs at −5; agent questions ≥ 65 per lane at −10, or ≥ 250 at −5 |
 | D2 | Small-reader floor and the one pinned reader | ≥ 70% held-out ticket create, ≥ 50% three-question correctness on the baseline arm |
 | D3 | Paid lane and budget | One production-approved frontier route |
-| D4 | The non-owner participant for X4, with its own account; call and time ceilings | Ondřej names the member; ≤ 12 calls, ≤ 180 s |
+| D4 | Where X4 runs, and whether calls and time are gated | **Resolved by Ondřej, 10 Dec:** a seeded synthetic recovery case in the FullSend test team. Calls and wall time are recorded as diagnostics, never gated |
 | D5 | Whether an id-only realtime event after revocation counts as disclosure | Not a disclosure; the refetch must refuse |
 | D6 | DeepCRM in or out of search and Related | Out until it can admit inside its own query |
 | D7 | Timing equivalence | A gate for exact-id reads, a report for ranked search |

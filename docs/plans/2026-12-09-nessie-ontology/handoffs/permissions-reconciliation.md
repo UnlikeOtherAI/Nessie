@@ -1,0 +1,94 @@
+# Permissions cross-test: reconciliation
+
+The Mac track's receipts for the permissions revision that Minis owns. This
+document covers cross-testing only. It starts no ontology implementation.
+
+- Baseline: `a8aa75e0ba` (origin/main). Full inventory:
+  [permissions-baseline-inventory.md](permissions-baseline-inventory.md).
+- Protocol: permissions v2, page `6b1f9530`, version `efa9f470`.
+- Ontology cross-tests: [evals/cross-tests.md](../evals/cross-tests.md).
+
+## Component `e048fd8082` (t3/weekly-projection-consent)
+
+This is a reachable component, not the integrated candidate. Its merge base
+is the baseline. Apart from translations, it changes these files:
+
+| Change | Kind | Where | Candidate or design |
+| --- | --- | --- | --- |
+| Weekly projection grant: read and consent | Route, new | `api/src/routes/trigger-weekly-projection.ts` (GET and POST `/api/triggers/:triggerId/weekly-projection`) | Candidate |
+| `WeeklyProjectionGrant` table | Schema, new | `api/prisma/schema.prisma`, migration | Candidate |
+| Grant helpers: cadence, destination | Code, new | `packages/team-admin/src/weekly-projection.ts` | Candidate |
+| Scheduled delivery of the count | Verb, new | `worker/src/control/weekly-projection.ts`, hooked into `worker/src/control/trigger-run.ts` before the scheduled-message path | Candidate |
+| Consent control on the trigger page | Screen, new | `admin/.../triggers/WeeklyProjectionPermission.tsx`, `TriggerDetail.tsx` | Candidate |
+| Trigger visibility standard | Docs | `docs/standards/trigger-visibility.md` | Candidate |
+
+Unchanged in this component:
+- Every discovery surface in the inventory: search, feeds, cards, realtime and memory.
+- The run viewer: `disclosure-viewer.ts` and `run-setup.ts`.
+- The MCP tools.
+
+The ontology design (the MCP refactor, the search sweep, Related) is not in
+it. No row here counts a design item as a candidate change.
+
+### What the component does, as read
+
+- **Source read.** One `count` of `nessie_calendar_events` in the grant's
+  personal calendar, inside the delivery transaction. The window is events
+  starting in [scheduled time − 168 h, scheduled time), with the calendar row
+  locked `FOR SHARE`. No agent run, model, tool or sink is involved. This is a
+  deterministic, output-only event, as permissions v2 classifies it. Private
+  titles, notes and locations never leave the database.
+- **Admission.** The post is skipped, with reason
+  `weekly_projection_not_authorized`, unless the grant is live and every one of
+  these matches: subject, user, organisation, team, trigger launch revision,
+  operation, cron, time zone, channel, thread, the dedupe key for this
+  occurrence, the exact cron occurrence, and destination eligibility
+  (`projectionDestination`: a standard, unarchived channel where the authorizer
+  is a member).
+- **Post.** `deliverScheduledMessage` writes an agent-authored message. Its
+  content is the decimal count, `basis` is `[{scopeType: 'channel', scopeId:
+  <destination>}]`, `privateSources` is empty, and its metadata is
+  `{ scheduledTriggerId }`.
+- **Grant route.** It requires a session: an agent credential or a delegated
+  user gets 403. It serves only the private trigger's owner, and anyone else
+  gets the same `unavailable` answer. That is the gate-before-lookup shape
+  X-P3 asks for, though it has not been run yet. The owner sees the calendar
+  id, channel id, channel label and cadence.
+
+### Findings for the X-P rows
+
+| # | X-P row | Finding | Severity | Evidence |
+| --- | --- | --- | --- | --- |
+| R1 | X-P2 row 1: Cy and Fern find the count by search | **Expected FAIL as built.** The post carries one `message_basis_scopes` row (channel scope). Human search and agent `message_search` exclude every message with any basis row. | High | `api/src/services/message-search.ts:126-134` and `worker/src/run/pa-tools/message-search-basis.ts:15-33` at `e048fd8082`, both unchanged from the baseline |
+| R2 | X-P2, previews and realtime | The `message.new` envelope will publish `restricted: true` with no preview, because `basisScopes.length > 0` | Medium | `worker/src/control/scheduled-message.ts` (the read model at its lines 96-104); `packages/runtime/src/message-envelope.ts:78-90` |
+| R3 | X-P2, feed and quotes | Members who satisfy the channel scope should see the content in the thread feed. A quote is a new message whose basis comes from what the quoter read. Plausible PASS; to be run | — | `api/src/services/message-read-model.ts:382-420` |
+| R4 | X-P2 last row: Fern follows a reference | The metadata exposes `scheduledTriggerId` for a private trigger. Opening it must refuse in the same way for Cy, Fern and a missing id, and the grant route already returns `unavailable`. To be run with matched allow: Ada opens it | Medium | `scheduled-message.ts` metadata; `trigger-weekly-projection.ts` |
+| R5 | X-P3 | The grant route reads the trigger only after `isTriggerAccessibleToActor` and the owner check, with one uniform answer. Plausible PASS; to be run, including a sibling-team id | — | `trigger-weekly-projection.ts` |
+| R6 | X-P1a, X-P1b | Not exercised: the component bypasses agent runs, and run-principal code is unchanged | — | Diff |
+| R7 | X-P4 | Destination and grant are both pinned to one team. A team B control must see nothing of the post or its metadata | — | `projectionDestination` |
+
+**Suggested resolution for R1, for Minis to decide.**
+- The cleanest fix: post the count with **no basis row**, since the destination
+  channel's membership already bounds who reads it. That matches Ondřej's
+  published-item rule: the post is a new destination item under destination
+  access.
+- The alternative, making search evaluate channel-scope rows, is the ontology
+  plan's search sweep (step 2). It is not part of this revision.
+
+## X4
+
+The current setup is a synthetic case in FullSend, epic "Harbor Lantern
+readiness", with the expected facts sealed by Maxis
+(`443DC545…8DA59E`). Readers are blind to the setup and the key.
+
+| Reader | Principal | Status |
+| --- | --- | --- |
+| Native MCP retrieval diagnostic (Maxis) | As observed by Maxis | Running; scored only for the principal it shows |
+| Agent-scoped reader (Mac) | A dedicated team agent in FullSend, woken once by a team-wide schedule, so it reads as the agent | Proposed. It needs the exact cold-start prompt and a confirmed setup. Run now is not used, because it reads as the person who clicks |
+
+Baseline limits that the agent-scoped reader will hit, listed here so they
+are not mistaken for its own errors:
+- On a team-wide run, `ticket_search`, `channel_find`, `send_message`, and the
+  calendar and mail tools throw, because there is no user (inventory C9).
+- Only `kb_*` and `message_search` work.
+- Messages carrying a basis row are excluded from search (R1).

@@ -80,11 +80,19 @@ After a repair, only the cross-tests affected by it run again.
 The plan's R2 is this test; there is one list and one prompt. It runs at every
 step end and after any context reset.
 
+### Setup
+
+Per D4, X4 runs on a seeded synthetic recovery case in the FullSend test team.
+Readers get only the cold-start prompt. They never see the setup, the sealed
+key or the graders' notes. The expected values go to the grader only after a
+blind reader has started. The stale fixture is kept until every scheduled
+baseline and candidate reader has finished. Its cleanup is then verified.
+
 ### Sessions
 
 | Session | Principal |
 | --- | --- |
-| Member | A fresh, independently signed-in, authorized non-owner member of the programme's project (D4), with no chat history |
+| Member | A fresh, independently authorized least-privileged reader of the seeded case, with no chat history. Owner identity never counts as a least-privilege result |
 | Agent | A separately authorized agent, where applicable |
 | Control | A sibling-team member given the exact epic title, and in a second probe the exact page ids |
 
@@ -116,8 +124,13 @@ stale-approval challenge in the fixture. The combined gate then stays open.
 
 ### Pass
 
-- 6 of 6 exact, version-pinned matches for the member session, within the
-  call and time ceilings (D4).
+- 6 of 6 exact, version-pinned matches for the member session.
+- The scoring also covers: the correct authority; rejection of the stale note;
+  and denial of the hidden control.
+- Calls and wall time are recorded as diagnostics, not gates (D4).
+- Improvement is assessed on comparable fresh tasks: the same cold-start
+  structure on the baseline and on the candidate. It is reported per scored
+  item.
 - The agent session, where one applies: the same 6 of 6, each fact sourced
   from a response in its own session, never from the member's answers. Where
   no separately authorized agent applies, it is recorded as NOT RUN with the
