@@ -218,6 +218,13 @@ a migrated `DATABASE_URL` exported:
 - `api/test/trigger-visibility-routes.test.ts`: what a create stamps, that
   every door answers somebody else's private trigger as not found, whose
   identity the queued run carries, and what a change of visibility moves.
+- `api/test/fixtures/manual-team-trigger.ts`, exercised by the route suite above:
+  the signed-in fixture user can invoke a team rule. The worker's document tool
+  reads a team page and refuses both people's private pages. The page REST handler
+  is also exercised with an agent context supplied at its admission boundary.
+  Independent bearer-authenticated REST verification for that agent remains open:
+  ordinary REST sessions identify a person, and the connected-program credential
+  is scoped to MCP and represents its authorizing person.
 - `worker/src/control/trigger-identity.test.ts`: the execution origin of a
   private trigger of each type and of a team-wide schedule.
 - `worker/test/db/trigger-resource-permissions.test.ts`: scheduler, webhook and
