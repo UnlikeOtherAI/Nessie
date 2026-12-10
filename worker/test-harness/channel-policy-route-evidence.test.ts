@@ -189,8 +189,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       const managerHistory = await api('manager', 'GET', route)
       assert.equal(speakerHistory.status, 200)
       assert.equal(managerHistory.status, 200)
-      assert.equal(JSON.parse(speakerHistory.body).data.find((x: { id: string }) => x.id === row.visibleId)?.content, allowed)
-      const denied = JSON.parse(speakerHistory.body).data.find((x: { id: string }) => x.id === row.withheldId)
+      const speakerRows = JSON.parse(speakerHistory.body).data as { id: string; content: string; restricted?: boolean }[]
+      assert.equal(speakerRows.find(item => item.id === row.visibleId)?.content, allowed)
+      const denied = speakerRows.find(item => item.id === row.withheldId)
       assert.equal(denied?.restricted, true)
       assert.equal(denied?.content, '')
       assert.equal(speakerHistory.body.includes(forbidden), false)
@@ -226,7 +227,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       let settledIngress
       try { settledIngress = await settle(ingress.id) } finally { decide.abort(); await deciding.done }
       const decisions = classifier.slice(fromClassifier)
-      const persisted = await observer.message.findUniqueOrThrow({ where: { id: messageId }, select: { channelDecision: true } })
+      const persisted = await observer.message.findUniqueOrThrow({
+        where: { id: messageId }, select: { channelDecision: true },
+      })
       save(`${variant}-decision.json`, { base, settledIngress, decisions, snapshot: persisted.channelDecision })
       assert.equal(settledIngress.status, 'done', settledIngress.errorMessage ?? '')
       const chosen = ChannelDecisionSnapshotSchema.parse(persisted.channelDecision)
@@ -295,7 +298,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       assert.equal(physical.length, Number(configured && !revoked))
       assert.equal(settledHandlers.length, Number(configured))
       assert.equal(wire.length > 0, configured && !revoked)
-      assert.equal(JSON.stringify({ wire, committed, history, reactionHistory, threadFrames }).includes(forbidden), false)
+      const visibleEffects = { wire, committed, history, reactionHistory, threadFrames }
+      assert.equal(JSON.stringify(visibleEffects).includes(forbidden), false)
       assert.equal(reaction.length, Number(variant === 'reaction'))
       if (variant === 'reaction') {
         assert.equal(reaction[0]?.emoji, DEFAULT_CHANNEL_DECISION_POLICY.reactions[0]?.emoji)
