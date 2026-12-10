@@ -8,6 +8,7 @@ import { readExecutorSessionView } from '../src/executor-session-views.js'
 import { checkExecutorSessionAuthority } from '../src/executor-session-authority-check.js'
 import { executorCommandDigest } from '../src/executor-command-codec.js'
 import { markExecutorCommandUnknownOutcome, readExecutorCommandResult } from '../src/executor-command-results.js'
+import { recordAuthorizedExecutorCommandReceipt } from '../src/executor-daemon-control.js'
 import { requestExecutorSessionAction } from '../src/executor-session-actions.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SESSION_BOUNDARY_REQUIRES_ISOLATED_DATABASE')
@@ -32,6 +33,32 @@ const check = (f: Awaited<ReturnType<typeof originalCodingFixture>>, scope: Exec
   return checkExecutorSessionAuthority(f.prisma, f.encryption, { ...payload,
     signature: f.signControl('session_authority', payload) }, f.admission)
 }
+
+test('a signed session start consumes the binding’s Trigger again before the provider effect', async () => {
+  const f = await originalCodingFixture()
+  try {
+    const unadmitted = await f.bind(f.owner, false)
+    await assert.rejects(f.command(unadmitted), { code: 'EXECUTOR_COMMAND_PAYLOAD_INVALID' })
+    assert.equal(await f.raw.executorCommand.count({ where: { bindingId: unadmitted.bindingId } }), 0)
+
+    const binding = await f.bind(), commandId = await f.command(binding)
+    const envelope = await f.poll()
+    assert.equal(envelope?.commandId, commandId)
+    const scope = envelope!.payload.codingSessionAuthority as ExecutorCodingSessionAuthority
+    const receipt = { commandId, state: 'accepted' as const, occurredAt: new Date().toISOString() }
+    const payload = { connectionEpoch: f.currentEpoch(), executorId: f.executorId, receipt }
+    await recordAuthorizedExecutorCommandReceipt(f.prisma, f.encryption, { ...payload,
+      signature: f.signControl('receipt', payload) }, new Date(), { humanAuthority: f.admission })
+    assert.equal((await check(f, scope, 'command')).authority.operation, 'session_start')
+
+    const { triggerDeliveryId } = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId } })
+    assert.ok(triggerDeliveryId)
+    const { triggerId } = await f.raw.agentTriggerDelivery.findUniqueOrThrow({ where: { id: triggerDeliveryId } })
+    await f.raw.agentTrigger.update({ where: { id: triggerId }, data: { launchRevision: { increment: 1 } } })
+    await assert.rejects(check(f, scope, 'command'), { code: 'EXECUTOR_COMMAND_PAYLOAD_INVALID' })
+    assert.equal(await f.raw.executorPrivateSessionAdmission.count({ where: { commandId } }), 0)
+  } finally { await f.cleanup() }
+})
 
 test('a delivery timeout without an acceptance receipt never grants command execution', async () => {
   const f = await originalCodingFixture()
@@ -104,7 +131,6 @@ test('command authority accepts only the original selected scope and refuses pub
     assert.deepEqual(scope.admissions.map(row => row.sessionId), [started.sessionId])
     // Delivery alone is not an accepted execution carrier.
     await assert.rejects(check(f, scope, 'command'))
-    const { recordAuthorizedExecutorCommandReceipt } = await import('../src/executor-daemon-control.js')
     const receipt = { commandId: id, state: 'accepted' as const, occurredAt: new Date().toISOString() }
     const payload = { executorId: f.executorId, connectionEpoch: f.currentEpoch(), receipt }
     await recordAuthorizedExecutorCommandReceipt(f.prisma, f.encryption, { ...payload,
