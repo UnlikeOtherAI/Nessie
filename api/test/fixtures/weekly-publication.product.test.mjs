@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { CronDate } from 'cron-parser'
 import { computeNextCronRunAt } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
@@ -42,6 +43,10 @@ test('the autumn schedule selects a future pair at 09:00 in London', () => {
     const { firstWednesday, secondWednesday } = nextPublicationDates(new Date(now))
     assert.equal(firstWednesday.toISOString(), first)
     assert.equal(secondWednesday.toISOString(), second)
+    const local = [firstWednesday, secondWednesday].map(date => new CronDate(date, schedule.timezone))
+    assert.deepEqual(local.map(date => date.getHours()), [9, 9])
+    assert.deepEqual(local.map(date => date.getUTCOffset()), [60, 0])
+    assert.equal(+secondWednesday - +firstWednesday, 169 * 3_600_000)
     assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
   }
 })
