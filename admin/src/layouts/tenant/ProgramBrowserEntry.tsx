@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
-import { signInContinuationState } from '../../navigation/sign-in-continuation'
+import { signInContinuationState } from '../../lib/sign-in-continuation'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { EntryHold } from '../../providers/EntryStageProvider'

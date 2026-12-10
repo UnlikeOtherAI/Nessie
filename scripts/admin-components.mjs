@@ -294,6 +294,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/session-snapshot-storage.ts',
       'admin/src/lib/shell-actions.ts',
       'admin/src/lib/sign-in-brand.ts',
+      'admin/src/lib/sign-in-continuation.ts',
       'admin/src/lib/storage.ts',
       'admin/src/lib/team-archive.ts',
       'admin/src/lib/team-path.ts',

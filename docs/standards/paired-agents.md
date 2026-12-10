@@ -335,7 +335,7 @@ following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
   did not ask for refresh. The consent panel says which (`lastsWhileUsed`).
 
 A signed-out person who follows a consent link signs in and lands back on it
-(`admin/src/navigation/sign-in-continuation.ts`). Only these program links
+(`admin/src/lib/sign-in-continuation.ts`). Only these program links
 survive sign-in; every other signed-out arrival starts over, because it may be
 the next person on the device signing in.
 
