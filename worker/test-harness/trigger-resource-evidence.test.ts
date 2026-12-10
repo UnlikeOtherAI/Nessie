@@ -146,7 +146,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       })
       const trigger = await s.prisma.agentTrigger.findUniqueOrThrow({
         where: { id: delivery.triggerId }, select: { id: true, type: true, visibilityChangedAt: true,
-          launchRevision: true, launchOrigin: true, nestedParentTriggerId: true, nestedRootTriggerId: true },
+          launchRevision: true, nestedParentTriggerId: true, nestedRootTriggerId: true },
       })
       const currentGrant = await s.prisma.knowledgeSpaceMember.findUnique({ where: membershipWhere })
       save(id + '-admission.json', { plan, attempts, delivery, admitted, receipts, trigger, currentGrant })
