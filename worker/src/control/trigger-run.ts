@@ -1,5 +1,5 @@
 import { deliverWeeklyProjection } from './weekly-projection.js'
-import { StaleTriggerLaunchError } from '@nessie/db'
+import { triggerDeliveryDedupeWhere, StaleTriggerLaunchError } from '@nessie/db'
 import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { deliverScheduledMessage, readScheduledMessage } from './scheduled-message.js'
@@ -111,7 +111,7 @@ const findExistingDelivery = async (
   input.dedupeKey
     ? prisma.agentTriggerDelivery.findFirst({
         where: {
-          dedupeKey: input.dedupeKey,
+          ...triggerDeliveryDedupeWhere(input.dedupeKey),
           triggerId: input.triggerId,
         },
         select: { id: true, status: true },

@@ -31,6 +31,7 @@ export {
   QUEUE_NOTIFY_CHANNEL,
   wakeDelayedRunJob,
 } from './queue.js'
+export { publicEventOccurrenceKey, triggerDeliveryDedupeWhere } from './public-event-occurrence.js'
 export {
   loadMailboxDeliveryStep,
   mailboxDeliveryRunSource,

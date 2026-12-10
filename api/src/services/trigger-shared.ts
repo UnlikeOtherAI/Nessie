@@ -57,6 +57,7 @@ export const mapTriggerDeliveryRecord = (delivery: {
   errorMessage: string | null
   id: string
   manualAuthority?: unknown
+  eventPublisher?: unknown
   payload: unknown
   // `status` is selected only where the run's outcome matters (the deliveries
   // list); dispatch-time callers create the run as `pending` and omit it.
@@ -72,7 +73,11 @@ export const mapTriggerDeliveryRecord = (delivery: {
   // predictable `scheduled:<id>:<ISO>` key, but that namespace is a server
   // detail: a client that reads a delivery back and replays its key must get
   // the same idempotent result, not a double-prefixed miss.
-  dedupeKey: stripDedupeNamespace(delivery.dedupeKey, delivery.source, delivery.manualAuthority) ?? undefined,
+  dedupeKey: stripDedupeNamespace(delivery.source?.startsWith('event:') && delivery.eventPublisher
+    && typeof delivery.eventPublisher === 'object' && 'callerKey' in delivery.eventPublisher
+    && typeof delivery.eventPublisher.callerKey === 'string'
+    ? `event:${delivery.triggerId}:${delivery.eventPublisher.callerKey}` : delivery.dedupeKey,
+  delivery.source, delivery.manualAuthority) ?? undefined,
   status: delivery.status,
   source: delivery.source ?? undefined,
   payload: delivery.payload,
