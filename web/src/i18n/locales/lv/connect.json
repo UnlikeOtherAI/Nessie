@@ -52,6 +52,10 @@
     "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
     "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
   },
+  "tools": {
+    "heading": "Kā lietotne atrod rīkus",
+    "body": "Nessie grupē savus rīkus sadaļās, piemēram, Projekti un pieteikumi, Dokumenti, Pasts un Finanses. Kad lietotne izveido savienojumu, tā saņem pa vienai rindai par katru sadaļu. Tad tā atver sadaļu, lai redzētu tās rīku nosaukumus, un nolasa tikai to rīku ievaddatus, kas tai vajadzīgi. Katra atbilde paliek īsa, tāpēc lietotnei paliek vieta jūsu darbam."
+  },
   "agents": {
     "title": "Mainiet aģentu no savienotas lietotnes",
     "text": [

@@ -52,6 +52,10 @@
     "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
     "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
   },
+  "tools": {
+    "heading": "Comment une application trouve les outils",
+    "body": "Nessie regroupe ses outils en sections, comme Projets et tickets, Documents, Messagerie et Finances. Quand une application se connecte, elle reçoit une ligne pour chaque section. Elle ouvre une section pour voir le nom de ses outils, puis ne lit que les paramètres des outils dont elle a besoin. Chaque réponse reste courte, ce qui laisse à l’application de la place pour votre travail."
+  },
   "agents": {
     "title": "Modifier un agent depuis une application connectée",
     "text": [

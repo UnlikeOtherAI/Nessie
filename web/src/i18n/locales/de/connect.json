@@ -52,6 +52,10 @@
     "phoneVerification": "Öffne den Link aus der App und gib den SMS-Code in Nessie ein, um deine Telefonnummer zu bestätigen.",
     "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“."
   },
+  "tools": {
+    "heading": "Wie eine App die Werkzeuge findet",
+    "body": "Nessie ordnet seine Werkzeuge in Bereiche, etwa Projekte und Tickets, Dokumente, Mail und Finanzen. Wenn sich eine App verbindet, erhält sie zu jedem Bereich eine Zeile. Sie öffnet einen Bereich, um die Namen seiner Werkzeuge zu sehen, und liest nur die Eingaben der Werkzeuge, die sie braucht. Jede Antwort bleibt kurz, sodass der App Platz für Ihre Arbeit bleibt."
+  },
   "agents": {
     "title": "Einen Agenten aus einer verbundenen App ändern",
     "text": [

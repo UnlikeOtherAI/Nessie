@@ -50,7 +50,9 @@ test('paired Finance previews the exact ticket original and fences source and gr
   assert.ok(!tools.tools.some(tool => tool.name === name))
   const section = await call(allowed, 'nessie_tool_section_get', { section: 'finance' })
   assert.equal(section.error, false)
-  const tool = section.data.tools.find((entry: { name: string }) => entry.name === name)
+  assert.equal(section.data.tools.find((entry: { name: string }) => entry.name === name)?.effect, 'read')
+  const described = await call(allowed, 'nessie_tool_section_get', { tools: [name] })
+  const tool = described.data.tools[0]
   assert.equal(tool?.effect, 'read')
   assert.deepEqual(Object.keys(tool.inputSchema.properties).sort(), ['attachmentId', 'teamId', 'ticketId'])
   assert.deepEqual([...tool.inputSchema.required].sort(), ['attachmentId', 'ticketId'])

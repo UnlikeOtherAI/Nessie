@@ -52,6 +52,10 @@
     "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
     "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
   },
+  "tools": {
+    "heading": "Kuidas rakendus tööriistad leiab",
+    "body": "Nessie jagab oma tööriistad jaotistesse, näiteks Projektid ja piletid, Dokumendid, Post ja Rahandus. Kui rakendus ühendub, saab see iga jaotise kohta ühe rea. Seejärel avab see jaotise, et näha selle tööriistade nimesid, ja loeb ainult nende tööriistade sisendeid, mida vajab. Iga vastus jääb lühikeseks, nii et rakendusel jääb ruumi sinu töö jaoks."
+  },
   "agents": {
     "title": "Muuda agenti ühendatud rakendusest",
     "text": [

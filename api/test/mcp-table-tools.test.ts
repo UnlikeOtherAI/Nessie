@@ -133,11 +133,11 @@ test('the Tables section and tools are available only with Tables enabled', asyn
     await server.connect(service)
     await client.connect(caller)
     try {
-      const result = await client.callTool({ name: 'nessie_tool_section_list', arguments: {} })
-      const { sections } = JSON.parse((result.content as { text: string }[])[0]!.text) as {
-        sections: { id: string; tools: { name: string }[] }[]
-      }
-      const section = sections.find(({ id }) => id === 'tables')
+      const read = async (args: Record<string, unknown>) => JSON.parse((
+        (await client.callTool({ name: 'nessie_tool_section_list', arguments: args })).content as { text: string }[])[0]!.text)
+      const { sections } = await read({}) as { sections: { id: string }[] }
+      const section = sections.some(({ id }) => id === 'tables')
+        ? await read({ section: 'tables' }) as { tools: { name: string }[] } : undefined
       if (!section) {
         const args = { table: 'disabled' }
         const direct = await client.callTool({ name: 'nessie_table_describe', arguments: args })

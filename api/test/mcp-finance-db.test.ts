@@ -74,10 +74,11 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
 
     await t.test('discovery lists the Finance section with typed schemas and effects', async () => {
       const sections = (await read(full, 'nessie_tool_section_list', {})).payload.sections as Json[]
-      const finance = sections.find(section => section.id === 'finance')
-      assert.ok(finance, 'The Finance section is discoverable')
-      const described = (await read(full, 'nessie_tool_section_get', { section: 'finance' })).payload.tools as Json[]
-      assert.equal(described.length, finance.tools.length)
+      assert.ok(sections.some(section => section.id === 'finance'), 'The Finance section is discoverable')
+      const index = (await read(full, 'nessie_tool_section_list', { section: 'finance' })).payload.tools as Json[]
+      const described = (await read(full, 'nessie_tool_section_get',
+        { tools: index.map(tool => tool.name) })).payload.tools as Json[]
+      assert.equal(described.length, index.length)
       for (const tool of described) {
         effects.set(tool.name, tool.effect)
         assert.equal(tool.inputSchema.type, 'object')

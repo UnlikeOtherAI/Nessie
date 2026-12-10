@@ -52,6 +52,10 @@
     "phoneVerification": "Untuk memverifikasi nomor telepon Anda, buka tautan dari aplikasi dan masukkan kode SMS di Nessie.",
     "start": "Mulailah percakapan dengan sesuatu seperti “daftar proyek Nessie saya”."
   },
+  "tools": {
+    "heading": "Cara aplikasi menemukan alat",
+    "body": "Nessie mengelompokkan alatnya ke dalam bagian, seperti Proyek dan tiket, Dokumen, Email, dan Keuangan. Saat aplikasi terhubung, aplikasi itu menerima satu baris tentang setiap bagian. Aplikasi membuka satu bagian untuk melihat nama alatnya, lalu hanya membaca input dari alat yang dibutuhkannya. Setiap jawaban tetap singkat, sehingga aplikasi masih punya ruang untuk pekerjaan Anda."
+  },
   "agents": {
     "title": "Ubah agen dari aplikasi yang terhubung",
     "text": [
