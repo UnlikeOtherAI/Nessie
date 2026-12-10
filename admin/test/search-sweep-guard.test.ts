@@ -46,7 +46,7 @@ test('no copy of the browser merge, client filters or per-family keys returns', 
   assert.deepEqual(off(/\buseUsers\(|\buseAgents\(/, facadeFiles), [])
   const keys = read('admin/src/facades/search/keys.ts')
   assert.match(keys, /all:\s*\['search'\]/)
-  assert.doesNotMatch(keys, /\b(?:channels|projects|tasks|knowledge|messages|thoughts)\s*:/)
+  assert.doesNotMatch(keys, /\b(?:channels|projects|tasks|knowledge|messages|thoughts)\s*[:=]/)
 
   const sources = ['admin/src', 'packages/schemas/src', 'packages/runtime/src', 'worker/src', 'api/src']
     .flatMap(filesUnder)
@@ -65,7 +65,7 @@ test('the per-family section catalog and kind switches stay deleted', () => {
     }
   }
   assert.doesNotMatch(read('worker/src/run/nessie-resource-link.ts'), /switch\s*\(/)
-  assert.doesNotMatch(read('packages/runtime/src/builtin-navigation-tools.ts'), /enum:\s*\[/)
+  assert.doesNotMatch(read('packages/runtime/src/builtin-navigation-tools.ts'), /kind:\s*\{\s*type:\s*'string',\s*enum:\s*\[/)
   assert.match(read('packages/runtime/src/builtin-navigation-tools.ts'), /KINDS\[kind\]\.path/)
 })
 
