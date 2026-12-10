@@ -41,6 +41,9 @@ export const knowledgeKeys = {
   // that page: editing a page invalidates them along with its body.
   backlinks: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'backlinks'] as const,
+  // The tickets that link a page: the other end of a ticket's Documents links.
+  linkedTickets: (pageId?: string) =>
+    ['knowledge-page', pageId ?? 'none', 'linked-tickets'] as const,
   bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
   projectDocuments: (projectId?: string) =>
