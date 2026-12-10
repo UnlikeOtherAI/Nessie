@@ -18,9 +18,21 @@ const admit = (allowed: boolean, id: string): boolean => {
   return true
 }
 
-export const runTriggerContributorsAreCurrent = async (db: Reader, runId: string): Promise<boolean> => {
+export const runTriggerContributorsAreCurrent = async (
+  db: Reader, runId: string,
+  kickoff?: { messageId: string; batchMessageIds?: string[]; promptOverride?: string },
+): Promise<boolean> => {
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
-    SELECT launch_run_contributors_current(${runId}::uuid) AS allowed
+    SELECT launch_run_contributors_current(r.id) AND CASE WHEN proof.nested_lineage IS NULL THEN
+      NOT nested_run_requires_occurrence(r.id)
+    ELSE proof.verified AND (${kickoff === undefined} OR EXISTS (
+      SELECT 1 FROM messages m WHERE m.id = r.trigger_message_id AND m.thread_id = r.thread_id
+        AND m.id = ${kickoff?.messageId ?? null}::uuid AND ${kickoff?.batchMessageIds ?? []}::uuid[] <@ r.drained_message_ids
+        AND (${kickoff?.promptOverride ?? null}::text IS NULL OR
+          ${kickoff?.promptOverride ?? null}::text IN (r.prompt_override, m.content))
+    )) END AS allowed
+    FROM runs r LEFT JOIN independent_run_admission_receipts proof ON proof.run_id = r.id
+    WHERE r.id = ${runId}::uuid
   `)
   return result?.allowed === true
 }
@@ -191,13 +203,30 @@ export const readPendingRunAdmissions = async (
 
 export const recordRunAdmission = async (
   db: Reader, runId: string, verified: boolean, writeTarget: 'queue' | 'task_set_attempt' = 'queue',
+  taskSetItemId?: string,
 ): Promise<void> => {
   const recorded = await db.$queryRaw<{ run_id: string }[]>(Prisma.sql`
-    INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, trigger_delivery_ids)
+    INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, nested_lineage, trigger_delivery_ids)
     SELECT r.id, ${verified}, ${writeTarget},
+      CASE WHEN r.continuation_of_run_id IS NOT NULL OR r.restart_of_run_id IS NOT NULL
+        OR r.delegation_invocation_id IS NOT NULL OR r.launch_parent_run_id IS NOT NULL
+        OR mail.peer_delegation_depth IS NOT NULL OR mail.workflow_step_run_id IS NOT NULL OR mail.task_set_id IS NOT NULL
+        OR (mail.from_agent_id IS NOT NULL AND mail.trigger_delivery_id IS NULL) OR ${writeTarget} = 'task_set_attempt'
+      THEN bind_nested_run_occurrence(r.id, r.agent_id, parent.id,
+        CASE WHEN r.continuation_of_run_id IS NULL AND r.restart_of_run_id IS NULL THEN
+          COALESCE(controller.trigger_delivery_id, r.task_set_controller_delivery_id, mail.task_set_controller_delivery_id)
+        END,
+        COALESCE(controller.admission_actor_context, controller.execution_actor_context, task_set.launch_origin),
+        COALESCE(prior_attempt.run_id, prior_step.agent_run_id),
+        CASE WHEN prior_step.agent_run_id IS NOT NULL THEN controller.execution_actor_context END,
+        r.continuation_of_run_id IS NOT NULL, r.restart_of_run_id IS NOT NULL, r.trigger_delivery_id,
+        run_channel.organization_id, ${verified})
+      END,
       array_remove(r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id, controller.trigger_delivery_id,
-        parent.trigger_delivery_id] || COALESCE(parent.drained_trigger_delivery_ids, ARRAY[]::uuid[])
-        || COALESCE(parent_receipt.trigger_delivery_ids, ARRAY[]::uuid[]), NULL)
+        r.task_set_controller_delivery_id, mail.task_set_controller_delivery_id, parent.trigger_delivery_id]
+        || COALESCE(parent.drained_trigger_delivery_ids, ARRAY[]::uuid[])
+        || COALESCE(parent_receipt.trigger_delivery_ids, ARRAY[]::uuid[])
+        || COALESCE(prior_receipt.trigger_delivery_ids, ARRAY[]::uuid[]), NULL)
     FROM runs r
     JOIN threads run_thread ON run_thread.id = r.thread_id
     JOIN channels run_channel ON run_channel.id = run_thread.channel_id
@@ -205,28 +234,59 @@ export const recordRunAdmission = async (
       AND kickoff.role = 'system'
     LEFT JOIN agent_mailbox_messages mail ON kickoff.client_message_id = 'mailbox:' || mail.id::text
       AND mail.to_agent_id = r.agent_id AND mail.organization_id = run_channel.organization_id
+    LEFT JOIN task_set_items selected_item ON selected_item.id = ${taskSetItemId ?? null}::uuid
+    LEFT JOIN LATERAL (SELECT attempt.run_id FROM task_set_attempts attempt
+      WHERE attempt.item_id = selected_item.id ORDER BY attempt.number DESC LIMIT 1) prior_attempt ON true
+    LEFT JOIN task_sets task_set ON task_set.id = COALESCE(selected_item.task_set_id, mail.task_set_id)
     LEFT JOIN workflow_step_runs step ON step.id = mail.workflow_step_run_id
       AND step.workflow_run_id = mail.workflow_run_id AND mail.trigger_delivery_id IS NULL
     LEFT JOIN workflow_runs controller ON controller.id = step.workflow_run_id
+    LEFT JOIN workflow_runs prior_controller ON prior_controller.id = controller.retried_from_workflow_run_id
+      AND prior_controller.installation_id = controller.installation_id
+      AND prior_controller.organization_id = controller.organization_id
+      AND prior_controller.trigger_delivery_id IS NOT DISTINCT FROM controller.trigger_delivery_id
+      AND prior_controller.parent_run_id IS NOT DISTINCT FROM controller.parent_run_id
+    LEFT JOIN workflow_step_runs prior_step ON prior_step.workflow_run_id = prior_controller.id
+      AND prior_step.sequence = step.sequence AND prior_step.step_key = step.step_key
+      AND prior_step.step_type = step.step_type
+    LEFT JOIN independent_run_admission_receipts prior_receipt
+      ON prior_receipt.run_id = COALESCE(prior_attempt.run_id, prior_step.agent_run_id)
     LEFT JOIN agent_delegations delegation ON delegation.id = r.delegation_invocation_id
       AND (delegation.target_run_id = r.id OR delegation.continuation_run_id = r.id)
-    LEFT JOIN plans plan ON plan.id = controller.plan_id AND plan.organization_id = controller.organization_id
-    LEFT JOIN plan_steps plan_step ON plan_step.id = controller.plan_step_id AND plan_step.plan_id = plan.id
-    LEFT JOIN runs parent ON parent.id = COALESCE(r.launch_parent_run_id, r.restart_of_run_id,
-      r.continuation_of_run_id, delegation.parent_run_id, controller.parent_run_id,
+    LEFT JOIN plans plan ON plan.id = COALESCE(controller.plan_id, mail.plan_id)
+      AND plan.organization_id = run_channel.organization_id
+    LEFT JOIN plan_steps plan_step ON plan_step.id = COALESCE(controller.plan_step_id, mail.plan_step_id)
+      AND plan_step.plan_id = plan.id
+    LEFT JOIN runs parent ON parent.id = COALESCE(r.continuation_of_run_id, r.restart_of_run_id,
+      r.launch_parent_run_id, delegation.parent_run_id, controller.parent_run_id,
       CASE WHEN plan_step.id IS NOT NULL THEN plan.run_id END,
       launch_task_set_parent_run(mail.task_set_id, ${runOwningTeam}))
     LEFT JOIN independent_run_admission_receipts parent_receipt ON parent_receipt.run_id = parent.id
       AND parent_receipt.verified
+    LEFT JOIN threads source_thread ON source_thread.id = parent.thread_id
+    LEFT JOIN channels source_channel ON source_channel.id = source_thread.channel_id
     WHERE r.id = ${runId}::uuid
+      AND (mail.originating_run_id IS NULL OR r.restart_of_run_id IS NOT NULL OR r.continuation_of_run_id IS NOT NULL
+        OR mail.originating_run_id = r.launch_parent_run_id)
+      AND (parent.id IS NULL OR (source_channel.organization_id = run_channel.organization_id
+        AND ${channelOwningTeamIdSql(Prisma.raw('source_channel'))} = ${runOwningTeam}))
+      AND ((r.continuation_of_run_id IS NULL AND r.restart_of_run_id IS NULL) OR (
+        parent.thread_id = r.thread_id AND parent.agent_id = r.agent_id
+        AND parent.principal_user_id IS NOT DISTINCT FROM r.principal_user_id))
       AND launch_task_set_parent_binding_current(mail.task_set_id, ${runOwningTeam})
     ON CONFLICT (run_id) DO UPDATE SET
       verified = independent_run_admission_receipts.verified OR EXCLUDED.verified,
       write_permit = EXCLUDED.write_permit,
+      nested_lineage = COALESCE(independent_run_admission_receipts.nested_lineage, EXCLUDED.nested_lineage),
       trigger_delivery_ids = ARRAY(SELECT DISTINCT unnest(
         independent_run_admission_receipts.trigger_delivery_ids || EXCLUDED.trigger_delivery_ids))
     RETURNING run_id
-  `)
+  `).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.meta?.['code'] === 'N5101') {
+      throw new IndependentRunAdmissionError()
+    }
+    throw error
+  })
   if (!recorded.length) throw new IndependentRunAdmissionError()
 }
 

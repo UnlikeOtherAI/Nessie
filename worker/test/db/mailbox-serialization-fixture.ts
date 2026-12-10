@@ -109,13 +109,20 @@ export const realtime = {
 } as unknown as PgRealtimeTransport
 
 /** A completed sender run with the same consumed chat ingress as a real peer producer. */
-export const seedMailboxParent = (prisma: PrismaClient, seed: Seed) => prisma.$transaction(async tx => {
+export const seedMailboxParent = (prisma: PrismaClient, seed: Seed, userId = seed.requesterId) => prisma.$transaction(async tx => {
   const message = await tx.message.create({ data: {
-    threadId: seed.threadId, role: 'user', userId: seed.requesterId, content: 'Send the peer briefing.',
+    threadId: seed.threadId, role: 'user', userId, content: 'Send the peer briefing.',
   } })
-  const run = await tx.run.create({ data: { agentId: seed.fromAgentId, threadId: seed.threadId,
+  const identity = seed.authority.identity(userId)
+  const trigger = await tx.agentTrigger.create({ data: { agentId: seed.fromAgentId, type: 'event' } })
+  const delivery = await tx.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'event', status: 'delivered' } })
+  const run = await tx.run.create({ data: { triggerId: trigger.id, triggerDeliveryId: delivery.id,
+    authorityCapturePending: false, authorizationOrigin: { actor: { actorType: 'user', actorId: userId },
+      tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+      actionContext: { requestId: 'peer-source', uoaIdentity: identity } },
+    agentId: seed.fromAgentId, threadId: seed.threadId,
     triggerMessageId: message.id, status: 'completed' } })
-  const actor = { actorType: 'user' as const, actorId: seed.requesterId }
+  const actor = { actorType: 'user' as const, actorId: userId }
   await tx.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
     status: 'done', completedAt: new Date(), payload: { messageId: message.id, channelId: seed.channelId,
       threadId: seed.threadId, actorContext: { actor }, channelAgents: [{ id: seed.fromAgentId }] } } })

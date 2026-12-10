@@ -44,8 +44,10 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
   const mailThree = await queueMail(prisma, seed, 'subtask result payload three', 1, [], [], undefined,
     peerIdentity(seed, 'requester-one'))
   const parent = await seedMailboxParent(prisma, seed)
-  await prisma.agentMailboxMessage.updateMany({ where: { id: { in: [mail.id, mailTwo.id, mailThree.id] } },
+  await prisma.agentMailboxMessage.updateMany({ where: { id: { in: [mail.id, mailThree.id] } },
     data: { originatingRunId: parent.id } })
+  const secondParent = await seedMailboxParent(prisma, seed, seed.secondRequesterId)
+  await prisma.agentMailboxMessage.update({ where: { id: mailTwo.id }, data: { originatingRunId: secondParent.id } })
   const wrongParent = await queueMail(prisma, seed, 'wrong source run', 1, [], [], undefined,
     peerIdentity(seed, 'requester-one'))
   await prisma.agentMailboxMessage.update({

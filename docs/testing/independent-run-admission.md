@@ -34,6 +34,30 @@ descendants of a specialist, handoff or workflow, including later retries.
 | An agent delegates, hands work to a peer, runs a workflow step or resumes interrupted work | Follow the immediate parent or controller back to its originating delivery or chat. A batch retains every admitted input. | Inspect the run or specialist’s job detail. Compare the receipt IDs before and after retrying or draining a busy thread. |
 | A person sends an ordinary message in a chat or channel | The authenticated message and its orchestration record authorize the turn. | Send a follow-up in the same conversation after a one-shot fires. The one-shot still has a single delivery. |
 
+## Nested work and recovery
+
+An independent specialist, peer handoff, workflow agent task or task-set item
+receives a one-time Trigger. Its parent and root Trigger IDs are stored on that
+Trigger. The admission receipt records the delivery, historical origin and
+responsible subject. Hosted installations use the captured UOA subject. Local
+installations use the local user ID. These references carry no read permission.
+
+A checkpoint or goal continuation retains the source occurrence. A second
+physical attempt of the same task-set item retains its occurrence and checks
+the original execution authority. Restart creates a manual occurrence and
+records the person who pressed Restart alongside the historical origin. A
+source whose responsible human cannot be established cannot start nested work.
+Existing completed records retain their original evidence.
+
+Inspect `IndependentRunAdmissionReceipt.nestedLineage` for the physical
+Run. Compare its `deliveryId` with the Trigger delivery and follow
+`parentTriggerId` and `rootTriggerId`. A task-set attempt also records the
+Run ID used by the execution claim. The database fixture exercises a second
+person restarting, substituted input, queue redelivery and withdrawal of a
+contributing delivery. The task-set fixture checks the claimed Run and an
+unadmitted controller. These fixtures exercise admission and claim boundaries.
+They do not measure model output or resource API access.
+
 ## Queue admission latency
 
 Time the full `enqueueRunExecution` call after the message, run and applicable
