@@ -85,11 +85,11 @@ Rules:
 
 | Today | Count | Becomes |
 | --- | --- | --- |
-| `buildNessieResourcePath({ kind, id, …parents })` | 16 kinds, 7 need parents | Derived from each kind's `path`; called with a reference only |
+| `buildNessieResourcePath({ kind, id, …parents })` | 16 kinds, 7 need parents | Stays as the path formatter; callers get the destination from the kind's reader, which resolves parents for this viewer |
 | Global search result kinds | 9 | `EntityCard[]` from `searchEntities` |
 | Mention entities | 2 (`user`, `agent`) | Any kind declared `mentionable` |
 | `Favorite.targetType/targetId` | 3 | Any kind declared `starrable`; column stores the kind id |
-| `UserAlert` subject columns | 28 nullable subject ids (plus 2 actor ids), 29 kinds | Columns stay (they keep real foreign keys); a generated `subject_kind`/`subject_id` pair gives every reader one shape. See [phases](phases.md#phase-7--alerts-favourites-and-attachments-on-references-m) |
+| `UserAlert` subject columns | 28 nullable subject ids (plus 2 actor ids), 29 kinds | Columns and the alert destination contract stay; an alert gains an optional reference only where opening that thing is the right action. See [phases](phases.md#phase-7--additive-references-for-alerts-favourites-and-files-m) |
 | Consumed-version receipts | 8 kinds | `EntityRef` with `version` plus hash; the receipt keeps its extra fields |
 | Message reference lists | 3 (`documents`, `email`, `crm`) | `EntityRef[]` |
 | Message metadata keys per presentation | 28 | One `refs: EntityRef[]` beside the presentation payload |
@@ -125,43 +125,55 @@ export const ticket = defineObjectType({
 })
 ```
 
-The declaration carries no database code. The owning package binds it:
+The declaration carries no database code. The owning package binds one
+function per **operation**, and that function returns what this viewer may
+receive — not a list of ids for someone else to load:
 
 ```ts
 // packages/team-admin/src/ontology/ticket-reader.ts
-// `readableTaskIds` and `projectScopeOf` are new, thin names in this sketch;
-// `taskInTeamWhere` and `scopeForVisibility` exist today.
+// `readTicketCards` is a new, thin name over the ticket's existing reads
+// (`packages/team-admin/src/task-access.ts`); `scopeForVisibility` exists.
 registerObjectReader(ticket, {
-  // Team first, then the existing predicate. Never a second rule.
-  readable: (viewer, ids) => readableTaskIds(viewer, ids),     // wraps taskInTeamWhere + ticket visibility
-  card:   (row) => ({ title: row.title, state: row.status, subtitle: row.externalKey, updatedAt: row.updatedAt }),
-  path:   (row) => `/projects/${row.projectId}/board?task=${row.id}`,
-  scope:  (row) => scopeForVisibility(projectScopeOf(row)),    // what feeds ConsumedSourceSink
-  body:   (viewer, id, range) => readTicketBody(viewer, id, range),
-  search: ticketCandidates,                                    // packages/retrieval CandidateGenerator
+  // Admission and projection in one call, by the owner. Each item carries
+  // only the admitted fields, the destination this viewer may open, and its
+  // source proof (basis scope, private lineage, version and hash).
+  cards: (viewer, ids, operation) => readTicketCards(viewer, ids, operation),
+  body:  (viewer, id, range, sink) => readTicketBody(viewer, id, range, sink),
+  candidates: ticketCandidates,     // admission inside the candidate query
 })
 ```
+
+The first draft of this proposal split this into `readable(ids)` followed by a
+viewer-independent `card(row)`. The adversarial review showed why that is
+wrong ([B1](reviews/astra-adversarial-review.md)): a readable id does not say
+which fields, version or destination the viewer may receive. A reader of a
+published document and a reader of its draft get different titles. A board
+shared into another team opens at the recipient's doorway, not its project
+path. A CRM record is a remote, person-attributed projection with no local
+row. And two queries leave a revocation window between them.
 
 Obligations, each enforced by the rules test:
 
 | Obligation | Why |
 | --- | --- |
-| `readable` takes a viewer whose selected team is required, and returns only ids in that team | The team is checked before every other arm ([team model](../../standards/team-model.md#how-it-is-enforced)) |
-| `readable` is the function the kind's HTTP route already uses, or wraps it | One enforcement, not two. A test asserts the route and the registry reach the same predicate |
-| `scope` uses the shared `scopeForVisibility` (`packages/memory/src/scopes.ts`) | "resolve a source's scope with the shared `scopeForVisibility` rather than a second mapping beside your reader" ([disclosure](../../standards/disclosure-boundaries.md)) |
-| `card` returns metadata only, at most about 40 tokens rendered | Descriptors first, bodies on request |
-| `path` resolves parents itself | A reference alone must open the thing |
+| `cards` takes a viewer whose selected team is required, and returns only items of that team | The team is checked before every other arm ([team model](../../standards/team-model.md#how-it-is-enforced)) |
+| `cards` is the kind's existing read for that operation, or wraps it with inputs and result intact | One enforcement, not two. The test compares rendered fields, destination, errors and provenance against the kind's HTTP route for a matrix of viewers, including published-only and share-only readers — not a boolean |
+| Each item carries its scope from the shared `scopeForVisibility` (`packages/memory/src/scopes.ts`) | "resolve a source's scope with the shared `scopeForVisibility` rather than a second mapping beside your reader" ([disclosure](../../standards/disclosure-boundaries.md)) |
+| A card is metadata only, at most about 40 tokens rendered | Descriptors first, bodies on request |
+| The destination is resolved for this viewer, parents included | A reference alone must open the thing, at the doorway this viewer has |
 | `home` and at least one `doorway` are named | Rule zero check 1 becomes a compile-time field |
-| A missing and an unreadable id are indistinguishable | "A refused sibling-team id answers exactly as a missing one does" |
+| A missing and an unreadable id are indistinguishable, in content and in what work is done | "A refused sibling-team id answers exactly as a missing one does" |
+| Exceptional entry points stay where they are | Shared-board recipients, supervision, mail-trigger confinement and other narrow readers keep their own isolated code paths; the registry covers the ordinary read first and adds an operation only with its owner |
 
 ### The first kinds
 
-Phase 0 registers twelve; the order after that follows the phases.
+A kind joins the registry when a shipped slice needs it and its owner provides
+the reader. The likely order:
 
 | Wave | Kinds |
 | --- | --- |
-| 0 | project, board, ticket, space, document, channel, conversation, message, person, agent, file, crm_record |
-| 1 | contact, customer_conversation, mail_thread, mail_message, ticket_comment, calendar_event, run |
+| first slices | ticket, document, message, customer_conversation, crm_record |
+| 1 | project, board, space, channel, conversation, person, agent, file, contact, mail_thread, mail_message, ticket_comment, calendar_event, run |
 | 2 | table, table_row, dashboard, trigger, computer, coding_session, memory, skill, app, connection |
 | later | newsletter campaign, outbox item, form, finance documents, payroll — each with its area's owner |
 
@@ -186,9 +198,9 @@ export const ticketDocuments = defineLinkType({
 | --- | --- | --- | --- |
 | `fk` | A column on the `from` row | The existing column | `ticket.project`, `ticket.assignee`, `message.conversation`, `document.space` |
 | `join` | An existing link table | The existing table | `ticket.documents`, `ticket.customer_conversations`, `document.links_to` (`knowledge_page_links`), `ticket.labels` |
-| `content` | A structured reference inside content: a mention, a ticket list in a message, a wikilink, a reference field | `entity_links`, projected in the content's own write | `message.mentions`, `message.presents`, `table_row.references` |
-| `asserted` | A link a person or an agent made deliberately | `entity_links` | "related to", "blocks", "duplicate of" |
-| `identity` | Two representations denote one real thing | `entity_links`, with state and evidence | `person ↔ contact`, `contact ↔ crm_record`, `contact ↔ mail sender` |
+| `content` | A structured reference inside content: a mention, a ticket list in a message, a reference field on a ticket | `entity_links`, projected in the content's own write | `message.mentions`, `message.presents`, `ticket.field_references` |
+| `asserted` | A link a person or an agent made deliberately | Deferred. It needs one owning writer, an audience, a retraction and review lifecycle and a surface before anything is stored | "related to", "blocks", "duplicate of" |
+| `identity` | Two representations denote one real thing | Nothing new. The existing assignment tables and their canonical writer, read live as a `join` | `contact ↔ crm_record` through `CommsContactRecordLink`, sender identities through `CommsContactIdentity` |
 | `external` | The owning service answers | Nowhere in Nessie | DeepCRM relations |
 
 `fk`, `join` and `external` edges are **virtual**: the registry knows how to
@@ -202,20 +214,21 @@ three that are missing today (`TaskBoardPlacement` by board,
 
 ### `entity_links`: the one new table
 
-For edges with no relational home. It holds references and metadata, never
-content.
+For content references only: a structured reference inside a message, a
+comment or a ticket field has no reverse index today, so "where is this
+presented or mentioned" has no answer. The table holds references and
+metadata, never content. Identity links are not stored here (they have an
+owner already), and asserted and cross-database links are deferred
+([S1, S5](reviews/astra-adversarial-review.md)).
 
 | Column | Notes |
 | --- | --- |
 | `id`, `organization_id`, `team_id` | Team is required and indexed first |
-| `link_type` | Registry id; a CHECK is not used (a registry change must not need a migration, as with tool categories) |
+| `link_type` | Registry id; no CHECK (a registry change must not need a migration, as with tool categories) |
 | `from_kind`, `from_id`, `to_kind`, `to_id` | No foreign keys: the pair is polymorphic, as `agent_triggers.scope_ref` is |
-| `source` | `content` \| `asserted` \| `identity` \| `field` |
-| `source_kind`, `source_id`, `source_hash` | The message, page version or field value the edge was read from; the fence that lets a delayed projector refuse a stale write |
-| `state` | `pending` \| `confirmed` \| `invalidated` |
-| `valid_from`, `valid_to` | When the link held, where the source says |
-| `recorded_at`, `invalidated_at` | When Nessie learned it and when it stopped believing it |
-| `created_by_kind`, `created_by_id`, `run_id` | Provenance |
+| `source_kind`, `source_id`, `source_version`, `source_hash` | The message, comment or field value the edge was read from. Unique on `(source_kind, source_id, link_type, to_kind, to_id)` so a replay cannot duplicate, and a new source version replaces the old one's rows |
+| `recorded_at` | When Nessie wrote it |
+| `created_by_kind`, `created_by_id` | Provenance |
 
 Indexes: `(team_id, from_kind, from_id, link_type)` and
 `(team_id, to_kind, to_id, link_type)`.
@@ -224,25 +237,23 @@ Rules:
 
 - **A projection, never an authority.** It follows the `message_embeddings`
   contract: written in the transaction that writes its source, fenced by the
-  source hash, and swept when the source is gone
-  ([embeddings](../../standards/embeddings.md)). The sweep takes
-  `withSweepLock` ([work durability](../../standards/horizontal-scaling/work-durability.md)).
-- **An edge is visible only when both ends and its source are readable** to
-  the viewer. An edge read from a private message is not shown to someone who
-  cannot read that message, even if they can read both ends.
-- **Invalidation appends.** `invalidated_at` is set; the row stays, so "what
-  did we believe last month" has an answer.
-- **Identity links never merge rows and never grant access.** They say "this
-  contact and this CRM record are the same person, per this evidence". UOA
-  stays the owner of people ([team model](../../standards/team-model.md)) and
-  the selected CRM authority the owner of its records
-  ([CRM records](../../standards/clients-crm-records.md)); contact merging
-  keeps its structural-evidence rules
-  ([comms contacts](../../standards/comms-contacts.md)). No identity link
-  crosses a team.
-- **An extracted or model-suggested link starts `pending`** and is confirmed by
-  a person or by a deterministic match. Only confirmed links expand by default
-  ([AgentMemGate](research/c-literature-graph-retrieval-memory.md)).
+  source version and hash, and removed with its source
+  ([embeddings](../../standards/embeddings.md)). A sweep under `withSweepLock`
+  ([work durability](../../standards/horizontal-scaling/work-durability.md))
+  claims its work and records progress; the lock alone does neither.
+- **An edge is admitted only when both ends and its source, at the applicable
+  version, are readable** to the viewer, and that admission happens before
+  ordering, limiting or counting ([retrieval](retrieval.md#related)).
+- **Deletion is deletion.** When a message, comment, ticket or person's
+  content is deleted, forgotten or erased, its edges are removed in the same
+  lifecycle write. Nothing here is kept as history; history is the source's
+  own journal.
+- **Access loss is immediate and separate from deletion.** A removed member
+  stops seeing edges because every read is admitted live, not because rows
+  were purged.
+- **No model-suggested links.** Every row comes from a structured reference a
+  person or an agent put in content. Meaning is still the model's to judge;
+  the reference is a structural fact.
 
 ## Interfaces and roles
 
@@ -272,7 +283,7 @@ a kind: a person or a company plays it in a relationship
 | Core object types and their readers | A team's tables (each table is a team object type) |
 | Link types | A team's ticket fields, table columns, CRM fields (definitions with stable ids and versions) |
 | Action and event types, authority, approval, idempotency | Labels, descriptions, synonyms a team gives its own types |
-| Interfaces | Asserted and identity links |
+| Interfaces | Content-reference edges |
 
 The boundary is behaviour: anything that changes authorization, a transaction,
 indexing or a migration is code. A team may add a field and say how it
@@ -293,7 +304,8 @@ older replica that meets an unknown kind id treats the reference as missing.
 
 Modelled on `internalEventRuleViolations`. `pnpm lint` fails when any entry:
 
-- has no bound reader, or a reader without `readable`, `card`, `path`, `scope`;
+- has no bound reader, or a reader whose `cards` omits destination or source
+  proof;
 - declares no `home` or no `doorway`;
 - lacks a label in any admin locale;
 - names a storage model another entry already names;
@@ -328,3 +340,12 @@ person's screen, an agent and an MCP client alike:
 It replaces the per-surface asymmetry in which the Personal Assistant can set
 a custom field and an MCP client cannot read its definition
 ([F §1.3](research/f-extensibility-links-search-ui.md)).
+
+A field label, a private table's name and an action on a hidden thing are
+themselves data ([S3](reviews/astra-adversarial-review.md)). So `describeKind`
+with no target returns static, public syntax only: core properties, link
+names, action ids. Team-defined properties and available actions are returned
+only for one admitted thing or destination — `describe(ticket:<id>)` asks the
+project that owns that ticket, under the caller's current grant — and whether
+an option is actionable is decided by the real operation, not by search
+visibility.

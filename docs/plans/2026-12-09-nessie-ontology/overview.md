@@ -1,7 +1,9 @@
 # A Nessie ontology: one typed layer for things, links, actions and events
 
-Written 2026-12-09 against Nessie `ba3d2a2240`. This is a proposal. Nothing in
-it is built. Every "today" claim is cited in the six research reports under
+Written 2026-12-09 against Nessie `ba3d2a2240`; revised 2026-12-10 after
+independent claim verification and an adversarial review
+([what changed](review-response.md)). This is a proposal. Nothing in it is
+built. Every "today" claim is cited in the six research reports under
 [research/](research/); every design choice names the evidence it rests on.
 
 ## The proposal in one paragraph
@@ -30,7 +32,9 @@ predicates Nessie already has.
 | [retrieval.md](retrieval.md) | How things are found, fetched and used: resolve, related, search, context packs, memory, disclosure, prompt cost |
 | [actions-and-events.md](actions-and-events.md) | One action declaration per verb, one event declaration per fact, activity and decision records, time |
 | [surfaces.md](surfaces.md) | Screens and the admin data layer: pill, peek, Related, open-by-reference, one search, cache by reference, team-defined structure |
-| [phases.md](phases.md) | Eight phases with file-level pointers, deletions, gates, measurements, risks and what not to build |
+| [phases.md](phases.md) | Eight phases, starting with a measured baseline and one slice; file-level pointers, deletions, gates, measurements, risks and what not to build |
+| [review-response.md](review-response.md) | What claim verification and the adversarial review found, and what changed |
+| [reviews/](reviews/) | The adversarial review, written against the first draft |
 | [research/](research/) | Six evidence reports: A domain model, B retrieval and context, C retrieval and memory literature, D operational ontology literature, E actions and events, F extensibility, links, search and UI |
 
 ## What is wrong today, with numbers
@@ -143,9 +147,9 @@ conclusions this proposal relies on:
    EntityRef {kind,id}      virtual edges     defineAction     defineEvent
    resolve → card + path    (FK, link table)  → builtin tool   → realtime payload
    related → grouped refs   + entity_links    → MCP tool       → audit row
-   search  → one ranking    (content,         → catalog entry  → activity row
-   contextPack → bounded,   asserted,         → approval gate  → trigger (opt-in)
-   stamped evidence         identity)         → MCP scope
+   search  → one ranking    (content          → catalog entry  → owner journal
+   contextPack → bounded,   references        → approval gate  → trigger (opt-in)
+   stamped evidence         only)             → MCP scopes
                     │               │              │               │
                     └───────────────┴──────┬───────┴───────────────┘
                                            ▼
@@ -156,9 +160,10 @@ conclusions this proposal relies on:
 Five parts, each detailed in its own file:
 
 1. **Registry** ([kernel.md](kernel.md)). `packages/ontology`, one file per
-   type, a rules test that refuses an entry without team scope, access,
-   disclosure, card, path, home and doorway. Core kinds in code; a team's own
-   tables and fields join through a data adapter.
+   type, a rules test that refuses an entry without an owner's reader, source
+   proof, a home and a doorway. Extracted from three shipped slices, not
+   declared up front. Core kinds in code; a team's own tables and fields join
+   through a data adapter.
 2. **Entity reference** ([kernel.md](kernel.md#the-entity-reference)).
    `{ kind, id }`, written `ticket:<uuid>`; never carries a team (the selected
    team is the session's); parents are resolved by the server, not supplied by
@@ -167,14 +172,18 @@ Five parts, each detailed in its own file:
    disclosure receipts and MCP resource URIs.
 3. **Read path** ([retrieval.md](retrieval.md)). Four functions — `resolve`,
    `related`, `search`, `contextPack` — in one package, called alike by the
-   route, the MCP tool and the agent builtin. Team check first, then the kind's
-   existing predicate, at every seed and every hop. It is the only way entity
-   content enters a run, so the disclosure sink is fed by construction.
+   route, the MCP tool and the agent builtin. Each kind's owner returns the
+   admitted projection — fields, version, destination, source proof — and
+   admission happens inside every candidate query, before ranking, limits and
+   counts, at every seed and every hop. On behalf of a run every read takes
+   the sink.
 4. **Actions and events** ([actions-and-events.md](actions-and-events.md)).
-   One `defineAction` per verb, from which the builtin tool, the MCP tool, the
-   catalog entry, the approval rule and the scope check are derived. One
-   `defineEvent` per fact, from which the realtime payload, the audit row, the
-   activity row and (opt-in) the trigger are derived.
+   One shared command and input schema per verb first; then one
+   `defineAction` from which a surface's tool, catalog entry, approval rule
+   and scope check are derived where semantics already match. One
+   `defineEvent` per fact. History is read from each owner's journal; a shared
+   activity log is added per event family only with a disclosure and erasure
+   contract.
 5. **Surfaces** ([surfaces.md](surfaces.md)). One pill, one peek, one Related
    panel, one search, open-by-reference in the one navigation framework, and a
    client cache keyed by reference that realtime patches.
@@ -188,7 +197,7 @@ Five parts, each detailed in its own file:
 | A person searching | Nine requests, per-kind lists, no ranking across kinds; comments, custom fields, files, calendar and table rows not searchable | One request, one ranking, every registered kind |
 | An agent asked about ticket X | 4–6 tool calls, 2–3 model requests | One `related` call returning cards, dated evidence and continuation handles: 2 model requests (design target, to be measured) |
 | An agent asked what changed around a document | A partial answer: the page, its comments and a channel search; no version list, no audience | `history` + `related` over versions, linked tickets and their people |
-| An agent choosing a tool | Search catalog → load → call; each load costs a request and the cache | Three generic reads always loaded; writes found by object type |
+| An agent choosing a tool | Search catalog → load → call; each load costs a request and the cache | Three generic reads, always loaded where the window allows; writes found by object type |
 | A team adding a field | Six mechanisms, five type vocabularies, no references, not searchable | One property vocabulary with a reference type; agents read definitions through one `describe`; values searchable |
 | A developer adding a kind | At least 47 cross-cutting files and still missing from search, links and alerts | One registry entry and its reader; the rules test fails until search, card, path, disclosure and doorway exist |
 | A developer adding a verb | Up to four hand-written schemas across builtin, MCP, route and catalog | One `defineAction` |
@@ -206,8 +215,8 @@ Five parts, each detailed in its own file:
   predicates; it does not restate them
   ([team model](../../standards/team-model.md#the-team-is-the-data-boundary)).
 - Not a second identity authority. UOA owns people and org structure, DeepCRM
-  owns CRM records; identity links between representations are evidence, never
-  merged rows and never access.
+  owns CRM records; links between representations of one person are read from
+  the assignment tables that own them, never merged rows and never access.
 - Not a word a person ever sees. The interface says "Related", "Linked" and
   "Search".
 
@@ -233,20 +242,23 @@ Phase 3 harness measures them ([phases.md](phases.md#measurements)).
 Taken, with the default written into the plan:
 
 1. **Edges are virtual first.** Foreign-key and link-table edges are resolved
-   at read time from the registry. Only edges with no relational home (content
-   references, asserted links, identity links) are stored, in `entity_links`.
-   Materialise more only when a measured workload needs it.
+   at read time from the registry, each through its owner's reader. Only
+   content references (a mention, a ticket presented in a message) are stored,
+   in `entity_links`. Identity links are read live from the assignment tables
+   that own them; asserted and cross-database links are deferred.
 2. **Personalised PageRank ships only if it beats a bounded weight-sorted
    neighbour baseline** on the in-house suite at the same token and latency
    budget.
 3. **Reads go generic, writes stay specific.** Agents get `find`, `open` and
-   `related` always loaded; each write remains its own typed action.
+   `related`, always loaded where the window size repays the schema tokens;
+   each write remains its own typed action.
 4. **Existing MCP tool names stay** as stable aliases of action ids, because
    paired outside clients depend on them. Builtin ids may be renamed with a
    grant-row migration.
 5. **Time is local, not schema-wide.** Validity intervals and
-   pending/confirmed/invalidated states go on stored edges and memory facts
-   only.
+   pending/confirmed/invalidated states go on memory facts only, mapped onto
+   the memory service's existing states. A stored edge is deleted with its
+   source.
 6. **No generative model call to read.** Resolve, related, search and context
    packs are indexed queries plus at most one shared query embedding, matching
    the budget in [disclosure boundaries](../../standards/disclosure-boundaries.md).
@@ -271,6 +283,10 @@ The owner's, each with the default the plan assumes:
 5. **remember.ninja anchors.** Default: memories gain typed references in
    Phase 3, beside the free-text `about` they already carry, which needs a
    matching tranche in the memory service.
+6. **How far to go.** The adversarial review recommends shipping only the
+   first slice ("Linked tickets" on a document) and cutting the rest. Default:
+   ship that slice first, then continue slice by slice with a gate each
+   ([the one disagreement](review-response.md#the-one-disagreement)).
 
 ## Sources
 

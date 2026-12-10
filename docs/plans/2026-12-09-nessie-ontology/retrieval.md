@@ -13,14 +13,18 @@ capability ([personal-assistant tools](../../standards/personal-assistant-tools.
 
 | Function | Input | Returns | Cost |
 | --- | --- | --- | --- |
-| `resolveEntities(viewer, refs)` | up to 100 references | A card per readable reference: kind, title, state, subtitle, path, updated time. Unreadable and missing look the same | One batched query per kind present |
-| `relatedEntities(viewer, ref, opts)` | one reference; optional link types, kinds, time window, cursor | Groups by link type, each a page of cards with a count and a continuation handle | One query per applicable link type, run concurrently; one `readable` batch per kind |
-| `searchEntities(viewer, query, opts)` | text; optional kinds, container, time window | One ranked list of cards with a matched passage each | One shared query embedding, one lexical and one vector query per searched kind, one fusion |
-| `contextPack(viewer, request, sink)` | seed references and/or a query, a purpose, a token budget | A bounded bundle: seed cards, related descriptors, evidence passages, continuation handles; stamps the sink for exactly what it emits | Composes the three above; no model call |
+| `resolveEntities(viewer, refs, operation)` | up to 100 references | For each reference the viewer may receive: the owner's admitted card, the destination this viewer may open, and its source proof. Unreadable and missing look the same | One owner call per kind present |
+| `relatedEntities(viewer, ref, opts)` | one reference; optional link types, kinds, time window, cursor | Groups by link type, each a page of admitted cards with a continuation handle when a further admitted row exists | One admitted query per requested link type |
+| `searchEntities(viewer, query, opts)` | text; optional kinds, container, time window | One ranked list of admitted cards with a matched passage each | At most one query embedding (a model call on a cold cache), one lexical and one vector query per searched kind |
+| `contextPack(viewer, request)` | seed references and/or a query, a purpose, a token budget | A bounded bundle: seed cards, related descriptors, evidence passages, continuation handles | Composes the three above; no generative call |
+
+**On behalf of a run, every one of these takes the run's sink as a required
+argument** and stamps exactly what it returns: a `find` result enters the model
+as surely as a pack does ([B3](reviews/astra-adversarial-review.md)). A
+person's screen passes no sink.
 
 The package also holds `describeKind` ([kernel](kernel.md#what-describekind-returns))
-and, with the activity log, `entityHistory(viewer, ref, window)`
-([actions-and-events.md](actions-and-events.md#activity)).
+and, later, `entityHistory` ([actions-and-events.md](actions-and-events.md#activity)).
 
 ### The viewer
 
@@ -39,14 +43,16 @@ The read path never widens these; it only receives them.
 
 ## Resolve
 
-`resolveEntities` is the smallest piece and the first to ship.
+`resolveEntities` is the smallest piece.
 
 1. Group references by kind.
-2. For each kind call its registered `readable(viewer, ids)`. That function
-   applies the team filter and then the kind's existing predicate.
-3. Load the rows that passed and map each through the kind's `card` and
-   `path`.
-4. Return in input order; a reference that did not pass is simply absent.
+2. For each kind call its owner's `cards(viewer, ids, operation)` once. The
+   owner applies the team filter and its existing read for that operation and
+   returns the admitted projection: fields, destination, source proof. There
+   is no second load of a base row, so the owner's decision — which version,
+   which fields, which doorway — is what the caller gets.
+3. Return in input order; a reference that was not admitted is simply absent,
+   and the same work is done for a missing id and an unreadable one.
 
 Used by: every pill and peek in the admin, link previews in messages, tool
 results that name things, alert rows, the MCP resource read
@@ -57,24 +63,39 @@ per-kind address table, and the model being told which extra ids a link needs.
 
 ## Related
 
-`relatedEntities` answers "what is connected to this" in one call.
+`relatedEntities` answers "what is connected to this" for the groups the caller
+asks for.
 
-1. Check the seed is readable. If not, return as for a missing thing.
-2. Take the link types whose `from` or `to` is the seed's kind (both
-   directions), narrowed by the caller's filters.
-3. Resolve each link type's far ends:
-   - `fk` and `join`: one indexed query, team-filtered in SQL, capped at the
-     link's fan-out plus one (to know whether there is more).
-   - `content`, `asserted`, `identity`, `field`: one query on `entity_links` by
-     `(team_id, kind, id, link_type)`, confirmed edges only unless asked.
-   - `external`: the owning service's own read, with its own timeout; a
-     failure yields an "unavailable" group, never an empty one.
-4. **Authorize the far ends**: one `readable` batch per kind. For stored edges
-   also check the edge's source is readable.
-5. Map survivors to cards; order each group by the link's own ordering
-   (recency by default).
+1. Admit the seed through its owner. If it is not admitted, answer as for a
+   missing thing and do no further work.
+2. Take the requested link types whose `from` or `to` is the seed's kind.
+3. For each link type run **one admitted query**: the relationship's own rule,
+   the far end's access rule and, for a stored edge, the source's rule at its
+   version are all inside the query, before ordering, limiting or counting.
+   This is how the existing message search works — eligibility sits in the
+   candidate query ahead of either `LIMIT`
+   (`api/src/services/message-search.ts`) — and it is the only shape in which
+   hidden rows cannot change what a viewer sees
+   ([B2](reviews/astra-adversarial-review.md)).
+4. A relationship can have a rule of its own. The ticket–document service
+   checks the task, the page, the board audience and the page's current folder
+   (`packages/team-admin/src/task-document-links.ts`); two readable ends do not
+   imply a readable link. Each link type is therefore bound to its owner's
+   reader, in each direction, not to a bare join.
+5. Fetch the page size plus one admitted row. "More" is shown only when that
+   extra admitted row exists. **No exact counts**: a count of admitted rows
+   costs a second query per group and is postponed until measured.
+6. An authority that cannot admit inside its own query (a remote CRM call)
+   returns a page that does not depend on hidden matches, or the group is
+   omitted. A group is never synthesised as "unavailable" because something
+   hidden exists.
+7. Continuation handles are bound to the viewer and the original request.
 
-It is one hop. It never traverses through a node the viewer cannot read.
+It is one hop, a customer reached through a conversation and its contact is a
+declared two-step link with both steps admitted, and it never traverses
+through a node the viewer is not admitted to. A ticket has ten possible
+groups; a caller asks for the ones its surface shows, and the cost of each is
+one query ([S6](reviews/astra-adversarial-review.md)).
 
 ### What a ticket's Related contains
 
@@ -98,8 +119,8 @@ tickets — is missing from the customer's page
 
 ## Search
 
-Today the browser makes nine requests and concatenates nine lists; agents use
-weaker matching than people ([B §2](research/b-retrieval-and-context.md),
+Today the browser composes up to nine result families from separate reads and
+concatenates the lists; agents use weaker matching than people ([B §2](research/b-retrieval-and-context.md),
 [F §3](research/f-extensibility-links-search-ui.md)). `searchEntities` is one
 service for both.
 
@@ -115,8 +136,13 @@ service for both.
    same-model cosine arm. Every arm is team-filtered and access-filtered in SQL
    by the kind's own scoped query, as the existing hybrid searches are.
 4. **One fusion.** The shared reciprocal-rank fusion in
-   `packages/retrieval/src/fusion.ts` across all arms and kinds, with one
-   recency term and one use prior. The four parallel implementations retire.
+   `packages/retrieval/src/fusion.ts` joins two ranked lists of the same
+   candidates by id; it does not calibrate scores across independent kinds.
+   Ranking tickets against messages against documents needs a cross-kind step
+   on top of it — rank-based interleaving with per-kind caps to start, tuned
+   on the search fixtures — and that step is new work, not a reuse. The four
+   parallel implementations converge on the one helper for their own two
+   arms.
 5. **Diversity.** A per-kind cap so one dense kind cannot fill the page; group
    passages under their entity.
 6. **Authorize at materialisation**, then return cards with one matched
@@ -143,7 +169,9 @@ crossover sits here is measured in Phase 2.
 ## Context packs
 
 A context pack is the answer to "give me what I need to know about this, in N
-tokens". It is deterministic and makes no model call.
+tokens". It makes no generative model call. Given a text query it may cost one
+embedding call on a cold cache, which is inference that needs attribution and
+funding admission like any other; given only references it costs none.
 
 ### Request
 
@@ -160,15 +188,18 @@ contextPack(viewer, {
 ### Algorithm
 
 1. **Seeds.** Explicit references first. If there is a query, add the top
-   results of `searchEntities` (default 8). Authorize each seed.
+   results of `searchEntities` (default 8). Every seed is admitted by its
+   owner; search already admits inside its candidate queries, and an exact id
+   in a query gets the same admission as any other hit.
 2. **Direct read.** Resolve seed cards. For `brief`, stop here if the budget is
    small.
 3. **Expand.** One typed hop over the link types the purpose allows.
    `dossier` and `changes` may take a second hop along links flagged
    `transitive` (ticket → customer conversation → customer; document → ticket
-   → assignee). Caps: per-node fan-out from the link type, 200 candidate nodes
-   in total, a visited set. **Each hop is authorized before the next begins**;
-   a node the viewer cannot read is dropped and not traversed
+   → assignee). **Each hop is an admitted query**: admission is inside the
+   candidate query, so the per-node fan-out, the 200-node budget, path weights
+   and cover groups are all computed over admitted rows only, and a node the
+   viewer is not admitted to is never traversed
    ([Thornton 2026](research/c-literature-graph-retrieval-memory.md)).
 4. **Rank.** Baseline: score = link weight × recency decay × state factor,
    summed over the paths that reach a node, fused by reciprocal rank with the
@@ -191,14 +222,16 @@ contextPack(viewer, {
 7. **Authorize again at materialisation**: every emitted item passes its
    current predicate immediately before it is written to the result.
 8. **Stamp the sink** for exactly the emitted items: basis scope, private
-   lineage and version receipt. Candidates that were ranked but not emitted
-   are not stamped.
+   lineage and version receipt, plus the receipt of any third source a
+   descriptor's relation or rank was derived from. Candidates that were ranked
+   but not emitted are not stamped; that is safe only because every candidate
+   was admitted before it could influence the ranking.
 
 ### Budgets
 
 | Use | Budget |
 | --- | --- |
-| Automatic pack at wake, model window ≤ 32k / ≤ 98k / larger | 400 / 800 / 1,500 tokens |
+| Automatic pack, where a wake family has one, model window ≤ 32k / ≤ 98k / larger | none / 800 / 1,500 tokens |
 | Deliberate `related` or `find` tool call | caller's `budgetTokens`, at most 4,000 |
 | A person's Related panel | not token-bound; paged by group |
 
@@ -208,38 +241,51 @@ items and tokens are bounded separately, which the current knowledge search
 does not do (it hydrates version collections without a limit,
 [B §7](research/b-retrieval-and-context.md)).
 
+The 8,192-token local profile gets no automatic pack and no added tools until
+a benchmark on that lane, with a nearly full conversation and a continuation,
+shows what fits: three tools, a 400-token map and a 400-token pack would be
+about 18% of the window before any conversation
+([S9](reviews/astra-adversarial-review.md)).
+
 ### Where a pack enters a run
 
-`prepareRunExecution` (`worker/src/run/execute/run-setup.ts`) builds the prompt
-through `buildModelPrompt` (`worker/src/run/execute/prompt.ts`).
+**By default, nowhere.** The first draft gave every subject wake an automatic
+pack built for "what the room may read". That is not enough
+([B3](reviews/astra-adversarial-review.md)): run setup withholds conversation
+and skips reads for particular runs, dispatch checks a tool call's arguments
+against the exact mail arrival, website answer-space mode, internal event,
+section, supervision and service assignment, and a preload never passes
+through dispatch. Room reach also says nothing about sending outside the
+organisation.
 
-| Wake | Seeds | Purpose |
-| --- | --- | --- |
-| Ticket work | the ticket | `dossier` |
-| A customer's message on a Clients channel | the conversation, its contact | `brief`, confined to what the channel's page permits |
-| Document trigger | the page and the two versions | `changes` |
-| Internal event | the event's subject references | `brief` |
-| Ordinary chat turn | structured mentions and links in the triggering message only | `brief` |
-| Schedule with no subject | none | no pack |
+So a pack is, first, what `related` returns when an agent asks for it with a
+purpose and a budget: a deliberate tool call that goes through dispatch like
+any other read. An automatic pack is added one wake family at a time, each
+with its owner, and only when:
 
-The pack is placed **behind the conversation, in the volatile tail** with
+1. the family's existing read operation admits every candidate — the same
+   function a tool call would reach, with the same arguments check;
+2. every emitted item carries its receipts, including the source of the
+   relation and of the rank when those came from a third thing;
+3. the outside-recipient gate, the approver checks, checkpoints and
+   continuations see the same sink entries a tool read would have made;
+4. the harness shows the pack beats the same run calling `related` itself.
+
+Candidate families, in order: a document-trigger wake (it already carries both
+version ids), then ticket work (isolated to its ticket, no memory arm).
+Customer wakes, mail-trigger runs, website chat and the Site agent keep their
+confinement and get no pack until their owners define one.
+
+A pack, when present, sits behind the conversation in the volatile tail with
 memory and the clock, so it never touches the cacheable prefix
-([B §6](research/b-retrieval-and-context.md)). An ordinary chat turn with no
-structured reference gets no automatic pack: the model asks with a tool.
-
-Runs that skip recall today — ticket work, delegated assignments, confined
-customer runs, mail-trigger and Sentry-triage runs, the package designer and
-personal-inference snapshots (`worker/src/run/execute/run-setup.ts`) — keep
-their confinement. A pack is not recall: it carries no memory arm for these
-runs. Ticket work is isolated to its ticket, so its pack is seeded by that
-ticket alone and built under that isolation. A pack for a confined run is
-built by that run's confined viewer and may name only what its event's tool
-categories admit.
+([B §6](research/b-retrieval-and-context.md)).
 
 ## The agent's three read tools
 
-Always loaded, so a read-only task needs no catalog load and the declared tool
-set does not change mid-run.
+They start as ordinary catalog tools. They become always-loaded — so a
+read-only task needs no catalog load and the declared tool set does not change
+mid-run — only for the window sizes where the harness shows the schema tokens
+are repaid.
 
 | Tool | Does | Replaces, for reads |
 | --- | --- | --- |
@@ -269,7 +315,7 @@ After is the design target, to be measured in Phase 3.
 
 | Question | Today | With the read path |
 | --- | --- | --- |
-| State of the Acme deal and what we promised last week | 5 tool calls, 4 model requests; the date filter is on last activity, so promises are found by reading | `find("Acme", kinds: customer, deal)` then `related(customer, purpose: dossier, since: 7 days)`: the deal's typed fields with revision, and dated messages. 2 calls, 3 requests |
+| State of the Acme deal and what we promised last week | 5 tool calls, 4 model requests; the date filter is on last activity, so promises are found by reading | `find("Acme", kinds: crm_record)` then `related(crm_record:…, purpose: dossier, since: 7 days)`: the deal's typed fields with revision, and dated messages. 2 calls, 3 requests |
 | Everything about ticket X | 4 calls for metadata, 6 with bodies; 2–3 requests | `related(ticket:X, purpose: dossier)`: assignee, comments, documents, files, conversations, agent work, with evidence passages. 1 call, 2 requests |
 | What changed around document Y this month and who needs to know | 3 calls, 3 requests for a partial answer: the page, its comments and a channel search. `kb_page_diff` needs both version ids, which only a document-trigger wake supplies; no tool lists a page's versions or its audience | `related(document:Y, purpose: changes, since)`: versions and their authors, linked tickets and their assignees, people who commented or follow. 1–2 calls, 2–3 requests |
 
@@ -301,7 +347,11 @@ Three changes, all inside the existing memory rules
    statement starts `pending`, becomes `confirmed` by a later statement or a
    typed record, and is `invalidated`, not deleted, when contradicted. Recall
    prefers confirmed, shows pending as such, and never returns invalidated
-   unless asked what was believed.
+   unless asked what was believed. These states map onto the memory service's
+   existing promotion and rejection states and its forget cascade
+   ([agent learning](../2026-11-03-agent-learning/overview.md)); they are not
+   a second lifecycle, and a forgotten memory never reappears through an
+   anchor.
 
 remember.ninja stores and ranks learned memories; Nessie decides who may see
 what. The anchor references travel as part of the record's metadata and scope
@@ -319,14 +369,17 @@ bytes: a tool that returns content to a run does so through `open`, `find`,
 | Resolve scope with the shared `scopeForVisibility` | Each kind's `scope` is built from it |
 | Record a channel scope only when the channel is not public | Inherited from the kind's `scope`, which wraps the existing mapping |
 | Search fails closed: exclude anything carrying a basis rather than withhold | `searchEntities` uses each kind's existing scoped query |
-| Automatic context never restricts a reply in its own room | Automatic packs are built with the room's audience, so nothing in them is narrower than the room |
+| Automatic context never restricts a reply in its own room | There is no automatic pack by default. A wake family that gets one admits every item through its own existing read and stamps it exactly as a tool read would |
 | Exact version and hash for what was read | Evidence items carry the version receipt the kind already produces |
 | Private lineage and unknown authors | Carried through from the source row; an edge read from private content inherits its source's lineage |
 
-Two defects found on the way are fixed by construction: stamping happens after
-selection, not on candidates, and a related-entity expansion can never be
-mistaken for a person's deliberate share because the viewer for automatic
-expansion is the room.
+Stamping after selection is sound only because nothing outside the viewer's
+admitted input can influence the selection: admission happens inside every
+candidate query, before ranking, limits and paging. The sink's distinctions
+are preserved as they are today — assembled material, the live asker's chosen
+reads, room-shared turns, organisation-wide material for the outside-recipient
+gate, exact body releases, unknown private authors across checkpoints — and a
+continuation never inherits an interactive person's right to release.
 
 Every title, snippet, date and count is content. A count of unreadable things
 is not returned: groups count only what the viewer may read.

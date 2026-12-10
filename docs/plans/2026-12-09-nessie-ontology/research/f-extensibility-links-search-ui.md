@@ -1,5 +1,7 @@
 # F — Team-defined structure, cross-entity links, search and the admin's data layer
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 Research for the Nessie ontology proposal, section F of six. It maps how Nessie
 works today. Section 8 lists implications; nothing here is a design.
 
@@ -659,3 +661,23 @@ UNCONFIRMED, and what would settle it:
 | Whether agents can list a ticket's linked documents or a document's backlinks | read `kb_*` and `ticket_*` tool bodies |
 | Whether the agent Activity tab lists what a run read | read the tab |
 | The 21 picker files I did not open | read each |
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. About 165 claims checked: about 150 confirmed, 2 wrong, 14 imprecise. All 274 citations resolve, and nearly every count in section 0 reproduced exactly.
+
+- Line 21: there are about 610 distinct GET `/api` path literals, not 666. The 1,233 total is right.
+- Line 23: GET sub-resources of one agent, page and executor are 45, 24 and 13.
+- Lines 29, 412: 561 and 69 count only calls on a `queryClient.` receiver. All call sites: 852 `invalidateQueries` in 242 files and 169 `setQueryData` in 82 files.
+- Line 69: the CRM field type enum has 18 values, of which `reference` is one of the 17 writable.
+- Lines 130, 535: wrong as stated. `UserAlert` and `Attachment` each have both a `messageId` and a `taskId` column, and `CommsConversationTicket` links messages to a task. What holds is narrower: no link table connects a chat card's message to the ticket it presents.
+- Line 186: `canAccessAttachment` is about 139 lines inside a 442-line file.
+- Line 251: there are four MCP search tools; `nessie_sheet_find` was missed.
+- Line 369: `useEventStream` is called 14 times across 12 files.
+- Lines 419–420: the 24 files that branch on an event were not reproducible, and one is a comment-only match; 36 admin files name an event.
+- Line 421: the agents realtime handler imports 12 other facades' key modules.
+- Lines 459–466: the request counts are floors read from code; a mirrored ticket adds a thirteenth read.
+- Line 504: `GET /api/users/:userId/directory` returns one person by id for installs with no identity provider (`api/src/routes/user-directory.ts:12`).
+- Line 521: wrong. A calendar event has a hover card (`admin/src/components/features/team-calendar/EventCards.tsx:46-62`), and a document's note highlights open a card on mouse-over.
+- Section 1.1: the `TaskType` column is `icon`, not `mark`.
+- Section 7: "about 47" is a lower bound that could not be reproduced. The merge touched 611 files, about 70 of them outside the feature's own folders; the mobile tab files and two admin navigation files are missing from the table.

@@ -81,9 +81,21 @@ openEntity({ kind: 'ticket', id })     // resolves the path, then calls the exis
 
 The path comes from the card (`path` is part of every card), so the client
 does not rebuild addresses. This is not a second routing system: it resolves a
-reference to a destination and hands it to the one framework. It replaces
-`getAlertLink`'s 170-line per-kind table and, over time, the 181 exported path
-builders.
+reference to a destination and hands it to the one framework. Over time it
+replaces the 181 exported path builders where a builder only spells an
+address.
+
+It does not replace an alert's destination. An alert often opens an action,
+not a thing: a Clients attention alert opens the reconnecting account or the
+conversation depending on the reason, source health selects the broken source
+in Settings, a workflow failure opens a filtered list, and a funding request
+goes to billing under fresh authority
+([S8](reviews/astra-adversarial-review.md)). `getAlertLink` keeps that
+contract; an alert gains an optional reference only where opening that thing
+is the right action. Native route composition, screen bars, overlays, cold
+deep links and context-sensitive Back stay the native shell's
+([native shell](../../navigation/native-shell.md)); a shared reference does
+not implement them.
 
 A pasted `ticket:<id>` or `nessie://ticket/<id>` opens the same way.
 
@@ -99,8 +111,9 @@ reference — so the next reader does not have to infer it.
 
 ## A person has a page
 
-Today a person has no page by id, no `GET /api/users/:userId`, and
-`IdentityTile` opens nothing. `/people/:userId` becomes the home for what a
+Today a coworker has no general page by id and `IdentityTile` opens nothing.
+(Two narrower pages exist and stay separate: a supervised member's
+conversations page, and a CRM person's page.) `/people/:userId` becomes the home for what a
 person is working on **in the selected team**, built from the `assignable`
 interface and the Related panel. It shows what the viewer may already read,
 nothing more: a ticket on a board the viewer cannot see is not listed and not
@@ -122,7 +135,9 @@ across kinds ([retrieval](retrieval.md#search)).
 - Kind filters are chips built from the registry; a team's tables appear as
   kinds.
 - Pickers (mention, link, assignee, record) call the same endpoint with a kind
-  filter, so a picker and the search page never disagree.
+  filter for candidates, and ask the real operation which candidates are
+  eligible here: something a person can find is not thereby assignable or
+  mentionable at this destination.
 
 ## Mention and link anything
 
@@ -154,11 +169,22 @@ or a ticket description, stored as a structured reference beside the text.
 
 ### Proposed
 
-**One card cache.** `entityKeys.card(kind, id)` holds the small card for a
-thing. Any response that contains cards primes it — search results, related
-groups, list rows that embed them — so a pill on a second screen renders
-without a request. Cards are metadata the viewer was just authorized to see;
-the cache is per session and per selected team, and switching team drops it.
+**One card cache, inside the existing scoped query client.** A card read is
+keyed by kind, id, version and operation — `entityKeys.card(kind, id, version,
+operation)` — because a published version, a draft and a purpose-limited read
+are different projections of one thing, even in one team and one session
+([S2](reviews/astra-adversarial-review.md)). It lives in the query client that
+`TeamQueryProvider` already scopes and retires, and follows the read-cache
+policy's existing scope inputs.
+
+- A response primes only the cards it was itself admitted to return, for the
+  operation it ran.
+- Sensitive and purpose-limited projections (a supervision read, a share-only
+  read) are not put in the shared card cache.
+- Loss of standing invalidates; a response that arrives after a team switch,
+  an account change or a logout is discarded.
+- Lists keep their own filter, sort and cursor semantics, owned by their
+  facade.
 
 **Detail reads keyed by reference.** `entityKeys.detail(kind, id)` becomes the
 one root per kind for full reads. Existing facades keep their hooks and move
@@ -169,7 +195,7 @@ instead of six.
 else. Realtime stays content-free, and "the client's refetch is the
 entitlement check"
 ([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free),
-[events](actions-and-events.md#one-declaration-1)). One subscriber in the
+[events](actions-and-events.md#one-event-declaration)). One subscriber in the
 shell:
 
 1. collects the references of the cards it holds and re-resolves them in one
@@ -241,16 +267,21 @@ an entity reference; the cell renders an `EntityPill`.
 
 - **Ticket fields**: the value is written into `fieldValues` as today, and the
   same transaction projects it into `entity_links` with `source: 'field'`.
-- **Table columns**: Tables live in the team's own database, so the projection
-  cannot share a transaction with the row write. The Tables service writes an
-  outbox row beside the cell; a worker claims it and upserts the edge with an
-  idempotency key, and a reconcile sweep under `withSweepLock` catches what a
-  crash dropped ([work durability](../../standards/horizontal-scaling/work-durability.md)).
-  The main database still holds no copy of table content — an edge is two ids.
+- **Table columns**: deferred. Tables live in the team's own database, are
+  placed lazily, can be restored independently and carry a format version, so
+  an edge in the main database cannot share a transaction with the row. An
+  outbox with an idempotency key is not enough: it does not stop an older edit
+  arriving after a newer one or after a deletion
+  ([S5](reviews/astra-adversarial-review.md)). Before a cross-database
+  reference is stored, the Tables owner specifies the source generation and
+  version, a unique projection key, deletion tombstones, ordered conditional
+  apply, durable progress, and replay after a restore on either side. Until
+  then a table's reference column renders pills and is read through the
+  Tables service; it has no reverse index.
 
-That makes a table row traversable: a row in a "Renewals" table that points at
-a customer and a ticket appears in both of their Related panels, and an agent
-reaches it with `related`.
+Once that contract exists, a table row becomes traversable: a row in a
+"Renewals" table that points at a customer and a ticket appears in both of
+their Related panels, and an agent reaches it with `related`.
 
 ### A table is a kind
 
@@ -262,9 +293,10 @@ reference filled in. Access stays `tableAccess` in `@nessie/team-data`
 
 ### Agents and definitions
 
-`open(describe: true)` on a kind returns core and team-defined properties,
-links and actions in one shape ([kernel](kernel.md#what-describekind-returns)),
-on every surface. Defining a field stays what it is today per mechanism — a
+`open(describe: true)` on one admitted thing returns its core and team-defined
+properties, links and available actions in one shape
+([kernel](kernel.md#what-describekind-returns)), on every surface, asked of
+the project, table or CRM authority that owns it. Defining a field stays what it is today per mechanism — a
 person's act for ticket fields, an approved act for CRM fields — until the
 owner of that mechanism decides otherwise.
 

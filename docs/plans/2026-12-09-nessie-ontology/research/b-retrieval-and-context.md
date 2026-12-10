@@ -1,5 +1,7 @@
 # B. Retrieval and context in an agent run
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 Source snapshot on dictator, 9 December 2026, `ba3d2a2240d22e63424d3671ce04cfced1ad4cf0`. This is a static trace of the ordinary worker. Counts below identify their unit: model requests, tool operations, ORM calls, SQL statements, indexed columns or rendered tokens. Historical experiments identify their own environment. No database, provider, agent conversation or test was run for this investigation.
 
 The shortest route depends on which object the agent already knows. A ticket ID can retrieve its filed documents directly. A deal name still requires separate CRM and correspondence reads. A document ID and two version IDs can produce a diff, but a page ID alone does not supply both endpoints through the ordinary page reader. The important boundary is the point where a title, snippet, attachment or relationship first becomes visible to the model. Each such read can change who may receive the answer. (`worker/src/run/pa-tools/knowledge.ts:287-305`, `worker/src/run/pa-tools/knowledge.ts:331-388`, `packages/schemas/src/clients-crm-management.ts:13-22`, `packages/runtime/src/builtin-clients-tools.ts:329-362`, `packages/runtime/src/builtin-kb-tools.ts:145-161`, `packages/runtime/src/consumed-source-sink.ts:33-45`.)
@@ -142,3 +144,13 @@ The ranking prioritizes missing evidence for the three questions, then repeated 
 - Compare a pack against the existing parallel reads, under the same grants and model, with repeated/ambiguous names, private edges, edited/forgotten sources and empty results. Count correct source-backed answers, SQL/remote calls, input/cached tokens, all model requests and time to visible reply. Record SQL counts separately because the current per-call prompt/stage telemetry measures other units. (`docs/plans/2026-11-24-tool-routing-evaluation.md:11-25`, `docs/testing/tool-routing-benchmark/base-prompt.md:11-27`, `worker/src/run/execute/run-timing-stages.ts:109-151`, `worker/src/run/execute/memory.ts:499-521`.)
 
 **Not covered.** No production traces, provider invoices, index plans, tenant data, installed-connector catalogs, remote Remember source, or live verification of the three questions. This trace covers ordinary worker retrieval, representative delegated history, local database projections and the named document/mail/CRM tools. It does not enumerate every external MCP server, every provider-specific relation, every finance or calendar verb, or on-device search indexes. **UNCONFIRMED** per-run totals, production hit rates and the behavior of a specific installation require a redacted, authorized run trace, its active tool catalog and database/provider receipts for the same revision.
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. About 95 claims checked: about 88 confirmed, none wrong, 3 imprecise, 4 not verifiable from code. All 454 cited line ranges resolve.
+
+- Line 62: the 220-character cap (`MEMORY_ENTRY_CHARS`) covers a whole memory entry including its `[memory <id>]` reference, not only the body.
+- Line 110: the buried-clue figures (all facts at 900 tokens, 5–7% at 240) describe the two "in use" samples. The "before" samples reach 71% and 93% at 900 and 5–17% at 240 (`docs/testing/memory-recall-benchmark.md:239-245`).
+- Line 118: for a viewer with project scopes, knowledge search runs one more query (`disclosureGrant.findMany` in `releasedSearchVersions`) before the lexical and semantic statements.
+- Section 3: the per-question call and request counts are traced from code; no run measured them. `clients_list` and `clients_read` are `sharedAgentOnly`, so the Acme path is not open to every agent.
+- Section 4.1: ticket-work, Sentry-triage and package-authoring runs also skip automatic recall (`worker/src/run/execute/run-setup.ts:203-214`).

@@ -47,7 +47,7 @@ export const ticketCreate = defineAction({
   approval: 'none',                         // none | person | { policy: '…' }
   idempotency: 'key',                       // key | natural | none
   holders: { sharedAgent: true, personalAssistant: true, customerWake: false },
-  mcp: { name: 'nessie_task_create', scope: 'projects' },
+  mcp: { name: 'nessie_task_create', scopes: (input) => ['boards_write'] },  // a scope, not a section; may depend on input
   category: 'tickets',                      // the picker's index, nothing more
   emits: ['ticket.created'],
 })
@@ -83,33 +83,62 @@ area, and it is the part of this phase that removes drift.
 | The standards' tables of tools | Written by hand, already stale (116 against 433) | Generated into the doc by a script the lint checks |
 | Realtime, audit and activity rows | Written by each handler | Emitted by the wrapper from `emits` (see below) |
 
-`RETAINED_IMPORT_TOOL_OPERATIONS` and the `table_*` tools already work this
-way; this generalises them.
+`RETAINED_IMPORT_TOOL_OPERATIONS` already works this way. The `table_*` tools
+share one parser and command (`runTableTool`) while each surface keeps its own
+argument declaration, description, conditional scopes and limits — which is
+the realistic first step for most areas.
+
+### What stays per surface
+
+A tool's name, arguments, output shape, description, approval policy and retry
+behaviour are a public contract: saved client arguments, saved grants and
+configured policies depend on them, and catalog descriptions tuned for a model
+are behaviour, not decoration ([S4](reviews/astra-adversarial-review.md)). So:
+
+- **Share the command and the parser first.** One owning function and one
+  input schema per verb, imported by each surface's adapter. That removes the
+  drift (`parentTicketId` against `parentTaskId`) without touching a wire
+  contract.
+- **Generate a surface's definition only where its semantics already match**
+  and a version of the public input and output is kept. An alias of a name is
+  not enough: the old arguments must still parse.
+- **Leave three families out of any ratchet**: API-app operations (manifests),
+  connector-projected tools such as DeepCRM's (discovered, per-person
+  authority) and retained import (a separately pinned package).
+- **Events are emitted by the domain's own transaction**, not appended by a
+  wrapper after the handler has committed. For an effect outside Nessie, use
+  an upstream idempotency key and reconciliation.
 
 ### What the wrapper enforces, every time
 
-In order, on every surface:
+In order, on every surface. Nothing that depends on whether a thing exists
+happens before the caller is known to be allowed to use the operation
+([B5](reviews/astra-adversarial-review.md)):
 
-1. Parse `input`. A reference field must name a registered kind.
-2. Resolve every reference in the input under the caller's authority. One that
-   does not resolve is refused with a typed error that names the field — the
-   model gets "`parent` does not name a ticket you can read", not a 404.
-3. Check the caller may hold the action (`holders`, the run's confinement, the
-   MCP scope).
-4. Check approval; open the card in the conversation the request came from
-   ([approval gating](../../approval-gating-spec.md)).
-5. Apply idempotency: with `key`, a repeated key returns the first outcome.
-6. Call the bound handler, which runs the same access and business rules the
-   route runs.
-7. Emit the declared events inside the handler's transaction.
-8. Return `output`, with references.
+1. Parse `input` for shape only.
+2. **Gate the caller**: may this run or connection hold the action (`holders`,
+   the run's confinement), is the connection bound to a team, does it hold the
+   section and the scopes this input needs. Scopes can depend on the input: a
+   table import needs write scope and, when it reads a document, document read
+   scope too. A refusal here does no lookup and names no field.
+3. Hand over to the owner's command, which admits each target under the
+   caller's authority, exactly as the route does. A reference that is not
+   admitted is refused with the owner's own answer for "missing".
+4. Check approval; open the card in the conversation the request came from,
+   with its recipient and expiry
+   ([approval gating](../../approval-gating-spec.md)). Sealed continuations
+   and the original approver's semantics are unchanged.
+5. Apply idempotency: the key is bound to principal, team, action and an input
+   digest; releasing a saved output re-checks authority.
+6. Run the command in its own transaction, which emits its events.
+7. Return the output with references, projected for this caller.
 
-Steps 1–2 follow two results from the literature: compiling type declarations
-into tools so constraints hold at call time
+Steps 1 and 3 follow two results from the literature: compiling type
+declarations into tools so constraints hold at call time
 ([Zhou et al. 2026](https://arxiv.org/abs/2602.03439)), and validating a
 model-proposed plan deterministically with an explicit "unknown" outcome
-([C §4.5](research/c-literature-graph-retrieval-memory.md)). Authorization stays in
-step 6: the declaration describes; the handler decides.
+([C §4.5](research/c-literature-graph-retrieval-memory.md)). The declaration
+describes; the owner decides.
 
 ### What category stops doing
 
@@ -137,7 +166,7 @@ measurement in Phase 3:
 | A. Load as today | The action's schema becomes a declared tool | A model request and a cache miss per load |
 | B. `act` runner | One always-loaded tool: `act({ action, input })`; the schema is read as text through `open(describe)` | No provider-side schema constraint, so small models may malform arguments; the wrapper's typed errors and one repair round are the mitigation |
 
-Nessie's own MCP server already uses shape B for outside agents: about 567
+Nessie's own MCP server already uses shape B for outside agents: over 500
 tools behind 7 gateway tools. Default: keep A until B holds accuracy on 4–8B
 models.
 
@@ -157,9 +186,11 @@ Each area ends with its hand-written definitions deleted. A lint counts
 remaining hand-written `BuiltinToolDefinition` and `McpToolDefinition`
 literals; the count only goes down.
 
-Saved grants and policies name builtin ids. Where an id changes, the same PR
-migrates the rows and keeps the old id as an alias until the next release,
-because an older replica still reads it during a blue-green swap.
+Saved grants and policies name builtin ids, and saved clients send the
+arguments they were built against. Where an id or an argument changes, the
+old form keeps parsing — a versioned input, not only a name alias — the same
+PR migrates the rows, and readers ship one release before writers, because an
+older replica still reads the old form during a blue-green swap.
 
 ## Events
 
@@ -172,14 +203,14 @@ Three vocabularies describe what happened, with no mapping between them
 | --- | --- | --- |
 | Internal events (`INTERNAL_EVENTS`) | 3 shipped | Agent triggers |
 | Realtime events (`WsEventMap`) | 44 (the enum says 45) | Screens |
-| Audit actions (`AuditActionSchema`) | 313 | The audit chain |
+| Audit actions (`AuditActionSchema`) | 313 inline, 319 with six imported folder-sync actions | The audit chain |
 
 The admin holds 852 cache invalidations against 169 patches, and about two
 dozen files each decide what an event means, because an event says
 "something changed here" rather than "this thing changed"
 ([F §4.3](research/f-extensibility-links-search-ui.md)).
 
-### One declaration
+### One event declaration
 
 `defineEvent` generalises `defineInternalEvent`. It keeps every rule the
 catalogue already enforces and adds references and derivations.
@@ -194,7 +225,7 @@ export const ticketAssigned = defineEvent({
   },
   summarySchema: z.object({ previousAssignee: ref(['person', 'agent']).nullable() }),  // metadata only
   realtime: { scope: 'team' },                         // payload is references only
-  audit: { action: 'task.assigned' },                  // the existing audit action it replaces
+  audit: { action: 'task.assigned' },                  // a new audit action; none exists for assignment today
   activity: true,                                      // written to entity_events
   trigger: null,                                       // or the internal-event fields: scope, trust, wake limits, tool admission
 })
@@ -202,7 +233,7 @@ export const ticketAssigned = defineEvent({
 
 | Derivation | Rule |
 | --- | --- |
-| Realtime | The payload carries references and nothing else. Realtime stays content-free — "Never put a comment body, filename, label name or type name in the payload"; "the client's refetch is the entitlement check" ([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free)). The client re-resolves the cards it holds and invalidates detail reads by reference ([surfaces](surfaces.md#the-admin-data-layer)). The scope stays a fan-out address |
+| Realtime | The payload carries the subject's id and nothing else, as today — never the other roles, which would disclose a relationship to every socket on the scope. Realtime stays content-free — "Never put a comment body, filename, label name or type name in the payload"; "the client's refetch is the entitlement check" ([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free)). The client re-resolves the cards it holds and invalidates detail reads by reference ([surfaces](surfaces.md#the-admin-data-layer)). The scope stays a fan-out address |
 | Audit | One row with the registry's kind ids in `resourceType`. The hash chain is unchanged |
 | Activity | One row in `entity_events` plus its reference rows |
 | Trigger | Opt-in. An event becomes installable on an agent only when it declares the catalogue's fields: scope, trust, wake limits, tool admission ([internal events](../../standards/internal-events.md)). Nothing about that standard loosens |
@@ -218,33 +249,52 @@ PR that migrates their action.
 
 ### Activity
 
+**Deferred until each event family has a disclosure policy.** The first draft
+admitted a history row when its subject was readable and filtered the other
+references. That leaks ([B4](reviews/astra-adversarial-review.md)): the fact
+that something was assigned, its time, the actor, a "previous assignee" in the
+summary, a page boundary or "older than retention" can each reveal a private
+act with every other name removed.
+
+What ships first is a read, not a store:
+
+- `entityHistory(viewer, ref, window, sink)` reads the **owner's existing
+  journal** through the owner's existing read contract — `TaskEvent` for a
+  ticket, the knowledge change journal for a document, DeepCRM's own journal
+  through its facade (Nessie stores none). Where a domain already answers its
+  own history (Clients Tasks, call history) that reader is the one used.
+- Each owner states what it can answer and for how long; "the window is older
+  than retention" is a distinct answer from "nothing happened", and is given
+  only where saying so discloses nothing.
+
+A shared `entity_events` table is added only for an event type that has all of:
+
+1. **An occurrence policy**: who may learn that the event happened at all, and
+   separately who may learn each role and each summary field, applied before
+   counts, cursors, wake scheduling, publication and replay.
+2. **A producer inside the domain's transaction**, including producers that are
+   not tool calls: folder sync's two-way writes, source sync, local and remote
+   mutation retries.
+3. **A retention and erasure contract**: what is removed when an entity is
+   deleted, a member is removed, a team is archived or a memory is forgotten;
+   who owns that; and what audit retention, if any, is kept separately. An
+   append-only log with actor ids is personal data, and retention by event
+   type cannot remove one person's rows.
+
 ```
 entity_events        id bigserial, organization_id, team_id, event_type,
                      occurred_at, recorded_at, actor_kind, actor_id,
                      run_id?, action_id?, summary jsonb
-entity_event_refs    event_id, role, kind, id
+entity_event_refs    event_id, team_id, occurred_at, role, kind, id
                      index (team_id, kind, id, occurred_at desc)
 ```
 
-- **Metadata only.** The summary obeys the internal-event rule: no field that
-  can carry free text. Content is read through `open`, under current access.
-- **Not event sourcing.** State is not rebuilt from it. It answers "what
-  happened around this, and when", which no agent tool can answer today
-  ([B §3](research/b-retrieval-and-context.md)).
-- **Read through `entityHistory(viewer, ref, window)`**: an event is returned
-  only if the viewer can read its subject, and each referenced thing is
-  resolved under the viewer's access, so an event never reveals a name the
-  viewer could not otherwise see.
-- **Retention is stated per event type**, and "the window is older than
-  retention" is a distinct answer from "nothing happened".
-- `TaskEvent`, the knowledge change journal and DeepCRM's own journal (read
-  through its facade; Nessie stores none) stay the authorities for their own
-  histories; `entityHistory` reads them through each
-  kind's registered history reader where one exists, and from `entity_events`
-  otherwise.
+The summary obeys the internal-event rule: no field that can carry free text.
+It is not event sourcing, and it replaces no owner journal.
 
-Surfaces: an Activity group in the Related panel; `related(ref, history: true)`
-for agents; the `changes` purpose of a context pack.
+Surfaces, once a family qualifies: an Activity group in the Related panel;
+`related(ref, history: true)` for agents; the `changes` purpose of a context
+pack.
 
 ### Watches
 
@@ -282,7 +332,9 @@ id, as an `entity_events` row. That makes two things reachable:
   over references rather than a similarity search.
 
 No model reasoning is stored, only inspectable inputs, the decision and the
-outcome. No separate store.
+outcome. No separate store. Reading a decision record admits the run, the
+approval and each piece of evidence separately; being able to read the ticket
+it touched is not enough.
 
 ## Time
 
@@ -294,9 +346,9 @@ historical questions from different journals.
 
 | Where | What is added |
 | --- | --- |
-| `entity_links` | `valid_from`, `valid_to`, `recorded_at`, `invalidated_at`, `state` |
-| Memory facts | The same two timelines and three states |
-| `entity_events` | `occurred_at` and `recorded_at` |
+| `entity_links` | `recorded_at` only. An edge is replaced with its source's new version and deleted with its source |
+| Memory facts | When it held and when it was learned, and pending, confirmed or invalidated, mapped onto the memory service's existing promotion and rejection states |
+| `entity_events`, where a family qualifies | `occurred_at` and `recorded_at` |
 | Role links (assignee, owner, customer) | Validity where the source records it; otherwise the event log answers "who was it then" |
 | Everything else | Unchanged. A date in a result is labelled as recorded, effective or observed time, whichever it is |
 
