@@ -1,0 +1,124 @@
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)][string]$AppCheckout,
+  [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{40}$')][string]$AppRevision,
+  [Parameter(Mandatory)][string]$OperatorLauncher,
+  [Parameter(Mandatory)][string]$EgressGuard,
+  [Parameter(Mandatory)][string]$ReceiptRoot,
+  [string]$PreviousActiveReceipt
+)
+$ErrorActionPreference = 'Stop'
+$AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path
+$OperatorLauncher = (Resolve-Path -LiteralPath $OperatorLauncher).Path
+$env:G4_EGRESS_GUARD = (Resolve-Path -LiteralPath $EgressGuard).Path
+$runtime = Join-Path $AppCheckout '.artifacts/shared-runtime'
+$env:G4_PROGRAMME_ENV = Join-Path $runtime 'programme-env.ps1'
+$launcher = Join-Path $runtime 'start-api.ps1'
+if ((git -C $AppCheckout rev-parse HEAD) -ne $AppRevision) { throw 'App revision mismatch' }
+if (!(Test-Path -LiteralPath $launcher -PathType Leaf) -or !(Test-Path -LiteralPath $env:G4_PROGRAMME_ENV -PathType Leaf)) {
+  throw 'Existing app launcher or programme environment missing'
+}
+if (Test-Path -LiteralPath $ReceiptRoot) { throw 'Use a fresh receipt directory' }
+$env:K08_RECEIPT_ROOT = (New-Item -ItemType Directory -Path $ReceiptRoot).FullName
+$env:K08_SOURCE = $AppCheckout
+$compiledWorker = Join-Path $AppCheckout 'worker/dist/run/execute/run-inference.js'
+$env:G4_WORKER_INFERENCE_SHA256 = (Get-FileHash -LiteralPath $compiledWorker).Hash.ToLowerInvariant()
+$env:G4_PREVIOUS_ACTIVE = if ($PreviousActiveReceipt) { (Resolve-Path -LiteralPath $PreviousActiveReceipt).Path } else { $null }
+$pwsh = (Get-Process -Id $PID).Path
+$harness = $PSScriptRoot
+
+function Start-App ([string]$entry, [string]$name) {
+  $launch = @{
+    ArgumentList = @('-NoProfile', '-File', ('"' + $entry + '"')); WorkingDirectory = $AppCheckout
+    WindowStyle = 'Hidden'; RedirectStandardOutput = (Join-Path $env:K08_RECEIPT_ROOT "$name.log")
+    RedirectStandardError = (Join-Path $env:K08_RECEIPT_ROOT "$name.err.log"); PassThru = $true
+  }
+  Start-Process $pwsh @launch
+}
+
+function Write-Receipt ([string]$name, $receipt) {
+  $receipt | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $env:K08_RECEIPT_ROOT "$name.json")
+}
+
+function Wait-Ready ([string]$name, $handle) {
+  for ($i = 0; $i -lt 85; $i++) {
+    if ($handle.HasExited) { throw "$name process exited" }
+    try {
+      $direct = (Invoke-RestMethod 'http://127.0.0.1:15454/api/health/ready' -TimeoutSec 2).data
+      $proxy = (Invoke-RestMethod 'http://127.0.0.1:15455/api/health/ready' -TimeoutSec 2).data
+      if ($direct.ready -and $direct.checks.worker -eq 'up' -and $proxy.ready) {
+        Write-Receipt "$name-readiness" @{ ready = $true; proxy = $true; worker = $direct.checks.worker;
+          revision = $AppRevision; handle = $handle.Id; at = [DateTimeOffset]::UtcNow }
+        return
+      }
+    } catch {}
+    Start-Sleep -Seconds 1
+  }
+  throw "$name readiness timed out"
+}
+
+function Find-AppLauncher {
+  $walk = (Get-NetTCPConnection -LocalPort 15454 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess
+  for ($i = 0; $i -lt 15 -and $walk -gt 1; $i++) {
+    $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$walk"
+    if (!$proc) { break }
+    if ($proc.CommandLine.Replace('\', '/') -like ('*' + $launcher.Replace('\', '/') + '*')) { return $walk }
+    $walk = $proc.ParentProcessId
+  }
+  throw 'Existing app listener does not belong to the known baseline process tree'
+}
+
+function Get-ModelBinding {
+  $models = Join-Path $env:LOCALAPPDATA 'LocalModels'
+  $state = Get-Content -Raw -LiteralPath (Join-Path $models 'state/server-state.json') | ConvertFrom-Json
+  $backend = Get-CimInstance Win32_Process -Filter "ProcessId=$($state.pid)"
+  $profile = Get-Content -Raw -LiteralPath $state.config | ConvertFrom-Json
+  $inventory = Get-Content -Raw -LiteralPath (Join-Path $models 'launcher/local-models.json') | ConvertFrom-Json
+  $entry = $inventory.models | Where-Object key -eq $state.key
+  $health = Invoke-RestMethod 'http://127.0.0.1:18080/health' -TimeoutSec 3
+  if (!$backend -or $backend.CommandLine -notlike "*$($state.config)*" -or $backend.CommandLine -notmatch 'serve\.server' -or
+    !$entry -or $entry.python -ne $backend.ExecutablePath -or $entry.model_id -ne $profile.model_name -or
+    $profile.port -ne 18080 -or !$health.loaded -or $health.model -ne $profile.model_name) {
+    throw 'Active tokenizer could not be bound to the loaded Strata profile'
+  }
+  $env:G4_MODEL = $health.model
+  $env:G4_PYTHON = $entry.python
+  $env:G4_STRATA_TOKENIZER = Join-Path $entry.source_root 'tools/strata_tokenizer.py'
+  $env:G4_TOKENIZER_PACK = $profile.tokenizer
+  $fingerprint = & $env:G4_PYTHON -B (Join-Path $harness 'strata-token-offsets.py') fingerprint $env:G4_STRATA_TOKENIZER $env:G4_TOKENIZER_PACK
+  if ($LASTEXITCODE -ne 0) { throw 'Tokenizer fingerprint failed' }
+  $receipt = $fingerprint | ConvertFrom-Json
+  return @{ model = $health.model; loaded = $health.loaded; profile = $state.key; backendPid = $state.pid;
+    configSha256 = (Get-FileHash -LiteralPath $state.config).Hash; fingerprint = $receipt }
+}
+
+& $OperatorLauncher -Coordinator Maxis -Action {
+  . $env:G4_PROGRAMME_ENV
+  $binding = Get-ModelBinding
+  $env:G4_TOKENIZER_PIN = $binding.fingerprint.tokenizer
+  Write-Receipt 'strata-before' $binding
+  $old = Find-AppLauncher
+  taskkill.exe /PID $old /T /F | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw 'Known app process tree could not be stopped' }
+  $replacement = $null
+  try {
+    $replacement = Start-App (Join-Path $harness 'start-k08-native-api.ps1') 'instrumented'
+    Wait-Ready 'instrumented' $replacement
+    if (!(Test-Path -LiteralPath (Join-Path $env:K08_RECEIPT_ROOT 'transport-hook.json') -PathType Leaf)) {
+      throw 'The loaded worker did not attach the structural transport hook'
+    }
+    node (Join-Path $harness 'run-k08-native-journeys.mjs')
+    if ($LASTEXITCODE -ne 0) { throw 'The scheduled G4 journey did not complete all receipts' }
+  } finally {
+    if ($replacement -and !$replacement.HasExited) {
+      taskkill.exe /PID $replacement.Id /T /F | Out-Null
+      if ($LASTEXITCODE -ne 0) { throw 'Instrumented app process tree could not be stopped' }
+    }
+    $restored = Start-App $launcher 'restored'
+    Wait-Ready 'restored' $restored
+    $after = Get-ModelBinding
+    Write-Receipt 'strata-after' $after
+    if ($after.fingerprint.tokenizer -ne $binding.fingerprint.tokenizer -or $after.backendPid -ne $binding.backendPid -or
+      $after.configSha256 -ne $binding.configSha256) { throw 'Strata runtime changed during the journey' }
+  }
+}
