@@ -78,6 +78,14 @@ need both the protected named operation key and `coding_sessions_execute` in
 the current agent policy; external callers need that scope on their current
 credential. Read permission alone does not permit launch.
 
+For a worker launch, the run-owned composition supplies the immediate Run from
+its execution context. The broker binds that Run's verified Trigger occurrence
+and root to the protected initiation reference. It rechecks both against the
+original actor, selected team and current Trigger contributors before execution
+admission. That reference participates in inspection, receipt and reconciliation
+identity. The paired MCP path authenticates its selected-team human credential
+and consumes its current execute scope at the same protected boundary.
+
 The gateway requires matching outer and original input `commandId`, preserves
 the original input and all extracted targets, and invokes
 `reconcileT3LaunchToolOperation` before any runtime selection on every launch.
