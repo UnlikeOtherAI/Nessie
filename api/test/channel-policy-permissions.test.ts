@@ -8,7 +8,7 @@ import {
   AuthorizedActionContextSchema, DEFAULT_CHANNEL_DECISION_POLICY,
   OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema, type ChannelDecisionPolicy,
 } from '@nessie/schemas'
-import { updateChannel } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, updateChannel } from '@nessie/team-admin'
 import { revalidateChannelPolicyRun } from '../../worker/src/run/execute/channel-policy-admission.js'
 import { admitTriggerMessageLineage } from '../../worker/src/run/execute/private-conversation-lineage.js'
 import { loadOrchestrationContext } from '../../worker/src/run/orchestrate-context.js'
@@ -83,9 +83,10 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
       basisScopes: { create: { organizationId: room.organizationId, scopeId: source.id, scopeType: 'channel' } },
     } })
   }
+  const personDisplays = createLivePersonDisplayResolver()
   const readHistory = async (viewer: typeof sender) => new Map((await listThreadMessages(prisma, room.threadId, {
     organizationId: room.organizationId, teamId: room.teamId,
-    sourceActor: viewer, viewerUserId: viewer.actor.actorId,
+    sourceActor: viewer, viewerUserId: viewer.actor.actorId, personDisplays,
   })).data.map(row => [row.id, row]))
   const senderHistory = await readHistory(sender)
   assert.equal(senderHistory.get(roomTurn.id)?.content, allowed)
