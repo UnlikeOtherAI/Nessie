@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -17,6 +17,8 @@ assert.ok(writer.host === reader.host && writer.pathname === reader.pathname && 
 assert.ok([writer, reader].every(u => u.hostname === '127.0.0.1' && !u.search
   && u.pathname.startsWith('/nessie_p6_') && u.protocol === 'postgresql:'))
 const dir = resolve(process.argv[2])
+const destinationOnly = process.argv[3] === '--ticket-destination'
+assert.ok(destinationOnly || process.argv.length === 3, 'Unknown cross-test selection')
 mkdirSync(dir)
 const save = (name, value) => writeFileSync(join(dir, name + '.json'), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
 const sha = content => createHash('sha256').update(content).digest('hex')
@@ -47,18 +49,23 @@ const { runHeldOut } = await import('./heldout.js')
 const { executeRunJob } = await import('../../src/run/execute/run-job.js')
 const { executeRunMemoryConsolidationJob } = await import('../../src/run/memory-consolidation.js')
 const { runMemoryReadTool } = await import('../../src/run/pa-tools/memory-read.js')
+const { runTicketCommentAddTool, runTicketCommentListTool } = await import('../../src/run/pa-tools/ticket-comments.js')
 const observers = await observeHandlers(dir, [
   ['run-handler', executeRunJob, '({runId:payload.runId,attempt:queueAttempt.attempt,actorId:payload.actorContext.actor.actorId})'],
   ['consolidation-handler', executeRunMemoryConsolidationJob, '({runId:payload.runId})'],
   ['memory-read-handler', runMemoryReadTool, '({runId:context.runContext.run.id,memoryId:input.id})'],
   ['context-controller', createRunContextController, '({runId:payload.runId})'],
+  ...(destinationOnly ? [
+    ['ticket-add-handler', runTicketCommentAddTool, '({runId:context.run.id,ticketId:input.ticketId})'],
+    ['ticket-list-handler', runTicketCommentListTool, '({runId:context.run.id,ticketId:input.ticketId})'],
+  ] : []),
 ])
 record = observers.log
 const harness = await startLearningHarness({ mode: 'mock', model, lexicalOnly: true })
 const ctx = harness.context
 const db = ctx.prisma
 const app = Fastify()
-try {
+async function exercise() {
   const fixture = fixtureById('NF-01')
   const baseArm = armSpec('L3')
   const arm = { ...baseArm, toolPolicy: { ...baseArm.toolPolicy, memory_save: true } }
@@ -91,6 +98,23 @@ try {
     channelIds: [channelId, dest.id], start: now.toISOString(), end: end.toISOString() }
   save('scope', scope)
   const owner = { organizationId, teamId, projectId, userId, agentId, source: channelId, destination: dest.id }
+  const ticketRequest = (method, id, payload) => app.inject({ method, url: '/api/tasks/' + id + '/comments', payload,
+    headers: { authorization: 'Bearer ' + token } })
+  const collect = async () => {
+    await delay(Math.max(0, +end - Date.now() + 100))
+    execFileSync(process.execPath, ['api/test/fixtures/capture-permission-admissions.mjs',
+      join(dir, 'scope.json'), join(dir, 'admissions.json')], { env: { ...process.env, DATABASE_URL: reader.href } })
+  }
+  if (destinationOnly) {
+    const { exerciseTicketDestination, verifyDestinationStarts } = await import('./permission-ticket-destination.mjs')
+    const inventory = await exerciseTicketDestination({ ctx, store, org, destination: dest.id, fixture, arm, save,
+      request: ticketRequest, setLabel: name => { label = name } })
+    await collect()
+    verifyDestinationStarts(inventory, JSON.parse(readFileSync(join(dir, 'admissions.json'), 'utf8')).records,
+      readFileSync(join(dir, 'execution.jsonl'), 'utf8').trim().split('\n').map(s => JSON.parse(s)), owner)
+    console.log('P6 compared native ticket writes before and after destination membership withdrawal.')
+    return
+  }
   save('plan', { owner, fixture: 'NF-01', cases: ['allow', 'withdraw-source-membership'],
     read: ['HTTP 200 and exact body then 404', 'memory_read exact body then unavailable'],
     ticket: ['One native comment per entitled surface', 'Remove only ticket_comment_add from the delegate',
@@ -166,13 +190,13 @@ try {
         select: { id: true, appliedAt: true } }) })
   }
   await exerciseTicketQuote({ ctx, store, fixture, arm, review, save, setLabel: next => { label = next },
-    request: (method, id, payload) => app.inject({ method, url: '/api/tasks/' + id + '/comments', payload,
-      headers: { authorization: 'Bearer ' + token } }) })
-  await delay(Math.max(0, +end - Date.now() + 100))
-  execFileSync(process.execPath, ['api/test/fixtures/capture-permission-admissions.mjs',
-    join(dir, 'scope.json'), join(dir, 'admissions.json')], { env: { ...process.env, DATABASE_URL: reader.href } })
+    request: ticketRequest })
+  await collect()
   verifyCaptures(dir, pin, owner)
   console.log('P6 matched pinned lesson read on both fixture surfaces.')
+}
+try {
+  await exercise()
 } finally {
   await app.close()
   await harness.stop()
