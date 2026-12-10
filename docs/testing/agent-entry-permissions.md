@@ -45,6 +45,12 @@ The read-only snapshot includes every run created in the selected fixture rooms 
 
 For `07.01`, the database observer exports the immutable event publisher and the original dispatch queue reference when the queue still retains it. Compare the publisher's user, signed tenant, request and optional UOA identity to an independently captured signed `POST /api/events` that accepted new work. Match the queue job, Trigger and delivery before normalizing the scorer's `invokedBy`. Capture the publisher's fresh authorization at dispatch separately from the configured reader's current decision at the protected operation. The three identities can differ. A missing publisher, missing independent boundary or changed Trigger revision leaves the admission evidence open. A historical delivery can retain its publisher after queue cleanup. Use a previously captured dispatch record if available. See the [event admission mapper](../../scripts/agent-permissions/event-publisher-admission.mjs).
 
+The 07.02 local workflow probe uses the same disposable database and a fresh evidence folder. It sends authenticated events with an org administrator, observes workflow admission as a separate installation principal, and then withdraws the publisher's administrator role before dispatch or retry. The retry removes the original queue row before checking the immutable receipt. Hosted UOA and protected workflow step effects have separate evidence requirements.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-event-publisher-evidence.test.ts
+```
+
 The observer owner exports an index with a `files` array of relative paths and SHA-256 values. Exchange the index hash separately. Use paths to the independently frozen census, plan and capture index in this order, each followed by its expected SHA-256.
 
 ```sh
