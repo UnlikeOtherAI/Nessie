@@ -44,7 +44,7 @@
   "can": {
     "heading": "Qué puede hacer",
     "items": [
-      "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos y gestionar etiquetas, tipos de ticket y listas de comprobación.",
+      "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos, vincular documentos que puedes leer y gestionar etiquetas, tipos de ticket y listas de comprobación.",
       "<strong>Documentos:</strong> leer tus espacios de conocimiento, redactar y editar documentos y spreadsheets, y pedirte que publiques uno.",
       "<strong>Clientes:</strong> lee las conversaciones y los contactos de clientes permitidos, gestiona conversaciones y listas y prepara boletines o comunicaciones. Las respuestas a clientes y los envíos de comunicaciones necesitan <strong>Enviar mensajes a clientes</strong>. El envío de boletines sigue estando a cargo de una persona.",
       "<strong>Agentes:</strong> consulta los agentes que puedes ver y cómo está configurado cada uno. Con <strong>Crear y cambiar agentes</strong>, también puedes crear agentes y cambiar los que puedes editar."

@@ -141,6 +141,13 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
+- **Documents on a ticket:** `nessie_task_document_link_add` links a document
+  or folder you can read to a ticket you can change. It needs both the
+  `boards_write` and `documents_read` permissions. If people in the ticket's
+  project cannot read the document, nothing is linked: the program tells you to
+  open the ticket, choose **Link document or folder** under Documents and choose
+  **Make a copy**, because everyone in the project can read a copy. Remove a
+  link from the ticket in Nessie.
 - **Documents:** `nessie_space_list` → `nessie_doc_list`, then
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
   `nessie_doc_publish`, which asks you to approve publishing. Use

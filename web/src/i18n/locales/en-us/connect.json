@@ -44,7 +44,7 @@
   "can": {
     "heading": "What it can do",
     "items": [
-      "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
+      "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, link documents you can read, and manage labels, ticket types and checklists.",
       "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
       "<strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person.",
       "<strong>Agents:</strong> read the agents you can see and how each is set up. With <strong>Create and change agents</strong>, also create agents and change the ones you may edit."

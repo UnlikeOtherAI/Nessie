@@ -44,7 +44,7 @@
   "can": {
     "heading": "Mida see suudab teha",
     "items": [
-      "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
+      "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile, linkida dokumente, mida saad lugeda, ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
       "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
       "<strong>Clients:</strong> loe lubatud kliendivestlusi ja kontakte, halda vestlusi ja loendeid ning valmista ette uudiskirju või pöördumisi. Klientidele vastamiseks ja pöördumiste saatmiseks on vaja õigust <strong>Message customers</strong>. Uudiskirju saadab endiselt inimene.",
       "<strong>Agendid:</strong> loe nähtavaid agente ja nende seadistust. Õigusega <strong>Loo ja muuda agente</strong> saab luua agente ja muuta ka neid, mida sa võid muuta."
