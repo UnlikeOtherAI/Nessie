@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Balss zvani ar aģentu",
-    "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
+    "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un Fish Audio, OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
     "steps": [
       "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu.",
-      "Aģenta iestatījumos izvēlieties OpenAI (gpt-live-1.1) vai Google (gemini-4-live) balsi, lai mainītu pakalpojumu sniedzēju.",
+      "Par aģentu → Modelis → Papildu opcijas → Balss — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
     ],
     "notes": [
-      "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
+      "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši Fish Audio, OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
       "Transkripcijas fragmenti tiek saglabāti numurētās partijās saskaņā ar sarunas piekļuves un glabāšanas noteikumiem.",
       "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju.",
       "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies."

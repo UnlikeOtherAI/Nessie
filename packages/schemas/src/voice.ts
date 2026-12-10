@@ -27,12 +27,30 @@ export const VoiceCapabilitySchema = z.object({
 })
 export type VoiceCapability = z.infer<typeof VoiceCapabilitySchema>
 
-export const VOICE_PROVIDERS = ['openai', 'gemini'] as const
+export const VOICE_PROVIDERS = ['fish', 'openai', 'gemini'] as const
 export const VoiceProviderSchema = z.enum(VOICE_PROVIDERS)
 export type VoiceProvider = z.infer<typeof VoiceProviderSchema>
 
 export const OPENAI_DEFAULT_MODEL = 'gpt-live-1.1'
 export const GEMINI_DEFAULT_MODEL = 'gemini-4-live'
+
+/** Fish Duplex expects the Voice Library reference ID in session.start. */
+export const FISH_LIVE_VOICES = [
+  { name: 'Clara', referenceId: '1c8ce946e6c847e6a3b32a88cce2a1e4' },
+  { name: 'Nora', referenceId: 'ea43bb2019214265a675f69fe4bcc14e' },
+  { name: 'Owen', referenceId: 'a47bfeff3bc1493cb92a04c8fe4eb762' },
+  { name: 'Marco', referenceId: 'b905eff67d954eb7bbe0754e6e62b3ea' },
+  { name: 'Milo', referenceId: 'f022291776c7474eb71403c454142ba6' },
+  { name: 'Jonah', referenceId: 'c2bc3b0c9c7943f3a49e5b7cdb730792' },
+  { name: 'Harper', referenceId: '95df3b76803249da8b36795a55e9a535' },
+  { name: 'Patricia', referenceId: 'c4e84d4cd97b4153bcd78560460f1c61' },
+  { name: 'Maddie', referenceId: '90f9c20fa030430c85ddf3b6608ed1ad' },
+  { name: 'Ethan', referenceId: '283c705d24334216964ff9ec67c6b987' },
+  { name: 'Tyler', referenceId: '6b352181d9064977b3ec46de5cf01b39' },
+  { name: 'Brianna', referenceId: 'd50f7dccfb994c238f639be665dc325b' },
+] as const
+
+export const findFishLiveVoice = (name?: string | null) => FISH_LIVE_VOICES.find(voice => voice.name === name)
 
 /**
  * OpenAI GPT-Live / Realtime voices offered when configuring an agent.
@@ -100,17 +118,19 @@ export const GEMINI_LIVE_VOICES = [
 ] as const
 
 export const VOICE_NAMES = [
+  ...FISH_LIVE_VOICES.map((voice) => voice.name),
   ...GPT_LIVE_VOICES.map((voice) => voice.name),
   ...GEMINI_LIVE_VOICES.map((voice) => voice.name),
 ] as const
 export const DEFAULT_VOICE_NAME = 'Charon'
 
-/** A voice an agent may be assigned across OpenAI GPT-Live and Google Gemini Live. */
+/** A voice an agent may be assigned across the supported call providers. */
 export const VoiceNameSchema = z.enum([
   'marin', 'cedar', 'pearl', 'quartz', 'ripple', 'halo', 'vesper', 'willow',
   'stone', 'gleam', 'meridian', 'sage', 'coral', 'ash', 'verse', 'ballad',
   'alloy', 'echo', 'shimmer',
   'Charon', 'Puck', 'Kore', 'Fenrir', 'Aoede', 'Leda', 'Orus', 'Zephyr',
+  ...FISH_LIVE_VOICES.map(voice => voice.name),
 ])
 export type VoiceName = z.infer<typeof VoiceNameSchema>
 
@@ -184,6 +204,7 @@ export const StartVoiceSessionRequestSchema = z
     agentId: z.string().uuid().optional(),
     threadId: z.string().uuid().optional(),
     provider: VoiceProviderSchema.optional(),
+    supportsFish: z.boolean().optional(),
     sdp: z.string().min(1).max(65_536).optional(),
   })
   .strict()
@@ -236,7 +257,7 @@ export type VoiceSessionLimits = z.infer<typeof VoiceSessionLimitsSchema>
  * redeemed for a WebRTC SDP answer while Ledger's sideband meters provider usage;
  * `gemini-websocket` preserves the legacy Gemini BidiGenerateContent path.
  */
-export const VoiceSessionTransportSchema = z.enum(['openai-webrtc', 'gemini-websocket'])
+export const VoiceSessionTransportSchema = z.enum(['openai-webrtc', 'gemini-websocket', 'fish-websocket'])
 export type VoiceSessionTransport = z.infer<typeof VoiceSessionTransportSchema>
 
 /**

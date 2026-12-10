@@ -10,6 +10,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
+import { loadVoiceSeedTurns } from '../src/services/voice/voice-context.js'
 import { requireVoiceThreadWriteAccess } from '../src/services/voice/voice-record-access.js'
 import { runVoiceToolCall } from '../src/services/voice/voice-tools.js'
 
@@ -201,6 +202,26 @@ const queuedKinds = async (prisma: PrismaClient, threadId: string): Promise<stri
   `
   return rows.map((row) => row.idempotency_key.split(':')[0]!).sort()
 }
+
+dbTest('a signed-in call can load a prior human message in its selected team', async () => {
+  const s = await seed('voice-history')
+  try {
+    await s.prisma.message.create({
+      data: { threadId: s.threadId, userId: s.userId, role: 'user', content: 'Our meeting is on Friday.' },
+    })
+    const people = createLivePersonDisplayResolver()
+    const resolve = test.mock.method(people, 'resolve')
+    const turns = await loadVoiceSeedTurns(s.prisma, {
+      organizationId: s.organizationId, threadId: s.threadId, viewerUserId: s.userId,
+      viewer: { actor: actorContextFor(s), personDisplays: people },
+    })
+    assert.deepEqual(turns, [{ role: 'user', text: 'Our meeting is on Friday.' }])
+    assert.deepEqual(resolve.mock.calls[0]?.arguments[1].userIds, [s.userId])
+    assert.equal(resolve.mock.calls[0]?.arguments[1].teamId, s.teamId)
+  } finally {
+    await teardown(s)
+  }
+})
 
 dbTest('saving a call requires its original selected team and an open conversation', async () => {
   const seeded = await seed('voice-record-access')

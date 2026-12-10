@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Glasovni pozivi sa agentom",
-    "intro": "Započnite glasovni razgovor uživo sa agentom direktno iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i OpenAI-ja ili Google-a, dok se tekstualni transkript upisuje u razgovor.",
+    "intro": "Započnite glasovni razgovor uživo sa agentom direktno iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i Fish Audio, OpenAI-ja ili Google-a, dok se tekstualni transkript upisuje u razgovor.",
     "steps": [
       "Otvorite razgovor sa agentom koga želite da pozovete i pritisnite dugme za poziv u zaglavlju.",
-      "Izaberite glas za OpenAI (gpt-live-1.1) ili Google (gemini-4-live) u podešavanjima agenta da biste promenili dobavljača.",
+      "O agentu → Model → Još opcija → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Koristite Nazad na ćaskanje tokom poziva da biste videli odobrenja, kartice ili odgovore bez prekidanja zvuka."
     ],
     "notes": [
-      "Sirovi zvuk mikrofona i zvučnika šalje se direktno ka OpenAI-ju ili Google-u i Nessie ga nikada ne čuva niti prosleđuje kao audio.",
+      "Sirovi zvuk mikrofona i zvučnika šalje se direktno ka Fish Audio, OpenAI-ju ili Google-u i Nessie ga nikada ne čuva niti prosleđuje kao audio.",
       "Delovi transkripta šalju se u numerisanim grupama prema dozvolama za preuzimanje i politici čuvanja razgovora.",
       "Ako se veza prekine pre potvrde poslednje grupe, Nessie čuva primljeni tekst i označava zapis i datoteku kao delimične.",
       "Позив траје док има кредита за његово плаћање. Ако понестане током позива, отприлике минут пре краја чућете три кратка звучна сигнала, агент ће се поздравити, а запис позива навешће да је понестало кредита."

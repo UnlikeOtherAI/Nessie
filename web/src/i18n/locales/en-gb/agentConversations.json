@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Voice calls with an agent",
-    "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and OpenAI or Google, while text transcripts stream into the conversation.",
+    "intro": "Start a live voice conversation with an agent directly from its conversation header. Audio flows straight between your device and Fish Audio, OpenAI or Google, while text transcripts stream into the conversation.",
     "steps": [
       "Open a conversation with the agent you want to call and press the call button in the header.",
-      "Choose an OpenAI (gpt-live-1.1) or Google (gemini-4-live) voice in the agent settings under Voice and manner if you want to switch providers.",
+      "About → Model → More options → Voice — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Use Back to chat during the call to view approvals, cards, or replies in the main conversation without ending audio."
     ],
     "notes": [
-      "Raw microphone and speaker audio is sent directly to OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
+      "Raw microphone and speaker audio is sent directly to Fish Audio, OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
       "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
       "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial.",
       "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out."

@@ -417,6 +417,7 @@
         "playful": "Hravý",
         "patient": "Trpělivý a vysvětlující"
       },
+      "providerFish": "Fish Audio (Live 3)",
       "providerOpenAi": "Hlas OpenAI (gpt-live-1.1)",
       "providerGemini": "Hlas Google (gemini-4-live)"
     },

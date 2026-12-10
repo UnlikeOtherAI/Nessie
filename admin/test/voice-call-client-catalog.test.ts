@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createVoiceCall } from '../src/facades/voice/voice-call-client.js'
+import { GEMINI_LIVE_URL } from '../src/facades/voice/gemini-live-protocol.js'
 
 type Frame = Record<string, unknown>
 
@@ -26,22 +27,34 @@ class Socket {
   close(): void { this.readyState = 3; this.onclose?.() }
 }
 
-const installBrowserFakes = (): (() => void) => {
+type AudioProbe = { mic?: (value: { data: ArrayBuffer }) => void; played: number; stopped: number }
+
+const installBrowserFakes = (probe?: AudioProbe): (() => void) => {
   const originals = new Map<string, PropertyDescriptor | undefined>()
   const set = (name: string, value: unknown): void => {
     originals.set(name, Object.getOwnPropertyDescriptor(globalThis, name))
     Object.defineProperty(globalThis, name, { configurable: true, value, writable: true })
   }
   class AudioContextFake {
+    currentTime = 0
     audioWorklet = { addModule: async () => undefined }
     destination = {}
     createGain() { return { connect: () => undefined, gain: { value: 1 } } }
     createMediaStreamSource() { return { connect: () => undefined, disconnect: () => undefined } }
+    createBuffer(_channels: number, length: number, rate: number) {
+      return { duration: length / rate, getChannelData: () => new Float32Array(length) }
+    }
+    createBufferSource() {
+      return { connect() {}, start() { if (probe) probe.played++ }, stop() { if (probe) probe.stopped++ } }
+    }
     async resume() { return undefined }
     async close() { return undefined }
   }
   class AudioWorkletNodeFake {
-    port = { onmessage: null, postMessage: () => undefined }
+    port = { onmessage: null as AudioProbe['mic'] | null, postMessage: () => undefined }
+    constructor() {
+      if (probe) probe.mic = (frame) => this.port.onmessage?.(frame)
+    }
     connect() { return undefined }
     disconnect() { return undefined }
   }
@@ -67,8 +80,8 @@ const tick = async (): Promise<void> => {
 const credential = {
   voiceSessionId: '00000000-0000-4000-8000-000000000001',
   ledgerSessionId: 'ledger-1',
-  accessToken: 'initial', websocketUrl: 'wss://example.test/live',
-  model: 'gemini-live', expiresAt: new Date(Date.now() + 120_000).toISOString(),
+  accessToken: 'auth_tokens/initial', websocketUrl: GEMINI_LIVE_URL,
+  model: 'gemini-4-live', expiresAt: new Date(Date.now() + 120_000).toISOString(),
   newSessionExpiresAt: new Date(Date.now() + 30_000).toISOString(),
   voiceName: 'Puck', systemInstruction: 'Speak clearly.', seedTurns: [],
   functionDeclarations: [{ name: 'tool_catalog', parameters: { type: 'OBJECT' } }],
@@ -82,6 +95,38 @@ const namesInSetup = (socket: Socket): string[] => {
   }
   return setup.tools[0]!.functionDeclarations.map((item) => item.name)
 }
+
+test('Gemini 4 Live keeps capturing microphone audio during playback and flushes playback on interruption', async () => {
+  const audio: AudioProbe = { played: 0, stopped: 0 }
+  const restore = installBrowserFakes(audio)
+  const api = {
+    ensureInstallation: async () => 'installation-1', startSession: async () => credential,
+    endSession: async () => undefined,
+  }
+  const call = createVoiceCall({ api: api as never, onState() {} })
+  try {
+    await call.start()
+    const socket = Socket.instances[0]!
+    assert.equal(socket.url, GEMINI_LIVE_URL + '?access_token=auth_tokens%2Finitial')
+    const setup = socket.sent[0]!['setup'] as { model: string; generationConfig: { responseModalities: string[] } }
+    assert.equal(setup.model, 'models/gemini-4-live')
+    assert.deepEqual(setup.generationConfig.responseModalities, ['AUDIO'])
+    assert.ok(audio.mic)
+    const frame = { data: Int16Array.of(513).buffer }
+    audio.mic(frame)
+    assert.equal(socket.sent.length, 1)
+    socket.emit({ setupComplete: {} })
+    socket.emit({ serverContent: { modelTurn: { parts: [{ inlineData: { mimeType: 'audio/pcm;rate=24000', data: 'AgE=' } }] } } })
+    assert.equal(call.getState().assistantSpeaking, true)
+    assert.equal(audio.played, 1)
+    audio.mic(frame)
+    assert.deepEqual(socket.sent[1], { realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: 'AQI=' } } })
+    socket.emit({ serverContent: { interrupted: true } })
+    assert.equal(audio.stopped, 1)
+    assert.equal(call.getState().assistantSpeaking, false)
+    await call.end()
+  } finally { call.dispose(); restore() }
+})
 
 test('voice reload waits for a fresh handle, drains an update during rotation, and hangup wins', async () => {
   const restore = installBrowserFakes()

@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Äänipuhelut agentin kanssa",
-    "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
+    "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja Fish Audion, OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
     "steps": [
       "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta.",
-      "Valitse palveluntarjoaja agentin asetuksista valitsemalla OpenAI (gpt-live-1.1) tai Google (gemini-4-live) -ääni.",
+      "Tietoja → Malli → Lisäasetukset → Ääni — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Palaa chattiin puhelun aikana nähdäksesi hyväksynnät, kortit ja vastaukset katkaisematta ääntä."
     ],
     "notes": [
-      "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
+      "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan Fish Audion, OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
       "Litteroinnin osat siirtyvät keskusteluun numeroiduissa erissä keskustelun lataus- ja säilytyskäytäntöjen mukaisesti.",
       "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi.",
       "Puhelu kestää niin kauan kuin sen maksamiseen on krediittejä. Jos ne loppuvat kesken puhelun, kuulet noin minuuttia ennen loppua kolme lyhyttä piippausta, agentti hyvästelee ja puhelun tallenteessa kerrotaan, että krediitit loppuivat."

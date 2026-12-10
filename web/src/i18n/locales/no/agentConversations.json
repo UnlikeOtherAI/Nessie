@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Taleanrop med en agent",
-    "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
+    "intro": "Start en direktesendt talesamtale med en agent fra overskriften i samtalen. Lyden går direkte mellom enheten din og Fish Audio, OpenAI eller Google, mens teksttranskripsjonen strømmes inn i chatten.",
     "steps": [
       "Åpne en samtale med agenten du vil ringe, og trykk på ringeknappen i overskriften.",
-      "Velg en OpenAI (gpt-live-1.1)- eller Google (gemini-4-live)-stemme under agentinnstillingene for å bytte leverandør.",
+      "Om → Modell → Flere alternativer → Stemme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Bruk Tilbake til chat under samtalen for å se godkjenninger, kort eller svar uten å avslutte lyden."
     ],
     "notes": [
-      "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
+      "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til Fish Audio, OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
       "Transkripsjonsdeler sendes i nummererte puljer i tråd med samtalens tilgangs- og lagringsregler.",
       "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis.",
       "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom."
