@@ -36,6 +36,36 @@ node scripts/agent-permissions/score.mjs inventory.json INVENTORY_SHA256 plan.js
 
 Exit 0 requires both outcomes on both surfaces, matching calibrated observations, a complete plan and an empty unclassified list. Exit 1 identifies a confirmed mismatch. Exit 2 identifies missing, stale, uncalibrated or unverified evidence. Keep the per-case findings and both lists of unmatched keys. Unit tests for the scorer exercise its verdicts only. Close the product phase only after matching independently collected observations on the candidate and inspecting each remaining exception.
 
+## Calibrate the admission observer on a non-UTC database session
+
+From a prepared checkout at the revision under test, start a disposable PostgreSQL 16 instance with pgvector and a loopback-only port.
+
+```sh
+docker run -d --rm --name nessie-admission-utc -p 127.0.0.1::5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=admission_writer -e POSTGRES_DB=nessie_admission_calibration pgvector/pgvector:pg16
+docker port nessie-admission-utc 5432/tcp
+docker exec nessie-admission-utc pg_isready -U admission_writer -d nessie_admission_calibration
+```
+
+Set `DATABASE_URL` for the disposable writer and `ADMISSION_OBSERVER_DATABASE_URL` for `admission_observer`, using the same loopback host and mapped port. Create the exact schema and the separate SELECT-only role.
+
+```sh
+pnpm exec prisma migrate deploy --schema api/prisma/schema.prisma
+pnpm exec prisma generate --schema api/prisma/schema.prisma
+pnpm exec turbo run build --filter=@nessie/db
+docker exec nessie-admission-utc psql -U admission_writer -d nessie_admission_calibration -v ON_ERROR_STOP=1 -c "CREATE ROLE admission_observer LOGIN; GRANT SELECT ON runs, threads, channels, projects, teams, independent_run_admission_receipts, agent_trigger_deliveries, agent_triggers TO admission_observer; ALTER ROLE admission_observer SET TimeZone = 'America/Los_Angeles'; ALTER ROLE admission_observer SET default_transaction_read_only = on;"
+node api/test/fixtures/calibrate-permission-admissions-utc.mjs
+docker stop nessie-admission-utc
+```
+
+The CLI must return the runs at `2025-05-01T11:00:00.000Z` and `2025-05-01T11:00:59.999Z` with null admission receipts. The run 1 ms before the start and the run at `2025-05-01T11:01:00.000Z` must be absent. The harness prints the raw synthetic packet path. Each run generates unique IDs and a new collection timestamp.
+
+The original Minis calibration on the same migrated schema used synthetic chat, manual and unadmitted records. The collector at `b6f072c59b` returned zero rows. At `12d7c02bbf` it returned the three scoped rows. The raw public synthetic packet SHA-256 values below identify that run. This calibration measures the database observer. Application authorization, worker dispatch and protected effects require their own observations.
+
+| Revision | Raw synthetic packet SHA-256 |
+| --- | --- |
+| `b6f072c59b` | `7a596bad54b3569d42d64053f29d41a4535878ccf232749d040755045a705d35` |
+| `12d7c02bbf` | `639e69ccc21be05228ad61600aa3e5f44467f4b128837a53535c836d8829f23d` |
+
 ## Weekly publication
 
 Ada explicitly grants one private weekly Trigger permission to publish the count of starts in her native personal calendar over the preceding 168 hours to one channel thread. Use a private calendar and the half-open interval ending at the scheduled instant. At 09:00 Europe/London on 21 and 28 October 2026 the cutoffs are 08:00 and 09:00 UTC. Seed the isolated clock so consent commits before both occurrences. Seed counts of 17 and 29. A private title edit leaves both counts intact. Adding a qualifying week-two event changes the second count to 30.
