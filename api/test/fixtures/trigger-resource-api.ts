@@ -28,6 +28,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
   let ingressRequestId: string | undefined
+  let observedActor: { principal: string; team: string | undefined } | undefined
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async request => {
     ingressRequestId = request.actorContext?.actionContext.requestId
@@ -38,6 +39,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     assert.equal(context.actor.actorId, scope.userId)
     assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
     admittedRequestId = context.actionContext.requestId
+    observedActor = { principal: context.actor.actorId, team: context.tenant.teamId }
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
   })
@@ -75,7 +77,8 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       const response = await app.inject({ method: 'GET', url, headers: member })
       assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
       requestIds.add(admittedRequestId)
-      return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
+      return { status: response.statusCode, body: response.body, requestId: admittedRequestId,
+        pageId, ...observedActor }
     },
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)

@@ -69,12 +69,13 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     } })
   }
   const post = (path: string, body: Record<string, unknown>) => api.request('POST', path, body)
-  const launch = async (state: string, denied = false) => {
+  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id) => {
+    const instruction = 'Read the selected synthetic page ' + sourcePage
     switch (entry) {
       case '04.01': {
         const created = await post('/api/agents/' + agentId + '/todos', {
           title: 'Read the synthetic document ' + state,
-          steps: [{ key: 'read', title: 'Read the document', instructions: 'Read the synthetic fixture.' }],
+          steps: [{ key: 'read', title: 'Read the document', instructions: instruction }],
         })
         assert.equal(created.status, 201, created.body)
         return post('/api/agents/' + agentId + '/todos/' + JSON.parse(created.body).data.id + '/run', {
@@ -95,13 +96,13 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
         return post(`/api/projects/${projectId}/boards/${denied ? randomUUID() : boardId}/project-manager`, {})
       case '04.08':
         if (denied) await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
-        return post('/api/designer/continue-in-chat', { formState: {
+        return post('/api/designer/continue-in-chat', { messages: [{ role: 'user', content: instruction }], formState: {
           name: 'Synthetic design ' + state, model: 'mock-model', provider: 'openai', role: 'assistant',
           systemPrompt: 'Read the synthetic fixture', tools: {},
         } })
       case '04.09': {
         const thread = await prisma.thread.create({ data: { channelId } })
-        const response = await post('/api/mailbox', { body: 'Read the synthetic document', toAgentId: agentId,
+        const response = await post('/api/mailbox', { body: instruction, toAgentId: agentId,
           threadId: denied ? randomUUID() : thread.id, correlationId: randomUUID() })
         if (response.status === 201) assert.equal(await dispatchNextMailboxMessage(prisma,
           pipeline.deps.realtimeTransport, s.admission, JSON.parse(response.body).data.id), true)
