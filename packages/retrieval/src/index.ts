@@ -41,9 +41,12 @@ export {
 } from './thoughts.js'
 export { toVectorLiteral, type Queryable } from './query.js'
 export {
-  searchMessageCandidates,
-  type MessageSearchCandidate,
-  type SearchMessageCandidatesInput,
+  createMessageSearchGenerator,
+  sqlReaderOf,
+  type MessageAuthorNames,
+  type MessageHitBasis,
+  type MessageSearchScope,
+  type SqlReader,
 } from './messages.js'
 export {
   EntitySearchCursorError,

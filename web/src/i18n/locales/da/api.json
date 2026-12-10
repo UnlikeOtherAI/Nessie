@@ -172,7 +172,7 @@
         "family": "Kørsler"
       },
       "search": {
-        "covers": "Beskedsøgning, for hele organisationen eller afgrænset til én kanal.",
+        "covers": "Én søgning i det valgte team, der kun returnerer det, du må læse, og fortæller, hvad den har søgt i.",
         "family": "Søgning"
       },
       "secrets": {
