@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient, type RunSteeringInputDropReason } from '@prisma/client'
 import { AuthorizedActionContextSchema, isPersonAuthoredMessageMetadata } from '@nessie/schemas'
 
+import { conversationDeliveryWhere } from './conversation-message-admission.js'
+import { readPendingRunAdmissions } from './independent-run-admission.js'
 import { acquireThreadRunLock, RUN_STEERED_EVENT, runPrincipalWhere } from './thread-run-claim.js'
 import { purposeDrainsAlone } from './thread-serialization.js'
 
@@ -91,9 +93,9 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       mailboxMessageId: null,
       promptOverride: null,
       todoTemplateId: null,
-      triggerDeliveryId: null,
+      triggerDelivery: { is: conversationDeliveryWhere },
       launchParentRunId: null,
-      triggerId: null,
+      triggerId: { not: null },
       message: {
         agentCardResponses: { none: {} },
         deletedAt: null,
@@ -111,6 +113,8 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       seq: true,
     },
   })
+  if (!rows.length) return []
+  const admitted = await readPendingRunAdmissions(prisma, rows.map(row => row.seq))
   return rows.flatMap((row) => {
     const actorContext = AuthorizedActionContextSchema.safeParse(row.actorContext)
     const ordinary = row.creditBudgetIntent === null
@@ -119,7 +123,7 @@ const findChatSteers = async (prisma: PrismaClient, input: SteeringSlot): Promis
       && actorContext.data.actor.actorId === input.requesterUserId
       && !purposeDrainsAlone(actorContext.data.actionContext.purpose)
       && isPersonAuthoredMessageMetadata(row.message.metadata)
-    return ordinary ? [{ kind: 'chat' as const, message: row.message, messageId: row.messageId, seq: row.seq }] : []
+    return ordinary && admitted.has(row.seq) ? [{ kind: 'chat' as const, message: row.message, messageId: row.messageId, seq: row.seq }] : []
   })
 }
 
@@ -172,20 +176,25 @@ export const claimSteeringMessages = async (
       seq: { in: [...input.seqs] },
     },
     orderBy: { seq: 'asc' },
-    select: { messageId: true, seq: true },
+    select: { messageId: true, seq: true, triggerDeliveryId: true },
   })
   if (waiting.length === 0) return []
+  const admitted = await readPendingRunAdmissions(tx, waiting.map(row => row.seq))
+  const claimed = waiting.filter(row => admitted.has(row.seq) && row.triggerDeliveryId)
+  if (!claimed.length) return []
+  await tx.run.update({ where: { id: input.runId, agentId: input.agentId, threadId: input.threadId },
+    data: { drainedTriggerDeliveryIds: { push: claimed.map(row => row.triggerDeliveryId!) } } })
   await tx.runThreadPendingMessage.deleteMany({
-    where: { seq: { in: waiting.map((row) => row.seq) } },
+    where: { seq: { in: claimed.map((row) => row.seq) } },
   })
   await tx.taskEvent.create({
     data: {
       eventType: RUN_STEERED_EVENT,
-      payload: { messageIds: waiting.map((row) => row.messageId), runId: input.runId },
+      payload: { messageIds: claimed.map((row) => row.messageId), runId: input.runId },
       taskId: input.taskId,
     },
   })
-  return waiting
+  return claimed.map(({ messageId, seq }) => ({ messageId, seq }))
 }
 
 /**

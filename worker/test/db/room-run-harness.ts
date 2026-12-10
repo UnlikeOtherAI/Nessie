@@ -4,7 +4,7 @@ import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueRunExecution } from '@nessie/db'
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import type { MockScenario } from '@nessie/mock-llm'
 import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
@@ -325,7 +325,7 @@ export const startRoomHarness = async (options: {
             threadId: room.roomThreadId,
           })
       await prisma.$transaction(async tx => {
-        await seedConsumedChatIngress(tx, { ...payload, channelId: room.roomId })
+        await seedAdmittedChat(tx, { ...payload, channelId: room.roomId })
         await enqueueRunExecution(tx, payload)
       })
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
