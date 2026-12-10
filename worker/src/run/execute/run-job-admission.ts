@@ -1,6 +1,7 @@
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
+import { ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { assertHumanRunScope } from '../human-authority.js'
 import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -20,6 +21,8 @@ import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
 import { admitMemberRules, type MemberRulesDecision } from './member-rules-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { ticketReferenceNeedsWorkKickoff } from '../ticket-reference.js'
+import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
+import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 
 // Everything a run job decides before it may claim its run: whether there is
 // still a run to execute at all, and where its reply will land. Nothing here
@@ -180,6 +183,16 @@ export const admitRunJob = async (
   if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
     await cancelRunBeforeExecution(deps, context)
     return null
+  }
+  if (payload.actorContext.actionContext.purpose === 'channel.policy') {
+    await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    try {
+      await revalidateChannelPolicyRun(deps.prisma, payload, context)
+    } catch (error) {
+      if (!(error instanceof ChannelDecisionPolicyError)) throw error
+      await cancelRunBeforeExecution(deps, context)
+      return null
+    }
   }
   return { context, message, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }
 }
