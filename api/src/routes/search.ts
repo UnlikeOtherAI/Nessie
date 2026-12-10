@@ -82,7 +82,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
           userId: actorContext.actor.actorId,
         },
         request: query,
-        generators: await personSearchGenerators(prisma, actorContext),
+        generators: await personSearchGenerators(prisma, actorContext, deps),
         embedQuery: (text) => getQueryEmbedding(deps.sharedModelClient, text,
           attributionFromActorContext(actorContext, { systemComponent: 'global-search' })),
         embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
