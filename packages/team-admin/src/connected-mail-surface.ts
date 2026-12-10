@@ -18,8 +18,11 @@ export {
   type ConnectedMailOrganiseResult,
 } from './connected-mail-organise.js'
 export {
+  CONNECTED_MAIL_SEARCH_ACCOUNT_MS,
+  createConnectedMailSearchGenerator,
   listUnifiedConnectedMailThreads,
   type ConnectedMailDegradedAccount,
+  type ConnectedMailSearchOptions,
   type ConnectedMailUnifiedPage,
 } from './connected-mail-unified.js'
 export * from './microsoft-drafts.js'
