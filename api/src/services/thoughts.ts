@@ -1,7 +1,9 @@
 import type { Pool } from 'pg'
-import type { ThoughtAudienceType } from '@nessie/schemas'
+import type { EntitySearchGenerator, NotOfferedGenerator } from '@nessie/retrieval'
+import type { AuthorizedActionContext, ThoughtAudienceType } from '@nessie/schemas'
 import {
   captureThought,
+  createMemorySearchGenerator,
   searchAndLogThoughts,
   recordRecallSignal,
   recordRecallOutcome,
@@ -10,8 +12,10 @@ import {
   getExperienceStats,
   thoughtIdsInTeam,
   type CaptureConfig,
+  type MemorySearchReader,
   type SearchExecutionConfig,
 } from '@nessie/memory'
+import { resolveThoughtOutputAudience } from './thought-audiences.js'
 
 export type ThoughtServiceDeps = {
   pool: Pool
@@ -35,6 +39,9 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
 
   search: (input: Parameters<typeof searchAndLogThoughts>[0]) =>
     searchAndLogThoughts(input, deps.searchConfig),
+
+  /** Memories in `GET /api/search`: the same ranking and admission as `search`, read-only. */
+  searchGenerator: (reader: MemorySearchReader) => createMemorySearchGenerator(deps.searchConfig.pool, reader),
 
   verifyAccess: async (input: VerifyThoughtAccessInput) => {
     const result = await deps.pool.query(
@@ -149,3 +156,18 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
   experienceStats: (organizationId: string, actorId: string | null, teamId: string) =>
     getExperienceStats(organizationId, actorId, teamId, deps.pool),
 })
+
+/**
+ * Memories in `GET /api/search` for a signed-in person: offered when the
+ * memory service is set up, for the same audience the Thoughts API reads for
+ * (the person, or the room they search from).
+ */
+export const personMemorySearchGenerator = (
+  thoughtService: ReturnType<typeof createThoughtService> | null | undefined,
+  actor: AuthorizedActionContext,
+): EntitySearchGenerator<'memory'> | NotOfferedGenerator => {
+  const audience = resolveThoughtOutputAudience(actor).audience
+  return thoughtService && audience
+    ? thoughtService.searchGenerator({ outputAudienceType: audience.audienceType, outputAudienceId: audience.audienceId })
+    : { notOffered: 'outside_search' }
+}

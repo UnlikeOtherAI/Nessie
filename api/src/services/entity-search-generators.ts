@@ -6,6 +6,7 @@ import { createTicketSearchGenerator } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
 import { personDocumentSearchGenerator } from './knowledge-page-search.js'
+import { personMemorySearchGenerator } from './thoughts.js'
 
 /**
  * The kinds `GET /api/search` offers a signed-in person, one decision per
@@ -19,7 +20,7 @@ import { personDocumentSearchGenerator } from './knowledge-page-search.js'
 export const personSearchGenerators = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  /** What a kind's owner needs to build its reader for this person (the live space viewer). */
+  /** What a kind's owner needs to build its reader for this person (the live space viewer, the memory service). */
   deps: RouteDeps,
 ): Promise<SearchGeneratorSet> => {
   const outside = { notOffered: 'outside_search' } as const
@@ -34,7 +35,7 @@ export const personSearchGenerators = async (
     person: outside,
     agent: outside,
     app: outside,
-    memory: outside,
+    memory: personMemorySearchGenerator(deps.thoughtService, actor),
     mail_message: outside,
     mail_thread: outside,
     crm_record: outside,
