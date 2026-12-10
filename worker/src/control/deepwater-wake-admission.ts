@@ -11,9 +11,28 @@ export const deepWaterWakeTriggerKey = (runId: string, agentId: string) =>
 export const deepWaterWakeDeliveryPayload = (
   run: DeepWaterBriefRun, kickoffId: string, kind: DeepWaterDeliveryKind, turnId: string | null,
 ) => ({
-  briefId: run.id, kickoffId, kind, turnId, requestedByUserId: run.requestedByUserId,
+  briefId: run.id, kickoffId, kind, turnId,
   sourceTeamId: run.teamId, originRunId: run.originRunId,
 })
+
+/** Nested wake admission must be able to retain the original responsible lineage. */
+const hasAdmittedOrigin = async (tx: Prisma.TransactionClient, run: DeepWaterBriefRun): Promise<boolean> => {
+  if (!run.originRunId) return false
+  const [origin] = await tx.$queryRaw<{ allowed: boolean }[]>`
+    SELECT receipt.verified AND launch_run_contributors_current(parent.id)
+      AND COALESCE(receipt.nested_lineage->>'responsibleSubject',
+        nested_launch_subject(parent.authorization_origin, org.external_org_id IS NULL)) IS NOT NULL
+      AS allowed
+    FROM runs parent
+    JOIN independent_run_admission_receipts receipt ON receipt.run_id = parent.id
+    JOIN threads thread ON thread.id = parent.thread_id
+    JOIN channels channel ON channel.id = thread.channel_id
+    JOIN organizations org ON org.id = channel.organization_id
+    WHERE parent.id = ${run.originRunId}::uuid AND parent.agent_id = ${run.originAgentId}::uuid
+      AND parent.thread_id = ${run.threadId}::uuid AND org.id = ${run.organizationId}::uuid
+  `
+  return origin?.allowed === true
+}
 
 /** Source standing and the live thread and disclosure rights are separate checks. */
 export const deepWaterWakePlacement = async (
@@ -23,6 +42,7 @@ export const deepWaterWakePlacement = async (
   if (!run.channelId || !run.threadId || !run.requestedByUserId || !authority.actorContext) return null
   const standing = await authority.consume(tx, run.authorityActorContext)
   if (standing.status !== 'allowed') return null
+  if (run.originKind === 'agent' && !await hasAdmittedOrigin(tx, run)) return null
   const teamId = await resolveChannelOwningTeamId(tx, {
     channelId: run.channelId, organizationId: run.organizationId,
   })
