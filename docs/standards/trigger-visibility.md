@@ -245,3 +245,30 @@ each type, that a pick survives a change of type, what a create and an edit
 post, that the Personal Assistant and a private agent are not asked, and the
 private mark in the list. Its screenshots land in
 `e2e/screenshots/agent-triggers/` as `visibility-*.png`.
+
+### Manual team trigger verification on Minis, 10 December 2026
+
+The comparison seeded two people and a team agent in an isolated, migrated
+PGlite database. Both sides used the same Fastify fire route, busy thread and
+Prisma drain. Only the dispatch implementation changed.
+
+| Dispatch revision | Drained run ID | Effective actor | Saved payer | Recorded clicker |
+| --- | --- | --- | --- | --- |
+| `a8aa75e0ba` | `b4d3ef31-9ac1-4dcd-b80d-a5a3d0926756` | Clicker | Absent from job | Absent from delivery |
+| `640d191a03` | `019a8447-f962-4052-9780-8a74ff776b7b` | Team agent | Rule's authorizer | Clicker's local user ID |
+
+The complete route test at `640d191a03` passed with zero skips. An unauthorized
+click added zero deliveries, pending messages, runs or jobs. Replaying the
+returned key resolved to the original delivery. After the drain, the worker
+read the shared page and denied both private reads. The independent agent
+context and the queued agent context produced HTTP 200 on the shared page and
+403 on each private page at the REST handler. Revoking the clicker's invoke
+permission cancelled admission on the next worker check. The private rule
+queued its owner as the actor.
+
+To run the committed suite in a prepared worktree, set `DATABASE_URL` to a
+migrated synthetic database and run
+`pnpm --dir api exec node --test --import tsx test/trigger-visibility-routes.test.ts`.
+The Minis run used a source bundle and a 60-second fixture transaction timeout
+for local PGlite page indexing. Browser sign-in, a hosted SSO round trip and
+model inference were outside this run.
