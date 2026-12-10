@@ -47,6 +47,8 @@ export const channelPolicyContributorsCurrent = (deliveryIds: Prisma.Sql) => Pri
               AND EXISTS (SELECT 1 FROM organization_members member WHERE member.organization_id = org.id
                 AND member.user_id = owner.id AND member.deactivated_at IS NULL))
             OR (team.external_org_id = org.external_org_id AND team.external_team_id IS NOT NULL
+              AND kickoff.channel_decision #>> '{authorizer,actionContext,uoaIdentity,organizationId}' = org.external_org_id
+              AND kickoff.channel_decision #>> '{authorizer,actionContext,uoaIdentity,teamId}' = team.external_team_id
               AND speaker.uoa_sub IS NOT NULL AND owner.uoa_sub IS NOT NULL))
       )
   )
