@@ -62,3 +62,15 @@ Every response carries one entry per `ObjectKind`, in order:
 - `not_connected`: the viewer has no account of that kind connected.
 - `not_offered`: `outside_search`, `section_disabled` (named to the viewer)
   or `not_requested` (never named as a gap).
+
+## Focused checks
+
+- `pnpm test:admin:component knowledge-projects` runs the sweep guard
+  (`admin/test/search-sweep-guard.test.ts`), the one-key facade and grouping.
+- `node admin/scripts/run-tests.mjs ui test/search-one-read.test.tsx test/topbar-search-on-demand.test.ts`
+  covers one read per settled query, per-kind "More" and coverage states.
+- `pnpm --filter @nessie/retrieval test` covers pasted Nessie links
+  (`parseEntityPath`); `pnpm --filter @nessie/admin test:e2e:search` runs the
+  local headless desktop and phone journey against a fresh stack.
+- `pnpm lint:translations`, `pnpm lint:navigation-surfaces` and
+  `pnpm lint:admin-first-load` gate the UI.

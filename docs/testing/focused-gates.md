@@ -389,15 +389,6 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
 
 ## Documents and knowledge
 
-- **Search sweep** ([standard](../standards/search.md)):
-  `pnpm test:admin:component knowledge-projects` runs the T6 sweep guard
-  (`test/search-sweep-guard.test.ts`), the one-key facade and card grouping;
-  `node admin/scripts/run-tests.mjs ui test/search-one-read.test.tsx test/topbar-search-on-demand.test.ts`
-  covers one read per settled query, per-kind "More" and coverage states;
-  `pnpm --filter @nessie/retrieval test` covers exact references from pasted
-  Nessie links (`parseEntityPath`); `pnpm lint:translations`,
-  `pnpm lint:navigation-surfaces` and `pnpm lint:admin-first-load` gate the UI.
-
 - [Wireframe package and thread SSE verification](wireframe-packages.md) covers
   the focused gates, database requirements, folder sync, and local/FullSend journeys.
 
