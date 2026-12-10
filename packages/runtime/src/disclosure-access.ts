@@ -174,6 +174,10 @@ const resolveGrantPolicies = async (
 
   const policies = new Map<string, GrantPolicy>()
   for (const subject of subjects) {
+    if (subject.basis.some(scope => scope.scopeType === 'space')) {
+      policies.set(subject.messageId, { lineage: [], messageGrantsAllowed: false, scopeGrantsAllowed: false })
+      continue
+    }
     const sources = subject.disclosureSources ?? []
     const sourceChannelIds = new Set(sources.map((source) => source.sourceChannelId))
     // A source record must account for every non-public channel scope. A
