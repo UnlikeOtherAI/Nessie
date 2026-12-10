@@ -93,7 +93,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'ticket_evals_read', category: 'projects', label: 'Evals', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Evals: read how a ticket is judged done — its tick boxes, descriptions and links.', safe: true,
+    summary: 'Evals: read how a ticket is judged done, with each eval and its links.', safe: true,
     description: 'Evals belong to the ticket and follow ticket access: ordered tick boxes that say how to tell the work is done, each with a title, an optional Markdown description and links. Returns each evalId, whether it is ticked and the progress. Read them before checking your work and before editing. Ticket read grants include this operation.',
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },

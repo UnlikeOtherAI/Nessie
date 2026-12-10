@@ -533,4 +533,6 @@ to tick them.
 The service, REST, MCP and agent-tool tests (`task-evals.test.ts`,
 `task-eval-routes.test.ts`, `mcp-task-evals.test.ts`, `db/ticket-evals.test.ts`)
 run in the same focused `test:checklists` Turbo gate as Checklist, with
-`DATABASE_URL` exported to an isolated migrated database.
+`DATABASE_URL` exported to an isolated migrated database. The local-only
+task-dialog headless journey (`test:e2e:task-dialog`) adds desktop and phone
+rendering proof through `evals-run.mjs`.

@@ -96,12 +96,13 @@ export const exerciseTicketActivity = async ({
   assert.match(task.detail ?? '', /^## Acceptance criteria/mu, 'the description is stored as Markdown with its heading')
   assert.match(task.detail ?? '', /^[-*] First criterion/mu, 'the description is stored as Markdown with its list')
 
-  // An existing description starts as an excerpt. Expanding it restores the
+  // An existing description shows in full. Edit description opens the same
   // Markdown heading and list in the shared editor.
   let dialog = await openTaskDetails(page, title)
-  const excerpt = dialog.getByRole('button', { name: 'Description — select to edit' })
-  assert.equal(await excerpt.innerText(), 'Acceptance criteria First criterion Second criterion')
-  await excerpt.click()
+  const excerpt = dialog.getByTestId('task-description-read')
+  await excerpt.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
+  assert.equal(await excerpt.getByRole('listitem').count(), 2, 'the read view shows both list items')
+  await dialog.getByRole('button', { name: 'Edit description', exact: true }).click()
   const editor = dialog.getByRole('textbox', { name: 'Description' })
   await editor.getByRole('heading', { name: 'Acceptance criteria' }).waitFor()
   assert.equal(await editor.getByRole('listitem').count(), 2, 'the description retains both list items')

@@ -117,7 +117,7 @@ try {
       }
       await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?scenario=viewer&overflow=1`)
       await page.locator('[data-ready="true"]').waitFor()
-      await page.getByTestId('task-description-read').click()
+      // A reader's description is already whole: its table shows without a click.
       await dialog.locator('table').waitFor()
       assert.equal(await dialog.evaluate((node) => node.scrollWidth > node.clientWidth), false,
         'the expanded read-only markdown table stays within the dialog')

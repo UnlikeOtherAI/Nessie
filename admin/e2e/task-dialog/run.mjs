@@ -8,6 +8,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { runChecklistProofs } from './checklist-run.mjs'
 import { runDetailsProofs } from './details-run.mjs'
+import { runEvalProofs } from './evals-run.mjs'
 import { runEpicProofs } from './epics-run.mjs'
 import { runPickupProofs } from './pickup-run.mjs'
 import { runTypeProofs } from './types-run.mjs'
@@ -246,9 +247,9 @@ const assertDetails = async (page) => {
   await dialog.waitFor()
   const description = dialog.getByTestId('task-description-read')
   await description.waitFor()
-  assert.equal(await description.getAttribute('aria-expanded'), 'false')
-  assert.equal(await description.getByRole('listitem').count(), 0, 'the description rests as one line')
-  assert.ok((await box(description)).height < 45, 'compact description')
+  // The whole description reads as Markdown when it is not being edited; Edit description opens the editor.
+  await description.getByRole('heading').first().waitFor()
+  await dialog.getByRole('button', { name: 'Edit description', exact: true }).waitFor()
   assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
 
   // Documents directly under the description, in the LEFT column — not under
@@ -256,13 +257,16 @@ const assertDetails = async (page) => {
   const head = await box(dialog.locator('.task-dialog-head'))
   const meta = await box(dialog.locator('.task-dialog-meta'))
   const descriptionBox = await box(description)
+  const evals = await box(dialog.getByTestId('task-evals'))
   const documents = await box(dialog.getByTestId('task-documents'))
   const attachmentsBox = await box(dialog.getByTestId('task-attachments'))
   const commentsBox = await box(dialog.getByTestId('task-comments'))
   assert.ok(meta.x > head.x + head.width - 1, 'meta is the right column')
   assert.ok(Math.abs(documents.x - head.x) < 2, 'Documents is in the left column')
-  assert.ok(documents.y >= descriptionBox.y + descriptionBox.height, 'Documents follows the description')
-  assert.ok(documents.y - (descriptionBox.y + descriptionBox.height) < 40, 'Documents sits directly under it')
+  assert.ok(evals.y >= descriptionBox.y + descriptionBox.height, 'Evals follows the description')
+  assert.ok(evals.y - (descriptionBox.y + descriptionBox.height) < 40, 'Evals sits directly under it')
+  assert.ok(documents.y >= evals.y + evals.height && documents.y - (evals.y + evals.height) < 40,
+    'Documents sits directly under Evals')
   assert.ok(attachmentsBox.y > documents.y && commentsBox.y > attachmentsBox.y, 'then Attachments, then Comments')
   assert.ok(documents.y < meta.y + meta.height, 'Documents starts beside the meta column, not below it')
 
@@ -437,7 +441,7 @@ const run = async () => {
     await settled(page)
     await page.screenshot({ path: shot('02-description-editing.png') })
     uploads.hold = false
-    // Done returns to the excerpt and saves what is still waiting: there is no Save button.
+    // Done returns to the full description and saves what is still waiting: there is no Save button.
     await editor.click()
     await page.keyboard.press('End')
     await page.keyboard.type(' Draft line.')
@@ -548,9 +552,10 @@ const run = async () => {
     const dialog = page.getByRole('dialog', { name: 'Task details' })
     await dialog.getByTestId('task-description-read').waitFor()
     assert.equal(await dialog.getByRole('button', { name: 'Edit description' }).count(), 0, 'no pencil')
-    await dialog.getByTestId('task-description-read').click()
+    // A reader sees the whole description at once; clicking it opens no editor.
     await dialog.getByTestId('task-description-read').getByRole('heading').first().waitFor()
-    assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0, 'readers expand without editor')
+    await dialog.getByTestId('task-description-read').click()
+    assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0, 'readers never get the editor')
     assert.equal(await dialog.getByRole('textbox', { name: 'Comment' }).count(), 0, 'no composer')
     assert.equal(await dialog.getByTestId('task-attachments').getByRole('button', { name: 'Upload file' }).count(), 0)
     assert.equal(await dialog.getByRole('button', { name: /^Remove / }).count(), 0, 'nothing removable')
@@ -1148,6 +1153,7 @@ const run = async () => {
   const checklistContext = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   const checklistPage = await checklistContext.newPage()
   await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
+  await runEvalProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
   await checklistContext.close()
   }
 
