@@ -5,15 +5,19 @@ import test from 'node:test'
 
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import Fastify from 'fastify'
-import { captureActorAuthorityReference, OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema,
+import { captureActorAuthorityReference, OrchestrateDecideJobPayloadSchema, parseUserId, RunExecuteJobPayloadSchema,
   type AuthorizedActionContext, type CrmWatchEvent } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
+import type { WsEventMessage } from '@nessie/runtime'
 import type { BoardWatchEvent } from '@nessie/team-admin'
+import type { UserSseConnection } from '../../api/src/realtime/connection-types.js'
 import type { RouteDeps } from '../../api/src/routes/types.js'
 import { createOutputEvidence } from './output-recipient-evidence.js'
 
-test('CRM watch reaches the worker guard and board and call outputs respect recipient scope',
+test('CRM watch reaches its authorized DM and board and call outputs respect recipient scope',
   { timeout: 1_200_000 }, async t => {
+    assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true,
+      'Preload scripts/agent-permissions/loopback-only.cjs through NODE_OPTIONS')
     const address = new URL(process.env.DATABASE_URL ?? '')
     assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
       && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
@@ -36,6 +40,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const { prepareLocalFixtureActor } = await import('./local-human-authority.js')
     const { registerAlertRoutes } = await import('../../api/src/routes/alerts.js')
     const { registerThreadReplyRoutes } = await import('../../api/src/routes/thread-replies.js')
+    const { createRealtimeDeliveryEntitlements } = await import('../../api/src/realtime/delivery-entitlements.js')
+    const { createWsNotificationDelivery } = await import('../../api/src/realtime/notification-delivery.js')
     const { createLivePersonDisplayResolver, startCallForUser } = await import('@nessie/team-admin')
     const { notifyBoardWatchers } = await import('../src/control/board-watch-notify.js')
     const { handleCallRingTimeout } = await import('../src/control/call-lifecycle.js')
@@ -85,8 +91,11 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       { systemChannelType: null }, [{ agentId, action: 'reply' }])
     const initialRun = await prisma.run.findFirstOrThrow({ where: { threadId: calibrationThread.id, agentId } })
     const abort = new AbortController()
+    let beforeCrmDispatch: Promise<void> | undefined
     const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
-      await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload),
+      const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      if (payload.actorContext.actionContext.purpose === 'crm_record_watch') await beforeCrmDispatch
+      await executeRunJob(pipeline.deps, payload,
         { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
     }, { signal: abort.signal })
     stop.unshift(async () => { abort.abort(); await subscription.done })
@@ -110,7 +119,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       attribute: 'name', relation_type: null, occurred_at: new Date().toISOString(),
       record: { id: watch.recordId, object_type: 'company', display_name: 'Private synthetic CRM label' },
       old_value: null, new_value: 'Private synthetic CRM value' }
-    const deniedEvent: CrmWatchEvent = { ...event, id: randomUUID(), seq: '2' }
+    const queuedEvent: CrmWatchEvent = { ...event, id: randomUUID(), seq: '2' }
+    const deniedEvent: CrmWatchEvent = { ...event, id: randomUUID(), seq: '3' }
     const feedPlan = evidence.freeze([
       '19.05', 'worker', 'configured-service', 'read-input', 'inference', 'crm-watch-audience',
     ], {
@@ -124,7 +134,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     ], {
       team: teamId, fixtureRevision: event.id, taskScope: watch.id, census: 'supplemental',
       allow: { principal: agentId, target: watch.recordId, grantRevision: 'selected-team-membership' },
-      deny: { principal: agentId, target: watch.recordId, grantRevision: 'withdrawn-selected-team-membership' },
+      deny: { principal: agentId, target: watch.recordId, grantRevision: 'archived-agent-dm' },
       apiComparator: 'Public CRM record GET does not admit the captured agent principal.',
     })
     const feedReads: { attempt: string; actor: string; record: string; sequence: string }[] = []
@@ -149,21 +159,45 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const queued = RunExecuteJobPayloadSchema.parse(job.payload)
     assert.equal(queued.actorContext.actor.actorId, agentId)
     assert.equal(queued.actorContext.actionContext.effectiveUserId, owner)
+    assert.equal(queued.actorContext.tenant.teamId, teamId)
     assert.deepEqual(resolveDeepCrmPerson(queued.actorContext, binding), { refusal: 'not_signed_in' })
     const settled = await pipeline.waitForTerminalRuns([admitted.id], 120_000)
-    // This event Trigger has no named internal event or generic destination.
-    // The worker's unattended-trigger guard cancels it before model dispatch.
+    // A legacy-shaped Trigger keeps its original CRM receipt and canonical DM.
     assert.equal(admitted.trigger?.type, 'event')
     assert.equal(admitted.trigger?.eventName, null)
     assert.equal(admitted.trigger?.targetThreadId, null)
-    assert.equal(settled.get(admitted.id), 'cancelled')
-    assert.deepEqual(starts, [calibration])
-    assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 0)
+    assert.equal(settled.get(admitted.id), 'completed')
+    const crmStart = { runId: admitted.id, threadId: admitted.threadId }
+    assert.deepEqual(starts, [calibration, crmStart])
+    assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 1)
     entryPlan.capture('allowed-worker-admission', { attempt: entryPlan.arm('allow').attempts.worker,
       actor: queued.actorContext, delivery: admitted.triggerDelivery, trigger: admitted.trigger,
       queueJob: job.id, runId: admitted.id, status: settled.get(admitted.id), starts: starts.slice(1) })
     t.diagnostic(JSON.stringify({ crmRun: admitted.id, status: settled.get(admitted.id), starts: starts.slice(1) }))
 
+    const queueGate = Promise.withResolvers<void>()
+    beforeCrmDispatch = queueGate.promise
+    const watchThread = await prisma.thread.findUniqueOrThrow({ where: { id: admitted.threadId } })
+    const refreshWatch = () => prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
+      include: { authority: true } })
+    let revokedRunId: string
+    try {
+      await checkCrmRecordWatch({ prisma, pool: pipeline.pool, connection: { mcpUrl: mock.url, identity: null },
+        readFeed: async () => ({ changes: [queuedEvent], next_cursor: queuedEvent.seq, has_more: false }),
+      }, await refreshWatch())
+      const pending = await prisma.run.findFirstOrThrow({ where: { triggerId: admitted.triggerId,
+        triggerDelivery: { dedupeKey: `${watch.revision}:${queuedEvent.id}` } } })
+      revokedRunId = pending.id
+      assert.equal(pending.threadId, watchThread.id)
+      await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: new Date() } })
+    } finally { queueGate.resolve() }
+    const revokedStatus = await pipeline.waitForTerminalRuns([revokedRunId], 120_000)
+    assert.equal(revokedStatus.get(revokedRunId), 'cancelled')
+    assert.deepEqual(starts, [calibration, crmStart])
+    entryPlan.capture('revoked-before-queue-use', { attempt: entryPlan.arm('deny').attempts.worker,
+      runId: revokedRunId, status: revokedStatus.get(revokedRunId),
+      starts: starts.filter(start => start.runId === revokedRunId) })
+    await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: null } })
     await prisma.teamMember.deleteMany({ where: { teamId, userId: owner } })
     const withheldWatch = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
       include: { authority: true } })
@@ -179,15 +213,13 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     assert.equal(deniedWatch.health, 'needs_sign_in')
     assert.equal(deniedWatch.cursor, withheldWatch.cursor)
     assert.equal(deniedFeedReads, 0)
-    assert.equal(admittedRuns, 1)
+    assert.equal(admittedRuns, 2)
     const healthNotice = await prisma.commsCrmWatchDelivery.findUniqueOrThrow({ where: { watchId_eventKey: {
       watchId: watch.id, eventKey: `${watch.revision}:health:needs_sign_in`,
     } } })
     assert.equal(await prisma.agentTriggerDelivery.count({ where: { id: healthNotice.id } }), 0)
     feedPlan.capture('withheld-feed-effect', { attempt: feedPlan.arm('deny').attempts.worker,
       health: deniedWatch.health, cursor: deniedWatch.cursor, heldEventId: deniedEvent.id, deniedFeedReads })
-    entryPlan.capture('withheld-worker-admission', { attempt: entryPlan.arm('deny').attempts.worker,
-      deniedFeedReads, admittedRuns, starts: starts.slice(1) })
     await prisma.teamMember.create({ data: { teamId, userId: owner, role: 'owner' } })
 
     const recipients = await Promise.all(['Eligible', 'Withheld'].map(displayName =>
@@ -290,7 +322,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     assert.deepEqual(await bells(allowed), [])
     assert.equal(await prisma.userAlert.count({ where: { taskId: task.id } }), 1)
     assert.deepEqual(starts.slice(boardOffset), [])
-    assert.equal(await prisma.queueJob.count({ where: { topic: 'run.execute' } }), 2)
+    assert.equal(await prisma.queueJob.count({ where: { topic: 'run.execute' } }), 3)
     boardPlan.capture('board-start-observation', { starts: starts.slice(boardOffset) })
 
     const call = await startCallForUser(prisma, { actingUserId: owner, channelId },
@@ -298,7 +330,7 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const callFixture = { team: teamId, fixtureRevision: call.id, taskScope: channelId, census: 'frozen' as const,
       allow: { principal: allowed, target: call.id, grantRevision: 'current-room-invitee' },
       deny: { principal: denied, target: call.id, grantRevision: 'team-member-without-room-invitation' },
-      apiComparator: 'Recipient thread GET reads the committed notice. Client socket reception is a separate boundary.',
+      apiComparator: 'Recipient thread GET reads the committed notice. API fan-out separately admits the invite update.',
     }
     const callPlan = evidence.freeze([
       '20.03', 'realtime', 'call-recipient', 'send-to-recipient', 'delivery', 'eligible-call-recipient',
@@ -314,6 +346,40 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     }
     const callOffset = starts.length
     assert.equal(await handleCallRingTimeout(prisma, transport, call.id), true)
+    const delivery = createWsNotificationDelivery({ entitlements: createRealtimeDeliveryEntitlements(prisma) })
+    const siblingProject = await prisma.project.create({ data: { organizationId, name: 'Sibling project' } })
+    const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling team' } })
+    await prisma.teamMember.create({ data: { teamId: sibling.id, userId: allowed } })
+    const registerSocket = (userId: string, selected = teamId) => {
+      const received: WsEventMessage[] = []
+      const scopes = [{ kind: 'user' as const, userId: parseUserId(userId), organizationId }]
+      delivery.wsConnections.add({ organizationId, teamId: selected, userId, scopes,
+        close: () => undefined, send: event => received.push(event) })
+      return { received, scopes }
+    }
+    const invitee = registerSocket(allowed)
+    const starter = registerSocket(owner)
+    const bystander = registerSocket(denied)
+    const otherTeam = registerSocket(allowed, sibling.id)
+    const inviteFrames = callFrames.flatMap(([scopes, data]) => data.event === 'call.invite.updated'
+      ? [{ kind: 'ws' as const, scopes, message: { type: 'event' as const, ts: new Date().toISOString(), ...data } }]
+      : [])
+    for (const frame of inviteFrames) await delivery.deliverNotification(frame)
+    const received = () => ({ invitee: invitee.received.length, starter: starter.received.length,
+      bystander: bystander.received.length, otherTeam: otherTeam.received.length })
+    const delivered = { invitee: 1, starter: 1, bystander: 0, otherTeam: 0 }
+    assert.deepEqual(received(), delivered)
+    const incoming = inviteFrames.find(frame => frame.scopes.some(scope =>
+      scope.kind === 'user' && scope.userId === allowed))
+    assert.ok(incoming)
+    const replayConnection: UserSseConnection = {
+      organizationId, teamId, userId: allowed, scopes: invitee.scopes, kind: 'user', channelIds: new Set(),
+      hydrating: false, lastEventId: 0n, pending: [], response: { once: () => undefined, write: () => true },
+    }
+    const legacyReplay = { id: 1n, channelId: null, recipientUserId: allowed, createdAt: new Date(),
+      eventType: incoming.message.event, payload: incoming.message }
+    assert.equal(await delivery.canReadUserReplay(replayConnection, legacyReplay), true)
+    callPlan.capture('current-delivery-fanout', { recipients: received(), legacyReplay: true })
     const callAlerts = await prisma.userAlert.findMany({ where: { callId: call.id } })
     assert.deepEqual(callAlerts.map(alert => alert.userId), [allowed])
     assert.deepEqual((await bells(allowed)).map(alert => alert.id), callAlerts.map(alert => alert.id))
@@ -341,6 +407,10 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       assert.equal(read.statusCode, response.statusCode)
     }
     await prisma.channelMember.deleteMany({ where: { channelId, userId: allowed } })
+    await delivery.deliverNotification(incoming)
+    assert.deepEqual(received(), delivered, 'The already-open invitee socket receives no revoked update')
+    assert.equal(await delivery.canReadUserReplay(replayConnection, legacyReplay), false)
+    callPlan.capture('revoked-delivery-fanout', { recipients: received(), legacyReplay: false })
     const revoked = await get(allowed, url)
     const revokedBell = await bells(allowed)
     const retained = await prisma.userAlert.count({ where: { callId: call.id } })
@@ -351,14 +421,14 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       response: { status: revoked.statusCode, body: revoked.body }, alerts: revokedBell, retained })
 
     await sleep(1_100)
-    const outputStarts = starts.slice(1)
+    const outputStarts = starts.slice(boardOffset)
     assert.deepEqual(outputStarts, [])
     const runs = await prisma.run.findMany({
       select: { id: true, status: true, startedAt: true, triggerDeliveryId: true },
     })
     const jobs = await prisma.queueJob.findMany({ where: { topic: 'run.execute' }, select: { id: true, status: true } })
-    assert.deepEqual(runs.map(run => run.id).sort(), [calibration.runId, admitted.id].sort())
-    assert.equal(jobs.length, 2)
+    assert.deepEqual(runs.map(run => run.id).sort(), [calibration.runId, admitted.id, revokedRunId].sort())
+    assert.equal(jobs.length, 3)
     noStartPlan.capture('independent-start-observation', {
       calibration, callId: call.id, starts: starts.slice(callOffset),
       attempts: { allow: noStartPlan.arm('allow').attempts.worker, deny: noStartPlan.arm('deny').attempts.worker },
