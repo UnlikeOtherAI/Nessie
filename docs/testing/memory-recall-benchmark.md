@@ -105,6 +105,48 @@ The report is `report.md` beside `report.json`. "What a floor would do" ranks
 by cosine alone and applies a floor and a margin the engines do not have, to
 show what such a rule would keep and drop.
 
+### Evidence and noise by query family
+
+The report also shows counts by family for each engine's top five and for the
+existing packed tiers, with and without standing facts. Empty prompts are split
+into unrelated and look-alike prompts. Changed processes separate current and
+history questions. History is the current corpus's multi-evidence test. Each
+version the question needs is a distinct opportunity. The corpus also has
+buried single-clue requests, entity look-alikes, labelled harmful distractors,
+and six rule-and-exception requests from the Friday deploys, quiet hours and
+intern access families. The exception labels still allow the companion rule as
+harmless context.
+
+- **Missed / available** counts wanted memory IDs once per query at each stage.
+  A clue that was never filed or a history version removed from the resolved
+  store counts under **Missing from store** and stays out of the miss
+  denominator. The same memory can be relevant to several different requests.
+- **Noise / entries** counts actual slots, including labelled harmful entries.
+  Acceptable context is neither required evidence nor noise.
+- **Empty / meant to be empty** counts explicit empty results for prompts with
+  no relevant labels. **Unexpectedly empty** counts prompts with available
+  evidence whose search or block contained no entries. These are measurements
+  of recall abstention. They don't score what an agent would answer.
+- **Search evidence dropped** identifies available evidence found among the
+  ranked candidates but absent from the packed block. **Evidence added outside
+  search** identifies available evidence included by packing from outside the
+  ranked candidates, such as a keyed standing fact. Both use the same budget
+  and query as the packed miss count. Diagnostic packing uses the existing
+  benchmark inputs, including its unfiltered thought entries. The production
+  model-specific similarity floor is measured separately.
+
+For example, if a raw-store history question needs two versions and the search
+repeats the newest version twice, search scored one miss out of two and used two
+slots. If packing then keeps the newest, it still scores one miss out of two,
+with zero search evidence dropped. In the resolved store the older version is
+unavailable, so finding the newest scores zero misses out of one. Missing
+engine observations are omitted from these diagnostics. For a combined block
+each participating engine must have an explicit result for the query.
+
+Run the deterministic scorer check without a database or embedder using
+`node --test worker/test-harness/recall-benchmark/diagnostics.test.mjs` from
+the repository root with Node 24.
+
 ## Results of 10 November 2026
 
 One run on Minis: pgvector pg16 in Docker, `qwen3-embedding` 0.6B (Q8, Ollama
