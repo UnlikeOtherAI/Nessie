@@ -67,13 +67,13 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     const sources = { list: () => persisted, privateConversationSources: () => [] }
     const [memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant, writeRelease] =
       await Promise.all([
-      read(eligible), read(sameTeam), read(sibling), visibleAt(eligible), visibleAt(sibling),
-      teamAudienceBeyondTeamReadable(prisma, sources, scope),
-      canGrantDisclosure(prisma, { basis: persisted, organizationId: scope.organizationId,
-        teamId: scope.teamId, userId: scope.userId }),
-      resolveWriteRelease({ prisma, actorContext: s.owner, destination: scope, releasesPrivateConversations: true,
-        sources: { ...sources, requester: () => ({ userId: scope.userId, messageId: 'synthetic-live-turn',
-          scopeKeys: new Set(['space:' + s.privateSpaceId]) }) } }),
+        read(eligible), read(sameTeam), read(sibling), visibleAt(eligible), visibleAt(sibling),
+        teamAudienceBeyondTeamReadable(prisma, sources, scope),
+        canGrantDisclosure(prisma, { basis: persisted, organizationId: scope.organizationId,
+          teamId: scope.teamId, userId: scope.userId }),
+        resolveWriteRelease({ prisma, actorContext: s.owner, destination: scope, releasesPrivateConversations: true,
+          sources: { ...sources, requester: () => ({ userId: scope.userId, messageId: 'synthetic-live-turn',
+            scopeKeys: new Set(['space:' + s.privateSpaceId]) }) } }),
       ])
     assert.equal(originalScope, true)
     assert.equal(siblingScope, false)
@@ -85,7 +85,7 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     }
     assert.ok(teamOutput.blocking.some(scope => scope.scopeType === 'space' && scope.scopeId === s.privateSpaceId))
     assert.equal(widerGrant, false)
-    assert.equal(writeRelease.kind, 'refused')
+    assert.ok(writeRelease.kind === 'refused')
     assert.equal(writeRelease.reason, 'exact_space_restricted')
     await prisma.knowledgeSpaceMember.delete({ where: {
       spaceId_userId: { spaceId: s.privateSpaceId, userId: scope.userId },
@@ -94,6 +94,7 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     assert.equal(containsMarker(revoked.replies), false)
     assert.deepEqual(revoked.previews, [])
     assert.equal(await visibleAt(eligible), false)
-    return { memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant, writeRelease, revoked }
+    return { memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
+      writeRelease, revoked }
   }
 }
