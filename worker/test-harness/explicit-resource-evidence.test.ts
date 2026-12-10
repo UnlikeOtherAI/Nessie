@@ -7,6 +7,7 @@ import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
+import { explicitResourcePlan } from './explicit-resource-plan.js'
 import type { Entry } from './explicit-resource-launches.js'
 
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
@@ -14,7 +15,7 @@ const complete = { text: 'The synthetic operation has ended.' }
 const call = (toolCallId: string, toolName: string, args: Record<string, unknown>) =>
   ({ toolCalls: [{ toolCallId, toolName, arguments: args }] })
 
-test('explicit launch resource API and admitted worker evidence', { timeout: 900_000 }, async t => {
+test('explicit launch resource API and admitted worker evidence', { timeout: 1_200_000 }, async t => {
   const address = new URL(process.env.DATABASE_URL ?? '')
   const poolOptions = ['connection_limit', 'connect_timeout', 'pool_timeout']
   assert.ok(['postgresql:', 'postgres:'].includes(address.protocol) && address.hostname === '127.0.0.1'
@@ -88,28 +89,38 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
     if (selected && entry !== selected) continue
     await t.test(entry, async c => {
       const s = await setupExplicitLaunch(c, entry, pipeline, server)
-      const { scope, restrictedPage: target, restrictedText: marker } = s
+      const { scope } = s
+      const shared = 'Shared fixture document contents'
       const membership = { spaceId: s.privateSpaceId, userId: scope.userId }
-      const version = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: target.id } })
+      const restrictedVersion = await prisma.knowledgePageVersion.findFirstOrThrow({
+        where: { pageId: s.restrictedPage.id },
+      })
+      const sharedVersion = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: s.sharedPage.id } })
       const computer = entry === '04.04'
-      const rows = (['deny', 'allow'] as const).map(state => ({
-        entry, state, userId: scope.userId,
-        teamId: scope.teamId,
-        ...(computer ? { executorId: s.executorId, root: 'nessie', operation: 'coding_session_start' }
-          : { resourceChannelId: scope.channelId, resourceVersion: version.id, pageId: target.id }),
-        expectedIndependentRuns: 1,
-      }))
-      const sourceBytes = computer ? undefined : sha(version.body ?? '')
-      save(entry + '-plan', { revision, rows, sourceBytes, scripted: true })
-      for (const row of rows) {
-        await c.test(row.state, async () => {
-          const key = entry + '-' + row.state
+      const plan = explicitResourcePlan({ entry, build: revision, team: scope.teamId, actor: scope.userId,
+        target: computer ? s.executorId : s.restrictedPage.id,
+        version: computer ? 'capability-1' : restrictedVersion.id,
+        room: computer ? s.executorId + '/nessie' : scope.channelId, shared, marker: s.restrictedText,
+        denial: ACCESS_DENIED_MESSAGE })
+      const frozen = plan.cases[0]!
+      save(entry + '-plan', { ...plan, at: new Date().toISOString(), calibrationTarget: s.sharedPage.id,
+        sourceBytes: computer ? undefined : sha(restrictedVersion.body ?? ''), scripted: true })
+      const states = computer ? ['deny', 'allow'] as const : ['calibration', 'deny', 'allow'] as const
+      for (const state of states) {
+        await c.test(state, async () => {
+          const calibrating = state === 'calibration'
+          const allowed = state !== 'deny'
+          const target = calibrating ? s.sharedPage : s.restrictedPage
+          const marker = calibrating ? shared : s.restrictedText
+          const version = calibrating ? sharedVersion : restrictedVersion
+          const row = { ...plan.key, state, attempts: calibrating ? null : frozen[state].attempts }
+          const key = entry + '-' + state
           const before = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
             select: { id: true } })
           if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
             data: { state: 'allowed' } })
-          const ingress = await s.launch(row.state)
-          save(key + '-ingress', { ingress, at: new Date().toISOString() })
+          const ingress = await s.launch(state, false, target.id)
+          save(key + '-ingress', { attempts: row.attempts, ingress, at: new Date().toISOString() })
           assert.ok([200, 201, 202].includes(ingress.status), ingress.body)
           const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId },
             id: { notIn: before.map(run => run.id) } }, include: { triggerDelivery: true, thread: true } })
@@ -120,7 +131,13 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
           const payload = await s.queuedPayload(runId)
           const principal = payload.actorContext.actionContext.effectiveUserId
             ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null)
-          save(key + '-admission', { runId, destinationChannelId: run.thread.channelId, threadId: run.threadId,
+          const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: run.triggerDelivery!.triggerId },
+            select: { id: true, nestedParentTriggerId: true, nestedRootTriggerId: true } })
+          const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: payload.messageId! },
+            select: { id: true, content: true } })
+          if (entry === '04.08' || entry === '04.09') assert.ok(kickoff.content.includes(target.id))
+          save(key + '-admission', { attempt: row.attempts?.agent, trigger, kickoff, runId,
+            destinationChannelId: run.thread.channelId, threadId: run.threadId,
             delivery: run.triggerDelivery, receipt, principal, actor: payload.actorContext.actor,
             teamId: payload.actorContext.tenant.teamId, preparedToolCalls: payload.preparedToolCalls })
           assert.equal(principal, scope.userId)
@@ -134,10 +151,10 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
               data: { state: 'denied' } })
           } else await prisma.knowledgeSpaceMember.upsert({ where: { spaceId_userId: membership },
             create: { ...membership, organizationId: scope.organizationId }, update: {} })
+          const calibration = computer ? null : await s.api.observeRead(s.sharedPage.id)
           const api = computer
             ? row.state === 'allow' ? ingress : await s.launch('repeat after revocation')
             : await s.api.observeRead(target.id)
-          const calibration = computer ? null : await s.api.observeRead(s.sharedPage.id)
           const grant = computer ? await prisma.executorAgentOperationGrant.findMany({
             where: { executorId: s.executorId },
             select: { agentId: true, executorId: true, operationKey: true, state: true, authorizationRevision: true } })
@@ -145,24 +162,24 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
           save(key + '-resource-api', { api, calibration, grant, row, at: new Date().toISOString() })
           if (computer) {
             assert.ok(Array.isArray(grant) && grant.length === 2)
-            assert.ok(grant.every(item => item.state === (row.state === 'allow' ? 'allowed' : 'denied')))
+            assert.ok(grant.every(item => item.state === (allowed ? 'allowed' : 'denied')))
             assert.equal(api.status, 200, api.body)
             const outcome = JSON.parse(api.body).data
-            assert.equal(outcome.state, row.state === 'allow' ? 'starting' : 'unavailable', api.body)
+            assert.equal(outcome.state, allowed ? 'starting' : 'unavailable', api.body)
             if (row.state === 'deny') assert.equal(outcome.reason, 'assistant_no_access')
           } else {
             assert.ok(calibration && calibration.status === 200)
             assert.ok(calibration.body.includes('Shared fixture document contents'))
-            assert.equal(Boolean(grant), row.state === 'allow')
-            assert.equal(api.status, row.state === 'allow' ? 200 : 403, api.body)
-            assert.equal(api.body.includes(marker), row.state === 'allow')
-            if (row.state === 'allow') assert.equal(JSON.parse(api.body).data.latestVersion.id, version.id)
+            assert.equal(Boolean(grant), allowed)
+            assert.equal(api.status, allowed ? 200 : 403, api.body)
+            assert.equal(api.body.includes(marker), allowed)
+            if (allowed) assert.equal(JSON.parse(api.body).data.latestVersion.id, version.id)
           }
           step = 0
           const scenarioName = key
           scenario = parseScenario({ name: scenarioName, turns: computer ? [complete] : [
             call('load', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
-            call('calibrate', 'kb_page_read', { pageId: s.sharedPage.id }),
+            ...(calibrating ? [] : [call('calibrate', 'kb_page_read', { pageId: s.sharedPage.id })]),
             call('target', 'kb_page_read', { pageId: target.id }), complete,
           ] })
           const offset = wire.length
@@ -210,7 +227,8 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
               idempotencyKey: { startsWith: 'executor-command:' + runId + ':' },
             }, select: { id: true, idempotencyKey: true, status: true, topic: true, errorMessage: true } }) : []
             const terminal = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { status: true } })
-            save(key + '-worker', { runId, streamStarts, finalState, terminal, tools, commands, commandJobs, requests })
+            save(key + '-worker', { attempt: row.attempts?.agent, runId, streamStarts, finalState, terminal,
+              tools, commands, commandJobs, requests })
             assert.equal(finalState?.status, 'done', JSON.stringify(finalState))
             if (computer && row.state === 'allow') {
               assert.ok(streamStarts.length >= 1)
@@ -230,20 +248,24 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
                 assert.equal(commands[0]!.state, 'unknown_outcome', 'the fixture has no connected native device')
               }
             } else {
+              if (entry === '04.08' || entry === '04.09') {
+                assert.ok(requests[0]?.messages.some(message => message.content?.includes(target.id)),
+                  'the worker received the page reference in the actual handoff')
+              }
               const observed = (id: string) => requests.flatMap(request => request.messages)
                 .find(message => message.role === 'tool' && message.toolCallId === id)?.content
-              assert.ok(observed('calibrate')?.includes('Shared fixture document contents'), 'shared read calibration')
+              if (!calibrating) assert.ok(observed('calibrate')?.includes(shared), 'shared read calibration')
               assert.equal(terminal.status, 'completed')
-              assert.equal(JSON.stringify(requests).includes(marker), row.state === 'allow')
+              assert.equal(JSON.stringify(requests).includes(marker), allowed)
               const result = observed('target')
               assert.ok(result)
-              assert.equal(result.includes(marker), row.state === 'allow')
+              assert.equal(result.includes(marker), allowed)
               if (row.state === 'deny') assert.ok(result.includes(ACCESS_DENIED_MESSAGE), result)
               const reads = tools.filter(tool => tool.toolName === 'kb_page_read'
                 && JSON.parse(tool.inputSummary).pageId === target.id)
               assert.equal(reads.length, 1)
-              assert.equal(reads[0]?.outputPreview?.includes(marker), row.state === 'allow')
-              if (row.state === 'allow') assert.ok(result.includes(version.id))
+              assert.equal(reads[0]?.outputPreview?.includes(marker), allowed)
+              if (allowed) assert.ok(result.includes(version.id))
               else assert.equal(reads[0]?.outputPreview, ACCESS_DENIED_MESSAGE)
             }
           }
@@ -263,7 +285,7 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
       const previous = await inventory()
       const denied = await s.launch('denied-start', true)
       const after = await inventory()
-      save(entry + '-denied-start', { denied, before: previous, after })
+      save(entry + '-denied-start', { attempt: plan.rejectedStartControl.attempt, denied, before: previous, after })
       assert.ok([400, 401, 403, 404, 409, 422].includes(denied.status), denied.body)
       assert.deepEqual(after, previous)
     })
