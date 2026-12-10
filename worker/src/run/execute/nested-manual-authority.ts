@@ -9,16 +9,17 @@ export const assertNestedManualAuthority = async (deps: WorkerHumanAuthorityDeps
     organizationId: string | null; triggerId: string | null; current: boolean
   }>>`SELECT d.manual_authority AS receipt, r.authorization_origin AS authority, r.agent_id AS "agentId",
       c.id AS "channelId", c.organization_id AS "organizationId", d.trigger_id AS "triggerId",
-      (launch_run_contributors_current(proof.run_id) AND (d.id IS NULL OR
+      (proof.verified AND proof.nested_lineage IS NOT NULL AND launch_run_contributors_current(candidate.id) AND (d.id IS NULL OR
         (rule.agent_id = r.agent_id AND rule.target_channel_id = c.id AND rule.target_thread_id = r.thread_id))) AS current
-    FROM independent_run_admission_receipts proof
+    FROM runs candidate LEFT JOIN independent_run_admission_receipts proof ON proof.run_id = candidate.id
     LEFT JOIN agent_trigger_deliveries d ON d.id = ANY(proof.trigger_delivery_ids)
       AND d.source = 'manual' AND (d.history_audience IS NULL OR d.history_audience = 'team')
     LEFT JOIN agent_triggers rule ON rule.id = d.trigger_id
     LEFT JOIN runs r ON r.trigger_delivery_id = d.id AND r.trigger_id = d.trigger_id
     LEFT JOIN threads thread ON thread.id = r.thread_id
     LEFT JOIN channels c ON c.id = thread.channel_id
-    WHERE proof.run_id = ${runId}::uuid AND proof.verified AND proof.nested_lineage IS NOT NULL`
+    WHERE candidate.id = ${runId}::uuid
+      AND (proof.nested_lineage IS NOT NULL OR nested_run_requires_occurrence(candidate.id))`
   for (const root of roots) {
     if (!root.current) throw new HumanAuthorityDeferredError('denied')
     if (!root.triggerId) continue
