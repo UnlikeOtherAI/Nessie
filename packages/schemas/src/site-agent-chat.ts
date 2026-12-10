@@ -115,7 +115,9 @@ const boundedPublicationJson = (value: unknown): boolean => {
 export const SiteAgentPublicationContextSchema = z.object({
   messages: Messages, result: ToolResult.nullable(),
 }).strict().refine(boundedPublicationJson, 'Publication context must be complete bounded JSON')
+const Continuation = z.object({ occurrenceId: z.string().uuid(), roundId: z.string().uuid() }).strict()
 export const SiteAgentChatInputSchema = z.object({
+  continuation: Continuation.optional(),
   page: SiteAgentPageSchema, messages: Messages, result: ToolResult.optional(),
   locale: z.string().min(2).max(35).regex(/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/).optional(),
   progress: z.array(z.object({
@@ -133,6 +135,7 @@ export const SiteAgentModelAnswerSchema = z.object({
   procedureCandidate: z.string().min(1).max(4_000).optional(),
 }).strict()
 export const SiteAgentChatResponseSchema = SiteAgentModelAnswerSchema.extend({
+  continuation: Continuation.optional(),
   pageEpoch: z.string().uuid(), pageInstanceId: z.string().uuid(),
   observationId: z.string().uuid(), canTeach: z.boolean(),
 })

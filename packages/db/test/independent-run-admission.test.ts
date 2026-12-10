@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { assertRunAdmission, IndependentRunAdmissionError, recordRunAdmission, runTriggerContributorsAreCurrent } from '../src/independent-run-admission.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -11,13 +11,20 @@ import { seedLiveness } from './run-liveness-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('bound human starts use a private home’s owning team and exact kickoff', async (t) => {
+const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
   const db = new PrismaClient()
   const seed = await seedLiveness(db)
   const user = await db.user.create({ data: { displayName: 'Sender', email: `${randomUUID()}@example.test` } })
   const { agentId, threadId, organizationId } = seed
   const { channel } = await db.thread.findUniqueOrThrow({ where: { id: threadId }, include: { channel: true } })
   const teamId = channel.teamId
+  const subject = hosted ? randomUUID() : user.id
+  if (hosted) {
+    const externalOrgId = randomUUID()
+    await db.organization.update({ where: { id: organizationId }, data: { externalOrgId } })
+    await db.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId: randomUUID() } })
+    await db.user.update({ where: { id: user.id }, data: { uoaSub: subject } })
+  }
   assert.ok(channel.projectId)
   const projectId = channel.projectId
   t.after(async () => {
@@ -39,7 +46,7 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
     })
     return db.agentTriggerDelivery.create({ data: {
       triggerId: trigger.id, source: 'explicit_human_start', status: 'delivered',
-      payload: { actorId: user.id, organizationId, teamId, channelId: channel.id, ...payload },
+      payload: { actorId: user.id, organizationId, teamId, channelId: channel.id, ...(hosted ? { uoaSubject: subject } : {}), ...payload },
     } })
   }
   const createKickoff = (extra: { clientMessageId?: string; metadata?: Prisma.InputJsonObject } = {}) =>
@@ -80,7 +87,7 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
     assert.notEqual(delegated.triggerId, todoReceipt.triggerId)
     assert.equal(delegated.parentTriggerId, todoReceipt.triggerId)
     assert.equal(delegated.rootTriggerId, todoReceipt.triggerId)
-    assert.equal(delegated.responsibleSubject, user.id)
+    assert.equal(delegated.responsibleSubject, subject)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id }), true)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: todo.id }), false)
     assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id, batchMessageIds: [todo.id] }), false)
@@ -90,8 +97,19 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
     const successor = await db.run.create({ data: { agentId, threadId: target.id, continuationOfRunId: child.id } })
     await assertRunAdmission(db, { ...childCandidate, runId: successor.id })
     assert.deepEqual(await lineage(successor.id), delegated)
-    const { id: resumer } = await db.user.create({ data: { displayName: 'Resumer', email: `${randomUUID()}@example.test` } })
-    const restarted = await createReceipt({ kind: 'run_restart', subjectId: successor.id, actorId: resumer })
+    const resumerRef = await db.user.create({ data: { displayName: 'Resumer', email: `${randomUUID()}@example.test`,
+      uoaSub: hosted ? randomUUID() : null } })
+    const resumer = resumerRef.id
+    const restartBinding = { kind: 'run_restart', subjectId: successor.id, actorId: resumer }
+    if (hosted) {
+      for (const wrong of [null, subject]) {
+        const receipt = await createReceipt({ ...restartBinding, uoaSubject: wrong })
+        const refused = await db.run.create({ data: { agentId, threadId: target.id,
+          restartOfRunId: successor.id, triggerDeliveryId: receipt.id } })
+        await assert.rejects(assertRunAdmission(db, { ...childCandidate, runId: refused.id }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
+      }
+    }
+    const restarted = await createReceipt({ ...restartBinding, ...(hosted ? { uoaSubject: resumerRef.uoaSub } : {}) })
     const restart = await db.run.create({ data: { agentId, threadId: target.id,
       restartOfRunId: successor.id, triggerDeliveryId: restarted.id } })
     await assertRunAdmission(db, { ...childCandidate, runId: restart.id })
@@ -102,8 +120,13 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
       FROM agent_triggers WHERE id = ${restarted.triggerId}::uuid`
     assert.deepEqual(trigger, { parent: delegated.triggerId, root: todoReceipt.triggerId })
     assert.equal(fresh.parentTriggerId, delegated.triggerId)
-    assert.equal(fresh.originSubject, user.id)
-    assert.equal(fresh.responsibleSubject, resumer)
+    assert.equal(fresh.originSubject, subject)
+    assert.equal(fresh.responsibleSubject, resumerRef.uoaSub ?? resumer)
+    if (hosted) {
+      await db.user.update({ where: { id: resumer }, data: { uoaSub: randomUUID() } })
+      assert.equal(await runTriggerContributorsAreCurrent(db, restart.id), false)
+      assert.deepEqual(await lineage(restart.id), fresh)
+    }
     await db.user.delete({ where: { id: resumer } })
     await db.agentTriggerDelivery.update({ where: { id: delegated.deliveryId }, data: { status: 'failed' } })
     assert.equal(await runTriggerContributorsAreCurrent(db, restart.id), false)
@@ -128,7 +151,10 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
     ...mailCandidate, actorContext: { actor: { actorType: 'user', actorId: randomUUID() } },
   }), IndependentRunAdmissionError)
   await assertRunAdmission(db, mailCandidate)
-})
+}
+
+databaseTest('bound human starts use a private home’s owning team and exact kickoff', t => verifyBoundStart(t, false))
+databaseTest('hosted restart uses the subject captured by each explicit start', t => verifyBoundStart(t, true))
 
 databaseTest('run admission needs causal evidence and preserves a proven legacy job', async (t) => {
   const db = new PrismaClient()
@@ -210,6 +236,7 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
     for (const other of [
       { ...owner, actor: { ...owner.actor, actorId: randomUUID() } },
       { ...owner, tenant: { ...owner.tenant, teamId: randomUUID() } },
+      { ...owner, actionContext: { effectiveUserId: randomUUID() } },
       { ...owner, actionContext: { uoaIdentity: { subject: 'different-human' } } },
     ]) await assert.rejects(assertRunAdmission(db, { ...replyCandidate, actorContext: other }),
       IndependentRunAdmissionError)
@@ -234,11 +261,12 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
   const identity = { subject: randomUUID(), organizationId: randomUUID(), teamId: randomUUID(),
     assuranceCredentialId: randomUUID(), tokenVersion: 1 }
   const person = await db.user.create({ data: { uoaSub: identity.subject } })
+  const presence = await db.user.create({ data: { uoaSub: randomUUID() } })
   const second = await db.agent.create({ data: { name: 'Second recipient', organizationId, teamId: channel.teamId } })
   t.after(async () => {
     await db.agent.delete({ where: { id: second.id } })
     await seed.cleanup()
-    await db.user.delete({ where: { id: person.id } })
+    await db.user.deleteMany({ where: { id: { in: [person.id, presence.id] } } })
     await db.$disconnect()
   })
   await db.organization.update({ where: { id: organizationId }, data: { externalOrgId: identity.organizationId } })
@@ -249,17 +277,26 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
   const message = await db.message.create({ data: { role: 'user', userId: person.id, threadId, content: 'Review together' } })
   const input = { agentId, threadId, channelId: channel.id, messageId: message.id }
   await db.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
-    payload: { ...input, actorContext: actor, channelAgents: [{ id: agentId }, { id: second.id }] } } })
+    payload: { ...input, actorContext: actor,
+      channelAgents: [{ id: agentId, principalUserId: presence.id }, { id: second.id }] } } })
   const admit = (target: string) => db.$transaction(tx =>
-    admitConversationMessage(tx, actor, { ...input, agentId: target }))
+    admitConversationMessage(tx, actor, { ...input, agentId: target,
+      principalUserId: target === agentId ? presence.id : undefined }))
   const [one, retry, two] = await Promise.all([admit(agentId), admit(agentId), admit(second.id)])
   assert.equal(one.triggerDeliveryId, retry.triggerDeliveryId)
   assert.notEqual(one.replay, retry.replay)
   assert.notEqual(one.triggerDeliveryId, two.triggerDeliveryId)
   await assert.rejects(db.$transaction(tx => admitConversationMessage(tx,
-    { ...actor, actionContext: { requestId: randomUUID() } }, input)), /CHAT_START_AUTHORITY_REQUIRED/)
+    { ...actor, actionContext: { requestId: randomUUID() } }, { ...input, agentId: second.id })),
+  /CHAT_START_AUTHORITY_REQUIRED/)
   const row = await db.agentTriggerDelivery.findUniqueOrThrow({ where: { id: one.triggerDeliveryId } })
   assert.equal((row.payload as Prisma.JsonObject)['uoaSubject'], identity.subject)
+  const run = await db.run.create({ data: { agentId, threadId, triggerMessageId: message.id,
+    principalUserId: presence.id, triggerId: one.triggerId, triggerDeliveryId: row.id } })
+  const execution = { runId: run.id, agentId, threadId, actorContext: actor }
+  await assert.rejects(assertRunAdmission(db, execution), IndependentRunAdmissionError)
+  await assertRunAdmission(db, { ...execution, actorContext: { ...actor,
+    actionContext: { ...actor.actionContext, effectiveUserId: presence.id } } })
 })
 
 databaseTest('a legacy pending message needs its own authenticated sender and target', async t => {

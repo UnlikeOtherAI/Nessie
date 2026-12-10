@@ -14,8 +14,8 @@ export const manualInvokerIsCurrent = async (prisma: PrismaClient, receipt: unkn
 }, admission: HumanAuthorityAdmission = createUoaHumanAdmission(prisma)): Promise<boolean> => {
   if (!receipt || typeof receipt !== 'object' || !('invokerOrigin' in receipt)
     || !('agentId' in receipt) || receipt.agentId !== target.agentId
-    || !isDeepStrictEqual('authorizerOrigin' in receipt ? receipt.authorizerOrigin : undefined,
-      target.authorizerOrigin)) return false
+    || !('authorizerOrigin' in receipt) || !HumanAuthorizationOriginSchema.safeParse(receipt.authorizerOrigin).success
+    || !isDeepStrictEqual(receipt.authorizerOrigin, target.authorizerOrigin)) return false
   const parsed = HumanAuthorizationOriginSchema.safeParse(receipt.invokerOrigin)
   if (!parsed.success) return false
   const { organizationId, teamId, projectId, userId, uoaIdentity } = parsed.data

@@ -52,7 +52,7 @@ runDatabaseTest('human mailbox receipt survives immediate dispatch and deferred 
   const before = await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.toAgentId } } })
   await prisma.uoaAssuranceCredential.update({ where: { id: identity.assuranceCredentialId },
     data: { revokedAt: new Date() } })
-  await assert.rejects(dispatch, /MANUAL_START_AUTHORITY_REQUIRED/)
+  await assert.rejects(dispatch, { code: 'MANUAL_START_AUTHORITY_REQUIRED' })
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.toAgentId } } }), before)
 })
 

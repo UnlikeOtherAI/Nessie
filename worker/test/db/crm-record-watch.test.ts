@@ -203,7 +203,38 @@ runDatabaseTest('record watches deliver once, retry intact, fence edits and repo
   assert.equal(delivery.run?.threadId, kickoff.threadId)
   assert.equal(delivery.run?.triggerId, trigger.id)
   assert.equal(await prisma.run.count({ where: { agentId: target.id, threadId: kickoff.threadId } }), 1)
+  const queuedRuns = () => prisma.queueJob.findMany({ where: { topic: 'run.execute',
+    payload: { path: ['agentId'], equals: target.id },
+  }, select: { id: true, payload: true } })
+  const queued = await queuedRuns()
+  assert.equal(queued.length, 1)
+  assert.equal((queued[0]?.payload as { runId?: string } | undefined)?.runId, delivery.run?.id)
   assert.equal(await count(), beforeVisibilityChange + 1)
+
+  // The same watch, record, and callable agent survive loss of the saved
+  // human's selected-team membership. A distinct matching event is waiting.
+  await prisma.commsCrmRecordWatch.update({ where: { id: watch.id }, data: { cursor: '10' } })
+  const withheld = { ...event('11'), group_id: randomUUID() }
+  events = [withheld]
+  await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
+  let revokedFeedReads = 0
+  await checkCrmRecordWatch({ ...deps, readFeed: async (...args) => {
+    revokedFeedReads += 1
+    return deps.readFeed!(...args)
+  } }, await load())
+  const refused = await load()
+  assert.equal(refused.health, 'needs_sign_in')
+  assert.equal(refused.cursor, '10')
+  assert.equal(revokedFeedReads, 0)
+  const receipts = await prisma.commsCrmWatchDelivery.findMany({ where: { watchId: watch.id, eventKey: {
+    startsWith: `${refused.revision}:`,
+  } }, select: { eventKey: true } })
+  assert.deepEqual(receipts.map(receipt => receipt.eventKey).sort(),
+    [agentReceipt.eventKey, `${refused.revision}:health:needs_sign_in`].sort())
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 1)
+  assert.equal(await prisma.run.count({ where: { agentId: target.id } }), 1)
+  assert.deepEqual(await queuedRuns(), queued)
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
 
   // An owned historical clock makes this real sweep independent of other
   // fixtures' normally dated watches, without editing their rows or cursors.

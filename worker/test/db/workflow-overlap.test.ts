@@ -77,6 +77,17 @@ runDatabaseTest('W26: overlapping fires produce one run; the second delivery rec
       },
     })
 
+  await prisma.workflowInstallation.update({ where: { id: installation.id }, data: { status: 'paused' } })
+  await fire()
+  assert.equal(await prisma.workflowRun.count({ where: { installationId: installation.id } }), 0)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 0)
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'New destination' } })
+  await prisma.workflowInstallation.update({ where: { id: installation.id }, data: { status: 'active', projectId: project.id } })
+  await fire()
+  assert.equal(await prisma.workflowRun.count({ where: { installationId: installation.id } }), 0)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 0)
+  await prisma.workflowInstallation.update({ where: { id: installation.id }, data: { projectId: null } })
+
   // First fire admits and occupies the installation's one slot.
   await fire()
   const activeRun = await prisma.workflowRun.findFirstOrThrow({

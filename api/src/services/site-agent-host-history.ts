@@ -1,3 +1,4 @@
+import { requireSiteOccurrence } from './site-agent-occurrence.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -200,8 +201,10 @@ export const answerHostTurnRound = async (deps: Deps, actor: AuthorizedActionCon
     },orderBy:[{createdAt:'desc'},{id:'desc'}],include:{rounds:{select:{actionClaimedAt:true}}}})
     const uncertain = previous && ['stopped','interrupted'].includes(previous.status)
       && previous.rounds.some((round)=>round.actionClaimedAt)
-    const answer = await answerSiteAgent({...deps,...(uncertain?{historyWarning:'uncertain_action' as const}:{})},
-      actor, { ...input.input, messages })
+    const answer = await answerSiteAgent({ ...deps,
+      durableRound: { turnId: turn.id, first: input.roundIndex === 0 },
+      ...(uncertain ? { historyWarning: 'uncertain_action' as const } : {}),
+    }, actor, { ...input.input, messages })
     await scopeFor(deps, actor)
     const actionDigest = answer.action ? digest(answer.action) : null
     const activityVersion = await deps.prisma.$transaction(async (tx) => {
@@ -233,6 +236,8 @@ export const claimHostTurnAction = async (deps: Deps, actor: AuthorizedActionCon
   turnId: string; roundIndex: number; instanceId: string; actionDigest: string
 }) => {
   const scope = await scopeFor(deps, actor)
+  const authority = await loadSiteAgentAuthority({ ...deps, actor })
+  await requireSiteOccurrence(deps.prisma, actor, authority, input.turnId, input.instanceId, input.turnId, false)
   return deps.prisma.$transaction(async (tx) => {
     await ownedTurn(tx, scope, actor, input.turnId, input.instanceId)
     const changed = await tx.siteAgentHostRound.updateMany({ where: { turnId: input.turnId,

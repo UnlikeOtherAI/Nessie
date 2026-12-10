@@ -44,7 +44,7 @@ Two kinds of row carry a person and are still the team's:
 - **A Sentry webhook** replays its installer to reach the project its issues go
   to, and files them for everybody
   ([Sentry issue triage](sentry-issue-triage.md)).
-- **A workflow's trigger** belongs to the team its installation is in.
+- **A workflow's trigger** belongs to the team its installation is in. The event worker locks the active installation and checks its organisation, team, project and channel against the matched destination before it records a delivery.
 
 A `createdByUserId` that is not a readable user id makes the trigger private
 and nobody's: it is hidden from everyone rather than shown to all, and its fire
@@ -218,6 +218,13 @@ a migrated `DATABASE_URL` exported:
 - `api/test/trigger-visibility-routes.test.ts`: what a create stamps, that
   every door answers somebody else's private trigger as not found, whose
   identity the queued run carries, and what a change of visibility moves.
+- `api/test/fixtures/manual-team-trigger.ts`, exercised by the route suite above:
+  the signed-in fixture user can invoke a team rule. The worker's document tool
+  reads a team page and refuses both people's private pages. The page REST handler
+  is also exercised with an agent context supplied at its admission boundary.
+  Independent bearer-authenticated REST verification for that agent remains open:
+  ordinary REST sessions identify a person, and the connected-program credential
+  is scoped to MCP and represents its authorizing person.
 - `worker/src/control/trigger-identity.test.ts`: the execution origin of a
   private trigger of each type and of a team-wide schedule.
 - `worker/test/db/trigger-resource-permissions.test.ts` compares the signed-in
@@ -260,3 +267,30 @@ Open an active private weekly schedule that targets a protected standard channel
 The signed-in owner reviews the proposed operation with `GET /api/triggers/:triggerId/weekly-projection`. A POST to the same route carries `{ authorize, expectedScope }` from that review. The opaque token covers the exact rule revision, principal, calendar, channel, thread, operation, cadence and previous grant. Set up a new schedule to resume an ordinary scheduled agent run.
 
 The scheduler counts only starts on the saved personal calendar in the half-open interval from 168 hours before the scheduled occurrence to the occurrence itself. The shared message contains the decimal count. Channel members can find and quote the copy within its audience after withdrawal, including if nobody opened it before withdrawal. Calendar access still follows the calendar's own rules. Changes to room visibility end the grant even if the room becomes private again. A committed count uses ordinary channel search, preview and retention. Only the private delivery receipt links it to the grant. The message, publishing outbox and delivery receipt commit together. Delivery history identifies the original message on replay.
+
+## Manual team trigger verification on Minis, 10 December 2026
+
+The comparison seeded two people and a team agent in an isolated, migrated
+PGlite database. Both sides used the same Fastify fire route, busy thread and
+Prisma drain. Only the dispatch implementation changed.
+
+| Dispatch revision | Drained run ID | Effective actor | Saved payer | Recorded clicker |
+| --- | --- | --- | --- | --- |
+| `a8aa75e0ba` | `b4d3ef31-9ac1-4dcd-b80d-a5a3d0926756` | Clicker | Absent from job | Absent from delivery |
+| `640d191a03` | `019a8447-f962-4052-9780-8a74ff776b7b` | Team agent | Rule's authorizer | Clicker's local user ID |
+
+The complete route test at `640d191a03` passed with zero skips. An unauthorized
+click added zero deliveries, pending messages, runs or jobs. Replaying the
+returned key resolved to the original delivery. After the drain, the worker
+read the shared page and denied both private reads. The independent agent
+context and the queued agent context produced HTTP 200 on the shared page and
+403 on each private page at the REST handler. Revoking the clicker's invoke
+permission cancelled admission on the next worker check. The private rule
+queued its owner as the actor.
+
+To run the committed suite in a prepared worktree, set `DATABASE_URL` to a
+migrated synthetic database and run
+`pnpm --dir api exec node --test --import tsx test/trigger-visibility-routes.test.ts`.
+The Minis run used a source bundle and a 60-second fixture transaction timeout
+for local PGlite page indexing. Browser sign-in, a hosted SSO round trip and
+model inference were outside this run.

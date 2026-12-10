@@ -141,6 +141,16 @@ dbTest('host HTTP routes use only one-use product admission and never fall back 
       headers: headers((await f.issue()).token) })
     assert.equal(chat.statusCode, 200, chat.body)
     assert.equal(chat.json().data.canTeach, false)
+    const receipt = await f.prisma.agentTriggerDelivery.findFirstOrThrow({ where: {
+      source: 'site_host', trigger: { agentId: f.installation.agentId },
+    } })
+    assert.equal((receipt.payload as { responsibleUserId: string }).responsibleUserId, f.sponsor.actor.actorId)
+    assert.equal((receipt.payload as { effectiveActorId: string }).effectiveActorId, f.installation.agentId)
+    const starts = f.modelCalls.length
+    const missing = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: headers((await f.issue()).token),
+      payload: { ...input, continuation: { occurrenceId: randomUUID(), roundId: randomUUID() } } })
+    assert.equal(missing.statusCode, 403, missing.body)
+    assert.equal(f.modelCalls.length, starts)
     const stale = (await f.issue()).token
     await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
       { publicKey: f.publicKey, externalTenantRef: f.tenant, enabled: false })
