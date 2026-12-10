@@ -58,8 +58,16 @@ export const memorySectionBudgetTokens = (modelContextWindowTokens: number | nul
   return 900
 }
 
+/** Keep UTF-16 offsets and caps without splitting a supplementary character. */
+export const memoryTextBoundary = (value: string, offset: number): number => {
+  const before = value.charCodeAt(offset - 1)
+  const after = value.charCodeAt(offset)
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff ? offset - 1 : offset
+}
+
 export const truncateForContext = (value: string, maxLength: number): string =>
-  value.length <= maxLength ? value : `${value.slice(0, maxLength - 3)}...`
+  value.length <= maxLength ? value : `${value.slice(0, memoryTextBoundary(value, maxLength - 3))}...`
+
 
 /**
  * One candidate line. `reference` (`[memory <id>]`) is kept whole and counts
