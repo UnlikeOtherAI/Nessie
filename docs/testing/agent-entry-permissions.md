@@ -51,8 +51,50 @@ node scripts/agent-permissions/score.mjs inventory.json INVENTORY_SHA256 plan.js
 
 Exit 0 requires both outcomes on both surfaces, matching calibrated observations, a complete plan and an empty unclassified list. Exit 1 identifies a confirmed mismatch. Exit 2 identifies missing, stale, uncalibrated or unverified evidence. Keep the per-case findings and both lists of unmatched keys. Unit tests for the scorer exercise its verdicts only. Close the product phase only after matching independently collected observations on the candidate and inspecting each remaining exception.
 
+## Calibrate the admission observer on a non-UTC database session
+
+From a prepared checkout at the revision under test, start a disposable PostgreSQL 16 instance with pgvector and a loopback-only port.
+
+```sh
+docker run -d --rm --name nessie-admission-utc -p 127.0.0.1::5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=admission_writer -e POSTGRES_DB=nessie_admission_calibration pgvector/pgvector:pg16
+docker port nessie-admission-utc 5432/tcp
+docker exec nessie-admission-utc pg_isready -U admission_writer -d nessie_admission_calibration
+```
+
+Set `DATABASE_URL` for the disposable writer and `ADMISSION_OBSERVER_DATABASE_URL` for `admission_observer`, using the same loopback host and mapped port. Create the exact schema and the separate SELECT-only role.
+
+```sh
+pnpm exec prisma migrate deploy --schema api/prisma/schema.prisma
+pnpm exec prisma generate --schema api/prisma/schema.prisma
+pnpm exec turbo run build --filter=@nessie/db
+docker exec nessie-admission-utc psql -U admission_writer -d nessie_admission_calibration -v ON_ERROR_STOP=1 -c "CREATE ROLE admission_observer LOGIN; GRANT SELECT ON runs, threads, channels, projects, teams, independent_run_admission_receipts, agent_trigger_deliveries, agent_triggers TO admission_observer; ALTER ROLE admission_observer SET TimeZone = 'America/Los_Angeles'; ALTER ROLE admission_observer SET default_transaction_read_only = on;"
+node api/test/fixtures/calibrate-permission-admissions-utc.mjs
+docker stop nessie-admission-utc
+```
+
+The CLI must return the runs at `2025-05-01T11:00:00.000Z` and `2025-05-01T11:00:59.999Z` with null admission receipts. The run 1 ms before the start and the run at `2025-05-01T11:01:00.000Z` must be absent. The harness prints the raw synthetic packet path. Each run generates unique IDs and a new collection timestamp.
+
+The original Minis calibration on the same migrated schema used synthetic chat, manual and unadmitted records. The collector at `b6f072c59b` returned zero rows. At `12d7c02bbf` it returned the three scoped rows. The raw public synthetic packet SHA-256 values below identify that run. This calibration measures the database observer. Application authorization, worker dispatch and protected effects require their own observations.
+
+| Revision | Raw synthetic packet SHA-256 |
+| --- | --- |
+| `b6f072c59b` | `7a596bad54b3569d42d64053f29d41a4535878ccf232749d040755045a705d35` |
+| `12d7c02bbf` | `639e69ccc21be05228ad61600aa3e5f44467f4b128837a53535c836d8829f23d` |
+
 ## Weekly publication
 
 Ada explicitly grants one private weekly Trigger permission to publish the count of starts in her native personal calendar over the preceding 168 hours to one channel thread. Use a private calendar and the half-open interval ending at the scheduled instant. At 09:00 Europe/London on 21 and 28 October 2026 the cutoffs are 08:00 and 09:00 UTC. Seed the isolated clock so consent commits before both occurrences. Seed counts of 17 and 29. A private title edit leaves both counts intact. Adding a qualifying week-two event changes the second count to 30.
 
 Check revocation before source read, before publication commit and after commit before first read or acknowledgement. Record the source reads, committed destination item and retry cardinality. After withdrawal, have Cy retrieve and quote the committed snapshot. Have Fern, an unsponsored team agent, find it with the native worker tools and quote it through the ordinary reply writer in the protected channel. Read back both writes independently. With the same audience, also test a ticket quote through a human-paired program and revoke only its ticket write permission while the snapshot remains readable. Record the actual human grantor on that receipt. The autonomous agent currently lacks a supported ticket writer without a requester; keep that comparison open pending a supported entry. Remove Cy from the destination and preserve Fern as the positive control. Check source and omitted-field denials separately. Match same-valued hidden posts in a second room and the sibling team against healthy reads by their own members.
+
+## Private trigger page reads
+
+The focused fixture exercises recurring calendar schedules (05.01), bearer webhooks (06.01), and the open event API (07.01). Use a newly migrated, disposable loopback database named `private_trigger_evidence_test`, with `DATABASE_URL` exported. Prepare the locked workspace dependencies, Prisma client, and worker workspace builds before running the fixture. Set `NESSIE_TRIGGER_RESOURCE_EVIDENCE` to an absolute path for a new folder, preferably under the ignored `.artifacts` directory.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-resource-evidence.test.ts
+```
+
+The plan records the candidate Git revision and six synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The revoked arm removes the private space grant after admission and before queue consumption. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
+
+Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.
