@@ -16,6 +16,7 @@ import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
 import { nessieMcpTools } from '../../src/mcp/server.js'
+import { registerChannelMemberRoutes } from '../../src/routes/channel-members.js'
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
 import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
 import { getTask } from '../../src/services/tasks.js'
@@ -60,6 +61,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, userId: actor.actor.actorId }),
       realtimeHub: { publishWs: async () => {} }, buildChannelRealtimeScopes, messageMemoryCaptureConfig: null }
     registerTriggerRoutes(app, deps)
+    registerChannelMemberRoutes(app, deps)
     registerThreadRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
@@ -76,7 +78,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const request = async (method, url, payload, status = 200) => {
       const res = await app.inject({ method, url, payload })
       assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
-      return res.json().data
+      return res.statusCode === 204 ? undefined : res.json().data
     }
     const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
     const consent = async authorize => {
@@ -89,6 +91,10 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     }
     assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
       c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
+    const adaProposal = await request('GET', endpoint)
+    signedIn = f.ben
+    assert.equal((await request('GET', endpoint)).eligible, false)
+    await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     await consent(true)
     if (variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
@@ -118,7 +124,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok(claimed.schedulerClaimId)
     assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // The first recovery sweep after the dead processÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s claim expires precedes any audience read.
+    // The first recovery sweep after the dead processÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢s claim expires precedes any audience read.
     assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
@@ -173,8 +179,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.equal((await run('nessie_task_get', { taskId: f.ticketId })).task.id, f.ticketId)
     await assert.rejects(run('nessie_task_assign', { taskId: f.ticketId, assignee: null }),
       err => err instanceof McpScopeError && err.required === 'boards_write')
-    await db.channelMember.delete({ where: { channelId_userId: { channelId: f.destination.channelId, userId: f.cy } } })
     signedIn = f.cy
+    await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
     await request('GET', path, undefined, 404)
     assert.equal((await read(f.destination.threadId)).messages.find(row => row.id === post.id).content, count)
     const nativeQuote = await nativeFernReadsAndQuotes(db, f, post)

@@ -10,7 +10,9 @@ import {
 } from '@nessie/schemas'
 import { updateChannel } from '@nessie/team-admin'
 import { revalidateChannelPolicyRun } from '../../worker/src/run/execute/channel-policy-admission.js'
+import { admitTriggerMessageLineage } from '../../worker/src/run/execute/private-conversation-lineage.js'
 import { loadOrchestrationContext } from '../../worker/src/run/orchestrate-context.js'
+import { ensureChannelPolicyKickoff } from '../../worker/src/run/orchestrate-kickoff.js'
 import { evaluateChannelPolicy } from '../../worker/src/run/orchestrate-policy.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
@@ -73,14 +75,23 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
     threadId: room.threadId, role: 'assistant', agentId: restrictedAgent.id, content: withheld,
     basisScopes: { create: { organizationId: room.organizationId, scopeId: source.id, scopeType: 'channel' } },
   } })
+  // More restricted messages than fit in the bounded classifier history must
+  // leave the permitted context intact.
+  for (let i = 0; i < 6; i++) {
+    await prisma.message.create({ data: {
+      threadId: room.threadId, role: 'assistant', agentId: restrictedAgent.id, content: `${withheld}_${i}`,
+      basisScopes: { create: { organizationId: room.organizationId, scopeId: source.id, scopeType: 'channel' } },
+    } })
+  }
   const readHistory = async (viewer: typeof sender) => new Map((await listThreadMessages(prisma, room.threadId, {
     organizationId: room.organizationId, teamId: room.teamId,
     sourceActor: viewer, viewerUserId: viewer.actor.actorId,
-  })).data.map(row => [row.id, row.content]))
+  })).data.map(row => [row.id, row]))
   const senderHistory = await readHistory(sender)
-  assert.equal(senderHistory.get(roomTurn.id), allowed)
-  assert.match(senderHistory.get(privateTurn.id) ?? '', /earlier reply/)
-  assert.equal((await readHistory(authorizer)).get(privateTurn.id), withheld, 'calibrate the withheld twin')
+  assert.equal(senderHistory.get(roomTurn.id)?.content, allowed)
+  assert.equal(senderHistory.get(privateTurn.id)?.restricted, true)
+  assert.equal(senderHistory.get(privateTurn.id)?.content, '')
+  assert.equal((await readHistory(authorizer)).get(privateTurn.id)?.content, withheld, 'calibrate the withheld twin')
 
   const decide = async (engagement: string, custom: string) => {
     const message = await prisma.message.create({ data: {
@@ -117,7 +128,7 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
       context, structuralDecisions: null, restrictedTrigger: false,
     })
     assert.equal(decisionsRead, 1)
-    return { ...result, messageId: message.id }
+    return { ...result, payload }
   }
   const reply = await decide('reply', 'skip')
   assert.deepEqual(reply.decisions.map(x => x.action), ['reply'])
@@ -126,14 +137,27 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   const selected = await decide('acknowledge', 'file')
   assert.deepEqual(selected.decisions.map(x => x.action), ['acknowledge', 'reply'])
   const followUp = selected.decisions.find(x => x.action === 'reply' && x.policyWork)
-  assert.ok(followUp)
+  assert.ok(followUp?.action === 'reply')
+  // The source's current restriction is recorded after classification and
+  // enters the kickoff through the same transition as a delayed dispatch.
+  await prisma.messageBasisScope.create({ data: {
+    messageId: selected.payload.messageId, organizationId: room.organizationId,
+    scopeId: source.id, scopeType: 'channel',
+  } })
+  const kickoffId = await prisma.$transaction(tx => ensureChannelPolicyKickoff(tx, selected.payload, followUp))
+  const kickoff = await prisma.message.findUniqueOrThrow({
+    where: { id: kickoffId },
+    include: { basisScopes: true, disclosureSources: true, thread: { include: { channel: true } } },
+  })
+  assert.equal(kickoff.role, 'system')
   const queued = RunExecuteJobPayloadSchema.parse({
     actorContext: selected.authorizer, agentId: room.agentId, interactive: false,
-    messageId: selected.messageId, runId: randomUUID(), taskId: randomUUID(),
+    messageId: kickoffId, runId: randomUUID(), taskId: randomUUID(),
     threadId: room.threadId, promptOverride: followUp.promptOverride,
   })
   const consumedSources = createConsumedSourceSink()
-  consumedSources.add({ scopeType: 'channel', scopeId: source.id })
+  await admitTriggerMessageLineage(prisma, consumedSources, kickoff)
+  assert.deepEqual(consumedSources.list(), [{ scopeType: 'channel', scopeId: source.id }])
   const runContext = {
     channel: { ...saved, owningTeamId: room.teamId, teamId: room.teamId, systemChannelType: null },
     consumedSources,
@@ -144,8 +168,9 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
     where: { channelId_userId: { channelId: source.id, userId: room.insiderId } },
   })
   const revokedHistory = await readHistory(authorizer)
-  assert.equal(revokedHistory.get(roomTurn.id), allowed)
-  assert.match(revokedHistory.get(privateTurn.id) ?? '', /earlier reply/)
+  assert.equal(revokedHistory.get(roomTurn.id)?.content, allowed)
+  assert.equal(revokedHistory.get(privateTurn.id)?.restricted, true)
+  assert.equal(revokedHistory.get(privateTurn.id)?.content, '')
   await assert.rejects(revalidateChannelPolicyRun(prisma, queued, runContext), {
     name: 'ChannelDecisionPolicyError', message: /can no longer read its saved context/,
   })
