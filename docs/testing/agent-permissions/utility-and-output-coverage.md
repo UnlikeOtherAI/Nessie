@@ -63,3 +63,15 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/output-r
 - **20.03** calls the actual ring-timeout handler for a private room and compares the bell with the committed thread message. An invitee can read both, and a same-team nonparticipant can read neither. The pre-change visibility predicate still returned one bell after the invitee’s room membership was withdrawn. The shared predicate now checks current room participation for alert reads and downstream attention eligibility while retaining the historical row. The fixture does not use a push device. Closing a ringing invitation uses a scoped cancellation signal and is a separate effect.
 
 The observer forwards frames through the worker’s real Postgres transport. It records `stream.start` only for actual worker executions. The board and call assertions also check the committed alert rows, ordinary HTTP responses and independently queried run and queue records. These follow-up cases and the earlier 15 worker and five card-text checks are separate measurements. Full-key scoring, live sign-in and absent provider comparisons remain open.
+
+Each run freezes its exact Git revision, fixture and both attempts before exercising the planned operation. The fixture writes immutable plan and capture files under `.artifacts/output-permissions-*`, alongside the prepared full-key register and SHA-256 index. The raw files retain HTTP response bodies, destination-scoped worker frames, durable rows and the calibrated start observation at their own boundaries. The prepared register carries the following frozen keys.
+
+| Entry | Transport | Principal mode | Operation | Stage | Audience |
+| --- | --- | --- | --- | --- | --- |
+| 19.05 | `worker` | `configured-service` | `read-input` | `inference` | `crm-watch-audience` |
+| 20.03 | `realtime` | `call-recipient` | `send-to-recipient` | `delivery` | `eligible-call-recipient` |
+| 20.03 | `realtime` | `call-recipient` | `observe-zero-unexpected-starts` | `control` | `eligible-call-recipient` |
+
+The CRM watch feed and agent execution have separate plans. The local feed receives the watch's captured human authority and stops after that person's selected-team membership is withdrawn. The resource REST probe uses the queued agent identity and has no public credential for it. The structural CRM watch does not exercise `forward-authorized-provider-input` or `read-scoped-result`.
+
+The board fixture's durable bell is a supplemental `bell` transport observation. The board-watch writer has no realtime or push operation, so its bell receipts cannot close the frozen transport keys. The call fixture observes recipient-targeted writes to the actual Postgres transport, and separately compares ordinary recipient HTTP reads of the committed room message. Client socket delivery and device push are outside the fixture. These captures support the prepared register. Same-operation parity and any absent observer remain open in the full scorer.
