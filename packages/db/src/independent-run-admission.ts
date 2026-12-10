@@ -171,7 +171,10 @@ export const pendingRunSweepAdmission = () => {
   const admitted = process.env.NESSIE_INDEPENDENT_RUN_ADMISSION_MODE === 'compare'
     ? pendingContributorIsCurrent
     : Prisma.sql`${pendingContributorIsCurrent} AND ${pendingOriginIsAdmitted}`
-  return Prisma.sql`((${admitted}) OR (p.trigger_id IS NOT NULL AND p.trigger_delivery_id IS NOT NULL
+  return Prisma.sql`((${admitted}) OR (p.interactive AND p.trigger_id IS NULL AND p.trigger_delivery_id IS NULL
+    AND p.launch_parent_run_id IS NULL AND p.mailbox_message_id IS NULL
+    AND EXISTS (SELECT 1 FROM messages m WHERE m.id = p.message_id AND m.role = 'user'))
+    OR (p.trigger_id IS NOT NULL AND p.trigger_delivery_id IS NOT NULL
     AND EXISTS (${staleStandingDelivery})))`
 }
 

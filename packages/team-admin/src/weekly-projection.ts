@@ -1,7 +1,12 @@
 import type { Prisma } from '@prisma/client'
 import { isJsonRecord, parseScheduledCronConfig } from '@nessie/runtime'
 
-export const WEEKLY_CALENDAR_COUNT = 'personal-calendar.startsAt.count.previous-168-hours.v1'
+export const WEEKLY_CALENDAR_COUNT = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
+
+export function weeklyProjectionSubject(hosted: boolean, userId: string, subject?: string) {
+  if (hosted) return subject ? `uoa:${subject}` : null
+  return subject === undefined ? `local:${userId}` : null
+}
 
 export function weeklyProjectionCadence(config: unknown) {
   if (!isJsonRecord(config) || config.mode || config.skipWhenEmpty || config.scheduledMessage
@@ -16,6 +21,6 @@ export const projectionDestination = (input: {
   channelId: string; teamId: string; organizationId: string; userId: string
 }): Prisma.ChannelWhereInput => ({
   id: input.channelId, teamId: input.teamId, organizationId: input.organizationId,
-  type: 'standard', systemChannelType: null, dashboardId: null, archivedAt: null, deletedAt: null,
+  type: 'standard', visibility: 'protected', systemChannelType: null, dashboardId: null, archivedAt: null, deletedAt: null,
   adminOnlyPosting: false, members: { some: { userId: input.userId } },
 })

@@ -32,6 +32,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
+import { bindRetainedConversationMessages } from './conversation-message-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
 import { filterPendingTicketQuestions } from './ticket-kickoff-withdrawal.js'
@@ -198,6 +199,7 @@ export const drainPendingThreadMessages = async (
       const candidates = await readCandidates()
       if (candidates.length === 0) return null
 
+      await bindRetainedConversationMessages(tx, candidates)
       const admissions = await readPendingRunAdmissions(tx, candidates.map(row => row.seq))
       const rejected = candidates.filter(row => !admissions.has(row.seq))
       if (rejected.length > 0) {

@@ -1,0 +1,15 @@
+# Weekly publication fixture
+
+Run the product candidate and fixture in the same checkout. The focused check uses Node, pnpm and Docker with the pgvector PostgreSQL 16 image. From the repository root run:
+
+```sh
+node api/test/fixtures/run-weekly-publication.mjs
+```
+
+The runner starts an empty loopback database, applies the product migrations, builds API dependencies and runs three independent publication scenarios. It stops its container at exit.
+
+To retain the seed for manual inspection on Mac, use a migrated loopback database named `weekly_projection_test` and export its connection string as `DATABASE_URL`. Run `pnpm --filter @nessie/api exec tsx test/fixtures/seed-weekly-publication.ts`. The command prints fixture IDs. Each invocation creates its own organisation.
+
+Ada's local account owns the selected team's personal calendar. The ordinary consent route creates a grant. The test sets that fixture row's creation date to October 13 to replay October 21 and 28, 2026. Query observation counts event reads and message inserts. A child process exits after the second delivery commits and before the scheduler releases its claim. After withdrawal, a recovery sweep reclaims the occurrence before either recipient reads it.
+
+The HTTP fixture supplies synthetic local session identities to the real local authority checks. Fern's paired-agent tool calls verify a locally minted credential on each call. The tests use direct tool dispatch and Fastify injection. Hosted UOA sign-in, provider chat and websocket delivery require separate evidence.

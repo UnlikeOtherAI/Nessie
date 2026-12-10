@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useMutation } from '../../../providers/useContentMutation'
+import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { Notice } from '../../primitives/Notice'
 import { SwitchRow } from '../../shared/SwitchRow'
 
@@ -24,7 +25,7 @@ export function WeeklyProjectionPermission({ triggerId }: { triggerId: string })
   return <section className="grid gap-2">
     <SwitchRow label={t('weeklyProjection.label')} checked={state.canWithdraw}
       description={state.canWithdraw && !state.authorized ? t('weeklyProjection.stale')
-        : t('weeklyProjection.description', { channel: state.channel, cron: state.cadence?.cron,
+        : t('weeklyProjection.description', { channel: state.channel, cron: state.cadence && describeRepeatingSchedule(state.cadence.cron),
           zone: state.cadence?.timezone })}
       disabled={!state.expectedScope || change.isPending || query.isFetching || query.isError}
       onChange={authorize => { if (state.expectedScope) change.mutate({ authorize, expectedScope: state.expectedScope }) }} />

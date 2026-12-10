@@ -3,13 +3,15 @@ import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { computeNextCronRunAt, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { searchMessages } from '../../src/services/message-search.js'
 import { queueTriggerRun } from '@nessie/worker'
 
 export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: PrismaClient, input: {
-  userId: string; organizationId: string; teamId: string; projectId: string; channelId: string
+  userId: string; recipientId: string; organizationId: string; teamId: string; projectId: string; channelId: string
   agentId: string; humanAuthority: HumanAuthorityAdmission
 }) {
   const { userId, organizationId, teamId, projectId, channelId, agentId } = input
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
   const calendar = await prisma.nessieCalendar.create({ data: { name: '', ownerKind: 'person',
     ownerUserId: userId, createdByUserId: userId, organizationId, teamId } })
   const thread = await prisma.thread.create({ data: { channelId } })
@@ -32,6 +34,13 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   assert.equal(proposal.calendarId, calendar.id)
   assert.equal((await change(true, proposal.expectedScope)).statusCode, 200)
   assert.equal((await change(false, proposal.expectedScope)).statusCode, 409)
+  const firstGrant = await review()
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'public' } })
+  assert.equal((await review()).eligible, false)
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
+  assert.equal((await review()).authorized, false)
+  assert.equal((await change(true, firstGrant.expectedScope)).statusCode, 409)
+  assert.equal((await change(true, (await review()).expectedScope)).statusCode, 200)
   const current = await review()
   assert.equal(current.authorized, true)
   const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
@@ -55,13 +64,23 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   await fire(first)
   await fire(computeNextCronRunAt({ config, currentDate: second })!)
   const items = await prisma.message.findMany({ where: { threadId: thread.id }, orderBy: { createdAt: 'asc' },
-    select: { id: true, content: true, basisScopes: { select: { scopeType: true, scopeId: true } } } })
+    select: { id: true, metadata: true, content: true, basisScopes: { select: { scopeType: true, scopeId: true } } } })
   assert.deepEqual(items.map(item => item.content), ['2', '1'])
   for (const item of items) {
-    assert.deepEqual(item.basisScopes, [{ scopeType: 'channel', scopeId: channelId }])
+    assert.deepEqual(item.basisScopes, [])
+    assert.deepEqual(item.metadata, {})
     const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: item.id } })
-    assert.deepEqual(receipt.result, { messageId: item.id })
+    assert.equal((receipt.result as { messageId?: string }).messageId, item.id)
+    assert.ok((receipt.result as { projectionGrantId?: string }).projectionGrantId)
+    const hits = await searchMessages(prisma, { userId: input.recipientId, organizationId, teamId,
+      query: item.content, channelId })
+    assert.ok(hits.some(hit => hit.id === item.id && hit.snippet === item.content))
   }
+  await prisma.channelMember.delete({ where: { channelId_userId: { channelId, userId: input.recipientId } } })
+  assert.deepEqual(await searchMessages(prisma, { userId: input.recipientId, organizationId, teamId,
+    query: '2', channelId }), [])
+  assert.ok((await searchMessages(prisma, { userId, organizationId, teamId, query: '2', channelId }))
+    .some(hit => hit.id === items[0]?.id))
   assert.equal(await prisma.run.count({ where: { triggerId: id } }), 0)
   await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: items.flatMap(({ id: messageId }) =>
     [`scheduled-message:${messageId}`, `push:${messageId}`]) } } })

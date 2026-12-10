@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nessie/team-admin'
 import { enqueueRunExecution } from '../queue.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
-import { claimThreadRunOrPend } from './thread-serialization.js'
+import { claimThreadRunOrPend, lockThreadRunSlot } from './thread-serialization.js'
 import { acknowledgeDecision, logReplyDecision, publishReplyRunStarted } from './orchestrate-publications.js'
 import { runActorContextForCandidate } from './orchestrate-candidates.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
@@ -133,6 +133,9 @@ export const dispatchOrchestratorDecisions = async (
           : undefined
         if (sourceRun && !launchParentRunId) throw new Error('CONVERSATION_PARENT_REQUIRED')
         const interactive = !isPolicyWork && !sourceRun && actorContext.actor.actorType === 'user'
+        // Drain and ingress acquire these locks in the same order.
+        await lockThreadRunSlot(tx, { agentId: candidate.id, threadId,
+          ...(candidate.principalUserId ? { principalUserId: candidate.principalUserId } : {}) })
         const receipt = !isPolicyWork && !sourceRun
           ? await admitConversationMessage(tx, actorContext, {
             agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
