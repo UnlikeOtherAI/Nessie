@@ -202,6 +202,7 @@ export const createAgentTodoRouteApp = (
     prisma,
     realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => actorContext,
+    requireUserActor: (context: AuthorizedActionContext) => context.actor.actorType === 'user',
     requireOrgAdmin: (context, reply) => {
       if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       void reply.code(403).send({

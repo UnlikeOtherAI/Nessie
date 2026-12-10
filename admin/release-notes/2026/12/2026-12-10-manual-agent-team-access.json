@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Keep manual agent starts in the selected team",
+  "changes": ["Run now checks that the destination room belongs to the selected team. Continue Design in Chat checks current team membership before opening the specialist conversation."]
+}

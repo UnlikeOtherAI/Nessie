@@ -121,15 +121,15 @@ export const createPersonalAssistantIntegrationHandoff = async (
     // A product handoff prompt is server-authored and never carries files.
     const messageRecord = mapMessageRecord(message, 0)
 
+    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
+      kind: 'integration_handoff', subjectId: threadState.id, actionKey: message.id,
+    })
     await input.beforeEnqueue?.(tx, {
       channelId: channelState.id,
       messageId: message.id,
       threadId: threadState.id,
     })
 
-    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
-      kind: 'integration_handoff', subjectId: threadState.id, actionKey: message.id,
-    })
     const run = await tx.run.create({
       data: {
         agentId: agent.id,

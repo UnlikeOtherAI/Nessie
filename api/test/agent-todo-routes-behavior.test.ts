@@ -434,6 +434,22 @@ dbTest('Run now requires target membership and a binding, then creates an intern
       assert.equal(unbound.statusCode, 409)
       assert.equal(responseErrorCode(unbound), 'AGENT_NOT_BOUND')
 
+      const siblingProject = await prisma.project.create({
+        data: { organizationId: seed.organizationId, name: 'Sibling project' },
+      })
+      const sibling = await prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling team' } })
+      const otherRoom = await prisma.channel.create({ data: {
+        organizationId: seed.organizationId, projectId: siblingProject.id, teamId: sibling.id,
+        label: 'Sibling room', slug: `sibling-${sibling.id}`, visibility: 'protected',
+        members: { create: { userId: seed.memberId } }, agentBindings: { create: { agentId: seed.agentId } },
+      } })
+      const wrongTeam = await memberApp.inject({
+        method: 'POST', payload: { channelId: otherRoom.id },
+        url: `/api/agents/${seed.agentId}/todos/${todo.id}/run`,
+      })
+      assert.equal(wrongTeam.statusCode, 404)
+      assert.equal(await prisma.agentTriggerDelivery.count({ where: { trigger: { agentId: seed.agentId } } }), 0)
+
       const started = await memberApp.inject({
         method: 'POST',
         payload: { channelId: seed.channelId },
