@@ -118,7 +118,7 @@ export const computeDelegatedPostBasis = (input: {
 }): BasisScope[] =>
   subtractImpliedScopes(
     computeReplyBasis(input.consumed, input.destination, input.targetAgentIds),
-    input.requesterScopes,
+    input.requesterScopes.filter(scope => scope.scopeType !== 'space'),
   )
 
 export { insertMessageBasis }
