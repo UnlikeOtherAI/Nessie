@@ -134,7 +134,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     ], {
       team: teamId, fixtureRevision: event.id, taskScope: watch.id, census: 'supplemental',
       allow: { principal: agentId, target: watch.recordId, grantRevision: 'selected-team-membership' },
-      deny: { principal: agentId, target: watch.recordId, grantRevision: 'withdrawn-agent-dm-membership' },
+      deny: { principal: agentId, target: watch.recordId, grantRevision: 'archived-agent-dm' },
       apiComparator: 'Public CRM record GET does not admit the captured agent principal.',
     })
     const feedReads: { attempt: string; actor: string; record: string; sequence: string }[] = []
@@ -189,7 +189,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
         triggerDelivery: { dedupeKey: `${watch.revision}:${queuedEvent.id}` } } })
       revokedRunId = pending.id
       assert.equal(pending.threadId, watchThread.id)
-      await prisma.channelMember.deleteMany({ where: { channelId: watchThread.channelId, userId: owner } })
+      await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: new Date() } })
     } finally { queueGate.resolve() }
     const revokedStatus = await pipeline.waitForTerminalRuns([revokedRunId], 120_000)
     assert.equal(revokedStatus.get(revokedRunId), 'cancelled')
@@ -197,7 +197,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     entryPlan.capture('revoked-before-queue-use', { attempt: entryPlan.arm('deny').attempts.worker,
       runId: revokedRunId, status: revokedStatus.get(revokedRunId),
       starts: starts.filter(start => start.runId === revokedRunId) })
-    await prisma.channelMember.create({ data: { channelId: watchThread.channelId, userId: owner, role: 'owner' } })
+    await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: null } })
     await prisma.teamMember.deleteMany({ where: { teamId, userId: owner } })
     const withheldWatch = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
       include: { authority: true } })
