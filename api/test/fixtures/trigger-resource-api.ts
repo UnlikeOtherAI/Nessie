@@ -15,7 +15,8 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string) {
+export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, role = 'member',
+  extra?: (app: ReturnType<typeof Fastify>, deps: RouteDeps) => void) {
   const server = createServerContext()
   t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
@@ -26,12 +27,13 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   const requestIds = new Set<string>()
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async request => {
-    if (request.routeOptions.url !== '/api/knowledge-base/pages/:pageId') return
+    if (!['/api/knowledge-base/pages/:pageId', '/api/task-sets/:id/items/:itemId',
+      '/api/runs/:runId/restart'].includes(request.routeOptions.url ?? '')) return
     const context = request.actorContext
     assert.ok(context)
     assert.equal(context.actor.actorType, 'user')
     assert.equal(context.actor.actorId, scope.userId)
-    assert.deepEqual(context.actor.roles, ['member'])
+    assert.deepEqual(context.actor.roles, [role])
     admittedRequestId = context.actionContext.requestId
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
@@ -41,6 +43,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   registerKnowledgePageReadRoutes(app, deps, knowledge)
   registerKnowledgeSpaceRoutes(app, deps, knowledge)
   registerTriggerIntakeRoutes(app, deps)
+  extra?.(app, deps)
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
       teamId: scope.teamId, providerId: 'local', providerType: 'local-bootstrap' as const }
@@ -48,7 +51,16 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
-  const member = await session(scope.userId, 'member')
+  const member = await session(scope.userId, role)
+  const authenticated = async (method: 'GET' | 'POST', url: string) => {
+    const anonymous = await app.inject({ method, url })
+    assert.equal(anonymous.statusCode, 401, anonymous.body)
+    admittedRequestId = undefined
+    const response = await app.inject({ method, url, headers: member })
+    assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
+    requestIds.add(admittedRequestId)
+    return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
+  }
   return {
     async createMemberGrantedPrivateSpace() {
       const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
@@ -73,16 +85,9 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       assert.equal(response.json().error.code, 'AGENT_CREDENTIAL_OUT_OF_SCOPE')
       return { status: response.statusCode, body: response.body }
     },
-    async observeRead(pageId: string) {
-      const url = `/api/knowledge-base/pages/${pageId}`
-      const anonymous = await app.inject({ method: 'GET', url })
-      assert.equal(anonymous.statusCode, 401, anonymous.body)
-      admittedRequestId = undefined
-      const response = await app.inject({ method: 'GET', url, headers: member })
-      assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
-      requestIds.add(admittedRequestId)
-      return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
-    },
+    observeRead: (pageId: string) => authenticated('GET', '/api/knowledge-base/pages/' + pageId),
+    observeItem: (setId: string, itemId: string) => authenticated('GET', `/api/task-sets/${setId}/items/${itemId}`),
+    restart: (id: string) => authenticated('POST', '/api/runs/' + id + '/restart'),
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)
       assert.equal(response.status, allowed ? 200 : 403, response.body)

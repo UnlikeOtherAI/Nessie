@@ -15,13 +15,17 @@ process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
 process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 
 for (const lane of ['cloud', 'local'] as const) {
-  runDatabaseTest(`Goal dispatch persists ${lane} successor context and model pins`, async () => {
+  runDatabaseTest(`Goal dispatch persists ${lane} successor context and model pins`, async (t) => {
     const pipeline = await startMockPipeline({ workers: 0 })
     const { prisma } = pipeline
     const scope = await seedScope(prisma, `goal-pins-${lane}`)
     const runIds: string[] = []
     try {
-      const source = await seedRun(prisma, scope, 'Continue the exact admitted assignment.')
+      const resources = lane === 'local' && process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
+        ? await import('../../test-harness/nested-resource-comparison.js') : null
+      const goalPages = resources && await resources.prepareNestedPages(t, prisma, scope)
+      const restartPages = resources && await resources.prepareNestedPages(t, prisma, scope)
+      const source = await seedRun(prisma, scope, goalPages?.assignment ?? 'Continue the exact admitted assignment.')
       runIds.push(source.runId)
       const subscription = lane === 'cloud' ? await prisma.modelSubscription.create({ data: {
         organizationId: scope.organizationId, userId: scope.userId,
@@ -48,7 +52,7 @@ for (const lane of ['cloud', 'local'] as const) {
         select: runContinuationContextSelect })
       const dispatch = { owner: goal.owner, revision: 1,
         cursor: 0, sourceRunId: source.runId, actorContext: source.payload.actorContext }
-      const unrelated = await seedRun(prisma, scope, 'A separate assignment for the same agent.')
+      const unrelated = await seedRun(prisma, scope, restartPages?.assignment ?? 'A separate assignment for the same agent.')
       runIds.push(unrelated.runId)
       assert.equal(await dispatchGoalContinuation(prisma, { ...dispatch, sourceRunId: unrelated.runId },
         pipeline.deps.humanAuthorityAdmission), null)
@@ -70,6 +74,17 @@ for (const lane of ['cloud', 'local'] as const) {
       const successorId = await dispatchGoalContinuation(prisma, dispatch, pipeline.deps.humanAuthorityAdmission)
       assert(successorId)
       runIds.push(successorId)
+      if (resources && goalPages && restartPages) {
+        await resources.compareNestedPage(prisma, goalPages, successorId, '17.01')
+        await pipeline.enqueueRun(unrelated.payload)
+        await prisma.run.update({ where: { id: unrelated.runId }, data: { status: 'failed' } })
+        const restart = await restartPages.api.restart(unrelated.runId)
+        assert.equal(restart.status, 201, restart.body)
+        const restarted = JSON.parse(restart.body).data.run
+        assert.equal(restarted.restartOfRunId, unrelated.runId)
+        runIds.push(restarted.id)
+        await resources.compareNestedPage(prisma, restartPages, restarted.id, '16.01')
+      }
       const root = await prisma.run.findUniqueOrThrow({
         where: { id: source.runId }, select: { triggerDeliveryId: true },
       })
