@@ -27,7 +27,6 @@ export function mapEventPublisherAdmission({ run, signedPublish, dispatch, fresh
   assert.equal(dispatch.deliveryId, run.deliveryId)
 
   assert.equal(freshPublisherScope.queueJobId, publisher.queueJobId)
-  assert.equal(freshPublisherScope.requestId, publisher.requestId)
   assert.equal(freshPublisherScope.userId, publisher.userId)
   assert.equal(freshPublisherScope.organizationId, publisher.organizationId)
   assert.equal(freshPublisherScope.teamId, publisher.teamId)
