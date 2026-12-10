@@ -50,7 +50,7 @@ what a skill cannot: no text teaches an agent to find a ticket that the API
 cannot search for. Skills fix what search cannot: the order of nine import
 calls, which id feeds which tool, which step is the person's.
 
-## Contents
+## Table of Contents
 
 | File | Holds |
 | --- | --- |
