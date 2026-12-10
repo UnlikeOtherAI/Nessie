@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
+import { publicEventOccurrenceKey } from '@nessie/db'
 import { issueWebhookSecret } from '@nessie/team-admin'
 import { createServerContext, type ServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
@@ -51,6 +52,9 @@ export async function triggerResourceApi(
       reply.header('x-fixture-request-id', actor.actionContext.requestId)
       reply.header('x-fixture-actor-id', actor.actor.actorId)
       reply.header('x-fixture-team-id', actor.tenant.teamId)
+      const body = request.body as { eventType: string; dedupeKey?: string }
+      if (body.dedupeKey) reply.header('x-fixture-occurrence-key',
+        publicEventOccurrenceKey(actor, body.eventType, body.dedupeKey))
       return
     }
     if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId']
@@ -105,8 +109,8 @@ export async function triggerResourceApi(
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
-  const postEvent = async (eventType: string, dedupeKey: string) => app.inject({
-    method: 'POST', url: '/api/events', headers: await session(authorId, 'admin'), payload: { eventType, dedupeKey },
+  const postEvent = async (eventType: string, dedupeKey: string, publisher = authorId) => app.inject({
+    method: 'POST', url: '/api/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
   })
   const member = await session(scope.userId, options.role ?? 'member')
   return {
@@ -201,7 +205,9 @@ export async function triggerResourceApi(
       } }, data: { role: 'admin' } })
       const response = await postEvent(eventType, dedupeKey)
       assert.equal(response.statusCode, 202, response.body)
-      return `trigger-event:${scope.organizationId}:${dedupeKey}`
+      const key = response.headers['x-fixture-occurrence-key']
+      assert.ok(typeof key === 'string' && key.length)
+      return key
     },
     async webhook(triggerId: string, dedupeKey: string) {
       const issued = await issueWebhookSecret(prisma, {

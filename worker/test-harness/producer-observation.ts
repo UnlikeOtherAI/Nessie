@@ -11,19 +11,25 @@ type Subject = { actor: string; agent: string; team: string; resource: string; f
 /** The fixture writes its plan before the first request. Each subsequent record is append-only. */
 export function planProducerCase(axes: Axes, subject: Subject, expectation: {
   allow: string; deny: string; marker?: string; partial?: string
+  pairedRead?: { allow: { api: string; agent: string }; deny: { api: string; agent: string } }
 }) {
   const [entry, transport, principalMode, operation, stage, audience] = axes
   const dir = process.env.NESSIE_PRODUCER_EVIDENCE
   const attempts = () => ({ api: randomUUID(), agent: randomUUID() })
+  const expectedDigest = expectation.marker && createHash('sha256').update(expectation.marker).digest('hex')
   const arm = (state: 'allow' | 'deny') => {
     const target = state === 'deny' ? subject.deniedResource ?? subject.resource : subject.resource
     return { state, apiActor: state === 'deny' ? subject.deniedActor ?? subject.actor : subject.actor,
       agent: subject.agent, targets: { api: target, agent: target }, grantRevision: expectation[state],
-      attempts: attempts() }
+      attempts: attempts(),
+      ...(expectation.pairedRead && expectedDigest ? {
+        principal: subject.actor, starts: 0, expectedDigest: state === 'allow' ? expectedDigest : undefined,
+        signals: expectation.pairedRead[state],
+      } : {}) }
   }
   const plan = { entry, transport, principalMode, operation, stage, audience, ...subject,
     taskScope: subject.resource, allow: arm('allow'), deny: arm('deny'),
-    expectedDigest: expectation.marker && createHash('sha256').update(expectation.marker).digest('hex'),
+    expectedDigest,
     partial: expectation.partial }
   const folder = dir && join(dir, entry + '-' + operation + '-' + randomUUID())
   function save(name: string, value: unknown) {
@@ -33,7 +39,8 @@ export function planProducerCase(axes: Axes, subject: Subject, expectation: {
     const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
     if (git('status', '--porcelain', '--untracked-files=normal')) throw new Error('Commit the tested candidate first')
     mkdirSync(folder, { recursive: true })
-    save('plan', { sourceRevision: git('rev-parse', 'HEAD'), cases: [plan] })
+    const build = git('rev-parse', 'HEAD')
+    save('plan', { build, sourceRevision: build, preparedAt: new Date().toISOString(), observers: {}, cases: [plan] })
   }
   return (state: 'allow' | 'deny', side: 'api' | 'agent', decision: unknown, effect: unknown) => {
     const attempt = plan[state].attempts[side]
