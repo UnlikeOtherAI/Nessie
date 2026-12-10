@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { thoughtFloorFor } from '../../src/run/execute/memory-budget.js'
+import { buildCorpus } from './corpus.js'
+import { packRuns } from './pack.js'
+import type { EngineRun } from './types.js'
+
+test('the model-floor comparison uses ranked cosine and keeps unknown scores and learned entries', () => {
+  const bank = buildCorpus(0)
+  const query = bank.queries[0]!
+  const corpus = { ...bank, queries: [query] }
+  const ranked = bank.core.slice(0, 4).map(memory => memory.id)
+  const result = { queryId: query.id, ranked: ranked.slice(0, 3), cosine: [0.59, 0.6, null],
+    nearest: [], elapsedMs: 1 }
+  const thoughts: EngineRun = { engine: 'thoughts', store: 'raw', size: bank.core.length,
+    embeddingProfile: 'asymmetric', results: [result] }
+  const learned: EngineRun = { ...thoughts, engine: 'remember',
+    results: [{ ...result, ranked: [ranked[3]!], cosine: [0.1] }] }
+  const baseline = packRuns(corpus, thoughts, learned)
+  const filtered = packRuns(corpus, thoughts, learned, { thoughtFloor: thoughtFloorFor('jina-embeddings-v3') })
+  assert.deepEqual(new Set(baseline.at(-1)!.kept), new Set(ranked))
+  assert.deepEqual(new Set(filtered.at(-1)!.kept), new Set(ranked.slice(1)))
+  assert.deepEqual(packRuns(corpus, thoughts, learned, { thoughtFloor: thoughtFloorFor('unregistered') }), baseline)
+})

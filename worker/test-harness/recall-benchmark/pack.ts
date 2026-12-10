@@ -38,7 +38,7 @@ export type PackedQuery = {
 }
 
 export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learned: EngineRun | null,
-  options: { standing?: boolean } = {}): PackedQuery[] => {
+  options: { standing?: boolean; thoughtFloor?: number | null } = {}): PackedQuery[] => {
   const memories = new Map([...corpus.core, ...corpus.filler].map(memory => [memory.id, memory]))
   const facts = options.standing
     ? corpus.core.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays) : []
@@ -46,16 +46,21 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
   const learnedResults = new Map((learned?.results ?? []).map(result => [result.queryId, result]))
   const out: PackedQuery[] = []
   for (const query of corpus.queries) {
-    const recalled = (thoughtResults.get(query.id)?.ranked ?? []).slice(0, KEPT)
+    const result = thoughtResults.get(query.id)
+    const recalled = (result?.ranked ?? []).slice(0, KEPT)
     const shown = new Set(recalled)
     const discovered = (learnedResults.get(query.id)?.ranked ?? []).slice(0, KEPT).filter(id => !shown.has(id))
-    const thoughtEntries = recalled.map(id => thoughtEntry(memories.get(id)!))
+    const thoughtEntries = recalled.map((id, index) => {
+      const entry = thoughtEntry(memories.get(id)!)
+      const cosine = result?.cosine?.[index]
+      return typeof cosine === 'number' && Number.isFinite(cosine) ? { ...entry, score: cosine } : entry
+    })
     const learnedEntries = discovered.map(id => learnedEntry(memories.get(id)!))
     const standing = facts.filter(memory => !shown.has(memory.id))
       .map(memory => ({ ...standingFactEntry({ id: memoryUuid(memory.id), content: memory.text }), id: memory.id }))
     for (const budget of BUDGET_TIERS) {
       const packed = packMemorySection({ budgetTokens: budget, cards: [], procedures: [],
-        thoughts: thoughtEntries, learned: learnedEntries, standing })
+        thoughts: thoughtEntries, learned: learnedEntries, standing, thoughtFloor: options.thoughtFloor ?? null })
       const kept = [...packed.selected.thoughts, ...packed.selected.learned]
       out.push({ queryId: query.id, budget, tokens: packed.tokens, kept: kept.map(entry => entry.id),
         truncated: kept.filter(entry => entry.text.trim().length + (entry.reference?.length ?? 0) + 1
