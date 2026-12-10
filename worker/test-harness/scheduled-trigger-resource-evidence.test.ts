@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
+import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
 
 const cases = [
   { entry: '05.02', transport: 'scheduler', type: 'interval', oneOff: false },
@@ -15,34 +13,10 @@ const cases = [
   { entry: '05.06', transport: 'worker', type: 'scheduled', recovery: true },
 ] as const
 
-const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
-const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const completion = 'The synthetic document permission check has ended.'
 
 test('interval, one-off and retry REST and worker page-read evidence', { timeout: 300_000 }, async t => {
-  const address = new URL(process.env.DATABASE_URL ?? '')
-  assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
-    && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
-    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test',
-  'Use a newly migrated loopback database named private_trigger_evidence_test')
-  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
-  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a new evidence folder')
-  const revision = git(['rev-parse', 'HEAD'])
-  assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')
-  assert.equal(git(['ls-files', '--error-unmatch', 'test-harness/scheduled-trigger-resource-evidence.test.ts']),
-    'test-harness/scheduled-trigger-resource-evidence.test.ts')
-  const dir = resolve(output)
-  mkdirSync(dir)
-  const files: { file: string; sha256: string }[] = []
-  const save = (file: string, data: unknown) => {
-    const bytes = JSON.stringify(data, null, 2) + '\n'
-    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
-    const receipt = { file, sha256: digest(bytes) }
-    files.push(receipt)
-    return receipt
-  }
-  const finalise = () => save('index.json', { sourceRevision: revision, files })
-  t.after(() => { t.diagnostic(JSON.stringify({ dir, index: finalise() })) })
+  const { sourceRevision: revision, databaseUrl, save } = openTriggerEvidenceArchive(t)
 
   // Set before importing the worker. Only the in-process provider can receive inference.
   const modelMessages: { at: string; messages: readonly ProviderMessage[] }[] = []
@@ -57,7 +31,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
   })
   t.after(() => server.close())
   Object.assign(process.env, {
-    NESSIE_DB_URL: process.env.DATABASE_URL, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
+    NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_MODEL_BASE_URL: server.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
   })
   const { SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')

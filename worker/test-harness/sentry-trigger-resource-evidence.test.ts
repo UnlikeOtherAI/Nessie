@@ -1,35 +1,12 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { createHash, createHmac, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
 
-const hash = (data: string) => createHash('sha256').update(data).digest('hex')
 
 test('signed Sentry ingress and current ticket-write authority', async t => {
-  const address = new URL(process.env.DATABASE_URL ?? '')
-  assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
-    && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
-    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test')
-  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
-  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a fresh evidence directory')
-  process.env.NESSIE_DB_URL = process.env.DATABASE_URL
-  const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-  assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '')
-  const sourceRevision = git(['rev-parse', 'HEAD'])
-  const dir = resolve(output)
-  mkdirSync(dir)
-  const files: { file: string; sha256: string }[] = []
-  const save = (file: string, data: unknown) => {
-    const bytes = JSON.stringify(data, null, 2) + '\n'
-    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
-    const receipt = { file, sha256: hash(bytes) }
-    files.push(receipt)
-    return receipt
-  }
-  t.after(() => t.diagnostic(JSON.stringify(save('index.json', { sourceRevision, files }))))
-
+  const { sourceRevision, databaseUrl, save } = openTriggerEvidenceArchive(t)
+  process.env.NESSIE_DB_URL = databaseUrl
   const { PrismaClient } = await import('@prisma/client')
   const { TriggerWebhookDispatchJobPayloadSchema } = await import('@nessie/schemas')
   const { sentryTaskId } = await import('@nessie/team-admin')
@@ -64,7 +41,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
       actor: state === 'missing-origin' ? legacy.id : s.trigger.id,
       responsibleHuman: state === 'missing-origin' ? null : s.user.id,
       boardId: s.board.id, attempts: { api: randomUUID(), worker: randomUUID() },
-      expectedTitleSha256: state === 'allow' ? hash('SERVER-' + issueId + ': ' + title) : null }
+      expectedTitleSha256: state === 'allow' ? digest('SERVER-' + issueId + ': ' + title) : null }
   })
   const plan = save('plan.json', {
     sourceRevision,
@@ -94,7 +71,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
     const refused = await send(raw + ' ')
     const accepted = await send(raw)
     const replay = await send(raw)
-    save(row.state + '-api.json', { plan, attempt: row.attempts.api, requestDigest: hash(raw),
+    save(row.state + '-api.json', { plan, attempt: row.attempts.api, requestDigest: digest(raw),
       refused: { status: refused.statusCode, body: refused.body },
       accepted: { status: accepted.statusCode, body: accepted.body },
       replay: { status: replay.statusCode, body: replay.body } })
@@ -131,7 +108,7 @@ test('signed Sentry ingress and current ticket-write authority', async t => {
       assert.equal(deliveries[0]!.status, 'delivered')
       assert.ok(task?.title)
       assert.equal(task.boardId, s.board.id)
-      assert.equal(hash(task.title), row.expectedTitleSha256)
+      assert.equal(digest(task.title), row.expectedTitleSha256)
     } else {
       assert.notEqual(deliveries[0]!.status, 'delivered')
       assert.equal(task, null)
