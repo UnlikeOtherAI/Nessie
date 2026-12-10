@@ -162,7 +162,11 @@ outcome". This ships the MCP half earlier, from the same route read; step 4's
 built-in `kb_page_versions` then has a sibling to stay level with. Step 2
 replaces the search generator; the MCP tool rides it.
 
-### G7 — Ticket and document links (P3, then step 1)
+### G7 — Ticket and document links (ticket `4070f23d`, then step 1)
+
+Owned by the bug ticket `4070f23d`, not by this design's P3. One command
+serves the route, the MCP tools and the built-in mirror, with one shared
+input schema ([contract owners](overview.md#one-owner-per-contract)).
 
 **Today.** The link exists in the app and not in the MCP:
 `listTaskDocumentLinks`, `addTaskDocumentLink` and `removeTaskDocumentLink`

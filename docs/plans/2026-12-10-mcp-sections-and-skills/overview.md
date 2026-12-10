@@ -124,10 +124,27 @@ would be a cut, as in the ontology plan.
 | M10 | Scopes in skills | Each skill declares its scopes; a test compares them with what the tools actually ask for. No `scope` field on 500 tool definitions now | The existing scope test already makes every tool name its scope. A declared field is the ontology plan's step 5 gate, per area |
 | M11 | Message search over MCP | With the ontology plan's search sweep (step 2), not before | The message search is the English full-text query that step 2 deletes. A new caller now would be swept twice |
 | M12 | Website tools stay `delete` | Yes | The code says why: a page control can submit a destructive operation (`site-pages.ts:40-42`). The summary is wrong, not the effect |
-| M13 | Which skills ship | Section skills ship as soon as written, because they replace the summary. A workflow skill ships only if it passes its gate in [evals.md](evals.md#gates) | The compiler needs 17. Nothing needs the other 13 except evidence |
+| M13 | Which skills ship | Section skills ship in minimum form (what replaces the summary). One measured workflow, `projects.ticket-context`, runs against a length-matched placebo first; richer section skills and every other workflow skill wait for that result, then pass their own gate in [evals.md](evals.md#gates) | The compiler needs 17 summaries replaced. Anything beyond that needs evidence first, as Maxis's Sol review recommended |
 | M14 | Reverse link, document → tickets | In the ontology plan's step 1 change, as one more caller | That step writes the read and its hidden-row fixtures |
 | M15 | Result encoding | Compact JSON. Drop the two-space indent (`server.ts:25`) | Whitespace is paid for in every answer |
 | M16 | Server version | `2.0.0` with the first breaking shape (M3) | `server-identity.ts` asks for a bump when a client would care |
+
+## One owner per contract
+
+Three tickets touch the same tool contracts. Each contract has one owning
+ticket, a closed list of callers, and one rule for retiring it.
+
+| Contract | Owner | Qualifying callers | Retirement and compatibility |
+| --- | --- | --- | --- |
+| Ticket–document link: add, remove, and a ticket's documents on `nessie_task_get` | `4070f23d` | `POST /api/knowledge-base/tasks/:taskId/links`, one MCP tool pair, one built-in mirror. All call the one command in `packages/team-admin/src/task-document-links.ts` with one shared input schema | A permanent verb. It changes only through the ticket verb sweep (ontology step 5). The reverse read, a document's tickets, is step 1's (`889c8799`) |
+| Named MCP find reads: `nessie_task_search`, `nessie_doc_search`, `nessie_doc_versions` | `b4cad3b6` (P3, P4) | Only these MCP tools, each over a function the app or a built-in already calls. No new search code. Listed as callers in step 2's sweep (`3e1504ed`), which re-points them in place | The current contract until step 4. If step 4 ships nothing, they stay |
+| A generic agent read on MCP | `1fac0196` (step 4) | Ships only in the change that deletes the named reads it replaces, after TK-R4 and DC-O3 are equal or better on both lanes | The named reads are deleted in that one change: no alias tool, no side-by-side period. Server major version, a release note, and the skills updated in the same PR. A call to a deleted name gets the ordinary unknown-tool error |
+| Section and workflow skills | `b4cad3b6` | `nessie_tool_section_get`, `nessie_skill_get` | Rendered from the registry, so they change with the tools (D9) |
+
+**For the learning track.** Lessons learned now are learned against the
+named reads. When step 4 deletes them, X-L3 counts recoveries and harms.
+Migrating learned procedures that name a deleted tool is Ondřej's decision
+and is still open.
 
 ## What this does not do
 

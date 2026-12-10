@@ -352,8 +352,9 @@ When P3 lands, D9 fails this skill, and step 2 of "How" becomes:
 2. Find tickets: nessie_task_search with `text`, `boardId`, `status`, `parentTaskId` or `isEpic` (`cursor` pages). nessie_board_get `projectId` `boardId` gives columns, types and epics only.
 ```
 
-and one "Connections" line is added: "ticket → documents: listed on
-nessie_task_get; link with nessie_task_document_link_add `taskId` `pageId`."
+and, once ticket `4070f23d` ships the link verb, one "Connections" line is
+added: "ticket → documents: listed on nessie_task_get; link with
+nessie_task_document_link_add `taskId` `pageId`."
 That forced edit is the drift check doing its job.
 
 ## Example: the contact import workflow skill

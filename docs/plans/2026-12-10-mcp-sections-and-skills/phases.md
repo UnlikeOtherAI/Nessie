@@ -82,9 +82,10 @@ the PR.
 step: the skills replace summaries that exist today, and the compiler needs
 all seventeen.
 
-**Minimum form.** A section skill may ship with `when`, `things`, `rules`
-and `elsewhere` only. `links` and `steps` are added as their author traces
-them in the code. Seventeen skills at the quality of the projects example is
+**Minimum form.** A section skill ships with `when`, `things`, `rules` and
+`elsewhere` only: what replaces today's summary. `links` and `steps` are
+added only after P6's one measured workflow beats its placebo, and then as
+their author traces them in the code. Seventeen skills at the quality of the projects example is
 the size of this step; none is written by a model without that trace.
 
 ## P3 — Find tickets (M, sweep)
@@ -93,7 +94,7 @@ the size of this step; none is written by a model without that trace.
 | --- | --- |
 | `nessie_task_search` over `searchProjectTasks` | `api/src/mcp/tools/boards.ts` (it is at 480+ lines; the search goes in a new `task-search.ts`), `packages/team-admin/src/project-task-search.ts:167` |
 | `nessie_board_get` returns no tickets | `api/src/mcp/tools/boards.ts:234-272` |
-| `documents` on `nessie_task_get`; `nessie_task_document_link_add` and `_remove` | `api/src/mcp/tools/boards.ts:273-331`, `packages/team-admin/src/task-document-links.ts:83-133` |
+| Nothing for links. `documents` on `nessie_task_get` and the link verb ship under ticket `4070f23d` ([contract owners](overview.md#one-owner-per-contract)); the projects skill names them in the PR after it lands | — |
 | The projects skill, and its `toolSetHash` | `api/src/mcp/skills/projects.ts` |
 | Standard and docs | `docs/standards/paired-agents.md` ("The tools"), `docs/standards/ticket-activity.md` if the link tools change its list of callers |
 
@@ -139,10 +140,12 @@ Thirteen skills ([the catalogue](skills.md#granularity-and-the-catalogue)).
 Each author traces the sequence in the code first; report 3's sequences are
 leads.
 
-Order: `clients-people.contact-import`, `finance.invoice` and
-`projects.ticket-context` first (one MCP-only area with a long sequence, one
-person-gated area, one find-and-read). The rest follow only if those three
-pass.
+**One measured workflow first:** `projects.ticket-context`, against its
+length-matched placebo (arm A2) on both lanes. It sits on the find-and-read
+path the ontology evals already have fixtures for. Nothing else in P6 starts
+until its result is recorded. If it passes, `clients-people.contact-import`
+and `finance.invoice` follow, one at a time, each with its own placebo. If
+it fails, P6 stops and the section skills stay in their minimum form.
 
 **Gate, per skill:** [evals.md](evals.md#gates), P6 row. A skill that fails
 does not ship.
