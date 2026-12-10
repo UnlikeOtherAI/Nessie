@@ -113,7 +113,7 @@ test('run routing scope is checked before loading agent or conversation content'
   ]) await assert.rejects(assertHumanRunScope(db, id, changed), HumanAuthorityDeferredError)
 })
 
-test('reminder machine admission requires immutable explicit machine provenance, never a legacy run lookup', async () => {
+test('reminder machine admission refuses service-only provenance even when historical metadata marks the reminder as fired', async () => {
   const actor = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: id },
     tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'reminder-original',
       purpose: 'agent.reminder', threadId: id, machinePurpose: 'agent.reminder', machineSourceId: id } })
@@ -126,7 +126,7 @@ test('reminder machine admission requires immutable explicit machine provenance,
     await assert.rejects(createWorkerHumanAuthority({ prisma }, actor())(), HumanAuthorityDeferredError)
   }
   source = { kind: 'machine', purpose: 'agent.reminder' }
-  assert.deepEqual(await createWorkerHumanAuthority({ prisma }, actor())(), { status: 'machine' })
+  await assert.rejects(createWorkerHumanAuthority({ prisma }, actor())(), HumanAuthorityDeferredError)
   const legacy = actor()
   delete legacy.actionContext.machinePurpose
   delete legacy.actionContext.machineSourceId

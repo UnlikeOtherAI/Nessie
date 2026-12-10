@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { EMAIL_TRIGGER_REPLY_PURPOSE, readSentryWebhookSettings, triggerVisibilityRevision,
+import { AGENT_REMINDER_PURPOSE, EMAIL_TRIGGER_REPLY_PURPOSE, readSentryWebhookSettings, triggerVisibilityRevision,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -42,6 +42,9 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   const actor = context.originalHumanActor ?? actorContext
+  // Its exact occurrence was checked by runTriggerContributorsAreCurrent.
+  // The human sponsor is checked by configured authority before work runs.
+  if (actor.actionContext.purpose === AGENT_REMINDER_PURPOSE) return 'admitted'
   const manualAgent = actor.actor.actorType === 'agent' && actor.actionContext.purpose === 'manual'
   const fromTrigger = manualAgent || (actor.actor.actorType === 'agent'
     && isUnattendedTriggerSource(actor.actionContext.purpose))

@@ -5,6 +5,17 @@ import { carryPrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
 import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, HumanAuthorizationOriginSchema, TICKET_WORK_PURPOSE,
   type AuthorizedActionContext } from '@nessie/schemas'
 
+export const conversationReminderAuthorityIsCurrent = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>, id: string | undefined,
+): Promise<boolean> => {
+  if (!id) return false
+  const [current] = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id FROM agent_trigger_deliveries WHERE source = ${AGENT_REMINDER_PURPOSE} AND dedupe_key = ${id}
+      AND conversation_reminder_delivery_current(id)
+  `
+  return Boolean(current)
+}
+
 /** No effective human or user-tool carrier is created for configured agent work. */
 export const prepareConfiguredMachineAuthority = async (
   prisma: PrismaClient, admission: HumanAuthorityAdmission, actor: AuthorizedActionContext,
@@ -25,7 +36,7 @@ export const prepareConfiguredMachineAuthority = async (
       threadId: actor.actionContext.threadId, status: 'fired', workId: null,
     }, select: { authorizationOrigin: true } }) : null
     const authorization = AgentReminderAuthorizationSchema.safeParse(reminder?.authorizationOrigin)
-    if (!authorization.success || authorization.data.kind !== 'human'
+    if (!await conversationReminderAuthorityIsCurrent(prisma, actor.actionContext.machineSourceId) || !authorization.success || authorization.data.kind !== 'human'
       || JSON.stringify(authorization.data.origin) !== JSON.stringify(parsed.data)) return denied
   }
   let triggerId: string | undefined
