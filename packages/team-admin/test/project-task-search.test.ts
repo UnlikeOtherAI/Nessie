@@ -118,12 +118,17 @@ runDatabaseTest('text matches a ticket by the provider key a person says out lou
       item({ externalKey: 'ENG-999', title: 'Something else' }),
     )
 
-    const byKey = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'eng-214' }, allowAll)).data
+    const entitled = { ...allowAll, projectIds: [seeded.projectId] }
+    const byKey = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'eng-214' }, entitled)).data
     assert.deepEqual(byKey.map((ticket) => ticket.externalLink?.externalKey), ['ENG-214'])
 
-    const byTitle = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, allowAll)).data
+    const byTitle = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, entitled)).data
     assert.equal(byTitle.length, 1)
     assert.equal(byTitle[0]?.title, 'Ship the mirror')
+
+    // A text search names the projects it may read; it never means every project of the organisation.
+    await assert.rejects(searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, allowAll),
+      /needs the projects it may read/)
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()
