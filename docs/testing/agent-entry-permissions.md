@@ -41,3 +41,15 @@ Exit 0 requires both outcomes on both surfaces, matching calibrated observations
 Ada explicitly grants one private weekly Trigger permission to publish the count of starts in her native personal calendar over the preceding 168 hours to one channel thread. Use a private calendar and the half-open interval ending at the scheduled instant. At 09:00 Europe/London on 21 and 28 October 2026 the cutoffs are 08:00 and 09:00 UTC. Seed the isolated clock so consent commits before both occurrences. Seed counts of 17 and 29. A private title edit leaves both counts intact. Adding a qualifying week-two event changes the second count to 30.
 
 Check revocation before source read, before publication commit and after commit before first read or acknowledgement. Record the source reads, committed destination item and retry cardinality. After withdrawal, independently verify Cy and Fern can retrieve and quote the committed snapshot into a ticket with the same audience. Withhold ticket write authority while leaving the snapshot readable. Remove Cy from the destination and preserve Fern as the positive control. Check their private-source and omitted-field denials separately. An unentitled sibling-team actor and a hidden twin in that team exercise the team boundary.
+
+## Private trigger page reads
+
+The focused fixture exercises recurring calendar schedules (05.01), bearer webhooks (06.01), and the open event API (07.01). Use a newly migrated, disposable loopback database named `private_trigger_evidence_test`, with `DATABASE_URL` exported. Prepare the locked workspace dependencies, Prisma client, and worker workspace builds before running the fixture. Set `NESSIE_TRIGGER_RESOURCE_EVIDENCE` to an absolute path for a new folder, preferably under the ignored `.artifacts` directory.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-resource-evidence.test.ts
+```
+
+The plan records the candidate Git revision and six synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The revoked arm removes the private space grant after admission and before queue consumption. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
+
+Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.

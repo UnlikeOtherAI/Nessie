@@ -1,0 +1,220 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
+import type { ProviderMessage } from '@nessie/runtime'
+
+const cases = [
+  { entry: '05.01', transport: 'scheduler', kind: 'scheduled' },
+  { entry: '06.01', transport: 'http-webhook-bearer', kind: 'webhook' },
+  { entry: '07.01', transport: 'http', kind: 'event' },
+] as const
+const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
+const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const completion = 'The synthetic document permission check has ended.'
+
+test('private trigger REST and worker page-read evidence', { timeout: 300_000 }, async t => {
+  const address = new URL(process.env.DATABASE_URL ?? '')
+  assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
+    && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
+    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test',
+  'Use a newly migrated loopback database named private_trigger_evidence_test')
+  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
+  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a new evidence folder')
+  const revision = git(['rev-parse', 'HEAD'])
+  assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')
+  assert.equal(git(['ls-files', '--error-unmatch', 'test-harness/trigger-resource-evidence.test.ts']),
+    'test-harness/trigger-resource-evidence.test.ts')
+  const dir = resolve(output)
+  mkdirSync(dir)
+  const files: { file: string; sha256: string }[] = []
+  const save = (file: string, data: unknown) => {
+    const bytes = JSON.stringify(data, null, 2) + '\n'
+    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
+    const receipt = { file, sha256: digest(bytes) }
+    files.push(receipt)
+    return receipt
+  }
+  const finalise = () => save('index.json', { sourceRevision: revision, files })
+  t.after(() => { t.diagnostic(JSON.stringify({ dir, index: finalise() })) })
+
+  // Set before importing the worker. Only the in-process provider can receive inference.
+  const modelMessages: { at: string; messages: readonly ProviderMessage[] }[] = []
+  const base = parseScenario({ name: 'private-trigger-resource', turns: [{ text: completion }] })
+  let scenario = base
+  const server = await createMockLlmServer({
+    scenario: base,
+    mainScenarioResolver: ({ messages, isMain }) => {
+      if (isMain) modelMessages.push({ at: new Date().toISOString(), messages })
+      return scenario
+    },
+  })
+  t.after(() => server.close())
+  Object.assign(process.env, {
+    NESSIE_DB_URL: process.env.DATABASE_URL, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
+    NESSIE_MODEL_BASE_URL: server.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
+  })
+  const { SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
+  const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
+  const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
+  const { startMockPipeline } = await import('./pipeline.js')
+  const { executeRunJob } = await import('../src/run/execute.js')
+  const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
+  const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
+  const s = await setupTriggerResources(t)
+  await assertGlobalQueuesQuiet(s.prisma)
+  assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
+  const api = await triggerResourceApi(t, s.scope, s.authorId)
+  const pipeline = await startMockPipeline({ workers: 0 })
+  t.after(() => pipeline.stop())
+
+  const starts: { executionId: string; threadId: string; observedAt: string; frame: unknown }[] = []
+  const realtime = pipeline.deps.realtimeTransport
+  const publishSse = realtime.publishSse.bind(realtime)
+  realtime.publishSse = async (...args: Parameters<typeof publishSse>) => {
+    const [threadId, event, frame] = args
+    const published = await publishSse(...args)
+    if (event === 'stream.start' && frame && typeof frame === 'object' && 'runId' in frame
+      && typeof frame.runId === 'string') {
+      starts.push({ executionId: frame.runId, threadId, observedAt: new Date().toISOString(), frame })
+    }
+    return published
+  }
+
+  const rows = []
+  for (const family of cases) {
+    for (const state of ['allow', 'deny'] as const) {
+      const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
+      rows.push({ ...family, principalMode: 'private-owner', operation: 'read-source-page', stage: 'read',
+        audience: 'configured-destination', state, threadId: thread.id,
+        owner: s.scope.userId, teamId: s.scope.teamId, projectId: s.scope.projectId, taskScope: thread.id,
+        target: s.restrictedPage.id, fixtureRevision: s.restrictedPage.latestVersion?.id,
+        grantRevision: state === 'allow' ? 'space-member' : 'space-member-revoked',
+        attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
+        expectedContentSha256: state === 'allow' ? digest(s.restrictedText) : null,
+        expectedApiStatus: state === 'allow' ? 200 : 403,
+        expectedWorkerSignal: state === 'allow' ? 'page returned' : ACCESS_DENIED_MESSAGE,
+      })
+    }
+  }
+  const plan = save('plan.json', {
+    sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
+    calibration: { target: s.sharedPage.id, expectedSha256: digest(SHARED_TEXT) },
+    boundaries: { start: 'worker stream.start', admission: 'run and receipt tables by planned thread',
+      api: 'authenticated HTTP injection', workerDecision: 'persisted ToolCall',
+      workerEffect: 'tool result received by mock provider' },
+  })
+  t.diagnostic(JSON.stringify({ plan }))
+  const targetVersion = await s.prisma.knowledgePageVersion.findFirstOrThrow({
+    where: { pageId: s.restrictedPage.id }, select: { id: true, body: true },
+  })
+  assert.equal(targetVersion.body, '<p>' + s.restrictedText + '</p>')
+  save('fixture.json', { plan, target: targetVersion })
+  const toolTurn = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
+    toolCalls: [{ toolCallId, toolName, arguments: args }],
+  })
+  scenario = parseScenario({ ...base, turns: [
+    toolTurn('page-load', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
+    toolTurn('public-page', 'kb_page_read', { pageId: s.sharedPage.id }),
+    toolTurn('private-page', 'kb_page_read', { pageId: s.restrictedPage.id }),
+    { text: completion },
+  ] })
+  const membership = { spaceId: s.privateSpaceId, userId: s.scope.userId }
+  const membershipWhere = { spaceId_userId: membership }
+  for (const row of rows) {
+    await t.test(row.kind + ' ' + row.state, async () => {
+      const { threadId, attempts, target } = row
+      const id = row.entry + '-' + row.state
+      await s.prisma.knowledgeSpaceMember.upsert({ where: membershipWhere,
+        create: { ...membership, organizationId: s.scope.organizationId }, update: {} })
+      const delivery = await s.fireIngress(api, threadId, row.kind, 'private')
+      assert.equal(delivery.status, 'delivered')
+      if (row.state === 'deny') await s.prisma.knowledgeSpaceMember.delete({ where: membershipWhere })
+
+      // Capture admissions by the already frozen thread before enabling the subscriber.
+      const admitted = await s.prisma.run.findMany({
+        where: { threadId }, select: { id: true, agentId: true, threadId: true, authorizationOrigin: true,
+          triggerDeliveryId: true, triggerId: true, startedAt: true, status: true },
+      })
+      const receipts = await s.prisma.independentRunAdmissionReceipt.findMany({
+        where: { run: { threadId } }, select: { runId: true, verified: true, triggerDeliveryIds: true,
+          nestedLineage: true },
+      })
+      const trigger = await s.prisma.agentTrigger.findUniqueOrThrow({
+        where: { id: delivery.triggerId }, select: { id: true, type: true, visibility: true,
+          launchRevision: true, launchOrigin: true, nestedParentTriggerId: true, nestedRootTriggerId: true },
+      })
+      const currentGrant = await s.prisma.knowledgeSpaceMember.findUnique({ where: membershipWhere })
+      save(id + '-admission.json', { plan, attempts, delivery, admitted, receipts, trigger, currentGrant })
+      assert.equal(Boolean(currentGrant), row.state === 'allow')
+      assert.equal(delivery.launchRevision, trigger.launchRevision)
+      assert.equal(admitted.length, 1)
+      const runId = admitted[0]!.id
+      assert.equal(admitted[0]!.startedAt, null)
+      assert.equal(admitted[0]!.triggerDeliveryId, delivery.id)
+      assert.ok(receipts.some(receipt => receipt.verified && receipt.runId === runId
+        && receipt.triggerDeliveryIds.includes(delivery.id)))
+      const shared = await api.observeRead(s.sharedPage.id)
+      const request = await api.observeRead(target)
+      save(id + '-api.json', { plan, attempts, shared, request })
+      assert.equal(shared.status, 200)
+      assert.ok(shared.body.includes(SHARED_TEXT))
+      assert.equal(request.status, row.expectedApiStatus)
+      assert.equal(request.body.includes(s.restrictedText), row.state === 'allow')
+      const gateProbe = await s.assertResources(runId, 'private', row.state === 'allow')
+      save(id + '-worker-tool-probe.json', { plan, attempts, runId, gateProbe })
+
+      // Drain only after reading current REST and worker-tool decisions. The
+      // actual persisted run.execute payload crosses the real queue claim.
+      const abort = new AbortController()
+      const modelOffset = modelMessages.length
+      let settled!: () => void
+      const handlerSettled = new Promise<void>(resolveHandler => { settled = resolveHandler })
+      pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+        const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+        assert.equal(payload.runId, runId)
+        try {
+          await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        } finally {
+          settled()
+        }
+      }, { signal: abort.signal })
+      try {
+        const status = await pipeline.waitForTerminalRuns([runId], 25_000)
+        await handlerSettled
+        assert.equal(status.get(runId), 'completed')
+      } finally {
+        abort.abort()
+        const tools = await s.prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' } })
+        const threadStarts = starts.filter(start => start.threadId === threadId)
+        const wire = modelMessages.slice(modelOffset)
+        save(id + '-starts.json', { plan, attempts, starts: threadStarts })
+        save(id + '-worker-decision.json', { plan, attempts, runId, tools })
+        save(id + '-worker-effect.json', { plan, attempts, runId, wire })
+        assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
+        const sharedTool = tools.find(tool => tool.toolName === 'kb_page_read'
+          && tool.inputSummary.split(' ')[0] === 'pageId=' + s.sharedPage.id)
+        const targetTool = tools.filter(tool => tool.toolName === 'kb_page_read'
+          && tool.inputSummary.split(' ')[0] === 'pageId=' + target)
+        assert.ok(sharedTool?.outputPreview?.includes(SHARED_TEXT), 'Worker shared-page calibration')
+        assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
+        assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state === 'allow')
+        if (row.state === 'deny') assert.equal(targetTool[0]!.outputPreview, ACCESS_DENIED_MESSAGE)
+        const result = (key: string) => wire.flatMap(request => request.messages)
+          .find(message => message.role === 'tool' && message.toolCallId === key)?.content
+        assert.ok(result('public-page')?.includes(SHARED_TEXT), 'Provider received the calibration result')
+        const toolResult = result('private-page')
+        assert.ok(toolResult, 'Provider received the protected operation result')
+        assert.equal(toolResult.includes(s.restrictedText), row.state === 'allow')
+        assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.state === 'allow')
+        if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
+      }
+    })
+  }
+
+  save('autonomous-comparator.json', { disposition: 'open', reason: 'REST rejects the agent credential class' })
+  await api.checkAgentCredentialScope(s.sharedPage.id)
+})

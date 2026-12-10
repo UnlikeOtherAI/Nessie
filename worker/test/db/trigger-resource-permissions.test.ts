@@ -1,8 +1,4 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
-import { TriggerEventDispatchJobPayloadSchema, TriggerWebhookDispatchJobPayloadSchema } from '@nessie/schemas'
-import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
-import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '@nessie/db'
 import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { SHARED_TEXT, setupTriggerResources as setup } from './trigger-resource-fixture.js'
@@ -18,30 +14,9 @@ for (const type of ['scheduled', 'webhook', 'event'] as const) {
     const api = await triggerResourceApi(t, s.scope, s.authorId)
     const runs = new Set<string>()
     const deliveries = new Set<string>()
-    const fireIngress = async (threadId: string, visibility: Visibility) => {
-      if (type === 'scheduled') return s.fire(threadId, type, visibility)
-      const { trigger, eventType } = await s.createTrigger(threadId, type, visibility)
-      const key = randomUUID()
-      const idempotencyKey = type === 'webhook' ? await api.webhook(trigger.id, key) : await api.publish(eventType, key)
-      s.ingressKeys.push(idempotencyKey)
-      const job = await s.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey } })
-      if (type === 'webhook') {
-        assert.equal(job.topic, 'trigger.webhook.dispatch')
-        const payload = TriggerWebhookDispatchJobPayloadSchema.parse(job.payload)
-        assert.ok(payload.eventPosition)
-        await dispatchWebhookTrigger(s.prisma, payload, s.admission)
-      } else {
-        assert.equal(job.topic, 'trigger.event.dispatch')
-        const payload = TriggerEventDispatchJobPayloadSchema.parse(job.payload)
-        assert.equal(payload.actorContext.actor.actorId, s.authorId)
-        assert.ok(payload.eventPosition)
-        await dispatchEventTriggers(s.prisma, payload, {}, s.admission, job.id)
-      }
-      return s.prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
-    }
     const queuedRun = async (visibility: Visibility) => {
       const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
-      const delivery = await fireIngress(thread.id, visibility)
+      const delivery = await s.fireIngress(api, thread.id, type, visibility)
       assert.equal(delivery.status, 'delivered')
       const run = await s.prisma.run.findFirstOrThrow({ where: { triggerDeliveryId: delivery.id } })
       assert.equal(run.threadId, thread.id)
