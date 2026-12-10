@@ -124,3 +124,30 @@ test('tokens crossing the overhead boundary accrue once to evidence', () => {
   assert.equal(active.packed.usefulOptional, Buffer.byteLength(sources.standard))
   assert.equal(active.packed.totalTokens, Buffer.byteLength(first.content) - 1)
 })
+
+test('a native scheduled request and its course of explicit search match by the frozen prompt', () => {
+  const run = capture()
+  const first = pack('exception')
+  const kickoff = { role: 'system', content: '[#aaabbb Wed 2031-05-06 14:00] ' + cases.active.query }
+  const prior = [kickoff, first]
+  const turn = run.start('active')
+  turn.observe({ model, messages: prior })
+  const exchange = search('exception', 'three')
+  exchange[1].content = exchange[1].content.replace('as the person asking', 'within what this conversation may read')
+    .replace('; record=saved_memory', '')
+  turn.observe({ model, messages: [...prior, ...exchange] })
+  turn.finish(settled(2, first, 1))
+  const [active] = score(run).histories
+  assert.equal(active.queries[0].status, 'complete')
+  assert.equal(active.reads.redundant, Buffer.byteLength(sources.exception))
+})
+
+test('the scheduled empty control requires a witnessed request and the independent zero-pack receipt', () => {
+  const run = capture()
+  const turn = run.start('active')
+  turn.observe(wire('active'))
+  turn.finish(settled(1))
+  const [active] = score(run).histories
+  assert.equal(active.queries[0].status, 'complete')
+  assert.equal(active.observed.evidenceTokens, 0)
+})
