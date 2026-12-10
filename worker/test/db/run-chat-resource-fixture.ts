@@ -12,8 +12,9 @@ import { registerCreateThreadMessageRoute } from '../../../api/src/routes/thread
 import { registerVoiceRoutes } from '../../../api/src/routes/voice.js'
 import { ensurePersonalAssistantAgent } from '../../../api/src/services/personal-assistant.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { assertContributingRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
-import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
+import { createNestedRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
+import { claimRunForExecution, releaseExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { assertHumanRunScope, HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
 import { ACCESS_DENIED_MESSAGE, openReadablePage } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -35,6 +36,8 @@ export const setupChatResources = async (t: TestContext) => {
   const assistantId = await ensurePersonalAssistantAgent(prisma, organizationId)
   const joined = await addPersonalAssistantPresence(prisma, { organizationId, teamId, channelId, userId: presence.id })
   assert.equal(joined.kind, 'created')
+  const ownJoined = await addPersonalAssistantPresence(prisma, { organizationId, teamId, channelId, userId })
+  assert.equal(ownJoined.kind, 'created')
   const makePage = async (spaceId: string) => {
     const marker = randomUUID()
     const page = await createNativeKnowledgeProvider(prisma).createPage({ ...tenant, spaceId,
@@ -62,6 +65,7 @@ export const setupChatResources = async (t: TestContext) => {
   type Recipient = { agentId: string; principalUserId?: string }
   const ordinary: Recipient = { agentId: scope.agentId }
   const personal: Recipient = { agentId: assistantId, principalUserId: presence.id }
+  const ownPersonal: Recipient = { agentId: assistantId, principalUserId: userId }
   const send = async (threadId: string, recipients: Recipient[], rootMessageId?: string): Promise<string> => {
     const data = await post(`/api/threads/${threadId}/messages`, { content: 'Podívej se prosím na obě stránky.',
       agentMentions: recipients.map(recipient => ({ type: 'agent', ...recipient })), rootMessageId })
@@ -79,7 +83,8 @@ export const setupChatResources = async (t: TestContext) => {
     const modelClient = { chat: async () => '{"action":"none"}' } as unknown as ModelClient
     await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient }, payload)
   }
-  const observe = async (label: string, runId: string, recipient: Recipient, occurrence: string) => {
+  const observe = async (label: string, runId: string, recipient: Recipient, occurrence: string,
+    requestedArm: 'allow' | 'deny') => {
     const payload = await s.queuedPayload(runId)
     const row = await prisma.run.findUniqueOrThrow({ where: { id: runId }, include: { agent: true,
       thread: { include: { channel: true } } } })
@@ -91,11 +96,18 @@ export const setupChatResources = async (t: TestContext) => {
     assert.equal(row.agentId, recipient.agentId)
     assert.equal(row.principalUserId, recipient.principalUserId ?? null)
     assert.equal(payload.actorContext.actor.actorId, userId)
-    assert.equal(payload.actorContext.actionContext.effectiveUserId, recipient.principalUserId)
+    const effective = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
+    assert.equal(effective, recipient.principalUserId ?? userId)
     assert.equal(await runTriggerContributorsAreCurrent(prisma, runId), true)
     const deps = { prisma, humanAuthorityAdmission: s.admission }
-    assert.equal((await createWorkerHumanAuthority(deps, payload.actorContext)()).status, 'allowed')
-    await assertContributingRunAuthority(deps, runId)
+    const authorize = async () => {
+      await assertHumanRunScope(prisma, runId, payload.actorContext)
+      return createNestedRunAuthority(deps, payload.actorContext, runId)()
+    }
+    const proof = await prisma.$queryRaw<{ verified: boolean; deliveryIds: string[] }[]>`
+      SELECT verified, trigger_delivery_ids AS "deliveryIds" FROM independent_run_admission_receipts
+      WHERE run_id = ${runId}::uuid`
+    assert.equal(proof[0]?.verified, true)
     const channel = row.thread.channel
     const owningTeamId = await resolveChannelOwningTeamId(prisma, { organizationId, channelId: channel.id })
     const context = { actorContext: payload.actorContext, consumedSources: createConsumedSourceSink(),
@@ -104,15 +116,39 @@ export const setupChatResources = async (t: TestContext) => {
       realtimeTransport: { publishDocumentEphemeral: async () => {} } } as unknown as BuiltinToolRuntimeContext
     for (const [index, page] of pages.entries()) {
       const arm = plan.rows.find(row => row.label === label && row.target === page.id)!
+      if (arm.arm !== requestedArm) continue
       assert.equal(arm.recipient, row.agentId)
+      plan.save(arm.attempts.worker + '-admission', { arm, runId, occurrence, verifiedReceipt: proof,
+        actor: payload.actorContext.actor, tenant: payload.actorContext.tenant,
+        effectiveUserId: payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId,
+        deliveries: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, source: d.source, payload: d.payload })) })
       const sender = await senderApi.observeRead(page.id)
       assert.equal(sender.status, index === 0 ? 200 : 403, sender.body)
-      const api = recipient.principalUserId ? await presenceApi.observeRead(page.id) : sender
+      const api = effective === presence.id ? await presenceApi.observeRead(page.id) : sender
       plan.save(arm.attempts.api + '-decision', { arm, requestId: api.requestId, status: api.status,
         senderRequestId: sender.requestId, senderStatus: sender.status })
-      plan.save(arm.attempts.api + '-effect', { arm, requestId: api.requestId, body: api.body, senderBody: sender.body })
+      plan.save(arm.attempts.api + '-effect', { arm, requestId: api.requestId,
+        body: api.body, senderBody: sender.body })
       assert.equal(api.status, arm.arm === 'allow' ? 200 : 403, api.body)
       assert.equal(api.body.includes(page.marker), arm.arm === 'allow')
+      if (effective !== userId) {
+        await assert.rejects(authorize(), (error: unknown) =>
+          error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied')
+        const execution = await prisma.run.findUniqueOrThrow({ where: { id: runId },
+          select: { status: true, startedAt: true, _count: { select: { toolCalls: true } } } })
+        assert.equal(execution.startedAt, null)
+        assert.equal(execution._count.toolCalls, 0)
+        plan.save(arm.attempts.worker + '-start', { arm, runId, occurrence, execution })
+        plan.save(arm.attempts.worker + '-decision', { arm, runId, stage: 'admission', authority: 'denied' })
+        plan.save(arm.attempts.worker + '-effect', { arm, runId, requests: [], effects: [], execution })
+        return false
+      }
+      await authorize()
+      const claim = await claimRunForExecution(prisma, runId, { steeringRequesterUserId: userId })
+      assert.equal(claim.claimed, label !== 'steer', 'a steer continues the claimed run')
+      if (claim.claimed) t.after(() => releaseExecutorFence(runId))
+      plan.save(arm.attempts.worker + '-start', { arm, runId, occurrence, claimed: claim.claimed,
+        jobRequestId: payload.actorContext.actionContext.requestId, worker: 'claimRunForExecution' })
       const gate = await openReadablePage(context, page.id)
       plan.save(arm.attempts.worker + '-decision', { arm, runId, occurrence,
         grantDecision: 'refused' in gate ? gate.refused : 'allow',
@@ -128,9 +164,10 @@ export const setupChatResources = async (t: TestContext) => {
         principal: row.principalUserId, pageId: page.id, sender: sender.status, effective: api.status,
         tool: output.includes(page.marker) ? 'read' : 'denied' }))
     }
+    return true
   }
   const findRun = (messageId: string, agentId = scope.agentId) => prisma.run.findFirstOrThrow({
     where: { triggerMessageId: messageId, agentId } })
   const finish = (id: string) => prisma.run.update({ where: { id }, data: { status: 'completed' } })
-  return { ...s, post, send, dispatch, ordinary, personal, observe, findRun, finish }
+  return { ...s, post, send, dispatch, ordinary, personal, ownPersonal, observe, findRun, finish }
 }

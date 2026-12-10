@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
 import { claimSteeringMessages, drainPendingThreadMessages } from '@nessie/db'
 import { ensurePersonalAssistantHome } from '@nessie/team-admin'
 import { requireVoiceOccurrence } from '../../../api/src/services/voice/voice-occurrence.js'
@@ -9,13 +10,16 @@ import { runDatabaseTest } from './support.js'
 
 runDatabaseTest('authenticated conversation entries retain the speaker and the native document reader', async t => {
   const s = await setupChatResources(t)
+  for (const arm of ['allow', 'deny'] as const) await t.test(arm, sub => checkEntries(sub, s, arm))
+})
+
+async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupChatResources>>, arm: 'allow' | 'deny') {
   const { prisma, scope, ordinary, personal } = s
   const { organizationId, channelId, teamId, userId } = scope
   const thread = () => prisma.thread.create({ data: { channelId } })
   const reply = async (label: string, message: string, recipient = ordinary) => {
     const run = await s.findRun(message, recipient.agentId)
-    await s.observe(label, run.id, recipient, message)
-    await s.finish(run.id)
+    if (await s.observe(label, run.id, recipient, message, arm)) await s.finish(run.id)
   }
   await t.test('bound conversation creation', async () => {
     const result = await s.post(`/api/agents/${ordinary.agentId}/conversations`, {
@@ -51,9 +55,15 @@ runDatabaseTest('authenticated conversation entries retain the speaker and the n
   })
   await t.test('shared personal assistant presence independently addressed', async () => {
     const room = await thread()
+    const message = await s.send(room.id, [s.ownPersonal])
+    await s.dispatch(message, [s.ownPersonal])
+    await reply('presence', message, s.ownPersonal)
+  })
+  await t.test('another member’s PA keeps its own resource comparator', async () => {
+    const room = await thread()
     const message = await s.send(room.id, [personal])
     await s.dispatch(message, [personal])
-    await reply('presence', message, personal)
+    await reply('other-presence', message, personal)
   })
   await t.test('a busy recipient drains a follow-up and consumes a steer in its original exchange', async () => {
     const room = await thread()
@@ -67,7 +77,7 @@ runDatabaseTest('authenticated conversation entries retain the speaker and the n
     await s.finish(busy.id)
     const drained = await drainPendingThreadMessages(prisma, slot)
     assert.ok(drained)
-    await s.observe('pending', drained, ordinary, next)
+    await s.observe('pending', drained, ordinary, next, arm)
     const steer = await s.send(room.id, [ordinary])
     await s.dispatch(steer, [ordinary])
     const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { messageId: steer } })
@@ -75,7 +85,7 @@ runDatabaseTest('authenticated conversation entries retain the speaker and the n
     const claimed = await prisma.$transaction(tx => claimSteeringMessages(tx, { ...slot, runId: drained,
       requesterUserId: userId, exchangeRootMessageId: null, taskId: job.taskId, seqs: [pending.seq] }))
     assert.deepEqual(claimed.map(row => row.messageId), [steer])
-    await s.observe('steer', drained, ordinary, steer)
+    await s.observe('steer', drained, ordinary, steer, arm)
     await s.finish(drained)
   })
   await t.test('an accepted voice handoff uses the original call and conversation', async () => {
@@ -90,9 +100,9 @@ runDatabaseTest('authenticated conversation entries retain the speaker and the n
     const run = await s.findRun(messageId)
     const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: run.triggerDeliveryId! } })
     assert.equal((delivery.payload as Record<string, unknown>).parentDeliveryId, call.id)
-    await s.observe('voice', run.id, ordinary, messageId)
+    await s.observe('voice', run.id, ordinary, messageId, arm)
     await prisma.voiceInstallation.update({ where: { id: device.id }, data: { revokedAt: new Date() } })
     await assert.rejects(assertConversationVoiceAuthority({ prisma }, run.id), /authorize it again/)
     await s.finish(run.id)
   })
-})
+}
