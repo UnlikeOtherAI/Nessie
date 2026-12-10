@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
+import type { ServerContext } from '../../api/src/lib/server-context.js'
+import { triggerResourceApi } from '../../api/test/fixtures/trigger-resource-api.js'
+import { seedSessionStartComputer } from '../../api/test/fixtures/session-start-computer.js'
+import { registerAgentTodoRoutes } from '../../api/src/routes/agent-todos.js'
+import { registerDesignerRoutes } from '../../api/src/routes/designer.js'
+import { registerExecutorSessionStartRoutes } from '../../api/src/routes/executor-session-starts.js'
+import { registerGlobalAgentRoutes } from '../../api/src/routes/global-agents.js'
+import { registerIntegrationHandoffRoutes } from '../../api/src/routes/integrations/handoffs.js'
+import { registerMailboxRoutes } from '../../api/src/routes/mailbox.js'
+import { ensurePersonalAssistantBootstrap } from '../../api/src/services/personal-assistant.js'
+import { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
+import { dispatchNextMailboxMessage } from '../src/control/mailbox.js'
+import type { MockPipeline } from './pipeline.js'
+
+export const entryKinds = {
+  '04.01': 'todo_run_now', '04.04': 'computer_launch', '04.05': 'integration_handoff',
+  '04.07': 'board_project_manager', '04.08': 'designer_draft', '04.09': 'mailbox_dispatch',
+} as const
+export type Entry = keyof typeof entryKinds
+
+export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline, server: ServerContext) {
+  const executorId = randomUUID()
+  if (entry === '04.04') t.after(async () => {
+    const { prisma } = pipeline
+    const commands = await prisma.executorCommand.findMany({ where: { binding: { executorId } },
+      select: { queueJobId: true } })
+    await prisma.executorCommand.deleteMany({ where: { binding: { executorId } } })
+    await prisma.queueJob.deleteMany({ where: { id: { in: commands.map(command => command.queueJobId) } } })
+    await prisma.executorBinding.deleteMany({ where: { executorId } })
+    await prisma.executor.deleteMany({ where: { id: executorId } })
+  })
+  const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
+  const { prisma, scope } = s
+  const { organizationId, userId, teamId, projectId, agentId, channelId } = scope
+  const role = entry === '04.09' ? 'admin' : 'member'
+  if (role === 'admin') await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId, userId } }, data: { role },
+  })
+  const api = await triggerResourceApi(t, scope, s.authorId, { role, server, register(app, deps) {
+    const handlers = { ...deps, realtimeHub: pipeline.deps.realtimeTransport } as typeof deps
+    registerAgentTodoRoutes(app, handlers)
+    registerExecutorSessionStartRoutes(app, handlers)
+    registerIntegrationHandoffRoutes(app, handlers)
+    registerGlobalAgentRoutes(app, handlers)
+    registerDesignerRoutes(app, handlers)
+    registerMailboxRoutes(app, handlers)
+  } })
+  const boardId = randomUUID()
+  if (entry === '04.07') await prisma.board.create({ data: {
+    id: boardId, organizationId, projectId, name: 'Synthetic project board', position: 0,
+  } })
+  await prisma.agent.update({ where: { id: agentId }, data: { todosEnabled: true } })
+  const computerBase = '/api/executors/' + executorId + '/coding-sessions'
+  if (entry === '04.04') {
+    const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId, userId })
+    await seedSessionStartComputer(prisma, {
+      agentId: home.agentId, executorId, organizationId, ownerId: userId, teamId,
+    })
+  }
+  if (entry === '04.05') {
+    await prisma.productTeamEnablement.create({ data: {
+      organizationId, teamId, productSlug: 'buildme', enabled: true,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId, userId, productSlug: 'buildme', status: 'linked',
+    } })
+  }
+  const post = (path: string, body: Record<string, unknown>) => api.request('POST', path, body)
+  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id) => {
+    const instruction = 'Read the selected synthetic page ' + sourcePage
+    switch (entry) {
+      case '04.01': {
+        const created = await post('/api/agents/' + agentId + '/todos', {
+          title: 'Read the synthetic document ' + state,
+          steps: [{ key: 'read', title: 'Read the document', instructions: instruction }],
+        })
+        assert.equal(created.status, 201, created.body)
+        return post('/api/agents/' + agentId + '/todos/' + JSON.parse(created.body).data.id + '/run', {
+          channelId: denied ? randomUUID() : channelId,
+        })
+      }
+      case '04.04': {
+        await prisma.executor.update({ where: { id: executorId }, data: { lastSeenAt: new Date() } })
+        return post(computerBase + '/starts', { id: randomUUID(), root: denied ? 'unreported' : 'nessie',
+          prompt: 'Inspect the synthetic fixture', message: 'Start the fixture session.' })
+      }
+      case '04.05':
+        if (denied) await prisma.productAccountLink.deleteMany({ where: {
+          organizationId, userId, productSlug: 'buildme',
+        } })
+        return post('/api/integrations/products/buildme/project-handoff', {})
+      case '04.07':
+        return post(`/api/projects/${projectId}/boards/${denied ? randomUUID() : boardId}/project-manager`, {})
+      case '04.08':
+        if (denied) await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+        return post('/api/designer/continue-in-chat', { messages: [{ role: 'user', content: instruction }], formState: {
+          name: 'Synthetic design ' + state, model: 'mock-model', provider: 'openai', role: 'assistant',
+          systemPrompt: 'Read the synthetic fixture', tools: {},
+        } })
+      case '04.09': {
+        const thread = await prisma.thread.create({ data: { channelId } })
+        const response = await post('/api/mailbox', { body: instruction, toAgentId: agentId,
+          threadId: denied ? randomUUID() : thread.id, correlationId: randomUUID() })
+        if (response.status === 201) assert.equal(await dispatchNextMailboxMessage(prisma,
+          pipeline.deps.realtimeTransport, s.admission, JSON.parse(response.body).data.id), true)
+        return response
+      }
+    }
+  }
+  return { ...s, api, launch, executorId, computerBase }
+}
