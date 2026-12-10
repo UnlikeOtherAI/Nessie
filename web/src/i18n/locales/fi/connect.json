@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Osoite",
-    "intro": "Jokainen tekoälysovellus yhdistyy Nessieen yhdessä osoitteessa:",
+    "intro": "Käytä Claudessa ja muissa mukautetuissa asiakasohjelmissa yleistä MCP-osoitetta.",
     "summary": "Kopioi tämä osoite tekoälysovellukselle, joka tukee etä-MCP:tä OAuthilla. Nessie avaa kirjautumis- ja hyväksymisnäytön, jossa näkyy sovellus ja minne palaat.",
     "apiAddress": "Voit myös käyttää <code>{{apiEndpoint}}</code>-koodia. Jos kyseessä on yrityskäyttöönotto, kopioi palvelimen osoite kohdasta <strong>Asetuksesi › Suojaus › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Kirjaudu tavallisella Nessie-tililläsi, valitse tiimi ja tarkista ChatGPT:lle myöntämäsi oikeudet. Voit pyytää sitä etsimään tiimin projektin, päivittämään tiketin, listaamaan ja lukemaan asiakirjoja, luomaan tai muokkaamaan asiakirjaluonnosta, muokkaamaan laskentataulukkoa, hakemaan asiakastiedot, lukemaan saapuneet asiakasviestit tai laatimaan uutiskirjeluonnoksen. Voit myös valmistella jatkoviestin lähtevien viestien kansiossa tai etsiä kanavan tai tiimillä jo käytössä olevan puhelinnumeron.",
+    "dev": "Jos annat ChatGPT:lle lukuoikeuden Dev-osioon, voit tarkistaa ohjelmointi-istunnon tilan tai kysyä: ”Mikä kone työstää mitäkin tikettiä?” Aloita istunto tai tee siihen muutoksia Nessiessä.",
+    "limits": "ChatGPT-sovellus ei voi lähettää yhteydenottoviestejä, ostaa puhelinnumeroita, suorittaa maksuja eikä käynnistää ohjelmointi-istuntoja tai agentteja. Voit yhdistää sovelluksen itse lisäämällä ChatGPT:hen uuden mukautetun palvelimen.",
     "steps": [
       "Avaa <plugins>ChatGPT-laajennukset</plugins>, valitse plus-painike ja sitten <strong>Lisää mukautettu MCP-palvelin</strong>.",
       "Nimeä se <strong>Nessie</strong>, ja kirjoita kohtaan <strong>Yhteys</strong> <code>{{endpoint}}</code>.",

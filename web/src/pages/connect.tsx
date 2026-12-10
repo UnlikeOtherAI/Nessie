@@ -16,6 +16,7 @@ import { GuideSection } from './guide-section'
 
 export const MCP_ENDPOINT = 'https://nessie.works/mcp'
 const API_ENDPOINT = 'https://api.nessie.works/mcp'
+const CHATGPT_ENDPOINT = `${API_ENDPOINT}/chatgpt`
 
 const external = (href: string) => (children: ReactNode) => <a href={href}>{children}</a>
 
@@ -26,19 +27,16 @@ export const ConnectPage = () => {
   const endpoint = { endpoint: MCP_ENDPOINT }
   return (
     <>
-      <h2 id="server-address">{copy.address.heading}</h2>
-      <p>{copy.address.intro}</p>
-      <pre><code>{MCP_ENDPOINT}</code></pre>
-      <p>{copy.address.summary}</p>
-      <p><Rich text={fill(copy.address.apiAddress, { apiEndpoint: API_ENDPOINT })} /></p>
-
       <h2 id="chatgpt">ChatGPT</h2>
+      <p>{copy.chatgpt.scope}</p>
+      <p>{copy.chatgpt.dev}</p>
+      <p>{copy.chatgpt.limits}</p>
       <ol>
         {copy.chatgpt.steps.map((step) => (
           <li key={step}>
             <Rich
               tags={{ plugins: external('https://chatgpt.com/plugins') }}
-              text={fill(step, endpoint)}
+              text={fill(step, { endpoint: CHATGPT_ENDPOINT })}
             />
           </li>
         ))}
@@ -49,6 +47,12 @@ export const ConnectPage = () => {
           text={copy.chatgpt.plans}
         />
       </p>
+
+      <h2 id="server-address">{copy.address.heading}</h2>
+      <p>{copy.address.intro}</p>
+      <pre><code>{MCP_ENDPOINT}</code></pre>
+      <p>{copy.address.summary}</p>
+      <p><Rich text={fill(copy.address.apiAddress, { apiEndpoint: API_ENDPOINT })} /></p>
 
       <h2 id="claude">Claude</h2>
       <p>{copy.claude.intro}</p>

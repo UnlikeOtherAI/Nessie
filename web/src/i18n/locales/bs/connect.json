@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adresa",
-    "intro": "Svaka AI aplikacija povezuje se s Nessiejem na jednoj adresi:",
+    "intro": "Za Claude i druge prilagođene klijente koristite opću MCP adresu.",
     "summary": "Za AI aplikaciju koja podržava udaljeni MCP s OAuthom kopirajte ovu adresu. Nessie otvara ekran za prijavu i odobrenje koji prikazuje aplikaciju i mjesto na koje ćete se vratiti.",
     "apiAddress": "Možete koristiti i <code>{{apiEndpoint}}</code>. Za poslovnu instalaciju kopirajte adresu servera u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Prijavite se svojim uobičajenim Nessie računom, odaberite tim i pregledajte dozvole koje dajete ChatGPT-u. U tom timu možete zatražiti da pronađe projekt, ažurira tiket, prikaže popis dokumenata i pročita ih, izradi ili uredi nacrt dokumenta, uredi proračunsku tabelu, pronađe podatke o klijentu, pročita dolazne poruke klijenata ili pripremi nacrt biltena. Možete pripremiti i naknadnu poruku u odlaznoj pošti ili pronaći kanal ili postojeći telefonski broj tima.",
+    "dev": "Ako aplikaciji ChatGPT date dozvolu za čitanje u odjeljku Dev, možete provjeriti status sesije programiranja ili pitati „Koji računar radi na kojem tiketu?“ Za pokretanje ili izmjenu sesije otvorite Nessie.",
+    "limits": "Aplikacija za ChatGPT ne može slati poruke potencijalnim klijentima, kupovati telefonske brojeve, vršiti plaćanja ni pokretati sesije programiranja ili agente. Da biste je sami povezali, dodajte novi prilagođeni server u ChatGPT.",
     "steps": [
       "Otvorite <plugins>ChatGPT dodatke</plugins>, izaberite dugme plus, zatim <strong>Dodaj prilagođeni MCP server</strong>.",
       "Nazovite ga <strong>Nessie</strong>, i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",

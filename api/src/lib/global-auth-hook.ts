@@ -13,7 +13,8 @@ import {
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
-import { resolveMcpResourceOrigin } from './public-origin.js'
+import { credentialMatchesMcpRoute, resolveMcpResourceOrigin } from './public-origin.js'
+import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
@@ -61,7 +62,8 @@ const agentResourceMetadataUrl = (
     // On the origin the client came through, whose document names that
     // origin as the resource.
     const teamId = (request.params as { teamId?: string })?.teamId
-    const suffix = teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : ''
+    const suffix = request.routeOptions.url === CHATGPT_MCP_PATH ? CHATGPT_MCP_PATH
+      : teamId ? `/mcp/teams/${encodeURIComponent(teamId)}` : ''
     return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource${suffix}`
   } catch {
     return null
@@ -190,13 +192,11 @@ export const registerGlobalAuthHook = (
         sendApiError(reply, status, verified.code, verified.message)
         return
       }
-      request.actorContext = verified.actorContext
-      const { resourceOrigin, resourceTeamId } = verified.credential
-      if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, config))
-        || (resourceTeamId && resourceTeamId !== (request.params as { teamId?: string })?.teamId)) {
-        sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the team endpoint authorized for this credential.')
+      if (!credentialMatchesMcpRoute(request, config, verified.credential)) {
+        sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the MCP endpoint authorized for this credential.')
         return
       }
+      request.actorContext = verified.actorContext
       request.agentCredential = { ...verified.credential, scopes: verified.scopes }
       request.mcpAccessInheritanceEnabled = verified.inheritanceEnabled
       // Best-effort: an operator looking at the credential list wants to know
