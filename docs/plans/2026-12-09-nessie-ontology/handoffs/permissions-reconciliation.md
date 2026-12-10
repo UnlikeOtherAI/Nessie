@@ -243,5 +243,38 @@ Not covered by this run:
 - The paired program's ticket quote, and the autonomous ticket write. Minis
   scores those.
 - The fixture's own seeded twins, which arrived in overlay `51e2c4b196`. The
-  run on `5fbc467412` is pending.
+  run on `5fbc467412` below covers them.
 - X4.
+
+## Run: overlay `51e2c4b196` on candidate `5fbc467412` (Maxis, isolated DB)
+
+**Result: 19 of 19 observations passed. Exit 0.** Process wall time was
+16.814 s, the runner 16,416 ms and the subtest 1,736 ms. Fixture
+organisation: `4e015132…`.
+
+- **Inputs:** candidate `5fbc467412b0e4525e3cb40f25cea7c7f8ad3b44`. The file
+  run was blob `5019409be64511aab29a1e9a06eaf5089ce47adf`, which is the overlay
+  at `51e2c4b196`. The raw output's SHA-256 is
+  `3e92c49ebd6f685083ea50aa657df6420ba2b7e39dfd715ab719e31d26c13067`, and the
+  coordinator thread holds the output.
+- **Proof tier:** the same as the run above. It is a controlled automated test
+  over the real routes and is neither a live UI nor a live provider.
+- **Separate database observer:** it matched the two delivered occurrences to
+  the persisted posts 17 and 29. Each had empty metadata, and there were no
+  run starts. The grant was still active during the run.
+- **Rows:** the 16 rows of the run above all pass again, with the same X-P3
+  answer. The TAP reporter doubles the backslashes inside those three
+  serialized bodies; the bodies themselves are identical. The three new rows
+  exercise the fixture's own twins:
+
+| Id | Actor | Observed | Pass |
+| --- | --- | --- | --- |
+| O-H.fixture | Cy | The seed's same-team hidden twin is absent | ✔ |
+| O-H.fixture.allow | Ben, a twin member | Finds the twin | ✔ |
+| X-P4.fixture.allow | Dev, a sibling member | Finds the seed's sibling twin | ✔ |
+
+- **Separate failure, outside this check:** the worker dependency build failed
+  at TS2551, before the direct fixture ran. Minis owns it.
+
+Still not covered: Owen, realtime envelopes, Fern's native search and reply
+(an AI run under the Maxis lock), the rows Minis scores, and X4.
