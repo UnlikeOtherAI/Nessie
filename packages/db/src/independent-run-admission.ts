@@ -58,6 +58,21 @@ export const lockRunTriggerContributors = async (tx: Prisma.TransactionClient, r
 const owningTeam = channelOwningTeamIdSql(Prisma.raw('c'))
 const runOwningTeam = channelOwningTeamIdSql(Prisma.raw('run_channel'))
 const parentOwningTeam = channelOwningTeamIdSql(Prisma.raw('parent_channel'))
+const reminderOrigin = Prisma.sql`
+  CASE WHEN EXISTS (SELECT 1 FROM messages kickoff WHERE kickoff.id = origin.message_id
+    AND kickoff.role = 'system' AND kickoff.metadata ? 'agentReminder')
+    OR EXISTS (SELECT 1 FROM agent_trigger_deliveries delivery
+      WHERE delivery.id = origin.delivery_id AND delivery.source = 'agent.reminder')
+  THEN EXISTS (
+    SELECT 1 FROM agent_trigger_deliveries delivery
+    JOIN agent_triggers rule ON rule.id = delivery.trigger_id
+    WHERE delivery.id = origin.delivery_id AND rule.id = origin.trigger_id AND rule.agent_id = origin.agent_id
+      AND rule.target_channel_id = c.id AND rule.target_thread_id = t.id
+      AND delivery.source = 'agent.reminder' AND delivery.payload->>'messageId' = origin.message_id::text
+      AND delivery.payload->>'parentRunId' = origin.parent_id::text
+      AND launch_delivery_is_current(delivery.id, rule.id)
+  ) END
+`
 const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
   COALESCE(
     CASE WHEN c.system_channel_type = 'system_agent' AND origin.message_id IS NOT NULL THEN
@@ -104,15 +119,17 @@ export const assertRunAdmission = async (
 ): Promise<void> => {
   const actor = input.actorContext?.actor
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
-  const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null; taskSetParentCurrent: boolean }[]>(Prisma.sql`
-    SELECT (chat.allowed) AS "conversationAllowed", COALESCE(chat.allowed, (
+  const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null;
+    reminderAllowed: boolean | null; taskSetParentCurrent: boolean }[]>(Prisma.sql`
+    SELECT chat.allowed AS "conversationAllowed", reminder.allowed AS "reminderAllowed",
+    COALESCE(reminder.allowed, chat.allowed, (
       ${launchOrigin(Prisma.sql`run_scope.team_id`)}
       OR CASE WHEN delegation.target_run_id = r.id THEN
         launch_delegation_origin_is_admitted(r.id, delegation.id, fence.cutoff)
       ELSE false END
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
-    )) AND (launch_run_contributors_current(r.id)) AS allowed,
+    )) AND launch_run_contributors_current(r.id) AS allowed,
     launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, run_scope.team_id) AS "taskSetParentCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
@@ -133,6 +150,7 @@ export const assertRunAdmission = async (
     ) origin
     -- Keep the owning-team lookup out of each admission branch's plan.
     CROSS JOIN LATERAL (SELECT ${owningTeam} AS team_id OFFSET 0) run_scope
+    CROSS JOIN LATERAL (SELECT ${reminderOrigin} AS allowed OFFSET 0) reminder
     LEFT JOIN LATERAL (${conversationStartAdmission(Prisma.sql`run_scope.team_id`,
       Prisma.sql`${input.actorContext?.tenant?.organizationId ?? null}::text`,
       Prisma.sql`${input.actorContext?.tenant?.teamId ?? null}::text`,
@@ -142,7 +160,7 @@ export const assertRunAdmission = async (
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
-  if (result?.conversationAllowed === false || result?.taskSetParentCurrent === false
+  if (result?.conversationAllowed === false || result?.reminderAllowed === false || result?.taskSetParentCurrent === false
     || !admit(result?.allowed === true, input.runId)) {
     throw new IndependentRunAdmissionError()
   }
@@ -160,14 +178,15 @@ export const pendingRunAdmissionJoins = Prisma.sql`
           THEN p.actor_context #>> '{actor,actorId}' END AS actor_id, p.trigger_id,
         p.trigger_delivery_id AS delivery_id, p.launch_parent_run_id AS parent_id
     ) origin
+    CROSS JOIN LATERAL (SELECT ${reminderOrigin} AS allowed OFFSET 0) reminder
     LEFT JOIN LATERAL (${conversationStartAdmission(owningTeam,
       Prisma.sql`p.actor_context #>> '{tenant,organizationId}'`, Prisma.sql`p.actor_context #>> '{tenant,teamId}'`,
       Prisma.sql`p.actor_context #>> '{actionContext,uoaIdentity,subject}'`,
       Prisma.sql`p.actor_context #>> '{actionContext,effectiveUserId}'`)}) chat ON true
 `
-const pendingOriginIsAdmitted = Prisma.sql`COALESCE(chat.allowed, (p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)}))`
+const pendingOriginIsAdmitted = Prisma.sql`COALESCE(reminder.allowed, chat.allowed, (p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)}))`
 const pendingContributorIsCurrent = Prisma.sql`
-  chat.allowed IS DISTINCT FROM false AND (p.trigger_delivery_id IS NULL OR
+  chat.allowed IS DISTINCT FROM false AND reminder.allowed IS DISTINCT FROM false AND (p.trigger_delivery_id IS NULL OR
     launch_delivery_is_current(p.trigger_delivery_id, p.trigger_id))
   AND NOT EXISTS (SELECT 1 FROM runs parent WHERE parent.id = p.launch_parent_run_id
     AND NOT (launch_run_contributors_current(parent.id)))
@@ -179,7 +198,11 @@ const staleStandingDelivery = Prisma.sql`
   JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
   WHERE delivery.id = p.trigger_delivery_id AND trigger.id = p.trigger_id
     AND trigger.type <> 'manual' AND delivery.status IN ('pending', 'delivered')
-    AND delivery.launch_revision <> trigger.launch_revision
+    AND (delivery.launch_revision <> trigger.launch_revision
+      OR (delivery.source = 'agent.reminder' AND (
+        NOT conversation_reminder_delivery_current(delivery.id)
+        OR NOT COALESCE(launch_run_contributors_current(p.launch_parent_run_id), false)
+      )))
 `
 
 export const pendingRunSweepAdmission = () => {
@@ -199,7 +222,9 @@ export const settleStalePendingTriggerDeliveries = async (
   // Preserve any adopted receipt, even after its run or workflow completes.
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries delivery
-    SET status = 'skipped', error_message = 'trigger_paused', next_retry_at = NULL
+    SET status = 'skipped', next_retry_at = NULL,
+      error_message = CASE WHEN delivery.source = 'agent.reminder' THEN 'reminder_authority_lapsed'
+        ELSE 'trigger_paused' END
     FROM run_thread_pending_messages p
     WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
       AND delivery.status IN ('pending', 'delivered')
@@ -227,7 +252,18 @@ export const recordRunAdmission = async (
   const recorded = await db.$queryRaw<{ run_id: string }[]>(Prisma.sql`
     INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, nested_lineage, trigger_delivery_ids)
     SELECT r.id, ${verified}, ${writeTarget},
-      CASE WHEN r.continuation_of_run_id IS NOT NULL OR r.restart_of_run_id IS NOT NULL
+      CASE WHEN reminder_delivery.id IS NOT NULL AND r.launch_parent_run_id = parent.id
+      THEN jsonb_build_object(
+        'deliveryId', reminder_delivery.id, 'triggerId', reminder_delivery.trigger_id,
+        'rootDeliveryId', COALESCE(parent_receipt.nested_lineage->>'rootDeliveryId', parent.trigger_delivery_id::text),
+        'rootTriggerId', COALESCE(parent_receipt.nested_lineage->>'rootTriggerId', parent.trigger_id::text),
+        'parentDeliveryId', COALESCE(parent_receipt.nested_lineage->>'deliveryId', parent.trigger_delivery_id::text),
+        'parentTriggerId', COALESCE(parent_receipt.nested_lineage->>'triggerId', parent.trigger_id::text),
+        'parentRunId', parent.id,
+        'responsibleSubject', reminder_delivery.payload->>'responsibleSubject',
+        'originSubject', COALESCE(parent_receipt.nested_lineage->>'originSubject',
+          reminder_delivery.payload->>'responsibleSubject'))
+      WHEN r.continuation_of_run_id IS NOT NULL OR r.restart_of_run_id IS NOT NULL
         OR r.delegation_invocation_id IS NOT NULL OR r.launch_parent_run_id IS NOT NULL
         OR mail.peer_delegation_depth IS NOT NULL OR mail.workflow_step_run_id IS NOT NULL OR mail.task_set_id IS NOT NULL
         OR (mail.from_agent_id IS NOT NULL AND mail.trigger_delivery_id IS NULL) OR ${writeTarget} = 'task_set_attempt'
@@ -293,6 +329,8 @@ export const recordRunAdmission = async (
       launch_task_set_parent_run(mail.task_set_id, ${runOwningTeam}))
     LEFT JOIN independent_run_admission_receipts parent_receipt ON parent_receipt.run_id = parent.id
       AND parent_receipt.verified
+    LEFT JOIN agent_trigger_deliveries reminder_delivery ON reminder_delivery.id = r.trigger_delivery_id
+      AND reminder_delivery.source = 'agent.reminder' AND conversation_reminder_delivery_current(reminder_delivery.id)
     LEFT JOIN threads source_thread ON source_thread.id = parent.thread_id
     LEFT JOIN channels source_channel ON source_channel.id = source_thread.channel_id
     WHERE r.id = ${runId}::uuid
