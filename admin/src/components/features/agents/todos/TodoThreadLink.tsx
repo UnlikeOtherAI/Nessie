@@ -14,7 +14,7 @@ export const TodoThreadLinkView = ({ threadId, conversation, unavailable }: {
   return (
     <Link
       className="text-xs text-[color:var(--thinking)] underline"
-      to={buildEntityPath('conversation', { id: conversation.id, channelId: conversation.channel.id })}
+      to={buildEntityPath('conversation', { id: conversation.id, channelId: conversation.channel.id }) ?? '/channels'}
     >
       {t('todos.instances.openThread')}
     </Link>

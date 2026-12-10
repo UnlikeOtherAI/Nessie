@@ -264,6 +264,7 @@ export const getAlertLink = (
     // person learns which. A sweep's row may name no ticket: the board then.
     return { to: alert.taskId
       ? buildEntityPath('ticket', { projectId: alert.projectId, id: alert.taskId })
+        ?? `/projects/${alert.projectId}/board`
       : `/projects/${alert.projectId}/board` }
   }
   if (alert.kind === 'knowledge_published' && alert.projectId && alert.knowledgePageId) {

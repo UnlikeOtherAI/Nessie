@@ -1,4 +1,4 @@
-import { SEARCH_KINDS, type EntitySearchHit, type SearchKind } from '@nessie/schemas'
+import { isSearchKind, SEARCH_KINDS, type EntitySearchHit, type SearchKind } from '@nessie/schemas'
 
 export type SearchHitGroup = {
   kind: SearchKind
@@ -12,12 +12,14 @@ export const groupSearchHits = (
 ): SearchHitGroup[] => {
   const byKind = new Map<SearchKind, EntitySearchHit[]>()
   for (const hit of hits) {
-    const key = `${hit.card.ref.kind}:${hit.card.ref.id}`
+    if (!isSearchKind(hit.card.ref.kind)) continue
+    const kind = hit.card.ref.kind
+    const key = `${kind}:${hit.card.ref.id}`
     if (options.excludeIds?.has(key)) continue
-    const list = byKind.get(hit.card.ref.kind) ?? []
+    const list = byKind.get(kind) ?? []
     if (options.perKind !== undefined && list.length >= options.perKind) continue
     list.push(hit)
-    byKind.set(hit.card.ref.kind, list)
+    byKind.set(kind, list)
   }
   return SEARCH_KINDS.flatMap((kind) => {
     const grouped = byKind.get(kind)

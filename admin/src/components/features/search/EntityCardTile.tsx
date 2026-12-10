@@ -1,4 +1,4 @@
-import { KINDS, type EntityVisual, type ObjectKind } from '@nessie/schemas'
+import { KINDS, type AgentAvatarBackgroundColor, type EntityVisual, type ObjectKind } from '@nessie/schemas'
 
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { userAvatarInitials } from '../../../lib/avatar'
@@ -51,7 +51,7 @@ export const EntityCardTile = ({
           id,
           name: title,
           avatarAttachmentId: visual.avatarAttachmentId,
-          avatarBackgroundColor: visual.avatarBackgroundColor ?? undefined,
+          avatarBackgroundColor: (visual.avatarBackgroundColor ?? undefined) as AgentAvatarBackgroundColor | undefined,
           personalAssistantPrincipalId: visual.personalAssistantPrincipalId ?? undefined,
           retired: visual.retired,
           role: visual.role ?? undefined,
