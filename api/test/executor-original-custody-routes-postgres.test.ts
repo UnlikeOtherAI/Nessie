@@ -301,7 +301,9 @@ test('owner confirmation enrolls future sessions on an older computer without ad
     assert.equal((await f.app.inject({ method: 'GET',
       url: `/api/executors/${legacy.id}/coding-sessions/${sessionId}/view?conversation=1` })).statusCode, 404)
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const retainedOwner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({ where: { executorId: legacy.id } })
+    const retainedOwner = await f.raw.executorPrivateSessionOwner.findUniqueOrThrow({
+      where: { executorId: legacy.id },
+    })
     assert.deepEqual(retainedOwner, owner)
   } finally { await f.cleanup() }
 })
