@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { privateTriggerOwnerOf } from '@nessie/db'
-import { consumeActorHumanAuthority, extractTriggerLaunchOrigin, hashJsonValue, prepareActorHumanAuthority } from '@nessie/runtime'
-import { projectionDestination, WEEKLY_CALENDAR_COUNT, weeklyProjectionCadence, weeklyProjectionSubject } from '@nessie/team-admin'
+import { consumeActorHumanAuthority, extractTriggerLaunchOrigin, hashJsonValue,
+  prepareActorHumanAuthority } from '@nessie/runtime'
+import { projectionDestination, WEEKLY_CALENDAR_COUNT, weeklyProjectionCadence,
+  weeklyProjectionSubject } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { triggerOperationScope, triggerOperationWhere } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
@@ -46,10 +48,12 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
       const decision = await consumeActorHumanAuthority(tx, currentActor)
       if (decision.status !== 'allowed') return unavailable
       const rule = await tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
-      if (!rule || rule.launchRevision !== candidate?.launchRevision || rule.type !== 'scheduled' || privateTriggerOwnerOf(rule) !== userId
+      if (!rule || rule.launchRevision !== candidate?.launchRevision || rule.type !== 'scheduled'
+        || privateTriggerOwnerOf(rule) !== userId
         || !rule.agentId || !rule.targetThreadId || !rule.targetChannelId) return unavailable
       // Serialize issuance with the audience change that retires grants on this channel.
-      if (change?.authorize) await tx.$queryRaw`SELECT id FROM channels WHERE id = ${rule.targetChannelId}::uuid FOR SHARE`
+      if (change?.authorize) await tx.$queryRaw`
+        SELECT id FROM channels WHERE id = ${rule.targetChannelId}::uuid FOR SHARE`
       const grant = await tx.weeklyProjectionGrant.findFirst({ where: { triggerId, withdrawnAt: null } })
       const last = grant ?? await tx.weeklyProjectionGrant.findFirst({ where: { triggerId },
         orderBy: [{ grantedAt: 'desc' }, { id: 'desc' }] })
@@ -67,7 +71,8 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
       }, select: { label: true, updatedAt: true } })
       const origin = extractTriggerLaunchOrigin(rule.config)
       const matchesOwner = origin?.userId === userId && origin.teamId === teamId
-        && origin.organizationId === organizationId && origin.uoaIdentity?.subject === actor.actionContext.uoaIdentity?.subject
+        && origin.organizationId === organizationId
+        && origin.uoaIdentity?.subject === actor.actionContext.uoaIdentity?.subject
       const definition = matchesOwner && cadence && destination && calendar && rule.enabled && rule.status === 'active'
         ? { triggerId, launchRevision: rule.launchRevision, userId, subject, teamId, organizationId,
           calendarId: calendar.id, channelId: rule.targetChannelId, threadId: rule.targetThreadId,
@@ -78,7 +83,8 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
         && grant.calendarId === definition.calendarId && grant.operation === definition.operation)
       const response = { eligible: Boolean(definition), authorized, canWithdraw: Boolean(mine),
         expectedScope, channel: destination?.label, cadence, calendarId: calendar?.id,
-        teamId, channelId: rule.targetChannelId, audience: 'protected_channel_members', operation: WEEKLY_CALENDAR_COUNT }
+        teamId, channelId: rule.targetChannelId, audience: 'protected_channel_members',
+        operation: WEEKLY_CALENDAR_COUNT }
       if (!change) return response
       if (expectedScope !== change.expectedScope || (change.authorize ? !definition : !mine)) return null
       if (grant && (!change.authorize || !authorized)) {
