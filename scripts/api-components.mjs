@@ -781,6 +781,7 @@ export const API_COMPONENTS = [
     ownedPaths: [
       'api/src/contracts/tools.ts',
       'api/src/mcp/agents-runtime.ts',
+      'api/src/mcp/chatgpt-*.ts',
       'api/src/mcp/connection-teams.ts',
       'api/src/mcp/mail-*.ts',
       'api/src/mcp/scopes.ts',
