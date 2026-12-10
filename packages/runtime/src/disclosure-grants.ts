@@ -56,7 +56,7 @@ export const canGrantDisclosure = async (
 ): Promise<boolean> => {
   if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
     || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
-  if (input.basis.length === 0) {
+  if (input.basis.length === 0 || input.basis.some(scope => scope.scopeType === 'space')) {
     return false
   }
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
@@ -90,7 +90,7 @@ export type GrantDuration = (typeof ALLOWED_GRANT_DURATIONS)[number]
 export const allowedDurationsForBasis = (
   basis: readonly { scopeType: string }[],
 ): GrantDuration[] =>
-  basis.some((scope) => scope.scopeType === 'user')
+  basis.some((scope) => scope.scopeType === 'user' || scope.scopeType === 'space')
     ? []
     : [...ALLOWED_GRANT_DURATIONS]
 

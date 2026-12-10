@@ -41,6 +41,7 @@ export const setupTriggerResources = async (
   const scope = await seedScope(prisma, 'trigger-resources', 'member')
   const author = await prisma.user.create({ data: { displayName: 'Fixture document author' } })
   const ingressKeys: string[] = []
+  const extraUserIds: string[] = []
   t.after(async () => {
     try {
       await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: ingressKeys } } })
@@ -48,7 +49,7 @@ export const setupTriggerResources = async (
         payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: scope.organizationId },
       } })
       await prisma.organization.delete({ where: { id: scope.organizationId } })
-      await prisma.user.deleteMany({ where: { id: { in: [scope.userId, author.id] } } })
+      await prisma.user.deleteMany({ where: { id: { in: [scope.userId, author.id, ...extraUserIds] } } })
     } finally {
       await prisma.$disconnect()
     }
@@ -206,7 +207,7 @@ export const setupTriggerResources = async (
       requestId: actorContext.actionContext.requestId,
       outputs: { shared, restricted, attachment: result } }
   }
-  return { prisma, scope, owner, ingressKeys, createTrigger, admission, authorId: author.id,
+  return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
     sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
     restrictedSpace: privateSpace, privateSpaceId: privateSpace.id }
 }

@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
+import {
+  agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
+  projectInTeamWhere, visibleKnowledgeSpaceWhere,
+} from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
@@ -22,6 +25,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'channel'
   | 'channelMember'
   | 'disclosureGrant'
+  | 'knowledgeSpace'
   | 'mcpServerInstance'
   | 'organization'
   | 'organizationMember'
@@ -117,8 +121,8 @@ const userScopes = async (
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds] = !teamId
-    ? [[], [], [], []]
+  const [channels, teams, projects, visibleAgentIds, privateSpaces] = !teamId
+    ? [[], [], [], [], []]
     : await Promise.all([
       prisma.channelMember.findMany({
         where: {
@@ -145,6 +149,13 @@ const userScopes = async (
         teamId,
         userId,
         ...(uoa ? { uoaMembershipVerified: true } : {}),
+      }),
+      prisma.knowledgeSpace.findMany({
+        where: {
+          ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
+          visibility: 'private', userId: null, ownerAgentId: null,
+        },
+        select: { id: true },
       }),
     ])
   const knownChannelIds = new Set(channels.map((row) => row.channelId))
@@ -194,6 +205,7 @@ const userScopes = async (
       ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
       ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),
       ...visibleAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
+      ...privateSpaces.map(({ id }) => ({ scopeType: 'space', scopeId: id })),
       { scopeId: organizationId, scopeType: 'organization' },
     ],
     userId,
