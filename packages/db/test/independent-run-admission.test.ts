@@ -153,7 +153,7 @@ const verifyBoundStart = async (t: TestContext, hosted: boolean) => {
   await assertRunAdmission(db, mailCandidate)
 }
 
-databaseTest('bound human starts use a private home’s owning team and exact kickoff', t => verifyBoundStart(t, false))
+databaseTest('bound human starts use a private homeâ€™s owning team and exact kickoff', t => verifyBoundStart(t, false))
 databaseTest('hosted restart uses the subject captured by each explicit start', t => verifyBoundStart(t, true))
 
 databaseTest('run admission needs causal evidence and preserves a proven legacy job', async (t) => {
@@ -264,13 +264,21 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
   const presence = await db.user.create({ data: { uoaSub: randomUUID() } })
   const second = await db.agent.create({ data: { name: 'Second recipient', organizationId, teamId: channel.teamId } })
   t.after(async () => {
+    await db.uoaAssuranceCredential.deleteMany({ where: { id: identity.assuranceCredentialId } })
     await db.agent.delete({ where: { id: second.id } })
     await seed.cleanup()
     await db.user.deleteMany({ where: { id: { in: [person.id, presence.id] } } })
     await db.$disconnect()
   })
   await db.organization.update({ where: { id: organizationId }, data: { externalOrgId: identity.organizationId } })
-  await db.team.update({ where: { id: channel.teamId }, data: { externalTeamId: identity.teamId } })
+  await db.team.update({ where: { id: channel.teamId }, data: {
+    externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
+  } })
+  await db.uoaAssuranceCredential.create({ data: {
+    id: identity.assuranceCredentialId, assuranceId: randomUUID(), subject: identity.subject,
+    organizationId: identity.organizationId, teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+    expiresAt: new Date(Date.now() + 600_000), ciphertext: 'fixture', iv: 'fixture', authTag: 'fixture',
+  } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
     tenant: { organizationId, teamId: channel.teamId },
       actionContext: { requestId: randomUUID(), uoaIdentity: identity } })
@@ -279,8 +287,10 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
   await db.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
     payload: { ...input, actorContext: actor,
       channelAgents: [{ id: agentId, principalUserId: presence.id }, { id: second.id }] } } })
+  const addressed = AuthorizedActionContextSchema.parse({ ...actor,
+    actionContext: { ...actor.actionContext, effectiveUserId: presence.id } })
   const admit = (target: string) => db.$transaction(tx =>
-    admitConversationMessage(tx, actor, { ...input, agentId: target,
+    admitConversationMessage(tx, target === agentId ? addressed : actor, { ...input, agentId: target,
       principalUserId: target === agentId ? presence.id : undefined }))
   const [one, retry, two] = await Promise.all([admit(agentId), admit(agentId), admit(second.id)])
   assert.equal(one.triggerDeliveryId, retry.triggerDeliveryId)
