@@ -11,6 +11,7 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   agentId: string; humanAuthority: HumanAuthorityAdmission
 }) {
   const { userId, organizationId, teamId, projectId, channelId, agentId } = input
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
   const calendar = await prisma.nessieCalendar.create({ data: { name: '', ownerKind: 'person',
     ownerUserId: userId, createdByUserId: userId, organizationId, teamId } })
   const thread = await prisma.thread.create({ data: { channelId } })
@@ -34,9 +35,9 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   assert.equal((await change(true, proposal.expectedScope)).statusCode, 200)
   assert.equal((await change(false, proposal.expectedScope)).statusCode, 409)
   const firstGrant = await review()
-  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'public' } })
   assert.equal((await review()).eligible, false)
-  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'private' } })
+  await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'protected' } })
   assert.equal((await review()).authorized, false)
   assert.equal((await change(true, firstGrant.expectedScope)).statusCode, 409)
   assert.equal((await change(true, (await review()).expectedScope)).statusCode, 200)

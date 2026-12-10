@@ -1113,7 +1113,7 @@
   },
   "weeklyProjection": {
     "label": "Meine wöchentliche Terminanzahl posten",
-    "description": "Zum Zeitplan {{cron}} ({{zone}}) wird im privaten Kanal {{channel}} nur die Anzahl der Termine aus meinem persönlichen Kalender veröffentlicht, die in den letzten 168 Stunden begonnen haben. Dies ersetzt den geplanten Lauf. Ausschalten beendet künftige Beiträge. Vorhandene Beiträge bleiben im Kanal.",
+    "description": "Zum Zeitplan {{cron}} ({{zone}}) wird im geschützten Kanal {{channel}} nur die Anzahl der Termine aus meinem persönlichen Kalender veröffentlicht, die in den letzten 168 Stunden begonnen haben. Dies ersetzt den geplanten Lauf. Ausschalten beendet künftige Beiträge. Vorhandene Beiträge bleiben im Kanal.",
     "stale": "Die Berechtigung passt nicht mehr zur Aufgabe. Schalten Sie sie vor der erneuten Freigabe aus.",
     "error": "Die Berechtigung konnte nicht geändert werden. Prüfen Sie die Aufgabe und versuchen Sie es erneut."
   }

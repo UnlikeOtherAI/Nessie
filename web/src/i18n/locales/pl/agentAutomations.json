@@ -55,7 +55,7 @@
       "Przy sprawdzaniu, które zwykle niczego nie znajduje, włącz <strong>Zwijaj ciche uruchomienia do jednej wiadomości statusu</strong>: uruchomienie bez nowości zmienia ostatnią wiadomość zamiast dodawać nową.",
       "Naciśnij <strong>Utwórz wyzwalacz</strong>."
     ],
-    "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem. Otwórz prywatny harmonogram tygodniowy i włącz zliczanie wydarzeń, aby publikować liczbę wydarzeń z kalendarza osobistego, które rozpoczęły się w ciągu poprzednich 168 godzin. Wyłączenie zatrzymuje kolejne publikacje. Wcześniejsze wyniki pozostają na wybranym kanale. Wybierz kanał prywatny.",
+    "instructions": "Za każdym razem, gdy się obudzi, agent pracuje według własnych instrukcji. Zapisz w nich, co ma robić zaplanowane uruchomienie, albo poproś agenta w rozmowie — wtedy zadanie zapisze się razem z harmonogramem. Otwórz prywatny harmonogram tygodniowy i włącz zliczanie wydarzeń, aby publikować liczbę wydarzeń z kalendarza osobistego, które rozpoczęły się w ciągu poprzednich 168 godzin. Wyłączenie zatrzymuje kolejne publikacje. Wcześniejsze wyniki pozostają na wybranym kanale. Wybierz kanał chroniony.",
     "figureAlt": "Tworzenie wyzwalacza: harmonogram Cron powtarzany w dni robocze o 9:00 w strefie Europe/London",
     "figureCaption": "Harmonogram: kiedy się powtarza, w jakiej strefie czasowej i czy ciche uruchomienia pozostają ciche."
   },

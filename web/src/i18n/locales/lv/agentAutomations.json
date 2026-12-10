@@ -55,7 +55,7 @@
       "Pārbaudei, kas parasti neko neatrod, ieslēdziet <strong>Apkopot klusās izpildes vienā statusa ziņojumā</strong>: izpilde bez jauna satura rediģē tā pēdējo ziņu, nevis pievieno jaunu.",
       "Nospiediet <strong>Izveidot trigeri</strong>."
     ],
-    "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku. Atveriet savu privāto nedēļas grafiku un ieslēdziet kalendāra notikumu skaitīšanu, lai publicētu to personīgā kalendāra notikumu skaitu, kuri sākušies iepriekšējās 168 stundās. Izslēdzot šo iespēju, jaunas ziņas vairs netiek publicētas. Iepriekšējie skaitļi paliek izvēlētajā kanālā. Izvēlieties privātu kanālu.",
+    "instructions": "Ik reizi, kad tas pamostas, aģents strādā pēc saviem norādījumiem. Tajos pateikt, ko plānotai izpildei jādara, vai pajautājiet aģentam sarunā, un tas saglabās uzdevumu kopā ar grafiku. Atveriet savu privāto nedēļas grafiku un ieslēdziet kalendāra notikumu skaitīšanu, lai publicētu to personīgā kalendāra notikumu skaitu, kuri sākušies iepriekšējās 168 stundās. Izslēdzot šo iespēju, jaunas ziņas vairs netiek publicētas. Iepriekšējie skaitļi paliek izvēlētajā kanālā. Izvēlieties aizsargātu kanālu.",
     "figureAlt": "Trigera izveide: Cron grafiks, kas atkārtojas darbdienās plkst. 9:00 Europe/London laika joslā",
     "figureCaption": "Grafiks: kad tas atkārtojas, kurā laika joslā un vai klusās izpildes paliek klusas."
   },

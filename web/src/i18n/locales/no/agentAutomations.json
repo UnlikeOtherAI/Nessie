@@ -55,7 +55,7 @@
       "For en sjekk som vanligvis ikke finner noe, slår du på <strong>Samle stille kjøringer i én statusmelding</strong>: en kjøring uten noe nytt redigerer den siste meldingen i stedet for å legge til en ny.",
       "Trykk på <strong>Opprett utløser</strong>."
     ],
-    "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen. Åpne den private ukeplanen din og slå på kalendertellingen for å dele hvor mange hendelser i den personlige kalenderen din som startet i løpet av de foregående 168 timene. Slå av for å stoppe fremtidige innlegg. Tidligere tall blir værende i den valgte kanalen. Velg en privat kanal.",
+    "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen. Åpne den private ukeplanen din og slå på kalendertellingen for å dele hvor mange hendelser i den personlige kalenderen din som startet i løpet av de foregående 168 timene. Slå av for å stoppe fremtidige innlegg. Tidligere tall blir værende i den valgte kanalen. Velg en beskyttet kanal.",
     "figureAlt": "Oppretting av en utløser: en Cron-plan som gjentas på hverdager kl. 9:00 i tidssonen Europe/London",
     "figureCaption": "En tidsplan: når den gjentas, i hvilken tidssone, og om stille kjøringer forblir stille."
   },

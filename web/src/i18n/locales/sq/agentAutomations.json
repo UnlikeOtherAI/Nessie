@@ -55,7 +55,7 @@
       "Për një kontroll që zakonisht nuk gjen asgjë, aktivizoni <strong>Mblidh ekzekutimet e qeta në një mesazh statusi</strong>: një ekzekutim pa asgjë të re e përditëson mesazhin e fundit në vend që të shtojë një tjetër.",
       "Shtypni <strong>Krijo aktivizuesin</strong>."
     ],
-    "instructions": "Çdo herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Shkruani aty çfarë duhet të bëjë një ekzekutim i programuar, ose pyeteni agjentin në bisedë, që e ruan detyrën bashkë me orarin. Hapni orarin tuaj privat javor dhe aktivizoni numërimin për të publikuar numrin e ngjarjeve në kalendarin personal që filluan në 168 orët e mëparshme. Çaktivizimi ndalon publikimet e ardhshme. Numrat e mëparshëm mbeten në kanalin e zgjedhur. Zgjidhni një kanal privat.",
+    "instructions": "Çdo herë që zgjohet, agjenti punon sipas udhëzimeve të veta. Shkruani aty çfarë duhet të bëjë një ekzekutim i programuar, ose pyeteni agjentin në bisedë, që e ruan detyrën bashkë me orarin. Hapni orarin tuaj privat javor dhe aktivizoni numërimin për të publikuar numrin e ngjarjeve në kalendarin personal që filluan në 168 orët e mëparshme. Çaktivizimi ndalon publikimet e ardhshme. Numrat e mëparshëm mbeten në kanalin e zgjedhur. Zgjidhni një kanal të mbrojtur.",
     "figureAlt": "Krijimi i një aktivizuesi: një orar Cron që përsëritet ditët e punës në orën 9:00 në zonën kohore Europe/London",
     "figureCaption": "Një orar: kur përsëritet, në cilën zonë kohore, dhe nëse ekzekutimet e qeta mbeten të qeta."
   },
