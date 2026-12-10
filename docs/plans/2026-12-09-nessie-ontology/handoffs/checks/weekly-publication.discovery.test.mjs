@@ -1,6 +1,6 @@
 // Ontology discovery checks for the weekly publication (X-P2 search, X-P3, X-P4, O-H).
 //
-// Mac track, read-only. Needs fixture t3/weekly-publication-fixtures @ 823c1e80bc or later.
+// Mac track, read-only. Needs candidate t3/trigger-permissions-evals @ 64092db7ec or later (fixture 823c1e80bc).
 // To run it, copy this file to api/test/fixtures/ in the same
 // checkout as the permissions candidate and the fixture branch
 // (t3/weekly-publication-fixtures). Run it against the disposable loopback
@@ -46,7 +46,11 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
     tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
   })
   app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
-  const deps = { prisma: db, ...authority, requireActorContext: authority.install(app, actor),
+  // As in the product test: supply the historical clock when this fixture's grant is created.
+  const routeDb = db.$extends({ query: { weeklyProjectionGrant: { create({ args, query }) {
+    return query({ ...args, data: { ...args.data, grantedAt: new Date('2026-10-13T12:00Z') } })
+  } } } })
+  const deps = { prisma: routeDb, ...authority, requireActorContext: authority.install(app, actor),
     requireUserActor: a => a.actor.actorType === 'user',
     isTriggerAccessibleToActor: (a, trigger) => isAgentTriggerAccessibleToActor(db, a, trigger),
     encryptionKeyRing: 'weekly-fixture-calendar',
@@ -73,8 +77,6 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   const proposal = (await call(f.ada, 'GET', grantUrl)).body.data
   assert.equal(proposal.eligible, true)
   assert.equal((await call(f.ada, 'POST', grantUrl, { authorize: true, expectedScope: proposal.expectedScope })).status, 200)
-  await db.weeklyProjectionGrant.updateMany({ where: { triggerId: f.triggerId, withdrawnAt: null },
-    data: { grantedAt: new Date('2026-10-13T12:00Z') } })
   for (const at of [firstWednesday, secondWednesday]) {
     await assertDue(db, f.triggerId, at)
     await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })

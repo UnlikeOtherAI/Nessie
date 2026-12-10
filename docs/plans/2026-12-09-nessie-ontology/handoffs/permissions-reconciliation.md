@@ -156,3 +156,28 @@ Status: source review only. The discovery checks
 run on the shared local instance once Maxis sends the connection and the
 corrected seed exists. Minis reports that the standard-channel slug is still
 missing at `bc43cad23c`.
+
+## Pinned candidate `64092db7ec`
+
+It includes fixture `823c1e80bc` and the weekly grant `e565461f9a`. It also
+carries the chat, manual and nested, event, and Site Agent and voice
+components. Its merge base is still the baseline.
+
+Since `e5075904ac`, 49 files have changed. Only one is in the inventory,
+`worker/src/control/workflow-trigger-run.ts`, and that change is a lock that
+re-reads concurrency. It does not change who a run reads as.
+
+These are unchanged since the baseline:
+- message search and its basis rule;
+- the read model;
+- the run viewer;
+- the pa-tools access layer;
+- the search and thread routes;
+- every MCP tool.
+
+The C1 to C3 findings stand.
+
+The discovery check now uses the candidate's way of setting the grant clock (a
+Prisma extension on create), and its hidden twin room gets its own slug. Its
+imports resolve at `64092db7ec`. It has not been run yet: it needs the shared
+PostgreSQL (an isolated fixture database) on its loopback host.
