@@ -88,6 +88,26 @@ const seed = async (prisma: PrismaClient) => {
     label: 'Private room', slug: `private-${suffix}`, visibility: 'private' } })
   const run = await prisma.run.create({ data: { agentId: agent.id,
     threadId: (await prisma.thread.create({ data: { channelId: room.id } })).id, status: 'running' } })
+  const runInRoom = async (data: Parameters<typeof prisma.channel.create>[0]['data'], memberIds: string[] = []) => {
+    const created = await prisma.channel.create({ data: { organizationId: org.id, teamId: a.team.id,
+      projectId: a.home.id, visibility: 'public', ...data } as Parameters<typeof prisma.channel.create>[0]['data'] })
+    if (memberIds.length > 0) {
+      await prisma.channelMember.createMany({ data: memberIds.map((userId) => ({ channelId: created.id, userId })) })
+    }
+    const produced = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: (await prisma.thread.create({ data: { channelId: created.id } })).id, status: 'running' } })
+    return { channel: created, run: produced }
+  }
+  // A live ordinary public room of team A admits its basis-free run's tickets;
+  // a public-stored DM, a system room, a sibling team's room and a deleted room do not.
+  const ordinary = await runInRoom({ label: 'Ordinary', slug: `ordinary-${suffix}`, type: 'standard' })
+  const dm = await runInRoom({ label: 'DM', slug: null, type: 'dm', dmKey: `dm-${suffix}` }, [ben.id])
+  const systemRoom = await runInRoom({ label: 'System', slug: `system-${suffix}`, type: 'standard',
+    systemChannelType: 'external_agent' })
+  const siblingRoom = await runInRoom({ label: 'Sibling public', slug: `sibling-${suffix}`, type: 'standard',
+    projectId: b.home.id, teamId: b.team.id })
+  const deletedRoom = await runInRoom({ label: 'Deleted', slug: `deleted-${suffix}`, type: 'standard',
+    deletedAt: new Date() })
 
   type Extra = { runId?: string; archivedAt?: Date; purpose?: string; fieldValues?: Record<string, unknown> }
   const ticket = async (projectId: string, title: string, extra: Extra = {}, comments: string[] = [],
@@ -160,6 +180,15 @@ const seed = async (prisma: PrismaClient) => {
     ...await twinsIn(work.id, work.fields, { runId: run.id }),
     ...await twinsIn(work.id, work.fields, { archivedAt: new Date() }),
   ]
+  const roomCanary = 'roomcanary'
+  const publicRoomTicket = await ticket(work.id, 'Ordinary room derived', { runId: ordinary.run.id },
+    [`${roomCanary} publicroom`], unit([8, 1]))
+  const nonPublicRoomTickets = [
+    await ticket(work.id, 'DM derived', { runId: dm.run.id }, [`${roomCanary} dmroom`], unit([8, 1])),
+    await ticket(work.id, 'System room derived', { runId: systemRoom.run.id }, [`${roomCanary} systemroom`], unit([8, 1])),
+    await ticket(work.id, 'Sibling room derived', { runId: siblingRoom.run.id }, [`${roomCanary} siblingroom`], unit([8, 1])),
+    await ticket(work.id, 'Deleted room derived', { runId: deletedRoom.run.id }, [`${roomCanary} deletedroom`], unit([8, 1])),
+  ]
 
   const actor = (userId: string, teamId: string, admin = false): AuthorizedActionContext => ({
     actor: { actorType: 'user', actorId: userId, roles: [admin ? 'admin' : 'member'] },
@@ -172,7 +201,7 @@ const seed = async (prisma: PrismaClient) => {
   }
   return { org, ada, ben, dev, owen, teamA: a.team, teamB: b.team, work, secret, sibling, voucher, body, customer,
     estimate, choice, multi, cyrillic, slang, reviewer, deleted, labelled, label, epic, mirrored, rounding, twins,
-    actor, cleanup }
+    publicRoomTicket, nonPublicRoomTickets, ordinary, dm, systemRoom, siblingRoom, deletedRoom, actor, cleanup }
 }
 
 dbTest('comments and custom field values are in the ticket document, admitted inside every arm', async (t) => {
@@ -298,6 +327,31 @@ dbTest('comments and custom field values are in the ticket document, admitted in
     }
   })
 
+  await t.test('run-derived tickets admit only a live standard public room of the selected team', async () => {
+    assert.deepEqual(ids(await only('publicroom')), [w.publicRoomTicket])
+    for (const [query, ticketId] of [
+      ['dmroom', w.nonPublicRoomTickets[0]!],
+      ['systemroom', w.nonPublicRoomTickets[1]!],
+      ['siblingroom', w.nonPublicRoomTickets[2]!],
+      ['deletedroom', w.nonPublicRoomTickets[3]!],
+    ] as const) {
+      const result = await only(query)
+      assert.deepEqual(result.hits, [], query)
+      assert.deepEqual(ticketCoverage(result), { kind: 'ticket', state: 'searched', more: false }, query)
+      assert.deepEqual((await search(ben(), { query, kinds: 'ticket', mode: 'hybrid' })).hits, [])
+      assert.deepEqual(ids(await only(ticketId)), [], 'exact id is denied too')
+    }
+    const meaning = await only(roomCanary, 'hybrid')
+    assert.deepEqual(ids(meaning), [w.publicRoomTicket], 'hidden rooms never crowd out the public room in the vector arm')
+    assert.equal(await runIsSearchSafe(prisma, { runId: w.ordinary.run.id, organizationId: w.org.id, teamId: w.teamA.id }), true)
+    for (const hidden of [w.dm, w.systemRoom, w.siblingRoom, w.deletedRoom]) {
+      assert.equal(await runIsSearchSafe(prisma, { runId: hidden.run.id, organizationId: w.org.id, teamId: w.teamA.id }), false)
+    }
+    // Even with team B selected, a ticket of team A's project derived in team B's room stays hidden.
+    assert.equal(await runIsSearchSafe(prisma, { runId: w.siblingRoom.run.id, organizationId: w.org.id, teamId: w.teamB.id }), true)
+    assert.deepEqual(ids(await search(w.actor(w.dev.id, w.teamB.id), { query: 'siblingroom', kinds: 'ticket' })), [])
+  })
+
   await t.test('exact ids: hidden, other-team and missing ids answer alike, with a matched allow', async () => {
     const answer = async (query: string) => {
       const { hits, coverage, next } = await search(ben(), { query, kinds: 'ticket' })
@@ -335,8 +389,10 @@ dbTest('comments and custom field values are in the ticket document, admitted in
       const shared = ids(await search(ben(), { query, kinds: 'ticket', limit: '50' }))
       const listed = (await searchProjectTasks(prisma, w.org.id, { text: query, limit: 50 }, {
         projectIds,
-        isReadable: async (task) => await runIsSearchSafe(prisma, task.runId)
-          && canUserReadRunDerivedRecord(prisma, { organizationId: w.org.id, runId: task.runId,
+        teamId: w.teamA.id,
+        isReadable: async (task) => await runIsSearchSafe(prisma, {
+          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id,
+        }) && canUserReadRunDerivedRecord(prisma, { organizationId: w.org.id, runId: task.runId,
             uoaIdentity: undefined, userId: w.ben.id }),
       })).data.map((task) => task.id)
       assert.deepEqual(new Set(listed), new Set(shared), query)

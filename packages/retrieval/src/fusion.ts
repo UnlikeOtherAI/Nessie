@@ -154,8 +154,13 @@ export const fuseHybridCandidates = <T extends RetrievalCandidateBase>(
       return scoreDiff
     }
 
-    return toTimestamp(right.candidate.createdAt)
+    const createdDiff = toTimestamp(right.candidate.createdAt)
       - toTimestamp(left.candidate.createdAt)
+    if (createdDiff !== 0) {
+      return createdDiff
+    }
+
+    return left.candidate.id < right.candidate.id ? -1 : left.candidate.id > right.candidate.id ? 1 : 0
   })
 
   return input.limit === undefined ? fused : fused.slice(0, input.limit)

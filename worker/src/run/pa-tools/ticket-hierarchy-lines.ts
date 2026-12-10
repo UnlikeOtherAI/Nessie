@@ -12,7 +12,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { canTicketMemberReadRunDerived, projectTicketFor } from './ticket-context.js'
+import { canTicketMemberReadRunDerived, projectTicketFor, ticketRunAdmissionSql } from './ticket-context.js'
 import type { TicketMember } from './ticket-member.js'
 
 /**
@@ -73,7 +73,7 @@ export const ticketEpicLines = async (
     context.prisma,
     member.organizationId,
     { parentTaskId: ticket.id, includeArchived: true, limit: EPIC_TICKETS_READ_LIMIT },
-    { projectIds: [ticket.projectId], isReadable: (task) => isReadable(task) },
+    { projectIds: [ticket.projectId], runAdmission: ticketRunAdmissionSql(member), isReadable: (task) => isReadable(task) },
   )
   const held = await countEpicTickets(context.prisma, { id: ticket.id, projectId: ticket.projectId }, { isReadable })
   return [

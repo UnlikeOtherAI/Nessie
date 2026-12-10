@@ -274,9 +274,10 @@ export const searchTasksForUser = async (
     organizationId, userId, teamId, isOrganizationAdmin: viewer.isOrganizationAdmin }) : undefined
   const options = {
     projectIds: canonical ?? viewer.accessibleProjectIds,
+    teamId,
     continuation: { secret: cursorSecret, userId, ...(credentialId ? { credentialId } : {}) },
     isReadable: async (task: ProjectTaskRecord) => (
-      await runIsSearchSafe(prisma, task.runId)
+      await runIsSearchSafe(prisma, { runId: task.runId, organizationId, teamId })
       && canUserReadRunDerivedRecord(prisma, {
         organizationId,
         // A search row is never basis-bearing (`runIsSearchSafe`), so no
@@ -290,7 +291,7 @@ export const searchTasksForUser = async (
   const page = await searchProjectTasks(prisma, organizationId, filters, options)
   // Once per page: a result's epic is named only when this viewer can read it.
   const data = await projectReadableParents(prisma, page.data, {
-    isReadable: async (ticket) => (await runIsSearchSafe(prisma, ticket.runId))
+    isReadable: async (ticket) => (await runIsSearchSafe(prisma, { runId: ticket.runId, organizationId, teamId }))
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,

@@ -1,5 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelInTeamSql, channelInTeamWhere } from '@nessie/db'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
@@ -173,25 +173,79 @@ export const runCarriesDisclosureBasis = async (
 }
 
 /**
+ * The room rule of the search-safe run admission, in SQL, shared by every
+ * ticket search arm and the per-row `runIsSearchSafe` check so the two never
+ * drift. `ch` must be the joined `channels` row of the producing run.
+ *
+ * Only a live, ordinary, non-system public room of the selected team admits a
+ * run-derived ticket: DMs and system rooms are participant-only even when their
+ * stored visibility says public (`buildAccessibleChannelWhere`), and a sibling
+ * team's public room is outside the team boundary. A room with an agent
+ * mailbox behind it is excluded (fail closed).
+ */
+export const searchSafeRunChannelSql = (input: {
+  channel: Prisma.Sql
+  organizationId: Prisma.Sql
+  teamId: string | null | undefined
+}): Prisma.Sql => {
+  const { channel, organizationId, teamId } = input
+  return Prisma.sql`
+    ${channel}.organization_id = ${organizationId}
+    AND ${channel}.deleted_at IS NULL
+    AND ${channel}.dashboard_id IS NULL
+    AND ${channel}.type = 'standard'
+    AND ${channel}.system_channel_type IS NULL
+    AND ${channel}.visibility = 'public'
+    AND ${channelInTeamSql(channel, teamId)}
+    AND NOT EXISTS (SELECT 1 FROM agent_mailboxes am WHERE am.channel_id = ${channel}.id)`
+}
+
+/**
+ * The run half of the search-safe admission, given `r` (the `runs` row) and
+ * `ch` (its room): the room rule above, no basis on the run itself, and no
+ * basis or private-conversation lineage on its trigger message.
+ */
+export const searchSafeRunSql = (input: {
+  run: Prisma.Sql
+  channel: Prisma.Sql
+  organizationId: Prisma.Sql
+  teamId: string | null | undefined
+}): Prisma.Sql => Prisma.sql`
+  ${searchSafeRunChannelSql(input)}
+  AND NOT EXISTS (SELECT 1 FROM run_basis_scopes rbs WHERE rbs.run_id = ${input.run}.id)
+  AND (${input.run}.trigger_message_id IS NULL OR (
+    NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = ${input.run}.trigger_message_id)
+    AND NOT EXISTS (SELECT 1 FROM message_disclosure_sources mds WHERE mds.message_id = ${input.run}.trigger_message_id)
+  ))`
+
+/**
  * A tool-search result cannot itself carry channel or run provenance into the
- * model response. Keep that doorway to public, basis-free runs until the tool
- * result has a consumed-source sink that records every returned lineage.
+ * model response. Keep that doorway to basis-free runs of a live, ordinary,
+ * public room in the selected team until the tool result has a consumed-source
+ * sink that records every returned lineage. The rule is `searchSafeRunSql`,
+ * the same SQL fragment the ticket search arms compose into their queries.
  */
 export const runIsSearchSafe = async (
-  prisma: Pick<PrismaClient, 'run'>,
-  runId: string | null,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
+  input: {
+    runId: string | null
+    organizationId: string
+    /** The selected team; absent fails closed. */
+    teamId?: string | null
+  },
 ): Promise<boolean> => {
-  if (!runId) return true
-  return Boolean(await prisma.run.findFirst({
-    where: {
-      id: runId,
-      thread: { channel: { visibility: 'public' } },
-      NOT: [
-        { basisScopes: { some: {} } },
-        { triggerMessage: { basisScopes: { some: {} } } },
-        { triggerMessage: { disclosureSources: { some: {} } } },
-      ],
-    },
-    select: { id: true },
-  }))
+  if (!input.runId) return true
+  const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
+    SELECT r.id FROM runs r
+    JOIN threads th ON th.id = r.thread_id
+    JOIN channels ch ON ch.id = th.channel_id
+    WHERE r.id = ${input.runId}::uuid
+      AND ${searchSafeRunSql({
+        run: Prisma.sql`r`,
+        channel: Prisma.sql`ch`,
+        organizationId: Prisma.sql`${input.organizationId}::uuid`,
+        teamId: input.teamId,
+      })}
+    LIMIT 1`)
+  return rows.length > 0
 }
