@@ -86,7 +86,7 @@ export const assertRunAdmission = async (
     runId: string; agentId: string; threadId: string; messageId?: string | undefined;
     actorContext?: { actor: { actorType: string; actorId: string };
       tenant?: { organizationId: string; teamId?: string | undefined };
-      actionContext?: { uoaIdentity?: { subject: string } | undefined } }
+      actionContext?: { uoaIdentity?: { subject: string } | undefined; effectiveUserId?: string | undefined } }
   },
   pendingSeq?: bigint,
 ): Promise<void> => {
@@ -124,7 +124,9 @@ export const assertRunAdmission = async (
     LEFT JOIN LATERAL (${conversationStartAdmission(Prisma.sql`run_scope.team_id`,
       Prisma.sql`${input.actorContext?.tenant?.organizationId ?? null}::text`,
       Prisma.sql`${input.actorContext?.tenant?.teamId ?? null}::text`,
-      Prisma.sql`${input.actorContext?.actionContext?.uoaIdentity?.subject ?? null}::text`, Prisma.sql`origin.matches_message`)}) chat ON true
+      Prisma.sql`${input.actorContext?.actionContext?.uoaIdentity?.subject ?? null}::text`,
+      Prisma.sql`${input.actorContext?.actionContext?.effectiveUserId ?? null}::text`,
+      Prisma.sql`origin.matches_message`)}) chat ON true
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
@@ -148,7 +150,8 @@ export const pendingRunAdmissionJoins = Prisma.sql`
     ) origin
     LEFT JOIN LATERAL (${conversationStartAdmission(owningTeam,
       Prisma.sql`p.actor_context #>> '{tenant,organizationId}'`, Prisma.sql`p.actor_context #>> '{tenant,teamId}'`,
-      Prisma.sql`p.actor_context #>> '{actionContext,uoaIdentity,subject}'`)}) chat ON true
+      Prisma.sql`p.actor_context #>> '{actionContext,uoaIdentity,subject}'`,
+      Prisma.sql`p.actor_context #>> '{actionContext,effectiveUserId}'`)}) chat ON true
 `
 const pendingOriginIsAdmitted = Prisma.sql`COALESCE(chat.allowed, (p.created_at < fence.cutoff OR ${launchOrigin(owningTeam)}))`
 const pendingContributorIsCurrent = Prisma.sql`
