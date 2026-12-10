@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
@@ -6,13 +8,16 @@ import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { computeNextCronRunAt } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { isAgentTriggerAccessibleToActor } from '@nessie/team-admin'
-import { queueTriggerRun } from '@nessie/worker'
+import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
+import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
+import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
 import { nessieMcpTools } from '../../src/mcp/server.js'
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
+import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
+import { getTask } from '../../src/services/tasks.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
@@ -43,10 +48,24 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const deps = { prisma: db, ...authority, requireActorContext: authority.install(app, sourceActor),
       requireUserActor: actor => actor.actor.actorType === 'user',
       isTriggerAccessibleToActor: (actor, trigger) => isAgentTriggerAccessibleToActor(db, actor, trigger),
+      encryptionKeyRing: 'weekly-fixture-calendar',
+      taskVisibilityFor: actor => projectTaskVisibilityFor(db, { isOrganizationAdmin: false,
+        organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, userId: actor.actor.actorId }),
       realtimeHub: { publishWs: async () => {} }, buildChannelRealtimeScopes, messageMemoryCaptureConfig: null }
     registerTriggerRoutes(app, deps)
     registerThreadRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
+    registerTeamCalendarRoutes(app, deps)
+    const originalRange = { from: '2026-10-21T09:00:00Z', to: '2026-10-28T09:00:00Z' }
+    const futureRange = { from: '2026-10-28T09:00:00Z', to: '2026-11-04T09:00:00Z' }
+    const calendarWeek = range => '/api/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
+    const assertHidden = week => {
+      const ada = week.people.find(p => p.userId === f.ada)
+      assert.equal(ada.calendar, 'hidden')
+      assert.deepEqual(ada.events, [])
+      assert.ok(!week.calendars.some(c => c.id === f.calendarId))
+      assert.ok(!JSON.stringify(week).includes(canary))
+    }
     const request = async (method, url, payload, status = 200) => {
       const res = await app.inject({ method, url, payload })
       assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
@@ -61,6 +80,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       await request('POST', endpoint, { authorize, expectedScope: proposal.expectedScope })
       assert.equal((await request('GET', endpoint)).authorized, authorize)
     }
+    assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
+      c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
     await consent(true)
     // Move ONLY the new grant's fixture timestamp to the historical scenario's creation day.
     assert.equal((await db.weeklyProjectionGrant.updateMany({ where: { triggerId: f.triggerId, withdrawnAt: null },
@@ -72,14 +93,11 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
           end: event.endsAt.toISOString(), title: 'changed title', notes: canary + '-changed', location: 'changed room' })
       }
     }
-    const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId }, include: { agent: true } })
     const fire = async at => {
+      await assertDue(db, f.triggerId, at)
       sql.length = 0
-      await queueTriggerRun(db, { humanAuthorityAdmission: authority.humanAuthority, trigger,
-        source: 'scheduler', dedupeKey: 'scheduled:' + f.triggerId + ':' + at.toISOString(),
-        payload: { triggerId: f.triggerId, scheduledFor: at.toISOString() } })
-      return { reads: sql.filter(q => /\bFROM\s+(?:"[^"]+"\.)?"?nessie_calendar_events"?\b/i.test(q)).length,
-        writes: sql.filter(q => /\bINSERT INTO\s+(?:"[^"]+"\.)?"messages"/i.test(q)).length }
+      await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
+      return effects(sql)
     }
     assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
     assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
@@ -87,12 +105,22 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
     }
-    assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+    const crash = spawnSync(process.execPath, ['--import', 'tsx',
+      fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
+    { encoding: 'utf8', timeout: 90_000 })
+    assert.equal(crash.status, 91, crash.stderr || String(crash.error))
+    assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
+    const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+    assert.ok(claimed.schedulerClaimId)
+    assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // Simulate lost acknowledgement by redelivering the committed occurrence before any audience read.
-    assert.deepEqual(await fire(secondWednesday), { reads: 0, writes: 0 })
+    // The first recovery sweep after the dead process’s claim expires precedes any audience read.
+    assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
+    const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
+    assert.deepEqual(results.map(row => row.status), ['delivered', 'delivered', 'skipped'])
+    assert.deepEqual(results[2].result, { reason: 'weekly_projection_not_authorized' })
     const path = '/api/threads/' + f.destination.threadId + '/messages'
     signedIn = f.cy
     const rows = await request('GET', path)
@@ -100,6 +128,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.deepEqual(rows.map(row => row.content).sort(), ['17', count])
     assert.ok(!JSON.stringify(rows).includes(canary))
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
+    for (const range of [originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const post = rows.find(row => row.content === count)
     const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
     await request('POST', path, quote, 201)
@@ -117,6 +146,8 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       const verified = await verifyAgentAccessCredential(db, paired.token)
       assert.ok(verified.ok)
       return tools.find(tool => tool.name === name).run({ ...verified, prisma: db,
+        getTask: async id => getTask(db, id, f.selected.organizationId, await deps.taskVisibilityFor(verified.actorContext),
+          verified.actorContext.actor.actorId, undefined, authority.personDisplays),
         calendar: createMcpCalendarRuntime(deps), humanAuthority: authority.humanAuthority,
         personDisplays: authority.personDisplays }, input)
     }
@@ -128,7 +159,9 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok(fernQuote.messageId)
     assert.ok(!(await run('nessie_calendar_list', {})).calendars.some(c => c.id === f.calendarId))
     for (const room of [f.dm, f.twin]) assert.equal((await read(room.threadId)).code, 'NOT_FOUND')
-    await assert.rejects(run('nessie_task_assign', { taskId: randomUUID() }),
+    for (const range of [originalRange, futureRange]) assertHidden(await run('nessie_calendar_get', { ...range, people: [f.ada] }))
+    assert.equal((await run('nessie_task_get', { taskId: f.ticketId })).task.id, f.ticketId)
+    await assert.rejects(run('nessie_task_assign', { taskId: f.ticketId, assignee: null }),
       err => err instanceof McpScopeError && err.required === 'boards_write')
     await db.channelMember.delete({ where: { channelId_userId: { channelId: f.destination.channelId, userId: f.cy } } })
     signedIn = f.cy

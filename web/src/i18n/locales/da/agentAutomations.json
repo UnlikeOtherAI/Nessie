@@ -55,7 +55,7 @@
       "Til en kontrol, der typisk ikke finder noget, slår du <strong>Saml stille kørsler i én statusbesked</strong> til: en kørsel uden nyt redigerer sin sidste besked i stedet for at tilføje en ny.",
       "Tryk på <strong>Opret trigger</strong>."
     ],
-    "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen. Åbn din private ugeplan, og slå kalenderoptælling til for at dele antallet af begivenheder i din personlige kalender, der begyndte i de foregående 168 timer. Slå den fra for at stoppe fremtidige opslag. Tidligere tal bliver i den valgte kanal.",
+    "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen. Åbn din private ugeplan, og slå kalenderoptælling til for at dele antallet af begivenheder i din personlige kalender, der begyndte i de foregående 168 timer. Slå den fra for at stoppe fremtidige opslag. Tidligere tal bliver i den valgte kanal. Vælg en beskyttet kanal.",
     "figureAlt": "Oprettelse af en trigger: en Cron-plan, der gentages på hverdage kl. 9.00 i tidszonen Europe/London",
     "figureCaption": "En plan: hvornår den gentages, i hvilken tidszone, og om stille kørsler forbliver stille."
   },

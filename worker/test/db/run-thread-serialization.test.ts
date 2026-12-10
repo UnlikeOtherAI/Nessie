@@ -350,6 +350,9 @@ runDatabaseTest('pending survives a lost drain: the re-poll sweep enqueues the f
   assert.equal(await decideReplyForMessage(prisma, seed, first), 'claimed')
   assert.equal(await decideReplyForMessage(prisma, seed, second), 'pended')
   assert.equal(await decideReplyForMessage(prisma, seed, third), 'pended')
+  // An older worker retained the authenticated ingress but wrote no delivery on this marker.
+  await prisma.runThreadPendingMessage.updateMany({ where: { messageId: third.id },
+    data: { triggerId: null, triggerDeliveryId: null } })
 
   // The run goes terminal without draining — worker crash between the status
   // update and the drain, or an API-side queued cancel no worker observes.

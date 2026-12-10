@@ -55,7 +55,7 @@
       "För en kontroll som oftast inte hittar något slår du på <strong>Samla tysta körningar i ett statusmeddelande</strong>: en körning utan nytt uppdaterar sitt senaste meddelande i stället för att lägga till ett nytt.",
       "Tryck på <strong>Skapa utlösare</strong>."
     ],
-    "instructions": "Varje gång den väcks arbetar agenten utifrån sina egna instruktioner. Skriv i dem vad en schemalagd körning ska göra, eller be agenten i konversationen, vilket sparar uppgiften tillsammans med schemat. Öppna ditt privata veckoschema och slå på kalenderräkningen för att publicera antalet händelser i din personliga kalender som började under de föregående 168 timmarna. Stäng av för att stoppa framtida inlägg. Tidigare antal finns kvar i den valda kanalen.",
+    "instructions": "Varje gång den väcks arbetar agenten utifrån sina egna instruktioner. Skriv i dem vad en schemalagd körning ska göra, eller be agenten i konversationen, vilket sparar uppgiften tillsammans med schemat. Öppna ditt privata veckoschema och slå på kalenderräkningen för att publicera antalet händelser i din personliga kalender som började under de föregående 168 timmarna. Stäng av för att stoppa framtida inlägg. Tidigare antal finns kvar i den valda kanalen. Välj en skyddad kanal.",
     "figureAlt": "Skapa en utlösare: ett Cron-schema som upprepas på vardagar kl. 9:00 i tidszonen Europe/London",
     "figureCaption": "Ett schema: när det upprepas, i vilken tidszon och om tysta körningar förblir tysta."
   },

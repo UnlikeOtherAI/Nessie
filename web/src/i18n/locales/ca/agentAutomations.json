@@ -55,7 +55,7 @@
       "Per a una comprovació que normalment no troba res, activa <strong>Agrupa les execucions sense novetats en un sol missatge d'estat</strong>: una execució sense res de nou edita el darrer missatge en lloc d'afegir-ne un altre.",
       "Prem <strong>Crea el disparador</strong>."
     ],
-    "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació. Obriu la programació setmanal privada i activeu el recompte del calendari per publicar quants esdeveniments del calendari personal han començat durant les 168 hores anteriors. Desactivar-lo atura les publicacions futures. Els recomptes anteriors es mantenen al canal seleccionat.",
+    "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació. Obriu la programació setmanal privada i activeu el recompte del calendari per publicar quants esdeveniments del calendari personal han començat durant les 168 hores anteriors. Desactivar-lo atura les publicacions futures. Els recomptes anteriors es mantenen al canal seleccionat. Trieu un canal protegit.",
     "figureAlt": "Creació d'un disparador: una programació Cron que es repeteix els dies laborables a les 9:00 a la zona horària Europe/London",
     "figureCaption": "Una programació: quan es repeteix, en quina zona horària i si les execucions sense novetats es mantenen en silenci."
   },
