@@ -22,6 +22,7 @@ type FixtureRoutes = {
   mailFetch?: typeof import('@nessie/runtime').safeFetch
   ticketSteer?: boolean
   documentWrite?: boolean
+  ordinaryManual?: boolean
 }
 
 export async function triggerResourceApi(
@@ -36,10 +37,15 @@ export async function triggerResourceApi(
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
   let ingressRequestId: string | undefined
+  let signedEvidence: { userId: string; teamId?: string; auth?: string } | undefined
   let observedActor: { principal: string; team: string | undefined } | undefined
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async (request, reply) => {
     ingressRequestId = request.actorContext?.actionContext.requestId
+    const actor = request.actorContext
+    signedEvidence = actor?.actor.actorType === 'user' ? {
+      userId: actor.actor.actorId, teamId: actor.tenant.teamId, auth: request.authenticatedWith,
+    } : undefined
     if (request.routeOptions.url === '/api/events') {
       const actor = request.actorContext!
       reply.header('x-fixture-request-id', actor.actionContext.requestId)
@@ -69,7 +75,16 @@ export async function triggerResourceApi(
     registerKnowledgePageReadRoutes(app, deps, knowledge)
     registerKnowledgeSpaceRoutes(app, deps, knowledge)
   }
-  registerTriggerIntakeRoutes(app, deps)
+  if (options.ordinaryManual) {
+    const { registerTriggerRoutes } = await import('../../src/routes/triggers.js')
+    const { registerThreadRoutes } = await import('../../src/routes/threads.js')
+    const { registerSearchRoutes } = await import('../../src/routes/search.js')
+    const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
+    const signedDeps = { ...deps, personDisplays: createLivePersonDisplayResolver(), sharedModelClient: null }
+    registerTriggerRoutes(app, signedDeps)
+    registerThreadRoutes(app, signedDeps)
+    registerSearchRoutes(app, signedDeps)
+  } else registerTriggerIntakeRoutes(app, deps)
   if (options.mailFetch) {
     const { registerConnectedMailRoutes } = await import('../../src/routes/connected-mail.js')
     registerConnectedMailRoutes(app, deps, options.mailFetch)
@@ -95,6 +110,23 @@ export async function triggerResourceApi(
   })
   const member = await session(scope.userId, options.role ?? 'member')
   return {
+    async manual(triggerId: string, dedupeKey: string) {
+      assert.ok(options.ordinaryManual)
+      const response = await this.request('POST', `/api/triggers/${triggerId}/fire`, { dedupeKey })
+      assert.equal(response.status, 202, response.body)
+      assert.ok(response.requestId)
+      assert.deepEqual(signedEvidence, { userId: scope.userId, teamId: scope.teamId, auth: 'session' })
+      return { ...response, signedEvidence }
+    },
+    async observeRecipient(url: string, userId: string) {
+      assert.ok(options.ordinaryManual)
+      ingressRequestId = undefined
+      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      const response = await app.inject({ method: 'GET', url, headers })
+      assert.ok(ingressRequestId)
+      assert.deepEqual(signedEvidence, { userId, teamId: scope.teamId, auth: 'session' })
+      return { url, status: response.statusCode, body: response.body, requestId: ingressRequestId, signedEvidence }
+    },
     async createMemberGrantedPrivateSpace() {
       const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
         payload: { name: 'Fixture without a personal owner', visibility: 'private', memberUserIds: [authorId] } })

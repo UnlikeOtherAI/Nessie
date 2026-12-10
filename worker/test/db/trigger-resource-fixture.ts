@@ -218,6 +218,6 @@ export const setupTriggerResources = async (
       sourceReceipt: sourceReceiptFromSink(runId, consumedSources) }
   }
   return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
-    sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
+    sharedPage, restrictedPage, restrictedText, createTrigger, fire, fireIngress, queuedPayload, assertResources,
     restrictedSpace: privateSpace, privateSpaceId: privateSpace.id, occurrence }
 }
