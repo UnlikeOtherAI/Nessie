@@ -12,6 +12,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
 import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
 import { withNativeFern } from './weekly-publication-agent.mjs'
+import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-observer.mjs'
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
 import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
@@ -63,6 +64,7 @@ for (const { variant, database } of weeklyPublicationCases) {
     address.pathname = '/' + database
     process.env.DATABASE_URL = address.href
     const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
+    const observer = observeWeeklyPublication(t, address.href)
     const sql = []
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
@@ -185,6 +187,14 @@ for (const { variant, database } of weeklyPublicationCases) {
     assert.notEqual(firstDelivery.postId, secondDelivery.postId)
     const deliveries = [firstDelivery, secondDelivery]
     await consent(false)
+    const grants = await observer.grants(f.triggerId)
+    assert.deepEqual(grants.map(row => row.id), [grant.id])
+    const [withdrawal] = grants
+    assert.equal(+withdrawal.grantedAt, +grant.grantedAt)
+    assert.ok(withdrawal.withdrawnAt instanceof Date && withdrawal.withdrawalCommittedAt instanceof Date)
+    t.diagnostic(JSON.stringify({ variant, grantId: grant.id, grantedAt: grant.grantedAt,
+      grantCommittedAt: grant.committedAt, withdrawnAt: withdrawal.withdrawnAt,
+      withdrawalCommittedAt: withdrawal.withdrawalCommittedAt, deliveries }))
     if (variant === 'original') {
       // Recover the expired claim before any recipient reads either post.
       assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
@@ -215,6 +225,15 @@ for (const { variant, database } of weeklyPublicationCases) {
       } })
       assert.deepEqual(snapshot, { metadata: {}, basisScopes: [], disclosureSources: [] })
     }
+    const persistedPosts = await observer.messages(f.destination.threadId)
+    assert.deepEqual(persistedPosts.map(row => row.id).sort(), posts.map(row => row.id).sort())
+    const recordRead = (caseKey, actorId, postId, value) => {
+      const original = persistedPosts.find(row => row.id === postId)
+      assert.equal(original.rootMessageId, null)
+      assert.equal(original.content, value)
+      t.diagnostic(JSON.stringify({ variant, caseKey, actorId, observedValue: value, persistedOriginal: original }))
+    }
+    for (const post of posts) recordRead(weeklyReuseKeys.cyRead, f.cy, post.id, post.content)
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
     for (const range of [firstRange, originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const searchPaths = ['/api/messages/search', '/api/channels/' + f.destination.channelId + '/messages/search']
@@ -274,6 +293,7 @@ for (const { variant, database } of weeklyPublicationCases) {
       const matching = pairedPage.messages.filter(row => row.id === delivery.postId)
       assert.deepEqual(matching.map(row => row.content), [values[index]])
       const [source] = matching
+      recordRead(weeklyReuseKeys.pairedRead, f.fernSponsor, source.id, source.content)
       const quote = await run('nessie_channels_message_send', { threadId: pairedPage.threadId,
         content: 'Paired reader quotes ' + source.content, rootMessageId: source.id })
       assert.equal(quote.threadId, pairedPage.threadId)
@@ -288,14 +308,15 @@ for (const { variant, database } of weeklyPublicationCases) {
       err => err instanceof McpScopeError && err.required === 'boards_write')
     signedIn = f.cy
     const pairedCy = await mintAgentAccessCredential(db, { ...f.selected, label: 'Cy channel reader', userId: f.cy,
-      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'boards_read'] })
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read'] })
     const readAsCy = () => run('nessie_channels_messages_read', { threadId: f.destination.threadId }, pairedCy)
     const channelRows = (await readAsCy()).messages
     for (const post of posts) assert.equal(channelRows.find(row => row.id === post.id)?.content, post.content)
-    await checkPairedTicketQuote(db, f, run, paired, pairedCy, posts[1])
+    await checkPairedTicketQuote(db, f, run, paired, pairedCy, posts, observer, t)
     await withNativeFern(db, f, async fern => {
       for (const [index, post] of posts.entries()) {
-        const nativeQuote = await fern.quoteSnapshot(post)
+        const { reply: nativeQuote, value } = await fern.quoteSnapshot(post)
+        recordRead(weeklyReuseKeys.fernRead, f.fern, post.id, value)
         const { messages } = await run('nessie_channels_messages_read', { threadId: f.destination.threadId, rootMessageId: post.id })
         const expected = [cyQuotes.get(post.id), pairedQuotes.get(post.id), nativeQuote.id]
         assert.deepEqual(messages.map(row => row.id).sort(), expected.sort())
@@ -307,18 +328,43 @@ for (const { variant, database } of weeklyPublicationCases) {
         const fernReply = messages.find(row => row.id === nativeQuote.id)
         assert.deepEqual([fernReply.rootMessageId, fernReply.agentId, fernReply.content],
           [post.id, f.fern, 'Fern quotes the published count: ' + post.content])
-        t.diagnostic(JSON.stringify({ deliveryId: deliveries[index].id, occurrence: deliveries[index].dedupeKey,
-          postId: post.id, value: post.content, cyReplyId: cyReply.id, pairedReplyId: pairedReply.id,
-          fernReplyId: fernReply.id, replies: messages.length }))
+        const stored = (await observer.messages(f.destination.threadId)).filter(row => row.rootMessageId === post.id)
+        assert.deepEqual(stored.map(row => row.id).sort(), expected.sort())
+        for (const [caseKey, reply] of [[weeklyReuseKeys.cy, cyReply], [weeklyReuseKeys.paired, pairedReply],
+          [weeklyReuseKeys.fern, fernReply]]) {
+          const actual = stored.find(row => row.id === reply.id)
+          assert.deepEqual(actual, { id: reply.id, rootMessageId: post.id, userId: reply.userId ?? null,
+            agentId: reply.agentId ?? null, content: reply.content })
+          t.diagnostic(JSON.stringify({ variant, caseKey, deliveryId: deliveries[index].id,
+            scheduledFor: [firstWednesday, secondWednesday][index], postId: post.id, value: post.content, storedReply: actual }))
+        }
       }
       await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
       await request('GET', path, undefined, 404)
       assert.equal((await readAsCy()).code, 'NOT_FOUND')
       assert.equal((await run('nessie_task_comment_list', { taskId: f.ticketId }, pairedCy)).error, TASK_NOT_REACHABLE)
+      const beforeDeniedWrites = await observer.messages(f.destination.threadId)
       for (const post of posts) {
         await request('GET', path + '?rootMessageId=' + post.id, undefined, 404)
         for (const url of searchPaths) assert.deepEqual(await search(url, post.content), [])
-        assert.equal(await fern.readSnapshot(post), post.content)
+        const payload = { rootMessageId: post.id, content: 'Published count: ' + post.content }
+        const denied = await app.inject({ method: 'POST', url: path, payload })
+        assert.equal(denied.statusCode, 404)
+        assert.equal(denied.json().error.code, 'THREAD_NOT_FOUND')
+        const afterHttp = await observer.messages(f.destination.threadId)
+        assert.deepEqual(afterHttp, beforeDeniedWrites)
+        t.diagnostic(JSON.stringify({ variant, caseKey: weeklyReuseKeys.departedCy, postId: post.id,
+          actorId: f.cy, status: denied.statusCode, code: denied.json().error.code,
+          before: beforeDeniedWrites.map(row => row.id), after: afterHttp.map(row => row.id) }))
+        const refused = await run('nessie_channels_message_send', { threadId: f.destination.threadId, ...payload }, pairedCy)
+        assert.equal(refused.code, 'NOT_FOUND')
+        const afterMcp = await observer.messages(f.destination.threadId)
+        assert.deepEqual(afterMcp, beforeDeniedWrites)
+        t.diagnostic(JSON.stringify({ variant, caseKey: weeklyReuseKeys.departedPairedCy, postId: post.id,
+          actorId: f.cy, code: refused.code, before: beforeDeniedWrites.map(row => row.id), after: afterMcp.map(row => row.id) }))
+        const retained = await fern.readSnapshot(post)
+        assert.equal(retained, post.content)
+        t.diagnostic(JSON.stringify({ variant, caseKey: weeklyReuseKeys.retainedFern, postId: post.id, agentId: f.fern, value: retained }))
       }
     })
   })
