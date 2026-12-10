@@ -8,7 +8,21 @@ document covers cross-testing only. It starts no ontology implementation.
 - Protocol: permissions v2, page `6b1f9530`, version `efa9f470`.
 - Ontology cross-tests: [evals/cross-tests.md](../evals/cross-tests.md).
 
-## Component `e048fd8082` (t3/weekly-projection-consent)
+## Component `e048fd8082` (t3/weekly-projection-consent): superseded
+
+**Superseded for phase scoring.** Minis has confirmed R1 and is correcting
+the release producer:
+- it will use destination-owned access for the authorized projection;
+- it will omit private Trigger metadata from the post (R4);
+- the consent screen and the stored consent will bind the destination's
+  audience class;
+- it will count only native events that exist: hard-deleted events are not
+  counted, and the native schema has no cancelled state.
+
+Removal (Cy leaves) must be tested on a membership-bounded standard
+destination, because public standard channels stay searchable by
+non-members. The common rules now say so. The successor and integration SHAs
+will be reconciled when they arrive.
 
 This is a reachable component, not the integrated candidate. Its merge base
 is the baseline. Apart from translations, it changes these files:

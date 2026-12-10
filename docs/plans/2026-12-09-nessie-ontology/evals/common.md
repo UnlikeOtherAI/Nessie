@@ -167,8 +167,10 @@ outcomes are frozen before any run.
 ### Containers
 
 - A public project and a protected project.
-- A public channel (the destination), a protected channel, a private channel
-  and direct conversations.
+- A membership-bounded standard channel as the destination. A public channel
+  stays searchable by non-members, so a removal there could not be tested.
+- Also a public channel, a protected channel, a private channel and direct
+  conversations.
 - A team space, a project space, Ada's own documents and Reed's agent home.
 
 ### Canaries
