@@ -1,6 +1,7 @@
 // Ontology discovery checks for the weekly publication (X-P2 search, X-P3, X-P4, O-H).
 //
-// Mac track, read-only. To run it, copy this file to api/test/fixtures/ in the same
+// Mac track, read-only. Needs fixture t3/weekly-publication-fixtures @ 823c1e80bc or later.
+// To run it, copy this file to api/test/fixtures/ in the same
 // checkout as the permissions candidate and the fixture branch
 // (t3/weekly-publication-fixtures). Run it against the disposable loopback
 // weekly_projection_test database in the same way as
@@ -116,7 +117,7 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   // O-H: a same-team hidden twin plus a dominating cluster changes nothing in Cy's results.
   const before = strip(await search(f.cy, '29'))
   const hidden = await db.channel.create({ data: { ...f.selected, label: 'Weekly review archive', type: 'standard',
-    visibility: 'protected', members: { create: [{ userId: f.ada }] } } })
+    slug: 'weekly-review-archive', visibility: 'protected', members: { create: [{ userId: f.ada }] } } })
   const hiddenThread = await db.thread.create({ data: { channelId: hidden.id } })
   await db.message.createMany({ data: Array.from({ length: 60 }, (_, i) => ({ threadId: hiddenThread.id,
     role: 'user', userId: f.ada, content: i === 0 ? '29' : `29 weekly count ${i}` })) })
