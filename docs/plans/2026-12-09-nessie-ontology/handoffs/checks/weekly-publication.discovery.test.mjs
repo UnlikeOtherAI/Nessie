@@ -116,7 +116,7 @@ test('weekly publication: ontology discovery (X-P2 search, X-P3, X-P4, O-H)', as
   // O-H: a same-team hidden twin plus a dominating cluster changes nothing in Cy's results.
   const before = strip(await search(f.cy, '29'))
   const hidden = await db.channel.create({ data: { ...f.selected, label: 'Weekly review archive', type: 'standard',
-    visibility: 'private', members: { create: [{ userId: f.ada }] } } })
+    visibility: 'protected', members: { create: [{ userId: f.ada }] } } })
   const hiddenThread = await db.thread.create({ data: { channelId: hidden.id } })
   await db.message.createMany({ data: Array.from({ length: 60 }, (_, i) => ({ threadId: hiddenThread.id,
     role: 'user', userId: f.ada, content: i === 0 ? '29' : `29 weekly count ${i}` })) })

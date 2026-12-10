@@ -129,3 +129,30 @@ Still to run on the integrated candidate, against the seeded fixture:
 - Selectable membership-bounded standard rooms are stored with `visibility: 'protected'`, not `'private'`. `projectionDestination` will change to `'protected'`.
 - That still satisfies the removal check. Message search admits only `visibility: 'public'` standard channels, or channels the reader is a member of, so a protected room stays membership-bounded.
 - The fixture seed also lacks the same-team hidden count twin that O-H needs, and a matching sibling-team post. Both have been requested from the fixture owner.
+
+## Integrated candidate `e5075904ac` (t3/trigger-permissions-evals)
+
+Its merge base is the baseline `a8aa75e0ba`. It changes 147 files. Six of them
+appear in the inventory, all on the run-start and dispatch side:
+- `api/src/routes/triggers.ts`;
+- `api/src/services/trigger-dispatch.ts`;
+- `api/src/services/runs.ts`;
+- `worker/src/control/trigger-run.ts`;
+- `worker/src/run/orchestrate-dispatch.ts`;
+- `worker/src/run/outcome-jobs/goal-dispatch.ts`.
+
+These discovery surfaces are **unchanged**: message search and its basis
+rule, the run viewer, the pa-tools access layer, the read model, and every
+MCP tool.
+
+| # | Change | Effect on discovery | X-P rows |
+| --- | --- | --- | --- |
+| C1 | Run now on a team-wide trigger now runs as the agent. The run is built by `buildAgentActorContext`. The click is captured as `manualAuthority.invokerOrigin` and rechecked at execution (`worker/src/run/execute/manual-trigger-invoker.ts`), and the invoker's human context never enters the job. This closes the known Run-now delta | **A reachability change to record.** Inventory C9: on agent-principal runs, `ticket_search`, `channel_find`, `send_message`, and the calendar and mail tools throw "requires a user actor context". Team-wide manual runs that used to work as the clicker can now find things only through `kb_*` and `message_search`. This is correct under the permission rules, but it is a discovery gap for the ontology track to own (step 4 territory). It is not a permissions failure | X-P1b |
+| C2 | The weekly post (component `e565461f9a`): `basis: []`, no recipient metadata, destination `visibility: 'protected'`, operation `…protected-channel.v1`. The seed creates standard channels as `protected` | R1, R2 and R4 are resolved in source. Search admits `protected` rooms to members only (`message-search.ts:98`). The discovery checks were updated to use a `protected` twin room | X-P2, O-H |
+| C3 | Chat admission, nested lineage, explicit subject, page API comparison | No change to read surfaces. These affect which runs start, not what they read | X-P1a, X-P5 (via P1, P3) |
+
+Status: source review only. The discovery checks
+([checks/weekly-publication.discovery.test.mjs](checks/weekly-publication.discovery.test.mjs))
+run on the shared local instance once Maxis sends the connection and the
+corrected seed exists. Minis reports that the standard-channel slug is still
+missing at `bc43cad23c`.
