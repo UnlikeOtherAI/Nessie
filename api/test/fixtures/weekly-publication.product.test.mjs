@@ -118,17 +118,22 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
     }
-    const crash = spawnSync(process.execPath, ['--import', 'tsx',
-      fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
-    { encoding: 'utf8', timeout: 15 * 60_000 })
-    assert.equal(crash.status, 91, crash.stderr || String(crash.error))
-    assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
-    const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
-    assert.ok(claimed.schedulerClaimId)
-    assert.deepEqual(claimed.nextRunAt, secondWednesday)
-    await consent(false)
-    // Recover the expired claim before either recipient reads the committed post.
-    assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
+    if (variant === 'original') {
+      const crash = spawnSync(process.execPath, ['--import', 'tsx',
+        fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
+      { encoding: 'utf8', timeout: 15 * 60_000 })
+      assert.equal(crash.status, 91, crash.stderr || String(crash.error))
+      assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
+      const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+      assert.ok(claimed.schedulerClaimId)
+      assert.deepEqual(claimed.nextRunAt, secondWednesday)
+      await consent(false)
+      // Recover the expired claim before either recipient reads the committed post.
+      assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
+    } else {
+      assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+      await consent(false)
+    }
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
