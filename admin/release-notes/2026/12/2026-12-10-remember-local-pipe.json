@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Pair Nessie with a local Remember service on Windows",
+  "changes": ["Development operators can send signed learning requests through a private Windows pipe to a local Remember HTTPS listener."]
+}

@@ -1,4 +1,6 @@
 import { learningSecretKey } from '@remember-ninja/learning'
+import { X509Certificate } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 
 /**
  * This Nessie's connection to the memory service (remember.ninja).
@@ -18,6 +20,8 @@ export type RememberConnection = {
   nessieIssuer: string
   /** The memory service's origin, also the audience of everything Nessie signs for it. */
   origin: string
+  /** Development-only TLS trust and local Windows pipe, selected by the operator. */
+  localPipe?: { path: string; ca: string }
 }
 
 /**
@@ -26,7 +30,8 @@ export type RememberConnection = {
  */
 export class RememberConfigurationError extends Error {
   constructor(
-    readonly variable: 'NESSIE_REMEMBER_URL' | 'NESSIE_API_PUBLIC_URL' | 'NESSIE_REMEMBER_SECRET',
+    readonly variable: 'NESSIE_REMEMBER_URL' | 'NESSIE_API_PUBLIC_URL' | 'NESSIE_REMEMBER_SECRET'
+      | 'NESSIE_REMEMBER_LOCAL_PIPE' | 'NESSIE_REMEMBER_LOCAL_CA_FILE',
     reason: string,
   ) {
     super(`${variable} ${reason}`)
@@ -86,5 +91,21 @@ export const loadRememberConnection = (env: NodeJS.ProcessEnv = process.env): Re
     throw new RememberConfigurationError('NESSIE_REMEMBER_SECRET',
       'must hold the secret shared with the memory service, at least 32 characters.')
   }
-  return { key, nessieIssuer, origin }
+  const suffix = envValue(env, 'NESSIE_REMEMBER_LOCAL_PIPE')
+  const caFile = envValue(env, 'NESSIE_REMEMBER_LOCAL_CA_FILE')
+  if (!suffix && !caFile) return { key, nessieIssuer, origin }
+  if (env.NODE_ENV !== 'development' || process.platform !== 'win32' || !suffix || !/^[a-zA-Z0-9-]{1,64}$/.test(suffix)
+    || !origin.startsWith('https://') || !nessieIssuer.startsWith('https://')) {
+    throw new RememberConfigurationError('NESSIE_REMEMBER_LOCAL_PIPE',
+      'requires Windows development mode, two HTTPS origins and a 1–64 character alphanumeric or hyphen suffix.')
+  }
+  if (!caFile || !/^[A-Za-z]:[\\/]/.test(caFile)) {
+    throw new RememberConfigurationError('NESSIE_REMEMBER_LOCAL_CA_FILE', 'must be a local drive path to the Remember TLS CA.')
+  }
+  try {
+    const ca = new X509Certificate(readFileSync(caFile)).toString()
+    return { key, nessieIssuer, origin, localPipe: { path: `\\\\.\\pipe\\nessie-remember-${suffix}`, ca } }
+  } catch {
+    throw new RememberConfigurationError('NESSIE_REMEMBER_LOCAL_CA_FILE', 'must contain a readable X.509 CA certificate.')
+  }
 }
