@@ -6,6 +6,7 @@ import { issueWebhookSecret } from '@nessie/team-admin'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page-reads.js'
+import { registerKnowledgeSpaceRoutes } from '../../src/routes/knowledge-spaces.js'
 import { createKnowledgeAccess } from '../../src/routes/knowledge-base-access.js'
 import { registerTriggerIntakeRoutes } from '../../src/routes/trigger-intake.js'
 import type { RouteDeps } from '../../src/routes/types.js'
@@ -36,7 +37,9 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     assert.equal(context.tenant.projectId, scope.projectId)
   })
   const deps = server as RouteDeps
-  registerKnowledgePageReadRoutes(app, deps, createKnowledgeAccess(deps))
+  const knowledge = createKnowledgeAccess(deps)
+  registerKnowledgePageReadRoutes(app, deps, knowledge)
+  registerKnowledgeSpaceRoutes(app, deps, knowledge)
   registerTriggerIntakeRoutes(app, deps)
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
@@ -47,6 +50,21 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   }
   const member = await session(scope.userId, 'member')
   return {
+    async createMemberGrantedPrivateSpace() {
+      const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
+        payload: { name: 'Fixture without a personal owner', visibility: 'private', memberUserIds: [authorId] } })
+      assert.equal(response.statusCode, 201, response.body)
+      const { id } = response.json().data
+      const space = await prisma.knowledgeSpace.findUniqueOrThrow({
+        where: { id }, select: { id: true, organizationId: true, teamId: true, ownerAgentId: true,
+          userId: true, visibility: true, members: { select: { userId: true } } },
+      })
+      assert.equal(space.userId, null)
+      assert.equal(space.ownerAgentId, null)
+      assert.equal(space.visibility, 'private')
+      assert.ok(space.members.some(member => member.userId === authorId))
+      return { body: response.body, status: response.statusCode, space }
+    },
     async checkAgentCredentialScope(pageId: string) {
       // This route refuses the credential class before looking up any token.
       const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,

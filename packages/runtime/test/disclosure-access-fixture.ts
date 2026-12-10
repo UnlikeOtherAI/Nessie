@@ -34,6 +34,7 @@ export const buildPrisma = (
   const agentQueries: unknown[] = []
   const prisma = {
     user: { findUnique: async () => ({ uoaSub: null }) },
+    knowledgeSpace: { findMany: async () => [] },
     agent: {
       findFirst: async () => options.agentExists === false ? null : ({
         bindings: [], id: 'agent-1', projectId: null, teamId: null,
@@ -84,6 +85,7 @@ export const buildGrantPrisma = (input: {
   const messageGrantQueries: unknown[] = []
   const prisma = {
     user: { findUnique: async () => ({ uoaSub: null }) },
+    knowledgeSpace: { findMany: async () => [] },
     agent: { findMany: async () => [] },
     channel: {
       // The room's own team, in which every granter is judged.

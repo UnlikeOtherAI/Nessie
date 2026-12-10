@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { canGrantDisclosure, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
+import { filterReadableAgentMessages } from '../../api/src/services/agent-read-disclosure.js'
+import { loadRunToolCalls } from '../../api/src/services/agent-read-model.js'
+import { teamAudienceBeyondTeamReadable } from '../src/run/execute/team-audience.js'
+import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
+
+type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
+
+export async function privateSpacePublicationProbe(s: Fixture) {
+  const { prisma, scope } = s
+  const outsider = await prisma.user.create({ data: { displayName: 'Fixture without a space grant' } })
+  s.extraUserIds.push(outsider.id)
+  const siblingProject = await prisma.project.create({
+    data: { organizationId: scope.organizationId, name: 'Sibling fixture project' },
+  })
+  const siblingTeam = await prisma.team.create({
+    data: { projectId: siblingProject.id, name: 'Sibling fixture team' },
+  })
+  await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: siblingTeam.id } })
+  await Promise.all([
+    prisma.organizationMember.create({
+      data: { organizationId: scope.organizationId, userId: outsider.id, role: 'member' },
+    }),
+    prisma.teamMember.create({ data: { teamId: scope.teamId, userId: outsider.id, role: 'member' } }),
+    prisma.teamMember.create({ data: { teamId: siblingTeam.id, userId: scope.userId, role: 'member' } }),
+    prisma.projectMember.create({ data: { projectId: scope.projectId, userId: outsider.id, role: 'member' } }),
+  ])
+  const reader = (userId: string, teamId: string) => ({
+    organizationId: scope.organizationId, teamId, uoaIdentity: undefined, userId,
+  })
+  const eligible = reader(scope.userId, scope.teamId)
+  const sameTeam = reader(outsider.id, scope.teamId)
+  const sibling = reader(scope.userId, siblingTeam.id)
+  const basis = [{ scopeType: 'space', scopeId: s.privateSpaceId }]
+  const visibleAt = async (who: ReturnType<typeof reader>) =>
+    viewerSatisfiesBasis(basis, await resolveDisclosureViewer(prisma, scope.organizationId, who.userId, {
+      teamId: who.teamId, requiredScopes: basis,
+    }))
+
+  return async (runId: string, threadId: string, state: 'allow' | 'deny') => {
+    const messages = await prisma.message.findMany({
+      where: { threadId, role: 'assistant' },
+      include: { basisScopes: true, disclosureSources: true, thread: { select: { channelId: true } } },
+    })
+    const read = async (visibility: ReturnType<typeof reader>) => ({
+      replies: await filterReadableAgentMessages(prisma, messages, visibility),
+      previews: await loadRunToolCalls(prisma, scope.agentId, runId, { visibility }),
+    })
+    const containsMarker = (rows: typeof messages) => rows.some(message => message.content?.includes(s.restrictedText))
+    if (state === 'deny') {
+      assert.equal(containsMarker(messages), false)
+      return { messages, eligible: await read(eligible) }
+    }
+    assert.ok(containsMarker(messages), 'The loopback provider used the actual tool result in its reply')
+    const persisted = await prisma.runBasisScope.findMany({ where: { runId } })
+    assert.ok(persisted.some(scope => scope.scopeType === 'space' && scope.scopeId === s.privateSpaceId))
+    for (const message of messages.filter(message => message.content?.includes(s.restrictedText))) {
+      assert.ok(message.basisScopes.some(scope => scope.scopeType === 'space' && scope.scopeId === s.privateSpaceId))
+    }
+    const [memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant] = await Promise.all([
+      read(eligible), read(sameTeam), read(sibling), visibleAt(eligible), visibleAt(sibling),
+      teamAudienceBeyondTeamReadable(prisma, { list: () => persisted, privateConversationSources: () => [] }, scope),
+      canGrantDisclosure(prisma, { basis: persisted, organizationId: scope.organizationId,
+        teamId: scope.teamId, userId: scope.userId }),
+    ])
+    assert.equal(originalScope, true)
+    assert.equal(siblingScope, false)
+    assert.equal(containsMarker(memberRead.replies), true)
+    assert.ok(memberRead.previews.some(preview => preview.toolName === 'kb_page_read'))
+    for (const denied of [outsiderRead, siblingRead]) {
+      assert.equal(containsMarker(denied.replies), false)
+      assert.deepEqual(denied.previews, [])
+    }
+    assert.ok(teamOutput.blocking.some(scope => scope.scopeType === 'space' && scope.scopeId === s.privateSpaceId))
+    assert.equal(widerGrant, false)
+    await prisma.knowledgeSpaceMember.delete({ where: {
+      spaceId_userId: { spaceId: s.privateSpaceId, userId: scope.userId },
+    } })
+    const revoked = await read(eligible)
+    assert.equal(containsMarker(revoked.replies), false)
+    assert.deepEqual(revoked.previews, [])
+    assert.equal(await visibleAt(eligible), false)
+    return { memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant, revoked }
+  }
+}
