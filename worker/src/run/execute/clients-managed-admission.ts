@@ -37,9 +37,16 @@ export const clientsManagedRunAdmitted = async (
   if (actor.actor.actorType !== 'agent' || actor.actor.actorId !== context.agent.id
     || actor.tenant.organizationId !== org || !teamId || purpose !== delivery.source) return false
 
-  // The reply gate checks the exact conversation, current role and owed message.
-  if (purpose === CLIENTS_REPLY_PURPOSE) return true
   const payload = delivery.payload
+  // The reply gate checks the exact conversation, current role and owed message.
+  if (purpose === CLIENTS_REPLY_PURPOSE) {
+    if (!delivery.trigger.managedSourceKey?.startsWith(`${CLIENTS_REPLY_PURPOSE}:`)) return false
+    if (!delivery.dedupeKey?.startsWith('answer:')) return true
+    const billing = actor.actionContext.billingOrigin
+    return isJsonRecord(payload) && Boolean(billing) && payload.actorId === billing?.userId
+      && payload.organizationId === org && payload.teamId === teamId
+      && payload.uoaSubject === (billing?.uoaIdentity?.subject ?? null)
+  }
   const userId = actor.actionContext.effectiveUserId
   if (!isJsonRecord(payload) || !userId || payload.actorId !== userId
     || payload.organizationId !== org || payload.teamId !== teamId
