@@ -4,13 +4,16 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { toDeepWaterBriefView } from '@nessie/runtime'
 import {
+  DEEP_WATER_DELIVERY_PURPOSE,
   DeepWaterDeliveryMessageMetadataSchema,
   DeepWaterNoticeMessageMetadataSchema,
   DeepWaterResearchEventJobPayloadSchema,
+  RunExecuteJobPayloadSchema,
   type DeepWaterResearchEventJobPayload,
 } from '@nessie/schemas'
 
 import { handleDeepWaterResearchEvent } from '../../src/control/deepwater-research-event.js'
+import { revalidateDeepWaterWakeAdmission } from '../../src/run/execute/deepwater-wake-admission.js'
 import { deepWaterWakeKickoffId } from '../../src/control/deepwater-wake.js'
 import { launchedBrief, researchId, seedWatchFixture, wireScope, type WatchFixture } from './deep-water-watch-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
@@ -187,6 +190,38 @@ withFixture('a settled turn wakes the agent that wrote it, once, however often t
   assert.equal(kickoffs.length, 1)
   assert.equal(kickoffs[0]?.id, deepWaterWakeKickoffId(run.id, 'turn', turnId))
   assert.equal(DeepWaterDeliveryMessageMetadataSchema.parse(kickoffs[0]?.metadata).deepWaterDelivery.kind, 'turn')
+
+  const kickoffId = deepWaterWakeKickoffId(run.id, 'turn', turnId)
+  const wakeRun = await fixture.prisma.run.findFirstOrThrow({
+    where: { triggerMessageId: kickoffId },
+    include: { triggerDelivery: true },
+  })
+  assert.equal(wakeRun.launchParentRunId, fixture.ids.originRun)
+  assert.ok(wakeRun.triggerId)
+  assert.equal(wakeRun.triggerDelivery?.triggerId, wakeRun.triggerId)
+  assert.equal(wakeRun.triggerDelivery?.source, DEEP_WATER_DELIVERY_PURPOSE)
+  assert.equal(await fixture.prisma.agentTriggerDelivery.count({
+    where: { source: DEEP_WATER_DELIVERY_PURPOSE, dedupeKey: kickoffId },
+  }), 1)
+  const job = await fixture.prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:${wakeRun.id}` } })
+  const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  const revalidate = () => revalidateDeepWaterWakeAdmission(fixture.prisma, {
+    runId: wakeRun.id, agentId: fixture.ids.agent, organizationId: fixture.ids.organization,
+    channelId: fixture.ids.channel, threadId: fixture.ids.thread,
+  }, payload, fixture.deps.humanAuthorityAdmission)
+
+  assert.equal(await revalidate(), 'admitted', 'the exact admitted wake can reach execution')
+  await fixture.prisma.channel.update({ where: { id: fixture.ids.channel }, data: { visibility: 'private' } })
+  assert.equal(await revalidate(), 'cancelled', 'the same requester can no longer open the private room')
+  await fixture.prisma.channelMember.create({
+    data: { channelId: fixture.ids.channel, userId: fixture.ids.requester },
+  })
+  assert.equal(await revalidate(), 'admitted', 'restored resource access satisfies the original wake')
+  await fixture.prisma.teamMember.delete({
+    where: { teamId_userId: { teamId: fixture.ids.team, userId: fixture.ids.requester } },
+  })
+  assert.equal(await revalidate(), 'cancelled', 'thread membership cannot replace source-team standing')
+
 })
 
 withFixture('a person\'s reply stops "replying" the moment its turn event lands, and wakes nobody', async (fixture) => {
