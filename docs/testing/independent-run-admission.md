@@ -50,7 +50,10 @@ parent and the voice session delivery as its root. Both remain contributors.
 
 A checkpoint or goal continuation retains the source occurrence. A second
 physical attempt of the same task-set item retains its occurrence and checks
-the original execution authority. Restart creates a manual occurrence and
+the original execution authority. A workflow retry that keeps its controller
+delivery also reuses the step's admitted child occurrence. For older steps,
+the worker can identify the original child from its exact mailbox kickoff.
+Restart creates a manual occurrence and
 records the person who pressed Restart alongside the historical origin. A
 source whose responsible human cannot be established cannot start nested work.
 Existing completed records retain their original evidence.
