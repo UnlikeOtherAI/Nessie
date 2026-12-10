@@ -86,11 +86,12 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   const readHistory = async (viewer: typeof sender) => new Map((await listThreadMessages(prisma, room.threadId, {
     organizationId: room.organizationId, teamId: room.teamId,
     sourceActor: viewer, viewerUserId: viewer.actor.actorId,
-  })).data.map(row => [row.id, row.content]))
+  })).data.map(row => [row.id, row]))
   const senderHistory = await readHistory(sender)
-  assert.equal(senderHistory.get(roomTurn.id), allowed)
-  assert.match(senderHistory.get(privateTurn.id) ?? '', /earlier reply/)
-  assert.equal((await readHistory(authorizer)).get(privateTurn.id), withheld, 'calibrate the withheld twin')
+  assert.equal(senderHistory.get(roomTurn.id)?.content, allowed)
+  assert.equal(senderHistory.get(privateTurn.id)?.restricted, true)
+  assert.equal(senderHistory.get(privateTurn.id)?.content, '')
+  assert.equal((await readHistory(authorizer)).get(privateTurn.id)?.content, withheld, 'calibrate the withheld twin')
 
   const decide = async (engagement: string, custom: string) => {
     const message = await prisma.message.create({ data: {
@@ -167,8 +168,9 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
     where: { channelId_userId: { channelId: source.id, userId: room.insiderId } },
   })
   const revokedHistory = await readHistory(authorizer)
-  assert.equal(revokedHistory.get(roomTurn.id), allowed)
-  assert.match(revokedHistory.get(privateTurn.id) ?? '', /earlier reply/)
+  assert.equal(revokedHistory.get(roomTurn.id)?.content, allowed)
+  assert.equal(revokedHistory.get(privateTurn.id)?.restricted, true)
+  assert.equal(revokedHistory.get(privateTurn.id)?.content, '')
   await assert.rejects(revalidateChannelPolicyRun(prisma, queued, runContext), {
     name: 'ChannelDecisionPolicyError', message: /can no longer read its saved context/,
   })
