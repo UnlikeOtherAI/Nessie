@@ -1149,6 +1149,8 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/pa-tools/todo*.ts',
       'worker/src/run/pa-tools/workflow-*.ts',
       'worker/test/db/document-trigger-fixture.ts',
+      'worker/test/db/trigger-resource-fixture.ts',
+      'api/test/fixtures/trigger-resource-api.ts',
       'worker/test/db/email-trigger-imap-fixture.ts',
       'worker/test/db/internal-event-fixture.ts',
       'worker/test/db/workflow-local-fixture.ts',
