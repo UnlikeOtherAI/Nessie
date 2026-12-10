@@ -38,6 +38,12 @@ export const assertVoiceHandoffAccess = async (deps: WorkerHumanAuthorityDeps, s
   if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return deny()
   const actor = prepared.actorContext
   const liveEntitlements = prepared.decision.entitlements
+  const role = liveEntitlements.kind === 'uoa' ? liveEntitlements.organizationRole
+    : (await db.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
+      select: { role: true } }))?.role
+  if (!role) return deny()
+  actor.actor = { ...actor.actor, roles: [role] }
+  if (liveEntitlements.kind === 'uoa') actor.actionContext.uoaTeamRoles = { ...liveEntitlements.teamRoles }
   const scope = { userId, organizationId, teamId, sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity }
   if (!await isAgentVisibleForConversations(db, { ...scope, liveEntitlements, agentId: call.agentId })) return deny()
   const thread = await db.thread.findUnique({ where: { id: threadId }, select: {
@@ -57,12 +63,8 @@ export const assertVoiceHandoffAccess = async (deps: WorkerHumanAuthorityDeps, s
   const mailboxId = thread.emailConversation?.mailboxId ?? room.agentMailbox?.id
   if (mailboxId && !await canReadAgentMailbox(db, { ...scope, mailboxId }, { actorContext: actor })) return deny()
   const work = await findTicketWorkThread(db, threadId)
-  if (work) {
-    const role = liveEntitlements.kind === 'uoa' ? liveEntitlements.organizationRole
-      : (await db.organizationMember.findUnique({ where: { organizationId_userId: { organizationId, userId } } }))?.role
-    if (!await canPostInTicketWorkThread(db, { thread: work, userId,
-      isOrganizationAdmin: Boolean(role && isAdminRole(role)), liveEntitlements })) return deny()
-  }
+  if (work && !await canPostInTicketWorkThread(db, { thread: work, userId,
+    isOrganizationAdmin: isAdminRole(role), liveEntitlements })) return deny()
 }
 
 /** Re-admit each contributing voice session even if a nested run now executes as another actor. */
