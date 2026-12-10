@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
@@ -7,7 +9,8 @@ import Fastify from 'fastify'
 import { computeNextCronRunAt } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
-import { queueTriggerRun } from '@nessie/worker'
+import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
+import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
@@ -90,14 +93,11 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
           end: event.endsAt.toISOString(), title: 'changed title', notes: canary + '-changed', location: 'changed room' })
       }
     }
-    const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId }, include: { agent: true } })
     const fire = async at => {
+      await assertDue(db, f.triggerId, at)
       sql.length = 0
-      await queueTriggerRun(db, { humanAuthorityAdmission: authority.humanAuthority, trigger,
-        source: 'scheduler', dedupeKey: 'scheduled:' + f.triggerId + ':' + at.toISOString(),
-        payload: { triggerId: f.triggerId, scheduledFor: at.toISOString() } })
-      return { reads: sql.filter(q => /\bFROM\s+(?:"[^"]+"\.)?"?nessie_calendar_events"?\b/i.test(q)).length,
-        writes: sql.filter(q => /\bINSERT INTO\s+(?:"[^"]+"\.)?"messages"/i.test(q)).length }
+      await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
+      return effects(sql)
     }
     assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
     assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
@@ -105,12 +105,22 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
       await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
         end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
     }
-    assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+    const crash = spawnSync(process.execPath, ['--import', 'tsx',
+      fileURLToPath(new URL('./weekly-publication-crash.mjs', import.meta.url)), f.triggerId, secondWednesday.toISOString()],
+    { encoding: 'utf8', timeout: 90_000 })
+    assert.equal(crash.status, 91, crash.stderr || String(crash.error))
+    assert.match(crash.stdout, /weekly-crash \{"reads":1,"writes":1\}/)
+    const claimed = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+    assert.ok(claimed.schedulerClaimId)
+    assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // Simulate lost acknowledgement by redelivering the committed occurrence before any audience read.
-    assert.deepEqual(await fire(secondWednesday), { reads: 0, writes: 0 })
+    // The first recovery sweep after the dead process’s claim expires precedes any audience read.
+    assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
+    const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
+    assert.deepEqual(results.map(row => row.status), ['delivered', 'delivered', 'skipped'])
+    assert.deepEqual(results[2].result, { reason: 'weekly_projection_not_authorized' })
     const path = '/api/threads/' + f.destination.threadId + '/messages'
     signedIn = f.cy
     const rows = await request('GET', path)
