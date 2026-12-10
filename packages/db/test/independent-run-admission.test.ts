@@ -331,13 +331,18 @@ databaseTest('a legacy pending message needs its own authenticated sender and ta
     await db.user.delete({ where: { id: person.id } })
     await db.$disconnect()
   })
-  const pending = async () => {
+  const pending = async (actorContext = actor) => {
     const message = await db.message.create({ data: { threadId, role: 'user', userId: person.id, content: 'Reply here' } })
-    const source = { actorContext: actor, agentId, threadId, messageId: message.id, channelId: channel.id }
+    const source = { actorContext, agentId, threadId, messageId: message.id, channelId: channel.id }
     await db.runThreadPendingMessage.create({ data: { ...source, interactive: true } })
     return source
   }
   const denied = await pending()
+  const wrongTeam = await pending(AuthorizedActionContextSchema.parse({ ...actor,
+    actionContext: { ...actor.actionContext, teamId: randomUUID() } }))
+  await seedConsumedChatIngress(db, wrongTeam)
+  await assert.rejects(db.$transaction(tx => admitConversationMessage(tx, wrongTeam.actorContext, wrongTeam)),
+    /CHAT_START_AUTHORITY_REQUIRED/)
   const permitted = await pending()
   await seedConsumedChatIngress(db, permitted)
   const runId = await drainPendingThreadMessages(db, { agentId, threadId })
@@ -345,7 +350,9 @@ databaseTest('a legacy pending message needs its own authenticated sender and ta
   const run = await db.run.findUniqueOrThrow({ where: { id: runId }, include: { triggerDelivery: true } })
   assert.deepEqual(run.drainedMessageIds, [permitted.messageId])
   assert.equal((run.triggerDelivery?.payload as Prisma.JsonObject)['subjectId'], permitted.messageId)
-  assert.equal(await db.runThreadPendingMessage.count({ where: { messageId: denied.messageId } }), 0)
+  assert.equal(await db.runThreadPendingMessage.count({ where: {
+    messageId: { in: [denied.messageId, wrongTeam.messageId] },
+  } }), 0)
 })
 
 databaseTest('every retained contributor must still have the admitted trigger generation', async (t) => {
