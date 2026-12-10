@@ -20,7 +20,10 @@ import {
   recordManualStartDelivery,
 } from '@nessie/team-admin'
 
-import type { DesignerContinueInput } from '../contracts/designer.js'/**
+import type { DesignerContinueInput } from '../contracts/designer.js'
+import { isCurrentTeamParticipant } from './channel-participation.js'
+
+/**
  * "Continue in chat" — moving a sidebar draft into the person's own Agent
  * Designer conversation (D9).
  *
@@ -124,14 +127,10 @@ export const continueDesignInChat = async (
   }
   const userId = actor.actorId
 
-  // The live membership row, exactly as every route-mirroring path re-reads it.
-  const membership = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: { organizationId: tenant.organizationId, userId },
-    },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
+  const teamId = selectedTeamIdOf(tenant)
+  if (!await isCurrentTeamParticipant(prisma, {
+    actorContext: input.actorContext, organizationId: tenant.organizationId, teamId, userId,
+  })) {
     throw new GlobalAgentChatError(
       403,
       'MEMBERSHIP_INACTIVE',
@@ -144,7 +143,7 @@ export const continueDesignInChat = async (
   const home = await ensureGlobalAgentBootstrap(prisma, {
     blueprint,
     organizationId: tenant.organizationId,
-    teamId: selectedTeamIdOf(tenant),
+    teamId,
     userId,
   })
 
@@ -159,7 +158,7 @@ export const continueDesignInChat = async (
   const actionKey = `gagent-draft:${userId}:${blueprint.slug}:${createHash('sha256').update(content).digest('hex')}`
   const delivered = await prisma.$transaction(async (tx) => {
     const messageId = randomUUID()
-    const receipt = await recordManualStartDelivery(tx, destinationActorContext, { agentId: home.agentId }, {
+    const receipt = await recordManualStartDelivery(tx, input.actorContext, { agentId: home.agentId }, {
       kind: 'designer_draft', subjectId: home.threadId, actionKey,
       binding: { messageId, channelId: home.channelId },
     })
