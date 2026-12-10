@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { issueWebhookSecret } from '@nessie/team-admin'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
@@ -14,7 +14,10 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string) {
+export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, options: {
+  role?: 'member' | 'admin'
+  register?: (app: FastifyInstance, deps: RouteDeps) => void
+} = {}) {
   const server = createServerContext()
   t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
@@ -30,7 +33,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     assert.ok(context)
     assert.equal(context.actor.actorType, 'user')
     assert.equal(context.actor.actorId, scope.userId)
-    assert.deepEqual(context.actor.roles, ['member'])
+    assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
     admittedRequestId = context.actionContext.requestId
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
@@ -38,6 +41,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   const deps = server as RouteDeps
   registerKnowledgePageReadRoutes(app, deps, createKnowledgeAccess(deps))
   registerTriggerIntakeRoutes(app, deps)
+  options.register?.(app, deps)
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
       teamId: scope.teamId, providerId: 'local', providerType: 'local-bootstrap' as const }
@@ -45,8 +49,12 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
-  const member = await session(scope.userId, 'member')
+  const member = await session(scope.userId, options.role ?? 'member')
   return {
+    async request(method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) {
+      const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
+      return { status: response.statusCode, body: response.body }
+    },
     async checkAgentCredentialScope(pageId: string) {
       // This route refuses the credential class before looking up any token.
       const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,
