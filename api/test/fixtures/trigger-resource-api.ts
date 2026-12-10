@@ -54,21 +54,25 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       assert.equal(response.statusCode, 403, response.body)
       assert.equal(response.json().error.code, 'AGENT_CREDENTIAL_OUT_OF_SCOPE')
     },
-    async read(pageId: string, text: string, allowed: boolean) {
+    async observeRead(pageId: string) {
       const url = `/api/knowledge-base/pages/${pageId}`
       const anonymous = await app.inject({ method: 'GET', url })
       assert.equal(anonymous.statusCode, 401, anonymous.body)
       admittedRequestId = undefined
       const response = await app.inject({ method: 'GET', url, headers: member })
-      assert.equal(response.statusCode, allowed ? 200 : 403, response.body)
+      assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
+      requestIds.add(admittedRequestId)
+      return { status: response.statusCode, body: response.body, requestId: admittedRequestId }
+    },
+    async read(pageId: string, text: string, allowed: boolean) {
+      const response = await this.observeRead(pageId)
+      assert.equal(response.status, allowed ? 200 : 403, response.body)
       if (allowed) {
-        const { data } = response.json()
+        const { data } = JSON.parse(response.body)
         assert.equal(data.id, pageId)
         assert.ok(data.latestVersion.body.includes(text))
       } else assert.ok(!response.body.includes(text))
-      assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
-      requestIds.add(admittedRequestId)
-      return { status: response.statusCode, requestId: admittedRequestId }
+      return { status: response.status, requestId: response.requestId }
     },
     async publish(eventType: string, dedupeKey: string) {
       // The publisher is a different principal from the private trigger's owner.
