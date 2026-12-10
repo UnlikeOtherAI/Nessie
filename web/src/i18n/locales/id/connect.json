@@ -44,7 +44,7 @@
   "can": {
     "heading": "Yang dapat dilakukannya",
     "items": [
-      "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, serta mengelola label, jenis tiket, dan daftar periksa.",
+      "<strong>Tiket:</strong> mencari proyek dan papan, membuat, mengedit, dan memindahkan tiket, berkomentar, melampirkan berkas, menautkan dokumen yang dapat Anda baca, serta mengelola label, jenis tiket, dan daftar periksa.",
       "<strong>Dokumen:</strong> membaca ruang pengetahuan Anda, membuat draf dan mengedit dokumen serta spreadsheet, dan meminta Anda menerbitkan salah satunya.",
       "<strong>Klien:</strong> membaca percakapan pelanggan dan kontak yang diizinkan, mengelola percakapan dan daftar, serta menyiapkan newsletter atau penjangkauan. Balasan pelanggan dan pengiriman penjangkauan memerlukan <strong>Pesan pelanggan</strong>. Pengiriman newsletter tetap dilakukan oleh seseorang.",
       "<strong>Agen:</strong> baca agen yang dapat Anda lihat dan cara setiap agen diatur. Dengan <strong>Buat dan ubah agen</strong>, Anda juga dapat membuat agen dan mengubah agen yang boleh Anda edit."
