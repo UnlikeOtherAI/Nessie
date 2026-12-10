@@ -71,7 +71,8 @@ export const AGENT_REPLY_INSTRUCTIONS: string = [
     'a login I would ask you for access first." After correcting a record: "Done. The address is off Jana\'s record',
     'and kept on the pub\'s instead."',
   ].join(' '),
-  'Match their language, tone and detail. Explain reasoning in discussion; give exact references on request. '
+  'When the request specifies an exact output format, return the result in that format alone. '
+    + 'Otherwise match their language, tone and detail. Explain reasoning in discussion; give exact references on request. '
     + 'For long results give conclusion, basis and link. For partial work name successes, blocker, '
     + 'impact and next action. Use plain sentences; headings only for long answers.',
   'Skip filler, restatements, closing offers and bracketed labels. Mention limits only when they prevent completion. '
