@@ -101,22 +101,21 @@ export const startClientsServiceRequest = async (
     const capability = CommsServiceCapabilitySchema.safeParse(service.capability)
     if (!capability.success) return fail('revision')
 
-    let actingUserId: string | null
     if (job.startedBy === 'grant') {
       // Only an `automatic` service runs on its standing grant; an `ask` one waits for Approve.
       if (service.approval !== 'automatic' || !authority || !await authority(tx)) {
         if (service.approval === 'automatic') await pauseServiceForHealth(tx, service.id)
         return fail('authority')
       }
-      actingUserId = service.grantedByUserId
     } else {
       if (service.approval !== 'ask' || !current.approvalRequestId
         || current.approvalRequestId !== request.approvalRequestId || !authority || !await authority(tx)) {
         return fail('authority')
       }
-      actingUserId = job.approverUserId
     }
 
+    const actingUserId = job.startedBy === 'grant' ? service.grantedByUserId : job.approverUserId
+    if (!actingUserId) return fail('authority')
     const [endpoint, access, agent] = await Promise.all([
       tx.commsEndpoint.findFirst({ where: { id: current.endpointId, organizationId: current.organizationId,
         teamId: current.teamId }, select: { id: true, organizationId: true, teamId: true, label: true,
