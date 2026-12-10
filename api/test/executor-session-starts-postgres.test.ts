@@ -53,7 +53,9 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   const otherProject = await prisma.project.create({ data: { name: 'q', organizationId } })
   const otherTeam = await prisma.team.create({ data: { name: 'u', projectId: otherProject.id } })
   const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ownerId })
-  await seedSessionStartComputer(prisma, { agentId: home.agentId, executorId, organizationId, ownerId, teamId: team.id })
+  await seedSessionStartComputer(prisma, {
+    agentId: home.agentId, executorId, organizationId, ownerId, teamId: team.id,
+  })
   const contextFor = (userId: string, teamId = team.id) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
