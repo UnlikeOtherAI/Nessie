@@ -113,6 +113,9 @@ entries and facts read by key keep their own selection rules. Compare this row
 with the standing-facts row at the same budget to measure the cost in missed
 evidence and the reduction in irrelevant entries.
 
+[G4 evidence token accounting](memory-evidence-token-accounting.md) uses a
+pinned tokenizer and whole-turn observations for avoidable evidence costs.
+
 ### Evidence and noise by query family
 
 The report also shows counts by family for each engine's top five and for the
