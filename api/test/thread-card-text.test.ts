@@ -13,6 +13,7 @@ import {
 import { modelPairKey } from '@nessie/team-admin'
 
 import { registerThreadCardTextRoute } from '../src/routes/thread-card-text.js'
+import { registerThreadReplyRoutes } from '../src/routes/thread-replies.js'
 import type { ThreadMessageRecord } from '../src/contracts/messaging.js'
 import { cardTextSource } from '../src/services/message-card-text-source.js'
 import { cheapestCardModel, estimateCardTextInputTokens } from '../src/services/message-card-text.js'
@@ -186,20 +187,28 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   }) as ModelClient
   const makeApp = () => {
     const app = Fastify()
-    registerThreadCardTextRoute(app, {
+    const deps = {
       prisma, config: { model: ModelConfigSchema.parse({
         modelName: 'card-fixture', provider: 'openai', apiKey: 'fixture',
       }) }, ledgerIdentity: null, requireActorContext: () => actor, requireUserActor: () => true,
-    } as unknown as Parameters<typeof registerThreadCardTextRoute>[1], fakeClient)
+    } as unknown as Parameters<typeof registerThreadCardTextRoute>[1]
+    registerThreadCardTextRoute(app, deps, fakeClient)
+    registerThreadReplyRoutes(app, deps)
     t.after(() => app.close())
     return app
   }
   const app = makeApp()
   const replica = makeApp()
+  const messageUrl = `/api/threads/${threadId}/messages/${messageId}`
+  const readMessage = () => app.inject({ method: 'GET', url: messageUrl })
   const ask = (server = app, locale = 'en-GB', id = messageId) => server.inject({
     method: 'POST', url: `/api/threads/${threadId}/messages/${id}/card-text`, payload: { locale },
   })
 
+  const readable = await readMessage()
+  assert.equal(readable.statusCode, 200, readable.body)
+  assert.equal(readable.json().data.message.id, messageId)
+  assert.match(readable.body, /Demo delivery/u)
   const concurrent = await Promise.all([ask(), ask(replica)])
   for (const response of concurrent) {
     assert.equal(response.statusCode, 200, response.body)
@@ -218,6 +227,22 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   assert.equal(sent.options?.usage?.teamId, teamId)
   assert.equal(sent.options?.usage?.projectId, projectId)
   assert.equal(sent.options?.usage?.threadId, threadId)
+  assert.equal((await ask()).json().data.text, answer)
+  assert.equal(requests.length, 1)
+
+  // Exercise both HTTP entries against the same existing target and caller
+  // after the current resource grant is withdrawn, while the positive result
+  // can still be cached. Restore the grant to check the same source again.
+  await prisma.channelMember.deleteMany({ where: { channelId, userId } })
+  for (const denied of [await readMessage(), await ask(replica)]) {
+    assert.equal(denied.statusCode, 404, denied.body)
+    assert.equal(denied.json().error.code, 'THREAD_NOT_FOUND')
+    assert.doesNotMatch(denied.body, /Demo delivery|Thursday|Friday/u)
+  }
+  assert.equal(requests.length, 1)
+  assert.equal(await prisma.run.count({ where: { threadId } }), 0)
+  await prisma.channelMember.create({ data: { channelId, userId } })
+  assert.equal((await readMessage()).statusCode, 200)
   assert.equal((await ask()).json().data.text, answer)
   assert.equal(requests.length, 1)
   assert.deepEqual((await ask(app, 'en', plainMessageId)).json().data, { text: null })
@@ -268,4 +293,5 @@ dbTest('the thread endpoint explains scoped card facts and coalesces calls for c
   await prisma.channelMember.deleteMany({ where: { channelId, userId } })
   assert.equal((await ask()).statusCode, 404)
   assert.equal(requests.length, 5)
+  assert.equal(await prisma.run.count({ where: { threadId } }), 0)
 })
