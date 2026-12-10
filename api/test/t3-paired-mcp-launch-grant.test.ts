@@ -28,7 +28,7 @@ async function eventually<T>(read: () => Promise<T | null>, label: string): Prom
   do {
     const value = await read()
     if (value) return value
-    await delay(20)
+    await delay(150)
   } while (Date.now() < deadline)
   throw new Error(`Timed out waiting for ${label}`)
 }
@@ -37,19 +37,31 @@ async function eventually<T>(read: () => Promise<T | null>, label: string): Prom
 // It never starts an engine, opens a provider process or executes a command.
 databaseTest('human approval sponsors exactly one registered paired T3 delivery', { timeout: 120_000 }, async t => {
   const database = new URL(process.env.DATABASE_URL!)
-  database.searchParams.set('connection_limit', '4')
   database.searchParams.set('connect_timeout', '15')
   database.searchParams.set('pool_timeout', '20')
-  const prisma = new PrismaClient({ datasources: { db: { url: database.toString() } },
-    transactionOptions: { timeout: 20_000, maxWait: 5_000 } })
-  const world = await seedT3EnvironmentWorld(prisma)
+  const client = (limit: string) => {
+    const url = new URL(database)
+    url.searchParams.set('connection_limit', limit)
+    return new PrismaClient({ datasources: { db: { url: url.toString() } },
+      transactionOptions: { timeout: 20_000, maxWait: 5_000 } })
+  }
+  // Seed through one socket, then give the MCP request and signed peer separate
+  // database capacity so an inspection poll cannot starve the test recorder.
+  const fixturePrisma = client('1')
+  const world = await seedT3EnvironmentWorld(fixturePrisma).catch(async error => {
+    await fixturePrisma.$disconnect()
+    throw error
+  })
+  const prisma = fixturePrisma
+  const appPrisma = client('4')
   const app = Fastify()
   let otherChannelId: string | undefined
   t.after(async () => {
     await app.close()
     if (otherChannelId) await prisma.channel.delete({ where: { id: otherChannelId } })
     await world.cleanup()
-    await prisma.$disconnect()
+    await fixturePrisma.$disconnect()
+    await appPrisma.$disconnect()
   })
   const owner = (await world.actorFor(world.holderId))!
   const staff = (await world.actorFor(world.adminId))!
@@ -128,13 +140,13 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     externalOrgId: identity.organizationId, externalTeamId: randomUUID() } })
   const authorizeUoa: RouteDeps['authorizeUoa'] = async () => ({ status: 'allowed', role: 'member',
     teamRoles: { [world.externalTeamId]: 'member' }, externalTeamIds: [world.externalTeamId] })
-  const deps = { prisma, humanAuthority: world.admission, authorizeUoa,
+  const deps = { prisma: appPrisma, humanAuthority: world.admission, authorizeUoa,
     config: { mode: 'local', api: { publicUrl: origin, mcpAliasOrigins: [] } },
     encryptionKeyRing, requireActorContext: request => request.actorContext,
   } as RouteDeps
   app.addHook('preHandler', async (request, reply) => {
     if (request.headers.authorization?.startsWith('Bearer ')) {
-      const verified = await verifyAgentAccessCredential(prisma, request.headers.authorization.slice(7), authorizeUoa)
+      const verified = await verifyAgentAccessCredential(appPrisma, request.headers.authorization.slice(7), authorizeUoa)
       if (!verified.ok) return reply.code(401).send(verified)
       request.actorContext = verified.actorContext
       request.agentCredential = verified.credential
@@ -171,6 +183,7 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
         runtimeMode: 'full-access', interactionMode: 'default', workspaceStrategy: { type: 'root' } },
       } } } },
   })
+  await refreshSyntheticCaptureLease()
   const commandId = randomUUID()
   const response = Promise.resolve(launch(commandId))
   const inspection = await Promise.race([
@@ -193,7 +206,10 @@ databaseTest('human approval sponsors exactly one registered paired T3 delivery'
     expiresAt: new Date(Date.now() + 20_000),
   } })
   const sink: string[] = []
-  const delivery = await eventually(() => prisma.executorT3Delivery.findFirst({ where: { ...target, commandId } }), 'broker delivery')
+  const delivery = await Promise.race([
+    eventually(() => prisma.executorT3Delivery.findFirst({ where: { ...target, commandId } }), 'broker delivery'),
+    response.then(reply => { throw new Error(`Launch returned before delivery: ${reply.body}`) }),
+  ])
   assert.equal(delivery.commandId, commandId)
   const saved = await prisma.t3PairedLaunchOccurrence.findUniqueOrThrow({ where: { grantId_commandId: { grantId, commandId } } })
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: saved.triggerId } })
