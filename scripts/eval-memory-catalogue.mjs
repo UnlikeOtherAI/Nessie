@@ -17,8 +17,9 @@ assert.match(database.pathname, /^\/memory_baseline_[a-z0-9_]+$/, 'Use a dedicat
 
 const assigned = new Map([
   ['K02/R03', ['pass', 'exact current body, trailing qualifier, equivalent denials and no denied receipt']],
-  ['K02/R18', ['component-only', 'Unicode paging and invalid offsets; packing budgets and list hard caps are pending']],
+  ['K02/R18', ['pass', 'compact entry, exact Unicode body and local list caps; live grant denied held continuation']],
   ['K04/R06', ['component-only', 'procedure index, authorized trailing precondition and denied twin; actual tool outcome pending']],
+  ['K04/R18', ['pass', 'procedure index cap, exact Unicode body and local list caps; live grant denied held continuation']],
   ['K05/R06', ['component-only', 'template index, authorized trailing field and denied twin; application to a document pending']],
   ['K06/R06', ['component-only', 'example index, authorized trailing applicability and denied twin; application to a new target pending']],
   ['K07/R07', ['component-only', 'current vs retired reads, five-entry cap and forgotten-chain stop; expiry and model date selection pending']],
@@ -43,7 +44,8 @@ const assigned = new Map([
   ['K18/R07', ['component-only', 'local immutable correction and source revocation; history-chain breadth is covered separately']],
   ['K18/R28', ['component-only', 'local Forget removes list and exact reads; repeat denies resurrection; destination-copy control pending']],
   ['K23/R03', ['component-only', 'legacy exact read and hidden twin; full metadata matrix and multi-page recovery pending']],
-  ['K25/R03', ['component-only', 'thought revision and stale source proof; other source families and spans pending']],
+  ['K25/R03', ['component-only', 'authorized current thought revision and stale source proof; other source families and spans pending']],
+  ['K25/R18', ['component-only', 'thought and linked channel authority, matched grant control and exact Unicode continuation; other source families pending']],
 ])
 function dependency(k, r) {
   if (k === 'K08') return 'Coordinator owns the K08 history and native-model pilot'
@@ -76,11 +78,21 @@ const diff = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 
 assert.equal(diff.status, 0)
 const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-timeout=180000',
   '--import', 'tsx', 'test/db/memory-catalogue.test.ts', 'test/db/memory-catalogue-source-lifecycle.test.ts',
-  'test/db/memory-catalogue-provenance.test.ts', 'test/db/working-context-lifecycle.test.ts']
+  'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts', 'test/db/working-context-lifecycle.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 const observations = new Map()
+const supplemental = new Map()
 for (const line of tap.split(/\r?\n/)) {
+  const part = /^# catalogue-(list|grant|source) (.+)$/.exec(line)
+  if (part) {
+    const { pair, ...observation } = JSON.parse(part[2])
+    assert.ok(assigned.has(pair))
+    const current = supplemental.get(pair) ?? {}
+    assert.ok(!(part[1] in current), 'Duplicate supplemental observation ' + pair)
+    supplemental.set(pair, { ...current, [part[1]]: observation })
+    continue
+  }
   if (!line.startsWith('# catalogue ')) continue
   const row = JSON.parse(line.slice('# catalogue '.length))
   assert.ok(assigned.has(row.pair), 'Unexpected observation ' + row.pair)
@@ -96,8 +108,12 @@ const rows = register.map(row => {
   }
   const observation = observations.get(row.pair)
   if (!observation) return { ...row, status: 'failed', reason: 'Expected fixture observation absent; see raw.tap' }
+  const extra = supplemental.get(row.pair)
+  if (['K02/R18', 'K04/R18'].includes(row.pair) && (!extra?.list || !extra?.grant)) {
+    return { ...row, status: 'failed', reason: 'Expected list and grant receipts missing; see raw.tap', observation }
+  }
   const [status, reason] = expectation
-  return { ...row, status, reason, observation }
+  return { ...row, status, reason, observation: { ...observation, ...extra } }
 })
 const previous = previousPath ? JSON.parse(readFileSync(previousPath, 'utf8')) : null
 if (previous) {
