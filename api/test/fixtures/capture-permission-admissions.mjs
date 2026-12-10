@@ -45,12 +45,34 @@ try {
         r.authorization_origin #>> '{actor,actorId}' AS "actorId",
         r.authorization_origin #>> '{actionContext,effectiveUserId}' AS "effectiveUserId",
         r.authorization_origin #>> '{actionContext,uoaIdentity,subject}' AS "originUoaSubject",
+        r.authorization_origin #>> '{tenant,organizationId}' AS "originOrganizationId",
+        r.authorization_origin #>> '{tenant,teamId}' AS "originTeamId",
         p.verified AS "admissionVerified", p.trigger_delivery_ids AS "contributingDeliveries",
         p.nested_lineage->>'rootTriggerId' AS "nestedRootTriggerId",
         p.nested_lineage->>'parentTriggerId' AS "nestedParentTriggerId",
         p.nested_lineage->>'responsibleSubject' AS "nestedResponsibleSubject",
         d.source AS "deliverySource", d.launch_revision AS "admittedRevision",
         t.launch_revision AS "currentRevision", d.payload->>'kind' AS "deliveryKind",
+        t.config->>'authorUserId' AS "triggerConfiguredBy",
+        CASE WHEN d.source LIKE 'event:%' AND jsonb_typeof(d.event_publisher) = 'object' THEN
+          jsonb_strip_nulls(jsonb_build_object(
+            'userId', d.event_publisher->>'userId',
+            'organizationId', d.event_publisher->>'organizationId',
+            'teamId', d.event_publisher->>'teamId',
+            'requestId', d.event_publisher->>'requestId',
+            'queueJobId', d.event_publisher->>'queueJobId',
+            'uoaIdentity', CASE WHEN jsonb_typeof(d.event_publisher->'uoaIdentity') = 'object' THEN
+              jsonb_build_object(
+                'subject', d.event_publisher #>> '{uoaIdentity,subject}',
+                'organizationId', d.event_publisher #>> '{uoaIdentity,organizationId}',
+                'teamId', d.event_publisher #>> '{uoaIdentity,teamId}'
+              ) END
+          )) END AS "eventPublisher",
+        CASE WHEN event_job.id IS NOT NULL THEN jsonb_build_object(
+          'queueJobId', event_job.id, 'topic', event_job.topic,
+          'source', event_job.payload->>'source', 'triggerId', d.trigger_id, 'deliveryId', d.id,
+          'publisherRequestId', event_job.payload #>> '{actorContext,actionContext,requestId}'
+        ) END AS "eventDispatch",
         d.manual_authority #>> '{invokerOrigin,userId}' AS "manualInvokerId",
         d.manual_authority #>> '{invokerOrigin,uoaIdentity,subject}' AS "manualInvokerSubject",
         d.manual_authority ->> 'agentId' AS "manualExecutionAgentId",
@@ -62,6 +84,8 @@ try {
       LEFT JOIN independent_run_admission_receipts p ON p.run_id = r.id
       LEFT JOIN agent_trigger_deliveries d ON d.id = r.trigger_delivery_id
       LEFT JOIN agent_triggers t ON t.id = r.trigger_id
+      LEFT JOIN queue_jobs event_job ON event_job.id = (d.event_publisher->>'queueJobId')::uuid
+        AND event_job.topic = 'trigger.event.dispatch' AND event_job.payload->>'source' = d.source
       WHERE th.channel_id IN (${ids}) AND r.created_at >= ${start} AND r.created_at < ${end}
       ORDER BY r.created_at, r.id
     `)
