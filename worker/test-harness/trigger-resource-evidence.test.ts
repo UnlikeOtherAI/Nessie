@@ -52,9 +52,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     mainScenarioResolver: ({ messages, isMain }) => {
       if (isMain) modelMessages.push({ at: new Date().toISOString(), messages })
       const quote = isMain ? quoteResult?.(messages) : undefined
-      return quote
-        ? { ...scenario, turns: [...scenario.turns.slice(0, -1), { latencyMs: 0, text: quote, toolCalls: [], usage: {} }] }
-        : scenario
+      if (!quote) return scenario
+      const reply = { latencyMs: 0, text: quote, toolCalls: [], usage: {} }
+      return { ...scenario, turns: [...scenario.turns.slice(0, -1), reply] }
     },
   })
   t.after(() => server.close())
