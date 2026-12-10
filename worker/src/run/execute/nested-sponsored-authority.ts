@@ -1,6 +1,6 @@
 import { runTriggerContributorsAreCurrent } from '@nessie/db'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { AuthorizedActionContextSchema, parseAgentId, parseUserId } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseAgentId, parseChannelId, parseUserId } from '@nessie/schemas'
 import {
   createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
 } from '../human-authority.js'
@@ -56,6 +56,8 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
       } })
       const consumedSources = createConsumedSourceSink()
       await admitTriggerMessageLineage(prisma, consumedSources, { ...kickoff, thread: { channel } })
+      // The run authority reference omits routing. The contributor check bound this room to the original kickoff.
+      actor.actionContext.channelId = parseChannelId(channel.id)
       await revalidateChannelPolicyRun(prisma, {
         actorContext: actor, agentId: parseAgentId(run.agentId),
         principalUserId: run.principalUserId ? parseUserId(run.principalUserId) : undefined,
