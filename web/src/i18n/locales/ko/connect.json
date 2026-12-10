@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "연결된 앱에서 코딩 세션을 시작하려면 내 설정 → 보안 → Nessie MCP를 여세요. 앱, T3 환경, Nessie 에이전트를 선택한 뒤 권한을 승인하세요. 같은 페이지에서 권한을 취소할 수 있습니다.",
   "address": {
     "heading": "주소",
     "intro": "모든 AI 앱은 하나의 주소로 Nessie에 연결합니다.",

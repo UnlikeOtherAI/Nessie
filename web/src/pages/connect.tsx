@@ -106,6 +106,7 @@ codex mcp login nessie`}</code></pre>
 
       <h2 id="manage-connections">{copy.manage.heading}</h2>
       <p><Rich text={copy.manage.body} /></p>
+      <p id="coding-launch">{copy.codingLaunch}</p>
 
       <GuideSection copy={copy.teamAccess} id="change-team-access" />
 

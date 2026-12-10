@@ -16,6 +16,8 @@ import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult,
 import { requireT3 } from './validation.js'
 import { t3ToolLaunchIdentity } from './tool-launch-identity.js'
 import { reconcileT3LaunchToolOperation } from './launch-tool-reconciliation.js'
+import { consumeT3ActorToolGrant } from '../authorization/actor-tool-grant.js'
+import { readT3PairedLaunchGrant } from '../authorization/paired-launch-origin.js'
 
 export type T3CodingSessionToolGatewayServices = T3BrokerAuthorityServices & {
   encryptionKeyRing: EncryptionKeyRingInput;
@@ -78,6 +80,12 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         // pending attempts return here, without a current runtime or enqueue.
         if (attempt.disposition === 'recorded') return t3LaunchReconciliationToolResult(attempt.reconciliation)
         requireT3(attempt.disposition === 'unrecorded', 'T3_LAUNCH_RECONCILIATION_REQUIRED')
+        if (actor.actionContext.agentCredentialId) {
+          await deps.prisma.$transaction(async tx => {
+            await consumeT3ActorToolGrant(tx, actor, 'command', { method: input.method })
+            await readT3PairedLaunchGrant(tx, actor, { executorId: input.executorId, environmentId: input.environmentId })
+          })
+        }
       }
       const targetInput = { executorId: input.executorId,
         environmentId: input.environmentId, targets: requestTargets(input), purpose: launch ? 'command' : 'read',

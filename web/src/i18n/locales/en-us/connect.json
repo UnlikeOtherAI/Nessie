@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "To start coding sessions from a connected app, open Your settings → Security → Nessie MCP. Select the app, a T3 environment, and a Nessie agent, then allow starts. Revoke the permission from the same page.",
   "address": {
     "heading": "The address",
     "intro": "Every AI app connects to Nessie at one address:",

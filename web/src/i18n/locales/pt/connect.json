@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Para iniciar sessões de programação a partir de uma aplicação ligada, abra As suas definições → Segurança → Nessie MCP. Selecione a aplicação, um ambiente T3 e um agente Nessie e confirme a permissão. Pode revogá-la na mesma página.",
   "address": {
     "heading": "O endereço",
     "intro": "Cada aplicação de IA liga-se ao Nessie num único endereço:",
