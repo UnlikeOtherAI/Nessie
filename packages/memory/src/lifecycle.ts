@@ -28,7 +28,7 @@ export const recordOutcome = async (
          AND tr.thought_id = t.id
          AND t.organization_id = $4::uuid
          AND tr.outcome = 'pending'
-       RETURNING id`,
+       RETURNING tr.id`,
       [
         input.outcome,
         input.outcomeNotes ?? null,

@@ -388,7 +388,7 @@ does not start.
     run that opened the body, not a causal judgement of the memory itself.
   - **Outcome.** Only an applied memory gets one, `pass`, `fail` or
     `unknown`, from evidence that is not the agent's own claim, through the
-    one writer `recordRecallOutcome`. Four sources write it: a **verifier**
+    one writer `recordRecallOutcome`. Stored thought reasoning outcomes are separate observations with their own audit record. Four sources write a recall outcome: a **verifier**
     (`PUT /api/thoughts/recalls/:id/outcome`, platform super-admin, which the
     learning evaluation harness signs in as); the person's **next turn**, as
     the room's existing Jev decision judged it — both the one-on-one judgement

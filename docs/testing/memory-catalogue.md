@@ -8,7 +8,7 @@ Run from the repository root with workspace dependencies prepared, Prisma genera
 node scripts/eval-memory-catalogue.mjs /path/to/memory-retrieval-eval-catalog-v1.1.json .artifacts/memory-catalogue/run
 ```
 
-The runner writes raw.tap and register.json. Use a new output directory for each run. The register records the Git revision, working-tree status, command, database name, observations and dispositions. A failed or skipped assigned fixture produces a nonzero exit. Review the raw TAP when recovering a failed run.
+The runner writes raw.tap and register.json. Use a new output directory for each run. To compare with an earlier run, pass its register.json as the third argument. The output records the prior revision and every changed pair disposition. Keep both receipts. The register records the Git revision, working-tree status, command, database name, observations and dispositions. A failed or skipped assigned fixture produces a nonzero exit. Review the raw TAP when recovering a failed run.
 
 - **Pass** means the assigned history met the deterministic pair's expectations.
 - **Component-only** records a passing assertion and names the remaining requirement.
@@ -16,3 +16,5 @@ The runner writes raw.tap and register.json. Use a new output directory for each
 - **Not-run** identifies a missing fixture, external dependency or delegated scope.
 
 The suite exercises the shipped memory tools and local memory service against PostgreSQL. Its vectors and message histories are synthetic. Model-generated answers, connected Remember retrieval and a human using the app need their own receipts.
+
+The lifecycle fixtures cover actual thought retirement, original-message Forget, immutable local edits, relationship persistence and independent destination evidence. The continuation checks reopen persisted context after deterministic compaction and test that a withdrawn source blocks another resume. The runtime does not adjudicate an as-of answer from conflicting approvals or expose a complete rationale and relation traversal through memory_read. Those parts need separate product or model evidence.
