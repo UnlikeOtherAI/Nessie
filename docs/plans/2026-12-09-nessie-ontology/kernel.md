@@ -1,49 +1,27 @@
-# The kernel: registry and entity reference
+# The kernel: kind vocabulary, reference and owner readers
 
-Part of [the ontology proposal](overview.md). This file defines what is
-declared, where, and what is derived from it. Shapes are sketches: field names
+Part of [the ontology proposal](overview.md). This file defines the contracts
+the steps in [phases.md](phases.md) rely on. Shapes are sketches: field names
 are proposals, the obligations are the point.
 
 ## Where it lives
 
-| Package | Holds | May import |
-| --- | --- | --- |
-| `packages/schemas` | `EntityRef`, kind ids, wire shapes for cards and packs | nothing of Nessie's |
-| `packages/ontology` (new) | `defineObjectType`, `defineLinkType`, `defineAction`, `defineEvent`, `defineInterface`, the registry, the rules | `@nessie/schemas` only |
-| `packages/ontology-read` (new) | `resolveEntities`, `relatedEntities`, `searchEntities`, `contextPack`, `describeKind` | `@nessie/ontology`, `@nessie/db`, `@nessie/retrieval`, and each kind's reader from the package that already owns it |
-| Owning packages (`team-admin`, `knowledge`, `team-data`, `comms-*`…) | One registration file per kind binding the declaration to that package's existing predicate and reader | as today |
+| Place | Holds |
+| --- | --- |
+| `packages/schemas/src/entity-ref.ts` | `ObjectKind` (a closed union), `EntityRef`, `EntityCard`, and one exhaustive `Record<ObjectKind, KindEntry>`: label key, icon, path formatter |
+| The package that already owns each kind (`team-admin`, `knowledge`, `comms-*`…) | That kind's reader: admitted cards, body, search candidates, related groups |
+| `packages/retrieval` | `searchEntities` and `relatedEntities`, which call the owners' readers |
 
-The split keeps the registry free of database code so the admin can import it
-(labels, icons, link names, path templates) without server dependencies, the
-way `@nessie/schemas` exports `TOOL_CATEGORIES` today.
+There is no registry package. The first draft proposed `packages/ontology`
+with eight primitives, a rules test and a lint ratchet; three reviews pointed
+out that an opt-in registry is satisfied by not registering
+([second round](review-response.md#second-round-what-stays-broken)). An
+exhaustive record over a closed union cannot be skipped by its consumers: a
+kind added to a search hit, a message presentation or the link formatter does
+not compile until the record has it.
 
-One declaration per file, as `packages/schemas/src/internal-events/` does, so
-no file approaches the 500-line cap and a new kind is a new file plus one line
-in the index.
-
-## The eight primitives
-
-Taken from [D's minimal kernel](research/d-literature-operational-ontologies.md#a-minimal-ontology-kernel),
-cut to what Nessie needs.
-
-| Primitive | What it is | Declared in |
-| --- | --- | --- |
-| Object type | A durable thing a person or agent names: ticket, document, person, customer | code; team tables through data |
-| Property | A named, typed characteristic with a stable id | code for core, data for team-defined |
-| Link type | A typed, directed connection between two object types, with an inverse name | code |
-| Interface | A small contract several kinds implement: assignable, discussable, attachable, schedulable, has-lifecycle | code |
-| Role | A time-bounded classification a thing plays in a relationship: customer, assignee, owner, approver | a link type flagged `role` |
-| Action type | A verb with typed input, effect, authority, approval and one handler | code |
-| Event type | A fact that happened, referencing one or more things | code |
-| Object set | A bounded list of references produced by a filter, search or expansion | a value, never stored |
-
-Two things are deliberately **not** primitives: permissions (they stay in the
-existing predicates) and tool categories (they stay a picker index, see
-[actions](actions-and-events.md#what-category-stops-doing)).
-
-Relationship objects — a deal, an assignment, a membership, an employment —
-are object types whose links point at their participants. A bare edge is for a
-connection with no lifecycle of its own.
+What the record does **not** do: it does not make a kind's routes, tools,
+worker lifecycle or feature flags appear. Those cost what they cost today.
 
 ## The entity reference
 
@@ -81,24 +59,19 @@ Rules:
    (storage stays `Executor`). The six document names and the
    `ticketId`/`taskId`/`id` split collapse to one.
 
-### What each existing scheme becomes
+### What shares the vocabulary, and what does not
 
-| Today | Count | Becomes |
-| --- | --- | --- |
-| `buildNessieResourcePath({ kind, id, …parents })` | 16 kinds, 7 need parents | Stays as the path formatter; callers get the destination from the kind's reader, which resolves parents for this viewer |
-| Global search result kinds | 9 | `EntityCard[]` from `searchEntities` |
-| Mention entities | 2 (`user`, `agent`) | Any kind declared `mentionable` |
-| `Favorite.targetType/targetId` | 3 | Any kind declared `starrable`; column stores the kind id |
-| `UserAlert` subject columns | 28 nullable subject ids (plus 2 actor ids), 29 kinds | Columns and the alert destination contract stay; an alert gains an optional reference only where opening that thing is the right action. See [phases](phases.md#phase-7--additive-references-for-alerts-favourites-and-files-m) |
-| Consumed-version receipts | 8 kinds | `EntityRef` with `version` plus hash; the receipt keeps its extra fields |
-| Message reference lists | 3 (`documents`, `email`, `crm`) | `EntityRef[]` |
-| Message metadata keys per presentation | 28 | One `refs: EntityRef[]` beside the presentation payload |
-| Attachment owner columns | 7 outgoing | Columns stay; owner arm handling is generated from the registry |
-| Dashboard embed targets, grant resources, grant subjects | 2, 3, 6 | `EntityRef` |
-| Outcome artifacts | 4 kinds | `EntityRef` |
-| Audit `resourceType`/`resourceId` | about 109 literal strings | Kind ids from the registry; a lint ratchet stops new literals |
-| Realtime scopes | 8 | Unchanged as fan-out addresses; payloads carry `refs` |
-| Tool id parameters | 126 names | `ref` fields typed by kind |
+| Scheme today | Afterwards |
+| --- | --- |
+| Global search result kinds (9) | Replaced by `ObjectKind` and `EntityCard` in the search sweep |
+| `buildNessieResourcePath` kinds (16, 7 needing parents) | The kind switch is replaced by the record; a card carries its destination, so a caller no longer supplies parents |
+| Message presentations (`taskListPresentation.taskIds` and its siblings) | A reference beside the presentation payload, projected to `entity_links` for the reverse read |
+| Tool id parameters (a ticket is `ticketId`, `taskId` or `id`) | One name per verb as that verb goes through the verb sweep; old names keep parsing |
+| Consumed-version receipts (8 kinds) | **Stay.** A receipt binds a hash and a source kind; it is not a pointer |
+| Realtime scopes (8) | **Stay.** A scope selects recipients |
+| Attachment owner columns (7) | **Stay.** An owner arm enforces access |
+| `UserAlert` subject columns and `getAlertLink` | **Stay.** An alert opens an action, not always a thing |
+| Mentions (2 kinds), favourites (3 kinds), dashboard targets, outcome artifacts, audit resource types | **Not addressed** by this plan |
 
 Counts are from [A §3](research/a-domain-model.md),
 [E §5](research/e-actions-tools-events.md) and
@@ -106,23 +79,16 @@ Counts are from [A §3](research/a-domain-model.md),
 
 ## Object type
 
+A kind is an entry in the exhaustive record plus a reader in the package that
+owns it:
+
 ```ts
-// packages/ontology/src/objects/ticket.ts
-export const ticket = defineObjectType({
-  kind: 'ticket',
-  labelKey: 'ontology.kinds.ticket',          // seven admin locales, gated
-  storage: { model: 'Task' },                 // or { external: 'deepcrm' } / { teamData: true }
-  interfaces: ['assignable', 'discussable', 'attachable', 'hasLifecycle'],
-  properties: {
-    title:  { type: 'text',   search: 'lexical+vector' },
-    status: { type: 'select', filter: true },
-    assignee: { type: 'reference', to: ['person', 'agent'] },
-  },
-  extensions: 'ticket_fields',                // where team-defined properties attach
-  mentionable: true, starrable: true,
-  home: 'project board',                      // Rule zero check 1, as data
-  doorways: ['related panel', 'search', 'chat ticket list', 'alert'],
-})
+// packages/schemas/src/entity-ref.ts
+export const KINDS = {
+  ticket: { labelKey: 'kinds.ticket', icon: 'ticket', path: ticketPath },
+  document: { labelKey: 'kinds.document', icon: 'document', path: documentPath },
+  // … every ObjectKind, or this does not compile
+} satisfies Record<ObjectKind, KindEntry>
 ```
 
 The declaration carries no database code. The owning package binds one
@@ -130,17 +96,17 @@ function per **operation**, and that function returns what this viewer may
 receive — not a list of ids for someone else to load:
 
 ```ts
-// packages/team-admin/src/ontology/ticket-reader.ts
+// packages/team-admin/src/ticket-reader.ts
 // `readTicketCards` is a new, thin name over the ticket's existing reads
 // (`packages/team-admin/src/task-access.ts`); `scopeForVisibility` exists.
-registerObjectReader(ticket, {
+export const ticketReader: KindReader<'ticket'> = {
   // Admission and projection in one call, by the owner. Each item carries
   // only the admitted fields, the destination this viewer may open, and its
   // source proof (basis scope, private lineage, version and hash).
   cards: (viewer, ids, operation) => readTicketCards(viewer, ids, operation),
   body:  (viewer, id, range, sink) => readTicketBody(viewer, id, range, sink),
   candidates: ticketCandidates,     // admission inside the candidate query
-})
+}
 ```
 
 The first draft of this proposal split this into `readable(ids)` followed by a
@@ -152,7 +118,7 @@ shared into another team opens at the recipient's doorway, not its project
 path. A CRM record is a remote, person-attributed projection with no local
 row. And two queries leave a revocation window between them.
 
-Obligations, each enforced by the rules test:
+Obligations, each covered by that kind's own tests:
 
 | Obligation | Why |
 | --- | --- |
@@ -161,25 +127,19 @@ Obligations, each enforced by the rules test:
 | Each item carries its scope from the shared `scopeForVisibility` (`packages/memory/src/scopes.ts`) | "resolve a source's scope with the shared `scopeForVisibility` rather than a second mapping beside your reader" ([disclosure](../../standards/disclosure-boundaries.md)) |
 | A card is metadata only, at most about 40 tokens rendered | Descriptors first, bodies on request |
 | The destination is resolved for this viewer, parents included | A reference alone must open the thing, at the doorway this viewer has |
-| `home` and at least one `doorway` are named | Rule zero check 1 becomes a compile-time field |
 | A missing and an unreadable id are indistinguishable, in content and in what work is done | "A refused sibling-team id answers exactly as a missing one does" |
-| Exceptional entry points stay where they are | Shared-board recipients, supervision, mail-trigger confinement and other narrow readers keep their own isolated code paths; the registry covers the ordinary read first and adds an operation only with its owner |
+| Exceptional entry points stay where they are | Shared-board recipients, supervision, mail-trigger confinement and other narrow readers keep their own isolated code paths; a reader covers the ordinary read first |
 
-### The first kinds
+### Kinds, in the order the steps need them
 
-A kind joins the registry when a shipped slice needs it and its owner provides
-the reader. The likely order:
-
-| Wave | Kinds |
+| Step | Kinds |
 | --- | --- |
-| first slices | ticket, document, message, customer_conversation, crm_record |
-| 1 | project, board, space, channel, conversation, person, agent, file, contact, mail_thread, mail_message, ticket_comment, calendar_event, run |
-| 2 | table, table_row, dashboard, trigger, computer, coding_session, memory, skill, app, connection |
-| later | newsletter campaign, outbox item, form, finance documents, payroll — each with its area's owner |
+| Search sweep | the nine search already returns: agent, app, person, project, channel, message, document, memory, ticket; plus mail thread and CRM record |
+| Related sweep | customer conversation |
+| Later, only with a step that uses it | everything else |
 
 [A](research/a-domain-model.md#1-object-type-inventory) counts 232 first-class
-kinds in 37 clusters. Most never need registering: the bar is "a person or an
-agent refers to it from somewhere else".
+kinds in 37 clusters. Most never need an entry.
 
 ## Link type
 
@@ -255,97 +215,23 @@ Rules:
   person or an agent put in content. Meaning is still the model's to judge;
   the reference is a structural fact.
 
-## Interfaces and roles
+## What is not in the kernel
 
-An interface lets one tool, one panel or one query work over several kinds
-without a shared table.
+Each of these was in an earlier draft and is cut; the reasons and what would
+reopen each are in [phases.md](phases.md#what-is-cut-and-what-would-bring-it-back).
 
-| Interface | Implemented by | Gives |
-| --- | --- | --- |
-| `assignable` | ticket, checklist step, customer conversation, follow-up | "open work of person P" across kinds |
-| `discussable` | ticket, document, customer conversation, mail thread | comments or a conversation, uniformly listed |
-| `attachable` | message, ticket, comment, document, mail message | files in, "where is this file used" out |
-| `schedulable` | calendar event, reminder, trigger, ticket with a due date | one "what is coming" read |
-| `hasLifecycle` | ticket, run, campaign, approval | state, and state-change events |
+- Interfaces and roles. `assignable` would have had two local kinds, not
+  three: a checklist step has no assignee column and a follow-up is a remote
+  record.
+- Action and event types as registry primitives.
+- A property vocabulary over team-defined fields, and `describe`.
+- A rules test and a lint ratchet over kind literals.
+- Asserted links, identity edges and cross-database edges.
 
-Keep the list short: add an interface only when a surface or a tool uses it
-across at least three kinds.
+Code versus data is therefore simple: the kind vocabulary is code. A team's
+own fields and tables stay in the stores that hold them today and are not
+presented through this layer.
 
-A role is a link type flagged `role: true` with optional validity: `customer
-of`, `assignee of`, `owner of`, `approver of`, `member of`. "Customer" is never
-a kind: a person or a company plays it in a relationship
-([D §4](research/d-literature-operational-ontologies.md)).
-
-## Code versus data
-
-| Declared in code | Stored as data |
-| --- | --- |
-| Core object types and their readers | A team's tables (each table is a team object type) |
-| Link types | A team's ticket fields, table columns, CRM fields (definitions with stable ids and versions) |
-| Action and event types, authority, approval, idempotency | Labels, descriptions, synonyms a team gives its own types |
-| Interfaces | Content-reference edges |
-
-The boundary is behaviour: anything that changes authorization, a transaction,
-indexing or a migration is code. A team may add a field and say how it
-displays and filters; it may not supply a predicate or SQL
-([D](research/d-literature-operational-ontologies.md#registry-in-code-versus-registry-in-data)).
-
-`ontologyFor(team)` returns the core registry plus that team's definitions,
-read through adapters over the stores that already hold them
-([surfaces](surfaces.md#team-defined-structure)). A run pins the registry
-version it started with, as it pins its context policy today.
-
-Two builds overlap on one database during a blue-green swap, so **a new kind
-or link type ships its readers one release before anything writes it**
-([horizontal scaling](../../standards/horizontal-scaling/overview.md)). An
-older replica that meets an unknown kind id treats the reference as missing.
-
-## The rules test
-
-Modelled on `internalEventRuleViolations`. `pnpm lint` fails when any entry:
-
-- has no bound reader, or a reader whose `cards` omits destination or source
-  proof;
-- declares no `home` or no `doorway`;
-- lacks a label in any admin locale;
-- names a storage model another entry already names;
-- is `mentionable` or `starrable` without a `search` generator;
-- (link type) has no inverse name, no fan-out cap, or names an unknown kind;
-- (action) has no effect, no authority, or an input that names a thing by a
-  bare string id instead of a typed reference;
-- (event) carries a free-text field in its stored summary.
-
-And one ratchet in the root `eslint.config.js`, beside the egress and
-horizontal-scaling blocks: a new `switch` or `if` chain over kind literals
-outside the registry is an error, with today's offenders on an allowlist that
-only shrinks (`getAlertLink`'s roughly 170 lines, the search result marker, the
-favourite target mapping, `buildNessieResourcePath`).
-
-## What `describeKind` returns
-
-One read answers "what is a ticket here, and what can I do with it" for a
-person's screen, an agent and an MCP client alike:
-
-```json
-{
-  "kind": "ticket",
-  "properties": [{ "id": "status", "type": "select", "options": ["…"] },
-                 { "id": "fld_7c1", "label": "Renewal date", "type": "date", "source": "team" }],
-  "links": [{ "id": "ticket.documents", "to": "document" },
-            { "id": "ticket.customer_conversations", "to": "customer_conversation" }],
-  "actions": [{ "id": "ticket.assign", "effect": "write", "approval": "none" }]
-}
-```
-
-It replaces the per-surface asymmetry in which the Personal Assistant can set
-a custom field and an MCP client cannot read its definition
-([F §1.3](research/f-extensibility-links-search-ui.md)).
-
-A field label, a private table's name and an action on a hidden thing are
-themselves data ([S3](reviews/astra-adversarial-review.md)). So `describeKind`
-with no target returns static, public syntax only: core properties, link
-names, action ids. Team-defined properties and available actions are returned
-only for one admitted thing or destination — `describe(ticket:<id>)` asks the
-project that owns that ticket, under the caller's current grant — and whether
-an option is actionable is decided by the real operation, not by search
-visibility.
+Two builds overlap on one database during a blue-green swap, so a new kind
+ships its readers one release before anything writes a reference to it
+([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
