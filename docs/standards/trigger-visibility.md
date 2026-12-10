@@ -307,6 +307,9 @@ on loopback and the calibrated `scripts/agent-permissions/loopback-only.cjs`
 preloader. It starts the scripted room harness before importing the API and
 worker, which capture their model configuration at module load. It checks the
 team's implicit Low-tier model, observes the executor turn at the local HTTP
-sink and verifies the bound agent posted the scripted reply. The regular
+sink and verifies the bound agent posted the scripted reply. A second Run now
+targets the same agent and room. Removing the room binding after admission
+must leave that run cancelled before it starts, with zero sink requests and
+no new assistant reply. The regular
 route suite exercises admission and resource reads without starting a model
 transport. An earlier unguarded HTTP 401 is excluded from execution evidence.
