@@ -93,7 +93,7 @@ export const completeRunExecution = async (
       if (exactSource) await authorizeExactSpacePublication(tx, exactSource, {
         organizationId: context.channel.organizationId,
         teamId: context.channel.owningTeamId ?? context.channel.teamId,
-        userId: resolveEffectiveUserId({ actorContext: payload.actorContext, agentId: context.agent.id }),
+        userId: resolveEffectiveUserId({ actorContext: payload.actorContext }),
         organizationRole: publicationRole,
       })
       // A supervised member's run: its judgement is recorded with its answer.
