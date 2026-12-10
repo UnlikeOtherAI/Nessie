@@ -235,6 +235,12 @@ const sealActorOperation = async (services: T3OperationServices, request: T3Oper
 ): Promise<T3OperationAdmission> => {
   const purpose = t3OperationPurpose(request)
   const operation = actorOperation(request)
+  // Legacy paired attempts retain inspection authority for receipt metadata.
+  // Promotion and restored native effects require a bound launch origin.
+  if (mode === 'operation' && operation.method === 'orchestration.launchThread'
+    && !reference.initiation.launchOrigin) {
+    throw new T3EnvironmentError('T3_ENVIRONMENT_AUTHORITY_CHANGED')
+  }
   if (operation.method !== reference.operation.method || operation.command !== reference.operation.command
     || purpose !== reference.purpose || request.executorId !== reference.target.executorId
     || request.environmentId !== reference.target.environmentId

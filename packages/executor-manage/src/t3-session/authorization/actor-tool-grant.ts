@@ -56,7 +56,7 @@ const readExternalGrant = async (
   const credentialId = actor.actionContext.agentCredentialId!
   const row = await tx.agentAccessCredential.findUnique({ where: { id: credentialId },
     select: { organizationId: true, userId: true, teamId: true, uoaIdentity: true, tokenVersion: true,
-      scopes: true, expiresAt: true, accessExpiresAt: true, revokedAt: true,
+      scopes: true, accessScopes: true, expiresAt: true, accessExpiresAt: true, revokedAt: true,
       user: { select: { tokenVersion: true } } } })
   const now = Date.now()
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
@@ -64,7 +64,8 @@ const readExternalGrant = async (
   if (!row || !actor.tenant.teamId || row.revokedAt || row.expiresAt.getTime() <= now
     || row.accessExpiresAt && row.accessExpiresAt.getTime() <= now
     || row.organizationId !== actor.tenant.organizationId || row.userId !== userId
-    || row.tokenVersion !== row.user.tokenVersion || !row.scopes.includes(scope)) {
+    || row.tokenVersion !== row.user.tokenVersion || !row.scopes.includes(scope)
+    || row.accessScopes?.length && !row.accessScopes.includes(scope)) {
     return null
   }
   let identity = row.uoaIdentity
