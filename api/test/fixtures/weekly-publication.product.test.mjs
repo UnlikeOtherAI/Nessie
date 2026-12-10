@@ -15,7 +15,10 @@ import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
-import { nessieMcpTools } from '../../src/mcp/server.js'
+import { boardTools } from '../../src/mcp/tools/boards.js'
+import { calendarTools } from '../../src/mcp/tools/calendar.js'
+import { channelsInboxTools } from '../../src/mcp/tools/channels-inbox.js'
+import { taskAssignmentTools } from '../../src/mcp/tools/task-assignment.js'
 import { registerChannelMemberRoutes } from '../../src/routes/channel-members.js'
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
 import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
@@ -166,7 +169,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
 
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
       resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
-    const tools = nessieMcpTools()
+    const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools()]
     const run = async (name, input) => {
       const verified = await verifyAgentAccessCredential(db, paired.token)
       assert.ok(verified.ok)
