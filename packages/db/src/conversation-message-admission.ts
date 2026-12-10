@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { EXPLICIT_START_DELIVERY, recordManualStartDelivery } from './manual-trigger-delivery.js'
+import { EXPLICIT_START_DELIVERY, ManualStartAuthorityError,
+  recordManualStartDelivery } from './manual-trigger-delivery.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
 
 const CHAT_START = 'conversation_message'
@@ -21,10 +22,10 @@ const findConversationMessageAdmission = async (
   if (effectiveUserId && effectiveUserId !== actor.actor.actorId
     && effectiveUserId !== input.principalUserId) return null
   if (identity && !identity.assuranceCredentialId) return null
-  type Ingress = { admitted: boolean; voiceHandoff: boolean; parentId: string | null }
+  type Ingress = { admitted: boolean; voiceHandoff: boolean; parentId: string | null; issuer: unknown }
   const [source] = await tx.$queryRaw<Ingress[]>(Prisma.sql`
       SELECT true AS admitted, origin.action->>'purpose' = 'voice.handoff' AS "voiceHandoff",
-        origin.action->>'correlationId' AS "parentId" FROM messages m
+        origin.action->>'correlationId' AS "parentId", ingress.payload->'actorContext' AS issuer FROM messages m
       JOIN threads t ON t.id = m.thread_id JOIN channels c ON c.id = t.channel_id
       JOIN organizations org ON org.id = c.organization_id JOIN users person ON person.id = m.user_id
       JOIN teams team ON team.id = ${teamId}::uuid
@@ -83,9 +84,17 @@ const findConversationMessageAdmission = async (
     if (!current) return null
     parent = current
   }
-  return recordManualStartDelivery(tx, actor, { agentId: input.agentId }, {
+  // A legacy pending PA turn already carries its execution principal. Issue the
+  // receipt as the actual sender verified above, using the retained request.
+  const issuer = effectiveUserId && effectiveUserId !== actor.actor.actorId
+    ? AuthorizedActionContextSchema.safeParse(source.issuer).data : actor
+  if (!issuer) return null
+  return recordManualStartDelivery(tx, issuer, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
     binding: { ...binding, ...parent },
+  }).catch((error: unknown) => {
+    if (error instanceof ManualStartAuthorityError) return null
+    throw error
   })
 }
 
