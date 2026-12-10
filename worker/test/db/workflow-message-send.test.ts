@@ -108,7 +108,7 @@ runDatabaseTest('message_send requires present destination access even for the w
 
   const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: seed.organizationId } })
   const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id } })
-  const sibling = await prisma.channel.create({ data: { label: 'Sibling', visibility: 'public',
+  const sibling = await prisma.channel.create({ data: { label: 'Sibling', slug: 'sibling', visibility: 'public',
     organizationId: seed.organizationId, projectId: siblingProject.id, teamId: siblingTeam.id } })
   const siblingThread = await prisma.thread.create({ data: { channelId: sibling.id } })
   const siblingDenied = await execute(sibling.id, siblingThread.id)
