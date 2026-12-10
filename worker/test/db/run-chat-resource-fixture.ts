@@ -13,12 +13,11 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import { assertContributingRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
-import { runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
-import { ACCESS_DENIED_MESSAGE } from '../../src/run/pa-tools/knowledge-page-gate.js'
-import { openReadablePage } from '../../src/run/pa-tools/knowledge-page-gate.js'
+import { ACCESS_DENIED_MESSAGE, openReadablePage } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { setupTriggerResources } from './trigger-resource-fixture.js'
 import { freezeChatResourcePlan } from './run-chat-resource-plan.js'
+import { scriptedPageRead } from './run-chat-resource-sink.js'
 
 export const setupChatResources = async (t: TestContext) => {
   const s = await setupTriggerResources(t)
@@ -38,7 +37,10 @@ export const setupChatResources = async (t: TestContext) => {
     const marker = randomUUID()
     const page = await createNativeKnowledgeProvider(prisma).createPage({ ...tenant, spaceId,
       authorId, authorType: 'user', createdBy: authorId, title: 'Fixture page', body: `<p>${marker}</p>` })
-    return { id: page.id, marker }
+    assert.ok(page.latestVersion)
+    const grants = await prisma.knowledgeSpaceMember.findMany({ where: { spaceId }, orderBy: { userId: 'asc' },
+      select: { userId: true } })
+    return { id: page.id, marker, spaceId, versionId: page.latestVersion.id, members: grants.map(g => g.userId) }
   }
   const otherSpace = await createNativeKnowledgeProvider(prisma).createSpace({ ...tenant, createdBy: authorId,
     name: 'PA member fixture space', visibility: 'private', memberUserIds: [presence.id] })
@@ -103,13 +105,19 @@ export const setupChatResources = async (t: TestContext) => {
       const sender = await senderApi.observeRead(page.id)
       assert.equal(sender.status, index === 0 ? 200 : 403, sender.body)
       const api = recipient.principalUserId ? await presenceApi.observeRead(page.id) : sender
-      plan.save(arm.apiAttempt, { arm, sender, effective: api })
+      plan.save(arm.apiAttempt + '-decision', { arm, requestId: api.requestId, status: api.status,
+        senderRequestId: sender.requestId, senderStatus: sender.status })
+      plan.save(arm.apiAttempt + '-effect', { arm, requestId: api.requestId, body: api.body, senderBody: sender.body })
       assert.equal(api.status, arm.arm === 'allow' ? 200 : 403, api.body)
       assert.equal(api.body.includes(page.marker), arm.arm === 'allow')
       const gate = await openReadablePage(context, page.id)
-      const output = (await runKbPageReadTool(context, { pageId: page.id }, {})).outputPreview
-      plan.save(arm.agentAttempt, { arm, runId, occurrence, grantDecision: 'refused' in gate ? gate.refused : 'allow',
-        output, triggerIds: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, payload: d.payload })) })
+      plan.save(arm.agentAttempt + '-decision', { arm, runId, occurrence,
+        grantDecision: 'refused' in gate ? gate.refused : 'allow',
+        triggerIds: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, payload: d.payload })) })
+      const sink = await scriptedPageRead(context, page.id, arm.agentAttempt)
+      plan.save(arm.agentAttempt + '-effect', { arm, runId, occurrence, ...sink })
+      const [output] = sink.effects
+      assert.ok(output)
       assert.equal('refused' in gate, arm.arm === 'deny')
       if (api.status === 200) assert.ok(output.includes(page.marker), `${label}: ${output}`)
       else { assert.equal(output, ACCESS_DENIED_MESSAGE); assert.ok(!output.includes(page.marker)) }
