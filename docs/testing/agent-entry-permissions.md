@@ -112,6 +112,34 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-
 
 The plan records the candidate Git revision and its synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in an ownerless private space with explicit membership. Set `NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY=channel` to run the channel-scoped control with its own grant and revocation. The revoked arm removes the space grant after admission and before queue consumption. An additional private-space run removes the grant after the real tool read and before provider reuse. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
 
+Run the interval (05.02), one-off (05.03), delivery retry (05.04), and pending-occurrence recovery (05.06) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/scheduled-trigger-resource-evidence.test.ts
+```
+
+The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. The retry case sends an authenticated webhook, forces the first dispatch transaction to fail, then races two pollers for the persisted delivery. The recovery case pends a calendar occurrence behind a busy thread, simulates a terminal update without a normal drain, and lets the worker's progress sweep recover the original delivery. Each delivery must yield one Run. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after admission, so its expected physical start count is still one.
+
+The worker-only 05.05 control polls again after the retry's output commits and compares the persisted Run and message rows. The 05.07 controls remove the agent's destination binding before the scheduler claims a due private or team occurrence. They record the worker refusal and check for zero admitted Runs and kickoff messages. Neither control performs a protected REST operation.
+
+The Sentry probe covers a partial 06.04 ticket-create comparison with the same disposable database and its own fresh evidence folder.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/sentry-trigger-resource-evidence.test.ts
+```
+
+The Sentry fixture signs synthetic input locally, observes raw-body authentication and queue dedupe, and hands the persisted payload to the worker dispatcher. It observes the resulting ticket directly in the database and withdraws the responsible human's team membership before dispatch in the denied arm. The 06.06 worker-only control uses a synthetic legacy configuration with no saved human and checks for a refusal, no ticket and no admitted Run. A signing key authenticates intake only. A same-service REST ticket-write comparison and physical analysis starts remain open.
+
+The [Sentry triage tests](../../worker/test/db/sentry-triage-tools.test.ts) exercise a ticket read and update under the captured human and refuse other tickets, private sources and revoked tool grants. That execution identity carries the human's effective user ID. The 06.05 inventory names a team-agent principal, so those observations leave its comparison open.
+
+The 06.03 workflow admission probe uses both generic webhook transports and an isolated installation.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-webhook-evidence.test.ts
+```
+
+It captures unauthenticated refusal, authenticated intake dedupe, and worker admission before and after the installation is paused. A persisted workflow Run and job establish admission as the installation. Physical workflow starts, protected step effects and installation API access remain open.
+
 Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.
 
 A space created through `POST /api/knowledge-base/spaces` can have private visibility and explicit members with a null `userId`. Current and older rows can have this shape. The first capture recorded HTTP and tool-level permission for an explicit member, followed by a provider turn that failed closed because the scope had no traceable source. The live exact-space basis lets the authorised member reuse the protected version while the membership holds. The commit check locks each observed version and its current placement, so a moved page requires a fresh read. The fixture moves a page to a space the caller cannot open and exercises the commit guard with the original mixed-source receipt. Recipient reads still need access to the exact space. Older outputs that lack its ID remain untraceable.
