@@ -149,7 +149,7 @@ export const readMarkdownDocument = async (
   // provenance accompanies the admitted read as well.
   recordKnowledgeSpaceRead(disclosureContext, [page.space])
   for (const retainedVersion of page.versions) {
-    recordKnowledgeVersionRead(disclosureContext, retainedVersion)
+    recordKnowledgeVersionRead(disclosureContext, retainedVersion, page.space.id)
   }
   const opened = await fileService.openStream(attachmentId, organizationId)
   if (!opened || !isMarkdownAttachment(opened.attachment)) return null

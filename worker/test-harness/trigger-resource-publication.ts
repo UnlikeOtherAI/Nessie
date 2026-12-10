@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
+import { applyTransferMove, createNativeKnowledgeProvider, loadTransferSpaceScope } from '@nessie/knowledge'
 import { canGrantDisclosure, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { filterReadableAgentMessages } from '../../api/src/services/agent-read-disclosure.js'
 import { loadRunToolCalls } from '../../api/src/services/agent-read-model.js'
 import { resolveWriteRelease } from '../src/run/execute/requester-authority.js'
 import { blocksExactSpaceEgress } from '../src/run/execute/private-conversation-write-gate.js'
 import { teamAudienceBeyondTeamReadable } from '../src/run/execute/team-audience.js'
+import { authorizeExactSpacePublication } from '../src/run/execute/exact-space-publication.js'
+import type { ContextSourceReceipt } from '../src/run/execute/context-state-store.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
@@ -100,5 +103,48 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     assert.equal(await visibleAt(eligible), false)
     return { memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
       writeRelease, revoked }
+  }
+}
+
+export async function verifyPrivateSourcePlacement(
+  s: Fixture,
+  receipt: ContextSourceReceipt,
+  read: () => Promise<{ status: number; body: string }>,
+) {
+  const { prisma, scope } = s
+  const viewer = { organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
+    organizationRole: 'member' }
+  const pageId = s.restrictedPage.id
+  const versionId = s.restrictedPage.latestVersion?.id
+  assert.ok(receipt.versions.some(source => source.id === versionId && source.knowledgeSpaceId === s.privateSpaceId))
+  assert.ok(receipt.versions.some(source => source.knowledgeSpaceId === s.sharedPage.spaceId),
+    'The commit check must also admit the separately scoped shared version')
+  const authorize = () => prisma.$transaction(tx => authorizeExactSpacePublication(tx, receipt, viewer))
+  await authorize()
+
+  const unreadable = await createNativeKnowledgeProvider(prisma).createSpace({
+    organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId,
+    name: 'Fixture destination without the reader', visibility: 'private', createdBy: s.authorId,
+  })
+  const move = (targetSpaceId: string) => prisma.$transaction(async tx => {
+    const targetSpace = await loadTransferSpaceScope(tx, scope.organizationId, targetSpaceId)
+    assert.ok(targetSpace)
+    return applyTransferMove(tx, { organizationId: scope.organizationId, targetSpace, pageIds: [pageId],
+      rootIds: [pageId], parentPageId: null, startPosition: 0, actor: { type: 'user', id: s.authorId } })
+  })
+  const moved = await move(unreadable.id)
+  assert.equal(moved.pagesMoved, 1)
+  try {
+    const request = await read()
+    assert.equal(request.status, 403)
+    assert.ok(!request.body.includes(s.restrictedText))
+    const placement = await prisma.knowledgePage.findUniqueOrThrow({
+      where: { id: pageId }, select: { spaceId: true },
+    })
+    assert.equal(placement.spaceId, unreadable.id)
+    await assert.rejects(authorize, /version changed before publication/)
+    return { originalSpaceId: s.privateSpaceId, placement, moved, request, versionId }
+  } finally {
+    await move(s.privateSpaceId)
   }
 }

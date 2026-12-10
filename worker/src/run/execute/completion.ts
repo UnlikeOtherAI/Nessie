@@ -75,7 +75,8 @@ export const completeRunExecution = async (
   // A stream can finish after the member's space grant or the admitted version changed.
   const exactSource = context.consumedSources.list().some(scope => scope.scopeType === 'space')
     ? currentContextSourceReceipt(context) : null
-  if (exactSource) await authorizeContextSources(deps, payload, context, [exactSource])
+  let publicationRole: string | null = null
+  if (exactSource) await authorizeContextSources(deps, payload, context, [exactSource], role => { publicationRole = role })
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
@@ -91,6 +92,7 @@ export const completeRunExecution = async (
         organizationId: context.channel.organizationId,
         teamId: context.channel.owningTeamId ?? context.channel.teamId,
         userId: resolveEffectiveUserId({ actorContext: payload.actorContext, agentId: context.agent.id }),
+        organizationRole: publicationRole,
       })
       // A supervised member's run: its judgement is recorded with its answer.
       if (context.supervision) await context.supervision.record(tx)
