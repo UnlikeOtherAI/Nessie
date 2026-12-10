@@ -99,8 +99,20 @@ saved authorizer cannot acquire somebody's personal access.
   searches public conversations only, with the public filter applied before
   matching and pagination; the person's UI list keeps its own full search.
 - `message_history` accepts the returned `threadId` to read that exact
-  conversation, rechecking the requester. Its ordinary channel-only mode keeps
-  its existing memory-access boundary. Reads record their source scopes and
+  conversation. A person's run (a live requester, or the Personal Assistant
+  acting for its owner) rechecks that person's thread and agent visibility.
+  A run with nobody behind it (a team-wide schedule, an event trigger, ticket
+  work) acts as the agent. It reaches a thread only in a room its channel-page
+  read already reaches (`resolveAccessibleChannelIds`: rooms it is bound to in
+  the run's team, never a Clients activity room), and there only the room's
+  own threads (`agentId` null) and its own conversations. Nothing in the
+  access model lets one agent read another agent's conversation, so that is
+  refused even in a room both share. A soft-deleted room, a dashboard chat and
+  a mail conversation are refused too: each opens only through person-shaped
+  access. Every refusal, another team's thread included, uses the words a
+  missing id gets. `cardRef` stays refused for such a run, because only a
+  person's run re-admits a settled card. The channel-only mode keeps its
+  existing memory-access boundary. Reads record their source scopes and
   original private authors; they do not make private material public.
 - `agent_communications_list` and `agent_communication_read` expose the same
   permitted specialist and peer exchanges as the UI. Tool cursors belong to
