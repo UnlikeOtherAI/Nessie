@@ -1,12 +1,25 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 
-export const firstWednesday = new Date('2026-10-21T08:00:00.000Z')
-export const secondWednesday = new Date('2026-10-28T09:00:00.000Z')
 export const schedule = { cron: '0 9 * * 3', timezone: 'Europe/London' }
 const hour = 3_600_000
 export const canary = 'synthetic-private-weekly'
-export const additionalStart = new Date('2026-10-27T14:00:00Z')
+// The Wednesday before the UK's last Sunday in October is still on BST.
+function autumnWednesdays(year: number) {
+  const october31 = new Date(Date.UTC(year, 9, 31))
+  const sunday = 31 - october31.getUTCDay()
+  const firstWednesday = new Date(Date.UTC(year, 9, sunday - 4, 8))
+  const secondWednesday = new Date(Date.UTC(year, 9, sunday + 3, 9))
+  const additionalStart = new Date(+secondWednesday - 19 * hour)
+  return { firstWednesday, secondWednesday, additionalStart }
+}
+
+export function nextPublicationDates(now: Date) {
+  const year = Math.max(2026, now.getUTCFullYear())
+  const dates = autumnWednesdays(year)
+  // Allow time to open the consent UI and complete the test before its first occurrence.
+  return +dates.firstWednesday > +now + 24 * hour ? dates : autumnWednesdays(year + 1)
+}
 
 export function assertDisposableDatabase() {
   const db = new URL(process.env.DATABASE_URL ?? '')
@@ -19,6 +32,10 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
   assertDisposableDatabase()
   return prisma.$transaction(async tx => {
     const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
+    const [{ dbNow }] = await tx.$queryRaw<{ dbNow: Date }[]>`SELECT clock_timestamp() AS "dbNow"`
+    // Prisma writes @default(now()) with its native engine clock. Include it and the server clock.
+    const dates = nextPublicationDates(new Date(Math.max(+dbNow, +org.createdAt, Date.now())))
+    const { firstWednesday, secondWednesday } = dates
     const organizationId = org.id
     const team = async (name: string) => {
       const project = await tx.project.create({ data: { name, organizationId } })
@@ -88,7 +105,8 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const trigger = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId: publisher,
       targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
       config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
-    return { ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
+    return { ...dates, schedule, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher,
+      selected, sibling, destination, twin, dm,
       sameTeamTwin, sameTeamTwinMessageId: sameTeamTwinItem.id, twinMessageId: twinItem.id,
       ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
   }, { timeout: 45_000 })
