@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -17,6 +17,7 @@ const manual = { entry: '03.01', transport: 'http', kind: 'manual' } as const
 const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const completion = 'The synthetic document permission check has ended.'
+const searchCalibration = 'Synthetic searchable calibration'
 
 test('private trigger REST and worker page-read evidence', { timeout: 300_000 }, async t => {
   const address = new URL(process.env.DATABASE_URL ?? '')
@@ -103,11 +104,17 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     return published
   }
 
+  const recipientCalibration = new Map<string, { id: string; marker: string }>()
   const planned = (manualOnly ? [manual] : cases).flatMap(family => (['allow', 'deny'] as const).map(state => ({ family, state })))
   const rows = []
   const retained = { family: manualOnly ? manual : cases[0], state: 'revoke-after-read' as const }
   for (const { family, state } of spaceVisibility === 'private' ? [...planned, retained] : planned) {
     const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
+    if (manualOnly) {
+      const message = await s.prisma.message.create({ data: { threadId: thread.id, role: 'user',
+        userId: s.scope.userId, content: searchCalibration } })
+      recipientCalibration.set(thread.id, { id: message.id, marker: searchCalibration })
+    }
     rows.push({ ...family, principalMode: 'private-owner', operation: 'read-source-page', stage: 'read',
       audience: 'configured-destination', state, threadId: thread.id,
       owner: s.scope.userId, teamId: s.scope.teamId, projectId: s.scope.projectId, taskScope: thread.id,
@@ -122,7 +129,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   }
   const plan = save('plan.json', {
     sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
-    ...(manualOnly ? { recipientKeys: [
+    ...(manualOnly ? { recipientCalibration: Object.fromEntries(recipientCalibration), recipientKeys: [
       ['list-entitled-items', 'discovery'], ['search-entitled-items', 'discovery'],
       ['read-conversation', 'read'], ['forward-authorized-provider-input', 'inference'],
       ['commit-publication', 'publication'], ['publish-to-audience', 'publication'],
@@ -297,10 +304,16 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         assert.equal(JSON.stringify(frames).includes(s.restrictedText), false,
           'Restricted page content reached an unfiltered realtime frame')
         save(id + '-publication.json', { plan, attempts, frames,
-          ...(await observePublication(runId, threadId, row.state)) })
+          ...(await observePublication(runId, threadId, row.state, recipientCalibration.get(threadId))) })
       }
     })
   }
 
   save('autonomous-comparator.json', { disposition: 'open', response: await api.checkAgentCredentialScope(s.sharedPage.id) })
+  if (manualOnly && process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1') {
+    save('observer-ready.json', { plan, capturedAt: new Date().toISOString() })
+    const deadline = Date.now() + 120_000
+    while (!existsSync(join(dir, 'observer-ack')) && Date.now() < deadline) await sleep(250)
+    t.diagnostic(existsSync(join(dir, 'observer-ack')) ? 'Independent observer acknowledged' : 'Observer window elapsed')
+  }
 })

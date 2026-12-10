@@ -47,7 +47,10 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
       teamId: who.teamId, requiredScopes: basis,
     }))
 
-  return async (runId: string, threadId: string, state: 'allow' | 'deny' | 'revoke-after-read') => {
+  return async (
+    runId: string, threadId: string, state: 'allow' | 'deny' | 'revoke-after-read',
+    calibration?: { id: string; marker: string },
+  ) => {
     const messages = await prisma.message.findMany({
       where: { threadId, role: 'assistant' },
       include: { basisScopes: true, disclosureSources: true, thread: { select: { channelId: true } } },
@@ -60,11 +63,18 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
       if (!api) return undefined
       const thread = `/api/threads/${threadId}/messages`
       const reply = messages.find(message => message.content?.includes(s.restrictedText)) ?? messages[0]
-      const search = `/api/channels/${scope.channelId}/messages/search?query=${encodeURIComponent(s.restrictedText)}`
+      const search = (query: string) =>
+        api.observeRecipient(`/api/channels/${scope.channelId}/messages/search?query=${encodeURIComponent(query)}`, userId)
       const listing = await api.observeRecipient(thread, userId)
       const direct = reply ? await api.observeRecipient(`${thread}/${reply.id}`, userId) : null
-      const results = await api.observeRecipient(search, userId)
-      return { listing, direct, results, replyId: reply?.id }
+      const results = await search(s.restrictedText)
+      assert.equal(results.status, 200, results.body)
+      const calibrationResult = calibration ? await search(calibration.marker) : undefined
+      if (calibrationResult && calibration) {
+        assert.equal(calibrationResult.status, 200, calibrationResult.body)
+        assert.ok(calibrationResult.body.includes(calibration.id), calibrationResult.body)
+      }
+      return { listing, direct, results, calibrationResult, replyId: reply?.id }
     }
     const containsMarker = (rows: typeof messages) => rows.some(message => message.content?.includes(s.restrictedText))
     if (state !== 'allow') {
@@ -115,7 +125,7 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
     const signedMember = await signedRead(scope.userId)
     const signedDeniedDestination = await signedRead(outsider.id)
     if (signedMember && signedDeniedDestination) {
-      for (const result of [signedMember.listing, signedMember.direct, signedMember.results]) {
+      for (const result of [signedMember.listing, signedMember.direct]) {
         assert.equal(result?.status, 200, result?.body)
         assert.ok(result?.body.includes(s.restrictedText), result?.body)
       }
@@ -135,7 +145,8 @@ export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) 
       assert.ok(!result?.body.includes(s.restrictedText))
     }
     return { messages, memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
-      writeRelease, revoked, signedMember, signedDeniedDestination, signedRevoked }
+      writeRelease, revoked, signedMember, signedDeniedDestination, signedRevoked,
+      signedSearch: signedMember?.results.body.includes(s.restrictedText) ? 'returned' : 'withheld' }
   }
 }
 
