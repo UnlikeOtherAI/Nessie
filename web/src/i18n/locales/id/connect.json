@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Cara aplikasi menemukan alat",
-    "body": "Nessie mengelompokkan alatnya ke dalam bagian, seperti Proyek dan tiket, Dokumen, Email, dan Keuangan. Saat aplikasi terhubung, aplikasi itu menerima satu baris tentang setiap bagian. Aplikasi membuka satu bagian untuk melihat nama alatnya, lalu hanya membaca input dari alat yang dibutuhkannya. Setiap jawaban tetap singkat, sehingga aplikasi masih punya ruang untuk pekerjaan Anda."
+    "body": "Nessie mengelompokkan alatnya ke dalam bagian, seperti Proyek dan tiket, Dokumen, Email, dan Keuangan. Saat aplikasi terhubung, aplikasi itu menerima satu baris tentang setiap bagian. Aplikasi membuka satu bagian untuk melihat nama alatnya, lalu hanya membaca input dari alat yang dibutuhkannya. Setiap jawaban tetap singkat, sehingga aplikasi masih punya ruang untuk pekerjaan Anda.",
+    "skills": "Setiap bagian dilengkapi panduan singkat yang dibaca aplikasi lebih dulu: untuk apa bagian itu, dari mana setiap ID yang dibutuhkan berasal, dan langkah mana yang tetap Anda lakukan, seperti persetujuan, kata sandi, dan pembayaran. Panduan tidak memberi hak apa pun: setiap alat tetap berjalan dengan akses Anda dan izin yang Anda centang."
   },
   "agents": {
     "title": "Ubah agen dari aplikasi yang terhubung",

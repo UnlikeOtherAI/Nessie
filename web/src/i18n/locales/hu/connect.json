@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Hogyan találja meg az alkalmazás az eszközöket",
-    "body": "A Nessie szakaszokba rendezi az eszközeit, például Projektek és jegyek, Dokumentumok, Levelezés és Pénzügyek. Amikor egy alkalmazás csatlakozik, minden szakaszról egy sort kap. Ezután megnyit egy szakaszt, hogy lássa az eszközei nevét, és csak a szükséges eszközök bemeneteit olvassa be. Minden válasz rövid marad, így az alkalmazásnak marad helye az Ön munkájához."
+    "body": "A Nessie szakaszokba rendezi az eszközeit, például Projektek és jegyek, Dokumentumok, Levelezés és Pénzügyek. Amikor egy alkalmazás csatlakozik, minden szakaszról egy sort kap. Ezután megnyit egy szakaszt, hogy lássa az eszközei nevét, és csak a szükséges eszközök bemeneteit olvassa be. Minden válasz rövid marad, így az alkalmazásnak marad helye az Ön munkájához.",
+    "skills": "Minden szakaszhoz tartozik egy rövid útmutató, amelyet az alkalmazás elsőként olvas el: mire való a szakasz, honnan származik minden szükséges azonosító, és mely lépések maradnak az Ön feladata, például a jóváhagyások, a jelszavak és a fizetés. Az útmutató semmilyen jogot nem ad: minden eszköz továbbra is az Ön hozzáférésével és a bejelölt engedélyekkel fut."
   },
   "agents": {
     "title": "Ügynök módosítása csatlakoztatott alkalmazásból",

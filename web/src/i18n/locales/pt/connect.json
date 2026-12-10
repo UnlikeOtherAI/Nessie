@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Como uma aplicação encontra as ferramentas",
-    "body": "O Nessie agrupa as suas ferramentas em secções, como Projetos e pedidos, Documentos, Correio e Finanças. Quando uma aplicação se liga, recebe uma linha sobre cada secção. Depois abre uma secção para ver os nomes das suas ferramentas e lê apenas as entradas das ferramentas de que precisa. Cada resposta mantém-se curta, para que a aplicação tenha espaço para o seu trabalho."
+    "body": "O Nessie agrupa as suas ferramentas em secções, como Projetos e pedidos, Documentos, Correio e Finanças. Quando uma aplicação se liga, recebe uma linha sobre cada secção. Depois abre uma secção para ver os nomes das suas ferramentas e lê apenas as entradas das ferramentas de que precisa. Cada resposta mantém-se curta, para que a aplicação tenha espaço para o seu trabalho.",
+    "skills": "Cada secção traz um guia curto que a aplicação lê primeiro: para que serve a secção, de onde vem cada ID de que precisa e que passos ficam consigo, como aprovações, palavras-passe e pagamentos. Um guia não concede nada: cada ferramenta continua a funcionar com o seu acesso e as permissões que assinalou."
   },
   "agents": {
     "title": "Alterar um agente a partir de uma aplicação ligada",

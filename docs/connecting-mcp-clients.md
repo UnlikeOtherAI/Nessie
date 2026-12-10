@@ -127,10 +127,12 @@ a program, open it in **Programs** and revoke its credential.
 ### Workspace tools
 
 Start a conversation with something like “List my Nessie projects.” A
-connected app sees seven tools. The connection's instructions name every
-section in one line each. `nessie_tool_section_get` with the `projects`
-section lists its tools by name, title and effect, and with
-`tools: ["nessie_project_list"]` it returns that tool's inputs. The app passes
+connected app sees only the discovery and runner tools. The connection's
+instructions name every section in one line each. `nessie_tool_section_get`
+with the `projects` section returns its skill (what the section is for, where
+each id comes from, its rules) and its tools by name, title and effect, and
+with `tools: ["nessie_project_list"]` it returns that tool's inputs.
+`nessie_skill_get` reads a skill with the inputs of the tools it names. The app passes
 the name and its arguments to `nessie_tool_run_read`. Changes and deletions
 use `nessie_tool_run_write` and `nessie_tool_run_delete` respectively.
 Scripts can also call a tool by its own name. See

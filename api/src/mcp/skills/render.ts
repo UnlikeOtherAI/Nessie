@@ -1,0 +1,52 @@
+import type { AgentAccessScope } from '@prisma/client'
+import type { ConfigurableTeamSection } from '@nessie/schemas'
+
+import type { SectionId, SectionSkill } from './skill.js'
+
+/** What the renderer reads of the registry: nothing of a connection, a team or a viewer. */
+export type SkillRegistrySection = {
+  id: SectionId
+  title: string
+  access: ConfigurableTeamSection | null
+}
+
+/** The rail names a person sees for the team sections a tool section is gated by. */
+const TEAM_SECTION_NAMES: Record<ConfigurableTeamSection, string> = {
+  admin: 'Admin', comms: 'Clients', dev: 'Computers', finance: 'Finance', projects: 'Projects', search: 'Search',
+}
+
+const scopeList = (scopes: readonly AgentAccessScope[]) => scopes.map(scope => `\`${scope}\``).join(', ')
+
+const scopeLine = ({ read, change }: SectionSkill['scopes']) => {
+  const parts = [read.length ? `Reads: ${scopeList(read)}.` : '', change.length ? `Changes: ${scopeList(change)}.` : '']
+    .filter(Boolean)
+  return parts.length ? parts.join(' ') : 'Scopes: none.'
+}
+
+/**
+ * A skill as compact Markdown. The title, the team section line and the scope
+ * line are generated; the rest is the skill's own text. It takes the registry
+ * and nothing else, so every connection of one build gets the same bytes.
+ */
+export const renderSkill = (skill: SectionSkill, registry: readonly SkillRegistrySection[]): string => {
+  const section = registry.find(entry => entry.id === skill.section)
+  if (!section) throw new Error(`The ${skill.id} skill names the section ${skill.section}, which is not registered`)
+  const lines = [`# ${skill.title}`]
+  if (skill.id !== skill.section) lines.push(`Section: ${section.title}.`)
+  lines.push(`Use for: ${skill.when}`)
+  lines.push((section.access ? `Needs the team's ${TEAM_SECTION_NAMES[section.access]} section. ` : '')
+    + scopeLine(skill.scopes))
+  const block = (heading: string, items: readonly string[]) => {
+    if (items.length) lines.push('', `## ${heading}`, ...items)
+  }
+  block('Things (id ← where it comes from)', skill.things.map(line => `- ${line}`))
+  block('Connections', (skill.links ?? []).map(line => `- ${line}`))
+  block('Steps', (skill.steps ?? []).map((step, index) =>
+    `${index + 1}. ${step.by === 'person' ? '**Person:** ' : ''}${step.text}`))
+  block('Rules', skill.rules.map(line => `- ${line}`))
+  block('Elsewhere', skill.elsewhere.flatMap(({ section: id, for: what }) => {
+    const target = registry.find(entry => entry.id === id)
+    return target ? [`- ${what}: ${target.title}.`] : []
+  }))
+  return lines.join('\n')
+}

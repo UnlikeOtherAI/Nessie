@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Kā lietotne atrod rīkus",
-    "body": "Nessie grupē savus rīkus sadaļās, piemēram, Projekti un pieteikumi, Dokumenti, Pasts un Finanses. Kad lietotne izveido savienojumu, tā saņem pa vienai rindai par katru sadaļu. Tad tā atver sadaļu, lai redzētu tās rīku nosaukumus, un nolasa tikai to rīku ievaddatus, kas tai vajadzīgi. Katra atbilde paliek īsa, tāpēc lietotnei paliek vieta jūsu darbam."
+    "body": "Nessie grupē savus rīkus sadaļās, piemēram, Projekti un pieteikumi, Dokumenti, Pasts un Finanses. Kad lietotne izveido savienojumu, tā saņem pa vienai rindai par katru sadaļu. Tad tā atver sadaļu, lai redzētu tās rīku nosaukumus, un nolasa tikai to rīku ievaddatus, kas tai vajadzīgi. Katra atbilde paliek īsa, tāpēc lietotnei paliek vieta jūsu darbam.",
+    "skills": "Katrai sadaļai ir īss ceļvedis, ko lietotne izlasa vispirms: kam sadaļa paredzēta, no kurienes nāk katrs vajadzīgais ID un kuri soļi paliek jums, piemēram, apstiprinājumi, paroles un maksājumi. Ceļvedis nepiešķir nekādas tiesības: katrs rīks joprojām darbojas ar jūsu piekļuvi un jūsu atzīmētajām atļaujām."
   },
   "agents": {
     "title": "Mainiet aģentu no savienotas lietotnes",

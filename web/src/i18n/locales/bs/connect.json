@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Kako aplikacija pronalazi alate",
-    "body": "Nessie grupiše svoje alate u odjeljke, kao što su Projekti i tiketi, Dokumenti, Pošta i Finansije. Kada se aplikacija poveže, dobije po jedan red o svakom odjeljku. Zatim otvori odjeljak da vidi nazive njegovih alata i čita ulazne podatke samo za alate koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad."
+    "body": "Nessie grupiše svoje alate u odjeljke, kao što su Projekti i tiketi, Dokumenti, Pošta i Finansije. Kada se aplikacija poveže, dobije po jedan red o svakom odjeljku. Zatim otvori odjeljak da vidi nazive njegovih alata i čita ulazne podatke samo za alate koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad.",
+    "skills": "Svaki odjeljak dolazi s kratkim vodičem koji aplikacija prvo pročita: čemu odjeljak služi, odakle dolazi svaki ID koji joj treba i koji koraci ostaju vama, kao što su odobrenja, lozinke i plaćanje. Vodič ne daje nikakva prava: svaki alat i dalje radi s vašim pristupom i dozvolama koje ste označili."
   },
   "agents": {
     "title": "Izmjena agenta iz povezane aplikacije",

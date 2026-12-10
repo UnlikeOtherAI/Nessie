@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Kuidas rakendus tööriistad leiab",
-    "body": "Nessie jagab oma tööriistad jaotistesse, näiteks Projektid ja piletid, Dokumendid, Post ja Rahandus. Kui rakendus ühendub, saab see iga jaotise kohta ühe rea. Seejärel avab see jaotise, et näha selle tööriistade nimesid, ja loeb ainult nende tööriistade sisendeid, mida vajab. Iga vastus jääb lühikeseks, nii et rakendusel jääb ruumi sinu töö jaoks."
+    "body": "Nessie jagab oma tööriistad jaotistesse, näiteks Projektid ja piletid, Dokumendid, Post ja Rahandus. Kui rakendus ühendub, saab see iga jaotise kohta ühe rea. Seejärel avab see jaotise, et näha selle tööriistade nimesid, ja loeb ainult nende tööriistade sisendeid, mida vajab. Iga vastus jääb lühikeseks, nii et rakendusel jääb ruumi sinu töö jaoks.",
+    "skills": "Igal jaotisel on lühike juhend, mille rakendus esimesena loeb: milleks jaotis on, kust tuleb iga vajalik ID ja millised sammud jäävad sinu teha, näiteks kinnitused, paroolid ja maksed. Juhend ei anna midagi juurde: iga tööriist töötab endiselt sinu juurdepääsu ja märgitud õigustega."
   },
   "agents": {
     "title": "Muuda agenti ühendatud rakendusest",

@@ -126,7 +126,7 @@ runDatabaseTest('a paired person creates a table, writes rows and queries them, 
 
 test('the Tables section and tools are available only with Tables enabled', async () => {
   const listed = async (tablesEnabled: boolean | undefined) => {
-    const server = buildNessieMcpServer({ teams: [], tablesEnabled,
+    const server = buildNessieMcpServer({ teams: [], tablesEnabled, scopes: [],
       contextIn: async () => ({ context: { scopes: [] } as unknown as McpToolContext }) })
     const client = new Client({ name: 'tables-off-test', version: '1' })
     const [caller, service] = InMemoryTransport.createLinkedPair()

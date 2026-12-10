@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Comment une application trouve les outils",
-    "body": "Nessie regroupe ses outils en sections, comme Projets et tickets, Documents, Messagerie et Finances. Quand une application se connecte, elle reçoit une ligne pour chaque section. Elle ouvre une section pour voir le nom de ses outils, puis ne lit que les paramètres des outils dont elle a besoin. Chaque réponse reste courte, ce qui laisse à l’application de la place pour votre travail."
+    "body": "Nessie regroupe ses outils en sections, comme Projets et tickets, Documents, Messagerie et Finances. Quand une application se connecte, elle reçoit une ligne pour chaque section. Elle ouvre une section pour voir le nom de ses outils, puis ne lit que les paramètres des outils dont elle a besoin. Chaque réponse reste courte, ce qui laisse à l’application de la place pour votre travail.",
+    "skills": "Chaque section est accompagnée d’un court guide que l’application lit d’abord : à quoi sert la section, d’où vient chaque identifiant dont elle a besoin et quelles étapes vous reviennent, comme les approbations, les mots de passe et les paiements. Un guide n’accorde rien : chaque outil fonctionne toujours avec votre accès et les autorisations que vous avez cochées."
   },
   "agents": {
     "title": "Modifier un agent depuis une application connectée",

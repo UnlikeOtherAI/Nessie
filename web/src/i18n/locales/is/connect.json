@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Hvernig forrit finnur verkfærin",
-    "body": "Nessie skiptir verkfærum sínum í hluta, til dæmis Verkefni og miða, Skjöl, Póst og Fjármál. Þegar forrit tengist fær það eina línu um hvern hluta. Það opnar hluta til að sjá heiti verkfæranna í honum og les aðeins inntak þeirra verkfæra sem það þarf. Hvert svar helst stutt, svo forritið hefur rými fyrir vinnuna þína."
+    "body": "Nessie skiptir verkfærum sínum í hluta, til dæmis Verkefni og miða, Skjöl, Póst og Fjármál. Þegar forrit tengist fær það eina línu um hvern hluta. Það opnar hluta til að sjá heiti verkfæranna í honum og les aðeins inntak þeirra verkfæra sem það þarf. Hvert svar helst stutt, svo forritið hefur rými fyrir vinnuna þína.",
+    "skills": "Hverjum hluta fylgja stuttar leiðbeiningar sem forritið les fyrst: til hvers hlutinn er, hvaðan hvert auðkenni sem það þarf kemur og hvaða skref eru þín, til dæmis samþykki, lykilorð og greiðslur. Leiðbeiningar veita engin réttindi: hvert verkfæri keyrir áfram með þínum aðgangi og þeim heimildum sem þú merktir við."
   },
   "agents": {
     "title": "Breyta umboðsmanni úr tengdu forriti",

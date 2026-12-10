@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "How an app finds the tools",
-    "body": "Nessie groups its tools into sections, such as Projects and tickets, Documents, Mail and Finance. When an app connects, it gets one line about each section. It opens a section to see its tools by name, then reads the inputs of only the tools it needs. Each answer stays small, which leaves the app room for your work."
+    "body": "Nessie groups its tools into sections, such as Projects and tickets, Documents, Mail and Finance. When an app connects, it gets one line about each section. It opens a section to see its tools by name, then reads the inputs of only the tools it needs. Each answer stays small, which leaves the app room for your work.",
+    "skills": "Each section comes with a short guide the app reads first: what the section is for, where each id it needs comes from, and which steps stay with you, such as approvals, passwords and payment. A guide grants nothing: every tool still runs with your access and the permissions you ticked."
   },
   "agents": {
     "title": "Change an agent from a connected app",

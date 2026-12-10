@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Ako aplikácia nájde nástroje",
-    "body": "Nessie zoskupuje svoje nástroje do sekcií, napríklad Projekty a tikety, Dokumenty, Pošta a Financie. Keď sa aplikácia pripojí, dostane o každej sekcii jeden riadok. Potom otvorí sekciu, aby videla názvy jej nástrojov, a načíta vstupy len tých nástrojov, ktoré potrebuje. Každá odpoveď zostáva krátka, takže aplikácii zostáva miesto na vašu prácu."
+    "body": "Nessie zoskupuje svoje nástroje do sekcií, napríklad Projekty a tikety, Dokumenty, Pošta a Financie. Keď sa aplikácia pripojí, dostane o každej sekcii jeden riadok. Potom otvorí sekciu, aby videla názvy jej nástrojov, a načíta vstupy len tých nástrojov, ktoré potrebuje. Každá odpoveď zostáva krátka, takže aplikácii zostáva miesto na vašu prácu.",
+    "skills": "Každá sekcia má krátkeho sprievodcu, ktorého si aplikácia prečíta ako prvého: na čo sekcia slúži, odkiaľ pochádza každé ID, ktoré potrebuje, a ktoré kroky zostávajú na vás, napríklad schválenia, heslá a platby. Sprievodca nič neudeľuje: každý nástroj naďalej beží s vaším prístupom a povoleniami, ktoré ste zaškrtli."
   },
   "agents": {
     "title": "Zmena agenta z pripojenej aplikácie",

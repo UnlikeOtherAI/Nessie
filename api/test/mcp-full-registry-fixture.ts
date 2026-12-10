@@ -43,6 +43,7 @@ export const connectFullRegistry = async (options: {
   const connection: McpConnection = {
     teams,
     tablesEnabled: true,
+    scopes: options.scopes ?? [],
     contextIn: async () => ({ context: { scopes: options.scopes ?? [] } as unknown as McpToolContext }),
   }
   const server = buildNessieMcpServer(connection, fullCodingSessions, fullCatalogServices)

@@ -54,7 +54,8 @@
   },
   "tools": {
     "heading": "Kaip programa randa įrankius",
-    "body": "Nessie savo įrankius suskirsto į skyrius, pavyzdžiui, Projektai ir užduotys, Dokumentai, Paštas ir Finansai. Kai programa prisijungia, ji gauna po vieną eilutę apie kiekvieną skyrių. Tada ji atidaro skyrių, kad pamatytų jo įrankių pavadinimus, ir skaito tik tų įrankių, kurių jai reikia, įvesties duomenis. Kiekvienas atsakymas lieka trumpas, todėl programai lieka vietos jūsų darbui."
+    "body": "Nessie savo įrankius suskirsto į skyrius, pavyzdžiui, Projektai ir užduotys, Dokumentai, Paštas ir Finansai. Kai programa prisijungia, ji gauna po vieną eilutę apie kiekvieną skyrių. Tada ji atidaro skyrių, kad pamatytų jo įrankių pavadinimus, ir skaito tik tų įrankių, kurių jai reikia, įvesties duomenis. Kiekvienas atsakymas lieka trumpas, todėl programai lieka vietos jūsų darbui.",
+    "skills": "Kiekvienas skyrius turi trumpą vadovą, kurį programa perskaito pirmiausia: kam skirtas skyrius, iš kur gaunamas kiekvienas reikalingas ID ir kurie veiksmai lieka jums, pavyzdžiui, patvirtinimai, slaptažodžiai ir mokėjimai. Vadovas nesuteikia jokių teisių: kiekvienas įrankis ir toliau veikia su jūsų prieiga ir jūsų pažymėtais leidimais."
   },
   "agents": {
     "title": "Pakeiskite agentą iš prijungtos programos",

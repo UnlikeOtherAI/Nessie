@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { noteLargeResult } from '../src/mcp/server.js'
+import { renderSkill } from '../src/mcp/skills/render.js'
 import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-fixture.js'
 
 // MC-S1 and MC-S2 of docs/plans/2026-12-10-mcp-sections-and-skills/evals.md.
@@ -24,7 +25,10 @@ test('MC-S1: discovery answers stay under their ceilings on the full registry', 
       const list = await mcp.call('nessie_tool_section_list')
       assert.equal(list.isError, false)
       assert.ok(list.text.length <= CEILINGS.sectionList, `the section list is ${list.text.length} characters`)
-      assert.deepEqual((list.payload.sections as { id: string }[]).map(({ id }) => id), sections.map(({ id }) => id))
+      const listed = list.payload.sections as { id: string; when: string; missingScopes: string[] }[]
+      assert.deepEqual(listed.map(({ id }) => id), sections.map(({ id }) => id))
+      assert.deepEqual(listed.map(({ when }) => when), sections.map(({ skill }) => skill.when))
+      assert.deepEqual(listed[0]!.missingScopes, ['boards_write', 'documents_read'], 'boards_read is held')
       const named = toolNames.filter(name => list.text.includes(`"${name}"`))
       assert.deepEqual(named, [], 'the section list names no tools')
 
@@ -34,6 +38,7 @@ test('MC-S1: discovery answers stay under their ceilings on the full registry', 
         assert.ok(got.text.length <= CEILINGS.sectionGet,
           `nessie_tool_section_get ${section.id} is ${got.text.length} characters`)
         assert.ok(!got.text.includes('inputSchema'), `${section.id} returns no schemas`)
+        assert.equal(got.payload.skill, renderSkill(section.skill, sections), `${section.id} returns its skill`)
         assert.deepEqual((got.payload.tools as { name: string }[]).map(({ name }) => name),
           section.tools.map(({ name }) => name))
         // MC-J3: a client that expected schemas is told where they are.
@@ -85,6 +90,11 @@ test('MC-S2: tools/list and the instructions are byte-identical across credentia
   assert.equal(writer.instructions, reader.instructions)
   assert.equal(writer.tools, reader.tools)
   assert.equal(writer.section, reader.section)
+  // The section list differs only in which scopes each credential lacks.
+  const withoutMissing = (text: string) => JSON.stringify((JSON.parse(text) as { sections: Record<string, unknown>[] })
+    .sections.map(section => ({ ...section, missingScopes: undefined })))
+  assert.equal(withoutMissing(writer.sections), withoutMissing(reader.sections))
+  assert.notEqual(writer.sections, reader.sections)
   // MC-S3: the same answer twice.
   assert.equal((await read({ scopes: ['boards_read'] })).sections, reader.sections)
   // The instructions differ only by what already differs: several teams.
@@ -113,4 +123,38 @@ test('a text result over 50,000 characters is logged by tool name and returned w
   assert.equal((large.content[0] as { text: string }).text.length, 50_001, 'nothing is cut')
   assert.equal(warnings.length, 1)
   assert.match(warnings[0]!, /nessie_board_get returned 50001 characters/)
+})
+
+test('SK-S5 and SK-H4: every skill is the same bytes for every credential and team, and needs no scope', async () => {
+  const sections = fullRegistrySections()
+  const read = async (options: Parameters<typeof connectFullRegistry>[0]) => {
+    const mcp = await connectFullRegistry(options)
+    try {
+      const skills: string[] = []
+      for (const { id } of sections) {
+        const got = await mcp.call('nessie_skill_get', { skill: id })
+        assert.equal(got.isError, false, `${id}: ${got.text}`)
+        skills.push(got.text)
+      }
+      return skills
+    } finally {
+      await mcp.close()
+    }
+  }
+  const none = await read({ scopes: [], teams: 0 })
+  assert.deepEqual(await read({ scopes: ['boards_read', 'clients_send'], teams: 2 }), none)
+  const projects = JSON.parse(none[0]!) as { skill: string; tools: { name: string; inputSchema: unknown }[] }
+  assert.equal(projects.skill, renderSkill(sections[0]!.skill, sections))
+  assert.ok(projects.tools.some(tool => tool.name === 'nessie_task_search' && tool.inputSchema))
+  const mcp = await connectFullRegistry({ scopes: [] })
+  try {
+    const missing = await mcp.call('nessie_skill_get', { skill: 'projects.no-such-workflow' })
+    assert.equal(missing.payload.code, 'MCP_SKILL_NOT_FOUND')
+    // The matched refusal: the same credential runs a tool the skill names and is refused for its scope.
+    const refused = await mcp.call('nessie_tool_run_read', { name: 'nessie_task_search', arguments: {} })
+    assert.equal(refused.isError, true)
+    assert.equal(refused.payload.scope, 'boards_read')
+  } finally {
+    await mcp.close()
+  }
 })
