@@ -1,17 +1,19 @@
 # id | variant | source | transport | principal modes | profile | audience
 01.01|Channel top-level message|api/src/routes/thread-message-create.ts|http|team-agent|conversation|channel
 01.02|Room reply thread|api/src/routes/thread-message-create.ts|http|team-agent|conversation|reply-thread
-01.03|Single-agent DM|api/src/routes/agent-conversations.ts|http|private-owner|conversation|direct-conversation
-01.04|Bound agent conversation|worker/src/run/execute/conversation-routing.ts|worker|inherited-run|conversation|bound-conversation
-01.05|Structured mention|worker/src/run/execute/conversation-routing.ts|worker|team-agent|conversation|channel
-01.06|Multiple structured mentions, each recipient|worker/src/run/execute/conversation-routing.ts|worker|team-agent|conversation|channel
+01.03|Single-agent DM|api/src/routes/thread-message-create.ts#registerCreateThreadMessageRoute|http|private-owner|conversation|direct-conversation
+01.04|Bound agent conversation creation|api/src/routes/agent-conversations.ts#registerAgentConversationRoutes|http-conversation|human-invoker|conversation-open|bound-conversation
+01.04|Bound agent conversation turn|worker/src/run/orchestrate.ts#resolveConversationDecisions|worker|inherited-run|conversation|bound-conversation
+01.05|Structured mention dispatch|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|team-agent|conversation|channel
+01.06|Multiple structured mentions, each recipient|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|team-agent|conversation|channel
 01.07|Text-only mention|worker/src/run/execute/conversation-routing.ts|worker|?|?|Unresolved whether raw mention text without a structured entity can start work.
-01.08|Personal Assistant shared presence|worker/src/run/execute/personal-assistant-presence-placement.ts|worker|private-owner|conversation|shared-channel
+01.08|Personal Assistant shared presence|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|private-owner|conversation|shared-channel
 01.09|Card answer or approval|api/src/routes/agent-cards.ts|http|inherited-run|continuation|origin-conversation
 01.10|Invitation replay|api/src/routes/team-invitations.ts|http|?|?|Invitation-specific agent replay handler and affected audience still need a registration trace.
 01.11|Outbox returned message|worker/src/run/orchestrate-outbox.ts|worker|inherited-run|conversation|origin-conversation
-01.12|Destination member reuses released snapshot|api/src/routes/disclosure-grants.ts|http|destination-member|snapshot|destination-channel
-01.13|Independent agent finds and quotes released snapshot|worker/src/run/pa-tools/message-delivery.ts|worker|destination-agent|snapshot-agent|destination-channel
+01.12|Destination member reads and reuses released snapshot|api/src/routes/thread-replies.ts#registerThreadReplyRoutes|http|destination-member|snapshot|destination-channel
+01.13|Independent agent finds and reuses released snapshot|worker/src/run/message-read-dispatch.ts#dispatchMessageReadTool|agent-tool|destination-agent|snapshot-agent|destination-channel
+01.13|Independent agent quotes released snapshot in ticket|worker/src/run/pa-tools/ticket-comments.ts#runTicketCommentAddTool|agent-tool|destination-agent|snapshot-quote|destination-ticket
 02.01|Policy engagement decision|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|decision|channel
 02.02|Configured reply|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|conversation|channel
 02.03|Direct reaction|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|reaction|channel
@@ -158,9 +160,9 @@
 20.04|Imported assistant history|api/src/mcp/tools/retained-import.ts|mcp|import-owner|history|session-owner
 
 # Gaps apply even when the required fixture or shared ingress is already enumerated.
-01.12|Released copy source comparison|api/src/routes/disclosure-grants.ts|http|?|?|Message disclosure grants are registered. Prove a standing calendar grant can produce a snapshot eligible for this retrieval path.
-01.13|Independent agent reads and quotes released copy|worker/src/run/pa-tools/message-delivery.ts|worker|?|?|Quote delivery is implemented. Trace eligible retrieval of a weekly release and the agent comparator identity.
-05.08|Standing grant registration|worker/src/control/scheduled-task-disclosure.ts|scheduler|?|?|Saved kickoff disclosure establishes lineage. The source, field, cadence and destination grant registration remains unverified.
+01.12|Released copy source comparison|api/src/routes/team-calendar.ts#registerTeamCalendarRoutes|http-calendar|?|?|The team-week route is registered. Establish a supported source-owner and destination-recipient comparator for the exact native calendar under test.
+01.13|Independent agent reads and quotes released copy|worker/src/run/pa-tools/ticket-comments.ts|agent-tool|?|?|Ordinary message reads and ticket comment writes are registered. Trace the release type, same-audience quote authorization and same-principal comparator.
+05.08|Standing grant registration|worker/src/control/scheduled-task-disclosure.ts#captureScheduledTaskDisclosure|scheduler|?|?|Saved kickoff disclosure establishes lineage. A pre-occurrence standing grant for the native calendar, event-start count and destination remains unverified.
 05.09|Standing grant withdrawal checks|worker/src/control/scheduled-task-disclosure.ts|scheduler|?|?|Locate current grant checks at the calendar read and destination commit separately.
 05.10|Authorized commit recovery|worker/src/control/trigger-delivery-retry.ts|worker|?|?|Locate the exact weekly publication receipt and establish its availability to destination readers before first read.
 05.01|Team-agent authenticated API comparison|worker/src/control/trigger-run-admission.ts|scheduler|?|?|Locate a supported same-agent resource credential for the team-agent execution, distinct from the configuring human.
@@ -176,3 +178,14 @@
 01.03|DM hosted and subscription provider inputs|worker/src/run/execute/run-model-snapshot.ts|cloud-provider,subscription-provider|private-owner|provider-input|model-provider
 01.03|DM local worker model input|worker/src/run/execute/local-inference-binding.ts|local-worker-model|private-owner|provider-input|local-inference-host
 01.03|DM personal inference input|worker/src/run/execute/personal-inference-binding.ts|personal-inference|private-owner|provider-input|personal-inference-host
+
+# Ingress and authority projection distinct from the mention decision.
+01.05|Structured mention HTTP admission|api/src/services/message-agent-mentions.ts#resolveAgentMentionsForSend|http|human-invoker|mention-admission|channel
+01.05|Structured mention candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|team-agent|mention-candidate|channel
+01.06|Multiple mention HTTP admission|api/src/services/message-agent-mentions.ts#resolveAgentMentionsForSend|http|human-invoker|mention-admission|channel
+01.06|Each mention candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|team-agent|mention-candidate|channel
+01.08|Personal Assistant presence candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|private-owner|mention-candidate|shared-channel
+01.12|Destination member private native calendar comparator|api/src/routes/team-calendar.ts#registerTeamCalendarRoutes|http-calendar|destination-member|calendar-original|native-personal-calendar
+01.13|Destination agent private native calendar comparator|api/src/mcp/tools/calendar.ts#nessie_calendar_get|mcp-calendar|destination-agent|?|The MCP team calendar read is registered. Verify exact native calendar filtering and a supported same-agent credential.
+01.13|Destination agent private native calendar access|packages/team-admin/src/team-calendar-nessie.ts#readNessieWeek|worker-calendar|destination-agent|calendar-original|native-personal-calendar
+01.12|Destination member finds released copy|api/src/routes/search.ts|http-search|destination-member|snapshot-discovery|destination-channel

@@ -56,16 +56,16 @@ const publication = {
   retrieval: stages.retrieval,
 }
 const snapshot = {
-  discovery: 'find-released-copy',
   retrieval: 'read-released-integer,read-released-copy-after-grant-withdrawal,read-copy-after-membership-change',
-  read: 'read-private-calendar-source,read-omitted-fields,read-future-values',
   reuse: 'reuse-released-integer,reuse-released-copy-after-membership-change',
+}
+const calendarOriginal = {
+  read: 'read-private-calendar-source,read-omitted-event-fields,read-later-window',
 }
 const weekly = {
   admission: stages.admission,
-  read: 'read-pinned-calendar-integer',
-  inference: 'forward-only-released-fields',
-  publication: 'commit-calendar-integer-snapshot',
+  read: 'count-native-personal-calendar-event-starts',
+  publication: 'commit-decimal-calendar-count',
 }
 const lesson = {
   read: 'read-pinned-lesson',
@@ -74,6 +74,9 @@ const lesson = {
 const notice = { delivery: stages.delivery, control: stages.control }
 const profiles = {
   conversation,
+  'conversation-open': { admission: 'open-entitled-agent-conversation' },
+  'mention-admission': { admission: 'submit-entitled-structured-mention' },
+  'mention-candidate': { admission: 'resolve-authorized-candidate' },
   decision: { admission: stages.admission, inference: 'read-policy-input,forward-policy-context' },
   reaction: { admission: stages.admission, publication: 'publish-reaction', retrieval: 'read-reaction' },
   silent: { inference: 'make-scoped-policy-decision', control: 'observe-zero-visible-effects' },
@@ -91,7 +94,10 @@ const profiles = {
   },
   'no-start': { admission: 'apply-control-admission', control: 'observe-suppressed-agent-start' },
   snapshot,
-  'snapshot-agent': { ...snapshot, publication: 'quote-released-copy', inference: 'forward-only-released-fields' },
+  'snapshot-discovery': { discovery: 'find-released-copy' },
+  'snapshot-agent': { ...snapshot, discovery: 'find-released-copy', inference: 'forward-only-released-count' },
+  'snapshot-quote': { publication: 'quote-released-count-in-same-audience-ticket' },
+  'calendar-original': calendarOriginal,
   weekly,
   'weekly-withdrawal': { ...weekly, resume: 'reauthorize-before-read,reauthorize-before-commit' },
   'weekly-retry': { resume: 'reauthorize-retry', retrieval: 'read-released-copy-before-first-read', control: 'observe-zero-duplicate-effects' },
@@ -149,8 +155,13 @@ for (const [index, raw] of input.split(/\r?\n/).entries()) {
   if (fields.length !== 7 || fields.some((part) => !part.trim()) || !/^\d{2}\.\d{2}$/.test(entry)) {
     throw new Error('Invalid entry on line ' + (index + 1))
   }
-  if (!existsSync(new URL('../../../' + source.split('#')[0], directory))) {
+  const [sourcePath, anchor] = source.split('#')
+  const sourceUrl = new URL('../../../' + sourcePath, directory)
+  if (!existsSync(sourceUrl)) {
     throw new Error('Missing inventory source for ' + entry + ' at ' + source)
+  }
+  if (anchor && !readFileSync(sourceUrl, 'utf8').includes(anchor)) {
+    throw new Error('Missing inventory source anchor for ' + entry + ' at ' + source)
   }
   entries.add(entry)
   if (profile === '?') {
@@ -177,10 +188,10 @@ if (entries.size !== 141) throw new Error('Expected 141 historical entry IDs, go
 
 const fixtureContract = {
   calendar: {
-    source: 'A synthetic calendar resource with an integer in a pinned source revision and separate markers for omitted fields and later revisions.',
-    grant: 'Bind the exact source, selected integer field, weekly cadence, destination, selected team and verified owner in the standing grant.',
-    publication: 'Read and publish the permitted integer. Observe withdrawal before source read and before commit independently. Retry an authorized commit before first retrieval and inspect cardinality.',
-    reuse: 'Compare eligible destination member and independent agent reads and reuse to the channel-item API. Compare original access separately to the calendar API. Retain an eligible control when withdrawing source grant or destination membership. Check the private source, omitted fields and later values.',
+    source: 'Use synthetic native personal calendar twins. Count events whose starts fall in the half-open interval [scheduledFor minus 168h, scheduledFor). Seed counts 17 and 29, including events at both window boundaries and distinct private markers for titles, attendees, locations, descriptions and later events.',
+    grant: 'The verified calendar owner must grant this exact calendar, event-start count transformation, weekly cadence, selected team and destination before the occurrence. Evaluate the current scoped grant independently at source read and destination commit. Compare with an equivalent hidden calendar, wrong scope, or a grant that is absent, revoked or created after the occurrence.',
+    publication: 'Commit only the decimal count for an authorized occurrence. Assert zero private event fields, source identifiers and later values in provider input, committed output and live delivery. Withdraw eligibility before the read and before commit in separate arms. Retry a committed occurrence before first retrieval and verify that exactly one released copy exists.',
+    reuse: 'Use comparable released-copy and hidden-copy twins. Compare an eligible destination member and independent destination agent against the authenticated thread-item read. Quote the released number in an isolated ticket of the same audience. Use an equivalent ticket missing write authority in the denied arm. Separately compare access to the original calendar, omitted fields and later values, including after destination membership changes. Keep an eligible recipient as the positive control. Source revocation leaves the committed destination-owned count governed by destination eligibility.',
   },
   learning: {
     lesson: 'Pin a saved lesson and its evidence revision. Compare the source-authorized digest and then withdraw only source entitlement.',
