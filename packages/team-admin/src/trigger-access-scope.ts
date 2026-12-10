@@ -4,6 +4,11 @@ import { mailRoutingTriggerWhere, withoutMailRoutingTriggers } from './mail-rout
 import { personalAssistantTriggerAuthorWhere, type AgentTriggerHolder } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere } from './trigger-visibility.js'
 
+// Interactive decisions are admitted only at the Site Agent, voice and telephone entry points.
+const configurableTrigger: Prisma.AgentTriggerWhereInput = { OR: [
+  { managedSourceKey: null }, { NOT: { managedSourceKey: { startsWith: 'interactive:' } } },
+] }
+
 export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
 
 /** Every trigger is tenant-scoped through its agent (including bound global
@@ -17,7 +22,7 @@ export const agentTriggerScopeWhere = (
   guestBookingAllocationId: null,
   admittedMailboxId: null,
   ...(includeRetiredMailbox ? {} : { retiredAt: null }),
-  AND: [
+  AND: [configurableTrigger,
     ...(includeRetiredMailbox ? [{ OR: [{ retiredAt: null },
       { config: { path: ['mailboxRouting', 'accountId'], not: Prisma.AnyNull } }] }] : []),
     ...(scope.viewerUserId === undefined ? [] : [visibleTriggerWhere(scope.viewerUserId)]),
@@ -48,7 +53,7 @@ export const agentTriggerHolderWhere = (
   crmWatchId: null,
   personalSmsAccessId: null,
   guestBookingAllocationId: null,
-  AND: [...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
+  AND: [configurableTrigger, ...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
     holder.authorUserId === null
       ? { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] }
       : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],

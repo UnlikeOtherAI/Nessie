@@ -243,7 +243,7 @@ test('no number of past calls or reconnects stops a new call or a reconnect', as
   const prisma = {
     voiceInstallation: { findFirst: async () => ({ id: 'installation' }) },
     $transaction: async (fn: (tx: unknown) => unknown) => fn({
-      agentTrigger: { upsert: async () => ({ enabled: true, status: 'active', id: 'trigger' }) },
+      agentTrigger: { createMany: async () => ({ count: 1 }), findUniqueOrThrow: async () => ({ enabled: true, status: 'active', id: 'trigger' }) },
       agentTriggerDelivery: { createMany: async () => ({ count: 1 }) },
       $queryRaw: async () => [{ admitted: true }],
     }),
