@@ -1,8 +1,7 @@
 import { computeFingerprint, retireMemoryDerivations, recallLedgerDbOf } from '@nessie/memory'
 import { z } from 'zod'
-import { resolvePageLimit } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
-import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, findExplicitPersonalThoughtCandidates,
+import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, listReadableExplicitPersonalThoughts,
   type PersonalThoughtScope,
   type ExplicitPersonalThought } from '@nessie/runtime'
 import { isSelectedTeam } from '@nessie/db'
@@ -57,18 +56,8 @@ export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: Authoriz
   agentId: string, input: { offset?: number; query?: string; limit?: number; scope: 'personal' | 'shared' }): Promise<AgentMemoryList> => {
   const scope = await scopeOf(deps, actor, agentId)
   if (input.scope !== 'personal') return { card: null, nextOffset: null, records: [], retrieval: 'list', scope: input.scope }
-  const offset = input.offset ?? 0
-  const limit = resolvePageLimit(input.limit)
-  const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope, { offset, query: input.query, limit })
-  const records: AgentMemoryItem[] = []
-  for (const row of rows) {
-    if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
-  }
-  // Offsets count candidates so a denied row does not shift subsequent pages.
-  const nextOffset = offset + rows.length
-  const more = rows.length === limit && (await findExplicitPersonalThoughtCandidates(deps.prisma, scope,
-    { offset: nextOffset, query: input.query, limit: 1 })).length > 0
-  return { card: null, nextOffset: more ? nextOffset : null, records, retrieval: 'list', scope: input.scope }
+  const { rows, nextOffset } = await listReadableExplicitPersonalThoughts(deps.prisma, scope, input)
+  return { card: null, nextOffset, records: rows.map(itemOf), retrieval: 'list', scope: input.scope }
 }
 
 export const readLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,

@@ -714,5 +714,7 @@ Search labels shortened text as a preview. Open the full body with memory_read
 before relying on a qualification that may fall beyond the preview. Body pages
 use UTF-16 offsets and cap each response at 4,000 units. Continue with the
 returned nextOffset, which may be one unit earlier to keep an emoji intact.
-Every page checks the current source grant. Local memory lists cap a page at
-100 candidates and omit the continuation when the current page reaches the end.
+Every page checks the current source grant. Local memory lists show at most 100 readable records per
+page. The continuation points to the next readable candidate using the same
+ordered search. Denied candidates do not shorten a page or create an empty
+last page.
