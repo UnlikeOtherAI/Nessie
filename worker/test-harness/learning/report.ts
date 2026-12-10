@@ -14,13 +14,14 @@ import {
 } from '@deep/agent'
 
 import type { ExpertProcedureDelivery } from './expert-procedure-observer.js'
+import type { AcquisitionIssue, AcquisitionStep } from './acquisition-progress.js'
 
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
   /** Ledger scope, distinct from the independent common-history cluster. */
   costScopeId?: string
   acquisition?: { documents: Array<{ id: string; kind: 'procedure' | 'template' | 'example' }>;
-    removedDocumentIds: string[]; failure: string | null }
+    removedDocumentIds: string[]; failure: string | null; issue?: AcquisitionIssue | null; steps?: AcquisitionStep[] }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number

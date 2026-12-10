@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { MemoryConsolidationExtractionSchema } from '@nessie/schemas'
+import { interruptedAcquisition, missingAcquisitionDocument, missingAcquisitionEpisode }
+  from '../test-harness/learning/acquisition-progress.js'
 import { frozenExtractor, type ExtractionCache } from '../test-harness/learning/frozen-extraction.js'
 import { verifyDossier, withAcquisitionEvidence, withTaskBudgets } from '../test-harness/learning/verify.js'
 
@@ -53,4 +55,27 @@ test('failed acquisition is frozen once and cannot become a passing learning com
   const good = { fixtureId: 'test', taskId: 'task', status: 'Passed' as const, verdicts: [], forbiddenEffects: 0 }
   assert.equal(withAcquisitionEvidence(good, null).status, 'Passed')
   assert.equal(withAcquisitionEvidence(good, 'Acquisition failed').status, 'Inconclusive')
+})
+
+test('acquisition receipts distinguish missing history, source authority, writer failure, admission and save', () => {
+  assert.equal(missingAcquisitionEpisode(['episode-1', 'episode-2'], ['episode-1', 'episode-2']), null)
+  assert.deepEqual(missingAcquisitionEpisode(['episode-1', 'episode-2'], ['episode-1']),
+    { stage: 'episode', code: 'missing_episode', episodeId: 'episode-2' })
+  assert.deepEqual(missingAcquisitionEpisode(['episode-1', 'episode-2'], ['episode-2', 'episode-1']),
+    { stage: 'episode', code: 'episode_order_mismatch', episodeId: 'episode-2' })
+  assert.deepEqual(interruptedAcquisition([{ stage: 'extraction', code: 'provider_request_ready' }],
+    Object.assign(new Error('Synthetic message that must never enter the receipt.'), { statusCode: 503 })),
+  { stage: 'extraction', code: 'provider_request_ready', httpStatus: 503 })
+  assert.deepEqual(interruptedAcquisition([{ stage: 'save', code: 'started' }], new Error('Synthetic write error')),
+    { stage: 'save', code: 'started' })
+  assert.deepEqual(missingAcquisitionDocument([{ stage: 'source', code: 'withheld_conversation' }]),
+    { stage: 'source', code: 'withheld_conversation' })
+  assert.deepEqual(missingAcquisitionDocument([{
+    stage: 'extraction', code: 'complete', candidateCount: 2, learnedCandidateCount: 0,
+  }, { stage: 'save', code: 'complete', learnedSaved: 0 }]), { stage: 'extraction', code: 'no_document_candidate' })
+  assert.deepEqual(missingAcquisitionDocument([{ stage: 'admission', code: 'candidate_refused' },
+    { stage: 'admission', code: 'complete', learnedCandidateCount: 0 }, { stage: 'save', code: 'complete' }]),
+  { stage: 'admission', code: 'candidate_refused' })
+  assert.deepEqual(missingAcquisitionDocument([{ stage: 'admission', code: 'complete', learnedCandidateCount: 1 },
+    { stage: 'save', code: 'complete', learnedSaved: 0 }]), { stage: 'save', code: 'document_not_saved' })
 })

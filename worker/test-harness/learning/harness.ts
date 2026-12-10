@@ -11,6 +11,7 @@ import { forgetWithResumeProbe } from './forget-resume.js'
 import type { ArmSpec } from './arms.js'
 import { appliedRecallIds, recordVerifierOutcomes, type LearningApi } from './api-client.js'
 import { forgetMemory } from './api-client.js'
+import { interruptedAcquisition, missingAcquisitionDocument, type AcquisitionTrace } from './acquisition-progress.js'
 import type { Prisma } from '@prisma/client'
 import { learningMetadataOf } from '@nessie/memory'
 import type { AgentEffort } from '@nessie/schemas'
@@ -95,6 +96,7 @@ export const startLearningHarness = async (input: {
     useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
   const worlds = createWorldRegistry()
   const extractionCache: ExtractionCache = new Map()
+  const consolidationTraces: AcquisitionTrace[] = []
   const context: HarnessContext = {
     ...(input.contextWindowTokens ? { contextWindowTokens: input.contextWindowTokens } : {}),
     lexicalOnly: input.lexicalOnly ?? false,
@@ -142,18 +144,27 @@ export const startLearningHarness = async (input: {
     options: EvaluateOptions): Promise<HarnessRecord[]> => {
     const { org } = prepared
     let acquisitionFailure: string | null = null
+    const acquisition: AcquisitionTrace = {
+      fixtureId: fixture.id, armId: arm.id, taskId: prepared.taskId, repeat: prepared.repeat, steps: [], issue: null,
+    }
     if (arm.consolidate) {
+      consolidationTraces.push(acquisition)
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
-        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` }) }
-      catch (error) { acquisitionFailure = `Memory acquisition did not complete (${error instanceof Error ? error.name : 'unknown'}).` }
+        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` },
+        step => acquisition.steps.push(step)) }
+      catch (error) { acquisition.issue = interruptedAcquisition(acquisition.steps, error) }
     }
     const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
       organizationId: org.scope.organizationId, deletedAt: null,
       metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
     }, select: { id: true, content: true, metadata: true } }))
       .filter(thought => learningMetadataOf(thought.metadata) !== null) : []
-    if (arm.consolidate && ['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length) {
-      acquisitionFailure ??= 'No learned document was acquired from the common history.'
+    if (arm.consolidate && (acquisition.steps.some(step => step.stage === 'episode')
+      || (['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length))) {
+      acquisition.issue ??= missingAcquisitionDocument(acquisition.steps)
+    }
+    if (acquisition.issue) {
+      acquisitionFailure = `Memory acquisition did not complete (${acquisition.issue.stage}/${acquisition.issue.code}).`
     }
     const removedDocumentIds: string[] = []
     const { startLearningRouteHost } = await import('../../../api/test-harness/learning-server.js')
@@ -249,7 +260,8 @@ export const startLearningHarness = async (input: {
         documents: acquiredDocuments.map(thought => ({
           id: thought.id, kind: learningMetadataOf(thought.metadata)!.kind,
         })),
-        removedDocumentIds, failure: acquisitionFailure,
+        removedDocumentIds, failure: acquisitionFailure, ...(arm.consolidate ? { issue: acquisition.issue,
+          steps: acquisition.steps } : {}),
       }
       records.push(record)
     }
@@ -266,5 +278,5 @@ export const startLearningHarness = async (input: {
 
   return { context, prepare, evaluate, cleanup, stop: pipeline.stop,
     acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache],
-      calls: context.acquisitionTraces, retention: context.retentionTraces }) }
+      calls: context.acquisitionTraces, consolidation: consolidationTraces, retention: context.retentionTraces }) }
 }
