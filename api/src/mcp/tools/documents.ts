@@ -6,8 +6,12 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { documentViewer, openMcpDocument, openMcpEditableDocument } from './document-access.js'
+import { documentViewer, NOT_AVAILABLE, openMcpDocument, openMcpEditableDocument, PAGE_UNREACHABLE,
+} from './document-access.js'
+import { readDocumentVersion } from './document-search.js'
 import { spaceCreateTool } from './document-spaces.js'
+
+export { NOT_AVAILABLE, PAGE_UNREACHABLE }
 
 /**
  * Documents â€” the knowledge base.
@@ -29,10 +33,6 @@ import { spaceCreateTool } from './document-spaces.js'
  * `document-publish.ts`.
  */
 
-export const NOT_AVAILABLE = {
-  error: 'The knowledge base is not available on this deployment.',
-} as const
-
 /**
  * One answer for "no such space" and "not yours".
  *
@@ -41,10 +41,6 @@ export const NOT_AVAILABLE = {
  */
 const SPACE_UNREACHABLE = {
   error: 'Space not found, or not one this account can use.',
-} as const
-
-export const PAGE_UNREACHABLE = {
-  error: 'Document not found, or not one this account can use.',
 } as const
 
 /**
@@ -157,7 +153,8 @@ export const documentTools = (): McpToolDefinition[] => [
   spaceCreateTool,
   {
     description: 'List readable folders and documents in a space. Follow parentPageId and childPageIds for the folder tree. '
-      + 'Use nessie_sheet_describe for a spreadsheet and nessie_doc_get for a document or uploaded file.',
+      + 'Use nessie_sheet_describe for a spreadsheet and nessie_doc_get for a document or uploaded file. '
+      + 'To find a document by what it says, use nessie_doc_search.',
     inputSchema: { spaceId: z.string().uuid() },
     effect: 'read',
     title: 'List documents',
@@ -185,12 +182,19 @@ export const documentTools = (): McpToolDefinition[] => [
   {
     description: 'Read one document by id, including its body, status and editing tools for its format. '
       + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text. '
-      + 'agentInstructions marks an agent\'s AGENTS.md or personality.md, which keeps its filename.',
-    inputSchema: { pageId: z.string().uuid() },
+      + 'agentInstructions marks an agent\'s AGENTS.md or personality.md, which keeps its filename. '
+      + 'Pass a versionId from nessie_doc_versions to read that earlier version\'s body instead.',
+    inputSchema: {
+      pageId: z.string().uuid(),
+      versionId: z.string().uuid().optional().describe('A version id from nessie_doc_versions.'),
+    },
     effect: 'read',
     title: 'Read a document',
     name: 'nessie_doc_get',
     run: async (context, input) => {
+      if (typeof input.versionId === 'string') {
+        return readDocumentVersion(context, input.pageId as string, input.versionId)
+      }
       const admitted = await openMcpDocument(context, input.pageId as string, 'read')
       if ('error' in admitted) return admitted
       const { page } = admitted

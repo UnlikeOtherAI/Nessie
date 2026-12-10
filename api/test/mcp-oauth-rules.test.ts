@@ -130,6 +130,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   // A table query only reads: it runs in a read-only transaction.
   // Outbox summary counts drafts. The media check reports eligibility without sharing documents.
   // Contact counts and signup form properties only read what the People list and form editor show.
+  // Document search and the version list read what the Documents search box and page history show.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties', 'nessie_clients_conversation_proposal_review',
@@ -143,6 +144,7 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
     'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
     'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread', 'nessie_task_search',
+    'nessie_doc_search', 'nessie_doc_versions',
   ])
   for (const tool of nessieMcpTools()) {
     if (tool.name === 'nessie_finance_report_export' || tool.name === 'nessie_channels_mark_read') {
