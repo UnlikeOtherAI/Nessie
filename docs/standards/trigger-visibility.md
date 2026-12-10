@@ -300,3 +300,13 @@ migrated synthetic database and run
 The Minis run used a source bundle and a 60-second fixture transaction timeout
 for local PGlite page indexing. Browser sign-in, a hosted SSO round trip and
 model inference were outside this run.
+
+The optional normal-worker check uses the same route suite with
+`NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE=1`, a disposable PostgreSQL database
+on loopback and the calibrated `scripts/agent-permissions/loopback-only.cjs`
+preloader. It starts the scripted room harness before importing the API and
+worker, which capture their model configuration at module load. It checks the
+team's implicit Low-tier model, observes the executor turn at the local HTTP
+sink and verifies the bound agent posted the scripted reply. The regular
+route suite exercises admission and resource reads without starting a model
+transport. An earlier unguarded HTTP 401 is excluded from execution evidence.
