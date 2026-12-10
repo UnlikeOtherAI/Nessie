@@ -196,9 +196,11 @@ export const setupTriggerResources = async (t: TestContext) => {
     const shared = await read(sharedPage.id)
     assert.ok(shared.includes(SHARED_TEXT), shared)
     return { storageReads, actorId: actorContext.actor.actorId, authority: authority.status,
-      effectiveUserId: actorContext.actionContext.effectiveUserId ?? null, requestId: actorContext.actionContext.requestId,
+      effectiveUserId: actorContext.actionContext.effectiveUserId ?? null,
+      requestId: actorContext.actionContext.requestId,
       outputs: { shared, restricted, attachment: result } }
   }
   return { prisma, scope, owner, ingressKeys, createTrigger, admission, authorId: author.id,
-    sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources, privateSpaceId: privateSpace.id }
+    sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
+    privateSpaceId: privateSpace.id }
 }
