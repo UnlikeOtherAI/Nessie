@@ -35,8 +35,13 @@ boundary. Without that reliable boundary, historical citations remain searchable
 Rows pin extraction version and canonical source hash. The shared knowledge
 tokenizer splits the complete usable text; each lease embeds at most eight chunks
 and persists its cursor, so large messages never become one oversized request.
-Both the UI and the `email_search` agent tool reuse the runtime hybrid query and
-its live viewer gate; each tool match stamps its conversation disclosure scope. Mail context/read/search
+The mailbox page, the `email_search` agent tool and the shared `GET /api/search` use one
+agent-mail generator (`packages/runtime/src/agent-mail-search.ts`): the mailboxes the
+viewer may read (`listReadableAgentMailboxIds`, or the one mailbox the page or tool
+admitted) are resolved before the query and sit in its `WHERE` with the selected team
+and the Inbox and Sent folders, words and meaning fuse through the shared rank, and the
+card read asks the gate again. Each tool match stamps its conversation disclosure scope
+from the hit's basis. Mail context/read/search
 receipts additionally pin the canonical message generation and hash. Every next
 provider call rechecks those exact sources; moving mail to Spam or restoring it
 under a new generation invalidates previously retained context. Detected secrets are
