@@ -123,7 +123,9 @@ runDatabaseTest('the upgrade and both writer generations reserve the same in-fli
     await tx.$executeRawUnsafe('CREATE TEMP TABLE agent_trigger_deliveries ON COMMIT DROP AS '
       + 'SELECT id,trigger_id,dedupe_key,event_publisher,event_occurrence_key,source,created_at '
       + 'FROM public.agent_trigger_deliveries WITH NO DATA')
-    const stored = JSON.stringify({ userId: f.authorId, organizationId: f.scope.organizationId, teamId: f.scope.teamId })
+    const stored = JSON.stringify({
+      userId: f.authorId, organizationId: f.scope.organizationId, teamId: f.scope.teamId,
+    })
     await tx.$executeRaw`INSERT INTO pg_temp.agent_trigger_deliveries
       (id,trigger_id,dedupe_key,event_publisher,source,created_at) VALUES
       (gen_random_uuid(),${trigger.id}::uuid,${'event:' + trigger.id + ':' + key},NULL,${envelope.source},now()),
