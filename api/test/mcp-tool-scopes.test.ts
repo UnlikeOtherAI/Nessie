@@ -85,6 +85,8 @@ test('the tool set covers boards and documents, publishing included', () => {
     'nessie_space_list',
     'nessie_space_create',
     'nessie_doc_list',
+    'nessie_doc_search',
+    'nessie_doc_versions',
     'nessie_doc_get',
     'nessie_doc_public_link_get',
     'nessie_doc_public_link_list',
