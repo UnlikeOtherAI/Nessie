@@ -1,7 +1,7 @@
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { canReadAgentMailbox, createUoaHumanAdmission, prepareActorHumanAuthority,
+import { canReadAgentMailbox, createUoaHumanAdmission, prepareActorHumanAuthority, type HumanAuthorityDecision,
   resolveCommsActivityRoomAccess } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import { buildViewerThreadWhere, canPostInTicketWorkThread, findTicketWorkThread,
   isAgentVisibleForConversations } from '@nessie/team-admin'
 import { HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../human-authority.js'
@@ -38,6 +38,15 @@ export const assertVoiceHandoffAccess = async (deps: WorkerHumanAuthorityDeps, s
   if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return deny()
   const actor = prepared.actorContext
   const liveEntitlements = prepared.decision.entitlements
+  await assertChatRoomAccess(db, source, actor, liveEntitlements)
+  if (!await isAgentVisibleForConversations(db, { userId, organizationId, teamId,
+    sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements, agentId: call.agentId })) return deny()
+}
+
+export const assertChatRoomAccess = async (db: WorkerHumanAuthorityDeps['prisma'],
+  { userId, organizationId, teamId, channelId, threadId }: Omit<Source, 'id'>,
+  actor: AuthorizedActionContext, liveEntitlements: Extract<HumanAuthorityDecision, { status: 'allowed' }>['entitlements'],
+): Promise<void> => {
   const role = liveEntitlements.kind === 'uoa' ? liveEntitlements.organizationRole
     : (await db.organizationMember.findFirst({ where: { organizationId, userId, deactivatedAt: null },
       select: { role: true } }))?.role
@@ -45,8 +54,7 @@ export const assertVoiceHandoffAccess = async (deps: WorkerHumanAuthorityDeps, s
   actor.actor = { ...actor.actor, roles: [role] }
   if (liveEntitlements.kind === 'uoa') actor.actionContext.uoaTeamRoles = { ...liveEntitlements.teamRoles }
   const scope = { userId, organizationId, teamId, sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity }
-  if (!await isAgentVisibleForConversations(db, { ...scope, liveEntitlements, agentId: call.agentId })) return deny()
-  const thread = await db.thread.findUnique({ where: { id: threadId }, select: {
+  const thread = await db.thread.findUnique({ where: { id: threadId, channelId }, select: {
     emailConversation: { select: { mailboxId: true } }, channel: { select: { systemChannelType: true,
       dashboardId: true, agentMailbox: { select: { id: true } } } },
   } })

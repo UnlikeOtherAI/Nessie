@@ -34,6 +34,19 @@ const stub = (answers: Record<string, [string, number]>) => {
 
 const failing = (error: unknown): DecisionModelClient => ({ evaluate: async () => { throw error } })
 
+test('unselected @ text goes to the scoped decision client, including known names', async () => {
+  for (const content of ['„@Aria“ je citát, Becu mrkni pls na zmněny', 'ey @nobody, q onda cn las fakturas?']) {
+    const { client, seen } = stub({ engagement: ['reply', 0.98], agent: [beck.id, 0.96] })
+    const model = { chat: async () => assert.fail('unexpected generative call') } as unknown as ModelClient
+    const result = await decideAgentEngagement(model, { agents: [aria, beck], content, decisionClient: client,
+      usage, recentMessages: [], triggerIsHuman: true })
+    assert.equal(seen.length, 1)
+    assert.ok(JSON.stringify(seen[0]!.state).includes(content))
+    assert.deepEqual(Object.keys(seen[0]!.questions.agent!.criteria), ['none', aria.id, beck.id])
+    assert.deepEqual(result, [{ action: 'reply', agentId: beck.id, replyPlacement: 'thread' }])
+  }
+})
+
 const judge = (client: DecisionModelClient, agents = [aria, beck], followingAgentIds: string[] = []) =>
   judgeChannelEngagement(client, {
     agents, content: 'kdo mi najde ty faktury z řijna?', followingAgentIds,

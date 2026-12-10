@@ -3,13 +3,15 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import type { ModelClient, PgRealtimeTransport } from '@nessie/runtime'
+import type { DecisionModelClient, ModelClient, PgRealtimeTransport } from '@nessie/runtime'
 import { OrchestrateDecideJobPayloadSchema } from '@nessie/schemas'
 import { addPersonalAssistantPresence } from '@nessie/team-admin'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
 import { registerAgentConversationRoutes } from '../../../api/src/routes/agent-conversations.js'
 import { registerCreateThreadMessageRoute } from '../../../api/src/routes/thread-message-create.js'
 import { registerVoiceRoutes } from '../../../api/src/routes/voice.js'
+import { registerMcpEndpointRoutes } from '../../../api/src/routes/mcp-endpoint.js'
+import { mintAgentAccessCredential } from '../../../api/src/services/mcp-agent/agent-credential.js'
 import { ensurePersonalAssistantAgent } from '../../../api/src/services/personal-assistant.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { createNestedRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
@@ -55,6 +57,7 @@ export const setupChatResources = async (t: TestContext) => {
     registerAgentConversationRoutes(app, deps)
     registerCreateThreadMessageRoute(app, deps)
     registerVoiceRoutes(app, deps)
+    registerMcpEndpointRoutes(app, deps)
   })
   const presenceApi = await triggerResourceApi(t, { ...scope, userId: presence.id }, authorId)
   const post = async (url: string, body: Record<string, unknown>) => {
@@ -76,7 +79,17 @@ export const setupChatResources = async (t: TestContext) => {
       agentMentions: recipients.map(recipient => ({ type: 'agent', ...recipient })), rootMessageId })
     return data.message.id
   }
-  const dispatch = async (messageId: string, recipients: Recipient[]) => {
+  const mcpSend = async (threadId: string, content: string) => {
+    const { token } = await mintAgentAccessCredential(prisma, { ...tenant, userId,
+      label: 'Conversation fixture', scopes: ['channels_write'] })
+    const name = 'nessie_channels_message_send'
+    const result = await senderApi.callTool(token, name, { threadId, content })
+    assert.equal(typeof result.messageId, 'string', JSON.stringify(result))
+    plan.save('ingress-' + result.messageId, { transport: 'mcp', name, threadId, content,
+      organizationId, teamId, authenticatedUserId: userId, response: result })
+    return result.messageId as string
+  }
+  const dispatch = async (messageId: string, recipients: Recipient[], decisionClient?: DecisionModelClient) => {
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:${messageId}` } })
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
     assert.equal(payload.actorContext.actor.actorId, userId)
@@ -90,7 +103,8 @@ export const setupChatResources = async (t: TestContext) => {
     const transport = { publishWs: async () => {}, publishSse: async () => {} }
     const realtimeTransport = transport as unknown as PgRealtimeTransport
     const modelClient = { chat: async () => '{"action":"none"}' } as unknown as ModelClient
-    await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient }, payload)
+    await executeOrchestrateDecideJob({ prisma, realtimeTransport, modelClient,
+      ...(decisionClient ? { decisionClient } : {}) }, payload)
   }
   const observe = async (label: string, runId: string, recipient: Recipient, occurrence: string,
     requestedArm: 'allow' | 'deny') => {
@@ -178,5 +192,5 @@ export const setupChatResources = async (t: TestContext) => {
   const findRun = (messageId: string, agentId = scope.agentId) => prisma.run.findFirstOrThrow({
     where: { triggerMessageId: messageId, agentId } })
   const finish = (id: string) => prisma.run.update({ where: { id }, data: { status: 'completed' } })
-  return { ...s, post, send, dispatch, ordinary, personal, ownPersonal, observe, findRun, finish }
+  return { ...s, post, send, mcpSend, dispatch, ordinary, personal, ownPersonal, observe, findRun, finish }
 }
