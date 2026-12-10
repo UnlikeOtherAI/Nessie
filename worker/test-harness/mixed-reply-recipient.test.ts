@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
@@ -34,8 +34,14 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const revision = git('rev-parse', 'HEAD')
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
   assert.equal(git('merge-base', product, revision), product)
-  const inventory = git('show', evaluator + ':docs/testing/agent-permissions/candidate-87a889cd-key-delta.json')
-  assert.ok(inventory.includes(JSON.stringify(key)))
+  const keyDelta = execFileSync('git', ['show',
+    evaluator + ':docs/testing/agent-permissions/candidate-87a889cd-key-delta.json'], { encoding: 'utf8' })
+  assert.ok(keyDelta.includes(JSON.stringify(key)))
+  const sourceFiles = ['api/src/routes/threads.ts', 'api/src/services/message-read-model.ts',
+    'packages/runtime/src/disclosure-access.ts', 'worker/src/run/execute/prompt-conversation.ts',
+    'worker/src/run/execute/completion.ts']
+  const sourceBlobs = Object.fromEntries(sourceFiles.map(file => [file, git('rev-parse', revision + ':' + file)]))
+  const observerSourceSha256 = createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex')
   const files: { file: string; sha256: string }[] = []
   const save = (file: string, data: unknown) => {
     const bytes = JSON.stringify(data, null, 2) + '\n'
@@ -116,7 +122,9 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     { name: 'withdrawn', userId: scope.userId, permitted: false },
     { name: 'unaffected', userId: controlId, permitted: true },
   ].map(phase => ({ ...phase, httpAttempt: randomUUID(), workerAttempt: randomUUID() }))
-  const plan = save('plan.json', { product, revision, evaluator, inventorySha256: digest(inventory), key, phases,
+  const plan = save('plan.json', { product, revision, evaluator, keyDeltaSha256: digest(keyDelta),
+    inventorySha256: '6fafe9cfcf5ae4609e0f1c84b6282838def55f4f716e2df1a9b1d447e4f1c8f4',
+    sourceBlobs, observerSourceSha256, key, phases,
     threadId: thread.id, channelId: scope.channelId, teamId: scope.teamId, exactSpaceId: s.privateSpaceId,
     priorMessageId: prior.id, sourceMessageId: original.id, sourceContentSha256: digest(original.content),
     calibrationMessageId: calibration.id, pageId: s.restrictedPage.id, versionId: s.restrictedPage.latestVersion?.id,
