@@ -24,7 +24,8 @@ export const openTriggerEvidenceArchive = (t: TestContext) => {
   mkdirSync(dir)
   const files: { file: string; sha256: string }[] = []
   const save = (file: string, data: unknown) => {
-    const bytes = JSON.stringify(data, null, 2) + '\n'
+    const bytes = JSON.stringify(data, (_key, value: unknown) =>
+      typeof value === 'bigint' ? value.toString() : value, 2) + '\n'
     writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
     const receipt = { file, sha256: digest(bytes) }
     files.push(receipt)
