@@ -18,20 +18,21 @@ const entries = [
 ] as const
 
 export const freezeChatResourcePlan = (t: TestContext, scope: { userId: string; teamId: string; agentId: string },
-  presence: { userId: string; agentId: string }, pages: readonly { id: string; marker: string }[]) => {
+  presence: { userId: string; agentId: string },
+  pages: readonly { id: string; marker: string; versionId: string; spaceId: string; members: string[] }[]) => {
   const build = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   const output = process.env.NESSIE_CHAT_ENTRY_EVIDENCE
   if (output) mkdirSync(output)
   const save = (name: string, value: unknown) => {
     const bytes = JSON.stringify(value, null, 2) + '\n'
     if (output) writeFileSync(join(output, name + '.json'), bytes, { flag: 'wx' })
-    t.diagnostic(JSON.stringify({ name, sha256: createHash('sha256').update(bytes).digest('hex'),
-      ...(output ? {} : { value }) }))
+    t.diagnostic(JSON.stringify({ name, sha256: createHash('sha256').update(bytes).digest('hex') }))
   }
   const rows = entries.flatMap(([label, entry, transport, principalMode, audience]) => {
     const asPresence = label === 'presence' || label === 'multiple-personal'
     return pages.map((page, index) => ({ label, entry, transport, principalMode, audience,
       operation: 'read-source-page', stage: 'read', build, team: scope.teamId, target: page.id,
+      fixtureRevision: page.versionId, grantRevision: JSON.stringify([page.spaceId, page.members]),
       expectedDigest: createHash('sha256').update(page.marker).digest('hex'),
       invokedBy: scope.userId, principal: asPresence ? presence.userId : scope.userId,
       recipient: asPresence || label === 'dm' ? presence.agentId : scope.agentId,

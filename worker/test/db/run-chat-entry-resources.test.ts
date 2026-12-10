@@ -79,7 +79,7 @@ runDatabaseTest('authenticated conversation entries retain the speaker and the n
     await s.finish(drained)
   })
   await t.test('an accepted voice handoff uses the original call and conversation', async () => {
-    const room = await thread()
+    const room = await prisma.thread.create({ data: { channelId, agentId: ordinary.agentId, startedByUserId: userId } })
     const device = await prisma.voiceInstallation.create({ data: { organizationId, userId, platform: 'web' } })
     const call = await prisma.voiceSession.create({ data: { organizationId, userId, channelId, threadId: room.id,
       agentId: ordinary.agentId, installationId: device.id, ledgerSessionId: randomUUID(), model: 'fixture',
