@@ -74,6 +74,7 @@ runDatabaseTest('11.03 personal mailbox arrival reads a page as its owner until 
     'connected-mailbox'], { actor: scope.userId, agent: scope.agentId, team: scope.teamId,
     resource: f.connection.id + '/' + threadId, fixtureRevision: trigger.launchRevision }, {
     allow: 'active connection and responder grant', deny: 'connection disconnected', marker: mailMarker,
+    pairedRead: { allow: { api: '200', agent: 'read' }, deny: { api: '404', agent: 'refused' } },
   })
   f.setEvents([f.mail('arrival', mailMarker)])
   await f.incremental()

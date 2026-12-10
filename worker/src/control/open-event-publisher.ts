@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
+import { ScheduledTriggerLaunchOriginSchema, isAdminRole } from '@nessie/schemas'
 
 export type OpenEventPublisher = {
   queueJobId?: string
@@ -12,7 +12,7 @@ export async function prepareOpenEventPublisher(
   origin: unknown, admission: HumanAuthorityAdmission | undefined, queueJobId?: string,
 ): Promise<OpenEventPublisher> {
   const refuse = { queueJobId, canCommit: async () => false }
-  const parsed = AuthorizedActionContextSchema.shape.actionContext.shape.authorizerOrigin.unwrap().safeParse(origin)
+  const parsed = ScheduledTriggerLaunchOriginSchema.safeParse(origin)
   if (!parsed.success) return refuse
   const scope = parsed.data
   if (!scope.uoaIdentity) return { queueJobId, canCommit: async tx => {
