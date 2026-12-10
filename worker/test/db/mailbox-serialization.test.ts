@@ -109,7 +109,12 @@ runDatabaseTest('mailbox delivery while the thread is busy pends instead of spaw
     assert.ok(followUpRunId)
     const drained = await prisma.run.findUniqueOrThrow({ where: { id: followUpRunId } })
     const source = await prisma.message.findUniqueOrThrow({ where: { id: drained.triggerMessageId! } })
-    assert.equal(drained.launchParentRunId, parent.id)
+    const sender = expectedUserId === seed.requesterId ? parent : secondParent
+    assert.equal(drained.launchParentRunId, sender.id)
+    const [sourceProof] = await prisma.$queryRaw<Array<{ root: string; subject: string }>>`
+      SELECT nested_lineage->>'rootDeliveryId' AS root, nested_lineage->>'responsibleSubject' AS subject
+      FROM independent_run_admission_receipts WHERE run_id = ${drained.id}::uuid`
+    assert.deepEqual(sourceProof, { root: sender.triggerDeliveryId, subject: expectedIdentity.subject })
     assert.match(source.clientMessageId ?? '', /^mailbox:/)
     successorIds.push(followUpRunId)
     const rows = await prisma.$queryRaw<{ payload: { actorContext: { actionContext: { effectiveUserId?: string; purpose?: string; uoaIdentity?: unknown } } } }[]>`

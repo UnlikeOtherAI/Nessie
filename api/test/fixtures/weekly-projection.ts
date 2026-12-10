@@ -57,6 +57,8 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
   await event(new Date(first.getTime() - 168 * 3600_000))
   await event(new Date(first.getTime() - 1))
   await event(new Date(second.getTime() - 1))
+  const removed = await event(new Date(first.getTime() - 60_000))
+  await prisma.nessieCalendarEvent.delete({ where: { id: removed.id } })
   await fire(first)
   await fire(second)
   assert.equal((await change(false, current.expectedScope)).statusCode, 200)
@@ -72,6 +74,10 @@ export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: Pri
     const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: item.id } })
     assert.equal((receipt.result as { messageId?: string }).messageId, item.id)
     assert.ok((receipt.result as { projectionGrantId?: string }).projectionGrantId)
+    const push = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `push:${item.id}` } })
+    assert.equal((push.payload as { contentSnippet: string }).contentSnippet, item.content)
+    assert.deepEqual(new Set((push.payload as { recipientUserIds: string[] }).recipientUserIds),
+      new Set([userId, input.recipientId]))
     const hits = await searchMessages(prisma, { userId: input.recipientId, organizationId, teamId,
       query: item.content, channelId })
     assert.ok(hits.some(hit => hit.id === item.id && hit.snippet === item.content))
