@@ -108,6 +108,7 @@ export const consumeT3PairedLaunchOrigin = async (
     JOIN agent_trigger_deliveries delivery ON delivery.id = occurrence.delivery_id
     JOIN agent_triggers trigger ON trigger.id = delivery.trigger_id
     WHERE occurrence.grant_id = ${grant.id}::uuid AND occurrence.command_id = ${origin.commandId}
+      AND occurrence.executor_id = ${grant.executorId}::uuid AND occurrence.environment_id = ${grant.environmentId}
       AND occurrence.delivery_id = ${origin.deliveryId}::uuid AND trigger.id = ${origin.triggerId}::uuid
       AND occurrence.request_digest = ${origin.requestDigest}
       AND trigger.agent_id = ${grant.agentId}::uuid AND delivery.source = 'explicit_human_start'
