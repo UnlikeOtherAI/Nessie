@@ -831,6 +831,7 @@ export const API_COMPONENTS = [
       'api/test/fixtures/mcp-*.schema.json',
       'api/test/helpers/deepsignal-webhook-fake.ts',
       'api/test/mcp-publish-approval-fixture.ts',
+      'api/test/mcp-oauth-teams-fixture.ts',
     ],
     sharedTriggerPaths: [
       'admin/src/facades/deep-water/keys.js',

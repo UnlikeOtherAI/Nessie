@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adresa",
-    "intro": "Každá aplikace s AI se k Nessie připojuje na jedné adrese:",
+    "intro": "Pro Claude a další vlastní klienty použijte obecnou adresu MCP.",
     "summary": "Pro AI aplikaci s podporou vzdáleného MCP a OAuth zkopírujte tuto adresu. Nessie otevře přihlašovací a schvalovací obrazovku, která zobrazí aplikaci a místo návratu.",
     "apiAddress": "Můžete také použít <code>{{apiEndpoint}}</code>. U podnikového nasazení zkopírujte adresu serveru v <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Přihlaste se svým obvyklým účtem Nessie, vyberte tým a zkontrolujte oprávnění, která ChatGPT udělujete. Ve vybraném týmu může najít projekt, upravit tiket, vypsat a číst dokumenty, vytvořit nebo upravit koncept dokumentu, upravit tabulku, vyhledat kartu zákazníka, přečíst příchozí zprávy od zákazníků nebo připravit koncept newsletteru. Můžete také připravit navazující zprávu v odchozí poště nebo vyhledat kanál či stávající telefonní číslo týmu.",
+    "dev": "Pokud ChatGPT udělíte oprávnění ke čtení v sekci Dev, můžete v něm zjistit stav programovací relace nebo se zeptat „Který počítač pracuje na kterém tiketu?“ Relaci spustíte nebo upravíte v Nessie.",
+    "limits": "Aplikace pro ChatGPT neumožňuje rozesílat zprávy potenciálním zákazníkům, kupovat telefonní čísla, provádět platby ani spouštět programovací relace či agenty. Pokud ji chcete připojit sami, přidejte v ChatGPT nový vlastní server.",
     "steps": [
       "Otevřete <plugins>ChatGPT Plugins</plugins>, zvolte tlačítko plus a pak <strong>Add custom MCP server</strong>.",
       "Pojmenujte ho <strong>Nessie</strong> a v části <strong>Connection</strong> zadejte <code>{{endpoint}}</code>.",

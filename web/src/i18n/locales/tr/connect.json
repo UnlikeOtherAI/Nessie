@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adres",
-    "intro": "Her yapay zekâ uygulaması Nessie’ye tek bir adresten bağlanır:",
+    "intro": "Claude ve diğer özel istemciler için genel MCP adresini kullanın.",
     "summary": "İçiçinde bir AI app that supports remote MCP ile OAuth, kopya this address. Nessie opens bir sign-içinde ve approval screen that shows app ve where siz will return.",
     "apiAddress": "You ebilir also use <code>{{apiEndpoint}}</code>. İçiçinde bir enterprise deployment, kopya server address içinde <strong>Sizin ayarlar › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Her zamanki Nessie hesabınızla oturum açın, bir ekip seçin ve ChatGPT’ye verdiğiniz izinleri gözden geçirin. Seçtiğiniz ekipte bir projeyi bulmasını, bir destek kaydını güncellemesini, belgeleri listeleyip okumasını, belge taslağı oluşturmasını veya düzenlemesini, elektronik tabloyu düzenlemesini, müşteri kaydını bulmasını, müşteri gelen kutusunu okumasını veya bülten taslağı hazırlamasını isteyebilirsiniz. Giden kutusunda bir takip mesajı hazırlayabilir, bir kanalı veya ekibin zaten kullandığı bir telefon numarasını da arayabilirsiniz.",
+    "dev": "ChatGPT’ye Dev bölümünde okuma izni verirseniz bir kodlama oturumunun durumunu kontrol edebilir veya “Hangi makine hangi destek kaydı üzerinde çalışıyor?” diye sorabilirsiniz. Bir oturumu başlatmak veya değiştirmek için Nessie’yi açın.",
+    "limits": "ChatGPT uygulaması potansiyel müşterilere mesaj gönderemez, telefon numarası satın alamaz, ödeme yapamaz, kodlama oturumu veya aracı çalıştıramaz. Uygulamayı kendiniz bağlamak için ChatGPT’ye yeni bir özel sunucu ekleyin.",
     "steps": [
       "<plugins>ChatGPT Eklentileri</plugins>’ni açın, artı düğmesini seçin, ardından <strong>Özel MCP sunucusu ekle</strong>.",
       "Adını <strong>Nessie</strong> koyun ve <strong>Bağlantı</strong> altına <code>{{endpoint}}</code> girin.",

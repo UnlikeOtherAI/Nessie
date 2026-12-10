@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "L-indirizz",
-    "intro": "Kull app tal-IA tikkonnettja ma’ Nessie f’indirizz wieħed:",
+    "intro": "Għal Claude u klijenti personalizzati oħra, uża l-indirizz ġenerali tal-MCP.",
     "summary": "Għal app AI li tappoġġja MCP remot b’OAuth, ikkopja dan l-indirizz. Nessie tiftaħ skrin ta’ dħul u approvazzjoni li juri l-app u fejn se terġa’ lura.",
     "apiAddress": "Tista’ tuża wkoll <code>{{apiEndpoint}}</code>. Għal deployment ta’ intrapriża, ikkopja l-indirizz tas-server f’<strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Idħol bil-kont tas-soltu tiegħek ta’ Nessie, agħżel tim u ċċekkja l-permessi li tagħti lil ChatGPT. F’dak it-tim tista’ titolbu jsib proġett, jaġġorna biljett, jurik lista tad-dokumenti u jaqrahom, joħloq jew jeditja abbozz ta’ dokument, jeditja spreadsheet, ifittex rekord ta’ klijent, jaqra l-messaġġi li jkunu bagħtu l-klijenti jew iħejji abbozz ta’ bullettin. Tista’ wkoll tħejji messaġġ ta’ segwitu fil-kaxxa tal-ħruġ jew tfittex kanal jew numru tat-telefown li t-tim diġà juża.",
+    "dev": "Jekk tagħti lil ChatGPT permess biex jaqra d-data fit-taqsima Dev, tista’ tiċċekkja l-istat ta’ sessjoni ta’ programmazzjoni jew tistaqsi “Liema magna qed taħdem fuq liema biljett?” Biex tibda jew tibdel sessjoni, iftaħ Nessie.",
+    "limits": "L-app għal ChatGPT ma tistax tibgħat messaġġi lil klijenti potenzjali, tixtri numri tat-telefown, tagħmel pagamenti jew tħaddem sessjonijiet ta’ programmazzjoni jew aġenti. Biex tqabbadha int, żid server personalizzat ġdid f’ChatGPT.",
     "steps": [
       "Iftaħ <plugins>ChatGPT Plugins</plugins>, agħfas il-buttuna plus, imbagħad <strong>Żid server personalizzat tal-MCP</strong>.",
       "Agħtiha l-isem <strong>Nessie</strong>, u taħt <strong>Konnessjoni</strong> daħħal <code>{{endpoint}}</code>.",

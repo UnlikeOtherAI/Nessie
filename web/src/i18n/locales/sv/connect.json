@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adressen",
-    "intro": "Varje AI-app ansluter till Nessie på en adress:",
+    "intro": "Använd den allmänna MCP-adressen för Claude och andra anpassade klienter.",
     "summary": "För en AI-app som stöder fjärr-MCP med OAuth kopierar du denna adress. Nessie öppnar en inloggnings- och godkännandesida som visar appen och vart du återvänder.",
     "apiAddress": "Du kan också använda <code>{{apiEndpoint}}</code>. Vid företagsdrift kopierar du serveradressen i <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Logga in med ditt vanliga Nessie-konto, välj ett team och granska behörigheterna du ger ChatGPT. I det teamet kan du be appen hitta ett projekt, uppdatera ett ärende, lista och läsa dokument, skapa eller redigera ett dokumentutkast, redigera ett kalkylblad, slå upp en kundpost, läsa inkommande kundmeddelanden eller skriva ett utkast till ett nyhetsbrev. Du kan också förbereda ett uppföljningsmeddelande i utkorgen eller leta upp en kanal eller ett telefonnummer som teamet redan använder.",
+    "dev": "Om du ger ChatGPT läsbehörighet till Dev kan du se statusen för en kodningssession eller fråga ”Vilken dator arbetar med vilket ärende?” Öppna Nessie för att starta eller ändra en session.",
+    "limits": "ChatGPT-appen kan inte skicka uppsökande meddelanden, köpa telefonnummer, göra betalningar eller starta kodningssessioner eller agenter. Lägg till en ny anpassad server i ChatGPT för att ansluta appen själv.",
     "steps": [
       "Öppna <plugins>ChatGPT-plugins</plugins>, välj plusknappen och sedan <strong>Lägg till anpassad MCP-server</strong>.",
       "Ge den namnet <strong>Nessie</strong>, och ange <code>{{endpoint}}</code> under <strong>Anslutning</strong>.",

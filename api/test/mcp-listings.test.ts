@@ -6,7 +6,10 @@ import Ajv from 'ajv'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 
-import { nessieMcpTools } from '../src/mcp/server.js'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+
+import { buildNessieMcpServer } from '../src/mcp/server.js'
 import { NESSIE_MCP_SERVER } from '../src/mcp/server-identity.js'
 
 // The directory listings (infrastructure/mcp-listings, submitted by hand per
@@ -20,7 +23,7 @@ const listing = (path: string) => read(`../../infrastructure/mcp-listings/${path
 const validator = (schemaFile: string, draft: '07' | '2020') => {
   const ajv = draft === '2020' ? new Ajv2020.default({ strict: false }) : new Ajv.default({ strict: false })
   addFormats.default(ajv)
-  return ajv.compile(read(`./fixtures/${schemaFile}`))
+  return ajv.compile<Record<string, unknown>>(read(`./fixtures/${schemaFile}`))
 }
 
 test('the MCP Registry entry is valid and says what the server reports', () => {
@@ -42,12 +45,22 @@ test('the OpenAI plugin package is valid Agent Plugins metadata', () => {
   const validatePlugin = validator('agent-plugins-plugin.schema.json', '2020')
   const validateMcp = validator('agent-plugins-mcp.schema.json', '2020')
   assert.ok(validatePlugin(plugin), JSON.stringify(validatePlugin.errors))
-  assert.ok(validateMcp(mcp), JSON.stringify(validateMcp.errors))
-  // Exactly one server, which plugin-level review cases require.
-  assert.deepEqual(Object.values(mcp.mcpServers), [{ type: 'streamable-http', url: 'https://api.nessie.works/mcp' }])
+  // The portable 1.0.0 schema predates the server extension OpenAI requires.
+  // Check the entire OpenAI extension, then validate the portable fields.
+  assert.deepEqual(Object.keys(mcp.mcpServers), ['nessie'])
+  const { extensions, ...server } = mcp.mcpServers.nessie
+  assert.deepEqual(extensions, { 'com.openai': { auth: {
+    type: 'oauth',
+    authorizationUrl: 'https://api.nessie.works/mcp/oauth/authorize',
+    tokenUrl: 'https://api.nessie.works/mcp/oauth/token',
+    registrationUrl: 'https://api.nessie.works/mcp/oauth/register',
+    client: { mode: 'dcr' },
+  } } })
+  assert.deepEqual(server, { type: 'streamable-http', url: 'https://api.nessie.works/mcp/chatgpt' })
+  assert.ok(validateMcp({ ...mcp, mcpServers: { nessie: server } }), JSON.stringify(validateMcp.errors))
 })
 
-test('the plugin listing is within the limits OpenAI reviews against', () => {
+test('the plugin listing is within the limits OpenAI reviews against', async (t) => {
   const openai = listing('openai-plugin/plugin.json').extensions['com.openai']
   const ui = openai.interface
   assert.ok(ui.displayName.length <= 30)
@@ -69,8 +82,16 @@ test('the plugin listing is within the limits OpenAI reviews against', () => {
   assert.equal(openai.review.test_credentials, undefined)
   assert.equal(openai.review.reviewer_instructions, undefined)
 
-  // Every tool a case expects is one the server has.
-  const tools = new Set(nessieMcpTools().map((tool) => tool.name))
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => assert.fail('Unexpected tool call') },
+    undefined, undefined, 'chatgpt')
+  const client = new Client({ name: 'listing-review', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  t.after(async () => { await client.close(); await server.close() })
+  await server.connect(service)
+  await client.connect(caller)
+  const tools = new Set((await client.listTools()).tools.map(tool => tool.name))
+  assert.equal(openai.review.commerce, false)
+  assert.ok(!tools.has('nessie_clients_sms_number_purchase'))
   for (const positive of cases.positive) {
     for (const name of positive.tools_triggered.split(',').map((value: string) => value.trim())) {
       assert.ok(tools.has(name), `"${positive.description}" expects ${name}, which is not a tool`)
