@@ -3,6 +3,8 @@ import test from 'node:test'
 import type { LearningFixture as PackFixture } from '@deep/agent'
 import { CONFIRMATION_SEEDS, confirmationFixture, nativeTraining } from '../test-harness/learning/confirmation.js'
 import { fixtureById } from '../test-harness/learning/fixtures/index.js'
+import { acquisitionFixture, feedbackStudyFixture, FEEDBACK_HELD_OUT_SEEDS }
+  from '../test-harness/learning/prospective-feedback.js'
 import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask, withNativeAcquisitionEvidence } from '../test-harness/learning/verify.js'
 
 test('all registered generated reference traces replay, pass, and reject an untouched world', () => {
@@ -31,6 +33,24 @@ test('all registered generated reference traces replay, pass, and reject an unto
     for (const hidden of answerStrings(fixture)) assert.ok(!JSON.stringify(fixture).includes(hidden), hidden)
   }
   assert.equal(hashes.size, 8, 'each history/world is different')
+})
+
+test('the paired second-turn design seals disjoint training and held-out cases', () => {
+  const base = fixtureById('NF-02')
+  assert.throws(() => feedbackStudyFixture(confirmationFixture(base, 431)), /registered held-out variant/)
+  for (const seed of FEEDBACK_HELD_OUT_SEEDS) {
+    const fixture = feedbackStudyFixture(confirmationFixture(base, seed))
+    const messages = fixture.feedbackStudy!
+    assert.equal(messages.corrective.length, messages.neutral.length)
+    assert.ok(Object.values(messages).every(message => message.endsWith(fixture.episodes[1]!.prompt)))
+    assert.notEqual(messages.corrective, messages.neutral)
+    assert.equal(fixture.episodes[0]!.calls.length, 1)
+    assert.deepEqual(fixture.episodes[1]!.calls, acquisitionFixture(593).episodes[0]!.calls)
+    const world = openWorld(acquisitionFixture(593), 'L1', 'learning')
+    for (const step of fixture.episodes[1]!.calls) assert.notEqual(world.call(step.tool, step.arguments).ok, false)
+    const publicMaterial = JSON.stringify({ episodes: fixture.episodes, messages })
+    for (const answer of answerStrings(fixture)) assert.ok(!publicMaterial.includes(answer), 'held-out evidence stays sealed')
+  }
 })
 
 test('native confirmation requires the trained convention and a published result without duplicate folders', () => {

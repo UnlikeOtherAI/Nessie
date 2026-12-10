@@ -68,6 +68,11 @@ test('acquisition receipts distinguish missing history, source authority, writer
   { stage: 'extraction', code: 'provider_request_ready', httpStatus: 503 })
   assert.deepEqual(interruptedAcquisition([{ stage: 'save', code: 'started' }], new Error('Synthetic write error')),
     { stage: 'save', code: 'started' })
+  assert.deepEqual(interruptedAcquisition([{ stage: 'extraction', code: 'provider_request_ready' }],
+    Object.assign(new Error('Do not record free-form provider text.'), {
+      providerCode: 'inference_empty_output', invocation: { finishReason: 'length', metadata: { arbitrary: 'secret' } },
+    })), { stage: 'extraction', code: 'provider_request_ready', providerCode: 'inference_empty_output',
+    finishReason: 'length' })
   assert.deepEqual(missingAcquisitionDocument([{ stage: 'source', code: 'withheld_conversation' }]),
     { stage: 'source', code: 'withheld_conversation' })
   assert.deepEqual(missingAcquisitionDocument([{
