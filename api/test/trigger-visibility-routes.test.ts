@@ -1,3 +1,4 @@
+import { exerciseWeeklyProjection } from './fixtures/weekly-projection.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -63,6 +64,7 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
         actionContext: { requestId: randomUUID() },
       })
       const authority = createLocalHumanAuthorityFixture(prisma)
+      app.addHook('onRequest', async request => { request.authenticatedWith = 'session' })
       registerTriggerRoutes(app, {
         prisma, ...authority,
         requireActorContext: authority.install(app,
@@ -382,6 +384,9 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal(signedResponse.json().data.hasWebhookSigningSecret, true)
       const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: signed.id } })
       assert.equal(saved.signingSecret, replacement)
+      await exerciseWeeklyProjection(app, prisma, { userId: owner!.id, organizationId: organization.id,
+        teamId: team.id, projectId: project.id, channelId: channel.id, agentId: agent.id,
+        humanAuthority: authority.humanAuthority })
     } finally {
       await app.close()
       await prisma.queueJob.deleteMany({ where: {

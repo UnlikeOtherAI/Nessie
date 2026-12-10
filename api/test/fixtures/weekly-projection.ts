@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import type { FastifyInstance } from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import { computeNextCronRunAt, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { queueTriggerRun } from '@nessie/worker'
+
+export async function exerciseWeeklyProjection(app: FastifyInstance, prisma: PrismaClient, input: {
+  userId: string; organizationId: string; teamId: string; projectId: string; channelId: string
+  agentId: string; humanAuthority: HumanAuthorityAdmission
+}) {
+  const { userId, organizationId, teamId, projectId, channelId, agentId } = input
+  const calendar = await prisma.nessieCalendar.create({ data: { name: '', ownerKind: 'person',
+    ownerUserId: userId, createdByUserId: userId, organizationId, teamId } })
+  const thread = await prisma.thread.create({ data: { channelId } })
+  const config = { cron: '0 9 * * 3', timezone: 'Europe/London' }
+  const created = await app.inject({ method: 'POST', url: `/api/agents/${agentId}/triggers`,
+    payload: { type: 'scheduled', visibility: 'private', name: 'Calendar count',
+      targetThreadId: thread.id, config } })
+  assert.equal(created.statusCode, 201, created.body)
+  const id = created.json().data.id as string
+  const url = `/api/triggers/${id}/weekly-projection`
+  const review = async () => {
+    const response = await app.inject({ method: 'GET', url })
+    assert.equal(response.statusCode, 200, response.body)
+    return response.json().data
+  }
+  const change = (authorize: boolean, expectedScope: string) =>
+    app.inject({ method: 'POST', url, payload: { authorize, expectedScope } })
+  const proposal = await review()
+  assert.equal(proposal.eligible, true)
+  assert.equal(proposal.calendarId, calendar.id)
+  assert.equal((await change(true, proposal.expectedScope)).statusCode, 200)
+  assert.equal((await change(false, proposal.expectedScope)).statusCode, 409)
+  const current = await review()
+  assert.equal(current.authorized, true)
+  const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })
+  const fire = (at: Date) => queueTriggerRun(prisma, { humanAuthorityAdmission: input.humanAuthority,
+    source: 'scheduler', dedupeKey: `scheduled:${id}:${at.toISOString()}`,
+    payload: { triggerId: id, scheduledFor: at.toISOString() },
+    trigger: { ...row, agentId, targetChannelId: channelId, targetThreadId: thread.id,
+      agent: { agentKind: 'shared', organizationId, teamId, projectId } } })
+  const first = computeNextCronRunAt({ config, currentDate: new Date(Date.now() + 60_000) })!
+  const second = computeNextCronRunAt({ config, currentDate: first })!
+  const event = async (startsAt: Date) => prisma.nessieCalendarEvent.create({ data: { organizationId,
+    teamId, calendarId: calendar.id, startsAt, endsAt: new Date(startsAt.getTime() + 60_000),
+    title: randomUUID(), notes: randomUUID(), createdByUserId: userId } })
+  await event(new Date(first.getTime() - 168 * 3600_000))
+  await event(new Date(first.getTime() - 1))
+  await event(new Date(second.getTime() - 1))
+  await fire(first)
+  await fire(second)
+  assert.equal((await change(false, current.expectedScope)).statusCode, 200)
+  await prisma.nessieCalendar.delete({ where: { id: calendar.id } })
+  await fire(first)
+  await fire(computeNextCronRunAt({ config, currentDate: second })!)
+  const items = await prisma.message.findMany({ where: { threadId: thread.id }, orderBy: { createdAt: 'asc' },
+    select: { id: true, content: true, basisScopes: { select: { scopeType: true, scopeId: true } } } })
+  assert.deepEqual(items.map(item => item.content), ['2', '1'])
+  for (const item of items) {
+    assert.deepEqual(item.basisScopes, [{ scopeType: 'channel', scopeId: channelId }])
+    const receipt = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: item.id } })
+    assert.deepEqual(receipt.result, { messageId: item.id })
+  }
+  assert.equal(await prisma.run.count({ where: { triggerId: id } }), 0)
+  await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: items.flatMap(({ id: messageId }) =>
+    [`scheduled-message:${messageId}`, `push:${messageId}`]) } } })
+}

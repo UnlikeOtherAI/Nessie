@@ -225,3 +225,11 @@ each type, that a pick survives a change of type, what a create and an edit
 post, that the Personal Assistant and a private agent are not asked, and the
 private mark in the list. Its screenshots land in
 `e2e/screenshots/agent-triggers/` as `visibility-*.png`.
+
+## Weekly personal calendar count
+
+Open an active private weekly schedule that targets a standard channel in your selected team. With a personal Nessie calendar, an explicit time zone and a single weekly time, its detail page offers **Post my weekly calendar count**. The switch replaces the scheduled agent run with a count. Withdrawal stops subsequent occurrences. After editing or pausing the task, grant permission again for the current definition.
+
+The signed-in owner reviews the proposed operation with `GET /api/triggers/:triggerId/weekly-projection`. A POST to the same route carries `{ authorize, expectedScope }` from that review. The opaque token covers the exact rule revision, principal, calendar, channel, thread, operation, cadence and previous grant. Set up a new schedule to resume an ordinary scheduled agent run.
+
+The scheduler counts only starts on the saved personal calendar in the half-open interval from 168 hours before the scheduled occurrence to the occurrence itself. The shared message contains the decimal count. Channel members can find and quote the copy within its audience after withdrawal, including if nobody opened it before withdrawal. Calendar access still follows the calendar's own rules. The message, channel basis, publishing outbox and delivery receipt commit together. Delivery history identifies the original message on replay.

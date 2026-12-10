@@ -1110,5 +1110,11 @@
     "webhookSigningSecret": "Nuevo secreto de firma",
     "webhookSigningSecretHelp": "Introduce un secreto de firma distinto de al menos 16 caracteres. Después de guardar, configúralo en la integración que envía los eventos.",
     "webhookSigningSecretReused": "El nuevo secreto de firma debe ser distinto del anterior."
+  },
+  "weeklyProjection": {
+    "label": "Publicar mi recuento semanal de eventos",
+    "description": "Según el horario {{cron}} ({{zone}}), publicar en {{channel}} solo el número de eventos de mi calendario personal que comenzaron en las 168 horas anteriores. Esto sustituye la ejecución programada. Al desactivarlo, cesan las publicaciones futuras. Las anteriores permanecen en el canal.",
+    "stale": "Este permiso ya no coincide con la tarea. Desactívalo antes de volver a concederlo.",
+    "error": "No se pudo cambiar el permiso. Revisa la tarea e inténtalo de nuevo."
   }
 }
