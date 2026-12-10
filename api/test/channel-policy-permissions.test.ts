@@ -20,6 +20,7 @@ import { dispatchOrchestratorDecisions } from '../../worker/src/run/orchestrate-
 import { evaluateChannelPolicy } from '../../worker/src/run/orchestrate-policy.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
+import { checkSponsoredChild } from '../../worker/test-harness/nested-sponsored-start.js'
 
 const databaseName = 'nessie_channel_policy_permissions_test'
 const runFixture = process.env.NESSIE_CHANNEL_POLICY_PERMISSION_FIXTURE === '1' ? test : test.skip
@@ -227,6 +228,9 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   }
   const refreshed = await revalidateChannelPolicyRun(prisma, queued, runContext)
   assert.equal(refreshed.actorContext.actionContext.effectiveUserId, room.insiderId)
+  const denied = await checkSponsoredChild(prisma, run, {
+    ...room, root: run.triggerDelivery.id, subject: room.outsiderId,
+  })
   await prisma.channelMember.delete({
     where: { channelId_userId: { channelId: source.id, userId: room.insiderId } },
   })
@@ -237,6 +241,7 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   await assert.rejects(revalidateChannelPolicyRun(prisma, queued, runContext), {
     name: 'ChannelDecisionPolicyError', message: /can no longer read its saved context/,
   })
+  await denied(/can no longer read its saved context/)
   await executeRunJob(deps, queued, attempt)
   assert.equal(inferenceAccesses, 0)
   const stopped = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
@@ -244,4 +249,5 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   assert.equal(stopped.startedAt, null)
   await prisma.user.update({ where: { id: room.outsiderId }, data: { uoaSub: `rebound-${suffix}` } })
   assert.equal(await runTriggerContributorsAreCurrent(prisma, run.id, queued), false)
+  await denied(/authorize it again/)
 })

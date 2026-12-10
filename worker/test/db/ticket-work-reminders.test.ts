@@ -15,6 +15,7 @@ import {
 import { ensureTicketWorkCheckBack, TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
 
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
+import { checkSponsoredChild } from '../../test-harness/nested-sponsored-start.js'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -255,6 +256,9 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   assert.equal(run.triggerDeliveryId, occurrence[0]!.id)
   assert.equal(run.triggerId, occurrence[0]!.triggerId)
   assert.equal(run.launchParentRunId, context.run.id)
+  const deniedChild = await checkSponsoredChild(prisma, run, {
+    ...s, root: delivery.id, subject: s.editorId,
+  })
   assert.equal(payload.actorContext.actionContext.authorizerOrigin?.userId, s.editorId)
   assert.deepEqual(await createWorkerHumanAuthority({
     prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
@@ -286,6 +290,7 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   assert.ok(marker.triggerId)
   assert.ok(marker.triggerDeliveryId)
   await prisma.teamMember.delete({ where: { teamId_userId: { teamId: s.teamId, userId: s.editorId } } })
+  await deniedChild(/authorize it again/)
   await assert.rejects(createWorkerHumanAuthority({
     prisma, humanAuthorityAdmission: localFixtureAdmission(prisma),
   }, payload.actorContext)(), HumanAuthorityDeferredError)

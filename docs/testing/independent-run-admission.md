@@ -51,6 +51,13 @@ agent and destination and rechecks the payer before protected child work.
 A child of a voice-origin conversation records the chat delivery as its
 parent and the voice session delivery as its root. Both remain contributors.
 
+A configured channel follow-up records the speaker who invoked the rule.
+Before a descendant acts, the worker checks that the saved rule owner can
+still run the rule and read the kickoff’s sources. Customer service requests,
+guest booking reviews and conversation reminders retain their admitted sponsor.
+The worker rechecks each original grant at its own destination before dependent
+work. Each child uses its own execution identity.
+
 A checkpoint or goal continuation retains the source occurrence. A second
 physical attempt of the same task-set item retains its occurrence and checks
 the original execution authority. A workflow retry that keeps its controller

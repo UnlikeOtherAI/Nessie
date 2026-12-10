@@ -2,10 +2,12 @@ import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@ne
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../human-authority.js'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
 import { assertConversationVoiceAuthority } from './conversation-voice-authority.js'
+import { assertNestedSponsoredAuthority } from './nested-sponsored-authority.js'
 
 /** Admit the original people behind voice handoffs and manual clicks before executing their descendants. */
 export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
   await assertConversationVoiceAuthority(deps, runId)
+  await assertNestedSponsoredAuthority(deps, runId)
   const roots = await deps.prisma.$queryRaw<Array<{
     receipt: unknown; authority: unknown; agentId: string | null; channelId: string | null
     organizationId: string | null; triggerId: string | null; current: boolean
