@@ -54,13 +54,6 @@ cannot release material the destination is forbidden to receive.
 Ticket copy destinations carry `taskId` with `parentPageId: null`; the transfer
 accepts that binding only for copies into the ticket project’s canonical Documents space.
 
-REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
-`DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
-normal ticket disclosure gate, knowledge policy and shared service. Writes also
-require project modification access; read-only Knowledge access is sufficient
-because linking does not edit the source. Audit events record the link change and the
-content-free `task.activity` event refreshes open tickets.
-
 The same links are read from the document: an open document lists the tickets
 that link it under **Linked tickets** in its backlinks panel, and each row
 opens the ticket on its board through `useOpenRoute`, so Back returns to the
@@ -78,6 +71,13 @@ cursor. `GET /api/knowledge-base/pages/:pageId/tickets?limit=&after=` asks the
 knowledge `view` policy before any lookup and answers a missing, unreadable or
 another team's page with the same 404. The focused gate is
 `test:ticket-documents` (`api/test/task-document-links-tickets.test.ts`).
+
+REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
+`DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
+normal ticket disclosure gate, knowledge policy and shared service. Writes also
+require project modification access; read-only Knowledge access is sufficient
+because linking does not edit the source. Audit events record the link change and the
+content-free `task.activity` event refreshes open tickets.
 
 ## Access: one predicate, asked everywhere
 
