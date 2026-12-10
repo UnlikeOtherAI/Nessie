@@ -27,7 +27,7 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
   mkdirSync(dir)
   const files: Record<string, string> = {}
   const save = (name: string, record: unknown) => {
-    const bytes = JSON.stringify(record, null, 2) + '\n'
+    const bytes = JSON.stringify(record, (_key, value: unknown) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n'
     writeFileSync(join(dir, name + '.json'), bytes, { flag: 'wx', mode: 0o600 })
     files[name] = sha(bytes)
   }
@@ -117,9 +117,16 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 900
             data: { state: 'denied' } })
         } else await prisma.knowledgeSpaceMember.upsert({ where: { spaceId_userId: membership },
           create: { ...membership, organizationId: scope.organizationId }, update: {} })
-        const api = computer ? await s.api.request('GET', s.computerBase + '/start-options') : await s.api.observeRead(target.id)
+        const api = computer
+          ? row.state === 'allow' ? ingress : await s.launch('repeat after revocation')
+          : await s.api.observeRead(target.id)
         save(key + '-resource-api', { api, row, at: new Date().toISOString() })
-        if (!computer) {
+        if (computer) {
+          assert.equal(api.status, 200, api.body)
+          const outcome = JSON.parse(api.body).data
+          assert.equal(outcome.state, row.state === 'allow' ? 'starting' : 'unavailable', api.body)
+          if (row.state === 'deny') assert.equal(outcome.reason, 'assistant_no_access')
+        } else {
           assert.equal(api.status, row.state === 'allow' ? 200 : 403, api.body)
           assert.equal(api.body.includes(marker), row.state === 'allow')
           if (row.state === 'allow') assert.equal(JSON.parse(api.body).data.latestVersion.id, version.id)
