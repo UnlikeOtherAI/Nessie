@@ -295,7 +295,10 @@ export const queueClientsReplyRun = async (
     dedupeKey: questionAnswer ? `answer:${questionAnswer.id}` : serviceResult ? `service-result:${serviceResult.id}`
       : returnVisit ? `return:${returnVisit.id}` : options.manualWake ? `resume:${arrival.messageId}:${conversation.sendFenceRevision}`
         : `inbound:${arrival.messageId}`,
-    payload: { endpointId: endpoint.id, conversationId: conversation.id, messageId: arrival.messageId } })
+    payload: { endpointId: endpoint.id, conversationId: conversation.id, messageId: arrival.messageId,
+      ...(questionAnswer ? { questionId: questionAnswer.id, actorId: responder.grantorUserId,
+        organizationId: endpoint.organizationId, teamId: endpoint.teamId,
+        uoaSubject: billingOrigin.uoaIdentity?.subject ?? null } : {}) } })
   if (!delivery) return { kind: 'folded' }
   if (endpoint.provider === 'email' && !conversation.replyOwnerAgentId) {
     await tx.commsConversation.update({ where: { id: conversation.id },

@@ -252,7 +252,8 @@ export const recordRunAdmission = async (
   const recorded = await db.$queryRaw<{ run_id: string }[]>(Prisma.sql`
     INSERT INTO independent_run_admission_receipts (run_id, verified, write_permit, nested_lineage, trigger_delivery_ids)
     SELECT r.id, ${verified}, ${writeTarget},
-      CASE WHEN reminder_delivery.id IS NOT NULL AND r.launch_parent_run_id = parent.id
+      CASE WHEN question_recovery.lineage IS NOT NULL THEN question_recovery.lineage
+      WHEN reminder_delivery.id IS NOT NULL AND r.launch_parent_run_id = parent.id
       THEN jsonb_build_object(
         'deliveryId', reminder_delivery.id, 'triggerId', reminder_delivery.trigger_id,
         'rootDeliveryId', COALESCE(parent_receipt.nested_lineage->>'rootDeliveryId', parent.trigger_delivery_id::text),
@@ -331,6 +332,53 @@ export const recordRunAdmission = async (
       AND parent_receipt.verified
     LEFT JOIN agent_trigger_deliveries reminder_delivery ON reminder_delivery.id = r.trigger_delivery_id
       AND reminder_delivery.source = 'agent.reminder' AND conversation_reminder_delivery_current(reminder_delivery.id)
+    -- An empty, issuer-denied Clients answer can retry inside its original occurrence.
+    -- A deliberate restart still needs its own explicit human receipt.
+    LEFT JOIN LATERAL (
+      SELECT jsonb_build_object('deliveryId', delivery.id, 'triggerId', trigger.id,
+        'rootDeliveryId', delivery.id, 'rootTriggerId', trigger.id,
+        'parentDeliveryId', delivery.id, 'parentTriggerId', trigger.id, 'parentRunId', parent.id,
+        'originSubject', subject.value, 'responsibleSubject', subject.value) AS lineage
+      FROM comms_questions question
+      JOIN agent_trigger_deliveries delivery ON delivery.id = parent.trigger_delivery_id
+        AND delivery.source = 'clients.reply' AND delivery.status = 'delivered'
+        AND delivery.dedupe_key = 'answer:' || question.id::text
+        AND delivery.payload->>'questionId' = question.id::text
+        AND delivery.payload->>'endpointId' = question.endpoint_id::text
+        AND delivery.payload->>'conversationId' = question.conversation_id::text
+      JOIN agent_triggers trigger ON trigger.id = parent.trigger_id AND trigger.id = delivery.trigger_id
+        AND trigger.agent_id = r.agent_id
+      JOIN comms_endpoint_agent_access access ON access.agent_id = r.agent_id AND access.endpoint_id = question.endpoint_id
+        AND trigger.managed_source_key = 'clients.reply:' || access.id::text
+        AND delivery.payload->>'actorId' = access.granted_by_user_id::text
+      JOIN organizations org ON org.id = run_channel.organization_id
+      JOIN users sponsor ON sponsor.id = access.granted_by_user_id
+      CROSS JOIN LATERAL (SELECT CASE WHEN org.external_org_id IS NULL THEN sponsor.id::text
+        WHEN sponsor.uoa_sub = delivery.payload->>'uoaSubject' THEN sponsor.uoa_sub END AS value) subject
+      WHERE ${verified} AND parent_receipt.verified AND r.restart_of_run_id = parent.id
+        AND r.trigger_delivery_id IS NULL AND r.trigger_id IS NULL
+        AND r.trigger_message_id = parent.trigger_message_id AND r.thread_id = parent.thread_id
+        AND r.agent_id = parent.agent_id AND parent.status = 'failed'
+        AND parent.restart_of_run_id IS NULL AND parent.continuation_of_run_id IS NULL
+        AND parent.context_view_revision = 0 AND parent.context_view IS NULL
+        AND parent.cancel_requested_at IS NULL AND parent.goal_owner_kind IS NULL AND parent.goal_owner_id IS NULL
+        AND parent.delegation_invocation_id IS NULL AND parent.delegation_root_run_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM run_checkpoints WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM run_worker_contexts WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM run_invocations WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM local_inference_attempts WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM tool_calls WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM run_tool_effects WHERE run_id = parent.id)
+        AND NOT EXISTS (SELECT 1 FROM run_thinking_chunks WHERE run_id = parent.id)
+        AND question.answer_kickoff_message_id = kickoff.id AND question.agent_id = r.agent_id
+        AND question.answered_at IS NOT NULL AND question.answer_note_id IS NOT NULL
+        AND delivery.payload->>'organizationId' = org.id::text
+        AND delivery.payload->>'teamId' = ${runOwningTeam}::text
+        AND subject.value IS NOT NULL AND launch_delivery_is_current(delivery.id, trigger.id)
+        AND EXISTS (SELECT 1 FROM tasks task JOIN task_events event ON event.task_id = task.id
+          WHERE task.run_id = parent.id AND event.event_type = 'run.failed'
+            AND event.payload->>'message' = 'UOA_AUTHORIZATION_DENIED')
+    ) question_recovery ON true
     LEFT JOIN threads source_thread ON source_thread.id = parent.thread_id
     LEFT JOIN channels source_channel ON source_channel.id = source_thread.channel_id
     WHERE r.id = ${runId}::uuid

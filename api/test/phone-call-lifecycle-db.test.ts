@@ -122,6 +122,15 @@ test('signed guest SMS and voice intake each create one private owner booking re
         assert.deepEqual(run.trigger?.deliveries.map(delivery => [delivery.id, delivery.status]),
           [[run.triggerDeliveryId, 'delivered']])
         assert.equal(run.triggerDeliveryId, review.requestId)
+        const delivery = run.trigger!.deliveries[0]!
+        const source = delivery.payload as Record<string, unknown>
+        assert.equal(delivery.source, origin.kind === 'sms' ? 'personal_sms.booking_request' : 'personal_voice.booking_request')
+        assert.deepEqual([source.actorId, source.uoaSubject, source.organizationId, source.teamId, source.responderId],
+          [owner.id, ownerSubject, organizationId, teamId, specialist.id])
+        assert.equal(source[origin.kind === 'sms' ? 'receiptId' : 'callId'],
+          origin.kind === 'sms' ? origin.receiptId : origin.callId)
+        assert.equal(await prisma.toolCall.count({ where: { runId: run.id } }), 0)
+        assert.equal(await prisma.approvalRequest.count({ where: { runId: run.id } }), 0)
         const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
         const payload = job.payload as { actorContext: { actionContext: { effectiveUserId: string } } }
         assert.equal(payload.actorContext.actionContext.effectiveUserId, owner.id)
