@@ -6,7 +6,7 @@ import {
   signLearningToken,
 } from '@remember-ninja/learning'
 
-import { safeFetch } from '@nessie/runtime'
+import { safeFetch } from '@nessie/runtime/url-safety'
 import {
   RememberAckSchema,
   RememberBindingSchema,
@@ -21,6 +21,7 @@ import {
 
 import type { RememberConnection } from './connection.js'
 import { rememberRequestHash } from './hash.js'
+import { postRememberPipe } from './local-pipe.js'
 
 /**
  * The `/v1/learning/*` endpoints the Memories view and its connection check
@@ -214,12 +215,14 @@ export const createRememberClient = (deps: {
   ): Promise<Output<K>> => {
     let response: Response
     try {
-      response = await (deps.fetch ?? pinnedRememberFetch)(`${connection.origin}/v1/learning/${endpoint}`, {
-        body: JSON.stringify(body),
-        headers: { ...headers, Accept: 'application/json', 'Content-Type': 'application/json' },
-        method: 'POST',
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      })
+      if (!Object.hasOwn(ENDPOINTS, endpoint)) throw new Error('Unknown learning endpoint')
+      const payload = JSON.stringify(body)
+      const signedHeaders = { ...headers, Accept: 'application/json', 'Content-Type': 'application/json' }
+      const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      response = connection.localPipe
+        ? await postRememberPipe(connection, connection.localPipe, endpoint, payload, signedHeaders, signal)
+        : await (deps.fetch ?? pinnedRememberFetch)(`${connection.origin}/v1/learning/${endpoint}`,
+          { body: payload, headers: signedHeaders, method: 'POST', signal })
     } catch {
       throw new RememberRequestError('unavailable', 'memory_service_unreachable')
     }
