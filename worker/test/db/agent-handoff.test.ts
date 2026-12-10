@@ -41,8 +41,11 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     // what the subtraction exists for.
     consumed: [{ scopeId: team.ownerId, scopeType: 'user' }],
   })
+  const pages = process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
+    ? await (await import('../../test-harness/nested-resource-comparison.js'))
+      .prepareNestedPages(t, prisma, { ...team, userId: team.ownerId }) : null
   const first = await runAgentHandoffTool(context, {
-    brief: 'They want an agent that triages inbound support mail every morning.',
+    brief: pages?.assignment ?? 'They want an agent that triages inbound support mail every morning.',
     target: AGENT_DESIGNER_SLUG,
   })
   const firstOutput = JSON.parse(first.outputPreview) as { status: string; channelId: string }
@@ -101,6 +104,11 @@ runDatabaseTest('a handoff writes one brief, one doorway and one run — and a r
     where: { organizationId: team.organizationId, systemSlug: AGENT_DESIGNER_SLUG },
     select: { id: true, systemSlug: true, toolPolicy: true },
   })
+  if (pages) {
+    const { compareNestedPage } = await import('../../test-harness/nested-resource-comparison.js')
+    const child = await prisma.run.findFirstOrThrow({ where: { agentId: designerAgent.id, threadId: homeThreadId } })
+    await compareNestedPage(prisma, pages, child.id, '13.01')
+  }
   assert.equal(
     await prisma.run.count({ where: { agentId: designerAgent.id, threadId: homeThreadId } }),
     1,
