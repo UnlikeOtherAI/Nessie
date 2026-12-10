@@ -3,6 +3,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   ConsolidationCandidateExtractor,
   ConsolidationExtractionInput,
+  ObserveConsolidation,
 } from '@nessie/memory'
 import {
   recordInferenceUsage,
@@ -164,25 +165,37 @@ const extractionMessages = (input: ConsolidationExtractionInput) => [
 
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
-  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string },
+  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string; observe?: ObserveConsolidation },
 ): ConsolidationCandidateExtractor => async (extraction) => {
+  input.observe?.({ stage: 'extraction', code: 'checking_source' })
   const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: input.origin.threadId,
     thread: { channel: { organizationId: input.origin.organizationId } },
     personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
-  if (capturedPersonalHistory) return { candidates: [] }
+  if (capturedPersonalHistory) {
+    input.observe?.({ stage: 'source', code: 'personal_history' })
+    return { candidates: [] }
+  }
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: input.sourceRunId,
     thread: { channel: { organizationId: input.origin.organizationId } } },
     select: { personalInferenceSnapshot: true } })
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
-  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return { candidates: [] }
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
+    input.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
+    return { candidates: [] }
+  }
   const context = actorContextFor(input.origin)
   // Memory work is the organisation's spend, including memory derived from a
   // run on a person's own model: the source team's Low tier, never the source
   // run's pin. A residency with no model extracts nothing.
+  input.observe?.({ stage: 'extraction', code: 'resolving_model' })
   const target = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
     organizationId: input.origin.organizationId, teamId: input.origin.teamId ?? null,
   }, 'low')
-  if (!target) return { candidates: [] }
+  if (!target) {
+    input.observe?.({ stage: 'extraction', code: 'no_utility_model' })
+    return { candidates: [] }
+  }
+  input.observe?.({ stage: 'extraction', code: 'provider_call' })
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {
     actorContext: context,
     agent: {
@@ -205,21 +218,25 @@ export const createMemoryCandidateExtractor = (
 
   // Meter even a refused result. Retrying transport failures is useful;
   // repeating the same completed, invalid proposal is not a recovery strategy.
+  input.observe?.({ stage: 'extraction', code: 'metering' })
   await (deps.recordUsage ?? recordInferenceUsage)(deps.prisma, {
     attribution: input.origin,
     invocations: result.invocations,
   })
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
+    input.observe?.({ stage: 'extraction', code: 'incomplete_response' })
     throw new Error('Memory extraction inference did not complete')
   }
   let parsed: unknown
   try { parsed = parseMemoryExtractionJson(result.finalAnswer) } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
+    input.observe?.({ stage: 'extraction', code: 'invalid_json' })
     console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
     return { candidates: [] }
   }
   const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
   if (!validated.success) {
+    input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
     console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
       issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
     return { candidates: [] }

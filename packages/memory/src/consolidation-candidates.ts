@@ -9,6 +9,7 @@ import type { ThoughtMemoryCategory } from './capture.js'
 import { canonicalLearningMarkdown } from './learning-markdown.js'
 import { filingForKind, kindForCategory } from './consolidation-filing.js'
 import type { PrivateConversationSource } from './disclosure-sources.js'
+import type { ObserveConsolidation } from './consolidation-progress.js'
 import { isLearnedRole, validateLearningCandidate,
   type LearningCaptureEvidence, type LearningMetadata } from './learning-record.js'
 
@@ -103,6 +104,7 @@ export const extractConsolidationCandidates = async (
     extract: ConsolidationCandidateExtractor
     messages: SourceMessage[]
     evidence?: LearningCaptureEvidence
+    observe?: ObserveConsolidation
   },
 ): Promise<ExtractedConsolidationCandidate[]> => {
   const classify = input.classify === true
@@ -110,7 +112,10 @@ export const extractConsolidationCandidates = async (
     (message): message is SourceMessage & { role: 'assistant' | 'user' } =>
       message.role === 'assistant' || message.role === 'user',
   )
-  if (eligible.length === 0) return []
+  if (eligible.length === 0) {
+    input.observe?.({ stage: 'extraction', code: 'no_source_messages' })
+    return []
+  }
 
   const extractionInput: ConsolidationExtractionInput = {
     classify,
@@ -121,9 +126,13 @@ export const extractConsolidationCandidates = async (
       role: message.role,
     })),
   }
+  input.observe?.({ stage: 'extraction', code: 'started' })
   const parsed = MemoryConsolidationExtractionSchema.parse(
     await input.extract(extractionInput),
   )
+  input.observe?.({ stage: 'extraction', code: 'complete', candidateCount: parsed.candidates.length,
+    learnedCandidateCount: parsed.candidates.filter(candidate => isLearnedRole(candidate.kind)).length })
+  input.observe?.({ stage: 'admission', code: 'checking' })
   const messagesById = new Map(eligible.map((message) => [message.id, message]))
   const inferenceSources = sourcesFor(eligible)
 
@@ -140,6 +149,7 @@ export const extractConsolidationCandidates = async (
     const candidate = bounded.success ? bounded.data : extracted
     for (const id of candidate.sourceMessageIds) {
       if (!messagesById.has(id)) {
+        input.observe?.({ stage: 'source', code: 'citation_outside_input' })
         throw new Error(`Memory extraction cited unavailable source message ${id}`)
       }
     }
@@ -147,6 +157,7 @@ export const extractConsolidationCandidates = async (
     const learning = validateLearningCandidate(candidate, input.evidence)
     const procedural = ['procedure', 'template', 'example'].includes(kind)
     if (procedural && (!learning || (kind === 'procedure' && procedures++ > 0))) {
+      input.observe?.({ stage: 'admission', code: 'candidate_refused' })
       console.warn('[memory] Refused an incomplete or unsupported learned procedure', { kind })
       return []
     }

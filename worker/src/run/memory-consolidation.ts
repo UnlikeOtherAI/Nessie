@@ -6,6 +6,7 @@ import {
   parseAndVerifyMemoryConsolidationJobPayload,
   type CaptureConfig,
   type ConsolidationCandidateExtractor,
+  type ObserveConsolidation,
 } from '@nessie/memory'
 import {
   attributionFromActorContext,
@@ -92,26 +93,37 @@ export const executeRunMemoryConsolidationJob = async (
     /** The memory service, built once per process; none when absent. */
     learnedMemory?: LearnedMemoryService | null
     ledgerIdentity?: LedgerIdentityService | null
+    observe?: ObserveConsolidation
     prisma: PrismaClient
   },
   payload: unknown,
 ): Promise<void> => {
+  deps.observe?.({ stage: 'source', code: 'checking' })
   const parsed = parseAndVerifyMemoryConsolidationJobPayload(payload)
   const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: parsed.source.threadId,
     thread: { channel: { organizationId: parsed.source.organizationId } },
     personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
-  if (capturedPersonalHistory) return
+  if (capturedPersonalHistory) {
+    deps.observe?.({ stage: 'source', code: 'personal_history' })
+    return
+  }
   // A conversation a safeguarding case withholds teaches its agents nothing
   // more: what they would learn could surface in the member's other,
   // readable conversations (docs/standards/safeguarding-review.md).
   const withheld = await deps.prisma.safeguardingCase.count({
     where: { threadId: parsed.source.threadId, withheld: true } })
-  if (withheld > 0) return
+  if (withheld > 0) {
+    deps.observe?.({ stage: 'source', code: 'withheld_conversation' })
+    return
+  }
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
     thread: { channel: { organizationId: parsed.source.organizationId } } },
     select: { personalInferenceSnapshot: true } })
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
-  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
+    deps.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
+    return
+  }
   const learnedDocumentsEnabled = await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
   // Jev first: a run whose conversation holds nothing durable skips the call.
   const extractCandidates = gateCandidateExtraction(
@@ -119,7 +131,7 @@ export const executeRunMemoryConsolidationJob = async (
     parsed.origin,
     deps.candidateExtractor ?? createMemoryCandidateExtractor(
       { ledgerIdentity: deps.ledgerIdentity, prisma: deps.prisma },
-      { origin: parsed.origin, sourceRunId: parsed.runId },
+      { origin: parsed.origin, sourceRunId: parsed.runId, observe: deps.observe },
     ),
   )
   // Admission to the memory service: only for an agent whose memory is on
@@ -150,6 +162,7 @@ export const executeRunMemoryConsolidationJob = async (
     : null
   const result = await consolidateRunMemories(parsed, {
     ...deps.captureConfig,
+    observe: deps.observe,
     learnedDocumentsEnabled,
     ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
       (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,

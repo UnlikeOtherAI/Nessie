@@ -3,6 +3,10 @@ export { computeFingerprint } from './fingerprint.js'
 export { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 export { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 export {
+  type ConsolidationProgress,
+  type ObserveConsolidation,
+} from './consolidation-progress.js'
+export {
   captureThought,
   type CaptureThoughtInput,
   type CapturedThought,
