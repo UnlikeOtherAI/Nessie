@@ -72,11 +72,14 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   t.after(() => sink.close())
   const baseUrl = sink.url + '/v1'
   assert.equal(new URL(baseUrl).hostname, '127.0.0.1')
+  const storage = join(dir, 'storage')
+  mkdirSync(storage)
   Object.assign(process.env, {
     NESSIE_DB_URL: writer.href, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_SERVICE_ID: 'openai',
     NESSIE_MODEL_NAME: 'gpt-5-mini', NESSIE_MODEL_API_KEY: 'fixture', NESSIE_MODEL_BACKENDS: '',
     NESSIE_MODEL_BASE_URL: baseUrl, OPENAI_API_KEY: 'fixture', NESSIE_EMBEDDING_PROVIDER: 'openai',
     NESSIE_EMBEDDING_BASE_URL: baseUrl, NESSIE_EMBEDDING_API_KEY: 'fixture',
+    NESSIE_STORAGE_PROVIDER: 'filesystem', NESSIE_STORAGE_LOCAL_PATH: storage,
   })
   const { loadConfig } = await import('@nessie/config')
   const config = loadConfig()
@@ -103,6 +106,11 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   assert.deepEqual(observerIdentity, { username: reader.username, readOnly: 'on' })
   assert.equal(await db.organization.count(), 0, 'Use a fresh isolated database')
   const team = await seed(db, randomUUID())
+  // Match an ordinary, owned team agent so the worker can provision and read
+  // its canonical instruction files through the real attachment service.
+  await db.agent.update({ where: { id: team.agentId }, data: {
+    agentKind: 'shared', ownerUserId: team.insiderId, visibility: 'team',
+  } })
   const api = await channelPolicySignedApi(t, team)
   const limited = await db.channel.create({ data: {
     organizationId: team.organizationId, teamId: team.teamId, projectId: team.projectId,

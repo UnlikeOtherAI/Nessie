@@ -36,3 +36,15 @@ pnpm --dir api exec node --test --import tsx test/channel-policy-permissions.tes
 ```
 
 The fixture exercises the existing API read model, the worker's policy input and choice boundaries, direct reaction persistence, dispatch admission and launch-time revocation. The authenticated HTTP exchange and calibrated healthy inference starts remain separate open observations under the [agent-entry contract](../agent-entry-permissions.md).
+
+## Signed route and worker fixture
+
+Use a fresh migrated loopback database named `nessie_channel_policy_evidence_test` and set `DATABASE_URL` to its writer. Set `ADMISSION_OBSERVER_DATABASE_URL` to a different role on the same database. Give that role a read-only default and SELECT on `queue_jobs`, `runs`, `messages`, `message_reactions`, `independent_run_admission_receipts`, `agent_trigger_deliveries` and `agent_triggers`. Set `NESSIE_CHANNEL_POLICY_EVIDENCE` to a new directory, and run from the repository root in local mode. Prepare the locked dependency and Prisma builds first.
+
+```sh
+node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test worker/test-harness/channel-policy-route-evidence.test.ts
+```
+
+The fixture pins product `87a889cdaad8b63c84581e80f3c5d493c47640d0` and accepts a test-only overlay. The signed browser-session routes run through Fastify injection. A speaker posts through the real message route. A different signed manager saves the policy. The classifier records the speaker's request and uses a scripted local decision client. The queue worker executes configured work as the saved manager. Its ordinary model client can reach only a scripted loopback sink.
+
+For the protected input, compare the speaker's feed with the classifier input. The feed returns HTTP 200 with blank content and `restricted: true` for the withheld message. The manager's signed read proves the same bytes exist. The configured authorizer's room access is then withdrawn in a separate arm. The same manager session should receive `404 THREAD_NOT_FOUND` and the queued worker should cancel before starting. The healthy arm expects one worker start and a committed reply visible through the signed history route. The reaction arm reads back the emoji through the signed feed and expects zero starts. The silence arm expects zero starts, reactions and replies. The HTTP feed can observe these effects. A same-agent REST mutation comparator and live hosted Jev remain outside this fixture.
