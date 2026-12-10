@@ -137,9 +137,22 @@ Every unattended fire builds its identity in one place,
   disqualifies events already queued for that trigger. Each matching trigger
   gets the event's own receipt key, including events published without a caller
   key, and a terminal failure in one match leaves the other matches eligible.
-- **A press of Run now** (`POST /api/triggers/:triggerId/fire`) is a person's own
-  live act and runs as the person who pressed it. Only the owner can press a
-  private trigger's.
+- **A press of Run now** (`POST /api/triggers/:triggerId/fire`) checks the signed-in person's
+  access to the trigger, target and agent. An ordinary team-wide rule runs as
+  its agent, including after a busy conversation drains. The delivery records
+  the clicker's selected team and stable identity separately from the agent and
+  configured payer. The worker rechecks authority on each attempt. Repeating
+  the request with the same idempotency key reuses the occurrence. On a private
+  rule only its owner can press Run now and the run uses that owner's access.
+
+For an ordinary agent rule, the server writes `manualAuthority` on the delivery.
+`invokerOrigin.userId` identifies the person who clicked. On hosted teams
+`invokerOrigin.uoaIdentity.subject` is their stable SSO subject. The origin
+also records the selected organisation and team. `agentId` identifies the target
+agent, `configuredByUserId` records the saved author when known, and
+`authorizerOrigin` records the team rule's payer. Clients cannot supply this
+receipt through the fire payload. A pending kickoff and its eventual run share
+the same `triggerDeliveryId`. Historical deliveries have no inferred invoker.
 
 When the conversation is busy, each trigger delivery waits its turn and runs
 with its own kickoff, delivery and captured authority. Consecutive ordinary

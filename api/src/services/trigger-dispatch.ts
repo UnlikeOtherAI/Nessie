@@ -1,11 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildTriggerPrompt } from '@nessie/runtime'
+import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
+import { buildTriggerPrompt, isJsonRecord } from '@nessie/runtime'
 import {
+  captureScheduledLaunchOrigin,
   createSystemAuthoredMessage,
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
+  HumanAuthorizationOriginSchema,
+  UserIdSchema,
   readSentryWebhookSettings,
   parseAgentId,
   parseChannelId,
@@ -18,7 +22,8 @@ import {
   triggerVisibilityRevision,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
+import { claimThreadRunOrPend, enqueueRunExecution, lockTriggerLaunchRevision,
+  StaleTriggerLaunchError, triggerVisibilityOf } from '@nessie/db'
 import { dispatchWorkflowTrigger } from './trigger-dispatch-workflow.js'
 import { commitTriggerFire, recordManualTriggerDispatchFailure } from './trigger-fire-commit.js'
 import { manualStartViewer, withoutManualStarts } from './manual-start-visibility.js'
@@ -221,8 +226,23 @@ export const dispatchAgentTrigger = async (
     }
   }
 
-  const actorContext =
-    input.actorContext ??
+  const click = viewer && input.actorContext
+    ? captureScheduledLaunchOrigin({ actorContext: input.actorContext, ledgerSigningConfigured: false })
+    : undefined
+  if (viewer && click?.kind !== 'captured') return { kind: 'rejected', reason: 'trigger_authority_changed' }
+  const invokerOrigin = click?.kind === 'captured' ? click.launchOrigin : undefined
+  const teamClick = invokerOrigin && triggerVisibilityOf(trigger) === 'team'
+  const config = isJsonRecord(trigger.config) ? trigger.config : {}
+  const payer = HumanAuthorizationOriginSchema.safeParse(config['authorizerOrigin'])
+  const configurator = UserIdSchema.safeParse(config['authorUserId'])
+  if (teamClick && (!payer.success || payer.data.organizationId !== invokerOrigin.organizationId
+    || payer.data.teamId !== invokerOrigin.teamId)) return { kind: 'rejected', reason: 'trigger_authority_changed' }
+  const actorContext = teamClick ? buildAgentActorContext({
+    agentId, organizationId: agent.organizationId ?? threadTarget.organizationId,
+    projectId: agent.projectId, teamId: agent.teamId ?? invokerOrigin.teamId,
+    channelId: threadTarget.channelId, threadId: threadTarget.threadId, source: 'manual',
+    ...(payer.success ? { authorizerOrigin: payer.data } : {}),
+  }) : input.actorContext ??
     ({
       actor: {
         actorId: agentId,
@@ -245,6 +265,10 @@ export const dispatchAgentTrigger = async (
       },
     })
 
+  const manualAuthority = invokerOrigin ? {
+    invokerOrigin, agentId, ...(configurator.success ? { configuredByUserId: configurator.data } : {}),
+    ...(teamClick && payer.success ? { authorizerOrigin: payer.data } : {}),
+  } : undefined
   const normalizedPayload = normalizePayload(input.payload)
   const content = buildTriggerPrompt({
     payload: input.payload,
@@ -263,6 +287,7 @@ export const dispatchAgentTrigger = async (
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
           ...provenance,
+          manualAuthority,
           payload: normalizedPayload,
           dedupeKey,
           source: input.source,
@@ -429,7 +454,7 @@ export const dispatchAgentTrigger = async (
     if (input.source === 'manual') {
       if (admittedWhere && !await loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
       return recordManualTriggerDispatchFailure(prisma, {
-        ...provenance, admittedWhere, dedupeKey, error, payload: normalizedPayload, triggerId: trigger.id,
+        ...provenance, manualAuthority, admittedWhere, dedupeKey, error, payload: normalizedPayload, triggerId: trigger.id,
       })
     }
     // sp-webhook: persist a retryable failed delivery so the worker retry poller

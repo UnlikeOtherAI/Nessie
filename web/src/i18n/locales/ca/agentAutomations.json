@@ -64,7 +64,7 @@
     "items": [
       "Tria la visibilitat quan aparegui el camp <strong>Per a qui és</strong>. Aquesta opció no apareix als esdeveniments del catàleg ni als webhooks de Sentry. Una programació nova comença com a <strong>privada</strong>; un webhook, un esdeveniment o un disparador manual comença <strong>per a tot l'equip</strong>. Pots canviar la tria més endavant a l'editor del disparador.",
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
-      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems <strong>Executa</strong>, es fan servir els teus permisos.",
+      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això també s’aplica quan prems <strong>Executa</strong>.",
       "Els propietaris i administradors de l’organització veuen a les llistes els disparadors d’equip als quals tenen accés i els seus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
       "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
       "Quan fas privat un webhook genèric, la clau d’API anterior deixa de funcionar. Per a peticions sense signar, configura la clau nova a la integració que ha d’enviar les peticions. Per a peticions signades, introdueix un secret de signatura diferent en desar i configura’l a la integració."

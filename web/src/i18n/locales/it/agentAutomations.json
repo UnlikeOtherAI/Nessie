@@ -64,7 +64,7 @@
     "items": [
       "Scegli la visibilità quando compare il campo <strong>Per chi è</strong>. Gli eventi del catalogo e i webhook di Sentry hanno una visibilità fissa. Una nuova pianificazione nasce <strong>privata</strong>; un webhook, un evento o un trigger manuale nasce <strong>per tutto il team</strong>. Puoi cambiare la scelta più tardi nell’editor del trigger.",
       "<strong>Privato</strong> — solo tu vedi il trigger e solo tu puoi modificarlo. Viene eseguito a tuo nome, quindi l’agente può usare i file e gli account collegati a cui hai accesso tu.",
-      "<strong>Per tutto il team</strong> — viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale per le esecuzioni automatiche. Quando premi <strong>Esegui ora</strong>, si applicano i tuoi permessi.",
+      "<strong>Per tutto il team</strong> — viene eseguito con l’accesso proprio dell’agente nel team, mai con i tuoi file personali. Questo vale anche quando premi <strong>Esegui ora</strong>.",
       "I proprietari e gli amministratori dell’organizzazione vedono negli elenchi i trigger del team a cui hanno accesso e i propri trigger privati. Nessun altro vede un trigger privato, nemmeno un proprietario o amministratore dell’organizzazione.",
       "I trigger dell’Assistente personale sono sempre privati. I trigger <strong>Modifica del ticket</strong> e <strong>Modifica del documento</strong> sono sempre per tutto il team.",
       "Quando rendi privato un webhook generico, la sua chiave API viene sostituita. Per le richieste non firmate, configura la nuova chiave nell’integrazione che deve inviare le richieste. Per le richieste firmate, inserisci un segreto di firma diverso quando salvi e configuralo anche sul mittente."

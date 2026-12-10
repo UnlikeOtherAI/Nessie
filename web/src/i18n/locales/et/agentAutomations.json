@@ -64,7 +64,7 @@
     "items": [
       "Vali nähtavus, kui kuvatakse väli <strong>Kellele see on</strong>. Kataloogi sündmustel ja Sentry veebikonksudel on kindel nähtavus. Uus ajastus algab <strong>privaatsena</strong>; veebikonks, sündmus või käsitsi päästik algab <strong>meeskonna omana</strong>. Valikut saad hiljem päästiku redaktoris muuta.",
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
-      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad <strong>Käivita</strong>, kasutatakse sinu juurdepääsuõigusi.",
+      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib ka siis, kui vajutad <strong>Käivita</strong>.",
       "Organisatsiooni omanikud ja administraatorid näevad loendites meeskonna päästikuid, millele neil on ligipääs, ning enda privaatseid päästikuid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
       "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale.",
       "Kui muudad tavalise veebikonksu privaatseks, vahetub API-võti. Allkirjastamata päringute korral seadista uus võti integratsioonis, mis peab päringuid saatma. Allkirjastatud päringute korral sisesta salvestamisel teine allkirjastamissaladus ja määra see saatja juures."

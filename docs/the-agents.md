@@ -1523,7 +1523,7 @@ Triggers are first-class records. An agent may have zero, one, or many triggers.
 
 ### Private and team-wide
 
-Private triggers are visible only to their owner where they have access to the trigger surface. Their automatic runs carry that owner's identity and still follow resource grants and disclosure rules. Organisation owners and admins see the team-wide triggers they can access and their own private triggers in Admin lists. Team-wide automatic runs normally use the agent's access. Sentry uses the authoriser's access to the destination project. **Run now** uses the signed-in person's access. On a shared agent the editor offers a choice for manual triggers, schedules, intervals, generic webhooks and open events. Schedules and intervals start private by default. See [trigger visibility](standards/trigger-visibility.md) for the full rules.
+Private triggers are visible only to their owner where they have access to the trigger surface. Their automatic runs carry that owner's identity and still follow resource grants and disclosure rules. Organisation owners and admins see the team-wide triggers they can access and their own private triggers in Admin lists. Team-wide automatic runs normally use the agent's access. Sentry uses the authoriser's access to the destination project. **Run now** checks whether the signed-in person may start the trigger. The team’s trigger uses the agent’s access and a private trigger uses its owner’s access. On a shared agent the editor offers a choice for manual triggers, schedules, intervals, generic webhooks and open events. Schedules and intervals start private by default. See [trigger visibility](standards/trigger-visibility.md) for the full rules.
 
 ### Trigger Config Examples
 
