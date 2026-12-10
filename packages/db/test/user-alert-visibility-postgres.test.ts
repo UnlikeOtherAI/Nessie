@@ -61,6 +61,34 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
   assert.equal(await prisma.userAlert.count({ where }), 0)
 })
 
+runDatabaseTest('a missed-call bell follows current room membership without deleting history', async t => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const org = await prisma.organization.create({ data: { name: `missed-call visibility ${suffix}` } })
+  const user = await prisma.user.create({ data: { displayName: 'Synthetic invitee' } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: 'Synthetic calls', organizationId: org.id } })
+  const team = await prisma.team.create({ data: { name: 'Synthetic calls', projectId: project.id } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  const channel = await prisma.channel.create({ data: { label: 'Synthetic private call', slug: `call-${suffix}`,
+    organizationId: org.id, projectId: project.id, teamId: team.id, visibility: 'private',
+    members: { create: { userId: user.id } } } })
+  const call = await prisma.call.create({ data: { channelId: channel.id, startedById: user.id, status: 'missed' } })
+  const alert = await prisma.userAlert.create({ data: { organizationId: org.id, userId: user.id,
+    channelId: channel.id, callId: call.id, eventKey: `missed-call:${call.id}`, kind: 'call_missed' } })
+  const where = visibleUserAlertWhere({ organizationId: org.id, teamId: team.id, userId: user.id })
+
+  assert.deepEqual(await prisma.userAlert.findMany({ where, select: { id: true } }), [{ id: alert.id }])
+  await prisma.channelMember.deleteMany({ where: { channelId: channel.id, userId: user.id } })
+  assert.deepEqual(await prisma.userAlert.findMany({ where, select: { id: true } }), [])
+  assert.ok(await prisma.userAlert.findUnique({ where: { id: alert.id } }))
+})
+
 runDatabaseTest('local inference health remains private to the current host custodian', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
