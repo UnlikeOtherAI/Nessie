@@ -100,7 +100,9 @@ export const revalidateUnattendedTriggerRunAdmission = async (
       return actor.actor.actorType === 'user' && actor.actor.actorId === privateTriggerOwnerOf(trigger)
         && delivery.launchRevision === trigger.launchRevision ? 'admitted' : 'cancelled'
     }
-    if (!manualAgent || actor.tenant.projectId !== (trigger.agent?.projectId ?? undefined)
+    // The persisted authority origin omits the ambient project. Admission below resolves
+    // the live agent's project in its team and locks its binding to this exact room.
+    if (!manualAgent
       || !await manualInvokerIsCurrent(prisma, delivery.manualAuthority, {
         agentId: context.agent.id, triggerId, channelId: context.channel.id,
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
