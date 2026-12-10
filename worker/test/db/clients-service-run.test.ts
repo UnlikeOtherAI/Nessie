@@ -15,6 +15,7 @@ import { wakeClientsConversation } from '../../src/control/clients-reply-run.js'
 import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
 import { rerenderClientsReplyKickoff } from '../../src/control/clients-reply-kickoff.js'
 import { startClientsServiceRequest } from '../../src/control/clients-service-start.js'
+import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
 import { clientsServiceRunRefusal } from '../../src/run/execute/clients-service-confinement.js'
 import {
   CLIENTS_SERVICE_CHANGED, CLIENTS_SERVICE_ENDED, CLIENTS_SERVICE_RUN_REFUSAL, settleClientsServiceRunEnd,
@@ -98,8 +99,8 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
       assert.equal(request.status, 'running')
       assert.ok(request.runId)
       const run = await prisma.run.findUniqueOrThrow({ where: { id: request.runId },
-        select: { threadId: true, triggerMessageId: true,
-          thread: { select: { agentId: true, metadata: true, channel: { select: { systemChannelType: true } } } } } })
+        select: { id: true, threadId: true, triggerMessageId: true, triggerId: true, triggerDeliveryId: true,
+          thread: { select: { agentId: true, metadata: true, channel: { select: { systemChannelType: true, id: true, organizationId: true } } } } } })
       assert.deepEqual([run.thread.agentId, run.thread.metadata, run.thread.channel.systemChannelType],
         [fixture.agentId, { clientsServiceRequestId: setup.requestId }, 'client_channel'])
       const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId! } })
@@ -112,11 +113,25 @@ databaseTest('a grant start runs the service as the agent for its grantor, in a 
       assert.deepEqual([actor.actor.actorType, actor.actor.actorId, actor.actionContext.purpose,
         actor.actionContext.effectiveUserId, actor.actionContext.clientsServiceRequestId],
       ['agent', fixture.agentId, CLIENTS_SERVICE_PURPOSE, fixture.memberId, setup.requestId])
+      const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: run.triggerDeliveryId! } })
+      assert.equal(delivery.source, CLIENTS_SERVICE_PURPOSE)
+      assert.deepEqual(delivery.payload, { endpointId: fixture.facebookEndpointId, serviceRequestId: setup.requestId,
+        startedBy: 'grant', actorId: fixture.memberId, organizationId: fixture.organizationId,
+        teamId: fixture.teamId, uoaSubject: null })
+      const context = { run, agent: { id: fixture.agentId }, channel: run.thread.channel }
+      const admit = (acting = actor) => revalidateUnattendedTriggerRunAdmission(prisma, context, acting)
+      assert.equal(await admit(), 'admitted')
+      assert.equal(await admit({ ...actor, actionContext: { ...actor.actionContext,
+        effectiveUserId: randomUUID() as NonNullable<typeof actor.actionContext.effectiveUserId> } }), 'cancelled')
       const activity = await prisma.commsActivity.findFirstOrThrow({ where: { conversationId: setup.conversationId,
         kind: 'service_request' } })
       assert.deepEqual(activity.detail, { requestId: setup.requestId, serviceId: setup.serviceId, status: 'running' })
       assert.equal(await startClientsServiceRequest(prisma, { requestId: setup.requestId, startedBy: 'grant' }),
         'skipped', 'a redelivered start does nothing')
+      await prisma.commsEndpointGrant.delete({ where: {
+        endpointId_userId: { endpointId: fixture.facebookEndpointId, userId: fixture.memberId },
+      } })
+      assert.equal(await admit(), 'cancelled')
       await cleanQueue(fixture, setup.requestId)
     })
   })
