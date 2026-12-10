@@ -11,16 +11,19 @@ import { computeNextCronRunAt } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAgentTriggerAccessibleToActor, projectTaskVisibilityFor } from '@nessie/team-admin'
 import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
-import { nativeFernReadsAndQuotes } from './weekly-publication-agent.mjs'
+import { withNativeFern } from './weekly-publication-agent.mjs'
+import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
 import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
+import { taskEventOriginFor } from '../../src/lib/task-event-origin.js'
 import { McpScopeError } from '../../src/mcp/scopes.js'
-import { boardTools } from '../../src/mcp/tools/boards.js'
+import { boardTools, TASK_NOT_REACHABLE } from '../../src/mcp/tools/boards.js'
 import { calendarTools } from '../../src/mcp/tools/calendar.js'
 import { channelsInboxTools } from '../../src/mcp/tools/channels-inbox.js'
 import { taskAssignmentTools } from '../../src/mcp/tools/task-assignment.js'
+import { taskActivityTools } from '../../src/mcp/tools/task-activity.js'
 import { registerChannelMemberRoutes } from '../../src/routes/channel-members.js'
 import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
 import { registerTeamCalendarRoutes } from '../../src/routes/team-calendar.js'
@@ -88,6 +91,7 @@ for (const { variant, database } of weeklyPublicationCases) {
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
     const windowMs = 168 * 3_600_000
+    const firstRange = { from: new Date(+firstWednesday - windowMs).toISOString(), to: firstWednesday.toISOString() }
     const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
     const futureRange = { from: originalRange.to, to: new Date(+secondWednesday + windowMs).toISOString() }
     const calendarWeek = range => '/api/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
@@ -175,34 +179,46 @@ for (const { variant, database } of weeklyPublicationCases) {
     const path = '/api/threads/' + f.destination.threadId + '/messages'
     signedIn = f.cy
     const rows = await request('GET', path)
-    const count = variant === 'one more event' ? '30' : '29'
-    assert.deepEqual(rows.map(row => row.content).sort(), ['17', count])
-    assert.ok(!rows.some(row => row.id === f.twinMessageId))
+    const values = ['17', variant === 'one more event' ? '30' : '29']
+    assert.deepEqual(rows.map(row => row.content).sort(), values)
+    assert.ok(rows.every(row => ![f.twinMessageId, f.sameTeamTwinMessageId].includes(row.id)))
     for (const marker of [canary, f.calendarId, f.triggerId, grant.id, 'projectionGrantId']) {
       assert.ok(!JSON.stringify(rows).includes(marker))
     }
-    for (const [index, receipt] of results.slice(0, 2).entries()) {
-      const published = rows.find(row => row.content === ['17', count][index])
+    const posts = results.slice(0, 2).map((receipt, index) => {
+      const occurrence = [firstWednesday, secondWednesday][index].toISOString()
+      assert.equal(receipt.dedupeKey, 'scheduled:' + f.triggerId + ':' + occurrence)
+      const published = rows.find(row => row.id === receipt.result.messageId)
+      assert.equal(published?.content, values[index], occurrence)
       assert.deepEqual(receipt.result, { messageId: published.id, projectionGrantId: grant.id })
+      return published
+    })
+    assert.notEqual(posts[0].id, posts[1].id)
+    for (const published of posts) {
       const snapshot = await db.message.findUniqueOrThrow({ where: { id: published.id }, select: {
         metadata: true, basisScopes: { select: { scopeId: true } }, disclosureSources: { select: { messageId: true } },
       } })
       assert.deepEqual(snapshot, { metadata: {}, basisScopes: [], disclosureSources: [] })
     }
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
-    for (const range of [originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
-    const post = rows.find(row => row.content === count)
+    for (const range of [firstRange, originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const searchPaths = ['/api/messages/search', '/api/channels/' + f.destination.channelId + '/messages/search']
     const search = (url, query) => request('GET', url + '?' + new URLSearchParams({ query, mode: 'fulltext' }))
     for (const url of searchPaths) {
-      const hits = await search(url, count)
-      assert.equal(hits.find(row => row.id === post.id)?.snippet, count)
-      assert.ok(hits.every(row => ![f.twinMessageId, f.sameTeamTwinMessageId].includes(row.id)))
+      for (const post of posts) {
+        const hits = await search(url, post.content)
+        assert.deepEqual(hits.filter(row => row.id === post.id).map(row => row.snippet), [post.content])
+        assert.ok(hits.every(row => ![f.twinMessageId, f.sameTeamTwinMessageId].includes(row.id)))
+      }
       assert.deepEqual(await search(url, canary), [])
     }
-    const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
-    const cyQuote = await request('POST', path, quote, 201)
-    assert.equal(cyQuote.message.content, quote.content)
+    const cyQuotes = new Map()
+    for (const post of posts) {
+      const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
+      const { message } = await request('POST', path, quote, 201)
+      assert.equal(message.content, quote.content)
+      cyQuotes.set(post.id, message.id)
+    }
     await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
     for (const room of [f.twin, f.sameTeamTwin]) {
       await request('GET', '/api/threads/' + room.threadId + '/messages', undefined, 404)
@@ -225,44 +241,62 @@ for (const { variant, database } of weeklyPublicationCases) {
 
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
       resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
-    const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools()]
+    const tools = [...boardTools(), ...calendarTools(), ...channelsInboxTools(), ...taskAssignmentTools(), ...taskActivityTools()]
     const run = async (name, input, credential = paired) => {
       const verified = await verifyAgentAccessCredential(db, credential.token)
       assert.ok(verified.ok)
       return tools.find(tool => tool.name === name).run({ ...verified, prisma: db,
-        getTask: async id => getTask(db, id, f.selected.organizationId, await deps.taskVisibilityFor(verified.actorContext),
+        taskEventOrigin: taskEventOriginFor({ agentCredential: credential.credential }),
+        getTask: async id => getTask(db, id, f.selected.organizationId,
+          { ...await deps.taskVisibilityFor(verified.actorContext), sourceActor: verified.actorContext },
           verified.actorContext.actor.actorId, undefined, authority.personDisplays),
-        calendar: createMcpCalendarRuntime(deps), humanAuthority: authority.humanAuthority,
+        calendar: createMcpCalendarRuntime(deps), humanAuthority: authority.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
         personDisplays: authority.personDisplays }, input)
     }
     const read = threadId => run('nessie_channels_messages_read', { threadId })
-    const fernPost = (await read(f.destination.threadId)).messages.find(row => row.id === post.id)
-    assert.equal(fernPost.content, count)
+    const lastPost = posts[1]
+    const fernPost = (await read(f.destination.threadId)).messages.find(row => row.id === lastPost.id)
+    assert.equal(fernPost.content, lastPost.content)
     const fernQuote = await run('nessie_channels_message_send', { threadId: f.destination.threadId,
       content: 'Paired reader quotes ' + fernPost.content, rootMessageId: fernPost.id })
     assert.ok(fernQuote.messageId)
-    const replies = await run('nessie_channels_messages_read', { threadId: f.destination.threadId, rootMessageId: post.id })
-    for (const id of [fernQuote.messageId, cyQuote.message.id]) assert.ok(replies.messages.some(row => row.id === id))
     assert.ok(!(await run('nessie_calendar_list', {})).calendars.some(c => c.id === f.calendarId))
     for (const room of [f.dm, f.twin, f.sameTeamTwin]) assert.equal((await read(room.threadId)).code, 'NOT_FOUND')
-    for (const range of [originalRange, futureRange]) assertHidden(await run('nessie_calendar_get', { ...range, people: [f.ada] }))
+    for (const range of [firstRange, originalRange, futureRange]) assertHidden(await run('nessie_calendar_get', { ...range, people: [f.ada] }))
     assert.equal((await run('nessie_task_get', { taskId: f.ticketId })).task.id, f.ticketId)
     await assert.rejects(run('nessie_task_assign', { taskId: f.ticketId, assignee: null }),
       err => err instanceof McpScopeError && err.required === 'boards_write')
     signedIn = f.cy
     const pairedCy = await mintAgentAccessCredential(db, { ...f.selected, label: 'Cy channel reader', userId: f.cy,
-      resourceTeamId: f.selected.teamId, scopes: ['channels_read'] })
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'boards_read'] })
     const readAsCy = () => run('nessie_channels_messages_read', { threadId: f.destination.threadId }, pairedCy)
-    assert.equal((await readAsCy()).messages.find(row => row.id === post.id)?.content, count)
-    await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
-    await request('GET', path, undefined, 404)
-    for (const url of searchPaths) assert.deepEqual(await search(url, count), [])
-    assert.equal((await readAsCy()).code, 'NOT_FOUND')
-    assert.equal((await read(f.destination.threadId)).messages.find(row => row.id === post.id).content, count)
-    const nativeQuote = await nativeFernReadsAndQuotes(db, f, post)
-    const nativeReply = (await run('nessie_channels_messages_read', { threadId: f.destination.threadId,
-      rootMessageId: post.id })).messages.find(row => row.id === nativeQuote.id)
-    assert.equal(nativeReply.agentId, f.fern)
-    assert.equal(nativeReply.content, nativeQuote.content)
+    const channelRows = (await readAsCy()).messages
+    for (const post of posts) assert.equal(channelRows.find(row => row.id === post.id)?.content, post.content)
+    await checkPairedTicketQuote(db, f, run, paired, pairedCy, lastPost)
+    await withNativeFern(db, f, async fern => {
+      for (const post of posts) {
+        const nativeQuote = await fern.quoteSnapshot(post)
+        const { messages } = await run('nessie_channels_messages_read', { threadId: f.destination.threadId, rootMessageId: post.id })
+        const expected = [cyQuotes.get(post.id), nativeQuote.id]
+        if (post.id === lastPost.id) expected.push(fernQuote.messageId)
+        assert.deepEqual(messages.map(row => row.id).sort(), expected.sort())
+        const cyReply = messages.find(row => row.id === cyQuotes.get(post.id))
+        assert.deepEqual([cyReply.rootMessageId, cyReply.userId, cyReply.content], [post.id, f.cy, 'Published count: ' + post.content])
+        const fernReply = messages.find(row => row.id === nativeQuote.id)
+        assert.deepEqual([fernReply.rootMessageId, fernReply.agentId, fernReply.content],
+          [post.id, f.fern, 'Fern quotes the published count: ' + post.content])
+        t.diagnostic(JSON.stringify({ postId: post.id, value: post.content, cyReplyId: cyReply.id,
+          fernReplyId: fernReply.id, replies: messages.length }))
+      }
+      await request('DELETE', '/api/channels/' + f.destination.channelId + '/members/' + f.cy, undefined, 204)
+      await request('GET', path, undefined, 404)
+      assert.equal((await readAsCy()).code, 'NOT_FOUND')
+      assert.equal((await run('nessie_task_comment_list', { taskId: f.ticketId }, pairedCy)).error, TASK_NOT_REACHABLE)
+      for (const post of posts) {
+        await request('GET', path + '?rootMessageId=' + post.id, undefined, 404)
+        for (const url of searchPaths) assert.deepEqual(await search(url, post.content), [])
+        assert.equal(await fern.readSnapshot(post), post.content)
+      }
+    })
   })
 }
