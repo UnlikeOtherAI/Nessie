@@ -128,6 +128,7 @@ export const executePersonalSmsReply = async (deps: {
       organizationId: endpoint.organizationId, teamId: endpoint.teamId, numberId: allocation.numberId,
       allocationId: allocation.id, agentId: agent.id, channelId: home.id, threadId: thread.id,
       messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
+      ownerSubject: receipt.personalOwnerSub!, ownerTokenVersion: receipt.senderTokenVersion!,
       projectId: home.projectId, delegateId: delegate.id, endpointId: endpoint.id,
       delegateRevision: delegate.updatedAt.toISOString() })
   }
