@@ -1,4 +1,5 @@
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { prepareNestedEventPublishers } from '../run/execute/nested-event-publishers.js'
 import { assertContributingRunAuthority } from '../run/execute/nested-manual-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
 import {
@@ -173,7 +174,8 @@ export const executeTaskSet = async (
       // A task set's pause and cancel set the attempt run's `cancel_requested_at`;
       // the claim admits it so the attempt settles (`TaskSetWait('paused')`)
       // under this claim instead of being left unclaimed.
-      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId, { cancelRequested: 'admit' })
+      const publishers = await prepareNestedEventPublishers(deps, admitted.attempt.runId)
+      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId, { cancelRequested: 'admit' }, publishers)
       if (!execution.claimed) return
       const heartbeat = startExecutorHeartbeat(deps.prisma, admitted.attempt.runId)
       try {

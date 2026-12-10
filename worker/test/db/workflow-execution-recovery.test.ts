@@ -59,8 +59,10 @@ runDatabaseTest('an agent task claims its own occurrence under the human workflo
   })
   const agent = await prisma.agent.create({ data: { name: 'Workflow task', organizationId: seed.organizationId,
     projectId: seed.projectId, teamId: seed.teamId, bindings: { create: { channelId: seed.channelId } } } })
+  const pages = process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
+    ? await (await import('../../test-harness/nested-resource-comparison.js')).prepareNestedPages(t, prisma, seed) : null
   await prisma.workflowInstallation.update({ where: { id: seed.installationId }, data: { pinnedGraphJson: { steps: [{
-    id: 'brief', type: 'agent', input: { agentId: agent.id, channelId: seed.channelId, threadId: thread.id, body: 'Assigned work' },
+    id: 'brief', type: 'agent', input: { agentId: agent.id, channelId: seed.channelId, threadId: thread.id, body: pages?.assignment ?? 'Assigned work' },
   }] } } })
   const actorContext = workflowLocalActor(seed)
   const run = await startWorkflowRunForActor(prisma, actorContext, seed.installationId, {}, randomUUID())
@@ -83,7 +85,10 @@ runDatabaseTest('an agent task claims its own occurrence under the human workflo
   assert.equal(proof.parent, run.triggerDeliveryId)
   assert.notEqual(proof.delivery, proof.root)
   assert.equal(proof.subject, seed.userId)
-  assert.equal((await claimRunExecution(prisma, step.agentRunId, randomUUID())).claimed, true)
+  if (pages) {
+    const { compareNestedPage } = await import('../../test-harness/nested-resource-comparison.js')
+    await compareNestedPage(prisma, pages, step.agentRunId, '14.03')
+  } else assert.equal((await claimRunExecution(prisma, step.agentRunId, randomUUID())).claimed, true)
   await execute()
   assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: run.id } }), 1)
   // Earlier workers recorded the child in the mailbox kickoff and step output alone.

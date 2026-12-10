@@ -18,7 +18,7 @@ import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
 type FixtureRoutes = {
   server?: ServerContext
-  role?: 'member' | 'admin'
+  role?: string
   register?: (app: FastifyInstance, deps: RouteDeps) => void
   mailFetch?: typeof import('@nessie/runtime').safeFetch
   ticketSteer?: boolean
@@ -27,7 +27,7 @@ type FixtureRoutes = {
 }
 
 export async function triggerResourceApi(
-  t: TestContext, scope: SeedScope, authorId: string, options: FixtureRoutes = {},
+  t: TestContext, scope: Pick<SeedScope, 'organizationId' | 'projectId' | 'teamId' | 'userId'>, authorId: string, options: FixtureRoutes = {},
 ) {
   const server = options.server ?? createServerContext()
   if (!options.server) t.after(() => server.disconnectPrismaClient())
@@ -39,7 +39,7 @@ export async function triggerResourceApi(
   const requestIds = new Set<string>()
   let ingressRequestId: string | undefined
   let signedEvidence: { userId: string; teamId?: string; auth?: string } | undefined
-  let observedActor: { principal: string; team: string | undefined } | undefined
+  let observedActor: { requestId: string; principal: string; team: string | undefined } | undefined
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async (request, reply) => {
     ingressRequestId = request.actorContext?.actionContext.requestId
@@ -57,7 +57,8 @@ export async function triggerResourceApi(
         publicEventOccurrenceKey(actor, body.eventType, body.dedupeKey))
       return
     }
-    if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId']
+    if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId',
+      '/api/task-sets/:id/items/:itemId', '/api/runs/:runId/restart', '/api/approvals/:approvalId/resolve']
       .includes(request.routeOptions.url ?? '')) return
     const context = request.actorContext
     assert.ok(context)
@@ -65,7 +66,7 @@ export async function triggerResourceApi(
     assert.equal(context.actor.actorId, scope.userId)
     assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
     admittedRequestId = context.actionContext.requestId
-    observedActor = { principal: context.actor.actorId, team: context.tenant.teamId }
+    observedActor = { requestId: admittedRequestId, principal: context.actor.actorId, team: context.tenant.teamId }
     reply.header('x-fixture-request-id', admittedRequestId)
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
@@ -113,6 +114,17 @@ export async function triggerResourceApi(
     method: 'POST', url: '/api/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
   })
   const member = await session(scope.userId, options.role ?? 'member')
+  const authenticated = async (method: 'GET' | 'POST', url: string, payload?: Record<string, string>) => {
+    const anonymous = await app.inject({ method, url, payload })
+    assert.equal(anonymous.statusCode, 401, anonymous.body)
+    admittedRequestId = undefined
+    const response = await app.inject({ method, url, headers: member, payload })
+    assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
+    assert.ok(observedActor)
+    assert.equal(observedActor.requestId, admittedRequestId)
+    requestIds.add(admittedRequestId)
+    return { status: response.statusCode, body: response.body, ...observedActor }
+  }
   return {
     async manual(triggerId: string, dedupeKey: string) {
       assert.ok(options.ordinaryManual)
@@ -177,16 +189,12 @@ export async function triggerResourceApi(
       return { status: response.statusCode, body: response.body }
     },
     async observeRead(pageId: string) {
-      const url = `/api/knowledge-base/pages/${pageId}`
-      const anonymous = await app.inject({ method: 'GET', url })
-      assert.equal(anonymous.statusCode, 401, anonymous.body)
-      admittedRequestId = undefined
-      const response = await app.inject({ method: 'GET', url, headers: member })
-      assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
-      requestIds.add(admittedRequestId)
-      return { status: response.statusCode, body: response.body, requestId: admittedRequestId,
-        pageId, ...observedActor }
+      const result = await authenticated('GET', '/api/knowledge-base/pages/' + pageId)
+      return { ...result, pageId }
     },
+    observeItem: (setId: string, itemId: string) => authenticated('GET', `/api/task-sets/${setId}/items/${itemId}`),
+    approve: (id: string) => authenticated('POST', '/api/approvals/' + id + '/resolve', { resolution: 'approved' }),
+    restart: (id: string) => authenticated('POST', '/api/runs/' + id + '/restart'),
     async read(pageId: string, text: string, allowed: boolean) {
       const response = await this.observeRead(pageId)
       assert.equal(response.status, allowed ? 200 : 403, response.body)
