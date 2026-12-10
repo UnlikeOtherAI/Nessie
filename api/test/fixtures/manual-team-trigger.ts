@@ -20,7 +20,7 @@ import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page
 export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: FastifyInstance, scope: {
   agentId: string; channelId: string; threadId: string; triggerId: string; organizationId: string
   projectId: string; teamId: string; payer: string; invoker: string
-}, worker?: Pick<Awaited<ReturnType<typeof startRoomHarness>>, 'execute'>) => {
+}, worker?: Pick<Awaited<ReturnType<typeof startRoomHarness>>, 'dispatch' | 'execute'>) => {
   const { agentId, triggerId, threadId, organizationId, projectId, teamId, payer, invoker } = scope
   const fire = (dedupeKey: string) => app.inject({ method: 'POST', url: `/api/triggers/${triggerId}/fire`,
     payload: { dedupeKey, payload: { manualAuthority: { userId: payer } } } })
@@ -164,6 +164,27 @@ export const verifyManualTeamTrigger = async (prisma: PrismaClient, app: Fastify
       const calls = result.requests.map(body => JSON.parse(body) as { model: string; tools?: unknown[] })
       assert.ok(calls.some(call => call.tools?.length), 'the loopback sink received the executor turn')
       assert.ok(calls.every(call => call.model === 'gpt-5-mini'), 'every observed stage used the fixture model')
+
+      const withdrawn = await fire('withdrawn-click')
+      assert.equal(withdrawn.statusCode, 202, withdrawn.body)
+      const { runId: withdrawnId, delivery } = withdrawn.json().data
+      assert.ok(withdrawnId && withdrawnId !== immediateRunId)
+      const target = { agentId, threadId, triggerId, triggerDeliveryId: delivery.id }
+      const admitted = await prisma.run.findUniqueOrThrow({ where: { id: withdrawnId },
+        select: { agentId: true, threadId: true, triggerId: true, triggerDeliveryId: true, status: true } })
+      assert.deepEqual(admitted, { ...target, status: 'pending' })
+      const replyCount = () => prisma.message.count({ where: { role: 'assistant', threadId } })
+      const before = await replyCount()
+      await prisma.agentBinding.delete({ where: { id: binding.id } })
+      try {
+        const { run, sinkCalls } = await worker.dispatch(withdrawnId)
+        assert.equal(run.status, 'cancelled')
+        assert.equal(run.startedAt, null)
+        assert.equal(sinkCalls, 0)
+        assert.equal(await replyCount(), before)
+      } finally {
+        await prisma.agentBinding.create({ data: binding })
+      }
     }
   } finally {
     await api.close()

@@ -43,9 +43,11 @@ const scenarioFor = (
 const startRecordingProxy = async (
   target: string,
   requests: string[],
-): Promise<{ server: Server; url: string }> => {
+): Promise<{ server: Server; url: string; requestCount: () => number }> => {
   const upstream = new URL(target)
+  let requestCount = 0
   const server = createServer((incoming, outgoing) => {
+    requestCount += 1
     const chunks: Buffer[] = []
     incoming.on('data', (chunk: Buffer) => chunks.push(chunk))
     incoming.on('end', () => {
@@ -66,7 +68,8 @@ const startRecordingProxy = async (
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
   const address = server.address()
-  return { server, url: `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}` }
+  return { server, url: `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`,
+    requestCount: () => requestCount }
 }
 
 export type Room = {
@@ -195,6 +198,16 @@ export const startRoomHarness = async (options: {
     }
   }
 
+  const dispatch = async (runId: string) => {
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
+    })
+    const before = proxy.requestCount()
+    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    return { run, sinkCalls: proxy.requestCount() - before }
+  }
+
   // Runs one queued run to completion with the given reply, and returns what
   // it posted and every request the model received while it ran.
   const execute = async (
@@ -207,11 +220,7 @@ export const startRoomHarness = async (options: {
     reply = text
     toolCallTurns = scriptedToolTurns ?? (firstToolCalls.length ? [firstToolCalls] : [])
     requests.length = 0
-    const job = await prisma.queueJob.findFirstOrThrow({
-      where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
-    })
-    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
-    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    const { run } = await dispatch(runId)
     assert.equal(run.status, expectedStatus)
     const posted = await prisma.message.findFirstOrThrow({
       where: { agentId: run.agentId, ...(expectedStatus === 'completed' ? { content: text } : {}),
@@ -234,6 +243,7 @@ export const startRoomHarness = async (options: {
       await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(job.payload))
     },
     embeddingModel: pipeline.deps.modelClient.embeddingModel,
+    dispatch,
     execute,
     pool: pipeline.pool,
     prisma,
