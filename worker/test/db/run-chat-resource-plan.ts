@@ -7,6 +7,8 @@ import type { TestContext } from 'node:test'
 
 // A read on a PA handoff is a conversation read. Its HTTP route is distinct from the voice WebSocket.
 const entries = [
+  ['text', '01.07', 'worker', 'human-invoker', 'channel'],
+  ['mcp-text', '01.07', 'mcp', 'human-invoker', 'channel'],
   ['bound', '01.04', 'worker', 'inherited-run', 'bound-conversation'],
   ['dm', '01.03', 'http', 'private-owner', 'direct-conversation'],
   ['thread', '01.02', 'http', 'human-invoker', 'reply-thread'],

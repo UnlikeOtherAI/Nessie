@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { claimSteeringMessages, drainPendingThreadMessages } from '@nessie/db'
 import { ensurePersonalAssistantHome } from '@nessie/team-admin'
+import type { DecisionModelClient } from '@nessie/runtime'
 import { requireVoiceOccurrence } from '../../../api/src/services/voice/voice-occurrence.js'
 import { assertConversationVoiceAuthority } from '../../src/run/execute/conversation-voice-authority.js'
 import { setupChatResources } from './run-chat-resource-fixture.js'
@@ -21,6 +22,41 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     const run = await s.findRun(message, recipient.agentId)
     if (await s.observe(label, run.id, recipient, message, arm)) await s.finish(run.id)
   }
+  for (const label of ['text', 'mcp-text'] as const) await t.test(label, async () => {
+    const room = await thread()
+    const content = '„@PA“ je citát; mrkni pls na zmněny v doksu.'
+    const message = label === 'mcp-text' ? await s.mcpSend(room.id, content)
+      : (await s.post(`/api/threads/${room.id}/messages`, { content })).message.id
+    let calls = 0
+    const decision: DecisionModelClient = { evaluate: async input => {
+      calls++
+      assert.equal(input.state.latest_message, content)
+      assert.ok(input.questions.agent!.criteria[ordinary.agentId])
+      return { engagement: { type: 'choice', choice: 'reply', probabilities: { reply: 1 } },
+        agent: { type: 'choice', choice: ordinary.agentId, probabilities: { [ordinary.agentId]: 1 } } }
+    } }
+    await s.dispatch(message, [ordinary], decision)
+    assert.equal(calls, 1)
+    await reply(label, message)
+  })
+  if (arm === 'deny') await t.test('selected human and withdrawn sender are never sent to engagement', async () => {
+    const room = await thread()
+    const url = `/api/threads/${room.id}/messages`
+    let calls = 0
+    const decision: DecisionModelClient = { evaluate: async () => { calls++; return {} } }
+    const selected = await s.post(url, { content: '@Fixture PA member koukni pls.',
+      channelMentionUserIds: [personal.principalUserId] })
+    await s.dispatch(selected.message.id, [], decision)
+    const { message } = await s.post(url, { content: 'zpráva s @textem' })
+    const membership = await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+    try {
+      await assert.rejects(s.dispatch(message.id, [], decision), /authorize it again/)
+    } finally {
+      await prisma.teamMember.create({ data: membership })
+    }
+    assert.equal(calls, 0)
+    assert.equal(await prisma.run.count({ where: { triggerMessageId: { in: [selected.message.id, message.id] } } }), 0)
+  })
   await t.test('bound conversation creation', async () => {
     const result = await s.post(`/api/agents/${ordinary.agentId}/conversations`, {
       channelId, message: 'Podívej se na stránky.', clientMessageId: randomUUID(),

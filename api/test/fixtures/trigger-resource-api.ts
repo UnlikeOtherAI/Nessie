@@ -54,6 +54,17 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   }
   const member = await session(scope.userId, 'member')
   return {
+    async callTool(token: string, name: string, args: Record<string, unknown>) {
+      const response = await app.inject({ method: 'POST', url: '/mcp', headers: {
+        authorization: 'Bearer ' + token, accept: 'application/json, text/event-stream',
+      }, payload: { jsonrpc: '2.0', id: randomUUID(), method: 'tools/call', params: { name, arguments: args } } })
+      assert.equal(response.statusCode, 200, response.body)
+      const data = response.body.split('\n').find(line => line.startsWith('data: '))?.slice(6) ?? response.body
+      const envelope = JSON.parse(data)
+      assert.ok(!envelope.error, data)
+      assert.ok(!envelope.result.isError, data)
+      return JSON.parse(envelope.result.content[0].text)
+    },
     async post(url: string, payload: Record<string, unknown>) {
       return app.inject({ method: 'POST', url, headers: member, payload })
     },
