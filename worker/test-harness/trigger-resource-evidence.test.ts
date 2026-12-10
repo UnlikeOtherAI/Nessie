@@ -264,8 +264,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         }
       }
       if (publication && row.kind === 'scheduled' && row.state === 'allow') {
-        save(id + '-placement.json', { plan, attempts,
-          ...(await publication.verifyPrivateSourcePlacement(s, gateProbe.sourceReceipt, () => api.observeRead(target))) })
+        const placement = await publication.verifyPrivateSourcePlacement(s, gateProbe.sourceReceipt, () =>
+          api.observeRead(target))
+        save(id + '-placement.json', { plan, attempts, ...placement })
       }
       if (observePublication) {
         const frames = liveFrames.filter(frame => frame.threadId === threadId)
