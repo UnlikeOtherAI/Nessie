@@ -34,7 +34,9 @@ test('the real reminder queue handler uses team agent authority at a protected d
     triggerId: trigger.id, triggerDeliveryId: delivery.id, status: 'completed' } })
   await captureRunAuthorityOrigin(prisma, parent.id, actorContext)
   await assertRunAdmission(prisma, { runId: parent.id, agentId: f.agentId, threadId: f.roomThreadId })
-  const api = await triggerResourceApi(t, { ...tenant, agentId: f.agentId, channelId: f.roomId, userId: f.ownerId }, other)
+  const api = await triggerResourceApi(t, {
+    ...tenant, agentId: f.agentId, channelId: f.roomId, userId: f.ownerId,
+  }, other)
   await prisma.policyRule.create({ data: { organizationId: f.organizationId, scope: 'organization',
     scopeId: f.organizationId, resourceType: 'knowledge_page', action: 'read', effect: 'allow', createdBy: f.ownerId,
     bindings: { create: { actorType: 'agent', actorId: f.agentId } } } })
@@ -42,7 +44,9 @@ test('the real reminder queue handler uses team agent authority at a protected d
   const publicText = 'SYNTHETIC_REMINDER_ALLOWED_6D2E'
   const privateText = 'SYNTHETIC_REMINDER_RESTRICTED_6D2E'
   async function document(visibility: 'project' | 'private', body: string) {
-    const space = await provider.createSpace({ ...tenant, createdBy: other, visibility, name: 'Synthetic document space' })
+    const space = await provider.createSpace({
+      ...tenant, createdBy: other, visibility, name: 'Synthetic document space',
+    })
     const page = await provider.createPage({ ...tenant, createdBy: other, authorId: other, authorType: 'user',
       spaceId: space.id, title: 'Synthetic document', body: '<p>' + body + '</p>' })
     return { space, page }
@@ -67,7 +71,9 @@ test('the real reminder queue handler uses team agent authority at a protected d
     return reminder
   }
   const immediate = await set('Read fixture documents')
-  const sweep = () => sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+  const sweep = () => sweepDueAgentReminders(prisma, {
+    limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   await sweep()
   await sweep()
   const wake = await prisma.agentTriggerDelivery.findFirstOrThrow({
@@ -81,12 +87,16 @@ test('the real reminder queue handler uses team agent authority at a protected d
   assert.equal(queued.actorContext.actionContext.effectiveUserId, undefined)
   assert.equal(queued.actorContext.actionContext.authorizerOrigin?.userId, f.ownerId)
   const reply = 'The synthetic reminder completed.'
-  const result = await worker.execute(run.id, reply, 'completed', [], [[{ toolName: 'tool_catalog', arguments: { action: 'load', operationIds: ['kb_page_read'] } }], [
-    { toolName: 'kb_page_read', arguments: { pageId: allowed.page.id } },
-    { toolName: 'kb_page_read', arguments: { pageId: denied.page.id } },
-  ]])
+  const result = await worker.execute(run.id, reply, 'completed', [], [
+    [{ toolName: 'tool_catalog', arguments: { action: 'load', operationIds: ['kb_page_read'] } }],
+    [
+      { toolName: 'kb_page_read', arguments: { pageId: allowed.page.id } },
+      { toolName: 'kb_page_read', arguments: { pageId: denied.page.id } },
+    ],
+  ])
   assert.ok(result.sent.includes(publicText), 'allowed tool result never reached the loopback sink')
-  assert.ok(result.sent.includes('You do not have access to this knowledge page.'), 'restricted tool result was not independently denied')
+  assert.ok(result.sent.includes('You do not have access to this knowledge page.'),
+    'restricted tool result was not independently denied')
   assert.ok(!result.sent.includes(privateText))
   assert.equal(result.posted.agentId, f.agentId)
   const blocked = await set('A wake with revoked sponsorship')
