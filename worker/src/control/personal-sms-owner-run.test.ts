@@ -7,7 +7,7 @@ import { personalSmsRunAuthorized } from './personal-sms-run-authority.js'
 
 const input = { receiptId: 'receipt', receivedAt: new Date(), organizationId: 'org', teamId: 'team',
   numberId: 'number', allocationId: 'allocation', agentId: 'agent', channelId: 'channel', threadId: 'thread',
-  messageId: 'message', ownerUserId: '11111111-1111-4111-8111-111111111111', grantorUserId: 'payer', projectId: null, delegateRevision: 'revision', delegateId: 'delegate', endpointId: 'endpoint' }
+  ownerSubject: 'subject', ownerTokenVersion: 2, messageId: 'message', ownerUserId: '11111111-1111-4111-8111-111111111111', grantorUserId: 'payer', projectId: null, delegateRevision: 'revision', delegateId: 'delegate', endpointId: 'endpoint' }
 const fake = (saved: Record<string, unknown>, status = 'running', consumedByRunId: string | null = null) => {
   let starts = 0
   const db = {
@@ -36,6 +36,15 @@ test('changing the responder or grant revision cannot adopt the original owner r
   for (const changed of [{ agentId: 'other-agent' }, { delegateRevision: 'new-revision' }]) {
     const db = fake({ ...input, ...changed, runId: 'original-run' })
     await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), { code: 'PERSONAL_SMS_BINDING_CHANGED' })
+    assert.equal(db.starts(), 0)
+  }
+})
+
+test('a fresh account link must still name the owner and epoch admitted on the SMS receipt', async () => {
+  for (const changed of [{ ownerSubject: 'prior-owner' }, { ownerTokenVersion: 1 }]) {
+    const db = fake({})
+    await assert.rejects(personalSmsOwnerRunReply(db.prisma, { ...input, ...changed }),
+      { code: 'PERSONAL_SMS_OWNER_AUTHORITY_UNAVAILABLE' })
     assert.equal(db.starts(), 0)
   }
 })
