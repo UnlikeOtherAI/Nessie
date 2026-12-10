@@ -88,7 +88,14 @@ export const revalidateUnattendedTriggerRunAdmission = async (
       || delivery.launchRevision !== trigger.launchRevision
       || (delivery.source === CLIENTS_REPLY_PURPOSE || delivery.source === CLIENTS_SERVICE_PURPOSE)
         && trigger.targetChannelId !== context.channel.id) return 'cancelled'
-    return await clientsManagedRunAdmitted(prisma, context, actor, { ...delivery, trigger }, {
+    // Captured authority omits routing. Bind the queued service selector to the original delivery below.
+    const managedActor = actor.actionContext.purpose === CLIENTS_SERVICE_PURPOSE
+      ? { ...actor, actionContext: { ...actor.actionContext,
+        clientsServiceRequestId: actorContext.actionContext.clientsServiceRequestId } }
+      : actor
+    if (managedActor.actionContext.purpose === CLIENTS_SERVICE_PURPOSE
+      && actorContext.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE) return 'cancelled'
+    return await clientsManagedRunAdmitted(prisma, context, managedActor, { ...delivery, trigger }, {
       humanAuthority: humanAuthorityAdmission, assuranceResolver: humanAuthorityAdmission?.assuranceResolver,
     }) ? 'admitted' : 'cancelled'
   }

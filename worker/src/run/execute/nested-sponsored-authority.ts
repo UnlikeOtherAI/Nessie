@@ -24,7 +24,12 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
       AND op.organization_id::text = d.payload->>'organizationId' AND op.key = d.id
       AND op.input->>'rootRunId' = root.id::text AND op.kind = CASE d.source
         WHEN 'personal_sms.booking_request' THEN 'personal_booking' ELSE 'personal_voice_booking' END
-    LEFT JOIN runs resumed ON resumed.id::text = op.input->>'runId' AND resumed.continuation_of_run_id IS NOT NULL
+    LEFT JOIN comms_service_requests service ON d.source = 'clients.service'
+      AND service.id::text = d.payload->>'serviceRequestId' AND service.endpoint_id::text = d.payload->>'endpointId'
+      AND service.organization_id::text = d.payload->>'organizationId' AND service.team_id::text = d.payload->>'teamId'
+      AND service.agent_id = root.agent_id AND service.status = 'running'
+    LEFT JOIN runs resumed ON resumed.id::text = COALESCE(service.run_id::text, op.input->>'runId')
+      AND resumed.continuation_of_run_id IS NOT NULL
       AND resumed.thread_id = root.thread_id AND resumed.agent_id = root.agent_id
       AND resumed.authorization_origin = root.authorization_origin AND EXISTS (
         SELECT 1 FROM independent_run_admission_receipts bound WHERE bound.run_id = resumed.id AND bound.verified

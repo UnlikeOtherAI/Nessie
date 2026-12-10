@@ -4,12 +4,22 @@ import test from 'node:test'
 
 import {
   APPROVAL_ACTIONS,
-  CLIENTS_SERVICE_START_JOB,
+  AuthorizedActionContextSchema, CLIENTS_SERVICE_RESULT_TOOL_ID, CLIENTS_SERVICE_START_JOB,
   ClientsServiceStartJobSchema,
   CommsServiceRequestActivityDetailSchema,
-  type CommsServiceCapability,
+  RunExecuteJobPayloadSchema, type AuthorizedActionContext, type CommsServiceCapability,
   type CommsServiceFields,
 } from '@nessie/schemas'
+
+import { hashJsonValue } from '@nessie/runtime'
+import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
+import { startClientsServiceRequest } from '../../src/control/clients-service-start.js'
+import { createDeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guard.js'
+import { createNestedRunAuthority } from '../../src/run/execute/nested-manual-authority.js'
+import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
+import { loadRunContext } from '../../src/run/execute/run-context.js'
+import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
+import { runClientsServiceResultTool } from '../../src/run/pa-tools/clients-service-result.js'
 
 import { loadClientsKickoffFacts } from '../../src/control/clients-reply-kickoff.js'
 import { runClientsReadTool } from '../../src/run/pa-tools/clients-tools.js'
@@ -294,3 +304,144 @@ databaseTest('an automatic service whose saver no longer manages the channel wri
     }
   })
 })
+
+const resumeService = async (fixture: ClientsFixture, runId: string, presser: AuthorizedActionContext,
+  args: Record<string, string>) => {
+  const { prisma, organizationId, teamId, agentId } = fixture
+  const parent = await prisma.run.findUniqueOrThrow({ where: { id: runId },
+    include: { thread: { include: { channel: true } }, tasks: true } })
+  assert.ok(parent.thread && parent.threadId && parent.triggerMessageId && parent.triggerDeliveryId)
+  const first = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${parent.id}` } })
+  const original = RunExecuteJobPayloadSchema.parse(first.payload)
+  await prisma.run.update({ where: { id: parent.id }, data: { status: 'waiting_approval' } })
+  await prisma.runCheckpoint.create({ data: {
+    agentId, organizationId, runId, threadId: parent.threadId, reason: 'approval_required',
+    note: 'A service result is waiting for review.',
+    sources: { version: 1, links: [], investigationReceipts: [] },
+  } })
+  await prisma.channelMember.upsert({ where: { channelId_userId: {
+    channelId: parent.thread.channelId, userId: presser.actor.actorId,
+  } }, create: { channelId: parent.thread.channelId, userId: presser.actor.actorId }, update: {} })
+  const approval = await prisma.approvalRequest.create({ data: {
+    action: APPROVAL_ACTIONS.toolInvoke, agentId, organizationId, teamId, runId: parent.id,
+    channelId: parent.thread.channelId, requesterId: agentId, taskId: parent.tasks[0]?.id,
+    requiredApproverUserId: presser.actor.actorId, reason: 'Approve this exact service result.',
+    toolName: CLIENTS_SERVICE_RESULT_TOOL_ID, toolCallId: 'result', argsHash: hashJsonValue(args),
+    continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 600_000),
+    resumeState: { actorContext: original.actorContext, messageId: parent.triggerMessageId, interactive: false, args },
+  } })
+  const decision = await resolveApprovalRequest(prisma, approval.id, presser, 'approved')
+  assert.ok(decision && !('error' in decision), JSON.stringify(decision))
+  const child = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: parent.id } })
+  const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:approval:${child.id}` } })
+  const [proof] = await prisma.$queryRaw<Array<{ verified: boolean; delivery: string; sponsor: string }>>`
+    SELECT verified, nested_lineage->>'rootDeliveryId' AS delivery,
+      nested_lineage->>'responsibleSubject' AS sponsor
+    FROM independent_run_admission_receipts WHERE run_id = ${child.id}::uuid
+  `
+  assert.deepEqual(proof, { verified: true, delivery: parent.triggerDeliveryId, sponsor: presser.actor.actorId })
+  return RunExecuteJobPayloadSchema.parse(job.payload)
+}
+
+for (const approval of ['automatic', 'ask'] as const) {
+  for (const variant of ['current', 'withdrawn-at-start', 'withdrawn-before-effect'] as const) {
+    databaseTest(`Clients sponsored service ${approval} ${variant}`, () => withServices(async fixture => {
+      const { prisma, organizationId, teamId, facebookEndpointId } = fixture
+      const approver = approval === 'ask' ? await prisma.user.create({ data: {
+        displayName: 'Service approver', email: `${randomUUID()}@example.test`,
+      } }) : null
+      const userId = approver?.id ?? fixture.memberId
+      if (approver) {
+        await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
+        await prisma.teamMember.create({ data: { teamId, userId, role: 'member' } })
+        await prisma.commsEndpointGrant.create({ data: { endpointId: facebookEndpointId, userId, role: 'manager',
+          grantedByUserId: fixture.memberId } })
+      }
+      const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: userId,
+        roles: [approver ? 'member' : 'owner'] }, actionContext: { requestId: randomUUID() },
+      tenant: { organizationId, teamId } })
+      const withdraw = () => prisma.commsEndpointGrant.delete({ where: {
+        endpointId_userId: { endpointId: facebookEndpointId, userId },
+      } })
+      try {
+        const service = await addService(fixture, { name: 'Synthetic nested service', approval })
+        const { conversationId } = await openConversation(fixture)
+        const token = await readToken(fixture, conversationId)
+        const { requestId } = JSON.parse((await request(fixture, conversationId, {
+          replyToken: token, serviceId: service.id, input: TABLE_FOR_FOUR,
+        })).outputPreview) as { requestId: string }
+        const original = await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: requestId } })
+        const kickoffKey = approval === 'ask' ? `clients-service-start:approval:${original.approvalRequestId}`
+          : `clients-service-start:${requestId}`
+        if (approval === 'ask') {
+          assert.ok(original.approvalRequestId)
+          assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: kickoffKey } }), 0)
+          const decision = await resolveApprovalRequest(prisma, original.approvalRequestId, actor, 'approved')
+          assert.ok(decision && !('error' in decision), JSON.stringify(decision))
+        }
+        const start = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: kickoffKey } })
+        if (variant === 'withdrawn-at-start') await withdraw()
+        const started = await startClientsServiceRequest(prisma, ClientsServiceStartJobSchema.parse(start.payload))
+        await prisma.queueJob.delete({ where: { id: start.id } })
+        const requestState = await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: requestId } })
+        if (variant === 'withdrawn-at-start') {
+          assert.equal(started, 'settled')
+          assert.deepEqual([requestState.runId, requestState.status, requestState.failureReason], [null, 'failed', 'authority'])
+          assert.equal(await prisma.run.count({ where: { thread: {
+            metadata: { path: ['clientsServiceRequestId'], equals: requestId },
+          } } }), 0)
+          return
+        }
+        assert.equal(started, 'started')
+        assert.ok(requestState.runId)
+        const args = { outcome: 'done',
+          summary: variant === 'current' ? 'Synthetic allowed result' : 'Synthetic protected result' }
+        const payload = await resumeService(fixture, requestState.runId, actor, args)
+        assert.equal(payload.actorContext.actionContext.effectiveUserId, userId)
+        assert.equal(payload.actorContext.actionContext.clientsServiceRequestId, requestId)
+        const context = await loadRunContext(prisma, payload)
+        assert.ok(context)
+        assert.equal(await revalidateQueuedRunAdmission(prisma, context, payload), 'admitted')
+        context.assertHumanAuthority = createNestedRunAuthority({ prisma }, payload.actorContext, payload.runId)
+        assert.equal((await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: requestId } })).runId, payload.runId)
+
+        const deepWaterHandoffGuard = await createDeepWaterHandoffGuard({ locator: null, prisma })
+        const perform = async () => {
+          const authorized = await authorizeToolExecution(prisma, payload.actorContext, context,
+            CLIENTS_SERVICE_RESULT_TOOL_ID, args, 'result', {
+              agentKind: context.agent.agentKind, allowedToolIds: new Set([CLIENTS_SERVICE_RESULT_TOOL_ID]),
+              maySuspendForApproval: false, parentAgentId: null, toolPolicy: { [CLIENTS_SERVICE_RESULT_TOOL_ID]: true },
+            }, { deepWaterHandoffGuard })
+          assert.equal(authorized.decision, 'allow', JSON.stringify(authorized))
+          if (authorized.decision !== 'allow') throw new Error('The service effect was not admitted')
+          return runClientsServiceResultTool({ ...fixture.toolContext({ runId: payload.runId }),
+            actorContext: authorized.toolActorContext }, args)
+        }
+        const approvalCount = await prisma.approvalRequest.count({ where: { organizationId } })
+        if (variant === 'withdrawn-before-effect') {
+          await withdraw()
+          assert.equal(await revalidateQueuedRunAdmission(prisma, context, payload), 'cancelled')
+          await assert.rejects(perform(), { authorityStatus: 'denied' })
+        } else await perform()
+        assert.equal(await prisma.approvalRequest.count({ where: { organizationId } }), approvalCount)
+        const after = await prisma.commsServiceRequest.findUniqueOrThrow({ where: { id: requestId } })
+        const wakes = await prisma.queueJob.findMany({ where: { idempotencyKey: `clients-service-result:${requestId}` } })
+        assert.equal(await prisma.commsMessage.count({ where: { conversationId, kind: 'outbound' } }), 0)
+        if (variant === 'withdrawn-before-effect') {
+          assert.equal(after.resultNoteId, null)
+          assert.equal(wakes.length, 0)
+          assert.equal(await prisma.commsMessage.count({ where: { conversationId, kind: 'note',
+            body: { contains: args.summary } } }), 0)
+        } else {
+          assert.equal(after.status, 'done')
+          assert.equal(wakes.length, 1)
+          assert.equal(await prisma.commsMessage.count({ where: { id: after.resultNoteId!, conversationId, kind: 'note',
+            body: { contains: args.summary } } }), 1)
+          await prisma.queueJob.delete({ where: { id: wakes[0]!.id } })
+        }
+      } finally {
+        if (approver) await prisma.user.delete({ where: { id: approver.id } })
+      }
+    }))
+  }
+}
