@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Scheduled agents can read the conversation they were given",
+  "changes": [
+    "A run with no person behind it (a team-wide schedule, an event trigger or ticket work) can now read an exact conversation with message_history. It reaches the threads of rooms the agent is bound to in its team, and its own conversations there. Before, every such read was refused.",
+    "Such a run still cannot read another agent's conversation, a room or direct message the agent is not bound to, another team's conversation, a deleted room, a dashboard chat or a mail conversation. A person's own run reads exactly as before."
+  ]
+}

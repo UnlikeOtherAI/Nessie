@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildViewerThreadWhere, canReadCommunicationAgent } from '@nessie/team-admin'
-import { resolveAccessibleChannelIds, resolveActingMember } from './access.js'
+import { resolveAccessibleChannelIds, resolveActingMember, resolveEffectiveUserId } from './access.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -67,6 +67,68 @@ const parseCardRef = (ref: unknown): { id: string; offset: number } => {
   return { id, offset }
 }
 
+const NOT_READABLE = 'That conversation is not one you can read.'
+
+const THREAD_SELECT = {
+  id: true, channelId: true, agentId: true, agent: { select: { visibility: true } },
+} as const
+
+type AdmittedThread = {
+  agent: { visibility: string } | null
+  agentId: string | null
+  channelId: string
+  id: string
+  /** The person a settled card is re-admitted for; null when nobody is behind the run. */
+  viewerUserId: string | null
+}
+
+/** A person's run: the conversation passes their own thread and agent visibility. */
+const admitPersonThread = async (
+  context: BuiltinToolRuntimeContext, threadId: string, channelId: string | null,
+): Promise<AdmittedThread | null> => {
+  const member = await resolveActingMember(context)
+  const thread = await context.prisma.thread.findFirst({
+    where: {
+      id: threadId,
+      ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId),
+      ...(channelId ? { channelId } : {}),
+    }, select: THREAD_SELECT,
+  })
+  if (!thread || !await canReadCommunicationAgent(context.prisma, member.actorContext,
+    thread.agentId ?? context.agentId)) return null
+  return { ...thread, viewerUserId: member.userId }
+}
+
+/**
+ * A run with nobody behind it — a team-wide schedule, an event trigger, ticket
+ * work — acts as the agent and has no person whose thread visibility could be
+ * asked. It reaches a conversation only through the rooms its channel-page read
+ * already reaches (`resolveAccessibleChannelIds`: the rooms it is bound to, in
+ * the run's team, no Clients activity room), and in those only the room's own
+ * threads and its own conversations: one with another agent is that agent's
+ * and its person's, and nothing in the access model lets one agent read another
+ * agent's conversation. A soft-deleted room is gone for every reader, and an
+ * integrated dashboard chat and a mail conversation open only through their own
+ * person-shaped access (the dashboard's, the mailbox's reader rule), which an
+ * agent never passes, so all three are refused. The page read that follows,
+ * with its row filters and provenance, is the one every other read takes.
+ */
+const admitAgentThread = async (
+  context: BuiltinToolRuntimeContext, threadId: string, channelId: string | null,
+): Promise<AdmittedThread | null> => {
+  const reach = await resolveAccessibleChannelIds(context)
+  const thread = await context.prisma.thread.findFirst({
+    where: {
+      id: threadId,
+      channelId: { in: channelId ? reach.filter((id) => id === channelId) : reach },
+      OR: [{ agentId: null }, { agentId: context.agentId }],
+      emailConversation: { is: null },
+      channel: { deletedAt: null, dashboardId: null },
+    }, select: THREAD_SELECT,
+  })
+  return thread ? { ...thread, viewerUserId: null } : null
+}
+
 const resolveLimit = (value: unknown): number => {
   const parsed = Number(value)
   if (value === undefined || value === null || !Number.isFinite(parsed)) {
@@ -81,7 +143,10 @@ const resolveLimit = (value: unknown): number => {
  * Page reads return exactly the rows `message_search` may return — accessible
  * channels, soft-deleted and basis-carrying rows excluded — and the read owes
  * the run the same provenance. What differs is only that nothing has to be
- * guessed: the page is the conversation as it happened. Exact card reads
+ * guessed: the page is the conversation as it happened. An exact `threadId`
+ * is admitted for the run's person by their own thread visibility, and for a
+ * run with nobody behind it only inside the agent's page reach
+ * (`admitAgentThread`); both refuse in the same words. Exact card reads
  * also check the run's current conversation admission, including its basis.
  */
 export const runMessageHistoryTool = async (
@@ -100,22 +165,19 @@ export const runMessageHistoryTool = async (
   const requestedThread = card ? context.run.threadId : input.threadId
   if (requestedThread) {
     if (!UUID.test(requestedThread)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
-    const member = await resolveActingMember(context)
-    const thread = await context.prisma.thread.findFirst({
-      where: {
-        id: requestedThread,
-        ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId),
-        ...(card || input.channelId ? { channelId } : {}),
-      }, select: { id: true, channelId: true, agentId: true, agent: { select: { visibility: true } } },
-    })
-    if (!thread || !await canReadCommunicationAgent(context.prisma, member.actorContext,
-      thread.agentId ?? context.agentId)) throw new Error('That conversation is not one you can read.')
+    const scopedChannelId = card || input.channelId ? channelId : null
+    const thread = resolveEffectiveUserId(context)
+      ? await admitPersonThread(context, requestedThread, scopedChannelId)
+      : await admitAgentThread(context, requestedThread, scopedChannelId)
+    if (!thread) throw new Error(NOT_READABLE)
     if (thread.agentId && thread.agent?.visibility === 'private') {
       requireConsumedSources(context).add({ scopeType: 'agent', scopeId: thread.agentId })
     }
     if (card) {
-      const content = await context.runContext?.readSettledCard?.({
-        messageId: card.id, threadId: thread.id, viewerUserId: member.userId,
+      // A settled card is re-admitted for the run's person (`run-setup.ts`);
+      // a run with nobody behind it has no such admission, so it refuses.
+      const content = thread.viewerUserId === null ? null : await context.runContext?.readSettledCard?.({
+        messageId: card.id, threadId: thread.id, viewerUserId: thread.viewerUserId,
           consumedSources: requireConsumedSources(context),
       })
       if (content == null) throw new Error('That card is unavailable in this conversation.')
@@ -146,7 +208,7 @@ export const runMessageHistoryTool = async (
   if (!accessible.includes(channelId)) {
     return {
       inputSummary,
-      outputPreview: 'That conversation is not one you can read.',
+      outputPreview: NOT_READABLE,
       toolName: 'message_history',
     }
   }
