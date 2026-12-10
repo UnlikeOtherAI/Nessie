@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { EditTaskEvalsBodySchema, TaskEvalsRecordSchema } from '@nessie/schemas'
 import {
-  getTaskEvals, projectOwningTeamId, publishTaskActivity, writeTaskEvals, type TaskEvalsError,
+  projectOwningTeamId, publishTaskActivity, readTaskEvals, writeTaskEvals, type TaskEvalsError,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createTaskActivityGate } from './task-activity-gate.js'
@@ -25,11 +25,11 @@ export const registerTaskEvalRoutes = (app: FastifyInstance, deps: RouteDeps): v
   app.get('/api/tasks/:taskId/evals', async (request, reply) => {
     const params = parseInput(Params, request.params, reply)
     if (!params) return reply
+    // The gate is the ticket's own read policy, so anyone who may read the
+    // ticket (a public project's other members included) reads its evals.
     const access = await gate(request, reply, params.taskId)
     if (!access) return reply
-    const outcome = await getTaskEvals(deps.prisma, access.actor, params.taskId)
-    if ('error' in outcome) return refuse(reply, outcome.error)
-    return createApiResponse(TaskEvalsRecordSchema.parse(outcome.evals))
+    return createApiResponse(TaskEvalsRecordSchema.parse(await readTaskEvals(deps.prisma, params.taskId)))
   })
   app.patch('/api/tasks/:taskId/evals', async (request, reply) => {
     const params = parseInput(Params, request.params, reply)

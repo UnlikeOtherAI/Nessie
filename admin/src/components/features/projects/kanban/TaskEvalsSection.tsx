@@ -49,8 +49,16 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const [openId, setOpenId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const writes = useAutosave<Record<string, EvalWrite>>(async (patch) => {
-    for (const write of Object.values(patch)) await write()
+  // Each write is acknowledged as it lands, so a retry after a later failure resends only what did not.
+  // A write held back (an emptied title, an address that is not one) answers false: nothing was sent,
+  // and the line must not say Saved.
+  const writes = useAutosave<Record<string, EvalWrite>>(async (patch, saved) => {
+    let sent = false
+    for (const [key, write] of Object.entries(patch)) {
+      if (await write() !== false) sent = true
+      saved(key)
+    }
+    return sent ? undefined : false
   }, (_patch, cause) => {
     setTicks({})
     setError(formErrorMessage(cause, t('evals.saveError')))
@@ -142,7 +150,8 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
               onLinks={(next, immediate) => {
                 setLinkDrafts((current) => ({ ...current, [entry.id]: next }))
                 const ready = evalLinksReady(next)
-                const write = ready ? () => edit({ action: 'update', evalId: entry.id, links: ready }) : async () => undefined
+                const write = ready ? () => edit({ action: 'update', evalId: entry.id, links: ready })
+                  : async () => false as const
                 if (immediate) act(`links:${entry.id}`, write)
                 else saveAfterRest({ [`links:${entry.id}`]: write })
               }}
@@ -160,7 +169,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
                 const key = `${entry.id}:${field}`
                 setTyped((current) => ({ ...current, [key]: value }))
                 // An emptied title is held: never sent, and the field says why.
-                saveAfterRest({ [key]: field === 'title' && !value.trim() ? async () => undefined
+                saveAfterRest({ [key]: field === 'title' && !value.trim() ? async () => false as const
                   : () => edit({ action: 'update', evalId: entry.id,
                     ...(field === 'title' ? { title: value } : { description: value }) }) })
               }}

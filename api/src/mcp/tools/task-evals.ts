@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { EditTaskEvalsBodySchema } from '@nessie/schemas'
-import { getTaskEvals, projectOwningTeamId, publishTaskActivity, writeTaskEvals } from '@nessie/team-admin'
+import { projectOwningTeamId, publishTaskActivity, readTaskEvals, writeTaskEvals } from '@nessie/team-admin'
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -21,9 +21,10 @@ export const taskEvalTools = (): McpToolDefinition[] => [
     inputSchema: { taskId: z.string().uuid() },
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
+      // getTask is the paired client's ticket read; whoever may read the ticket reads its evals.
       const task = await context.getTask(input.taskId as string)
       if (!task) return { error: TASK_NOT_REACHABLE }
-      return getTaskEvals(context.prisma, taskActorFromContext(context.actorContext), task.id)
+      return { evals: await readTaskEvals(context.prisma, task.id), projectId: task.projectId }
     },
   },
   {

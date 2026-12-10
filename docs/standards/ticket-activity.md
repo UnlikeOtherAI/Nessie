@@ -486,8 +486,8 @@ eval moves nothing. A ticket holds at most 100.
 
 `TaskEval` rows belong to the ticket (deleted with it; read-only on an
 archived board or in an archived project, through the same triggers as the
-Checklist). `getTaskEvals` and `writeTaskEvals` in `@nessie/team-admin` ask
-`findAccessibleTask` first. The writer locks the ticket, applies one change
+Checklist). `writeTaskEvals` in `@nessie/team-admin` asks `findAccessibleTask`, locks the
+ticket and asks again under the lock, then applies one change
 (`add`, `update`, `reorder`, `remove`) and writes `evals_updated` history with
 `by`, origin, action, `evalId` and the tick state in one transaction. Ticking
 an already ticked eval keeps its first `checkedAt`. History never starts agent
@@ -499,9 +499,12 @@ including `//host`, `/\host` and other schemes. In the dialog a path opens
 through `MessageLink` and the navigation framework, so a document opens in
 Documents (where a file downloads) under the person's team path; an address
 opens in a new tab. *Link a document* uses the shared `KnowledgeDocumentPicker`
-and stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])`. A
-link grants no access and resolves nothing on the server: the page it opens
-decides who may see it, as for a link written in the description.
+and stores `knowledgeDocumentPath('/knowledge-base', spaceId, [pageId])` with an
+empty label: the dialog names the link through each reader's own read of the
+document (`useKnowledgePage`), and "Document" for a reader who cannot open it,
+so a ticket never carries a restricted document's title to its other readers.
+A link grants no access: the page it opens decides who may see it, as for a
+link written in the description.
 
 Every ticket record carries `evalProgress` (`{ total, checked }`, or null
 without evals), counted by `projectTaskInclude` from the ticket's own rows.
@@ -512,8 +515,12 @@ Agents read the same count in `ticket_read` and `ticket_list` lines.
 Doors, all over the one writer:
 
 - REST `GET` and `PATCH /api/tasks/:taskId/evals`, behind
-  `createTaskActivityGate`. The `PATCH` body is one change.
-- Paired MCP `nessie_task_evals_read` (`boards_read`) and
+  `createTaskActivityGate`. `GET` reads with `readTaskEvals`, because the gate
+  is the ticket's own read policy: whoever may read the ticket (a public
+  project's other members included) reads its evals. The `PATCH` body is one
+  change.
+- Paired MCP `nessie_task_evals_read` (`boards_read`, after the client's
+  ticket read, like REST `GET`) and
   `nessie_task_evals_write` (`boards_write`; `remove` is a delete effect), in
   the Projects and tickets section.
 - Agent builtins `ticket_evals_read` and `ticket_evals_update`, lent like the

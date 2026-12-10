@@ -476,6 +476,7 @@
     "linkUrlInvalid": "Utilisez une adresse Nessie qui commence par / ou une adresse web qui commence par https://.",
     "removeLink": "Supprimer le lien {{number}}",
     "linkDocument": "Lier un document",
+    "documentLink": "Document",
     "chooseDocument": "Document",
     "addLink": "Ajouter un lien",
     "cancel": "Annuler"
