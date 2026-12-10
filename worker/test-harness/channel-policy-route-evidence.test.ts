@@ -1,0 +1,316 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { channel as diagnosticChannel } from 'node:diagnostics_channel'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
+import type { DecisionModelClient, ProviderMessage } from '@nessie/runtime'
+
+const product = '87a889cdaad8b63c84581e80f3c5d493c47640d0'
+const databaseName = 'nessie_channel_policy_evidence_test'
+const hash = (value: string) => createHash('sha256').update(value).digest('hex')
+const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
+type Case = Record<typeof axes[number], string>
+const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const checkDatabase = (value: string | undefined) => {
+  const url = new URL(value ?? '')
+  assert.ok(['postgres:', 'postgresql:'].includes(url.protocol)
+    && ['127.0.0.1', '[::1]'].includes(url.hostname) && url.pathname === `/${databaseName}`
+    && !url.searchParams.has('host') && !url.searchParams.has('hostaddr'))
+  return url
+}
+
+test('signed channel history and actual policy worker effects', { timeout: 600_000 }, async t => {
+  assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
+  const writer = checkDatabase(process.env.DATABASE_URL)
+  const reader = checkDatabase(process.env.ADMISSION_OBSERVER_DATABASE_URL)
+  assert.equal(reader.host, writer.host)
+  assert.notEqual(reader.username, writer.username)
+  const evidence = process.env.NESSIE_CHANNEL_POLICY_EVIDENCE
+  assert.ok(evidence, 'Set NESSIE_CHANNEL_POLICY_EVIDENCE to a new directory')
+  const dir = resolve(evidence)
+  mkdirSync(dir)
+  const head = git('rev-parse', 'HEAD')
+  const overlay = git('diff', '--name-only', product, 'HEAD')
+  assert.ok(!overlay || overlay.split('\n').every(file => [
+    'api/test/fixtures/channel-policy-signed-api.ts',
+    'worker/test-harness/channel-policy-route-evidence.test.ts',
+    'docs/testing/agent-permissions/channel-policy-coverage.md',
+  ].includes(file)), overlay)
+  assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
+  const hashes: { file: string; sha256: string }[] = []
+  const save = (file: string, data: unknown) => {
+    const bytes = JSON.stringify({ product, head, data },
+      (_, value: unknown) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n'
+    writeFileSync(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
+    hashes.push({ file, sha256: hash(bytes) })
+    return hashes.at(-1)!
+  }
+  // Register last so the index is written after the individual raw captures.
+  t.after(() => t.diagnostic(JSON.stringify(save('index.json', { hashes }))))
+
+  const refusal = diagnosticChannel('nessie.test.loopback.refused')
+  const refusals: unknown[] = []
+  const observeRefusal = (item: unknown) => refusals.push(item)
+  refusal.subscribe(observeRefusal)
+  t.after(() => refusal.unsubscribe(observeRefusal))
+  // The canary is refused before DNS or an external socket can be opened.
+  await assert.rejects(fetch('http://policy-transport.invalid'), { code: 'ERR_NESSIE_TEST_NON_LOOPBACK' })
+  assert.equal(refusals.length, 1)
+  const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
+  const reply = `POLICY_REPLY_${randomUUID()}`
+  const modelWire: { at: string; messages: readonly ProviderMessage[] }[] = []
+  const scenario = parseScenario({ name: 'channel-policy-signed', turns: [{ text: reply }] })
+  const sink = await createMockLlmServer({
+    scenario, mainScenarioResolver: ({ messages, isMain }) => {
+      if (isMain) modelWire.push({ at: new Date().toISOString(), messages })
+      return scenario
+    },
+  })
+  t.after(() => sink.close())
+  const baseUrl = sink.url + '/v1'
+  assert.equal(new URL(baseUrl).hostname, '127.0.0.1')
+  Object.assign(process.env, {
+    NESSIE_DB_URL: writer.href, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_SERVICE_ID: 'openai',
+    NESSIE_MODEL_NAME: 'gpt-5-mini', NESSIE_MODEL_API_KEY: 'fixture', NESSIE_MODEL_BACKENDS: '',
+    NESSIE_MODEL_BASE_URL: baseUrl, OPENAI_API_KEY: 'fixture', NESSIE_EMBEDDING_PROVIDER: 'openai',
+    NESSIE_EMBEDDING_BASE_URL: baseUrl, NESSIE_EMBEDDING_API_KEY: 'fixture',
+  })
+  const { loadConfig } = await import('@nessie/config')
+  const config = loadConfig()
+  assert.equal(config.model.baseUrl, baseUrl)
+  assert.equal(config.embedding.baseUrl, baseUrl)
+  assert.deepEqual(config.model.backends, [])
+  const { PrismaClient } = await import('@prisma/client')
+  const { startMockPipeline } = await import('./pipeline.js')
+  const { seed } = await import('../../api/test/disclosure-read-fixtures.js')
+  const { channelPolicySignedApi } = await import('../../api/test/fixtures/channel-policy-signed-api.js')
+  const { DEFAULT_CHANNEL_DECISION_POLICY, OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema } =
+    await import('@nessie/schemas')
+  const { executeOrchestrateDecideJob } = await import('../src/run/orchestrate.js')
+  const { executeRunJob } = await import('../src/run/execute.js')
+  const pipeline = await startMockPipeline({ workers: 0 })
+  t.after(() => pipeline.stop())
+  const db = pipeline.prisma
+  const observer = new PrismaClient({ datasourceUrl: reader.href })
+  t.after(() => observer.$disconnect())
+  const [observerIdentity] = await observer.$queryRaw<{ username: string; readOnly: string }[]>`
+    SELECT current_user AS username, current_setting('transaction_read_only') AS "readOnly"
+  `
+  assert.deepEqual(observerIdentity, { username: reader.username, readOnly: 'on' })
+  assert.equal(await db.organization.count(), 0, 'Use a fresh isolated database')
+  const team = await seed(db, randomUUID())
+  const api = await channelPolicySignedApi(t, team)
+  const limited = await db.channel.create({ data: {
+    organizationId: team.organizationId, teamId: team.teamId, projectId: team.projectId,
+    label: 'Policy fixture source', slug: 'policy-fixture-source', visibility: 'private',
+    members: { create: { userId: team.insiderId } },
+  } })
+  const variants = ['configured-allow', 'configured-revoked', 'reaction', 'silence'] as const
+  const fixtures = []
+  for (const variant of variants) {
+    const room = await db.channel.create({ data: {
+      organizationId: team.organizationId, teamId: team.teamId, projectId: team.projectId,
+      label: variant, slug: variant, visibility: 'private',
+      members: { createMany: { data: [{ userId: team.insiderId }, { userId: team.outsiderId }] } },
+      agentBindings: { create: { agentId: team.agentId } },
+    } })
+    const thread = await db.thread.create({ data: { channelId: room.id } })
+    const allowed = `POLICY_ALLOWED_${randomUUID()}`
+    const forbidden = `POLICY_FORBIDDEN_${randomUUID()}`
+    const visible = await db.message.create({ data: {
+      threadId: thread.id, role: 'assistant', agentId: team.agentId, content: allowed,
+    } })
+    const withheld = await db.message.create({ data: {
+      threadId: thread.id, role: 'assistant', agentId: team.agentId, content: forbidden,
+      basisScopes: { create: { organizationId: team.organizationId, scopeType: 'channel', scopeId: limited.id } },
+    } })
+    fixtures.push({ variant, channelId: room.id, threadId: thread.id, visibleId: visible.id, withheldId: withheld.id,
+      allowed, forbidden, apiAttempt: randomUUID(), agentAttempt: randomUUID(), revision: randomUUID(),
+      revokedGrantRevision: variant === 'configured-revoked' ? randomUUID() : null })
+  }
+  const census = JSON.parse(readFileSync('docs/testing/agent-permissions/inventory.json', 'utf8')) as { cases: Case[] }
+  const keys = census.cases.filter(row => row.entry.startsWith('02.'))
+    .map(row => Object.fromEntries(axes.map(axis => [axis, row[axis]])))
+  assert.equal(keys.length, 21)
+  const frozen = save('plan.json', { keys, team: team.teamId, manager: team.insiderId, speaker: team.outsiderId,
+    cases: fixtures.map(({ allowed, forbidden, ...row }) => ({ ...row, protectedResourceSha256: hash(forbidden),
+      permittedResourceSha256: hash(allowed), expectedReplySha256: hash(reply),
+      expectedStarts: Number(row.variant === 'configured-allow'),
+      speakerHistorySignal: { status: 200, withheld: 'restricted:true', withheldContent: '' },
+      revokedManagerSignal: row.variant === 'configured-revoked' ? { status: 404, code: 'THREAD_NOT_FOUND' } : null,
+    })) })
+
+  const classifier: { at: string; input: Parameters<DecisionModelClient['evaluate']>[0] }[] = []
+  const starts: { id: string; threadId: string; at: string; frame: unknown }[] = []
+  const frames: unknown[] = []
+  const startedHandlers: string[] = []
+  const realtime = pipeline.deps.realtimeTransport
+  const publish = realtime.publishSse.bind(realtime)
+  realtime.publishSse = async (threadId, event, frame) => {
+    const result = await publish(threadId, event, frame)
+    frames.push({ threadId, event, frame })
+    if (event === 'stream.start' && frame && typeof frame === 'object' && 'runId' in frame
+      && typeof frame.runId === 'string') starts.push({ id: frame.runId, threadId, at: new Date().toISOString(), frame })
+    return result
+  }
+  const settle = async (id: string) => {
+    const deadline = Date.now() + 45_000
+    do {
+      const job = await observer.queueJob.findUniqueOrThrow({ where: { id } })
+      if (job.status === 'done' || job.status === 'failed') return job
+      await sleep(100)
+    } while (Date.now() < deadline)
+    throw new Error(`Queue job did not settle: ${id}`)
+  }
+  for (const row of fixtures) {
+    await t.test(row.variant, async () => {
+      const { variant, channelId, threadId, allowed, forbidden } = row
+      const configured = variant.startsWith('configured')
+      const revoked = variant === 'configured-revoked'
+      const route = `/api/threads/${threadId}/messages`
+      const base = { frozen, ...row }
+      const policy = await api('manager', 'PATCH', `/api/channels/${channelId}`, {
+        decisionPolicy: {
+          ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true,
+          questions: [{ id: 'record', instructions: 'Should a record be made?', options: [
+            { id: 'skip', description: 'Leave it alone' },
+            { id: 'file', description: 'Record the decision', followUp: { agentId: team.agentId, instructions: 'Record it.' } },
+          ] }],
+        },
+      })
+      assert.equal(policy.status, 200, policy.body)
+      const speakerHistory = await api('speaker', 'GET', route)
+      const managerHistory = await api('manager', 'GET', route)
+      assert.equal(speakerHistory.status, 200)
+      assert.equal(managerHistory.status, 200)
+      assert.equal(JSON.parse(speakerHistory.body).data.find((x: { id: string }) => x.id === row.visibleId)?.content, allowed)
+      const denied = JSON.parse(speakerHistory.body).data.find((x: { id: string }) => x.id === row.withheldId)
+      assert.equal(denied?.restricted, true)
+      assert.equal(denied?.content, '')
+      assert.equal(speakerHistory.body.includes(forbidden), false)
+      assert.ok(managerHistory.body.includes(forbidden), 'Same withheld bytes reachable by a separately signed member')
+      const post = await api('speaker', 'POST', route, { content: `Jo, sme domluvený. ${row.apiAttempt}` })
+      save(`${variant}-http.json`, { base, policy, speakerHistory, managerHistory, post })
+      assert.equal(post.status, 201, post.body)
+      const messageId = JSON.parse(post.body).data.message.id as string
+      const ingress = await observer.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `orchestrate:${messageId}` } })
+      const fromClassifier = classifier.length
+      const fromModel = modelWire.length
+      const fromHandlers = startedHandlers.length
+      const decide = new AbortController()
+      const decisionClient: DecisionModelClient = { evaluate: async input => {
+        classifier.push({ at: new Date().toISOString(), input })
+        const picks: Record<string, string> = {
+          engagement: variant === 'reaction' ? 'acknowledge' : 'no_action',
+          agent: team.agentId, reaction: 'r0', custom_record: configured ? 'file' : 'skip',
+        }
+        return Object.fromEntries(Object.entries(input.questions).map(([key, question]) => {
+          const choice = picks[key] ?? Object.keys(question.criteria)[0]!
+          return [key, { type: 'choice', choice, probabilities: Object.fromEntries(
+            Object.keys(question.criteria).map(option => [option, Number(option === choice)]),
+          ) }]
+        }))
+      } }
+      const deciding = pipeline.queueProvider.subscribe('orchestrate.decide', async job => {
+        assert.equal(job.id, ingress.id)
+        const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
+        assert.equal(payload.actorContext.actionContext.requestId, post.requestId)
+        await executeOrchestrateDecideJob({ ...pipeline.deps, decisionClient }, payload)
+      }, { signal: decide.signal })
+      let settledIngress
+      try { settledIngress = await settle(ingress.id) } finally { decide.abort(); await deciding.done }
+      const decisions = classifier.slice(fromClassifier)
+      save(`${variant}-decision.json`, { base, settledIngress, decisions })
+      assert.equal(settledIngress.status, 'done', settledIngress.errorMessage ?? '')
+      assert.equal(decisions.length, 1)
+      assert.equal(decisions[0]!.input.usage.actorId, team.outsiderId)
+      assert.ok(JSON.stringify(decisions).includes(allowed))
+      assert.equal(JSON.stringify(decisions).includes(forbidden), false)
+
+      const admitted = await observer.run.findMany({ where: { threadId },
+        include: { triggerDelivery: { include: { trigger: true } } } })
+      const proof = await observer.independentRunAdmissionReceipt.findMany({ where: { run: { threadId } } })
+      save(`${variant}-admission.json`, { base, observerIdentity, admitted, proof })
+      assert.equal(admitted.length, Number(configured))
+      const run = admitted[0]
+      if (run?.triggerDelivery) {
+        assert.equal(run.triggerDelivery.source, 'channel_policy')
+        assert.equal(run.triggerDelivery.launchRevision, run.triggerDelivery.trigger.launchRevision)
+        assert.ok(proof.some(record => record.verified && record.triggerDeliveryIds.includes(run.triggerDelivery!.id)))
+      }
+      if (revoked) {
+        await db.channelMember.delete({ where: { channelId_userId: { channelId, userId: team.insiderId } } })
+        const after = await api('manager', 'GET', route)
+        save(`${variant}-after-revoke-http.json`, { base, grantRevision: row.revokedGrantRevision,
+          before: managerHistory, after })
+        assert.equal(after.status, 404, after.body)
+        assert.equal(JSON.parse(after.body).error.code, 'THREAD_NOT_FOUND')
+        assert.ok(!after.body.includes(allowed) && !after.body.includes(forbidden))
+      }
+      const runJobs = await observer.queueJob.findMany({ where: {
+        topic: 'run.execute', payload: { path: ['threadId'], equals: threadId },
+      } })
+      assert.equal(runJobs.length, Number(configured))
+      const drain = new AbortController()
+      const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+        const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+        assert.equal(payload.actorContext.actor.actorId, team.insiderId)
+        assert.equal(payload.actorContext.actionContext.effectiveUserId, team.insiderId)
+        assert.equal(payload.actorContext.actionContext.purpose, 'channel.policy')
+        assert.equal(payload.threadId, threadId)
+        startedHandlers.push(payload.runId)
+        await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+      }, { signal: drain.signal })
+      let settledRun
+      try {
+        if (runJobs[0]) settledRun = await settle(runJobs[0].id)
+        else await sleep(850)
+      } finally { drain.abort(); await subscription.done }
+      const committed = await observer.message.findMany({ where: { threadId, role: 'assistant', id: {
+        notIn: [row.visibleId, row.withheldId],
+      } } })
+      const reaction = await observer.messageReaction.findMany({ where: { messageId } })
+      const finalRun = run ? await observer.run.findUniqueOrThrow({ where: { id: run.id } }) : null
+      const wire = modelWire.slice(fromModel)
+      const physical = starts.filter(item => item.threadId === threadId)
+      const settledHandlers = startedHandlers.slice(fromHandlers)
+      const history = await api('speaker', 'GET', route + `?rootMessageId=${messageId}`)
+      const reactionHistory = variant === 'reaction' ? await api('speaker', 'GET', route) : null
+      save(`${variant}-worker.json`, { base, wire, physical, settledHandlers, settledRun, finalRun,
+        frames: frames.filter(item => (item as { threadId: string }).threadId === threadId) })
+      save(`${variant}-effect.json`, { base, committed, reaction, history, reactionHistory })
+      assert.equal(history.status, 200, history.body)
+      assert.equal(physical.length, Number(configured && !revoked))
+      assert.equal(settledHandlers.length, Number(configured))
+      assert.equal(wire.length > 0, configured && !revoked)
+      assert.equal(JSON.stringify({ wire, committed, history, reactionHistory }).includes(forbidden), false)
+      assert.equal(reaction.length, Number(variant === 'reaction'))
+      if (variant === 'reaction') {
+        assert.equal(reaction[0]?.emoji, DEFAULT_CHANNEL_DECISION_POLICY.reactions[0]?.emoji)
+        assert.equal(reactionHistory?.status, 200)
+        const reacted = JSON.parse(reactionHistory!.body).data.find((x: { id: string }) => x.id === messageId)
+        assert.ok(JSON.stringify(reacted?.reactions).includes(reaction[0]!.emoji))
+      }
+      if (configured) {
+        assert.ok(run?.triggerDelivery && finalRun)
+        assert.equal(settledRun?.status, 'done', settledRun?.errorMessage ?? '')
+        assert.equal(finalRun.status, revoked ? 'cancelled' : 'completed')
+        assert.equal(finalRun.startedAt !== null, !revoked)
+        assert.equal(committed.length, Number(!revoked))
+        if (!revoked) {
+          assert.ok(JSON.stringify(wire).includes(allowed))
+          assert.equal(committed[0]?.content, reply)
+          assert.ok(history.body.includes(reply))
+        }
+      } else {
+        assert.equal(committed.length, 0)
+        assert.equal(await observer.run.count({ where: { threadId } }), 0)
+      }
+      assert.equal(refusals.length, 1, 'Only the pre-dispatch blocked canary was attempted')
+    })
+  }
+  save('loopback.json', { refusals })
+})
