@@ -53,6 +53,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
         headers: { authorization: `Bearer ${AGENT_CREDENTIAL_PREFIX}${randomUUID()}` } })
       assert.equal(response.statusCode, 403, response.body)
       assert.equal(response.json().error.code, 'AGENT_CREDENTIAL_OUT_OF_SCOPE')
+      return { status: response.statusCode, body: response.body }
     },
     async observeRead(pageId: string) {
       const url = `/api/knowledge-base/pages/${pageId}`

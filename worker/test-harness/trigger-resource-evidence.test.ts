@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 
@@ -171,30 +172,35 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       // actual persisted run.execute payload crosses the real queue claim.
       const abort = new AbortController()
       const modelOffset = modelMessages.length
-      let settled!: () => void
-      const handlerSettled = new Promise<void>(resolveHandler => { settled = resolveHandler })
-      pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+      const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
         assert.equal(payload.runId, runId)
-        try {
-          await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
-        } finally {
-          settled()
-        }
+        await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
       }, { signal: abort.signal })
+      let status
+      let queueJob
       try {
-        const status = await pipeline.waitForTerminalRuns([runId], 25_000)
-        await handlerSettled
-        assert.equal(status.get(runId), 'completed')
+        status = await pipeline.waitForTerminalRuns([runId], 25_000)
+        const deadline = Date.now() + 5_000
+        do {
+          queueJob = await s.prisma.queueJob.findFirstOrThrow({ where: {
+            topic: 'run.execute', payload: { path: ['runId'], equals: runId },
+          }, select: { id: true, attempt: true, status: true, errorMessage: true } })
+          if (queueJob.status === 'done') break
+          await sleep(50)
+        } while (Date.now() < deadline)
       } finally {
         abort.abort()
+        await subscription.done
         const tools = await s.prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' } })
         const threadStarts = starts.filter(start => start.threadId === threadId)
         const wire = modelMessages.slice(modelOffset)
-        save(id + '-starts.json', { plan, attempts, starts: threadStarts })
+        save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob, status: status?.get(runId) })
         save(id + '-worker-decision.json', { plan, attempts, runId, tools })
         save(id + '-worker-effect.json', { plan, attempts, runId, wire })
         assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
+        assert.equal(queueJob?.status, 'done', JSON.stringify(queueJob))
+        assert.equal(status?.get(runId), 'completed')
         const sharedTool = tools.find(tool => tool.toolName === 'kb_page_read'
           && tool.inputSummary.split(' ')[0] === 'pageId=' + s.sharedPage.id)
         const targetTool = tools.filter(tool => tool.toolName === 'kb_page_read'
@@ -215,6 +221,5 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     })
   }
 
-  save('autonomous-comparator.json', { disposition: 'open', reason: 'REST rejects the agent credential class' })
-  await api.checkAgentCredentialScope(s.sharedPage.id)
+  save('autonomous-comparator.json', { disposition: 'open', response: await api.checkAgentCredentialScope(s.sharedPage.id) })
 })
