@@ -68,6 +68,11 @@ export const consumeT3LaunchOrigin = async (
       if (error instanceof IndependentRunAdmissionError) return denied()
       throw error
     }
+    await tx.$queryRaw(Prisma.sql`
+      SELECT id FROM agent_trigger_deliveries
+      WHERE id IN (${saved.rootDeliveryId}::uuid, ${saved.parentDeliveryId}::uuid)
+      ORDER BY id FOR SHARE
+    `)
   }
   const current = await readT3LaunchOrigin(tx, actor, saved?.parentRunId)
   if (canonicalExecutorJson(current ?? null) !== canonicalExecutorJson(saved ?? null)) return denied()
