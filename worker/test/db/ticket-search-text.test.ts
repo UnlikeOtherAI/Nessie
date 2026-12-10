@@ -61,6 +61,7 @@ dbTest('ticket_search finds comment and field words, confined and stamped as bef
   const agent = await prisma.agent.create({ data: { name: 'Builder', organizationId: org.id } })
   const room = await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id, projectId: work,
     label: 'Work room', slug: `room-${suffix}` } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: room.id } })
   const contextFor = (agentKind: 'shared' | 'personal') => ({
     actorContext: {
       actionContext: { requestId: randomUUID() },
