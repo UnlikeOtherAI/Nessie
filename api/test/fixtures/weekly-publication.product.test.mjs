@@ -124,7 +124,7 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     assert.ok(claimed.schedulerClaimId)
     assert.deepEqual(claimed.nextRunAt, secondWednesday)
     await consent(false)
-    // The first recovery sweep after the dead processÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢s claim expires precedes any audience read.
+    // Recover the expired claim before either recipient reads the committed post.
     assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
@@ -145,12 +145,16 @@ for (const variant of ['original', 'changed metadata', 'one more event']) {
     const cyQuote = await request('POST', path, quote, 201)
     assert.equal(cyQuote.message.content, quote.content)
     await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
-    await request('GET', '/api/threads/' + f.twin.threadId + '/messages', undefined, 404)
+    for (const room of [f.twin, f.sameTeamTwin]) {
+      await request('GET', '/api/threads/' + room.threadId + '/messages', undefined, 404)
+    }
     signedIn = f.dev
     assert.ok((await request('GET', '/api/threads/' + f.twin.threadId + '/messages')).some(row => row.id === f.twinMessageId))
     await request('GET', path, undefined, 404)
     signedIn = f.ben
     assert.ok((await request('GET', '/api/threads/' + f.dm.threadId + '/messages')).some(row => row.content === canary + '-dm'))
+    assert.ok((await request('GET', '/api/threads/' + f.sameTeamTwin.threadId + '/messages'))
+      .some(row => row.id === f.sameTeamTwinMessageId))
     await request('GET', path, undefined, 404)
 
     const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
