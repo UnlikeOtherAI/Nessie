@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { assertRunAdmission } from '@nessie/db'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { deleteThreadQueueJobs } from './support.js'
@@ -114,20 +116,17 @@ export const seedMailboxParent = (prisma: PrismaClient, seed: Seed, userId = see
     threadId: seed.threadId, role: 'user', userId, content: 'Send the peer briefing.',
   } })
   const identity = seed.authority.identity(userId)
-  const trigger = await tx.agentTrigger.create({ data: { agentId: seed.fromAgentId, type: 'event' } })
-  const delivery = await tx.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'event', status: 'delivered' } })
-  const run = await tx.run.create({ data: { triggerId: trigger.id, triggerDeliveryId: delivery.id,
-    authorityCapturePending: false, authorizationOrigin: { actor: { actorType: 'user', actorId: userId },
-      tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
-      actionContext: { requestId: 'peer-source', uoaIdentity: identity } },
+  const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: userId },
+    tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
+    actionContext: { requestId: 'peer-source', uoaIdentity: identity } })
+  const { delivery } = await seedAdmittedChat(tx, { actorContext, agentId: seed.fromAgentId,
+    messageId: message.id, threadId: seed.threadId, channelId: seed.channelId })
+  const run = await tx.run.create({ data: { ...delivery,
+    authorityCapturePending: false, authorizationOrigin: captureActorAuthorityReference(actorContext),
     agentId: seed.fromAgentId, threadId: seed.threadId,
     triggerMessageId: message.id, status: 'completed' } })
-  const actor = { actorType: 'user' as const, actorId: userId }
-  await tx.queueJob.create({ data: { topic: 'orchestrate.decide', idempotencyKey: `orchestrate:${message.id}`,
-    status: 'done', completedAt: new Date(), payload: { messageId: message.id, channelId: seed.channelId,
-      threadId: seed.threadId, actorContext: { actor }, channelAgents: [{ id: seed.fromAgentId }] } } })
   await assertRunAdmission(tx, {
-    runId: run.id, agentId: seed.fromAgentId, threadId: seed.threadId, actorContext: { actor },
+    runId: run.id, agentId: seed.fromAgentId, threadId: seed.threadId, actorContext,
   })
   return run
 })
