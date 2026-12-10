@@ -1,0 +1,111 @@
+import type { Prisma, PrismaClient, TaskEval } from '@prisma/client'
+import {
+  EditTaskEvalsBodySchema, parseTaskId, TASK_EVAL_LIMIT, TaskEvalLinkSchema, taskEvalProgress,
+  type EditTaskEvalsBody, type TaskEvalRecord, type TaskEvalsRecord,
+} from '@nessie/schemas'
+
+import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
+
+export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' }
+export type TaskEvalsOutcome = { evals: TaskEvalsRecord; projectId: string | null } | TaskEvalsError
+
+const orderBy = { sequence: 'asc' } as const
+
+/** A stored link that no longer validates (hand-written or older) is left out rather than failing the read. */
+const links = (value: Prisma.JsonValue): TaskEvalRecord['links'] => Array.isArray(value)
+  ? value.flatMap((entry) => {
+    const parsed = TaskEvalLinkSchema.safeParse(entry)
+    return parsed.success ? [parsed.data] : []
+  })
+  : []
+
+const present = (taskId: string, rows: TaskEval[]): TaskEvalsRecord => ({
+  taskId: parseTaskId(taskId),
+  evals: rows.map((row) => ({
+    id: row.id, title: row.title, description: row.description, links: links(row.links),
+    checked: row.checkedAt !== null, checkedAt: row.checkedAt?.toISOString() ?? null,
+  })),
+  progress: taskEvalProgress(rows),
+})
+
+/** Every door asks the ticket's selected-team entitlement first, as Checklist does. */
+export const getTaskEvals = async (
+  prisma: PrismaClient, actor: TaskActor, taskId: string,
+): Promise<TaskEvalsOutcome> => {
+  const task = await findAccessibleTask(prisma, actor, taskId)
+  if (!task) return { error: 'NOT_FOUND' }
+  const rows = await prisma.taskEval.findMany({ where: { taskId: task.id }, orderBy })
+  return { evals: present(task.id, rows), projectId: task.projectId }
+}
+
+// Two phases avoid collisions with the unique (taskId, sequence) index.
+const resequence = async (tx: Prisma.TransactionClient, ids: readonly string[]) => {
+  for (const [sequence, id] of ids.entries()) {
+    await tx.taskEval.update({ where: { id }, data: { sequence: -sequence - 1 } })
+  }
+  for (const [sequence, id] of ids.entries()) {
+    await tx.taskEval.update({ where: { id }, data: { sequence } })
+  }
+}
+
+/**
+ * The one writer for REST, paired MCP and the agents' ticket tools. It locks
+ * the ticket, applies one change and records `evals_updated` history in the
+ * same transaction. Ticking an eval never moves the ticket: a ticket goes to
+ * Done with its evals unticked if a person says so.
+ */
+export const writeTaskEvals = async (
+  prisma: PrismaClient, actor: TaskActor, input: { taskId: string; change: EditTaskEvalsBody },
+): Promise<TaskEvalsOutcome> => {
+  const change = EditTaskEvalsBodySchema.parse(input.change)
+  const task = await findAccessibleTask(prisma, actor, input.taskId)
+  if (!task) return { error: 'NOT_FOUND' }
+  return prisma.$transaction(async (tx) => {
+    await lockTicketForWork(tx, task.id)
+    const rows = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
+    const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
+    switch (change.action) {
+      case 'add':
+        if (rows.length >= TASK_EVAL_LIMIT) return { error: 'EVAL_LIMIT' }
+        await tx.taskEval.create({ data: {
+          taskId: task.id, organizationId: actor.organizationId, sequence: rows.length,
+          title: change.title, description: change.description, links: change.links,
+          checkedAt: change.checked ? new Date() : null,
+        } })
+        break
+      case 'update': {
+        if (!target) return { error: 'EVAL_NOT_FOUND' }
+        const { title, description, links: nextLinks, checked } = change
+        await tx.taskEval.update({ where: { id: target.id }, data: {
+          ...(title === undefined ? {} : { title }),
+          ...(description === undefined ? {} : { description }),
+          ...(nextLinks === undefined ? {} : { links: nextLinks }),
+          // Ticking an already ticked eval keeps when it was first ticked.
+          ...(checked === undefined ? {} : { checkedAt: checked ? target.checkedAt ?? new Date() : null }),
+        } })
+        break
+      }
+      case 'reorder':
+        if (change.evalIds.length !== rows.length || new Set(change.evalIds).size !== rows.length
+          || change.evalIds.some((id) => !rows.some((row) => row.id === id))) {
+          return { error: 'EVAL_ORDER_INVALID' }
+        }
+        await resequence(tx, change.evalIds)
+        break
+      case 'remove':
+        if (!target) return { error: 'EVAL_NOT_FOUND' }
+        await tx.taskEval.delete({ where: { id: target.id } })
+        await resequence(tx, rows.filter((row) => row.id !== target.id).map((row) => row.id))
+        break
+    }
+    await tx.taskEvent.create({ data: {
+      taskId: task.id, eventType: 'evals_updated',
+      payload: { ...taskEventAuthorship(actor), action: change.action,
+        ...('evalId' in change ? { evalId: change.evalId } : {}),
+        ...('checked' in change && change.checked !== undefined ? { checked: change.checked } : {}) },
+    } })
+    const updated = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
+    return { evals: present(task.id, updated), projectId: task.projectId }
+  })
+}

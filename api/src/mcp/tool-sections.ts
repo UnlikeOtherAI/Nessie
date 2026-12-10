@@ -70,6 +70,7 @@ import { tableTools } from './tools/tables.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
+import { taskEvalTools } from './tools/task-evals.js'
 import { taskTypeTools } from './tools/task-types.js'
 import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
@@ -98,6 +99,7 @@ export const nessieMcpToolSections = (
       ...taskAssignmentTools(),
       ...taskActivityTools(),
       ...taskChecklistTools(),
+      ...taskEvalTools(),
       ...labelTools(),
       ...taskTypeTools(),
     ],

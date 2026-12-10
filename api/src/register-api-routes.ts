@@ -196,6 +196,7 @@ import { registerStatusRoutes } from './routes/statuses.js'
 import { registerTaskGroupingRoutes } from './routes/task-grouping.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
+import { registerTaskEvalRoutes } from './routes/task-evals.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
 import { registerDevRoutes } from './routes/dev.js'
 import { registerTeamRoutes } from './routes/teams.js'
@@ -490,6 +491,7 @@ export const registerApiRoutes = (
   registerTaskRoutes(app, deps)
   registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
+  registerTaskEvalRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerDevRoutes(app, deps)
   registerBillingRoutes(app, deps)

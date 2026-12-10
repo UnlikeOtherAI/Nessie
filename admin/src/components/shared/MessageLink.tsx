@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { useHref, useInRouterContext } from 'react-router-dom'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
-type MessageLinkProps = { children: ReactNode; href?: string; title?: string }
+type MessageLinkProps = { children: ReactNode; className?: string; href?: string; title?: string }
 
 /** A same-origin path an agent or the platform wrote, such as `/admin/agents/<id>?tab=settings`. */
 export const isInAppPath = (href: string | undefined): href is string =>
@@ -13,7 +13,7 @@ export const isInAppPath = (href: string | undefined): href is string =>
  * person's team path (the router's basename) in the same tab. A raw anchor sent
  * it to a new tab at the bare path, which no session there can open.
  */
-const InAppMessageLink = ({ children, href, title }: MessageLinkProps & { href: string }) => {
+const InAppMessageLink = ({ children, className, href, title }: MessageLinkProps & { href: string }) => {
   const openRoute = useOpenRoute()
   const resolved = useHref(href)
   const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -22,12 +22,14 @@ const InAppMessageLink = ({ children, href, title }: MessageLinkProps & { href: 
     event.preventDefault()
     void openRoute(href)
   }
-  return <a href={resolved} onClick={onClick} title={title}>{children}</a>
+  return <a className={className} href={resolved} onClick={onClick} title={title}>{children}</a>
 }
 
 /** Every other address leaves the app in a new tab. */
-export const MessageLink = ({ children, href, title }: MessageLinkProps) => {
+export const MessageLink = ({ children, className, href, title }: MessageLinkProps) => {
   const routed = useInRouterContext()
-  if (routed && isInAppPath(href)) return <InAppMessageLink href={href} title={title}>{children}</InAppMessageLink>
-  return <a href={href} rel="noreferrer noopener" target="_blank" title={title}>{children}</a>
+  if (routed && isInAppPath(href)) {
+    return <InAppMessageLink className={className} href={href} title={title}>{children}</InAppMessageLink>
+  }
+  return <a className={className} href={href} rel="noreferrer noopener" target="_blank" title={title}>{children}</a>
 }

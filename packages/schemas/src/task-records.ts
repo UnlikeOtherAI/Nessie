@@ -13,6 +13,7 @@ import { TaskExternalLinkRecordSchema } from './board-sources.js'
 import { TaskStatusSchema } from './lifecycle.js'
 import { TaskLabelSummarySchema } from './task-labels.js'
 import { TaskTypeSummarySchema } from './task-types.js'
+import { TaskEvalProgressSchema } from './task-evals.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
@@ -75,6 +76,12 @@ export const TaskRecordSchema = z.object({
   commentCount: z.number().int().nonnegative(),
   /** Files linked to the ticket (`Attachment.taskId`), comment files included. */
   attachmentCount: z.number().int().nonnegative(),
+  /**
+   * How many of the ticket's evals are ticked; null when it has none. Defaults
+   * to null so a record from an older replica or a persisted board snapshot
+   * still parses — as a ticket with no evals.
+   */
+  evalProgress: TaskEvalProgressSchema.nullable().default(null),
   /**
    * Whether the viewer this record was mapped for may change the ticket —
    * decided server-side from the same rule the task routes gate on, so a

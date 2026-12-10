@@ -115,7 +115,7 @@ export const KanbanCardContent = ({
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <TicketPriorityGlyph priority={task.priority} />
+        <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
         <TicketAssigneePill task={task} />
         {/* Discussion and material to read are a different decision from a
             bare card, which is what earns the glyphs — shown only when > 0. */}
@@ -160,7 +160,7 @@ export const KanbanLineContent = ({ task, work, inactiveAssignmentRules }: Pick<
   const title = task.title ?? task.purpose ?? t('task.untitled')
   return (
     <>
-      <TicketPriorityGlyph priority={task.priority} />
+      <TicketPriorityGlyph evals={task.evalProgress} priority={task.priority} />
       {task.type ? <TaskTypeMark type={task.type} /> : null}
       <span
         className="min-w-0 flex-1 truncate text-sm font-semibold text-[color:var(--tx)]"

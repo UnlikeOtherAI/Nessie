@@ -5,7 +5,6 @@ import { MarkdownEditor } from '../../../shared/markdown-editor/MarkdownEditor'
 import { MessageMarkdown } from '../../../shared/MessageMarkdown'
 import { useTaskImageUpload } from '../../../../facades/task-attachments/hooks'
 import type { UploadProgress } from '../../../../lib/upload-xhr'
-import { markdownToPlainText } from './markdown-excerpt'
 
 type TaskDescriptionFieldProps = {
   /** Readers expand Markdown; editors expand the rich editor. */
@@ -26,21 +25,22 @@ type TaskDescriptionFieldProps = {
 }
 
 const readViewClass = [
-  'min-h-8 min-w-0 cursor-text rounded-md px-2 py-1.5 -mx-2',
-  'hover:bg-[color:var(--overlay-weak)] focus-visible:outline-2',
-  'focus-visible:outline-[color:var(--accent)]',
+  'min-w-0 rounded-md px-2 py-1.5 -mx-2',
+  'hover:bg-[color:var(--overlay-weak)]',
 ].join(' ')
 
 /**
- * A single-line description excerpt opens the rich editor, or Markdown for readers.
- * An empty description a person may edit shows the editor from the start, since
- * writing it is the only thing to do there; *Done* is offered once they type.
+ * The description, in full. A person who may edit it opens the rich editor
+ * with *Edit* or by clicking the text (a link in it is followed instead); a
+ * reader sees the Markdown. An empty description a person may edit shows the
+ * editor from the start, since writing it is the only thing to do there;
+ * *Done* is offered once they type.
  *
- * The toggle is a view switch: *Done* goes back to the compact excerpt. On an
- * open ticket the text saves when typing rests, and *Done* sends what is still
- * waiting; a new ticket's description goes with Create task. Images upload as
- * they are dropped, because a file is not a keystroke, and in edit mode land
- * on the ticket straight away.
+ * Nothing is cut short: a long description makes the ticket scroll, so the
+ * whole of it is read on opening. On an open ticket the text saves when typing
+ * rests, and *Done* sends what is still waiting; a new ticket's description
+ * goes with Create task. Images upload as they are dropped, because a file is
+ * not a keystroke, and in edit mode land on the ticket straight away.
  */
 export const TaskDescriptionField = ({
   canEdit,
@@ -64,17 +64,13 @@ export const TaskDescriptionField = ({
   )
 
   const resting = canEdit && !editing && !value.trim()
-  const open = editing || resting
-  const excerpt = markdownToPlainText(value).replace(/\s+/g, ' ').trim()
-  const startEditing = () => {
-    setEditing(true)
-  }
+  const showEditor = canEdit && (editing || resting)
 
   return (
     <div className="grid min-w-0 gap-2">
       <div className="flex min-h-7 items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{t('taskDescription.title')}</SectionLabel>
-        {open && !resting ? (
+        {showEditor && !resting ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             onClick={() => {
@@ -85,10 +81,19 @@ export const TaskDescriptionField = ({
           >
             {t('taskDescription.done')}
           </button>
+        ) : canEdit && !showEditor ? (
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            data-testid="task-description-edit"
+            onClick={() => setEditing(true)}
+            type="button"
+          >
+            {t('taskDescription.edit')}
+          </button>
         ) : null}
       </div>
 
-      {open && canEdit ? (
+      {showEditor ? (
         <MarkdownEditor
           ariaLabel={t('taskDescription.title')}
           autoFocus={editing}
@@ -102,30 +107,22 @@ export const TaskDescriptionField = ({
           value={value}
         />
       ) : (
+        // Clicking the text is a mouse shortcut to *Edit*; the button is the
+        // keyboard's way in, so the text stays an ordinary region with its links.
         <div
-          aria-label={canEdit ? t('taskDescription.selectToEdit') : t('taskDescription.title')}
-          aria-expanded={open}
-          className={readViewClass}
+          className={`${readViewClass}${canEdit ? ' cursor-text' : ''}`}
           data-testid="task-description-read"
-          onClick={(event) => {
-            // A link in the text is followed, not turned into an edit.
-            if (open || (event.target as HTMLElement).closest('a')) return
-            startEditing()
-          }}
-          onKeyDown={(event) => {
-            if (!['Enter', ' '].includes(event.key) || event.target !== event.currentTarget) return
-            event.preventDefault()
-            startEditing()
-          }}
-          role={open ? undefined : 'button'}
-          tabIndex={open ? undefined : 0}
+          onClick={canEdit ? (event) => {
+            if ((event.target as HTMLElement).closest('a, button')) return
+            setEditing(true)
+          } : undefined}
         >
-          {open && value.trim() ? (
+          {value.trim() ? (
             <MessageMarkdown renderInlineText={(text) => text} resolveAttachmentImages>
               {value}
             </MessageMarkdown>
           ) : (
-            <p className="truncate text-sm text-[color:var(--tx3)]">{excerpt || t(value.trim() ? 'taskDescription.title' : 'taskDescription.empty')}</p>
+            <p className="text-sm text-[color:var(--tx3)]">{t('taskDescription.empty')}</p>
           )}
         </div>
       )}

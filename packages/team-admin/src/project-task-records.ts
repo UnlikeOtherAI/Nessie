@@ -7,8 +7,8 @@ import {
   parseTaskId,
   parseUserId,
   TaskTypeIconSchema,
-  BoardSourceStateMappingsSchema, parseLinearBoardConfig,
-  type TaskTypeSummary,
+  BoardSourceStateMappingsSchema, parseLinearBoardConfig, taskEvalProgress,
+  type TaskEvalProgress, type TaskTypeSummary,
 } from '@nessie/schemas'
 
 const managedStateIds = (value: unknown): string[] => {
@@ -68,6 +68,8 @@ export type ProjectTaskRecord = {
   commentCount: number
   /** Files linked to the ticket (`Attachment.taskId`), comment files included. */
   attachmentCount: number
+  /** How many of the ticket's evals are ticked; null when it has none. */
+  evalProgress: TaskEvalProgress | null
   /** Whether the viewer this record was mapped for may change the ticket. */
   viewerCanEdit: boolean
   createdAt: string
@@ -110,6 +112,9 @@ export const projectTaskInclude = {
   // say what it is.
   type: { select: taskTypeSummarySelect },
   _count: { select: { comments: { where: { deletedAt: null } } } },
+  // Only whether each is ticked: every row that draws a ticket shows the share
+  // under its priority bars, and a ticket holds at most a hundred.
+  evals: { select: { checkedAt: true } },
 } satisfies Prisma.TaskInclude
 
 type TaskWithPeople = Prisma.TaskGetPayload<{ include: typeof projectTaskInclude }>
@@ -237,6 +242,8 @@ export const mapProjectTaskWithContext = (
   })),
   commentCount: task._count.comments,
   attachmentCount: context.attachmentCount ?? 0,
+  // A fake that never selected the relation reads as a ticket with no evals.
+  evalProgress: taskEvalProgress(task.evals ?? []),
   viewerCanEdit: context.viewerCanEdit ?? true,
   createdAt: task.createdAt.toISOString(),
   updatedAt: task.updatedAt.toISOString(),

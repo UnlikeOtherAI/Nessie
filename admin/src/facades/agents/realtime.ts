@@ -236,7 +236,9 @@ export const useAgentRealtime = (input: {
       // entitlement check. `presented` is its own root, so it is named; the
       // board lists carry the card counts and refresh by project.
       void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTickets(message.data.taskId) })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.evals(message.data.taskId) })
+      // Its own list when it is an epic, and its epic's list, whose row shows its eval progress.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTicketsAll })
       void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
       void queryClient.invalidateQueries({ queryKey: taskKeys.documents(message.data.taskId) })

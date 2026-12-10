@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Comentarios, archivos, documentos y etiquetas",
     "text": [
-      "Haz clic en una tarjeta para abrirla. Cada campo se guarda a medida que lo cambias."
+      "Haz clic en una tarjeta para abrirla. Cada campo se guarda a medida que lo cambias.",
+      "Una tarea muestra toda su descripción al abrirla; si es larga, la tarea se desplaza. Elige <strong>Editar descripción</strong>, o haz clic en el texto, para cambiarla."
     ],
     "items": [
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
       "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable.",
-      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket.",
+      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket. Elige un documento vinculado para abrirlo en Documentos, donde se puede descargar un archivo.",
       "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero."
     ]
   },
@@ -130,6 +131,22 @@
       "Ponle un título a la lista y elige <strong>Crear lista de comprobación</strong>.",
       "Escribe cada paso y elige <strong>Añadir paso</strong>. <strong>Editar paso</strong> añade instrucciones; las flechas reordenan; <strong>Quitar</strong> elimina un paso.",
       "Marca un paso cuando esté hecho, y escribe el resultado debajo."
+    ]
+  },
+  "evals": {
+    "title": "Comprobaciones",
+    "text": [
+      "Las comprobaciones dicen cómo sabrás que una tarea está terminada. Cada una es una casilla con un título corto y puede llevar una descripción de qué comprobar y enlaces a los documentos o páginas que ayudan. Las personas y los agentes las marcan a medida que el trabajo supera cada comprobación.",
+      "La parte marcada aparece como un pequeño porcentaje bajo las barras de prioridad de la tarea: en las tarjetas del tablero, en la vista Lista y en la lista de tareas de una épica."
+    ],
+    "steps": [
+      "Abre la tarea. <strong>Comprobaciones</strong> está debajo de la descripción.",
+      "Escribe en <strong>Nueva comprobación</strong> cómo sabrás que el trabajo está terminado y elige <strong>Añadir comprobación</strong>. Añade una comprobación por cada cosa que haya que verificar.",
+      "Haz clic en el título de una comprobación para ver su descripción y sus enlaces. <strong>Editar</strong> cambia el título y la descripción y añade enlaces: <strong>Vincular un documento</strong> elige cualquier documento que puedas abrir en Documentos, y <strong>Añadir enlace</strong> acepta una dirección web. Las flechas reordenan las comprobaciones; <strong>Eliminar</strong> borra una.",
+      "Marca una comprobación cuando el trabajo la supere. Todo se guarda mientras lo cambias."
+    ],
+    "after": [
+      "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir."
     ]
   },
   "finish": {

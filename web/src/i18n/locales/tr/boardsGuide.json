@@ -111,12 +111,13 @@
   "ticketDetails": {
     "title": "Yorumlar, dosyalar, belgeler ve etiketler",
     "text": [
-      "Açmak için bir karta tıklayın. Her alan, değiştirdiğiniz anda kaydedilir."
+      "Açmak için bir karta tıklayın. Her alan, değiştirdiğiniz anda kaydedilir.",
+      "Bir görevi açtığınızda tüm açıklaması gösterilir; uzun bir açıklama görevin kaydırılmasına yol açar. Değiştirmek için <strong>Açıklamayı düzenle</strong>’yi seçin ya da metne tıklayın."
     ],
     "items": [
       "<strong>Yorumlar</strong>: alttaki kutuya yazın ve <strong>Gönder</strong>’i seçin. <strong>Ekle</strong>, bir belge ya da ek olarak bir dosya ekler. Kendi yorumlarınız, menülerinden düzenlenebilir ya da silinebilir.",
       "<strong>Ekler</strong>: <strong>Dosya yükle</strong> ya da dosyaları listeye sürükleyin. Bir dosyayı kaldırmak onu, adınız ve isteğe bağlı bir nedenle kaldırılmış olarak işaretler; yine de indirilebilir.",
-      "<strong>Belgeler</strong>: projenin Belgeler bölümünden bir belge ya da klasör bağlayın, bir dosya yükleyin ya da göreve ait bir <strong>Yeni not</strong> ya da <strong>Yeni spreadsheet</strong> başlatın.",
+      "<strong>Belgeler</strong>: projenin Belgeler bölümünden bir belge ya da klasör bağlayın, bir dosya yükleyin ya da göreve ait bir <strong>Yeni not</strong> ya da <strong>Yeni spreadsheet</strong> başlatın. Bağlı bir belgeyi seçerek Belgeler’de açın; burada dosya indirilebilir.",
       "<strong>Etiketler</strong>: mevcut olanları seçin ya da yeni bir ad yazıp oluşturun. <strong>Etiketleri yönet…</strong>, panonun etiket ayarlarını açar."
     ]
   },
@@ -130,6 +131,22 @@
       "Kontrol listesine bir başlık verin ve <strong>Kontrol listesi oluştur</strong>’u seçin.",
       "Her adımı yazın ve <strong>Adım ekle</strong>’yi seçin. <strong>Adımı düzenle</strong> talimat ekler; oklar sırayı değiştirir; <strong>Kaldır</strong> bir adımı siler.",
       "Bir adım bittiğinde işaretleyin ve altına sonucu yazın."
+    ]
+  },
+  "evals": {
+    "title": "Kontroller",
+    "text": [
+      "Kontroller, bir görevin bittiğini nasıl anlayacağınızı söyler. Her kontrol kısa bir başlığı olan bir onay kutusudur; neyin kontrol edileceğine dair bir açıklama ve yardımcı olan belge ya da sayfalara bağlantılar taşıyabilir. Kişiler ve ajanlar, iş her kontrolden geçtikçe bunları işaretler.",
+      "İşaretlenen oran, görevin öncelik çubuklarının altında küçük bir yüzde olarak görünür: panodaki kartlarda, Liste görünümünde ve bir epiğin görev listesinde."
+    ],
+    "steps": [
+      "Görevi açın. <strong>Kontroller</strong>, açıklamanın altındadır.",
+      "İşin bittiğini nasıl anlayacağınızı <strong>Yeni kontrol</strong> alanına yazın ve <strong>Kontrol ekle</strong>’yi seçin. Kontrol edilecek her şey için bir kontrol ekleyin.",
+      "Bir kontrolün başlığına tıklayarak açıklamasını ve bağlantılarını görün. <strong>Düzenle</strong> başlığını ve açıklamasını değiştirir ve bağlantı ekler: <strong>Belge bağla</strong>, Belgeler’de açabildiğiniz herhangi bir belgeyi seçer; <strong>Bağlantı ekle</strong> ise bir web adresi alır. Oklar kontrolleri yeniden sıralar; <strong>Kaldır</strong> birini siler.",
+      "İş bir kontrolden geçtiğinde onu işaretleyin. Her şey değiştirdiğiniz anda kaydedilir."
+    ],
+    "after": [
+      "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de <strong>Tamamlandı</strong>’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez."
     ]
   },
   "finish": {
