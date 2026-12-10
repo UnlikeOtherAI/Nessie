@@ -10,8 +10,11 @@ export const conversationReminderAuthorityIsCurrent = async (
 ): Promise<boolean> => {
   if (!id) return false
   const [current] = await prisma.$queryRaw<{ id: string }[]>`
-    SELECT id FROM agent_trigger_deliveries WHERE source = ${AGENT_REMINDER_PURPOSE} AND dedupe_key = ${id}
-      AND conversation_reminder_delivery_current(id)
+    SELECT delivery.id FROM agent_trigger_deliveries delivery
+    JOIN agent_reminders reminder ON reminder.id::text = delivery.dedupe_key
+    WHERE delivery.source = ${AGENT_REMINDER_PURPOSE} AND delivery.dedupe_key = ${id}
+      AND conversation_reminder_delivery_current(delivery.id)
+      AND launch_run_contributors_current(reminder.created_by_run_id)
   `
   return Boolean(current)
 }
