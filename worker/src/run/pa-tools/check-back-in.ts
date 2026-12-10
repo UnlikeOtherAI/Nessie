@@ -51,7 +51,7 @@ export const runCheckBackInTool = async (
       ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null),
     authorizationOrigin: actionContext.authorizerOrigin
       ? { kind: 'human', origin: actionContext.authorizerOrigin }
-      : { kind: 'machine', purpose: 'agent.reminder' },
+      : undefined,
   })
   if (!set.ok) throw new Error(set.refusal)
   const { reminder } = set

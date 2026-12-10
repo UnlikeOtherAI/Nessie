@@ -6,7 +6,8 @@ import { visibleTriggerWhere } from './trigger-visibility.js'
 
 // Interactive decisions are admitted only at the Site Agent, voice and telephone entry points.
 const configurableTrigger: Prisma.AgentTriggerWhereInput = { OR: [
-  { managedSourceKey: null }, { NOT: { managedSourceKey: { startsWith: 'interactive:' } } },
+  { managedSourceKey: null }, { AND: [{ NOT: { managedSourceKey: { startsWith: 'interactive:' } } },
+    { NOT: { managedSourceKey: { startsWith: 'agent-reminder:' } } }] },
 ] }
 
 export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
