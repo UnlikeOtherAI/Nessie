@@ -43,9 +43,39 @@ comparison remains open.
 
 ## Minis verification
 
-The isolated PostgreSQL 16.16 fixture applied all nine migrations at the base
-revision. A rolled-back SQL probe used the actual admission predicates and
-verified the explicit start delivery, absence of a receipt for a bare Run,
-and contributor denial after a configuration change advanced the Trigger's
-revision. Worker, signed daemon route and browser results remain open. Builderella submission returned no job ID. The MCP workspace scope
-excluded this worktree, and the LAN CLI submission timed out.
+Builderella's LAN submission timed out without a job ID. The HTTP, worker and
+effect fixtures ran on Minis using Node 24.23.0, frozen dependencies and an
+isolated PostgreSQL 16 database with all 11 integration migrations applied.
+The focused Node/tsx runner resolved workspace source where its build
+artifacts were still being prepared.
+
+- The 18 selected executor-manage boundary, machine, catalog and file tests
+  passed across the first run and a focused retry. The retry recovered three
+  transient PostgreSQL connection failures. A signed start reached the
+  effect check with its current Trigger, then refused after the Trigger's
+  revision changed. A bare Run with the same binding shape wrote no command.
+- The mounted custody and unbound file HTTP routes passed ten tests. A managed
+  continuation wrote one pending action across two identical requests and
+  created zero Runs. A shared reader saw the session, received 404 on input
+  and lost view access after withdrawal. A standalone resume received 400.
+  File streaming without the signed broker received 503.
+- Both Dev start service results passed on retry. The owner created one
+  message and Run with exact prepared input, and the same request replayed.
+  The restricted cases covered another person, another team, an unreported
+  folder and an unavailable computer. Earlier runs were interrupted by
+  transient connection failures and one default transaction deadline.
+- The registered paired MCP catalog test passed. It refused execute-only
+  credentials and withdrawn team access. A credential with read scope
+  reached the real producer, which refused the absent original source.
+- The worker's registered `coding_session_start` reached the existing
+  scripted stdio sink once after the Run received its Trigger. The same
+  input under the same pairing owner and bare Run left zero new commands.
+  The fixture also checked owner stamping, generic-call refusal and output
+  denial after the pairing owner changed.
+- All 22 worker coding-session unit tests passed, including bounded status
+  polling, wake-up behavior and one-shot inspection. Seven tests in the
+  worker bridge and local ticket receipt batch passed. Three cases that
+  start the full test CLI failed its 30-second MCP handshake. A separate
+  probe initialized that same synthetic CLI in 48.496 seconds. A fixture
+  prewarm also hit the MCP client's request deadline. Full managed-provider
+  start and wait remain open on Minis.
