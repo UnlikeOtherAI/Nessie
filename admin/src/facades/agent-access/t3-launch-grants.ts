@@ -16,7 +16,9 @@ export function useProgramT3LaunchGrants(credentialId: string, teamId: string | 
   const queryKey = ['program-t3-launch-grants', credentialId, teamId]
   const refresh = () => cache.invalidateQueries({ queryKey })
   const choices = useQuery({ queryKey, enabled: Boolean(teamId), queryFn: () => api.get<Choices>(path) })
-  const approve = useMutation({ mutationFn: (input: Approval) => api.post(path, { ...input, teamId }), onSuccess: refresh })
+  const approve = useMutation({
+    mutationFn: (input: Approval) => api.post(path, { ...input, teamId }), onSuccess: refresh,
+  })
   const revoke = useMutation({ mutationFn: (grantId: string) =>
     api.delete(`${path}/${encodeURIComponent(grantId)}`, {}), onSuccess: refresh })
   return { choices, approve, revoke }

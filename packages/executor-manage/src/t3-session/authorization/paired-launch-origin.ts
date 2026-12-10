@@ -46,7 +46,8 @@ export const listT3LaunchSponsors = async (tx: T3CredentialDb, actor: Authorized
 
 export const consumeT3LaunchSponsor = async (tx: T3CredentialDb, actor: AuthorizedActionContext, agentId: string) => {
   await consumeCodingSessionActorGrant(tx, sponsorContext(actor, agentId), operation)
-  if (!await tx.agent.findFirst({ where: { ...sponsorWhere(actor), id: agentId }, select: { id: true } })) return denied()
+  const sponsor = await tx.agent.findFirst({ where: { ...sponsorWhere(actor), id: agentId }, select: { id: true } })
+  if (!sponsor) return denied()
 }
 
 export const readT3PairedLaunchGrant = async (
@@ -84,7 +85,9 @@ export const prepareT3PairedLaunchOrigin = async (
   const existing = await tx.t3PairedLaunchOccurrence.findUnique({ where })
   if (existing) {
     if (existing.requestDigest !== requestDigest) return denied()
-    return { grantId: grant.id, commandId, triggerId: existing.triggerId, deliveryId: existing.deliveryId, requestDigest }
+    return {
+      grantId: grant.id, commandId, triggerId: existing.triggerId, deliveryId: existing.deliveryId, requestDigest,
+    }
   }
   if (!mint) return denied()
   const receipt = await recordManualStartDelivery(tx, actor, { agentId: grant.agentId }, {

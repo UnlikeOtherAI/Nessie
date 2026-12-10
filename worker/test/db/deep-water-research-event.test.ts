@@ -48,7 +48,9 @@ type EventInput = {
 }
 
 /** A verified event as the receiver queues it, shaped like DeepWater's published examples. */
-const eventFor = (fixture: WatchFixture, runId: string, rs: string, input: EventInput): DeepWaterResearchEventJobPayload =>
+const eventFor = (
+  fixture: WatchFixture, runId: string, rs: string, input: EventInput,
+): DeepWaterResearchEventJobPayload =>
   DeepWaterResearchEventJobPayloadSchema.parse({
     organizationId: fixture.ids.organization,
     runId,

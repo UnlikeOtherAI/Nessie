@@ -134,7 +134,8 @@ const admitOperationTarget = async (
     const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation, entrypoint)
     const pairedLaunchOrigin = prepared.actor.actionContext.agentCredentialId && input.launchCommand
       ? await prepareT3PairedLaunchOrigin(tx, prepared.actor,
-        { executorId: input.executorId, environmentId: input.environmentId }, input.launchCommand, input.mintPairedOrigin === true)
+        { executorId: input.executorId, environmentId: input.environmentId },
+        input.launchCommand, input.mintPairedOrigin === true)
       : undefined
     const admissions: T3EnvironmentAdmission[] = []
     for (const scope of scopes) admissions.push(await consumeT3EnvironmentScope(tx, prepared.human,

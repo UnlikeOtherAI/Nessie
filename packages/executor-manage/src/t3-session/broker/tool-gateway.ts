@@ -83,7 +83,9 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         if (actor.actionContext.agentCredentialId) {
           await deps.prisma.$transaction(async tx => {
             await consumeT3ActorToolGrant(tx, actor, 'command', { method: input.method })
-            await readT3PairedLaunchGrant(tx, actor, { executorId: input.executorId, environmentId: input.environmentId })
+            await readT3PairedLaunchGrant(tx, actor, {
+              executorId: input.executorId, environmentId: input.environmentId,
+            })
           })
         }
       }

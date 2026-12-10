@@ -105,7 +105,9 @@ export const prepareCommsServiceReplyAuthority = async (
   let approval: Awaited<ReturnType<typeof prepareCommsServiceApproverAuthority>> = null
   if (request.approvalRequestId) {
     const [resolver, service] = await Promise.all([
-      commsServiceApprovalStands(prisma, { organizationId: input.organizationId, approvalRequestId: request.approvalRequestId }),
+      commsServiceApprovalStands(prisma, {
+        organizationId: input.organizationId, approvalRequestId: request.approvalRequestId,
+      }),
       prisma.commsEndpointService.findUnique({ where: { id: request.serviceId }, select: { grantedByUserId: true } }),
     ])
     if (resolver && service) approval = await prepareCommsServiceApproverAuthority(prisma, {

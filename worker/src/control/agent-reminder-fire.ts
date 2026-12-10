@@ -32,8 +32,8 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
  *   which the delivery-retry poller re-attempts; the reminder itself is then
  *   fired, because the delivery owns its outcome.
  * - **Outside ticket work** it wakes the agent in the same conversation as
- *   itself under its original human sponsor. Its noninteractive run drains alone. A conversation it can no longer wake in cancels it
- *   `undeliverable`.
+ *   itself under its original human sponsor. Its noninteractive run drains alone.
+ *   The reminder is marked `undeliverable` if the agent loses access to the conversation.
  */
 
 type DueReminder = { id: string; workId: string | null }

@@ -21,7 +21,8 @@ export function registerMcpT3LaunchGrantRoutes(app: FastifyInstance, deps: Route
     reply.header('Cache-Control', 'private, no-store')
     try {
       return createApiResponse(await listT3PairedLaunchGrantChoices({
-        prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin: resolvePublicOrigin(request, deps.config),
+        prisma: deps.prisma, humanAuthority: deps.humanAuthority,
+        publicOrigin: resolvePublicOrigin(request, deps.config),
       }, actor, params.credentialId))
     } catch (error) {
       if (sendT3EnvironmentError(reply, error)) return reply
@@ -36,7 +37,8 @@ export function registerMcpT3LaunchGrantRoutes(app: FastifyInstance, deps: Route
     if (!input) return reply
     try {
       return createApiResponse(await approveT3PairedLaunchGrant({
-        prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin: resolvePublicOrigin(request, deps.config),
+        prisma: deps.prisma, humanAuthority: deps.humanAuthority,
+        publicOrigin: resolvePublicOrigin(request, deps.config),
       }, actor, params.credentialId, input))
     } catch (error) {
       if (sendT3EnvironmentError(reply, error)) return reply
@@ -49,7 +51,8 @@ export function registerMcpT3LaunchGrantRoutes(app: FastifyInstance, deps: Route
     if (!actor || !params) return reply
     try {
       return createApiResponse(await revokeT3PairedLaunchGrant({
-        prisma: deps.prisma, humanAuthority: deps.humanAuthority, publicOrigin: resolvePublicOrigin(request, deps.config),
+        prisma: deps.prisma, humanAuthority: deps.humanAuthority,
+        publicOrigin: resolvePublicOrigin(request, deps.config),
       }, actor, params.credentialId, params.grantId))
     } catch (error) {
       if (sendT3EnvironmentError(reply, error)) return reply

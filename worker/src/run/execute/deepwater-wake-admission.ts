@@ -60,9 +60,11 @@ export const revalidateDeepWaterWakeAdmission = async (
     return 'cancelled'
   }
   const authority = await prepareSavedActorAuthority(prisma, { organizationId, teamId: run.teamId,
-    userId: run.requestedByUserId, origin: run.authorityActorContext }, humanAuthorityAdmission, undefined, { fresh: true })
+    userId: run.requestedByUserId, origin: run.authorityActorContext,
+  }, humanAuthorityAdmission, undefined, { fresh: true })
   if (authority.decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
-  if (!isDeepStrictEqual(actor.actionContext.authorizerOrigin, authority.actorContext?.actionContext.authorizerOrigin)) {
+  const authorizer = authority.actorContext?.actionContext.authorizerOrigin
+  if (!isDeepStrictEqual(actor.actionContext.authorizerOrigin, authorizer)) {
     return 'cancelled'
   }
   return prisma.$transaction(async tx => {

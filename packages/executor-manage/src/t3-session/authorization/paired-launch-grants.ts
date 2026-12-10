@@ -20,7 +20,9 @@ const prepareReviewer = async (deps: Services, actor: AuthorizedActionContext) =
   return current.actorContext
 }
 
-const activeCredentialForReviewer = async (tx: T3CredentialDb, human: AuthorizedActionContext, credentialId: string) => {
+const activeCredentialForReviewer = async (
+  tx: T3CredentialDb, human: AuthorizedActionContext, credentialId: string,
+) => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR UPDATE`)
   const credential = await tx.agentAccessCredential.findUnique({ where: { id: credentialId },
     select: { userId: true, user: { select: { tokenVersion: true } }, organizationId: true, teamId: true,
@@ -72,7 +74,8 @@ export const approveT3PairedLaunchGrant = async (
     const scope = await consumeT3EnvironmentScope(tx, human, deps.publicOrigin, {
       routeKey: input.routeKey, expectedEnvironmentId: input.environmentId, purpose: 'command', scope: { kind: 'environment' },
     })
-    const where = { credentialId, teamId: scope.teamId, executorId: scope.executorId, environmentId: scope.environmentId,
+    const where = {
+      credentialId, teamId: scope.teamId, executorId: scope.executorId, environmentId: scope.environmentId,
       revokedAt: null }
     const reviewerSubject = human.actionContext.uoaIdentity?.subject ?? null
     const existing = await tx.t3PairedLaunchGrant.findFirst({ where,
@@ -91,6 +94,7 @@ export const revokeT3PairedLaunchGrant = async (
   const human = await prepareReviewer(deps, actor)
   await deps.prisma.t3PairedLaunchGrant.updateMany({ where: { id: grantId, credentialId,
     teamId: human.tenant.teamId!, reviewerId: human.actor.actorId,
-    reviewerSubject: human.actionContext.uoaIdentity?.subject ?? null, revokedAt: null }, data: { revokedAt: new Date() } })
+    reviewerSubject: human.actionContext.uoaIdentity?.subject ?? null, revokedAt: null,
+  }, data: { revokedAt: new Date() } })
   return { revoked: true as const }
 }
