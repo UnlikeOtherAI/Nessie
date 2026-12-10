@@ -134,7 +134,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     ], {
       team: teamId, fixtureRevision: event.id, taskScope: watch.id, census: 'supplemental',
       allow: { principal: agentId, target: watch.recordId, grantRevision: 'selected-team-membership' },
-      deny: { principal: agentId, target: watch.recordId, grantRevision: 'withdrawn-selected-team-membership' },
+      deny: { principal: agentId, target: watch.recordId, grantRevision: 'withdrawn-agent-dm-membership' },
       apiComparator: 'Public CRM record GET does not admit the captured agent principal.',
     })
     const feedReads: { attempt: string; actor: string; record: string; sequence: string }[] = []
@@ -177,6 +177,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
 
     const queueGate = Promise.withResolvers<void>()
     beforeCrmDispatch = queueGate.promise
+    const watchThread = await prisma.thread.findUniqueOrThrow({ where: { id: admitted.threadId } })
     const refreshWatch = () => prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
       include: { authority: true } })
     let revokedRunId: string
@@ -187,13 +188,17 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       const pending = await prisma.run.findFirstOrThrow({ where: { triggerId: admitted.triggerId,
         triggerDelivery: { dedupeKey: `${watch.revision}:${queuedEvent.id}` } } })
       revokedRunId = pending.id
-      await prisma.teamMember.deleteMany({ where: { teamId, userId: owner } })
+      assert.equal(pending.threadId, watchThread.id)
+      await prisma.channelMember.deleteMany({ where: { channelId: watchThread.channelId, userId: owner } })
     } finally { queueGate.resolve() }
     const revokedStatus = await pipeline.waitForTerminalRuns([revokedRunId], 120_000)
     assert.equal(revokedStatus.get(revokedRunId), 'cancelled')
     assert.deepEqual(starts, [calibration, crmStart])
-    entryPlan.capture('revoked-before-queue-use', { runId: revokedRunId, status: revokedStatus.get(revokedRunId),
+    entryPlan.capture('revoked-before-queue-use', { attempt: entryPlan.arm('deny').attempts.worker,
+      runId: revokedRunId, status: revokedStatus.get(revokedRunId),
       starts: starts.filter(start => start.runId === revokedRunId) })
+    await prisma.channelMember.create({ data: { channelId: watchThread.channelId, userId: owner, role: 'owner' } })
+    await prisma.teamMember.deleteMany({ where: { teamId, userId: owner } })
     const withheldWatch = await prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
       include: { authority: true } })
     let deniedFeedReads = 0
@@ -215,8 +220,6 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     assert.equal(await prisma.agentTriggerDelivery.count({ where: { id: healthNotice.id } }), 0)
     feedPlan.capture('withheld-feed-effect', { attempt: feedPlan.arm('deny').attempts.worker,
       health: deniedWatch.health, cursor: deniedWatch.cursor, heldEventId: deniedEvent.id, deniedFeedReads })
-    entryPlan.capture('withheld-worker-admission', { attempt: entryPlan.arm('deny').attempts.worker,
-      deniedFeedReads, admittedRuns, starts: starts.filter(start => start.runId === revokedRunId) })
     await prisma.teamMember.create({ data: { teamId, userId: owner, role: 'owner' } })
 
     const recipients = await Promise.all(['Eligible', 'Withheld'].map(displayName =>
