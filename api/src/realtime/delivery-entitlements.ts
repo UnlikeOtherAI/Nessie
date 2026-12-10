@@ -26,7 +26,8 @@ export type DocumentDeliveryIdentity = {
  */
 export type RealtimeDeliveryEntitlements = {
   canAccessSection?: (reader: DocumentDeliveryIdentity, section: ConfigurableTeamSection) => Promise<boolean>
-  canAccessCallInviteEvent?: (input: DocumentDeliveryIdentity & { callId: string; inviteeId: string }) => Promise<boolean>
+  canAccessCallInviteEvent?: (input: DocumentDeliveryIdentity & { callId: string; inviteeId: string }) =>
+    Promise<boolean>
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessApprovalEvent?: (input: DocumentDeliveryIdentity & { approvalId: string }) => Promise<boolean>
@@ -138,7 +139,9 @@ export const createRealtimeDeliveryEntitlements = (
     if (!organization.externalOrgId) return !input.uoaIdentity
     if (!humanAuthority || !isSelectedTeam(input.teamId)) return false
     const scope = { ...input, teamId: input.teamId }
-    const decision = fresh ? (await humanAuthority.prepare(scope, { fresh: true })).decision : await humanAuthority(scope)
+    const decision = fresh
+      ? (await humanAuthority.prepare(scope, { fresh: true })).decision
+      : await humanAuthority(scope)
     return decision.status === 'allowed'
   }
   return {
