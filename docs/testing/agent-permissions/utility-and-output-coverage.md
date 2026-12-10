@@ -49,3 +49,17 @@ pnpm --filter @nessie/worker exec node --import tsx --test --test-concurrency=1 
 ```
 
 The fixtures seed the database and provide actor context at the HTTP or worker boundary. Their assertions establish the observed effects within that boundary. They do not produce calibrated collection files for the scorer, establish a production sign-in journey or substitute for a physical queue worker observer.
+
+## CRM agent entry and notification recipient follow-up
+
+The [recipient fixture](../../../worker/test-harness/output-recipient-permissions.test.ts) uses one newly migrated loopback PostgreSQL database named `utility_outputs_test`. It sets up a synthetic CRM watch and uses a local scripted response for the admitted worker. Run it from the worker package after preparing workspace dependencies.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/output-recipient-permissions.test.ts
+```
+
+- **19.05** uses the actual watch sweep effect, Trigger delivery and queue consumer. Its physical start also calibrates the `stream.start` observer before the output tests. The queue record retains the agent and the configuring human as effective user. The local actor has no signed DeepCRM identity. `resolveDeepCrmPerson` needs the effective user and a verified identity for the bound team. The CRM record HTTP route calls `visibleCommsTeamIds`, which admits people and uses their own actor IDs. The fixture probes the route with the captured agent context to check that it refuses that principal. A human HTTP request would change the principal. The positive signed DeepCRM provider read and a same-principal public resource comparison remain open.
+- **20.01** calls the board-watch worker and reads the durable bell through `GET /api/alerts`. Both fixture users are team members and have watch rows. The project member receives a bell and the person without project access receives none. Withdrawing the eligible watcher’s project membership must hide the retained item and suppress a new notification. This writer has no push operation.
+- **20.03** calls the actual ring-timeout handler for a private room and compares the bell with the committed thread message. An invitee can read both, and a same-team nonparticipant can read neither. The pre-change visibility predicate still returned one bell after the invitee’s room membership was withdrawn. The shared predicate now checks current room participation for alert reads and downstream attention eligibility while retaining the historical row. The fixture does not use a push device. Closing a ringing invitation uses a scoped cancellation signal and is a separate effect.
+
+The observer forwards frames through the worker’s real Postgres transport. It records `stream.start` only for actual worker executions. The board and call assertions also check the committed alert rows, ordinary HTTP responses and independently queried run and queue records. These follow-up cases and the earlier 15 worker and five card-text checks are separate measurements. Full-key scoring, live sign-in and absent provider comparisons remain open.
