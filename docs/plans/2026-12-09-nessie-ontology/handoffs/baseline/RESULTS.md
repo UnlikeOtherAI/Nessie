@@ -92,16 +92,54 @@ Each thread also recorded one memory-consolidation chat, not counted above.
 - **MCP.** The device grant succeeded, after one HTTP 429 retry. All eight
   measured calls returned 200 with no tool error, and revocation returned 200.
 
-## Repeat owed: ticket and document screens
+## Screen repeat on dictator: the usable screen baseline
 
-The document screen cannot reach idle, because it posts presence and
-push-surface heartbeats for as long as it is open: 8 `POST
-…/pages/:id/presence` and 5 `POST /api/push-surfaces/heartbeat` in one
-window. The harness must count those periodic requests separately and stop
-the window at a fixed settle time after the marker. The ticket in-app sample
-must be taken without a dev-server reload.
+This repeat replaces the screen counts above. The corrected harness is
+`ui-capture.mjs` at `1aa02cbefc`.
 
-The Mac repeats the ticket and document captures on a local `a8aa75e0ba`
-stack, using a built admin bundle and the corrected harness. It reruns the
-other three screens with the same harness so all five counts are comparable.
-No inference is involved.
+**Why the first counts were unusable:**
+- **Periodic requests.** Presence and push heartbeats, and any request that
+  repeats at a steady interval, were counted with ordinary reads and kept the
+  window open. They are now counted on their own and never hold the window
+  open.
+- **Window close.** The window now closes 1.5 s after the last ordinary request,
+  or 5 s after the marker, whichever comes first.
+- **Dev-server reloads.** A sample is now rejected and taken again if the page
+  reloads or the console prints `[vite]`.
+- **Two problems found during the repeat:**
+  - The document's live lane (`GET …/pages/:id/live`) is an event stream
+    requested without an event-stream header, so it was counted as a read that
+    never finished. Streams are now recognised by their response type as well.
+    To compare with the old way of counting, add 1 to the document's `total`.
+  - Retained channel read events are replayed on a direct load, adding reads of
+    `/api/channels` and `/api/threads/activity`. Each sample now records this
+    backlog, and the final run used a fresh fixture.
+
+**Setup:** `a8aa75e0ba`, admin production build served by `preview` (no Vite
+client), API from source with the embedded worker, `pgvector/pgvector:pg16`.
+Headless Chrome 158 at 1440×900, light theme, `en-US`. Three valid samples per
+row, none rejected; every window closed on quiet. No model was called. Evidence
+is on dictator under `~/BaselineEvidence/nessie-step0/ui-repeat-local/`.
+
+| Screen | Mode | Median reads excl. periodic | Median total | Samples (excl.) |
+| --- | --- | ---: | ---: | --- |
+| Ticket | in-app | 23 | 24 | 23 · 23 · 23 |
+| Ticket | direct | 47 | 49 | 47 · 47 · 47 |
+| Document | in-app | 17 | 21 | 22 · 17 · 16 |
+| Document | direct | 42 | 47 | 42 · 42 · 42 |
+| Channel | in-app | 36 | 37 | 39 · 36 · 35 |
+| Channel | direct | 67 | 70 | 67 · 67 · 63 |
+| Clients conversation | in-app | 21 | 21 | 21 · 21 · 21 |
+| Clients conversation | direct | 52 | 54 | 52 · 52 · 52 |
+| Agent | in-app | 19 | 19 | 19 · 19 · 19 |
+| Agent | direct | 52 | 54 | 53 · 52 · 52 |
+
+**Reading the numbers:**
+- **Document in-app spread.** The spread is the app's own behaviour: extra Docs
+  tree reads in one sample, and a retried `GET /api/billing/capability`, which
+  returns 503 locally, in another.
+- **In-app medians.** Channel, Clients and agent match Maxis.
+- **Direct loads.** These are lower than on Maxis, probably because of Maxis's
+  larger event backlog and its dev server. That explanation was not verified.
+- **Candidate comparisons.** Compare a candidate with this table, using the same
+  harness and a fresh fixture.
