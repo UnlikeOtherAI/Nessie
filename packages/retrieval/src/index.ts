@@ -1,4 +1,3 @@
-export type { CandidateGenerator } from './candidates.js'
 export {
   calculateRecencyScore,
   calculateUsePrior,
@@ -46,3 +45,33 @@ export {
   type MessageSearchCandidate,
   type SearchMessageCandidatesInput,
 } from './messages.js'
+export {
+  EntitySearchCursorError,
+  generatorSetOf,
+  REMOTE_SEARCH_DEADLINE_MS,
+  searchEntities,
+  type EntitySearchRequest,
+  type SearchEntitiesInput,
+  type SearchEntitiesResult,
+} from './entity-search.js'
+export { mergeKindPages, type KindPage, type MergedPage } from './entity-search-merge.js'
+export type {
+  EntitySearchGenerator,
+  GeneratorOutcome,
+  GeneratorQuery,
+  GeneratorRequest,
+  NotOfferedGenerator,
+  SearchContinuation,
+  SearchContinuationCodec,
+  SearchGeneratorSet,
+  SearchHit,
+  SearchHitBasis,
+  SearchViewer,
+} from './entity-search-types.js'
+export {
+  buildLexicalTsQuery,
+  normalizeSearchText,
+  parseExactReferences,
+  searchTerms,
+  type ExactReferences,
+} from './lexical-query.js'
