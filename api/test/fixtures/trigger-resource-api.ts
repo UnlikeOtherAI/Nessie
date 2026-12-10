@@ -15,7 +15,8 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string) {
+export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string,
+  register?: (app: ReturnType<typeof Fastify>, deps: RouteDeps) => void) {
   const server = createServerContext()
   t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
@@ -41,6 +42,7 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   registerKnowledgePageReadRoutes(app, deps, knowledge)
   registerKnowledgeSpaceRoutes(app, deps, knowledge)
   registerTriggerIntakeRoutes(app, deps)
+  register?.(app, { ...deps, sharedModelClient: null, messageMemoryCaptureConfig: null })
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
       teamId: scope.teamId, providerId: 'local', providerType: 'local-bootstrap' as const }
@@ -50,6 +52,9 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   }
   const member = await session(scope.userId, 'member')
   return {
+    async post(url: string, payload: Record<string, unknown>) {
+      return app.inject({ method: 'POST', url, headers: member, payload })
+    },
     async createMemberGrantedPrivateSpace() {
       const response = await app.inject({ method: 'POST', url: '/api/knowledge-base/spaces', headers: member,
         payload: { name: 'Fixture without a personal owner', visibility: 'private', memberUserIds: [authorId] } })
