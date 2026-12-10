@@ -270,7 +270,9 @@ databaseTest('a UOA chat admits each addressed agent once under the original sub
     await db.$disconnect()
   })
   await db.organization.update({ where: { id: organizationId }, data: { externalOrgId: identity.organizationId } })
-  await db.team.update({ where: { id: channel.teamId }, data: { externalTeamId: identity.teamId } })
+  await db.team.update({ where: { id: channel.teamId }, data: {
+    externalTeamId: identity.teamId, externalOrgId: identity.organizationId,
+  } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: person.id },
     tenant: { organizationId, teamId: channel.teamId },
       actionContext: { requestId: randomUUID(), uoaIdentity: identity } })
