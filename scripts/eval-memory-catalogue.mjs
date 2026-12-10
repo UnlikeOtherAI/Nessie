@@ -5,8 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const [cataloguePath, outputPath] = process.argv.slice(2)
-assert.ok(cataloguePath && outputPath, 'Usage: node scripts/eval-memory-catalogue.mjs <catalogue.json> <receipt-directory>')
+const [cataloguePath, outputPath, previousPath] = process.argv.slice(2)
+assert.ok(cataloguePath && outputPath, 'Usage: node scripts/eval-memory-catalogue.mjs <catalogue.json> <receipt-directory> [previous-register.json]')
 const catalogueBytes = readFileSync(cataloguePath)
 const catalogueHash = createHash('sha256').update(catalogueBytes).digest('hex')
 assert.equal(catalogueHash, '93ecb3df5c5040acf1eead5206d670e0dfcafaa44a668228100ea1f5291f6135', 'Use the frozen v1.1 catalogue')
@@ -22,6 +22,17 @@ const assigned = new Map([
   ['K05/R06', ['component-only', 'template index, authorized trailing field and denied twin; application to a document pending']],
   ['K06/R06', ['component-only', 'example index, authorized trailing applicability and denied twin; application to a new target pending']],
   ['K07/R07', ['component-only', 'current vs retired reads, five-entry cap and forgotten-chain stop; expiry and model date selection pending']],
+  ['K07/R11', ['component-only', 'simultaneous approvals survive late arrival; real correction retires both; as-of answer and conflict clarification pending']],
+  ['K09/R07', ['component-only', 'real retirement preserves authorized history and excludes unrelated completion; historical answer pending']],
+  ['K09/R11', ['component-only', 'late-arriving rationale, pending plan and completion remain distinct; as-of answer and conflict clarification pending']],
+  ['K16/R07', ['component-only', 'source Forget removes summary and original and denies stale evidence in a fresh run; summary generation and revision-chain cases pending']],
+  ['K22/R07', ['component-only', 'fresh continuation controller denies withdrawn source; compacted exact casebook history and Forget after resumption pending']],
+  ['K22/R27', ['component-only', '60-turn task and archived evidence survive compaction and continuation; generated brief, decision, failure and next action pending']],
+  ['K26/R07', ['component-only', 'authorized correction retained in history with original rationale and failed outcome; date-based explanation pending']],
+  ['K26/R11', ['component-only', 'six stored reasoning types preserve separate outcomes; no runtime reader for complete rationale and conflict/date answer']],
+  ['K27/R07', ['component-only', 'all relation types stored; authorized supersession history stops at a private predecessor; general relation traversal and provenance answer pending']],
+  ['K28/R07', ['component-only', 'late validation does not rewrite verified historical failure; time-qualified answer pending']],
+  ['K28/R11', ['component-only', 'independent effect defeats contrary feedback; inapplicable popular memory and date/conflict answer pending']],
   ['K15/R03', ['component-only', 'exact prior capture linked to original message; wrong-ID and paging variants pending']],
   ['K15/R05', ['component-only', 'deliberate search omits current copy; native automatic vs deliberate comparison pending']],
   ['K15/R25', ['component-only', 'raw provenance and no verified pass; derived-summary contrast pending']],
@@ -30,7 +41,7 @@ const assigned = new Map([
   ['K18/R03', ['component-only', 'explicit saved body and hidden twin checked; lifecycle and pagination are separate']],
   ['K18/R06', ['component-only', 'complete search body and application receipt, independent effect pending']],
   ['K18/R07', ['component-only', 'local immutable correction and source revocation; history-chain breadth is covered separately']],
-  ['K18/R28', ['component-only', 'local Forget removes list and exact reads; independent-copy and retry controls pending']],
+  ['K18/R28', ['component-only', 'local Forget removes list and exact reads; repeat denies resurrection; destination-copy control pending']],
   ['K23/R03', ['component-only', 'legacy exact read and hidden twin; full metadata matrix and multi-page recovery pending']],
   ['K25/R03', ['component-only', 'thought revision and stale source proof; other source families and spans pending']],
 ])
@@ -64,7 +75,8 @@ assert.equal(revisionResult.status, 0)
 const diff = spawnSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' })
 assert.equal(diff.status, 0)
 const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-timeout=180000',
-  '--import', 'tsx', 'test/db/memory-catalogue.test.ts']
+  '--import', 'tsx', 'test/db/memory-catalogue.test.ts', 'test/db/memory-catalogue-source-lifecycle.test.ts',
+  'test/db/memory-catalogue-provenance.test.ts', 'test/db/working-context-lifecycle.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 const observations = new Map()
@@ -87,6 +99,16 @@ const rows = register.map(row => {
   const [status, reason] = expectation
   return { ...row, status, reason, observation }
 })
+const previous = previousPath ? JSON.parse(readFileSync(previousPath, 'utf8')) : null
+if (previous) {
+  assert.equal(previous.catalogueHash, catalogueHash)
+  assert.deepEqual(previous.rows.map(row => row.pair), rows.map(row => row.pair))
+}
+const changes = previous ? rows.flatMap((row, index) => {
+  const prior = previous.rows[index]
+  return row.status === prior.status ? [] : [{ pair: row.pair, from: prior.status, to: row.status }]
+}) : []
+
 const counts = Object.fromEntries(['pass', 'component-only', 'failed', 'not-run'].map(status =>
   [status, rows.filter(row => row.status === status).length]))
 mkdirSync(outputPath, { recursive: true })
@@ -94,7 +116,7 @@ writeFileSync(resolve(outputPath, 'raw.tap'), tap + (run.stderr ?? ''))
 writeFileSync(resolve(outputPath, 'register.json'), JSON.stringify({
   revision: revisionResult.stdout.trim(), workingTree: diff.stdout.trim(), catalogueHash,
   command: [process.execPath, ...args], database: database.pathname.slice(1),
-  childExit: run.status, childSignal: run.signal, counts, rows,
+  childExit: run.status, childSignal: run.signal, counts, previousRevision: previous?.revision, changes, rows,
 }, null, 2) + '\n')
 console.log(JSON.stringify(counts))
 if (run.status !== 0 || counts.failed) process.exitCode = 1
