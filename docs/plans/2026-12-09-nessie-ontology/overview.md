@@ -31,7 +31,7 @@ extracted knowledge graph, no new permission model.
 | [retrieval.md](retrieval.md) | How things are found and fetched: resolve, related, search, admission, agent reads, disclosure |
 | [actions-and-events.md](actions-and-events.md) | One input schema per verb; why events are not in the plan; history reads |
 | [surfaces.md](surfaces.md) | What people see: the Related panel, one search, two screen fixes |
-| [evals.md](evals.md) | How each step is judged: baselines, fixtures, task banks, thresholds, journeys, rediscovery and cross-tests. Draft for review |
+| [evals/](evals/README.md) | How each step is judged, one section per data area: baselines, fixtures, banks, gates, journeys, rediscovery and cross-tests. v2 draft; v1 frozen in [evals.md](evals.md) |
 | [phases.md](phases.md) | **The authority on scope.** Seven steps, each a doorway or a complete replacement; what is cut and what would bring it back |
 | [review-response.md](review-response.md) | What claim verification and four adversarial reviews found, and what changed |
 | [reviews/](reviews/) | The four reviews: one on whether the contracts are safe, three on what would stay broken |
@@ -234,7 +234,7 @@ So a step's check is one of three honest kinds, and each step says which:
 | A recorded run compared with step 0 | Requests per screen and per event; tool calls and time to a usable answer from a cold catalog; a real agent conversation. The comparison lists what the change fixed and what it broke, and gives no headline when more than 5% of runs produced no output ([G](research/g-nvidia-auto-ontology.md#evidence)) |
 
 There is no file-count target and no "13 schemes to 1". The full protocol,
-with baselines, task banks and proposed thresholds, is in [evals.md](evals.md).
+with baselines, task banks and proposed thresholds, is in [evals/](evals/README.md).
 
 ## Decisions
 
