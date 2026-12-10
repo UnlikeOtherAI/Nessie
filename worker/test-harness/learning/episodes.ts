@@ -18,6 +18,7 @@ import { prepareNativeEpisode } from './native-episodes.js'
 import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
 import { frozenExtractor, type ExtractionCache } from './frozen-extraction.js'
 import { runInferenceGraph } from '../../src/run/inference.js'
+import { missingAcquisitionEpisode, type AcquisitionProgress, type AcquisitionStep } from './acquisition-progress.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -116,18 +117,29 @@ export const scriptedExtraction = (fixture: LearningFixture, run: EpisodeRun, la
   }] : [] })
 
 export const consolidateEpisodes = async (context: HarnessContext, fixture: LearningFixture,
-  runs: readonly EpisodeRun[], freeze?: { cache: ExtractionCache; key: string }): Promise<void> => {
+  runs: readonly EpisodeRun[], freeze: { cache: ExtractionCache; key: string },
+  record: (step: AcquisitionStep) => void): Promise<void> => {
+  const missing = missingAcquisitionEpisode(fixture.episodes.map(episode => episode.id), runs.map(run => run.episodeId))
+  if (missing) {
+    record(missing)
+    return
+  }
   for (const [index, run] of runs.entries()) {
+    const observe = (progress: AcquisitionProgress) => record({ ...progress, sourceRunId: run.runId })
     context.model?.setUtilityAnswer(context.mode === 'mock'
       ? scriptedExtraction(fixture, run, index === runs.length - 1) : null)
     try {
+      observe({ stage: 'source', code: 'checking' })
       const payload = buildRunMemoryConsolidationJobPayload(run.payload)
       await executeRunMemoryConsolidationJob({
-        ...(freeze ? { candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
+        observe,
+        candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`,
           createMemoryCandidateExtractor({ prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
-            runInference: async (...args: Parameters<typeof runInferenceGraph>) => {
-              const result = await runInferenceGraph(...args)
-              const request = args[1]
+            runInference: async (prisma, request) => {
+              const result = await runInferenceGraph(prisma, { ...request, onInferenceAttempt: async attempt => {
+                observe({ stage: 'extraction', code: 'provider_request_ready' })
+                await request.onInferenceAttempt?.(attempt)
+              } })
               context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
                 sourceRunId: payload.runId,
                 requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
@@ -138,7 +150,7 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
                 output: typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
               return result
             } },
-            { origin: payload.origin, sourceRunId: payload.runId })) } : {}),
+            { origin: payload.origin, sourceRunId: payload.runId, observe }), observe),
         captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),
         prisma: context.prisma,
