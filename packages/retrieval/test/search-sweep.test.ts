@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -24,6 +24,11 @@ const files = SOURCE_ROOTS.flatMap((root) => sourceFiles(join(ROOT, root)))
 const read = (path: string) => readFileSync(join(ROOT, path), 'utf8')
 const offenders = (pattern: RegExp, among = files) =>
   among.filter((path) => pattern.test(readFileSync(path, 'utf8'))).map((path) => relative(ROOT, path))
+
+test('the ASCII-only tokenizer is gone for good', () => {
+  assert.equal(existsSync(join(ROOT, 'packages/runtime/src/fts.ts')), false)
+  assert.deepEqual(offenders(/export const buildPrefixTsQuery/), [])
+})
 
 test('no message search reads the english configuration or keeps its own SQL', () => {
   const messageReaders = [
