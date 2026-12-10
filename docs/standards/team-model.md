@@ -256,7 +256,9 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   thought is the team it was stamped with, exactly
   (`thoughtInTeamSql`): recall, search, single-thought reads and the
   experience stats all apply it, so a memory made in one team is never
-  another's, whatever its audience or room. A thought stamped with a home's
+  another's, whatever its audience or room. A person's search applies it
+  inside the ranking query (`scoped_thought_candidates_in_team`), so another
+  team's memory never takes a place, an access update or a recall row. A thought stamped with a home's
   hidden system team (a run woken there with no team) is no real team's. The
   same words captured in two teams are two memories. Every reply and run is
   in a room of one team, so the read helpers (`canUserReadDisclosureBasis`,

@@ -110,6 +110,7 @@ const EXACT_TEST_OWNER = {
   'reply-threads': 'conversations',
   'steering-chat-receipt-migration-postgres': 'conversations',
   'thought-audience-access': 'conversations',
+  'thought-search-team-receipts-postgres': 'conversations',
   'unread-badges': 'conversations',
   'unread-direct-messages': 'conversations',
   'user-event-stream': 'conversations',

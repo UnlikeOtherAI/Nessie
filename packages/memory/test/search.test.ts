@@ -77,6 +77,7 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
       outputAudienceId: '66666666-6666-6666-6666-666666666666',
       outputAudienceType: 'channel',
       query: 'Why do we require phone verification?',
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     {
@@ -93,12 +94,15 @@ test('searchAndLogThoughts logs hybrid recalls and attaches recall ids', async (
   assert.equal(embeddedText, 'Why do we require phone verification?')
   assert.equal(results.length, 1)
   assert.equal(results[0]?.recallId, '22222222-2222-2222-2222-222222222222')
+  // The selected team is a parameter of the ranking query itself, not a filter after it.
   assert.ok(
     queries.some(
       (query) =>
         query.sql.includes('match_thoughts_hybrid')
+        && query.sql.includes('$9::uuid')
         && query.params?.[4] === 'channel'
-        && query.params?.[5] === '66666666-6666-6666-6666-666666666666',
+        && query.params?.[5] === '66666666-6666-6666-6666-666666666666'
+        && query.params?.[8] === '99999999-9999-9999-9999-999999999999',
     ),
   )
   assert.ok(
@@ -390,6 +394,7 @@ test('searchAndLogThoughts skips embeddings for lexical mode', async () => {
       outputAudienceType: 'user',
       query: 'deploy pipeline actions',
       threshold: 0.55,
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {
@@ -433,6 +438,7 @@ test('searchAndLogThoughts reuses a supplied query embedding', async () => {
       outputAudienceType: 'user',
       query: 'shared global search query',
       queryEmbedding: [0.25, 0.5, 0.75],
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {
@@ -469,6 +475,7 @@ test('searchAndLogThoughts keeps hybrid lexical search when inference is unavail
       outputAudienceType: 'user',
       query: 'lexical fallback',
       queryEmbedding: null,
+      teamId: '99999999-9999-9999-9999-999999999999',
       userId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     },
     {

@@ -36,9 +36,6 @@ export const createThoughtService = (deps: ThoughtServiceDeps) => ({
   search: (input: Parameters<typeof searchAndLogThoughts>[0]) =>
     searchAndLogThoughts(input, deps.searchConfig),
 
-  thoughtIdsInTeam: (thoughtIds: readonly string[], teamId: string | null) =>
-    thoughtIdsInTeam(deps.pool, thoughtIds, teamId),
-
   verifyAccess: async (input: VerifyThoughtAccessInput) => {
     const result = await deps.pool.query(
       `SELECT t.id
