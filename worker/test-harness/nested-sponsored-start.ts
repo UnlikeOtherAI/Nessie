@@ -51,7 +51,7 @@ export const admitSponsoredChild = async (prisma: PrismaClient, parent: { id: st
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).startedAt, null)
     }
   }
-  return { current, denied }
+  return { current, denied, child, retry, actor }
 }
 
 export const checkSponsoredChild = async (...args: Parameters<typeof admitSponsoredChild>) => {
