@@ -126,18 +126,23 @@ const runSemanticQuery = (
   vectorLiteral: string,
 ): Promise<ChunkCandidateRow[]> =>
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
-    SELECT c.id, c.page_id AS "pageId", c.version_id AS "versionId", c.content,
-           c.start_offset AS "startOffset", c.end_offset AS "endOffset",
-           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt"
-    FROM knowledge_page_chunks c
-    JOIN knowledge_pages p ON p.id = c.page_id
-    ${selectedVersionJoin(input)}
-    WHERE ${sharedChunkWhere(input)}
-      AND c.embedding IS NOT NULL
-      ${input.embeddingModel
-        ? Prisma.sql`AND c.embedding_model = ${input.embeddingModel}`
-        : Prisma.empty}
-    ORDER BY c.embedding <=> ${vectorLiteral}::vector ASC
+    WITH admitted AS MATERIALIZED (
+      SELECT c.id, c.page_id, c.version_id, c.content, c.start_offset, c.end_offset,
+             CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS updated_at,
+             c.embedding <=> ${vectorLiteral}::vector AS distance
+      FROM knowledge_page_chunks c
+      JOIN knowledge_pages p ON p.id = c.page_id
+      ${selectedVersionJoin(input)}
+      WHERE ${sharedChunkWhere(input)}
+        AND c.embedding IS NOT NULL
+        ${input.embeddingModel
+          ? Prisma.sql`AND c.embedding_model = ${input.embeddingModel}`
+          : Prisma.empty}
+    )
+    SELECT id, page_id AS "pageId", version_id AS "versionId", content,
+           start_offset AS "startOffset", end_offset AS "endOffset", updated_at AS "updatedAt"
+    FROM admitted
+    ORDER BY distance ASC
     LIMIT ${CHANNEL_CANDIDATE_LIMIT}
   `)
 

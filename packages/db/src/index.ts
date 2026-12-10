@@ -67,6 +67,7 @@ export {
   approvalInTeamWhere,
   workflowInstallationInTeamWhere,
   channelInTeamWhere,
+  channelInTeamSql,
   channelRoomTeamId,
   isSelectedTeam,
   knowledgeSpaceInTeamWhere,

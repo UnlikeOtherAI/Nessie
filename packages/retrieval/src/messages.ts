@@ -282,15 +282,22 @@ const searchMessagesForViewer = async (
     const params = new Params()
     const where = admitted(params, viewer, scope)
     const literal = params.add(vector)
-    const { rows } = await db.query(`SELECT m.id, m.created_at,
-             row_number() OVER (ORDER BY me.embedding <=> ${literal}::vector, m.created_at DESC, m.id)::int AS rank
-      FROM ${FROM}
-      JOIN message_embeddings me ON me.message_id = m.id
-      WHERE ${where}
-        AND me.status = 'indexed' AND me.embedding IS NOT NULL
-        AND me.embedding_model = ${params.add(query.embeddingModel)} AND me.dims = ${params.add(EMBEDDING_DIMENSIONS)}
-        AND 1 - (me.embedding <=> ${literal}::vector) >= ${params.add(SEMANTIC_FLOOR)}
-      ORDER BY me.embedding <=> ${literal}::vector, m.created_at DESC, m.id
+    // Materialise the admitted rows and their distances before ORDER BY/LIMIT:
+    // an HNSW index scan on the base table can otherwise return nearest rows
+    // first and filter afterwards, letting hidden rows consume the arm limit.
+    const { rows } = await db.query(`WITH admitted AS MATERIALIZED (
+        SELECT m.id, m.created_at, me.embedding <=> ${literal}::vector AS distance
+        FROM ${FROM}
+        JOIN message_embeddings me ON me.message_id = m.id
+        WHERE ${where}
+          AND me.status = 'indexed' AND me.embedding IS NOT NULL
+          AND me.embedding_model = ${params.add(query.embeddingModel)} AND me.dims = ${params.add(EMBEDDING_DIMENSIONS)}
+      )
+      SELECT id, created_at,
+             row_number() OVER (ORDER BY distance, created_at DESC, id)::int AS rank
+      FROM admitted
+      WHERE 1 - distance >= ${params.add(SEMANTIC_FLOOR)}
+      ORDER BY distance, created_at DESC, id
       LIMIT ${params.add(armLimit)}`, params.values)
     return rows as ArmRow[]
   })() : []
