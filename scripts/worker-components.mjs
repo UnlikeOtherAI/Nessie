@@ -102,6 +102,7 @@ const EXACT_DB_TEST_OWNER = {
   'google-card-disclosure': 'db-knowledge',
   'hidden-system-search': 'db-knowledge',
   'message-embedding-signed-origin': 'db-knowledge',
+  'message-search-shared': 'db-knowledge',
   'platform-skill-behavior': 'db-knowledge',
   'retired-agent-documents': 'db-knowledge',
   'standing-facts-recall': 'db-knowledge',

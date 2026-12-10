@@ -172,7 +172,7 @@
         "family": "Ekzekutimet"
       },
       "search": {
-        "covers": "Kërkimi i mesazheve, në nivel organizate ose i kufizuar në një kanal.",
+        "covers": "Një kërkim i vetëm në ekipin e zgjedhur, që kthen vetëm atë që mund të lexoni dhe tregon se ku kërkoi.",
         "family": "Kërkimi"
       },
       "secrets": {

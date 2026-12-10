@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream'
 
+import { Prisma } from '@prisma/client'
 import { classifyUpload } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
@@ -80,9 +81,8 @@ export const runAttachmentListTool = async (
   const organizationId = context.channel.organizationId
   const take = clampLimit(input.limit, 20)
 
-  // Resolve the candidate message ids in a thread/channel the caller can see,
-  // then list attachments linked to those messages. Without a user context fall
-  // back to the run's own thread.
+  // List the files linked to messages in a thread/channel the caller can see.
+  // Without a user context fall back to the run's own thread.
   const threadId = input.threadId ?? (input.channelId ? undefined : context.run.threadId)
   // A user actor (or the PA acting for its owner) sees attachments in channels
   // that user can reach. An autonomous run has no user to inherit reach from, so
@@ -91,23 +91,35 @@ export const runAttachmentListTool = async (
   const visibleChannel = userId
     ? buildVisibleChannelWhere(organizationId, userId, resolveRunTeamId(context))
     : { id: context.channel.id, organizationId }
+  const channelIds = (await context.prisma.channel.findMany({
+    where: { AND: [visibleChannel, input.channelId ? { id: input.channelId } : {}] },
+    select: { id: true },
+  })).map((channel) => channel.id)
 
-  const messageWhere = input.channelId
-    ? { thread: { channelId: input.channelId, channel: visibleChannel } }
-    : { thread: { id: threadId, channel: visibleChannel } }
+  // The reach is inside the query that picks and limits the files, so a
+  // message outside it never takes a file's place.
+  const attachments = channelIds.length === 0 || (!input.channelId && !threadId) ? [] : await context.prisma
+    .$queryRaw<{ id: string; filename: string; mime: string; sizeBytes: bigint; messageId: string }[]>(Prisma.sql`
+      SELECT a.id, a.filename, a.mime, a.size_bytes AS "sizeBytes", a.message_id AS "messageId"
+      FROM attachments a
+      JOIN messages m ON m.id = a.message_id
+      JOIN threads t ON t.id = m.thread_id
+      WHERE a.organization_id = ${organizationId}::uuid
+        AND t.channel_id IN (${Prisma.join(channelIds.map((id) => Prisma.sql`${id}::uuid`))})
+        ${input.channelId ? Prisma.empty : Prisma.sql`AND m.thread_id = ${threadId}::uuid`}
+      ORDER BY a.created_at DESC, a.id DESC
+      LIMIT ${take}`)
 
-  const messages = await context.prisma.message.findMany({
-    where: messageWhere,
+  // A filename names what exists somewhere. Record the channels the returned
+  // files were listed from, and inherit the basis of exactly the messages they
+  // belong to: a message whose files are not returned is not read.
+  const messages = attachments.length === 0 ? [] : await context.prisma.message.findMany({
+    where: { id: { in: [...new Set(attachments.map((attachment) => attachment.messageId))] } },
     select: {
-      id: true,
       basisScopes: { select: { scopeId: true, scopeType: true } },
       thread: { select: { channel: { select: { id: true, visibility: true } } } },
     },
-    take: 200,
   })
-  const messageIds = messages.map((m) => m.id)
-  // A filename names what exists somewhere. Record the channels listed from,
-  // and inherit the basis of any message whose attachments are being named.
   recordMessageChannelRead(
     context,
     messages.map((message) => message.thread.channel),
@@ -119,23 +131,6 @@ export const runAttachmentListTool = async (
       messages.map((message) => message.thread.channel),
     )
   }
-
-  if (messageIds.length === 0) {
-    return {
-      inputSummary: input.channelId
-        ? `channelId=${input.channelId}`
-        : `threadId=${threadId}`,
-      outputPreview: 'No accessible messages found for the requested scope.',
-      toolName: 'attachment_list',
-    }
-  }
-
-  const attachments = await context.prisma.attachment.findMany({
-    where: { organizationId, messageId: { in: messageIds } },
-    orderBy: { createdAt: 'desc' },
-    select: { id: true, filename: true, mime: true, sizeBytes: true },
-    take,
-  })
 
   const lines = attachments.map(
     (a, index) =>
