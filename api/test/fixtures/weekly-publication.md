@@ -16,4 +16,6 @@ The seed prints `firstWednesday`, `secondWednesday` and `additionalStart` along 
 
 The worker sweeps at the printed occurrence times. Query observation counts event reads and message inserts. In the original scenario, a child process exits after the second delivery commits and before the scheduler releases its claim. After withdrawal, a recovery sweep reclaims the occurrence before either recipient reads it.
 
+Cy can find the exact count in full-text search across the team and inside the protected channel. After Cy leaves, both searches return no hits, the thread returns 404 and Cy's existing paired credential loses the same read. Fern stays bound to the channel.
+
 The HTTP fixture supplies synthetic local session identities to the real local authority checks. Autonomous Fern reads through the worker tools as the bound agent and quotes through the worker reply writer. The paired program verifies its sponsor's credential on each MCP call. This shared-agent run has no live requester to delegate private ticket tools. The tests use direct tool dispatch and Fastify injection. Hosted UOA sign-in, provider chat and websocket delivery require separate evidence.
