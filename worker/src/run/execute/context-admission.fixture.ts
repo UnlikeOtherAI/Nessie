@@ -107,6 +107,7 @@ export const createContextAdmissionFixture = (ids: {
       findUnique: () => Promise.resolve({ role: 'member', deactivatedAt: null }),
     },
     channelMember: { findMany: () => Promise.resolve([{ channelId: ids.channelId }]) },
+    knowledgeSpace: { findMany: () => Promise.resolve([]) },
     project: { findMany: () => Promise.resolve([{ id: ids.projectId }]) },
     projectMember: { findMany: () => Promise.resolve([{ projectId: ids.projectId }]) },
     teamMember: { findMany: () => Promise.resolve([{ teamId: ids.teamId }]) },
