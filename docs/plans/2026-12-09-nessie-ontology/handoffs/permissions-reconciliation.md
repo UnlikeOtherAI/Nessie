@@ -106,3 +106,21 @@ are not mistaken for its own errors:
   calendar and mail tools throw, because there is no user (inventory C9).
 - Only `kb_*` and `message_search` work.
 - Messages carrying a basis row are excluded from search (R1).
+
+## Component `db5099c830` (successor to `e048fd8082`)
+
+Source review only; not yet run. Use it with fixture branch `772391fb38`.
+
+| # | Was | Now | Status |
+| --- | --- | --- | --- |
+| R1 | Channel-scope basis row, so search excluded the post | `basis: []` (`worker/src/control/weekly-projection.ts`). The message is an ordinary destination item, so human and agent search can return it to entitled readers | Resolved in source; to be run |
+| R2 | `restricted: true`, no preview | With no basis rows, the envelope carries a preview. Delivery still re-checks channel access | Resolved in source; to be run |
+| R4 | `scheduledTriggerId` in recipient-visible metadata | A projection post has no metadata. `projectionGrantId` and `messageId` live only on the private delivery receipt (`worker/src/control/scheduled-message.ts`) | Resolved in source; to be run |
+| Destination | Any standard channel | `projectionDestination` now requires `visibility: 'private'`. Message search admits only public standard channels or the reader's own memberships, so removing Cy takes the post out of Cy's search (`api/src/services/message-search.ts:90-104`) | Matches the membership-bounded rule |
+| Consent | Bound to trigger, calendar, cadence and destination | Adds the operation id `…private-channel.v1`, a hosted or local subject (`weeklyProjectionSubject`), a row lock on user and team linkage, and consumption of the host's admission proof. Per Minis, changing the channel's visibility retires consent, even if the old visibility is restored | Minis's to qualify |
+
+Still to run on the integrated candidate, against the seeded fixture:
+- the X-P2 rows, as Cy, Fern and Dev, including removing Cy;
+- X-P3 on the grant route and on unknown or sibling ids;
+- X-P4 in both directions;
+- one O-H check: a hidden twin of the count, in a private channel Cy is not in, changes nothing in Cy's results.
