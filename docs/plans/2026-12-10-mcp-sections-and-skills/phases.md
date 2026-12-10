@@ -25,9 +25,11 @@ P3, P4 and P5 are independent of P2 and of each other.
 
 ## P0 — Baseline (S)
 
-Record MC-B1 to B4 and SK-B on today's build
+Record MC-B1 to B4 on today's build, arm A0
 ([evals.md](evals.md#baseline-mc-b)): payload sizes on the fixture, calls and
-tokens for the development tasks, the real tool count. It is a request, not
+tokens for the development tasks, the real tool count. SK-B is measured on
+arm A1, once P1, P3 and P5 have shipped. Sizes quoted in this design are the
+probe's estimates until P0 replaces them. It is a request, not
 a release check. The numbers go in the PRs that claim to improve them.
 
 **Deletes:** nothing.
@@ -53,7 +55,7 @@ registry; `tools/list` and instructions byte-identical across credentials
 (MC-S2).
 
 **Verify by use:** a real Claude Code session connects, reads the
-instructions and opens one section (MC-J1, MC-J3).
+instructions and opens one section (MC-J1a, MC-J3).
 
 Until P2 the per-section line is still `summary`. P1 does not wait for
 skills.
@@ -78,8 +80,8 @@ hand-written section text in the instructions; "seven tools" in two docs.
 error (D1). Each of D2 to D11 is shown failing with its guard removed, in
 the PR.
 
-**Verify by use:** SK-J2 in a real client. No model evaluation gates this
-step: the skills replace summaries that exist today, and the compiler needs
+**Verify by use:** a real client opens two sections and reads their skills.
+SK-J2 runs after P3, which it needs. No model evaluation gates this step: the skills replace summaries that exist today, and the compiler needs
 all seventeen.
 
 **Minimum form.** A section skill ships with `when`, `things`, `rules` and
@@ -94,17 +96,23 @@ the size of this step; none is written by a model without that trace.
 | --- | --- |
 | `nessie_task_search` over `searchProjectTasks` | `api/src/mcp/tools/boards.ts` (it is at 480+ lines; the search goes in a new `task-search.ts`), `packages/team-admin/src/project-task-search.ts:167` |
 | `nessie_board_get` returns no tickets | `api/src/mcp/tools/boards.ts:234-272` |
-| Nothing for links. `documents` on `nessie_task_get` and the link verb ship under ticket `4070f23d` ([contract owners](overview.md#one-owner-per-contract)); the projects skill names them in the PR after it lands | — |
+| `documents` on `nessie_task_get`: the linked pages the person may read, with every withheld row omitted, not counted | `api/src/mcp/tools/boards.ts:273-331`, `packages/team-admin/src/task-document-links.ts:83-97` |
+| The link add verb is not here: ticket `4070f23d` owns it ([contract owners](overview.md#one-owner-per-contract)) | — |
 | The projects skill, and its `toolSetHash` | `api/src/mcp/skills/projects.ts` |
 | Standard and docs | `docs/standards/paired-agents.md` ("The tools"), `docs/standards/ticket-activity.md` if the link tools change its list of callers |
 
 **Deletes:** the ticket list in the board answer.
 
+**Order inside P3:** `nessie_task_search` ships first. The ticket list leaves
+`nessie_board_get` only after MC-F2 to F4 pass: filter parity, stable
+admission with hidden candidates in the scan budget, and a credential-bound
+cursor. Typo matching is not P3's; it is step 2's.
+
 **Check that fails if it returns:** the board answer has no `tasks` key and
 stays under its ceiling on the 400-ticket fixture; the filter parity test
 against `TicketSearchFilters`; hidden-row fixtures (MC-H1 to H3).
 
-**Verify by use:** MC-J1.
+**Verify by use:** MC-J1b, then SK-J2.
 
 ## P4 — Find documents (M)
 
@@ -113,7 +121,7 @@ against `TicketSearchFilters`; hidden-row fixtures (MC-H1 to H3).
 | `nessie_doc_search` | Doorway | `api/src/mcp/tools/documents.ts`, the search behind `api/src/routes/knowledge-page-reads.ts:72` |
 | `nessie_doc_list` returns summaries | Sweep | `api/src/mcp/tools/documents.ts:158-183`, the projection behind `knowledge-page-reads.ts:70` |
 | `nessie_doc_versions`; `versionId` on `nessie_doc_get` | Doorway | `knowledge-page-reads.ts:180-192` |
-| `nessie_doc_diff`, only if the built-in's diff can be imported by the API without a copy | Doorway | `worker/src/run/kb-tool-dispatch.ts:122`; otherwise not in this step |
+| Paging limits: list 100 per page (at most 200), versions 50 per page newest first; a 1,000-page fixture space; MC-J2 | — | [refactor.md](refactor.md#g4-g5-g6--find-documents-and-their-history-p4) |
 | The documents skill; `documents.history` drafted for P6 | — | `api/src/mcp/skills/` |
 
 **Deletes:** the full-page objects in the list answer.
@@ -134,11 +142,12 @@ the protocol-error path for bad arguments.
 
 **Check:** MC-V1 to V4.
 
-## P6 — Workflow skills (M, one PR per two or three skills)
+## P6 — Workflow skills (M, one pilot)
 
-Thirteen skills ([the catalogue](skills.md#granularity-and-the-catalogue)).
-Each author traces the sequence in the code first; report 3's sequences are
-leads.
+One pilot, then a decision. The other twelve in
+[the catalogue](skills.md#granularity-and-the-catalogue) are candidates, not
+commitments. Each author traces the sequence in the code first; report 3's
+sequences are leads.
 
 **One measured workflow first:** `projects.ticket-context`, against its
 length-matched placebo (arm A2) on both lanes. It sits on the find-and-read
@@ -165,14 +174,16 @@ document linked from the epic, with fixed and broken lists first.
 | P8a | Step 1 (linked tickets on a document) | `tickets` on `nessie_doc_get`, from step 1's reverse read, in step 1's PR or the next | Doorway |
 | P8b | Step 2 (search sweep) | `nessie_channels_search` over the new service. `things[].kind` typed as `ObjectKind`; labels and "Connections" lines for those kinds generated from the kind record and link types; D12. `nessie_task_search` and `nessie_doc_search` are re-pointed inside step 2 itself, as callers of the functions it changes | Sweep of the hand-written lines the record can now generate |
 | P8c | Step 5 (verb sweep), per area | Skill parameter names follow the area's alias table; the MCP tool gains a declared scope checked before `run` | Part of that area's sweep |
-| — | Step 4 (agent reads) | Nothing to build. If a generic read ships to MCP, `nessie_task_search` and `nessie_doc_search` are among the named reads it deletes, and the skills change in that PR |
+| — | Step 4 (agent reads) | Nothing to build. Step 4's candidates are `related` and `open`; `find` stays cut, so the MCP searches are never its targets. If `related` or `open` ships to MCP, it deletes the named reads it replaces (comment list, attachment list, ticket and page reads) in that PR, and the skills change with it |
 
 Only about five of seventeen sections have kinds in step 2's union
 (projects, documents, channels-inbox, mail, clients-people for CRM records).
 The other skills keep written "Things" lines. No kind is added to
 `ObjectKind` to feed a skill.
 
-## P9 — Optional, each decided after P7
+## P9 — Not part of this decision
+
+Listed so they are not lost. Each is decided after P7, on its own evidence.
 
 | Step | Trigger | Work |
 | --- | --- | --- |

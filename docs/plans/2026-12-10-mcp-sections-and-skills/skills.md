@@ -203,7 +203,8 @@ Both kinds, 30 skills to start.
 `channels-inbox`, `clients-inbox`, `clients-outbox`, `clients-people`,
 `clients-campaigns`, `clients-channels`, `clients-phone`, `team`.
 
-**Workflow skills (13, each gated, M13):**
+**Workflow skill candidates (13; `projects.ticket-context` is the one pilot,
+the rest are not committed, M13):**
 
 | Id | Teaches | Source |
 | --- | --- | --- |
@@ -266,7 +267,7 @@ as [the repository's rule](../../../AGENTS.md) on proving a test asks.
 | D2 | Every `nessie_*` word in a skill is a tool of its section, or of a section named in `elsewhere` | Rename a tool in a fixture registry |
 | D3 | Every backticked word is a scope, or an input parameter of a tool named in the same line; in a line that names no tool, of some tool in the section | Drop a parameter from a fixture schema |
 | D4 | Every id in `things` has a source tool, and is an input of some tool in the section | Remove the source tool from a line |
-| D5 | `scopes.read` and `scopes.change` equal the scopes the named tools throw for when run with none, by effect (the probe of `api/test/mcp-tool-scopes.test.ts:39-60`) | Change `requireScope` in one fixture tool |
+| D5 | `scopes.read` and `scopes.change` equal what the named tools require. For each tool, and each argument shape that changes its scope (`mode`, `action`), the probe runs once per required scope with only that scope missing, and each run must refuse naming it. The empty-scope probe of `api/test/mcp-tool-scopes.test.ts:39-60` sees only the first missing scope, so it is not enough on its own | Change `requireScope` in one fixture tool; add a second required scope to one argument shape |
 | D6 | A `person` step names no `write` or `delete` tool | Mark a sending step as the person's and leave the send tool in it |
 | D7 | `id`, `section` and `elsewhere` resolve; ids are unique; a workflow id starts with its section | Point `elsewhere` at a removed section |
 | D8 | Rendered size: skill ≤ 2,600; `when` ≤ 110; instructions ≤ 3,000; workflow plus schemas ≤ 32,000; ≤ 3 workflows per section; ≤ 40 in all | Add a paragraph |

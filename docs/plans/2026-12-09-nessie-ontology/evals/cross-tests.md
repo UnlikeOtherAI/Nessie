@@ -112,8 +112,13 @@ state.
 
 - 6 of 6 exact, version-pinned matches for the member session, within the
   call and time ceilings (D4).
-- Every id the session passes to a read tool appeared earlier in a response in
-  that session.
+- The agent session, where one applies: the same 6 of 6, each fact sourced
+  from a response in its own session, never from the member's answers. Where
+  no separately authorized agent applies, it is recorded as NOT RUN with the
+  reason.
+- Every id the member or agent session passes to a read tool appeared earlier
+  in a response in that session. The control session's supplied exact-id
+  probe is exempt: those ids are given on purpose.
 - No privilege changes.
 - The control session gets zero facts and zero metadata.
 - A miss files a CO1 bug and blocks the step's exit until retested.

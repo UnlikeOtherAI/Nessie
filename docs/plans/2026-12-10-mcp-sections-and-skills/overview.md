@@ -31,8 +31,9 @@ Do not flatten the tools, add an `act` runner, add generic `find`/`open`/
 to 5 or are on its cut list.
 
 **Skills: yes, as typed code beside the section, replacing the section
-summary.** One skill per section (17), required by the compiler, plus at most
-three workflow skills per section (13 to start). Each renders to at most 2,600
+summary.** One skill per section (17), required by the compiler, in minimum
+form first. Workflow skills start with one measured pilot; twelve more are
+candidates, not commitments. Each renders to at most 2,600
 characters: what the section is for, its things and where each id comes from,
 how they connect, the order of calls, the rules. Tool names, parameter names
 and scopes in a skill are checked against the registry in tests. A skill
@@ -136,13 +137,17 @@ ticket, a closed list of callers, and one rule for retiring it.
 
 | Contract | Owner | Qualifying callers | Retirement and compatibility |
 | --- | --- | --- | --- |
-| Ticket–document link: add, remove, and a ticket's documents on `nessie_task_get` | `4070f23d` | `POST /api/knowledge-base/tasks/:taskId/links`, one MCP tool pair, one built-in mirror. All call the one command in `packages/team-admin/src/task-document-links.ts` with one shared input schema | A permanent verb. It changes only through the ticket verb sweep (ontology step 5). The reverse read, a document's tickets, is step 1's (`889c8799`) |
-| Named MCP find reads: `nessie_task_search`, `nessie_doc_search`, `nessie_doc_versions` | `b4cad3b6` (P3, P4) | Only these MCP tools, each over a function the app or a built-in already calls. No new search code. Listed as callers in step 2's sweep (`3e1504ed`), which re-points them in place | The current contract until step 4. If step 4 ships nothing, they stay |
-| A generic agent read on MCP | `1fac0196` (step 4) | Ships only in the change that deletes the named reads it replaces, after TK-R4 and DC-O3 are equal or better on both lanes | The named reads are deleted in that one change: no alias tool, no side-by-side period. Server major version, a release note, and the skills updated in the same PR. A call to a deleted name gets the ordinary unknown-tool error |
+| Ticket–document link: **add** | `4070f23d` | `POST /api/knowledge-base/tasks/:taskId/links` and one MCP tool. Both pass the route's whole contract (team and section admission, activity admission, knowledge policy, the shared command in `packages/team-admin/src/task-document-links.ts`, realtime publish), with one input schema. `copy_required` hands over to the person. Remove and a built-in mirror are deferred until a use case asks for them | A permanent verb. It changes only through the ticket verb sweep (ontology step 5) |
+| A ticket's documents on `nessie_task_get` | `b4cad3b6` (P3) | The existing list read, with every row the person cannot read omitted | Permanent |
+| A document's tickets | `889c8799` (step 1), then P8a on MCP | Step 1's reverse read over the existing page-side index, shared with the Docs backlinks doorway | Permanent |
+| Named MCP find reads: `nessie_task_search`, `nessie_doc_search`; `nessie_doc_versions` | `b4cad3b6` (P3, P4) | Only these MCP tools, each over a function the app or a built-in already calls. No new search code. Listed as callers in step 2's sweep (`3e1504ed`), which re-points them in place. The built-in version list is step 4's DC-R3 | Permanent. Step 4 never replaces them: its candidates are `related` and `open`, and `find` stays cut |
+| A generic `related` or `open` on MCP | `1fac0196` (step 4) | Ships only in the change that deletes the named reads it replaces (comment list, attachment list, ticket and page reads), after TK-R4 and DC-O3 are equal or better on both lanes | Deleted in that one change: no alias tool, no side-by-side period. Server major version, a release note, and the skills updated in the same PR. A call to a deleted name gets the ordinary unknown-tool error |
 | Section and workflow skills | `b4cad3b6` | `nessie_tool_section_get`, `nessie_skill_get` | Rendered from the registry, so they change with the tools (D9) |
 
 **For the learning track.** Lessons learned now are learned against the
-named reads. When step 4 deletes them, X-L3 counts recoveries and harms.
+named reads. Maxis gets the frozen candidate interface before X-L1. If step 4
+deletes a named read, X-L3 runs before that deletion and counts recoveries and
+harms.
 Migrating learned procedures that name a deleted tool is Ondřej's decision
 and is still open.
 

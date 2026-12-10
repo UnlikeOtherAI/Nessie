@@ -55,10 +55,10 @@ Proposed under D1; Ondřej approves the margin and the cost.
 | --- | --- |
 | Estimator | Paired difference in success between arms, on discordant pairs |
 | Non-inferiority | One-sided 95% lower bound ≥ −margin |
-| Design power | An equivalent system with 10% discordant pairs passes with ≥ 80% probability |
+| Design power | An equivalent system with 10% discordant pairs passes the non-inferiority bound with ≥ 80% probability. This covers the bound only: see the next row |
 | Search margin and size | −5 points, ≥ 250 pooled held-out pairs |
 | Agent-question margin and size | −10 points with ≥ 65 per lane, or −5 with ≥ 250 per lane |
-| "Equal or better" (plan step 4) | Point estimate ≥ 0 **and** the non-inferiority bound above |
+| "Equal or better" (plan step 4) | Point estimate ≥ 0 **and** the non-inferiority bound above. A truly equal system passes the sign rule only about half the time, so this go/no-go is sized separately: its power is computed and reported at a stated positive effect (proposed +3 points, D1) before any held-out run |
 | Improvement claim | One-sided 95% lower bound > 0 |
 | Slice guardrail | In any kind, language or area slice, net broken ≤ max(1, 10% of the slice's items). Fixed and broken lists are reported. Slices are diagnostics; no slice supports a claim on its own |
 | Unknown-state misreports | ≥ 15 fixtures per state and ≥ 100 per lane; the observed rate is gated and its upper bound reported |
@@ -81,8 +81,12 @@ one test shared with the self-improvement track's SI-1. The proposed floor is
 questions, on the baseline arm. If no reader qualifies, every small-reader
 claim is BLOCKED rather than "not lower". Step 4 then ships no generic read.
 
-**High-fill condition.** Fill 85–90% of the lane's verified serving window,
-leaving ≥ 1,200 tokens of output headroom.
+**High-fill condition.** Fill to 90% of the lane's verified serving window,
+or to the window minus 1,200 tokens of output headroom where that is lower,
+and never below 85%. For an 8,192-token window that is 6,992 tokens
+(85.35%). The fill counts the system prompt,
+discovery results and anything loaded on demand. The exact fill per lane is
+frozen with the banks.
 
 ## Who a run reads as
 

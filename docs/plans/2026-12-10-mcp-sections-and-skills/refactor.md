@@ -128,8 +128,15 @@ changes no result, order or cursor.
 not the generic `find` of step 4. Step 2 changes what `ticket_search` calls;
 the MCP tool calls the same function, so step 2's row "the agent's
 `message_search` and `ticket_search` call the same service" gains one caller.
-If step 4's measurement later ships a generic search to MCP, this tool is one
-of the named reads it deletes.
+Step 4 does not replace it: step 4's candidates are `related` and `open`, and
+`find` stays cut ([retrieval](../2026-12-09-nessie-ontology/retrieval.md#agent-reads-replace-or-do-not-add)).
+
+**Scope of P3.** Keyword and filter matching as `searchProjectTasks`
+supports it today (substring). Typo and cross-language matching are step 2's.
+The ticket list leaves `nessie_board_get` only once MC-F2 to F4 pass: filter
+parity with `ticket_search`, including person and agent assignees; the same
+results when hidden candidates sit inside the scan budget; and a cursor bound
+to the credential that issued it.
 
 ### G4, G5, G6 — Find documents, and their history (P4)
 
@@ -151,10 +158,15 @@ version list. The app has all three reads:
 | `nessie_doc_list` returns page summaries: id, title, kind, parent, children, updated time | The summaries projection the route already has | Sweep: the full-page list is deleted |
 | `nessie_doc_versions` (`pageId`) | `provider.listVersions` with `canReadVersion`, as the route | Doorway |
 | `nessie_doc_get` gains optional `versionId` | The same admission as the route's version read | Doorway |
-| `nessie_doc_diff` | The function behind `kb_page_diff` | Only if the API can import it without a copy. Otherwise an agent compares two `nessie_doc_get` reads, and the diff waits |
+| `nessie_doc_diff` | — | Not in this design. An agent compares two `nessie_doc_get` reads |
+
+Limits: `nessie_doc_list` pages by `cursor`, 100 pages per page and at most
+200; `nessie_doc_versions` returns 50 versions per page, newest first, with
+`cursor`. A version read admits the page first, then checks the version.
 
 **Check.** `nessie_doc_list` on an 80-page fixture space stays under 20,000
-characters. A published-only reader (Pam) and a share-only reader (Sam) get
+characters, and a 1,000-page fixture space pages to the end with every page
+once. A published-only reader (Pam) and a share-only reader (Sam) get
 from `nessie_doc_versions` exactly the versions the route gives them.
 
 **Ontology step.** Step 4 says an agent gains a version list "whatever the
