@@ -44,6 +44,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
           seal: (payload) => sealOpaqueCursor(searchCursor, payload),
           open: (token) => openOpaqueCursor(searchCursor, token),
         },
+        onError: (error, { kind }) => request.log.error({ err: error, kind }, 'Entity search generator failed'),
       })
       return createApiResponse(EntitySearchResponseSchema.parse({
         ...result,

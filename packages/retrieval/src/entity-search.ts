@@ -49,6 +49,8 @@ export type SearchEntitiesInput = {
   continuation: SearchContinuationCodec
   remoteDeadlineMs?: number
   now?: () => number
+  /** Server-side log of a generator fault; the client receives only `unavailable`. */
+  onError?: (error: unknown, context: { kind: SearchKind; authority: 'local' | 'remote' }) => void
 }
 
 export type SearchEntitiesResult = {
@@ -61,7 +63,8 @@ export type SearchEntitiesResult = {
 
 type KindRun =
   | { kind: SearchKind; state: 'ran'; outcome: GeneratorOutcome }
-  | { kind: SearchKind; state: 'timed_out' | 'unavailable' }
+  | { kind: SearchKind; state: 'timed_out' }
+  | { kind: SearchKind; state: 'unavailable'; reason?: 'search_failed' }
 
 const isGenerator = (entry: EntitySearchGenerator | NotOfferedGenerator): entry is EntitySearchGenerator =>
   !('notOffered' in entry)
@@ -113,14 +116,24 @@ const openContinuation = (input: SearchEntitiesInput, text: string, now: number)
   return opened
 }
 
-/** Run one generator; a remote one is cut off at the deadline and reported, never awaited past it. */
+/**
+ * Run one generator. A fault in one kind — local or remote — leaves that kind
+ * `unavailable` (fail closed, no rows) without failing the other kinds; the
+ * error goes only to the server's `onError` log.
+ */
 const runKind = async (
   generator: EntitySearchGenerator,
   request: Parameters<EntitySearchGenerator['search']>[0],
   deadlineMs: number,
+  onError?: SearchEntitiesInput['onError'],
 ): Promise<KindRun> => {
   if (generator.authority === 'local') {
-    return { kind: generator.kind, state: 'ran', outcome: await generator.search(request) }
+    try {
+      return { kind: generator.kind, state: 'ran', outcome: await generator.search(request) }
+    } catch (error) {
+      onError?.(error, { kind: generator.kind, authority: 'local' })
+      return { kind: generator.kind, state: 'unavailable', reason: 'search_failed' }
+    }
   }
   const controller = new AbortController()
   const abortOuter = () => controller.abort()
@@ -137,9 +150,10 @@ const runKind = async (
     return outcome === 'timed_out'
       ? { kind: generator.kind, state: 'timed_out' }
       : { kind: generator.kind, state: 'ran', outcome }
-  } catch {
+  } catch (error) {
     // A provider failure is the provider's, not a hidden row's: the kind is
     // omitted and said to be unavailable.
+    onError?.(error, { kind: generator.kind, authority: 'remote' })
     return { kind: generator.kind, state: 'unavailable' }
   } finally {
     if (timer) clearTimeout(timer)
@@ -182,7 +196,7 @@ export const searchEntities = async (input: SearchEntitiesInput): Promise<Search
     },
     take,
     signal: outer.signal,
-  }, input.remoteDeadlineMs ?? REMOTE_SEARCH_DEADLINE_MS)))
+  }, input.remoteDeadlineMs ?? REMOTE_SEARCH_DEADLINE_MS, input.onError)))
 
   const pageHits = new Map<SearchKind, SearchHit[]>()
   const deeper = new Set<SearchKind>()
@@ -202,7 +216,11 @@ export const searchEntities = async (input: SearchEntitiesInput): Promise<Search
     if (!isGenerator(entry)) return { kind, state: 'not_offered', reason: entry.notOffered }
     if (!requested.has(kind)) return { kind, state: 'not_offered', reason: 'not_requested' }
     const run = runByKind.get(kind)
-    if (!run || run.state !== 'ran') return { kind, state: run?.state ?? 'unavailable' }
+    if (!run) return { kind, state: 'unavailable' }
+    if (run.state === 'timed_out') return { kind, state: 'timed_out' }
+    if (run.state === 'unavailable') {
+      return { kind, state: 'unavailable', ...(run.reason ? { reason: run.reason } : {}) }
+    }
     const outcome = run.outcome
     if (outcome.state === 'not_connected') return { kind, state: 'not_connected' }
     const sources = outcome.sources ? { sources: outcome.sources } : {}
