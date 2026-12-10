@@ -95,7 +95,8 @@ export const bindRetainedConversationMessages = async (
     }, select: { id: true } })) continue
     const bound = await tx.runThreadPendingMessage.update({
       where: { seq: row.seq }, data: { triggerId, triggerDeliveryId },
-      select: { triggerId: true, triggerDeliveryId: true, triggerDelivery: { select: { source: true, payload: true } } },
+      select: { triggerId: true, triggerDeliveryId: true,
+        triggerDelivery: { select: { source: true, payload: true } } },
     })
     Object.assign(row, bound)
   }
