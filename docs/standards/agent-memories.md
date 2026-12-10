@@ -709,3 +709,10 @@ The guide asks for focused memory_search when a procedure, decision or preferenc
 is missing from the index. Batch independent questions in one tool turn (limit 3);
 skip self-contained requests. No classifier/planner call, boolean or type enum is added.
 An authorized index may offer memory_read. A read receipt proves retrieval only.
+
+Search labels shortened text as a preview. Open the full body with memory_read
+before relying on a qualification that may fall beyond the preview. Body pages
+use UTF-16 offsets and cap each response at 4,000 units. Continue with the
+returned nextOffset, which may be one unit earlier to keep an emoji intact.
+Every page checks the current source grant. Local memory lists cap a page at
+100 candidates and omit the continuation when the current page reaches the end.

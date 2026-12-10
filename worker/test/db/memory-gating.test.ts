@@ -90,7 +90,7 @@ runDatabaseTest('search bodies enter the applied ledger once; learned indexes do
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const body = await runMemorySearchTool(context, { query: id })
       assert.match(body, /view=body/)
-      assert.match(body, /only an index needs memory_read/)
+      assert.match(body, /Use memory_read to open an index or a truncated preview/)
     }
     const after = await prisma.thought.findUniqueOrThrow({ where: { id }, select: { appliedCount: true } })
     assert.equal(after.appliedCount, before.appliedCount + 1)
