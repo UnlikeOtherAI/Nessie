@@ -1,3 +1,4 @@
+import { runHasCurrentStartOccurrence } from '@nessie/db'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
@@ -92,16 +93,19 @@ export const admitRunJob = async (
     select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
       delegationRootRunId: true, continuationOfRunId: true },
   })
-  if (
-    existingRun
-    && (existingRun.status === 'completed'
-      || existingRun.status === 'failed'
-      || existingRun.status === 'cancelled')
-  ) {
+  if (!existingRun) return null
+  if (existingRun.status === 'completed' || existingRun.status === 'failed' || existingRun.status === 'cancelled') {
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return null
   }
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
+  if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
+    await updateRunStatus(deps.prisma, payload.runId, 'cancelled', deps.realtimeTransport)
+    await deps.prisma.task.updateMany({
+      where: { runId: payload.runId, id: payload.taskId }, data: { status: 'cancelled' },
+    })
+    return null
+  }
   await deps.assertHumanAuthority?.()
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
