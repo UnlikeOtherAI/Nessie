@@ -39,7 +39,8 @@ export type PackedQuery = {
 
 export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learned: EngineRun | null,
   options: { standing?: boolean; thoughtFloor?: number | null;
-    thoughtFloorForResult?: (result: EngineResult | undefined) => number } = {}): PackedQuery[] => {
+    thoughtFloorForResult?: (result: EngineResult | undefined) => number
+    selectStanding?: (query: BenchQuery, facts: BenchMemory[]) => BenchMemory[] } = {}): PackedQuery[] => {
   const memories = new Map([...corpus.core, ...corpus.filler].map(memory => [memory.id, memory]))
   const facts = options.standing
     ? corpus.core.filter(memory => memory.standing).sort((a, b) => a.ageDays - b.ageDays) : []
@@ -59,7 +60,8 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
     const learnedEntries = discovered.map(id => learnedEntry(memories.get(id)!))
     // retrieveRunRecall leaves a standing fact to its learned entry when both offer the same revision.
     const alreadyOffered = new Set([...recalled, ...discovered])
-    const standing = facts.filter(memory => !alreadyOffered.has(memory.id))
+    const eligibleFacts = facts.filter(memory => !alreadyOffered.has(memory.id))
+    const standing = (options.selectStanding?.(query, eligibleFacts) ?? eligibleFacts)
       .map(memory => ({ ...standingFactEntry({ id: memoryUuid(memory.id), content: memory.text }), id: memory.id }))
     const thoughtFloor = options.thoughtFloorForResult?.(result) ?? options.thoughtFloor ?? null
     for (const budget of BUDGET_TIERS) {
