@@ -10,9 +10,12 @@ import { authorizeExactSpacePublication } from '../src/run/execute/exact-space-p
 import type { ContextSourceReceipt } from '../src/run/execute/context-state-store.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 
+type SignedApi = Pick<Awaited<ReturnType<typeof import('../../api/test/fixtures/trigger-resource-api.js').triggerResourceApi>>,
+  'observeRecipient'>
+
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
 
-export async function privateSpacePublicationProbe(s: Fixture) {
+export async function privateSpacePublicationProbe(s: Fixture, api?: SignedApi) {
   const { prisma, scope } = s
   const outsider = await prisma.user.create({ data: { displayName: 'Fixture without a space grant' } })
   s.extraUserIds.push(outsider.id)
@@ -30,6 +33,7 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     prisma.teamMember.create({ data: { teamId: scope.teamId, userId: outsider.id, role: 'member' } }),
     prisma.teamMember.create({ data: { teamId: siblingTeam.id, userId: scope.userId, role: 'member' } }),
     prisma.projectMember.create({ data: { projectId: scope.projectId, userId: outsider.id, role: 'member' } }),
+    ...(api ? [prisma.channelMember.create({ data: { channelId: scope.channelId, userId: outsider.id } })] : []),
   ])
   const reader = (userId: string, teamId: string) => ({
     organizationId: scope.organizationId, teamId, uoaIdentity: undefined, userId,
@@ -52,6 +56,16 @@ export async function privateSpacePublicationProbe(s: Fixture) {
       replies: await filterReadableAgentMessages(prisma, messages, visibility),
       previews: await loadRunToolCalls(prisma, scope.agentId, runId, { visibility }),
     })
+    const signedRead = async (userId: string) => {
+      if (!api) return undefined
+      const thread = `/api/threads/${threadId}/messages`
+      const reply = messages.find(message => message.content?.includes(s.restrictedText)) ?? messages[0]
+      const search = `/api/channels/${scope.channelId}/messages/search?query=${encodeURIComponent(s.restrictedText)}`
+      const listing = await api.observeRecipient(thread, userId)
+      const direct = reply ? await api.observeRecipient(`${thread}/${reply.id}`, userId) : null
+      const results = await api.observeRecipient(search, userId)
+      return { listing, direct, results, replyId: reply?.id }
+    }
     const containsMarker = (rows: typeof messages) => rows.some(message => message.content?.includes(s.restrictedText))
     if (state !== 'allow') {
       assert.equal(containsMarker(messages), false)
@@ -60,7 +74,11 @@ export async function privateSpacePublicationProbe(s: Fixture) {
         assert.deepEqual(memberRead.previews, [])
         assert.equal(await visibleAt(eligible), false)
       }
-      return { messages, memberRead }
+      const signedMember = await signedRead(scope.userId)
+      for (const result of [signedMember?.listing, signedMember?.direct, signedMember?.results]) {
+        assert.ok(!result?.body.includes(s.restrictedText))
+      }
+      return { messages, memberRead, signedMember }
     }
     assert.ok(containsMarker(messages), 'The loopback provider used the actual tool result in its reply')
     const persisted = await prisma.runBasisScope.findMany({ where: { runId } })
@@ -94,6 +112,17 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     assert.equal(widerGrant, false)
     assert.ok(writeRelease.kind === 'refused')
     assert.equal(writeRelease.reason, 'exact_space_restricted')
+    const signedMember = await signedRead(scope.userId)
+    const signedDeniedDestination = await signedRead(outsider.id)
+    if (signedMember && signedDeniedDestination) {
+      for (const result of [signedMember.listing, signedMember.direct, signedMember.results]) {
+        assert.equal(result?.status, 200, result?.body)
+        assert.ok(result?.body.includes(s.restrictedText), result?.body)
+      }
+      assert.equal(signedDeniedDestination.listing.status, 200, signedDeniedDestination.listing.body)
+      for (const result of [signedDeniedDestination.listing, signedDeniedDestination.direct,
+        signedDeniedDestination.results]) assert.ok(!result?.body.includes(s.restrictedText))
+    }
     await prisma.knowledgeSpaceMember.delete({ where: {
       spaceId_userId: { spaceId: s.privateSpaceId, userId: scope.userId },
     } })
@@ -101,8 +130,12 @@ export async function privateSpacePublicationProbe(s: Fixture) {
     assert.equal(containsMarker(revoked.replies), false)
     assert.deepEqual(revoked.previews, [])
     assert.equal(await visibleAt(eligible), false)
-    return { memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
-      writeRelease, revoked }
+    const signedRevoked = await signedRead(scope.userId)
+    for (const result of [signedRevoked?.listing, signedRevoked?.direct, signedRevoked?.results]) {
+      assert.ok(!result?.body.includes(s.restrictedText))
+    }
+    return { messages, memberRead, outsiderRead, siblingRead, originalScope, siblingScope, teamOutput, widerGrant,
+      writeRelease, revoked, signedMember, signedDeniedDestination, signedRevoked }
   }
 }
 
