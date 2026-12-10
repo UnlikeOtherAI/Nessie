@@ -30,13 +30,17 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   assert.equal(new URL(url).pathname, `/${databaseName}`)
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const room = await seed(prisma, suffix)
+  let cleanupThreadId: string | undefined
   t.after(async () => {
-    await prisma.queueJob.deleteMany({ where: { payload: { path: ['threadId'], equals: room.threadId } } })
+    if (cleanupThreadId) {
+      await prisma.queueJob.deleteMany({ where: { payload: { path: ['threadId'], equals: cleanupThreadId } } })
+    }
     await prisma.organization.deleteMany({ where: { name: `disclosure-org-${suffix}` } })
     await prisma.user.deleteMany({ where: { email: { contains: suffix } } })
     await prisma.$disconnect()
   })
+  const room = await seed(prisma, suffix)
+  cleanupThreadId = room.threadId
   const source = await prisma.channel.create({ data: {
     organizationId: room.organizationId, teamId: room.teamId, projectId: room.projectId,
     visibility: 'private', label: 'Fixture sources', slug: `source-${suffix.slice(0, 8)}`,
@@ -136,20 +140,30 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
     assert.equal(decisionsRead, 1)
     return { ...result, payload }
   }
-  const reply = await decide('reply', 'skip')
-  assert.deepEqual(reply.decisions.map(x => x.action), ['reply'])
-  assert.deepEqual((await decide('leave_to_human', 'skip')).decisions, [])
-  assert.deepEqual((await decide('no_action', 'skip')).decisions, [])
-  const selected = await decide('acknowledge', 'file')
-  assert.deepEqual(selected.decisions.map(x => x.action), ['acknowledge', 'reply'])
-  const followUp = selected.decisions.find(x => x.action === 'reply' && x.policyWork)
-  assert.ok(followUp?.action === 'reply')
   const realtimeTransport = {
     publishSse: async () => undefined, publishWs: async () => undefined,
   } as unknown as ExecutionDependencies['realtimeTransport']
-  const dispatch = () => dispatchOrchestratorDecisions(
-    { prisma, realtimeTransport }, selected.payload, saved, selected.decisions, selected.authorizer,
+  const dispatch = (decision: Awaited<ReturnType<typeof decide>>) => dispatchOrchestratorDecisions(
+    { prisma, realtimeTransport }, decision.payload, saved, decision.decisions, decision.authorizer,
   )
+  const reply = await decide('reply', 'skip')
+  assert.deepEqual(reply.decisions.map(x => x.action), ['reply'])
+  for (const engagement of ['leave_to_human', 'no_action']) {
+    const silence = await decide(engagement, 'skip')
+    assert.deepEqual(silence.decisions, [])
+    await dispatch(silence)
+    assert.equal(await prisma.messageReaction.count({ where: { messageId: silence.payload.messageId } }), 0)
+  }
+  const reaction = await decide('acknowledge', 'skip')
+  await dispatch(reaction)
+  assert.equal(await prisma.messageReaction.count({
+    where: { messageId: reaction.payload.messageId, agentId: room.agentId },
+  }), 1)
+  assert.equal(await prisma.run.count({ where: { threadId: room.threadId } }), 0)
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: room.agentId } }), 0)
+  const selected = await decide('acknowledge', 'file')
+  assert.deepEqual(selected.decisions.map(x => x.action), ['acknowledge', 'reply'])
+  assert.ok(selected.decisions.some(x => x.action === 'reply' && x.policyWork))
   assert.equal(await enqueueOrchestrateDecide(prisma, selected.payload,
     `orchestrate:${selected.payload.messageId}`), true)
   // The source's current restriction is recorded after classification and
@@ -158,8 +172,8 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
     messageId: selected.payload.messageId, organizationId: room.organizationId,
     scopeId: source.id, scopeType: 'channel',
   } })
-  await dispatch()
-  await dispatch()
+  await dispatch(selected)
+  await dispatch(selected)
   const runs = await prisma.run.findMany({
     where: { threadId: room.threadId }, include: { triggerDelivery: { include: { trigger: true } } },
   })
@@ -190,6 +204,9 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   assert.equal(queued.messageId, kickoffId)
   assert.equal(queued.interactive, false)
   assert.equal(queued.actorContext.actor.actorId, room.insiderId)
+  const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: run.id } })
+  assert.equal(receipt.verified, true)
+  assert.deepEqual(receipt.triggerDeliveryIds, [run.triggerDelivery.id])
   assert.equal(await runTriggerContributorsAreCurrent(prisma, run.id, queued), true)
   assert.equal(await runTriggerContributorsAreCurrent(prisma, run.id, {
     ...queued, actorContext: sender,
@@ -225,4 +242,6 @@ runFixture('channel policy receives only room-wide context and rechecks a queued
   const stopped = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
   assert.equal(stopped.status, 'cancelled')
   assert.equal(stopped.startedAt, null)
+  await prisma.user.update({ where: { id: room.outsiderId }, data: { uoaSub: `rebound-${suffix}` } })
+  assert.equal(await runTriggerContributorsAreCurrent(prisma, run.id, queued), false)
 })
