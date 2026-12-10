@@ -13,14 +13,9 @@ import {
 } from './comms/crm-records/deepcrm-search-generator.js'
 import { createCrmRecordService } from './comms/crm-records/service.js'
 import { deepCrmConnectionFor } from './comms/customer-provider-resolution.js'
+import { personDocumentSearchGenerator } from './knowledge-page-search.js'
 import { createPersonMessageSearchGenerator } from './message-search.js'
-
-/**
- * What remote, mailbox and message kinds need beyond the database: the secrets,
- * identities and directory their owners already use.
- */
-export type PersonSearchServices = Pick<RouteDeps,
-  'authSecret' | 'config' | 'deepCrmMcpIdentity' | 'encryptionKeyRing' | 'personDisplays' | 'uoaAssuranceResolver'>
+import { personMemorySearchGenerator } from './thoughts.js'
 
 /**
  * The kinds `GET /api/search` offers a signed-in person, one decision per
@@ -34,7 +29,11 @@ export type PersonSearchServices = Pick<RouteDeps,
 export const personSearchGenerators = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  services: PersonSearchServices,
+  /**
+   * What each kind's owner needs to build its reader for this person: secrets,
+   * identities, the directory, the live space viewer and the memory service.
+   */
+  deps: RouteDeps,
 ): Promise<SearchGeneratorSet> => {
   const outside = { notOffered: 'outside_search' } as const
   const mail = await canUseTeamSection(prisma, actor, 'comms')
@@ -45,26 +44,26 @@ export const personSearchGenerators = async (
     ticket: await canUseTeamSection(prisma, actor, 'projects')
       ? createTicketSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
       : { notOffered: 'section_disabled' },
-    message: createPersonMessageSearchGenerator(prisma, actor, services.personDisplays),
-    document: outside,
+    message: createPersonMessageSearchGenerator(prisma, actor, deps.personDisplays),
+    document: await personDocumentSearchGenerator(deps, actor),
     channel: createChannelSearchGenerator(prisma),
     project: outside,
     person: outside,
     agent: outside,
     app: outside,
-    memory: outside,
+    memory: personMemorySearchGenerator(deps.thoughtService, actor),
     mail_message: mail ? createAgentMailSearchGenerator(prisma, { readableMailboxIds: () =>
       listReadableAgentMailboxIds(prisma, reader, { actorContext: actor,
-        assuranceResolver: services.uoaAssuranceResolver }) }) : { notOffered: 'section_disabled' },
+        assuranceResolver: deps.uoaAssuranceResolver }) }) : { notOffered: 'section_disabled' },
     // A paired program reads mail only through its own mailbox grants, as the Mail routes require.
     mail_thread: !mail ? { notOffered: 'section_disabled' } : actor.actionContext.agentCredentialId ? outside
       : createConnectedMailSearchGenerator(prisma, { uoaTeamRoles: actor.actionContext.uoaTeamRoles },
-        { encryptionSecret: services.encryptionKeyRing, threadTokenSecret: services.authSecret }),
+        { encryptionSecret: deps.encryptionKeyRing, threadTokenSecret: deps.authSecret }),
     // Out until CL-B3 confirms DeepCRM admits the name filter inside its own query (evals D6).
     crm_record: mail && DEEPCRM_SEARCH_ADMISSION_CONFIRMED
       ? createDeepCrmSearchGenerator(deepCrmRecordSearch(createCrmRecordService({ prisma,
-        secretResolver: createMcpSecretResolver(prisma, services.encryptionKeyRing),
-        deepCrm: deepCrmConnectionFor(services), encryptionKeyRing: services.encryptionKeyRing }), actor, teamId))
+        secretResolver: createMcpSecretResolver(prisma, deps.encryptionKeyRing),
+        deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing }), actor, teamId))
       : outside,
   }
 }
