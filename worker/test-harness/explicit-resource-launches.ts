@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
+import type { ServerContext } from '../../api/src/lib/server-context.js'
 import { triggerResourceApi } from '../../api/test/fixtures/trigger-resource-api.js'
 import { seedSessionStartComputer } from '../../api/test/fixtures/session-start-computer.js'
 import { registerAgentTodoRoutes } from '../../api/src/routes/agent-todos.js'
@@ -20,11 +21,14 @@ export const entryKinds = {
 } as const
 export type Entry = keyof typeof entryKinds
 
-export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline) {
+export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline, server: ServerContext) {
   const executorId = randomUUID()
   if (entry === '04.04') t.after(async () => {
     const { prisma } = pipeline
+    const commands = await prisma.executorCommand.findMany({ where: { binding: { executorId } },
+      select: { queueJobId: true } })
     await prisma.executorCommand.deleteMany({ where: { binding: { executorId } } })
+    await prisma.queueJob.deleteMany({ where: { id: { in: commands.map(command => command.queueJobId) } } })
     await prisma.executorBinding.deleteMany({ where: { executorId } })
     await prisma.executor.deleteMany({ where: { id: executorId } })
   })
@@ -35,7 +39,7 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
   if (role === 'admin') await prisma.organizationMember.update({
     where: { organizationId_userId: { organizationId, userId } }, data: { role },
   })
-  const api = await triggerResourceApi(t, scope, s.authorId, { role, register(app, deps) {
+  const api = await triggerResourceApi(t, scope, s.authorId, { role, server, register(app, deps) {
     const handlers = { ...deps, realtimeHub: pipeline.deps.realtimeTransport } as typeof deps
     registerAgentTodoRoutes(app, handlers)
     registerExecutorSessionStartRoutes(app, handlers)
@@ -57,8 +61,12 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     })
   }
   if (entry === '04.05') {
-    await prisma.productTeamEnablement.create({ data: { organizationId, teamId, productSlug: 'buildme', enabled: true } })
-    await prisma.productAccountLink.create({ data: { organizationId, userId, productSlug: 'buildme', status: 'linked' } })
+    await prisma.productTeamEnablement.create({ data: {
+      organizationId, teamId, productSlug: 'buildme', enabled: true,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId, userId, productSlug: 'buildme', status: 'linked',
+    } })
   }
   const post = (path: string, body: Record<string, unknown>) => api.request('POST', path, body)
   const launch = async (state: string, denied = false) => {
@@ -79,10 +87,12 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
           prompt: 'Inspect the synthetic fixture', message: 'Start the fixture session.' })
       }
       case '04.05':
-        if (denied) await prisma.productAccountLink.deleteMany({ where: { organizationId, userId, productSlug: 'buildme' } })
+        if (denied) await prisma.productAccountLink.deleteMany({ where: {
+          organizationId, userId, productSlug: 'buildme',
+        } })
         return post('/api/integrations/products/buildme/project-handoff', {})
       case '04.07':
-        return post('/api/projects/' + projectId + '/boards/' + (denied ? randomUUID() : boardId) + '/project-manager', {})
+        return post(`/api/projects/${projectId}/boards/${denied ? randomUUID() : boardId}/project-manager`, {})
       case '04.08':
         if (denied) await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
         return post('/api/designer/continue-in-chat', { formState: {

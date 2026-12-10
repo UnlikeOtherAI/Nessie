@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { issueWebhookSecret } from '@nessie/team-admin'
-import { createServerContext } from '../../src/lib/server-context.js'
+import { createServerContext, type ServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerKnowledgePageReadRoutes } from '../../src/routes/knowledge-page-reads.js'
 import { createKnowledgeAccess } from '../../src/routes/knowledge-base-access.js'
@@ -15,11 +15,12 @@ import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
 export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, options: {
+  server?: ServerContext
   role?: 'member' | 'admin'
   register?: (app: FastifyInstance, deps: RouteDeps) => void
 } = {}) {
-  const server = createServerContext()
-  t.after(() => server.disconnectPrismaClient())
+  const server = options.server ?? createServerContext()
+  if (!options.server) t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
   await prisma.$transaction(tx => seedDefaultPolicies(tx, scope.organizationId, scope.userId))
   const app = Fastify()

@@ -98,3 +98,24 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-
 The plan records the candidate Git revision and six synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in a channel-scoped space with explicit membership. The channel supplies a source audience that the context viewer can resolve when reusing the tool result. The revoked arm removes the space grant after admission and before queue consumption. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
 
 Inspect the receipt directory for the REST response, admission and grant rows selected by fixture thread, actual worker start frames, the durable tool-call decision, and the result seen by the loopback model. The separate worker-tool probe records the earlier direct invocation and must be read independently from the queue-handler evidence. Each output has a digest in the archive index. These are focused local fixture exports with synthetic local authority. They leave deployed UOA, conversation and publication effects, and the remainder of the source inventory open. The team-agent comparator remains open because this REST route rejects agent credentials.
+
+## Explicit human launches
+
+Run the family 04 fixture with a clean checkout, the built workspace dependencies and a freshly migrated PostgreSQL database named `explicit_resource_evidence_test` on `127.0.0.1`. Export its `DATABASE_URL` and set `NESSIE_EXPLICIT_EVIDENCE` to a new, absolute directory under the ignored `.artifacts` folder. For a single entry set `NESSIE_EXPLICIT_ENTRY` to its key.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/explicit-resource-evidence.test.ts
+```
+
+| Key | Signed-in entry | Protected operation |
+| --- | --- | --- |
+| 04.01 | Agent to-do, **Run now** | Read a versioned knowledge page |
+| 04.04 | Computer, **New session** | Start a coding session on the selected Computer and root |
+| 04.05 | BuildMe project handoff to the Personal Assistant | Read a versioned knowledge page |
+| 04.07 | Board settings, **Project Manager** | Read a versioned knowledge page |
+| 04.08 | Agent Designer, **Continue in Chat** | Read a versioned knowledge page |
+| 04.09 | Human mailbox send and worker delivery to the addressed agent | Read a versioned knowledge page |
+
+The fixture records the signed-in API response, the stored Trigger delivery and admission, and the worker start for each attempt. Page cases compare the authenticated REST read with the actual tool result sent to a scripted loopback provider. Both arms use the same person, team, source room and version. The denied arm withdraws its space grant after admission. A shared page calibrates both readers.
+
+For Computer, inspect the prepared tool call, current operation grant and command records. A queued command establishes dispatch. Without a paired device the command expires with an unknown outcome. The worker can resume the same run, and the fixture checks that it created exactly one command. Each entry also issues a separate rejected start and compares the stored launch counts before and after it. The output directory contains the raw synthetic responses and a SHA-256 index tied to the checkout revision.
