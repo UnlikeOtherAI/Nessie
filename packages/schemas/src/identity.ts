@@ -9,7 +9,7 @@ import {
   UserIdSchema,
 } from '@nessie/executor-protocol/ids'
 import { OrganizationThemeSchema } from './organization-theme.js'
-import { ThemeChoiceSchema } from './custom-theme.js'
+import { ThemeChoiceSchema, UploadedThemeSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 import { ConfigurableTeamSectionSchema, TeamNavigationPreferencesSchema } from './navigation-preferences.js'
@@ -334,6 +334,13 @@ export const MeResponseSchema = z.object({
   // The country this read came from, by its address (ISO 3166-1 alpha-2), or null when the address names none.
   // Only `GET /api/auth/me` sets it, afresh on each read; it prefills choices and is never stored.
   detectedCountry: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
+  // Live theme resolution for the reconciled team and organisation, included by `buildMeResponse`
+  // so startup paints on the first session round-trip without a serial `/api/themes` wait.
+  startupAppearance: z.object({
+    effectiveDefault: ThemeChoiceSchema,
+    organizationTheme: OrganizationThemeSchema.nullable(),
+    activeCustomTheme: UploadedThemeSchema.nullable().optional(),
+  }).optional(),
 })
 export type MeResponse = z.infer<typeof MeResponseSchema>
 

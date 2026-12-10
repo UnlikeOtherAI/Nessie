@@ -23,7 +23,7 @@ export function nativeChatGrant(
     if (typeof value !== 'string' || !value) return undefined
     grant[key] = value
   }
-  for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
+  for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId', 'meSeed']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }
   try { grant.adminOrigin = new URL(adminUrl).origin } catch { return undefined }

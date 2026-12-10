@@ -158,18 +158,32 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   // is looking at the tenant they are actually in, which a hostname can only
   // suggest. The hostname's palette is what paints before that exists.
   const tenantTheme = tenantHost?.kind ? tenantHost.organisation.theme : null
-  const savedTheme = organization?.theme ?? tenantTheme
+  const signedIn = sessionState === 'authenticated'
+  // Live startup appearance carried on the reconciled `/api/auth/me` or `/api/auth/refresh`
+  // response lets ThemeProvider paint on the first round-trip while `/api/themes` and
+  // `/api/organizations/current` still hydrate in the background. Never read before settlement.
+  const startupAppearance = signedIn && startupSettled !== false ? me?.startupAppearance : undefined
+  const savedTheme = organization !== undefined
+    ? (organization?.theme ?? tenantTheme)
+    : startupAppearance !== undefined
+      ? (startupAppearance.organizationTheme ?? tenantTheme)
+      : tenantTheme
   const savedEvaluated = useMemo(
     () => (savedTheme ? evaluateOrganizationTheme(savedTheme) : null),
     [savedTheme],
   )
-  const signedIn = sessionState === 'authenticated'
   const accountChoice = pendingChoice && (pendingChoice.owner === null || pendingChoice.owner === me?.user.id)
     ? pendingChoice.choice : null
   const requestedChoice = signedIn ? serverChoice ?? accountChoice : localChoice
   const catalogRequired = requestedChoice === null || requestedChoice === undefined
     || requestedChoice === 'team-default' || requestedChoice.startsWith('custom:')
   const organizationHasTheme = preview !== null || savedEvaluated !== null
+  const effectiveDefaultChoice = themeSettings?.effectiveDefault ?? startupAppearance?.effectiveDefault
+  const availableCustomThemes = themeSettings
+    ? themeSettings.themes.map((theme) => `custom:${theme.id}`)
+    : startupAppearance?.activeCustomTheme
+      ? [`custom:${startupAppearance.activeCustomTheme.id}`]
+      : []
 
   const { applied, choice } = resolveThemeChoice({
     localChoice: signedIn ? accountChoice : localChoice,
@@ -177,13 +191,14 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
     serverChoice,
     signedIn,
     systemDark,
-    ...(signedIn ? { defaultChoice: themeSettings?.effectiveDefault,
-      availableCustomThemes: themeSettings?.themes.map((theme) => `custom:${theme.id}`) ?? [] } : {}),
+    ...(signedIn ? { defaultChoice: effectiveDefaultChoice, availableCustomThemes } : {}),
   })
 
   const organizationRequired = signedIn && choice === 'organization'
-  const appearanceError = (signedIn && catalogRequired && !themeSettings && themesQuery.isError)
-    || (organizationRequired && organization === undefined && organizationQuery.isError)
+  const organizationResolved = organization !== undefined || startupAppearance !== undefined
+  const catalogResolved = Boolean(themeSettings) || startupAppearance !== undefined
+  const appearanceError = (signedIn && catalogRequired && !catalogResolved && themesQuery.isError)
+    || (organizationRequired && !organizationResolved && organizationQuery.isError)
   // Hold the first-paint palette only while a palette may still arrive. On the
   // canonical origin, signed out, there is none to wait for — the sign-in
   // screen is instance state, not tenant state (§4.3) — so the block is
@@ -191,16 +206,20 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   // own reasoning implies: the address names the organisation, so there IS one
   // to wait for, and it reaches nobody else's login.
   const awaitingOrganization = startupSettled === false || sessionState === 'loading'
-    || (organizationRequired && (organizationPending || (organization === undefined && organizationQuery.isError)))
+    || (organizationRequired && !organizationResolved
+      && (organizationPending || (organization === undefined && organizationQuery.isError)))
     // A tenant address has a palette on the way even with no session, so hold
     // the first paint for it rather than flashing Sandstone and repainting.
     || tenantHostLoading
 
   const customTheme = themeSettings?.themes.find((theme) => `custom:${theme.id}` === applied)
+    ?? (startupAppearance?.activeCustomTheme && `custom:${startupAppearance.activeCustomTheme.id}` === applied
+      ? startupAppearance.activeCustomTheme : undefined)
 
   const effective = preview ?? savedEvaluated
 
-  const appearancePending = (awaitingOrganization || (signedIn && catalogRequired && (!themeSettings || themesLoading)))
+  const appearancePending = (awaitingOrganization
+    || (signedIn && catalogRequired && (!catalogResolved || (themesLoading && !startupAppearance))))
     && preview === null
   useLayoutEffect(() => {
     if (typeof document === 'undefined') return
@@ -267,7 +286,7 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
 
   const value = useMemo<ThemeContextValue>(
     () => ({
-      brand: signedIn && !themesLoading && preview === null ? customTheme ?? null : null,
+      brand: signedIn && (catalogResolved || !themesLoading) && preview === null ? customTheme ?? null : null,
       organizationTheme: effective,
       setPreview,
       setTheme,
@@ -289,7 +308,7 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
         : BUILT_IN_THEMES)],
     }),
     [applied, choice, effective, savedEvaluated, setTheme, themeSettings,
-      customTheme, serverChoice, localChoice, signedIn, themesLoading, preview],
+      customTheme, serverChoice, localChoice, signedIn, catalogResolved, themesLoading, preview],
   )
 
   return (

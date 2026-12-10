@@ -123,6 +123,37 @@ test('the device’s own signed-out marker is what the entry script reads', () =
   }
 })
 
+test('native phone Channels menu and native chat shells skip eager web ChannelsPage preload', () => {
+  const host = globalThis as { window?: unknown }
+  const previous = Object.getOwnPropertyDescriptor(host, 'window')
+  const withShell = (shell: Record<string, unknown>, fn: () => void) => {
+    Object.defineProperty(host, 'window', {
+      configurable: true,
+      value: {
+        location: { origin: 'https://app.nessie.works' },
+        ReactNativeWebView: { postMessage: () => undefined },
+        __nessieNativeShell: shell,
+      },
+    })
+    try { fn() } finally {
+      if (previous) Object.defineProperty(host, 'window', previous)
+      else delete host.window
+    }
+  }
+  // Native phone landing on `/` or `/channels` opens the Channels menu first, not ChannelsPage.
+  withShell({ platform: 'ios', formFactor: 'phone' }, () => {
+    assert.equal(landsInChannels('/', startup('authenticated', 'work')), false)
+    assert.equal(landsInChannels('/channels', startup('authenticated', 'work')), false)
+    // Deep-linking directly into a web conversation still preloads ChannelsPage.
+    assert.equal(landsInChannels('/channels/channel-1', startup('authenticated', 'work')), true)
+  })
+  // Native chat shells draw Channels and conversations natively, so never preload web ChannelsPage.
+  withShell({ platform: 'ios', formFactor: 'phone', chatPreview: 2, chatApiOrigin: 'https://app.nessie.works' }, () => {
+    assert.equal(landsInChannels('/channels/channel-1', startup('authenticated', 'work')), false)
+    assert.equal(landsInChannels('/', startup('authenticated', 'work')), false)
+  })
+})
+
 test('the entry script starts the conversation screen before the language, and never waits for it', () => {
   const main = readFileSync(fileURLToPath(new URL('../src/main.tsx', import.meta.url)), 'utf8')
   const start = main.indexOf('if (landsInChannels()) preloadChannelsPage()')

@@ -2,7 +2,7 @@ import Foundation
 
 /// Card fields are extensible. Keep their wire representation until each native
 /// component decodes the fields it owns, including the presenter's action gate.
-enum ChatValue: Hashable, Decodable {
+enum ChatValue: Hashable, Codable {
   case object([String: ChatValue])
   case array([ChatValue])
   case string(String)
@@ -23,6 +23,17 @@ enum ChatValue: Hashable, Decodable {
       self = .array(a)
     } else {
       self = .object(try c.decode([String: Self].self))
+    }
+  }
+  func encode(to encoder: Encoder) throws {
+    var c = encoder.singleValueContainer()
+    switch self {
+    case .object(let o): try c.encode(o)
+    case .array(let a): try c.encode(a)
+    case .string(let s): try c.encode(s)
+    case .number(let n): try c.encode(n)
+    case .flag(let b): try c.encode(b)
+    case .null: try c.encodeNil()
     }
   }
   subscript(_ key: String) -> Self {

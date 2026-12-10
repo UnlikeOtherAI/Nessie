@@ -14,7 +14,15 @@ struct MenuContextItem: Identifiable {
   let symbol: String
 }
 final class ChatAPI {
-  func get(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws -> ChatValue { .null }
+  private let lock = NSLock()
+  private var recordedRequests: [String] = []
+  var handlers: [String: () async throws -> ChatValue] = [:]
+  var requests: [String] { lock.withLock { recordedRequests } }
+  func get(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws -> ChatValue {
+    lock.withLock { recordedRequests.append(path) }
+    if let handler = handlers[path] { return try await handler() }
+    return .null
+  }
 }
 
 func json(_ text: String) -> ChatValue {
@@ -170,3 +178,47 @@ print("channels home checks passed")
 
 precondition(ChatAvatarSpec(decoding: "/api/auth/me") == nil)
 precondition(ChatAvatarSpec(decoding: "/api/attachments/%2E%2E") == nil)
+
+// Snapshot round-trips through JSONEncoder/JSONDecoder cleanly.
+let original = home()
+let encodedSnapshot = try! JSONEncoder().encode(original.snapshot(at: now))
+let decodedSnapshot = try! JSONDecoder().decode(ChannelsHomeData.Snapshot.self, from: encodedSnapshot)
+let restored = ChannelsHomeData(snapshot: decodedSnapshot)
+precondition(restored.viewerID == me && restored.channels.count == original.channels.count)
+
+// Progressive load: skips /api/auth/me when seededMe is provided, fires onCore before slow secondary reads,
+// and skips /api/threads/activity when /api/channels/inbox/unread answers.
+var asyncDone = false
+Task {
+  let api = ChatAPI()
+  var secondaryFinished = false
+  var coreFiredBeforeSecondary = false
+  api.handlers["/api/channels"] = { json(#"[{"id":"\#(sharedRoom)","type":"channel","scope":"standalone","projectId":"p","projectName":"P","label":"general","unreadCount":1,"createdAt":"2026-01-01"}]"#) }
+  api.handlers["/api/projects"] = { json("[]") }
+  api.handlers["/api/users"] = { json(#"[{"id":"\#(me)","displayName":"Me"}]"#) }
+  api.handlers["/api/agents?scope=all"] = { json("[]") }
+  api.handlers["/api/favorites"] = { json("[]") }
+  api.handlers["/api/channels/inbox/unread"] = { json(#"{"threadsUnreadTotal":4}"#) }
+  api.handlers["/api/mail/accounts/summary"] = {
+    try? await Task.sleep(for: .milliseconds(80))
+    secondaryFinished = true
+    return json(#"{"unreadTotal":2}"#)
+  }
+  let seeded = json(#"{"user":{"id":"\#(me)","displayName":"Me","preferences":{"starred":[]}},"context":{"teamId":"team-1"}}"#)
+  let loaded = try! await ChannelsHomeData.read(api, seededMe: seeded, onCore: { core in
+    coreFiredBeforeSecondary = !secondaryFinished && core.channels.count == 1
+  })
+  precondition(coreFiredBeforeSecondary, "onCore must publish core channels before slow secondary reads finish")
+  precondition(secondaryFinished, "full read waits for secondary enrichment")
+  precondition(loaded.threadsUnread == 4, "threadsUnread comes from inbox/unread")
+  precondition(!api.requests.contains("/api/auth/me"), "seededMe must avoid redundant /api/auth/me")
+  precondition(!api.requests.contains("/api/threads/activity?unread=true"), "inbox/unread must avoid redundant threads/activity")
+  await MainActor.run { asyncDone = true }
+}
+let deadline = Date().addingTimeInterval(5)
+while !asyncDone && Date() < deadline {
+  RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.01))
+}
+precondition(asyncDone, "progressive channels home check timed out")
+
+print("channels home progressive load & snapshot checks passed")

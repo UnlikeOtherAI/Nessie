@@ -10,6 +10,7 @@
 
 import { parseTeamInterface } from '@nessie/schemas'
 import { matchPath } from 'react-router-dom'
+import { readNativeShellInfo, supportsNativeChat } from '../lib/native-shell'
 import { readStartupSession, type StartupSession } from '../providers/session-startup'
 import { OUTSIDE_STACK_PATHS, matchSurface, normalizeNavigationPathname } from './surfaces'
 
@@ -48,6 +49,15 @@ export const landsInChannels = (
   readStartup: () => Pick<StartupSession, 'me' | 'sessionState'> = readStartupSession,
 ): boolean => {
   if (!opensInChannels(pathname)) return false
+  // Native chat shells draw Channels and conversations natively, and a phone
+  // landing on the Channels root opens the menu first rather than ChannelsPage
+  // (which AdminShellLayout still preloads once idle).
+  const nativeShell = readNativeShellInfo()
+  if (nativeShell) {
+    if (supportsNativeChat(nativeShell)) return false
+    const address = normalizeNavigationPathname(pathname)
+    if (nativeShell.formFactor === 'phone' && (address === '/' || address === '/channels')) return false
+  }
   const startup = readStartup()
   return startup.sessionState !== 'unauthenticated'
     && parseTeamInterface(startup.me?.context.teamInterface) !== 'family'

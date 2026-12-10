@@ -114,38 +114,107 @@ struct ChannelsHomeData {
     return Availability(state: value["availability"].text, until: until)
   }
 
-  static func read(_ api: ChatAPI) async throws -> Self {
-    async let me = api.get("/api/auth/me")
+  /// Scoped display snapshot persisted in Caches so a returning launch paints the Channels menu
+  /// immediately once live session admission confirms `(endpoint, userId, organizationId, teamId)`.
+  struct Snapshot: Codable {
+    var version = 1
+    var savedAt: TimeInterval
+    var me: ChatValue
+    var channels: [ChatValue]
+    var projects: [ChatValue]
+    var users: [ChatValue]
+    var agents: [ChatValue]
+    var favorites: [ChatValue]
+    var assistant: ChatValue
+    var locked: [ChatValue]
+    var attention: ChatValue
+    var threadsUnread: Int
+    var mailAccounts: [ChatValue]
+    var mailSummary: ChatValue
+    var inboxUnread: ChatValue
+    var products: [ChatValue]
+  }
+
+  func snapshot(at now: Date = Date()) -> Snapshot {
+    Snapshot(
+      savedAt: now.timeIntervalSince1970, me: me, channels: channels, projects: projects,
+      users: users, agents: agents, favorites: favorites, assistant: assistant, locked: locked,
+      attention: attention, threadsUnread: threadsUnread, mailAccounts: mailAccounts,
+      mailSummary: mailSummary, inboxUnread: inboxUnread, products: products
+    )
+  }
+
+  init(snapshot: Snapshot) {
+    me = snapshot.me
+    channels = snapshot.channels
+    projects = snapshot.projects
+    users = snapshot.users
+    agents = snapshot.agents
+    favorites = snapshot.favorites
+    assistant = snapshot.assistant
+    locked = snapshot.locked
+    attention = snapshot.attention
+    threadsUnread = snapshot.threadsUnread
+    mailAccounts = snapshot.mailAccounts
+    mailSummary = snapshot.mailSummary
+    inboxUnread = snapshot.inboxUnread
+    products = snapshot.products
+  }
+
+  init() {}
+
+  static func read(
+    _ api: ChatAPI,
+    seededMe: ChatValue? = nil,
+    previous: ChannelsHomeData? = nil,
+    onCore: (@MainActor (Self) -> Void)? = nil
+  ) async throws -> Self {
+    // Launch core menu reads and secondary enrichment reads together, but render as soon as the
+    // core reads settle instead of blocking the entire Channels menu on slower secondary endpoints.
+    async let meTask: ChatValue = {
+      if let seededMe, !seededMe["user"]["id"].text.isEmpty { return seededMe }
+      return try await api.get("/api/auth/me")
+    }()
     async let channels = api.get("/api/channels")
     async let projects = api.get("/api/projects")
     async let users = api.get("/api/users")
     async let agents = api.get("/api/agents?scope=all")
-    // Parts the menu can draw without: a failed read leaves its badge or row out.
     async let favorites = try? api.get("/api/favorites")
+    // Parts the menu can draw without: started in parallel, merged once ready.
     async let assistant = try? api.get("/api/personal-assistant")
     async let locked = try? api.get("/api/channels/locked")
     async let attention = try? api.get("/api/alerts/summary")
-    async let activity = try? api.get("/api/threads/activity?unread=true")
     async let mailAccounts = try? api.get("/api/mail/accounts")
     async let mailSummary = try? api.get("/api/mail/accounts/summary")
     async let inboxUnread = try? api.get("/api/channels/inbox/unread")
     async let presence = try? api.get("/api/presence")
     async let products = try? api.get("/api/integrations/products")
-    var data = Self()
-    data.me = try await me
+
+    var data = previous ?? Self()
+    data.me = try await meTask
     data.channels = try await channels.items
     data.projects = try await projects.items
     data.users = try await users.items
     data.agents = try await agents.items
     data.favorites = await favorites?.items ?? []
+    if let onCore {
+      await onCore(data)
+    }
+
     data.assistant = await assistant ?? .null
     data.locked = await locked?.items ?? []
     data.attention = await attention ?? .null
     data.mailAccounts = await mailAccounts?.items ?? []
     data.mailSummary = await mailSummary ?? .null
-    data.inboxUnread = await inboxUnread ?? .null
-    let activityUnread = await activity?["unreadTotal"].count ?? 0
-    data.threadsUnread = data.inboxUnread == .null ? activityUnread : data.inboxUnread["threadsUnreadTotal"].count
+    let inbox = await inboxUnread
+    data.inboxUnread = inbox ?? .null
+    if let inbox, inbox != .null {
+      data.threadsUnread = inbox["threadsUnreadTotal"].count
+    } else {
+      // Only hit the legacy threads activity endpoint when `/api/channels/inbox/unread` is unavailable.
+      let activity = try? await api.get("/api/threads/activity?unread=true")
+      data.threadsUnread = activity?["unreadTotal"].count ?? 0
+    }
     data.presence = Self.presenceByUser(await presence)
     data.products = await products?.items ?? []
     return data

@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient, Prisma } from '@prisma/client'
 import {
   THEME_CATALOG_KEY, ThemeCatalogSchema, CUSTOM_THEME_LIMIT, CUSTOM_THEME_CATALOG_MAX_BYTES,
+  OrganizationThemeSchema,
   type ThemeSettings, type ThemeChoice, type CustomThemeUpload, type AuthorizedActionContext,
+  type MeResponse,
 } from '@nessie/schemas'
 import { emitAuditEvent } from './audit.js'
 
@@ -29,6 +31,46 @@ export const readThemeSettings = async (
     organizationDefault: org.catalog.default, teamDefault: team.catalog.default,
     effectiveDefault: team.catalog.default ?? org.catalog.default ?? (organization.theme ? 'organization' : 'nessie'),
     canManageOrganization: permissions.canManageOrganization, canManageTeam: permissions.canManageTeam }
+}
+
+/**
+ * Resolves the live startup appearance for `/api/auth/me` and `/api/auth/refresh`
+ * in one parallel read, sending only the active uploaded theme when selected.
+ */
+export const readStartupAppearance = async (
+  db: Prisma.TransactionClient,
+  organizationId: string,
+  teamId: string,
+  requestedTheme?: unknown,
+): Promise<NonNullable<MeResponse['startupAppearance']> | undefined> => {
+  if (typeof db.scopedSetting?.findFirst !== 'function' || typeof db.organization?.findUnique !== 'function') {
+    return undefined
+  }
+  const [org, team, organization] = await Promise.all([
+    readCatalog(db, organizationId, null),
+    readCatalog(db, organizationId, teamId),
+    db.organization.findUnique({ where: { id: organizationId }, select: { theme: true } }),
+  ])
+  if (!organization) return undefined
+  const parsedOrgTheme = organization.theme ? OrganizationThemeSchema.safeParse(organization.theme) : null
+  const organizationTheme = parsedOrgTheme?.success ? parsedOrgTheme.data : null
+  const effectiveDefault: ThemeChoice = team.catalog.default
+    ?? org.catalog.default
+    ?? (organizationTheme ? 'organization' : 'nessie')
+  const allThemes = [...org.catalog.themes, ...team.catalog.themes]
+  const findCustom = (choice: unknown) => (typeof choice === 'string' && choice.startsWith('custom:')
+    ? allThemes.find((theme) => `custom:${theme.id}` === choice) ?? null
+    : null)
+  const needsDefaultCustom = !requestedTheme
+    || requestedTheme === 'team-default'
+    || (typeof requestedTheme === 'string' && requestedTheme.startsWith('custom:'))
+  const activeCustomTheme = findCustom(requestedTheme)
+    ?? (needsDefaultCustom ? findCustom(effectiveDefault) : null)
+  return {
+    effectiveDefault,
+    organizationTheme,
+    ...(activeCustomTheme ? { activeCustomTheme } : { activeCustomTheme: null }),
+  }
 }
 export type ThemeMutation =
   | ({ kind: 'upload'; scope: Scope; makeDefault: boolean } & CustomThemeUpload)

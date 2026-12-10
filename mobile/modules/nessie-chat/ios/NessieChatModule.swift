@@ -14,6 +14,7 @@ final class ChatSessions: ObservableObject {
       existing.renew(grant, origin)
     } else if let api = ChatAPI(grant, origin, drafts: drafts) {
       if drafts !== api.drafts {
+        if drafts != nil { ChannelsHomeCache.clearAll() }
         retire("")
         drafts = api.drafts
       }
@@ -35,6 +36,7 @@ final class ChatSessions: ObservableObject {
 
   func retireScope(_ generation: String) {
     ChatSeeds.shared.clear(generation)
+    ChannelsHomeCache.clearAll()
     if drafts?.scope.generation == generation { retire("") }
   }
 }

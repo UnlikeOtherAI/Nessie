@@ -8,6 +8,7 @@ import { activateTeamContent } from '../lib/team-content-context'
 import { isSessionCredentialCurrent, type SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import type { createSessionQueryBoundary } from './auth-session-query-reset'
+import { consumePrefetchedSession } from './startup-session-prefetch'
 
 /** Apply an ordinary startup/resume snapshot only while its credential remains current. */
 export const restoreSessionSnapshot = async ({
@@ -52,7 +53,7 @@ export const restoreSessionSnapshot = async ({
   setSessionState((current) => current === 'authenticated' ? current : 'loading')
   let snapshot: Awaited<ReturnType<AuthSessionApi['fetchSession']>>
   try {
-    snapshot = await authApi.fetchSession(expected.token)
+    snapshot = await (consumePrefetchedSession(expected.token) ?? authApi.fetchSession(expected.token))
   } catch (error) {
     if (!isCurrent()) return
     throw error

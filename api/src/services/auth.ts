@@ -16,6 +16,7 @@ import {
   DEFAULT_TEAM_INTERFACE,
 } from '@nessie/schemas'
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
+import { readStartupAppearance } from './custom-themes.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
@@ -274,8 +275,10 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const [memberships, uoaDirectory, profile, canonicalRole, teamInterface, supervision, sectionPolicy]
-    = await Promise.all([
+  const requestedTheme = (user.preferences as Record<string, unknown> | null | undefined)?.theme
+  const [
+    memberships, uoaDirectory, profile, canonicalRole, teamInterface, supervision, sectionPolicy, startupAppearance,
+  ] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
@@ -290,6 +293,7 @@ export const buildMeResponse = async (
     readTeamInterface(prisma, parseTeamId(claims.team)),
     readMemberSupervision(prisma, { organizationId: claims.org, teamId: claims.team, userId: user.id }),
     readTeamSectionPolicy(prisma, claims.team, user.id),
+    readStartupAppearance(prisma, claims.org, claims.team, requestedTheme).catch(() => undefined),
   ])
 
   // Bound UI permissions use current canonical admission, never stale signed roles.
@@ -377,5 +381,6 @@ export const buildMeResponse = async (
     ...(uoaDirectory.uoaPendingInvites !== undefined
       ? { uoaPendingInvites: uoaDirectory.uoaPendingInvites }
       : {}),
+    ...(startupAppearance ? { startupAppearance } : {}),
   }
 }

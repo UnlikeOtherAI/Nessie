@@ -8,6 +8,7 @@ import { disableWebviewZoom } from './lib/disable-zoom'
 import { installReloadShortcut } from './lib/reload-shortcut'
 import { installErrorReporting } from './lib/error-reporting'
 import { landsInChannels } from './navigation/landing'
+import { prefetchStartupSession } from './providers/startup-session-prefetch'
 import { preloadChannelsPage } from './router-lazy-pages'
 import '@fontsource-variable/source-serif-4/wght.css'
 import './styles.css'
@@ -33,6 +34,8 @@ if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'm
 // (docs/standards/admin/first-load.md). A document that will land on one asks
 // for it here so it arrives beside the language and the session.
 if (landsInChannels()) preloadChannelsPage()
+// Start reconciling a non-expired stored session in parallel with loading the locale catalog.
+prefetchStartupSession()
 
 // The first render needs its language. Let the entry module finish evaluating
 // while the catalog loads so lazy screens can share the shell's modules.

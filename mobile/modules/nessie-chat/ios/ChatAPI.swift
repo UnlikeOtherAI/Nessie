@@ -19,6 +19,7 @@ final class ChatAPI: ObservableObject {
   private let children = NSHashTable<ChatAPI>.weakObjects()
   let teams: [ChatValue]
   private let teamDirectoryJSON: String
+  let seededMe: ChatValue?
   let owner: String
   private(set) var path: String
   private(set) var highlightMessageID: String?
@@ -34,8 +35,9 @@ final class ChatAPI: ObservableObject {
   private let credentialLock = NSLock()
   private var token: String
   private let session: URLSession
+  private let ownsSession: Bool
   var authorizationFailed: (() -> Void)?
-  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?, sharedSession: URLSession? = nil) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
@@ -49,6 +51,9 @@ final class ChatAPI: ObservableObject {
     teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
       (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
+    self.seededMe = grant["meSeed"].flatMap { raw in
+      raw.isEmpty ? nil : (try? JSONDecoder().decode(ChatValue.self, from: Data(raw.utf8)))
+    }
     self.owner = owner
     self.path = path
     self.highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
@@ -64,10 +69,16 @@ final class ChatAPI: ObservableObject {
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
-    let config = URLSessionConfiguration.ephemeral
-    config.httpShouldSetCookies = false
-    config.urlCache = nil
-    self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+    if let sharedSession {
+      self.session = sharedSession
+      self.ownsSession = false
+    } else {
+      let config = URLSessionConfiguration.ephemeral
+      config.httpShouldSetCookies = false
+      config.urlCache = nil
+      self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
+      self.ownsSession = true
+    }
   }
   func messageLink(channelID: String, message: ChatValue) -> URL? {
     let threadID = message["threadId"].text
@@ -126,7 +137,7 @@ final class ChatAPI: ObservableObject {
       "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
     grant["adminOrigin"] = adminOrigin?.absoluteString
     grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
-    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
+    guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts, sharedSession: session) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
     children.add(page)
     return page
@@ -169,7 +180,7 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
-    session.invalidateAndCancel()
+    if ownsSession { session.invalidateAndCancel() }
   }
   private func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()

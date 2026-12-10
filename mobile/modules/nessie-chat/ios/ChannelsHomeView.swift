@@ -1,5 +1,59 @@
+import CryptoKit
 import Network
 import SwiftUI
+
+/// Scoped display snapshot cache for the native Channels menu.
+/// Keyed by SHA-256 of `(endpoint, userId, organizationId, teamId)` and only ever read after
+/// live session admission constructs a `ChatAPI` for that exact scope. Cleared on logout.
+enum ChannelsHomeCache {
+  private static let maxAgeSeconds: TimeInterval = 7 * 24 * 60 * 60
+
+  private static var directory: URL? {
+    FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+      .appendingPathComponent("nessie-channels-home", isDirectory: true)
+  }
+
+  private static func fileURL(for api: ChatAPI) -> URL? {
+    guard let directory else { return nil }
+    let key = [
+      api.endpoint.absoluteString.lowercased(),
+      api.userID,
+      api.organizationID,
+      api.teamID,
+    ].joined(separator: "|")
+    let digest = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
+    return directory.appendingPathComponent(digest + ".json", isDirectory: false)
+  }
+
+  static func read(for api: ChatAPI, now: Date = Date()) -> ChannelsHomeData? {
+    guard let url = fileURL(for: api),
+      let bytes = try? Data(contentsOf: url),
+      let snapshot = try? JSONDecoder().decode(ChannelsHomeData.Snapshot.self, from: bytes),
+      snapshot.version == 1,
+      now.timeIntervalSince1970 - snapshot.savedAt <= maxAgeSeconds,
+      snapshot.me["user"]["id"].text == api.userID,
+      snapshot.me["context"]["teamId"].text == api.teamID
+    else { return nil }
+    return ChannelsHomeData(snapshot: snapshot)
+  }
+
+  static func write(_ data: ChannelsHomeData, for api: ChatAPI) {
+    guard let url = fileURL(for: api), let directory else { return }
+    let snapshot = data.snapshot()
+    Task.detached(priority: .utility) {
+      guard let encoded = try? JSONEncoder().encode(snapshot) else { return }
+      try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      try? encoded.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+  }
+
+  static func clearAll() {
+    guard let directory else { return }
+    Task.detached(priority: .utility) {
+      try? FileManager.default.removeItem(at: directory)
+    }
+  }
+}
 
 /// The Channels tab's data, live: one read of everything the menu shows, refreshed
 /// over the home's own event stream and whenever the app comes back.
@@ -39,7 +93,7 @@ final class ChannelsHomeStore: ObservableObject {
   init(api: ChatAPI) {
     self.api = api
     mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")) ?? []
-    data = api.cachedHome
+    data = api.cachedHome ?? ChannelsHomeCache.read(for: api)
     if !mailOrder.isEmpty { data?.mailOrder = mailOrder }
     candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
@@ -276,29 +330,50 @@ final class ChannelsHomeStore: ObservableObject {
     lastEventID = ""
   }
 
+  private func applyLoadedHome(_ fresh: ChannelsHomeData, persist: Bool) {
+    var updated = fresh
+    // What is known about the agents' computers and mail state outlives a re-read of the menu.
+    let candidates = Set(updated.availabilityCandidates.map(\.id))
+    updated.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
+    updated.mailFolders = data?.mailFolders ?? [:]
+    updated.mailOrder = mailOrder
+    api.cachedHome = updated
+    data = updated
+    problem = nil
+    compose()
+    if persist {
+      ChannelsHomeCache.write(updated, for: api)
+    }
+    // An agent that has just appeared is asked about at once, not at the next round.
+    if candidates != candidateIDs {
+      availabilityRequest = UUID()
+      candidateIDs = candidates
+      if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
+    }
+    // A conversation opened from this list starts from what the list already read.
+    ChatSeeds.shared.remember(ChatDirectory(home: updated), generation: api.generation)
+    ChatSeeds.shared.remember(favorites: updated.favorites, generation: api.generation)
+  }
+
   func reload() async {
     guard api.isActive else { return }
-    do {
-      var fresh = try await ChannelsHomeData.read(api)
-      guard api.isActive, !Task.isCancelled else { return }
-      // What is known about the agents' computers and mail state outlives a re-read of the menu.
-      let candidates = Set(fresh.availabilityCandidates.map(\.id))
-      fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
-      fresh.mailFolders = data?.mailFolders ?? [:]
-      fresh.mailOrder = mailOrder
-      api.cachedHome = fresh
-      data = fresh
-      problem = nil
-      compose()
-      // An agent that has just appeared is asked about at once, not at the next round.
-      if candidates != candidateIDs {
-        availabilityRequest = UUID()
-        candidateIDs = candidates
-        if readiness != nil { Task { [weak self] in await self?.readReadiness() } }
+    let hadCachedMenu = data != nil
+    var publishCore: (@MainActor (ChannelsHomeData) -> Void)?
+    if !hadCachedMenu {
+      publishCore = { @MainActor [weak self] core in
+        guard let self, self.api.isActive else { return }
+        self.applyLoadedHome(core, persist: false)
       }
-      // A conversation opened from this list starts from what the list already read.
-      ChatSeeds.shared.remember(ChatDirectory(home: fresh), generation: api.generation)
-      ChatSeeds.shared.remember(favorites: fresh.favorites, generation: api.generation)
+    }
+    do {
+      let fresh = try await ChannelsHomeData.read(
+        api,
+        seededMe: hadCachedMenu ? nil : api.seededMe,
+        previous: data,
+        onCore: publishCore
+      )
+      guard api.isActive, !Task.isCancelled else { return }
+      applyLoadedHome(fresh, persist: true)
     } catch is CancellationError {
     } catch {
       guard api.isActive, !Task.isCancelled else { return }

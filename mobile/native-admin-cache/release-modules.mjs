@@ -2,11 +2,11 @@ import { parse } from 'acorn'
 
 /** Link only syntax nodes: source text, regexes and unrelated strings retain their meaning. */
 export const linkReleaseModule = (source, path, resolve, moduleId) => {
-  if (!/\b(?:import|export)\b/.test(source)) return { source, dependencies: [] }
+  if (!/\b(?:import|export)\b/.test(source)) return { source, dependencies: [], specifiers: [] }
   const tree = parse(source, { ecmaVersion: 'latest', sourceType: 'module', allowHashBang: true })
   const changes = []
   const dependencies = []
-  const replace = (node, text) => changes.push({ start: node.start, end: node.end, text })
+  const replace = (node, text, specifier = null) => changes.push({ start: node.start, end: node.end, text, specifier })
   const walk = (node, skip) => {
     for (const key in node) {
       if (key === 'type' || key === 'start' || key === 'end' || key === 'loc' || key === 'range') continue
@@ -27,7 +27,7 @@ export const linkReleaseModule = (source, path, resolve, moduleId) => {
         const target = resolve(node.source.value, path)
         if (target) {
           dependencies.push(target)
-          replace(node.source, JSON.stringify(moduleId(target)))
+          replace(node.source, JSON.stringify(moduleId(target)), target)
         }
       }
       walk(node, node.source)
@@ -35,8 +35,8 @@ export const linkReleaseModule = (source, path, resolve, moduleId) => {
     }
     if (node.type === 'ImportExpression') {
       changes.push({ start: node.start, end: node.source.start,
-        text: 'globalThis.__nessieRelease.import(' })
-      changes.push({ start: node.source.end, end: node.source.end, text: ',' + JSON.stringify(path) })
+        text: 'globalThis.__nessieRelease.import(', specifier: null })
+      changes.push({ start: node.source.end, end: node.source.end, text: ',' + JSON.stringify(path), specifier: null })
       visit(node.source)
       if (node.options) visit(node.options)
       return
@@ -48,9 +48,43 @@ export const linkReleaseModule = (source, path, resolve, moduleId) => {
     walk(node, null)
   }
   visit(tree)
-  let result = source
-  for (const edit of changes.sort((a, b) => b.start - a.start || b.end - a.end)) {
-    result = result.slice(0, edit.start) + edit.text + result.slice(edit.end)
+  if (!changes.length) return { source, dependencies: [], specifiers: [] }
+  changes.sort((a, b) => a.start - b.start || a.end - b.end)
+  const parts = []
+  const specifiers = []
+  let cursor = 0
+  let outLength = 0
+  for (const edit of changes) {
+    if (edit.start > cursor) {
+      const slice = source.slice(cursor, edit.start)
+      parts.push(slice)
+      outLength += slice.length
+    }
+    const start = outLength
+    parts.push(edit.text)
+    outLength += edit.text.length
+    if (edit.specifier) specifiers.push([start, outLength, edit.specifier])
+    cursor = edit.end
   }
-  return { source: result, dependencies }
+  if (cursor < source.length) parts.push(source.slice(cursor))
+  return { source: parts.join(''), dependencies, specifiers }
+}
+
+/** Rewrite static import/export specifier spans in a pre-linked module using exact AST offsets. */
+export const rewriteLinkedSpecifiers = (source, specifiers, mapTarget) => {
+  if (!specifiers?.length) return source
+  const parts = []
+  let cursor = 0
+  let changed = false
+  for (const [start, end, target] of specifiers) {
+    const replacement = mapTarget(target)
+    if (replacement == null) continue
+    changed = true
+    if (start > cursor) parts.push(source.slice(cursor, start))
+    parts.push(JSON.stringify(replacement))
+    cursor = end
+  }
+  if (!changed) return source
+  if (cursor < source.length) parts.push(source.slice(cursor))
+  return parts.join('')
 }

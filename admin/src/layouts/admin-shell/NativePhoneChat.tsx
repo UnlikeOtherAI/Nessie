@@ -122,11 +122,11 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
   const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
-    routeAddress, routeState: location.state, token, openAccountInWeb,
+    routeAddress, routeState: location.state, token, me, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
     current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
-      routeAddress, routeState: location.state, token, openAccountInWeb,
+      routeAddress, routeState: location.state, token, me, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
@@ -261,8 +261,28 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     window.addEventListener('nessie:native-chat-navigation', act)
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
-      if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
+      if (!isCurrentOwner()) return
+      const liveMe = current.current.me
+      // Seed the native Channels home with the already-reconciled session profile so it
+      // skips a redundant `/api/auth/me` round-trip before painting the menu.
+      const meSeed = home && liveMe ? JSON.stringify({
+        user: {
+          id: liveMe.user.id,
+          displayName: liveMe.user.displayName ?? '',
+          avatarAttachmentId: liveMe.user.avatarAttachmentId ?? null,
+          avatarUrl: liveMe.user.avatarUrl ?? null,
+          preferences: {
+            starred: liveMe.user.preferences?.starred ?? [],
+            focusModeEnabled: liveMe.user.preferences?.focusModeEnabled ?? false,
+          },
+        },
+        context: { teamId: liveMe.context.teamId },
+        ...(liveMe.uoaTeams ? { uoaTeams: liveMe.uoaTeams } : {}),
+        ...(liveMe.memberships ? { memberships: liveMe.memberships } : {}),
+      }) : undefined
+      post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        ...(meSeed ? { meSeed } : {}),
         ...(clients ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,

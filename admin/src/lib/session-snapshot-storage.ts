@@ -43,6 +43,7 @@ export const rememberSessionSnapshot = (binding: SessionSnapshotBinding, me: MeR
   if (isSiteAgentFrame()) return
   const stored: MeResponse = { ...me }
   delete stored.detectedCountry
+  delete stored.startupAppearance
   setStoredJson(SESSION_SNAPSHOT_KEY, { version: SNAPSHOT_VERSION, binding: bindingDigest(binding), me: stored })
 }
 
