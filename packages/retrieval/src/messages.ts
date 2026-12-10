@@ -1,158 +1,332 @@
-import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
-import { fuseHybridCandidates } from './fusion.js'
-import { toVectorLiteral, type Queryable } from './query.js'
+import {
+  agentNoticePreservesContent,
+  buildEntityPath,
+  EMBEDDING_DIMENSIONS,
+  readAgentMessageNoticeForMessage,
+  type SearchPassage,
+} from '@nessie/schemas'
 
-export type MessageSearchCandidate = {
-  createdAt: Date | string
-  id: string
-  lexicalRank: number | null
-  semanticRank: number | null
+import type { EntitySearchGenerator, GeneratorQuery, SearchHit, SearchViewer } from './entity-search-types.js'
+import { fuseHybridCandidates } from './fusion.js'
+import { searchTerms } from './lexical-query.js'
+import { toVectorLiteral } from './query.js'
+
+/**
+ * Messages in the shared search (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md).
+ *
+ * One generator for people and for runs. What differs between them is the
+ * reach, which the caller resolves with its own rule and hands in: the rooms a
+ * person searches (public standard rooms and their own conversations in the
+ * selected team) or the rooms a run may read (`resolveAccessibleChannelIds`).
+ * Everything else is one SQL fragment, repeated in the exact-id query, the
+ * words arm, the meaning arm and the card read, before any ordering or limit:
+ * the organisation, the selected team, the reach, a live room, a live
+ * non-system message, and no disclosure basis at all. A search returns content
+ * scoped by room membership alone and has nowhere to draw a withheld
+ * placeholder, so a message that carries a basis is left out rather than
+ * evaluated (docs/standards/disclosure-boundaries.md). A hidden message
+ * therefore never takes a place in either arm's window.
+ *
+ * Words use the `simple` configuration over `messages_content_simple_fts_idx`:
+ * no language is assumed, so Czech, German and English are matched by their
+ * own words.
+ */
+
+/** What the generator reads through: a `pg` pool or client, or `sqlReaderOf(prisma)`. */
+export type SqlReader = {
+  query: (text: string, values: unknown[]) => Promise<{ rows: unknown[] }>
 }
 
-export type SearchMessageCandidatesInput = {
-  /** Freshly resolved reachable channel ids; text never crosses this boundary. */
-  channelIds: readonly string[]
-  embeddingModel: string
-  organizationId: string
-  /** Scope pairs held by the current effective person or explicit agent binding. */
-  scopeIds: readonly string[]
-  scopeTypes: readonly string[]
-  query: string
-  queryEmbedding: number[] | null
-  runningAgentId: string
-  take?: number
+/** A Prisma client as a `SqlReader`, for callers that hold no `pg` pool. */
+export const sqlReaderOf = (prisma: {
+  $queryRawUnsafe: <T = unknown>(query: string, ...values: unknown[]) => PromiseLike<T>
+}): SqlReader => ({
+  query: async (text, values) => ({ rows: await prisma.$queryRawUnsafe<unknown[]>(text, ...values) }),
+})
+
+/** Live display names of people, from the identity authority; never a stored copy. */
+export type MessageAuthorNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
+
+export type MessageSearchScope = {
   /**
-   * Narrows recall to these threads inside the reachable channels.
-   *
-   * A channel is the right boundary for a room, whose history is one
-   * conversation. It is the wrong one for a channel that holds several
-   * conversations *with the same agent* as separate threads: there, a
-   * channel-wide recall feeds one conversation the other's messages. Absent
-   * means the whole channel, which is what every room wants.
+   * The rooms this viewer may search, resolved by the caller's own read rule
+   * inside the selected team. Empty means nothing is searched.
    */
-  threadIds?: readonly string[]
+  channelIds: readonly string[]
+  /** Narrowing: messages a person wrote themselves. */
+  authorUserId?: string
+  /** Narrowing: messages a person or an agent sent. */
+  senderId?: string
+  createdBefore?: Date
+  createdAfter?: Date
+  /** Names the authors in a card's context; without it a person author is left unnamed. */
+  authorNames?: MessageAuthorNames
 }
 
 /**
- * Produce only canonical Message ids and ranks. A later reader reloads the
- * messages, their exact basis and lineage before any text is materialized.
- * Each candidate arm is bounded before reciprocal-rank fusion; lexical search
- * uses the existing messages FTS index, and semantic search uses the message
- * vector index. No transcript copy is queried or returned here.
+ * What a run-facing reader stamps for one returned message: the room it was
+ * read from, and the private-conversation lineage of the message itself
+ * (`recordMessageChannelRead`, `recordPrivateConversationMessageRead`).
  */
-export const searchMessageCandidates = async (
-  input: SearchMessageCandidatesInput,
-  db: Queryable,
-): Promise<MessageSearchCandidate[]> => {
-  if (
-    input.channelIds.length === 0
-    || input.scopeIds.length !== input.scopeTypes.length
-  ) return []
+export type MessageHitBasis = {
+  channelId: string
+  threadId: string
+  channelVisibility: string
+  lineage: {
+    agentId: string | null
+    metadata: unknown
+    onBehalfOfUserId: string | null
+    role: string
+    userId: string | null
+    disclosureSources: readonly { sourceAuthorUserId: string | null; sourceChannelId: string }[]
+  }
+}
 
-  const take = Math.min(Math.max(input.take ?? 12, 1), 50)
-  const result = await db.query(
-    `WITH scope_set AS (
-       SELECT * FROM unnest($1::text[], $2::uuid[]) AS s(audience_type, audience_id)
-     ), semantic AS (
-       SELECT m.id, m.created_at,
-              row_number() OVER (ORDER BY me.embedding <=> $8::vector, m.id) AS rank
-       FROM message_embeddings me
-       JOIN messages m ON m.id = me.message_id
-       JOIN threads t ON t.id = m.thread_id
-       JOIN channels c ON c.id = t.channel_id
-       WHERE $8::vector IS NOT NULL
-         AND me.embedding IS NOT NULL
-         AND me.embedding_model = $6
-         AND me.dims = $7
-         AND m.deleted_at IS NULL
-         AND c.organization_id = $5::uuid
-         AND t.channel_id = ANY($3::uuid[])
-         AND ($11::uuid[] IS NULL OR m.thread_id = ANY($11::uuid[]))
-         AND NOT EXISTS (
-           SELECT 1 FROM message_basis_scopes mbs
-           WHERE mbs.message_id = m.id
-             AND NOT (
-               (mbs.scope_type = 'agent' AND mbs.scope_id = $4::uuid)
-               OR EXISTS (
-                 SELECT 1 FROM scope_set ss
-                 WHERE ss.audience_type = mbs.scope_type
-                   AND ss.audience_id = mbs.scope_id
-               )
-             )
-         )
-       ORDER BY me.embedding <=> $8::vector, m.id
-       LIMIT $10
-     ), lexical AS (
-       SELECT m.id, m.created_at,
-              row_number() OVER (
-                ORDER BY ts_rank_cd(to_tsvector('english', m.content), query) DESC, m.id
-              ) AS rank
-       FROM messages m
-       JOIN threads t ON t.id = m.thread_id
-       JOIN channels c ON c.id = t.channel_id,
-            websearch_to_tsquery('english', $9) query
-       WHERE m.deleted_at IS NULL
-         AND c.organization_id = $5::uuid
-         AND t.channel_id = ANY($3::uuid[])
-         AND ($11::uuid[] IS NULL OR m.thread_id = ANY($11::uuid[]))
-         AND to_tsvector('english', m.content) @@ query
-         AND NOT EXISTS (
-           SELECT 1 FROM message_basis_scopes mbs
-           WHERE mbs.message_id = m.id
-             AND NOT (
-               (mbs.scope_type = 'agent' AND mbs.scope_id = $4::uuid)
-               OR EXISTS (
-                 SELECT 1 FROM scope_set ss
-                 WHERE ss.audience_type = mbs.scope_type
-                   AND ss.audience_id = mbs.scope_id
-               )
-             )
-         )
-       ORDER BY ts_rank_cd(to_tsvector('english', m.content), query) DESC, m.id
-       LIMIT $10
-     )
-     SELECT COALESCE(semantic.id, lexical.id) AS id,
-            COALESCE(semantic.created_at, lexical.created_at) AS "createdAt",
-            lexical.rank::integer AS "lexicalRank",
-            semantic.rank::integer AS "semanticRank"
-     FROM semantic FULL OUTER JOIN lexical ON lexical.id = semantic.id`,
-    [
-      [...input.scopeTypes],
-      [...input.scopeIds],
-      [...input.channelIds],
-      input.runningAgentId,
-      input.organizationId,
-      input.embeddingModel,
-      EMBEDDING_DIMENSIONS,
-      toVectorLiteral(input.queryEmbedding),
-      input.query,
-      take * 4,
-      input.threadIds && input.threadIds.length > 0 ? [...input.threadIds] : null,
-    ],
-  )
-  const rows = result.rows as MessageSearchCandidate[]
-  const candidates = new Map(rows.map((row) => [row.id, {
-    createdAt: row.createdAt,
-    id: row.id,
-  }]))
+const ARM_LIMIT_MAX = 400
+const SEMANTIC_FLOOR = 0.3
+const PASSAGE_LENGTH = 180
+const TITLE_MAX = 300
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const WORD = /[\p{L}\p{M}\p{N}]+/gu
+
+type ArmRow = { id: string; created_at: Date | string; rank: number }
+type CardRow = {
+  id: string
+  thread_id: string
+  root_message_id: string | null
+  content: string
+  role: string
+  metadata: unknown
+  agent_id: string | null
+  agent_name: string | null
+  user_id: string | null
+  on_behalf_of_user_id: string | null
+  created_at: Date | string
+  channel_id: string
+  channel_label: string
+  channel_visibility: string
+  disclosure_sources: { sourceAuthorUserId: string | null; sourceChannelId: string }[] | null
+}
+
+/** Positional parameters for one statement. */
+class Params {
+  readonly values: unknown[] = []
+
+  add(value: unknown): string {
+    this.values.push(value)
+    return `$${this.values.length}`
+  }
+}
+
+/**
+ * Admission for one message row `m`, its thread `t` and room `c`, before any
+ * ranking or limit. Every statement below carries it.
+ */
+const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScope): string => {
+  const team = params.add(viewer.teamId)
+  const clauses = [
+    `c.organization_id = ${params.add(viewer.organizationId)}::uuid`,
+    'c.deleted_at IS NULL',
+    `EXISTS (
+      SELECT 1 FROM projects p
+      WHERE p.id = c.project_id
+        AND (p.team_id = ${team}::uuid OR (p.team_id IS NULL AND EXISTS (
+          SELECT 1 FROM teams tm WHERE tm.project_id = p.id AND tm.id = ${team}::uuid
+        )))
+    )`,
+    `t.channel_id = ANY(${params.add([...scope.channelIds])}::uuid[])`,
+    'm.deleted_at IS NULL',
+    `m.role <> 'system'`,
+    'NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id)',
+  ]
+  if (scope.authorUserId) clauses.push(`m.user_id = ${params.add(scope.authorUserId)}::uuid`)
+  if (scope.senderId) {
+    const sender = params.add(scope.senderId)
+    clauses.push(`(m.user_id = ${sender}::uuid OR m.agent_id = ${sender}::uuid)`)
+  }
+  if (scope.createdBefore) clauses.push(`m.created_at < ${params.add(scope.createdBefore)}`)
+  if (scope.createdAfter) clauses.push(`m.created_at > ${params.add(scope.createdAfter)}`)
+  return clauses.join('\n      AND ')
+}
+
+const FROM = `messages m
+      JOIN threads t ON t.id = m.thread_id
+      JOIN channels c ON c.id = t.channel_id`
+
+/** The words document; the expression is the one `messages_content_simple_fts_idx` indexes. */
+const DOCUMENT = `to_tsvector('simple', m.content)`
+
+const usableVector = (query: GeneratorQuery): string | null =>
+  query.embedding
+  && query.embeddingModel
+  && query.embedding.length === EMBEDDING_DIMENSIONS
+  && query.embedding.every(Number.isFinite)
+    ? toVectorLiteral(query.embedding)
+    : null
+
+const toDate = (value: Date | string): Date => value instanceof Date ? value : new Date(value)
+
+const excerpt = (text: string, at: number): string => {
+  if (text.length <= PASSAGE_LENGTH) return text
+  const start = Math.max(0, at - Math.floor(PASSAGE_LENGTH / 3))
+  const end = Math.min(text.length, start + PASSAGE_LENGTH)
+  return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`
+}
+
+/** Where the query's words are in the message, or null for a match by meaning alone. */
+const passageFor = (content: string, terms: readonly string[]): SearchPassage | null => {
+  const text = content.normalize('NFC')
+  const words = [...text.toLowerCase().matchAll(WORD)]
+  for (const term of terms) {
+    const at = words.find((word) => word[0].startsWith(term))?.index
+    if (at !== undefined) return { text: excerpt(text, at), field: 'body', label: null }
+  }
+  return null
+}
+
+const titleOf = (content: string): string => {
+  const line = content.normalize('NFC').replace(/\s+/g, ' ').trim()
+  return line.length <= TITLE_MAX ? line : `${line.slice(0, TITLE_MAX - 1)}…`
+}
+
+const cardFor = (
+  row: CardRow,
+  exact: boolean,
+  terms: readonly string[],
+  authors: ReadonlyMap<string, string | null>,
+): SearchHit<'message'> => {
+  // A notice whose text is a server key, not words, is said by its key alone.
+  const notice = readAgentMessageNoticeForMessage(row)
+  const quotable = !notice || agentNoticePreservesContent(notice)
+  const author = (row.user_id ? authors.get(row.user_id) : null) ?? row.agent_name ?? null
+  const room = `#${row.channel_label}`
+  return {
+    card: {
+      ref: { kind: 'message', id: row.id },
+      title: quotable ? titleOf(row.content) : '',
+      context: (author ? `${author} · ${room}` : room).slice(0, TITLE_MAX),
+      state: notice ? notice.key : null,
+      updatedAt: toDate(row.created_at).toISOString(),
+      destination: buildEntityPath('message', {
+        id: row.id, channelId: row.channel_id, threadId: row.thread_id, rootMessageId: row.root_message_id,
+      }),
+      visual: null,
+    },
+    passage: quotable ? passageFor(row.content, terms) : null,
+    exact,
+    basis: {
+      channelId: row.channel_id,
+      threadId: row.thread_id,
+      channelVisibility: row.channel_visibility,
+      lineage: {
+        agentId: row.agent_id,
+        metadata: row.metadata,
+        onBehalfOfUserId: row.on_behalf_of_user_id,
+        role: row.role,
+        userId: row.user_id,
+        disclosureSources: row.disclosure_sources ?? [],
+      },
+    },
+  }
+}
+
+/** The message generator over one reach. A run and a person differ only in the scope they hand in. */
+export const createMessageSearchGenerator = (
+  db: SqlReader,
+  scope: MessageSearchScope,
+): EntitySearchGenerator<'message'> => ({
+  kind: 'message',
+  authority: 'local',
+  usesQueryVector: true,
+  search: async ({ viewer, query, take }) => ({
+    state: 'searched',
+    hits: await searchMessagesForViewer(db, viewer, scope, query, take),
+  }),
+})
+
+const searchMessagesForViewer = async (
+  db: SqlReader,
+  viewer: SearchViewer,
+  scope: MessageSearchScope,
+  query: GeneratorQuery,
+  take: number,
+): Promise<SearchHit<'message'>[]> => {
+  const vector = query.mode === 'hybrid' ? usableVector(query) : null
+  const exactIds = query.exactIds.filter((id) => UUID.test(id))
+  if (scope.channelIds.length === 0 || (!query.lexical && !vector && exactIds.length === 0)) return []
+  const armLimit = Math.min(Math.max(take * 2, 40), ARM_LIMIT_MAX)
+
+  const exactRows = exactIds.length > 0 ? await (async () => {
+    const params = new Params()
+    const where = admitted(params, viewer, scope)
+    const { rows } = await db.query(`SELECT m.id FROM ${FROM}
+      WHERE ${where} AND m.id = ANY(${params.add(exactIds)}::uuid[])
+      ORDER BY m.id
+      LIMIT ${params.add(take)}`, params.values)
+    return rows as { id: string }[]
+  })() : []
+
+  const lexicalRows = query.lexical ? await (async () => {
+    const params = new Params()
+    const where = admitted(params, viewer, scope)
+    const { rows } = await db.query(`SELECT m.id, m.created_at,
+             row_number() OVER (ORDER BY ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id)::int AS rank
+      FROM ${FROM}, to_tsquery('simple', ${params.add(query.lexical)}) q
+      WHERE ${where} AND ${DOCUMENT} @@ q
+      ORDER BY ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id
+      LIMIT ${params.add(armLimit)}`, params.values)
+    return rows as ArmRow[]
+  })() : []
+
+  const semanticRows = vector ? await (async () => {
+    const params = new Params()
+    const where = admitted(params, viewer, scope)
+    const literal = params.add(vector)
+    const { rows } = await db.query(`SELECT m.id, m.created_at,
+             row_number() OVER (ORDER BY me.embedding <=> ${literal}::vector, m.created_at DESC, m.id)::int AS rank
+      FROM ${FROM}
+      JOIN message_embeddings me ON me.message_id = m.id
+      WHERE ${where}
+        AND me.status = 'indexed' AND me.embedding IS NOT NULL
+        AND me.embedding_model = ${params.add(query.embeddingModel)} AND me.dims = ${params.add(EMBEDDING_DIMENSIONS)}
+        AND 1 - (me.embedding <=> ${literal}::vector) >= ${params.add(SEMANTIC_FLOOR)}
+      ORDER BY me.embedding <=> ${literal}::vector, m.created_at DESC, m.id
+      LIMIT ${params.add(armLimit)}`, params.values)
+    return rows as ArmRow[]
+  })() : []
+
+  const exactIdSet = new Set(exactRows.map((row) => row.id))
+  const candidate = (row: ArmRow) => ({ id: row.id, createdAt: toDate(row.created_at) })
   const fused = fuseHybridCandidates({
-    lexicalCandidates: rows.flatMap((row) => {
-      const candidate = candidates.get(row.id)
-      return candidate && row.lexicalRank !== null
-        ? [{ candidate, rank: row.lexicalRank }]
-        : []
-    }),
-    limit: take,
-    semanticCandidates: rows.flatMap((row) => {
-      const candidate = candidates.get(row.id)
-      return candidate && row.semanticRank !== null
-        ? [{ candidate, rank: row.semanticRank }]
-        : []
-    }),
+    lexicalCandidates: lexicalRows.map((row) => ({ candidate: candidate(row), rank: row.rank })),
+    semanticCandidates: semanticRows.map((row) => ({ candidate: candidate(row), rank: row.rank })),
   })
-  const rowById = new Map(rows.map((row) => [row.id, row]))
-  return fused.flatMap(({ candidate }) => {
-    const row = rowById.get(candidate.id)
-    return row ? [{ ...row, createdAt: candidate.createdAt }] : []
+  const order = [
+    ...exactRows.map((row) => row.id),
+    ...fused.map((entry) => entry.candidate.id).filter((id) => !exactIdSet.has(id)),
+  ].slice(0, take)
+  if (order.length === 0) return []
+
+  // Authorise again at materialisation: a message that left the viewer's reach
+  // since the candidate read is simply absent.
+  const params = new Params()
+  const where = admitted(params, viewer, scope)
+  const { rows } = await db.query(`SELECT m.id, m.thread_id, m.root_message_id, m.content, m.role::text AS role,
+           m.metadata, m.agent_id, a.name AS agent_name, m.user_id, m.on_behalf_of_user_id, m.created_at,
+           c.id AS channel_id, c.label AS channel_label, c.visibility::text AS channel_visibility,
+           (SELECT json_agg(json_build_object(
+              'sourceAuthorUserId', mds.source_author_user_id, 'sourceChannelId', mds.source_channel_id
+            ) ORDER BY mds.source_channel_id, mds.source_author_user_id)
+            FROM message_disclosure_sources mds WHERE mds.message_id = m.id) AS disclosure_sources
+    FROM ${FROM}
+    LEFT JOIN agents a ON a.id = m.agent_id
+    WHERE m.id = ANY(${params.add(order)}::uuid[]) AND ${where}`, params.values)
+  const byId = new Map((rows as CardRow[]).map((row) => [row.id, row]))
+  const authorIds = [...new Set([...byId.values()].flatMap((row) => row.user_id ? [row.user_id] : []))]
+  const authors = authorIds.length > 0 && scope.authorNames ? await scope.authorNames(authorIds) : new Map()
+  const terms = searchTerms(query.text)
+  return order.flatMap((id) => {
+    const row = byId.get(id)
+    return row ? [cardFor(row, exactIdSet.has(id), terms, authors)] : []
   })
 }

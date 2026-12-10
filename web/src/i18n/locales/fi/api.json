@@ -172,7 +172,7 @@
         "family": "Ajot"
       },
       "search": {
-        "covers": "Viestihaku koko organisaatiossa tai yhteen kanavaan rajattuna.",
+        "covers": "Yksi haku valitussa tiimissä: se palauttaa vain sen, mitä saat lukea, ja kertoo, mistä se haki.",
         "family": "Haku"
       },
       "secrets": {

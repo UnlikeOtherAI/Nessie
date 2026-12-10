@@ -2,7 +2,10 @@ import type { PrismaClient } from '@prisma/client'
 import { canUseTeamSection } from '@nessie/db'
 import type { SearchGeneratorSet } from '@nessie/retrieval'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { createTicketSearchGenerator } from '@nessie/team-admin'
+import { createTicketSearchGenerator, type LivePersonDisplayResolver } from '@nessie/team-admin'
+
+import { createChannelSearchGenerator } from './channel-search.js'
+import { createPersonMessageSearchGenerator } from './message-search.js'
 
 /**
  * The kinds `GET /api/search` offers a signed-in person, one decision per
@@ -16,15 +19,16 @@ import { createTicketSearchGenerator } from '@nessie/team-admin'
 export const personSearchGenerators = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
+  personDisplays: LivePersonDisplayResolver,
 ): Promise<SearchGeneratorSet> => {
   const outside = { notOffered: 'outside_search' } as const
   return {
     ticket: await canUseTeamSection(prisma, actor, 'projects')
       ? createTicketSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
       : { notOffered: 'section_disabled' },
-    message: outside,
+    message: createPersonMessageSearchGenerator(prisma, actor, personDisplays),
     document: outside,
-    channel: outside,
+    channel: createChannelSearchGenerator(prisma),
     project: outside,
     person: outside,
     agent: outside,

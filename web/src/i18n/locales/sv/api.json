@@ -172,7 +172,7 @@
         "family": "Körningar"
       },
       "search": {
-        "covers": "Meddelandesökning, för hela organisationen eller begränsad till en kanal.",
+        "covers": "En sökning i det valda teamet som bara returnerar det du får läsa och talar om vad den sökte i.",
         "family": "Sök"
       },
       "secrets": {

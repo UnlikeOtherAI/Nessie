@@ -172,7 +172,7 @@
         "family": "Uruchomienia"
       },
       "search": {
-        "covers": "Wyszukiwanie wiadomości w całej organizacji lub ograniczone do jednego kanału.",
+        "covers": "Jedno wyszukiwanie w wybranym zespole, które zwraca tylko to, co możesz czytać, i podaje, co przeszukało.",
         "family": "Wyszukiwanie"
       },
       "secrets": {

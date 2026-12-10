@@ -172,7 +172,7 @@
         "family": "Futások"
       },
       "search": {
-        "covers": "Üzenetkeresés, szervezetszinten vagy egyetlen csatornára szűkítve.",
+        "covers": "Egyetlen keresés a kiválasztott csapatban: csak azt adja vissza, amit olvashat, és megmondja, mit keresett át.",
         "family": "Keresés"
       },
       "secrets": {

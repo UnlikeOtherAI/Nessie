@@ -172,7 +172,7 @@
         "family": "Rulări"
       },
       "search": {
-        "covers": "Căutarea în mesaje, la nivelul organizației sau limitată la un canal.",
+        "covers": "O singură căutare în echipa selectată, care returnează doar ce puteți citi și arată unde a căutat.",
         "family": "Căutare"
       },
       "secrets": {

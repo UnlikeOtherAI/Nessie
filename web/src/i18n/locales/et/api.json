@@ -172,7 +172,7 @@
         "family": "Käitused"
       },
       "search": {
-        "covers": "Sõnumite otsing, organisatsioonipõhiselt või ühe kanaliga piiratult.",
+        "covers": "Üks otsing valitud meeskonnas, mis tagastab ainult selle, mida teil on lubatud lugeda, ja ütleb, mida see läbi otsis.",
         "family": "Otsing"
       },
       "secrets": {

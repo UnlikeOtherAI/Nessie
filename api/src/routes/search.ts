@@ -1,4 +1,4 @@
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { EntitySearchCursorError, searchEntities } from '@nessie/retrieval'
 import { attributionFromActorContext, openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
@@ -13,52 +13,6 @@ import type { RouteDeps } from './types.js'
 
 export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
-
-  const runSearch = async (
-    request: FastifyRequest,
-    reply: FastifyReply,
-    channelId?: string,
-  ) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const query = parseInput(MessageSearchQuerySchema, request.query ?? {}, reply)
-    if (!query) {
-      return reply
-    }
-
-    const mode = query.mode ?? 'fulltext'
-    const queryEmbedding = mode === 'semantic'
-      ? await getQueryEmbedding(
-          deps.sharedModelClient,
-          query.query,
-          attributionFromActorContext(actorContext, {
-            systemComponent: 'global-search',
-          }),
-        )
-      : null
-    const results = await searchMessages(prisma, {
-      sourceActor: actorContext,
-      after: query.after,
-      before: query.before,
-      channelId: channelId ?? query.channelId,
-      limit: query.limit,
-      mode,
-      embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
-      queryEmbedding,
-      organizationId: actorContext.tenant.organizationId,
-      query: query.query,
-      senderId: query.senderId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-
-    return createApiResponse(MessageSearchResultSchema.array().parse(results))
-  }
-
-  app.get('/api/messages/search', async (request, reply) => runSearch(request, reply))
 
   // The one search a person's search box asks (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md):
   // every offered kind's admitted cards in one read, with coverage per kind.
@@ -82,7 +36,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
           userId: actorContext.actor.actorId,
         },
         request: query,
-        generators: await personSearchGenerators(prisma, actorContext),
+        generators: await personSearchGenerators(prisma, actorContext, deps.personDisplays),
         embedQuery: (text) => getQueryEmbedding(deps.sharedModelClient, text,
           attributionFromActorContext(actorContext, { systemComponent: 'global-search' })),
         embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
@@ -104,8 +58,36 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
   })
 
+  // Search inside one room (the channel header and the phone apps), through the
+  // same message generator as `GET /api/search`, narrowed to that room.
   app.get('/api/channels/:channelId/messages/search', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const query = parseInput(MessageSearchQuerySchema, request.query ?? {}, reply)
+    if (!query) return reply
     const { channelId } = request.params as { channelId: string }
-    return runSearch(request, reply, channelId)
+
+    const mode = query.mode ?? 'fulltext'
+    const queryEmbedding = mode === 'semantic'
+      ? await getQueryEmbedding(deps.sharedModelClient, query.query,
+          attributionFromActorContext(actorContext, { systemComponent: 'global-search' }))
+      : null
+    const results = await searchMessages(prisma, {
+      sourceActor: actorContext,
+      after: query.after,
+      before: query.before,
+      channelId,
+      limit: query.limit,
+      mode,
+      embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+      queryEmbedding,
+      organizationId: actorContext.tenant.organizationId,
+      personDisplays: deps.personDisplays,
+      query: query.query,
+      senderId: query.senderId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
+    return createApiResponse(MessageSearchResultSchema.array().parse(results))
   })
 }
