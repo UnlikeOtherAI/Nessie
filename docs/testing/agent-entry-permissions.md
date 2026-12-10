@@ -114,6 +114,10 @@ pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-
 
 The plan records the candidate Git revision and its synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in an ownerless private space with explicit membership. Set `NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY=channel` to run the channel-scoped control with its own grant and revocation. The revoked arm removes the space grant after admission and before queue consumption. An additional private-space run removes the grant after the real tool read and before provider reuse. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
 
+Set `NESSIE_TRIGGER_RESOURCE_MANUAL=1` to run the ordinary private-owner Run now entry (03.01) in a fresh evidence folder. The fixture calls the signed trigger fire route, then records the independent page read, worker tool result and provider reuse. Signed recipients list the thread, read the durable reply and search the channel. A member without the page grant can enter the same channel, with the protected reply withheld. The fixture also checks the eligible recipient after withdrawing the grant. An unrestricted synthetic message calibrates the search route. Record discovery as open if the eligible recipient's restricted reply is withheld from search.
+
+For a separate admission capture, set `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1`. Use the thread IDs from `plan.json` and take the read-only snapshot after `observer-ready.json` appears. Create an empty `observer-ack` file next to it after the read. The fixture proceeds to cleanup after acknowledgement or two minutes.
+
 Run the interval (05.02), one-off (05.03), delivery retry (05.04), and pending-occurrence recovery (05.06) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
 
 ```sh
