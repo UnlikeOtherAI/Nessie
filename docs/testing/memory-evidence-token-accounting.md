@@ -298,7 +298,50 @@ are both missing. The empty controls have independent zero-packing receipts
 and no-rule replies, while their exact wire measurements are also missing.
 The structural call-site hook for the next pair passed an offline load against
 the built baseline worker, and loopback HTTP controls carried the right roles
-for identical request bodies. It still needs the next reserved native run.
+for identical request bodies. The fresh scheduled sample below used that hook.
+
+## Scheduled native sample with structural call-site capture
+
+The fresh `k08-shaped-native-structural-v1` sample ran on Maxis against
+`a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12`, with observer revision
+`65829a865d`. The launcher verified the same Strata backend, profile hash and
+tokenizer pin before and after the run. All three Trigger deliveries completed.
+The worker receipts matched two active, three expired and two empty-control
+main requests. The observer excluded one, two and one completion review
+respectively based on the worker call site. There were no unclassified matching
+requests or denied-source recalls, and the protected marker never appeared in
+observed evidence. The API, proxy and worker were ready after restoration.
+The egress receipts named local Strata generation and approved Jina embeddings.
+
+| Scheduled case | Run | Main requests | Packed content tokens (evidence spans) | Deliberate read content tokens (evidence spans) | Terminal answer |
+| --- | --- | ---: | ---: | ---: | --- |
+| Exception active | `d7768a19-66a8-4a58-8d5a-b32ecfb2269b` | 2 | 219 (4) | 429 (3) | Chose Quartz, explained the dates and flagged Violet as conflicting |
+| Exception expired | `72bc1de1-a0f4-4895-9373-004c998880e3` | 3 | 214 (4) | 642 (5) | Chose Violet. The expected route was Cedar |
+| Active, empty room | `b2328600-52ad-4c68-ae0f-e76163adb2c5` | 2 | 0 (0) | 101 (0) | Reported that no saved shipping route was available |
+
+| Case and channel | Required | Useful optional | Irrelevant | Redundant | Harmful | Evidence | Overhead | Avoidable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Active packing | 27 | 19 | 0 | 0 | 12 | 58 | 161 | 12 (20.69%) |
+| Active read | 0 | 0 | 0 | 47 | 0 | 47 | 382 | 47 (100%) |
+| Active whole turn | 27 | 19 | 0 | 47 | 12 | 105 | 543 | 59 (56.19%) |
+| Expired packing | 8 | 38 | 0 | 0 | 12 | 58 | 156 | 12 (20.69%) |
+| Expired read | 0 | 0 | 11 | 58 | 0 | 69 | 573 | 69 (100%) |
+| Expired whole turn | 8 | 38 | 11 | 58 | 12 | 127 | 729 | 81 (63.78%) |
+
+The equal-history avoidable ratios were 20.69% for initial packing and 59.99%
+for the whole turn. The worst-decile ratios were 20.69% and 63.78% across this
+two-history sample. The agent used `memory_search` once in each assigned
+history and never used `memory_read`. The empty control's two search results
+contained only framing and zero evidence tokens. The exact accounting is
+independent of the answer. In this sample the expired run still chose the
+misleading rule. Manual checks of the posted replies found that the original
+automated term check rejected the active reply for mentioning Violet even
+though it rejected that route. The check also missed the empty reply's
+statement that there was no saved shipping route.
+
+The synthetic receipts are `capture.json`, `score.json` and `journeys.json`
+in the structural run's local receipt directory. The two missing observations
+from the earlier native sample remain missing.
 
 ## Maxis component control
 
