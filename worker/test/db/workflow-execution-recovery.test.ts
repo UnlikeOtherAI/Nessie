@@ -66,7 +66,9 @@ runDatabaseTest('an agent task claims its own occurrence under the human workflo
   const run = await startWorkflowRunForActor(prisma, actorContext, seed.installationId, {}, randomUUID())
   assert.ok(run?.triggerDeliveryId)
   const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { uoaConfigured: false })
-  const execute = (workflowRunId = run.id) => executeWorkflowRun({ prisma, ledgerIdentity: null, workflowRunId, actorContext, humanAuthorityAdmission })
+  const execute = (workflowRunId = run.id) => executeWorkflowRun({
+    prisma, ledgerIdentity: null, workflowRunId, actorContext, humanAuthorityAdmission,
+  })
   await execute()
   const mail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { workflowRunId: run.id } })
   assert.equal(await dispatchNextMailboxMessage(prisma, realtime, humanAuthorityAdmission, mail.id), true)
@@ -149,7 +151,8 @@ runDatabaseTest('ready allocation redelivery resumes its step once and stale exp
   const workflow = await loadWorkflowGraph(prisma, run.id)
   assert.ok(workflow)
   // A reaper read a candidate, then the owner renewed before the reaper acquired the row.
-  await prisma.workflowStepRun.update({ where: { id: stepRunId }, data: { leaseExpiresAt: new Date(Date.now() + 60_000) } })
+  await prisma.workflowStepRun.update({ where: { id: stepRunId },
+    data: { leaseExpiresAt: new Date(Date.now() + 60_000) } })
   const stale = () => finishWorkflowStepRun(prisma, workflow, {
     expiredBy: 'lease', stepRunId, success: false, workflowRunId: run.id,
   })
