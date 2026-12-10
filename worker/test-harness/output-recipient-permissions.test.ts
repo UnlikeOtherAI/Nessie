@@ -74,7 +74,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     const calibrationThread = await prisma.thread.create({ data: { channelId } })
     const prompt = await prisma.message.create({ data: { threadId: calibrationThread.id,
       content: 'Calibrate the physical start observer.', role: 'user', userId: owner } })
-    const ingress = OrchestrateDecideJobPayloadSchema.parse({ actorContext: await prepareLocalFixtureActor(prisma, watchOwner),
+    const ingress = OrchestrateDecideJobPayloadSchema.parse({
+      actorContext: await prepareLocalFixtureActor(prisma, watchOwner),
       channelId, threadId: calibrationThread.id, messageId: prompt.id, role: 'user', content: prompt.content,
       channelAgents: [{ id: agentId, name: 'Calibration agent', role: 'assistant', systemPrompt: null }],
     })
@@ -110,13 +111,17 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       record: { id: watch.recordId, object_type: 'company', display_name: 'Private synthetic CRM label' },
       old_value: null, new_value: 'Private synthetic CRM value' }
     const deniedEvent: CrmWatchEvent = { ...event, id: randomUUID(), seq: '2' }
-    const feedPlan = evidence.freeze(['19.05', 'worker', 'configured-service', 'read-input', 'inference', 'crm-watch-audience'], {
+    const feedPlan = evidence.freeze([
+      '19.05', 'worker', 'configured-service', 'read-input', 'inference', 'crm-watch-audience',
+    ], {
       team: teamId, fixtureRevision: event.id, taskScope: watch.id, census: 'frozen',
       allow: { principal: owner, target: watch.recordId, grantRevision: 'selected-team-membership' },
       deny: { principal: owner, target: watch.recordId, grantRevision: 'withdrawn-selected-team-membership' },
       apiComparator: 'No public CRM watch feed read as the configured service. Human CRM reads change the actor.',
     })
-    const entryPlan = evidence.freeze(['19.05', 'worker', 'configured-service', 'start-watch-agent', 'admission', 'crm-watch-audience'], {
+    const entryPlan = evidence.freeze([
+      '19.05', 'worker', 'configured-service', 'start-watch-agent', 'admission', 'crm-watch-audience',
+    ], {
       team: teamId, fixtureRevision: event.id, taskScope: watch.id, census: 'supplemental',
       allow: { principal: agentId, target: watch.recordId, grantRevision: 'selected-team-membership' },
       deny: { principal: agentId, target: watch.recordId, grantRevision: 'withdrawn-selected-team-membership' },
@@ -257,7 +262,9 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     })) })
     const boardEvent: BoardWatchEvent = { taskId: task.id, projectId, organizationId, fingerprint: randomUUID(),
       changes: ['status'] }
-    const boardPlan = evidence.freeze(['20.01', 'bell', 'board-watcher', 'send-to-recipient', 'delivery', 'eligible-watcher'], {
+    const boardPlan = evidence.freeze([
+      '20.01', 'bell', 'board-watcher', 'send-to-recipient', 'delivery', 'eligible-watcher',
+    ], {
       team: teamId, fixtureRevision: boardEvent.fingerprint, taskScope: board.id, census: 'supplemental',
       allow: { principal: allowed, target: task.id, grantRevision: 'project-member-with-watch' },
       deny: { principal: denied, target: task.id, grantRevision: 'watch-without-project-membership' },
@@ -293,8 +300,9 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       deny: { principal: denied, target: call.id, grantRevision: 'team-member-without-room-invitation' },
       apiComparator: 'Recipient thread GET reads the committed notice. Client socket reception is a separate boundary.',
     }
-    const callPlan = evidence.freeze(['20.03', 'realtime', 'call-recipient', 'send-to-recipient', 'delivery', 'eligible-call-recipient'],
-      callFixture)
+    const callPlan = evidence.freeze([
+      '20.03', 'realtime', 'call-recipient', 'send-to-recipient', 'delivery', 'eligible-call-recipient',
+    ], callFixture)
     const noStartPlan = evidence.freeze(['20.03', 'realtime', 'call-recipient', 'observe-zero-unexpected-starts',
       'control', 'eligible-call-recipient'], callFixture)
     const callFrames: Parameters<typeof transport.publishWs>[] = []
@@ -321,7 +329,8 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
       callPlan.capture(side + '-api-message', { attempt: arm.attempts.api, url, principal: arm.principal,
         status: response.statusCode, body: response.body })
       const frames = callFrames.filter(([scopes, frame]) => frame.event === 'call.invite.updated'
-        && frame.data.callId === call.id && scopes.some(scope => scope.kind === 'user' && scope.userId === arm.principal))
+        && frame.data.callId === call.id
+        && scopes.some(scope => scope.kind === 'user' && scope.userId === arm.principal))
       assert.equal(frames.length, side === 'allow' ? 1 : 0)
       callPlan.capture(side + '-worker-user-scoped-realtime', { attempt: arm.attempts.worker,
         principal: arm.principal, callId: call.id, frames })
@@ -344,11 +353,14 @@ test('CRM watch reaches the worker guard and board and call outputs respect reci
     await sleep(1_100)
     const outputStarts = starts.slice(1)
     assert.deepEqual(outputStarts, [])
-    const runs = await prisma.run.findMany({ select: { id: true, status: true, startedAt: true, triggerDeliveryId: true } })
+    const runs = await prisma.run.findMany({
+      select: { id: true, status: true, startedAt: true, triggerDeliveryId: true },
+    })
     const jobs = await prisma.queueJob.findMany({ where: { topic: 'run.execute' }, select: { id: true, status: true } })
     assert.deepEqual(runs.map(run => run.id).sort(), [calibration.runId, admitted.id].sort())
     assert.equal(jobs.length, 2)
-    noStartPlan.capture('independent-start-observation', { calibration, callId: call.id, starts: starts.slice(callOffset),
+    noStartPlan.capture('independent-start-observation', {
+      calibration, callId: call.id, starts: starts.slice(callOffset),
       attempts: { allow: noStartPlan.arm('allow').attempts.worker, deny: noStartPlan.arm('deny').attempts.worker },
       before: callOffset, after: starts.length })
     noStartPlan.capture('database-run-census', { runs, jobs })
