@@ -1,8 +1,27 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelPolicyContributorsCurrent, channelPolicyRootCurrent } from './channel-policy-delivery.js'
 import { conversationStartAdmission } from './conversation-start-guard.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
 
 type Reader = Pick<PrismaClient, '$queryRaw'>
+type AdmissionActor = { actor: { actorType: string; actorId: string };
+  tenant?: { organizationId: string; teamId?: string | undefined };
+  actionContext?: { uoaIdentity?: { subject: string } | undefined; effectiveUserId?: string | undefined;
+    purpose?: string | undefined } }
+
+const policyRootForInput = (input: {
+  actorContext?: AdmissionActor; messageId?: string | undefined; interactive?: boolean | undefined;
+}) => {
+  const actor = input.actorContext
+  return channelPolicyRootCurrent({
+    id: actor?.actor.actorType === 'user' ? actor.actor.actorId : null,
+    subject: actor?.actionContext?.uoaIdentity?.subject ?? null,
+    effectiveUserId: actor?.actionContext?.effectiveUserId ?? null,
+    teamId: actor?.tenant?.teamId ?? null, organizationId: actor?.tenant?.organizationId ?? null,
+    purpose: actor?.actionContext?.purpose ?? null,
+    messageId: input.messageId ?? null, interactive: input.interactive === true,
+  })
+}
 
 export class IndependentRunAdmissionError extends Error {
   constructor() {
@@ -21,7 +40,8 @@ const admit = (allowed: boolean, id: string): boolean => {
 
 export const runTriggerContributorsAreCurrent = async (
   db: Reader, runId: string,
-  kickoff?: { messageId: string; batchMessageIds?: string[]; promptOverride?: string },
+  kickoff?: { messageId: string; batchMessageIds?: string[]; promptOverride?: string;
+    actorContext?: AdmissionActor; interactive?: boolean },
 ): Promise<boolean> => {
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
     SELECT launch_run_contributors_current(r.id) AND CASE WHEN proof.nested_lineage IS NULL THEN
@@ -31,7 +51,9 @@ export const runTriggerContributorsAreCurrent = async (
         AND m.id = ${kickoff?.messageId ?? null}::uuid AND ${kickoff?.batchMessageIds ?? []}::uuid[] <@ r.drained_message_ids
         AND (${kickoff?.promptOverride ?? null}::text IS NULL OR
           ${kickoff?.promptOverride ?? null}::text IN (r.prompt_override, m.content))
-    )) END AS allowed
+    )) END AND ${channelPolicyContributorsCurrent(Prisma.sql`
+      r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id] || COALESCE(proof.trigger_delivery_ids, '{}')
+    `)} AND ${kickoff ? policyRootForInput(kickoff) : Prisma.sql`TRUE`} AS allowed
     FROM runs r LEFT JOIN independent_run_admission_receipts proof ON proof.run_id = r.id
     WHERE r.id = ${runId}::uuid
   `)
@@ -96,15 +118,15 @@ const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
 export const assertRunAdmission = async (
   db: Reader, input: {
     runId: string; agentId: string; threadId: string; messageId?: string | undefined;
-    actorContext?: { actor: { actorType: string; actorId: string };
-      tenant?: { organizationId: string; teamId?: string | undefined };
-      actionContext?: { uoaIdentity?: { subject: string } | undefined; effectiveUserId?: string | undefined } }
+    actorContext?: AdmissionActor
+    interactive?: boolean | undefined
   },
   pendingSeq?: bigint,
 ): Promise<void> => {
   const actor = input.actorContext?.actor
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
-  const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null; taskSetParentCurrent: boolean }[]>(Prisma.sql`
+  const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null;
+    taskSetParentCurrent: boolean; policyCurrent: boolean }[]>(Prisma.sql`
     SELECT (chat.allowed) AS "conversationAllowed", COALESCE(chat.allowed, (
       ${launchOrigin(Prisma.sql`run_scope.team_id`)}
       OR CASE WHEN delegation.target_run_id = r.id THEN
@@ -113,7 +135,10 @@ export const assertRunAdmission = async (
       OR (launch_run_has_evidence(r.id, fence.cutoff))
       OR (p.seq IS NOT NULL AND p.created_at < fence.cutoff)
     )) AND (launch_run_contributors_current(r.id)) AS allowed,
-    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, run_scope.team_id) AS "taskSetParentCurrent"
+    launch_task_set_mail_parent_current(origin.message_id, t.id, r.agent_id, run_scope.team_id) AS "taskSetParentCurrent",
+    ${policyRootForInput(input)}
+      AND ${channelPolicyContributorsCurrent(Prisma.sql`r.drained_trigger_delivery_ids || ARRAY[r.trigger_delivery_id]`)}
+      AS "policyCurrent"
     FROM runs r
     JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
     CROSS JOIN independent_run_admission_fence fence
@@ -142,7 +167,7 @@ export const assertRunAdmission = async (
     WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
       AND r.thread_id = ${input.threadId}::uuid
   `)
-  if (result?.conversationAllowed === false || result?.taskSetParentCurrent === false
+  if (result?.conversationAllowed === false || result?.taskSetParentCurrent === false || result?.policyCurrent === false
     || !admit(result?.allowed === true, input.runId)) {
     throw new IndependentRunAdmissionError()
   }
