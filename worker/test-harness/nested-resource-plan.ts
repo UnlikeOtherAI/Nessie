@@ -30,7 +30,9 @@ export async function freezeNestedRead(entry: string, operation: string, scope: 
   const save = async (file: string, data: unknown) => {
     const bytes = JSON.stringify(data, null, 2) + '\n'
     await writeFile(join(dir, file), bytes, { flag: 'wx', mode: 0o600 })
-    files.push({ file, sha256: digest(bytes) })
+    const hash = { file, sha256: digest(bytes) }
+    files.push(hash)
+    return hash
   }
   const arm = (target: string) => ({ attempts: { api: randomUUID(), agent: randomUUID() },
     targets: { api: target, agent: target }, principal: scope.actor })

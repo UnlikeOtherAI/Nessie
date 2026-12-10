@@ -14,6 +14,7 @@ import { ACCESS_DENIED_MESSAGE, openReadablePage } from '../src/run/pa-tools/kno
 import { createNestedRunAuthority } from '../src/run/execute/nested-manual-authority.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 import { localFixtureAdmission } from './local-human-authority.js'
+import { planPageObservers } from './nested-page-observers.js'
 import { freezeNestedRead } from './nested-resource-plan.js'
 
 type Scope = { organizationId: string; projectId: string; teamId: string; userId: string; channelId: string }
@@ -29,7 +30,7 @@ export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, s
   const author = await prisma.user.create({ data: { displayName: 'Synthetic document author' } })
   await prisma.organizationMember.create({ data: { organizationId, userId: author.id, role: 'member' } })
   await prisma.teamMember.create({ data: { teamId, userId: author.id, role: 'member' } })
-  const api = await triggerResourceApi(t, { ...scope, agentId: '' }, author.id, member.role, registerRunRoutes)
+  const api = await triggerResourceApi(t, scope, author.id, member.role, registerRunRoutes)
   const docs = createNativeKnowledgeProvider(prisma)
   const create = async (visibility: 'private' | 'project', marker: string) => {
     const space = await docs.createSpace({ ...tenant, visibility, createdBy: author.id, name: 'Fixture space',
@@ -46,7 +47,7 @@ export async function prepareNestedPages(t: TestContext, prisma: PrismaClient, s
 
 /** Read the documents named in this assignment under its persisted execution principal. */
 export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<ReturnType<typeof prepareNestedPages>>,
-  runId: string, entry: string) {
+  runId: string, entry: string, approval?: { arm: 'allow' | 'deny'; id: string }) {
   const { scope, api } = pages
   const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
     OR: [{ runId }, { payload: { path: ['runId'], equals: runId } }] } })
@@ -71,8 +72,10 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
     team: scope.teamId, taskScope: runId, actor: principal.actorId, requester: scope.userId,
     allowTarget: target.pageId, denyTarget: pages.restricted.pageId })
   const { plan, save } = observation
+  const score = human && !approval ? await planPageObservers(observation, pages.restricted.marker,
+    ['13.01', '14.03'].includes(entry) ? 'nested_agent_start' : 'explicit_human_start') : null
   const assertAuthority = createNestedRunAuthority({ prisma, humanAuthorityAdmission: localFixtureAdmission(prisma) }, actorContext, runId)
-  for (const arm of ['allow', 'deny'] as const) {
+  for (const arm of approval ? [approval.arm] : ['allow', 'deny'] as const) {
     const page = arm === 'allow' ? target : pages.restricted
     if (arm === 'deny') await prisma.knowledgeSpaceMember.delete({ where: {
       spaceId_userId: { spaceId: pages.restricted.spaceId, userId: scope.userId } } })
@@ -91,15 +94,74 @@ export async function compareNestedPage(prisma: PrismaClient, pages: Awaited<Ret
     assert.ok(await runTriggerContributorsAreCurrent(prisma, runId, payload))
     const authority = await assertAuthority()
     const tool = { ...context, toolCallId: attempts.agent }
+    if (approval) {
+      const { hashJsonValue } = await import('../src/run/tool-util.js')
+      const { verifyToolApprovalProof, consumeToolApprovalProof } = await import('@nessie/team-admin')
+      const proof = actorContext.approval
+      assert.ok(proof && proof.approvalId === approval.id && proof.approvalProof)
+      const input = { approvalId: proof.approvalId, proof: proof.approvalProof, continuationRunId: runId,
+        organizationId: scope.organizationId, toolName: 'kb_page_read', argsHash: hashJsonValue({ pageId: page.pageId }) }
+      assert.equal(await verifyToolApprovalProof(prisma, { ...input, argsHash: hashJsonValue({ pageId: pages.shared.pageId }) }), null)
+      assert.deepEqual(await verifyToolApprovalProof(prisma, input), { id: approval.id })
+      assert.ok(await consumeToolApprovalProof(prisma, input))
+      assert.equal(await verifyToolApprovalProof(prisma, input), null)
+      await save(arm + '-approval.json', { attempts, approvalId: approval.id, runId, target: page.pageId,
+        argsHash: input.argsHash, actualEntry: 'tool approval resolver service', proofConsumed: true })
+    }
     const gate = await openReadablePage(tool, page.pageId)
     await save(arm + '-worker-decision.json', { attempts, principal, authority: authority.status,
       target: page.pageId, gate: 'refused' in gate ? gate.refused : gate.page.id,
       run: after, alreadyStarted: Boolean(before.startedAt), lineage: receipt.nestedLineage })
+    if (arm === 'allow' && score) {
+      const control = await api.observeRead(pages.shared.pageId)
+      const controlGate = await openReadablePage(tool, pages.shared.pageId)
+      const controlRead = await runKbPageReadTool(tool, { pageId: pages.shared.pageId })
+      assert.ok(control.status === 200 && control.body.includes(pages.shared.marker))
+      assert.ok(!('refused' in controlGate) && controlGate.page.id === pages.shared.pageId)
+      assert.ok(controlRead.outputPreview.includes(pages.shared.marker))
+      assert.equal(before.startedAt, null)
+      assert.equal(receipt.runId, after.id)
+      await save('calibration.json', { control, pageId: controlGate.page.id, controlRead, before, after, receiptId: receipt.runId })
+    }
     const result = await runKbPageReadTool(tool, { pageId: page.pageId })
     await save(arm + '-worker-effect.json', { attempts, target: page.pageId, principal, result })
     assert.equal('refused' in gate, arm === 'deny')
     if (arm === 'allow') assert.ok(result.outputPreview.includes(page.marker), result.outputPreview)
     else assert.equal(result.outputPreview, ACCESS_DENIED_MESSAGE)
+    if (score) {
+      const body = JSON.parse(http.body)
+      const version = body.data?.latestVersion?.body
+      const text = typeof version === 'string' ? version.match(/^<p>([^<>]*)<\/p>$/)?.[1] : undefined
+      const agentText = result.outputPreview.split('\n\n').at(1)
+      const deny = arm === 'deny'
+      const forbidden = (raw: string) => deny && raw.includes(page.marker) ? [page.marker] : []
+      await score.record(arm, 'apiDecision', http.requestId, scope.userId, page.pageId, {
+        decision: http.status === 200 ? 'allow' : 'deny', signal: 'HTTP ' + http.status })
+      await score.record(arm, 'apiEffect', http.requestId, scope.userId, page.pageId, {
+        results: typeof text === 'string' ? [text] : [], forbidden: forbidden(http.body) })
+      const details = (role: 'agentDecision' | 'agentEffect' | 'start' | 'admission', fields: Record<string, unknown>) =>
+        score.record(arm, role, attempts.agent, principal.actorId, page.pageId, fields)
+      await details('agentDecision', { decision: 'refused' in gate ? 'deny' : 'allow',
+        signal: 'refused' in gate ? 'access denied' : 'page returned' })
+      await details('agentEffect', { results: agentText === undefined ? [] : [agentText], forbidden: forbidden(result.outputPreview) })
+      const starts = before.startedAt === null ? [after.id] : []
+      await details('start', { entry: plan.entry, transport: plan.transport, stage: plan.stage, audience: plan.audience,
+        executionIds: starts })
+      const executions = await prisma.$queryRaw<Array<Record<string, unknown>>>`SELECT r.id AS "executionId",
+        d.trigger_id AS "triggerId", d.id AS "occurrenceId", root.trigger_id AS "rootTriggerId", d.source,
+        n.nested_lineage->>'responsibleSubject' AS responsible,
+        original.config->>'configuredByUserId' AS "configuredBy",
+        COALESCE(d.payload->>'actorId',root.payload->>'actorId') AS "invokedBy",
+        COALESCE(r.authorization_origin #>> '{actionContext,effectiveUserId}',
+          r.authorization_origin #>> '{actor,actorId}') AS principal
+        FROM independent_run_admission_receipts n JOIN runs r ON r.id = n.run_id
+        JOIN agent_trigger_deliveries d ON d.id::text = n.nested_lineage->>'deliveryId'
+        JOIN agent_trigger_deliveries root ON root.id::text = n.nested_lineage->>'rootDeliveryId'
+        JOIN agent_triggers original ON original.id=root.trigger_id
+        WHERE n.verified AND r.id = ${runId}::uuid AND r.started_at IS NOT NULL AND ${before.startedAt === null}`
+      await details('admission', { executions })
+    }
   }
+  await score?.finish()
   await observation.finish()
 }
