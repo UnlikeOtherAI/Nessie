@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
-import Fastify from 'fastify'
+import Fastify, { type FastifyInstance } from 'fastify'
 import { issueWebhookSecret } from '@nessie/team-admin'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
@@ -15,8 +15,8 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, role = 'member',
-  extra?: (app: ReturnType<typeof Fastify>, deps: RouteDeps) => void) {
+export async function triggerResourceApi(t: TestContext, scope: Pick<SeedScope, 'organizationId' | 'projectId' | 'teamId' | 'userId'>, authorId: string, role = 'member',
+  extra?: (app: FastifyInstance, deps: RouteDeps) => void) {
   const server = createServerContext()
   t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
