@@ -111,6 +111,7 @@ const EXACT_TEST_OWNER = {
   'steering-chat-receipt-migration-postgres': 'conversations',
   'thought-audience-access': 'conversations',
   'thought-search-team-receipts-postgres': 'conversations',
+  'thought-entity-search-postgres': 'conversations',
   'unread-badges': 'conversations',
   'unread-direct-messages': 'conversations',
   'user-event-stream': 'conversations',
