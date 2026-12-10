@@ -113,7 +113,8 @@ export const answerSiteAgent = async (
   const continuation = action && !deps.durableRound ? { occurrenceId, roundId: randomUUID() } : null
   if (continuation) await deps.prisma.agentTriggerDelivery.update({ where: { id: occurrenceId },
     data: { result: { roundId: continuation.roundId } } })
-  return { ...answer, ...(continuation ? { continuation } : {}), ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
+  return { ...answer, ...(continuation ? { continuation } : {}),
+    ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
     pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId, observationId: observation.id,
     canTeach: current.canTeach }
 }

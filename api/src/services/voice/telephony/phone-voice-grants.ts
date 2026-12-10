@@ -10,7 +10,8 @@ import { createUoaBillingClient, createUoaBillingSubjectBody } from '../../uoa-b
 import { uoaVoiceBilling, VoiceGrantSchema } from './uoa-voice-billing.js'
 import { z } from 'zod'
 
-export const StoredVoiceGrant = z.object({ sponsorOrigin: AuthorizedActionContextSchema.optional(), allocationId: z.string().uuid(), numberId: z.string().uuid(),
+export const StoredVoiceGrant = z.object({
+  sponsorOrigin: AuthorizedActionContextSchema.optional(), allocationId: z.string().uuid(), numberId: z.string().uuid(),
   resourceId: z.string(), agentId: z.string().uuid(), revision: z.number().int(),
   bindingRevision: z.number().int().nullable(), ownerSubject: z.string().nullable(),
   direction: z.enum(['inbound', 'outbound']), destinations: z.array(z.string()), grantId: z.string().nullable(),

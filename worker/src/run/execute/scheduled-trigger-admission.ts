@@ -68,7 +68,8 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
-    select: { manualAuthority: true, id: true, source: true, dedupeKey: true, launchRevision: true, payload: true, visibilityRevision: true },
+    select: { manualAuthority: true, id: true, source: true, dedupeKey: true, launchRevision: true,
+      payload: true, visibilityRevision: true },
   }) : null
   // Synthetic manual rules also hold explicit starts for other entry points.
   if (trigger.type === 'manual' && delivery?.source !== 'manual') return manualAgent ? 'cancelled' : 'admitted'
