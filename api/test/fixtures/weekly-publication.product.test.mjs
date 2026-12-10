@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+
+import { PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
+import { computeNextCronRunAt } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { isAgentTriggerAccessibleToActor } from '@nessie/team-admin'
+import { queueTriggerRun } from '@nessie/worker'
+
+import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
+import { McpScopeError } from '../../src/mcp/scopes.js'
+import { nessieMcpTools } from '../../src/mcp/server.js'
+import { registerNessieCalendarRoutes } from '../../src/routes/nessie-calendars.js'
+import { registerThreadRoutes } from '../../src/routes/threads.js'
+import { registerTriggerRoutes } from '../../src/routes/triggers.js'
+import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
+import { buildChannelRealtimeScopes } from '../../src/services/realtime-events.js'
+import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
+import {
+  additionalStart, assertDisposableDatabase, canary, firstWednesday, schedule, secondWednesday, seedWeeklyPublication,
+} from './weekly-publication-seed.js'
+
+// Explicit opt-in through this filename. It runs only on the disposable, migrated fixture database.
+for (const variant of ['original', 'changed metadata', 'one more event']) {
+  test('weekly publication: ' + variant, async t => {
+    assertDisposableDatabase()
+    const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
+    const sql = []
+    db.$on('query', e => sql.push(e.query))
+    t.after(() => db.$disconnect())
+    const f = await seedWeeklyPublication(db)
+    const app = Fastify()
+    t.after(() => app.close())
+    let signedIn = f.ada
+    const authority = createLocalHumanAuthorityFixture(db)
+    const sourceActor = () => AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: signedIn, roles: ['member'] },
+      tenant: signedIn === f.dev ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
+    })
+    app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
+    const deps = { prisma: db, ...authority, requireActorContext: authority.install(app, sourceActor),
+      requireUserActor: actor => actor.actor.actorType === 'user',
+      isTriggerAccessibleToActor: (actor, trigger) => isAgentTriggerAccessibleToActor(db, actor, trigger),
+      realtimeHub: { publishWs: async () => {} }, buildChannelRealtimeScopes, messageMemoryCaptureConfig: null }
+    registerTriggerRoutes(app, deps)
+    registerThreadRoutes(app, deps)
+    registerNessieCalendarRoutes(app, deps)
+    const request = async (method, url, payload, status = 200) => {
+      const res = await app.inject({ method, url, payload })
+      assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
+      return res.json().data
+    }
+    const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
+    const consent = async authorize => {
+      signedIn = f.ada
+      const proposal = await request('GET', endpoint)
+      assert.equal(proposal.eligible, true)
+      assert.equal(proposal.calendarId, f.calendarId)
+      await request('POST', endpoint, { authorize, expectedScope: proposal.expectedScope })
+      assert.equal((await request('GET', endpoint)).authorized, authorize)
+    }
+    await consent(true)
+    // Move ONLY the new grant's fixture timestamp to the historical scenario's creation day.
+    assert.equal((await db.weeklyProjectionGrant.updateMany({ where: { triggerId: f.triggerId, withdrawnAt: null },
+      data: { grantedAt: new Date('2026-10-13T12:00Z') } })).count, 1)
+    if (variant !== 'original') {
+      const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
+      for (const event of events) {
+        await request('PUT', '/api/calendars/events/' + event.id, { start: event.startsAt.toISOString(),
+          end: event.endsAt.toISOString(), title: 'changed title', notes: canary + '-changed', location: 'changed room' })
+      }
+    }
+    const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId }, include: { agent: true } })
+    const fire = async at => {
+      sql.length = 0
+      await queueTriggerRun(db, { humanAuthorityAdmission: authority.humanAuthority, trigger,
+        source: 'scheduler', dedupeKey: 'scheduled:' + f.triggerId + ':' + at.toISOString(),
+        payload: { triggerId: f.triggerId, scheduledFor: at.toISOString() } })
+      return { reads: sql.filter(q => /\bFROM\s+(?:"[^"]+"\.)?"?nessie_calendar_events"?\b/i.test(q)).length,
+        writes: sql.filter(q => /\bINSERT INTO\s+(?:"[^"]+"\.)?"messages"/i.test(q)).length }
+    }
+    assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
+    assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
+    if (variant === 'one more event') {
+      await request('POST', '/api/calendars/' + f.calendarId + '/events', { start: additionalStart.toISOString(),
+        end: new Date(+additionalStart + 60_000).toISOString(), title: canary + '-extra' }, 201)
+    }
+    assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+    await consent(false)
+    // Simulate lost acknowledgement by redelivering the committed occurrence before any audience read.
+    assert.deepEqual(await fire(secondWednesday), { reads: 0, writes: 0 })
+    const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
+    assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
+    const path = '/api/threads/' + f.destination.threadId + '/messages'
+    signedIn = f.cy
+    const rows = await request('GET', path)
+    const count = variant === 'one more event' ? '30' : '29'
+    assert.deepEqual(rows.map(row => row.content).sort(), ['17', count])
+    assert.ok(!JSON.stringify(rows).includes(canary))
+    assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
+    const post = rows.find(row => row.content === count)
+    const quote = { content: 'Published count: ' + post.content, rootMessageId: post.id }
+    await request('POST', path, quote, 201)
+    await request('GET', '/api/threads/' + f.dm.threadId + '/messages', undefined, 404)
+    await request('GET', '/api/threads/' + f.twin.threadId + '/messages', undefined, 404)
+    signedIn = f.dev
+    await request('GET', path, undefined, 404)
+    signedIn = f.ben
+    await request('GET', path, undefined, 404)
+
+    const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Fern', userId: f.fernSponsor,
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
+    const tools = nessieMcpTools()
+    const run = async (name, input) => {
+      const verified = await verifyAgentAccessCredential(db, paired.token)
+      assert.ok(verified.ok)
+      return tools.find(tool => tool.name === name).run({ ...verified, prisma: db,
+        calendar: createMcpCalendarRuntime(deps), humanAuthority: authority.humanAuthority,
+        personDisplays: authority.personDisplays }, input)
+    }
+    const read = threadId => run('nessie_channels_messages_read', { threadId })
+    const fernPost = (await read(f.destination.threadId)).messages.find(row => row.id === post.id)
+    assert.equal(fernPost.content, count)
+    const fernQuote = await run('nessie_channels_message_send', { threadId: f.destination.threadId,
+      content: 'Fern quotes ' + fernPost.content, rootMessageId: fernPost.id })
+    assert.ok(fernQuote.messageId)
+    assert.ok(!(await run('nessie_calendar_list', {})).calendars.some(c => c.id === f.calendarId))
+    for (const room of [f.dm, f.twin]) assert.equal((await read(room.threadId)).code, 'NOT_FOUND')
+    await assert.rejects(run('nessie_task_assign', { taskId: randomUUID() }),
+      err => err instanceof McpScopeError && err.required === 'boards_write')
+    await db.channelMember.delete({ where: { channelId_userId: { channelId: f.destination.channelId, userId: f.cy } } })
+    signedIn = f.cy
+    await request('GET', path, undefined, 404)
+    assert.equal((await read(f.destination.threadId)).messages.find(row => row.id === post.id).content, count)
+  })
+}

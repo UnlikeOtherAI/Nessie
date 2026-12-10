@@ -38,6 +38,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const ada = await person('Ada')
     const ben = await person('Ben')
     const cy = await person('Cy')
+    const fernSponsor = await person('Fern sponsor')
     const dev = await person('Dev', sibling)
     const channel = async (scope: typeof selected, label: string, users: string[], type: 'standard' | 'dm' = 'standard') => {
       const row = await tx.channel.create({ data: { ...scope, label, type, visibility: 'private',
@@ -45,7 +46,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
       const thread = await tx.thread.create({ data: { channelId: row.id } })
       return { channelId: row.id, threadId: thread.id }
     }
-    const destination = await channel(selected, 'Weekly review', [ada, cy])
+    const destination = await channel(selected, 'Weekly review', [ada, cy, fernSponsor])
     const twin = await channel(sibling, 'Weekly review', [dev])
     const dm = await channel(selected, 'Ada and Ben', [ada, ben], 'dm')
     await tx.message.create({ data: { threadId: dm.threadId, role: 'user', userId: ben, content: canary + '-dm' } })
@@ -76,7 +77,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const trigger = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId: publisher,
       targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
       config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
-    return { ada, ben, cy, dev, fern, publisher, selected, sibling, destination, twin, dm,
+    return { ada, ben, cy, dev, fern, fernSponsor, publisher, selected, sibling, destination, twin, dm,
       triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
   })
 }
