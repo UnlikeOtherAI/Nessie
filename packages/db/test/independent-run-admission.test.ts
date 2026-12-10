@@ -59,10 +59,50 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
   } })
   try {
     const target = await db.thread.create({ data: { channelId: destination.id } })
+    const brief = await db.message.create({ data: { threadId: target.id, role: 'system', content: 'Assigned work' } })
     const child = await db.run.create({ data: {
-      agentId, threadId: target.id, launchParentRunId: todoRun.id,
+      agentId, threadId: target.id, launchParentRunId: todoRun.id, triggerMessageId: brief.id,
     } })
-    await assertRunAdmission(db, { agentId, threadId: target.id, runId: child.id })
+    const childCandidate = { agentId, threadId: target.id, runId: child.id }
+    await assertRunAdmission(db, childCandidate)
+    const lineage = async (runId: string) => {
+      const [proof] = await db.$queryRaw<Array<{ lineage: {
+        triggerId: string; deliveryId: string; rootTriggerId: string; parentTriggerId: string;
+        responsibleSubject: string; originSubject: string;
+      } }>>`SELECT nested_lineage AS lineage FROM independent_run_admission_receipts WHERE run_id = ${runId}::uuid`
+      return proof!.lineage
+    }
+    const delegated = await lineage(child.id)
+    assert.notEqual(delegated.triggerId, todoReceipt.triggerId)
+    assert.equal(delegated.parentTriggerId, todoReceipt.triggerId)
+    assert.equal(delegated.rootTriggerId, todoReceipt.triggerId)
+    assert.equal(delegated.responsibleSubject, user.id)
+    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id }), true)
+    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: todo.id }), false)
+    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id, batchMessageIds: [todo.id] }), false)
+    assert.equal(await runTriggerContributorsAreCurrent(db, child.id, { messageId: brief.id, promptOverride: 'Other input' }), false)
+    await assertRunAdmission(db, childCandidate)
+    assert.deepEqual(await lineage(child.id), delegated)
+    const successor = await db.run.create({ data: { agentId, threadId: target.id, continuationOfRunId: child.id } })
+    await assertRunAdmission(db, { ...childCandidate, runId: successor.id })
+    assert.deepEqual(await lineage(successor.id), delegated)
+    const { id: resumer } = await db.user.create({ data: { displayName: 'Resumer', email: `${randomUUID()}@example.test` } })
+    const restarted = await createReceipt({ kind: 'run_restart', subjectId: successor.id, actorId: resumer })
+    const restart = await db.run.create({ data: { agentId, threadId: target.id,
+      restartOfRunId: successor.id, triggerDeliveryId: restarted.id } })
+    await assertRunAdmission(db, { ...childCandidate, runId: restart.id })
+    const fresh = await lineage(restart.id)
+    assert.equal(fresh.triggerId, restarted.triggerId)
+    const [trigger] = await db.$queryRaw<Array<{ parent: string; root: string }>>`
+      SELECT nested_parent_trigger_id AS parent, nested_root_trigger_id AS root
+      FROM agent_triggers WHERE id = ${restarted.triggerId}::uuid`
+    assert.deepEqual(trigger, { parent: delegated.triggerId, root: todoReceipt.triggerId })
+    assert.equal(fresh.parentTriggerId, delegated.triggerId)
+    assert.equal(fresh.originSubject, user.id)
+    assert.equal(fresh.responsibleSubject, resumer)
+    await db.user.delete({ where: { id: resumer } })
+    await db.agentTriggerDelivery.update({ where: { id: delegated.deliveryId }, data: { status: 'failed' } })
+    assert.equal(await runTriggerContributorsAreCurrent(db, restart.id), false)
   } finally {
     await db.run.deleteMany({ where: { thread: { channelId: destination.id } } })
     await db.thread.deleteMany({ where: { channelId: destination.id } })
@@ -89,8 +129,7 @@ databaseTest('bound human starts use a private home’s owning team and exact ki
 databaseTest('run admission needs causal evidence and preserves a proven legacy job', async (t) => {
   const db = new PrismaClient()
   const seed = await seedLiveness(db)
-  t.after(async () => { await seed.cleanup() })
-  test.after(async () => { await db.$disconnect() })
+  t.after(async () => { try { await seed.cleanup() } finally { await db.$disconnect() } })
   const { agentId, threadId } = seed
   const fakePrompt = await db.message.create({ data: {
     threadId, agentId, role: 'assistant', content: 'A message is not ingress',
@@ -115,13 +154,13 @@ databaseTest('run admission needs causal evidence and preserves a proven legacy 
   })
   await assert.rejects(assertRunAdmission(db, candidate), IndependentRunAdmissionError)
   await db.queueJob.update({ where: { id: job.id }, data: { enqueuedAt: old } })
-  await assertRunAdmission(db, { ...candidate, runId: childOfUnadmitted.id })
+  await assert.rejects(assertRunAdmission(db, { ...candidate, runId: childOfUnadmitted.id }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
   await assertRunAdmission(db, candidate)
   await db.queueJob.delete({ where: { id: job.id } })
   await assertRunAdmission(db, candidate)
 
   const child = await db.run.create({ data: { agentId, threadId, restartOfRunId: run.id } })
-  await assertRunAdmission(db, { ...candidate, runId: child.id })
+  await assert.rejects(assertRunAdmission(db, { ...candidate, runId: child.id }), /INDEPENDENT_RUN_ADMISSION_REQUIRED/)
   const otherTeam = await seedLiveness(db)
   t.after(otherTeam.cleanup)
   const foreignChild = await db.run.create({ data: {
@@ -175,6 +214,7 @@ databaseTest('every retained contributor must still have the admitted trigger ge
   } })
   const run = await db.run.create({ data: {
     agentId, threadId, triggerId: latestTrigger.id, triggerDeliveryId: latest.id,
+    authorityCapturePending: false, authorizationOrigin: { actor: { actorType: 'user', actorId: randomUUID() } },
     drainedTriggerDeliveryIds: [first.id, latest.id],
   } })
   const candidate = { runId: run.id, agentId, threadId }
