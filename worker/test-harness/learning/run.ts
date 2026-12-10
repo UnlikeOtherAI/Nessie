@@ -4,6 +4,7 @@
 //   --repeats  independent organisations per arm   --mode     mock (default) | live
 //   --model    live: the agent's model name        --output   results directory, outside any worktree
 //   --effort   fixture agent reasoning effort      --plan     prepared plan for an explicit phase
+//   --observe-expert-procedure  verify B5 skill delivery on the local reader transport
 //   --api-url  a running API for verifier outcomes and Forget (needs NESSIE_LEARNING_API_TOKEN)
 //   --keep     leave the seeded organisations in place for inspection
 //
@@ -29,6 +30,7 @@ const { values } = parseArgs({ args: cliArgs, options: {
   repeats: { type: 'string', default: '1' },
   model: { type: 'string' },
   effort: { type: 'string' },
+  'observe-expert-procedure': { type: 'boolean', default: false },
   mode: { type: 'string', default: 'mock' },
   output: { type: 'string' },
   'api-url': { type: 'string' },
@@ -113,6 +115,9 @@ const main = async (): Promise<void> => {
     fail('--context-window must be the observed serving capacity (an integer of at least 4096).')
   }
   const assignments = learningAssignments(fixtures, arms, repeats)
+  if (values['observe-expert-procedure'] && (mode !== 'live' || !assignments.some(({ arm }) => arm.goldSkill))) {
+    fail('--observe-expert-procedure requires a live evaluation with a B5 assignment.')
+  }
   const plan = phase === 'evaluate' ? readPreparedPlan(JSON.parse(readFileSync(planPath!, 'utf8')), assignments) : null
   const reader = resolveLearningReader({ mode, variant, model: values.model, effort: values.effort }, plan?.plan)
   mkdirSync(output, { recursive: true })
@@ -160,6 +165,7 @@ const main = async (): Promise<void> => {
     const sink = await openResultSink(output)
     const records: Awaited<ReturnType<typeof harness.evaluate>> = []
     const api = learningApiFromEnv(values['api-url'] ?? null)
+    const observeExpertProcedureAt = values['observe-expert-procedure'] ? process.env['NESSIE_MODEL_BASE_URL'] : undefined
     summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: reader.model,
       effort: reader.effort, fixtures, arms, repeats, retrieval }), records, expected: assignments.length }
     await writeSummary(output, summary.manifest, records)
@@ -168,7 +174,7 @@ const main = async (): Promise<void> => {
       const prepared = plan ? plan.prepared[index]! : await harness.prepare(fixture, arm, repeat, taskId)
       try {
         const armRecords = await harness.evaluate(fixture, arm, prepared, { experimentId,
-          modelLabel: reader.model, api })
+          modelLabel: reader.model, api, observeExpertProcedureAt })
         for (const record of armRecords) {
           await sink.write(record)
           records.push(record)
