@@ -58,8 +58,9 @@ export async function withNativeFern(db, f, exercise) {
     }
     const quoteSnapshot = async post => {
       const value = await readSnapshot(post)
-      return createAgentMessage(db, runContext, { role: 'assistant', content: 'Fern quotes the published count: ' + value,
+      const reply = await createAgentMessage(db, runContext, { role: 'assistant', content: 'Fern quotes the published count: ' + value,
         rootMessageId: post.id, agentId: agent.id, threadId: f.destination.threadId })
+      return { value, reply }
     }
     await exercise({ readSnapshot, quoteSnapshot })
   } finally {
