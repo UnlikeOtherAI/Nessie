@@ -47,7 +47,8 @@ const FlatActionParamsSchema = z.object({ actionId: z.string().uuid() }).strict(
 
 export { requireMailMutationRequest } from './connected-mail-route-context.js'
 
-export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps,
+  fetchImpl?: typeof import('@nessie/runtime').safeFetch): void => {
   const { prisma } = deps
   const subDeps = createConnectedMailRouteContext(deps)
   const { actor, fail, serviceDeps, noStore } = subDeps
@@ -243,7 +244,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     noStore(reply)
     try {
       const conversation = await readConnectedMailConversation(
-        prisma, resolved.mailActor, { ...params, ...query }, serviceDeps,
+        prisma, resolved.mailActor, { ...params, ...query }, { ...serviceDeps, fetchImpl },
       )
       return createApiResponse(conversation)
     } catch (error) {
