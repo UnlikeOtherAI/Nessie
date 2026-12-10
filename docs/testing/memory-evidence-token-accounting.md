@@ -15,19 +15,31 @@ overhead. Missing required evidence belongs in the retrieval results. It
 cannot contribute tokens that were never delivered.
 
 Within each history, divide the sum of avoidable tokens by the sum of evidence
-tokens across its observed queries. The primary ratio is the arithmetic mean of
-the defined history ratios. Different trials of the same history must stay in
-the same history with distinct query keys, as declared in the frozen oracle.
-Use separate captures with the same oracle for different arms. The pooled ratio
-under the top-level observed totals describes the measured token volumes.
+tokens across its queries. The report keeps the absolute avoidable counts for
+every query and history assignment. Different trials of the same history must
+stay in the same history with distinct query keys, as declared in the frozen
+oracle. Use separate captures with the same oracle for different arms.
 
-A fully observed query with empty payloads has zero tokens and a null
-ratio. The same ratio rule applies when only overhead is delivered. Such a
-history contributes no ratio to the mean, and the report shows how many
-histories did contribute. An absent or explicitly missing observation leaves
-the whole history ratio and the primary ratio null. Observed counts remain
-available for investigation. A query with available evidence and zero avoidable
-tokens has ratio zero.
+The primary reports automatic packing and the whole turn separately. Each is
+the arithmetic mean over all histories frozen as answerable. Fully observed
+answerable histories with zero evidence tokens contribute zero to that mean.
+Their raw 0/0 ratio remains null, and empty retrieval is still subject to the
+separate grounded-success check. The worst-decile ratio is the mean of the
+largest history ratios after rounding the number of histories to take up to
+the next whole number. For example, it uses two histories out of eleven. Ratios
+are fractions without display rounding. A cohort with no answerable histories
+has a null primary ratio.
+
+The conditional mean gives equal weight to every history with a defined ratio
+and states its history count. It includes no-answer controls that received
+evidence. A fully observed channel with no evidence tokens still contributes to
+the absolute counts, including any overhead. The top-level pooled ratio
+describes the measured token volumes.
+
+Any assigned missing observation leaves the affected history ratio and both
+primary and conditional means unknown. Observed counts remain available for
+investigation. Every history must explicitly declare its answerable cohort in
+the frozen oracle.
 
 ## Supply the oracle and observations
 
@@ -44,6 +56,7 @@ and frozen classifications:
       "tokenizer": "fixture-tokenizer@artifact-digest",
       "histories": [{
         "id": "history-1",
+        "answerable": true,
         "queries": [{
           "id": "q1",
           "placements": {
