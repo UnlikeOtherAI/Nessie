@@ -29,7 +29,8 @@ for (const lane of ['cloud', 'local'] as const) {
         await prisma.organizationMember.create({ data: { organizationId: scope.organizationId, userId: resumer.id, role: 'member' } })
         await prisma.channelMember.create({ data: { channelId: scope.channelId, userId: resumer.id } })
       }
-      const restartPages = resources && resumer && await resources.prepareNestedPages(t, prisma, { ...scope, userId: resumer.id })
+      const restartPages = resources && resumer
+        && await resources.prepareNestedPages(t, prisma, { ...scope, userId: resumer.id })
       const source = await seedRun(prisma, scope, goalPages?.assignment ?? 'Continue the exact admitted assignment.')
       runIds.push(source.runId)
       const subscription = lane === 'cloud' ? await prisma.modelSubscription.create({ data: {

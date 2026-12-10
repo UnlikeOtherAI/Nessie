@@ -39,6 +39,11 @@ test('open event descendants retain the signed publisher and recheck their role 
   const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
   assert.deepEqual(delivery.eventPublisher, { organizationId: scope.organizationId, teamId: scope.teamId,
     userId: authorId, requestId: accepted.headers['x-fixture-request-id'], queueJobId: job.id })
+  const [legacy] = await prisma.$queryRaw<Array<{ subject: string | null }>>`
+    SELECT nested_event_publisher_subject(jsonb_populate_record(NULL::agent_trigger_deliveries,
+      to_jsonb(d) - 'event_publisher'), ${scope.organizationId}::uuid, ${scope.teamId}::uuid) AS subject
+    FROM agent_trigger_deliveries d WHERE d.id = ${delivery.id}::uuid`
+  assert.deepEqual(legacy, { subject: null })
   const parent = await prisma.run.findUniqueOrThrow({ where: { triggerDeliveryId: delivery.id } })
   const root = (await f.queuedPayload(parent.id)).actorContext
   assert.equal(root.actor.actorId, scope.agentId)
@@ -69,7 +74,9 @@ test('open event descendants retain the signed publisher and recheck their role 
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: nested.retry.id } })).startedAt, null)
   assert.equal(await runTriggerContributorsAreCurrent(prisma, nested.retry.id), false)
   observe('deny', 'agent', { retry: nested.retry.id, delivery: delivery.id, publisher: authorId },
-    { run: await prisma.run.findUniqueOrThrow({ where: { id: nested.retry.id }, select: { id: true, startedAt: true } }) })
+    { run: await prisma.run.findUniqueOrThrow({
+      where: { id: nested.retry.id }, select: { id: true, startedAt: true },
+    }) })
   await prisma.organizationMember.update({ where: membership, data: { role: 'admin' } })
   await nested.current()
   assert.equal(await runTriggerContributorsAreCurrent(prisma, nested.retry.id), true)

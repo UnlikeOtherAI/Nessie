@@ -4,15 +4,21 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-type Case = { entry: string; transport: string; principalMode: string; operation: string; stage: string; audience: string }
+type Case = { entry: string; transport: string; principalMode: string; operation: string;
+  stage: string; audience: string }
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 
-export async function freezeNestedRead(entry: string, operation: string, scope: {
-  team: string; taskScope: string; actor: string; requester: string; allowTarget: string; denyTarget: string
-}) {
+export function assertNestedEvidenceDatabase() {
   const database = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(database.protocol) && ['127.0.0.1', 'localhost'].includes(database.hostname)
     && database.pathname === '/nested_resource_evidence_test' && !database.searchParams.has('host'))
+}
+
+export async function freezeNestedRead(entry: string, operation: string, scope: {
+  team: string; taskScope: string; actor: string; requester: string; allowTarget: string; denyTarget: string
+  partialTransport?: string; measuredArm?: 'allow' | 'deny'; source?: string
+}) {
+  assertNestedEvidenceDatabase()
   const output = process.env.NESSIE_NESTED_RESOURCE_EVIDENCE
   assert.ok(output)
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -36,7 +42,8 @@ export async function freezeNestedRead(entry: string, operation: string, scope: 
   }
   const arm = (target: string) => ({ attempts: { api: randomUUID(), agent: randomUUID() },
     targets: { api: target, agent: target }, principal: scope.actor })
-  const plan = { ...row, ...scope, build, fixtureRevision: build, allow: arm(scope.allowTarget), deny: arm(scope.denyTarget) }
+  const plan = { ...row, ...scope, ...(scope.partialTransport && { transport: scope.partialTransport }), build,
+    fixtureRevision: build, allow: arm(scope.allowTarget), deny: arm(scope.denyTarget) }
   await save('plan.json', plan)
   return { plan, save, finish: () => save('index.json', { sourceRevision: build, files: [...files] }) }
 }

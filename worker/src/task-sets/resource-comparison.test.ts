@@ -5,7 +5,7 @@ import { claimRunExecution } from '@nessie/db'
 import { assertTaskSetDisclosure, TaskSetError } from '@nessie/team-admin'
 import { registerTaskSetRoutes } from '../../../api/src/routes/task-sets.js'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
-import { freezeNestedRead } from '../../test-harness/nested-resource-plan.js'
+import { assertNestedEvidenceDatabase, freezeNestedRead } from '../../test-harness/nested-resource-plan.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import type { ExecutionDependencies } from '../run/execute/types.js'
 import { claimTaskSetItem } from './admission.js'
@@ -15,6 +15,7 @@ import { seedTaskSetRecoveryFixture } from './recovery-fixture.js'
 test('task-set processor rechecks assigned item input on journal recovery', {
   skip: !process.env.NESSIE_NESTED_RESOURCE_EVIDENCE,
 }, async t => {
+  assertNestedEvidenceDatabase()
   const f = await seedTaskSetRecoveryFixture(t)
   const { prisma } = f
   const scope = { organizationId: f.organization.id, projectId: f.project.id, teamId: f.team.id,
@@ -29,7 +30,8 @@ test('task-set processor rechecks assigned item input on journal recovery', {
   const disclosure = { classified: true, basisScopes: [{ scopeType: 'channel', scopeId: room.id }], disclosureSources: [] }
   await prisma.taskSetItem.update({ where: { id: item.id }, data: { input: { marker }, disclosure } })
   const observation = await freezeNestedRead('15.01', 'read-assigned-item', {
-    team: scope.teamId, taskScope: set.id, actor: scope.userId, requester: scope.userId, allowTarget: item.id, denyTarget: item.id })
+    team: scope.teamId, taskScope: set.id, actor: scope.userId, requester: scope.userId,
+    allowTarget: item.id, denyTarget: item.id })
   const api = await triggerResourceApi(t, scope, f.user.id, { extra: registerTaskSetRoutes })
   const claim = await claimTaskSetItem(prisma, set.id)
   assert.ok(claim && !('blocked' in claim))
@@ -51,9 +53,13 @@ test('task-set processor rechecks assigned item input on journal recovery', {
     const reads: unknown[] = []
     const watched = { ...claim.item, get input() { reads.push(claim.item.input); return claim.item.input } }
     const result = await processTaskSetItem(deps, { ...claim, item: watched }, fence, 'pending')
-      .then(value => value.result, (error: unknown) => { if (error instanceof TaskSetError) return error.code; throw error })
-    const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: claim.attempt.runId } })
-    const run = await prisma.run.findUniqueOrThrow({ where: { id: claim.attempt.runId }, select: { id: true, startedAt: true } })
+      .then(value => value.result, (error: unknown) => {
+        if (error instanceof TaskSetError) return error.code
+        throw error
+      })
+    const runId = claim.attempt.runId
+    const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId } })
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { id: true, startedAt: true } })
     await observation.save(arm + '-worker.json', { attempts, principal: scope.userId, target: item.id, source, reads,
       result, run, lineage: receipt.nestedLineage })
     assert.equal(source, arm === 'allow' ? 'allowed' : 'TASK_SET_SOURCE_ACCESS')
