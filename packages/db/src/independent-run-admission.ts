@@ -58,7 +58,7 @@ const launchOrigin = (selectedTeam: Prisma.Sql) => Prisma.sql`
       origin.trigger_id, origin.delivery_id, t.id, c.id, c.organization_id, ${selectedTeam}),
     CASE WHEN EXISTS (
       SELECT 1 FROM agent_trigger_deliveries delivery WHERE delivery.id = origin.delivery_id
-        AND delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' = 'computer_launch'
+        AND delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' IN ('computer_launch', 'integration_handoff')
     ) THEN
       launch_origin_is_admitted(origin.run_id, origin.agent_id, origin.principal_id, origin.actor_id,
         origin.message_id, origin.trigger_id, origin.delivery_id, NULL,
