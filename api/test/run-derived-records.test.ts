@@ -190,9 +190,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     prisma,
     s.organizationId,
     { text: 'search', limit: 10 },
-    'all',
+    { accessibleProjectIds: [s.projectId], isOrganizationAdmin: true },
     'run-derived-records-test-secret',
     ownerId,
+    undefined,
+    s.teamId,
     undefined,
   )
   assert.deepEqual(search.data.map((task) => task.id), [publicSearchTask.id])
@@ -221,9 +223,11 @@ runDatabaseTest('run-derived task and plan records require source-channel access
     prisma,
     s.organizationId,
     { text: 'search', limit: 10 },
-    'all',
+    { accessibleProjectIds: [s.projectId], isOrganizationAdmin: false },
     'run-derived-records-test-secret',
     s.insiderId,
+    undefined,
+    s.teamId,
     undefined,
   )
   assert.equal(

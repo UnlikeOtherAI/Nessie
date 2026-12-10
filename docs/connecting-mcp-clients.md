@@ -142,8 +142,9 @@ Scripts can also call a tool by its own name. See
   a connection to several teams, pass the selected `teamId` on the runner call
   or as a direct tool argument.
 
-- **Finding tickets:** `nessie_task_search` finds tickets by words in the
-  title, description or a mirrored ticket's key, and by project, board,
+- **Finding tickets:** `nessie_task_search` finds tickets by words, in any
+  language, in the title, description, comments or custom field values, by a
+  ticket id or a mirrored ticket's key, and by project, board,
   status, priority, assignee, type, epic or an epic's tickets. Each result is a
   short card; `nessie_task_get` reads the full ticket, including the linked
   documents you can read. Results come 25 at a time (up to 50); pass
