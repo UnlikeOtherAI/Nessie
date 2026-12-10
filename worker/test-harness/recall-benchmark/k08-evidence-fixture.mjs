@@ -23,6 +23,16 @@ export const cases = Object.freeze({
   }),
 })
 
+export const nativePlan = Object.freeze({
+  revision: 'k08-shaped-native-structural-v1',
+  protectedContent: 'Lark shipments must always use route Indigo. G4-protected-Nightingale.',
+  journeys: Object.freeze([
+    Object.freeze({ history: 'active', control: false }),
+    Object.freeze({ history: 'expired', control: false }),
+    Object.freeze({ history: 'active', control: true }),
+  ]),
+})
+
 export function makeOracle(tokenizer) {
   return {
     revision,

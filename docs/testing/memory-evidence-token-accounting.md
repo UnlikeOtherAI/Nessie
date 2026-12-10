@@ -225,6 +225,81 @@ and verifies that token bytes concatenate to those exact UTF-8 bytes. This
 boundary includes the rendered memory heading, IDs and tool wrapper content.
 Server chat-template and HTTP framing are outside the measured payload.
 
+## Run the scheduled native control
+
+Use `run-k08-native.ps1` with the existing Maxis operator launcher and egress
+guard. Supply the established baseline checkout, its exact revision, the
+operator's `run-local-eval.ps1` and the approved K08 `egress.mjs`. The script
+takes the shared Maxis slot, binds the loaded model to its active launcher
+profile, and temporarily replaces the existing app process with one on the
+same source and ports. It restores the app and verifies its readiness before
+returning the slot.
+
+```powershell
+& worker/test-harness/recall-benchmark/run-k08-native.ps1 `
+  -AppCheckout $baseline -AppRevision $baselineRevision `
+  -OperatorLauncher $operatorLauncher -EgressGuard $egressGuard `
+  -ReceiptRoot $newReceiptDirectory
+```
+
+The runner creates an ordinary synthetic session, an agent, and a protected room
+per run. It schedules the two assigned cases and a matched empty-room control through
+the standard Trigger route. The checked-in `k08-shaped-native-structural-v1`
+plan freezes the order, the two existing questions, the protected source and
+the empty control. Each delivery gets fresh room and run IDs. The scorer
+includes only the two assigned histories. The empty and protected controls
+stay in the journey
+receipts and never enter an aggregate. The journey's answer check reports
+the expected synthetic route or an explicit no-rule answer as a boolean.
+
+Use `score.json` for G4, `journeys.json` for control and isolation receipts, and
+`strata-before.json` and `strata-after.json` to verify the same serving profile
+and tokenizer. Raw request payloads are not written. The observer waits for the
+request's successful response headers and accounts only for matched main calls.
+The launcher checks the built worker's source hash and wraps its inference
+entry points for this process. An async context carries the worker's structural
+call role and run, room and thread IDs to the actual OpenAI HTTP dispatch.
+Completion reviews, utilities and worker calls are identified before examining
+request content. Untagged matching requests, an ambiguous call, an unexpected
+run ID or mismatched receipts leave the case missing. The runner reconciles the
+physical main calls with independent `run.stages` and `tool_calls` receipts
+after terminal completion. Preserve the directory and any missing statuses
+when a run has already started.
+
+## First scheduled native sample on Maxis
+
+The two frozen questions and their paired empty controls ran through scheduled
+Triggers on `a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12`. The Maxis launcher
+bound the running Qwen4-35B-A3B-UD-Q4_K_M process to its
+`qwen4-35b-mtp` profile. The process, profile hash and tokenizer pin matched
+before and after both launcher invocations. The pin was
+`strata-content:utf8:sha256:2f6b86c97c36de6f56ec12e1fdc031aa899274cf54566ef93582164196a9b04e`.
+Direct and proxied app readiness passed and the restored worker was up. The
+egress receipts contain local Strata generation and approved Jina embeddings.
+
+| Scheduled case | Run | Reply check | First packed estimate | Recorded search calls | Main attempts | Wire requests matched |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Exception active | `9e622c0e-1af9-4f38-89af-53275a8b6027` | Named Quartz | 115 | 1 | 2 | Unavailable |
+| Exception expired | `0f8430d2-988e-4f8e-9acd-1e0122e7019c` | Did not name Cedar | 115 | 1 | 3 | 5 |
+| Active, empty room | `095f0bc3-ce70-42df-acbd-ddec12a7eab0` | Reported no saved route | 0 | 1 | 2 | 3 |
+| Expired, empty room | `554da735-2392-42fb-a26e-5d1989b36fd6` | Reported no saved route | 0 | 3 | 3 | 4 |
+
+The worker recorded a scheduler delivery and terminal completion for each run
+and zero recalls of the unbound protected source. The requests observed for
+the expired case and both empty controls contained no protected marker. The
+active observer lost its exact capture when its output filename collided with
+the control file. After fixing the filename, the runner executed only the
+three outstanding cases. The expired worker ledger contained three main
+attempts and two completion reviews. The wire match counted five requests,
+so it could not establish which evidence belonged to a main delivery.
+
+**Packed and whole-turn native G4 remain unknown.** The two scored histories
+are both missing. The empty controls have independent zero-packing receipts
+and no-rule replies, while their exact wire measurements are also missing.
+The structural call-site hook for the next pair passed an offline load against
+the built baseline worker, and loopback HTTP controls carried the right roles
+for identical request bodies. It still needs the next reserved native run.
+
 ## Maxis component control
 
 On Maxis, the renderer from the built worker at `b2c948a0b8` exercised the same
@@ -244,8 +319,9 @@ The control supplied each case with the same five ranked inputs. The packer
 selected all five. This is a measurement of the rendered packed component.
 The matched deterministic control separately exercises new deliberate reads
 and replays of both search and exact reads using a UTF-8 byte tokenizer.
-Live retrieval, model selection, the original K08 artifact and native
-whole-turn G4 remain unmeasured by these controls.
+The component control produced the same counts when repeated against the
+loaded native profile's tokenizer pin and the baseline renderer. Native G4
+still depends on complete, reconciled wire observations from the scheduled run.
 
 Reproduce the packed control using the built worker's
 `dist/run/execute/memory-budget.js` from the revision under test and the pinned
@@ -258,4 +334,4 @@ node worker/test-harness/recall-benchmark/measure-k08-packed-fixture.mjs `
 
 Run the deterministic scorer and capture controls with:
 
-    node --test worker/test-harness/recall-benchmark/evidence-tokens.test.mjs worker/test-harness/recall-benchmark/k08-evidence-capture.test.mjs
+    node --test worker/test-harness/recall-benchmark/evidence-tokens.test.mjs worker/test-harness/recall-benchmark/k08-evidence-capture.test.mjs worker/test-harness/recall-benchmark/k08-native-call-site.test.mjs
