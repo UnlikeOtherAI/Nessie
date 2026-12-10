@@ -51,7 +51,8 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall,
       { input: { path: ['direction'], equals: call.direction } },
       ...(call.direction === 'outbound' ? [{ input: { path: ['destinations'], array_contains: [call.toNumber] } }] : []),
     ] }, orderBy: { createdAt: 'desc' }, take: 20 })
-  const selected = operations.map(operation => ({ operation, stored: StoredVoiceGrant.parse(operation.input) })).find(({ stored: item }) =>
+  const candidates = operations.map(operation => ({ operation, stored: StoredVoiceGrant.parse(operation.input) }))
+  const selected = candidates.find(({ stored: item }) =>
     item.allocationId === call.allocationId && item.agentId === call.agentId
     && item.bindingRevision === (allocation.voiceBinding?.revision ?? null)
     && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction

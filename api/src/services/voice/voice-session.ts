@@ -229,8 +229,10 @@ export const startVoiceSession = async (
   const provider: VoiceProvider = input.provider ?? (input.openai ? 'openai' : 'gemini')
 
   const callId = input.admittedCallId ?? randomUUID()
-  await requireVoiceOccurrence(prisma, input.actorContext, { id: callId, agentId: input.agentId,
-    channelId: input.channelId, threadId: input.threadId, installationId: input.installation.id }, !input.admittedCallId)
+  await requireVoiceOccurrence(prisma, input.actorContext, {
+    id: callId, agentId: input.agentId, channelId: input.channelId,
+    threadId: input.threadId, installationId: input.installation.id,
+  }, !input.admittedCallId)
   if (provider === 'openai') {
     if (!input.openai) {
       throw new VoiceSessionError('VOICE_OPENAI_CONFIG_MISSING', 'OpenAI voice call configuration is missing.', 500)
