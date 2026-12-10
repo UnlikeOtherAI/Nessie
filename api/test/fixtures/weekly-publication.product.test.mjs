@@ -30,10 +30,22 @@ import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../../sr
 import { buildChannelRealtimeScopes } from '../../src/services/realtime-events.js'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
 import {
-  additionalStart, assertDisposableDatabase, canary, firstWednesday, schedule, secondWednesday, seedWeeklyPublication,
+  assertDisposableDatabase, canary, nextPublicationDates, schedule, seedWeeklyPublication,
 } from './weekly-publication-seed.js'
 
 // Explicit opt-in through this filename. It runs only on the disposable, migrated fixture database.
+test('the autumn schedule selects a future pair at 09:00 in London', () => {
+  for (const [now, first, second] of [
+    ['2026-10-13', '2026-10-21T08:00:00.000Z', '2026-10-28T09:00:00.000Z'],
+    ['2026-12-10', '2027-10-27T08:00:00.000Z', '2027-11-03T09:00:00.000Z'],
+  ]) {
+    const { firstWednesday, secondWednesday } = nextPublicationDates(new Date(now))
+    assert.equal(firstWednesday.toISOString(), first)
+    assert.equal(secondWednesday.toISOString(), second)
+    assert.deepEqual(computeNextCronRunAt({ config: schedule, currentDate: firstWednesday }), secondWednesday)
+  }
+})
+
 const templateUrl = process.env.DATABASE_URL
 for (const { variant, database } of weeklyPublicationCases) {
   test('weekly publication: ' + variant, async t => {
@@ -46,6 +58,7 @@ for (const { variant, database } of weeklyPublicationCases) {
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
     const f = await seedWeeklyPublication(db)
+    const { firstWednesday, secondWednesday, additionalStart } = f
     const app = Fastify()
     t.after(() => app.close())
     let signedIn = f.ada
@@ -55,13 +68,7 @@ for (const { variant, database } of weeklyPublicationCases) {
       tenant: [f.dev, f.siblingOwner].includes(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
     app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
-    // Supply the historical database clock at construction of this fixture grant only.
-    const routeDb = db.$extends({ query: { weeklyProjectionGrant: { create({ args, query }) {
-      assert.equal(args.data.triggerId, f.triggerId)
-      assert.equal(args.data.userId, f.ada)
-      return query({ ...args, data: { ...args.data, grantedAt: new Date('2026-10-13T12:00Z') } })
-    } } } })
-    const deps = { prisma: routeDb, ...authority, requireActorContext: authority.install(app, sourceActor),
+    const deps = { prisma: db, ...authority, requireActorContext: authority.install(app, sourceActor),
       requireUserActor: actor => actor.actor.actorType === 'user',
       isTriggerAccessibleToActor: (actor, trigger) => isAgentTriggerAccessibleToActor(db, actor, trigger),
       encryptionKeyRing: 'weekly-fixture-calendar',
@@ -73,8 +80,9 @@ for (const { variant, database } of weeklyPublicationCases) {
     registerThreadRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
-    const originalRange = { from: '2026-10-21T09:00:00Z', to: '2026-10-28T09:00:00Z' }
-    const futureRange = { from: '2026-10-28T09:00:00Z', to: '2026-11-04T09:00:00Z' }
+    const windowMs = 168 * 3_600_000
+    const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
+    const futureRange = { from: originalRange.to, to: new Date(+secondWednesday + windowMs).toISOString() }
     const calendarWeek = range => '/api/calendar/team-week?' + new URLSearchParams({ ...range, people: f.ada })
     const assertHidden = week => {
       const ada = week.people.find(p => p.userId === f.ada)
@@ -104,6 +112,16 @@ for (const { variant, database } of weeklyPublicationCases) {
     assert.equal((await request('GET', endpoint)).eligible, false)
     await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     await consent(true)
+    const [grant] = await db.$queryRaw`
+      SELECT granted_at AS "grantedAt", pg_xact_commit_timestamp(xmin) AS "committedAt"
+      FROM weekly_projection_grants WHERE trigger_id = ${f.triggerId}::uuid AND withdrawn_at IS NULL
+        AND user_id = ${f.ada}::uuid AND calendar_id = ${f.calendarId}::uuid AND team_id = ${f.selected.teamId}::uuid`
+    assert.ok(grant, "Ada's selected-team grant must be committed before the sweep")
+    for (const timestamp of [grant.grantedAt, grant.committedAt]) {
+      assert.ok(timestamp instanceof Date && timestamp < firstWednesday, 'Consent must precede the first scheduled fire')
+    }
+    t.diagnostic('Consent committed ' + grant.committedAt.toISOString() + ', scheduled fires '
+      + firstWednesday.toISOString() + ' and ' + secondWednesday.toISOString())
     if (variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
       for (const event of events) {

@@ -10,7 +10,8 @@ function exec(command, args, capture = false) {
     shell: process.platform === 'win32' && command === 'pnpm' })
 }
 exec('docker', ['run', '--detach', '--rm', '--name', container, '-p', '127.0.0.1::5432',
-  '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', '-e', 'POSTGRES_DB=' + dbName, 'pgvector/pgvector:pg16'])
+  '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', '-e', 'POSTGRES_DB=' + dbName, 'pgvector/pgvector:pg16',
+  '-c', 'track_commit_timestamp=on'])
 try {
   const port = exec('docker', ['port', container, '5432/tcp'], true).trim().match(/^127\.0\.0\.1:(\d+)$/)?.[1]
   if (!port) throw new Error('Expected an ephemeral loopback database port')
