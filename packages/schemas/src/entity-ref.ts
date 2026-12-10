@@ -249,6 +249,163 @@ export const buildEntityPath = <K extends ObjectKind>(kind: K, target: KindPathT
   return path && target !== null ? path(target) : null
 }
 
+export type ParsedEntityPath = {
+  [K in ObjectKind]: { kind: K; ref: EntityRef<K>; target: KindPathTargets[K] }
+}[ObjectKind]
+
+type PathMatch = (segments: readonly string[], query: URLSearchParams) => ParsedEntityPath | null
+
+const SEGMENT = '([^/]+)'
+const pathPattern = (...parts: string[]): RegExp =>
+  new RegExp(`^/${parts.join('/')}$`)
+
+const decodeSegment = (raw: string | undefined): string | null => {
+  if (!raw) return null
+  try {
+    const value = decodeURIComponent(raw)
+    return value.trim() && value.length <= ENTITY_ID_MAX ? value : null
+  } catch {
+    return null
+  }
+}
+
+const queryValue = (query: URLSearchParams, key: string): string | null => {
+  const raw = query.get(key)
+  if (raw === null) return null
+  const value = raw.trim()
+  return value && value.length <= ENTITY_ID_MAX ? value : null
+}
+
+const matched = <K extends ObjectKind>(kind: K, target: KindPathTargets[K]): ParsedEntityPath => ({
+  kind,
+  ref: { kind, id: (target as { id: string }).id },
+  target,
+})
+
+const patterns: readonly [ObjectKind, RegExp, PathMatch][] = [
+  ['agent', pathPattern('admin', 'agents', SEGMENT), (s) => matchTarget('agent', { id: s[0] })],
+  ['app', pathPattern('admin', 'apps', SEGMENT), (s) => matchTarget('app', { id: s[0] })],
+  ['board', pathPattern('projects', SEGMENT, 'board'), (s, q) => matchQuery('board', q, 'board', (id) => ({
+    id, projectId: s[0] }))],
+  ['channel', pathPattern('channels', SEGMENT), (s) => matchTarget('channel', { id: s[0] })],
+  ['computer', pathPattern('admin', 'computers', SEGMENT), (s) => matchTarget('computer', { id: s[0] })],
+  ['connection', pathPattern('settings', 'accounts', `(${SEGMENT}):${SEGMENT}`), (s) => {
+    const id = s[1]
+    const store = s[0]
+    return id && (store === 'comms' || store === 'mailbox')
+      ? matched('connection', { id, accountKind: store === 'mailbox' ? 'mailbox' : 'provider' })
+      : null
+  }],
+  ['conversation', pathPattern('channels', SEGMENT, 'threads', SEGMENT),
+    (s) => matchTarget('conversation', { id: s[1], channelId: s[0] })],
+  ['crm_record', pathPattern('comms', '(customers|businesses)', SEGMENT, SEGMENT, SEGMENT), (s) => {
+    const [surface, provider, teamId, recordId] = s
+    if (!surface || !provider || !teamId || !recordId) return null
+    return {
+      kind: 'crm_record',
+      ref: { kind: 'crm_record', id: encodeCompositeEntityId('crm_record', [
+        provider, surface === 'customers' ? 'contacts' : 'businesses', recordId,
+      ]) },
+      target: { provider, teamId, recordId, surface: surface as 'customers' | 'businesses' },
+    }
+  }],
+  ['dashboard', pathPattern('projects', SEGMENT, 'dashboards', SEGMENT),
+    (s) => matchTarget('dashboard', { id: s[1], projectId: s[0] })],
+  ['document', pathPattern('knowledge-base', 'spaces', SEGMENT),
+    (s, q) => matchQuery('document', q, 'pageId', (id) => ({ id, spaceId: s[0] }))],
+  ['mail_message', pathPattern('admin', 'agents', SEGMENT, 'mailbox'), (s, q) => {
+    const conversationId = queryValue(q, 'conversation')
+    const agentId = s[0]
+    return conversationId && agentId
+      ? matchTarget('mail_message', { id: q.get('message') ?? undefined, agentId, conversationId })
+      : null
+  }],
+  ['mail_thread', pathPattern('channels', 'inbox', 'mail', SEGMENT, SEGMENT, 'threads', SEGMENT), (s) => {
+    const [source, accountId, threadId] = s
+    return source && accountId && threadId ? {
+      kind: 'mail_thread',
+      ref: { kind: 'mail_thread', id: encodeCompositeEntityId('mail_thread', [source, accountId, threadId]) },
+      target: { source, accountId, threadId },
+    } : null
+  }],
+  ['message', pathPattern('channels', SEGMENT, 'threads', SEGMENT, 'replies', SEGMENT), (s, q) => {
+    const channelId = s[0]
+    const threadId = s[1]
+    const rootMessageId = s[2]
+    return channelId && threadId && rootMessageId
+      ? matchTarget('message', { id: queryValue(q, 'messageId') ?? rootMessageId, channelId, threadId, rootMessageId })
+      : null
+  }],
+  ['project', pathPattern('projects', SEGMENT), (s) => matchTarget('project', { id: s[0] })],
+  ['space', pathPattern('knowledge-base', 'spaces', SEGMENT), (s) => matchTarget('space', { id: s[0] })],
+  ['task_set', pathPattern('admin', 'automations', 'batch-jobs', SEGMENT),
+    (s) => matchTarget('task_set', { id: s[0] })],
+  ['terminal', pathPattern('admin', 'computers', SEGMENT, 'sessions', SEGMENT),
+    (s) => matchTarget('terminal', { id: s[1], computerId: s[0] })],
+  ['ticket', pathPattern('projects', SEGMENT, 'board'), (s, q) => matchQuery('ticket', q, 'task', (id) => ({
+    id, projectId: s[0] }))],
+  ['trigger', pathPattern('admin', 'automations', 'triggers', SEGMENT), (s) => matchTarget('trigger', { id: s[0] })],
+]
+
+function matchTarget<K extends ObjectKind>(kind: K, target: { [P in keyof KindPathTargets[K]]: string | undefined }):
+  ParsedEntityPath | null {
+  if (Object.values(target).some((value) => !value?.trim() || value.length > ENTITY_ID_MAX)) return null
+  return matched(kind, target as KindPathTargets[K])
+}
+
+function matchQuery<K extends ObjectKind>(kind: K, query: URLSearchParams, key: string,
+  build: (id: string) => { [P in keyof KindPathTargets[K]]: string | undefined }): ParsedEntityPath | null {
+  const id = queryValue(query, key)
+  return id ? matchTarget(kind, build(id)) : null
+}
+
+/**
+ * The inverse of `buildEntityPath` (and of older search spellings such as
+ * `?messageId=` on a thread and `/knowledge-base?spaceId=…&pageId=…`), for a
+ * pasted Nessie link or path. `memory` has no path and `/channels` names no
+ * person, so neither is produced. Like a parsed reference, a parsed path is a
+ * name only: resolving it still runs that destination's own access check.
+ */
+export const parseEntityPath = (value: string): ParsedEntityPath | null => {
+  const text = value.trim()
+  if (!text) return null
+  let pathname: string
+  let query: URLSearchParams
+  if (/^https?:\/\//i.test(text)) {
+    let url: URL
+    try {
+      url = new URL(text)
+    } catch {
+      return null
+    }
+    if ((url.protocol !== 'http:' && url.protocol !== 'https:') || url.username || url.password) return null
+    pathname = url.pathname
+    query = url.searchParams
+  } else if (text.startsWith('/')) {
+    const hashless = text.split('#', 1)[0] ?? ''
+    const [path, search = ''] = hashless.split('?', 2)
+    pathname = path ?? ''
+    query = new URLSearchParams(search)
+  } else {
+    return null
+  }
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  for (const [, pattern, match] of patterns) {
+    const groups = pattern.exec(normalized)
+    if (!groups) continue
+    const segments = groups.slice(1).map(decodeSegment)
+    if (segments.some((segment) => segment === null)) return null
+    const result = match(segments as string[], query)
+    if (result) return result
+  }
+  // Older document links named the space and page as query parameters.
+  if (normalized === '/knowledge-base') {
+    const spaceId = queryValue(query, 'spaceId')
+    return matchQuery('document', query, 'pageId', (id) => ({ id, spaceId }))
+  }
+  return null
+}
+
 /**
  * What a card's tile is drawn from. Kinds without one fall back to the
  * record's icon. No profile field here is stored by Nessie: a person's picture

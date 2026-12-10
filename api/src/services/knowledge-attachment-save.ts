@@ -9,7 +9,7 @@ import {
   spaceInclude, type KnowledgePageRecord, type NativeKnowledgeProviderOptions, type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
-import { buildNessieResourcePath, isAdminActor, type AuthorizedActionContext,
+import { buildEntityPath, isAdminActor, type AuthorizedActionContext,
   type SaveChatAttachmentToDocsBody, type SavedChatAttachmentDocument } from '@nessie/schemas'
 import { emitAuditEvent } from './audit.js'
 import { readStreamCapped } from '../lib/markdown.js'
@@ -90,7 +90,7 @@ export const saveChatAttachmentToDocs = async (
     }
     await requireDestination(prisma, page.spaceId)
     return { pageId: page.id, spaceId: page.spaceId,
-      path: buildNessieResourcePath({ kind: 'document', id: page.id, spaceId: page.spaceId }) }
+      path: buildEntityPath('document', { id: page.id, spaceId: page.spaceId }) }
   }
   const provider = createNativeKnowledgeProvider(prisma, deps.providerOptions)
   const existing = await findKnowledgeCreationReceipt(prisma, actor, target.spaceId, target.key)
