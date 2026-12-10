@@ -55,7 +55,7 @@
       "U kontroly, která obvykle nic nenajde, zapněte <strong>Sloučit tiché běhy do jedné stavové zprávy</strong>: běh bez novinek upraví poslední zprávu místo přidání nové.",
       "Stiskněte <strong>Vytvořit spouštěč</strong>."
     ],
-    "instructions": "Při každém probuzení agent pracuje podle svých vlastních pokynů. Napište do nich, co má naplánovaný běh udělat, nebo požádejte agenta v konverzaci, který úkol uloží spolu s plánem.",
+    "instructions": "Při každém probuzení agent pracuje podle svých vlastních pokynů. Napište do nich, co má naplánovaný běh udělat, nebo požádejte agenta v konverzaci, který úkol uloží spolu s plánem. Otevřete svůj soukromý týdenní plán a zapněte zveřejňování počtu událostí, které ve vašem osobním kalendáři začaly během předchozích 168 hodin. Vypnutím zastavíte další příspěvky. Dřívější počty zůstanou ve vybraném kanálu.",
     "figureAlt": "Vytváření spouštěče: plán Cron, který se opakuje ve všední dny v 9:00 v časovém pásmu Europe/London",
     "figureCaption": "Plán: kdy se opakuje, v jakém časovém pásmu a zda tiché běhy zůstávají tiché."
   },

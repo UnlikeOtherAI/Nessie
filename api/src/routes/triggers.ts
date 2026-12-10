@@ -1,3 +1,4 @@
+import { registerWeeklyProjection } from './trigger-weekly-projection.js'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
 import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
@@ -55,6 +56,7 @@ const NOT_FIREABLE: Readonly<Partial<Record<string, { code: string; message: str
 }
 
 export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerWeeklyProjection(app, deps)
   registerTriggerIndexRoutes(app, deps)
   registerEmailTriggerSetupRoutes(app, deps)
   registerEmailTriggerReplyRoutes(app, deps)
