@@ -20,6 +20,14 @@ The decision record carries the actual authorization result and protocol signal.
 
 ## Score a run
 
+For local run-backed cases, record the synthetic database name, exact `sourceRevision`, `organizationId`, `teamId`, expected `channelIds` and UTC `start`/`end` in a fixture scope file. Freeze the channels and time window before obtaining the worker-side list of starts. On the fixture database host, after the window closes and work settles, run the following against the migrated candidate. Supply a new output filename for each collection.
+
+```sh
+node api/test/fixtures/capture-permission-admissions.mjs scope.json admissions.json
+```
+
+The read-only snapshot includes every run created in the selected fixture rooms during the interval, including a run missing its admission row. It records admitted and current Trigger revisions and the stable attribution held in the database. Compare these rows to independently collected handler, task processor and provider session observations. Capture the current entitlement decision at the protected operation separately. A database snapshot cannot establish which work actually ran or which bytes it returned.
+
 The observer owner exports an index with a `files` array of relative paths and SHA-256 values. Exchange the index hash separately. Use paths to the independently frozen census, plan and capture index in this order, each followed by its expected SHA-256.
 
 ```sh
