@@ -95,7 +95,7 @@ runDatabaseTest('real hybrid publication changes cannot relabel old snippets, in
   const lexical = new Promise<void>(done => { lexicalDone = done })
   const mixed = new Proxy(f.prisma, { get(target, key) {
     if (key === '$queryRaw') return async (query: Prisma.Sql) => {
-      if (query.sql.includes('websearch_to_tsquery')) {
+      if (query.sql.includes("to_tsquery('english'")) {
         const rows = await originalQuery(query)
         await provider.publishPage({ organizationId: f.org.id, pageId: lanePage.id,
           expectedVersionId: laneB.id })

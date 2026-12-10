@@ -60,6 +60,7 @@ export {
   type SearchConfig,
   type SearchExecutionConfig,
 } from './search.js'
+export { createMemorySearchGenerator, type MemorySearchReader } from './search-generator.js'
 export {
   constrainScopesToDestination,
   constrainScopesToProjectWrite,

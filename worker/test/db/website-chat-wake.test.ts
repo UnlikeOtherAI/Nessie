@@ -129,8 +129,9 @@ runDatabaseTest('the knowledge reads stay inside the channel\'s folders, whateve
 
     assert.equal((await runKbSearchTool(fenced, { query: 'refunds', spaceId: fixture.spaces.internal }))
       .outputPreview, FOLDER_NOT_ON_THIS_CHANNEL)
-    // The fence is in the query, so the limit is spent inside it.
-    assert.match((await runKbSearchTool(fenced, { query: 'refunds or limit', limit: 1 })).outputPreview, neither)
+    // The fence is in the query, so the limit is spent inside it. Every query word is required
+    // (the shared search's tokenizer has no OR), so this asks for the word every folder shares.
+    assert.match((await runKbSearchTool(fenced, { query: 'refunds', limit: 1 })).outputPreview, neither)
 
     const read = await runKbPageReadTool(fenced, { pageId: fixture.pages.refunds })
     assert.match(read.outputPreview, /Refunds are possible within 30 days/)

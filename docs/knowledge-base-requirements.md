@@ -239,17 +239,25 @@ Preferred interface is per-action endpoints. A shared action body schema is acce
   - **keyword** mode: case-insensitive substring (`ILIKE '%q%'`) over page
     **title**, **summary**, and **label** names, backed by `pg_trgm` GIN
     trigram indexes (`native-search.ts`). Page `metadata` is not searched.
-  - **hybrid** mode (implemented): RRF fusion of a lexical `tsvector`
-    (`websearch_to_tsquery` + `ts_rank_cd`, GIN) channel and a semantic
-    pgvector cosine channel (HNSW) over `knowledge_page_chunks`
-    (`native-search-hybrid.ts`), restricted to each page's latest version.
-    Hits carry matched `passages` (content + plain-text offsets + score) and a
-    match-windowed `snippet`. Degrades to lexical-only when no query embedding
-    is available. Query embeddings come from the org model client
-    (`text-embedding-3-small`), cached 15 min per normalized query and billed
-    to the token ledger.
-  - Both modes enforce viewer access with an in-SQL readable-spaces pre-filter
-    (`readableSpaceIdsSql`, mirrors `canReadSpace`) — no post-filtering.
+  - **hybrid** mode (implemented): the shared search's document generator
+    (`document-search-generator.ts` over `native-search-hybrid.ts`; the same
+    one `GET /api/search`, `nessie_doc_search` and `kb_search` use). RRF
+    fusion of a lexical channel over the chunks' stored `english` vector,
+    queried with every word in any script as a required prefix
+    (`buildLexicalTsQuery`, no `OR` or quoted phrases), and a semantic pgvector
+    cosine channel (HNSW, cosine ≥ 0.3) over `knowledge_page_chunks`, held to
+    the version this viewer reads: the latest when every version is readable,
+    otherwise an authorised published one. A pasted page id is an exact
+    match under the same admission. Hits carry matched `passages` (content +
+    plain-text offsets + score) and a match-windowed `snippet`; a restricted
+    page is found but has no snippet or passages. Degrades to lexical-only
+    when no query embedding is available. Query embeddings come from the org
+    model client, cached 15 min per normalized query and billed to the token
+    ledger.
+  - Both modes enforce viewer access inside SQL: the readable-spaces filter
+    (`readableSpaceIdsSql`, mirrors `canReadSpace`), page privacy and the
+    readable version are admitted before any rank or limit, and the hits are
+    read again under the same admission — no post-filtering.
 - `GET /api/knowledge-base/recent-pages` (implemented,
   `api/src/routes/knowledge-recent-pages.ts`)
   - query: `projectId` (**required**, UUID), `limit` (optional; defaults to 5,
