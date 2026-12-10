@@ -1,7 +1,7 @@
 import { lockTriggerLaunchRevision } from '@nessie/db'
 import { claimPersonalSmsInference } from './personal-sms-inference.js'
 import { createHash } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import type { Message, PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, isJsonRecord, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
 import { loadConfig } from '@nessie/config'
 import { reasoningEffortForAgentEffort, withActionContext } from '@nessie/schemas'
@@ -127,8 +127,8 @@ export const executePersonalSmsReply = async (deps: {
   })
   const answerKey = { threadId_clientMessageId: { threadId: thread.id,
     clientMessageId: `personal-sms:${receipt.id}:reply` } }
-  let answer = await prisma.message.findUnique({ where: answerKey })
-  if (!answer && receipt.senderAccessScope === 'personal_owner') {
+  let answer: Message | null
+  if (receipt.senderAccessScope === 'personal_owner') {
     const inbound = await prisma.message.findUniqueOrThrow({ where: { threadId_clientMessageId: {
       threadId: thread.id, clientMessageId: `personal-sms:${receipt.id}:inbound` } } })
     answer = await personalSmsOwnerRunReply(prisma, { receiptId: receipt.id, receivedAt: receipt.receivedAt,
@@ -137,7 +137,9 @@ export const executePersonalSmsReply = async (deps: {
       messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
       ownerSubject: receipt.personalOwnerSub!, ownerTokenVersion: receipt.senderTokenVersion!,
       projectId: home.projectId, delegateId: delegate.id, endpointId: endpoint.id,
-      delegateRevision: delegate.updatedAt.toISOString() })
+      delegateRevision: delegate.updatedAt.toISOString(), triggerId: trigger.id, launchRevision: trigger.launchRevision })
+  } else {
+    answer = await prisma.message.findUnique({ where: answerKey })
   }
   if (!answer) {
     const now = Date.now()
