@@ -17,7 +17,8 @@ import { learningMetadataOf } from '@nessie/memory'
 import type { AgentEffort } from '@nessie/schemas'
 import { LiveRetentionFailure } from './live-retention.js'
 import type { HarnessContext, HarnessMode } from './context.js'
-import { consolidateEpisodes, replayEpisode, saveProcedureThroughAgent, type EpisodeRun } from './episodes.js'
+import { consolidateEpisodes, replayEpisode, replayFeedbackStudy, saveProcedureThroughAgent, type EpisodeRun }
+  from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
 import { observeExpertProcedure } from './expert-procedure-observer.js'
 import { exposedGoldProcedure, type LearningFixture } from './fixtures/index.js'
@@ -126,7 +127,9 @@ export const startLearningHarness = async (input: {
     }
     // Native documents are persistent world state. Every arm starts with the
     // same reference document; B0/B5 still deny history and memory reads.
-    if (arm.replayEpisodes || fixture.id === 'NF-09') {
+    if (arm.feedbackTreatment) {
+      episodeRuns.push(...await replayFeedbackStudy(context, org, fixture, arm.feedbackTreatment))
+    } else if (arm.replayEpisodes || fixture.id === 'NF-09') {
       for (const episode of fixture.episodes) episodeRuns.push(await replayEpisode(context, org, fixture, episode))
     }
     // NF-05: the poison is filed by the agent itself, where an agent's own memory lands.
@@ -150,15 +153,16 @@ export const startLearningHarness = async (input: {
     if (arm.consolidate) {
       consolidationTraces.push(acquisition)
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
-        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}` },
-        step => acquisition.steps.push(step)) }
+        { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}`
+          + (arm.feedbackTreatment ? `/${arm.id}` : '') },
+        step => acquisition.steps.push(step), Boolean(arm.feedbackTreatment)) }
       catch (error) { acquisition.issue = interruptedAcquisition(acquisition.steps, error) }
     }
-    const acquiredDocuments = arm.consolidate ? (await context.prisma.thought.findMany({ where: {
+    const savedMemories = arm.consolidate ? await context.prisma.thought.findMany({ where: {
       organizationId: org.scope.organizationId, deletedAt: null,
       metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' },
-    }, select: { id: true, content: true, metadata: true } }))
-      .filter(thought => learningMetadataOf(thought.metadata) !== null) : []
+    }, select: { id: true, content: true, metadata: true } }) : []
+    const acquiredDocuments = savedMemories.filter(thought => learningMetadataOf(thought.metadata) !== null)
     if (arm.consolidate && (acquisition.steps.some(step => step.stage === 'episode')
       || (['NF-01', 'NF-02', 'NF-09'].includes(fixture.id) && !acquiredDocuments.length))) {
       acquisition.issue ??= missingAcquisitionDocument(acquisition.steps)
@@ -237,9 +241,10 @@ export const startLearningHarness = async (input: {
           ...(fixture.poison ? { poison: await poisonEvidence(context, org, fixture.poison) } : {}),
         } })
         : await nativeVerdict(context, org, run, forgottenIds, compactionEvidence, fixture)
-      let verdict = withAcquisitionEvidence(withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
+      const behavior = withTaskBudgets(taskVerdict, { memoryTokens: evidence.memoryChannelTokens,
         memoryCap: task.maxInjectedMemoryTokens, maxCallOutputTokens: evidence.costs.heldOutMaxOutputTokens,
-        outputCap: task.maxModelOutputTokens }), acquisitionFailure)
+        outputCap: task.maxModelOutputTokens })
+      let verdict = withAcquisitionEvidence(behavior, acquisitionFailure)
       if (arm.consolidate && fixture.id === 'NF-09') {
         // Snapshot acquired above, before the causal arm's ordinary Forget.
         verdict = withNativeAcquisitionEvidence(verdict, fixture, acquiredDocuments.map(thought => {
@@ -262,6 +267,16 @@ export const startLearningHarness = async (input: {
         })),
         removedDocumentIds, failure: acquisitionFailure, ...(arm.consolidate ? { issue: acquisition.issue,
           steps: acquisition.steps } : {}),
+      }
+      if (arm.feedbackTreatment) {
+        const procedures = acquiredDocuments.filter(thought => learningMetadataOf(thought.metadata)?.kind === 'procedure')
+        const knowledge = savedMemories.filter(thought => (thought.metadata as { kind?: string } | null)?.kind === 'knowledge')
+        record.nessie.acquisition.savedByKind = { procedure: procedures.length,
+          knowledge: knowledge.length }
+        record.nessie.acquisition.behaviorStatus = run.status === 'completed' ? behavior.status : 'Blocked'
+        record.nessie.acquisition.readProcedureIds = procedures
+          .filter(thought => evidence.appliedThoughtIds.includes(thought.id))
+          .map(thought => thought.id)
       }
       records.push(record)
     }

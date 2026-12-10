@@ -39,6 +39,29 @@ const use = async (): Promise<Started> => {
 
 const OPTIONS = { experimentId: 'learning-pipeline-test', modelLabel: 'mock-model', api: null }
 
+runDatabaseTest('the ordinary second-turn route produces a consolidation job with the feedback in its source', async () => {
+  const s = await use()
+  const { confirmationFixture } = await import('../../test-harness/learning/confirmation.js')
+  const { feedbackStudyFixture } = await import('../../test-harness/learning/prospective-feedback.js')
+  const { consolidateEpisodes } = await import('../../test-harness/learning/episodes.js')
+  const fixture = feedbackStudyFixture(confirmationFixture(s.fixtures.fixtureById('NF-02'), 677))
+  const prepared = await s.harness.prepare(fixture, s.arms.armSpec('L3-corrective'), 1)
+  try {
+    const [first, second] = prepared.episodeRuns
+    assert.ok(first && second)
+    assert.equal(second.threadId, first.threadId)
+    assert.notEqual(second.runId, first.runId)
+    const stages: string[] = []
+    const sources = new Set<string | undefined>()
+    await consolidateEpisodes(s.harness.context, fixture, prepared.episodeRuns, { cache: new Map(), key: 'feedback' },
+      step => { stages.push(step.code); sources.add(step.sourceRunId) }, true)
+    assert.deepEqual([...sources], [second.runId])
+    assert.ok(stages.includes('feedback_cutoff'))
+    assert.ok(stages.includes('followup_received'))
+    assert.ok(stages.includes('complete'))
+  } finally { await s.harness.cleanup(prepared) }
+})
+
 /** VAL-01: nothing the organisation holds before the held-out run carries an answer string. */
 const assertNoLeak = async (s: Started, organizationId: string, answers: readonly string[]): Promise<void> => {
   if (answers.length === 0) return

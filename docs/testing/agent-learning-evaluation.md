@@ -160,17 +160,44 @@ Keep that timing in the matched repeat so the writer inputs remain comparable.
 
 ### Prospective fixture for learning from a person's next turn
 
-In both sides of a new paired fixture, run the same first example. A person
-then addresses the same agent in the same thread with a second example via
-the ordinary message route (`POST /api/threads/:threadId/messages`). Include
-specific feedback on the first result in one arm and a neutral acknowledgment
-in the other. Give both arms the same second task, world snapshot, and
-scripted tool operations so the new runs carry comparable tool evidence.
-Their normal completion follow-ups enqueue consolidation for each new source
-run, whose cutoff can include the person's second message. Confirm writer
-visibility by message ID and timestamp before comparing the learned document
-and the same fresh held-out task. Report this fixture with its follow-up and
-feedback treatment identified separately from the matched repeat above.
+The registered NF-02 study has two paired arms, `L3-corrective` and
+`L3-neutral`. Each arm sees the same incomplete first example (seed 431).
+A person addresses the same agent in the same thread via
+`POST /api/threads/:threadId/messages` with the second example (seed 593).
+The human posts use equal character counts and the same second task. The
+corrective arm mentions pagination and shipped status. Both agents execute
+the same scripted operations on the second training world. Only the second
+run's ordinary completion follow-up supplies a consolidation job. The record
+checks that the feedback fell inside the new run's cutoff and that the actual
+writer input included the second human message ID.
+
+Freeze two held-out pairs before live inference, one each for variants 677 and
+859. Their batches, reports, and shipment IDs are disjoint from both training
+worlds. Use the original local model, reader effort, lexical retrieval, and
+context window above. Repeat the command for each registered variant with its
+own new plan and output directory.
+
+```sh
+pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
+  --retrieval lexical --fixture NF-02 --variant 677 \
+  --arm L3-corrective,L3-neutral --repeats 1 --context-window 262144 \
+  --model Qwen4-35B-A3B-UD-Q4_K_M --effort low --output <new directory>
+```
+
+The primary result is strict held-out task success after a saved procedure
+from the second run was read. Record the strict task result independently of
+acquisition. Report saved procedures and knowledge separately, the procedure
+IDs read, each strict budget and operation regression, and writer failures in
+both pairs. A corrective rescue requires all of procedure acquisition, read,
+and strict success when its neutral pair lacks that result. A reverse pair is
+a harm. Two exposed pairs are a diagnostic and do not establish a population
+effect. The original matched repeat remains a separate comparison.
+
+The older NF-02 receipt ends at `provider_request_ready`. Read-only
+inspection found no attributed completion, and the provider's local log
+contains uncorrelated cap events. The offline writer controls exercise a
+thinking-only response at `length`; the live receipt can now distinguish
+that structural failure from interrupted transport and malformed streams.
 
 ## What it writes
 
