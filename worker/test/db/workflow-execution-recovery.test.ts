@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { claimRunExecution, runTriggerContributorsAreCurrent } from '@nessie/db'
+import { randomUUID } from 'node:crypto'
+import { createUoaHumanAdmission } from '@nessie/runtime'
+import { startWorkflowRunForActor } from '@nessie/team-admin'
 import { blockWorkflowStepRun, cancelWorkflowRun, unblockWorkflowStepRun } from '../../../api/src/services/workflow-run-controls.js'
+import { retryWorkflowRun } from '../../../api/src/services/workflow-runs.js'
 import { executeWorkflowRun } from '../../src/control/workflows.js'
+import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
+import { realtime } from './mailbox-serialization-fixture.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from '../../src/control/execution.js'
 import { reconcileAllocatedWorkflowStep } from '../../src/control/execution/workflow-continuation.js'
 import { finishWorkflowStepRun } from '../../src/run/workflow-step-finish.js'
@@ -37,6 +44,65 @@ const fixture = async (t: TestContext, createSteps: (templateId: string) =>
 
 const launch = (templateId: string) => ({ id: 'launch', type: 'environment_launch', input: { templateId } })
 const transform = (id: string) => ({ id, type: 'transform', input: { expression: 'workflow.input' } })
+
+runDatabaseTest('an agent task claims its own occurrence under the human workflow start', async t => {
+  const prisma = new PrismaClient()
+  const seed = await seedWorkflowInstallation(prisma)
+  const thread = await prisma.thread.create({ data: { channelId: seed.channelId } })
+  t.after(async () => {
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'threadId' = ${thread.id}
+      OR payload #>> '{actorContext,tenant,organizationId}' = ${seed.organizationId}
+      OR payload->>'workflowRunId' IN (SELECT id::text FROM workflow_runs WHERE organization_id = ${seed.organizationId}::uuid)`
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.delete({ where: { id: seed.userId } })
+    await prisma.$disconnect()
+  })
+  const agent = await prisma.agent.create({ data: { name: 'Workflow task', organizationId: seed.organizationId,
+    projectId: seed.projectId, teamId: seed.teamId, bindings: { create: { channelId: seed.channelId } } } })
+  await prisma.workflowInstallation.update({ where: { id: seed.installationId }, data: { pinnedGraphJson: { steps: [{
+    id: 'brief', type: 'agent', input: { agentId: agent.id, channelId: seed.channelId, threadId: thread.id, body: 'Assigned work' },
+  }] } } })
+  const actorContext = workflowLocalActor(seed)
+  const run = await startWorkflowRunForActor(prisma, actorContext, seed.installationId, {}, randomUUID())
+  assert.ok(run?.triggerDeliveryId)
+  const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { uoaConfigured: false })
+  const execute = (workflowRunId = run.id) => executeWorkflowRun({ prisma, ledgerIdentity: null, workflowRunId, actorContext, humanAuthorityAdmission })
+  await execute()
+  const mail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { workflowRunId: run.id } })
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, humanAuthorityAdmission, mail.id), true)
+  const step = await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: mail.workflowStepRunId! } })
+  assert.ok(step.agentRunId)
+  const [proof] = await prisma.$queryRaw<Array<{ root: string; parent: string; delivery: string; subject: string }>>`
+    SELECT nested_lineage->>'rootDeliveryId' AS root, nested_lineage->>'parentDeliveryId' AS parent,
+      nested_lineage->>'deliveryId' AS delivery, nested_lineage->>'responsibleSubject' AS subject
+    FROM independent_run_admission_receipts WHERE run_id = ${step.agentRunId}::uuid`
+  assert.ok(proof)
+  assert.equal(proof.root, run.triggerDeliveryId)
+  assert.equal(proof.parent, run.triggerDeliveryId)
+  assert.notEqual(proof.delivery, proof.root)
+  assert.equal(proof.subject, seed.userId)
+  assert.equal((await claimRunExecution(prisma, step.agentRunId, randomUUID())).claimed, true)
+  await execute()
+  assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: run.id } }), 1)
+  // Earlier workers recorded the child in the mailbox kickoff and step output alone.
+  await prisma.workflowStepRun.update({ where: { id: step.id }, data: { agentRunId: null, status: 'failed' } })
+  await prisma.run.update({ where: { id: step.agentRunId }, data: { status: 'failed', finishedAt: new Date(), executorToken: null } })
+  await prisma.workflowRun.update({ where: { id: run.id }, data: { status: 'failed', finishedAt: new Date() } })
+  const retry = await retryWorkflowRun(prisma, actorContext, run.id)
+  assert.ok(retry)
+  await execute(retry.id)
+  const nextMail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { workflowRunId: retry.id } })
+  await dispatchNextMailboxMessage(prisma, realtime, humanAuthorityAdmission, nextMail.id)
+  const nextStep = await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: nextMail.workflowStepRunId! } })
+  assert.ok(nextStep.agentRunId)
+  assert.notEqual(nextStep.agentRunId, step.agentRunId)
+  const [second] = await prisma.$queryRaw<Array<{ delivery: string }>>`SELECT nested_lineage->>'deliveryId' AS delivery
+    FROM independent_run_admission_receipts WHERE run_id = ${nextStep.agentRunId}::uuid`
+  assert.equal(second?.delivery, proof.delivery)
+  await prisma.agentTriggerDelivery.update({ where: { id: run.triggerDeliveryId }, data: { status: 'failed' } })
+  assert.equal(await runTriggerContributorsAreCurrent(prisma, step.agentRunId), false)
+  assert.equal(await runTriggerContributorsAreCurrent(prisma, nextStep.agentRunId), false)
+})
 
 runDatabaseTest('cancel after selection and before allocation prevents child creation', async (t) => {
   const { prisma, actorContext, execute, run } = await fixture(t, id => [launch(id)])
