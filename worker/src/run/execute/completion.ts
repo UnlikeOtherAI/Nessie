@@ -17,6 +17,7 @@ import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
 import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
 import { commitSuccessfulRun } from './completion-commit.js'
+import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
 import { noteSubscriptionSuccess } from './subscription-health.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
@@ -69,6 +70,10 @@ export const completeRunExecution = async (
     throw error
   })
   await revalidateInvestigation(deps, payload, context)
+  // A stream can finish after the member's space grant or the admitted version changed.
+  if (context.consumedSources.list().some(scope => scope.scopeType === 'space')) {
+    await authorizeContextSources(deps, payload, context, [currentContextSourceReceipt(context)])
+  }
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
