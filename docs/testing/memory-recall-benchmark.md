@@ -109,7 +109,8 @@ For an embedding model with a configured thought floor, the packed-block table
 also shows the same results and standing facts passed to the worker's packer
 with that floor enabled. The input is the recorded cosine for each ranked
 thought. A thought with unknown cosine keeps its ordinary eligibility. Learned
-entries and facts read by key keep their own selection rules. Compare this row
+entries and facts read by key keep their own selection rules. When Remember
+already offers the same fact, it occupies a single place in the block. Compare this row
 with the standing-facts row at the same budget to measure the cost in missed
 evidence and the reduction in irrelevant entries.
 

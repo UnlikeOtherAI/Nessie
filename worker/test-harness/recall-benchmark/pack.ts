@@ -56,7 +56,9 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
       return typeof cosine === 'number' && Number.isFinite(cosine) ? { ...entry, score: cosine } : entry
     })
     const learnedEntries = discovered.map(id => learnedEntry(memories.get(id)!))
-    const standing = facts.filter(memory => !shown.has(memory.id))
+    // retrieveRunRecall leaves a standing fact to its learned entry when both offer the same revision.
+    const alreadyOffered = new Set([...recalled, ...discovered])
+    const standing = facts.filter(memory => !alreadyOffered.has(memory.id))
       .map(memory => ({ ...standingFactEntry({ id: memoryUuid(memory.id), content: memory.text }), id: memory.id }))
     for (const budget of BUDGET_TIERS) {
       const packed = packMemorySection({ budgetTokens: budget, cards: [], procedures: [],
