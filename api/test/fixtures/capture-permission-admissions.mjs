@@ -30,6 +30,8 @@ const db = new PrismaClient()
 try {
   const records = await db.$transaction(async tx => {
     await tx.$executeRaw`SET TRANSACTION READ ONLY`
+    // Run timestamps store UTC without a zone, while Prisma binds Dates with a zone.
+    await tx.$executeRaw`SET LOCAL TIME ZONE 'UTC'`
     const [clock] = await tx.$queryRaw`SELECT now() AS instant`
     assert.ok(end <= clock.instant, 'The collection interval is still open on the database clock')
     const channels = await tx.channel.findMany({ where: { organizationId: scope.organizationId,
