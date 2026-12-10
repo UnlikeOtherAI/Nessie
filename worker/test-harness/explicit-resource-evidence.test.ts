@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash, randomUUID } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
+import type { ProviderMessage } from '@nessie/runtime'
+import type { Entry } from './explicit-resource-launches.js'
+
+const sha = (text: string) => createHash('sha256').update(text).digest('hex')
+const complete = { text: 'The synthetic operation has ended.' }
+const call = (toolCallId: string, toolName: string, args: Record<string, unknown>) =>
+  ({ toolCalls: [{ toolCallId, toolName, arguments: args }] })
+
+test('explicit launch resource API and admitted worker evidence', { timeout: 900_000 }, async t => {
+  const address = new URL(process.env.DATABASE_URL ?? '')
+  assert.ok(['postgresql:', 'postgres:'].includes(address.protocol) && address.hostname === '127.0.0.1'
+    && address.pathname === '/explicit_resource_evidence_test' && !address.searchParams.has('host'))
+  const output = process.env.NESSIE_EXPLICIT_EVIDENCE
+  assert.ok(output)
+  const dir = resolve(output)
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
+  const revision = git('rev-parse', 'HEAD')
+  mkdirSync(dir)
+  const files: Record<string, string> = {}
+  const save = (name: string, record: unknown) => {
+    const bytes = JSON.stringify(record, null, 2) + '\n'
+    writeFileSync(join(dir, name + '.json'), bytes, { flag: 'wx', mode: 0o600 })
+    files[name] = sha(bytes)
+  }
+  t.after(() => save('index', { revision, files: { ...files } }))
+  const wire: { at: string; messages: readonly ProviderMessage[] }[] = []
+  let scenario = parseScenario({ name: 'explicit-fixture', turns: [complete] })
+  const mock = await createMockLlmServer({ scenario, mainScenarioResolver: ({ messages, isMain }) => {
+    if (isMain) wire.push({ at: new Date().toISOString(), messages })
+    return scenario
+  } })
+  t.after(() => mock.close())
+  const fetch = globalThis.fetch
+  globalThis.fetch = (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input)
+    assert.equal(url.origin, new URL(mock.url).origin, 'Only the loopback scripted provider may receive HTTP requests')
+    return fetch(input, init)
+  }
+  t.after(() => { globalThis.fetch = fetch })
+  Object.assign(process.env, { NESSIE_DB_URL: address.href, NESSIE_MODEL_PROVIDER: 'openai',
+    NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: mock.url + '/v1',
+    NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token' })
+  const { startMockPipeline } = await import('./pipeline.js')
+  const { setupExplicitLaunch, entryKinds } = await import('./explicit-resource-launches.js')
+  const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
+  const { executeRunJob } = await import('../src/run/execute.js')
+  const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
+  const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
+  const pipeline = await startMockPipeline({ workers: 0 })
+  t.after(() => pipeline.stop())
+  const { prisma } = pipeline
+  assert.equal(await prisma.organization.count(), 0, 'Use a freshly migrated isolated database')
+  await assertGlobalQueuesQuiet(prisma)
+  const starts: { runId: string; threadId: string; at: string }[] = []
+  const realtime = pipeline.deps.realtimeTransport
+  const publish = realtime.publishSse.bind(realtime)
+  realtime.publishSse = async (...args: Parameters<typeof publish>) => {
+    const [threadId, event, frame] = args
+    const result = await publish(...args)
+    if (event === 'stream.start' && frame && typeof frame === 'object' && 'runId' in frame
+      && typeof frame.runId === 'string') starts.push({ runId: frame.runId, threadId, at: new Date().toISOString() })
+    return result
+  }
+  const selected = process.env.NESSIE_EXPLICIT_ENTRY
+  assert.ok(!selected || Object.hasOwn(entryKinds, selected))
+  for (const entry of Object.keys(entryKinds) as Entry[]) {
+    if (selected && entry !== selected) continue
+    await t.test(entry, async c => {
+      const s = await setupExplicitLaunch(c, entry, pipeline)
+      const { scope, restrictedPage: target, restrictedText: marker } = s
+      const membership = { spaceId: s.privateSpaceId, userId: scope.userId }
+      const version = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: target.id } })
+      const computer = entry === '04.04'
+      const rows = (['deny', 'allow'] as const).map(state => ({
+        entry, state, request: randomUUID(), workerAttempt: randomUUID(), userId: scope.userId,
+        teamId: scope.teamId, resourceChannelId: scope.channelId, resourceVersion: version.id,
+        pageId: target.id, executorId: computer ? s.executorId : undefined, expectedStarts: 1,
+      }))
+      save(entry + '-plan', { revision, rows, sourceBytes: sha(version.body ?? ''), scripted: true })
+      for (const row of rows) {
+        const key = entry + '-' + row.state
+        const before = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } },
+          select: { id: true } })
+        if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
+          data: { state: 'allowed' } })
+        const ingress = await s.launch(row.state)
+        save(key + '-ingress', { request: row.request, ingress, at: new Date().toISOString() })
+        assert.ok([200, 201, 202].includes(ingress.status), ingress.body)
+        const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId },
+          id: { notIn: before.map(run => run.id) } }, include: { triggerDelivery: true, thread: true } })
+        assert.equal(runs.length, 1)
+        const run = runs[0]!
+        const runId = run.id
+        const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId } })
+        const payload = await s.queuedPayload(runId)
+        const principal = payload.actorContext.actionContext.effectiveUserId
+          ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null)
+        save(key + '-admission', { runId, destinationChannelId: run.thread.channelId, threadId: run.threadId,
+          delivery: run.triggerDelivery, receipt, principal, actor: payload.actorContext.actor,
+          teamId: payload.actorContext.tenant.teamId, preparedToolCalls: payload.preparedToolCalls })
+        assert.equal(principal, scope.userId)
+        assert.equal(payload.actorContext.tenant.teamId, scope.teamId)
+        assert.ok(receipt.verified && run.triggerDeliveryId && receipt.triggerDeliveryIds.includes(run.triggerDeliveryId))
+        assert.equal(run.startedAt, null)
+        if (row.state === 'deny') {
+          await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: membership } })
+          if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
+            data: { state: 'denied' } })
+        } else await prisma.knowledgeSpaceMember.upsert({ where: { spaceId_userId: membership },
+          create: { ...membership, organizationId: scope.organizationId }, update: {} })
+        const api = computer ? await s.api.request('GET', s.computerBase + '/start-options') : await s.api.observeRead(target.id)
+        save(key + '-resource-api', { api, row, at: new Date().toISOString() })
+        if (!computer) {
+          assert.equal(api.status, row.state === 'allow' ? 200 : 403, api.body)
+          assert.equal(api.body.includes(marker), row.state === 'allow')
+          if (row.state === 'allow') assert.equal(JSON.parse(api.body).data.latestVersion.id, version.id)
+        }
+        const scenarioName = key
+        scenario = parseScenario({ name: scenarioName, turns: computer ? [complete] : [
+          call('load', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
+          call('calibrate', 'kb_page_read', { pageId: s.sharedPage.id }),
+          call('target', 'kb_page_read', { pageId: target.id }), complete,
+        ] })
+        const offset = wire.length
+        const ac = new AbortController()
+        const sub = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+          const actual = RunExecuteJobPayloadSchema.parse(job.payload)
+          assert.equal(actual.runId, runId)
+          await executeRunJob(pipeline.deps, actual, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        }, { signal: ac.signal })
+        let finalState
+        try {
+          const deadline = Date.now() + 100_000
+          do {
+            finalState = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+              payload: { path: ['runId'], equals: runId } }, select: { id: true, status: true, errorMessage: true } })
+            if (['done', 'failed'].includes(finalState.status)) break
+            await sleep(150)
+          } while (Date.now() < deadline)
+        } finally {
+          ac.abort()
+          await sub.done
+          const tools = await prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' } })
+          const streamStarts = starts.filter(item => item.runId === runId)
+          const requests = wire.slice(offset)
+          const commands = computer ? await prisma.executorCommand.findMany({ where: { binding: { runId } },
+            select: { id: true, state: true, toolCallId: true, bindingId: true } }) : []
+          save(key + '-worker', { runId, streamStarts, finalState, tools, commands, requests })
+          assert.equal(finalState?.status, 'done', JSON.stringify(finalState))
+          assert.equal(streamStarts.length, 1)
+          if (computer) {
+            assert.ok(tools.some(tool => tool.toolName === 'coding_session_start'), 'worker attempted the prepared operation')
+            if (row.state === 'deny') assert.equal(commands.length, 0)
+          } else {
+            const observed = (id: string) => requests.flatMap(request => request.messages)
+              .find(message => message.role === 'tool' && message.toolCallId === id)?.content
+            assert.ok(observed('calibrate')?.includes('Shared fixture document contents'), 'shared read calibration')
+            const result = observed('target')
+            assert.ok(result)
+            assert.equal(result.includes(marker), row.state === 'allow')
+            if (row.state === 'deny') assert.ok(result.includes(ACCESS_DENIED_MESSAGE), result)
+            assert.equal(tools.filter(tool => tool.toolName === 'kb_page_read'
+              && JSON.parse(tool.inputSummary).pageId === target.id).length, 1)
+          }
+        }
+      }
+      const count = () => prisma.run.count({ where: { agent: { organizationId: scope.organizationId } } })
+      const previous = await count()
+      const denied = await s.launch('denied-start', true)
+      save(entry + '-denied-start', { denied, before: previous, after: await count() })
+      assert.ok([400, 401, 403, 404, 409, 422].includes(denied.status), denied.body)
+      assert.equal(await count(), previous)
+    })
+  }
+})
