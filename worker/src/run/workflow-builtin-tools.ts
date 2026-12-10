@@ -322,13 +322,12 @@ export const executeWorkflowBuiltinTool = async (
         // can be in it.
         const posted = await context.prisma.$transaction((tx) =>
           createWorkflowChannelMessage(tx, {
-            actorId: context.actorContext.actor.actorId,
-            actorType: context.actorContext.actor.actorType,
+            actorContext: context.actorContext,
             body,
             channelId: typeof args.channelId === 'string' ? args.channelId : undefined,
             installationChannelId: context.installationChannelId,
-            organizationId: context.organizationId,
             threadId: typeof args.threadId === 'string' ? args.threadId : undefined,
+            workflowInstallationId: context.workflowInstallationId,
             workflowRunId: context.workflowRunId,
             workflowStepRunId: context.workflowStepRunId,
           }),

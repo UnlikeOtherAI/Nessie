@@ -36,6 +36,7 @@ const cleanup = async (prisma: PrismaClient, seeds: Seed[], runIds: string[]) =>
   await prisma.organization.deleteMany({
     where: { id: { in: seeds.map((seed) => seed.organizationId) } },
   })
+  await prisma.user.deleteMany({ where: { id: { in: seeds.map(seed => seed.userId) } } })
 }
 
 const stepRunsOf = (prisma: PrismaClient, workflowRunId: string) =>
@@ -43,6 +44,97 @@ const stepRunsOf = (prisma: PrismaClient, workflowRunId: string) =>
     orderBy: { sequence: 'asc' },
     where: { workflowRunId },
   })
+
+runDatabaseTest('message_send refuses an existing channel in another organisation without publishing', async (t) => {
+  const prisma = new PrismaClient()
+  const origin = await seedInstallation(prisma)
+  const restricted = await seedInstallation(prisma)
+  const run = await seedRun(prisma, origin, { graph: { steps: [{
+    id: 'announce', type: 'tool', title: 'Announce',
+    input: { toolName: 'message_send', channelId: restricted.channelId, body: 'Withheld workflow announcement' },
+  }] } })
+  t.after(async () => {
+    await cleanup(prisma, [origin, restricted], [run.id])
+    await prisma.$disconnect()
+  })
+
+  await executeWorkflowRun({ prisma, workflowRunId: run.id, ...executionContext(origin, run) })
+
+  const [step] = await stepRunsOf(prisma, run.id)
+  assert.equal(step?.status, 'failed')
+  assert.match(step?.errorMessage ?? '', /Message target is unavailable for this workflow run/u)
+
+  // The denied destination and installation default are both observed.
+  const where = { thread: { channelId: { in: [origin.channelId, restricted.channelId] } } }
+  assert.equal(await prisma.message.count({ where }), 0)
+  assert.equal(await prisma.run.count({ where }), 0)
+  assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: run.id } }), 0)
+})
+
+runDatabaseTest('message_send requires present destination access even for the workflow owner', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedInstallation(prisma)
+  const runIds: string[] = []
+  t.after(async () => {
+    await cleanup(prisma, [seed], runIds)
+    await prisma.$disconnect()
+  })
+  await prisma.channel.update({ where: { id: seed.channelId }, data: { visibility: 'private' } })
+  const thread = await prisma.thread.create({ data: { channelId: seed.channelId } })
+  const announcement = 'Synthetic workflow announcement'
+  const execute = async (channelId: string, threadId: string, actorType: 'user' | 'service' = 'user') => {
+    const run = await seedRun(prisma, seed, { actorType, graph: { steps: [{
+      id: 'announce', type: 'tool', title: 'Announce',
+      input: { toolName: 'message_send', channelId, threadId, body: announcement },
+    }] } })
+    runIds.push(run.id)
+    await executeWorkflowRun({ prisma, workflowRunId: run.id, ...executionContext(seed, run) })
+    return (await stepRunsOf(prisma, run.id))[0]
+  }
+  const readMessages = (threadId: string) => prisma.message.findMany({ where: { threadId },
+    select: { id: true, content: true, userId: true }, orderBy: { id: 'asc' } })
+  assert.equal((await execute(seed.channelId, thread.id))?.status, 'completed')
+  const published = await readMessages(thread.id)
+  assert.equal(published.length, 1)
+  assert.equal(published[0]?.content, announcement)
+  assert.equal(published[0]?.userId, seed.userId)
+
+  // Without its own member identity a structural installation cannot use the
+  // private room. For the owner, revoke only room participation.
+  const serviceDenied = await execute(seed.channelId, thread.id, 'service')
+  await prisma.channelMember.deleteMany({ where: { channelId: seed.channelId, userId: seed.userId } })
+  const memberDenied = await execute(seed.channelId, thread.id)
+  assert.deepEqual(await readMessages(thread.id), published)
+
+  const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: seed.organizationId } })
+  const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id } })
+  const sibling = await prisma.channel.create({ data: { label: 'Sibling', visibility: 'public',
+    organizationId: seed.organizationId, projectId: siblingProject.id, teamId: siblingTeam.id } })
+  const siblingThread = await prisma.thread.create({ data: { channelId: sibling.id } })
+  const siblingDenied = await execute(sibling.id, siblingThread.id)
+  assert.deepEqual(await readMessages(siblingThread.id), [])
+  for (const denied of [serviceDenied, memberDenied, siblingDenied]) {
+    assert.equal(denied?.status, 'failed')
+    assert.equal(denied?.errorMessage, 'Message target is unavailable for this workflow run.')
+  }
+
+  await prisma.channel.update({ where: { id: seed.channelId }, data: { visibility: 'public' } })
+  assert.equal((await execute(seed.channelId, thread.id))?.errorMessage,
+    'Message target is unavailable for this workflow run.')
+  assert.equal((await execute(seed.channelId, thread.id, 'service'))?.status, 'completed')
+  const afterService = await readMessages(thread.id)
+  assert.equal(afterService.length, 2)
+  assert.deepEqual(afterService.filter(message => message.userId === seed.userId), published)
+  assert.equal(afterService.find(message => message.userId === null)?.content, announcement)
+
+  await prisma.channelMember.create({ data: { channelId: seed.channelId, userId: seed.userId } })
+  await prisma.channel.update({ where: { id: seed.channelId }, data: { adminOnlyPosting: true } })
+  assert.equal((await execute(seed.channelId, thread.id))?.errorMessage,
+    'Message target is unavailable for this workflow run.')
+  assert.deepEqual(await readMessages(thread.id), afterService)
+  assert.equal(await prisma.run.count({ where: { threadId: { in: [thread.id, siblingThread.id] } } }), 0)
+  assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: { in: runIds } } }), 0)
+})
 
 runDatabaseTest('W15: message_send posts a real message to the installation channel and completes — no agent run', async (t) => {
   const prisma = new PrismaClient()
