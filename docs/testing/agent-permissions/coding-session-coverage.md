@@ -9,7 +9,7 @@
 | 17.04 | The HTTP action route addresses an existing executor/session and accepts `managed`, `queue`, `push`, `interrupt` and `answer`. An independent `resume` verb is absent. | The HTTP custody fixture submits `resume` and expects 400. It submits an advertised `managed` continuation, checks its single action receipt and existing session reference, and takes a Run count. |
 | 17.05 | HTTP input persists the saved requester and exact original session selection for the daemon. The worker's `coding_session_steer` goes through the bridge's `session_steer` operation for an existing source session. | The HTTP custody fixture checks owner input, retry and denial to an explicitly shared reader. The signed action fixture checks withdrawal before publication. The HTTP managed continuation and worker steer are different effects. A paired evaluation needs an original provider session that advertises compatible input, a recorded current turn and equivalent scope on both sides. |
 | 17.06 | HTTP list, view and transcript read use user authority. File operations and byte reads additionally require a signed file transport. Paired MCP and worker T3 catalog use per-call read grants and canonical original-source projection. | The custody HTTP route fixture covers discovery/view, denial and revocation. The file route fixture verifies 503 while transport is unbound. The MCP endpoint's catalog fixture checks read-scope and team withdrawal and runs the real producer to refusal on absent source. Positive worker vs API projection and authenticated signed file reads remain open. |
-| 17.07 | The worker waits by polling `session_status` and returns bounded status or a completed turn summary. Polling uses the existing binding and target and does not begin a provider turn. | The local scripted bridge fixture checks successful wait, same-run tool call attribution and yielding to a new message or run stop. HTTP view/transcript are snapshot comparisons. There is no REST equivalent that waits under the same autonomous agent principal or matches the worker's wake conditions. |
+| 17.07 | The worker waits by polling `session_status` and returns bounded status or a completed turn summary. Polling uses the existing binding and target and does not begin a provider turn. | The local scripted bridge fixture checks successful wait, same-run tool call attribution yielding to a new message or run stop, and denial to the same Run after its binding revision changes. HTTP view/transcript are snapshot comparisons. There is no REST equivalent that waits under the same autonomous agent principal or matches the worker's wake conditions. |
 
 New agent-issued structured bridge starts require the binding's verified run
 admission with retained, current Trigger deliveries before command creation and
@@ -39,3 +39,13 @@ authenticated paired-agent credential and scoped tool grant with no Nessie Run
 to inherit. Qualify it under that credential. The human Dev HTTP start and
 finite UI gateway provide no same-principal native launch comparator. That
 comparison remains open.
+
+## Minis verification
+
+The isolated PostgreSQL 16.16 fixture applied all nine migrations at the base
+revision. A rolled-back SQL probe used the actual admission predicates and
+verified the explicit start delivery, absence of a receipt for a bare Run,
+and contributor denial after a configuration change advanced the Trigger's
+revision. This probe does not exercise the worker, signed daemon route or
+browser. Builderella submission returned no job ID. The MCP workspace scope
+excluded this worktree, and the LAN CLI submission timed out.

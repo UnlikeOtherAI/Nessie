@@ -26,11 +26,11 @@ import { runDatabaseTest } from './support.js'
 
 /**
  * The agent's first-class coding tools, end to end
- * (docs/plans/2026-09-22-executor-local-apps/coding-sessions.md §8): a run
+ * (docs/plans/2026-09-22-executor-local-apps/coding-sessions.md Â§8): a run
  * bound to a private executor its pairing owner launched is offered them,
- * and every call is an `mcp.call` through the real lane — encrypted queued
+ * and every call is an `mcp.call` through the real lane â€” encrypted queued
  * commands, the stamped owner, a stand-in daemon running the daemon's own
- * operation — to a real coding-sessions bridge, whose hosts drive the
+ * operation â€” to a real coding-sessions bridge, whose hosts drive the
  * scripted coding agent. The wait is the worker's: short status reads, and
  * it gives way when the person writes or the run is stopped.
  */
@@ -143,7 +143,7 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     assert.match(waited.output, /^The turn ended and the session is waiting for input/)
     assert.match(waited.output, /Output from the coding agent you supervise\./)
     assert.match(waited.output, /"finalSummary":"[^"]*first task/)
-    assert.match(progress.at(-1) ?? '', /^Claude Code: waiting for input — turn 1/)
+    assert.match(progress.at(-1) ?? '', /^Claude Code: waiting for input â€” turn 1/)
     const reads = daemon.delivered.filter((entry) => (entry.args as { tool?: unknown }).tool === 'session_status')
     assert.ok(reads.length >= 1)
     assert.ok(reads.every((entry) => (entry.owner as { agentId?: unknown } | undefined)?.agentId === agentId))
@@ -166,7 +166,7 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     const sent = await tool('coding_session_send', { message: '#sleep=60000 a much longer task', sessionId })
     assert.equal(sent.success, true, sent.output)
     const message = await prisma.message.create({ data: {
-      content: 'Actually, stop — use the other design.', role: 'user', threadId: thread.id, userId,
+      content: 'Actually, stop â€” use the other design.', role: 'user', threadId: thread.id, userId,
     } })
     const pending = await prisma.runThreadPendingMessage.create({ data: {
       actorContext: actor, agentId, channelId: channel.id, interactive: true,
@@ -189,6 +189,13 @@ runDatabaseTest('start, wait, review and close drive a real bridge, and a wait g
     const closed = await tool('coding_session_close', { sessionId })
     assert.equal(closed.success, true, closed.output)
     assert.match(closed.output, /^(Closing the session|The session is closed)/)
+
+    const deliveries = daemon.delivered.length
+    await prisma.executor.update({ where: { id: executorId }, data: { authorizationRevision: { increment: 1 } } })
+    const revoked = await tool('coding_session_wait', { sessionId, wait: false })
+    assert.equal(revoked.success, false)
+    assert.match(revoked.output, /EXECUTOR_BINDING_FENCED/u)
+    assert.equal(daemon.delivered.length, deliveries)
     await daemon.stop()
   } finally {
     await daemon?.stop().catch(() => undefined)
