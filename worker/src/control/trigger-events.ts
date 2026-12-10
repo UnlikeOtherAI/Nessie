@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord, QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { EmailTriggerSourceSchema, type TriggerEventDispatchJobPayload } from '@nessie/schemas'
 import { readMailArrivalRouting, mailArrivalRoutingAllowsTrigger } from './mail-automation-routing.js'
+import { prepareOpenEventPublisher } from './open-event-publisher.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
@@ -149,6 +150,13 @@ export const dispatchEventTriggers = async (
     watchedAddresses.set(trigger.agentId, addresses)
   }
 
+  const isPublished = input.source === `event:${input.eventType}`
+  if (isPublished && (!queueJobId || input.actorContext.actor.actorType !== 'user')) return
+  const publisher = isPublished ? await prepareOpenEventPublisher({
+    organizationId: input.actorContext.tenant.organizationId, teamId: eventTeamId,
+    userId: input.actorContext.actor.actorId, uoaIdentity: input.actorContext.actionContext.uoaIdentity,
+  }, humanAuthorityAdmission, queueJobId) : undefined
+
   let failure: { error: unknown } | undefined
   const dispatchMatch = async (dispatch: () => Promise<void | 'scope_changed'>): Promise<void> => {
     try {
@@ -200,7 +208,7 @@ export const dispatchEventTriggers = async (
       const { agent, agentId, targetChannelId, targetThreadId, workflowInstallation } = trigger
       if (workflowInstallation) {
         await dispatchMatch(() => queueWorkflowTriggerRun(prisma, {
-          dedupeKey,
+          publisher, dedupeKey,
           payload,
           source: input.source,
           trigger: { id: trigger.id, launchRevision: trigger.launchRevision, type: trigger.type, workflowInstallation },
@@ -210,7 +218,7 @@ export const dispatchEventTriggers = async (
       if (!agentId || !agent || !targetChannelId || !targetThreadId) continue
 
       await dispatchMatch(() => queueTriggerRun(prisma, {
-        humanAuthorityAdmission,
+        publisher, humanAuthorityAdmission,
         emailArrivalReadDeps,
         dedupeKey,
         payload,

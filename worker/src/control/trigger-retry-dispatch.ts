@@ -5,6 +5,7 @@ import { INTERNAL_EVENT_DELIVERY_SOURCE, readSentryWebhookSettings, triggerVisib
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
+import { prepareOpenEventPublisher } from './open-event-publisher.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { dispatchWebhookTrigger } from './trigger-webhook.js'
 import { queueWorkflowTriggerRun } from './workflow-trigger-run.js'
@@ -38,7 +39,7 @@ export const reattemptTriggerDelivery = async (
   }
   const delivery = await prisma.agentTriggerDelivery.findFirst({
     where: lease,
-    select: { launchRevision: true, visibilityRevision: true },
+    select: { launchRevision: true, visibilityRevision: true, source: true, eventPublisher: true },
   })
   if (!delivery) return
   const ownedDelivery = {
@@ -137,9 +138,11 @@ export const reattemptTriggerDelivery = async (
     return
   }
 
+  const publisher = delivery.source?.startsWith('event:')
+    ? await prepareOpenEventPublisher(delivery.eventPublisher, humanAuthorityAdmission) : undefined
   if (trigger.workflowInstallationId && trigger.workflowInstallation) {
     await queueWorkflowTriggerRun(prisma, {
-      dedupeKey: input.dedupeKey,
+      publisher, dedupeKey: input.dedupeKey,
       payload: input.payload,
       retry,
       source: input.source,
@@ -162,7 +165,7 @@ export const reattemptTriggerDelivery = async (
   }
 
   await queueTriggerRun(prisma, {
-    humanAuthorityAdmission,
+    publisher, humanAuthorityAdmission,
     ...(
       input.source === 'scheduler'
       && (trigger.type === 'scheduled' || trigger.type === 'interval')

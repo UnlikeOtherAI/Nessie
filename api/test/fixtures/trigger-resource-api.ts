@@ -15,11 +15,18 @@ import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 import type { SeedScope } from '../../../worker/test-harness/seed-scope.js'
 
-export async function triggerResourceApi(t: TestContext, scope: SeedScope, authorId: string, options: {
+type FixtureRoutes = {
   server?: ServerContext
   role?: 'member' | 'admin'
   register?: (app: FastifyInstance, deps: RouteDeps) => void
-} = {}) {
+  mailFetch?: typeof import('@nessie/runtime').safeFetch
+  ticketSteer?: boolean
+  documentWrite?: boolean
+}
+
+export async function triggerResourceApi(
+  t: TestContext, scope: SeedScope, authorId: string, options: FixtureRoutes = {},
+) {
   const server = options.server ?? createServerContext()
   if (!options.server) t.after(() => server.disconnectPrismaClient())
   const { prisma } = server
@@ -31,9 +38,17 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
   let ingressRequestId: string | undefined
   let observedActor: { principal: string; team: string | undefined } | undefined
   let admittedRequestId: string | undefined
-  app.addHook('preHandler', async request => {
+  app.addHook('preHandler', async (request, reply) => {
     ingressRequestId = request.actorContext?.actionContext.requestId
-    if (request.routeOptions.url !== '/api/knowledge-base/pages/:pageId') return
+    if (request.routeOptions.url === '/api/events') {
+      const actor = request.actorContext!
+      reply.header('x-fixture-request-id', actor.actionContext.requestId)
+      reply.header('x-fixture-actor-id', actor.actor.actorId)
+      reply.header('x-fixture-team-id', actor.tenant.teamId)
+      return
+    }
+    if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId']
+      .includes(request.routeOptions.url ?? '')) return
     const context = request.actorContext
     assert.ok(context)
     assert.equal(context.actor.actorType, 'user')
@@ -41,14 +56,32 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
     admittedRequestId = context.actionContext.requestId
     observedActor = { principal: context.actor.actorId, team: context.tenant.teamId }
+    reply.header('x-fixture-request-id', admittedRequestId)
     assert.equal(context.tenant.teamId, scope.teamId)
     assert.equal(context.tenant.projectId, scope.projectId)
   })
   const deps = server as RouteDeps
   const knowledge = createKnowledgeAccess(deps)
-  registerKnowledgePageReadRoutes(app, deps, knowledge)
-  registerKnowledgeSpaceRoutes(app, deps, knowledge)
+  if (options.documentWrite) {
+    const { registerKnowledgeBaseRoutes } = await import('../../src/routes/knowledge-base.js')
+    registerKnowledgeBaseRoutes(app, deps)
+  } else {
+    registerKnowledgePageReadRoutes(app, deps, knowledge)
+    registerKnowledgeSpaceRoutes(app, deps, knowledge)
+  }
   registerTriggerIntakeRoutes(app, deps)
+  if (options.mailFetch) {
+    const { registerConnectedMailRoutes } = await import('../../src/routes/connected-mail.js')
+    registerConnectedMailRoutes(app, deps, options.mailFetch)
+  }
+  if (options.ticketSteer) {
+    const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
+    const { registerCreateThreadMessageRoute } = await import('../../src/routes/thread-message-create.js')
+    registerCreateThreadMessageRoute(app, { ...deps, sharedModelClient: null,
+      personDisplays: createLivePersonDisplayResolver(),
+      realtimeHub: { publishWs: async () => undefined },
+    } as unknown as RouteDeps)
+  }
   options.register?.(app, deps)
   const session = async (userId: string, role: string) => {
     const input = { userId, organizationId: scope.organizationId, projectId: scope.projectId,
@@ -57,6 +90,9 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
+  const postEvent = async (eventType: string, dedupeKey: string) => app.inject({
+    method: 'POST', url: '/api/events', headers: await session(authorId, 'admin'), payload: { eventType, dedupeKey },
+  })
   const member = await session(scope.userId, options.role ?? 'member')
   return {
     async createMemberGrantedPrivateSpace() {
@@ -78,6 +114,23 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       ingressRequestId = undefined
       const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
       return { status: response.statusCode, body: response.body, requestId: ingressRequestId }
+    },
+    async readMailThread(accountId: string, threadId: string) {
+      assert.ok(options.mailFetch, 'A synthetic provider is required for mailbox evidence')
+      return app.inject({ method: 'GET', url: `/api/mail/accounts/gmail/${accountId}/threads/${threadId}`,
+        headers: member })
+    },
+    async postSteer(threadId: string, content: string, userId = scope.userId) {
+      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      return app.inject({ method: 'POST', url: `/api/threads/${threadId}/messages`, headers, payload: { content } })
+    },
+    async createPage(spaceId: string, title: string, body: string) {
+      return app.inject({ method: 'POST', url: `/api/knowledge-base/spaces/${spaceId}/pages`,
+        headers: member, payload: { title, body } })
+    },
+    async publishPage(pageId: string, expectedVersionId: string) {
+      return app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
+        headers: member, payload: { expectedVersionId } })
     },
     async checkAgentCredentialScope(pageId: string) {
       // This route refuses the credential class before looking up any token.
@@ -108,13 +161,13 @@ export async function triggerResourceApi(t: TestContext, scope: SeedScope, autho
       } else assert.ok(!response.body.includes(text))
       return { status: response.status, requestId: response.requestId }
     },
+    postEvent,
     async publish(eventType: string, dedupeKey: string) {
       // The publisher is a different principal from the private trigger's owner.
       await prisma.organizationMember.update({ where: { organizationId_userId: {
         organizationId: scope.organizationId, userId: authorId,
       } }, data: { role: 'admin' } })
-      const response = await app.inject({ method: 'POST', url: '/api/events',
-        headers: await session(authorId, 'admin'), payload: { eventType, dedupeKey } })
+      const response = await postEvent(eventType, dedupeKey)
       assert.equal(response.statusCode, 202, response.body)
       return `trigger-event:${scope.organizationId}:${dedupeKey}`
     },

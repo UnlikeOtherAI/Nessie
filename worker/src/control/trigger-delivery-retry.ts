@@ -29,6 +29,7 @@ const errorMessageOf = (error: unknown): string =>
 export const recordDeliveryFailure = async (
   prisma: PrismaClient,
   input: {
+    publisherJobId?: string
     dedupeKey?: string | null
     error: unknown
     launchRevision?: string
@@ -82,6 +83,7 @@ export const recordDeliveryFailure = async (
   try {
     await prisma.agentTriggerDelivery.create({
       data: {
+        eventPublisher: input.publisherJobId ? { queueJobId: input.publisherJobId } : undefined,
         launchRevision: input.launchRevision,
         visibilityRevision: input.visibilityRevision,
         triggerId: input.triggerId,
