@@ -154,6 +154,12 @@ agent, `configuredByUserId` records the saved author when known, and
 receipt through the fire payload. A pending kickoff and its eventual run share
 the same `triggerDeliveryId`. Historical deliveries have no inferred invoker.
 
+The worker checks the agent's current project against its organisation and
+selected team, then locks the saved destination and its agent binding. A
+project-bound agent can therefore run when its authority receipt omits the
+session project. Moving the agent's project outside that team, removing the
+room binding or revoking the clicker's invoke permission stops execution.
+
 When the conversation is busy, each trigger delivery waits its turn and runs
 with its own kickoff, delivery and captured authority. Consecutive ordinary
 conversation turns still drain together in arrival order.
