@@ -45,6 +45,8 @@ For explicit human starts, admission matches the subject saved by the delivery
 to the current reference in its original organization and team. For a team-wide
 manual trigger, the worker checks the original invoker against the original
 agent and destination and rechecks the payer before protected child work.
+A child of a voice-origin conversation records the chat delivery as its
+parent and the voice session delivery as its root. Both remain contributors.
 
 A checkpoint or goal continuation retains the source occurrence. A second
 physical attempt of the same task-set item retains its occurrence and checks
