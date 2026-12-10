@@ -63,7 +63,7 @@ export const viewerSatisfiesBasis = (
   const reachable = new Set(viewer.scopes.map(scopeKey))
   return basis.every((scope) => {
     const key = scopeKey(scope)
-    return reachable.has(key) || grantedScopeKeys.has(key)
+    return reachable.has(key) || (scope.scopeType !== 'space' && grantedScopeKeys.has(key))
   })
 }
 

@@ -161,3 +161,12 @@ test('anything else is stamped with its basis, as before', async () => {
   assert.equal(written.basis.length, 1)
   assert.equal(written.metadata, undefined)
 })
+
+test('a requested read of a member-granted private space still requires membership to read the reply', () => {
+  const space = { scopeType: 'space', scopeId: 'private-folder' }
+  const sink = createConsumedSourceSink()
+  sink.openRequestedReads(ceoTurn([space]))
+  sink.add(space)
+  assert.deepEqual(roomShareOf(roomRun(sink)), { requestedBy: null, restriction: [space], sharedBy: null })
+  assert.equal(runReplyIsRestricted(roomRun(sink)), true)
+})
