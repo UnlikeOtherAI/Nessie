@@ -136,6 +136,11 @@ for (const fireOn of ['save', 'publish'] as const) {
     t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
     const d = await seedDocumentTrigger(prisma, s, { fireOn })
     await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+    if (fireOn === 'publish') await prisma.policyRule.create({ data: {
+      organizationId: s.organizationId, scope: 'project', scopeId: s.projectId, resourceType: 'knowledge_page',
+      action: 'approve', effect: 'allow', createdBy: s.editorId,
+      bindings: { create: { actorType: 'user', actorId: s.editorId } },
+    } })
     const { triggerResourceApi } = await import('../../../api/test/fixtures/trigger-resource-api.js')
     const api = await triggerResourceApi(t, { ...s, userId: s.editorId }, s.outsiderId, { documentWrite: true })
     const marker = randomUUID()

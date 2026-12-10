@@ -33,6 +33,13 @@ export async function triggerResourceApi(
   const requestIds = new Set<string>()
   let admittedRequestId: string | undefined
   app.addHook('preHandler', async (request, reply) => {
+    if (request.routeOptions.url === '/api/events') {
+      const actor = request.actorContext!
+      reply.header('x-fixture-request-id', actor.actionContext.requestId)
+      reply.header('x-fixture-actor-id', actor.actor.actorId)
+      reply.header('x-fixture-team-id', actor.tenant.teamId)
+      return
+    }
     if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId']
       .includes(request.routeOptions.url ?? '')) return
     const context = request.actorContext
@@ -71,6 +78,9 @@ export async function triggerResourceApi(
     await issueRefreshToken(prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
     return { authorization: `Bearer ${issued.token}` }
   }
+  const postEvent = async (eventType: string, dedupeKey: string) => app.inject({
+    method: 'POST', url: '/api/events', headers: await session(authorId, 'admin'), payload: { eventType, dedupeKey },
+  })
   const member = await session(scope.userId, 'member')
   return {
     async readMailThread(accountId: string, threadId: string) {
@@ -118,13 +128,13 @@ export async function triggerResourceApi(
       } else assert.ok(!response.body.includes(text))
       return { status: response.status, requestId: response.requestId }
     },
+    postEvent,
     async publish(eventType: string, dedupeKey: string) {
       // The publisher is a different principal from the private trigger's owner.
       await prisma.organizationMember.update({ where: { organizationId_userId: {
         organizationId: scope.organizationId, userId: authorId,
       } }, data: { role: 'admin' } })
-      const response = await app.inject({ method: 'POST', url: '/api/events',
-        headers: await session(authorId, 'admin'), payload: { eventType, dedupeKey } })
+      const response = await postEvent(eventType, dedupeKey)
       assert.equal(response.statusCode, 202, response.body)
       return `trigger-event:${scope.organizationId}:${dedupeKey}`
     },

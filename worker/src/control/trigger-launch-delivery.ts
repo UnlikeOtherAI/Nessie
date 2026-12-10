@@ -6,6 +6,7 @@ import type { RetryContext } from './trigger-run.js'
 export const upsertDelivery = async (
   tx: Prisma.TransactionClient,
   input: {
+    publisherJobId?: string
     dedupeKey?: string
     launchRevision: string
     visibilityRevision?: string | null
@@ -34,6 +35,7 @@ export const upsertDelivery = async (
 
   return tx.agentTriggerDelivery.create({
     data: {
+      eventPublisher: input.publisherJobId ? { queueJobId: input.publisherJobId } : undefined,
       dedupeKey: input.dedupeKey,
       launchRevision: input.launchRevision,
       visibilityRevision: input.visibilityRevision,
