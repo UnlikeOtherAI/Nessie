@@ -4,12 +4,11 @@ import test from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { requireVoiceOccurrence } from '../../../api/src/services/voice/voice-occurrence.js'
-import { admitConversationMessage } from '../src/conversation-message-admission.js'
-import { assertRunAdmission, runTriggerContributorsAreCurrent } from '../src/independent-run-admission.js'
-import { drainPendingThreadMessages } from '../src/thread-serialization.js'
-import { captureRunAuthorityOrigin } from '../src/run-authority.js'
-import { seedConsumedChatIngress } from './chat-launch-fixture.js'
-import { seedLiveness } from './run-liveness-fixture.js'
+import { admitConversationMessage, assertRunAdmission, captureRunAuthorityOrigin, drainPendingThreadMessages,
+  runTriggerContributorsAreCurrent } from '@nessie/db'
+import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedLiveness } from '../../../packages/db/test/run-liveness-fixture.js'
+import { assertConversationVoiceAuthority } from '../../src/run/execute/conversation-voice-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -29,6 +28,7 @@ databaseTest('voice handoff keeps the admitted call across queue retention, defe
   })
   await db.organizationMember.create({ data: { organizationId, userId } })
   await db.teamMember.create({ data: { teamId, userId } })
+  await db.agent.update({ where: { id: agentId }, data: { teamId, visibility: 'team' } })
   await db.channelMember.create({ data: { channelId, userId } })
   await db.agentBinding.create({ data: { agentId, channelId } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: userId },
@@ -70,6 +70,13 @@ databaseTest('voice handoff keeps the admitted call across queue retention, defe
     SELECT nested_lineage->>'parentDeliveryId' AS parent, nested_lineage->>'rootDeliveryId' AS root
     FROM independent_run_admission_receipts WHERE run_id = ${child.id}::uuid`
   assert.deepEqual(proof, { parent: delivery.id, root: parent.id })
+  await assertConversationVoiceAuthority({ prisma: db }, child.id)
+  // Agent retirement withdraws conversation access while retaining the historical delivery.
+  await db.agent.update({ where: { id: agentId }, data: { deletedAt: new Date() } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, child.id), true)
+  await assert.rejects(assertConversationVoiceAuthority({ prisma: db }, child.id), /authorize it again/)
+  await db.agent.update({ where: { id: agentId }, data: { deletedAt: null } })
+  await assertConversationVoiceAuthority({ prisma: db }, child.id)
   const pending = await source(call.id)
   const next = await issue(pending)
   await db.runThreadPendingMessage.create({ data: { ...pending, interactive: true,
