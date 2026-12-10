@@ -122,7 +122,9 @@ const runJobUnderFence = async (
     // Trigger and classifier input may be outside the recent transcript. Admit
     // both before checking the policy author's current right to read the prompt.
     // Malformed saved lineage goes through the terminal failure path as well.
-    await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    if (payload.actorContext.actionContext.purpose !== 'channel.policy') {
+      await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    }
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
     await assertHumanAuthority()
     context.assertInvestigationCurrent = () => revalidateInvestigation(deps, payload, context)

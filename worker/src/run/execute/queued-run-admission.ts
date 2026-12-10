@@ -23,7 +23,7 @@ import { revalidateMailArrivalRun } from './mail-arrival-admission.js'
 export const revalidateQueuedRunAdmission = async (
   prisma: PrismaClient,
   context: RunContext,
-  payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId' | 'batchMessageIds' | 'promptOverride'>,
+  payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId' | 'batchMessageIds' | 'promptOverride' | 'interactive'>,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!await runTriggerContributorsAreCurrent(prisma, context.run.id, payload)) return 'cancelled'
