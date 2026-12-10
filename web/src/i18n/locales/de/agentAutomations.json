@@ -55,7 +55,7 @@
       "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in eine Statusmeldung zusammenfassen</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
       "Drücken Sie <strong>Trigger erstellen</strong>."
     ],
-    "instructions": "Bei jedem Aufwachen arbeitet der Agent anhand seiner eigenen Anweisungen. Schreiben Sie dort hinein, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten im Gespräch darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert. Öffnen Sie Ihren privaten Wochenplan und aktivieren Sie die Terminanzahl. Der Kanal erhält die Anzahl der Termine in Ihrem persönlichen Kalender, die in den vorherigen 168 Stunden begonnen haben. Ausschalten stoppt künftige Beiträge. Frühere Zahlen bleiben im gewählten Kanal. Wählen Sie einen privaten Kanal.",
+    "instructions": "Bei jedem Aufwachen arbeitet der Agent anhand seiner eigenen Anweisungen. Schreiben Sie dort hinein, was ein geplanter Lauf tun soll, oder bitten Sie den Agenten im Gespräch darum; dabei wird die Aufgabe zusammen mit dem Zeitplan gespeichert. Öffnen Sie Ihren privaten Wochenplan und aktivieren Sie die Terminanzahl. Der Kanal erhält die Anzahl der Termine in Ihrem persönlichen Kalender, die in den vorherigen 168 Stunden begonnen haben. Ausschalten stoppt künftige Beiträge. Frühere Zahlen bleiben im gewählten Kanal. Wählen Sie einen geschützten Kanal.",
     "figureAlt": "Einen Trigger anlegen: ein Cron-Zeitplan, der werktags um 9:00 Uhr in der Zeitzone Europe/London wiederholt wird",
     "figureCaption": "Ein Zeitplan: wann er sich wiederholt, in welcher Zeitzone und ob stille Läufe still bleiben."
   },

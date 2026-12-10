@@ -78,7 +78,7 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
         && grant.calendarId === definition.calendarId && grant.operation === definition.operation)
       const response = { eligible: Boolean(definition), authorized, canWithdraw: Boolean(mine),
         expectedScope, channel: destination?.label, cadence, calendarId: calendar?.id,
-        teamId, channelId: rule.targetChannelId, audience: 'private_channel_members', operation: WEEKLY_CALENDAR_COUNT }
+        teamId, channelId: rule.targetChannelId, audience: 'protected_channel_members', operation: WEEKLY_CALENDAR_COUNT }
       if (!change) return response
       if (expectedScope !== change.expectedScope || (change.authorize ? !definition : !mine)) return null
       if (grant && (!change.authorize || !authorized)) {

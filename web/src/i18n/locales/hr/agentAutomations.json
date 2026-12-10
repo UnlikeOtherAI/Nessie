@@ -55,7 +55,7 @@
       "Za provjeru koja obično ništa ne pronađe uključite <strong>Sažmi tiha pokretanja u jednu poruku o statusu</strong>: pokretanje bez ičega novoga uređuje njegovu zadnju poruku umjesto da dodaje novu.",
       "Pritisnite <strong>Stvori okidač</strong>."
     ],
-    "instructions": "Pri svakom buđenju agent radi prema vlastitim uputama. U njima recite što pokrenuto prema rasporedu treba učiniti ili zamolite agenta u razgovoru, što sprema zadatak zajedno s rasporedom. Otvorite svoj privatni tjedni raspored i uključite brojanje događaja kako biste objavili koliko je događaja u osobnom kalendaru počelo u prethodnih 168 sati. Isključivanjem zaustavljate buduće objave. Raniji zbrojevi ostaju u odabranom kanalu. Odaberite privatni kanal.",
+    "instructions": "Pri svakom buđenju agent radi prema vlastitim uputama. U njima recite što pokrenuto prema rasporedu treba učiniti ili zamolite agenta u razgovoru, što sprema zadatak zajedno s rasporedom. Otvorite svoj privatni tjedni raspored i uključite brojanje događaja kako biste objavili koliko je događaja u osobnom kalendaru počelo u prethodnih 168 sati. Isključivanjem zaustavljate buduće objave. Raniji zbrojevi ostaju u odabranom kanalu. Odaberite zaštićeni kanal.",
     "figureAlt": "Stvaranje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
     "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i ostaju li tiha pokretanja tiha."
   },

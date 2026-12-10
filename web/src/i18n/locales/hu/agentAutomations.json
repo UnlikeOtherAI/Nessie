@@ -55,7 +55,7 @@
       "Olyan ellenőrzésnél, amely általában nem talál semmit, kapcsolja be a <strong>Csendes futtatások összevonása egyetlen állapotüzenetbe</strong> lehetőséget: az újdonság nélküli futtatás az utolsó üzenetét szerkeszti, ahelyett hogy újat adna hozzá.",
       "Nyomja meg a <strong>Trigger létrehozása</strong> gombot."
     ],
-    "instructions": "Minden ébredéskor az ügynök a saját utasításai szerint dolgozik. Írja bele, mit kell tennie egy ütemezett futtatásnak, vagy kérje az ügynököt a beszélgetésben, ami a feladatot az ütemezéssel együtt menti el. Nyissa meg a privát heti ütemezést, és kapcsolja be a naptáresemények számlálását. A kiválasztott csatornában megjelenik, hány esemény kezdődött a személyes naptárában az előző 168 órában. Kikapcsolás után nem lesz új bejegyzés. A korábbi számok a csatornában maradnak. Válasszon privát csatornát.",
+    "instructions": "Minden ébredéskor az ügynök a saját utasításai szerint dolgozik. Írja bele, mit kell tennie egy ütemezett futtatásnak, vagy kérje az ügynököt a beszélgetésben, ami a feladatot az ütemezéssel együtt menti el. Nyissa meg a privát heti ütemezést, és kapcsolja be a naptáresemények számlálását. A kiválasztott csatornában megjelenik, hány esemény kezdődött a személyes naptárában az előző 168 órában. Kikapcsolás után nem lesz új bejegyzés. A korábbi számok a csatornában maradnak. Válasszon védett csatornát.",
     "figureAlt": "Trigger létrehozása: Cron-ütemezés, amely hétköznapokon 9:00-kor ismétlődik a Europe/London időzónában",
     "figureCaption": "Egy ütemezés: mikor ismétlődik, melyik időzónában, és hogy a csendes futtatások csendesek maradnak-e."
   },
