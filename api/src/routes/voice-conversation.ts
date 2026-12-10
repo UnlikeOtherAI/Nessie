@@ -1,3 +1,4 @@
+import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -72,6 +73,7 @@ export const registerVoiceConversationRoutes = (
         userId: actorContext.actor.actorId,
       })
 
+      await requireVoiceOccurrence(prisma, actorContext, session)
       const headerKey = request.headers['idempotency-key']
       const idempotencyKey =
         typeof headerKey === 'string' && headerKey.trim().length > 0
