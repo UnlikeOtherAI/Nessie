@@ -144,6 +144,14 @@ Live Finance reference, capability, money, schedule and local UI tasks follow th
 
 Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage). A trigger is private (its owner's alone, and its runs act as them) or team-wide (its runs act as the agent), derived from the identity it carries: read [trigger visibility](docs/standards/trigger-visibility.md) before changing who reads a trigger or who its run acts as.
 
+## Agent starts and permissions
+
+Every independent agent start requires an admitted Trigger with the responsible human’s verified stable UOA subject. Preserve the configurator, human invoker when present, immediate source, effective principal and root/parent lineage across delegation, retries and restarts. Recheck current rights at each protected effect. An authenticated service may invoke only its explicitly authorized scope. Hold unattributable human-required work.
+
+For unattended personal-data publication require a separate revocable grant for the precise source, transformation, cadence, team and destination. After commit the published snapshot and its permitted quotes follow destination access and retention, including before first read. Destination access never grants the original, omitted fields, credentials, private conversations or future values.
+
+At every agent entry, compare the same operation through the authenticated resource API and through the admitted agent. Verify successful use of a permitted fixture and denial of an equivalent restricted fixture. Recheck at the protected effect after revocation or resume. Record both receipts for every applicable entry and principal before claiming coverage. Test both positive reuse and denied effects across phases. See [permissions evaluation](docs/testing/agent-entry-permissions.md).
+
 ## Ports
 
 Local API/admin defaults, worktree overrides and server ownership follow
