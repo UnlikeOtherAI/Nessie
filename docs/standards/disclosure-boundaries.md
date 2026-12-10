@@ -661,8 +661,8 @@ Facts not restated there:
   runner sets `channelId` on each of its reads, whatever the model wrote. Both
   return only what `message_search` may return and stamp the run the same way
   (`worker/src/run/pa-tools/message-history.ts`, `worker/src/run/history-lookup.ts`).
-  An exact `threadId` on a run with nobody behind it stays inside the agent's page
-  reach ([agent communications](agent-communications.md#what-agents-can-do)).
+  A page and an exact `threadId` admit the same threads, filtered before the limit
+  ([agent communications](agent-communications.md#what-agents-can-do)).
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.

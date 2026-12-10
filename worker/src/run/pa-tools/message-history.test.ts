@@ -79,7 +79,9 @@ const makeContext = async (rows: ReturnType<typeof row>[]) => {
         queries.push(query)
         return rows
       },
-      agent: { findMany: async () => [] },
+      // The room's one thread, and its agent visible to the person reading.
+      agent: { count: async () => 1, findMany: async () => [] },
+      thread: { findMany: async () => [{ id: THREAD_ID, channelId: CHANNEL_ID, agentId: null, agent: null }] },
       channel: {
         findFirst: async () => null,
         // The team intersection over the reachable rooms: all in this run's team.
