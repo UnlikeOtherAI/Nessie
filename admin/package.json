@@ -300,6 +300,7 @@
     "test:e2e:knowledge-html": "node e2e/knowledge-html/run.mjs",
     "test:e2e:knowledge-html-visual": "node e2e/knowledge-html/visual.mjs",
     "test:e2e:knowledge-backlinks": "node e2e/knowledge-backlinks/run.mjs",
+    "test:e2e:search": "node --max-old-space-size=1024 e2e/search/run.mjs",
     "test:e2e:knowledge-tree-ux": "node e2e/knowledge-tree-ux/run.mjs",
     "test:e2e:knowledge-document-ux": "node e2e/knowledge-document-ux/run.mjs",
     "test:e2e:local-ollama-agents": "node e2e/local-ollama-agents/run.mjs",

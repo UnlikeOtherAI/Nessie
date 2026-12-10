@@ -13,10 +13,13 @@
       "steps": [
         "Öppna <strong>Sök</strong>. På en dator använder du det övre fältet eller trycker på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac) när sökfältet visas. I en telefonwebbläsare använder du <strong>Sök</strong> i den nedre navigationen.",
         "Ange minst två tecken. Använd <strong>Fulltext</strong> när du vet vilka ord du letar efter. Välj <strong>Semantisk</strong> för att behålla dessa träffar och även hitta meddelanden, ärenden, dokument och minnen efter betydelse där det finns.",
-        "Välj ett resultat för att öppna det. Från resultaten i det övre fältet väljer du <strong>Visa alla resultat</strong> för att öppna hela söksidan."
+        "Välj ett resultat för att öppna det. Från resultaten i det övre fältet väljer du <strong>Visa alla resultat</strong> för att öppna hela söksidan.",
+        "Sökningen i det övre fältet söker i ditt teams lokala innehåll medan du skriver. På hela söksidan laddar <strong>Mer</strong> under en grupp in nästa sida av den typen, och anslutna brevlådor söks också.",
+        "För att öppna en exakt sak, klistra in en Nessie-länk eller skriv dess referens, till exempel <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Sökningen körs i det valda teamet. Om du letar efter något i ett annat team byter du till det teamet och söker igen."
+        "Sökningen körs i det valda teamet. Om du letar efter något i ett annat team byter du till det teamet och söker igen.",
+        "Om en ansluten brevlåda inte är kopplad ännu, är avstängd eller tar för lång tid att svara, står det på en rad under sökfältet."
       ]
     },
     "alerts": {

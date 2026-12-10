@@ -13,10 +13,13 @@
       "steps": [
         "Open <strong>Zoeken</strong>. Gebruik op een computer de bovenbalk of druk op <strong>Ctrl+K</strong> (<strong>⌘K</strong> op een Mac) wanneer het zoekveld zichtbaar is. Gebruik in een telefoonbrowser <strong>Zoeken</strong> in de onderste navigatie.",
         "Voer minstens twee tekens in. Gebruik <strong>Volledige tekst</strong> wanneer je de woorden kent waarnaar je zoekt. Kies <strong>Semantisch</strong> om die overeenkomsten te behouden en waar beschikbaar ook berichten, tickets, documenten en herinneringen op betekenis te vinden.",
-        "Selecteer een resultaat om het te openen. Kies vanuit de resultaten in de bovenbalk <strong>Alle resultaten bekijken</strong> om de volledige zoekpagina te openen."
+        "Selecteer een resultaat om het te openen. Kies vanuit de resultaten in de bovenbalk <strong>Alle resultaten bekijken</strong> om de volledige zoekpagina te openen.",
+        "Het zoekveld in de bovenbalk doorzoekt de lokale inhoud van je team terwijl je typt. Op de volledige zoekpagina laadt <strong>Meer</strong> onder een groep de volgende pagina van dat type, en ook gekoppelde postbussen worden doorzocht.",
+        "Om één specifiek item te openen, plak je een Nessie-link of typ je de verwijzing, zoals <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Zoeken wordt uitgevoerd in het geselecteerde team. Zoek je iets in een ander team, schakel dan naar dat team en zoek opnieuw."
+        "Zoeken wordt uitgevoerd in het geselecteerde team. Zoek je iets in een ander team, schakel dan naar dat team en zoek opnieuw.",
+        "Als een gekoppelde postbus nog niet gekoppeld is, uitgeschakeld is of te langzaam antwoordt, staat dat in een regel onder het zoekveld."
       ]
     },
     "alerts": {

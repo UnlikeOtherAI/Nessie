@@ -280,7 +280,7 @@ const matched = <K extends ObjectKind>(kind: K, target: KindPathTargets[K]): Par
   kind,
   ref: { kind, id: (target as { id: string }).id },
   target,
-})
+} as ParsedEntityPath)
 
 const patterns: readonly [ObjectKind, RegExp, PathMatch][] = [
   ['agent', pathPattern('admin', 'agents', SEGMENT), (s) => matchTarget('agent', { id: s[0] })],
@@ -347,14 +347,16 @@ const patterns: readonly [ObjectKind, RegExp, PathMatch][] = [
   ['trigger', pathPattern('admin', 'automations', 'triggers', SEGMENT), (s) => matchTarget('trigger', { id: s[0] })],
 ]
 
-function matchTarget<K extends ObjectKind>(kind: K, target: { [P in keyof KindPathTargets[K]]: string | undefined }):
-  ParsedEntityPath | null {
-  if (Object.values(target).some((value) => !value?.trim() || value.length > ENTITY_ID_MAX)) return null
+type TargetInput<K extends ObjectKind> = { [P in keyof KindPathTargets[K]]: string | null | undefined }
+
+function matchTarget<K extends ObjectKind>(kind: K, target: TargetInput<K>): ParsedEntityPath | null {
+  const values = Object.values(target) as (string | null | undefined)[]
+  if (values.some((value) => !value?.trim() || value.length > ENTITY_ID_MAX)) return null
   return matched(kind, target as KindPathTargets[K])
 }
 
 function matchQuery<K extends ObjectKind>(kind: K, query: URLSearchParams, key: string,
-  build: (id: string) => { [P in keyof KindPathTargets[K]]: string | undefined }): ParsedEntityPath | null {
+  build: (id: string) => TargetInput<K>): ParsedEntityPath | null {
   const id = queryValue(query, key)
   return id ? matchTarget(kind, build(id)) : null
 }

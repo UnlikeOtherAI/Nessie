@@ -13,10 +13,13 @@
       "steps": [
         "Atveriet <strong>Search</strong>. Datorā izmantojiet augšējo joslu vai nospiediet <strong>Ctrl+K</strong> (<strong>⌘K</strong> Mac datorā), kad meklēšanas lauks ir redzams. Tālruņa pārlūkprogrammā apakšējā navigācijā izmantojiet <strong>Search</strong>.",
         "Ievadiet vismaz divas rakstzīmes. Izmantojiet <strong>Full text</strong>, ja zināt meklējamos vārdus. Izvēlieties <strong>Semantic</strong>, lai saglabātu šos rezultātus un, ja pieejams, pēc nozīmes atrastu arī ziņas, biļetes, dokumentus un atmiņas.",
-        "Atlasiet rezultātu, lai to atvērtu. Augšējās joslas rezultātos izvēlieties <strong>See all results</strong>, lai atvērtu pilno meklēšanas lapu."
+        "Atlasiet rezultātu, lai to atvērtu. Augšējās joslas rezultātos izvēlieties <strong>See all results</strong>, lai atvērtu pilno meklēšanas lapu.",
+        "Meklēšana augšējā joslā rakstīšanas laikā pārbauda jūsu komandas vietējo saturu. Pilnajā meklēšanas lapā <strong>Vairāk</strong> zem grupas ielādē nākamo lapu tādā veidā, un tiek meklētas arī pievienotās pastkastītes.",
+        "Lai atvērtu konkrētu vienumu, ielīmējiet Nessie saiti vai ierakstiet tās atsauci, piemēram, <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Meklēšana notiek atlasītajā komandā. Ja meklējat kaut ko citā komandā, pārslēdzieties uz to un meklējiet vēlreiz."
+        "Meklēšana notiek atlasītajā komandā. Ja meklējat kaut ko citā komandā, pārslēdzieties uz to un meklējiet vēlreiz.",
+        "Ja pievienotā pastkastīte vēl nav saistīta, ir izslēgta vai atbild pārāk ilgi, rinda zem meklēšanas lauka to norāda."
       ]
     },
     "alerts": {

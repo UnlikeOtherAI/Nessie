@@ -13,10 +13,13 @@
       "steps": [
         "Iftaħ <strong>Fittex</strong>. Fuq kompjuter, uża l-bar ta’ fuq jew agħfas <strong>Ctrl+K</strong> (<strong>⌘K</strong> fuq Mac) meta l-qasam tat-tfittxija jkun viżibbli. F’browser tat-telefon, uża <strong>Fittex</strong> fin-navigazzjoni ta’ taħt.",
         "Daħħal mill-inqas żewġ karattri. Uża <strong>Test sħiħ</strong> meta tkun taf il-kliem li trid tfittex. Agħżel <strong>Semantiku</strong> biex iżżomm dawk it-tqabbiliet u ssib ukoll messaġġi, biljetti, dokumenti u memorji skont it-tifsira fejn disponibbli.",
-        "Agħżel riżultat biex tiftaħ. Mir-riżultati tal-bar ta’ fuq, agħżel <strong>Ara r-riżultati kollha</strong> biex tiftaħ il-paġna sħiħa tat-tfittxija."
+        "Agħżel riżultat biex tiftaħ. Mir-riżultati tal-bar ta’ fuq, agħżel <strong>Ara r-riżultati kollha</strong> biex tiftaħ il-paġna sħiħa tat-tfittxija.",
+        "Ir-riċerka fil-barra ta' fuq tiċċekkja l-kontenut lokali tal-grupp tiegħek waqt li tikteb. Fil-paġna sħiħa tar-riċerka, <strong>Iktar</strong> taħt gruppu jgħabbi l-paġna li jmiss ta' dak it-tip, u l-kaxxi tal-post konnessi jinħolqu wkoll.",
+        "Biex tiftaħ element eżatt, waħħal link ta' Nessie jew ikteb ir-referenza tiegħu, bħal <code>ticket:6a1f</code>."
       ],
       "after": [
-        "It-tfittxija taħdem fit-tim magħżul. Jekk qed tfittex xi ħaġa f’tim ieħor, aqleb għal dak it-tim u erġa’ fittex."
+        "It-tfittxija taħdem fit-tim magħżul. Jekk qed tfittex xi ħaġa f’tim ieħor, aqleb għal dak it-tim u erġa’ fittex.",
+        "Jekk kaxxa tal-post konnessa għadha ma ġietx marbuta, hija mitfija jew tieħu wisq żmien biex twieġeb, linja taħt il-qasam tar-riċerka tgħidilek."
       ]
     },
     "alerts": {
