@@ -95,7 +95,9 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
     const calendar = async (ownerUserId: string, scope = selected) =>
       tx.nessieCalendar.create({ data: { organizationId, teamId: scope.teamId, ownerKind: 'person',
         ownerUserId, createdByUserId: ownerUserId, name: '' } })
-    const ticket = await tx.task.create({ data: { organizationId, projectId: selected.projectId,
+    // A run-derived ticket inherits the destination thread's live channel membership.
+    const ticketRun = await tx.run.create({ data: { agentId: fern, threadId: destination.threadId, status: 'completed' } })
+    const ticket = await tx.task.create({ data: { organizationId, projectId: selected.projectId, runId: ticketRun.id,
       createdByUserId: fernSponsor, ownerUserId: fernSponsor, title: 'Weekly review follow-up' } })
     await tx.scopedSetting.create({ data: { organizationId, scope: 'user', userId: ada, updatedByUserId: ada,
       key: 'calendar.teamVisibility', value: 'nothing' } })

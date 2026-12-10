@@ -8,7 +8,7 @@ import { dispatchMessageReadTool } from '../../../worker/src/run/message-read-di
 import { authorizeToolCall } from '../../../worker/src/run/tool-policy.js'
 import { canary } from './weekly-publication-seed.js'
 
-export async function nativeFernReadsAndQuotes(db, f, post) {
+export async function withNativeFern(db, f, exercise) {
   const agent = await db.agent.findUniqueOrThrow({ where: { id: f.fern } })
   const run = await db.run.create({ data: { agentId: agent.id, threadId: f.destination.threadId, status: 'running' } })
   const task = await db.task.create({ data: { organizationId: f.selected.organizationId, agentId: agent.id,
@@ -38,24 +38,30 @@ export async function nativeFernReadsAndQuotes(db, f, post) {
       assert.equal(result?.success, true, result?.output)
       return result.output
     }
-    const search = await read('message_search', { query: post.content })
-    assert.ok(search.includes(post.id))
-    for (const hidden of [f.twinMessageId, f.sameTeamTwinMessageId, canary]) assert.ok(!search.includes(hidden))
+    assert.equal(await read('message_search', { query: canary }), 'No messages matched "' + canary + '".')
     for (const room of [f.twin, f.sameTeamTwin, f.dm]) {
       const page = await read('message_history', { channelId: room.channelId })
       assert.match(page, /not one you can read/)
     }
-    const history = await read('message_history', { channelId: f.destination.channelId })
-    const lines = history.split('\n')
-    const row = lines.findIndex(line => line.endsWith('messageId=' + post.id))
-    assert.ok(row >= 0, history)
-    const value = lines[row + 2].trim()
-    assert.equal(value, post.content)
-    const content = 'Fern quotes the published count: ' + value
-    const quote = await createAgentMessage(db, runContext, { role: 'assistant', content, agentId: agent.id,
-      rootMessageId: post.id, threadId: f.destination.threadId })
-    assert.equal(quote.content, content)
-    return quote
+    const readSnapshot = async post => {
+      const hits = await read('message_search', { query: post.content })
+      const identity = ' | messageId=' + post.id + ' | threadId=' + f.destination.threadId
+      assert.equal(hits.split('\n').filter(line => line.endsWith(identity)).length, 1, hits)
+      for (const hidden of [f.twinMessageId, f.sameTeamTwinMessageId, canary]) assert.ok(!hits.includes(hidden))
+      const history = await read('message_history', { channelId: f.destination.channelId })
+      const lines = history.split('\n')
+      const row = lines.findIndex(line => line.endsWith('messageId=' + post.id))
+      assert.ok(row >= 0, history)
+      const value = lines[row + 2].trim()
+      assert.equal(value, post.content)
+      return value
+    }
+    const quoteSnapshot = async post => {
+      const value = await readSnapshot(post)
+      return createAgentMessage(db, runContext, { role: 'assistant', content: 'Fern quotes the published count: ' + value,
+        rootMessageId: post.id, agentId: agent.id, threadId: f.destination.threadId })
+    }
+    await exercise({ readSnapshot, quoteSnapshot })
   } finally {
     await pool.end()
   }
