@@ -69,7 +69,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const { registerThreadRoutes } = await import('../../api/src/routes/threads.js')
   const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-  const { startMockPipeline } = await import('./pipeline.js')
+  const { seedRun, startMockPipeline } = await import('./pipeline.js')
+  const { enqueueRunExecution } = await import('@nessie/db')
   const { executeRunJob } = await import('../src/run/execute.js')
   const { loadConversation } = await import('../src/run/execute/prompt-conversation.js')
   const { resolveDisclosureViewer } = await import('../src/run/execute/disclosure-viewer.js')
@@ -77,7 +78,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const { WITHHELD_MESSAGE_PLACEHOLDER } = await import('@nessie/runtime')
   const s = await setupTriggerResources(t)
   const { prisma, scope } = s
-  const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
+  const seeded = await seedRun(prisma, scope, 'Combine the fixture conversation and the fixture document.')
+  const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seeded.threadId } })
   const addRecipient = async (displayName: string, directSpace: boolean) => {
     const { id: userId } = await prisma.user.create({ data: { displayName } })
     s.extraUserIds.push(userId)
@@ -107,7 +109,6 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   } })
   const calibration = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant',
     agentId: scope.agentId, content: publicMarker } })
-  const publicationApi = await triggerResourceApi(t, scope, s.authorId)
   quote = s.restrictedText + ' | ' + contextMarker
   const phases = [
     { name: 'direct', userId: scope.userId, permitted: true },
@@ -129,19 +130,40 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   ] })
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
-  const delivery = await s.fireIngress(publicationApi, thread.id, 'scheduled', 'private')
-  const run = await prisma.run.findFirstOrThrow({ where: { threadId: thread.id, triggerDeliveryId: delivery.id } })
+  await prisma.$transaction(tx => enqueueRunExecution(tx, seeded.payload, 'run:' + seeded.runId))
+  const run = await prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })
   const admission = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: run.id } })
   assert.equal(admission.verified, true)
-  assert.ok(admission.triggerDeliveryIds.includes(delivery.id))
-  const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: run.id } } })
-  await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload),
-    { attempt: 1, maxAttempts: job.maxAttempts })
+  assert.ok(run.triggerDeliveryId && admission.triggerDeliveryIds.includes(run.triggerDeliveryId))
+  const starts: string[] = []
+  const transport = pipeline.deps.realtimeTransport
+  const publishSse = transport.publishSse.bind(transport)
+  transport.publishSse = async (...args: Parameters<typeof publishSse>) => {
+    const result = await publishSse(...args)
+    if (args[0] === thread.id && args[1] === 'stream.start' && args[2] && typeof args[2] === 'object'
+      && 'runId' in args[2] && typeof args[2].runId === 'string') starts.push(args[2].runId)
+    return result
+  }
+  const abort = new AbortController()
+  const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    assert.equal(payload.runId, run.id)
+    await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+  }, { signal: abort.signal })
+  let terminal
+  try {
+    terminal = await pipeline.waitForTerminalRuns([run.id], 90_000)
+  } finally {
+    abort.abort()
+    await subscription.done
+  }
   const reply = await prisma.message.findFirst({ where: { threadId: thread.id, role: 'assistant', content: quote },
     include: { basisScopes: true, disclosureSources: true } })
-  save('publication.json', { plan, runId: run.id, deliveryId: delivery.id, admission, reply,
+  save('publication.json', { plan, runId: run.id, deliveryId: run.triggerDeliveryId, admission, reply, starts,
+    status: terminal.get(run.id),
     providerFramesSha256: digest(JSON.stringify(wire)) })
+  assert.equal(terminal.get(run.id), 'completed')
+  assert.deepEqual(starts, [run.id])
   assert.ok(reply, 'The real worker must publish the mixed-lineage reply')
   assert.ok(reply.basisScopes.some(row => row.scopeType === 'space' && row.scopeId === s.privateSpaceId))
   assert.ok(reply.basisScopes.some(row => row.scopeType === 'channel' && row.scopeId === source.id))
