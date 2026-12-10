@@ -6,6 +6,8 @@ Run the product candidate and fixture in the same checkout. The focused check us
 node api/test/fixtures/run-weekly-publication.mjs
 ```
 
+The destination defaults to a protected standard channel. To replay grant commit `db5099c830`, export `WEEKLY_PUBLICATION_DESTINATION_VISIBILITY=private` for both seed and test commands. The test checks the exact operation returned by consent and stored in the grant. Each private delivery receipt links the published message to that grant. Recipients see the count without either the grant or trigger identifier.
+
 The runner starts an empty loopback database, applies the product migrations, then copies the empty database once per scenario. Each real scheduler sees only its own due trigger. The runner builds API dependencies and runs the three scenarios. It stops its container at exit.
 
 To retain the seed for manual inspection on Mac, use a migrated loopback database named `weekly_projection_test` and export its connection string as `DATABASE_URL`. Run `pnpm --filter @nessie/api exec tsx test/fixtures/seed-weekly-publication.ts`. The command prints fixture IDs. Each invocation creates its own organisation. For the organisation-owner control, use Rae (`siblingOwner`) in the Workshop team (`sibling.teamId` and `sibling.projectId`). Rae can read the post `twinMessageId` in `twin.threadId`. The Studio thread `destination.threadId` and weekly permission for `triggerId` belong to the other team.

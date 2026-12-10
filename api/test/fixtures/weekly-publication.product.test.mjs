@@ -103,12 +103,14 @@ for (const { variant, database } of weeklyPublicationCases) {
       assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
       return res.statusCode === 204 ? undefined : res.json().data
     }
+    const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.' + f.destinationVisibility + '-channel.v1'
     const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
     const consent = async authorize => {
       signedIn = f.ada
       const proposal = await request('GET', endpoint)
       assert.equal(proposal.eligible, true)
       assert.equal(proposal.calendarId, f.calendarId)
+      assert.equal(proposal.operation, expectedOperation)
       await request('POST', endpoint, { authorize, expectedScope: proposal.expectedScope })
       assert.equal((await request('GET', endpoint)).authorized, authorize)
     }
@@ -120,10 +122,11 @@ for (const { variant, database } of weeklyPublicationCases) {
     await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     await consent(true)
     const [grant] = await db.$queryRaw`
-      SELECT granted_at AS "grantedAt", pg_xact_commit_timestamp(xmin) AS "committedAt"
+      SELECT id, operation, granted_at AS "grantedAt", pg_xact_commit_timestamp(xmin) AS "committedAt"
       FROM weekly_projection_grants WHERE trigger_id = ${f.triggerId}::uuid AND withdrawn_at IS NULL
         AND user_id = ${f.ada}::uuid AND calendar_id = ${f.calendarId}::uuid AND team_id = ${f.selected.teamId}::uuid`
     assert.ok(grant, "Ada's selected-team grant must be committed before the sweep")
+    assert.equal(grant.operation, expectedOperation)
     for (const timestamp of [grant.grantedAt, grant.committedAt]) {
       assert.ok(timestamp instanceof Date && timestamp < firstWednesday, 'Consent must precede the first scheduled fire')
     }
@@ -175,7 +178,17 @@ for (const { variant, database } of weeklyPublicationCases) {
     const count = variant === 'one more event' ? '30' : '29'
     assert.deepEqual(rows.map(row => row.content).sort(), ['17', count])
     assert.ok(!rows.some(row => row.id === f.twinMessageId))
-    for (const marker of [canary, f.calendarId, f.triggerId]) assert.ok(!JSON.stringify(rows).includes(marker))
+    for (const marker of [canary, f.calendarId, f.triggerId, grant.id, 'projectionGrantId']) {
+      assert.ok(!JSON.stringify(rows).includes(marker))
+    }
+    for (const [index, receipt] of results.slice(0, 2).entries()) {
+      const published = rows.find(row => row.content === ['17', count][index])
+      assert.deepEqual(receipt.result, { messageId: published.id, projectionGrantId: grant.id })
+      const snapshot = await db.message.findUniqueOrThrow({ where: { id: published.id }, select: {
+        metadata: true, basisScopes: { select: { scopeId: true } }, disclosureSources: { select: { messageId: true } },
+      } })
+      assert.deepEqual(snapshot, { metadata: {}, basisScopes: [], disclosureSources: [] })
+    }
     assert.ok(!(await request('GET', '/api/calendars')).calendars.some(c => c.id === f.calendarId))
     for (const range of [originalRange, futureRange]) assertHidden(await request('GET', calendarWeek(range)))
     const post = rows.find(row => row.content === count)
