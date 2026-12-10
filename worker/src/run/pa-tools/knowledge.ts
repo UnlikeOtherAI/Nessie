@@ -81,7 +81,7 @@ export const recordPageVersionRead = async (
   const versions = page.publishedReadOnly ? [page.publishedVersion]
     : await createNativeKnowledgeProvider(context.prisma).listVersions(page.organizationId, page.id)
   for (const version of versions) {
-    if (version) recordKnowledgeVersionRead(context, version)
+    if (version) recordKnowledgeVersionRead(context, version, page.spaceId)
   }
 }
 
@@ -259,7 +259,7 @@ export const runKbPageReadTool = async (
   // text enter the model. Older versions are neither authorized nor recorded.
   recordKnowledgeSpaceRead(context, [space])
   if (holdsMetadata) await recordPageVersionRead(context, originalPage)
-  recordKnowledgeVersionRead(context, version)
+  recordKnowledgeVersionRead(context, version, space.id)
   // In the room, reading the whole page — only now that every gate passed.
   await announcePageRead(context, originalPage)
 

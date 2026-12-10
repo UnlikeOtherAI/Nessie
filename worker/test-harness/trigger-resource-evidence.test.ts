@@ -75,9 +75,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const api = await triggerResourceApi(t, s.scope, s.authorId)
-  const observePublication = spaceVisibility === 'private'
-    ? await (await import('./trigger-resource-publication.js')).privateSpacePublicationProbe(s)
-    : undefined
+  const publication = spaceVisibility === 'private' ? await import('./trigger-resource-publication.js') : undefined
+  const observePublication = await publication?.privateSpacePublicationProbe(s)
   if (observePublication) {
     save('ownerless-private-space-rest.json', await api.createMemberGrantedPrivateSpace())
     quoteResult = messages => messages.some(message => message.role === 'tool' && message.toolCallId === 'private-page'
@@ -263,6 +262,10 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
           assert.equal(toolResult.includes(s.restrictedText), row.providerExpectedToReceiveMarker)
           if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
         }
+      }
+      if (publication && row.kind === 'scheduled' && row.state === 'allow') {
+        save(id + '-placement.json', { plan, attempts,
+          ...(await publication.verifyPrivateSourcePlacement(s, gateProbe.sourceReceipt, () => api.observeRead(target))) })
       }
       if (observePublication) {
         const frames = liveFrames.filter(frame => frame.threadId === threadId)
