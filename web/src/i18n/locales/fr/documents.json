@@ -258,6 +258,20 @@
         "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet. <strong>Tableaux</strong>, en haut, liste les tableaux qui appartiennent au projet."
       ]
     },
+    "linkedTickets": {
+      "title": "Voir les tickets liés à un document",
+      "text": [
+        "Un ticket peut lier des documents et des dossiers depuis sa section <strong>Documents</strong> ; voir <boards>Tableaux et tickets</boards>. Chaque document lié affiche ensuite ces tickets sous <strong>Tickets liés</strong>, sous son texte."
+      ],
+      "steps": [
+        "Ouvrez le document et faites défiler sous son texte.",
+        "Appuyez sur <strong>Tickets liés</strong> pour afficher la liste. Le nombre à côté compte les tickets affichés, et un + signifie qu'il y en a d'autres.",
+        "Choisissez un ticket pour l'ouvrir sur son tableau. <strong>Retour</strong> vous ramène au document."
+      ],
+      "after": [
+        "Vous ne voyez que les tickets que vous pouvez ouvrir, et seulement tant que le projet du ticket peut encore lire le document. Les autres tickets sont omis et non comptés. <strong>Afficher plus de tickets</strong> charge les suivants."
+      ]
+    },
     "agents": {
       "title": "Agents et documents",
       "text": [

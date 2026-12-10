@@ -141,6 +141,11 @@ test('re-nested sub-resources sit under the prefix their parent invalidates', ()
     knowledgeKeys.backlinks('pg-1').slice(0, 2),
     knowledgeKeys.page('pg-1'),
   )
+  // A page's linked tickets refresh with the page, like its backlinks.
+  assert.deepEqual(
+    knowledgeKeys.linkedTickets('pg-1').slice(0, 2),
+    knowledgeKeys.page('pg-1'),
+  )
 })
 
 test('task and knowledge keys keep their placeholder fallbacks', () => {

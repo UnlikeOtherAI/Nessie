@@ -258,6 +258,20 @@
         "Igal projektil on oma dokumentide kaust, mida näidatakse projektis jaotises <strong>Dokumendid</strong> ja Dokumentides jaotises <strong>Projektid</strong>. Mõlemal pool on sama kaust. Kõik projektis võivad selles lugeda ja kirjutada, samuti projektis töötavad agendid. <strong>Andmetabelid</strong> selle ülaosas loetleb projekti kuuluvad andmetabelid."
       ]
     },
+    "linkedTickets": {
+      "title": "Vaata dokumendiga seotud pileteid",
+      "text": [
+        "Pilet saab oma jaotisest <strong>Dokumendid</strong> siduda dokumente ja kaustu; vt <boards>Tahvlid ja ülesanded</boards>. Iga seotud dokument loetleb need piletid seejärel pealkirja <strong>Lingitud piletid</strong> all, oma teksti all pool."
+      ],
+      "steps": [
+        "Ava dokument ja keri selle teksti alla.",
+        "Vajuta nuppu <strong>Lingitud piletid</strong>, et loend nähtavale tuua. Selle kõrval olev arv näitab kuvatud piletite hulka ja + tähendab, et neid on veel.",
+        "Vali pilet, et see oma tahvlil avada. <strong>Back</strong> viib sind tagasi dokumendi juurde."
+      ],
+      "after": [
+        "Näed ainult neid pileteid, mida saad avada, ja ainult seni, kuni pileti projekt saab dokumenti veel lugeda. Muud piletid jäetakse välja ja neid ei loeta. <strong>Näita rohkem pileteid</strong> laadib järgmised."
+      ]
+    },
     "agents": {
       "title": "Agendid ja dokumendid",
       "text": [

@@ -258,6 +258,20 @@
         "Jedes Projekt hat seinen eigenen Dokumentenordner, der im Projekt unter <strong>Docs</strong> und in Dokumente unter <strong>Projekte</strong> erscheint. An beiden Orten ist es derselbe Ordner. Alle im Projekt können darin lesen und schreiben, und ebenso die Agenten, die im Projekt arbeiten. <strong>Tabellen</strong> oben im Ordner listet die Tabellen auf, die zum Projekt gehören."
       ]
     },
+    "linkedTickets": {
+      "title": "Tickets sehen, die mit einem Dokument verknüpft sind",
+      "text": [
+        "Ein Ticket kann in seinem Bereich <strong>Dokumente</strong> Dokumente und Ordner verknüpfen; siehe <boards>Boards und Tickets</boards>. Jedes verknüpfte Dokument listet diese Tickets dann unter <strong>Verknüpfte Tickets</strong> unterhalb seines Texts auf."
+      ],
+      "steps": [
+        "Öffnen Sie das Dokument und scrollen Sie unter den Text.",
+        "Tippen Sie auf <strong>Verknüpfte Tickets</strong>, um die Liste anzuzeigen. Die Zahl daneben zählt die angezeigten Tickets, ein + bedeutet, dass es weitere gibt.",
+        "Wählen Sie ein Ticket, um es auf seinem Board zu öffnen. <strong>Zurück</strong> bringt Sie zum Dokument zurück."
+      ],
+      "after": [
+        "Sie sehen nur Tickets, die Sie öffnen können, und nur solange das Projekt des Tickets das Dokument noch lesen kann. Andere Tickets werden ausgelassen und nicht mitgezählt. <strong>Weitere Tickets anzeigen</strong> lädt die nächsten."
+      ]
+    },
     "agents": {
       "title": "Agenten und Dokumente",
       "text": [

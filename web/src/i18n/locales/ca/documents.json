@@ -258,6 +258,20 @@
         "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte. <strong>Taules</strong>, a dalt, enumera les taules que pertanyen al projecte."
       ]
     },
+    "linkedTickets": {
+      "title": "Consulta els tiquets enllaçats a un document",
+      "text": [
+        "Un tiquet pot enllaçar documents i carpetes des de la seva secció <strong>Documents</strong>; consulta <boards>Taulers i tiquets</boards>. Cada document enllaçat llista després aquests tiquets a <strong>Tiquets enllaçats</strong>, sota el seu text."
+      ],
+      "steps": [
+        "Obre el document i desplaça't per sota del seu text.",
+        "Prem <strong>Tiquets enllaçats</strong> per mostrar la llista. El número que hi ha al costat compta els tiquets mostrats, i un + vol dir que n'hi ha més.",
+        "Tria un tiquet per obrir-lo al seu tauler. <strong>Enrere</strong> et torna al document."
+      ],
+      "after": [
+        "Només veus els tiquets que pots obrir, i només mentre el projecte del tiquet encara pugui llegir el document. Els altres tiquets s'ometen i no es compten. <strong>Mostra més tiquets</strong> carrega els següents."
+      ]
+    },
     "agents": {
       "title": "Agents i documents",
       "text": [

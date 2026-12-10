@@ -258,6 +258,20 @@
         "Svaki projekt ima vlastitu mapu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. Riječ je o istoj mapi na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu. <strong>Tablice podataka</strong> pri vrhu popisuju tablice koje pripadaju projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Pogledajte zadatke povezane s dokumentom",
+      "text": [
+        "Zadatak može povezati dokumente i mape iz svojeg odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svojeg teksta."
+      ],
+      "steps": [
+        "Otvorite dokument i pomaknite se ispod njegova teksta.",
+        "Pritisnite <strong>Povezani zadaci</strong> da se prikaže popis. Broj pokraj njega broji prikazane zadatke, a znak + znači da ih ima još.",
+        "Odaberite zadatak da ga otvorite na njegovoj ploči. <strong>Natrag</strong> vas vraća na dokument."
+      ],
+      "after": [
+        "Vidite samo zadatke koje možete otvoriti, i to samo dok projekt zadatka još može čitati dokument. Ostali zadaci izostavljeni su i ne broje se. <strong>Prikaži još zadataka</strong> učitava sljedeće."
+      ]
+    },
     "agents": {
       "title": "Agenti i dokumenti",
       "text": [

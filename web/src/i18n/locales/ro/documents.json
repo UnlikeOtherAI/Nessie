@@ -258,6 +258,20 @@
         "Fiecare proiect are propriul dosar de documente, arătat în proiect sub <strong>Documente</strong> și în Documente sub <strong>Proiecte</strong>. Este același dosar în ambele locuri. Toată lumea din proiect poate citi și scrie în el, la fel și agenții care lucrează în proiect. <strong>Tabele</strong>, din partea de sus, listează tabelele care aparțin proiectului."
       ]
     },
+    "linkedTickets": {
+      "title": "Vedeți tichetele asociate unui document",
+      "text": [
+        "Un tichet poate lega documente și dosare din secțiunea sa <strong>Documente</strong>; vedeți <boards>Tablouri și tichete</boards>. Fiecare document legat listează apoi aceste tichete la <strong>Tichete asociate</strong>, sub textul său."
+      ],
+      "steps": [
+        "Deschideți documentul și derulați sub textul acestuia.",
+        "Apăsați <strong>Tichete asociate</strong> pentru a afișa lista. Numărul de lângă ea numără tichetele afișate, iar semnul + înseamnă că mai sunt.",
+        "Alegeți un tichet pentru a-l deschide pe tabloul său. <strong>Back</strong> vă readuce la document."
+      ],
+      "after": [
+        "Vedeți doar tichetele pe care le puteți deschide și doar cât timp proiectul tichetului mai poate citi documentul. Celelalte tichete sunt omise și nu sunt numărate. <strong>Afișează mai multe tichete</strong> le încarcă pe următoarele."
+      ]
+    },
     "agents": {
       "title": "Agenți și documente",
       "text": [
