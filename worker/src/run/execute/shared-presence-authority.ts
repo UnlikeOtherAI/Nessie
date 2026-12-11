@@ -85,7 +85,10 @@ export const admitSharedPresence = async (deps: WorkerHumanAuthorityDeps, actor:
   for (const row of rows) {
     if (!row.bindingId || !row.owner) throw new MissingPlacementAuthority()
     if (!row.requester || !row.requesterId
-      || row.ownerId !== actor.actionContext.effectiveUserId || !matchesActorAuthorityReference(row.original, actor)) return deny()
+      || row.ownerId !== actor.actionContext.effectiveUserId
+      || !matchesActorAuthorityReference(row.original, actor)) {
+      return deny()
+    }
     const requester = await admitPerson(deps, row.requester, row.requesterId, row)
     const owner = await admitPerson(deps, row.owner, row.ownerId, row)
     contributors.push(requester)

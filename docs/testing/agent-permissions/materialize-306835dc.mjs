@@ -87,7 +87,7 @@ const bulk = JSON.parse(shown(docs + 'bff1fa9e-private-owner-bulk-tranche.json')
 const ownerless = JSON.parse(shown(docs + 'bff1fa9e-ownerless-next-tranche.json')).cases
 const pending = ['read-conversation','read-source-page','read-source-attachment'].map(operation => ({
   key: ['16.06','worker','private-owner',operation,'read','configured-destination'],
-  fixture: 'worker/test-harness/private-trigger-bulk.test.ts',
+  fixture: 'worker/test-harness/private-trigger-bulk.eval.ts',
   checkpoint: 'original pending source delivery, exact pending message and independent post-drain admission/start',
 }))
 const selected = [...bulk, ...ownerless, ...pending].map(({key, fixture, ...row}) => {

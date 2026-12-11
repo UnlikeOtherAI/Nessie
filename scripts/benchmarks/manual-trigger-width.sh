@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd -P)
 source_git=${TRIGGER_SOURCE_GIT:-git}
 warm=$(realpath "${TRIGGER_PREPARED_CHECKOUT:-$root}")
-entry=worker/test-harness/manual-trigger-width.test.ts
+entry=worker/test-harness/manual-trigger-width.eval.ts
 overlays=()
 if [[ "$warm" != "$root" ]]; then
   for input in api/src worker/src api/prisma packages pnpm-lock.yaml executor vendor/kelpie \
@@ -13,8 +13,8 @@ if [[ "$warm" != "$root" ]]; then
     git -C "$warm" diff --quiet HEAD -- "$input"
   done
   # The read-only checkout needs an existing mount point for the new test.
-  entry=worker/test-harness/private-trigger-bulk.test.ts
-  overlays+=(-v "$root/worker/test-harness/manual-trigger-width.test.ts:/work/$entry:ro")
+  entry=worker/test-harness/private-trigger-bulk.eval.ts
+  overlays+=(-v "$root/worker/test-harness/manual-trigger-width.eval.ts:/work/$entry:ro")
   for helper in api/test/fixtures/trigger-resource-api.ts worker/test-harness/run-scoped-mock-provider.ts; do
     overlays+=(-v "$root/$helper:/work/$helper:ro")
   done

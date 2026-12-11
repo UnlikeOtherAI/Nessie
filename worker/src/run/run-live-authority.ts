@@ -34,7 +34,9 @@ export const resolveRunLiveEntitlements = async (
       throw new HumanAuthorityDeferredError('denied')
     }
     const source = presenceSourceFor(actor)
-    const prepared = source ? await consumePresencePeople(prisma, source) : await consumeActorHumanAuthority(prisma, actor)
+    const prepared = source
+      ? await consumePresencePeople(prisma, source)
+      : await consumeActorHumanAuthority(prisma, actor)
     if (prepared.status === 'allowed') return prepared.entitlements
     throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
   }

@@ -28,7 +28,7 @@ export async function explicitLaunches(context, pages) {
   const collectorEnv = { ...settings, NESSIE_EXPLICIT_OBSERVER_DB_PORT: database.port,
     NESSIE_EXPLICIT_SUITE_CONTAINER: database.container }
   const group = pages ? 'page' : 'handoff'
-  const subject = startTest('worker/test-harness/explicit-resource-evidence.test.ts', settings,
+  const subject = startTest('worker/test-harness/explicit-resource-evidence.eval.ts', settings,
     join(directory, 'result.tap'), ['--import', './scripts/agent-permissions/explicit-' + group + '-http-observer.mjs',
       '--import', 'tsx', '--import', './scripts/agent-permissions/observe-worker-page-reader.mjs'])
   const frozenFile = join(independent, 'plan-frozen.json')

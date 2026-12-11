@@ -1,5 +1,7 @@
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../human-authority.js'
+import {
+  createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
+} from '../human-authority.js'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
 import { assertConversationVoiceAuthority } from './conversation-voice-authority.js'
 import { assertNestedSponsoredAuthority } from './nested-sponsored-authority.js'

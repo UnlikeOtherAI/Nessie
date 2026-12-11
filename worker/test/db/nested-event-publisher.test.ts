@@ -31,14 +31,17 @@ test('open event descendants retain the signed publisher and recheck their role 
   const key = randomUUID()
   const accepted = await api.postEvent(eventType, key)
   assert.equal(accepted.statusCode, 202, accepted.body)
-  const jobKey = 'trigger-event:' + scope.organizationId + ':' + key
-  const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: jobKey } })
+  const job = await prisma.queueJob.findFirstOrThrow({ where: {
+    topic: 'trigger.event.dispatch',
+    payload: { path: ['actorContext', 'actionContext', 'requestId'],
+      equals: String(accepted.headers['x-fixture-request-id']) },
+  } })
   observe('allow', 'api', { requestId: accepted.headers['x-fixture-request-id'], actor: authorId, status: accepted.statusCode },
     { queueJobId: job.id })
   await dispatchEventTriggers(prisma, TriggerEventDispatchJobPayloadSchema.parse(job.payload), {}, f.admission, job.id)
   const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
   assert.deepEqual(delivery.eventPublisher, { organizationId: scope.organizationId, teamId: scope.teamId,
-    userId: authorId, requestId: accepted.headers['x-fixture-request-id'], queueJobId: job.id })
+    userId: authorId, requestId: accepted.headers['x-fixture-request-id'], queueJobId: job.id, callerKey: key })
   const [legacy] = await prisma.$queryRaw<Array<{ subject: string | null }>>`
     SELECT nested_event_publisher_subject(jsonb_populate_record(NULL::agent_trigger_deliveries,
       to_jsonb(d) - 'event_publisher'), ${scope.organizationId}::uuid, ${scope.teamId}::uuid) AS subject

@@ -31,8 +31,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
   const attachmentOnly = process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1'
   const revision = git(['rev-parse', 'HEAD'])
   assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')
-  assert.equal(git(['ls-files', '--error-unmatch', 'test-harness/trigger-resource-evidence.test.ts']),
-    'test-harness/trigger-resource-evidence.test.ts')
+  assert.equal(git(['ls-files', '--error-unmatch', 'test-harness/trigger-resource-evidence.eval.ts']),
+    'test-harness/trigger-resource-evidence.eval.ts')
   const dir = resolve(output)
   mkdirSync(dir)
   if (attachmentOnly) {

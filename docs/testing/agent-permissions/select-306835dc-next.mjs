@@ -34,7 +34,7 @@ function anchor([file, marker]) {
 }
 const pages = 'api/src/routes/knowledge-page-reads.ts'
 const reads = 'worker/src/run/pa-tools/knowledge.ts'
-const chatFixture = 'worker/test-harness/chat-continuation-bulk.test.ts'
+const chatFixture = 'worker/test-harness/chat-continuation-bulk.eval.ts'
 const weeklyFixture = 'api/test/fixtures/weekly-publication-matrix.mjs'
 const mcp = 'api/src/mcp/tools/channels-inbox.ts'
 const threadRead = ['api/src/routes/thread-replies.ts','/api/threads/:threadId/messages/:messageId']
@@ -105,7 +105,7 @@ const cases = specimens.map(({key,group}) => {
   const lane = row.entry + '/' + row.transport
   const entrySource = channelWeekly ? comparator.engine : ingress[lane] ?? ingress[row.entry]
   const fixture = channelWeekly ? weeklyFixture
-    : row.entry === '02.02' ? 'worker/test-harness/channel-policy-route-evidence.test.ts'
+    : row.entry === '02.02' ? 'worker/test-harness/channel-policy-route-evidence.eval.ts'
       : row.entry === '15.01' ? 'worker/test/db/task-set-resource-comparison.test.ts' : chatFixture
   for (const boundary of [entrySource,[comparator.api,comparator.route],comparator.engine,[fixture]]) anchor(boundary)
   return { key, group, source: row.source, entrySource, fixture, comparator,

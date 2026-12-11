@@ -20,7 +20,7 @@ $env:NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER = '1'
 $env:NESSIE_TRIGGER_RESOURCE_EVIDENCE = Join-Path (Get-Location) '.artifacts/private-manual-joint-87a889'
 $http = [Uri]::new((Join-Path $Collector 'scripts/agent-permissions/private-manual-http-observer.mjs')).AbsoluteUri
 $gate = [Uri]::new($GateProbe).AbsoluteUri
-pnpm --filter @nessie/worker exec node --import tsx --import $http --import $gate --test test-harness/trigger-resource-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --import $http --import $gate --test test-harness/trigger-resource-evidence.eval.ts
 ```
 
 The fixture must publish `plan.json` before dispatch. Exchange its SHA-256 independently. In a second Maxis console at the same pinned fixture checkout, set `$Collector`, `$Evidence`, and `$PlanSha256` from the agreed paths and frozen plan. Set `NESSIE_MANUAL_OBSERVER_DB_PORT` to the disposable loopback port. Set `NESSIE_MANUAL_OBSERVER_PSQL` if `psql` requires an absolute path. During the `observer-ready.json` window run:

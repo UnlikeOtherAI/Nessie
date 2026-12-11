@@ -141,7 +141,7 @@ async function run(database) {
   await fixture('manual-run', 'manual_trigger_test', 'api/test/trigger-visibility-routes.test.ts',
     { NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE: '1' })
   await fixture('ordinary-chat', 'ordinary_chat_test', 'worker/test/db/run-chat-entry-resources.test.ts')
-  await fixture('shared-assistant', 'shared_assistant_test', 'worker/test-harness/shared-pa-presence.test.ts')
+  await fixture('shared-assistant', 'shared_assistant_test', 'worker/test-harness/shared-pa-presence.eval.ts')
   await fixture('workflow-recovery', 'workflow_recovery_test', 'worker/test/db/nested-workflow-event.test.ts')
   await fixture('native-history', 'message_history_test', 'worker/test/db/message-history.test.ts')
   await fixture('settled-card-history', 'settled_card_history_test', 'worker/test/db/prepared-card-call.test.ts')

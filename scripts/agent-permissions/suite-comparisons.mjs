@@ -75,7 +75,7 @@ export async function configuredSource({ database, env, directory, revision, inv
     NESSIE_SOURCE_ITEM_HTTP_LOG: file('policy-http.jsonl'), NESSIE_CHANNEL_POLICY_EVIDENCE: source }
   const census = readFileSync(join(scripts, 'private-admission-snapshot.sql'), 'utf8')
   const snapshot = () => database.sql(policyDatabase, 'resource_reader', census)
-  const entry = 'worker/test-harness/channel-policy-route-evidence.test.ts'
+  const entry = 'worker/test-harness/channel-policy-route-evidence.eval.ts'
   const subject = startTest(entry, settings, file('policy.tap'), ['--import', 'tsx'])
   const marker = join(source, 'configured-calibration-source-comparison.json')
   try {

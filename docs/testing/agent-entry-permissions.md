@@ -1,5 +1,7 @@
 # Verify permissions at every agent entry
 
+Every independent agent start requires an admitted Trigger and a verified responsible person (stable UOA subject on UOA-bound installs, or stable local ID without an IdP). Preserve who configured the Trigger, who invoked this occurrence, the authenticated source, the effective principal, and the root and parent occurrences across delegation, retries, and restarts (with a deliberate restart also recording its requester). Recheck current rights at each protected effect; a service may deliver an authorized human's occurrence or perform its own scoped non-agent work, while service-only agent starts are refused and legacy work with unverifiable attribution is held until a verified person initiates a linked action. Unattended personal-data publication requires a separate revocable grant for the exact source, transformation, cadence, team, and destination; after commit the published snapshot and its permitted quotes follow destination access and retention (including before first read) without granting the original, omitted fields, credentials, private conversations, or future values.
+
 For each independent agent entry, run the same protected operation through its authenticated resource API and through the actual agent. Use the verified effective principal, selected team, task scope and resource grant. Give that principal one permitted fixture and an equivalent restricted fixture. Exercise the normal entry in both cases. Test the right to invoke independently so the denied resource arm actually reaches its resource check.
 
 ## Run the integrated candidate
@@ -85,13 +87,13 @@ On product `f686ed5d`, three versioned attachment reads passed independent scori
 
 The attachment report leaves 1,264 of that revision's 1,267 comparisons open. The inventory adds 32 keys and replaces three. It records 44 unresolved classifications and nine unsupported comparisons separately. The eight page-read passes above stay with their earlier product revision. [Case changes and validation command](agent-permissions/candidate-f686ed5d.md)
 
-On product `12339d0509`, case 09.05 exercised a reply that used both a private conversation and a private document. Two signed members with access to both sources could read the reply through HTTP and in the conversation context assembled by the worker (`loadConversation`). For the member with only a message grant and the member whose document access was withdrawn, HTTP returned empty reply text and the worker supplied a withheld-content placeholder. The original page returned HTTP 200 to both entitled members and 403 to the other two. Reading the reply created zero additional runs. A separate queued worker acting for the member with only a message grant also denied the original page and sent zero protected page content to its loopback provider. [Recipient fixture](../../worker/test-harness/mixed-reply-recipient.test.ts)
+On product `12339d0509`, case 09.05 exercised a reply that used both a private conversation and a private document. Two signed members with access to both sources could read the reply through HTTP and in the conversation context assembled by the worker (`loadConversation`). For the member with only a message grant and the member whose document access was withdrawn, HTTP returned empty reply text and the worker supplied a withheld-content placeholder. The original page returned HTTP 200 to both entitled members and 403 to the other two. Reading the reply created zero additional runs. A separate queued worker acting for the member with only a message grant also denied the original page and sent zero protected page content to its loopback provider. [Recipient fixture](../../worker/test-harness/mixed-reply-recipient.eval.ts)
 
 On `306835dc1b`, the agent’s chronological `message_history` tool returned the public control in all four reads. It omitted the restricted reply even for the entitled member. The positive native History comparison remains open. A source review of ontology revision `7e7ceb06b4` confirmed that this tool still excludes messages with a disclosure basis. Human search at that revision evaluates the person’s access separately. [Signed and native results](agent-permissions/candidate-306835dc-third.md#member-read-qualification) · [History and search contract](../standards/disclosure-boundaries.md)
 
 The passing Minis fixture was `67f2fcd61f38abac1cb6cacf667610052c0a621a`. The raw archive index has SHA-256 `2e2300aa547403a4b8ff960498239e39572068050bb6a59d36957f049fc670d8`. Its normalized result has SHA-256 `bcf338dbc240c24e1295ce092957137f0405d98f386545acc6f6bad7bebf37f8`. The first attempt requested the top-level feed. The passing attempt queried the original message's reply thread and used the feed as a separate control. This component result has its own product revision and does not increase the eight independently scored cases on `87a889cd`.
 
-The separate [09.05 publication fixture](../../worker/test-harness/exact-space-reply-publication.test.ts) passed 1/1 on the same product with fixture `f1a1936a377f3b76b1b8ce6d356e93263a27f0f9`. A private run used its member's authorized document version and committed one restricted reply and one follow-up. An admitted team run had no human reader and its native read was refused. The fixture then supplied the retained version directly to the completion writer to check publication. A separate read-only connection found zero replies and zero follow-ups for that run. The signed human could retrieve the authorized post. The team agent has no independently authenticated HTTP comparator for this action. The raw archive has SHA-256 `53a92c83815519864e8270ebb5d73d681e7afc642ab3f0bd064b2c5595437d2d`.
+The separate [09.05 publication fixture](../../worker/test-harness/exact-space-reply-publication.eval.ts) passed 1/1 on the same product with fixture `f1a1936a377f3b76b1b8ce6d356e93263a27f0f9`. A private run used its member's authorized document version and committed one restricted reply and one follow-up. An admitted team run had no human reader and its native read was refused. The fixture then supplied the retained version directly to the completion writer to check publication. A separate read-only connection found zero replies and zero follow-ups for that run. The signed human could retrieve the authorized post. The team agent has no independently authenticated HTTP comparator for this action. The raw archive has SHA-256 `53a92c83815519864e8270ebb5d73d681e7afc642ab3f0bd064b2c5595437d2d`.
 
 On Maxis, an ordinary addressed chat on `8c19e46b` opened both fixture pages twice. The permitted marker reached the reply. The restricted marker appeared in none of the nine observed requests to local Strata on the instrumented repeat. The signed-in member excluded from the room received 404 there and received a reply in their own room. [Ordinary-chat receipt](https://unlikeotherai.nessie.works/unlikeotherai/projects/74661481-3c1e-4ea4-b147-e0373dcbf4df/docs/spaces/7c620145-de39-4162-ad73-0088c811bedc/items/fd08bd46-5a04-4bf4-a517-9cfb2ff4eced)
 
@@ -155,7 +157,7 @@ For `07.01`, the database observer exports the immutable event publisher and the
 The 07.02 local workflow probe uses the same disposable database and a fresh evidence folder. It sends authenticated events with an org administrator, observes workflow admission as a separate installation principal, and then withdraws the publisher's administrator role before dispatch or retry. The retry removes the original queue row before checking the immutable receipt. Hosted UOA and protected workflow step effects have separate evidence requirements.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-event-publisher-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-event-publisher-evidence.eval.ts
 ```
 
 The observer owner exports an index with a `files` array of relative paths and SHA-256 values. Exchange the index hash separately. Use paths to the independently frozen census, plan and capture index in this order, each followed by its expected SHA-256.
@@ -222,7 +224,7 @@ For a mixed worker fixture, set `NODE_OPTIONS` to include `--require="<absolute 
 The focused fixture exercises recurring calendar schedules (05.01), bearer webhooks (06.01), and the open event API (07.01). Use a newly migrated, disposable loopback database named `private_trigger_evidence_test`, with `DATABASE_URL` exported. Prepare the locked workspace dependencies, Prisma client, and worker workspace builds before running the fixture. Set `NESSIE_TRIGGER_RESOURCE_EVIDENCE` to an absolute path for a new folder, preferably under the ignored `.artifacts` directory.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-resource-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/trigger-resource-evidence.eval.ts
 ```
 
 The plan records the candidate Git revision and its synthetic attempts before any trigger fires. Each arm reads an ordinary page through the signed-in human REST route and asks the agent to read that same page. The page lives in an ownerless private space with explicit membership. Set `NESSIE_TRIGGER_RESOURCE_SPACE_VISIBILITY=channel` to run the channel-scoped control with its own grant and revocation. The revoked arm removes the space grant after admission and before queue consumption. An additional private-space run removes the grant after the real tool read and before provider reuse. The worker claims the persisted job and runs against a scripted loopback model. A shared page calibrates page content at the REST and tool-result boundaries.
@@ -239,7 +241,7 @@ Set `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1` to run the versioned attachment read 
 
 ```sh
 pnpm --filter @nessie/worker exec node --import tsx --import ../scripts/agent-permissions/observe-worker-page-reader.mjs \
-  --test test-harness/trigger-resource-evidence.test.ts
+  --test test-harness/trigger-resource-evidence.eval.ts
 ```
 
 The fixture seeds one Markdown file into a throwaway filesystem store under the evidence folder. It checks the signed download hash, the tool and provider result, and the storage stream. In each revoked arm, the owner receives no source bytes and the worker opens no stream for that file. The still-entitled document creator downloads the same revision under a separate signed session. Autonomous REST parity stays open because this route rejects agent credentials before lookup. Set `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1` for the separate admission capture protocol.
@@ -247,7 +249,7 @@ The fixture seeds one Markdown file into a throwaway filesystem store under the 
 Run the interval (05.02), one-off (05.03), delivery retry (05.04), and pending-occurrence recovery (05.06) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/scheduled-trigger-resource-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/scheduled-trigger-resource-evidence.eval.ts
 ```
 
 The probe freezes the six-field keys and both attempts before firing. An immediate second scheduler sweep checks occurrence dedupe. The receipt records the next interval time or the cleared one-off time. The retry case sends an authenticated webhook, forces the first dispatch transaction to fail, then races two pollers for the persisted delivery. The recovery case pends a calendar occurrence behind a busy thread, simulates a terminal update without a normal drain, and lets the worker's progress sweep recover the original delivery. Each delivery must yield one Run. REST status, worker tool decisions, worker starts and the loopback wire output have separate captures. The denied arm removes the page grant after admission, so its expected physical start count is still one.
@@ -257,7 +259,7 @@ The worker-only 05.05 control polls again after the retry's output commits and c
 The Sentry probe covers a partial 06.04 ticket-create comparison with the same disposable database and its own fresh evidence folder.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/sentry-trigger-resource-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/sentry-trigger-resource-evidence.eval.ts
 ```
 
 The Sentry fixture signs synthetic input locally, observes raw-body authentication and queue dedupe, and hands the persisted payload to the worker dispatcher. It observes the resulting ticket directly in the database and withdraws the responsible human's team membership before dispatch in the denied arm. The 06.06 worker-only control uses a synthetic legacy configuration with no saved human and checks for a refusal, no ticket and no admitted Run. A signing key authenticates intake only. A same-service REST ticket-write comparison and physical analysis starts remain open.
@@ -267,7 +269,7 @@ The [Sentry triage tests](../../worker/test/db/sentry-triage-tools.test.ts) exer
 The 06.03 workflow admission probe uses both generic webhook transports and an isolated installation.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-webhook-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/workflow-webhook-evidence.eval.ts
 ```
 
 It captures unauthenticated refusal, authenticated intake dedupe, and worker admission before and after the installation is paused. A persisted workflow Run and job establish admission as the installation. Physical workflow starts, protected step effects and installation API access remain open.
@@ -287,7 +289,7 @@ Use the prepared API workspace and a fresh PostgreSQL database named `permission
 ```sh
 export NODE_OPTIONS="--require=$PWD/scripts/agent-permissions/loopback-only.cjs"
 pnpm --filter @nessie/api prisma:migrate:deploy
-pnpm --filter @nessie/api exec node --import tsx --test test/fixtures/permission-page-batch.test.ts
+pnpm --filter @nessie/api exec node --import tsx --test test/fixtures/permission-page-batch.eval.ts
 ```
 
 The default calibrates an allowed and a denied signed page request, then runs 90 distinct permission checks concurrently once. Fifteen team members have different two-of-six private space grants. Each case records its signed request, reply digest and server interval against the frozen plan. The measured batch excludes fixture setup and calibration.
@@ -299,7 +301,7 @@ Set `NESSIE_PERMISSION_PAGE_COMPARE_SERIAL=1` for the benchmark. That mode warms
 Run the family 04 fixture with a clean checkout, the built workspace dependencies and a freshly migrated PostgreSQL database named `explicit_resource_evidence_test` on `127.0.0.1`. Export its `DATABASE_URL` and set `NESSIE_EXPLICIT_EVIDENCE` to a new, absolute directory under the ignored `.artifacts` folder. For a single entry set `NESSIE_EXPLICIT_ENTRY` to its key.
 
 ```sh
-pnpm --filter @nessie/worker exec node --import tsx --test test-harness/explicit-resource-evidence.test.ts
+pnpm --filter @nessie/worker exec node --import tsx --test test-harness/explicit-resource-evidence.eval.ts
 ```
 
 | Key | Signed-in entry | Protected operation |

@@ -25,7 +25,7 @@ export const conversationStartAdmission = (
   LEFT JOIN agent_trigger_deliveries delivery ON delivery.id = origin.delivery_id
   LEFT JOIN agent_triggers rule ON rule.id = delivery.trigger_id
   WHERE (delivery.source = 'explicit_human_start' AND delivery.payload->>'kind' = 'conversation_message')
-    OR (m.role = 'user' AND m.agent_id IS NULL AND m.metadata->>'delegatedFromRunId' IS NULL
+    OR (m.role = 'user' AND m.user_id IS NOT NULL AND m.agent_id IS NULL AND m.metadata->>'delegatedFromRunId' IS NULL
       AND NOT EXISTS (SELECT 1 FROM runs child JOIN runs parent ON parent.id = origin.parent_id
         AND parent.thread_id = t.id AND parent.agent_id = origin.agent_id
         AND launch_run_has_evidence(parent.id, fence.cutoff) AND launch_run_contributors_current(parent.id)

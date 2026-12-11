@@ -24,7 +24,7 @@ export NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION=fixture
 export NESSIE_ENCRYPTION_KEY_RING="{\"fixture\":\"$(openssl rand -hex 32)\"}"
 control=(--cpuset-cpus "${NESSIE_ITEM_CPUS:-0,1}" --cpus 2 --memory 3g)
 overlays=(api/test/disclosure-read-fixtures.ts api/test/fixtures/channel-policy-signed-api.ts
-  worker/test-harness/channel-policy-route-evidence.test.ts worker/test-harness/frozen-assigned-item.test.mjs)
+  worker/test-harness/channel-policy-route-evidence.eval.ts worker/test-harness/frozen-assigned-item.test.mjs)
 mkdir "$out/harness"
 git -C "$warm" archive "$product:worker/test-harness" | tar -x -C "$out/harness"
 cp "${overlays[2]}" "${overlays[3]}" "$out/harness/"
@@ -66,7 +66,7 @@ status=0
 for half in "${halves[@]}"; do
   if [[ $half = policy ]]; then
     db=nessie_channel_policy_evidence_test
-    fixture=worker/test-harness/channel-policy-route-evidence.test.ts
+    fixture=worker/test-harness/channel-policy-route-evidence.eval.ts
   else
     db=nested_resource_evidence_test
     fixture=worker/test-harness/frozen-assigned-item.test.mjs

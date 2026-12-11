@@ -26,7 +26,7 @@ that database on `127.0.0.1`, and `NESSIE_PA_PRESENCE_EVIDENCE` to a new
 directory under an existing evidence parent.
 
 ```sh
-node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/shared-pa-presence.test.ts
+node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/shared-pa-presence.eval.ts
 ```
 
 This fixture covers a local installation. Hosted UOA custody needs a separate

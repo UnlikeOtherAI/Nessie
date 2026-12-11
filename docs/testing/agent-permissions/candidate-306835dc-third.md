@@ -4,12 +4,12 @@ The [exact 306835dc census](candidate-306835dc.md) supports 13 further prospecti
 
 | Entry | Keys | Exact operation and existing fixture |
 | --- | ---: | --- |
-| 04.01, 04.05, 04.07 | 3 | Same-human page version read following an ordinary todo, integration handoff or project-manager launch. Use `explicit-resource-evidence.test.ts`. |
+| 04.01, 04.05, 04.07 | 3 | Same-human page version read following an ordinary todo, integration handoff or project-manager launch. Use `explicit-resource-evidence.eval.ts`. |
 | 04.08, 04.09 | 2 | Same-human page-backed handoff input after the normal design or mailbox entry. Use the same fixture with the actual kickoff reference. |
 | 01.06, 16.05 worker-steer, 18.02 | 3 | Exact version under a structured personal recipient, active steer or signed voice-to-chat occurrence. Use `run-chat-entry-resources.test.ts` with exact current origin calibration. |
-| 09.05 member retrieval | 1 | Same-human signed message lookup and native History of a committed mixed-lineage reply. Use `mixed-reply-recipient.test.ts`. |
-| 09.05 source read | 1 | Exact version and current placement through ordinary signed Knowledge and native protected source. Adapt `exact-space-reply-publication.test.ts` at its read boundary. |
-| 16.06 pending webhook | 3 | List IDs, search IDs, and returned preview bytes after the original webhook drains. Extend the existing pending lane in `private-trigger-bulk.test.ts` with its already supported discovery operations. |
+| 09.05 member retrieval | 1 | Same-human signed message lookup and native History of a committed mixed-lineage reply. Use `mixed-reply-recipient.eval.ts`. |
+| 09.05 source read | 1 | Exact version and current placement through ordinary signed Knowledge and native protected source. Adapt `exact-space-reply-publication.eval.ts` at its read boundary. |
+| 16.06 pending webhook | 3 | List IDs, search IDs, and returned preview bytes after the original webhook drains. Extend the existing pending lane in `private-trigger-bulk.eval.ts` with its already supported discovery operations. |
 
 Four adjacent component rows remain separate. DeepWater can compare the original requester research GET and queued wake source check. The GET does not perform a resume or publish the worker reply. A CRM private notice and missed call alert can be observed by their signed recipients. The CRM fixture does not supply the same-recipient tool comparator, and the formerly invited recipient has no corresponding allow arm in that exact withholding state. The Computer fixture observes signed launch and command custody, with native provider effect unverified.
 

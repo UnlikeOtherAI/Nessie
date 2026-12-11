@@ -13,6 +13,12 @@ import { seedRun, startMockPipeline } from '../../test-harness/pipeline.js'
 import { runDatabaseTest } from './support.js'
 import { setupTriggerResources } from './trigger-resource-fixture.js'
 
+process.env['NESSIE_MODEL_PROVIDER'] ??= 'openai'
+process.env['NESSIE_MODEL_API_KEY'] ??= 'unavailable-knowledge-share-fixture'
+process.env['OPENAI_API_KEY'] ??= 'unavailable-knowledge-share-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] ??= 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
 runDatabaseTest('direct page receipt is specific to the grant, reader, version and placement', async t => {
   const { prisma, scope, authorId, fire, queuedPayload } = await setupTriggerResources(t)
   const pipeline = await startMockPipeline({ workers: 0 })
