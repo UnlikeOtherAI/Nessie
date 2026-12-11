@@ -300,7 +300,10 @@ export const readKnowledgePageChanges = async (
       // After a version, a journal row of the same time still follows it.
       ...(input.before ? [input.before.source === 'v'
         ? { createdAt: { lte: input.before.at } }
-        : { OR: [{ createdAt: { lt: input.before.at } }, { createdAt: input.before.at, seq: { lt: input.before.seq } }] }]
+        : { OR: [
+          { createdAt: { lt: input.before.at } },
+          { createdAt: input.before.at, seq: { lt: input.before.seq } },
+        ] }]
         : []),
     ],
   },

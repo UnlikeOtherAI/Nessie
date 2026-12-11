@@ -48,7 +48,9 @@ export const ActivityGroup = ({ feed }: { feed: ActivityFeed }) => {
         return person('agent', actor.agentId)
       case 'delegated':
         return {
-          avatar: <UserAvatar displayName={actor.owner.name ?? someone} size={28} token={token} userId={actor.owner.userId} />,
+          avatar: (
+            <UserAvatar displayName={actor.owner.name ?? someone} size={28} token={token} userId={actor.owner.userId} />
+          ),
           name: <DelegatedTicketIdentity owner={actor.owner} />,
         }
       // Nobody's picture: a connected board's sync, the platform, or an author

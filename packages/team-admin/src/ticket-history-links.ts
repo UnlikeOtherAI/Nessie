@@ -59,7 +59,9 @@ export const resolveTicketHistoryLinks = async (
   const comments = idsOf('comment')
   const users = idsOf('user')
   const agents = [...new Set(agentIds)]
-  const [readable, columnRows, labelRows, typeRows, epicRows, fileRows, commentRows, userRows, agentRows] = await Promise.all([
+  const [
+    readable, columnRows, labelRows, typeRows, epicRows, fileRows, commentRows, userRows, agentRows,
+  ] = await Promise.all([
     columns.length + labels.length + types.length ? listAccessibleProjectIds(prisma, viewer) : [],
     columns.length ? prisma.boardColumn.findMany({
       where: { id: { in: columns } },

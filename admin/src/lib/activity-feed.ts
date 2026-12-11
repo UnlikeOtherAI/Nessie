@@ -49,7 +49,9 @@ export type ActivityFeed = {
 }
 
 type HistoryQuery = {
-  data?: { pages: ReadonlyArray<{ end: ActivityPageEnd; entries: readonly ActivityItem[]; retention: ActivityRetention }> }
+  data?: {
+    pages: ReadonlyArray<{ end: ActivityPageEnd; entries: readonly ActivityItem[]; retention: ActivityRetention }>
+  }
   isError: boolean
   isFetchingNextPage: boolean
   isLoading: boolean

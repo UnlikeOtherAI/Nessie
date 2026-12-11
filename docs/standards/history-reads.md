@@ -69,8 +69,10 @@ Both tools are run-facing reads (see [disclosure boundaries](disclosure-boundari
 - `kb_page_activity` stamps the document's space after the read gate, and the
   basis of each listed version. It records no body receipt: no body was read.
 
-Both tools are the Personal Assistant's own (`ticket_activity` is
-`personalAssistantOnly`; `kb_page_activity` follows `kb_page_read`'s gate).
+`ticket_activity` is the Personal Assistant's own (`personalAssistantOnly`).
+`kb_page_activity` is a knowledge tool behind `kb_page_read`'s gate, and like
+the other owner-scoped reads it is withheld from a Personal Assistant presence
+in a shared room (`PA_PRESENCE_PRIVATE_READ_TOOL_IDS`).
 
 ## Verification
 
