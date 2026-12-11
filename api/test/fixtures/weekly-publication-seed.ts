@@ -141,8 +141,8 @@ export async function seedWeeklyPublication(prisma: PrismaClient, options: { rec
       await tx.agentBinding.create({ data: { agentId: fern, channelId: calibration.channelId } })
       const calibrationTrigger = await tx.agentTrigger.create({
         data: { type: 'scheduled', agentId: fern, targetChannelId: calibration.channelId,
-          targetThreadId: calibration.threadId, config: { ...schedule, createdByUserId: ada,
-            launchOrigin: { ...selected, userId: ada } } },
+          targetThreadId: calibration.threadId, config: { ...schedule, createdByUserId: cy,
+            launchOrigin: { ...selected, userId: cy } } },
       })
       comparison = { restricted, departing, ticketSource, ticketId: restrictedTicket.id,
         calibration: { ...calibration, triggerId: calibrationTrigger.id } }
