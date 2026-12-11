@@ -8,7 +8,7 @@ import {
 
 import type { EntitySearchGenerator, GeneratorQuery, SearchHit, SearchViewer } from './entity-search-types.js'
 import { fuseHybridCandidates } from './fusion.js'
-import { searchTerms } from './lexical-query.js'
+import { lexicalCoverageTerms, searchTerms } from './lexical-query.js'
 import { toVectorLiteral } from './query.js'
 
 /**
@@ -358,11 +358,16 @@ const searchMessagesForViewer = async (
   const lexicalRows = query.lexical ? await (async () => {
     const params = new Params()
     const where = admitted(params, viewer, scope)
+    const lexical = params.add(query.lexical)
+    const terms = params.add(lexicalCoverageTerms(query.lexical))
+    // Words matched lead, so a message with every word beats one with some.
+    const covered = `(SELECT count(*) FROM unnest(${terms}::text[]) AS w(term)
+        WHERE ${DOCUMENT} @@ to_tsquery('simple', w.term))`
     const { rows } = await db.query(`SELECT m.id, m.created_at,
-             row_number() OVER (ORDER BY ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id)::int AS rank
-      FROM ${FROM}, to_tsquery('simple', ${params.add(query.lexical)}) q
+             row_number() OVER (ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id)::int AS rank
+      FROM ${FROM}, to_tsquery('simple', ${lexical}) q
       WHERE ${where} AND ${DOCUMENT} @@ q
-      ORDER BY ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id
+      ORDER BY ${covered} DESC, ts_rank_cd(${DOCUMENT}, q) DESC, m.created_at DESC, m.id
       LIMIT ${params.add(armLimit)}`, params.values)
     return rows as ArmRow[]
   })() : []

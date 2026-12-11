@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   buildLexicalTsQuery,
+  lexicalCoverageTerms,
   fuseHybridCandidates,
   toVectorLiteral,
   type FusedRetrievalResult,
@@ -72,7 +73,7 @@ export type DocumentSearchQuery = {
   /** The text as typed, for windowing a snippet. */
   text: string
   /**
-   * Every word as a required prefix (`buildLexicalTsQuery`). Chunks keep their
+   * Any word as a prefix (`buildLexicalTsQuery`), ranked by how many match. Chunks keep their
    * stored `english` vector in step 2, so each term is normalised by the same
    * configuration on the query side; no language is assumed of the query.
    */
@@ -194,9 +195,12 @@ const runLexicalArm = (
   ${admittedJoins(scope, released)}
   CROSS JOIN to_tsquery('english', ${lexical}) q
   WHERE ${admittedChunk(scope)} AND c.search_vector @@ q
-  -- Equal ranks are common; the chunk id settles them, so a candidate's rank,
-  -- the fused order and which pages make a limited list repeat on every run.
-  ORDER BY ts_rank_cd(c.search_vector, q) DESC, c.id ASC
+  -- Words matched lead, so a chunk with every word beats one with some; then
+  -- equal ranks, which are common, are settled by the chunk id, so a candidate's
+  -- rank, the fused order and which pages make a limited list repeat on every run.
+  ORDER BY (SELECT count(*) FROM unnest(${lexicalCoverageTerms(lexical)}::text[]) AS w(term)
+            WHERE c.search_vector @@ to_tsquery('english', w.term)) DESC,
+           ts_rank_cd(c.search_vector, q) DESC, c.id ASC
   LIMIT ${limit}
 `)
 

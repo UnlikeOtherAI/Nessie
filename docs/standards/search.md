@@ -11,7 +11,9 @@ One server search answers every search box and the agent's own search tools
 - **Service:** `packages/retrieval/src/entity-search.ts` (`searchEntities`).
   It normalises the text (NFC), takes out exact references (`<kind>:<id>`, a
   bare UUID, or a pasted Nessie link), builds one Unicode-aware `simple`
-  prefix query, fetches at most one query vector outside any transaction, and
+  prefix query in which any word matches (each words arm orders by the number
+  of distinct words matched, then its own rank, then id, so a hit with every
+  word leads; no stopword list, no language detection), fetches at most one query vector outside any transaction, and
   runs each offered kind's generator in parallel. A remote authority has a
   4 s deadline; local results never wait for it.
 - **Admission:** every generator puts the selected team and its owner's read

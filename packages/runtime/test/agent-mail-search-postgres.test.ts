@@ -130,6 +130,8 @@ const seed = async (prisma: PrismaClient) => {
       { deletedAt: new Date() }))),
     ...await Promise.all(Array.from({ length: 2 }, () => message(adaAssistant, loud, loud, unit([3, 1])))),
   ]
+  // Rank bait: one of the words, said over and over, outranks a fuller match on `ts_rank_cd` alone.
+  const bait = await message(reed, 'Tuesday tuesday tuesday', 'Tuesday tuesday tuesday tuesday tuesday tuesday.', null)
   const czech = await message(reed, 'Dodávka', 'Dodavatel slíbil dodání v úterý.', null)
   const czechTwin = await message(ivo, 'Dodávka', 'Dodavatel slíbil dodání v úterý.', null)
   const german = await message(reed, 'Lieferzusage', 'Die Lieferzusage gilt für Dienstag.', null)
@@ -144,7 +146,7 @@ const seed = async (prisma: PrismaClient) => {
   }
   return { org, ada, ben, dev, owen, teamA: a.team, teamB: b.team, reed, ivo, bram, adaAssistant, reedRoom,
     readable, twins,
-    czech, czechTwin, german, meaning, meaningTwin, viewer, cleanup }
+    bait, czech, czechTwin, german, meaning, meaningTwin, viewer, cleanup }
 }
 
 dbTest('agent mail admits every mailbox inside its query, for the person and the team asking', async (t) => {
@@ -245,12 +247,21 @@ dbTest('agent mail admits every mailbox inside its query, for the person and the
 
   await t.test('a misspelled query is carried by the meaning arm, only for mail the person may read', async () => {
     const words = await search(ben(), 'delivry promis', 'lexical')
-    assert.deepEqual(words.hits, [])
+    // Words are any-of: the misspelt word costs itself, and "promis" still reaches the readable mail that says
+    // "promise", never a hidden twin and never the message only its meaning reaches.
+    assert.ok(ids(words).length > 0 && ids(words).every((id) => w.readable.includes(id)))
+    assert.ok(!ids(words).includes(w.meaning))
     assert.deepEqual(coverage(words), { kind: 'mail_message', state: 'searched', more: false })
     const meaning = await search(ben(), 'delivry promis', 'hybrid')
     assert.equal(ids(meaning)[0], w.meaning)
     assert.equal(meaning.hits[0]?.passage, null)
     assert.ok(!ids(meaning).includes(w.meaningTwin))
+  })
+
+  await t.test('words are any-of and the message with the most of them leads', async () => {
+    const found = ids(await search(ben(), 'delivery promise tuesday', 'lexical', 10))
+    assert.ok(found.includes(w.bait), 'one word is enough to answer')
+    assert.ok(w.readable.every((id) => found.indexOf(id) < found.indexOf(w.bait)), 'every word outranks one word')
   })
 
   await t.test('a revoked grant takes the mailbox out of the reach, and the card read asks again', async () => {

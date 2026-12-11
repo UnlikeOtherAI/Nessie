@@ -214,7 +214,13 @@ What `searchEntities` does, in order (`packages/retrieval/src/entity-search.ts`)
 1. Normalises the text (NFC), parses exact references (`<kind>:<id>` and bare
    UUIDs, at most five) and builds the lexical query from the remaining words
    with a Unicode-aware tokenizer (`lexical-query.ts`): letters, marks and
-   digits in any script, every word a required prefix, for `to_tsquery('simple', …)`.
+   digits in any script, every word a prefix of which **any one** matches, for
+   `to_tsquery('simple', …)`. Each words arm orders by the number of distinct
+   query words matched, then by its own rank, then by id, so a result with
+   every word leads one with some (the X4 baseline lost a recovery to an
+   all-words match). The structural ticket list (`listTicketTextMatches`) has no
+   rank and keeps every word required. A one-word query is unchanged. A hit has
+   no place to say it matched only some words.
 2. Fetches **one** query vector, outside any transaction, only in `hybrid`
    mode and only when an offered generator uses one. The caller's `embedQuery`
    is the shared coalescing cache, which never throws.

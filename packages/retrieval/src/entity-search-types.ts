@@ -26,7 +26,7 @@ export type GeneratorQuery = {
   text: string
   /**
    * A prefix `tsquery` for the `simple` configuration built from the words of
-   * the text in any script, or null when the text has no word left once exact
+   * the text in any script, any one of which matches (arms rank by how many do), or null when the text has no word left once exact
    * references are taken out.
    */
   lexical: string | null
