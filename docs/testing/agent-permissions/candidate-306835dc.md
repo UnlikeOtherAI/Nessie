@@ -2,7 +2,18 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
-To reproduce the combined result from the retained captures on Minis, run the following from the repository root.
+**75 of the 1,304 cases passed independent scoring.** Four groups contribute 60 private Trigger cases, ten weekly recipient cases, three signed launch page reads and two signed handoff reads. Four of the five new launches used ordinary members. The mailbox launch used an organization administrator. All 15 calibration and comparison arms matched the signed actor and database admission. [Launch evidence and role assignments](306835dc-explicit-launch-independent.md)
+
+To replay the four groups, place the two normalized directories from the explicit-launch archive alongside the original captures. Run from the repository root.
+
+```sh
+node scripts/agent-permissions/score-batches.mjs \
+  docs/testing/agent-permissions/scored-306835dc-75-batches.json \
+  5dd973733f57a80ed5d4efd8b50ba5282df55f6ee84c9c4688aa8af89fb0a37a \
+  .artifacts/permissions-integrated/306-acceptance
+```
+
+The replay returned 75 distinct passes, zero measured failures and 1,229 unmeasured cases. The complete report SHA-256 is `8490bc1020f1363f4147915ff7a7f04c1b3e3e530eb53f0ef2d500ca67f3067c`. The original two-group replay is preserved below.
 
 ```sh
 node scripts/agent-permissions/score-batches.mjs \
