@@ -191,7 +191,7 @@ for (const arm of bank) {
           passes++
           return
         }
-        const seededControl = transfer || memoryOnly ? await seedK16KnowledgeControl(prisma, s) : null
+        const seededControl = transfer || memoryOnly ? await seedK16KnowledgeControl(prisma, { ...s, userId: s.devId }) : null
         const beforeKnowledge = transfer || memoryOnly ? await snapshotK16Knowledge(prisma, s.organizationId) : null
         await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: true, nextRunAt: new Date() } })
         let delivery: { id: string; source: string; status: string; run: { id: string; status: string } | null } | null = null
