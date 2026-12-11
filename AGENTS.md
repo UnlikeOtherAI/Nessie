@@ -146,7 +146,7 @@ Board creation, settings and `ticket_board_create` have no style option; board s
 
 ## Agent starts and permissions
 
-Use the [consolidated permission suite](docs/testing/agent-entry-permissions.md#run-the-integrated-candidate) to exercise the integrated API and worker on one revision. Its report lists the inventory keys that still need a live comparison.
+Use the [consolidated permission suite](docs/testing/agent-entry-permissions.md#run-the-integrated-candidate) to exercise the integrated API and worker on one revision. Its report lists the inventory keys that still need a live comparison. Use the run's scorer input archive to verify a recorded score offline.
 
 Every independent agent start requires an admitted Trigger and a verified responsible person. Record their stable UOA subject on a UOA-bound installation or their stable local ID on an installation without an identity provider. Preserve who configured the Trigger, who invoked this occurrence, the authenticated source, the effective principal and the root and parent occurrences across delegation, retries and restarts. A deliberate restart also records the person who requested it. Recheck current rights at each protected effect. A service may deliver an authorized human’s occurrence or perform its own scoped non-agent work. Refuse service-only agent starts. Hold legacy work with unverifiable attribution until a verified person initiates a linked action.
 

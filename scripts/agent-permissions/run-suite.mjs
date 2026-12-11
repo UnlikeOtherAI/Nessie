@@ -179,6 +179,15 @@ if (batches.length) {
   }
 }
 json(join(output, 'score.json'), report)
+if (report.sources.length) {
+  try {
+    const python = process.platform === 'win32' ? 'python' : 'python3'
+    execFileSync(python, ['scripts/agent-permissions/archive-score.py', manifest, manifestDigest], { stdio: 'inherit' })
+    console.log('Scorer manifest SHA-256', manifestDigest)
+  } catch (error) {
+    checks.push({ name: 'archive-score', completed: false, error: error.message })
+  }
+}
 const complete = checks.every(check => check.completed)
 const inventoryScope = args.length ? 'candidate' : 'regression'
 const verdict = !complete || report.verdict === 'FAIL' ? 'FAIL' : inventoryScope === 'candidate' ? report.verdict : 'OPEN'
