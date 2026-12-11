@@ -10,7 +10,7 @@ import {
   type RunCompletionFollowupJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import type { InvocationRecord } from '@nessie/runtime'
+import { requiresDirectKnowledgeAccess, type InvocationRecord } from '@nessie/runtime'
 import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
@@ -74,7 +74,7 @@ export const completeRunExecution = async (
   await revalidateInvestigation(deps, payload, context)
   if (context.authorizePresencePost) await context.assertHumanAuthority?.()
   // A stream can finish after the member's space grant or the admitted version changed.
-  const exactSource = context.consumedSources.list().some(scope => scope.scopeType === 'space')
+  const exactSource = context.consumedSources.list().some(requiresDirectKnowledgeAccess)
     ? currentContextSourceReceipt(context) : null
   let publicationRole: string | null = null
   if (exactSource) {

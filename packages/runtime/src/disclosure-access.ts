@@ -1,5 +1,6 @@
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
+  requiresDirectKnowledgeAccess,
   viewerSatisfiesBasis,
   type BasisScopeRow,
   type DisclosureViewer,
@@ -178,7 +179,7 @@ const resolveGrantPolicies = async (
     const sourceChannelIds = new Set(sources.map((source) => source.sourceChannelId))
     // Private spaces require direct access. A general grant also cannot cover
     // a non-public channel missing from the message's recorded sources.
-    const requiresDirectAccess = subject.basis.some((scope) => scope.scopeType === 'space'
+    const requiresDirectAccess = subject.basis.some((scope) => requiresDirectKnowledgeAccess(scope)
       || (scope.scopeType === 'channel' && !sourceChannelIds.has(scope.scopeId)
         && !publicChannelIds.has(scope.scopeId)))
     if (sources.length > 0) {
