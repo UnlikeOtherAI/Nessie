@@ -161,7 +161,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | DT-B1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#document-types-dt` (code trace at a8aa75e0ba, not executed) |
 | DT-B2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | DT-B3 | open | classified baseline-only; needs a UI run; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
-| DT-B4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-B4 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): UI differs by kind (diff for all but file, download only for file, spreadsheet list without diff); an agent can list versions of spreadsheets only |
 | DT-F1 | open | |
 | DT-F2 | open | |
 | DT-F3 | open | |
@@ -170,10 +170,10 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | DT-O1 | open | |
 | DT-O2 | open | |
 | DT-O3 | open | |
-| DT-V1 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
-| DT-V2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
-| DT-V3 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
-| DT-V4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-V1 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): route and MCP share createKnowledgeFilePage; the agent mail path writes through provider.createPage with no audit event or extraction job; no builtin saves a chat upload |
+| DT-V2 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): builtin and MCP share writeSpreadsheetRange, the editor posts a diff batch; audit only on MCP, presence only on the builtin |
+| DT-V3 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): builtin, MCP and route end in editDocumentPackage; MCP alone has edit_files; author type agent vs user |
+| DT-V4 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): route streams, the two agent tools store an attachment, the ZIP is built in the browser; agents export spreadsheets only |
 | DT-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | DT-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | DT-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
@@ -185,9 +185,9 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | DT-H1 | open | |
 | DT-H2 | open | |
 | DT-H3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
-| DT-H4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-H4 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): save-to-docs copies bytes to a new object under the space access; the source message reference is untouched; no disclosure basis carried to the copy |
 | DT-U1 | open | |
-| DT-U2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-U2 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-document-types-dt` (code trace at a2ba53f65c, not executed): Finder and agent file reads name pending, failed and incomplete extraction; search returns no coverage state |
 | DT-J1 | open | |
 | DT-J2 | open | |
 | DT-J3 | open | |
@@ -261,7 +261,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | FL-O2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
 | FL-O3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
 | FL-V1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
-| FL-V2 | open | classified baseline-only; builtin leg not traced; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| FL-V2 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-files-and-attachments-fl` (code trace at a2ba53f65c, not executed): three writers (copy with receipt, createKnowledgeFilePage, provider.createPage); an agent cannot save a chat file to Docs |
 | FL-V3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
 | FL-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | FL-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
@@ -274,7 +274,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | FL-H3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | FL-H4 | open | |
 | FL-U1 | open | |
-| FL-U2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| FL-U2 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-files-and-attachments-fl` (code trace at a2ba53f65c, not executed): an attachment has no extraction state; attachment_read names every unread case, lists and search do not |
 
 ### [Tables](tables.md) (16)
 
@@ -356,10 +356,10 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | CL-R2 | open | |
 | CL-R3 | open | |
 | CL-R4 | open | |
-| CL-V1 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| CL-V1 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-clients-cl` (code trace at a2ba53f65c, not executed): route, MCP and builtin end in the same provider senders; admission differs (person vs channel role, token vs revisions, agent caps) |
 | CL-V2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#clients-cl` (code trace at a8aa75e0ba, not executed) |
-| CL-V3 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
-| CL-V4 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| CL-V3 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-clients-cl` (code trace at a2ba53f65c, not executed): route and MCP share createConversationTicketActions; admission and event origin differ; no builtin exists |
+| CL-V4 | baseline recorded | c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-clients-cl` (code trace at a2ba53f65c, not executed): route and MCP share sendOutboxItemNow; MCP sends only the saved message and audits; no builtin sends from the Outbox |
 | CL-Q1 | open | |
 | CL-Q2 | open | |
 | CL-Q3 | open | |
@@ -467,9 +467,9 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| EX-B1 | open | classified baseline-only; needs the fixture connections; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| EX-B1 | open | traced as far as code goes: c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-external-apps-ex`. Missing: the fixture connections (which of Google, Microsoft, a tracker, Slack, Xero, a custom MCP app are connected for Ada and Ben) and one catalogue list and search per source as each person |
 | EX-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#external-apps-ex` (code trace at a8aa75e0ba, not executed) |
-| EX-B3 | open | classified baseline-only; needs a running catalogue assembly; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| EX-B3 | open | structure traced: c2ffd9ab37 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#second-trace-external-apps-ex`. Missing: a running catalogue assembly for the fixture agent reading snapshot().schemaTokens and the directory length, with and without each source connected |
 | EX-F1 | open | |
 | EX-F2 | open | |
 | EX-F3 | open | |
