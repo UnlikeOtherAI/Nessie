@@ -31,3 +31,9 @@ Record the exact tested commit and TAP hashes alongside the two receipts. The so
 ## Organisation-audience search
 
 The signed local session in `api/test/thought-outcome-postgres.test.ts` searches for a unique word shared by two organisation-audience memories. The person belongs to both teams. Only the memory in the selected team should appear. Run the file against migrated PostgreSQL with `DATABASE_URL` set. The baseline PostgreSQL function raises an ambiguous-column error when it checks organisation membership. Migration `20261211030000_thought_organization_argument` qualifies the function argument in that comparison.
+
+## Ranked recall inside a team
+
+Automatic recall asks for 15 ranked candidates before it keeps up to five. The selected team applies inside both the lexical and vector candidate queries. A thought with a team stamp uses that team. An older thought without a stamp uses its project’s team, including a team that uses the project as its root. The worker rechecks team and source eligibility when it keeps a candidate.
+
+The shared-audience displacement check in `worker/test/db/thought-recall-ranking.test.ts` adds 16 stronger sibling-team matches beside one selected-team answer. Both searches must return the selected-team answer, including after those 16 additions.
