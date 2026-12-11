@@ -124,7 +124,7 @@ WITH planned(entry, operation, arm, thread_id, page_id, version_id, attachment_i
     AND q.topic = 'trigger.event.dispatch' AND q.payload->>'source' = d.source
 ), targets AS (
   SELECT DISTINCT s.page_id, page.organization_id, s.version_id, version.id AS observed_version,
-    s.attachment_id, version.attachment_id AS version_attachment_id, asset.size_bytes
+    s.attachment_id, version.attachment_id AS version_attachment_id, asset.size_bytes${arms.some(arm => arm.attachmentId) ? ', asset.storage_key' : ''}
   FROM planned s
   JOIN public.knowledge_pages page ON page.id = s.page_id
   JOIN public.knowledge_page_versions version ON version.id = s.version_id AND version.page_id = page.id

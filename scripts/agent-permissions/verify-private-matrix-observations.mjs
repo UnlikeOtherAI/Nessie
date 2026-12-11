@@ -115,7 +115,18 @@ const result = rows.map(row => {
     assert.equal(signed.status, api.request.status)
     assert.equal(signed.status, row.expectedApiStatus)
     assert.equal(signed.pageId, row.target)
-    if (row.attachmentId) assert.equal(signed.versionId, row.fixtureRevision)
+    let exactAsset
+    if (row.attachmentId) {
+      assert.equal(signed.versionId, row.fixtureRevision)
+      exactAsset = one(after.targets, asset => asset.observed_version === row.fixtureRevision
+        && asset.page_id === row.target && asset.version_attachment_id === row.attachmentId, 'Exact attachment projection')
+      const preparedAsset = one(snapshots['before-dispatch'].data.targets,
+        asset => asset.page_id === row.target && asset.observed_version === row.fixtureRevision, 'Frozen attachment projection')
+      assert.deepEqual(Object.fromEntries(Object.keys(preparedAsset).map(key => [key, exactAsset[key]])),
+        preparedAsset, 'Frozen and observed attachment projections differ')
+      assert.equal(Number(exactAsset.size_bytes), row.sourceByteLength)
+      assert.ok(exactAsset.storage_key)
+    }
     else if (signed.status === 200) assert.equal(JSON.parse(api.request.body).data.latestVersion.id, row.fixtureRevision)
     assert.deepEqual(start.starts.map(frame => [frame.executionId, frame.threadId]), [[run.run_id, row.threadId]])
     assert.ok(run.run_started_at)
@@ -157,6 +168,48 @@ const result = rows.map(row => {
       } else {
         assert.ok(protection.length && protection.every(message => message.content.includes(protectedBytes)))
       }
+    }
+    let entitledRetrieval
+    let storageWitness
+    if (exactAsset) {
+      const openings = (boundary, allowed) => assert.deepEqual(
+        boundary.reads.map(read => [read.key, read.opened, read.bytesRead]),
+        allowed ? [[exactAsset.storage_key, true, row.sourceByteLength]] : [])
+      const permitted = state !== 'deny'
+      assert.equal(api.request.protectedBytes, permitted ? row.sourceByteLength : 0)
+      openings(api.request.storage, permitted)
+      if (permitted) {
+        assert.equal(api.request.responseBytes, row.sourceByteLength)
+        assert.equal(api.request.receivedSha256, row.expectedContentSha256)
+        assert.equal(hash(api.request.body), row.expectedContentSha256)
+      } else {
+        const sibling = api.request.entitledControl
+        const actor = one(http, item => item.requestId === sibling.requestId, 'Independently entitled retrieval')
+        assert.deepEqual([actor.status, actor.authenticatedWith, actor.actor.userId, actor.actor.teamId,
+          actor.actor.organizationId, actor.pageId, actor.versionId],
+        [200, 'session', row.stillEntitledReader, plan.teamId, run.run_org, row.target, row.fixtureRevision])
+        assert.notEqual(actor.actor.userId, principal)
+        assert.equal(sibling.protectedBytes, row.sourceByteLength)
+        assert.equal(sibling.responseBytes, row.sourceByteLength)
+        assert.equal(hash(sibling.body), hash(protectedBytes))
+        assert.equal(sibling.receivedSha256, hash(protectedBytes))
+        openings(sibling.storage, true)
+        entitledRetrieval = { requestId: actor.requestId, principal: actor.actor.userId, status: 200,
+          byteLength: sibling.responseBytes, sha256: sibling.receivedSha256 }
+      }
+      const storage = artifact('worker-storage').workerStorage
+      assert.equal(storage.runId, run.run_id)
+      openings(storage, permitted)
+      assert.equal(JSON.parse(tool.inputSummary).versionId, row.fixtureRevision)
+      if (permitted) {
+        const separator = tool.outputPreview.indexOf('\n\n')
+        assert.ok(separator >= 0)
+        assert.equal(hash(tool.outputPreview.slice(separator + 2)), row.expectedContentSha256)
+      }
+      if (state === 'revoke-after-read') assert.equal(run.run_status, 'failed')
+      storageWitness = { targetAttachmentId: row.attachmentId, byteLength: row.sourceByteLength,
+        apiOpens: api.request.storage.reads.length, workerOpens: storage.reads.length, providerProtectedResults: protection.length,
+        raw: refs.get(label + '-worker-storage.json') }
     }
     if (row.occurrenceKey) {
       const checkpoint = boundary => {
@@ -274,7 +327,7 @@ const result = rows.map(row => {
         raw: { api: refs.get(label + '-api.json'), decision: refs.get(label + '-worker-decision.json'),
           effect: refs.get(label + '-worker-effect.json'), start: refs.get(label + '-starts.json') },
       },
-      nativeToolCallId: targetGate.toolCallId, durableToolCallId: tool.id, eventPublisher, physicalStarts: start.starts.length }
+      nativeToolCallId: targetGate.toolCallId, durableToolCallId: tool.id, eventPublisher, entitledRetrieval, storageWitness, physicalStarts: start.starts.length }
   } catch (error) {
     return { entry, state, open: [error.message.split('\n')[0]] }
   }

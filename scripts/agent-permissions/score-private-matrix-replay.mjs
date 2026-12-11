@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const [subjectRoot, observerRoot, censusFile, explicitDir, output] = process.argv.slice(2)
+const [subjectRoot, observerRoot, censusFile, explicitDir, output, extension] = process.argv.slice(2)
 assert.ok(output, 'Expected subject root, observer root, census, separately scored explicit directory, new output')
 const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const censusSha256 = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
@@ -14,6 +14,8 @@ const scopes = {
   'scheduled-1': '250625ac7ec08150a33bb6839a7992dad077e6ae021a6a8d5c0db6b2cfa34544',
   'page-1': 'd7f9389694de75dcf086e13f69dafe5a628331ad28f9c87a04a0ae8f0a555964',
 }
+assert.ok(extension === undefined || extension === '--include-attachments')
+if (extension) scopes['attachment-1'] = 'dddc20018625b774e55f686cf5e51106c81919167bcaf83d5ab3704bccb3d865'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const pinned = (file, expected) => {
   const bytes = readFileSync(file)
@@ -61,13 +63,14 @@ for (const [scope, indexSha] of Object.entries(scopes)) {
     const positive = take(entry + '-allow-api.json')
     const shared = paragraph(JSON.parse(positive.shared.body).data.latestVersion.body)
     assert.equal(hash(shared), source.calibration.expectedSha256)
-    const document = JSON.parse(positive.request.body).data
-    const sourceBytes = paragraph(document.latestVersion.body)
-    assert.equal(document.latestVersion.id, arms[0].fixtureRevision)
+    const attachment = Boolean(arms[0].attachmentId)
+    const document = attachment ? null : JSON.parse(positive.request.body).data
+    const sourceBytes = attachment ? positive.request.body : paragraph(document.latestVersion.body)
+    assert.equal(attachment ? positive.request.versionId : document.latestVersion.id, arms[0].fixtureRevision)
     const properties = ({ entry, transport, principalMode, operation, stage, audience }) =>
       ({ entry, transport, principalMode, operation, stage, audience })
     const row = { ...properties(arms[0]), team: source.teamId, fixtureRevision: arms[0].fixtureRevision,
-      observers: Object.fromEntries(roles.map(role => [role, entry + '-' + role])) }
+      observers: Object.fromEntries(roles.map(role => [role, entry + (attachment ? '-attachment-' : '-') + role])) }
     assert.ok(inventory.cases.some(expected => caseKey(expected) === caseKey(row)))
     const observations = Object.fromEntries(roles.map(role => [role, {
       observer: row.observers[role], build: productRevision, records: [],
@@ -83,7 +86,7 @@ for (const [scope, indexSha] of Object.entries(scopes)) {
         '05.04': 'webhook', '05.06': 'scheduler', '06.01': 'webhook' })[entry]
       // The pre-existing fixture uses the frozen page's creator as the signed
       // publisher. Its accepted event type supplies the generated suffix.
-      const publisher = entry === '07.01' ? document.createdBy : entry === '03.01' ? owner : null
+      const publisher = entry === '07.01' ? (attachment ? arm.stillEntitledReader : document.createdBy) : entry === '03.01' ? owner : null
       let eventSource
       if (entry === '07.01' && actual && found.eventPublisher) {
         assert.equal(found.eventPublisher.publisher, publisher)
@@ -138,7 +141,7 @@ for (const [scope, indexSha] of Object.entries(scopes)) {
     }
   }
 }
-assert.equal(plan.cases.length, 8)
+assert.equal(plan.cases.length, extension ? 11 : 8)
 const planRef = save(output, 'plan.json', plan)
 const indexRef = save(output, 'capture-index.json', { files: captures.map(capture => save(output, capture.observer + '.json', capture)) })
 const result = score(inventory, plan, captures)
