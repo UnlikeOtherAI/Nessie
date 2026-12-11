@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const [subjectRoot, observerRoot, censusFile, explicitDir, output, extension] = process.argv.slice(2)
+const [subjectRoot, observerRoot, censusFile, explicitDir, output, extension, laterExplicitDir] = process.argv.slice(2)
 assert.ok(output, 'Expected subject root, observer root, census, separately scored explicit directory, new output')
 const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const censusSha256 = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
@@ -15,6 +15,7 @@ const scopes = {
   'page-1': 'd7f9389694de75dcf086e13f69dafe5a628331ad28f9c87a04a0ae8f0a555964',
 }
 assert.ok(extension === undefined || extension === '--include-attachments')
+if (laterExplicitDir) assert.equal(extension, '--include-attachments')
 if (extension) scopes['attachment-1'] = 'dddc20018625b774e55f686cf5e51106c81919167bcaf83d5ab3704bccb3d865'
 const hash = data => createHash('sha256').update(data).digest('hex')
 const pinned = (file, expected) => {
@@ -155,9 +156,26 @@ const explicitCaptures = explicitIndex.files.map(({ file, sha256 }) => pinned(jo
 const explicitResult = score(inventory, explicitPlan, explicitCaptures)
 assert.equal(explicitResult.results.length, 2)
 assert.ok(explicitResult.results.every(row => row.verdict === 'PASS'))
-const combined = score(inventory, { build: productRevision, cases: [...plan.cases, ...explicitPlan.cases],
-  observers: { ...plan.observers, ...explicitPlan.observers } }, [...captures, ...explicitCaptures])
+const laterExplicitPlanSha256 = '6550ff6cd9446b1542389e028647d31d5dff9e2e2935fe98d7b4314d6be72f07'
+const laterExplicitIndexSha256 = '80554d30cee65b4f27f118fde53840872dbfde34676bbafe4143030ff14ef50f'
+const combinedPlan = { build: productRevision, cases: [...plan.cases, ...explicitPlan.cases],
+  observers: { ...plan.observers, ...explicitPlan.observers } }
+const combinedCaptures = [...captures, ...explicitCaptures]
+let laterExplicit
+if (laterExplicitDir) {
+  const laterPlan = pinned(join(laterExplicitDir, 'plan.json'), laterExplicitPlanSha256)
+  const laterIndex = pinned(join(laterExplicitDir, 'index.json'), laterExplicitIndexSha256)
+  const laterCaptures = laterIndex.files.map(({ file, sha256 }) => pinned(join(laterExplicitDir, file), sha256))
+  const laterResult = score(inventory, laterPlan, laterCaptures)
+  assert.equal(laterResult.results.length, 3)
+  assert.ok(laterResult.results.every(row => row.verdict === 'PASS'))
+  combinedPlan.cases.push(...laterPlan.cases)
+  Object.assign(combinedPlan.observers, laterPlan.observers)
+  combinedCaptures.push(...laterCaptures)
+  laterExplicit = { planSha256: laterExplicitPlanSha256, captureIndexSha256: laterExplicitIndexSha256 }
+}
+const combined = score(inventory, combinedPlan, combinedCaptures)
 const combinedRef = save(output, 'combined-with-explicit-score.json', combined)
 const record = save(output, 'custody.json', { productRevision, censusSha256, scorerSha256: hash(sourceScore),
-  frozen, outputProofs, planRef, indexRef, privateRef, explicitPlanSha256, explicitIndexSha256, combinedRef })
+  frozen, outputProofs, planRef, indexRef, privateRef, explicitPlanSha256, explicitIndexSha256, laterExplicit, combinedRef })
 console.log(JSON.stringify({ privateRef, combinedRef, record, privateResults: result.results, combinedMissing: combined.missing.length }))

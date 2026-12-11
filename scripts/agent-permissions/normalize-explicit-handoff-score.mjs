@@ -4,8 +4,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { caseKey, score } from './score.mjs'
 
-const [raw, independent, inventoryFile, indexHash, readerHash, httpHash, snapshotHash, output] = process.argv.slice(2)
+const [raw, independent, inventoryFile, indexHash, readerHash, httpHash, snapshotHash, output, mode] = process.argv.slice(2)
 assert.ok(output, 'Expected subject directory, observer directory, census, four raw digests and a new output directory')
+assert.ok(mode === undefined || mode === '--explicit-pages')
+const pages = mode === '--explicit-pages'
 const product = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const censusHash = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -38,7 +40,18 @@ assert.equal(scope.productRevision, product)
 assert.equal(scope.fixtureRevision, subject.revision)
 assert.equal(scope.captureSha256, snapshotHash)
 assert.equal(scope.markerSha256, subject.files['observer-ready'])
-assert.deepEqual([scope.designDigest, scope.mailboxDigest], Object.values(frozen.plans))
+let calibrationSql
+if (pages) {
+  assert.deepEqual(scope.plans, frozen.plans)
+  assert.equal(scope.frozenIndexSha256, subject.files['plan-frozen'])
+  const calibrationScope = JSON.parse(readFileSync(join(independent, 'calibration-sql.scope.json')))
+  assert.equal(calibrationScope.captureSha256, release.observerCalibrationSha256)
+  assert.equal(calibrationScope.markerSha256, subject.files['calibration-ready'])
+  assert.deepEqual(calibrationScope.plans, frozen.plans)
+  calibrationSql = json(join(independent, 'calibration-sql.json'), release.observerCalibrationSha256)
+  assert.deepEqual([calibrationSql.database, calibrationSql.role, calibrationSql.readOnly, calibrationSql.canWrite],
+    ['explicit_resource_evidence_test', 'admission_observer', 'on', false])
+} else assert.deepEqual([scope.designDigest, scope.mailboxDigest], Object.values(frozen.plans))
 const sql = json(join(independent, 'final-sql.json'), snapshotHash)
 assert.deepEqual([sql.database, sql.role, sql.readOnly, sql.canWrite],
   ['explicit_resource_evidence_test', 'admission_observer', 'on', false])
@@ -58,7 +71,12 @@ const markup = /^\s*<p>([^<>]+)<\/p>\s*$/
 const protectedText = value => markup.exec(value ?? '')?.[1]
 const httpRoute = '/api/knowledge-base/pages/:pageId'
 
-for (const entry of ['04.08', '04.09']) {
+const explicitRoutes = {
+  '04.01': '/api/agents/:agentId/todos/:todoId/run',
+  '04.05': '/api/integrations/products/:productSlug/project-handoff',
+  '04.07': '/api/projects/:projectId/boards/:boardId/project-manager',
+}
+for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
   const source = read(entry + '-plan')
   const [row] = source.cases
   assert.equal(source.productRevision, product)
@@ -67,7 +85,7 @@ for (const entry of ['04.08', '04.09']) {
   one(inventory.cases, candidate => caseKey(candidate) === caseKey(row), 'frozen full key')
   assert.equal(row.team, source.teamId)
   const design = entry === '04.08'
-  const ingressRoute = design ? '/api/designer/continue-in-chat' : '/api/mailbox'
+  const ingressRoute = pages ? explicitRoutes[entry] : design ? '/api/designer/continue-in-chat' : '/api/mailbox'
   const rejected = source.observerScopes.find(scope => scope.state === 'rejected')
   const member = (record, expected) => {
     assert.equal(record.authenticatedWith, 'session')
@@ -76,13 +94,15 @@ for (const entry of ['04.08', '04.09']) {
     assert.equal(record.status, expected)
   }
   const findIngress = (place, predicate) => one(http, record => record.route === ingressRoute
-    && (design ? record.designOccurrences.includes(place.correlationId) : record.correlationId === place.correlationId)
+    && (pages || (design ? record.designOccurrences.includes(place.correlationId) : record.correlationId === place.correlationId))
     && predicate(record), 'signed occurrence')
-  const negative = read(entry + '-denied-start')
-  assert.deepEqual(negative.before, negative.after)
-  findIngress(rejected, record => record.status === negative.denied.status)
-  assert.ok(!sql.records.some(record => record.entry === entry && record.kickoff_occurrence_arms.includes('rejected')))
-  if (!design) assert.ok(!sql.mail.some(record => record.arm === 'rejected' && record.id))
+  if (!pages) {
+    const negative = read(entry + '-denied-start')
+    assert.deepEqual(negative.before, negative.after)
+    findIngress(rejected, record => record.status === negative.denied.status)
+    assert.ok(!sql.records.some(record => record.entry === entry && record.kickoff_occurrence_arms.includes('rejected')))
+    if (!design) assert.ok(!sql.mail.some(record => record.arm === 'rejected' && record.id))
+  }
   const group = Object.fromEntries(Object.entries(row.observers).map(([role, observer]) =>
     [role, { build: product, observer, records: [] }]))
   const shared = source.calibration.apiEffect
@@ -96,8 +116,8 @@ for (const entry of ['04.08', '04.09']) {
     const { ingress, attempts, at } = read(key + '-ingress')
     assert.ok(source.at <= at)
     const post = findIngress(place, record => record.requestId === ingress.requestId)
-    member(post, design ? 200 : 201)
-    if (!design) assert.equal(post.threadId, place.threadId)
+    member(post, pages ? (entry === '04.07' ? 200 : 202) : design ? 200 : 201)
+    if (!pages && !design) assert.equal(post.threadId, place.threadId)
     const a = read(key + '-admission')
     const w = read(key + '-worker')
     const { api, grant } = read(key + '-resource-api')
@@ -117,7 +137,14 @@ for (const entry of ['04.08', '04.09']) {
       marker = protectedText(version.body)
       assert.equal(sha(marker), row.allow.expectedDigest)
     }
-    const run = one(sql.records, value => value.run_id === a.runId && value.entry === entry, 'independent run')
+    const observed = one(sql.records, value => value.run_id === a.runId && value.entry === entry, 'independent run')
+    const run = pages ? { ...observed, thread: observed.thread_id, channel: observed.channel_id,
+      actor_type: observed.stored_actor_type, actor_id: observed.stored_actor_id, stored_org: observed.stored_org_id,
+      stored_team: observed.stored_team_id, uoa_subject: observed.stored_uoa_subject, delivery_actor: observed.delivery_actor_id,
+      delivery_org: observed.delivery_org_id, delivery_team: observed.delivery_team_id, delivery_subject: observed.delivery_uoa_subject,
+      effective_user: observed.stored_effective_user_id, stored_request: observed.stored_request_id,
+      delivery_status: a.delivery.status, admitted_revision: observed.launch_revision, run_started_at: observed.started_at,
+      durable_tool_calls: observed.tool_calls } : observed
     assert.deepEqual([run.thread, run.channel, run.org, run.team], [place.threadId, place.channelId, source.organizationId, source.teamId])
     assert.deepEqual([run.actor_type, run.actor_id, run.stored_org, run.stored_team, run.uoa_subject],
       ['user', source.actor, source.organizationId, source.teamId, null])
@@ -136,7 +163,34 @@ for (const entry of ['04.08', '04.09']) {
       'a' + dedupe.slice(17, 20), dedupe.slice(20, 32)].join('-')
     assert.equal(triggerId, a.delivery.triggerId)
     assert.deepEqual([a.trigger.id, a.trigger.nestedRootTriggerId, a.trigger.nestedParentTriggerId], [triggerId, null, null])
-    if (design) {
+    if (pages) {
+      assert.equal(run.trigger_id, triggerId)
+      assert.equal(run.current_revision, run.admitted_revision)
+      assert.deepEqual([run.trigger_message_id, run.kickoff_id], [a.kickoff.id, a.kickoff.id])
+      const planned = one(sql.subjects, item => item.entry === entry && item.arm === state, 'frozen launch subject')
+      assert.equal(planned.subject_id, place.subjectId)
+      if (entry === '04.01') {
+        assert.equal(run.delivery_kind, 'todo_run_now')
+        assert.deepEqual([post.todoId, run.delivery_subject_id, planned.todo_id, post.channelId, post.agentId, planned.todo_team_id],
+          [place.subjectId, place.subjectId, place.subjectId, place.channelId, run.agent_id, source.teamId])
+      } else if (entry === '04.05') {
+        assert.equal(run.delivery_kind, 'integration_handoff')
+        assert.equal(run.delivery_subject_id, place.threadId)
+        assert.equal(post.acceptedMessageId, run.kickoff_id)
+        assert.equal(run.kickoff_user_id, source.actor)
+      } else {
+        assert.equal(run.delivery_kind, 'board_project_manager')
+        assert.deepEqual([post.boardId, run.delivery_subject_id, run.kickoff_board_id, planned.board_id,
+          post.projectId, run.kickoff_project_id, post.requestId],
+        [place.subjectId, place.subjectId, place.subjectId, place.subjectId,
+          planned.board_project_id, planned.board_project_id, run.board_request_id])
+      }
+      if (calibration) {
+        const earlier = one(calibrationSql.records, record => record.entry === entry && record.run_id === a.runId,
+          'pre-release independently observed calibration')
+        assert.deepEqual([earlier.delivery_id, earlier.kickoff_id, earlier.verified], [run.delivery_id, run.kickoff_id, true])
+      }
+    } else if (design) {
       assert.equal(run.delivery_kind, 'designer_draft')
       assert.equal(run.delivery_subject_id, place.threadId)
       assert.equal(run.delivery_channel, place.channelId)
