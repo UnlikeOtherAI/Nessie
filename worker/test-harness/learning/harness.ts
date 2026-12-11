@@ -51,6 +51,8 @@ export type EvaluateOptions = {
   api: LearningApi | null
   observeExpertProcedureAt?: string
   observeFeedbackAt?: string
+  /** Replay an already materialized fixture corpus through the ordinary held-out run. */
+  replaySavedMemories?: true
 }
 
 export type LearningHarness = {
@@ -155,7 +157,7 @@ export const startLearningHarness = async (input: {
     const acquisition: AcquisitionTrace = {
       fixtureId: fixture.id, armId: arm.id, taskId: prepared.taskId, repeat: prepared.repeat, steps: [], issue: null,
     }
-    if (arm.consolidate) {
+    if (arm.consolidate && !options.replaySavedMemories) {
       consolidationTraces.push(acquisition)
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
         { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}`
