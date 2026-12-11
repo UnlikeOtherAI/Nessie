@@ -14,6 +14,7 @@ import {
 } from '../facades/search/hooks'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
+import { Icon } from '../components/primitives/icons'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 
 export const SearchPage = () => {
@@ -47,15 +48,20 @@ export const SearchPage = () => {
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <input
-              autoFocus
-              className="admin-input admin-input-search min-w-0 flex-1"
-              maxLength={200}
-              onChange={(event) => updateQuery(event.target.value)}
-              placeholder={t('placeholder')}
-              type="search"
-              value={query}
-            />
+            <div className="relative min-w-0 flex-1 text-sm">
+              <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[color:var(--tx3)]">
+                <Icon name="search" size="sm" />
+              </span>
+              <input
+                autoFocus
+                className="admin-input admin-input-search w-full"
+                maxLength={200}
+                onChange={(event) => updateQuery(event.target.value)}
+                placeholder={t('placeholder')}
+                type="search"
+                value={query}
+              />
+            </div>
             <SearchModeToggle mode={mode} onChange={updateMode} />
           </div>
           <p className="mt-3 text-xs text-[color:var(--tx3)]">
