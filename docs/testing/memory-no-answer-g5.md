@@ -55,6 +55,12 @@ The matched check at `d526f1ab27` preserved 19/30 and 25/30. These are
 single-entry packing results. Each negative still needs its own matched native
 positive and observed first request on the candidate.
 
+On candidate `a33c94b710`, the scheduled `off-00` positive delivered the
+complete Acme fact and its citation on the first accepted request. The ledger
+ranked it first. Its paired unrelated question received zero optional memories
+on its first request and first main request. Both runs completed on Maxis.
+[Paired observations and restoration](https://unlikeotherai.nessie.works/api/attachments/b4378728-883c-4ed8-bb08-eeb6107f0ec1)
+
 ### First observed negative
 
 Maxis resumed the same assignments with harness `cd272a8c7e` and app

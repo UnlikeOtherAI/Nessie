@@ -137,3 +137,11 @@ restored in 850 prompts. The change added 1,753 estimated tokens in total
 (0.43 per prompt, at most six). The 360 unrelated and 360 vocabulary-near
 prompts used 238 and 126 extra tokens respectively. These figures measure
 what the packer renders. They do not measure whether an agent uses a fact.
+
+Of the 918 restored entries, the frozen labels marked 82 as required for the
+question, 12 as acceptable alternatives and eight as harmful. The other 816
+had none of those labels. These are occurrences over 271 distinct question
+and memory pairs. All eight harmful entries had already been selected and
+received a longer excerpt. At rank one, 66 of the 72 restorations were
+required, four were acceptable and two had none of those labels. Standing
+facts accounted for 818 restorations, of which eight were required.
