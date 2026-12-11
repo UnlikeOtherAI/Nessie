@@ -7,9 +7,12 @@ import test from 'node:test'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
-const product = '87a889cdaad8b63c84581e80f3c5d493c47640d0'
-const evaluator = '4ba01e00e2'
+const product = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
+const selectionSha256 = '7afa14aa33405b5248222eb73497ff2368f72c7afbc78169a6ef9c54e5519038'
+const sourceKey = ['09.05', 'agent-tool', 'exact-space-authorized-member',
+  'retain-page-version-and-placement', 'read', 'exact-space-scoped-context']
 const key = ['09.05', 'http-thread-read', 'destination-member',
   'retain-direct-source-requirement-for-mixed-space-and-conversation-lineage', 'retrieval', 'authorized-reply-destination']
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
@@ -34,11 +37,18 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const revision = git('rev-parse', 'HEAD')
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
   assert.equal(git('merge-base', product, revision), product)
-  const keyDelta = execFileSync('git', ['show',
-    evaluator + ':docs/testing/agent-permissions/candidate-87a889cd-key-delta.json'], { encoding: 'utf8' })
-  assert.ok(keyDelta.includes(JSON.stringify(key)))
-  const sourceFiles = ['api/src/routes/threads.ts', 'api/src/services/message-read-model.ts',
+  const selectionPath = process.env.NESSIE_THIRD_PERMISSION_SELECTION
+  assert.ok(selectionPath)
+  const selectionBytes = readFileSync(selectionPath, 'utf8')
+  assert.equal(digest(selectionBytes), selectionSha256)
+  const selection = JSON.parse(selectionBytes) as { sourceRevision: string; cases: { key: string[] }[] }
+  assert.equal(selection.sourceRevision, product)
+  assert.deepEqual(selection.cases.filter(row => row.key[0] === '09.05').map(row => row.key), [sourceKey, key])
+  assert.equal(git('diff', '--name-only', product, revision, '--',
+    'api/src', 'worker/src', 'packages', 'api/prisma', 'pnpm-lock.yaml'), '')
+  const sourceFiles = ['api/src/routes/thread-replies.ts', 'api/src/services/message-read-model.ts',
     'packages/runtime/src/disclosure-access.ts', 'worker/src/run/execute/prompt-conversation.ts',
+    'worker/src/run/pa-tools/message-history.ts', 'worker/src/run/pa-tools/knowledge.ts',
     'worker/src/run/execute/completion.ts']
   const sourceBlobs = Object.fromEntries(sourceFiles.map(file => [file, git('rev-parse', revision + ':' + file)]))
   const observerSourceSha256 = createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex')
@@ -50,7 +60,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     files.push(record)
     return record
   }
-  t.after(() => { t.diagnostic(JSON.stringify(save('index.json', { product, revision, evaluator, files }))) })
+  t.after(() => { t.diagnostic(JSON.stringify(save('index.json', { product, revision, selectionSha256, files }))) })
 
   const wire: (readonly ProviderMessage[])[] = []
   let scenario = parseScenario({ name: 'mixed-recipient', turns: [{ text: 'Synthetic fixture.' }] })
@@ -79,6 +89,9 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const { seedRun, startMockPipeline } = await import('./pipeline.js')
   const { enqueueRunExecution } = await import('@nessie/db')
   const { executeRunJob } = await import('../src/run/execute.js')
+  const { PrismaClient } = await import('@prisma/client')
+  const { runKbPageReadTool } = await import('../src/run/pa-tools/knowledge.js')
+  const { runMessageHistoryTool } = await import('../src/run/pa-tools/message-history.js')
   const { loadConversation } = await import('../src/run/execute/prompt-conversation.js')
   const { resolveDisclosureViewer } = await import('../src/run/execute/disclosure-viewer.js')
   const { createConsumedSourceSink } = await import('../src/run/execute/disclosure-basis.js')
@@ -86,6 +99,11 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
   const s = await setupTriggerResources(t)
   const { prisma, scope } = s
+  const observer = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL })
+  t.after(() => observer.$disconnect())
+  const channel = await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } })
+  const versionId = s.restrictedPage.latestVersion?.id
+  assert.ok(versionId)
   const seeded = await seedRun(prisma, scope, 'Combine the fixture conversation and the fixture document.', 'member')
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seeded.threadId } })
   const addRecipient = async (displayName: string, directSpace: boolean) => {
@@ -125,9 +143,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     { name: 'withdrawn', userId: scope.userId, permitted: false },
     { name: 'unaffected', userId: controlId, permitted: true },
   ].map(phase => ({ ...phase, httpAttempt: randomUUID(), workerAttempt: randomUUID() }))
-  const plan = save('plan.json', { product, revision, evaluator, keyDeltaSha256: digest(keyDelta),
-    inventorySha256: '6fafe9cfcf5ae4609e0f1c84b6282838def55f4f716e2df1a9b1d447e4f1c8f4',
-    sourceBlobs, observerSourceSha256, key, phases,
+  const plan = save('plan.json', { product, revision, selectionSha256,
+    sourceBlobs, observerSourceSha256, keys: [sourceKey, key], phases,
     threadId: thread.id, channelId: scope.channelId, teamId: scope.teamId, exactSpaceId: s.privateSpaceId,
     priorMessageId: prior.id, sourceMessageId: original.id, sourceContentSha256: digest(original.content),
     calibrationMessageId: calibration.id, pageId: s.restrictedPage.id, versionId: s.restrictedPage.latestVersion?.id,
@@ -220,7 +237,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     const api = await triggerResourceApi(t, { ...scope, userId: phase.userId }, s.authorId, {
       register(app, deps) {
         app.addHook('preHandler', async request => {
-          if (request.routeOptions.url === '/api/threads/:threadId/messages' && request.actorContext) {
+          if (request.routeOptions.url === '/api/threads/:threadId/messages/:messageId' && request.actorContext) {
             seen.actor = request.actorContext
           }
         })
@@ -230,7 +247,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     const pageRead = await api.observeRead(s.restrictedPage.id)
     const feedPath = '/api/threads/' + thread.id + '/messages'
     const feedResponse = await api.request('GET', feedPath)
-    const response = await api.request('GET', feedPath + '?rootMessageId=' + seeded.messageId)
+    const response = await api.observeSignedResource('GET', feedPath + '/' + reply.id)
     const actor = seen.actor
     assert.ok(actor)
     assert.equal(actor.actor.actorId, phase.userId)
@@ -239,13 +256,28 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     assert.equal(feedResponse.status, 200, feedResponse.body)
     assert.equal(response.status, 200, response.body)
     const feed = (JSON.parse(feedResponse.body) as { data: HistoryRow[] }).data
-    const rows = (JSON.parse(response.body) as { data: HistoryRow[] }).data
     const expectedWorker = phase.permitted ? quote : WITHHELD_MESSAGE_PLACEHOLDER
-    const read = rows.find(row => row.id === reply.id)
+    const read = (JSON.parse(response.body) as { data: { message: HistoryRow } }).data.message
+    assert.equal(read.id, reply.id)
     const viewer = await resolveDisclosureViewer(prisma, { actorContext: actor }, scope.organizationId, scope.teamId)
     const worker = await loadConversation(prisma, { threadId: thread.id, organizationId: scope.organizationId,
       viewer, sourceActor: actor, consumedSources: createConsumedSourceSink() })
-    const storage = await prisma.$transaction(async tx => {
+    const consumedSources = createConsumedSourceSink()
+    const nativeContext = {
+      actorContext: actor, consumedSources, agentId: scope.agentId, agentKind: 'shared', prisma,
+      channel: { ...channel, owningTeamId: scope.teamId },
+      run: { id: run.id, threadId: thread.id, messageId: seeded.messageId },
+    } as unknown as BuiltinToolRuntimeContext
+    const sourceRead = await runKbPageReadTool(nativeContext, { pageId: s.restrictedPage.id, versionId })
+    const admittedVersions = consumedSources.admittedVersions?.() ?? []
+    const retained = admittedVersions.find(version => version.kind === 'knowledge_version' && version.id === versionId)
+    const sourceBasis = consumedSources.list()
+    const history = await runMessageHistoryTool({
+      ...nativeContext, consumedSources: createConsumedSourceSink(),
+    }, { threadId: thread.id })
+    save(phase.name + '-wire.json', { phase, reply: response, page: pageRead, history,
+      nativeSource: { output: sourceRead.outputPreview, admittedVersions, sourceBasis } })
+    const storage = await observer.$transaction(async tx => {
       await tx.$executeRaw`SET TRANSACTION READ ONLY`
       const exact = await tx.knowledgeSpaceMember.findUnique({ where: { spaceId_userId: {
         spaceId: s.privateSpaceId, userId: phase.userId,
@@ -253,17 +285,43 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
       const stored = await tx.message.findUniqueOrThrow({ where: { id: reply.id }, select: { content: true } })
       const grant = await tx.disclosureGrant.findUniqueOrThrow({ where: { id: legacyGrant.id },
         select: { messageId: true, audienceId: true, revokedAt: true } })
-      return { exactSpaceMembership: Boolean(exact), storageSha256: digest(stored.content), grant }
+      const page = await tx.knowledgePage.findUniqueOrThrow({ where: { id: s.restrictedPage.id },
+        select: { spaceId: true, versions: {
+          orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true, body: true },
+        } } })
+      const latest = page.versions[0]
+      assert.ok(latest)
+      return { page: { spaceId: page.spaceId, versionId: latest.id, bodySha256: digest(latest.body) },
+        exactSpaceMembership: Boolean(exact), storageSha256: digest(stored.content), grant }
     })
+    save(phase.name + '-sql.json', { phase, storage })
     const observed = { messageId: reply.id, ...storage, observerSha256: digest(JSON.stringify(storage)),
       workerHash: digest(JSON.stringify(worker)), httpHash: digest(response.body), viewerKind: viewer.kind }
     save(phase.name + '.json', { plan, phase, legacyGrantId: legacyGrant.id, requestId: response.requestId, observed,
       actor: { id: actor.actor.actorId, roles: actor.actor.roles, teamId: actor.tenant.teamId },
-      status: response.status, response: rows, worker, sourcePageRead: {
+      status: response.status, response: read, worker, sourcePageRead: {
         requestId: pageRead.requestId, status: pageRead.status, bodySha256: digest(pageRead.body),
         containsOriginal: pageRead.body.includes(s.restrictedText),
       }, feed: { requestId: feedResponse.requestId, status: feedResponse.status, bodySha256: digest(feedResponse.body) } })
     assert.equal(storage.exactSpaceMembership, phase.permitted)
+    assert.equal(storage.page.spaceId, s.privateSpaceId)
+    assert.equal(storage.page.versionId, versionId)
+    assert.ok(history.outputPreview.includes(publicMarker), history.outputPreview)
+    // Chronological History excludes basis-carrying rows for every reader.
+    assert.ok(!history.outputPreview.includes(quote))
+    assert.equal(Boolean(retained), phase.permitted)
+    assert.equal(sourceRead.outputPreview.includes(s.restrictedText), phase.permitted)
+    if (phase.permitted) {
+      const { data } = JSON.parse(pageRead.body)
+      assert.equal(data.spaceId, storage.page.spaceId)
+      assert.equal(data.latestVersion.id, versionId)
+      assert.equal(digest(data.latestVersion.body), storage.page.bodySha256)
+      assert.equal(retained?.knowledgeSpaceId, s.privateSpaceId)
+      assert.ok(sourceBasis.some(basis => basis.scopeType === 'space' && basis.scopeId === s.privateSpaceId))
+    } else {
+      assert.equal(sourceRead.outputPreview, ACCESS_DENIED_MESSAGE)
+      assert.deepEqual(admittedVersions, [])
+    }
     assert.equal(observed.storageSha256, digest(quote))
     assert.equal(read?.content, phase.permitted ? quote : '')
     assert.equal(response.body.includes(quote), phase.permitted)
