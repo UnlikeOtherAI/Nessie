@@ -536,7 +536,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`). First baseline attempt on Maxis (`a8aa75e0ba`, key `3fc394a8…e370c`) is invalid: Strata refused the fixture's default medium effort with HTTP 400. A fresh fixture rerun at low effort, with a new pre-reader key hash, is pending. The agent session is unscored at baseline (B1) |
+| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`), baseline `a8aa75e0ba` on Maxis. First attempt (key `3fc394a8…e370c`) graded INCONCLUSIVE after Strata refused medium effort (HTTP 400). Rerun at low effort: all 9 agents read back low, Qwen4-35B-A3B-UD-Q4_K_M loaded, zero runs before readers. Its pre-reader key SHA-256 is `2c42daad6953211f9a1f1e6fea5063bfa16e2c11ee05a86fc34c69de6b8f0915`. Readers pending. The agent session is NOT RUN (B1) |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
