@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Minis WSL. The warmed candidate supplies read-only workspace dependencies and compiled packages.
+set -euo pipefail
+warm=${GOAL_WARM_WORKSPACE:-"$HOME/service-recovery-goal-306-retry"}
+product=306835dc1b3dde6e9c6f98a96f9c1f415e5934d4
+previous=5cb2e7480190e2989a6fa03a9993d63f2dd8545e
+gitcmd=${GOAL_GIT:-git.exe}
+fixture=$("$gitcmd" rev-parse HEAD | tr -d '\r')
+mkdir -p .artifacts
+out=$(mktemp -d "$PWD/.artifacts/goal-page-XXXXXX")
+echo "$out"
+mkdir "$out/overlay" "$out/raw"
+"$gitcmd" archive "$previous" worker/test-harness | tar -x -C "$out/overlay"
+"$gitcmd" archive "$fixture" worker/test-harness/goal-page-comparison.eval.ts scripts/agent-permissions | tar -x -C "$out/overlay"
+# Compare the warm executable sources to the product independently of the fixture branch.
+"$gitcmd" ls-tree -r "$product" -- api/src api/prisma worker/src packages pnpm-lock.yaml > "$out/product-tree"
+python3 - "$warm" "$out/product-tree" <<'PY'
+import hashlib, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+checked = 0
+for line in pathlib.Path(sys.argv[2]).read_text().splitlines():
+    meta, name = line.split('\t', 1)
+    if name.startswith('packages/') and not ('/src/' in name or name.endswith('/package.json')):
+        continue
+    data = (root / name).read_bytes()
+    assert hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest() == meta.split()[2], name
+    checked += 1
+print('Verified candidate blobs:', checked)
+PY
+db=$(docker run --detach --rm --pull=never --network none --cpus=1 --memory=1g \
+  --tmpfs /var/lib/postgresql/data:rw,size=512m -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=live_goal_root_test \
+  pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f -c max_locks_per_transaction=256)
+trap 'docker stop "$db" >/dev/null' EXIT
+for i in {1..60}; do
+  docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null && break
+  sleep 1
+done
+node_image=sha256:9d266751ca3d7fdbe651c878ffd5ad0a42fed49a18c283509267c97f025b7496
+args=(--rm --pull=never --cpus=2 --memory=5g --network "container:$db" --read-only --tmpfs /tmp:rw,size=512m
+  -v "$warm:/app:ro" -v "$out/overlay/worker/test-harness:/app/worker/test-harness:ro"
+  -v "$out/overlay/scripts/agent-permissions:/app/scripts/agent-permissions:ro" -v "$out/raw:/out"
+  -e 'DATABASE_URL=postgresql://postgres@127.0.0.1:5432/live_goal_root_test?connection_limit=4&connect_timeout=45'
+  -e NODE_OPTIONS=--require=/app/scripts/agent-permissions/loopback-only.cjs)
+docker run "${args[@]}" -w /app/api "$node_image" node /app/node_modules/prisma/build/index.js migrate deploy > "$out/migrate.log"
+docker exec -i "$db" psql -U postgres -d live_goal_root_test -v ON_ERROR_STOP=1 <<'SQL'
+CREATE ROLE goal_observer LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+ALTER ROLE goal_observer SET default_transaction_read_only TO on;
+GRANT SELECT ON runs, outcome_jobs, independent_run_admission_receipts, agent_trigger_deliveries,
+  thread_stream_events, queue_jobs, tool_calls, knowledge_page_shares, team_members TO goal_observer;
+SQL
+docker run "${args[@]}" -w /app/worker -e GOAL_FIXTURE="$fixture" -e NESSIE_GOAL_OUTPUT=/out \
+  -e NESSIE_PRIVATE_MATRIX=1 -e NESSIE_PRIVATE_MATRIX_OBSERVER_DIR=/out -e NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER=1 \
+  -e NESSIE_GOAL_OBSERVER_HTTP=1 -e NESSIE_EXPLICIT_PROSPECTIVE_PAGES=1 -e NESSIE_EXPLICIT_EVIDENCE=/out \
+  "$node_image" bash -ec '
+  p=/app/scripts/agent-permissions
+  node "$p/observe-goal-page-comparison.mjs" >/out/observer.log 2>&1 &
+  observer=$!
+  trap "kill $observer 2>/dev/null || true" EXIT
+  node --import "$p/private-matrix-observer.mjs" --import tsx --import "$p/observe-worker-page-reader.mjs" \
+    --test --test-concurrency=1 test-harness/goal-page-comparison.eval.ts >/out/subject.log 2>&1
+  wait "$observer"'
