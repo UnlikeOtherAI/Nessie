@@ -172,7 +172,7 @@ export async function triggerResourceApi(
       assert.ok(space.members.some(member => member.userId === authorId))
       return { body: response.body, status: response.statusCode, space }
     },
-    async request(method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) {
+    async request(method: 'GET' | 'POST' | 'DELETE', url: string, payload?: Record<string, unknown>) {
       ingressRequestId = undefined
       const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
       return { status: response.statusCode, body: response.body, requestId: ingressRequestId }

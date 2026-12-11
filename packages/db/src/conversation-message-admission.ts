@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY, ManualStartAuthorityError,
   recordManualStartDelivery } from './manual-trigger-delivery.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
@@ -22,10 +22,18 @@ const findConversationMessageAdmission = async (
   if (effectiveUserId && effectiveUserId !== actor.actor.actorId
     && effectiveUserId !== input.principalUserId) return null
   if (identity && !identity.assuranceCredentialId) return null
-  type Ingress = { admitted: boolean; voiceHandoff: boolean; parentId: string | null; issuer: unknown }
+  type Ingress = { admitted: boolean; voiceHandoff: boolean; parentId: string | null; issuer: unknown;
+    presenceId: string | null }
   const [source] = await tx.$queryRaw<Ingress[]>(Prisma.sql`
       SELECT true AS admitted, origin.action->>'purpose' = 'voice.handoff' AS "voiceHandoff",
-        origin.action->>'correlationId' AS "parentId", ingress.payload->'actorContext' AS issuer FROM messages m
+        origin.action->>'correlationId' AS "parentId", ingress.payload->'actorContext' AS issuer,
+        (SELECT b.id FROM agent_bindings b WHERE b.agent_id = target.id AND b.channel_id = c.id
+          AND b.principal_user_id = ${input.principalUserId ?? null}::uuid AND b.placement_authorizer IS NOT NULL
+          AND EXISTS (SELECT 1 FROM jsonb_array_elements(ingress.payload->'channelAgents') a
+            WHERE a->>'presenceBindingId' = b.id::text AND a->>'id' = target.id::text
+              AND a->>'principalUserId' = b.principal_user_id::text)
+          AND target.agent_kind = 'personal_assistant' AND target.system_managed
+          AND c.system_channel_type IS NULL FOR SHARE OF b) AS "presenceId" FROM messages m
       JOIN threads t ON t.id = m.thread_id JOIN channels c ON c.id = t.channel_id
       JOIN organizations org ON org.id = c.organization_id JOIN users person ON person.id = m.user_id
       JOIN teams team ON team.id = ${teamId}::uuid
@@ -89,9 +97,11 @@ const findConversationMessageAdmission = async (
   const issuer = effectiveUserId && effectiveUserId !== actor.actor.actorId
     ? AuthorizedActionContextSchema.safeParse(source.issuer).data : actor
   if (!issuer) return null
+  const presence = source.presenceId ? { presenceBindingId: source.presenceId,
+    requesterOrigin: captureActorAuthorityReference(issuer) as Prisma.InputJsonObject } : undefined
   return recordManualStartDelivery(tx, issuer, { agentId: input.agentId }, {
     kind: CHAT_START, actionKey: input.principalUserId ?? 'ordinary', subjectId: input.messageId,
-    binding: { ...binding, ...parent },
+    binding: { ...binding, ...parent, ...presence },
   }).catch((error: unknown) => {
     if (error instanceof ManualStartAuthorityError) return null
     throw error

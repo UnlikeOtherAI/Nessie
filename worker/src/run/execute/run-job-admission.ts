@@ -151,7 +151,7 @@ export const admitRunJob = async (
   // is deactivated. This is deliberately a quiet cancellation, not the normal
   // failure path: posting a failure would itself be an unauthorized PA action.
   try {
-    await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context)
+    await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context, payload.actorContext)
   } catch (error) {
     if (!(error instanceof PersonalAssistantPresencePlacementError)) throw error
     await cancelRunBeforeExecution(deps, context)
