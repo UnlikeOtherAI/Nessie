@@ -16,16 +16,18 @@ export async function waitForTriggerEvidenceObserver(dir: string, filename: stri
   if (expected) assert.equal(readFileSync(path, 'utf8').trim(), expected)
 }
 
-export const openTriggerEvidenceArchive = (t: TestContext) => {
+export const openTriggerEvidenceArchive = (t: TestContext, options = {
+  databaseName: 'private_trigger_evidence_test', evidenceVariable: 'NESSIE_TRIGGER_RESOURCE_EVIDENCE',
+}) => {
   const databaseUrl = process.env.DATABASE_URL
   assert.ok(databaseUrl, 'Set DATABASE_URL before running the fixture')
   const address = new URL(databaseUrl)
   assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
     && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
-    && !address.searchParams.has('host') && address.pathname === '/private_trigger_evidence_test',
-  'Use a newly migrated loopback database named private_trigger_evidence_test')
-  const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
-  assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a new evidence folder')
+    && !address.searchParams.has('host') && address.pathname === '/' + options.databaseName,
+  'Use a newly migrated loopback database named ' + options.databaseName)
+  const output = process.env[options.evidenceVariable]
+  assert.ok(output, 'Set ' + options.evidenceVariable + ' to a new evidence folder')
   const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
   const sourceRevision = git(['rev-parse', 'HEAD'])
   assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')

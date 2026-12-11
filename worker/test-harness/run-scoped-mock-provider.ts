@@ -5,7 +5,8 @@ import { createMockLlmServer, type MockScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 
 const runHeader = 'x-nessie-fixture-run-id'
-type Lane = { runId: string; scenario: MockScenario; wire: ProviderMessage[][] }
+type RunScenario = MockScenario | ((messages: readonly ProviderMessage[]) => MockScenario)
+type Lane = { runId: string; scenario: RunScenario; wire: ProviderMessage[][] }
 type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 /** Stamp only this fixture's real loopback inference requests. The header
@@ -21,7 +22,7 @@ export async function startRunScopedMockProvider(t: TestContext, base: MockScena
       const lane = fixtureRunId ? active.get(fixtureRunId) : undefined
       assert.ok(lane, 'No active queue run matches the scripted provider request')
       lane.wire.push([...messages])
-      return lane.scenario
+      return typeof lane.scenario === 'function' ? lane.scenario(messages) : lane.scenario
     },
   })
   t.after(() => mock.close())
@@ -41,7 +42,7 @@ export async function startRunScopedMockProvider(t: TestContext, base: MockScena
   })
   return {
     url: mock.url,
-    async withRun<T>(runId: string, scenario: MockScenario, execute: () => Promise<T>) {
+    async withRun<T>(runId: string, scenario: RunScenario, execute: () => Promise<T>) {
       assert.ok(!active.has(runId), 'A concurrent claim is already using this run')
       const lane: Lane = { runId, scenario, wire: [] }
       active.set(runId, lane)
