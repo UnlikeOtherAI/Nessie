@@ -16,6 +16,7 @@ export type HarnessContext = {
     requestedParameters?: { model: string | null; provider: string | null; temperature: number | null
       reasoningEffort: string | null; maxOutputTokens: number | null; responseFormat: string | null } }>
   contextWindowTokens?: number
+  writerMaxCompletionTokens?: number
   lexicalOnly: boolean
   mode: HarnessMode
   prisma: PrismaClient

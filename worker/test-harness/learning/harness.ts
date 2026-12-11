@@ -22,7 +22,7 @@ import { consolidateEpisodes, replayEpisode, replayFeedbackStudy, saveProcedureT
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
 import { observeExpertProcedure } from './expert-procedure-observer.js'
 import { exposedGoldProcedure, exposedToolName, type LearningFixture } from './fixtures/index.js'
-import { feedbackProcedureReads, withFeedbackReadEvidence } from './prospective-feedback.js'
+import { feedbackPersistedMemories, feedbackProcedureReads, withFeedbackReadEvidence } from './prospective-feedback.js'
 import { runHeldOut } from './heldout.js'
 import type { MockModel } from './mock-model.js'
 import { buildRecord, packCosts } from './records.js'
@@ -93,6 +93,7 @@ export const startLearningHarness = async (input: {
   model: MockModel | null
   agentModel?: AgentModel
   agentEffort?: AgentEffort
+  writerMaxCompletionTokens?: number
 }): Promise<LearningHarness> => {
   const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
     useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
@@ -101,6 +102,7 @@ export const startLearningHarness = async (input: {
   const consolidationTraces: AcquisitionTrace[] = []
   const context: HarnessContext = {
     ...(input.contextWindowTokens ? { contextWindowTokens: input.contextWindowTokens } : {}),
+    writerMaxCompletionTokens: input.writerMaxCompletionTokens,
     lexicalOnly: input.lexicalOnly ?? false,
     mode: input.mode,
     prisma: pipeline.prisma,
@@ -156,7 +158,7 @@ export const startLearningHarness = async (input: {
       try { await consolidateEpisodes(context, fixture, prepared.episodeRuns,
         { cache: extractionCache, key: `${fixture.id}/${prepared.repeat}/${prepared.taskId}`
           + (arm.feedbackTreatment ? `/${arm.id}` : '') },
-        step => acquisition.steps.push(step), Boolean(arm.feedbackTreatment)) }
+        step => acquisition.steps.push(step), arm.feedbackTreatment) }
       catch (error) { acquisition.issue = interruptedAcquisition(acquisition.steps, error) }
     }
     const savedMemories = arm.consolidate ? await context.prisma.thought.findMany({ where: {
@@ -259,13 +261,14 @@ export const startLearningHarness = async (input: {
           await appliedRecallIds(context, run.runId), verdict.status === 'Passed')
       }
       let feedbackReads: ReturnType<typeof feedbackProcedureReads> | undefined
+      const [initialSourceRun, secondSourceRun] = prepared.episodeRuns
       if (arm.feedbackTreatment) {
         const reads = await context.prisma.toolCall.findMany({ where: { runId: run.runId, toolName: 'memory_read',
           success: true }, select: { outputPreview: true, endedAt: true } })
         const report = await context.prisma.toolCall.findFirst({ where: { runId: run.runId,
           toolName: exposedToolName('reports.submit'), success: true }, orderBy: { startedAt: 'asc' },
         select: { startedAt: true } })
-        feedbackReads = feedbackProcedureReads(acquiredDocuments, prepared.episodeRuns.at(-1)?.runId,
+        feedbackReads = feedbackProcedureReads(acquiredDocuments, secondSourceRun?.runId,
           evidence.appliedThoughtIds, reads, report?.startedAt ?? null)
         const acquisitionObserved = !acquisition.issue
           || ['no_candidates', 'no_document_candidate', 'no_document_admitted'].includes(acquisition.issue.code)
@@ -283,11 +286,22 @@ export const startLearningHarness = async (input: {
           steps: acquisition.steps } : {}),
       }
       if (feedbackReads) {
-        const knowledge = savedMemories.filter(thought => (thought.metadata as { kind?: string } | null)?.kind === 'knowledge')
+        const persisted = initialSourceRun && secondSourceRun
+          ? feedbackPersistedMemories(savedMemories, initialSourceRun, secondSourceRun) : []
+        const knowledge = persisted.filter(memory => memory.kind === 'knowledge' && memory.sourceRunMatches)
         record.nessie.acquisition.savedByKind = { procedure: feedbackReads.procedures,
           knowledge: knowledge.length }
         record.nessie.acquisition.behaviorStatus = run.status === 'completed' ? behavior.status : 'Blocked'
         record.nessie.acquisition.readProcedureIds = feedbackReads.readIds
+        record.nessie.acquisition.feedbackStages = {
+          initialRunId: initialSourceRun?.runId ?? null, secondRunId: secondSourceRun?.runId ?? null,
+          secondHumanMessageId: secondSourceRun?.payload.messageId ?? null,
+          persisted,
+          automaticallyShownProcedureIds: feedbackReads.procedureIds.filter(id => evidence.injectedThoughtIds.includes(id)),
+          searchReferencedProcedureIds: feedbackReads.procedureIds.filter(id => evidence.referencedThoughtIds.includes(id)),
+          openedProcedureIds: feedbackReads.openedIds, appliedProcedureIds: feedbackReads.appliedIds,
+          completeReadEvidence: feedbackReads.proofComplete,
+        }
       }
       records.push(record)
     }
@@ -304,5 +318,6 @@ export const startLearningHarness = async (input: {
 
   return { context, prepare, evaluate, cleanup, stop: pipeline.stop,
     acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache],
+      writerMaxCompletionTokens: context.writerMaxCompletionTokens,
       calls: context.acquisitionTraces, consolidation: consolidationTraces, retention: context.retentionTraces }) }
 }

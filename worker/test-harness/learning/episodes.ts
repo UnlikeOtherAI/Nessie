@@ -5,8 +5,10 @@
 // `memory.run.consolidate` handler over each episode run (L3 arms only).
 import { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } from '../../src/run/memory-consolidation.js'
 import { executeRunJob } from '../../src/run/execute.js'
-import { OrchestrateDecideJobPayloadSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema,
+import { MemoryConsolidationExtractionSchema, OrchestrateDecideJobPayloadSchema,
+  RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema,
   type RunExecuteJobPayload } from '@nessie/schemas'
+import type { ConsolidationCandidateExtractor } from '@nessie/memory'
 import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import type { HarnessContext } from './context.js'
@@ -24,6 +26,7 @@ import { acquisitionFixture } from './prospective-feedback.js'
 import type { ArmSpec } from './arms.js'
 import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
 import { executeRunCompletionFollowup } from '../../src/run/execute/completion-followup.js'
+import { observeWriterWire, writerEndpoint } from './writer-cap-wire.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -173,7 +176,8 @@ export const scriptedExtraction = (fixture: LearningFixture, run: EpisodeRun, la
 
 export const consolidateEpisodes = async (context: HarnessContext, fixture: LearningFixture,
   runs: readonly EpisodeRun[], freeze: { cache: ExtractionCache; key: string },
-  record: (step: AcquisitionStep) => void, followupOnly = false): Promise<void> => {
+  record: (step: AcquisitionStep) => void, treatment?: NonNullable<ArmSpec['feedbackTreatment']>): Promise<void> => {
+  const followupOnly = treatment !== undefined
   const missing = missingAcquisitionEpisode(fixture.episodes.map(episode => episode.id), runs.map(run => run.episodeId))
   if (missing) {
     record(missing)
@@ -205,34 +209,54 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
       }
       const extract = createMemoryCandidateExtractor({
         prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
-            runInference: async (prisma, request) => {
-              const result = await runInferenceGraph(prisma, { ...request, onInferenceAttempt: async attempt => {
-                observe({ stage: 'extraction', code: 'provider_request_ready' })
-                await request.onInferenceAttempt?.(attempt)
-              } })
-              context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
-                sourceRunId: payload.runId,
-                requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
-                  temperature: request.modelConfig.temperature ?? null,
-                  reasoningEffort: request.reasoningEffort ?? null,
-                  maxOutputTokens: request.maxOutputTokensOverride ?? null,
-                  responseFormat: request.responseFormat?.type ?? null },
-                output: !followupOnly && typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
-              return result
-            } },
-            { origin: payload.origin, sourceRunId: payload.runId, observe })
-      await executeRunMemoryConsolidationJob({
-        observe,
-        candidateExtractor: frozenExtractor(freeze.cache, `${freeze.key}/${index}`, async input => {
-          if (followupOnly) {
-            const received = input.messages.some(message => message.id === run.payload.messageId
-              && message.role === 'user')
+        runInference: async (prisma, request) => {
+          const model = request.agent.model ?? ''
+          const cap = followupOnly ? context.writerMaxCompletionTokens : undefined
+          const maxOutputTokensOverride = cap ?? request.maxOutputTokensOverride
+          const invoke = () => runInferenceGraph(prisma, { ...request, maxOutputTokensOverride,
+            onInferenceAttempt: async attempt => {
+              observe({ stage: 'extraction', code: 'provider_request_ready' })
+              await request.onInferenceAttempt?.(attempt)
+            },
+          })
+          const result = cap === undefined ? await invoke() : await observeWriterWire({ model, cap }, async () => {
+            try { return { result: await invoke() } } catch (error) { return { error } }
+          }).then(({ result: outcome, response, requestHashWithoutCap }) => {
+            observe({ stage: 'extraction', code: 'writer_wire', maxCompletionTokens: cap, endpoint: writerEndpoint,
+              model, reasoningEffort: 'low', requestHashWithoutCap, response })
+            if ('error' in outcome) throw outcome.error
+            return outcome.result
+          })
+          context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
+            sourceRunId: payload.runId,
+            requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
+              temperature: request.modelConfig.temperature ?? null, reasoningEffort: request.reasoningEffort ?? null,
+              maxOutputTokens: maxOutputTokensOverride ?? null, responseFormat: request.responseFormat?.type ?? null },
+            output: !followupOnly && typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
+          return result
+        },
+      }, { origin: payload.origin, sourceRunId: payload.runId, observe })
+      const candidateExtractor: ConsolidationCandidateExtractor = treatment === undefined
+        ? frozenExtractor(freeze.cache, `${freeze.key}/${index}`, extract, observe)
+        : async input => {
+            const expected = fixture.feedbackStudy?.[treatment]
+            const received = expected !== undefined && input.messages.some(message => message.id === run.payload.messageId
+              && message.role === 'user' && message.content === expected)
             observe({ stage: 'extraction', code: received ? 'followup_received' : 'followup_missing',
               messageCount: input.messages.length })
             if (!received) throw new Error('Writer input did not contain the admitted second human turn.')
+            const output = MemoryConsolidationExtractionSchema.parse(await extract(input))
+            const initial = new Set(runs[0]!.messageIds)
+            const second = new Set(run.messageIds.filter(id => !initial.has(id)))
+            observe({ stage: 'extraction', code: 'proposal_sources', candidates: output.candidates.map(candidate => ({
+              kind: candidate.kind ?? null, citesInitialRun: candidate.sourceMessageIds.some(id => initial.has(id)),
+              citesSecondRun: candidate.sourceMessageIds.some(id => second.has(id)),
+              citesSecondHumanTurn: candidate.sourceMessageIds.includes(run.payload.messageId),
+            })) })
+            return output
           }
-          return extract(input)
-        }, observe),
+      await executeRunMemoryConsolidationJob({
+        observe, candidateExtractor,
         captureConfig: { modelClient: context.deps.modelClient, pool: context.pool, lexicalOnly: context.lexicalOnly },
         ...(context.deps.ledgerIdentity ? { ledgerIdentity: context.deps.ledgerIdentity } : {}),
         prisma: context.prisma,

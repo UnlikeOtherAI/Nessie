@@ -12,7 +12,8 @@ import { learningRunManifestSchema } from '@deep/agent'
 import { armSpec } from '../test-harness/learning/arms.js'
 import { fixtureById } from '../test-harness/learning/fixtures/index.js'
 import { buildManifest } from '../test-harness/learning/manifest.js'
-import { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader, type PreparedPlan }
+import { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader, resolveLearningWriterCap,
+  type PreparedPlan }
   from '../test-harness/learning/plan.js'
 
 const fixture = fixtureById('NF-01')
@@ -68,6 +69,20 @@ test('legacy plans accept the original model selection without an explicit effor
   assert.deepEqual(resolveLearningReader({ mode: 'live', model: plan.reader.model }, legacy.plan),
     { model: plan.reader.model, effort: undefined })
   assert.throws(() => resolveLearningReader({ mode: 'live', effort: 'low' }, legacy.plan), /Prepare a new plan/)
+})
+
+test('only a new prospective plan can freeze the registered writer override', () => {
+  const feedbackWriterRevision = 'a'.repeat(40)
+  const frozen = readPreparedPlan({ ...plan, writerMaxCompletionTokens: 3_200, feedbackWriterRevision }, assignments).plan
+  assert.equal(resolveLearningWriterCap(true, undefined), 3_200)
+  assert.equal(resolveLearningWriterCap(undefined, frozen), 3_200)
+  assert.equal(resolveLearningWriterCap(undefined, plan), undefined)
+  assert.equal(resolveLearningWriterCap(undefined, null), undefined)
+  assert.throws(() => resolveLearningWriterCap(true, plan), /Prepare a new plan/)
+  assert.throws(() => resolveLearningWriterCap(true, null), /Prepare a new plan/)
+  assert.equal(frozen?.feedbackWriterRevision, feedbackWriterRevision)
+  assert.throws(() => readPreparedPlan({ ...plan, writerMaxCompletionTokens: 3_200 }, assignments))
+  assert.throws(() => readPreparedPlan({ ...plan, writerMaxCompletionTokens: 6_400, feedbackWriterRevision }, assignments))
 })
 
 test('the manifest reports the selected reader effort', (t) => {
