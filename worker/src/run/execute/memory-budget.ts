@@ -98,7 +98,7 @@ const SECTIONS: readonly Section[] = [
   { label: 'memory_procedures', key: 'procedures', heading: 'Procedures that may apply:',
     line: (body) => `- ${body}`, single: 'Procedure that may apply:' },
   { label: 'memory_thoughts', key: 'thoughts', heading: 'Relevant long-term memories:',
-    cap: MEMORY_ENTRY_CHARS, line: (body, index) => `${index + 1}. ${body}`, single: 'Relevant long-term memory:' },
+    cap: MEMORY_ENTRY_CHARS, line: (body, index) => `${index + 1}. ${body}`, single: 'Memory:' },
   { label: 'memory_learned', key: 'learned', heading: 'Learned memories:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}`, single: 'Learned memory:' },
 ]

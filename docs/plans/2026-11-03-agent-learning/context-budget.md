@@ -18,6 +18,7 @@ assembled in `run-setup.ts:237-238` from `buildMemoryContext` and
 3. **Learned entries** — Remember card entries and discovered memories,
    ≤ 220 chars each (today uncapped).
 4. **Recalled thoughts** — at most five ranked thoughts, each with its memory reference.
+   In a managed prompt each thought is a separate block labelled `Memory:`.
    Selection first prices the compact 220-character preview and reference together.
    After selection, a complete fact of at most 220 characters can use spare section
    space for its reference. Both prompt formats must fit. Procedure pointers retain

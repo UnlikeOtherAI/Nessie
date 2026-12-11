@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-import { packedAnnotations } from './k08-evidence-payloads.mjs'
+import { packedAnnotations, thoughtHeading } from './k08-evidence-payloads.mjs'
 
 const load = name => JSON.parse(readFileSync(new URL(`./corpus/${name}.json`, import.meta.url), 'utf8'))
 const negative = load('no-answer')
@@ -34,7 +34,7 @@ if (negative.off.length !== 30 || negative.near.length !== 30 || nearSources.len
 export const revision = hash(plan)
 
 const sections = {
-  thought: /^Relevant long-term memor(?:y|ies):/u,
+  thought: thoughtHeading,
   procedure: /^Procedures? that may apply:/u,
   learned: /^Learned memor(?:y|ies):/u,
   treatment: /^How the person asking wants to be treated:/u,

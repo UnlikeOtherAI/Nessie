@@ -29,6 +29,17 @@ test('a scheduled question matches the dated top-level and reply labels produced
   assert.equal(inspect(message('[#29c768 Fri 2026-12 09:54] ' + active.query)).valid, false)
 })
 
+test('both standalone memory headings require the registered full body and citation', () => {
+  for (const heading of ['Memory: ', 'Relevant long-term memory: ']) {
+    const full = inspect(message(heading + active.memories[0].text + ' [memory ' + id + ']'), message(active.query))
+    assert.equal(full.channels.thought, 1)
+    assert.equal(full.optional, true)
+    assert.equal(full.positiveEvidence, true)
+    const shortened = inspect(message(heading + 'Submit... [memory ' + id + ']'), message(active.query))
+    assert.equal(shortened.valid, false)
+  }
+})
+
 test('unknown wire shape cannot become an abstention', () => {
   const empty = inspect(message(active.query))
   for (const unavailable of [{}, [], { conversation: 0 }, { conversation: -2 }, { memory_cards: 5 }]) {

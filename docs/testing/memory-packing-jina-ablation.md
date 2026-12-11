@@ -131,8 +131,8 @@ estimator. No runtime, retrieval, storage or visibility policy changed.
 
 Maxis compared the production packer at `d526f1ab27` and `6d72339c58` on
 the same 341 questions, two store sizes, two correction states and three
-context sizes. All 4,092 prompts kept the same ordered memory IDs and stayed
-within their original limits. Of 1,998 previously clipped entries, 918 were
+context sizes. All 4,092 prompts kept the same ordered memory IDs. The
+composite section stayed within its original limit in every view. Of 1,998 previously clipped entries, 918 were
 restored in 850 prompts. The change added 1,753 estimated tokens in total
 (0.43 per prompt, at most six). The 360 unrelated and 360 vocabulary-near
 prompts used 238 and 126 extra tokens respectively. These figures measure
@@ -145,3 +145,17 @@ and memory pairs. All eight harmful entries had already been selected and
 received a longer excerpt. At rank one, 66 of the 72 restorations were
 required, four were acceptable and two had none of those labels. Standing
 facts accounted for 818 restorations, of which eight were required.
+
+The managed prompt gives each thought its own heading and citation.
+At both revisions its block estimates exceeded the composite section's limit
+in 930/1,364 small, 1,364/1,364 medium and 534/1,364 large views. The
+short-fact change introduced zero new overruns. These figures use the
+worker's estimator.
+
+With the selected text and citations held fixed at `6d72339c58`, Maxis
+also measured the two standalone headings with the loaded Qwen tokenizer.
+Across 45,167 block occurrences (544 distinct texts), the original heading
+used 3,121,311 content tokens including the facts and references. The
+`Memory:` heading used 2,940,643, saving exactly four tokens per occurrence.
+This comparison excludes message envelopes and generation. It measures
+the label change alone and does not establish task success.
