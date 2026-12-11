@@ -1,6 +1,6 @@
-import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  requiresDirectKnowledgeAccess,
   disclosureDestinationOf,
   insertMessageBasis,
   insertMessageDisclosureSources,

@@ -1,4 +1,3 @@
-import { requiresDirectKnowledgeAccess } from './disclosure-predicate.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { captureSavedActorAuthority } from './saved-actor-authority.js'
@@ -8,7 +7,7 @@ import {
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
 } from './disclosure-access.js'
-import { viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+import { requiresDirectKnowledgeAccess, viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
 
 const grantOrigin = (actor?: AuthorizedActionContext) => actor
   ? captureActorAuthorityReference(actor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull
@@ -57,7 +56,7 @@ export const canGrantDisclosure = async (
 ): Promise<boolean> => {
   if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
     || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
-  if (input.basis.length === 0 || input.basis.some(scope => requiresDirectKnowledgeAccess(scope))) {
+  if (input.basis.length === 0 || input.basis.some(requiresDirectKnowledgeAccess)) {
     return false
   }
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },

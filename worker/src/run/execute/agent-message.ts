@@ -185,7 +185,7 @@ export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
   if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
   // Exact space membership remains a reader check, including in the source room.
-  if (basis.some(scope => requiresDirectKnowledgeAccess(scope))) {
+  if (basis.some(requiresDirectKnowledgeAccess)) {
     return { requestedBy: null, restriction: basis, sharedBy: null }
   }
   const requestedBy = requestedShareOf(context, basis)

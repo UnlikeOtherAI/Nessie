@@ -59,7 +59,7 @@ args=("${mounts[@]}" --rm --pull=never --cpus=2 --memory=5g --network "container
 if [[ " ${changed[*]} " == *" packages/runtime/src/"* ]]; then
   mkdir "$out/runtime-dist"
   args+=(-v "$out/runtime-dist:/app/packages/runtime/dist")
-  docker run "${args[@]}" -w /app/packages/runtime "$node_image" node /app/node_modules/typescript/bin/tsc \
+  docker run "${args[@]}" -w /app/packages/runtime "$node_image" node --max-old-space-size=4096 /app/node_modules/typescript/bin/tsc \
     -p tsconfig.build.json --tsBuildInfoFile /tmp/runtime.tsbuildinfo > "$out/runtime-build.log"
 fi
 docker run "${args[@]}" -w /app/api "$node_image" node /app/node_modules/prisma/build/index.js migrate deploy > "$out/migrate.log"
