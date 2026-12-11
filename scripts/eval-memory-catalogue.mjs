@@ -24,6 +24,7 @@ const assigned = new Map([
   ['K06/R06', ['component-only', 'example index, authorized trailing applicability and denied twin; application to a new target pending']],
   ['K07/R07', ['component-only', 'current vs retired reads, five-entry cap and forgotten-chain stop; expiry and model date selection pending']],
   ['K07/R11', ['component-only', 'simultaneous approvals survive late arrival; real correction retires both; as-of answer and conflict clarification pending']],
+  ['K09/R03', ['component-only', 'paged rationale and separate destination receipt, equivalent denials and matched read; interpreting a legacy plan as intent needs a reader observation']],
   ['K09/R07', ['component-only', 'real retirement preserves authorized history and excludes unrelated completion; historical answer pending']],
   ['K09/R11', ['component-only', 'late-arriving rationale, pending plan and completion remain distinct; as-of answer and conflict clarification pending']],
   ['K16/R03', ['pass', 'exact paged original and independently authorized source, trailing qualifier, indistinguishable denial and no denied receipt']],

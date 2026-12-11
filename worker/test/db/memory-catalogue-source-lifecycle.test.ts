@@ -6,7 +6,7 @@ import { supersedeMemory } from '../../../packages/memory/src/consolidation-fili
 import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import { runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
-import { devRoom, withSeed } from './memory-gating-fixture.js'
+import { devRoom, paHome, withSeed } from './memory-gating-fixture.js'
 import { memoryIdsIn, toolRun } from './memory-tool-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -18,26 +18,66 @@ runDatabaseTest('K09 preserves old intent and rationale separately from pending 
       ownerId: true, ownerType: true, audienceId: true, audienceType: true, visibility: true,
     } })
     const eventAt = new Date('2025-02-01T09:00:00Z')
+    const qualifier = 'Keep the old index until both destinations independently acknowledge the move.'
+    const reasonBody = 'Archive move rationale: retain audit references across renames. '
+      + 'Reviewed historical index entry. '.repeat(130) + qualifier
     const lateReason = await prisma.thought.create({ data: { ...scope,
-      contentHash: randomUUID(), content: 'Archive move rationale: retain audit references across renames.',
+      contentHash: randomUUID(), content: reasonBody,
       memoryCategory: 'reason', createdAt: eventAt, metadata: { event_at: eventAt.toISOString() } } })
     await prisma.thought.update({ where: { id }, data: { memoryCategory: 'intent', createdAt: eventAt,
       content: 'Archive move intent: relocate both ledgers when the migration window opens.' } })
     const pending = await prisma.thought.create({ data: { ...scope,
       contentHash: randomUUID(), content: 'Archive move pending: relocate the remaining ledger.',
       memoryCategory: 'intent', createdAt: new Date('2025-02-03T09:00:00Z') } })
+    const destination = await prisma.thread.create({ data: { channelId: s.devRoomId } })
+    const delivery = await prisma.message.create({ data: {
+      threadId: destination.id, userId: s.devId, role: 'user', content: 'Ledger A received.',
+      createdAt: new Date('2025-02-02T08:55:00Z'),
+    } })
     const completed = await prisma.thought.create({ data: { ...scope,
       contentHash: randomUUID(), content: 'Archive move completed: received copy receipt for ledger A only.',
-      createdAt: new Date('2025-02-02T09:00:00Z') } })
-    const { context } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+      metadata: { source_message_id: delivery.id }, createdAt: new Date('2025-02-02T09:00:00Z') } })
+    const { context, run, sink } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
     const read = async (thoughtId: string) => JSON.parse(await runMemoryReadTool(context, { id: thoughtId })).content
     assert.match(await read(id), /intent: relocate both/)
-    assert.equal(await read(lateReason.id), lateReason.content)
+    const first = JSON.parse(await runMemoryReadTool(context, { id: lateReason.id }))
+    assert.equal(first.id, lateReason.id)
+    assert.equal(first.nextOffset, 4000)
+    assert.ok(!first.content.includes(qualifier))
+    const last = JSON.parse(await runMemoryReadTool(context, { id: lateReason.id, offset: first.nextOffset }))
+    assert.equal(last.id, first.id)
+    assert.equal(last.nextOffset, null)
+    assert.equal(first.content + last.content, reasonBody)
+    assert.ok(last.content.endsWith(qualifier))
     assert.equal(await read(pending.id), pending.content)
     assert.equal(await read(completed.id), completed.content)
     assert.equal(lateReason.memoryCategory, 'reason')
     assert.equal(lateReason.createdAt.toISOString(), eventAt.toISOString())
     assert.ok(lateReason.updatedAt > completed.createdAt)
+    const source = sink.admittedVersions?.().find(version => version.kind === 'thought' && version.id === lateReason.id)
+    assert.ok(source?.hash)
+    const deps = { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient } } as never
+    await authorizeMemorySource(deps, { actorContext: context.actorContext } as never, run, source)
+    const hidden = s.thoughts.financeRoom
+    const missing = randomUUID()
+    const hiddenBody = 'Archive rationale for the restricted room. ' + qualifier
+    await prisma.thought.update({ where: { id: hidden }, data: { content: hiddenBody, memoryCategory: 'reason' } })
+    const denied = { message: 'This memory is unavailable or its source is not readable here.' }
+    for (const deniedId of [hidden, missing]) await assert.rejects(read(deniedId), denied)
+    const deniedReads = await prisma.thoughtRecall.count({ where: {
+      runId: run.run.id, thoughtId: { in: [hidden, missing] },
+    } })
+    assert.equal(deniedReads, 0)
+    const entitled = await toolRun(prisma, pool, s, paHome(s.ceoPaDmId), { live: true, userId: s.ceoId })
+    assert.equal(JSON.parse(await runMemoryReadTool(entitled.context, { id: hidden })).content, hiddenBody)
+    const received = await prisma.message.findMany({ where: { threadId: destination.id },
+      select: { id: true, content: true } })
+    assert.deepEqual(received, [{ id: delivery.id, content: 'Ledger A received.' }])
+    t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K09/R03', observations: {
+      intentId: id, reasonId: lateReason.id, pendingId: pending.id, completionId: completed.id,
+      destinationMessageId: delivery.id, qualifier, offsets: [0, first.nextOffset], sourceHash: source.hash,
+      hiddenId: hidden, missingId: missing, deniedReads, matchedRead: true, originalEventAt: eventAt,
+    } }))
     t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K09/R11', observations: {
       eventAt, lateArrival: lateReason.updatedAt, olderReason: lateReason.id,
       pendingIntent: pending.id, completedEvidence: completed.id, bodiesIndependent: true,
