@@ -79,3 +79,46 @@ To reproduce the calculation, select the distinct run IDs in `batch-results.json
 | --- | --- |
 | `batch-results.json` | `3cad54ab7f860e1a3fb3c5521caad95de29aff7975d095840ebdc7aa5f39d3ae` |
 | `worker-timing.json` | `082c8d4a07e4d4bb2f12403fa02b10c09c591a590d0b6b8033233c65390e5919` |
+
+## Three versus six consumers with 60 concurrent signups
+
+Keep three consumers for the routine fixture. Across four paired trials on Minis, six consumers finished the 60-case batch faster in two pairs. Median batch time improved from 1.389 s to 1.152 s, but the full command took 12.099 s with three consumers and 11.981 s with six. The paired throughput changes with six consumers were −0.1%, +51.3%, −8.9% and +17.9%.
+
+This comparison uses a replacement corpus. The original private Trigger corpus requires restricted-resource reads. Here 60 synthetic readers submit their own addresses to six fixture-owned forms, ten distinct signups per form. Each trial uses the same titles, addresses and field values. Database-generated row IDs are fresh. The [fixture](../../worker/test-harness/newsletter-queue-width.test.ts) reuses the original case driver, the checked-in public signup fixture and the confirmation worker's in-memory mail sink. It exercises the loopback Fastify POST, PostgreSQL queue claim, confirmation handler and acknowledgement. The separately enqueued consent records are inspected without dispatching them to a CRM. The timing applies to signup confirmations. The original 20 Trigger worker claims still have only the three-consumer measurement above.
+
+| Trial | Consumers | Batch to last acknowledgement (s) | First to last worker handler (s) | Cases/s | Full command (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 3 | 0.987 | 0.532 | 60.78 | 10.763 |
+| B | 6 | 0.989 | 0.564 | 60.70 | 12.837 |
+| C | 6 | 1.027 | 0.513 | 58.40 | 11.777 |
+| D | 3 | 1.555 | 0.914 | 38.59 | 12.619 |
+| E | 3 | 1.271 | 0.732 | 47.19 | 13.244 |
+| F | 6 | 1.395 | 0.699 | 43.01 | 12.147 |
+| G | 6 | 1.277 | 0.705 | 46.97 | 11.814 |
+| H | 3 | 1.507 | 0.830 | 39.82 | 11.579 |
+
+All eight trials peaked at 60 concurrent case drivers and 60 requests inside Fastify. Each reached its configured worker peak. The 480 measured submissions passed with zero skips, retries or failures. Each produced one acknowledged job on its first claim and one confirmation addressed to that signup. The checks covered normalized form values, consent-job payload, signed link, recipient, form title, sender, message ID, postal address and persisted delivery stamp. Replaying the completed job after timing produced no second delivery.
+
+Batch time starts before the 60 drivers enter and ends when the last acknowledgement is observed. Full command time also includes container startup, module loading, setup, one separate warm-up signup, the result and replay checks, and teardown. Database creation and migrations precede it. Across the full commands, median Node-container CPU time was 13.05 s with three consumers and 12.99 s with six. Median PostgreSQL CPU time was 1.33 s and 1.31 s. [Per-trial timings, memory and log digests](newsletter-queue-width-results.json)
+
+### Replay
+
+The product base was `479adfacded926812fe9522f6cba211487c850d9` and the measured fixture was `4ba0e1197655639fdb37d89b8d286aa9e06cf21a`. Builderella's fleet query timed out. Minis used the existing warm Linux checkout at `0e45407c0f1284ce4a397583f84bd7f02b754323`, mounted read-only with the measured harness overlaid. Its API and worker sources, workspace packages, executor pin, Prisma inputs, dependency lock, batch driver and loopback guard matched the product base. Node 24.23.0 and PostgreSQL 16.16 shared logical CPUs 0 and 1 under Docker. Their respective memory limits were 4 GiB and 2 GiB with swap disabled. The database had a private network namespace with only loopback, shared by the test container. A freshly generated Prisma 6.19.3 client used a 12-connection limit. A preliminary three-consumer pilot is excluded from the table.
+
+On a prepared checkout, run the following inside an equivalent isolated environment. Supply a new database name for each trial. The server must accept local test connections on loopback. The commands assume its bootstrap user is `postgres` and the current directory is the repository root.
+
+```bash
+set -eu
+export PGHOST=127.0.0.1 PGUSER=postgres
+createdb queue_width_template
+DATABASE_URL=postgresql://postgres@127.0.0.1/queue_width_template \
+  pnpm exec prisma migrate deploy --schema api/prisma/schema.prisma
+export NODE_ENV=test
+export NODE_OPTIONS="--max-old-space-size=3072 --require=$PWD/scripts/agent-permissions/loopback-only.cjs"
+for trial in a:3 b:6 c:6 d:3 e:3 f:6 g:6 h:3; do
+  name="queue_width_${trial%:*}"
+  createdb --template=queue_width_template "$name"
+  CASE_WORKERS="${trial#*:}" DATABASE_URL="postgresql://postgres@127.0.0.1/$name?connection_limit=12" \
+    node --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/newsletter-queue-width.test.ts
+done
+```
