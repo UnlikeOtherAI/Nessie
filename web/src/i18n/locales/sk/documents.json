@@ -190,7 +190,7 @@
       ],
       "after": [
         "Niekto, kto môže upraviť váš dokument, ho stále nemôže zdieľať, presunúť, zverejniť ani odstrániť. Jeho zmeny sa uložia ako verzie pod jeho menom a vy ich zverejníte. Zdieľanie priečinka zahŕňa aj neskôr pridané položky. Zdieľanie spravujte v tíme, ktorému dokument patrí. Príjemcovia vidia len dokumenty a názvy priečinkov, ku ktorým majú prístup. Zdieľané dokumenty sa v hľadaní druhej osoby neobjavia.",
-        "Ak dokument zdieľate priamo s konkrétnou osobou, cieľ spustený v jej mene môže čítať jeho text, kým zdieľanie trvá."
+        "Ak dokument zdieľate priamo s konkrétnou osobou, cieľ spustený v jej mene môže čítať jeho text, kým zdieľanie trvá. Príjemca si môže prečítať uloženú odpoveď v konverzácii o cieli, kým zdieľanie platí a má prístup k ostatným zdrojom."
       ]
     },
     "links": {

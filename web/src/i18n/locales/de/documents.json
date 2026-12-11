@@ -190,7 +190,7 @@
       ],
       "after": [
         "Wer Ihr Dokument bearbeiten kann, darf es trotzdem nicht teilen, verschieben, veröffentlichen oder löschen. Seine Änderungen werden als Versionen unter seinem Namen gespeichert, und Sie veröffentlichen sie. Die Ordnerfreigabe gilt auch für später hinzugefügte Inhalte. Verwalten Sie die Freigabe im Team des Dokuments. Empfänger sehen nur Dokumente und Ordnernamen, auf die sie Zugriff haben. Geteilte Dokumente erscheinen nicht in der Suche der anderen Person.",
-        "Wenn du ein Dokument direkt mit einer Person teilst, kann ein Ziel, das in ihrem Namen ausgeführt wird, den Text lesen, solange die Freigabe gilt."
+        "Wenn du ein Dokument direkt mit einer Person teilst, kann ein Ziel, das in ihrem Namen ausgeführt wird, den Text lesen, solange die Freigabe gilt. Die empfangende Person kann die gespeicherte Antwort im Gespräch zum Ziel lesen, solange das Dokument freigegeben bleibt und sie Zugriff auf die übrigen Quellen hat."
       ]
     },
     "links": {
