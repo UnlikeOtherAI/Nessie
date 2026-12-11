@@ -26,7 +26,7 @@ import type { RunContext } from './types.js'
  */
 export const resolveDisclosureViewer = async (
   prisma: PrismaClient,
-  payload: RunExecuteJobPayload,
+  payload: Pick<RunExecuteJobPayload, 'actorContext'>,
   organizationId: string,
   /** The run's team (`RunContext.channel.owningTeamId`); reach is taken inside it. */
   teamId: string | null,

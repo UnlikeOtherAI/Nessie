@@ -122,3 +122,22 @@ changing the frozen scorer. SHA-256 for the focused suite receipt is
 The observation and provider receipts hash to
 `3401066BA91334EF1F7A71F7E5D108404121E5A5593908EFF5A92944DEED20F1`
 and `E4D5DFEC130E8EC0E5355CCCDC96AE6CD67A1C0A9043895006373286DC9BB1E2`.
+
+### Ranked search follow-up
+
+The compiled candidate above fixed automatic recall. It still permitted a
+ranked tool search to select the withdrawn copy, stamp its source and mark it
+applied before the next provider call refused the combined basis. The staged
+ranked-search change uses the same current disclosure viewer when selecting
+candidates. Its regression checks returned IDs, denied-only output, source
+receipts, and referenced and applied ledger rows after grant withdrawal and
+Forget. It also checks a healthy original, a readable summary, an independent
+destination copy and deliberate owner-orphan results. This follow-up has no live
+score yet. The compiled candidate's results remain pinned above.
+
+[Exact launcher patch](k16-runner-recovery.patch) reproduces the two
+runner-only changes from the Maxis execution. Apply it to the pinned
+`94c103f391ada71a54ccea6438d6c90075104e79` launcher. The patch was
+reverse-checked against the actual `d42de8b68cf9f3223ef7dcc7d419d605f184e214`
+runner tree. Its SHA-256 is
+`8EF2E8981704FC6F4D930AB9E5CDF1D953FDD29735553E26D64EDAA37B104D30`.

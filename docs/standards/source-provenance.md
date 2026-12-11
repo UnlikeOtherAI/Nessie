@@ -43,3 +43,10 @@ unreadable channel. Deliberate discovery can still return the owner's known
 orphan at the tool boundary. The proof does not add a room entitlement for the
 provider's current-basis check. An independently readable thought in the same
 recall stays eligible.
+
+Ranked memory search uses the current disclosure viewer before retaining
+local candidates or linked descriptors. A withdrawn private source therefore
+contributes neither a body nor a recall or applied receipt. Destinations
+that hold a separately authorized copy can still return it. Deliberate
+owner-orphan discovery uses the existing chosen-read proof. Exact-ID reads,
+history and final provider revalidation keep their own checks.
