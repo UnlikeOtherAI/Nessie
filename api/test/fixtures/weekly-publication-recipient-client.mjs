@@ -7,7 +7,7 @@ import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 
 const hash = body => createHash('sha256').update(body).digest('hex')
 
-export function installWeeklyRecipientClient(t, { app, server, f }) {
+export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = false }) {
   assert.equal(server.config.mode, 'local')
   const requests = new Map()
   const proofs = new Map()
@@ -34,7 +34,7 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
       organizationId: tenant.organizationId, teamId: tenant.teamId,
       ...(credential ? { credentialId: credential.id, scopes: credential.scopes } : {}) })
   })
-  registerMcpEndpointRoutes(app, server)
+  if (!sessionOnly) registerMcpEndpointRoutes(app, server)
   let address
   let native
   const mint = scopes => mintAgentAccessCredential(server.prisma, { ...f.selected,
@@ -77,6 +77,7 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
   return {
     start: async () => {
       address = await app.listen({ host: '127.0.0.1', port: 0 })
+      if (sessionOnly) return { address }
       native = await mint(['channels_read', 'channels_write'])
       const connection = { address, credentialId: native.credential.id }
       t.diagnostic(JSON.stringify({ phase: 'weekly-recipient-configured', ...connection, userId: f.cy, ...f.selected }))

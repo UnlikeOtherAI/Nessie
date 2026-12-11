@@ -67,6 +67,13 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
     organizationId: grant.organizationId, teamId: grant.teamId,
     startsAt: { gte: new Date(at.getTime() - 168 * 3600_000), lt: at } } })
   if (admission.hosted && !await admission.consumeHostedAuthority?.(tx)) return skip()
+  // Let withdrawal commit during the read, then fence this exact consent
+  // through the message, receipt, and outbox commit. A replacement grant does
+  // not authorize the count that was read under the original one.
+  const consent = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM weekly_projection_grants
+    WHERE id = ${grant.id}::uuid AND withdrawn_at IS NULL FOR SHARE`
+  if (!consent.length) return skip()
   await deliverScheduledMessage(tx, { trigger, deliveryId: input.deliveryId, organizationId: grant.organizationId,
     projectionGrantId: grant.id, message: { content: String(count), basis: [], privateSources: [] } })
   return true
