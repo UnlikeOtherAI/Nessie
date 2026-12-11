@@ -1104,6 +1104,7 @@
     "privateTitle": "Only you see this trigger, and it runs with your access",
     "privateFact": "Private. Only you see it, and it runs with your access to files and connected accounts.",
     "teamFact": "Team-wide. Automatic runs use the agent’s access in this team.",
+    "teamRunNowFact": "Team-wide. Automatic runs and Run now use the agent’s access in this team.",
     "sentryFact": "Team-wide. Nessie checks the authoriser’s access to the destination project before filing Sentry issues.",
     "webhookReconnect": "This webhook is now private. Create a secret on its page. The previous key no longer works.",
     "webhookSignedReconnect": "This webhook is now private. Update your integration with the new signing secret. The previous secret no longer works.",

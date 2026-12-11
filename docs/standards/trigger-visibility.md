@@ -10,6 +10,7 @@ things at once, and they never come apart:
 | --- | --- | --- |
 | Who can see it | Its owner, subject to the surface's role and team gates. | Readers admitted by that trigger's existing role and team gates. The Admin inventory and an ordinary agent's trigger list require an organisation owner or admin. |
 | Who its automatic runs act as | Its owner (`effectiveUserId`). | The agent. Sentry webhooks and workflow triggers use the authority described below. |
+| Who an ordinary **Run now** acts as | The owner who pressed **Run now**. | The agent in the selected team. Trigger detail shows this beside the action, and the delivery records who pressed it. |
 | What the agent can reach in such a run | The owner's access is the starting point. Agent tool policy, grants, provider scopes, live authority and destination disclosure rules still apply. | The agent's access in the selected team, including the documents of channels it is bound to, organisation-wide spaces in its scope, its own documents home and explicit grants. |
 | Who pays for an ordinary agent schedule | Its owner. | The person who armed it (`authorizerOrigin`). |
 

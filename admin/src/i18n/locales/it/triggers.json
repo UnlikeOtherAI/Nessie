@@ -1104,6 +1104,7 @@
     "privateTitle": "Solo tu vedi questo trigger, che viene eseguito con il tuo accesso",
     "privateFact": "Privato. Lo vedi solo tu e viene eseguito con il tuo accesso ai file e agli account collegati.",
     "teamFact": "Per tutto il team. Le esecuzioni automatiche usano i permessi dell’agente in questo team.",
+    "teamRunNowFact": "Per tutto il team. Sia le esecuzioni automatiche sia «Esegui ora» usano i permessi dell’agente in questo team.",
     "sentryFact": "Per tutto il team. Prima di creare ticket da Sentry, Nessie verifica che chi ha autorizzato il webhook abbia accesso al progetto di destinazione.",
     "webhookReconnect": "Questo webhook è ora privato. Crea un segreto nella sua pagina. La chiave precedente non funziona più.",
     "webhookSignedReconnect": "Questo webhook è ora privato. Aggiorna l’integrazione con il nuovo segreto di firma. Il segreto precedente non funziona più.",

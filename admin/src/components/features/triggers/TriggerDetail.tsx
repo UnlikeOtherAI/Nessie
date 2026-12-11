@@ -8,6 +8,7 @@ import { WebhookSecretControl } from './WebhookSecretControl'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
+  canRunTriggerNow,
   formatRelativeTime,
   formatTimestamp,
   formatTriggerTarget,
@@ -57,8 +58,9 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
   const sentry = isSentryTrigger(trigger)
+  const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
   const visibilityFact = sentry ? 'visibility.sentryFact'
-    : trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact'
+    : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
   const agent = registry.agentsById.get(trigger.agentId ?? '')
   const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
