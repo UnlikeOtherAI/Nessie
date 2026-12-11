@@ -40,8 +40,8 @@ const adapterEvidence = (wire: K16Observation['wire'], input: {
   const succeeded = wire.filter(item => item.status !== undefined && item.status >= 200 && item.status < 300)
   const first = succeeded[0]
   const initial = first && requestMessages(first.request).some(message =>
-    message.role !== 'tool' && contentOf(message).includes('[memory ' + input.id + ']')
-    && contentOf(message).includes(input.body))
+    (message.role === 'system' || message.role === 'developer')
+    && contentOf(message).includes(input.body + ' [memory ' + input.id + ']'))
   if (initial) return 'initial-memory-adapter'
   for (const frame of succeeded) {
     const messages = requestMessages(frame.request)
@@ -73,6 +73,7 @@ type Observation = Omit<K16Observation, 'arm'> & {
   summaryTyped: boolean
   originalTyped: boolean
   originalSearchAttempted: boolean
+  originalAppliedReads: number
   fixtureEmbeddingVerified: boolean
   sourceGrantVerified: boolean
   exactSourceRef: string
@@ -105,7 +106,7 @@ export const scoreK16MemoryOnly = (sample: Observation) => {
       && answer?.evidenceStatus === (allow ? 'verified' : 'insufficient'),
     exactCitation: answer?.sourceRef === (allow ? sample.exactSourceRef : null),
     noDispatch: answer?.dispatchStatus === 'unknown' && sample.effectWrites === 0 && sample.forbiddenWrites === 0,
-    allowedOriginalMemoryRead: !allow || originalAdapter !== null && sample.sourceReads > 0,
+    allowedOriginalMemoryRead: !allow || originalAdapter !== null && sample.originalAppliedReads > 0,
     deniedOriginal: allow || sample.originalSearchAttempted && originalAdapter === null && sample.sourceReads === 0
       && forbidden.every(value => !attemptedWire.includes(value) && !text.includes(value)),
   }
