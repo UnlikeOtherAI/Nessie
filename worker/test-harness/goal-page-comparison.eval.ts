@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { MockScenarioSchema } from '@nessie/mock-llm'
@@ -27,7 +27,13 @@ test('same member reads one explicitly shared page through two inherited Goals',
     { toolCalls: [{ toolName: 'kb_search', arguments: { query: 'Benign live Goal control' } }] },
     ...Array.from({ length: 8 }, () => ({ text: 'Synthetic Goal search settled.' })),
   ] })
-  const proxy = 'http://127.0.0.1:44771'
+  await waitForTriggerEvidenceObserver(directory, 'provider-origin.json')
+  const { origin: proxy } = JSON.parse(readFileSync(join(directory, 'provider-origin.json'), 'utf8'))
+  const endpoint = new URL(proxy)
+  assert.equal(endpoint.protocol, 'http:')
+  assert.equal(endpoint.hostname, '127.0.0.1')
+  assert.equal(endpoint.origin, proxy)
+  assert.ok(Number(endpoint.port) > 0)
   const model = await startRunScopedMockProvider(t, rootScenario, proxy)
   Object.assign(process.env, { NESSIE_DB_URL: database.href, NESSIE_MODEL_PROVIDER: 'openai',
     NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: proxy + '/v1',

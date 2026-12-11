@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -19,7 +19,7 @@ sql.on('notification', ({ payload }) => {
   const data = JSON.parse(payload)
   if (data.kind === 'sse' && data.event === 'stream.start') wire.push(data)
 })
-const proxy = await openGoalProviderProxy('http://127.0.0.1:44771', ({ label, ordinal, bytes }) => {
+const proxy = await openGoalProviderProxy('http://127.0.0.1:0', ({ label, ordinal, bytes }) => {
   writeFileSync(join(output, label + '-provider-' + ordinal + '.json'), bytes, { flag: 'wx' })
 })
 const rows = async (query, args) => (await sql.query(query, args)).rows
@@ -65,6 +65,8 @@ async function snapshot(threadId) {
 try {
   await sql.connect()
   await sql.query('LISTEN nessie_realtime')
+  save('provider-origin.tmp', { origin: proxy.origin })
+  renameSync(join(output, 'provider-origin.tmp'), join(output, 'provider-origin.json'))
   await marker('plan', async data => {
     plan = data
     const ids = Object.values(plan.attempts).flatMap(Object.values)
