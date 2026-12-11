@@ -197,11 +197,16 @@ and strict success when its neutral pair lacks that result. A reverse pair is
 a harm. Two exposed pairs are a diagnostic and do not establish a population
 effect. The original matched repeat remains a separate comparison.
 
-The older NF-02 receipt ends at `provider_request_ready`. Read-only
-inspection found no attributed completion, and the provider's local log
-contains uncorrelated cap events. The offline writer controls exercise a
-thinking-only response at `length`; the live receipt can now distinguish
-that structural failure from interrupted transport and malformed streams.
+In both the original and matched NF-02 studies, the ordered output-token
+counts for the B3 reader and L3 reader uniquely match consecutive sequences
+in the local Strata completion log. There is one unmetered completion between
+those reader sequences in each study, where the L3 writer ran. Both writer
+attempts ended `length` at 1,600 generated tokens after 12 seconds, without
+cancellation. This identifies the writer output cap as the shared failure
+boundary. The recorded data leaves the split between thinking and visible
+answer tokens unresolved. The writer controls exercise a thinking-only
+`length` result, and the live receipt distinguishes its structural failure
+from interrupted transport and malformed streams.
 
 ## What it writes
 
