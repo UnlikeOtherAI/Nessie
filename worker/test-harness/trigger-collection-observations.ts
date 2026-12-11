@@ -135,7 +135,9 @@ export const prepareTriggerCollectionObservations = async (input: CollectionOpti
   const provider = createNativeKnowledgeProvider(prisma)
   const token = randomUUID().replaceAll('-', '')
   const query = 'reminderfind' + token
-  const preview = 'SYNTHETIC_COLLECTION_PREVIEW_' + token
+  // Ordinary prose and a fixture record ID exercise the real preview without
+  // asking the product to emit a secret-shaped placeholder.
+  const preview = 'Preview of the synthetic collection record ' + randomUUID()
   const text = query + ' ' + preview
   const fixture = { organizationId, teamId, projectId, createdBy: otherUserId, authorId: otherUserId,
     authorType: 'user' as const, spaceId }
