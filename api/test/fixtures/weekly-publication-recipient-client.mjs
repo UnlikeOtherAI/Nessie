@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
+import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
+import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
+import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
+
+const hash = body => createHash('sha256').update(body).digest('hex')
+
+export function installWeeklyRecipientClient(t, { app, server, f }) {
+  assert.equal(server.config.mode, 'local')
+  const proofs = new Map()
+  const sessions = new Map()
+  registerGlobalAuthHook(app, server)
+  app.addHook('preHandler', async req => {
+    const attempt = req.headers['x-permissions-attempt']
+    if (!attempt || !req.actorContext) return
+    const { tenant, actor, actionContext } = req.actorContext
+    const credential = req.agentCredential
+    assert.ok(!proofs.has(attempt))
+    proofs.set(attempt, { requestId: req.id, actionRequestId: actionContext.requestId,
+      authenticatedWith: req.authenticatedWith, actorId: actor.actorId,
+      organizationId: tenant.organizationId, teamId: tenant.teamId,
+      ...(credential ? { credentialId: credential.id, scopes: credential.scopes } : {}) })
+  })
+  registerMcpEndpointRoutes(app, server)
+  let address
+  let native
+  const mint = scopes => mintAgentAccessCredential(server.prisma, { ...f.selected,
+    label: 'Synthetic weekly publication client', userId: f.cy, resourceTeamId: f.selected.teamId, scopes })
+  const session = async userId => {
+    if (!sessions.has(userId)) {
+      const input = { ...f.selected, userId, providerId: 'local', providerType: 'local-bootstrap' }
+      const issued = await server.buildSessionForUser({ ...input, roles: ['member'] })
+      await issueRefreshToken(server.prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
+      sessions.set(userId, issued.token)
+    }
+    return sessions.get(userId)
+  }
+  const send = async (method, path, payload, { token, attempt, userId }) => {
+    const response = await fetch(new URL(path, address), { method,
+      headers: { authorization: 'Bearer ' + token, 'x-permissions-attempt': attempt,
+        accept: 'application/json, text/event-stream',
+        ...(payload === undefined ? {} : { 'content-type': 'application/json' }) },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
+    })
+    const body = await response.text()
+    const auth = proofs.get(attempt)
+    proofs.delete(attempt)
+    assert.ok(auth, 'No authenticated request observation for ' + attempt + ' (HTTP ' + response.status + ') ' + body)
+    assert.equal(auth.actorId, userId)
+    assert.equal(auth.teamId, f.selected.teamId)
+    assert.equal(auth.organizationId, f.selected.organizationId)
+    return { body, receipt: { attempt, method, path, status: response.status, responseSha256: hash(body), ...auth } }
+  }
+  return {
+    start: async () => {
+      address = await app.listen({ host: '127.0.0.1', port: 0 })
+      native = await mint(['channels_read', 'channels_write'])
+      t.diagnostic(JSON.stringify({ calibration: 'weekly-recipient', address, userId: f.cy, ...f.selected,
+        credentialId: native.credential.id }))
+    },
+    mint,
+    request: async (method, path, payload, { userId = f.cy, attempt = randomUUID() } = {}) => {
+      const reply = await send(method, path, payload, { token: await session(userId), attempt, userId })
+      assert.equal(reply.receipt.authenticatedWith, 'session')
+      return { data: reply.body ? JSON.parse(reply.body) : undefined, receipt: reply.receipt }
+    },
+    call: async (tool, args, { token = native.token, attempt = randomUUID() } = {}) => {
+      const rpc = { jsonrpc: '2.0', id: attempt, method: 'tools/call', params: { name: tool, arguments: args } }
+      const reply = await send('POST', '/mcp/teams/' + f.selected.teamId, rpc, { token, attempt, userId: f.cy })
+      assert.ok(reply.receipt.credentialId)
+      assert.equal(reply.receipt.status, 200, reply.body)
+      const line = reply.body.split(/\r?\n/).find(entry => entry.startsWith('data: '))
+      const result = JSON.parse(line ? line.slice(6) : reply.body)
+      assert.equal(result.id, rpc.id)
+      assert.ok(result.result, reply.body)
+      return { data: result.result.structuredContent ?? JSON.parse(result.result.content[0].text),
+        receipt: { ...reply.receipt, rpcId: result.id, tool, isError: result.result.isError ?? false } }
+    },
+  }
+}
