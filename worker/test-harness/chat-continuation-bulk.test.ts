@@ -138,8 +138,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       arms.push({ id, family, transport, keys, allowed, target, views, attempts })
     }
   }
+  const calibrationTransport = cases.every(row => row.transport === 'mcp') ? 'mcp' : 'worker'
   const calibration = {
-    id: 'observer-calibration', target: await entry.prepare('01.07'),
+    id: 'observer-calibration', target: await entry.prepare('01.07', calibrationTransport),
     views: await prepareChatBulkViews(t, s, api, true),
   }
   const calibrationAttempts = calibration.views.probes.map(probe => ({
@@ -159,7 +160,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const channelIds = [...new Set([calibration.target.channelId, ...arms.map(arm => arm.target.channelId)])]
   const stagingPlan = { provenance, sourceRevision: executedProductRevision, requestedEntries: [...requestedEntries],
     windowStart: new Date().toISOString(), scope, channelIds, cases: cases.map(row => ({ key: row.key })),
-    arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target,
+    arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target, transport: calibrationTransport,
       operations: calibrationAttempts },
     separateOwners: cases.filter(row => independent.has(row.entry)).map(row => row.key) }
   const strictPlan = buildChatStrictPlan(stagingPlan)
@@ -278,7 +279,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     assert.ok(call?.outputPreview != null && forwarded?.content)
     return probe.worker(call.outputPreview, forwarded.content)
   }
-  const calRun = await entry.start('01.07', 'worker', calibration.target, pipeline.deps)
+  const calRun = await entry.start('01.07', calibrationTransport, calibration.target, pipeline.deps)
   const calObserved = await observeRun(calibration.id, calRun.run.id, calibration.views, calibration.views.probes, true)
   const calibrationResults = []
   for (const [index, probe] of calibration.views.probes.entries()) {
