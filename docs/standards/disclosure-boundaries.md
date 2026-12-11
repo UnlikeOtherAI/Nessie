@@ -122,8 +122,8 @@ read, and rule 4 never applies to it or, through
   organisation-wide material, apart from the basis, rather than as nothing,
   because an email recipient is outside the organisation and the external send
   gates see only the sink (see "Organisation-wide reads"); and make
-  search **fail closed**
-  (exclude anything carrying a basis) rather than withhold, because a snippet
+  search **fail closed** (a person finds a message with a basis only when the read
+  predicate shows it to them in full; a run finds none) rather than withhold, because a snippet
   list has nowhere to render a placeholder. On the read side every path asks the
   one predicate — list, single message, and the durable thought log alike, since
   reasoning inherits the provenance of what the reply was built from. The live
@@ -854,8 +854,8 @@ Facts not restated there:
   through one generator (`createMessageSearchGenerator`,
   `packages/retrieval/src/messages.ts`) over the threads the message thread rule
   admits in its reach ([agent communications](agent-communications.md#what-agents-can-do)),
-  with the organisation, team, live non-system messages and the any-basis rule
-  in every candidate query, before its limit. An agent's search stamps the run from the basis of exactly the
+  with the organisation, team, live non-system messages and the basis rule (`personMessageBasisAdmission`
+  for a person, no basis for a run) in every candidate query, before its limit. An agent's search stamps the run from the basis of exactly the
   messages it returns (`stampReturnedMessages`,
   `worker/src/run/pa-tools/message-search-run.ts`).
 - `buildVisibleChannelWhere` (`worker/src/run/pa-tools/access.ts`) returns a

@@ -147,7 +147,9 @@ saved authorizer cannot acquire somebody's personal access.
   returns from a private agent's conversation stamps `agent:<id>`, as
   `message_history` does. A dashboard's chat is searched only from inside
   it, by the in-channel search under its dashboard's live access
-  (`integratedChatAdmission`); every other search leaves it out.
+  (`integratedChatAdmission`); every other search leaves it out. A message
+  with a disclosure basis is a person's hit only when the thread read would
+  show it to them in full; a run's searches find only messages with no basis.
 - `agent_communications_list` and `agent_communication_read` expose the same
   permitted specialist and peer exchanges as the UI. Tool cursors belong to
   the current run. Lists and details both record consumed provenance.
