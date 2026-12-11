@@ -17,6 +17,7 @@ export type ScannedRow = { table: string; key: string; ownIds: string[]; mention
 export type PrivilegeSnapshot = {
   takenAt: string
   tables: Record<string, { columns: string[]; rows: Record<string, string> }>
+  content?: Record<string, { columns: string[]; rows: Record<string, string> }>
   absent: string[]
 }
 export function q(name: string): string
@@ -32,6 +33,9 @@ export function deleteRows(prisma: unknown, schema: Schema, map: KeyMap,
   verify: (tx: Queryable) => Promise<unknown>): Promise<Record<string, unknown>>
 export const PRIVILEGE_TABLES: string[]
 export const PRIVILEGE_COLUMNS: Record<string, string[]>
+export const CONTENT_COLUMNS: Record<string, string[]>
 export function privilegeSnapshot(prisma: unknown, schema: Schema): Promise<PrivilegeSnapshot>
 export function diffPrivileges(before: PrivilegeSnapshot | null, after: PrivilegeSnapshot | null):
+  Record<string, { added: string[]; removed: string[]; changed: string[] }>
+export function diffContentCreated(before: PrivilegeSnapshot | null, after: PrivilegeSnapshot | null):
   Record<string, { added: string[]; removed: string[]; changed: string[] }>

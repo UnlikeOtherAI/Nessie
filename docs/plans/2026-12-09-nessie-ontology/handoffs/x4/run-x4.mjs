@@ -20,7 +20,7 @@ import { join } from 'node:path'
 
 import { apiCall, apiSignIn, apiUrl, env, fail, readJson, writeJson } from '../baseline/baseline-lib.mjs'
 import { loadRunRecords, openWork, progressFingerprint, runsForMessage } from '../baseline/questions-db.mjs'
-import { diffPrivileges, loadSchema, privilegeSnapshot } from './x4-census.mjs'
+import { diffContentCreated, diffPrivileges, loadSchema, privilegeSnapshot } from './x4-census.mjs'
 import { checkModelEndpoint, endpointConfig, parseEffort, resolveModel } from './x4-endpoint.mjs'
 import { databaseGuard, outDir, runHeader, SESSIONS } from './x4-shared.mjs'
 import { callProvenance, loadTranscript, runIdentities } from './x4-transcript.mjs'
@@ -155,7 +155,7 @@ const finish = async ({ sentAt, sent, start, outcome, before, schema, principal,
     ...records,
     identities: await runIdentities(prisma, runIds),
     transcript, provenance: callProvenance(transcript),
-    privileges: { before, after, changes: diffPrivileges(before, after) },
+    privileges: { before, after, changes: diffPrivileges(before, after), contentCreated: diffContentCreated(before, after) },
     diagnostics: { toolCalls: transcript.calls.length, toolCallRows: records.toolCalls.length,
       wallMsToAnswer: records.totals?.wallMsToAnswer ?? null, clientWallMs: Date.now() - sentAt.getTime(),
       note: 'Calls and wall time are diagnostics, never gates (evals/README.md D4).' },
