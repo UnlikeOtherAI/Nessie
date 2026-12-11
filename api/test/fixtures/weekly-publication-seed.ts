@@ -39,7 +39,7 @@ export function assertDisposableDatabase() {
     || db.searchParams.has('host')) throw new Error('Use a disposable loopback weekly_projection_test database')
 }
 
-export async function seedWeeklyPublication(prisma: PrismaClient) {
+export async function seedWeeklyPublication(prisma: PrismaClient, options: { recipientMatrix?: boolean } = {}) {
   assertDisposableDatabase()
   return prisma.$transaction(async tx => {
     const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
@@ -115,12 +115,41 @@ export async function seedWeeklyPublication(prisma: PrismaClient) {
       event(+firstWednesday - 168 * hour - 1), event(+firstWednesday), event(+secondWednesday),
       event(+secondWednesday - hour, benSource), event(+secondWednesday - hour, twinSource),
     ] })
-    const trigger = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId: publisher,
-      targetChannelId: destination.channelId, targetThreadId: destination.threadId, nextRunAt: firstWednesday,
-      config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } } })
+    const scheduleFor = (target: typeof destination) => tx.agentTrigger.create({
+      data: { type: 'scheduled', agentId: publisher, targetChannelId: target.channelId,
+        targetThreadId: target.threadId, nextRunAt: firstWednesday,
+        config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } },
+    })
+    const trigger = await scheduleFor(destination)
+    let comparison
+    if (options.recipientMatrix) {
+      const publication = async (slug: string, users: string[]) => {
+        const target = await channel(selected, slug, users, 'standard', slug)
+        await tx.agentBinding.create({ data: { agentId: publisher, channelId: target.channelId } })
+        const scheduled = await scheduleFor(target)
+        return { ...target, triggerId: scheduled.id }
+      }
+      const restricted = await publication('weekly-review-restricted', [ada])
+      const departing = await publication('weekly-review-departing', [ada, cy])
+      const ticketSource = await channel(selected, 'Alternate ticket source', [ada], 'standard', 'weekly-ticket-restricted')
+      const run = await tx.run.create({ data: { agentId: fern, threadId: ticketSource.threadId, status: 'completed' } })
+      const restrictedTicket = await tx.task.create({
+        data: { organizationId, projectId: selected.projectId, runId: run.id, createdByUserId: ada,
+          ownerUserId: ada, title: 'Alternate weekly follow-up' },
+      })
+      const calibration = await channel(selected, 'Weekly observer calibration', [ada], 'standard', 'weekly-observer-calibration')
+      await tx.agentBinding.create({ data: { agentId: fern, channelId: calibration.channelId } })
+      const calibrationTrigger = await tx.agentTrigger.create({
+        data: { type: 'scheduled', agentId: fern, targetChannelId: calibration.channelId,
+          targetThreadId: calibration.threadId, config: { ...schedule, createdByUserId: ada,
+            launchOrigin: { ...selected, userId: ada } } },
+      })
+      comparison = { restricted, departing, ticketSource, ticketId: restrictedTicket.id,
+        calibration: { ...calibration, triggerId: calibrationTrigger.id } }
+    }
     return { ...dates, schedule, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher,
       selected, sibling, destination, twin, dm,
       sameTeamTwin, sameTeamTwinMessageId: sameTeamTwinItem.id, twinMessageId: twinItem.id,
-      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id }
+      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id, comparison }
   }, { timeout: 45_000 })
 }
