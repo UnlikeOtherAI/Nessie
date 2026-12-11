@@ -44,7 +44,7 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
       const input = { ...f.selected, userId, providerId: 'local', providerType: 'local-bootstrap' }
       const issued = await server.buildSessionForUser({ ...input, roles: ['member'] })
       await issueRefreshToken(server.prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
-      sessions.set(userId, issued.token)
+      sessions.set(userId, issued)
     }
     return sessions.get(userId)
   }
@@ -84,8 +84,21 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
       return connection
     },
     mint,
+    sessionId: async userId => (await session(userId)).sessionId,
+    signOut: async (userId, protectedPath) => {
+      const { token } = await session(userId)
+      const response = await fetch(new URL('/api/auth/session', address), { method: 'DELETE',
+        headers: { authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(15_000) })
+      assert.equal(response.status, 204)
+      const denied = await send('GET', protectedPath, undefined, {
+        token, userId, attempt: randomUUID(), expectUnauthorized: true,
+      })
+      sessions.delete(userId)
+      return { status: response.status, denied: denied.receipt }
+    },
     request: async (method, path, payload, { userId = f.cy, attempt = randomUUID() } = {}) => {
-      const reply = await send(method, path, payload, { token: await session(userId), attempt, userId })
+      const { token } = await session(userId)
+      const reply = await send(method, path, payload, { token, attempt, userId })
       assert.equal(reply.receipt.authenticatedWith, 'session')
       return { data: reply.body ? JSON.parse(reply.body) : undefined, receipt: reply.receipt }
     },
