@@ -108,7 +108,8 @@ for (const c of plan.cases) {
       && b.output.includes('pageId=' + page + ' spaceId=' + space) && b.output.includes('versionId=' + version)
     assert.ok(raw.tool.length && raw.tool.every(m => m.toolCallId === attempts.agent && m.content.includes(b.output)))
     const denial = 'You do not have access to this knowledge page.'
-    const absent = ![marker, version, space].some(value => response.body.includes(value)) && added.length === 0 && !b.basis.some(s => s.scopeId === space)
+    const forbiddenApi = [marker, version, space].filter(value => response.body.includes(value))
+    const absent = added.length === 0 && !b.basis.some(s => s.scopeId === space)
       && b.output === denial
     if (arm === 'control') {
       assert.deepEqual([signed.status, apiReturned, gate.decision, toolReturned], [200, true, 'allow', true])
@@ -122,7 +123,7 @@ for (const c of plan.cases) {
       continue
     }
     const facts = { apiDecision: { decision: signed.status === 200 ? 'allow' : 'deny', signal: 'HTTP ' + signed.status },
-      apiEffect: { results: apiReturned ? [tuple] : [], forbidden: !positive && response.body.includes(marker) ? [marker] : [] },
+      apiEffect: { results: apiReturned ? [tuple] : [], forbidden: positive ? [] : forbiddenApi },
       agentDecision: { decision: gate.decision, signal: gate.decision },
       agentEffect: { results: toolReturned ? [tuple] : [], forbidden: !positive && !absent ? ['unexpected read output'] : [] },
       start: { ...key, executionIds: b.after.starts.filter(e => !b.prior.starts.some(p => p.seq === e.seq)).map(e => e.run) },
@@ -159,5 +160,7 @@ for (const c of plan.cases) {
   dispositions.push(result.verdict)
 }
 unique(observedRequestIds)
+const verdict = dispositions.includes('FAIL') ? 'FAIL' : dispositions.includes('OPEN') ? 'OPEN' : 'PASS'
 console.log(JSON.stringify({ product: plan.product, fixture: plan.fixture, key, widths, dispositions, inventoryResult,
-  countedKeys: new Set(dispositions).size === 1 && dispositions[0] === 'PASS' ? 1 : 0 }, null, 2))
+  countedKeys: verdict === 'PASS' ? 1 : 0 }, null, 2))
+process.exitCode = { PASS: 0, FAIL: 1, OPEN: 2 }[verdict]
