@@ -130,6 +130,7 @@
       "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",
       "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen. Open een batchtaak in het team waarin je deze hebt gemaakt. De workflowcatalogus telt de installaties die je in het geselecteerde team kunt zien.",
       "Wanneer een workflow een geblokkeerde stap bereikt, wacht hij. Een beheerder kan de uitvoering openen en de stap deblokkeren of overslaan. Na het annuleren van de uitvoering starten wachtende stappen niet meer.",
+      "Als een gebeurtenis een workflow start met een agentstap die een persoon moet starten, mislukt de uitvoering. Open de uitvoering om de reden te bekijken. Start handmatig een nieuwe uitvoering met je eigen rechten.",
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },

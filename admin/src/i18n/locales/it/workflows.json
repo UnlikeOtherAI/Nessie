@@ -1,4 +1,5 @@
 {
+  "serviceAgentStepReason": "Questo flusso di lavoro viene eseguito come servizio. Per eseguire questo passaggio dell’agente, una persona deve avviare il flusso di lavoro.",
   "newWorkflow": "Nuovo workflow",
   "workflowCount": "Workflow ({{count}})",
   "failedToggle": "Che cosa non ha funzionato?",

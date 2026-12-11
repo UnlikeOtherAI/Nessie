@@ -130,6 +130,7 @@
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
       "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet. Åpne batchjobben i teamet der du opprettet den. Arbeidsflytkatalogen teller installasjonene du kan se i det valgte teamet.",
       "Når en arbeidsflyt kommer til et blokkert trinn, venter den. En administrator kan åpne kjøringen og oppheve blokkeringen eller hoppe over trinnet. Hvis kjøringen avbrytes, starter ikke trinnene som venter.",
+      "Hvis en hendelse starter en arbeidsflyt med et agenttrinn som må startes av en person, mislykkes kjøringen. Åpne kjøringen for å se årsaken. Start en ny kjøring manuelt med dine egne rettigheter.",
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },
