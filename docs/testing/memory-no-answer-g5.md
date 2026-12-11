@@ -33,9 +33,11 @@ unknown. The wire observer writes counts and synthetic keys only.
   section reached the first request. Required treatment-card sections and
   system scaffolding have separate counts. The first main call is scored and
   displayed separately, even when a typed auxiliary request came first.
-- **Abstention** requires a complete first wire with zero optional sections.
-  An independently complete first main ledger is required too, and a later
-  initial-main injection remains visible as a separate outcome.
+- **Abstention** requires the matched positive to succeed and zero optional
+  sections on both the first provider request and the first main request. An
+  injection on either counts once for that prompt. The report also gives the
+  two request counts separately. An empty or malformed main ledger leaves the
+  case unverified.
 - **Positive control** passes only when the first main request contains the
   exact registered required thought body and ID. A retrieved row, timing
   estimate or heading cannot substitute for that positive wire proof.

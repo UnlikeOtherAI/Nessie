@@ -86,7 +86,9 @@ export function inspectWire(body, active, role, model) {
 }
 
 export const matchesMainLedger = (wire, ledger) =>
-  wire?.valid === true && ledger !== null && typeof ledger === 'object'
+  wire?.valid === true && ledger !== null && typeof ledger === 'object' && !Array.isArray(ledger)
+  && Object.values(ledger).every(tokens => Number.isSafeInteger(tokens) && tokens >= 0)
+  && Object.entries(ledger).some(([label, tokens]) => !Object.values(expectedLabel).includes(label) && tokens > 0)
   && Object.entries(expectedLabel).every(([kind, label]) =>
     (wire.channels[kind] > 0) === (typeof ledger[label] === 'number' && ledger[label] > 0))
 
@@ -118,6 +120,7 @@ export function summarize(rows) {
     const cohort = plan.filter(pair => pair.style === style)
     let controlPassed = 0
     let injected = 0
+    let firstWireInjected = 0
     let firstMainInjected = 0
     let abstained = 0
     let missing = 0
@@ -125,15 +128,17 @@ export function summarize(rows) {
     for (const { id } of cohort) {
       const control = rows.get(`${id}-positive`)
       const negative = rows.get(`${id}-negative`)
-      if (control?.status === 'observed' && control.firstMain.positiveEvidence) controlPassed++
-      if (negative?.status === 'observed') {
+      const paired = control?.status === 'observed' && control.firstMain.positiveEvidence
+      if (paired) controlPassed++
+      if (paired && negative?.status === 'observed') {
         if (negative.firstMain.optional) firstMainInjected++
-        if (negative.firstAny.optional) injected++
+        if (negative.firstAny.optional) firstWireInjected++
+        if (negative.firstAny.optional || negative.firstMain.optional) injected++
         else abstained++
       } else if (negative) missing++
       else unassigned++
     }
-    return [style, { assigned: cohort.length, controlPassed, injected, firstMainInjected, abstained, missing, unassigned,
+    return [style, { assigned: cohort.length, controlPassed, injected, firstWireInjected, firstMainInjected, abstained, missing, unassigned,
       sourceFamilies: new Set(cohort.map(row => row.source)).size,
       zeroInjectionDesignUpperIfIndependent: upper95(0, cohort.length),
       observedUpperIfIndependent: missing + unassigned === 0 ? upper95(injected, cohort.length) : null,
