@@ -27,14 +27,18 @@ On this product, signed requests from 52 ordinary mailbox owners overlapped befo
 
 ## Member read qualification
 
-In a subsequent batch, 50 consenting members' signed and worker reads agreed on the assigned page version and space. All 50 denied reads also agreed, and the second member retained access in every fixture. The focused scorer accepted the comparison. Its calibration control ran after both measured groups, so the batch adds zero cases to the programme total. The native History comparison for the saved reply has its own outstanding positive read. [Member page receipts and observation times](306835dc-member-page.md)
+**Native History is limited to unrestricted messages.** This rule applies in the original thread when the live requester can read every source. The signed member may read a restricted reply directly. The native History comparison that expects the same reply is unsupported by this product decision and contributes zero passes. The original frozen key and its observations are retained. The separate assigned Knowledge page read remains eligible. [Disclosure standard](../../standards/disclosure-boundaries.md)
+
+A fresh 50-member batch calibrated all six observers before measurement and qualified the source-read key. [Qualified comparison and replay](306835dc-member-page.md)
+
+In the historical batch, 50 consenting members' signed and worker reads agreed on the assigned page version and space. All 50 denied reads also agreed, and the second member retained access in every fixture. The focused scorer accepted the comparison. Its calibration control ran after both measured groups, so that batch added zero cases to the programme total. [Member page receipts and observation times](306835dc-member-page.md)
 
 The two 09.05 rows use the same synthetic normal member before and after withdrawal of direct space membership. A second member retains the same source and destination access. A third member has a legacy grant on the committed message and no direct space membership.
 
 | Selection operation | Comparison | Boundary |
 | --- | --- | --- |
 | Retain page version and placement | Signed Knowledge page GET and native `kb_page_read` pinned to the same version ID. A separate read-only database client records the latest stored version, containing space and member grant. | Covers the current latest version and its placement. The native tool is invoked at its read boundary. Historical versions, moving a page, and provider delivery are outside this comparison. |
-| Retain direct source requirement for mixed space and conversation lineage | Signed exact-message GET and the worker conversation reader, with ordinary `message_history` as a separate control. | Chronological History excludes basis-carrying rows for every reader. Exact History reopening requires a settled agent card. The committed mixed-lineage reply is plain text, so the native History positive arm remains open. A passing fixture cannot qualify the full selected pair. |
+| Retain direct source requirement for mixed space and conversation lineage | Signed exact-message GET and the worker conversation reader, with ordinary `message_history` as a separate control. | The restricted plain-text reply was omitted from native History in all four phases. This is the intended History result. The frozen comparison requiring it to return the reply earns zero passes. |
 
 The route observations use Fastify injection with synthetic signed sessions. The SQL snapshots use a separate client and read-only transactions. Only the existing producer and source-denial calibration use a loopback model. The previous completion-writer publication tests remain separate.
 
@@ -49,7 +53,7 @@ The fixture passed 1/1 on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and
 | Direct grant withdrawn | 403 | No version receipt | 200 with empty content |
 | Unaffected reader | 200 with the assigned version | One receipt for the assigned version and exact space | 200 with the committed reply |
 
-The independent SQL reads confirmed unchanged stored reply bytes and page placement, and found direct membership only for the two allowed reads. The worker conversation reader agreed with signed message lookup. Ordinary History returned the public control in all four phases and omitted the protected reply in all four. These observations qualify the exact Knowledge read at the tool boundary and the signed reply lookup with worker conversation projection. The full native History comparison remains open.
+The independent SQL reads confirmed unchanged stored reply bytes and page placement, and found direct membership only for the two allowed reads. The worker conversation reader agreed with signed message lookup. Ordinary History returned the public control in all four phases and omitted the protected reply in all four. These observations cover the exact Knowledge read at the tool boundary and the signed reply lookup with worker conversation projection.
 
 The rematerialized selection matched the published hash byte for byte. The local evidence index SHA-256 is `acf352122bb50fb657b36bb06d3cc0807bece8754bea4e12366b96c3b53f51c2` and all 17 indexed file hashes verified. The test log SHA-256 is `2b7e1c7cc486dca80ff0413df409b2e395837df8c981d93e70b7a62112f10fd7`.
 

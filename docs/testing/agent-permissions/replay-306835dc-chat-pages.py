@@ -45,7 +45,7 @@ def check_calibration(base):
             raise ValueError(f"Expected every measured {field} after the calibration snapshot")
 
 
-def append_to_candidate(base, chat_score):
+def append_to_candidate(base, chat_score, include_member):
     processor = runpy.run_path(str(DOCS / "replay-processor-entry.py"))
     packet = DOCS / "306835dc-processor-entry.tar.gz"
     if digest(packet) != "ad778641951b6692ca8c3515bd3ca89bfb4ded7349ba6807c6dbe129be01d7f8":
@@ -88,11 +88,22 @@ def append_to_candidate(base, chat_score):
             or report_sha != "9db1bffc274ba335eb834ce44e0a0f0b1f815216cbf415fa021377b58341ed0c"):
         raise ValueError("Unexpected combined result")
     print(json.dumps(expected), report_sha)
+    if include_member:
+        member = runpy.run_path(str(DOCS / "replay-calibrated-member-page.py"))
+        latest = member["append_member"](result.stdout, path, scored)
+        latest_report = json.loads(latest)
+        totals = {k: latest_report[k] for k in expected}
+        latest_sha = hashlib.sha256(latest).hexdigest()
+        if (totals != dict(measured=82, qualified=80, failed=1, incomplete=1, unmeasured=1222)
+                or latest_sha != "bf98f9211225b37789785fba9aab9c7949425c837d82952d5cbf3e6c7c220e4f"):
+            raise ValueError("Unexpected calibrated member result")
+        print(json.dumps(totals), latest_sha)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--combined", action="store_true", help="also rebuild the full candidate score")
+    parser.add_argument("--with-member-page", action="store_true", help="include the calibrated Knowledge read")
     options = parser.parse_args()
     if digest(ARCHIVE) != ARCHIVE_SHA:
         raise SystemExit("Evidence archive digest mismatch")
@@ -117,8 +128,8 @@ def main():
         report = json.loads((result / "score.json").read_bytes())
         if [row["verdict"] for row in report["results"]] != ["PASS"] * 3:
             raise SystemExit("The three page reads did not reproduce")
-        if options.combined:
-            append_to_candidate(base, result)
+        if options.combined or options.with_member_page:
+            append_to_candidate(base, result, options.with_member_page)
 
 
 if __name__ == "__main__":
