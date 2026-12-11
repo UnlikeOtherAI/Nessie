@@ -1100,15 +1100,22 @@
     "private": "Privado",
     "team": "Para todo el equipo",
     "privateHelp": "Solo tú ves este activador. Se ejecuta en tu nombre, así que el agente puede usar los archivos y las cuentas conectadas a los que tú tienes acceso.",
-    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Las ejecuciones automáticas usan los permisos del agente en este equipo. Si pulsas Ejecutar ahora, se usan tus permisos.",
+    "teamHelp": "Los propietarios y administradores de la organización con acceso al agente ven este activador. Tanto las ejecuciones automáticas como Ejecutar ahora usan los permisos del agente en este equipo.",
     "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
     "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
     "teamFact": "Para todo el equipo. Las ejecuciones automáticas usan los permisos del agente en este equipo.",
+    "teamRunNowFact": "Para todo el equipo. Tanto las ejecuciones automáticas como «Ejecutar ahora» usan los permisos del agente en este equipo.",
     "sentryFact": "Para todo el equipo. Antes de registrar incidencias de Sentry, Nessie comprueba el acceso al proyecto de destino de quien autorizó el webhook.",
     "webhookReconnect": "Este webhook ya es privado. Crea un secreto en su página. La clave anterior ya no funciona.",
     "webhookSignedReconnect": "Este webhook ya es privado. Actualiza tu integración con el nuevo secreto de firma. El secreto anterior ya no funciona.",
     "webhookSigningSecret": "Nuevo secreto de firma",
     "webhookSigningSecretHelp": "Introduce un secreto de firma distinto de al menos 16 caracteres. Después de guardar, configúralo en la integración que envía los eventos.",
     "webhookSigningSecretReused": "El nuevo secreto de firma debe ser distinto del anterior."
+  },
+  "weeklyProjection": {
+    "label": "Publicar mi recuento semanal de eventos",
+    "description": "{{cron}} ({{zone}}). Publicar en el canal protegido {{channel}} solo el número de eventos de mi calendario personal que comenzaron en las 168 horas anteriores. Esto sustituye la ejecución programada. Al desactivarlo, cesan las publicaciones futuras. Las anteriores permanecen en el canal.",
+    "stale": "Este permiso ya no coincide con la tarea. Desactívalo antes de volver a concederlo.",
+    "error": "No se pudo cambiar el permiso. Revisa la tarea e inténtalo de nuevo."
   }
 }

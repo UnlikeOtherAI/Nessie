@@ -1,0 +1,103 @@
+{
+  "revision": "10e413f57723b89d886e3466d3f563e8989a536f",
+  "tree": "d1038ceb5ae6694102e13957fe44c29d1efc33ee",
+  "previousRevision": "66df01731f961cb37dbcf08893b75d01af6ab758",
+  "previousInventorySha256": "679afb4ad77d30f7d06ab84d430efcceb384ec7b85500feef128c630388003ee",
+  "groups": [
+    {
+      "owner": "Computer and paired MCP maintainers",
+      "affected": ["04.04","17.03","17.04","17.05","17.06","17.07"],
+      "status": "component-fixtures-documented",
+      "evidence": "docs/testing/agent-permissions/coding-session-coverage.md",
+      "comparator": "Human Dev start demonstrates the pairing owner. A brokered worker launch or a paired-agent launch requires a separately authenticated comparator with the exact origin, credential, selected computer, environment and input. REST snapshot is not provider wait.",
+      "rows": [
+        ["17.03","http-paired-sponsor","credential-owning-human","list-eligible-sponsor-and-native-target","discovery","paired-credential-settings","api/src/routes/mcp-agent-t3-launch-grants.ts#registerMcpT3LaunchGrantRoutes","registered-same-human"],
+        ["17.03","http-paired-sponsor","credential-owning-human","approve-bound-launch-sponsor","write","paired-credential-settings","api/src/routes/mcp-agent-t3-launch-grants.ts#registerMcpT3LaunchGrantRoutes","registered-same-human"],
+        ["17.03","http-paired-sponsor","credential-owning-human","revoke-bound-launch-sponsor","write","paired-credential-settings","api/src/routes/mcp-agent-t3-launch-grants.ts#registerMcpT3LaunchGrantRoutes","registered-same-human"],
+        ["17.03","paired-mcp-native-broker","paired-credential-with-live-human-sponsor","admit-fresh-exact-target-launch","admission","paired-computer-session","packages/executor-manage/src/t3-session/authorization/paired-launch-origin.ts#prepareT3PairedLaunchOrigin","unattested-same-principal"],
+        ["17.03","paired-mcp-native-broker","paired-credential-with-live-human-sponsor","consume-live-sponsor-and-origin-at-provider-effect","write","paired-computer-session","packages/executor-manage/src/t3-session/authorization/paired-launch-origin.ts#consumeT3PairedLaunchOrigin","unattested-same-principal"],
+        ["17.03","worker-native-broker","run-scoped-verified-origin","admit-native-thread-under-current-trigger-lineage","admission","paired-computer-session","worker/src/run/execute/run-t3-tools.ts#attachRunT3Tools","unattested-same-principal"],
+        ["17.03","paired-mcp-native-broker","paired-credential-with-live-human-sponsor","reconcile-existing-launch-with-no-second-provider-start","control","paired-computer-session","packages/executor-manage/src/t3-session/authorization/paired-launch-origin.ts#prepareT3PairedLaunchOrigin","unattested-same-principal"],
+        ["17.03","paired-mcp-native-broker","paired-credential-without-current-sponsor","hold-fresh-launch-on-absent-revoked-or-mismatched-sponsor","control","paired-computer-session","packages/executor-manage/src/t3-session/authorization/paired-launch-origin.ts#readT3PairedLaunchGrant","unattested-same-principal"]
+      ]
+    },
+    {
+      "owner": "Voice and independent run admission maintainers",
+      "affected": ["01.04","13.01","13.04","14.03","15.01","15.02","16.01","16.02","16.03","16.05","18.01","18.02","18.03","18.04","18.07"],
+      "status": "source-and-prior-component-fixtures",
+      "evidence": "docs/testing/independent-run-admission.md",
+      "comparator": "Verify the exact occurrence, the current responsible subject, selected room or target, and every contributing delivery. An allowed task read must independently use the principal that reaches the protected effect.",
+      "rows": [
+        ["18.02","http-voice-occurrence","voice-session-owner","hold-provider-open-when-responsible-subject-or-target-changes","control","voice-session","api/src/services/interactive-session-occurrence.ts#verifySessionOccurrence","unattested-same-principal"],
+        ["18.03","paid-media","telephone-caller-with-current-sponsor","reconsume-paid-call-origin-before-audio","resume","telephone-media-session","api/src/services/voice/telephony/phone-audio-runtime.ts","unattested-same-principal"],
+        ["18.07","worker-chat-launch","voice-session-owner","consume-original-caller-role-before-resource-effect","resume","assistant-conversation","worker/src/run/execute/conversation-voice-authority.ts#assertConversationVoiceAuthority","unattested-same-principal"],
+        ["18.07","physical-run-admission","inherited-voice-root-responsible-human","consume-chat-parent-and-voice-root-before-child-effect","resume","nested-child","worker/src/run/execute/nested-manual-authority.ts#assertContributingRunAuthority","unattested-same-principal"],
+        ["16.05","active-run-steer","authenticated-chat-sender","hold-steer-on-withdrawn-chat-contribution","control","origin-conversation","packages/db/src/thread-steering.ts","unattested-same-principal"],
+        ["16.01","physical-run-admission","restarting-human-with-historical-source","verify-exact-occurrence-target-before-restart-effect","resume","origin-conversation","packages/db/src/run-start-occurrence.ts#runHasCurrentStartOccurrence","unattested-same-principal"],
+        ["18.01","site-public-embed-http","site-customer-with-live-sponsor","verify-current-sponsor-before-provider-round","resume","site-chat","api/src/services/site-agent-chat.ts#answerSiteAgent","unattested-same-principal"]
+      ]
+    },
+    {
+      "owner":"Channel policy and chat admission maintainers",
+      "affected":["02.01","02.02","02.03","02.04"],
+      "status":"prior-in-process-policy-fixture",
+      "evidence":"docs/testing/agent-permissions/channel-policy-coverage.md",
+      "comparator":"The source reader and saved policy authorizer are specific identities. An exact live speaker/owner and provider-input comparison is needed through the normal decision and committed run path.",
+      "rows":[
+        ["02.02","worker-configured-policy","saved-policy-authorizer","record-follow-up-with-exact-speaker-and-authorizer-subjects","admission","hidden-policy-kickoff","packages/db/src/channel-policy-delivery.ts#recordChannelPolicyDelivery","unattested-same-principal"],
+        ["02.02","worker-run","saved-policy-authorizer","reauthorize-speaker-and-policy-owner-contributors","resume","configured-destination","packages/db/src/channel-policy-delivery.ts#channelPolicyContributorsCurrent","unattested-same-principal"]
+      ]
+    },
+    {
+      "owner":"Reminder, Ticket Work and DeepWater maintainers",
+      "affected":["05.11","05.12","17.24"],
+      "status":"component-fixtures-documented",
+      "evidence":"docs/testing/agent-reminder-admission.md",
+      "comparator":"Capture the verified authoring or research parent plus the current sponsor. Agent execution preserves agent scope. A service-only receipt or superseding human cannot fill in for the original sponsor.",
+      "rows":[
+        ["05.11","agent-tool","agent-with-historical-human-authorizer","commit-reminder-and-managed-trigger-under-authoring-run","write","origin-conversation","worker/src/run/pa-tools/check-back-in.ts","unattested-same-principal"],
+        ["05.11","scheduler","agent-with-historical-human-authorizer","record-exact-reminder-kickoff-delivery-and-parent","admission","origin-conversation","worker/src/control/agent-reminder-fire.ts#sweepDueAgentReminders","unattested-same-principal"],
+        ["05.11","worker-run","agent-with-historical-human-authorizer","reconsume-original-sponsor-and-contributors-before-effect","resume","origin-conversation","worker/src/run/human-authority.ts","unattested-same-principal"],
+        ["05.11","agent-tool","machine-reminder-without-responsible-human","refuse-service-only-reminder-authoring","control","origin-conversation","worker/src/run/pa-tools/check-back-in.ts","unattested-same-principal"],
+        ["17.24","deepwater-event","original-agent-with-current-source-authority","bind-research-wake-to-admitted-parent-delivery","admission","origin-research-conversation","worker/src/control/deepwater-wake-admission.ts","unattested-same-principal"],
+        ["17.24","worker-run","original-agent-with-current-source-authority","reauthorize-research-parent-before-protected-effect","resume","origin-research-conversation","worker/src/run/execute/deepwater-wake-admission.ts#revalidateDeepWaterWakeAdmission","unattested-same-principal"]
+      ]
+    },
+    {
+      "owner":"Clients, BuildMe and integration admission maintainers",
+      "affected":["04.05","06.06","12.01","12.02","12.03","12.04","12.09","12.10","12.11"],
+      "status":"registered-and-component-fixture-present",
+      "evidence":"api/test/integration-handoff-permissions.test.ts",
+      "comparator":"An API admin, integration token or billing grantor cannot stand in for the effective sender. Compare the current responsible subject and source scope at the worker and transactional effect.",
+      "rows":[
+        ["04.05","http-buildme-project-handoff","human-linked-to-enabled-buildme-team","consume-live-link-and-team-enablement-at-commit","admission","integration-endpoint","api/src/routes/integrations/handoffs.ts","registered-same-human"],
+        ["04.05","http-buildme-project-handoff","human-linked-to-enabled-buildme-team","withhold-handoff-run-after-link-or-team-withdrawal","control","integration-endpoint","api/src/routes/integrations/handoffs.ts","registered-same-human"],
+        ["12.09","worker-run","service-standing-grantor","consume-original-service-grantor-before-effect","resume","clients-service-thread","worker/src/run/execute/clients-managed-admission.ts","unattested-same-principal"],
+        ["12.10","clients-maintenance-sweep","endpoint-authorized-agent","recheck-recovery-answer-owner-and-delivery-fences","resume","clients-answer-thread","worker/src/control/clients-question-recovery.ts","unattested-same-principal"],
+        ["12.11","worker-run","owner-bound-agent-with-guest-receipt","consume-private-guest-origin-binding-before-owner-review","resume","private-owner-approval","packages/team-admin/src/personal-guest-booking.ts","unattested-same-principal"]
+      ]
+    },
+    {
+      "owner":"Knowledge, Trigger and publication maintainers",
+      "affected":["05.01","06.01","07.01"],
+      "status":"prior-local-packet-described",
+      "evidence":"docs/testing/agent-entry-permissions.md",
+      "comparator":"Compare a separately signed-in human's page GET and the actual worker tool using that same human's current exact-space membership. Compare provider reuse and the recipient's own thread read as distinct effects. The REST route rejects autonomous agent credentials.",
+      "rows":[
+        ["05.01","scheduler","private-owner","read-ownerless-page-under-exact-private-space-membership","read","configured-destination","worker/src/run/pa-tools/knowledge-basis.ts#knowledgeSpaceReadScope","registered-same-human"],
+        ["06.01","http-webhook-bearer","private-owner","read-ownerless-page-under-exact-private-space-membership","read","configured-destination","worker/src/run/pa-tools/knowledge-basis.ts#knowledgeSpaceReadScope","registered-same-human"],
+        ["07.01","http","private-owner","read-ownerless-page-under-exact-private-space-membership","read","configured-destination","worker/src/run/pa-tools/knowledge-basis.ts#knowledgeSpaceReadScope","registered-same-human"],
+        ["05.01","scheduler","private-owner","withhold-protected-version-after-read-before-provider-reuse","inference","configured-destination","worker/src/run/pa-tools/knowledge-basis.ts#recordKnowledgeVersionRead","registered-same-human"],
+        ["05.01","scheduler","private-owner","lock-live-space-and-version-before-committing-derived-reply","publication","configured-destination","worker/src/run/execute/exact-space-publication.ts#authorizeExactSpacePublication","unattested-same-principal"],
+        ["05.01","http-thread-read","eligible-destination-member","filter-private-derived-reply-by-current-exact-space-membership","retrieval","configured-destination","packages/runtime/src/disclosure-viewer.ts","registered-same-human"]
+      ]
+    }
+  ],
+  "unsupported": [
+    ["17.03","api/src/routes/mcp-agent-t3-launch-grants.ts#registerMcpT3LaunchGrantRoutes","A public or paired bearer does not administer the personal sponsor setting. Fresh paired launch requires the approved sponsor, credential, scope and exact native target."],
+    ["17.04","api/src/routes/executor-session-views.ts","No standalone HTTP resume verb. Managed continuation acts on the existing session and has a distinct comparator."],
+    ["17.05","worker/src/run/coding-session-tools.ts","Advertised continuity steer was documented as refused at the bound or local bridge before provider effect. Its exact integrated runtime is still unattested."],
+    ["17.07","worker/src/run/coding-session-wait.ts","No same-autonomous-principal REST wait operation. HTTP snapshots cannot substitute for worker polling or bound yield."],
+    ["05.01","api/src/routes/knowledge-page-reads.ts","The human page read comparator cannot use an autonomous team-agent principal. Keep that arm open."]
+  ]
+}

@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { mentionedAgentIdsFromContent } from '@nessie/runtime'
+import { storedAgentMentionsOf } from './message-agent-mentions.js'
 import {
-  AgentMentionSchema,
   parseChannelId,
   parseThreadId,
   type AgentRecord,
@@ -56,21 +55,8 @@ export const enqueueInvitedAgentMentionReplay = async (
   if (!message) {
     return false
   }
-  const metadata = message.metadata
-  const mentions = metadata && typeof metadata === 'object' && !Array.isArray(metadata)
-    ? (metadata as { mentions?: unknown }).mentions
-    : undefined
-  const mentionRecord = mentions && typeof mentions === 'object' && !Array.isArray(mentions)
-    ? mentions as { agentMentions?: unknown }
-    : undefined
-  const parsedMentions = AgentMentionSchema.array().safeParse(mentionRecord?.agentMentions)
-  const hasStructuredMentionField = mentionRecord !== undefined
-    && Object.hasOwn(mentionRecord, 'agentMentions')
-  const mentionsInvitedAgent = hasStructuredMentionField
-    ? parsedMentions.success && parsedMentions.data.some(
-        (mention) => mention.agentId === input.agent.id && !mention.principalUserId,
-      )
-    : mentionedAgentIdsFromContent(message.content, [input.agent]).includes(input.agent.id)
+  const mentionsInvitedAgent = storedAgentMentionsOf(message).some(
+    mention => mention.agentId === input.agent.id && !mention.principalUserId)
   if (!mentionsInvitedAgent) {
     return false
   }

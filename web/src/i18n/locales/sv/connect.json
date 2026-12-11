@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Öppna Dina inställningar → Säkerhet → Nessie MCP för att starta kodsessioner från en ansluten app. Välj appen, en T3-miljö och en Nessie-agent och bekräfta behörigheten. Du kan återkalla den på samma sida.",
   "address": {
     "heading": "Adressen",
     "intro": "Använd den allmänna MCP-adressen för Claude och andra anpassade klienter.",

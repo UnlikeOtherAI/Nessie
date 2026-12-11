@@ -15,3 +15,6 @@ packages/mcp-manage/src/integration-plugin-manifests/deep-water.ledger-contract.
 # Prisma hashes migration.sql bytes verbatim; keep LF line endings across OSes.
 api/prisma/migrations/**/*.sql text eol=lf
 api/prisma/historical-test-fixtures/**/*.sql text eol=lf
+docs/testing/agent-permissions/scored-306835dc-batches.json text eol=lf
+docs/testing/agent-permissions/scored-306835dc-75-batches.json text eol=lf
+docs/testing/agent-permissions/scored-306835dc-goal-batches.json text eol=lf

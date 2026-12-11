@@ -8,6 +8,9 @@ export const withoutManualStarts = { deliveries: { none: manualStartDeliveryWher
 
 type ManualStartViewer = { organizationId: string; teamId: string; userId: string }
 
+export const manualTriggerDedupeNamespace = (viewer: ManualStartViewer): string =>
+  `manual:${viewer.organizationId}:${viewer.teamId}:${viewer.userId}`
+
 export const manualStartViewer = (actor: AuthorizedActionContext): ManualStartViewer | null =>
   actor.actor.actorType === 'user' ? {
     organizationId: actor.tenant.organizationId,

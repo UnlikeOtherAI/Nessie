@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Pour démarrer des sessions de programmation depuis une application connectée, ouvrez Vos paramètres → Sécurité → Nessie MCP. Sélectionnez l’application, un environnement T3 et un agent Nessie, puis confirmez l’autorisation. Vous pouvez la révoquer sur la même page.",
   "address": {
     "heading": "L’adresse",
     "intro": "Pour Claude et les autres clients personnalisés, utilisez l’adresse MCP générale.",

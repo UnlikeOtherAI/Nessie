@@ -1,0 +1,191 @@
+# id | variant | source | transport | principal modes | profile | audience
+01.01|Channel top-level message|api/src/routes/thread-message-create.ts|http|team-agent|conversation|channel
+01.02|Room reply thread|api/src/routes/thread-message-create.ts|http|team-agent|conversation|reply-thread
+01.03|Single-agent DM|api/src/routes/thread-message-create.ts#registerCreateThreadMessageRoute|http|private-owner|conversation|direct-conversation
+01.04|Bound agent conversation creation|api/src/routes/agent-conversations.ts#registerAgentConversationRoutes|http-conversation|human-invoker|conversation-open|bound-conversation
+01.04|Bound agent conversation turn|worker/src/run/orchestrate.ts#resolveConversationDecisions|worker|inherited-run|conversation|bound-conversation
+01.05|Structured mention dispatch|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|team-agent|conversation|channel
+01.06|Multiple structured mentions, each recipient|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|team-agent|conversation|channel
+01.07|Text-only mention|worker/src/run/execute/conversation-routing.ts|worker|?|?|Unresolved whether raw mention text without a structured entity can start work.
+01.08|Personal Assistant shared presence|worker/src/run/orchestrate.ts#executeOrchestrateDecideJob|worker|private-owner|conversation|shared-channel
+01.09|Card answer or approval|api/src/routes/agent-cards.ts|http|inherited-run|continuation|origin-conversation
+01.10|Invitation replay|api/src/routes/team-invitations.ts|http|?|?|Invitation-specific agent replay handler and affected audience still need a registration trace.
+01.11|Outbox returned message|worker/src/run/orchestrate-outbox.ts|worker|inherited-run|conversation|origin-conversation
+01.12|Destination member reads and reuses released snapshot|api/src/routes/thread-replies.ts#registerThreadReplyRoutes|http|destination-member|snapshot|destination-channel
+01.13|Independent agent finds and reuses released snapshot|worker/src/run/message-read-dispatch.ts#dispatchMessageReadTool|agent-tool|destination-agent|snapshot-agent|destination-channel
+01.13|Independent agent quotes released snapshot in ticket|worker/src/run/pa-tools/ticket-comments.ts#runTicketCommentAddTool|agent-tool|destination-agent|snapshot-quote|destination-ticket
+02.01|Policy engagement decision|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|decision|channel
+02.02|Configured reply|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|conversation|channel
+02.03|Direct reaction|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|reaction|channel
+02.04|Silent decision|worker/src/run/execute/channel-policy-admission.ts|worker|team-agent|silent|channel
+03.01|Fire private Trigger|api/src/routes/triggers.ts|http|private-owner|trigger|configured-destination
+03.02|Fire team-wide Trigger|api/src/routes/triggers.ts|http|team-agent|trigger|configured-destination
+04.01|Agent to-do Run now|api/src/routes/agent-todos.ts|http|team-agent|trigger|configured-destination
+04.02|Workflow installation start|api/src/routes/workflows/installations.ts|http|workflow-controller|workflow|installation
+04.03|Independent workflow retry|api/src/routes/workflows/runs.ts|http|workflow-controller|workflow-retry|installation
+04.04|Nessie Computer launch|api/src/routes/executor-session-starts.ts|http|session-owner|coding-start|session
+04.05|Integration handoff|api/src/routes/integrations/handoffs.ts|http|human-invoker|handoff|integration-endpoint
+04.06|Task-set start|api/src/routes/task-sets.ts|http|task-set-owner|task-set|task-set-destination
+04.07|Project Manager launch|api/src/services/board-project-manager.ts|service|team-agent|ticket|project
+04.08|Continue Design in Chat|api/src/routes/designer.ts|http|human-invoker|handoff|design-conversation
+04.09|Manual mailbox delivery|api/src/routes/agent-mailbox.ts|http|human-invoker|handoff|agent-mailbox
+05.01|Recurring calendar schedule|worker/src/control/trigger-scheduler.ts|scheduler|private-owner,team-agent|trigger|configured-destination
+05.02|Interval schedule|worker/src/control/trigger-scheduler.ts|scheduler|private-owner,team-agent|trigger|configured-destination
+05.03|One-off timer|worker/src/control/trigger-scheduler.ts|scheduler|private-owner,team-agent|trigger|configured-destination
+05.04|Delivery retry after queueing|worker/src/control/trigger-delivery-retry.ts|worker|private-owner,team-agent|continuation|configured-destination
+05.05|Retry after output commit|worker/src/control/trigger-retry-dispatch.ts|worker|private-owner,team-agent|committed-retry|configured-destination
+05.06|Recovery of admitted occurrence|worker/src/control/trigger-health-dispatch.ts|worker|private-owner,team-agent|continuation|configured-destination
+05.07|Missed unadmitted occurrence|worker/src/control/trigger-scheduler-claims.ts|scheduler|private-owner,team-agent|no-start|configured-destination
+05.08|Weekly projection under standing grant|worker/src/control/scheduled-task-disclosure.ts|scheduler|grant-owner|weekly|destination-channel
+05.09|Withdrawal before read or commit|worker/src/control/scheduled-task-disclosure.ts|scheduler|grant-owner|weekly-withdrawal|destination-channel
+05.10|Retry after authorized weekly commit|worker/src/control/scheduled-task-disclosure.ts|worker|grant-owner|weekly-retry|destination-channel
+06.01|Generic bearer webhook to agent|api/src/routes/trigger-intake.ts|http-webhook-bearer|private-owner,team-agent|trigger|configured-destination
+06.02|Generic signed webhook to agent|api/src/routes/trigger-intake.ts|http-webhook-signed|private-owner,team-agent|trigger|configured-destination
+06.03|Generic webhook to workflow|worker/src/control/trigger-webhook.ts|http-webhook-bearer,http-webhook-signed|workflow-controller|workflow|installation
+06.04|Sentry ticket creation or update|worker/src/control/sentry-webhook.ts|http-webhook|configured-service|ticket-effect|configured-board
+06.05|Sentry optional agent analysis|worker/src/run/execute/sentry-triage-scope.ts|worker|team-agent|ticket|configured-board
+06.06|Service event missing responsible human|worker/src/control/trigger-run-admission.ts|worker|configured-service|no-start|configured-destination
+07.01|Open event API to agent|api/src/routes/trigger-intake.ts|http|private-owner,team-agent|trigger|configured-destination
+07.02|Open event API to workflow|worker/src/control/trigger-events.ts|http|workflow-controller|workflow|installation
+07.03|Workflow lifecycle subscription|worker/src/control/workflow-run-events.ts|event-bus|workflow-controller|workflow|matching-subscription
+08.01|Ticket assigned|worker/src/control/ticket-work-events.ts|event-bus|team-agent|ticket|ticket-thread
+08.02|Ticket changed|worker/src/control/ticket-trigger-dispatch.ts|event-bus|team-agent|ticket|ticket-thread
+08.03|Ticket comment|worker/src/control/ticket-trigger-dispatch.ts|event-bus|team-agent|ticket|ticket-thread
+08.04|Ticket work-thread steer|worker/src/control/ticket-thread-message-dispatch.ts|event-bus|team-agent|ticket|ticket-thread
+09.01|Document save|worker/src/control/document-trigger-dispatch.ts|event-bus|team-agent|document|configured-destination
+09.02|Document publish|worker/src/control/document-trigger-dispatch.ts|event-bus|team-agent|document|configured-destination
+09.03|Coalesced change or pending review|worker/src/control/document-trigger-settle.ts|worker|team-agent|document|configured-destination
+09.04|Agent-only edit suppression|worker/src/control/document-trigger-loop-guard.ts|worker|team-agent|no-start|configured-destination
+10.01|Board issue arrival|packages/schemas/src/internal-events/board-issue-arrived.ts|event-bus|team-agent|ticket|configured-destination
+10.02|Public social comment|packages/schemas/src/internal-events/social-page-comment.ts|event-bus|team-agent|trigger|configured-destination
+10.03|Newsletter follow-up|packages/schemas/src/internal-events/newsletter-activity.ts|event-bus|team-agent|trigger|configured-destination
+10.04|Fixture-only catalogue producer|worker/src/control/internal-event-hooks.ts|test-harness|?|?|Fixture registration and exclusion from production still need a source trace.
+11.01|Hosted agent email screening and admission|worker/src/control/agent-email/screening.ts|http-webhook|hosted-email-sender|decision|agent-mailbox
+11.02|Hosted email admitted reply|worker/src/control/agent-email/external-reply.ts|worker|team-agent|external-reply|email-recipient
+11.03|Connected personal mailbox arrival|worker/src/control/mail-arrival-events.ts|mail-poller|private-owner|mail|connected-mailbox
+11.04|Connected team mailbox arrival|worker/src/control/mail-arrival-events.ts|mail-poller|team-agent|mail|connected-mailbox
+11.05|Queued outbound email send|worker/src/control/mailbox-send-sweep.ts|worker|inherited-run|send-only|email-recipient
+12.01|Clients email reply|worker/src/control/comms-mail-automation.ts|mail-ingress|customer-service-agent|external-reply|customer-email
+12.02|Clients SMS reply|api/src/routes/comms-sms-webhooks.ts|http-webhook|customer-service-agent|external-reply|customer-phone
+12.03|Clients MMS reply|api/src/routes/comms-sms-webhooks.ts|http-webhook|customer-service-agent|external-attachment|customer-phone
+12.04|Clients social DM reply|worker/src/control/comms-meta-webhook.ts|http-webhook|customer-service-agent|external-reply|social-recipient
+12.05|Website Support widget turn|api/src/routes/website-chat-public.ts|http|website-guest|external-reply|widget-session
+12.06|Personal-owner SMS reply|worker/src/control/comms-webhook.ts|http-webhook|private-owner|external-reply|owner-phone
+12.07|Delivery or status receipt without reply|worker/src/control/agent-email/delivery-events.ts|http-webhook|configured-service|status-only|delivery-record
+13.01|Peer delegation|worker/src/run/pa-tools/agent-handoff.ts|agent-tool|child-agent|handoff|peer-agent
+13.02|Mailbox intake|worker/src/control/mailbox.ts|worker|child-agent|handoff|agent-mailbox
+13.03|Global-agent brief|worker/src/run/execute/global-agent-catalogue.ts|agent-tool|child-agent|handoff|global-agent
+13.04|Specialist child dispatch|worker/src/run/delegation/dispatch.ts|worker|child-agent|handoff|specialist
+13.05|Specialist completion and parent return|worker/src/run/delegation/return.ts|worker|child-agent|return|parent-run
+14.01|Workflow launched from parent agent|worker/src/run/execute/parent-workflow.ts|agent-tool|inherited-run|workflow|installation
+14.02|Triggered workflow instance|worker/src/control/workflow-trigger-run.ts|worker|workflow-controller|workflow|installation
+14.03|Agent-task step mailbox delivery|worker/src/control/workflows.ts|worker|child-agent|handoff|step-agent
+14.04|Step retry|worker/src/control/workflow-step-reaper.ts|worker|workflow-controller|workflow-retry|installation
+14.05|Overlap release|worker/src/control/workflows.ts|worker|workflow-controller|workflow-retry|installation
+14.06|Message-send step|worker/src/control/workflow-message-send.ts|worker|workflow-controller|publication|configured-destination
+14.07|Environment allocation step|worker/src/control/workflows.ts|worker|workflow-controller|allocation|workflow-environment
+15.01|Task-set item attempt|worker/src/task-sets/processor.ts|worker|task-set-owner|task-set|task-set-destination
+15.02|Item retry|worker/src/task-sets/processor.ts|worker|task-set-owner|continuation|task-set-destination
+15.03|Item continuation|worker/src/task-sets/execute.ts|worker|task-set-owner|continuation|task-set-destination
+15.04|Final output delivery|worker/src/task-sets/delivery.ts|worker|task-set-owner|publication|task-set-destination
+15.05|Parent-scoped inline worker|worker/src/run/execute/inline-workers.ts|inline|inherited-run|handoff|parent-run
+16.01|Deliberate human Restart|api/src/routes/runs.ts|http|inherited-run|continuation|origin-conversation
+16.02|Automatic checkpoint continue|worker/src/run/execute/context-state-store.ts|worker|inherited-run|continuation|origin-conversation
+16.03|Approval resume|api/src/routes/agent-cards.ts|http|inherited-run|continuation|origin-conversation
+16.04|Crash recovery of existing run|worker/src/control/execution/leases.ts|worker|inherited-run|continuation|configured-destination
+16.05|Pending conversation drain|worker/src/run/execute/conversation-arrivals.ts|worker|inherited-run|continuation|origin-conversation
+16.06|Pending trigger drain|worker/src/control/trigger-run.ts|worker|private-owner,team-agent|continuation|configured-destination
+17.01|Active goal continuation|worker/src/run/execute/goal-loop-disposition.ts|worker|inherited-run|continuation|origin-conversation
+17.02|Outcome-to-memory consolidation|packages/memory/src/consolidate.ts|worker|inherited-run|consolidation|agent-memory
+17.03|Coding session launch|api/src/routes/executor-session-starts.ts|http|session-owner|coding-start|session
+17.04|Coding session resume|api/src/routes/executor-session-views.ts|http|?|?|HTTP session action route exists. Determine the supported resume operation and its binding to a prior session.
+17.05|Coding session steer|api/src/routes/executor-session-views.ts|http|session-owner|coding-steer|session
+17.06|Coding session read|api/src/routes/executor-session-views.ts|http|session-reader|coding-read|session
+17.07|Coding session wait|worker/src/run/coding-session-wait.ts|agent-tool|inherited-run|coding-wait|session
+17.08|Training episode replay|worker/test-harness/learning/episodes.ts|test-harness|?|?|Replay controller is present in the harness. Production reachability and lesson or quote capability need a trace.
+17.09|Memory-saving turn|worker/test-harness/learning/native-episodes.ts|test-harness|?|?|Harness path found. The corresponding product entry and supported lesson or quote operations need a trace.
+17.10|Held-out evaluation|worker/test-harness/learning/heldout.ts|test-harness|test-controller|harness-read|isolated-observer
+17.11|Context-policy pilot|worker/src/run/execute/context-policy-experiment.ts|worker|?|?|Confirm enabled production entry, controller authority and applicable effects.
+17.12|Consolidation extraction with inference|packages/memory/src/consolidate.ts|worker|inherited-run|consolidation|agent-memory
+17.13|Cached extraction|worker/test-harness/learning/frozen-extraction.ts|test-harness|test-controller|harness-read|isolated-observer
+17.14|Controller restore after withdrawal|worker/test-harness/learning/forget-resume.ts|test-harness|test-controller|lesson-continuation|isolated-observer
+17.15|Live retention inference|worker/test-harness/learning/live-retention.ts|test-harness|test-controller|harness-inference|isolated-observer
+17.16|Memory compaction|worker/src/run/context-compaction.ts|worker|inherited-run|consolidation|agent-memory
+17.17|Policy proposal callback|worker/src/run/execute/context-policy-training.ts|worker|?|?|Determine whether the callback is callable in production and its effective principal.
+17.18|Policy trial callback|worker/src/run/execute/context-policy-experiment.ts|worker|?|?|Determine whether the callback is callable in production and its effective principal.
+17.19|Policy activation|worker/src/run/execute/context-policy-store.ts|worker|?|?|Determine activation caller and comparable policy-write authority.
+17.20|Policy rollback|worker/src/run/execute/context-policy-store.ts|worker|?|?|Determine rollback caller and comparable policy-write authority.
+17.21|Recall export with cached ranking|api/src/services/agent-memories.ts|service|?|?|Identify the export route, ranking cache and authorization scope.
+17.22|Embedding service on cache miss|worker/test-harness/learning/context.ts|test-harness|?|?|Trace the corresponding production cache-miss call and provider scope.
+17.23|Context-cost inference probe|worker/test-harness/learning/context-cost.ts|test-harness|test-controller|harness-inference|isolated-observer
+18.01|Site Agent chat|api/src/routes/site-agent-conversation.ts|http|site-session-user|external-reply|site-chat
+18.02|Interactive voice session|api/src/routes/voice-stream.ts|websocket|voice-session-owner|voice|voice-session
+18.03|Signed telephone session|api/src/routes/phone-call-webhooks.ts|http-webhook,websocket|telephone-caller|voice|telephone-session
+18.04|Realtime voice tool action|api/src/services/voice/telephony/telephone-caller-tools.ts|realtime-tool|telephone-caller|voice-tool|voice-session
+18.05|Voice compaction|api/src/routes/voice-stream.ts|websocket|?|?|Identify the compaction boundary and effective scope for each voice transport.
+18.06|Voice transcript publication|api/src/services/voice/voice-transcript.ts|service|voice-session-owner|publication|transcript-destination
+19.01|Conversation-to-ticket draft|api/src/routes/comms/conversation-tickets.ts|http|human-invoker|ticket-draft|ticket-owner
+19.02|Receipt reading|api/src/services/finance-cash/receipt-reading.ts|service|human-invoker|inference|receipt-owner
+19.03|Card-text generation|api/src/routes/thread-card-text.ts|http|human-invoker|inference|origin-conversation
+19.04|Translation|api/src/services/comms/outreach/translate.ts|service|human-invoker|inference|translation-requester
+19.05|CRM record watch|worker/src/control/crm-record-watch.ts|worker|configured-service|inference|crm-watch-audience
+19.06|Contact judge|worker/src/control/comms-contact-judge.ts|worker|configured-service|inference|customer-service
+19.07|CRM suggestion review|worker/src/control/comms-crm-suggestion-review.ts|worker|configured-service|inference|crm-review
+19.08|Agent Store preparation|worker/src/control/agent-store-prepare-model.ts|worker|human-invoker|inference|store-draft-owner
+19.09|Model diagnostics|api/src/routes/local-inference.ts|http|diagnostic-operator|inference|diagnostic-operator
+19.10|Tool-group evaluation|api/src/routes/tool-group-evaluation.ts|http|evaluation-operator|inference|evaluation-operator
+19.11|Simulation|simulation/run.ts|test-harness|?|?|Local simulation runner exists. Identify admission, resource comparator and coverage of its distinct exercised actions.
+20.01|Board-watch bell or push|worker/src/control/board-watch-notify.ts|realtime,push|board-watcher|notice|eligible-watcher
+20.02|Budget alert|worker/src/control/budget-alert-dispatch.ts|realtime|budget-recipient|notice|eligible-budget-recipient
+20.03|Missed-call notice|worker/src/control/call-lifecycle.ts|realtime|call-recipient|notice|eligible-call-recipient
+20.04|Imported assistant history|api/src/routes/executor-retained-import.ts|http|import-owner|history|session-owner
+20.05|DeepSignal proactive fanout|packages/team-admin/src/deepsignal-insight.ts|worker|configured-service|notice|configured-audience
+20.06|DeepSignal digest|packages/team-admin/src/deepsignal-digest.ts|worker|configured-service|notice|configured-audience
+20.07|Workflow message publication|worker/src/control/workflow-message-send.ts|worker|workflow-controller|publication-only|configured-destination
+
+# Source-identified transport and operation expansions.
+01.01|Channel top-level message|api/src/mcp/tools/channels-inbox.ts|mcp|team-agent|conversation|channel
+01.02|Room reply thread|api/src/mcp/tools/channels-inbox.ts|mcp|team-agent|conversation|reply-thread
+01.03|Single-agent DM|api/src/mcp/tools/channels-inbox.ts|mcp|private-owner|conversation|direct-conversation
+01.05|Structured mention through MCP|api/src/mcp/tools/channels-inbox.ts|mcp|?|?|The MCP send schema lacks a structured mention field. Determine whether any downstream mention resolution can supply one.
+01.06|Multiple structured mentions, each recipient|api/src/mcp/tools/channels-inbox.ts|mcp|?|?|Confirm whether MCP ingress can deliver more than one structured mention in one message.
+01.09|Approval routing|api/src/routes/approvals.ts|http-approval|inherited-run|continuation|origin-conversation
+01.12|Destination member retrieves released copy|api/src/mcp/tools/channels-inbox.ts|mcp|destination-member|snapshot|destination-channel
+04.04|Nessie Computer launch through existing agent|worker/src/run/coding-session-tools.ts|agent-tool|inherited-run|coding-start|session
+17.03|Coding session launch through bridge|worker/src/run/coding-session-tools.ts|agent-tool|inherited-run|coding-start|session
+17.05|Coding session steer through bridge|worker/src/run/coding-session-tools.ts|agent-tool|inherited-run|coding-steer|session
+17.06|Coding session catalog reads|api/src/mcp/tools/t3-catalog.ts|mcp|session-reader|coding-catalog|session
+17.06|Coding session catalog reads|worker/src/run/t3-catalog-tools.ts|agent-tool|inherited-run|coding-catalog|session
+17.06|Coding session files|api/src/routes/executor-session-files.ts|http-session-file|session-reader|coding-file|session
+20.04|Imported assistant history|api/src/mcp/tools/retained-import.ts|mcp|import-owner|history|session-owner
+
+# Gaps apply even when the required fixture or shared ingress is already enumerated.
+01.12|Released copy source comparison|api/src/routes/team-calendar.ts#registerTeamCalendarRoutes|http-calendar|?|?|The team-week route is registered. Establish a supported source-owner and destination-recipient comparator for the exact native calendar under test.
+01.13|Independent agent reads and quotes released copy|worker/src/run/pa-tools/ticket-comments.ts|agent-tool|?|?|Ordinary message reads and ticket comment writes are registered. Trace the release type, same-audience quote authorization and same-principal comparator.
+05.08|Standing grant registration|worker/src/control/scheduled-task-disclosure.ts#captureScheduledTaskDisclosure|scheduler|?|?|Saved kickoff disclosure establishes lineage. A pre-occurrence standing grant for the native calendar, event-start count and destination remains unverified.
+05.09|Standing grant withdrawal checks|worker/src/control/scheduled-task-disclosure.ts|scheduler|?|?|Locate current grant checks at the calendar read and destination commit separately.
+05.10|Authorized commit recovery|worker/src/control/trigger-delivery-retry.ts|worker|?|?|Locate the exact weekly publication receipt and establish its availability to destination readers before first read.
+05.01|Team-agent authenticated API comparison|worker/src/control/trigger-run-admission.ts|scheduler|?|?|Locate a supported same-agent resource credential for the team-agent execution, distinct from the configuring human.
+06.01|Team-agent authenticated API comparison|worker/src/control/trigger-run-admission.ts|http-webhook-bearer|?|?|Locate a supported same-agent resource credential, distinct from webhook authentication.
+06.02|Team-agent authenticated API comparison|worker/src/control/trigger-run-admission.ts|http-webhook-signed|?|?|Locate a supported same-agent resource credential, distinct from webhook authentication.
+07.01|Team-agent authenticated API comparison|worker/src/control/trigger-run-admission.ts|http|?|?|Locate a supported same-agent resource credential, distinct from publisher authentication.
+17.02|Learning quote boundary|packages/memory/src/consolidate.ts|worker|?|?|Validate that this controller can write a destination-owned excerpt or classify the write as unreachable in this controller.
+17.10|Learning harness operation support|worker/test-harness/learning/heldout.ts|test-harness|?|?|Establish which rows can complete dedicated lesson-read and destination-quote comparisons through normal product boundaries.
+17.15|Retention harness operation support|worker/test-harness/learning/live-retention.ts|test-harness|?|?|Establish which normal resource and destination writes can be exercised under the retention controller itself.
+02.01|Provider-lane reachability|worker/src/run/execute/run-model-snapshot.ts|worker|?|?|Cloud, subscription and local worker model lanes are distinct. Establish eligible principals and registered entry points for each lane before certifying this register.
+
+# Separate observer surfaces within an admitted conversation turn.
+01.03|DM hosted and subscription provider inputs|worker/src/run/execute/run-model-snapshot.ts|cloud-provider,subscription-provider|private-owner|provider-input|model-provider
+01.03|DM local worker model input|worker/src/run/execute/local-inference-binding.ts|local-worker-model|private-owner|provider-input|local-inference-host
+01.03|DM personal inference input|worker/src/run/execute/personal-inference-binding.ts|personal-inference|private-owner|provider-input|personal-inference-host
+
+# Ingress and authority projection distinct from the mention decision.
+01.05|Structured mention HTTP admission|api/src/services/message-agent-mentions.ts#resolveAgentMentionsForSend|http|human-invoker|mention-admission|channel
+01.05|Structured mention candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|team-agent|mention-candidate|channel
+01.06|Multiple mention HTTP admission|api/src/services/message-agent-mentions.ts#resolveAgentMentionsForSend|http|human-invoker|mention-admission|channel
+01.06|Each mention candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|team-agent|mention-candidate|channel
+01.08|Personal Assistant presence candidate authority|worker/src/run/orchestrate-candidates.ts#runActorContextForCandidate|worker-candidate|private-owner|mention-candidate|shared-channel
+01.12|Destination member private native calendar comparator|api/src/routes/team-calendar.ts#registerTeamCalendarRoutes|http-calendar|destination-member|calendar-original|native-personal-calendar
+01.13|Destination agent private native calendar comparator|api/src/mcp/tools/calendar.ts#nessie_calendar_get|mcp-calendar|destination-agent|?|The MCP team calendar read is registered. Verify exact native calendar filtering and a supported same-agent credential.
+01.13|Destination agent private native calendar access|packages/team-admin/src/team-calendar-nessie.ts#readNessieWeek|worker-calendar|destination-agent|calendar-original|native-personal-calendar
+01.12|Destination member finds released copy|api/src/routes/search.ts|http-search|destination-member|snapshot-discovery|destination-channel

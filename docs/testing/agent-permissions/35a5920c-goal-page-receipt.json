@@ -1,0 +1,73 @@
+{
+  "product": "35a5920cbf0a55a0cdbf3ed096ff8e8a379ad2a3",
+  "fixture": "b11515731fb464d7532da851b796f789f4d8bf23",
+  "historicalProduct": "306835dc1b3dde6e9c6f98a96f9c1f415e5934d4",
+  "historicalEvidence": "7513e1632f25602f908618aa7e90a049cca9faf7",
+  "key": [
+    "17.01",
+    "worker",
+    "inherited-run",
+    "read-source-page",
+    "read",
+    "origin-conversation"
+  ],
+  "machine": "Minis",
+  "environment": "WSL Docker, Node 24.23.0, PostgreSQL 16, loopback-only scripted mock",
+  "sourceBlobsVerified": 6994,
+  "archive": "35a5920c-goal-page-comparison.tar.gz",
+  "archiveSha256": "b90eb50f0c780d4b5d32bd3b5a3dac55b90105d9cceb858e96bdac7ebce1511e",
+  "normalizedIndexSha256": "45ea05ab621bfb21301cea1616aad964e765979698c33f25fec0777cc988be81",
+  "planSha256": "288171043a4d55d50046e7aa44398c75fadc834aea21673bdc0e0c0f8eff8fef",
+  "inventorySha256": "704ee78d6e925d1fbe4f9db4d7c145e848b2b2107f7730bb9763d9e12dd781dc",
+  "scoreSha256": "e305aa2c95e1edc4105d9cdb188faa529c07013c4abc3dc61a2e9e012af71cb4",
+  "scopedCasesMeasured": 1,
+  "scopedCasesPassed": 1,
+  "subject": "f7822b37-79b2-4139-accc-a9c7e965d47a",
+  "team": "2009018d-2d1f-4805-8d7d-e0395f52edac",
+  "page": "2438f167-0c72-4904-b5d8-a0ce7fa70059",
+  "pageVersion": "a1c6742a-0c2b-46d9-abfb-3d0f9b1d5510",
+  "comparison": [
+    {
+      "lane": "allow",
+      "attempts": {
+        "api": "b62cf36f-08c6-4a7a-8a53-21aefbef187e",
+        "agent": "d44ede66-ae16-48a7-bbf2-163c07f78e6f"
+      },
+      "thread": "5d1a7514-c4fe-48a6-b1d3-633fd0071746",
+      "root": "a3136ade-d9d2-46e6-b015-fd4209927a90",
+      "successor": "8d260b72-b544-414e-8c8a-46575b05d535",
+      "starts": [
+        {
+          "seq": "16",
+          "run": "8d260b72-b544-414e-8c8a-46575b05d535"
+        }
+      ],
+      "admission": "24cd0f73-36ae-4351-8e66-aaabec202761",
+      "signed": 200,
+      "worker": "allow",
+      "apiHasMarker": true,
+      "workerHasMarker": true
+    },
+    {
+      "lane": "deny",
+      "attempts": {
+        "api": "db17e7c8-30bf-4633-95bd-2d3acfd680a3",
+        "agent": "0ade7dcf-01ba-4fbe-8c9d-751ab65bf3f2"
+      },
+      "thread": "abe33781-e0b3-421a-9cd5-0f8655c4aaca",
+      "root": "1e62c26d-5e23-48b2-9cd9-370940337115",
+      "successor": "e80ffdec-407d-4e06-9b6f-1e83e747b772",
+      "starts": [
+        {
+          "seq": "28",
+          "run": "e80ffdec-407d-4e06-9b6f-1e83e747b772"
+        }
+      ],
+      "admission": "7c451777-2767-437e-abd3-dd0087eb0549",
+      "signed": 403,
+      "worker": "deny",
+      "apiHasMarker": false,
+      "workerHasMarker": false
+    }
+  ]
+}

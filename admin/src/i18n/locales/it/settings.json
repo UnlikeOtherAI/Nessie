@@ -847,6 +847,20 @@
     }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Avviare sessioni di programmazione",
+      "description": "Scegli l’ambiente T3 che il programma può usare e l’agente Nessie di cui può usare i permessi per avviare sessioni nel team.",
+      "empty": "Non è disponibile alcun ambiente T3 o agente Nessie idoneo.",
+      "failed": "Impossibile caricare o modificare l’autorizzazione di avvio T3.",
+      "unavailable": "Non disponibile",
+      "revoke": "Revoca",
+      "environment": "Ambiente T3",
+      "chooseEnvironment": "Scegli un ambiente",
+      "sponsor": "Agente Nessie",
+      "chooseSponsor": "Scegli un agente",
+      "approve": "Consenti gli avvii",
+      "doorway": "Per consentire a un’app connessa di avviare sessioni di programmazione qui, apri le sue impostazioni e scegli questo ambiente e un agente Nessie."
+    },
     "allRequested": "Tutti i permessi richiesti",
     "chooseIndividually": "Deseleziona la casella per scegliere i singoli permessi.",
     "tickAll": "Seleziona tutti",

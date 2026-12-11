@@ -1,9 +1,24 @@
 import type { PrismaClient } from '@prisma/client'
-import { BoardResearchAuthorityError, prepareBoardResearchSponsor } from '@nessie/team-admin'
+import { BoardResearchAuthorityError, isUuid, prepareBoardResearchSponsor } from '@nessie/team-admin'
 import { carryPrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, HumanAuthorizationOriginSchema, TICKET_WORK_PURPOSE,
   type AuthorizedActionContext } from '@nessie/schemas'
+
+export const conversationReminderAuthorityIsCurrent = async (
+  prisma: Pick<PrismaClient, '$queryRaw'>, id: string | undefined,
+): Promise<boolean> => {
+  if (!id || !isUuid(id)) return false
+  const [current] = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT delivery.id FROM agent_triggers rule
+    JOIN agent_trigger_deliveries delivery ON delivery.trigger_id = rule.id AND delivery.dedupe_key = ${id}
+    JOIN agent_reminders reminder ON reminder.id = ${id}::uuid
+    WHERE rule.managed_source_key = ${`agent-reminder:${id}`} AND delivery.source = ${AGENT_REMINDER_PURPOSE}
+      AND conversation_reminder_delivery_current(delivery.id)
+      AND launch_run_contributors_current(reminder.created_by_run_id)
+  `
+  return Boolean(current)
+}
 
 /** No effective human or user-tool carrier is created for configured agent work. */
 export const prepareConfiguredMachineAuthority = async (
@@ -25,7 +40,7 @@ export const prepareConfiguredMachineAuthority = async (
       threadId: actor.actionContext.threadId, status: 'fired', workId: null,
     }, select: { authorizationOrigin: true } }) : null
     const authorization = AgentReminderAuthorizationSchema.safeParse(reminder?.authorizationOrigin)
-    if (!authorization.success || authorization.data.kind !== 'human'
+    if (!await conversationReminderAuthorityIsCurrent(prisma, actor.actionContext.machineSourceId) || !authorization.success || authorization.data.kind !== 'human'
       || JSON.stringify(authorization.data.origin) !== JSON.stringify(parsed.data)) return denied
   }
   let triggerId: string | undefined

@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Za pokretanje sesija kodiranja iz povezane aplikacije otvorite Vaše postavke → Sigurnost → Nessie MCP. Odaberite aplikaciju, T3 okruženje i Nessie agenta te potvrdite dopuštenje. Opozovite ga na istoj stranici.",
   "address": {
     "heading": "Adresa",
     "intro": "Za Claude i druge prilagođene klijente koristite opću MCP adresu.",

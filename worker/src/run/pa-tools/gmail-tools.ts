@@ -228,13 +228,14 @@ export const runGmailSearchTool = async (
 export const runGmailThreadReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  fetchThread: Parameters<typeof getGmailThread>[0] = gmailFetch,
 ): Promise<ToolExecutionResult> => {
   const args = ThreadSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
   recordPrivateMailRead(context, credential.ownerUserId)
   const messages = await getGmailThread(
-    gmailFetch,
+    fetchThread,
     credential.credential.accessToken,
     args.threadId,
   )

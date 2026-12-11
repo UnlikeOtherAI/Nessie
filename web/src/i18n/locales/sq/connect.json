@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Për të nisur seanca programimi nga një aplikacion i lidhur, hapni Cilësimet tuaja → Siguria → Nessie MCP. Zgjidhni aplikacionin, një mjedis T3 dhe një agjent të Nessie, pastaj konfirmoni lejen. Mund ta hiqni lejen në të njëjtën faqe.",
   "address": {
     "heading": "Adresa",
     "intro": "Për Claude dhe klientë të tjerë të personalizuar, përdorni adresën e përgjithshme MCP.",

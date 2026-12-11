@@ -1,10 +1,10 @@
-import { prepareConfiguredMachineAuthority } from './configured-authority.js'
+import { conversationReminderAuthorityIsCurrent, prepareConfiguredMachineAuthority } from './configured-authority.js'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, consumePrivateTicketOwnerGrant, privateTicketOwnerGrantForActor,
   createUoaHumanAdmission, prepareActorHumanAuthority, QueueRetryAfterError, type HumanAuthorityAdmission,
   type HumanAuthorityDecision, type UoaAssuranceResolver } from '@nessie/runtime'
-import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE,
+import { AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE,
   matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 
 /** A tool consumes the run's receipt after its own reads; never start one nearly spent. */
@@ -39,28 +39,12 @@ const refreshActorAuthority = (
 
 /** Pure product-owned machine bindings only; no human proof preparation or HTTP. */
 export const assertWorkerMachineAuthority = async (
-  prisma: Pick<PrismaClient, 'agent' | 'agentReminder'>, actorContext: AuthorizedActionContext,
+  prisma: Pick<PrismaClient, 'agent'>, actorContext: AuthorizedActionContext,
 ): Promise<{ status: 'machine' }> => {
   const context = structuredClone(actorContext)
   const teamId = context.tenant.teamId ?? context.actionContext.teamId
   if (context.actor.actorType !== 'agent' || context.actionContext.effectiveUserId
     || context.actionContext.authorizerOrigin) throw new HumanAuthorityDeferredError('denied')
-  if (context.actor.actorType === 'agent' && !context.actionContext.uoaIdentity && teamId
-    && context.actionContext.machinePurpose === 'agent.reminder'
-    && context.actionContext.purpose === AGENT_REMINDER_PURPOSE && context.actionContext.machineSourceId
-    && context.actionContext.threadId) {
-    const reminder = await prisma.agentReminder.findFirst({ where: { id: context.actionContext.machineSourceId,
-      agentId: context.actor.actorId, threadId: context.actionContext.threadId, status: 'fired', workId: null,
-      agent: { organizationId: context.tenant.organizationId, teamId, deletedAt: null } },
-    select: { id: true, authorizationOrigin: true } })
-    const authorization = AgentReminderAuthorizationSchema.safeParse(reminder?.authorizationOrigin)
-    if (!reminder || !authorization.success || authorization.data.kind !== 'machine') {
-      throw new HumanAuthorityDeferredError('denied')
-    }
-    actorContext.actionContext = { ...actorContext.actionContext, machinePurpose: 'agent.reminder',
-      machineSourceId: context.actionContext.machineSourceId }
-    return { status: 'machine' }
-  }
   // This marker is minted only by the nonhuman mailbox builder. Validate
   // the exact product agent/team binding before using its machine purpose.
   if (context.actor.actorType !== 'agent' || context.actionContext.uoaIdentity
@@ -120,12 +104,16 @@ export const assertHumanRunScope = async (
 ): Promise<void> => {
   const run = await prisma.run.findUnique({ where: { id: runId }, select: {
     agentId: true, authorizationOrigin: true, authorityCapturePending: true,
+    triggerMessage: { select: { role: true, userId: true, agentId: true } },
     thread: { select: { id: true, channel: { select: { id: true, organizationId: true,
       organization: { select: { externalOrgId: true } } } } } },
   } })
   if (!run) return
   const channel = run.thread.channel
-  if ((channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
+  const legacyHumanTurn = run.authorizationOrigin === null && run.triggerMessage?.role === 'user'
+    && !run.triggerMessage.agentId
+  if ((legacyHumanTurn && (actor.actor.actorType !== 'user' || run.triggerMessage?.userId !== actor.actor.actorId))
+    || (channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
     || (run.authorizationOrigin !== null && !matchesActorAuthorityReference(run.authorizationOrigin, actor))) {
     throw new HumanAuthorityDeferredError('denied')
   }
@@ -152,6 +140,10 @@ export const consumePreparedWorkerAuthority = async (
   if (prepared.status === 'machine' && !actor.actionContext.authorizerOrigin) {
     await assertWorkerMachineAuthority(tx, actor)
     return
+  }
+  if (actor.actionContext.purpose === AGENT_REMINDER_PURPOSE
+    && !await conversationReminderAuthorityIsCurrent(tx, actor.actionContext.machineSourceId)) {
+    throw new HumanAuthorityDeferredError('denied')
   }
   const origin = actor.actionContext.authorizerOrigin
   const decision = prepared.status === 'machine' && origin

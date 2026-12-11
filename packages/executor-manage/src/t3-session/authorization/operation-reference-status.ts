@@ -22,7 +22,15 @@ const scope = z.discriminatedUnion('kind', [z.object({ kind: z.literal('environm
 const actorReference = z.object({
   version: z.literal(1), kind: z.literal('actor'), actor: AuthorizedActionContextSchema,
   initiation: z.object({ version: z.literal(1), entrypoint: z.enum(['mcp', 'gateway']),
-    actorType: z.enum(['user', 'agent']), actorId: z.string().uuid() }).strict(),
+    actorType: z.enum(['user', 'agent']), actorId: z.string().uuid(),
+    launchOrigin: z.object({
+      parentRunId: z.string().uuid(), parentTriggerId: z.string().uuid(), parentDeliveryId: z.string().uuid(),
+      rootTriggerId: z.string().uuid(), rootDeliveryId: z.string().uuid(), responsibleSubject: z.string().min(1),
+    }).strict().optional(),
+    pairedLaunchOrigin: z.object({ grantId: z.string().uuid(), commandId: z.string().min(1),
+      triggerId: z.string().uuid(), deliveryId: z.string().uuid(), requestDigest: z.string().length(64),
+    }).strict().optional(),
+  }).strict(),
   target: z.object({ executorId: z.string().uuid(), environmentId: z.string().min(1), routeKey: z.string().min(1),
     publicOrigin: z.string().url(), sources: z.array(z.object({ scope, sourceBinding: z.string().min(1),
       authorizationRevision: z.number().int().nonnegative(), connectionEpoch: z.string().regex(/^\d+$/),

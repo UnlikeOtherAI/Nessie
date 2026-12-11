@@ -1,5 +1,6 @@
 import {
-  ApprovalNeededEventSchema, ApprovalRequestRecordSchema, ApprovalResolvedEventSchema, ExecutorStatusChangedSchema,
+  ApprovalNeededEventSchema, ApprovalRequestRecordSchema, ApprovalResolvedEventSchema, CallInviteUpdatedEventSchema,
+  ExecutorStatusChangedSchema,
 } from '@nessie/schemas'
 import type { DocumentDeliveryIdentity, RealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canDeliverExecutorSessionEvent } from './executor-session-delivery.js'
@@ -27,6 +28,11 @@ export const canReadUserEvent = async (
     && !await entitlements.canAccessSection(connection, section)) return false
   if (!await canDeliverExecutorSessionEvent(message, connection, entitlements,
     sessionScoped)) return false
+  if (message.event === 'call.invite.updated') {
+    const invite = CallInviteUpdatedEventSchema.safeParse(message.data)
+    return invite.success && (await entitlements?.canAccessCallInviteEvent?.({ ...connection,
+      callId: invite.data.callId, inviteeId: invite.data.userId }) ?? false)
+  }
   if (message.event === 'approval.needed' || message.event === 'approval.resolved') {
     const schema = message.event === 'approval.needed' ? ApprovalNeededEventSchema : ApprovalResolvedEventSchema
     const parsed = schema.safeParse(message.data)

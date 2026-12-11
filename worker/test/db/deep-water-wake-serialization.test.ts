@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { PrismaClient } from '@prisma/client'
@@ -64,13 +64,13 @@ runDatabaseTest('wakes that wait behind a busy agent each drain alone, in arriva
     tenant: { organizationId: parseOrganizationId(ids.organization), teamId: parseTeamId(ids.team) },
     actionContext: { requestId: randomUUID() },
   }
-  await seedConsumedChatIngress(prisma, {
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
     actorContext: chatActor, agentId: ids.agent, channelId: ids.channel, messageId: message.id, threadId: ids.thread,
-  })
+  }))
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
     agentId: ids.agent,
     threadId: ids.thread,
-    pending: { actorContext: chatActor, channelId: ids.channel, interactive: true, messageId: message.id },
+    pending: { ...delivery, actorContext: chatActor, channelId: ids.channel, interactive: true, messageId: message.id },
   })), 'pended')
   await sleep(5)
 

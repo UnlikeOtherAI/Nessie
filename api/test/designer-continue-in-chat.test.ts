@@ -94,6 +94,7 @@ const seed = async (prisma: PrismaClient) => {
     data: { id: projectId, name: `p-${suite}`, organizationId: orgId },
   })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.teamMember.create({ data: { teamId, userId } })
 }
 
 const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
@@ -188,6 +189,18 @@ dbTest('the same draft sent twice converges on one queued run', async () => {
     assert.equal(second.started, true)
     const runs = await prisma.run.findMany({ where: { threadId: first.threadId } })
     assert.equal(runs.length, 1)
+  })
+})
+
+dbTest('removing team membership refuses even a replay of the same design', async () => {
+  await withDb(async (prisma) => {
+    const input = { actorContext: actorContext(), body: { formState }, slug: AGENT_DESIGNER_SLUG }
+    const first = await continueDesignInChat(prisma, input)
+    await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+    await assert.rejects(() => continueDesignInChat(prisma, input),
+      (error: unknown) => error instanceof GlobalAgentChatError && error.status === 403)
+    assert.equal(await prisma.run.count({ where: { threadId: first.threadId } }), 1)
+    assert.equal(await prisma.message.count({ where: { threadId: first.threadId } }), 1)
   })
 })
 

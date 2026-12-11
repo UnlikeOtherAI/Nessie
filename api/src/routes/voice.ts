@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { requireVoiceOccurrence } from '../services/voice/voice-occurrence.js'
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { voiceAgentCore } from '../services/voice/voice-agent-core.js'
@@ -210,6 +212,9 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
 
+      const admittedCallId = randomUUID()
+      await requireVoiceOccurrence(prisma, actorContext, { id: admittedCallId, agentId: target.agent.id,
+        channelId: target.channel.id, threadId: target.thread.id, installationId: installation.id }, true)
       const [core, seedTurns, people] = await Promise.all([
         voiceAgentCore(target.agent, () => readAgentCoreForPerson(
           deps, createKnowledgeAccess(deps), actorContext, target.agent.id,
@@ -259,7 +264,14 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
       const geminiVoiceName = resolveVoiceName(target.agent.voiceName)
       const geminiModel = resolveGeminiVoiceModel()
 
+      const identity = actorContext.actionContext.uoaIdentity
+      await requireVoiceThreadReadAccess(prisma, actorContext, { channelId: target.channel.id,
+        threadId: target.thread.id, organizationId: actorContext.tenant.organizationId,
+        userId: actorContext.actor.actorId,
+        uoaSubject: identity?.subject ?? null, uoaOrganizationId: identity?.organizationId ?? null,
+        uoaTeamId: identity?.teamId ?? null })
       const started = await startVoiceSession(prisma, {
+        admittedCallId,
         actorContext,
         agentId: target.agent.id,
         authSecret,

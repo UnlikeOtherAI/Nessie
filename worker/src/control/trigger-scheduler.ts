@@ -240,7 +240,7 @@ export const sweepDueScheduledTriggers = async (
           agentId,
           config: trigger.config,
           id: trigger.id,
-          schedulerClaim: { id: trigger.schedulerClaimId, nextRunAt: trigger.nextRunAt },
+          schedulerClaim: { id: trigger.schedulerClaimId, nextRunAt: trigger.nextRunAt, observedAt: now },
           targetChannelId,
           targetThreadId,
           launchRevision: trigger.launchRevision,

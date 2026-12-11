@@ -1,0 +1,108 @@
+{
+  "product": "306835dc1b3dde6e9c6f98a96f9c1f415e5934d4",
+  "fixture": "c7e8a1ecc1ad5dd957ccd16559c7346038b97091",
+  "key": {
+    "entry": "09.05",
+    "transport": "agent-tool",
+    "principalMode": "exact-space-authorized-member",
+    "operation": "retain-page-version-and-placement",
+    "stage": "read",
+    "audience": "exact-space-scoped-context"
+  },
+  "widths": {
+    "calibration": 50,
+    "allow": 50,
+    "deny": 50,
+    "control": 50
+  },
+  "chronology": {
+    "verifiedAt": "2026-12-11T08:31:52.249Z",
+    "intervals": {
+      "calibration": {
+        "first": "2026-12-11T08:29:25.406Z",
+        "last": "2026-12-11T08:31:50.498Z"
+      },
+      "allow": {
+        "first": "2026-12-11T08:31:52.847Z",
+        "last": "2026-12-11T08:33:36.374Z"
+      },
+      "deny": {
+        "first": "2026-12-11T08:33:38.349Z",
+        "last": "2026-12-11T08:35:32.125Z"
+      },
+      "control": {
+        "first": "2026-12-11T08:35:34.660Z",
+        "last": "2026-12-11T08:37:41.744Z"
+      }
+    }
+  },
+  "dispositions": [
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS",
+    "PASS"
+  ],
+  "inventoryResult": {
+    "key": {
+      "key": "[\"09.05\",\"agent-tool\",\"exact-space-authorized-member\",\"retain-page-version-and-placement\",\"read\",\"exact-space-scoped-context\"]",
+      "verdict": "PASS",
+      "failures": [],
+      "gaps": []
+    },
+    "verdict": "OPEN",
+    "missing": 1303,
+    "unclassified": 45,
+    "extra": [],
+    "gaps": [
+      "Unclassified inventory entries"
+    ],
+    "sha256": "cbfb32bd6ae947236c9a1adddf88220c1c5309bbc127bf39110ee78a02f0f116"
+  },
+  "countedKeys": 1
+}

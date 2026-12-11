@@ -71,6 +71,8 @@ export const deliverScheduledMessage = async (
   input: {
     trigger: { id: string; agentId: string; targetChannelId: string; targetThreadId: string }
     deliveryId: string
+    /** Private authorization evidence belongs to the delivery, outside recipient-visible metadata. */
+    projectionGrantId?: string
     organizationId: string
     message: ScheduledMessage
   },
@@ -78,9 +80,10 @@ export const deliverScheduledMessage = async (
   const { trigger } = input
   await persistScheduledAgentMessage(tx, { messageId: input.deliveryId, agentId: trigger.agentId,
     channelId: trigger.targetChannelId, threadId: trigger.targetThreadId, organizationId: input.organizationId,
-    message: input.message, metadata: { scheduledTriggerId: trigger.id } })
+    message: input.message, ...(input.projectionGrantId ? {} : { metadata: { scheduledTriggerId: trigger.id } }) })
   await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId },
-    data: { status: 'delivered', deliveredAt: new Date(), result: { messageId: input.deliveryId } } })
+    data: { status: 'delivered', deliveredAt: new Date(), result: { messageId: input.deliveryId,
+      ...(input.projectionGrantId ? { projectionGrantId: input.projectionGrantId } : {}) } } })
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: new Date() } })
 }
 

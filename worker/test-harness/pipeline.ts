@@ -31,14 +31,8 @@ import { fixtureAtRestKeyRing } from '../src/run/at-rest-key-ring.fixture.js'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
 
-export type SeedScope = {
-  agentId: string
-  channelId: string
-  organizationId: string
-  projectId: string
-  teamId: string
-  userId: string
-}
+import type { SeedScope } from './seed-scope.js'
+export { seedScope, type SeedScope } from './seed-scope.js'
 
 export type SeededRun = {
   messageId: string
@@ -48,72 +42,11 @@ export type SeededRun = {
   threadId: string
 }
 
-// One isolated organization per harness invocation so seeded rows never
-// collide with (or leak into) real team data.
-export const seedScope = async (
-  prisma: PrismaClient,
-  label: string,
-): Promise<SeedScope> => {
-  const suffix = randomUUID().slice(0, 8)
-  const organization = await prisma.organization.create({
-    data: { name: `mock-llm-${label}-${suffix}` },
-  })
-  const project = await prisma.project.create({
-    data: { name: `mock-llm-project-${suffix}`, organizationId: organization.id },
-  })
-  const team = await prisma.team.create({
-    data: { name: `mock-llm-team-${suffix}`, projectId: project.id },
-  })
-  const channel = await prisma.channel.create({
-    data: {
-      label: `mock-llm-${label}-${suffix}`,
-      organizationId: organization.id,
-      projectId: project.id,
-      slug: `mock-llm-${label}-${suffix}`,
-      teamId: team.id,
-    },
-  })
-  const user = await prisma.user.create({
-    data: { displayName: `Mock LLM ${suffix}`, email: `mock-llm-${suffix}@example.com` },
-  })
-  await Promise.all([
-    prisma.organizationMember.create({
-      data: { organizationId: organization.id, role: 'owner', userId: user.id },
-    }),
-    prisma.projectMember.create({
-      data: { projectId: project.id, role: 'owner', userId: user.id },
-    }),
-    prisma.teamMember.create({
-      data: { role: 'owner', teamId: team.id, userId: user.id },
-    }),
-    prisma.channelMember.create({
-      data: { channelId: channel.id, role: 'owner', userId: user.id },
-    }),
-  ])
-  const agent = await prisma.agent.create({
-    data: {
-      name: `mock-llm-agent-${suffix}`,
-      organizationId: organization.id,
-      ownerUserId: user.id,
-      projectId: project.id,
-      systemPrompt: 'You are a deterministic smoke-test assistant. Keep answers short.',
-      teamId: team.id,
-    },
-  })
-  return {
-    agentId: agent.id,
-    channelId: channel.id,
-    organizationId: organization.id,
-    projectId: project.id,
-    teamId: team.id,
-    userId: user.id,
-  }
-}
-
 export const seedRun = async (
   prisma: PrismaClient,
   scope: SeedScope,
   messageContent: string,
+  role: 'owner' | 'member' = 'owner',
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const message = await prisma.message.create({
@@ -138,7 +71,7 @@ export const seedRun = async (
   })
   const payload = RunExecuteJobPayloadSchema.parse({
     actorContext: {
-      actor: { actorId: scope.userId, actorType: 'user', roles: ['owner'] },
+      actor: { actorId: scope.userId, actorType: 'user', roles: [role] },
       actionContext: {
         agentId: scope.agentId,
         channelId: scope.channelId,
@@ -186,7 +119,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 export type MockPipeline = {
   /**
    * The same dependency bundle the subscribers hand `executeRunJob`. Exposed
-   * for suites that drive the handler themselves — the crash/resume tests need
+   * for suites that drive the handler themselves â€” the crash/resume tests need
    * to control when an execution stops, which a queue subscriber cannot give
    * them.
    */
@@ -205,7 +138,7 @@ export type MockPipeline = {
 // Real end-to-end pipeline: PgQueueProvider + PgRealtimeTransport + the real
 // executeRunJob handler, with only inference pointed at the mock provider
 // (NESSIE_MODEL_BASE_URL). `workers` spins up that many independent queue
-// subscribers — the same table-claim loop separate worker replicas run — so
+// subscribers â€” the same table-claim loop separate worker replicas run â€” so
 // the load mode exposes queue-claim and row-lock contention.
 export const startMockPipeline = async (
   input: { workers?: number; systemComponent?: string; subscriptionSecrets?: SubscriptionSecretStore;

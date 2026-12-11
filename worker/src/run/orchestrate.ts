@@ -1,3 +1,5 @@
+import { assertChatRoomAccess, assertVoiceHandoffAccess } from './execute/conversation-voice-authority.js'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from './human-authority.js'
 import {
   attributionFromActorContext,
   CREDITS_EXHAUSTED_USER_MESSAGE,
@@ -38,12 +40,11 @@ import {
 
 export { runActorContextForCandidate } from './orchestrate-candidates.js'
 
-export type OrchestrateDecideDeps = {
+export type OrchestrateDecideDeps = WorkerHumanAuthorityDeps & {
   modelClient: ModelClient
   decisionClient?: DecisionModelClient
   /** The memory service, built once per process; none when absent. */
   learnedMemory?: LearnedMemoryService | null
-  prisma: PrismaClient
   realtimeTransport: PgRealtimeTransport
 }
 
@@ -221,6 +222,13 @@ export const executeOrchestrateDecideJob = async (
     role,
     threadId,
   } = payload
+  if (actorContext.actionContext.purpose === 'voice.handoff') {
+    const sessionId = actorContext.actionContext.correlationId
+    const teamId = actorContext.tenant.teamId
+    if (!sessionId || !teamId || actorContext.actor.actorType !== 'user') throw new Error('VOICE_HANDOFF_SOURCE_REQUIRED')
+    await assertVoiceHandoffAccess(deps, { id: sessionId, teamId, channelId, threadId,
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId })
+  }
   const channel = await deps.prisma.channel.findUnique({
     where: { id: channelId },
     select: {
@@ -317,6 +325,20 @@ export const executeOrchestrateDecideJob = async (
   // an earlier one. Null means there is no judgement to act on, and the room
   // answers the way it always has, below.
   const oneOnOne = triggerMessage !== null && isOneOnOneAgentRoom(room, channelAgents)
+  const authorizeEngagement = async () => {
+    const { organizationId, teamId } = actorContext.tenant
+    const { actorId: userId, actorType } = actorContext.actor
+    if (!teamId || actorType !== 'user' || !triggerMessage || triggerMessage.threadId !== threadId
+      || triggerMessage.userId !== userId || channel.organizationId !== organizationId) {
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    const live = await createWorkerHumanAuthority(deps, actorContext)()
+    if (live.status !== 'allowed') throw new HumanAuthorityDeferredError('denied')
+    await assertChatRoomAccess(deps.prisma, { userId, organizationId, teamId, channelId, threadId },
+      actorContext, live.entitlements)
+  }
+  if (!usePolicy && !answeredCard && !sentBack && oneOnOne && deps.decisionClient
+    && triggerMessage?.channelDecision == null) await authorizeEngagement()
   let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
     ? await decideOneOnOneTurn(deps, {
       agent: channelAgents[0]!,
@@ -379,6 +401,10 @@ export const executeOrchestrateDecideJob = async (
   if (!decisions || usePolicy) {
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
+    if (!usePolicy && !structuralDecisions) {
+      if (payload.selectedMentionUserIds?.length) return
+      await authorizeEngagement()
+    }
     const decisionContext = await loadOrchestrationContext(
       deps, payload, channel, replyRootContextId, usePolicy, triggerMessage?.createdAt,
     )
@@ -398,6 +424,7 @@ export const executeOrchestrateDecideJob = async (
         // The Zod schema shape and the type both require { id, name, role, systemPrompt }.
         agents: channelAgents.map(asEngagementCandidate),
         agentMentions,
+        ...(payload.selectedMentionUserIds ? { selectedMentionUserIds: payload.selectedMentionUserIds } : {}),
         ...decisionContext,
         ...(deps.decisionClient ? { decisionClient: deps.decisionClient } : {}),
         triggerIsHuman: role === 'user',

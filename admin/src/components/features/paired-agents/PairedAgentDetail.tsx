@@ -10,6 +10,7 @@ import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
+import { ProgramT3LaunchGrants } from './ProgramT3LaunchGrants'
 import { CredentialMailboxes } from './CredentialMailboxes'
 import type { PairedAgentRow } from './PairedAgentsTable'
 import {
@@ -110,6 +111,11 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
         || (ownCredential && hasMailScope(credential.scopes)) ? (
         <CredentialMailboxes active={lifecycle === 'active'} credentialId={credential.id} />
       ) : null}
+
+      {ownCredential && (home || connected) && currentId && lifecycle === 'active'
+        && credential.scopes.includes('coding_sessions_execute') ? (
+          <ProgramT3LaunchGrants key={selectionKey} credentialId={credential.id} teamId={currentId} />
+        ) : null}
 
       <Card as="section">
         <SectionLabel>{t('pairedAgents.credential')}</SectionLabel>

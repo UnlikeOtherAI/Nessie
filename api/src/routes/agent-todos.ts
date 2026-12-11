@@ -384,7 +384,7 @@ export const registerAgentTodoRoutes = (
 
   app.post('/api/agents/:agentId/todos/:todoId/run', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
-    if (!actorContext) return reply
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
     const params = parseInput(AgentTodoParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)

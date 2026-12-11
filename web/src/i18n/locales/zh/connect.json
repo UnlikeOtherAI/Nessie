@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "要从已连接的应用启动编程会话，请打开你的设置 → 安全 → Nessie MCP。选择应用、T3 环境和 Nessie 智能体，然后确认授权。你可以在同一页面撤销权限。",
   "address": {
     "heading": "地址",
     "intro": "Claude 和其他自定义客户端请使用通用 MCP 地址。",

@@ -31,7 +31,7 @@ const DONE_TRIGGER = '60000000-0000-4000-8000-000000000804'
 const PRIVATE_HELP = 'Only you see this trigger. It runs as you, so the agent can use the files and connected '
   + 'accounts you can.'
 const TEAM_HELP = 'Organisation owners and admins with access to this agent can see this trigger. '
-  + 'Automatic runs use the agent’s access in this team. If you press Run now, the run uses your access.'
+  + 'Automatic runs and Run now use the agent’s access in this team.'
 
 const choice = (dialog) => dialog.getByRole('radiogroup', { name: 'Who it is for' })
 // A type card is one radio laid over its label, so the radio is what takes the press.
@@ -135,6 +135,12 @@ const panel = async (browser, { name, options }) => {
   await settled(page)
   await assertNoSidewaysScroll(page, `${name} panel`)
   await page.screenshot({ path: resolve(SHOTS, `visibility-panel-${width}.png`) })
+
+  await teams.getByRole('link', { name: 'Deploy finished' }).click()
+  await page.getByText('Team-wide. Automatic runs and Run now use the agent’s access in this team.', { exact: true }).waitFor()
+  await assertNoSidewaysScroll(page, `${name} team trigger detail`)
+  await page.reload()
+  await teams.waitFor()
 
   // A saved trigger saves as it changes: picking the other option is the save.
   await teams.getByRole('button', { name: 'Edit', exact: true }).click()

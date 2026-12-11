@@ -78,6 +78,7 @@
     "items": [
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Žmonės</strong>, kad pamatytumėte, kas dalyvauja pokalbyje. Jei galite tvarkyti kanalą, pasirinkite <strong>Pridėti žmonių</strong> ir pasirinkite komandos narį. Norėdami ką nors pašalinti, šalia jo vardo pasirinkite <strong>Pašalinti iš kanalo</strong>.",
       "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
+      "Jei esate kanalo narys, atverkite <strong>Išsami informacija</strong> → <strong>Agentai</strong> → <strong>Pridėti mano asistentą</strong> ir pridėkite savo asmeninį asistentą. Kiti nariai gali jo klausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs. Norėdami pašalinti asistentą iš kanalo, šalia jo pasirinkite <strong>Pašalinti iš kanalo</strong>. Jei asistentui reikia naujo leidimo, pašalinkite jį ir vėl pridėkite.",
       "Norėdami nutildyti triukšmingą pokalbį, atidarykite <strong>Išsami informacija</strong> → <strong>Pranešimai</strong> ir įjunkite <strong>Nutildyti šį pokalbį</strong>. Jūsų paminėjimai vis tiek rodomi įspėjimuose.",
       "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>."
     ]
@@ -181,7 +182,7 @@
       "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
       "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
       "Senesnių žinučių vis dar galite ieškoti pagal tekstą, net jei jų kortelėse mygtukų nebėra.",
-      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelės duomenis, kuriuos turi teisę skaityti.",
+      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelę iš pokalbio istorijos tik tuo atveju, jei žinutei su kortele netaikomi papildomi prieigos apribojimai.",
       "Virš žinutės lauko <strong>Laukiama jūsų atsakymo</strong> rodoma kortelė, į kurią galite atsakyti. Atsakykite ten arba pereikite prie pradinės žinutės.",
       "Kol agentas rengia kortelę, galite matyti jos pavadinimą ir ištrauką. Paskelbus kortelę galima naudoti mygtukus. Jei būsena susieta su kortelę paskelbusia užduotimi, pasirinkite ją, kad pokalbyje matytumėte agento minčių eigą.",
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",

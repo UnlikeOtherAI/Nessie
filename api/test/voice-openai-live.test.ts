@@ -248,8 +248,14 @@ test('workspace concurrency caps reject excess simultaneous calls with 429', asy
 
 test('no number of past calls or reconnects stops a new call or a reconnect', async () => {
   // A day with far more calls and rotations than any former allowance. Both
-  // paths still reach Ledger, which here is deliberately unconfigured.
+  // paths reach their authorization check independently of the historical count.
   const prisma = {
+    voiceInstallation: { findFirst: async () => ({ id: 'installation' }) },
+    $transaction: async (fn: (tx: unknown) => unknown) => fn({
+      agentTrigger: { createMany: async () => ({ count: 1 }), findUniqueOrThrow: async () => ({ enabled: true, status: 'active', id: 'trigger' }) },
+      agentTriggerDelivery: { createMany: async () => ({ count: 1 }) },
+      $queryRaw: async () => [{ admitted: true }],
+    }),
     voiceSession: {
       count: async () => 0,
       aggregate: async () => ({ _count: { _all: 10_000 }, _sum: { rotationCount: 10_000 } }),
@@ -266,7 +272,7 @@ test('no number of past calls or reconnects stops a new call or a reconnect', as
     actorContext, authSecret: 'secret', ledgerIdentity: identity, env: {} as NodeJS.ProcessEnv,
     session: { id: 'call', installationId: 'installation', model: GEMINI_DEFAULT_MODEL,
       rotationCount: 10_000 } as never,
-  }), reachedLedger)
+  }), (error: unknown) => error instanceof VoiceSessionError && error.code === 'VOICE_SESSION_NOT_FOUND')
 })
 
 test('redactRequestLogUrl strips access_token, token, and key parameters', () => {

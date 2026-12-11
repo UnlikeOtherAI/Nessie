@@ -55,7 +55,7 @@
       "Til en kontrol, der typisk ikke finder noget, slår du <strong>Saml stille kørsler i én statusbesked</strong> til: en kørsel uden nyt redigerer sin sidste besked i stedet for at tilføje en ny.",
       "Tryk på <strong>Opret trigger</strong>."
     ],
-    "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen.",
+    "instructions": "Hver gang den vågner, arbejder agenten ud fra sine egne instruktioner. Skriv i dem, hvad en planlagt kørsel skal gøre, eller bed agenten om det i samtalen, hvilket gemmer opgaven sammen med planen. Åbn din private ugeplan, og slå kalenderoptælling til for at dele antallet af begivenheder i din personlige kalender, der begyndte i de foregående 168 timer. Slå den fra for at stoppe fremtidige opslag. Tidligere tal bliver i den valgte kanal. Vælg en beskyttet kanal. Hvis Nessie går helt glip af en ugentlig optælling, bliver den ikke indhentet, når det næste planlagte tidspunkt er nået. Nessie offentliggør højst én optælling for hver uge. For agentkørsler, der gentages på faste tidspunkter, springer Nessie en helt udeblevet kørsel over, når det næste tidspunkt er nået. Arbejde, der allerede er sat i kø, kan stadig køre, hvis adgangen fortsat er gyldig. Hvis du slår den ugentlige optælling fra, mens Nessie forbereder den, springer Nessie den over, hvis ændringen træder i kraft før offentliggørelsen. Slå offentliggørelse af ugens antal kalenderbegivenheder til eller fra under: En agents side → Triggere.",
     "figureAlt": "Oprettelse af en trigger: en Cron-plan, der gentages på hverdage kl. 9.00 i tidszonen Europe/London",
     "figureCaption": "En plan: hvornår den gentages, i hvilken tidszone, og om stille kørsler forbliver stille."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Vælg synlighed, når feltet <strong>Hvem den er til</strong> vises. Valget findes ikke for kataloghændelser eller Sentry-webhooks. En ny plan starter som <strong>privat</strong>; en webhook, en hændelse eller en manuel trigger starter som <strong>teamets</strong>. Du kan ændre valget senere i triggerens editor.",
       "<strong>Privat</strong> — kun du ser triggeren, og kun du kan ændre den. Den kører som dig, så agenten kan bruge de filer og tilknyttede konti, du har adgang til.",
-      "<strong>Hele teamet</strong> — den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder for automatiske kørsler. Når du trykker på <strong>Kør</strong>, bruges dine egne adgangsrettigheder.",
+      "<strong>Hele teamet</strong> — den kører med agentens egen adgang i teamet og aldrig med dine personlige filer. Det gælder også, når du trykker på <strong>Kør</strong>.",
       "Organisationens ejere og administratorer ser teamtriggere, de har adgang til, og deres egne private triggere på listerne. Ingen andre ser en privat trigger, heller ikke en organisationsejer eller administrator.",
       "En Personlig assistents triggere er altid private. Triggere af typen <strong>Ticketændring</strong> og <strong>Dokumentændring</strong> er altid for hele teamet.",
       "Når en almindelig webhook gøres privat, holder den gamle API-nøgle op med at virke. Ved usignerede anmodninger sætter du den nye nøgle i den integration, der skal sende. Ved signerede anmodninger skal du angive en anden signeringshemmelighed, når du gemmer, og sætte den hos afsenderen."
@@ -130,6 +130,7 @@
       "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",
       "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team. Åbn et batchjob i det team, hvor du oprettede det. Kataloget over arbejdsgange tæller de installationer, du kan se i det valgte team.",
       "Når en arbejdsgang når et blokeret trin, venter den. En administrator kan åbne kørslen og fjerne blokeringen eller springe trinnet over. Hvis kørslen annulleres, starter de ventende trin ikke.",
+      "Hvis en hændelse starter en arbejdsgang med et agenttrin, som en person skal starte, mislykkes kørslen. Åbn kørslen for at se årsagen. Start en ny kørsel manuelt med dine egne rettigheder.",
       "Om samtaler, godkendelser og at stoppe en kørsel, se <conversations>arbejde med en agent</conversations>."
     ]
   },

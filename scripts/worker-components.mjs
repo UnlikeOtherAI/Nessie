@@ -36,6 +36,7 @@ const NON_DB_DIR_DB_OWNER = {
   'src/run/pa-tools/todo-step-progress.test.ts': 'db-workflows',
   'src/run/pa-tools/todos.test.ts': 'db-workflows',
   'src/task-sets/finalize.test.ts': 'db-workflows',
+  'src/task-sets/nested-lineage.test.ts': 'db-workflows',
   'src/task-sets/processor-continuation.test.ts': 'db-workflows',
   'src/task-sets/processor.test.ts': 'db-workflows',
   'src/task-sets/recovery.test.ts': 'db-workflows',
@@ -115,6 +116,13 @@ const EXACT_DB_TEST_OWNER = {
   'agent-design-proposal': 'db-boards',
   'personal-assistant-board-create': 'db-boards',
   'private-ticket-work': 'db-boards',
+
+  // db-workflows
+  'event-producer-resource-pairs': 'db-workflows',
+  'nested-event-publisher': 'db-workflows',
+  'nested-workflow-event': 'db-workflows',
+  'open-event-publisher': 'db-workflows',
+  'public-event-occurrence': 'db-workflows',
 
   // db-sessions
   'personal-message-embedding-source': 'db-sessions',
@@ -1159,6 +1167,8 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/pa-tools/todo*.ts',
       'worker/src/run/pa-tools/workflow-*.ts',
       'worker/test/db/document-trigger-fixture.ts',
+      'worker/test/db/trigger-resource-fixture.ts',
+      'api/test/fixtures/trigger-resource-api.ts',
       'worker/test/db/email-trigger-imap-fixture.ts',
       'worker/test/db/internal-event-fixture.ts',
       'worker/test/db/workflow-local-fixture.ts',

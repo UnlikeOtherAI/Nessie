@@ -55,7 +55,7 @@
       "For en sjekk som vanligvis ikke finner noe, slår du på <strong>Samle stille kjøringer i én statusmelding</strong>: en kjøring uten noe nytt redigerer den siste meldingen i stedet for å legge til en ny.",
       "Trykk på <strong>Opprett utløser</strong>."
     ],
-    "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen.",
+    "instructions": "Hver gang den vekkes, jobber agenten ut fra sine egne instruksjoner. Skriv i dem hva en planlagt kjøring skal gjøre, eller be agenten i samtalen, som lagrer oppgaven sammen med tidsplanen. Åpne den private ukeplanen din og slå på kalendertellingen for å dele hvor mange hendelser i den personlige kalenderen din som startet i løpet av de foregående 168 timene. Slå av for å stoppe fremtidige innlegg. Tidligere tall blir værende i den valgte kanalen. Velg en beskyttet kanal. Hvis Nessie går helt glipp av en ukentlig opptelling og neste planlagte tidspunkt kommer, hopper det over den uteblitte opptellingen. Nessie publiserer ukens opptelling bare én gang. Når agentkjøringer gjentas til faste tider, hopper Nessie over en kjøring som uteble helt når neste planlagte tidspunkt kommer. Arbeid som allerede står i kø, kan fortsatt kjøres hvis tilgangen fremdeles er gyldig. Hvis du slår av den ukentlige opptellingen mens Nessie forbereder den, hopper Nessie over den hvis endringen trer i kraft før publisering. Slå publisering av ukens antall kalenderhendelser av eller på her: Agentens side → Utløsere.",
     "figureAlt": "Oppretting av en utløser: en Cron-plan som gjentas på hverdager kl. 9:00 i tidssonen Europe/London",
     "figureCaption": "En tidsplan: når den gjentas, i hvilken tidssone, og om stille kjøringer forblir stille."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Velg synlighet når feltet <strong>Hvem den er for</strong> vises. Kataloghendelser og Sentry-webhooker har fast synlighet. En ny tidsplan starter som <strong>privat</strong>; en webhook, en hendelse eller en manuell utløser starter som <strong>teamets</strong>. Du kan endre valget senere i redigeringen av utløseren.",
       "<strong>Privat</strong> — bare du ser utløseren, og bare du kan endre den. Den kjører som deg, så agenten kan bruke filene og de tilkoblede kontoene du har tilgang til.",
-      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder automatiske kjøringer. Når du trykker på <strong>Kjør</strong>, brukes dine egne tilgangsrettigheter.",
+      "<strong>Hele teamet</strong> — den kjører med agentens egen tilgang i teamet, aldri med dine personlige filer. Dette gjelder også når du trykker på <strong>Kjør</strong>.",
       "Organisasjonseiere og administratorer ser teamutløserne de har tilgang til, og sine egne private utløsere i listene. Ingen andre ser en privat utløser, ikke engang en eier eller administrator i organisasjonen.",
       "Utløserne til en Personlig assistent er alltid private. Utløsere av typen <strong>Sakendring</strong> og <strong>Dokumentendring</strong> er alltid for hele teamet.",
       "Når du gjør en vanlig webhook privat, byttes API-nøkkelen ut. For usignerte forespørsler legger du inn den nye nøkkelen i integrasjonen som skal sende forespørslene. Ved signerte forespørsler oppgir du en annen signeringshemmelighet når du lagrer, og legger den inn hos avsenderen."
@@ -130,6 +130,7 @@
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
       "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet. Åpne batchjobben i teamet der du opprettet den. Arbeidsflytkatalogen teller installasjonene du kan se i det valgte teamet.",
       "Når en arbeidsflyt kommer til et blokkert trinn, venter den. En administrator kan åpne kjøringen og oppheve blokkeringen eller hoppe over trinnet. Hvis kjøringen avbrytes, starter ikke trinnene som venter.",
+      "Hvis en hendelse starter en arbeidsflyt med et agenttrinn som må startes av en person, mislykkes kjøringen. Åpne kjøringen for å se årsaken. Start en ny kjøring manuelt med dine egne rettigheter.",
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },

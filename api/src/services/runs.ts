@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -14,10 +15,12 @@ import {
 } from '@nessie/schemas'
 
 import {
-  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, isThreadRunSlotBusy,
+  agentWorkingInTeamWhere, channelInTeamWhere, enqueueRunExecution, IndependentRunAdmissionError, isThreadRunSlotBusy,
   selectedTeamIdOf, wakeDelayedRunJob,
 } from '@nessie/db'
-import { buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError } from '@nessie/team-admin'
+import {
+  buildAgentVisibilityWhere, cancelAgentDelegations, ChannelDecisionPolicyError, recordManualStartDelivery,
+} from '@nessie/team-admin'
 import { resolveRunReplayContext } from './run-policy-replay.js'
 import type { ClosedAgentCard } from './agent-card-closed-announce.js'
 import { cancelAgentCardsForRun } from './agent-card-sweep.js'
@@ -374,8 +377,16 @@ export const restartRun = async (
     })) {
       return { busy: true as const }
     }
+    if (actorContext.actor.actorType !== 'user' || !await tx.user.count({ where: {
+      id: actorContext.actor.actorId, uoaSub: actorContext.actionContext.uoaIdentity?.subject ?? null,
+    } })) return { missingOrigin: true as const }
+    const successorId = randomUUID()
+    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: run.agentId }, {
+      kind: 'run_restart', actionKey: successorId, subjectId: run.id,
+    })
     const newRun = await tx.run.create({
       data: {
+        id: successorId, triggerDeliveryId: receipt.triggerDeliveryId,
         agentId: run.agentId,
         principalUserId: run.principalUserId,
         status: 'pending',
@@ -441,8 +452,12 @@ export const restartRun = async (
       throw new Error('Restart enqueue conflict')
     }
     return { runId: newRun.id, taskId: newTask.id }
+  }).catch((error: unknown) => {
+    if (error instanceof IndependentRunAdmissionError) return { missingOrigin: true as const }
+    throw error
   })
 
+  if ('missingOrigin' in created) return { kind: 'input_unavailable' }
   if ('busy' in created) {
     return { kind: 'thread_busy' }
   }

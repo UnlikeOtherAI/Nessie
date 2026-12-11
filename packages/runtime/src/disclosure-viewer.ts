@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
+import {
+  agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
+  projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
+} from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
@@ -22,6 +25,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'channel'
   | 'channelMember'
   | 'disclosureGrant'
+  | 'knowledgePageShare'
+  | 'knowledgeSpace'
   | 'mcpServerInstance'
   | 'organization'
   | 'organizationMember'
@@ -35,6 +40,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
 
 export type DisclosureViewerAuthority = {
   sourceActor?: AuthorizedActionContext
+  /** Only the session-authenticated human thread read resolves direct document shares. */
+  signedThreadRead?: boolean
   /** Material being read: resolve its exact mail audiences without listing whole inboxes. */
   requiredScopes?: readonly BasisScopeRow[]
   agentId?: string
@@ -110,15 +117,18 @@ const userScopes = async (
   userId: string,
   entitlements: LiveEntitlements,
   teamId: string | null,
-  requiredScopes: readonly BasisScopeRow[],
+  requiredScopes?: readonly BasisScopeRow[],
+  signedThreadRead = false,
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
+  const citedSpaceIds = requiredScopes?.filter(scope => scope.scopeType === 'space').map(scope => scope.scopeId)
+  const citedScopes = requiredScopes ?? []
   // Every arm below stays inside the selected team: a person in two teams
   // holds the channels (direct messages and homes included), projects and
   // agents of the one they stand in. Without one, nothing.
-  const [channels, teams, projects, visibleAgentIds] = !teamId
-    ? [[], [], [], []]
+  const [channels, teams, projects, visibleAgentIds, privateSpaces] = !teamId
+    ? [[], [], [], [], []]
     : await Promise.all([
       prisma.channelMember.findMany({
         where: {
@@ -146,6 +156,14 @@ const userScopes = async (
         userId,
         ...(uoa ? { uoaMembershipVerified: true } : {}),
       }),
+      citedSpaceIds?.length === 0 ? [] : prisma.knowledgeSpace.findMany({
+        where: {
+          ...visibleKnowledgeSpaceWhere({ organizationId, teamId, userId }),
+          ...(citedSpaceIds ? { id: { in: citedSpaceIds } } : {}),
+          visibility: 'private', userId: null, ownerAgentId: null,
+        },
+        select: { id: true },
+      }),
     ])
   const knownChannelIds = new Set(channels.map((row) => row.channelId))
   // A reply may cite a public project or one an org administrator can read
@@ -153,7 +171,7 @@ const userScopes = async (
   // projects; neither another team's project nor discovery-only access grants
   // its content. Explicit memberships above remain useful for uncited scopes.
   const projectIds = new Set(projects.map(row => row.projectId))
-  const requiredProjectIds = [...new Set(requiredScopes
+  const requiredProjectIds = [...new Set(citedScopes
     .filter(scope => scope.scopeType === 'project' && !projectIds.has(scope.scopeId))
     .map(scope => scope.scopeId))]
   if (teamId && requiredProjectIds.length > 0) {
@@ -174,13 +192,25 @@ const userScopes = async (
       }
     }
   }
-  const custom = teamId && teams.length && requiredScopes.some(scope => scope.scopeType === 'custom')
+  const shareIds = signedThreadRead ? citedScopes.filter(scope => scope.scopeType === 'knowledge_page_share')
+    .map(scope => scope.scopeId) : []
+  const shares = teamId && teams.length && shareIds.length ? await prisma.knowledgePageShare.findMany({
+    where: { id: { in: shareIds }, organizationId, granteeUserId: userId,
+      page: { organizationId, kind: 'document', status: { not: 'archived' }, deletedAt: null,
+        space: { organizationId, visibility: 'private', deletedAt: null, ownerAgentId: null,
+          project: { organizationId, deletedAt: null, ...teamContentProjectWhere(teamId) } } } },
+    select: { id: true, spaceId: true, grantedByUserId: true,
+      page: { select: { projectId: true, space: { select: { id: true, userId: true, projectId: true } } } } },
+  }) : []
+  const directShares = shares.filter(({ page, spaceId, grantedByUserId }) =>
+    page.space.id === spaceId && page.space.userId === grantedByUserId && page.space.projectId === page.projectId)
+  const custom = teamId && teams.length && citedScopes.some(scope => scope.scopeType === 'custom')
     ? await listCustomConnectorScopes(prisma, { organizationId, teamId, userId,
       memberProjectIds: projects.map(p => p.projectId) })
     : null
   const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
-    requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
+    requiredScopes: citedScopes.filter((scope) => scope.scopeType !== 'channel'
       || !knownChannelIds.has(scope.scopeId)),
   }) : []
   return {
@@ -189,11 +219,13 @@ const userScopes = async (
     scopes: [
       { scopeId: userId, scopeType: 'user' },
       ...mailScopes,
+      ...directShares.map(({ id }) => ({ scopeType: 'knowledge_page_share', scopeId: id })),
       ...(custom?.customScopeIds ?? []).map(scopeId => ({ scopeType: 'custom', scopeId })),
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
       ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
       ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),
       ...visibleAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
+      ...privateSpaces.map(({ id }) => ({ scopeType: 'space', scopeId: id })),
       { scopeId: organizationId, scopeType: 'organization' },
     ],
     userId,
@@ -228,8 +260,12 @@ export const resolveDisclosureViewer = async (
       uoaIdentity: authority.uoaIdentity,
       userId,
     }))
+  const reader = authority.sourceActor
+  const signedThreadRead = authority.signedThreadRead && reader?.actor.actorType === 'user'
+    && reader.actor.actorId === userId && !reader.actionContext.agentCredentialId
+    && reader.tenant.organizationId === organizationId && reader.tenant.teamId === authority.teamId
   const viewer = await userScopes(prisma, organizationId, userId, entitlements,
-    authority.teamId, authority.requiredScopes ?? [])
+    authority.teamId, authority.requiredScopes, signedThreadRead)
   if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
     Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
   }

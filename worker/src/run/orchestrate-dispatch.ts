@@ -1,3 +1,4 @@
+import { admitConversationMessage, recordChannelPolicyDelivery } from '@nessie/db'
 import { type OrchestratorDecision, type PgRealtimeTransport } from '@nessie/runtime'
 import {
   type OrchestrateDecideJobPayload, parseAgentId, parseRunId,
@@ -9,7 +10,7 @@ import { z } from 'zod'
 import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nessie/team-admin'
 import { enqueueRunExecution } from '../queue.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
-import { claimThreadRunOrPend } from './thread-serialization.js'
+import { claimThreadRunOrPend, lockThreadRunSlot } from './thread-serialization.js'
 import { acknowledgeDecision, logReplyDecision, publishReplyRunStarted } from './orchestrate-publications.js'
 import { runActorContextForCandidate } from './orchestrate-candidates.js'
 import { postOrchestrationNotice } from './orchestration-notice.js'
@@ -108,6 +109,7 @@ export const dispatchOrchestratorDecisions = async (
         async (tx): Promise<
           | { kind: 'pended' }
           | { kind: 'duplicate' }
+          | { kind: 'denied' }
           | {
               kind: 'claimed'
               run: { agentId: string; id: string; status: string; threadId: string }
@@ -130,7 +132,22 @@ export const dispatchOrchestratorDecisions = async (
         const launchParentRunId = sourceRun
           ? (await tx.run.findUnique({ where: sourceRun, select: { id: true } }))?.id
           : undefined
+        if (sourceRun && !launchParentRunId) throw new Error('CONVERSATION_PARENT_REQUIRED')
         const interactive = !isPolicyWork && !sourceRun && actorContext.actor.actorType === 'user'
+        // Drain and ingress acquire these locks in the same order.
+        await lockThreadRunSlot(tx, { agentId: candidate.id, threadId,
+          ...(candidate.principalUserId ? { principalUserId: candidate.principalUserId } : {}) })
+        const receipt = isPolicyWork && !sourceRun
+          ? await recordChannelPolicyDelivery(tx, actorContext, runActorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+            kickoffId: triggerMessageId,
+          })
+          : !isPolicyWork && !sourceRun ? await admitConversationMessage(tx, actorContext, {
+            agentId: candidate.id, principalUserId: candidate.principalUserId, channelId, threadId, messageId,
+          }) : undefined
+        if (isPolicyWork && !sourceRun && !receipt) return { kind: 'denied' }
+        if (receipt?.replay) return { kind: 'duplicate' }
+        const delivery = receipt && { triggerId: receipt.triggerId, triggerDeliveryId: receipt.triggerDeliveryId }
         const claim = await claimThreadRunOrPend(tx, {
           agentId: decision.agentId,
           ...(candidate.principalUserId
@@ -138,6 +155,7 @@ export const dispatchOrchestratorDecisions = async (
             : {}),
           threadId,
           pending: {
+            ...delivery,
             actorContext: runActorContext,
             ...(creditBudgetIntent ? { creditBudgetIntent,
               creditBudgetAuthorizerContext: actorContext } : {}),
@@ -160,6 +178,7 @@ export const dispatchOrchestratorDecisions = async (
         // for the retry to trip over.
         const createdRun = await tx.run.create({
           data: {
+            ...delivery,
             agentId: decision.agentId,
             principalUserId: candidate.principalUserId ?? null,
             // threadId is ThreadId-branded; Prisma's generated types accept branded strings
@@ -239,7 +258,7 @@ export const dispatchOrchestratorDecisions = async (
         )
         continue
       }
-      if (outcome.kind === 'duplicate') {
+      if (outcome.kind === 'duplicate' || outcome.kind === 'denied') {
         // At-least-once redelivery of a decide job that already committed:
         // the run (or pending marker) for this exact message exists, so this
         // delivery must not reply again.

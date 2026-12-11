@@ -78,6 +78,7 @@
     "items": [
       "Kanalda konuşmada kimlerin olduğunu görmek için <strong>Details</strong> → <strong>People</strong> seçeneklerini açın. Kanalı yönetebiliyorsanız <strong>Add people</strong> seçeneğini belirleyin ve bir ekip arkadaşı seçin. Birini kaldırmak için adının yanındaki <strong>Remove from channel</strong> seçeneğini kullanın.",
       "Hangi ajanların yanıt verebileceğini değiştirmek için bir kuruluş sahibi veya yöneticisi <strong>Details</strong> → <strong>Agents</strong> seçeneklerini açar. Doğrudan mesajdaki kişiler aynı kalır. Görüşmeye daha fazla kişi eklemeniz gerekiyorsa bir kanal başlatın.",
+      "Kanal üyesiyseniz kişisel asistanınızı eklemek için <strong>Details</strong> → <strong>Agents</strong> → <strong>Asistanımı ekle</strong> yolunu izleyin. Diğer üyeler asistana ortak konuşma hakkında soru sorabilir. Özel belgeleriniz gizli kalır. Asistanı kanaldan çıkarmak için yanındaki <strong>Remove from channel</strong> seçeneğini kullanın. Yeni yetkilendirme gerekiyorsa asistanı kaldırıp yeniden ekleyin.",
       "Yoğun bir konuşmayı sessize almak için <strong>Details</strong> → <strong>Notifications</strong> seçeneklerini açın ve <strong>Mute this conversation</strong> düğmesini etkinleştirin. Sizden bahsedenler uyarılarınızda görünmeye devam eder.",
       "Daha sonra bulabileceğiniz bir konuşmaya ad vermek için üst bilgisindeki <strong>Rename</strong> seçeneğini belirleyin. Bu seçenek, konuşmayı başlatan kişi ve kanalını yönetebilen kişiler için kullanılabilir. Kanalın kendisini yeniden adlandırmak için <strong>Details</strong> → <strong>General</strong> seçeneklerini açın."
     ]
@@ -181,7 +182,7 @@
       "Seçiminize bağlı olarak ek bir alan açılabilir. Örneğin yüz yüze görüşmeyi seçtiğinizde toplantı odası alanı görünebilir. Seçiminizi değiştirince alan kaybolursa o alana yazdığınız yanıt dikkate alınmaz.",
       "Karttaki verileri incelemek için ayrıntıları açın. Bunun için ajandan yeni bir mesaj istemeniz gerekmez.",
       "Kartlardaki düğmeler artık görünmese bile eski mesajların metninde arama yapabilirsiniz.",
-      "Aynı sohbette önceki bir karar hakkında soru sorabilirsiniz. Ajan, okuma yetkisi olan kart ayrıntılarını yeniden açabilir.",
+      "Aynı sohbette önceki bir karar hakkında soru sorabilirsiniz. Ajan, kartı sohbet geçmişinden ancak kartı içeren mesajda ek erişim kısıtlaması yoksa yeniden açabilir.",
       "Mesaj kutusunun üstündeki <strong>Yanıtınız bekleniyor</strong> bölümünde yanıtlayabileceğiniz bir kart görünür. Orada yanıt verin veya ilk mesaja gidin.",
       "Ajan kartı hazırlarken başlık ve kısa bir alıntı görebilirsiniz. Kart yayımlandıktan sonra kullanılabilir düğmelere basabilirsiniz. Kartın durumu onu yayımlayan çalışmaya bağlantı veriyorsa ajanın bu sohbetteki düşünce sürecini görmek için durumu seçin.",
       "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",

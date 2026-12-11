@@ -78,6 +78,7 @@
     "items": [
       "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Personer</strong> for at se, hvem der er med i samtalen. Hvis du kan administrere kanalen, skal du vælge <strong>Tilføj personer</strong> og vælge en holdkammerat. Hvis du vil fjerne nogen, skal du bruge <strong>Fjern fra kanal</strong> ved siden af deres navn.",
       "Hvis du vil ændre, hvilke agenter der kan svare, skal en organisationsejer eller administrator åbne <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerne i en direkte besked forbliver de samme. Opret en kanal, hvis du vil have flere personer med i diskussionen.",
+      "Hvis du er medlem af kanalen, kan du tilføje din personlige assistent via <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Tilføj min assistent</strong>. Andre medlemmer kan spørge den om den fælles samtale. Dine private dokumenter forbliver private. Vælg <strong>Fjern fra kanal</strong> ved siden af assistenten for at fjerne den fra kanalen. Hvis den har brug for en ny tilladelse, skal du fjerne den og tilføje den igen.",
       "Hvis du vil dæmpe en travl samtale, skal du åbne <strong>Detaljer</strong> → <strong>Notifikationer</strong> og slå <strong>Slå denne samtale på lydløs</strong> til. Omtaler af dig vises stadig i dine underretninger.",
       "Hvis du vil give en samtale et navn, som du kan finde senere, skal du vælge <strong>Omdøb</strong> i dens sidehoved. Det er tilgængeligt for den person, der startede den, og for personer, der kan administrere dens kanal. Hvis du vil omdøbe selve kanalen, skal du åbne <strong>Detaljer</strong> → <strong>Generelt</strong>."
     ]
@@ -181,7 +182,7 @@
       "Dit valg kan få et nyt felt til at dukke op, f.eks. et lokale til et fysisk møde. Hvis du ændrer dit valg, og feltet forsvinder, ses der bort fra dit svar i det felt.",
       "Fold detaljerne ud for at se kortets data uden at bede agenten om en ny besked.",
       "Du kan stadig søge i teksten i ældre beskeder, selv om knapperne på kortene er væk.",
-      "Du kan spørge om en tidligere beslutning i samme samtale. Agenten kan genåbne de kortoplysninger, den har adgang til.",
+      "Du kan spørge om en tidligere beslutning i samme samtale. Agenten kan kun genåbne kortet fra samtalehistorikken, hvis beskeden med kortet ikke har yderligere adgangsbegrænsninger.",
       "<strong>Venter på dig</strong> over beskedfeltet viser et kort, du kan besvare. Svar dér, eller gå til den oprindelige besked.",
       "Mens agenten gør kortet klar, kan du se titel og uddrag. Brug knapperne efter udgivelsen. Hvis status linker til den kørsel, der udgav kortet, kan du vælge den for at se agentens tankegang i samtalen.",
       "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen.",

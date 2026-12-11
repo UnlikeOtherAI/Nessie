@@ -28,8 +28,8 @@ export type TransferDestinationScope =
   | { scopeType: 'project'; scopeId: string }
   | { scopeType: 'organization'; scopeId: string }
   // A `private` space with no personal owner is its own audience: an explicit
-  // member list that no basis scope type names. Nothing but an organisation
-  // basis can satisfy it, which is the correct, closed answer.
+  // member list. An exact-space basis permits only the same space; a broader
+  // source such as organisation material has no additional restriction here.
   | { scopeType: 'space'; scopeId: string }
 
 export const destinationScopeForSpace = (

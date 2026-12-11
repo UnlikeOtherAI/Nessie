@@ -11,6 +11,7 @@ import { runClientsReadTool, runClientsReplyTool } from '../../worker/src/run/pa
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
 import { clientsQuestionDelivery } from '../src/services/clients-question-delivery.js'
 import { receipt, replyTokenFrom, withQuestion } from './clients-question-fixture.js'
+import { revalidateQueuedRunAdmission } from '../../worker/src/run/execute/queued-run-admission.js'
 import { loadRunContext } from '../../worker/src/run/execute/run-context.js'
 import { prepareRunExecution } from '../../worker/src/run/execute/run-setup.js'
 import { createRunContextController } from '../../worker/src/run/execute/context-controller.js'
@@ -59,6 +60,7 @@ const preparedAnswer = (f: QuestionFixture, runId: string,
   const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
   const context = await loadRunContext(f.prisma, payload)
   assert.ok(context)
+  assert.equal(await revalidateQueuedRunAdmission(f.prisma, context, payload), 'admitted')
   await admitRunSkills(f.prisma, context)
   const trigger = await f.prisma.message.findUniqueOrThrow({ where: { id: payload.messageId! } })
   const prompt = await rerenderClientsReplyKickoff(f.prisma, { messageId: trigger.id, metadata: trigger.metadata,
@@ -248,6 +250,14 @@ for (const refusal of ['none', 'manager_revoked', 'target_revoked', 'new_custome
       await recoverClientsQuestionAnswers(f.prisma)
       const recovered = await f.prisma.run.findUniqueOrThrow({ where: { id: recoveredId } })
       assert.equal(recovered.restartOfRunId, failed.id)
+      assert.equal(recovered.triggerDeliveryId, null, 'the retry does not claim a second trigger delivery')
+      assert.ok(failed.triggerDeliveryId)
+      const [proof] = await f.prisma.$queryRaw<Array<{ verified: boolean; nested_lineage: Record<string, unknown> }>>`
+        SELECT verified, nested_lineage FROM independent_run_admission_receipts WHERE run_id = ${recovered.id}::uuid
+      `
+      assert.equal(proof?.verified, true)
+      assert.deepEqual([proof?.nested_lineage.rootDeliveryId, proof?.nested_lineage.parentRunId,
+        proof?.nested_lineage.responsibleSubject], [failed.triggerDeliveryId, failed.id, f.memberId])
       assert.equal(recovered.continuationOfRunId, null)
       assert.equal(recovered.triggerMessageId, failed.triggerMessageId)
       assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: failed.id } })).status, 'failed')

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Share a weekly count from your personal calendar",
+  "changes": ["Open a private weekly schedule to let it post your calendar event count to its channel. You can withdraw permission on the same page. Earlier counts stay in the channel."]
+}

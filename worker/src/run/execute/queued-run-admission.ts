@@ -3,6 +3,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
+import { revalidateDeepWaterWakeAdmission } from './deepwater-wake-admission.js'
 import { revalidateDocumentReview } from './document-trigger-admission.js'
 import { revalidateEmailRunAdmission } from './email-run-admission.js'
 import { revalidateClientsReplyRunAdmission } from './clients-reply-admission.js'
@@ -22,10 +23,15 @@ import { revalidateMailArrivalRun } from './mail-arrival-admission.js'
 export const revalidateQueuedRunAdmission = async (
   prisma: PrismaClient,
   context: RunContext,
-  payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
+  payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId' | 'batchMessageIds' | 'promptOverride' | 'interactive'>,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
-  if (!await runTriggerContributorsAreCurrent(prisma, context.run.id)) return 'cancelled'
+  if (!await runTriggerContributorsAreCurrent(prisma, context.run.id, payload)) return 'cancelled'
+  const researchWake = await revalidateDeepWaterWakeAdmission(prisma, {
+    runId: context.run.id, threadId: context.run.threadId, agentId: context.agent.id,
+    channelId: context.channel.id, organizationId: context.channel.organizationId,
+  }, payload, humanAuthorityAdmission)
+  if (researchWake !== 'unrelated') return researchWake
   if (context.run.ticketWorkId && !await findTicketWorkRunLineage(prisma, {
     workId: context.run.ticketWorkId, agentId: context.agent.id, threadId: context.run.threadId,
     organizationId: context.channel.organizationId, triggerId: context.run.triggerId,

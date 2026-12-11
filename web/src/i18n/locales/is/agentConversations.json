@@ -78,6 +78,7 @@
     "items": [
       "Í rás skaltu opna <strong>Details</strong> → <strong>People</strong> til að sjá hverjir eru í samtalinu. Ef þú mátt stjórna rásinni skaltu velja <strong>Add people</strong> og velja liðsfélaga. Til að fjarlægja einhvern skaltu nota <strong>Remove from channel</strong> við hlið nafns hans.",
       "Til að breyta því hvaða umboðsmenn mega svara opnar eigandi eða stjórnandi fyrirtækisins <strong>Details</strong> → <strong>Agents</strong>. Fólkið í beinum skilaboðum helst óbreytt. Byrjaðu rás ef þú þarft að bæta fleirum við umræðuna.",
+      "Ef þú ert meðlimur rásarinnar skaltu opna <strong>Details</strong> → <strong>Agents</strong> → <strong>Bæta aðstoðarmanninum mínum við</strong> til að bæta persónulega aðstoðarmanninum þínum við. Aðrir meðlimir geta spurt hann um sameiginlega samtalið. Einkaskjölin þín eru áfram í einkaeigu. Veldu <strong>Remove from channel</strong> við hlið aðstoðarmannsins til að fjarlægja hann af rásinni. Ef hann þarf nýja heimild skaltu fjarlægja hann og bæta honum aftur við.",
       "Til að stilla niður annasamt samtal skaltu opna <strong>Details</strong> → <strong>Notifications</strong> og kveikja á <strong>Mute this conversation</strong>. Tilkynningar um að þú sért nefnd(ur) birtast samt áfram.",
       "Til að gefa samtali heiti sem þú finnur síðar skaltu velja <strong>Rename</strong> í haus þess. Þetta er í boði fyrir þann sem byrjaði samtalið og fólk sem má stjórna rásinni. Til að endurnefna rásina sjálfa skaltu opna <strong>Details</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "Val þitt getur birt nýjan reit, til dæmis fyrir fundarherbergi ef fólk hittist á staðnum. Ef þú breytir valinu og reiturinn hverfur er svarið í honum hunsað.",
       "Opnaðu nánari upplýsingar til að skoða gögnin á spjaldinu án þess að biðja umboðsmanninn um önnur skilaboð.",
       "Þú getur enn leitað í texta eldri skilaboða þótt hnapparnir á spjöldum þeirra séu horfnir.",
-      "Þú getur spurt um fyrri ákvörðun í sama samtali. Umboðsmaðurinn getur opnað aftur þær upplýsingar á spjaldinu sem hann má lesa.",
+      "Þú getur spurt um fyrri ákvörðun í sama samtali. Umboðsmaðurinn getur aðeins opnað spjaldið aftur úr samtalsferlinum ef engar frekari aðgangstakmarkanir gilda um skilaboðin sem innihalda það.",
       "Fyrir ofan skilaboðareitinn sýnir <strong>Bíður eftir þér</strong> spjald sem þú getur svarað. Svaraðu þar eða farðu í upprunalegu skilaboðin.",
       "Á meðan umboðsmaðurinn útbýr spjald geturðu séð titil og útdrátt. Hnapparnir verða virkir þegar spjaldið birtist. Ef staðan tengist keyrslunni sem birti spjaldið geturðu valið hana til að sjá hvernig umboðsmaðurinn hugsaði í samtalinu.",
       "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu.",

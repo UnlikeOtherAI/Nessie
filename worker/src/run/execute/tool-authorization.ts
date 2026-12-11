@@ -24,7 +24,7 @@ import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
-import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import { blocksExactSpaceEgress, blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { gateRequesterReads } from './requester-authority.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
 import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
@@ -175,6 +175,14 @@ export const authorizeToolExecution = async (
   if (mediaDenial) return mediaDenial
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
+  if (blocksExactSpaceEgress({ args, context, isExternal: isExternalContentName, toolName,
+    operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true })) {
+    const reason = 'private_space_disclosure_required'
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'exact_space_egress_gate' }, reason)
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, {
+      message: 'This run used a members-only document space. The destination cannot receive those sources.', reason,
+    }) }
+  }
   // A browser write is judged by the session it targets, read before any browser code runs.
   const browserTarget = toolName === 'kelpie_browser' || toolName === 'kelpie_collect'
     ? { kind: 'personal' as const, ownerUserId: toolActorContext.actor.actorType === 'user'

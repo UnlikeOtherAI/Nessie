@@ -40,7 +40,7 @@ const DEFAULT_SPACE_VISIBILITY = 'project'
  */
 export type KnowledgeSpaceScopeFields = Pick<
   KnowledgeSpaceRecord,
-  'organizationId' | 'ownerAgentId' | 'projectId' | 'teamId' | 'channelId' | 'userId' | 'visibility'
+  'id' | 'organizationId' | 'ownerAgentId' | 'projectId' | 'teamId' | 'channelId' | 'userId' | 'visibility'
 >
 
 /** The one scope a read of this space records: its owner agent, else its visibility on the tenant chain. */
@@ -52,6 +52,9 @@ export const knowledgeSpaceReadScope = (space: KnowledgeSpaceScopeFields): Basis
     throw new Error('Knowledge space disclosure projection omitted ownerAgentId.')
   }
   if (space.ownerAgentId) return { scopeId: space.ownerAgentId, scopeType: 'agent' }
+  if (space.visibility === 'private' && !space.userId && space.id) {
+    return { scopeId: space.id, scopeType: 'space' }
+  }
   // Never empty: a space nobody can place is its person's, or nobody's.
   return scopeForVisibility({
     channelId: space.channelId ?? null,
@@ -120,11 +123,15 @@ export const recordKnowledgeVersionRead = (
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
     & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'
       | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
+  knowledgeSpaceId?: string,
+  knowledgePageShare?: { id: string; teamId: string },
 ): void => {
   const sink = context.consumedSources
   if (!sink) return
   if (version.id && version.versionNumber !== undefined) sink.recordAdmittedVersion?.({
     kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
+    ...(knowledgePageShare ? { knowledgePageShare } : {}),
+    ...(knowledgeSpaceId ? { knowledgeSpaceId } : {}),
     ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
     hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
   })

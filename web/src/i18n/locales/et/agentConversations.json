@@ -78,6 +78,7 @@
     "items": [
       "Kanalis avage <strong>Details</strong> → <strong>People</strong>, et näha, kes on vestluses. Kui saate hallata kanali, valige <strong>Add people</strong> ja valige meeskonnakaaslane. Et keegi eemaldada, kasutage <strong>Remove from channel</strong> nende nime kõrval.",
       "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Agents</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
+      "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Agents</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
       "Et vaikida kiiret vestlust, avage <strong>Details</strong> → <strong>Notifications</strong> ja lülitage sisse <strong>Mute this conversation</strong>. Mainimised sinu kohta ilmuvad endiselt hoiatustes.",
       "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>."
     ]
@@ -181,7 +182,7 @@
       "Sinu valik võib avada lisavälja, näiteks ruumi määramiseks kohapealse kohtumise puhul. Kui muudad valikut ja väli kaob, jäetakse sellele väljale sisestatu arvestamata.",
       "Ava üksikasjad, et vaadata kaardi andmeid ilma agendilt uut sõnumit küsimata.",
       "Vanemaid sõnumeid saad endiselt teksti järgi otsida, isegi kui nende kaartidel enam nuppe pole.",
-      "Varasema otsuse kohta saad küsida samas vestluses. Agent saab uuesti avada kaardi andmed, millele tal on juurdepääs.",
+      "Varasema otsuse kohta saad küsida samas vestluses. Agent saab kaardi vestlusajaloost uuesti avada ainult siis, kui kaarti sisaldaval sõnumil ei ole täiendavaid juurdepääsupiiranguid.",
       "Sõnumivälja kohal näitab <strong>Ootab sinu vastust</strong> kaarti, millele saad vastata. Vasta seal või ava algne sõnum.",
       "Kaardi koostamise ajal võid näha selle pealkirja ja väljavõtet. Pärast avaldamist saad kasutada nuppe. Kui kaardi olek viitab selle avaldanud käivitusele, vali see, et näha agendi mõttekäiku vestluses.",
       "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse.",

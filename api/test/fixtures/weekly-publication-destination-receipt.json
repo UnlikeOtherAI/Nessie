@@ -1,0 +1,477 @@
+{
+  "productRevision": "0862c313e4b89ac50cf204070fdbd086dfa92847",
+  "fixtureRevision": "9ba4380d633970fb95102062c9e1498a1be398b9",
+  "fixtureTree": "1eafe7dd4292e5faa7340bec8dbc4be10e285aaf",
+  "executorPin": "a87abf317329773f334b25063020f2babf0b5fcd",
+  "environment": {
+    "machine": "Minis",
+    "runtime": "WSL",
+    "node": "24.23.0",
+    "postgres": "16.16",
+    "pgImageDigest": "sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f",
+    "runner": "bounded local fallback with read-only warmed dependencies",
+    "builderella": "controller timed out before issuing a job ID",
+    "triggerTrialEndedAt": "2026-12-11T06:02:25Z",
+    "localRunStartedAt": "2026-12-11T06:03:17Z",
+    "comparedInputs": {
+      "product": {
+        "files": 7245,
+        "mismatch": []
+      },
+      "fixture": {
+        "files": 82,
+        "mismatch": []
+      }
+    },
+    "calibrationSha256": "95ead6db6a90ef6678f20f0d50c11e088f68a8ce18c72ed5b4e96d9837fe0b4f",
+    "testLogSha256": "fb3a3ddb466ba8f7459480ef7319e20fa80f9ede66de047ca167bdc9b6404dc6"
+  },
+  "seed": {
+    "selected": {
+      "organizationId": "53ad4bd5-9918-4cda-bc95-6aa4db324c6d",
+      "projectId": "e1562e68-a1fd-43b2-9fb1-5c8d747666d5",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4"
+    },
+    "scheduleManager": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+    "agentId": "76e16292-cbc7-4009-a052-9040fdab4ec1",
+    "destination": {
+      "channelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+      "threadId": "639243fc-d9cb-4976-8fd2-920573f2daba",
+      "label": "Workshop weekly counts"
+    },
+    "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+    "channelId": "f5124cd6-2333-4d89-ac9d-f04303aa08b1",
+    "threadId": "0e006dee-2af3-48ae-a259-da401a05e272",
+    "triggerId": "54083b18-9a2c-4175-b2f9-a4dff33e2ef5",
+    "firstAt": "2026-12-13T09:00:00.000Z",
+    "changedAt": "2026-12-20T09:00:00.000Z",
+    "followingAt": "2026-12-27T09:00:00.000Z",
+    "original": {
+      "cron": "0 9 * * 0",
+      "timezone": "Europe/London"
+    },
+    "changed": {
+      "cron": "0 9 * * 0",
+      "timezone": "Europe/London"
+    }
+  },
+  "savedUpdate": {
+    "targetChannelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+    "name": "Weekly count",
+    "description": null,
+    "config": {
+      "cron": "0 9 * * 0",
+      "timezone": "Europe/London",
+      "rollingStatus": false
+    }
+  },
+  "reviews": [
+    {
+      "eligible": true,
+      "authorized": false,
+      "canWithdraw": false,
+      "expectedScope": "d547a742b181a86360b83714524f78c94a525fe14cb766d995cd6dff3c264e3c",
+      "channel": "Workshop weekly review",
+      "cadence": {
+        "cron": "0 9 * * 0",
+        "timezone": "Europe/London"
+      },
+      "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+      "channelId": "f5124cd6-2333-4d89-ac9d-f04303aa08b1",
+      "audience": "protected_channel_members",
+      "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1"
+    },
+    {
+      "eligible": true,
+      "authorized": true,
+      "canWithdraw": true,
+      "expectedScope": "a12a3d6e986c45af27c46f4201589ba5df3ca90960f6b8093df4be60df19375f",
+      "channel": "Workshop weekly review",
+      "cadence": {
+        "cron": "0 9 * * 0",
+        "timezone": "Europe/London"
+      },
+      "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+      "channelId": "f5124cd6-2333-4d89-ac9d-f04303aa08b1",
+      "audience": "protected_channel_members",
+      "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1"
+    },
+    {
+      "eligible": true,
+      "authorized": false,
+      "canWithdraw": true,
+      "expectedScope": "54e8245aad64497d67d77ebfb9ca2d7f00e09cdcf28d077d42997b71ecaa9cc5",
+      "channel": "Workshop weekly counts",
+      "cadence": {
+        "cron": "0 9 * * 0",
+        "timezone": "Europe/London"
+      },
+      "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+      "channelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+      "audience": "protected_channel_members",
+      "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1"
+    },
+    {
+      "eligible": true,
+      "authorized": false,
+      "canWithdraw": true,
+      "expectedScope": "54e8245aad64497d67d77ebfb9ca2d7f00e09cdcf28d077d42997b71ecaa9cc5",
+      "channel": "Workshop weekly counts",
+      "cadence": {
+        "cron": "0 9 * * 0",
+        "timezone": "Europe/London"
+      },
+      "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+      "channelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+      "audience": "protected_channel_members",
+      "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1"
+    },
+    {
+      "eligible": true,
+      "authorized": true,
+      "canWithdraw": true,
+      "expectedScope": "d153278e41a8c700c0fd46be6819a5e21714ead4d6b5f62f811c5231edfa538a",
+      "channel": "Workshop weekly counts",
+      "cadence": {
+        "cron": "0 9 * * 0",
+        "timezone": "Europe/London"
+      },
+      "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+      "teamId": "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+      "channelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+      "audience": "protected_channel_members",
+      "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1"
+    }
+  ],
+  "originalGrant": {
+    "id": "62287d00-28a8-44f9-b5ab-ea3bba1767eb",
+    "launchRevision": "00000000000000000001",
+    "cron": "0 9 * * 0",
+    "timezone": "Europe/London",
+    "userId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+    "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+    "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1",
+    "channelId": "f5124cd6-2333-4d89-ac9d-f04303aa08b1",
+    "threadId": "0e006dee-2af3-48ae-a259-da401a05e272",
+    "subject": "local:1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0"
+  },
+  "afterSave": [
+    {
+      "id": "62287d00-28a8-44f9-b5ab-ea3bba1767eb",
+      "grantedAt": "2026-12-11T06:03:51.679Z",
+      "withdrawnAt": null,
+      "withdrawalCommittedAt": "2026-12-11T06:03:51.683Z"
+    }
+  ],
+  "freshGrant": {
+    "id": "81732c74-bc58-4d83-8b8a-ac938ac3349a",
+    "launchRevision": "00000000000000000002",
+    "cron": "0 9 * * 0",
+    "timezone": "Europe/London",
+    "userId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+    "calendarId": "0b4f820f-57ba-474f-892e-9f0272df0995",
+    "operation": "personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1",
+    "channelId": "d4438730-3e8b-40dc-9ba3-0d109bee6f37",
+    "threadId": "639243fc-d9cb-4976-8fd2-920573f2daba",
+    "subject": "local:1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0"
+  },
+  "afterConsent": [
+    {
+      "id": "62287d00-28a8-44f9-b5ab-ea3bba1767eb",
+      "grantedAt": "2026-12-11T06:03:51.679Z",
+      "withdrawnAt": "2026-12-11T06:03:54.128Z",
+      "withdrawalCommittedAt": "2026-12-11T06:03:54.136Z"
+    },
+    {
+      "id": "81732c74-bc58-4d83-8b8a-ac938ac3349a",
+      "grantedAt": "2026-12-11T06:03:54.133Z",
+      "withdrawnAt": null,
+      "withdrawalCommittedAt": "2026-12-11T06:03:54.136Z"
+    }
+  ],
+  "occurrences": [
+    {
+      "at": "2026-12-13T09:00:00.000Z",
+      "observed": {
+        "reads": 1,
+        "writes": 1
+      },
+      "delivery": {
+        "id": "3330a865-238f-43ca-8ed8-bfc269dc05ee",
+        "status": "delivered",
+        "result": {
+          "messageId": "3330a865-238f-43ca-8ed8-bfc269dc05ee",
+          "projectionGrantId": "62287d00-28a8-44f9-b5ab-ea3bba1767eb"
+        },
+        "launchRevision": "00000000000000000001"
+      },
+      "calendarQueries": [
+        [
+          "0b4f820f-57ba-474f-892e-9f0272df0995",
+          "53ad4bd5-9918-4cda-bc95-6aa4db324c6d",
+          "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+          "2026-12-06 09:00:00 UTC",
+          "2026-12-13 09:00:00 UTC",
+          0
+        ]
+      ]
+    },
+    {
+      "at": "2026-12-20T09:00:00.000Z",
+      "observed": {
+        "reads": 0,
+        "writes": 0
+      },
+      "delivery": {
+        "id": "6ce9f800-8c20-482f-b595-975733c720d7",
+        "status": "skipped",
+        "result": {
+          "reason": "weekly_projection_not_authorized"
+        },
+        "launchRevision": "00000000000000000002"
+      },
+      "calendarQueries": []
+    },
+    {
+      "at": "2026-12-27T09:00:00.000Z",
+      "observed": {
+        "reads": 1,
+        "writes": 1
+      },
+      "delivery": {
+        "id": "48b52143-687a-4d1c-902a-8857baad5d43",
+        "status": "delivered",
+        "result": {
+          "messageId": "48b52143-687a-4d1c-902a-8857baad5d43",
+          "projectionGrantId": "81732c74-bc58-4d83-8b8a-ac938ac3349a"
+        },
+        "launchRevision": "00000000000000000002"
+      },
+      "calendarQueries": [
+        [
+          "0b4f820f-57ba-474f-892e-9f0272df0995",
+          "53ad4bd5-9918-4cda-bc95-6aa4db324c6d",
+          "fccdb19c-88d4-4455-9ba8-3ad0fa4768d4",
+          "2026-12-20 09:00:00 UTC",
+          "2026-12-27 09:00:00 UTC",
+          0
+        ]
+      ]
+    }
+  ],
+  "repeatedSweep": {
+    "reads": 0,
+    "writes": 0
+  },
+  "originalPost": {
+    "id": "3330a865-238f-43ca-8ed8-bfc269dc05ee",
+    "committedAt": "2026-12-11T06:03:52.083706Z",
+    "content": "1"
+  },
+  "newPost": {
+    "id": "48b52143-687a-4d1c-902a-8857baad5d43",
+    "committedAt": "2026-12-11T06:03:54.410520Z",
+    "content": "2"
+  },
+  "signedRequests": [
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-1",
+      "actionRequestId": "be550cfa-9424-4829-98e7-6a4a0f949f0c",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "09963b07b6cd73d910a78d0cd5250bab62531065103efadf62b7a7105be98817"
+    },
+    {
+      "method": "POST",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-2",
+      "actionRequestId": "bf94792c-8529-4d34-8654-ccf08e731436",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "374ff555738655c075d10ccc424b88ad104cf76b4ac236745dcc44fd0fa0bf6c"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-3",
+      "actionRequestId": "10950c39-0a79-4898-8401-23f98533eafe",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "6bd7026054a4598c66e59ed163375e5dd4dddfde98f17cf640fc0ee57aaf7d50"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/0e006dee-2af3-48ae-a259-da401a05e272/messages",
+      "status": 200,
+      "requestId": "req-4",
+      "actionRequestId": "019794e4-4020-4704-b994-9dd354132a0c",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "64c8f6e34498dc93ad1003028c3d8b2bf2f82af1c61b3635569e7db2716a979a"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/639243fc-d9cb-4976-8fd2-920573f2daba/messages",
+      "status": 200,
+      "requestId": "req-5",
+      "actionRequestId": "8f9b94f3-bc66-4e84-abcf-59eaa91560e5",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "9dc69d6b486cd61df3246ae0552ffd52f54843fe6bfca0b9802847a9513d8480"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5",
+      "status": 200,
+      "requestId": "req-6",
+      "actionRequestId": "01bbbe95-894e-473b-8004-1c5ff4cce36f",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "cb54e690fa29a2b0e04767ab2b2cb54f4f86113cfc3135dcd1379e053cc135b0"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5",
+      "status": 200,
+      "requestId": "req-7",
+      "actionRequestId": "42b87336-1508-4d05-a905-00a5bc983fe8",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "4f0b14a5725bbba5a651818ef67c1b65c8e72310598679a95669c38c7e218c43"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-8",
+      "actionRequestId": "51dd427a-a537-41c8-872e-f8db9e511322",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "568969caa99b4c0cf3a84895d2bf3ecc6137002fbcf640ec04b8c1097acd99a6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/0e006dee-2af3-48ae-a259-da401a05e272/messages",
+      "status": 200,
+      "requestId": "req-9",
+      "actionRequestId": "9270fa3e-757d-4b6f-af1e-d7c7cba6c478",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "64c8f6e34498dc93ad1003028c3d8b2bf2f82af1c61b3635569e7db2716a979a"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/639243fc-d9cb-4976-8fd2-920573f2daba/messages",
+      "status": 200,
+      "requestId": "req-a",
+      "actionRequestId": "8f545678-847a-4125-b125-b33dec8799cd",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "9dc69d6b486cd61df3246ae0552ffd52f54843fe6bfca0b9802847a9513d8480"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-b",
+      "actionRequestId": "220737c0-6976-4162-b381-38d50a2c9793",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "568969caa99b4c0cf3a84895d2bf3ecc6137002fbcf640ec04b8c1097acd99a6"
+    },
+    {
+      "method": "POST",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-c",
+      "actionRequestId": "0bb80aa4-a7ba-4c47-a9b6-a04266b1d7a4",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "374ff555738655c075d10ccc424b88ad104cf76b4ac236745dcc44fd0fa0bf6c"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/54083b18-9a2c-4175-b2f9-a4dff33e2ef5/weekly-projection",
+      "status": 200,
+      "requestId": "req-d",
+      "actionRequestId": "54849676-4618-418f-a019-7b2c44903f8e",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "a84b00d8cb26bef34edae074a18a9d18c8e36f9602d5e3a4bec23a0daf5ed7ef"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/639243fc-d9cb-4976-8fd2-920573f2daba/messages",
+      "status": 200,
+      "requestId": "req-e",
+      "actionRequestId": "e84cf4d0-7608-4eb9-a40b-d480d05190e3",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "4153e5af8beeceb0edea10803b320b9a2163f784e39b3338f2f4b5f493c377da"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/0e006dee-2af3-48ae-a259-da401a05e272/messages",
+      "status": 200,
+      "requestId": "req-f",
+      "actionRequestId": "97dae663-9eb1-4fc3-9fe3-e6dd491aa9c7",
+      "actorId": "1ed8f72c-ee43-424c-b38b-2bcce4fc8dd0",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session",
+      "responseSha256": "64c8f6e34498dc93ad1003028c3d8b2bf2f82af1c61b3635569e7db2716a979a"
+    }
+  ]
+}

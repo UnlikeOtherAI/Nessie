@@ -78,6 +78,7 @@
     "items": [
       "En un canal, obre <strong>Detalls</strong> → <strong>Persones</strong> per veure qui forma part de la conversa. Si pots gestionar el canal, tria <strong>Afegeix persones</strong> i selecciona un company. Per eliminar algú, fes servir <strong>Elimina del canal</strong> al costat del seu nom.",
       "Per canviar quins agents poden respondre, un propietari o administrador de l’organització obre <strong>Detalls</strong> → <strong>Agents</strong>. Les persones d’un missatge directe no canvien. Inicia un canal si necessites afegir més persones a la conversa.",
+      "Si ets membre del canal, obre <strong>Detalls</strong> → <strong>Agents</strong> → <strong>Afegeix el meu assistent</strong> per afegir el teu assistent personal. Els altres membres li poden fer preguntes sobre la conversa compartida. Els teus documents privats continuen sent privats. Tria <strong>Elimina del canal</strong> al costat de l’assistent per retirar-lo del canal. Si necessita una autorització nova, retira’l i torna’l a afegir.",
       "Per silenciar una conversa activa, obre <strong>Detalls</strong> → <strong>Notificacions</strong> i activa <strong>Silencia aquesta conversa</strong>. Les mencions a tu continuen apareixent als avisos.",
       "Per donar un nom a una conversa que puguis trobar més endavant, tria <strong>Canvia el nom</strong> a la capçalera. Està disponible per a la persona que l’ha iniciada i per a qui pugui gestionar-ne el canal. Per canviar el nom del canal, obre <strong>Detalls</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "Segons què triïs, pot aparèixer un altre camp, com ara la sala d’una reunió presencial. Si canvies d’opció i el camp desapareix, la resposta d’aquell camp es descarta.",
       "Desplega els detalls per consultar les dades de la targeta sense demanar cap altre missatge a l’agent.",
       "Pots continuar cercant el text dels missatges antics encara que els botons de les targetes ja no hi siguin.",
-      "Pots preguntar per una decisió anterior a la mateixa conversa. L’agent pot tornar a consultar els detalls de la targeta que té permís per llegir.",
+      "Pots preguntar per una decisió anterior a la mateixa conversa. L’agent només pot tornar a obrir la targeta des de l’historial si el missatge que la conté no té restriccions d’accés addicionals.",
       "Damunt del quadre de missatge, <strong>Pendent de la teva resposta</strong> mostra una targeta que pots contestar. Respon-hi directament o ves al missatge per llegir la conversa original.",
       "Mentre l’agent prepara la targeta, en pots veure el títol i un fragment. Un cop publicada, utilitza els controls disponibles. Si l’estat enllaça amb l’execució que ha publicat la targeta, selecciona’l per llegir el raonament de l’agent a la conversa.",
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",

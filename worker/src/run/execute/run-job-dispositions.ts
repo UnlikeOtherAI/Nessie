@@ -135,6 +135,12 @@ export const settleRunJobError = async (
       state.heartbeat = null
       const handedBack = await handBackRunExecutionForRetry(deps.prisma, context.run.id)
       if (!handedBack) {
+        // Admission can defer before the first claim. Leave the queue's retry
+        // intact when there is still an unclaimed pending run to execute.
+        const pending = await deps.prisma.run.count({ where: {
+          id: context.run.id, status: 'pending', executorToken: null,
+        } })
+        if (pending) throw failureError
         console.warn(
           `[worker] run ${context.run.id} was already claimed by another executor during retry`,
         )

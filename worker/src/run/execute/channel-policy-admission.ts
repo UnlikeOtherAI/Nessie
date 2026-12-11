@@ -26,11 +26,12 @@ export const concludesQuietly = (
   || (payload.interactive !== true && Boolean(triggerId))) && isWordless(responseText)
 
 /** Recheck queued policy work before any provider sees its saved input. */
-export const revalidateChannelPolicyRun = async (
+type PolicyInvocation = Pick<RunExecuteJobPayload, 'actorContext' | 'agentId' | 'principalUserId'>
+export const revalidateChannelPolicyRun = async <T extends PolicyInvocation>(
   prisma: PrismaClient,
-  payload: RunExecuteJobPayload,
+  payload: T,
   context: Pick<RunContext, 'channel' | 'consumedSources'>,
-): Promise<RunExecuteJobPayload> => {
+): Promise<T> => {
   if (payload.actorContext.actionContext.purpose !== 'channel.policy') return payload
   const actorContext = await resolveChannelPolicyAuthorizer(prisma, {
     authorizer: payload.actorContext,
@@ -38,13 +39,15 @@ export const revalidateChannelPolicyRun = async (
     organizationId: context.channel.organizationId,
     target: { agentId: payload.agentId, principalUserId: payload.principalUserId },
   })
-  const authorizedPayload = { ...payload, actorContext }
+  // The attempt refreshes its opaque human receipt on this actor object. The
+  // policy resolver parses a copy and returns the current membership role.
+  payload.actorContext.actor.roles = actorContext.actor.roles
   const viewer = await resolveDisclosureViewer(
-    prisma, authorizedPayload, context.channel.organizationId,
-    resolveRunTeamId({ actorContext: authorizedPayload.actorContext, channel: context.channel }),
+    prisma, payload, context.channel.organizationId,
+    resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
   )
   if (!viewerSatisfiesBasis(context.consumedSources.list(), viewer)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer read its saved context')
   }
-  return authorizedPayload
+  return payload
 }
