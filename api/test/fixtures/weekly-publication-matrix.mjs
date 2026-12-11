@@ -4,6 +4,7 @@ import { readFile, link, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { TASK_NOT_REACHABLE } from '../../src/mcp/tools/boards.js'
 import { awaitWeeklyObserver } from './weekly-publication-observer-gate.mjs'
+import { weeklyRecipientStage as stageOf } from './weekly-recipient-operations.mjs'
 
 const sha = data => createHash('sha256').update(data).digest('hex')
 const threadPath = id => '/api/threads/' + id + '/messages'
@@ -13,14 +14,6 @@ const readChannel = 'nessie_channels_messages_read'
 const writeTicket = 'nessie_task_comment_add'
 const readTicket = 'nessie_task_comment_list'
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience']
-const stageOf = {
-  'read-released-integer': 'initial',
-  'read-released-copy-after-grant-withdrawal': 'withdrawn',
-  'read-copy-after-membership-change': 'membership',
-  'quote-committed-count-in-original-post-thread': 'quote',
-  'quote-each-released-count-in-permitted-ticket': 'ticket-quote',
-  'retain-excerpt-read-after-ticket-write-withdrawal': 'ticket-read',
-}
 
 async function readyPlan(plan) {
   const directory = process.env.NESSIE_WEEKLY_OBSERVER_DIR
