@@ -444,6 +444,13 @@ body on an accepted main request through search; none used a by-ID read.
 All 20 billing controls received 16 or 19 memory IDs on their first main
 request. Answer abstention and retrieval abstention differ on these cases.
 
+Matching those 368 delivered IDs against their fixture rows and run ledgers
+identified 280 standing-fact occurrences and 88 ranked occurrences, with
+zero overlap. Every billing control received all 14 standing facts. Each
+300-row control also received two ranked memories; at the other four sizes
+each received five. The standing facts made up 76% of these delivered IDs.
+This count measures entries; their individual token lengths vary.
+
 The ten panels used 3,347,632 run-linked chat tokens, 552 matched physical
 model calls and 444,091 tokens of grouped memory content in accepted main
 requests. That is 35,238 chat tokens per turn meeting the primary answer
