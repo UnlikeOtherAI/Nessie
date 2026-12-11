@@ -99,13 +99,22 @@ saved authorizer cannot acquire somebody's personal access.
   searches public conversations only, with the public filter applied before
   matching and pagination; the person's UI list keeps its own full search.
 - `message_history` accepts the returned `threadId` to read that exact
-  conversation; without one it pages a room. Both reads admit the same
-  threads, through one rule (`worker/src/run/pa-tools/message-history-threads.ts`),
-  and a page applies it inside its query before the limit, so a hidden thread
-  never takes a slot or moves `nextBefore`. A page also stays inside the
+  conversation; without one it pages a room. Both reads, and every message
+  search (below), admit the same threads through one rule, the message thread
+  rule (`resolveMessageThreadAdmission`,
+  `packages/team-admin/src/message-thread-rule.ts`); who a run reads as is
+  resolved once beside it (`worker/src/run/pa-tools/message-thread-reader.ts`).
+  A page applies the rule inside its query before the limit, so a hidden
+  thread never takes a slot or moves `nextBefore`. A page also stays inside the
   run's room reach (`resolveAccessibleChannelIds`), as it always did.
-  A person's run (a live requester, or the Personal Assistant acting for its
-  owner) reads a thread when the API's own conversation reads would show it to
+  `nextBefore` is sealed with the run's own key to the reader, the exact room
+  or thread and `mine`; one returned to another run, room, thread or read is
+  refused rather than moving this read's window.
+  A run carries a person when it has an effective user, interactive or not: a
+  live requester, the Personal Assistant acting for its owner, or a private
+  trigger's fire, which acts as its owner
+  ([trigger visibility](trigger-visibility.md)). A person's run reads a
+  thread when the API's own conversation reads would show it to
   that person (`buildViewerThreadWhere`: room reach in the run's team, a
   mailbox's reader rule over a mail conversation, no deleted room or dashboard
   chat) and they can read its agent (`canReadCommunicationAgent`, the run's own
@@ -125,8 +134,22 @@ saved authorizer cannot acquire somebody's personal access.
   from this tool. `cardRef` stays refused for a run
   with nobody behind it, because only a person's run re-admits a settled card.
   Reads record their source scopes and original private authors; they do not
-  make private material public. `message_search` and `team_search` still
-  filter by room only.
+  make private material public.
+- `message_search`, `team_search` and `authored_message_search` admit the
+  threads `message_history` admits, each inside its own reach, and so do a
+  person's `GET /api/search` and the in-channel search. The rule's answer (the
+  rooms, whether a room's own threads count, the readable agents'
+  conversations and the readable mailboxes' mail) goes into every candidate
+  query of the shared message search (`createMessageSearchGenerator`): the
+  words arm, the meaning arm, exact ids and the card read, before ordering and
+  the limit, so a hidden thread never takes a slot. `team_search` lists only
+  the rooms and thread titles the rule admits. A message or thread title it
+  returns from a private agent's conversation stamps `agent:<id>`, as
+  `message_history` does. A dashboard's chat is searched only from inside
+  it, by the in-channel search under its dashboard's live access
+  (`integratedChatAdmission`); every other search leaves it out. A message
+  with a disclosure basis is a person's hit only when the thread read would
+  show it to them in full; a run's searches find only messages with no basis.
 - `agent_communications_list` and `agent_communication_read` expose the same
   permitted specialist and peer exchanges as the UI. Tool cursors belong to
   the current run. Lists and details both record consumed provenance.

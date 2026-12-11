@@ -122,8 +122,8 @@ read, and rule 4 never applies to it or, through
   organisation-wide material, apart from the basis, rather than as nothing,
   because an email recipient is outside the organisation and the external send
   gates see only the sink (see "Organisation-wide reads"); and make
-  search **fail closed**
-  (exclude anything carrying a basis) rather than withhold, because a snippet
+  search **fail closed** (a person finds a message with a basis only when the read
+  predicate shows it to them in full; a run finds none) rather than withhold, because a snippet
   list has nowhere to render a placeholder. On the read side every path asks the
   one predicate — list, single message, and the durable thought log alike, since
   reasoning inherits the provenance of what the reply was built from. The live
@@ -846,16 +846,16 @@ Facts not restated there:
   channels plus the conversations the searcher is a member of. A direct message
   or a system room (`systemChannelType` set: Personal Assistant, agent mailbox,
   external agent) is participant-only even when its visibility says public
-  (`personMessageReach`, `api/src/services/message-search.ts`). The channel read
+  (`personMessageThreads`, `api/src/services/message-search.ts`). The channel read
   predicate (`getVisibleChannel`, `api/src/lib/request-helpers.ts`) must stay
   aligned with this rule. Both leave out a soft-deleted channel
   (`Channel.deletedAt`, stamped by a channel delete and by its project's
   delete) for every searcher, members of it included. People and agents search
   through one generator (`createMessageSearchGenerator`,
-  `packages/retrieval/src/messages.ts`): each hands in its own reach, and the
-  generator keeps the organisation, the selected team, that reach, live non-system
-  messages and the any-basis exclusion inside every candidate query, before its
-  limit. An agent's search stamps the run from the basis of exactly the
+  `packages/retrieval/src/messages.ts`) over the threads the message thread rule
+  admits in its reach ([agent communications](agent-communications.md#what-agents-can-do)),
+  with the organisation, team, live non-system messages and the basis rule (`personMessageBasisAdmission`
+  for a person, no basis for a run) in every candidate query, before its limit. An agent's search stamps the run from the basis of exactly the
   messages it returns (`stampReturnedMessages`,
   `worker/src/run/pa-tools/message-search-run.ts`).
 - `buildVisibleChannelWhere` (`worker/src/run/pa-tools/access.ts`) returns a

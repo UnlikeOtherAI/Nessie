@@ -14,17 +14,21 @@ import { toVectorLiteral } from './query.js'
 /**
  * Messages in the shared search (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md).
  *
- * One generator for people and for runs. What differs between them is the
- * reach, which the caller resolves with its own rule and hands in: the rooms a
- * person searches (public standard rooms and their own conversations in the
- * selected team) or the rooms a run may read (`resolveAccessibleChannelIds`).
+ * One generator for people and for runs. What differs between them is which
+ * threads they may read, which the caller resolves with the message thread
+ * rule (`resolveMessageThreadAdmission`, `@nessie/team-admin`) over its own
+ * reach and hands in: the rooms, and in them the room's own threads, the
+ * agents' conversations and the mail conversations the reader may read.
  * Everything else is one SQL fragment, repeated in the exact-id query, the
  * words arm, the meaning arm and the card read, before any ordering or limit:
- * the organisation, the selected team, the reach, a live room, a live
- * non-system message, and no disclosure basis at all. A search returns content
- * scoped by room membership alone and has nowhere to draw a withheld
- * placeholder, so a message that carries a basis is left out rather than
- * evaluated (docs/standards/disclosure-boundaries.md). A hidden message
+ * the organisation, the selected team, those threads, a live room, a live
+ * non-system message, and the message's disclosure basis
+ * (docs/standards/disclosure-boundaries.md). A search has nowhere to draw a
+ * withheld placeholder, so a message whose basis the reader does not satisfy
+ * is left out, never shown as a snippet: a person hands in the scopes they
+ * hold and the messages a live grant lifts for them, the decision a thread
+ * read makes (`personMessageBasisAdmission`, `api/src/services`); a run hands
+ * in none and finds only messages with no basis at all. A hidden message
  * therefore never takes a place in either arm's window.
  *
  * Words use the `simple` configuration over `messages_content_simple_fts_idx`:
@@ -47,12 +51,47 @@ export const sqlReaderOf = (prisma: {
 /** Live display names of people, from the identity authority; never a stored copy. */
 export type MessageAuthorNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
 
-export type MessageSearchScope = {
-  /**
-   * The rooms this viewer may search, resolved by the caller's own read rule
-   * inside the selected team. Empty means nothing is searched.
-   */
+/**
+ * The threads one reader may read, as the message thread rule resolved them
+ * (`resolveMessageThreadAdmission`, `@nessie/team-admin`). The rule decides;
+ * the generator only applies these sets, in the same `WHERE` as the rest of
+ * the admission.
+ */
+export type MessageThreadAdmission = {
+  /** The rooms whose threads may be read. Empty means nothing is read. */
   channelIds: readonly string[]
+  /** Whether a room's own threads (no agent) are read. */
+  roomThreads: boolean
+  /** The agents whose conversations are read. */
+  agentIds: readonly string[]
+  /** The mailboxes whose mail conversations are read; any other mail conversation is not. */
+  mailboxIds: readonly string[]
+}
+
+/**
+ * Which messages that carry a disclosure basis this reader may find. The
+ * caller decides with the read predicate; the generator applies the answer.
+ */
+export type MessageBasisAdmission =
+  /** Only a message with no basis at all: a run, whose answer can travel where its sources may not. */
+  | { kind: 'unrestricted' }
+  /**
+   * A person: a message whose every basis scope is one they hold, or one a
+   * live disclosure grant lifts for them. The same decision as a thread read.
+   */
+  | {
+    kind: 'viewer'
+    heldScopes: readonly { scopeType: string; scopeId: string }[]
+    liftedMessageIds: readonly string[]
+  }
+
+export const UNRESTRICTED_MESSAGES: MessageBasisAdmission = Object.freeze({ kind: 'unrestricted' })
+
+export type MessageSearchScope = {
+  /** The threads this viewer may search, inside the caller's own reach. */
+  threads: MessageThreadAdmission
+  /** The basis-carrying messages this viewer may find. */
+  basis: MessageBasisAdmission
   /** Narrowing: messages a person wrote themselves. */
   authorUserId?: string
   /** Narrowing: messages a person or an agent sent. */
@@ -80,6 +119,8 @@ export type MessageHitBasis = {
     userId: string | null
     disclosureSources: readonly { sourceAuthorUserId: string | null; sourceChannelId: string }[]
   }
+  /** The agent whose conversation the message is in; a private one's stamps `agent:<id>`. */
+  threadAgent: { id: string; visibility: string } | null
 }
 
 const ARM_LIMIT_MAX = 400
@@ -106,6 +147,8 @@ type CardRow = {
   channel_label: string
   channel_visibility: string
   disclosure_sources: { sourceAuthorUserId: string | null; sourceChannelId: string }[] | null
+  thread_agent_id: string | null
+  thread_agent_visibility: string | null
 }
 
 /** Positional parameters for one statement. */
@@ -134,10 +177,10 @@ const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScop
           SELECT 1 FROM teams tm WHERE tm.project_id = p.id AND tm.id = ${team}::uuid
         )))
     )`,
-    `t.channel_id = ANY(${params.add([...scope.channelIds])}::uuid[])`,
+    ...threadAdmitted(params, scope.threads),
     'm.deleted_at IS NULL',
     `m.role <> 'system'`,
-    'NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id)',
+    basisAdmitted(params, scope.basis),
   ]
   if (scope.authorUserId) clauses.push(`m.user_id = ${params.add(scope.authorUserId)}::uuid`)
   if (scope.senderId) {
@@ -147,6 +190,36 @@ const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScop
   if (scope.createdBefore) clauses.push(`m.created_at < ${params.add(scope.createdBefore)}`)
   if (scope.createdAfter) clauses.push(`m.created_at > ${params.add(scope.createdAfter)}`)
   return clauses.join('\n      AND ')
+}
+
+/**
+ * The thread rule's sets for thread `t`: its room, then the room's own thread
+ * or a readable agent's conversation, then no mail conversation outside the
+ * readable mailboxes.
+ */
+const threadAdmitted = (params: Params, threads: MessageThreadAdmission): string[] => [
+  `t.channel_id = ANY(${params.add([...threads.channelIds])}::uuid[])`,
+  `((t.agent_id IS NULL AND ${params.add(threads.roomThreads)}::boolean)
+        OR t.agent_id = ANY(${params.add([...threads.agentIds])}::uuid[]))`,
+  `NOT EXISTS (SELECT 1 FROM email_conversations ec
+        WHERE ec.thread_id = t.id AND ec.mailbox_id <> ALL(${params.add([...threads.mailboxIds])}::uuid[]))`,
+]
+
+/**
+ * The message's basis: none at all, or (for a person) every scope on it one
+ * the reader holds, or a message a live grant lifts for them.
+ */
+const basisAdmitted = (params: Params, basis: MessageBasisAdmission): string => {
+  if (basis.kind === 'unrestricted') {
+    return 'NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id)'
+  }
+  const types = params.add(basis.heldScopes.map((scope) => scope.scopeType))
+  const ids = params.add(basis.heldScopes.map((scope) => scope.scopeId))
+  return `(NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs
+          WHERE mbs.message_id = m.id AND NOT EXISTS (
+            SELECT 1 FROM unnest(${types}::text[], ${ids}::text[]) AS held(scope_type, scope_id)
+            WHERE held.scope_type = mbs.scope_type AND held.scope_id = mbs.scope_id::text))
+        OR m.id = ANY(${params.add([...basis.liftedMessageIds])}::uuid[]))`
 }
 
 const FROM = `messages m
@@ -226,6 +299,9 @@ const cardFor = (
         userId: row.user_id,
         disclosureSources: row.disclosure_sources ?? [],
       },
+      threadAgent: row.thread_agent_id && row.thread_agent_visibility
+        ? { id: row.thread_agent_id, visibility: row.thread_agent_visibility }
+        : null,
     },
   }
 }
@@ -253,7 +329,7 @@ const searchMessagesForViewer = async (
 ): Promise<SearchHit<'message'>[]> => {
   const vector = query.mode === 'hybrid' ? usableVector(query) : null
   const exactIds = query.exactIds.filter((id) => UUID.test(id))
-  if (scope.channelIds.length === 0 || (!query.lexical && !vector && exactIds.length === 0)) return []
+  if (scope.threads.channelIds.length === 0 || (!query.lexical && !vector && exactIds.length === 0)) return []
   const armLimit = Math.min(Math.max(take * 2, 40), ARM_LIMIT_MAX)
 
   const exactRows = exactIds.length > 0 ? await (async () => {
@@ -314,12 +390,14 @@ const searchMessagesForViewer = async (
   const { rows } = await db.query(`SELECT m.id, m.thread_id, m.root_message_id, m.content, m.role::text AS role,
            m.metadata, m.agent_id, a.name AS agent_name, m.user_id, m.on_behalf_of_user_id, m.created_at,
            c.id AS channel_id, c.label AS channel_label, c.visibility::text AS channel_visibility,
+           t.agent_id AS thread_agent_id, ta.visibility::text AS thread_agent_visibility,
            (SELECT json_agg(json_build_object(
               'sourceAuthorUserId', mds.source_author_user_id, 'sourceChannelId', mds.source_channel_id
             ) ORDER BY mds.source_channel_id, mds.source_author_user_id)
             FROM message_disclosure_sources mds WHERE mds.message_id = m.id) AS disclosure_sources
     FROM ${FROM}
     LEFT JOIN agents a ON a.id = m.agent_id
+    LEFT JOIN agents ta ON ta.id = t.agent_id
     WHERE m.id = ANY(${params.add(order)}::uuid[]) AND ${where}`, params.values)
   const byId = new Map((rows as CardRow[]).map((row) => [row.id, row]))
   const authorIds = [...new Set([...byId.values()].flatMap((row) => row.user_id ? [row.user_id] : []))]

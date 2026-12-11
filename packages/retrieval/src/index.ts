@@ -43,9 +43,12 @@ export { toVectorLiteral, type Queryable } from './query.js'
 export {
   createMessageSearchGenerator,
   sqlReaderOf,
+  UNRESTRICTED_MESSAGES,
   type MessageAuthorNames,
+  type MessageBasisAdmission,
   type MessageHitBasis,
   type MessageSearchScope,
+  type MessageThreadAdmission,
   type SqlReader,
 } from './messages.js'
 export {

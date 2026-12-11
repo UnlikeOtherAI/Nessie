@@ -8,9 +8,15 @@ import {
   sqlReaderOf,
   type EntitySearchGenerator,
   type MessageAuthorNames,
+  type MessageThreadAdmission,
   type SearchHit,
 } from '@nessie/retrieval'
-import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import {
+  integratedChatAdmission,
+  NO_MESSAGE_THREADS,
+  resolveMessageThreadAdmission,
+  type LivePersonDisplayResolver,
+} from '@nessie/team-admin'
 import {
   type AuthorizedActionContext,
   ENTITY_SEARCH_LIMIT_MAX,
@@ -22,15 +28,18 @@ import {
 } from '@nessie/schemas'
 
 import type { MessageSearchResult } from '../contracts/messaging.js'
+import { personMessageBasisAdmission } from './message-search-basis.js'
 
 /**
- * A person's message search: the rooms it reaches, and the one message
- * generator (`@nessie/retrieval`) that searches them for `GET /api/search` and
- * for the in-channel search.
+ * A person's message search: the rooms it reaches, the threads in them the
+ * person may read (the message thread rule, `resolveMessageThreadAdmission`),
+ * and the one message generator (`@nessie/retrieval`) that searches them for
+ * `GET /api/search` and for the in-channel search.
  *
- * The generator fails **closed** on disclosure: a snippet list has nowhere to
- * render a withheld placeholder, so a message that carries any basis is left
- * out rather than evaluated
+ * A snippet list has nowhere to render a withheld placeholder, so a message
+ * with a disclosure basis is a hit only when the thread read would show it to
+ * this person in full (`personMessageBasisAdmission`), decided inside every
+ * candidate query
  * ([docs/standards/disclosure-boundaries.md](../../../docs/standards/disclosure-boundaries.md)).
  */
 
@@ -39,7 +48,8 @@ type PersonViewer = {
   /** The selected team: only its rooms are reached. */
   teamId: string
   userId: string
-  sourceActor?: AuthorizedActionContext
+  /** The person asking: their live access decides which agents' conversations they read. */
+  sourceActor: AuthorizedActionContext
 }
 
 /**
@@ -53,31 +63,50 @@ type PersonViewer = {
  * that a soft-deleted channel (a deleted channel, or any channel of a deleted
  * project) is gone for everyone.
  */
-export const personMessageReach = async (
+const personMessageRooms = (
   prisma: PrismaClient,
   viewer: PersonViewer,
   channelId?: string,
-): Promise<string[]> => {
-  const channels = await prisma.channel.findMany({
-    where: {
-      organizationId: viewer.organizationId,
-      deletedAt: null,
-      ...(channelId ? { id: channelId } : { dashboardId: null }),
-      AND: [channelInTeamWhere(viewer.teamId), { OR: [
-        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
-      ] }],
-      OR: [
-        { type: 'standard', systemChannelType: null, visibility: 'public' },
-        { members: { some: { userId: viewer.userId } } },
-      ],
-    },
-    select: { id: true, dashboardId: true },
+) => prisma.channel.findMany({
+  where: {
+    organizationId: viewer.organizationId,
+    deletedAt: null,
+    ...(channelId ? { id: channelId } : { dashboardId: null }),
+    AND: [channelInTeamWhere(viewer.teamId), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }],
+    OR: [
+      { type: 'standard', systemChannelType: null, visibility: 'public' },
+      { members: { some: { userId: viewer.userId } } },
+    ],
+  },
+  select: { id: true, dashboardId: true },
+})
+
+/**
+ * The threads a person's message search reads: inside their reach, the
+ * threads the message thread rule admits. A dashboard's chat is the one
+ * exception, and only from inside it (the in-channel search of that room):
+ * its dashboard's live access decides it, as it decides the chat itself, and
+ * every other search leaves it out.
+ */
+export const personMessageThreads = async (
+  prisma: PrismaClient,
+  viewer: PersonViewer,
+  channelId?: string,
+): Promise<MessageThreadAdmission> => {
+  const rooms = await personMessageRooms(prisma, viewer, channelId)
+  const chat = channelId ? rooms.find((room) => room.dashboardId) : undefined
+  if (chat?.dashboardId) {
+    return await canReadDashboardConversation(prisma, { ...viewer, dashboardId: chat.dashboardId })
+      ? integratedChatAdmission(prisma, chat.id)
+      : NO_MESSAGE_THREADS
+  }
+  return resolveMessageThreadAdmission(prisma, {
+    kind: 'person', actor: viewer.sourceActor, userId: viewer.userId,
+    organizationId: viewer.organizationId, teamId: viewer.teamId,
+    reach: rooms.flatMap((room) => room.dashboardId ? [] : [room.id]),
   })
-  const entitled = await Promise.all(channels.map(async (channel) =>
-    !channel.dashboardId || await canReadDashboardConversation(prisma, {
-      ...viewer, dashboardId: channel.dashboardId,
-    }) ? channel.id : null))
-  return entitled.filter((id): id is string => id !== null)
 }
 
 /** Author names for cards, read live from the people directory; a directory outage leaves them unnamed. */
@@ -90,7 +119,7 @@ export const personAuthorNames = (
       try {
         const people = await personDisplays.resolve(prisma, {
           organizationId: viewer.organizationId, teamId: viewer.teamId, userIds,
-          identity: viewer.sourceActor?.actionContext.uoaIdentity,
+          identity: viewer.sourceActor.actionContext.uoaIdentity,
         })
         return new Map(people.map((person) => [person.userId, person.displayName]))
       } catch {
@@ -113,8 +142,10 @@ export const createPersonMessageSearchGenerator = (
   usesQueryVector: true,
   search: async (request) => {
     const viewer = { ...request.viewer, sourceActor: actor }
+    const threads = await personMessageThreads(prisma, viewer)
     return createMessageSearchGenerator(sqlReaderOf(prisma), {
-      channelIds: await personMessageReach(prisma, viewer),
+      threads,
+      basis: await personMessageBasisAdmission(prisma, viewer, threads),
       authorNames: personAuthorNames(prisma, viewer, personDisplays),
     }).search(request)
   },
@@ -151,10 +182,11 @@ export const searchMessages = async (
   const viewer = {
     organizationId: input.organizationId, teamId: input.teamId, userId: input.userId, sourceActor: input.sourceActor,
   }
-  const channelIds = await personMessageReach(prisma, viewer, input.channelId)
-  if (channelIds.length === 0) return []
+  const threads = await personMessageThreads(prisma, viewer, input.channelId)
+  if (threads.channelIds.length === 0) return []
   const generator = createMessageSearchGenerator(sqlReaderOf(prisma), {
-    channelIds,
+    threads,
+    basis: await personMessageBasisAdmission(prisma, viewer, threads),
     senderId: input.senderId,
     createdBefore: parseDate(input.before),
     createdAfter: parseDate(input.after),

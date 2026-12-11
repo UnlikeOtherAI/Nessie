@@ -3,7 +3,12 @@ import test from 'node:test'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 
 import { buildLexicalTsQuery } from '../src/lexical-query.js'
-import { createMessageSearchGenerator, type SqlReader } from '../src/messages.js'
+import {
+  createMessageSearchGenerator,
+  UNRESTRICTED_MESSAGES,
+  type MessageThreadAdmission,
+  type SqlReader,
+} from '../src/messages.js'
 import type { GeneratorQuery } from '../src/entity-search-types.js'
 
 const viewer = {
@@ -14,6 +19,14 @@ const viewer = {
 const room = '33333333-3333-3333-3333-333333333333'
 const first = '11111111-1111-1111-1111-111111111111'
 const second = '22222222-2222-2222-2222-222222222222'
+const agent = '88888888-8888-8888-8888-888888888888'
+const mailbox = '99999999-9999-9999-9999-999999999999'
+/** The thread rule's answer for one room: its own threads, one agent's conversations, one mailbox. */
+const threadsIn = (...channelIds: string[]): MessageThreadAdmission => ({
+  channelIds, roomThreads: true, agentIds: [agent], mailboxIds: [mailbox],
+})
+/** A run's scope over those threads: only messages with no basis. */
+const scopeIn = (...channelIds: string[]) => ({ threads: threadsIn(...channelIds), basis: UNRESTRICTED_MESSAGES })
 
 const query = (text: string, extra: Partial<GeneratorQuery> = {}): GeneratorQuery => ({
   text, lexical: buildLexicalTsQuery(text), mode: 'lexical', embedding: null, embeddingModel: null, exactIds: [],
@@ -50,6 +63,7 @@ const admissionBeforeLimit = (sql: string) => {
   const head = sql.slice(from, end)
   for (const clause of [
     'c.organization_id = $', 'c.deleted_at IS NULL', 'p.team_id = $', 't.channel_id = ANY($',
+    't.agent_id IS NULL AND $', 't.agent_id = ANY($', 'ec.mailbox_id <> ALL($',
     'm.deleted_at IS NULL', `m.role <> 'system'`, 'NOT EXISTS (SELECT 1 FROM message_basis_scopes',
   ]) assert.ok(head.includes(clause), `missing before the limit: ${clause}\n${sql}`)
 }
@@ -59,7 +73,7 @@ test('every statement carries the viewer admission before its order and limit, i
     arm: [{ id: first, created_at: new Date(), rank: 1 }],
     cards: [card(first, 'Zaokrouhlování faktur nesedí')],
   })
-  const generator = createMessageSearchGenerator(reader, { channelIds: [room] })
+  const generator = createMessageSearchGenerator(reader, scopeIn(room))
   const vector = Array<number>(EMBEDDING_DIMENSIONS).fill(0.1)
   const outcome = await generator.search({
     viewer, take: 5, signal: new AbortController().signal,
@@ -76,6 +90,9 @@ test('every statement carries the viewer admission before its order and limit, i
     assert.doesNotMatch(statement.sql, /'english'/)
     assert.ok(statement.params.includes(viewer.organizationId))
     assert.ok(statement.params.includes(viewer.teamId))
+    // The thread rule's sets ride in every statement.
+    assert.ok(statement.params.some((param) => Array.isArray(param) && param.includes(agent)))
+    assert.ok(statement.params.some((param) => Array.isArray(param) && param.includes(mailbox)))
   }
   assert.match(statements[1]!.sql, /to_tsvector\('simple', m\.content\) @@ q/)
   assert.match(statements[1]!.sql, /to_tsquery\('simple', \$\d+\)/)
@@ -98,15 +115,48 @@ test('every statement carries the viewer admission before its order and limit, i
     lineage: {
       agentId: null, metadata: {}, onBehalfOfUserId: null, role: 'user', userId: viewer.userId, disclosureSources: [],
     },
+    threadAgent: null,
   })
+})
+
+test('a person\'s basis admission is in every statement before the limit: held scopes and lifted ids', async () => {
+  const board = '12121212-1212-1212-1212-121212121212'
+  const lifted = '34343434-3434-3434-3434-343434343434'
+  const { reader, statements } = recordingReader({
+    arm: [{ id: first, created_at: new Date(), rank: 1 }],
+    cards: [card(first, 'deploy notes')],
+  })
+  await createMessageSearchGenerator(reader, {
+    threads: threadsIn(room),
+    basis: { kind: 'viewer', heldScopes: [{ scopeType: 'channel', scopeId: board }], liftedMessageIds: [lifted] },
+  }).search({
+    viewer, take: 5, signal: new AbortController().signal,
+    query: query(`deploy ${first}`, {
+      lexical: buildLexicalTsQuery('deploy'), mode: 'hybrid',
+      embedding: Array<number>(EMBEDDING_DIMENSIONS).fill(0.1), embeddingModel: 'test', exactIds: [first],
+    }),
+  })
+  assert.equal(statements.length, 4)
+  for (const statement of statements) {
+    const from = statement.sql.indexOf('FROM messages m')
+    const limit = statement.sql.lastIndexOf('LIMIT')
+    const head = statement.sql.slice(from, limit > from ? limit : statement.sql.length)
+    assert.match(head, /unnest\(\$\d+::text\[\], \$\d+::text\[\]\) AS held/)
+    assert.match(head, /OR m\.id = ANY\(\$\d+::uuid\[\]\)\)/)
+    // Never the run's blanket exclusion: a held basis is admitted, not left out.
+    assert.doesNotMatch(head, /WHERE mbs\.message_id = m\.id\)/)
+    assert.ok(statement.params.some((param) => Array.isArray(param) && param.includes('channel')))
+    assert.ok(statement.params.some((param) => Array.isArray(param) && param.includes(board)))
+    assert.ok(statement.params.some((param) => Array.isArray(param) && param.includes(lifted)))
+  }
 })
 
 test('an empty reach, or a query with nothing to match, asks the database nothing', async () => {
   const { reader, statements } = recordingReader()
-  assert.deepEqual(await createMessageSearchGenerator(reader, { channelIds: [] }).search({
+  assert.deepEqual(await createMessageSearchGenerator(reader, scopeIn()).search({
     viewer, take: 5, signal: new AbortController().signal, query: query('anything'),
   }), { state: 'searched', hits: [] })
-  assert.deepEqual(await createMessageSearchGenerator(reader, { channelIds: [room] }).search({
+  assert.deepEqual(await createMessageSearchGenerator(reader, scopeIn(room)).search({
     viewer, take: 5, signal: new AbortController().signal, query: query('…', { lexical: null }),
   }), { state: 'searched', hits: [] })
   assert.equal(statements.length, 0)
@@ -114,7 +164,7 @@ test('an empty reach, or a query with nothing to match, asks the database nothin
 
 test('lexical mode never runs the meaning arm, even when a vector is at hand', async () => {
   const { reader, statements } = recordingReader()
-  await createMessageSearchGenerator(reader, { channelIds: [room] }).search({
+  await createMessageSearchGenerator(reader, scopeIn(room)).search({
     viewer, take: 5, signal: new AbortController().signal,
     query: query('deploy', { embedding: Array<number>(EMBEDDING_DIMENSIONS).fill(0.1), embeddingModel: 'test' }),
   })
@@ -125,7 +175,7 @@ test('lexical mode never runs the meaning arm, even when a vector is at hand', a
 test('narrowing is part of the admitted statement, not a filter after it', async () => {
   const { reader, statements } = recordingReader()
   await createMessageSearchGenerator(reader, {
-    channelIds: [room], authorUserId: viewer.userId, senderId: second,
+    threads: threadsIn(room), basis: UNRESTRICTED_MESSAGES, authorUserId: viewer.userId, senderId: second,
     createdBefore: new Date('2026-12-02T00:00:00Z'), createdAfter: new Date('2026-11-01T00:00:00Z'),
   }).search({ viewer, take: 5, signal: new AbortController().signal, query: query('deploy') })
   const sql = statements[0]!.sql
@@ -144,7 +194,7 @@ test('a notice that is a server key is never quoted, and its card says the key',
       metadata: { agentFailureNotice: { key: 'provider_rejected', provider: 'openrouter', model: 'x/y' } },
     })],
   })
-  const outcome = await createMessageSearchGenerator(reader, { channelIds: [room] }).search({
+  const outcome = await createMessageSearchGenerator(reader, scopeIn(room)).search({
     viewer, take: 5, signal: new AbortController().signal, query: query('provider_rejected'),
   })
   const hit = outcome.state === 'searched' ? outcome.hits[0] : undefined
@@ -160,7 +210,7 @@ test('author names come from the injected reader, and a person without one is un
     cards: [card(first, 'deploy notes'), card(second, 'deploy plan', { user_id: second })],
   })
   const outcome = await createMessageSearchGenerator(reader, {
-    channelIds: [room], authorNames: async () => new Map([[viewer.userId, 'Ada']]),
+    threads: threadsIn(room), basis: UNRESTRICTED_MESSAGES, authorNames: async () => new Map([[viewer.userId, 'Ada']]),
   }).search({ viewer, take: 5, signal: new AbortController().signal, query: query('deploy') })
   const contexts = outcome.state === 'searched' ? outcome.hits.map((hit) => hit.card.context) : []
   assert.deepEqual(contexts, ['Ada · #ops', '#ops'])

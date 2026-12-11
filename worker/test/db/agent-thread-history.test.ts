@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { runMessageSearchTool } from '../../src/run/pa-tools/agent-messages.js'
 import { runMessageHistoryTool } from '../../src/run/pa-tools/message-history.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import {
@@ -143,3 +145,30 @@ withHistoryFixture('a person\'s run still reads by their own access', async (pri
   assert.ok(owner.consumedSources!.list().some((scope) =>
     scope.scopeType === 'agent' && scope.scopeId === s.privateAgent.id))
 })
+
+// Who a run reads as is the person it carries, whether or not the run is
+// interactive: a private trigger's fires act as their owner
+// (docs/standards/trigger-visibility.md, "Who its automatic runs act as").
+// A run that carries nobody acts as the agent.
+withHistoryFixture('a non-interactive run reads as the person it carries, and as the agent without one',
+  async (prisma, pool, s) => {
+    const fire = {
+      ...await personRun(prisma, pool, s, s.personId, s.rooms.snapshots),
+      personDisplays: createLivePersonDisplayResolver(),
+    } as BuiltinToolRuntimeContext
+    fire.run = { ...fire.run, interactive: false }
+    // Only the person rule reads a private agent's thread, and only for its owner.
+    const read = await runMessageHistoryTool(fire, { threadId: s.threads.privateAgentPublic.id })
+    assert.deepEqual(bodiesOf(read.outputPreview), ['secret in privateAgentPublic'])
+    assert.match((await runMessageSearchTool(fire, { query: 'privateAgentPublic' })).outputPreview,
+      /secret in privateAgentPublic/)
+
+    const agent = {
+      ...agentRun(prisma, pool, s, s.rooms.snapshots, s.teamA.id),
+      personDisplays: createLivePersonDisplayResolver(),
+    } as BuiltinToolRuntimeContext
+    agent.run = { ...agent.run, interactive: false }
+    await assert.rejects(runMessageHistoryTool(agent, { threadId: s.threads.privateAgentPublic.id }), REFUSED)
+    assert.doesNotMatch((await runMessageSearchTool(agent, { query: 'privateAgentPublic' })).outputPreview,
+      /secret in privateAgentPublic/)
+  })
