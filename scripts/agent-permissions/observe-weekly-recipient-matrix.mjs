@@ -45,8 +45,16 @@ for (const attempt of attempts) {
   keyArms.get(id).push(arm + '/' + side)
 }
 for (const arms of keyArms.values()) assert.deepEqual(arms.sort(), ['allow/agent', 'allow/api', 'deny/agent', 'deny/api'])
+const batches = new Map()
+for (const row of attempts) {
+  assert.ok(word(row.batch))
+  if (!batches.has(row.batch)) batches.set(row.batch, [])
+  assert.equal([...batches.keys()].at(-1), row.batch, 'Batch attempts must be contiguous')
+  batches.get(row.batch).push(row)
+}
 assert.deepEqual(phases, ['matrix-preflight', 'matrix-post-calibration',
-  ...attempts.flatMap(row => ['matrix-pre-' + row.attempt, 'matrix-post-' + row.attempt]), 'matrix-complete'])
+  ...[...batches.values()].flatMap(batch => ['pre', 'post'].flatMap(direction =>
+    batch.map(row => 'matrix-' + direction + '-' + row.attempt))), 'matrix-complete'])
 
 const conn = process.env.NESSIE_WEEKLY_OBSERVER_DATABASE_URL
 assert.ok(conn, 'Dedicated observer connection is required')
@@ -91,6 +99,8 @@ const sql = {
     LEFT JOIN agent_trigger_deliveries d ON d.id=r.trigger_delivery_id
     WHERE r.thread_id=ANY($1::uuid[]) OR (r.authorization_origin#>>'{tenant,teamId}'=$2
       AND r.authorization_origin#>>'{actionContext,requestId}'=$3) ORDER BY r.id`,
+  starts: `SELECT id::text,thread_id,data->>'runId' AS run_id,created_at
+    FROM thread_stream_events WHERE thread_id=ANY($1::uuid[]) AND event_name='stream.start' ORDER BY id`,
   queue: `SELECT q.id,q.run_id,q.topic,q.status,q.started_at,
     q.payload#>>'{actorContext,actionContext,requestId}' AS request_id
     FROM queue_jobs q LEFT JOIN runs r ON r.id=q.run_id
@@ -115,7 +125,7 @@ async function snapshot(requestId) {
     const args = { targets: [threads,channels,fixture.teamId,fixture.organizationId],
       membership: [channels,fixture.userIds], messages: [threads], tickets: [tickets,fixture.organizationId], comments: [tickets],
       grants: [triggers], deliveries: [triggers], credentials: [fixture.credentialIds,fixture.userIds],
-      runs: [threads,fixture.teamId,requestId], queue: [threads,threads,channels,fixture.teamId,requestId] }
+      runs: [threads,fixture.teamId,requestId], starts: [threads], queue: [threads,threads,channels,fixture.teamId,requestId] }
     const observed = {}
     for (const [name, statement] of Object.entries(sql)) observed[name] = (await client.query(statement, args[name])).rows
     assert.equal(observed.targets.length, threads.length)
@@ -164,6 +174,8 @@ try {
         && observed.trigger_id && observed.trigger_delivery_id, 'Calibrate against a real started, verified Trigger execution')
       assert.equal(observed.effective_user_id ?? observed.actor_id, fixture.principalId)
       assert.equal(observed.team_id, fixture.teamId)
+      assert.equal(result.observed.starts.filter(frame => frame.run_id === observed.id
+        && frame.thread_id === calibration.threadId).length, 1, 'Expected exactly one durable calibration start frame')
     }
     const requestSha256 = digest(bytes)
     const sealed = JSON.stringify({ phase, planSha256, observerSha256, requestSha256, requestId,
