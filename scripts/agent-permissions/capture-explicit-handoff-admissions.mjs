@@ -3,9 +3,11 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { explicitLaunchRevisions, verifyCandidateFixture } from './explicit-launch-revisions.mjs'
 
-const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const [directory, designDigest, mailboxDigest, fixtureRevision, output, phase = 'final'] = process.argv.slice(2)
+const pins = explicitLaunchRevisions()
+const productRevision = pins.product
+const [directory, designDigest, mailboxDigest, fixtureRevision, output, phase = 'final', inventoryFile] = process.argv.slice(2)
 assert.ok(directory && output, 'Expected evidence directory, two plan digests, fixture revision and new output prefix')
 assert.match(fixtureRevision, /^[a-f0-9]{40}$/)
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -14,10 +16,17 @@ assert.equal(git('merge-base', productRevision, fixtureRevision), productRevisio
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
 const isObserver = file => file === 'scripts/agent-permissions/observe-worker-page-reader.mjs'
 const changed = git('diff', '--name-only', productRevision, fixtureRevision).split('\n').filter(Boolean)
-assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/explicit-resource-[a-z-]+(?:\.test)?\.ts$/.test(file)),
+if (pins.fixture) {
+  assert.equal(fixtureRevision, pins.fixture)
+  verifyCandidateFixture(git, pins)
+} else assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/explicit-resource-[a-z-]+(?:\.test)?\.ts$/.test(file)),
   'Expected an explicit-resource harness overlay')
 
 const digest = data => createHash('sha256').update(data).digest('hex')
+const inventoryBytes = pins.fixture ? readFileSync(inventoryFile) : null
+if (inventoryBytes) assert.equal(digest(inventoryBytes), pins.inventory)
+const inventory = inventoryBytes && JSON.parse(inventoryBytes)
+if (inventory) assert.equal(inventory.sourceRevision, productRevision)
 assert.match(phase, /^(calibration|final)$/)
 const markerFile = phase === 'calibration' ? 'calibration-ready.json' : 'observer-ready.json'
 const markerBytes = readFileSync(join(directory, markerFile))
@@ -40,6 +49,8 @@ for (const [entry, audience, planDigest] of [
   assert.equal(plan.sourceRevision, fixtureRevision)
   assert.deepEqual(plan.key, { entry, transport: 'http', principalMode: 'human-invoker',
     operation: 'read-authorized-handoff-input', stage: 'read', audience })
+  if (inventory) assert.equal(inventory.cases.filter(item =>
+    Object.entries(plan.key).every(([field, value]) => item[field] === value)).length, 1)
   assert.deepEqual(plan.observerScopes.map(row => row.state).filter(state => state !== 'rejected').sort(),
     ['allow', 'calibration', 'deny'])
   for (const row of plan.observerScopes) {
@@ -129,6 +140,7 @@ assert.equal(snapshot.canWrite, false)
 for (const [suffix, data] of [
   ['.json', raw], ['.sql', sql], ['.scope.json', JSON.stringify({
     productRevision, fixtureRevision, designDigest, mailboxDigest, phase, markerSha256: digest(markerBytes),
+    ...(inventory ? { inventorySha256: pins.inventory } : {}),
     captureSha256: digest(raw), sqlSha256: digest(sql),
   }) + '\n'],
 ]) writeFileSync(output + suffix, data, { flag: 'wx', mode: 0o600 })
