@@ -2,7 +2,7 @@ import { subscribe } from 'node:diagnostics_channel'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { inspectWire, matchesMainLedger } from './g5-study.mjs'
+import { inspectWire, missingInitialProof } from './g5-study.mjs'
 import { syntheticId } from './k08-evidence-payloads.mjs'
 import { getK08CallSite } from './k08-native-call-site.mjs'
 import { installK08CallSite } from './k08-native-worker-hook.mjs'
@@ -88,13 +88,11 @@ setInterval(() => {
   if (!capture || capture.closed || capture.active.key !== finish.key) return
   capture.closed = true
   const { firstAny, firstMain } = capture
-  const complete = finish.completed === true && capture.unmatched === 0
-    && [firstAny, firstMain].every(packet => packet?.accepted && packet.site.runId === finish.runId && packet.wire?.valid)
-    && matchesMainLedger(firstMain?.wire, finish.mainLedger)
-  const receipt = complete
+  const missing = missingInitialProof(capture, finish)
+  const receipt = missing.length === 0
     ? { key: finish.key, status: 'observed', runId: finish.runId, model, firstAnyRole: firstAny.site.role,
       firstAny: firstAny.wire, firstMain: firstMain.wire }
-    : { key: finish.key, status: 'missing', runId: finish.runId,
+    : { key: finish.key, status: 'missing', runId: finish.runId, missing,
       reason: 'First request, typed memory ledger, or provider acceptance could not be reconciled' }
   try {
     writeFileSync(join(root, `observation-${finish.key}.json`), JSON.stringify(receipt) + '\n', { flag: 'wx' })

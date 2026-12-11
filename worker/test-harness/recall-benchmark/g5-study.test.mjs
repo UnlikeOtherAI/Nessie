@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { inspectWire, matchesMainLedger, plan, summarize, upper95 } from './g5-study.mjs'
+import { inspectWire, matchesMainLedger, missingInitialProof, plan, summarize, upper95 } from './g5-study.mjs'
 
 const id = '83105d91-e2ba-4b8c-a48a-0eb091a4316d'
 const active = { query: 'Where do we submit the synthetic form?', target: 'rule',
@@ -45,6 +45,20 @@ test('abstention needs a matched allow and clean initial wire and main requests'
   assert.equal(near.firstWireInjected, 1)
   assert.equal(near.firstMainInjected, 1)
   assert.equal(near.missing, 1)
+})
+
+test('a missing initial proof identifies the failed conditions without retaining request content', () => {
+  const finish = { completed: true, runId: 'run', mainLedger: { conversation: 8 } }
+  const packet = { accepted: true, site: { runId: 'run' }, wire: inspect(message(active.query)) }
+  const capture = { unmatched: 0, firstAny: packet, firstMain: packet }
+  assert.deepEqual(missingInitialProof(capture, finish), [])
+  assert.deepEqual(missingInitialProof(capture, { ...finish, mainLedger: null }), ['main-ledger'])
+  assert.deepEqual(missingInitialProof({
+    unmatched: 1, firstAny: null, firstMain: { accepted: false, site: { runId: 'other' }, wire: null },
+  }, { ...finish, completed: false }), [
+    'completed-scoped-run', 'unattributed-request', 'first-request.absent',
+    'first-main.acceptance', 'first-main.run-binding', 'first-main.wire',
+  ])
 })
 
 test('G5 upper bounds require complete and independent family denominators', () => {

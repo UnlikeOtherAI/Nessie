@@ -1,8 +1,20 @@
 # G5 optional memory on no-answer prompts
 
-This study is staged for a serial Maxis slot. It measures whether optional
+This study uses a serial Maxis slot. It measures whether optional
 memory reached the first local provider request, independently of whether
-recall returned rows. It has no live results yet.
+recall returned rows.
+
+On 11 December 2026, the first positive control completed on Maxis at
+baseline `a8aa75e0ba` with harness `f300d1bd0c`. The run ledger recorded
+the target at rank one and 63 thought tokens on the first main request.
+The observer could not reconcile the initial provider request, main request
+and ledger. It retained a single missing-proof reason. The study stopped
+before the first negative. Both families have zero observed negatives.
+The original app, worker and Strata profile were restored. [Maxis receipts](https://unlikeotherai.nessie.works/api/attachments/f43cbe73-aafd-45f7-832d-793fc5ed2866)
+
+Subsequent missing receipts identify failed conditions for request attribution,
+provider acceptance, run binding, wire inspection and ledger agreement.
+The original control keeps its recorded outcome.
 
 ## Frozen assignments
 
