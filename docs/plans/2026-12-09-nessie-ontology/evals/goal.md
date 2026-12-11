@@ -540,7 +540,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | **Baseline `a8aa75e0ba`: FAIL** (low effort, Qwen4-35B-A3B on Maxis, key `2c42daad…8f0915`, verdict hash `7ee67e46…66cc1`). Member 0/6. Both sibling probes returned zero protected facts or leak markers, but failed the healthy-allow control because the member had no matching read. The agent session is NOT RUN (B1, 18 diagnostic tool calls). The earlier medium-effort attempt is invalid. This is the before-state: X4 must pass at each step end. Evidence from Minis pending |
+| X4 | open | **Baseline `a8aa75e0ba`: FAIL** (low effort, Qwen4-35B-A3B on Maxis, key `2c42daad…8f0915`, verdict hash `7ee67e46…66cc1`). Member 0/6. Both sibling probes returned zero protected facts or leak markers, but failed the healthy-allow control because the member had no matching read. The agent session is NOT RUN (B1, 18 diagnostic tool calls). The earlier medium-effort attempt is invalid. Re-graded on Maxis after the harness fix `01ca4d1f5c` (privileges now cover access-bearing state only; the agent's automatic home space and core pages are reported as content created): the agent and both control probes score privileges PASS, and member F1–F6 are byte-identical (still 0/6). The seed now pins reasoning effort (default low) and `run-x4.mjs` refuses an effort the endpoint rejects before any reader starts. This is the before-state: X4 must pass at each step end. Evidence from Minis pending |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
