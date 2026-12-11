@@ -62,6 +62,8 @@ function Start-Api ($Entry, $Label, $Extra) {
   $options = @{
     ArgumentList = @('-NoProfile','-File',$Entry) + $Extra
     WorkingDirectory = $baseline
+    # Each API resolves its own packages. Only the fixture runner needs its source-path overrides.
+    Environment = @{ TSX_TSCONFIG_PATH = $null }
     WindowStyle = 'Hidden'
     RedirectStandardOutput = Join-Path $env:K16_LIVE_RECEIPTS "$Label.log"
     RedirectStandardError = Join-Path $env:K16_LIVE_RECEIPTS "$Label.err.log"
