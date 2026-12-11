@@ -1,7 +1,8 @@
 # Reading UOA's live answer
 
 Part of [the team model](../team-model.md). These are the reads that consult
-UOA's live `GET /org/me` answer, and what each may take from it.
+UOA's live `GET /org/me` answer or a team's live roster, and what each may take
+from it.
 
 ## Live entitlement readers
 
@@ -30,6 +31,22 @@ shows the count; it reads the counts on its own (`useTeamMemberCounts`,
 nested under the roster query family so a roster write recounts) and keeps
 the shell's list for everything else. Other bound teams' counts stay `null`,
 and an unbound team's count is its `TeamMember` rows.
+
+## Finding a person
+
+The person kind of the shared search (`GET /api/search`) and the assistant's
+`people_search` read one roster, `readTeamRoster` (`@nessie/team-admin`): the
+selected team's people from the authority that holds them, never the
+organisation's. A bound team is UOA's `ACTIVE` `/members` roster of exactly
+that team, every page of it (`listActiveTeamMembers`, at most fifty pages of a
+hundred; past that the read is incomplete and says so), relayed with the
+asker's own subject assertion; the API reuses the identity directory's
+bounded cache of that read, the worker reads it once per call. An unbound
+organisation's roster is the team's active local accounts. The match runs over
+that roster in memory, by name and email without case or diacritics; a member
+Nessie has never referenced gets a principal reference, never a profile copy.
+A failed UOA read leaves people unsearched, and the assistant says so; it is
+never answered from local rows.
 
 ## Coalesced-read source guard
 

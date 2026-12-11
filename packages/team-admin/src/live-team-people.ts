@@ -1,11 +1,8 @@
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
-import { listTeamMembers } from './uoa-org-roster-pages.js'
-import {
-  UoaRosterIdentityError, UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion, type UoaRosterDeps,
-} from './uoa-org-roster.js'
+import { listActiveTeamMembers } from './team-people-search.js'
+import { UoaRosterIdentityError, withUoaRosterSubjectAssertion, type UoaRosterDeps } from './uoa-org-roster.js'
 
 export type LiveTeamPerson = { userId: string }
 
@@ -57,37 +54,23 @@ const readLiveTeamRoster = async (
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
   const subjectDeps = await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
-  const people: TeamMemberRecord[] = []
-  const cursors = new Set<string>()
-  let cursor: string | undefined
-  for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
-    const query = { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }
-    const page = await listTeamMembers(rosterTeam, query, subjectDeps)
-    people.push(...page.items)
-    if (!page.meta.hasMore) {
-      const local = await prisma.user.findMany({
-        where: { uoaSub: { in: people.map((person) => person.uoaSub) } },
-        select: { id: true, uoaSub: true },
-      })
-      const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
-      if (forTickets) {
-        for (const person of people) {
-          if (!person.orgRole || (person.status ?? 'ACTIVE') !== 'ACTIVE' || ids.has(person.uoaSub)) continue
-          const reference = await ensureUoaPrincipalReference(prisma, person.uoaSub)
-          ids.set(person.uoaSub, reference.id)
-        }
-      }
-      return { kind: 'uoa', people: people.flatMap((person) => {
-        const localUserId = ids.get(person.uoaSub)
-        return localUserId ? [{ ...person, localUserId }] : []
-      }) }
+  const people = await listActiveTeamMembers(rosterTeam, subjectDeps)
+  const local = await prisma.user.findMany({
+    where: { uoaSub: { in: people.map((person) => person.uoaSub) } },
+    select: { id: true, uoaSub: true },
+  })
+  const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
+  if (forTickets) {
+    for (const person of people) {
+      if (!person.orgRole || (person.status ?? 'ACTIVE') !== 'ACTIVE' || ids.has(person.uoaSub)) continue
+      const reference = await ensureUoaPrincipalReference(prisma, person.uoaSub)
+      ids.set(person.uoaSub, reference.id)
     }
-    const next = page.meta.nextCursor
-    if (!next || cursors.has(next)) break
-    cursors.add(next)
-    cursor = next
   }
-  throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
+  return { kind: 'uoa', people: people.flatMap((person) => {
+    const localUserId = ids.get(person.uoaSub)
+    return localUserId ? [{ ...person, localUserId }] : []
+  }) }
 }
 
 /** Ticket commands and the assistant's picker use the same current people. */
