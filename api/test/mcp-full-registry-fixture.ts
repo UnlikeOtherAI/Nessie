@@ -7,6 +7,7 @@ import { createT3CodingSessionToolGateway, type T3CatalogToolServices,
 import type { AgentConnectionTeam } from '../src/services/mcp-agent/agent-teams.js'
 import type { McpConnection } from '../src/mcp/connection-teams.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
+import type { SkillEvalArm } from '../src/mcp/skill-eval.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 
@@ -21,8 +22,8 @@ export const fullCodingSessions = createT3CodingSessionToolGateway({} as T3Codin
 
 export const fullCatalogServices = {} as T3CatalogToolServices
 
-export const fullRegistrySections = () =>
-  nessieMcpToolSections(fullCodingSessions, fullCatalogServices, { tables: true })
+export const fullRegistrySections = (skillEvalArm?: SkillEvalArm) =>
+  nessieMcpToolSections(fullCodingSessions, fullCatalogServices, { tables: true, skillEvalArm })
 
 const team = (teamId: string, name: string): AgentConnectionTeam => ({ teamId, name } as AgentConnectionTeam)
 
@@ -34,9 +35,13 @@ export type FullRegistryClient = {
   close: () => Promise<void>
 }
 
-/** A connected SDK client over the whole registry, holding `scopes`, in one or two teams. */
+/**
+ * A connected SDK client over the whole registry, holding `scopes`, in one or
+ * two teams, served one evaluation arm of the skill pilot when one is named.
+ */
 export const connectFullRegistry = async (options: {
   scopes?: AgentAccessScope[]
+  skillEvalArm?: SkillEvalArm
   teams?: number
   /** A fixed team URL (`/mcp/teams/<id>`): the endpoint reaches this team only. */
   pathTeamId?: string
@@ -48,6 +53,7 @@ export const connectFullRegistry = async (options: {
     tablesEnabled: true,
     scopes: options.scopes ?? [],
     contextIn: async () => ({ context: { scopes: options.scopes ?? [] } as unknown as McpToolContext }),
+    ...(options.skillEvalArm ? { skillEvalArm: options.skillEvalArm } : {}),
   }
   const server = buildNessieMcpServer(connection, fullCodingSessions, fullCatalogServices)
   const client = new Client({ name: 'full-registry-fixture', version: '1' })

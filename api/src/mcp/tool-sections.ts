@@ -2,6 +2,7 @@ import type { ConfigurableTeamSection } from '@nessie/schemas'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
+import { pilotWorkflows, type SkillEvalArm } from './skill-eval.js'
 import type { McpToolDefinition } from './tool-context.js'
 import { agentsSkill } from './skills/agents.js'
 import { calendarSkill } from './skills/calendar.js'
@@ -105,8 +106,14 @@ export type ToolSection = {
   tools: McpToolDefinition[]
 }
 
+export type McpFeatures = {
+  tables: boolean
+  /** An evaluation arm of the `projects.ticket-context` pilot; absent in every deployment (`./skill-eval.ts`). */
+  skillEvalArm?: SkillEvalArm
+}
+
 /** Tables, only where the deployment enables team databases. */
-const tablesSection = (features: { tables: boolean }): ToolSection[] => features.tables ? [{
+const tablesSection = (features: McpFeatures): ToolSection[] => features.tables ? [{
   id: 'tables', access: null,
   title: 'Tables',
   skill: tablesSkill, workflows: [],
@@ -117,12 +124,12 @@ const tablesSection = (features: { tables: boolean }): ToolSection[] => features
 export const nessieMcpToolSections = (
   codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
-  features: { tables: boolean } = { tables: true },
+  features: McpFeatures = { tables: true },
 ): ToolSection[] => [
   {
     id: 'projects', access: 'projects',
     title: 'Projects and tickets',
-    skill: projectsSkill, workflows: [],
+    skill: projectsSkill, workflows: pilotWorkflows(features.skillEvalArm),
     tools: [
       ...projectTools(),
       ...boardTools(),
@@ -301,6 +308,6 @@ export const nessieMcpToolSections = (
 export const nessieMcpTools = (
   codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
-  features?: { tables: boolean },
+  features?: McpFeatures,
 ): McpToolDefinition[] =>
   nessieMcpToolSections(codingSessions, catalogServices, features).flatMap(section => section.tools)
