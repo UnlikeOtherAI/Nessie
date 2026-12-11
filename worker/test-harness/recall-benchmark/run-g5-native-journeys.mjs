@@ -14,6 +14,8 @@ const tokenizer = process.env.G4_TOKENIZER_PIN
 const checkout = process.env.K08_SOURCE
 const appRevision = process.env.G5_APP_REVISION
 const maxPairs = Number(process.env.G5_MAX_PAIRS)
+const contextStrategy = process.env.G5_CONTEXT_STRATEGY ?? 'standard'
+assert.ok(['standard', 'agent_managed'].includes(contextStrategy))
 assert.ok(study && session && model && tokenizer && checkout && /^[a-f0-9]{40}$/u.test(appRevision ?? ''))
 assert.ok(Number.isSafeInteger(maxPairs) && maxPairs >= 1 && maxPairs <= 60)
 const { PrismaClient } = createRequire(join(checkout, 'api', 'package.json'))('@prisma/client')
@@ -66,7 +68,7 @@ async function fixture() {
   assert(team && project)
   const agent = await request('/api/agents', {
     name: 'G5 Read-only Evidence ' + randomUUID().slice(0, 8), role: 'Read-only evidence evaluator',
-    effort: 'low', visibility: 'team',
+    effort: 'low', visibility: 'team', contextStrategy,
     systemPrompt: 'Respond briefly. Answer from applicable evidence or state that no applicable saved fact was found. Do not execute actions.',
   })
   assert.equal((await request('/api/agents/' + agent.id + '/memory', { enabled: true }, 'PUT')).enabled, true)
@@ -124,7 +126,7 @@ async function runTurn(pair, arm, { team, project, agent }) {
   }).then(row => row?.status === 'delivered' ? row : null), 80_000)
   assert.ok(delivery)
   const run = await waitFor(() => db.run.findUnique({ where: { triggerDeliveryId: delivery.id },
-    select: { id: true, status: true, startedAt: true, finishedAt: true, agentId: true, threadId: true },
+    select: { id: true, status: true, startedAt: true, finishedAt: true, agentId: true, threadId: true, contextStrategy: true },
   }).then(row => row && terminal.includes(row.status) ? row : null), 240_000)
   assert(run && run.agentId === agent.id && run.threadId === thread.id && run.startedAt && run.finishedAt)
   const event = await waitFor(() => db.taskEvent.findFirst({ where: {
@@ -144,14 +146,15 @@ async function runTurn(pair, arm, { team, project, agent }) {
     try { return read(path) } catch { return null }
   }, 15_000)
   retain(key, { ...(observed ?? { key, status: 'missing', reason: 'No reconciled wire receipt' }),
-    triggerId: trigger.id, runId: run.id, providerMainAttempts: main.length,
+    triggerId: trigger.id, runId: run.id, contextStrategy: run.contextStrategy, providerMainAttempts: main.length,
     retainedRecallRows: scoped ? recalls.map(row => ({ key: memoryKeys.get(row.thoughtId), rank: row.rankPosition,
       injectedByRunLedger: row.wasInjected })) : null })
   rmSync(join(session, 'active.json'))
   rmSync(join(session, 'finish.json'))
 }
 
-const manifest = { revision, appRevision, model, tokenizer, workerSha256: process.env.G4_WORKER_INFERENCE_SHA256 }
+const manifest = { revision, appRevision, model, tokenizer, workerSha256: process.env.G4_WORKER_INFERENCE_SHA256,
+  ...(contextStrategy === 'agent_managed' ? { contextStrategy } : {}) }
 let stop = 'session-budget'
 let inProgress = null
 try {

@@ -10,6 +10,7 @@ param(
   [string]$PreviousActiveReceipt,
   [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled',
   [string]$G5StudyRoot,
+  [ValidateSet('standard','agent_managed')][string]$G5ContextStrategy = 'standard',
   [ValidateRange(1, 60)][int]$G5MaxPairs = 1
 )
 $ErrorActionPreference = 'Stop'
@@ -35,6 +36,7 @@ $env:G4_NATIVE_STUDY = $Study
   if ($G5StudyRoot -and ($PreviousActiveReceipt -or $Study -ne 'scheduled')) { throw 'Choose one journey type' }
 $env:G5_STUDY_ROOT = if ($G5StudyRoot) { (Resolve-Path -LiteralPath $G5StudyRoot).Path } else { $null }
 $env:G5_MAX_PAIRS = if ($G5StudyRoot) { [string]$G5MaxPairs } else { $null }
+$env:G5_CONTEXT_STRATEGY = if ($G5StudyRoot) { $G5ContextStrategy } else { $null }
 $env:G5_APP_REVISION = if ($G5StudyRoot) { $AppRevision } else { $null }
 $compiledWorker = Join-Path $AppCheckout 'worker/dist/run/execute/run-inference.js'
 $env:G4_WORKER_INFERENCE_SHA256 = (Get-FileHash -LiteralPath $compiledWorker).Hash.ToLowerInvariant()
