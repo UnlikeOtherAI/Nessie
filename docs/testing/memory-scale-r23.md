@@ -285,3 +285,11 @@ outcome can support a replacement. Set `R23_CHECK_CORRECTION=1` on a
 300-row comparison to add a separate human policy correction after both
 measured passes. Inspect the original, successor and saved evidence after
 the background jobs settle.
+
+For a completed session, run `audit-r23-native.mjs <session> <new-audit.json>`
+with the session's Strata Python, tokenizer module and vocabulary paths in
+`G4_PYTHON`, `G4_STRATA_TOKENIZER` and `G4_TOKENIZER_PACK`. The audit
+checks the tokenizer fingerprint and physical model process across the window.
+It counts grouped memory content on accepted main requests, records provider
+input and output usage from each run's ledger, and lists requests it cannot
+attribute to that run. Assess the saved answers against the frozen histories.
