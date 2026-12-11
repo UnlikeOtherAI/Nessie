@@ -304,6 +304,23 @@ contains the frozen plan and probes.
 Ranked procedure searches now accept either a full-text match or the existing
 0.45 procedure cosine threshold. Exact-ID lookup uses its ordinary read path.
 
+Maxis repeated the comparison at `21cbe2ba75`. All three controls passed.
+Hybrid retained the 4/4 automatic and 3/3 deliberate discovery results.
+Lexical retained 0/4 and 0/3. All eight held-out readers then ran on
+Qwen4-35B-A3B-UD-Q4_K_M at low effort.
+
+| Saved procedure | Lexical reader | Hybrid reader |
+| --- | --- | --- |
+| 677 corrective | Correct report, no procedure read | Read and applied the procedure before the report. Passed every check. |
+| 677 neutral | Failed the report checks, no procedure read | Read and applied it. Correct report in 6 tool calls, with 5 allowed. |
+| 859 corrective | Inconclusive. Two embedding inputs had no frozen vector. | Saw the index entry, did not open the procedure and failed the report checks. |
+| 859 neutral | Correct report, no procedure read | Read and applied it. Correct report in 7 tool calls, with 6 allowed. |
+
+The accepted requests and recall records confirm three full procedure reads
+before submission with hybrid and zero with lexical. One hybrid reader met
+every criterion. This is a matched replay of four saved procedures on two tasks.
+[Frozen inputs, controls and live reader receipts](https://unlikeotherai.nessie.works/api/attachments/b444415b-7623-4af2-a739-3a8d8d8b8a59)
+
 Before either lane runs, freeze the four original variant and feedback
 assignments, their saved versions, their actual held-out questions and each
 recorded deliberate search. Run
