@@ -3,10 +3,11 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { explicitLaunchRevisions, verifyCandidateFixture } from './explicit-launch-revisions.mjs'
 
-const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const fixtureRevision = '141b0fe762eddffc711690a8290b39fcefa252d8'
-const inventorySha256 = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
+const pins = explicitLaunchRevisions()
+const { product: productRevision, inventory: inventorySha256 } = pins
+const fixtureRevision = pins.fixture ?? pins.pageFixture
 const [directory, frozenIndex, inventoryFile, phase, output] = process.argv.slice(2)
 assert.ok(output, 'Expected subject path, independently retained plan index, census, calibration/final and new output prefix')
 assert.match(phase, /^(calibration|final)$/)
@@ -15,7 +16,8 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 assert.equal(git('rev-parse', 'HEAD'), fixtureRevision)
 assert.equal(git('merge-base', productRevision, fixtureRevision), productRevision)
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
-assert.ok(git('diff', '--name-only', productRevision, fixtureRevision).split('\n').every(file =>
+if (pins.fixture) verifyCandidateFixture(git, pins)
+else assert.ok(git('diff', '--name-only', productRevision, fixtureRevision).split('\n').every(file =>
   ['scripts/agent-permissions/observe-worker-page-reader.mjs', 'docs/testing/agent-entry-permissions.md'].includes(file) ||
   /^worker\/test-harness\/explicit-resource-[a-z-]+(?:\.test)?\.ts$/.test(file)))
 const censusBytes = readFileSync(inventoryFile)
