@@ -341,6 +341,7 @@ export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
 export type { ListPageSummariesInput } from './native-page-summaries.js'
 export { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+export { readableKnowledgePageVersion, readableKnowledgePageVersions } from './readable-page-versions.js'
 // Spreadsheets: the write door, the reads, versions and the live-lane payload
 // builders. A separate namespace rather than a flat re-export — the surface is
 // large and every name in it is spreadsheet-specific.
