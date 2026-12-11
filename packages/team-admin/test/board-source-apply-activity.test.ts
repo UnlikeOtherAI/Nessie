@@ -420,7 +420,7 @@ runDatabaseTest('comments insert, update when newer, soft-delete on removal, and
     assert.equal(rows.find((row) => row.externalId === 'comment-bot')?.externalAuthorDisplay, 'GitHub')
     // TK-H5: ticket search reads imported comments, so a restricted one is never searchable either.
     const searchable = (text: string) => listTicketTextMatches(prisma,
-      { organizationId: seeded.organizationId, projectIds: [seeded.projectId], includeArchived: false }, text)
+      { organizationId: seeded.organizationId, teamId: '', projectIds: [seeded.projectId], includeArchived: false }, text)
     assert.equal((await searchable('linked')).length, 1)
     assert.deepEqual(await searchable('internal'), [])
 

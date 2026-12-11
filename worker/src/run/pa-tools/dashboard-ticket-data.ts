@@ -24,8 +24,10 @@ export const runDashboardTicketDataTool = async (
   }
   const page = await searchProjectTasks(context.prisma, member.organizationId, args, {
     projectIds: args.projectId ? [args.projectId] : entitled,
-    isReadable: async (task) => await runIsSearchSafe(context.prisma, task.runId)
-      && canUserReadRunDerivedRecord(context.prisma, {
+    teamId: member.teamId,
+    isReadable: async (task) => await runIsSearchSafe(context.prisma, {
+      runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,
+    }) && canUserReadRunDerivedRecord(context.prisma, {
         organizationId: member.organizationId,
         runId: task.runId, userId: member.userId,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,

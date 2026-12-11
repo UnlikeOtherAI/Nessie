@@ -200,18 +200,26 @@ const runLexicalArm = (
   LIMIT ${limit}
 `)
 
+/**
+ * Admission is materialised before the distance order and limit, so an HNSW
+ * index scan cannot spend the arm's limit on nearer chunks the reader may not see.
+ */
 const runSemanticArm = (
   prisma: PrismaClient, scope: DocumentSearchScope, released: string[], vector: string, model: string, limit: number,
 ): Promise<ChunkCandidateRow[]> => prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
-  SELECT ${chunkColumns}
-  FROM knowledge_page_chunks c
-  JOIN knowledge_pages p ON p.id = c.page_id
-  ${admittedJoins(scope, released)}
-  WHERE ${admittedChunk(scope)}
-    AND c.embedding IS NOT NULL
-    AND c.embedding_model = ${model}
-    AND 1 - (c.embedding <=> ${vector}::vector) >= ${SEMANTIC_FLOOR}
-  ORDER BY c.embedding <=> ${vector}::vector ASC, c.id ASC
+  WITH admitted AS MATERIALIZED (
+    SELECT ${chunkColumns}, c.embedding <=> ${vector}::vector AS distance
+    FROM knowledge_page_chunks c
+    JOIN knowledge_pages p ON p.id = c.page_id
+    ${admittedJoins(scope, released)}
+    WHERE ${admittedChunk(scope)}
+      AND c.embedding IS NOT NULL
+      AND c.embedding_model = ${model}
+  )
+  SELECT id, "pageId", "versionId", content, "startOffset", "endOffset", "updatedAt"
+  FROM admitted
+  WHERE 1 - distance >= ${SEMANTIC_FLOOR}
+  ORDER BY distance ASC, id ASC
   LIMIT ${limit}
 `)
 

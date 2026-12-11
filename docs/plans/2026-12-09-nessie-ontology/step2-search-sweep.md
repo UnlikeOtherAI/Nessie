@@ -105,8 +105,9 @@ readers break it; each is fixed by the tranche that owns the kind.
 
 | Reader | What a hidden row can do | Where |
 | --- | --- | --- |
-| Ticket hybrid | Run-derived disclosure is a JS callback after `LIMIT candidateLimit`; hidden tickets push readable ones out of the window | `project-task-hybrid-search.ts:54`, `:136`, `:149-151` |
-| Ticket keyset | The same callback inside a 200-row scan budget; hidden rows spend it | `project-task-search.ts:249-295` |
+| Ticket hybrid | Run-derived disclosure was a JS callback after `LIMIT candidateLimit`; hidden tickets pushed readable ones out of the window. Fixed: `admittedTicket` carries `searchSafeRunSql` inside every arm | `ticket-search-match.ts`, `ticket-search-generator.ts` |
+| Ticket keyset | Run-derived disclosure was a JS callback inside a 200-row scan budget; hidden rows spent it. Fixed: `searchProjectTaskPage` composes `searchSafeRunSql` into the keyset `WHERE` before `ORDER BY`/`take` | `project-task-search.ts`, `project-task-search-query.ts` |
+| Vector arms (HNSW) | Ordering by `embedding <=> query` with `LIMIT` in the admission statement let an HNSW index return hidden nearest rows before filtering. Fixed: a `MATERIALIZED` CTE computes admitted rows and distances before `ORDER BY`/`LIMIT` | `messages.ts`, `ticket-search-generator.ts`, `native-search-hybrid.ts`, `agent-mail-search.ts` |
 | Channels | `readChannelForViewer` per candidate after `take` | `api/src/services/channel-directory.ts:370-379` |
 | Documents | Version readability and `filterReadablePages` after the candidate cut | `native-search-hybrid.ts:285-309`, `knowledge-page-search.ts:51-55` |
 | Memory | The team filter is a JS filter after the SQL limit, and access is bumped for other-team rows before it | `api/src/routes/thoughts.ts:174-179`; bump `packages/memory/src/search.ts:108-124` |
@@ -250,7 +251,21 @@ Written on the interface (`entity-search-types.ts`) and proved per kind:
    content the viewer could not open (restricted content gets none).
 5. Authorise again at materialisation: the card read repeats the admission.
 6. Remote generators report source states instead of throwing on a provider
-   failure, and never let a hidden match change coverage.
+   failure, and never let a hidden match change coverage. If any generator
+   (local or remote) throws, `searchEntities` reports that kind `unavailable`
+   (a local fault carries `reason: 'search_failed'`), logs the error through
+   `onError` without sending its details to the client, and still returns every
+   other kind's hits.
+
+For run-derived tickets, one SQL fragment (`searchSafeRunSql` in
+`packages/runtime/src/run-disclosure.ts`) backs both `admittedTicket` and
+`runIsSearchSafe`: the producing run's room must be a live, standard,
+non-system public room of the selected team (DMs, system rooms, soft-deleted
+rooms and sibling teams' rooms never qualify, whatever their stored
+visibility), with no agent mailbox and no basis on the run or its trigger.
+The structural keyset list composes the same fragment before `ORDER BY`/`take`;
+`ticketEpicLines` passes its own entitled-reader rule (`ticketRunAdmissionSql`)
+so a private room's child tickets remain visible to a member who may read them.
 
 ### 2.5 The proof: tickets end to end (built)
 

@@ -3,13 +3,20 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema } from '@nessie/schemas'
-import { assignProjectTask, createProjectTask, loadTaskTicketWork, moveProjectTaskToColumn, transitionProjectTask } from '@nessie/team-admin'
+import {
+  assignProjectTask, createProjectTask, getProjectTask, loadTaskTicketWork,
+  moveProjectTaskToColumn, searchProjectTasks, transitionProjectTask,
+} from '@nessie/team-admin'
 
 import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
+import { ticketEpicLines } from '../../src/run/pa-tools/ticket-hierarchy-lines.js'
+import { resolveTicketMember } from '../../src/run/pa-tools/ticket-member.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, move, newTask, seedTicketWork, SESSION, type TicketWorkSeed } from './ticket-work-fixture.js'
+import {
+  drainTicketJobs, move, newTask, seedTicketWork, SESSION, ticketWorkToolContext, type TicketWorkSeed,
+} from './ticket-work-fixture.js'
 
 const epicTypeOn = (prisma: PrismaClient, s: TicketWorkSeed) => prisma.taskType.create({
   data: {
@@ -79,6 +86,42 @@ runDatabaseTest('every ticket type, including epics, can start work through move
     'each epic started work',
   )
   assert.equal(await prisma.agentTicketWork.count({ where: { taskId: plain.id } }), 1)
+})
+
+runDatabaseTest('ticketEpicLines keeps a private room\'s child ticket for its reader while ticket_search hides it', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const epicType = await epicTypeOn(prisma, s)
+  const epic = await newTask(prisma, s, { title: 'Private room epic' })
+  await prisma.task.update({ where: { id: epic.id }, data: { typeId: epicType.id } })
+  const privateRoom = await prisma.channel.create({
+    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+      label: 'Private planning', slug: `private-${randomUUID()}`, visibility: 'private',
+      members: { create: [{ userId: s.editorId }] } },
+  })
+  const privateRun = await prisma.run.create({
+    data: { agentId: s.agentId, threadId: (await prisma.thread.create({ data: { channelId: privateRoom.id } })).id,
+      status: 'completed' },
+  })
+  const child = await newTask(prisma, s, { title: 'Child from private planning' })
+  await prisma.task.update({ where: { id: child.id }, data: { parentTaskId: epic.id, runId: privateRun.id } })
+  const work = await prisma.agentTicketWork.create({
+    data: { agentId: s.agentId, organizationId: s.organizationId, projectId: s.projectId, taskId: epic.id,
+      triggerId: s.triggerId, threadId: (await prisma.thread.create({ data: { channelId: s.channelId } })).id,
+      startedByUserId: s.editorId, status: 'active' },
+  })
+  const context = ticketWorkToolContext(prisma, s, work)
+  const member = await resolveTicketMember(context)
+  const record = await getProjectTask(prisma, epic.id, s.organizationId)
+  assert.ok(record)
+  const lines = await ticketEpicLines(context, member, record)
+  assert.match(lines.join('\n'), /Tickets in this epic: 0 of 1 done/)
+  assert.match(lines.join('\n'), new RegExp(`ticketId=${child.id}`))
+  const searched = await searchProjectTasks(prisma, s.organizationId, { parentTaskId: epic.id }, {
+    projectIds: [s.projectId], teamId: s.teamId, isReadable: async () => true,
+  })
+  assert.deepEqual(searched.data, [], 'the search-safe admission hides a private room\'s child ticket')
 })
 
 runDatabaseTest('cross-board pickup uses the destination type for assignment and worker dispatch', async (t) => {

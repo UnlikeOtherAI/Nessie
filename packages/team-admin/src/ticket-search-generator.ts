@@ -260,7 +260,12 @@ const searchTicketsForViewer = async (
   if (projectIds.length === 0 || (!query.lexical && !vector && exactIds.length === 0)) {
     return { state: 'searched', hits: [] }
   }
-  const admission: TicketAdmission = { organizationId: viewer.organizationId, projectIds, includeArchived: false }
+  const admission: TicketAdmission = {
+    organizationId: viewer.organizationId,
+    teamId: viewer.teamId,
+    projectIds,
+    includeArchived: false,
+  }
   const where = admittedTicket(admission)
   const armLimit = Math.min(Math.max(take * 2, 40), ARM_LIMIT_MAX)
 
@@ -281,15 +286,19 @@ const searchTicketsForViewer = async (
     ORDER BY w.best DESC, w.updated_at DESC, w.id
     LIMIT ${armLimit}`) : []
   const semanticRows = vector && query.mode === 'hybrid' ? await prisma.$queryRaw<ArmRow[]>(Prisma.sql`
-    SELECT t.id, t.created_at, t.updated_at,
-           row_number() OVER (ORDER BY te.embedding <=> ${vector}::vector, t.updated_at DESC, t.id)::int AS rank
-    FROM tasks t
-    JOIN task_embeddings te ON te.task_id = t.id
-    WHERE ${where}
-      AND te.status = 'indexed' AND te.embedding IS NOT NULL
-      AND te.embedding_model = ${query.embeddingModel} AND te.dims = ${EMBEDDING_DIMENSIONS}
-      AND 1 - (te.embedding <=> ${vector}::vector) >= ${SEMANTIC_FLOOR}
-    ORDER BY te.embedding <=> ${vector}::vector, t.updated_at DESC, t.id
+    WITH admitted AS MATERIALIZED (
+      SELECT t.id, t.created_at, t.updated_at, te.embedding <=> ${vector}::vector AS distance
+      FROM tasks t
+      JOIN task_embeddings te ON te.task_id = t.id
+      WHERE ${where}
+        AND te.status = 'indexed' AND te.embedding IS NOT NULL
+        AND te.embedding_model = ${query.embeddingModel} AND te.dims = ${EMBEDDING_DIMENSIONS}
+    )
+    SELECT id, created_at, updated_at,
+           row_number() OVER (ORDER BY distance, updated_at DESC, id)::int AS rank
+    FROM admitted
+    WHERE 1 - distance >= ${SEMANTIC_FLOOR}
+    ORDER BY distance, updated_at DESC, id
     LIMIT ${armLimit}`) : []
 
   const exactIdSet = new Set(exactRows.map((row) => row.id))
