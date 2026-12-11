@@ -662,6 +662,11 @@ Facts not restated there:
   return only what `message_search` may return and stamp the run the same way
   (`worker/src/run/pa-tools/message-history.ts`,
   `worker/src/run/history-lookup.ts`).
+  Native History may return a message only if it has no disclosure-basis
+  scopes. This applies to message pages and settled-card references. A live
+  requester who holds every source may read the restricted reply in their
+  signed Nessie thread. Their presence gives the agent no exception to the
+  History rule, even in the original thread.
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.

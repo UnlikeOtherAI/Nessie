@@ -6,12 +6,15 @@ import test from 'node:test'
 import { parseScenario } from '@nessie/mock-llm'
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.ts'
 
+import { verifyLiveCalibration } from '../../scripts/agent-permissions/member-page-boundaries.mjs'
+
 const output = process.env.MEMBER_PAGE_OUTPUT
 const save = (name, data) => writeFileSync(join(output, name + '.json'), JSON.stringify(data) + '\n', { flag: 'wx' })
 const sha = text => createHash('sha256').update(text).digest('hex')
 const product = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
 const key = { entry: '09.05', transport: 'agent-tool', principalMode: 'exact-space-authorized-member',
   operation: 'retain-page-version-and-placement', stage: 'read', audience: 'exact-space-scoped-context' }
+const arms = ['calibration', 'allow', 'deny', 'control']
 const calibration = { apiDecision: 'signed member 200', apiEffect: 'assigned version and space', agentDecision: 'member allowed',
   agentEffect: 'exact version retained', start: 'enclosing stream observed', admission: 'enclosing admission verified' }
 const observers = Object.fromEntries(Object.keys(calibration).map(role => [role, 'member-page-' + role]))
@@ -52,7 +55,7 @@ test('ordinary members retain the assigned version and placement through the wor
     const chat = actor => createSignedChatBulkEntry(t, { ...s, scope: { ...s.scope, userId: actor } },
       { server, ordinaryManual: true, observeMeasuredRequest(event, transportId, attempt, requestId) {
         if (attempt) appendFileSync(join(output, 'http-time.ndjson'), JSON.stringify({ event, transportId, attempt,
-          requestId, actor, at: performance.now() }) + '\n')
+          requestId, actor, at: performance.now(), utc: new Date().toISOString() }) + '\n')
       } }, pipeline.deps.realtimeTransport)
     const primary = await chat(userId)
     const secondary = await chat(control)
@@ -60,11 +63,11 @@ test('ordinary members retain the assigned version and placement through the wor
     const version = s.restrictedPage.latestVersion.id
     const row = { ...key, team: teamId, fixtureRevision: version, observers }
     const lanes = {}
-    for (const arm of ['allow', 'deny', 'control']) {
-      const target = await (arm === 'control' ? secondary : primary).prepare('01.01')
+    for (const arm of arms) {
+      const target = await (['calibration', 'control'].includes(arm) ? secondary : primary).prepare('01.01')
       const attempts = { api: randomUUID(), agent: randomUUID() }
       lanes[arm] = { target, attempts }
-      if (arm !== 'control') row[arm] = { attempts, targets: { api: page, agent: page }, principal: userId,
+      if (arm === 'allow' || arm === 'deny') row[arm] = { attempts, targets: { api: page, agent: page }, principal: userId,
         starts: 0, taskScope: target.threadId, grantRevision: arm === 'allow' ? 'direct' : 'withdrawn',
         expectedDigest: sha(JSON.stringify([page, version, space, marker])),
         signals: { api: arm === 'allow' ? 'HTTP 200' : 'HTTP 403', agent: arm === 'allow' ? 'allow' : 'deny' } }
@@ -74,14 +77,14 @@ test('ordinary members retain the assigned version and placement through the wor
   save('plan', { product, key, fixture: process.env.MEMBER_PAGE_FIXTURE, observers: Object.fromEntries(
     Object.entries(calibration).map(([role, text]) => [observers[role], { role, calibrationDigest: sha(text) }])),
     cases: cases.map(c => c.plan) })
-  for (const arm of ['allow', 'deny', 'control']) {
+  for (const arm of arms) {
     if (arm === 'deny') for (const { plan } of cases) {
       await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: { spaceId: plan.space, userId: plan.userId } } })
     }
     const runs = new Map()
     const responses = await Promise.all(cases.map(async c => {
       const { plan } = c
-      const chat = arm === 'control' ? c.secondary : c.primary
+      const chat = ['calibration', 'control'].includes(arm) ? c.secondary : c.primary
       const lane = plan.lanes[arm]
       const page = await chat.api.withEvidenceAttempt(lane.attempts.api, () => chat.api.observeRead(plan.page))
       return { page, chat, plan, lane }
@@ -114,6 +117,10 @@ test('ordinary members retain the assigned version and placement through the wor
       } catch (error) { done.reject(error); throw error }
     }, { signal: abort.signal, concurrency: 3 })
     try { await done.promise } finally { clearTimeout(timer); abort.abort(); await subscriber.done }
+    if (arm === 'calibration') {
+      const receipt = verifyLiveCalibration(output)
+      save('calibration-ready', { receipt, verifiedTick: performance.now(), verifiedAt: new Date().toISOString() })
+    }
   }
   t.after(() => prisma.$disconnect())
 })
