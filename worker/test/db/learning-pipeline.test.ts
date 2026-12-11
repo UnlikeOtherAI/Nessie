@@ -53,12 +53,22 @@ runDatabaseTest('the ordinary second-turn route produces a consolidation job wit
     assert.notEqual(second.runId, first.runId)
     const stages: string[] = []
     const sources = new Set<string | undefined>()
-    await consolidateEpisodes(s.harness.context, fixture, prepared.episodeRuns, { cache: new Map(), key: 'feedback' },
-      step => { stages.push(step.code); sources.add(step.sourceRunId) }, true)
+    const cache = new Map()
+    let citedSecondTurn = false
+    await consolidateEpisodes(s.harness.context, fixture, prepared.episodeRuns, { cache, key: 'feedback' },
+      step => {
+        stages.push(step.code)
+        sources.add(step.sourceRunId)
+        if (step.code === 'proposal_sources') {
+          citedSecondTurn = step.candidates.some(item => item.kind === 'procedure' && item.citesSecondHumanTurn)
+        }
+      }, 'corrective')
     assert.deepEqual([...sources], [second.runId])
     assert.ok(stages.includes('feedback_cutoff'))
     assert.ok(stages.includes('followup_received'))
     assert.ok(stages.includes('complete'))
+    assert.equal(citedSecondTurn, true)
+    assert.equal(cache.size, 0)
   } finally { await s.harness.cleanup(prepared) }
 })
 

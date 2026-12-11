@@ -61,6 +61,8 @@ const responseShape = async (response: Response) => {
     ? 'sse' : 'other', complete, bytes: bytes.length, frames, done, finish, usage, errorFrame }
 }
 
+export type WriterResponseShape = Awaited<ReturnType<typeof responseShape>>
+
 export const observeWriterWire = async <T>(input: { model: string; cap: number; expectedPromptHash?: string },
   run: () => Promise<T>) => {
   const send = inferenceTransport.fetch
