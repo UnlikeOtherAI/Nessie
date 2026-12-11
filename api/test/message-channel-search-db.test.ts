@@ -245,12 +245,14 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
       }
     })
 
-  await t.test('a message with a disclosure basis is never a hit, title or snippet, for anyone', async () => {
-    for (const viewer of [ben(), w.actor(w.ada.id, w.teamA.id)]) {
-      const result = await search(viewer, { query: 'kestrelword', kinds: 'message,channel' })
-      assert.deepEqual(result.hits, [])
-      assert.ok(!JSON.stringify(result).includes('quarantined'))
-    }
+  await t.test('a message with a disclosure basis is a hit only for a reader of its source', async () => {
+    // Its basis is #board: Ben is not in it, so not a title or a snippet of it reaches him.
+    const result = await search(ben(), { query: 'kestrelword', kinds: 'message,channel' })
+    assert.deepEqual(result.hits, [])
+    assert.ok(!JSON.stringify(result).includes('quarantined'))
+    // Ada is, and the thread read shows it to her in full (message-search-basis-db.test.ts).
+    const forAda = await search(w.actor(w.ada.id, w.teamA.id), { query: 'kestrelword', kinds: 'message' })
+    assert.deepEqual(ids(forAda), [w.restricted])
   })
 
   await t.test('a reply is found with its thread as the destination', async () => {

@@ -9,7 +9,7 @@ import { canReadCommunicationAgent, type AgentCommunicationReadObserver } from '
 import { getAgentCommunication } from './agent-communication-detail.js'
 
 export { getAgentCommunication } from './agent-communication-detail.js'
-export { canReadCommunicationAgent } from './agent-communication-access.js'
+export { canReadCommunicationAgent, filterReadableCommunicationAgents } from './agent-communication-access.js'
 export type { AgentCommunicationReadObserver, AgentCommunicationReadSource } from './agent-communication-access.js'
 
 export class AgentCommunicationCursorError extends Error {}

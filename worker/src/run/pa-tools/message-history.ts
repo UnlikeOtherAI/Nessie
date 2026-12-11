@@ -1,14 +1,17 @@
+import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
+import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveAccessibleChannelIds } from './access.js'
 import {
   privateAgentIdsOf,
   readableThreads,
-  resolveHistoryReader,
+  resolveRunThreadReader,
+  runReaderKey,
   type ReadableThread,
-} from './message-history-threads.js'
+} from './message-thread-reader.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -49,19 +52,47 @@ type MessageHistoryRow = {
 type HistoryCursor = { createdAt: Date; id: string }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-const CURSOR_SEPARATOR = '|'
 
-export const encodeHistoryCursor = (row: { created_at: Date; id: string }): string =>
-  `${row.created_at.toISOString()}${CURSOR_SEPARATOR}${row.id}`
+/**
+ * What one `nextBefore` continues, and nothing else: the reader the run reads
+ * as (`runReaderKey`), the exact room or thread, and `mine`. The cursor is
+ * sealed with the run's own key, as every tool cursor is (the entity-search
+ * continuation's `sealOpaqueCursor`), so one handed out in another run, room,
+ * thread or read is refused rather than moving this read's window.
+ */
+export type HistoryCursorScope = { reader: string; channelId: string; threadId: string | null; mine: boolean }
 
-/** A cursor is only ever one this tool returned; anything else is refused, not guessed at. */
-export const parseHistoryCursor = (value: string): HistoryCursor => {
-  const [timestamp, id, ...rest] = value.trim().split(CURSOR_SEPARATOR)
-  const createdAt = new Date(timestamp ?? '')
-  if (rest.length > 0 || !id || !UUID.test(id) || Number.isNaN(createdAt.getTime())) {
-    throw new Error('before must be the nextBefore value a previous message_history page returned.')
+const historyCursorCodec = (runId: string) => ({
+  prefix: 'mh1.', keyPurpose: 'nessie.message-history-cursor.v1\0', secret: runId,
+})
+
+const SealedHistoryCursorSchema = z.object({
+  reader: z.string(), channelId: z.string(), threadId: z.string().nullable(), mine: z.boolean(),
+  createdAt: z.string(), id: z.string(),
+}).strict()
+
+const CURSOR_REFUSED = 'before must be the nextBefore value the previous page of this same read returned.'
+
+export const encodeHistoryCursor = (
+  runId: string, scope: HistoryCursorScope, row: { created_at: Date; id: string },
+): string => sealOpaqueCursor(historyCursorCodec(runId), {
+  ...scope, createdAt: row.created_at.toISOString(), id: row.id,
+})
+
+/** A cursor is only ever one this tool returned for this same read; anything else is refused, not guessed at. */
+export const parseHistoryCursor = (runId: string, scope: HistoryCursorScope, value: string): HistoryCursor => {
+  let sealed: z.infer<typeof SealedHistoryCursorSchema>
+  try {
+    sealed = SealedHistoryCursorSchema.parse(openOpaqueCursor(historyCursorCodec(runId), value.trim()))
+  } catch {
+    throw new Error(CURSOR_REFUSED)
   }
-  return { createdAt, id }
+  const createdAt = new Date(sealed.createdAt)
+  if (sealed.reader !== scope.reader || sealed.channelId !== scope.channelId || sealed.threadId !== scope.threadId
+    || sealed.mine !== scope.mine || !UUID.test(sealed.id) || Number.isNaN(createdAt.getTime())) {
+    throw new Error(CURSOR_REFUSED)
+  }
+  return { createdAt, id: sealed.id }
 }
 
 const parseCardRef = (ref: unknown): { id: string; offset: number } => {
@@ -89,7 +120,7 @@ const resolveLimit = (value: unknown): number => {
  * channels, soft-deleted and basis-carrying rows excluded — and the read owes
  * the run the same provenance. What differs is only that nothing has to be
  * guessed: the page is the conversation as it happened. A page and an exact
- * `threadId` read the same threads (`message-history-threads.ts`): a person by
+ * `threadId` read the same threads (the message thread rule): a person by
  * their own thread and agent visibility, a run with nobody behind it inside
  * the agent's page reach. A page filters them in its query, before the limit,
  * so a thread the reader may not see never takes a slot or moves the cursor.
@@ -113,7 +144,7 @@ export const runMessageHistoryTool = async (
   const requestedThread = card ? context.run.threadId : input.threadId
   if (requestedThread) {
     if (!UUID.test(requestedThread)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
-    const reader = await resolveHistoryReader(context)
+    const reader = await resolveRunThreadReader(context)
     const [thread] = await readableThreads(context, reader, {
       id: requestedThread, ...(card || input.channelId ? { channelId } : {}),
     })
@@ -125,7 +156,7 @@ export const runMessageHistoryTool = async (
       // A settled card is re-admitted for the run's person (`run-setup.ts`);
       // a run with nobody behind it has no such admission, so it refuses.
       const content = reader.kind === 'agent' ? null : await context.runContext?.readSettledCard?.({
-        messageId: card.id, threadId: thread.id, viewerUserId: reader.member.userId,
+        messageId: card.id, threadId: thread.id, viewerUserId: reader.userId,
           consumedSources: requireConsumedSources(context),
       })
       if (content == null) throw new Error('That card is unavailable in this conversation.')
@@ -144,7 +175,10 @@ export const runMessageHistoryTool = async (
   }
   if (card) throw new Error('That card is unavailable in this conversation.')
   const take = resolveLimit(input.limit)
-  const cursor = input.before?.trim() ? parseHistoryCursor(input.before) : null
+  const cursorScope: HistoryCursorScope = {
+    reader: runReaderKey(context), channelId, threadId: requestedThread ?? null, mine: input.mine === true,
+  }
+  const cursor = input.before?.trim() ? parseHistoryCursor(context.run.id, cursorScope, input.before) : null
   const inputSummary = [
     `channelId=${channelId}`,
     `limit=${take}`,
@@ -156,7 +190,7 @@ export const runMessageHistoryTool = async (
     const reach = await resolveAccessibleChannelIds(context)
     // A room with no thread this reader may read is refused like one out of reach.
     threads = reach.includes(channelId)
-      ? await readableThreads(context, await resolveHistoryReader(context, reach), { channelId })
+      ? await readableThreads(context, await resolveRunThreadReader(context, reach), { channelId })
       : []
   }
   if (threads.length === 0) {
@@ -261,7 +295,7 @@ export const runMessageHistoryTool = async (
 
   const last = page.at(-1)
   const more = rows.length > take && last
-    ? `nextBefore=${encodeHistoryCursor(last)}`
+    ? `nextBefore=${encodeHistoryCursor(context.run.id, cursorScope, last)}`
     : 'No earlier messages.'
 
   return {

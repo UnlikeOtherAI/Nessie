@@ -1,3 +1,5 @@
+import { messageThreadAdmissionWhere } from '@nessie/team-admin'
+
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
@@ -13,8 +15,9 @@ import {
   MAX_SEARCH_RESULTS,
   truncate,
 } from './tool-output.js'
-import { recordMessageChannelRead } from './message-search-basis.js'
+import { recordMessageChannelRead, recordVisibleAgentRead } from './message-search-basis.js'
 import { presentMessageHits, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
+import { resolveRunMessageThreads } from './message-thread-reader.js'
 
 export const runTeamSearchTool = async (
   context: BuiltinToolRuntimeContext,
@@ -27,8 +30,11 @@ export const runTeamSearchTool = async (
   }
 
   const take = clampLimit(limit, MAX_SEARCH_RESULTS)
-  const channelIds = await resolveAccessibleChannelIds(context)
-  if (channelIds.length === 0) {
+  const reach = await resolveAccessibleChannelIds(context)
+  // The rooms, thread titles and messages this run may read: the thread rule
+  // `message_history` asks too, inside the run's reach.
+  const admission = reach.length > 0 ? await resolveRunMessageThreads(context, reach) : null
+  if (!admission || admission.channelIds.length === 0) {
     return {
       inputSummary: `query=${searchQuery}`,
       outputPreview: `No accessible conversations matched "${searchQuery}".`,
@@ -36,7 +42,7 @@ export const runTeamSearchTool = async (
     }
   }
 
-  const channelFilter = { id: { in: channelIds } }
+  const channelFilter = { id: { in: [...admission.channelIds] } }
   // Channel and thread *labels* are short and few, so a contains match is fine.
   // Message *content* is the big table: it goes through the shared message
   // search, the same one `message_search` and a person's search box use.
@@ -56,7 +62,9 @@ export const runTeamSearchTool = async (
         visibility: true,
         ...channelReferenceProjectSelect,
         team: { select: { name: true } },
+        // The room's first thread this run may read, never a hidden one's title.
         threads: {
+          where: messageThreadAdmissionWhere(admission),
           orderBy: { createdAt: 'asc' },
           take: 1,
           select: { id: true, title: true },
@@ -65,14 +73,13 @@ export const runTeamSearchTool = async (
       take,
     }),
     context.prisma.thread.findMany({
-      where: {
-        channelId: { in: channelIds },
-        title: textFilter,
-      },
+      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }] },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
         title: true,
+        agentId: true,
+        agent: { select: { visibility: true } },
         channel: {
           select: {
             id: true,
@@ -85,7 +92,7 @@ export const runTeamSearchTool = async (
       },
       take,
     }),
-    searchRunMessages(context, { query: searchQuery, channelIds, take }),
+    searchRunMessages(context, { query: searchQuery, threads: admission, take }),
   ])
   const { returned, lines: messageLines } = await presentMessageHits(context, messageHits, {
     query: searchQuery, withThreadTitle: true,
@@ -101,6 +108,9 @@ export const runTeamSearchTool = async (
       visibility: thread.channel.visibility,
     })),
   ])
+  // A private agent's thread title is its owner's, as its messages are.
+  recordVisibleAgentRead(context, threads.flatMap((thread) =>
+    thread.agentId && thread.agent ? [{ id: thread.agentId, visibility: thread.agent.visibility }] : []))
   stampReturnedMessages(context, returned)
 
   const lines: string[] = []
@@ -170,7 +180,8 @@ export const runAuthoredMessageSearchTool = async (
     where: buildVisibleChannelWhere(context.channel.organizationId, userId, resolveRunTeamId(context)),
     select: { id: true },
   })).map((channel) => channel.id)
-  const hits = await searchRunMessages(context, { query: searchQuery, channelIds, take, authorUserId: userId })
+  const threads = await resolveRunMessageThreads(context, channelIds)
+  const hits = await searchRunMessages(context, { query: searchQuery, threads, take, authorUserId: userId })
   const { returned, lines: messageLines } = await presentMessageHits(context, hits, {
     query: searchQuery, withThreadTitle: true, author: 'You',
   })
