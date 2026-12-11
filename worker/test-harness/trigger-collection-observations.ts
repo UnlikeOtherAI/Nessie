@@ -10,7 +10,9 @@ type Operation = 'list-entitled-items' | 'search-entitled-items' | 'read-preview
 type Row = { id: string; text?: string }
 
 const listRows = z.object({ data: z.array(z.object({ id: z.string().uuid() })) })
-const searchRows = z.object({ data: z.array(z.object({ page: z.object({ id: z.string().uuid() }), snippet: z.string() })) })
+const searchRows = z.object({
+  data: z.array(z.object({ page: z.object({ id: z.string().uuid() }), snippet: z.string() })),
+})
 const historyRows = z.object({ data: z.array(z.object({ id: z.string().uuid(), content: z.string() })) })
 
 const apiRows = (operation: Operation, body: string): Row[] => {
