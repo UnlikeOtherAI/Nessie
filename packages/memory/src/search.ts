@@ -56,6 +56,7 @@ type ReasoningRow = {
 
 export type SearchResult = {
   relevanceSimilarity?: number | null
+  lexicalMatch?: boolean
   id: string
   content: string
   /** Stored type when the scoped projection carries it; never inferred from the text. */
@@ -136,7 +137,8 @@ const mapThoughtRows = (
     importance: thought.importance,
     metadata: thought.metadata,
     similarity: thought.similarity,
-      ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
+    ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
+    ...(thought.lexical_match === undefined ? {} : { lexicalMatch: thought.lexical_match }),
     createdAt: String(thought.created_at),
     rankPosition: index + 1,
     retrievalMode: mode,

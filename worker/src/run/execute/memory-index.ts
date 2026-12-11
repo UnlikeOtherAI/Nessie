@@ -1,11 +1,17 @@
 import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
-import type { MemoryEntry } from './memory-budget.js'
+import { PROCEDURE_INDEX_FLOOR, type MemoryEntry } from './memory-budget.js'
 import { isStandingFact, standingFactEntry } from './standing-facts.js'
 
 export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
   metadata?: unknown; relevanceSimilarity?: number | null; memoryType?: string }
+
+/** A deliberate text search can find a procedure by its words or by semantic relevance. */
+export const matchesRankedProcedureQuery = (memory: Pick<SearchResult, 'metadata' | 'lexicalMatch' | 'relevanceSimilarity'>) =>
+  learningMetadataOf(memory.metadata)?.kind !== 'procedure' || memory.lexicalMatch === true
+  || (typeof memory.relevanceSimilarity === 'number' && Number.isFinite(memory.relevanceSimilarity)
+    && memory.relevanceSimilarity >= PROCEDURE_INDEX_FLOOR)
 
 /** Explicit saves keep their stored type; an index must not cut off a procedure's preconditions. */
 export const isSavedProcedure = (memory: RecalledThought): boolean =>

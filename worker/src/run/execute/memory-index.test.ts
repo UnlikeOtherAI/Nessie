@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { memoryIndexEntry, memoryIndexParts } from './memory-index.js'
-import { packMemorySection } from './memory-budget.js'
+import { matchesRankedProcedureQuery, memoryIndexEntry, memoryIndexParts } from './memory-index.js'
+import { packMemorySection, PROCEDURE_INDEX_FLOOR } from './memory-budget.js'
 
 const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) => ({
   id: '00000000-0000-4000-8000-000000000001', content: 'Full procedure body must be read separately.',
@@ -10,6 +10,15 @@ const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) =
     descriptor: 'Export an existing document', applicability: 'A readable document has been selected.',
     toolNames: ['document_export'], evidence: { runIds: ['run'], toolCallIds: ['call'] }, supersedes: [],
     uncertainty: 0.5, provenance: 'observed' } },
+})
+
+test('ranked procedure search admits lexical hits and relevant vectors independently', () => {
+  const weak = memory('candidate', 0.3601)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: false }), false)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: true }), true)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: true, relevanceSimilarity: null }), true)
+  assert.equal(matchesRankedProcedureQuery(memory('candidate', PROCEDURE_INDEX_FLOOR)), true)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, metadata: {} }), true)
 })
 
 test('procedure relevance uses cosine, separately from its small fused ranking score', () => {
