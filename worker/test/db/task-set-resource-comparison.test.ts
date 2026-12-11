@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { claimRunExecution } from '@nessie/db'
+import { claimRunExecution, readRunAuthorityOrigin } from '@nessie/db'
 import { assertTaskSetDisclosure, TaskSetError } from '@nessie/team-admin'
 import { registerTaskSetRoutes } from '../../../api/src/routes/task-sets.js'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
@@ -44,7 +44,9 @@ test('task-set processor rechecks assigned item input on journal recovery', {
   for (const arm of ['allow', 'deny'] as const) {
     if (arm === 'deny') await prisma.channelMember.deleteMany({ where: { channelId: room.id, userId: scope.userId } })
     const attempts = observation.plan[arm].attempts
-    const http = await api.observeItem(set.id, item.id)
+    const http = await api.withEvidenceAttempt(attempts.api, () => api.observeItem(set.id, item.id))
+    assert.equal(http.principal, scope.userId)
+    assert.equal(http.team, scope.teamId)
     await observation.save(arm + '-api.json', { attempts, principal: scope.userId, target: item.id, ...http })
     assert.equal(http.status, arm === 'allow' ? 200 : 403, http.body)
     assert.equal(http.body.includes(marker), arm === 'allow')
@@ -58,10 +60,15 @@ test('task-set processor rechecks assigned item input on journal recovery', {
         throw error
       })
     const runId = claim.attempt.runId
+    const actor = await readRunAuthorityOrigin(prisma, { runId, organizationId: scope.organizationId })
+    assert.equal(actor?.actor.actorType, 'user')
+    assert.equal(actor.actor.actorId, http.principal)
+    assert.equal(actor.tenant.teamId, http.team)
     const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId } })
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { id: true, startedAt: true } })
     await observation.save(arm + '-worker.json', { attempts, principal: scope.userId, target: item.id, source, reads,
-      result, run, lineage: receipt.nestedLineage })
+      result, run, actor: { userId: actor.actor.actorId, teamId: actor.tenant.teamId },
+      boundary: 'task-set-journal-recovery', lineage: receipt.nestedLineage })
     assert.equal(source, arm === 'allow' ? 'allowed' : 'TASK_SET_SOURCE_ACCESS')
     assert.equal(result, arm === 'allow' ? 'Journaled result' : 'TASK_SET_SOURCE_ACCESS')
     assert.equal(reads.some(value => JSON.stringify(value).includes(marker)), arm === 'allow')
