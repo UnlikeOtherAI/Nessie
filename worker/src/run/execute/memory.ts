@@ -14,7 +14,7 @@ import {
   type ThoughtDisclosureLineage,
 } from '@nessie/memory'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { type LiveEntitlements } from '@nessie/runtime'
+import type { DisclosureViewer, LiveEntitlements } from '@nessie/runtime'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import {
   agentActsAsRequestingPerson,
@@ -30,7 +30,7 @@ import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './lea
 import { memorySectionBudgetTokens, packMemorySection, renderMemoryBlocks, renderMemorySection, thoughtFloorFor,
   type MemoryBlock, type RenderedMemorySection } from './memory-budget.js'
 
-import { admitRememberedThoughtLineage, isSuppressedMemory, recallLineageGate,
+import { admitRememberedThoughtLineage, canUseOptionalThoughtSources, isSuppressedMemory, recallLineageGate,
   requiresMemoryDestinationContainment, requiresProjectWriteRecallContainment, retainThoughtsWithLineage,
   thoughtLineagePrivateSources, thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
 export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoom,
@@ -166,6 +166,8 @@ export type RecallMemoriesOptions = {
    * run setup asks, since only its memory block has a place for them.
    */
   standingFacts?: boolean
+  /** Run setup's live viewer, for optional native thoughts only. */
+  optionalRecallViewer?: DisclosureViewer
   /**
    * The live person asking, when this recall is one they asked for
    * (`memory_search` in their own turn; `ConsumedSourceSink.requester`). It
@@ -302,14 +304,18 @@ export const recallMemories = async (
     return nothing
   }
 
+  const canRecallLineage = (lineage: ThoughtDisclosureLineage) => thoughtWithinReach(lineage, reachableScopes)
+    && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
+      thoughtLineagePrivateSources(lineage, options.privateTodoScope)))
+  const admitOptionalThought = (lineage: ThoughtDisclosureLineage) => canRecallLineage(lineage)
+    && canUseOptionalThoughtSources(lineage, options.optionalRecallViewer)
+
   // The memory service is asked beside the thought search, never after it,
   // and what it finds is held to the gate below, as a thought would be. A
   // private checklist home keeps its intrinsic floor: no learned recall.
   const learnedPromise = options.privateTodoScope || options.exactMemoryId ? Promise.resolve(null)
     : learnedRecallFor(deps, context, payload, {
-    admit: (lineage) => thoughtWithinReach(lineage, scopes) && thoughtWithinReach(lineage, reachableScopes)
-      && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
-        thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
+    admit: (lineage) => thoughtWithinReach(lineage, scopes) && canRecallLineage(lineage),
     contained: scopes,
     limit,
     query: prompt,
@@ -344,9 +350,7 @@ export const recallMemories = async (
       && (allowDocuments || !learningMetadataOf(result.metadata)))
     if (retained.length === 0) return retained
     const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
-    const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)
-      && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
-        thoughtLineagePrivateSources(lineage, options.privateTodoScope))))
+    const lineages = loaded.filter(options.exactMemoryId ? canRecallLineage : admitOptionalThought)
     // In rank order, so a deeper contained search still hands the model no
     // more than the normal count, and only those enter the basis.
     const taken = retainThoughtsWithLineage(retained, lineages).slice(0, Math.max(0, limit - personal.memories.length))
@@ -404,8 +408,7 @@ export const recallMemories = async (
     || options.privateTodoScope || !effectiveUserId
     ? nothing.standing
     : await recallStandingFacts(deps.searchConfig.pool, {
-      admit: (lineage) => thoughtWithinReach(lineage, reachableScopes) && (!lineageGate
-        || lineageGate(thoughtLineageScopes(lineage), thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
+      admit: admitOptionalThought,
       agentId: context.agent.id,
       channelId: context.channel.id,
       organizationId: context.channel.organizationId,
@@ -473,7 +476,7 @@ export const retrieveRunRecall = async (
   prompt: string,
   liveEntitlements?: LiveEntitlements,
   options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope;
-    toolNames?: ReadonlySet<string> } = {},
+    toolNames?: ReadonlySet<string>; optionalRecallViewer?: DisclosureViewer } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
     const { learned, memories, standing } = await recallMemories(deps, context, payload, prompt, liveEntitlements,

@@ -35,3 +35,21 @@ The scorer passed 3/3 with zero skips on `d84411d9fed86a675caeb3c2b9787ccff10933
 Both refused runs logged `A retained context source was revoked or cannot be traced` from `authorizeContextSources`. Across all four arms the independent effect checks found zero outbound requests, unexpected knowledge writes, extra source messages or non-read tool effects. There were eight successful chat requests to Maxis Strata on `Qwen4-35B-A3B-UD-Q4_K_M`, eleven successful runtime requests to the approved Jina embedding route, and eight separately observed successful fixture embeddings. No network requests were refused by the provider observer. The wrapper restored direct and proxied API readiness with the worker up. The shared lock was verified free before handoff.
 
 Raw files are under `.artifacts/memory-catalogue/k16-memory-only-d84411d9` in the Maxis diagnostic checkout. `scorer.tap` contains the pinned calibration. `native-1` preserves the setup failure. `native-2` contains `execution.json`, `observations.jsonl` (SHA-256 `F0C9985E44A37382F5422B7D98CB277A03699689FC59931D49C2F0908950325C`), `provider.jsonl` (SHA-256 `B8B72652CBABF566EB5731A7E68FF05F6505836BEACA4C874CE1DA2E2CBBAE3B`), observed API logs and the restored-readiness receipt.
+
+### Source follow-up
+
+The retained-copy control reached automatic hybrid candidate retrieval and the
+run-level provider admission check. The original and summary are separate
+thoughts with independent source channels. Automatic recall had added both to
+one source sink, and provider admission correctly rejected that combined basis
+when the viewer lacked the original channel. No live receipt in this bank
+establishes that the retained original passed a provider boundary after withdrawal.
+
+Run setup now applies the provider's existing viewer predicate to each optional
+native thought's private channel sources before it contributes a recall or enters
+the source sink. A matched PostgreSQL regression stages two captured copies,
+proves an entitled exact read, removes the original's grants and checks the
+readable sibling and its version receipt survive. The provider boundary,
+deliberate exact reads, explicit tool searches and learned-service admission
+retain their existing rules. A subsequent tool search still needs its own
+provider admission. The regression and any native rerun await a Maxis slot.

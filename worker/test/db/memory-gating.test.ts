@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { captureUserMessageMemory } from '@nessie/memory'
 import { roomShareOf } from '../../src/run/execute/agent-message.js'
-import { buildMemoryContext } from '../../src/run/execute/memory.js'
+import { buildMemoryContext, recallMemories } from '../../src/run/execute/memory.js'
+import { resolveDisclosureViewer } from '../../src/run/execute/disclosure-viewer.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runMemorySaveTool, runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
@@ -45,6 +46,53 @@ runDatabaseTest('rule 5: a memory whose room is gone is private to the person it
     // And never in a shared room, not even for the developer.
     const shared = await recallIn(prisma, pool, s, devRoom(s), s.devId)
     assert.ok(!shared.includes(s.thoughts.goneRoom))
+  })
+})
+
+runDatabaseTest('PA optional recall keeps the readable native copy when a sibling source grant is withdrawn', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const projectGrant = await prisma.projectMember.create({ data: { projectId: s.financeProjectId, userId: s.devId } })
+    const channelGrant = await prisma.channelMember.create({ data: { channelId: s.financeRoomId, userId: s.devId } })
+    const capture = async (channelId: string, projectId: string, sourceAudience: 'dm' | 'channel', content: string) => {
+      const thread = await prisma.thread.create({ data: { channelId, title: 'Lantern fixture' } })
+      const message = await prisma.message.create({ data: { threadId: thread.id, userId: s.devId, role: 'user', content } })
+      return captureUserMessageMemory({
+        organizationId: s.organizationId, projectId, teamId: s.teamId, channelId, threadId: thread.id,
+        userId: s.devId, messageId: message.id, content, sourceAudience,
+        memoryOrigin: sourceAudience === 'dm' ? 'personal_assistant_dm' : 'user_authored_team_message',
+        privateConversationSources: [{ sourceChannelId: channelId, sourceAuthorUserId: s.devId }],
+      }, { pool, modelClient: modelClient as never })
+    }
+    const readable = await capture(s.devPaDmId, s.projectId, 'dm', 'Lantern customs review: the decision was recorded.')
+    const original = await capture(s.financeRoomId, s.financeProjectId, 'channel', 'Lantern customs review: wait for the stamp.')
+    const room = paHome(s.devPaDmId)
+    const entitled = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId })
+    assert.equal(JSON.parse(await runMemoryReadTool(entitled.context, { id: original.id })).content, original.content)
+
+    const recall = async () => {
+      const { context, sink } = await toolRun(prisma, pool, s, room, { live: false, userId: s.devId })
+      const payload = { actorContext: context.actorContext }
+      const entitlements = { kind: 'local' as const, organizationId: s.organizationId, userId: s.devId }
+      const viewer = await resolveDisclosureViewer(prisma, payload as never, s.organizationId, s.teamId, entitlements)
+      const result = await recallMemories(
+        { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient, lexicalOnly: true } },
+        context.runContext!, payload, 'Lantern customs review', entitlements, { optionalRecallViewer: viewer },
+      )
+      return { result, sink }
+    }
+
+    const allowed = await recall()
+    assert.ok(allowed.result.memories.some(memory => memory.id === readable.id))
+    assert.ok(allowed.result.memories.some(memory => memory.id === original.id))
+    await prisma.channelMember.delete({ where: { id: channelGrant.id } })
+    await prisma.projectMember.delete({ where: { id: projectGrant.id } })
+
+    const withdrawn = await recall()
+    assert.ok(withdrawn.result.memories.some(memory => memory.id === readable.id))
+    assert.ok(!withdrawn.result.memories.some(memory => memory.id === original.id))
+    assert.ok(withdrawn.sink.admittedVersions?.().some(version => version.id === readable.id))
+    assert.ok(!withdrawn.sink.admittedVersions?.().some(version => version.id === original.id))
+    assert.ok(!withdrawn.sink.list().some(scope => scope.scopeId === s.financeRoomId))
   })
 })
 

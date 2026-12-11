@@ -28,3 +28,11 @@ email runs cannot use memory tools. Finance and other live source audiences keep
 their existing access gates. The focused `test:source-provenance` Turbo gate checks
 these database interleavings, original finance denial and private prompt boundaries
 with an exclusive migrated `DATABASE_URL` exported.
+
+Automatic native thought recall at run setup checks each candidate's recorded
+private source channels against the run's current disclosure viewer before
+ranking retains it or the source sink records it. A withdrawn source therefore
+does not suppress other readable candidates in the same prompt. Published copies
+without private source channels still follow the ordinary audience rules.
+Explicit reads keep their own source checks and the provider boundary still
+revalidates the full retained basis and exact versions.
