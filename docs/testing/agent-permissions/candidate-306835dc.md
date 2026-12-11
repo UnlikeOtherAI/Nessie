@@ -2,6 +2,17 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
+To reproduce the combined result from the retained captures on Minis, run the following from the repository root.
+
+```sh
+node scripts/agent-permissions/score-batches.mjs \
+  docs/testing/agent-permissions/scored-306835dc-batches.json \
+  80b22a14f62a4891ced669a252cca78ea693c2d5978f36b6e315ad42e9a14290 \
+  .artifacts/permissions-integrated/306-acceptance
+```
+
+Expect 70 qualified, zero failures and 1,234 unmeasured cases. Exit status 2 means the inventory is still open. Each batch runs through the ordinary scorer with its own pinned plan and capture files. A case measured twice counts once. If a repeat fails, both observations stay in the report and the case is counted as failed.
+
 The [delta](candidate-306835dc-key-delta.json) adds ten source-defined keys without superseding earlier keys.
 
 - **Ordinary recurring cron.** Private-owner and team-agent ordinary scheduled occurrences skip fresh wholly elapsed civil slots. Keep current-slot delivery and settlement of an already admitted occurrence under separate chronological controls. The fixed-delay interval retains the existing 05.02 scenario. A team-agent start still requires a verified responsible human. A signed human resource reader cannot stand in for the effective team agent.
