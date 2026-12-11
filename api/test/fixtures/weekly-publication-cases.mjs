@@ -2,6 +2,7 @@ export const weeklyMatrixCase = { variant: 'same-key weekly recipient matrix', d
 export const weeklySignOutCase = { variant: 'standing grant survives sign-out', database: 'weekly_projection_test_signout' }
 export const weeklyCadenceCase = { variant: 'owner edits weekly cadence', database: 'weekly_projection_test_cadence' }
 export const weeklyManagerCase = { variant: 'organisation owner saves weekly cadence', database: 'weekly_projection_test_manager' }
+export const weeklyDestinationCase = { variant: 'organisation owner changes weekly destination', database: 'weekly_projection_test_destination' }
 export const weeklyCadenceCases = [weeklyCadenceCase, weeklyManagerCase]
 export const weeklyRetirementCase = { variant: 'retired publication room retains its post', database: 'weekly_projection_test_retired' }
 

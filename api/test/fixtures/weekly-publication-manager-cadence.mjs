@@ -8,7 +8,7 @@ import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 const hour = 3_600_000
 const timezone = 'Europe/London'
 
-export async function seedManagerCadence(db) {
+export async function seedManagerCadence(db, { changeDestination = false } = {}) {
   assertDisposableDatabase()
   return db.$transaction(async tx => {
     const { sibling: selected, siblingOwner: scheduleManager } = await seedWeeklyPeople(tx)
@@ -26,7 +26,7 @@ export async function seedManagerCadence(db) {
     const now = new Date()
     const weekday = (new CronDate(now, timezone).getDay() + 2) % 7
     const original = { cron: '0 9 * * ' + weekday, timezone }
-    const changed = { cron: '0 10 * * ' + weekday, timezone }
+    const changed = changeDestination ? original : { cron: '0 10 * * ' + weekday, timezone }
     const firstAt = computeNextCronRunAt({ config: original, currentDate: now })
     const changedAt = computeNextCronRunAt({ config: changed, currentDate: firstAt })
     const followingAt = computeNextCronRunAt({ config: changed, currentDate: changedAt })
@@ -36,12 +36,20 @@ export async function seedManagerCadence(db) {
     const { id: triggerId } = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId,
       name: 'Weekly count', targetChannelId: channelId, targetThreadId: threadId, nextRunAt: firstAt,
       config: { ...original, createdByUserId: scheduleManager, launchOrigin: { ...selected, userId: scheduleManager } } } })
-    return { selected, scheduleManager, calendarId, channelId, threadId, triggerId, firstAt, changedAt, followingAt,
+    let destination
+    if (changeDestination) {
+      const channel = await tx.channel.create({ data: { ...selected, slug: 'owner-weekly-counts',
+        label: 'Workshop weekly counts', visibility: 'protected', type: 'standard',
+        members: { create: { userId: scheduleManager } }, agentBindings: { create: { agentId } } } })
+      const thread = await tx.thread.create({ data: { channelId: channel.id } })
+      destination = { channelId: channel.id, threadId: thread.id, label: channel.label }
+    }
+    return { selected, scheduleManager, agentId, destination, calendarId, channelId, threadId, triggerId, firstAt, changedAt, followingAt,
       original, changed }
   })
 }
 
-export async function checkManagerCadence({ t, db, f, observer, sql, client, humanAuthority }) {
+export function managerWorkflow({ t, db, f, sql, client, humanAuthority }) {
   const task = '/api/triggers/' + f.triggerId
   const permission = task + '/weekly-projection'
   const request = async (method, path, body) => {
@@ -51,19 +59,24 @@ export async function checkManagerCadence({ t, db, f, observer, sql, client, hum
     assert.equal(response.receipt.status, 200, JSON.stringify(response.data))
     return response.data.data
   }
-  const review = async (cadence, authorized) => {
+  const review = async (cadence, authorized, room = f) => {
     const state = await request('GET', permission)
     assert.equal(state.eligible, true)
     assert.equal(state.authorized, authorized)
     assert.deepEqual(state.cadence, cadence)
     assert.equal(state.calendarId, f.calendarId)
-    assert.equal(state.channelId, f.channelId)
+    assert.equal(state.channelId, room.channelId)
+    assert.equal(state.channel, room.label ?? 'Workshop weekly review')
+    assert.equal(state.teamId, f.selected.teamId)
+    assert.equal(state.operation, 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1')
+    assert.equal(state.audience, 'protected_channel_members')
+    t.diagnostic(JSON.stringify({ review: state }))
     return state.expectedScope
   }
   const authorize = async expectedScope => {
     assert.deepEqual(await request('POST', permission, { authorize: true, expectedScope }), { authorized: true })
     return db.weeklyProjectionGrant.findFirstOrThrow({ where: { triggerId: f.triggerId, withdrawnAt: null },
-      select: { id: true, launchRevision: true, cron: true, timezone: true, userId: true } })
+      select: { id: true, launchRevision: true, cron: true, timezone: true, userId: true, calendarId: true, operation: true, channelId: true, threadId: true, subject: true } })
   }
   const sweep = async (at, expectedEffects) => {
     await assertDue(db, f.triggerId, at)
@@ -78,6 +91,12 @@ export async function checkManagerCadence({ t, db, f, observer, sql, client, hum
     assert.deepEqual(observed, expectedEffects)
     return delivery
   }
+  return { task, request, review, authorize, sweep }
+}
+
+export async function checkManagerCadence(context) {
+  const { t, f, observer } = context
+  const { task, request, review, authorize, sweep } = managerWorkflow(context)
   const scope = await review(f.original, false)
   const grant = await authorize(scope)
   assert.equal(grant.userId, f.scheduleManager)

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
 import {
-  weeklyCadenceCases, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases, weeklyRetirementCase,
+  weeklyCadenceCases, weeklyDestinationCase, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases, weeklyRetirementCase,
   weeklySignOutCase,
 } from './weekly-publication-cases.mjs'
 
@@ -12,14 +12,15 @@ const quoteOnly = process.argv.includes('--matrix-quote-only')
 const matrixOnly = quoteOnly || process.argv.includes('--matrix-only')
 const signOutOnly = process.argv.includes('--signout-only')
 const cadenceOnly = process.argv.includes('--cadence-only')
+const destinationOnly = process.argv.includes('--destination-only')
 const retirementOnly = process.argv.includes('--retirement-only')
-if ([orderOnly, recipientOnly, matrixOnly, signOutOnly, retirementOnly, cadenceOnly].filter(Boolean).length > 1) {
+if ([orderOnly, recipientOnly, matrixOnly, signOutOnly, retirementOnly, cadenceOnly, destinationOnly].filter(Boolean).length > 1) {
   throw new Error('Choose one weekly fixture selection')
 }
-const cases = orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
+const cases = destinationOnly ? [weeklyDestinationCase] : orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
   : matrixOnly ? [weeklyMatrixCase] : signOutOnly ? [weeklySignOutCase]
     : retirementOnly ? [weeklyRetirementCase] : cadenceOnly ? weeklyCadenceCases : [...weeklyPublicationCases, ...weeklyOrderCases]
-const testPattern = orderOnly ? 'withdrawal|without contention'
+const testPattern = destinationOnly ? weeklyDestinationCase.variant : orderOnly ? 'withdrawal|without contention'
   : recipientOnly ? weeklyRecipientCases.map(({ variant }) => variant).join('|')
     : signOutOnly ? weeklySignOutCase.variant : retirementOnly ? weeklyRetirementCase.variant
       : cadenceOnly ? weeklyCadenceCases.map(({ variant }) => variant).join('|') : null
@@ -57,8 +58,11 @@ try {
   }
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   if (matrixOnly) process.env.NESSIE_WEEKLY_MATRIX = quoteOnly ? 'quotes' : '1'
+  if (destinationOnly) process.env.NESSIE_WEEKLY_DESTINATION = '1'
+  if (destinationOnly) exec('node', ['--require', './scripts/agent-permissions/loopback-only.cjs',
+    '--test', 'scripts/agent-permissions/loopback-only.test.mjs'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node',
-    ...(matrixOnly ? ['--require', '../scripts/agent-permissions/loopback-only.cjs'] : []), '--import', 'tsx', '--test',
+    ...(matrixOnly || destinationOnly ? ['--require', '../scripts/agent-permissions/loopback-only.cjs'] : []), '--import', 'tsx', '--test',
     ...(testPattern ? ['--test-name-pattern', testPattern] : []),
     'test/fixtures/weekly-publication.product.test.mjs'])
 } finally {
