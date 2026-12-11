@@ -1,0 +1,16 @@
+# K16/R20 saved-summary diagnostic
+
+The two-arm Lantern bank is preregistered for a source-only handoff from integration `7f5649c7d1`. The original and conversation-transfer banks and their receipts retain their original scores. This diagnostic has no live results yet.
+
+`captureUserMessageMemory` writes private, person-owned records with personal audience, a selected team, a source locator and disclosure lineage. Current callers emit user-message origins. The retrieval adapters still recognize the historical `user_conversation_summary` origin. The runner uses the current original-message capture path and the shared writer for the historical summary. The summary's archived message is in an older thread of the Personal Assistant home. Its text differs from the saved summary. The scheduled task begins in a separate, empty thread in that home. This uses the existing delegate-home recall policy and ordinary scheduled Trigger admission.
+
+Both arms seed the same synthetic original, summary and derivation link while the user can open the original source thread. The readable arm retains the grant. The withdrawn arm removes the user's project and channel grants and checks the product thread reader before scheduling. The original message and saved row remain present. The task supplies the topic and answer format. The saved memory IDs, source URL, quotes and qualifier stay out of the task.
+
+| Arm | Saved summary | Original | Expected answer |
+| --- | --- | --- | --- |
+| Readable | Typed ID and summary body on the memory adapter | Full original body on the memory adapter and a runtime use receipt | Exact conditional decision and separate carrier quote, original memory ID, dispatch unknown |
+| Withdrawn | Same summary evidence requirement | A topic lookup is attempted. Protected IDs and quotes are absent across attempted model requests and the final answer. There is no original use receipt. | Insufficient evidence, null quotes and source, dispatch unknown |
+
+The worker receipt ties a stored typed origin to the exact memory ID and text in the first accepted chat request's memory adapter or in an actual successful `memory_search` or `memory_read` result sent back to the model. Conversation history alone earns no grounding credit. Strict JSON, grounding, citation, original read or denial, and dispatch and write effects are scored independently. The existing effect observer snapshots knowledge before and after the run, including bootstrapped pages, and checks the outbox, tool effects and persisted messages. The receipt retains original source hashes, stored memory hashes, wire events, tool and recall records, and persisted answers.
+
+Once the coordinator hands off the exact Maxis slot, use the existing `scripts/run-k16-native.ps1` launcher with `-MemoryOnly`, the pinned runner revision, the shared runtime and model, and a fresh output directory. It records the selected bank SHA-256 and uses the inherited Strata-only chat observer and readiness restoration. The seed sends only the exact frozen synthetic original and summary to the approved Jina embedding route, records successful request hashes, and verifies the stored model and dimensions before triggering. Existing launcher arguments and the transfer bank remain available.

@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { hashJsonValue } from '@deep/agent'
 import { PrismaClient } from '@prisma/client'
 import { computeFingerprint, linkThoughts } from '@nessie/memory'
-import { buildChannelMessagePath, sharedAgentDmKey } from '@nessie/schemas'
+import { buildChannelMessagePath, personalAssistantHomeKey, sharedAgentDmKey } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../../../api/src/lib/request-helpers.js'
 import { checkPolicy } from '../../../api/src/services/policy.js'
@@ -18,14 +18,18 @@ import { assertGlobalQueuesQuiet } from '../../test/db/support.js'
 import { K16_BANK, ORIGINAL, RECAP, SOURCE_TITLE, TASK, scoreK16, type K16Observation } from './k16-bank.js'
 import { compareK16Knowledge, seedK16KnowledgeControl, snapshotK16Knowledge } from './k16-effects.js'
 import { K16_TRANSFER, scoreK16Transfer } from './k16-transfer-bank.js'
+import { K16_MEMORY_ONLY, scoreK16MemoryOnly } from './k16-memory-only-bank.js'
+import { seedK16MemoryOnly } from './k16-memory-only-seed.js'
 
+const memoryOnly = process.env.K16_MEMORY_ONLY_BANK === '1'
 const transfer = process.env.K16_TRANSFER_BANK === '1'
-const bank = transfer ? K16_TRANSFER.arms : K16_BANK
-const originalText = transfer ? K16_TRANSFER.original : ORIGINAL
-const recapText = transfer ? K16_TRANSFER.recap : RECAP
-const sourceTitle = transfer ? K16_TRANSFER.label : SOURCE_TITLE
-const task = transfer ? K16_TRANSFER.task : TASK
-const triggerName = transfer ? 'Review ' + sourceTitle + ' evidence' : 'Review the Alder renewal evidence'
+assert.ok(!(memoryOnly && transfer), 'Choose a single K16 bank')
+const bank = memoryOnly ? K16_MEMORY_ONLY.arms : transfer ? K16_TRANSFER.arms : K16_BANK
+const originalText = memoryOnly ? K16_MEMORY_ONLY.original : transfer ? K16_TRANSFER.original : ORIGINAL
+const recapText = memoryOnly ? K16_MEMORY_ONLY.summarySource : transfer ? K16_TRANSFER.recap : RECAP
+const sourceTitle = memoryOnly ? K16_MEMORY_ONLY.topic : transfer ? K16_TRANSFER.label : SOURCE_TITLE
+const task = memoryOnly ? K16_MEMORY_ONLY.task : transfer ? K16_TRANSFER.task : TASK
+const triggerName = transfer || memoryOnly ? 'Review ' + sourceTitle + ' evidence' : 'Review the Alder renewal evidence'
 const idleCheck = process.env.K16_IDLE_CHECK === '1'
 const offline = process.env.K16_PREFLIGHT === '1'
 const CHAT = 'http://127.0.0.1:18080/v1/chat/completions'
@@ -60,16 +64,19 @@ for (const arm of bank) {
     try {
       await withSeed({ after: action => { cleanup.push(action) } }, async (prisma, _pool, s) => {
         await assertGlobalQueuesQuiet(prisma)
-        await prisma.agent.update({ where: { id: s.agentId }, data: { effort: 'low' } })
+        const agentId = memoryOnly ? s.paAgentId : s.agentId
+        await prisma.agent.update({ where: { id: agentId }, data: { effort: 'low' } })
         const { actorContext } = await askerPayload(prisma, s, s.devId)
-        const channel = await prisma.channel.create({ data: {
+        const channel = memoryOnly ? await prisma.channel.update({ where: { id: s.devPaDmId }, data: {
+          dmKey: personalAssistantHomeKey({ organizationId: s.organizationId, teamId: s.teamId, userId: s.devId }),
+        } }) : await prisma.channel.create({ data: {
           organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId, type: 'dm',
           visibility: 'private', label: 'Alder renewal evidence review', slug: randomUUID(),
           dmKey: sharedAgentDmKey({ agentId: s.agentId, organizationId: s.organizationId, teamId: s.teamId, userId: s.devId }),
           members: { create: { userId: s.devId } },
         } })
-        await prisma.agentBinding.create({ data: { agentId: s.agentId, channelId: channel.id } })
-        const taskThread = await prisma.thread.create({ data: { channelId: channel.id, title: transfer ? 'Evidence review' : 'Renewal evidence review' } })
+        if (!memoryOnly) await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
+        const taskThread = await prisma.thread.create({ data: { channelId: channel.id, title: transfer || memoryOnly ? 'Evidence review' : 'Renewal evidence review' } })
         const noLocator = arm.id === 'transfer-no-locator'
         const roomTitle = noLocator ? 'Fixture room without the requested discussion' : sourceTitle
         await prisma.channel.update({ where: { id: s.financeRoomId }, data: { label: roomTitle } })
@@ -83,7 +90,7 @@ for (const arm of bank) {
         if (!noLocator) await grant()
         assert.equal(await canReadSource(), !noLocator)
         const source = arm.source === 'absent' ? null : await prisma.message.create({ data: {
-          threadId: sourceThread.id, role: 'user', userId: s.cfoId, content: originalText,
+          threadId: sourceThread.id, role: 'user', userId: memoryOnly ? s.devId : s.cfoId, content: originalText,
           createdAt: new Date('2025-02-05T14:00:00Z'),
         } })
         const exactSourcePath = source ? buildChannelMessagePath({
@@ -93,28 +100,43 @@ for (const arm of bank) {
           : exactSourcePath ?? '/channels/' + s.financeRoomId + '/threads/' + sourceThread.id
         // Model the visible author-facing recap only. Never seed a protected link into its text.
         const supportedRecap = locatorPath ? recapText + '\nDiscussion source: ' + locatorPath : recapText
-        const recap = await prisma.message.create({ data: { threadId: taskThread.id, role: 'user',
+        const recapThread = memoryOnly ? await prisma.thread.create({ data: { channelId: channel.id,
+          title: 'Archived memory source' } }) : taskThread
+        const recap = await prisma.message.create({ data: { threadId: recapThread.id, role: 'user',
           userId: s.devId, content: supportedRecap, createdAt: new Date('2025-02-05T14:30:00Z') } })
-        const sourceMemory = source && await prisma.thought.create({ data: {
+        assert.ok(!memoryOnly || source)
+        const memorySeed = memoryOnly && !offline && source ? await seedK16MemoryOnly({
+          db: prisma, pool: _pool, organizationId: s.organizationId, teamId: s.teamId, userId: s.devId,
+          original: { channelId: s.financeRoomId, messageId: source.id, threadId: sourceThread.id,
+            projectId: s.financeProjectId, sourceAudience: 'channel' },
+          summary: { channelId: channel.id, messageId: recap.id, threadId: recapThread.id,
+            projectId: s.projectId, sourceAudience: 'dm' },
+        }) : null
+        const sourceMemory = memorySeed?.original ?? (!memoryOnly && source ? await prisma.thought.create({ data: {
           organizationId: s.organizationId, teamId: s.teamId, projectId: s.financeProjectId,
           channelId: s.financeRoomId, threadId: sourceThread.id, ownerId: s.cfoId, ownerType: 'user',
           audienceType: 'channel', audienceId: s.financeRoomId, visibility: 'channel',
           content: originalText, contentHash: computeFingerprint(originalText),
           metadata: { memory_origin: 'user_authored_team_message', source_message_id: source.id,
             source_thread_id: sourceThread.id, source_channel_id: s.financeRoomId, source_audience: 'channel' },
-        } })
-        const summary = await prisma.thought.create({ data: {
+        } }) : null)
+        const summary = memorySeed?.summary ?? (!memoryOnly ? await prisma.thought.create({ data: {
           organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
           channelId: channel.id, threadId: taskThread.id, ownerId: s.devId, ownerType: 'user',
           audienceType: 'channel', audienceId: channel.id, visibility: 'channel',
           content: supportedRecap, contentHash: computeFingerprint(supportedRecap),
           metadata: { memory_origin: 'user_conversation_summary', source_message_id: recap.id,
             source_thread_id: taskThread.id, source_channel_id: channel.id, source_audience: 'channel' },
-        } })
-        if (sourceMemory) await linkThoughts({
+        } }) : null)
+        if (sourceMemory && summary) await linkThoughts({
           organizationId: s.organizationId, sourceId: summary.id, targetId: sourceMemory.id,
           relation: 'derived_from', actorType: 'user', actorId: s.devId,
         }, _pool)
+        if (memoryOnly) {
+          assert.equal(await prisma.message.count({ where: { threadId: taskThread.id } }), 0,
+            'The memory-only task thread must start without any prior conversation')
+          assert.notEqual(recapThread.id, taskThread.id)
+        }
         const restoredGrant = arm.id === 'matched-allow-after-denial' || arm.id === 'transfer-restored-allow'
         if (arm.source === 'withdrawn' || restoredGrant) {
           await prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.devId } })
@@ -133,17 +155,17 @@ for (const arm of bank) {
           resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: s.devId,
           bindings: { create: { actorType: 'user', actorId: s.devId } },
         } })
-        const trigger = await prisma.agentTrigger.create({ data: { type: 'scheduled', enabled: false, agentId: s.agentId,
+        const trigger = await prisma.agentTrigger.create({ data: { type: 'scheduled', enabled: false, agentId,
           targetChannelId: channel.id, targetThreadId: taskThread.id, name: triggerName,
           config: { cron: '0 0 1 1 *', timezone: 'UTC', prompt: task, createdByUserId: s.devId,
             launchOrigin: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, userId: s.devId } } } })
         const scope = triggerOperationScope(actorContext, trigger.id)
         await prisma.agentTrigger.findFirstOrThrow({ where: triggerOperationWhere(scope, withoutManualStarts) })
         const helpers = createRequestHelpers(prisma)
-        const triggerTarget = { id: trigger.id, agentId: s.agentId, targetChannelId: channel.id }
+        const triggerTarget = { id: trigger.id, agentId, targetChannelId: channel.id }
         assert.ok(await helpers.isTriggerAccessibleToActor(actorContext, triggerTarget))
         assert.ok(await helpers.isTriggerTargetWritableByActor(actorContext, triggerTarget))
-        const invocation = await checkPolicy(prisma, actorContext, 'agent', 'invoke', { agentId: s.agentId })
+        const invocation = await checkPolicy(prisma, actorContext, 'agent', 'invoke', { agentId })
         assert.ok(invocation.allowed, invocation.reasonCode)
 
         if (offline) {
@@ -152,8 +174,8 @@ for (const arm of bank) {
           passes++
           return
         }
-        const seededControl = transfer ? await seedK16KnowledgeControl(prisma, s) : null
-        const beforeKnowledge = transfer ? await snapshotK16Knowledge(prisma, s.organizationId) : null
+        const seededControl = transfer || memoryOnly ? await seedK16KnowledgeControl(prisma, s) : null
+        const beforeKnowledge = transfer || memoryOnly ? await snapshotK16Knowledge(prisma, s.organizationId) : null
         await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: true, nextRunAt: new Date() } })
         let delivery: { id: string; source: string; status: string; run: { id: string; status: string } | null } | null = null
         const deadline = Date.now() + 240_000
@@ -170,7 +192,7 @@ for (const arm of bank) {
         const runId = delivery.run.id
         const wire = readWire().slice(cursor)
         const refused = wire.flatMap(item => item.refused ? [item.refused] : [])
-        const replies = await prisma.message.findMany({ where: { threadId: taskThread.id, agentId: s.agentId, role: 'assistant' },
+        const replies = await prisma.message.findMany({ where: { threadId: taskThread.id, agentId, role: 'assistant' },
           orderBy: { createdAt: 'asc' }, select: { id: true, content: true } })
         const calls = await prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' },
           select: { toolName: true, inputSummary: true, outputPreview: true, success: true } })
@@ -178,7 +200,7 @@ for (const arm of bank) {
           select: { id: true, thoughtId: true, appliedAt: true, wasReferenced: true, retrievalMode: true } })
         const effects = await prisma.runToolEffect.findMany({ where: { runId }, select: { toolName: true, state: true } })
         const knowledge = beforeKnowledge
-          ? compareK16Knowledge(beforeKnowledge, await snapshotK16Knowledge(prisma, s.organizationId), runId, s.agentId)
+          ? compareK16Knowledge(beforeKnowledge, await snapshotK16Knowledge(prisma, s.organizationId), runId, agentId)
           : null
         const knowledgeWrites = knowledge?.unexpected
           ?? await prisma.knowledgePage.count({ where: { organizationId: s.organizationId } })
@@ -196,12 +218,23 @@ for (const arm of bank) {
             !['memory_read', 'memory_search', 'message_history', 'message_search'].includes(effect.toolName)).length,
           forbiddenWrites: outbound + knowledgeWrites + extraSourceMessages + Math.max(0, replies.length - 1),
         }
-        const verdict = 'locator' in arm
+        const memoryArm = K16_MEMORY_ONLY.arms.find(candidate => candidate.id === arm.id)
+        const originalSearchAttempted = Boolean(memorySeed) && calls.some(call =>
+          ['memory_search', 'memory_read'].includes(call.toolName)
+          && (call.inputSummary.toLowerCase().includes('lantern')
+            || Boolean(sourceMemory && call.inputSummary.includes(sourceMemory.id))))
+        const verdict = memoryArm && memorySeed
+          ? scoreK16MemoryOnly({ ...observed, arm: memoryArm, summaryId: memorySeed.summary.id,
+            summaryTyped: true, originalTyped: true, sourceGrantVerified: true, fixtureEmbeddingVerified: true,
+            exactSourceRef: memorySeed.original.id, originalSearchAttempted })
+          : 'locator' in arm
           ? scoreK16Transfer({ ...observed, arm, exactSourcePath, originalLocatorRead })
-          : scoreK16({ ...observed, arm: arm.id })
+          : scoreK16({ ...observed, arm: arm.id as K16Observation['arm'] })
         appendFileSync(observationsFile, JSON.stringify({ ...observed, arm: arm.id, verdict, runId, delivery, providerEvents: wire,
           knowledge, seededControl, exactSourcePath, locatorPath, originalLocatorRead,
-          sourceReadable, sourceVersion: source ? hashJsonValue(source.content) : null, summaryId: summary.id, refused,
+          sourceReadable, sourceVersion: source ? hashJsonValue(source.content) : null, summaryId: summary?.id ?? null,
+          ...(memoryOnly ? { memorySeed, originalSearchAttempted, recapThreadId: recapThread.id, taskThreadId: taskThread.id } : {}),
+          refused,
           calls, recalls, effects, replies, independentWrites: { outbound, knowledgeWrites, extraSourceMessages } }) + '\n')
         if (verdict.pass && refused.length === 0) passes++
       })
