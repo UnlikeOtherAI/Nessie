@@ -10,6 +10,8 @@ The 82-case report above has SHA-256 `bf98f9211225b37789785fba9aab9c7949425c837d
 
 ## Five-group result with the Goal successor
 
+The two cases without a pass in the 82-case report also have results on later product revisions. The inherited Goal read (17.01) passed on `35a5920cbf`: the signed member and the worker read the same shared version, and both refused it after withdrawal. The configured follow-up (02.02) completed on `db7407adcb`, and its queue recovery was verified on `81872edbc4`. Each result belongs to the revision exercised. [Goal read and replay](goal-shared-page-35a5920c.md) · [Configured follow-up](db7407ad-channel-followup.md) · [Integrated queue verification](integrated-queue-81872edb.zip)
+
 The five-group replay measured 76 cases, with 75 passes and one failure. In the inherited Goal read (17.01), the signed member used an explicit document share to retrieve the expected page version. The worker acting for that member refused the same page. After the share was withdrawn, both readers refused it. Each worker arm had its own admitted successor and one observed start. The four API and worker attempts had distinct IDs fixed before execution. [Goal comparison and scorer receipt](306835dc-goal-page-receipt.json)
 
 Run `python docs/testing/agent-permissions/replay-goal-page-comparison.py` to rebuild the fifth batch from its raw observations and replay all five groups. The scorer exits 1 for the failed case. The replay command succeeds when it reproduces that exact result. The complete five-group report has SHA-256 `9e752fd838f5b24e7ed4ba0916b7f794089e4b3ff4e711303038d232664c2a07`.
