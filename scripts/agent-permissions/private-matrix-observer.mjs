@@ -59,6 +59,15 @@ registerHooks({
         paths.set('GET /api/threads/:threadId/messages', 'thread-history')
         paths.set('POST /api/triggers/:triggerId/webhook', 'webhook-signed')
       }
+      if (process.env.NESSIE_CHAT_BULK_OBSERVER === '1') {
+        paths.set('POST /api/agents/:agentId/conversations', 'chat-open')
+        paths.set('POST /api/threads/:threadId/messages', 'chat-send')
+        paths.set('POST /api/runs/:runId/cancel', 'chat-cancel')
+        paths.set('POST /api/runs/:runId/restart', 'chat-restart')
+        paths.set('POST /api/approvals/:approvalId/resolve', 'chat-approval')
+        paths.set('POST /mcp', 'chat-mcp')
+        paths.set('POST /api/mcp', 'chat-mcp')
+      }
       export function fastify(...args) {
         const app = actual(...args)
         if (process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1') {
@@ -133,6 +142,11 @@ registerHooks({
               bodySha256: typeof payload === 'string' ? sha(payload) : undefined,
               returnedVersionId: jsonResponse?.data?.latestVersion?.id, rows } : {}),
             triggerId: request.params?.triggerId ?? response?.triggerId,
+            ...(process.env.NESSIE_CHAT_BULK_OBSERVER === '1' ? {
+              agentId: request.params?.agentId, runId: request.params?.runId, approvalId: request.params?.approvalId,
+              channelId: operation === 'chat-open' ? request.body?.channelId : undefined,
+              rootMessageId: operation === 'chat-send' ? request.body?.rootMessageId : undefined,
+            } : {}),
             eventType: operation === 'publish-event' ? request.body?.eventType : undefined,
             dedupeKey: operation === 'webhook-bearer' ? response?.dedupeKey : request.body?.dedupeKey,
             accepted: response?.accepted,
