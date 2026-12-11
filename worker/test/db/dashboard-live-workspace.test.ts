@@ -140,12 +140,22 @@ const credentials: CredentialStore = {
   resolve: async () => null,
 }
 
+/**
+ * Widgets reference their source with ON DELETE RESTRICT, which Postgres checks
+ * the moment a source row goes, so an organisation's cascade can reach a source
+ * before its widgets. Teardown removes the widgets first.
+ */
+const deleteOrganization = async (prisma: PrismaClient, organizationId: string) => {
+  await prisma.dashboardWidget.deleteMany({ where: { organizationId } })
+  await prisma.organization.deleteMany({ where: { id: organizationId } })
+}
+
 runDatabaseTest('dashboard tools create, present, and edit one live conversation dashboard', async (t) => {
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   t.after(async () => {
     await deleteThreadQueueJobs(prisma, fixture.threadId)
-    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await deleteOrganization(prisma, fixture.organizationId)
     await prisma.user.deleteMany({ where: { id: fixture.userId } })
     await prisma.$disconnect()
   })
@@ -358,7 +368,7 @@ runDatabaseTest('a source verified for another project is still refused', async 
   const fixture = await seed(prisma)
   t.after(async () => {
     await deleteThreadQueueJobs(prisma, fixture.threadId)
-    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await deleteOrganization(prisma, fixture.organizationId)
     await prisma.user.deleteMany({ where: { id: fixture.userId } })
     await prisma.$disconnect()
   })
@@ -428,7 +438,7 @@ runDatabaseTest('dashboard ticket data pages entitled team projects and retains 
   const fixture = await seed(prisma)
   t.after(async () => {
     await deleteThreadQueueJobs(prisma, fixture.threadId)
-    await prisma.organization.deleteMany({ where: { id: fixture.organizationId } })
+    await deleteOrganization(prisma, fixture.organizationId)
     await prisma.user.deleteMany({ where: { id: fixture.userId } })
     await prisma.$disconnect()
   })
