@@ -30,6 +30,12 @@ const uuid = id => {
   return "'" + id + "'::uuid"
 }
 const { organizationId, teamId, userId } = plan.scope
+const checkpointArm = plan.arms.find(arm => phase.startsWith('observer-checkpoint-' + arm.id + '-'))
+const grantScopes = plan.arms.map(({ target, grant }) => {
+  assert.equal(grant.userId, userId)
+  return `(${uuid(target.threadId)},${uuid(grant.spaceId)},${uuid(grant.historyChannelId)},${uuid(userId)})`
+}).join(',')
+assert.ok(grantScopes)
 assert.equal(new Set(plan.channelIds).size, plan.channelIds.length)
 const channels = plan.channelIds.map(uuid).join(',')
 assert.ok(channels)
@@ -42,17 +48,41 @@ const owningTeam = `(CASE WHEN c.system_channel_type = 'client_channel' AND c.pr
     FROM public.projects p WHERE p.id = c.project_id) END)`
 const sql = `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL TIME ZONE 'UTC';
+WITH grants(thread_id,space_id,history_channel_id,user_id) AS (VALUES ${grantScopes})
 SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'readOnly',current_setting('transaction_read_only'),'clock',statement_timestamp(),
   'canWrite',EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
     'independent_run_admission_receipts','tool_calls','threads','channels','queue_jobs','run_checkpoints',
-    'knowledge_space_members','channel_members','projects','teams']) AS tables(name)
+    'run_thread_pending_messages','knowledge_spaces','knowledge_space_members','channel_members','projects','teams'])
+    AS tables(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
   'rooms',(SELECT COALESCE(jsonb_agg(c.id),'[]') FROM public.channels c WHERE c.id IN (${channels})
     AND c.organization_id=${uuid(organizationId)} AND ${owningTeam}=${uuid(teamId)}),
+  'grants',(SELECT COALESCE(jsonb_agg(jsonb_build_object('threadId',g.thread_id,'spaceId',s.id,
+      'spaceVisibility',s.visibility,'spaceOwner',s.user_id,'spaceAgentOwner',s.owner_agent_id,
+      'spaceCreator',s.created_by,'spaceDeletedAt',s.deleted_at,'historyChannelId',c.id,
+      'historyVisibility',c.visibility,'spaceMemberId',sm.id,'historyMemberId',cm.id) ORDER BY g.thread_id),'[]')
+    FROM grants g JOIN public.knowledge_spaces s ON s.id=g.space_id
+    JOIN public.channels c ON c.id=g.history_channel_id
+    LEFT JOIN public.knowledge_space_members sm ON sm.space_id=s.id AND sm.user_id=g.user_id
+      AND sm.organization_id=s.organization_id
+    LEFT JOIN public.channel_members cm ON cm.channel_id=c.id AND cm.user_id=g.user_id
+    WHERE s.organization_id=${uuid(organizationId)} AND s.team_id=${uuid(teamId)}
+      AND c.organization_id=${uuid(organizationId)} AND ${owningTeam}=${uuid(teamId)}),
+  'pending',(SELECT COALESCE(jsonb_agg(jsonb_build_object('seq',pending.seq::text,'threadId',pending.thread_id,
+      'messageId',pending.message_id,'channelId',pending.channel_id,'agentId',pending.agent_id,
+      'userId',pending.principal_user_id,'parentRunId',pending.launch_parent_run_id,
+      'triggerId',pending.trigger_id,'deliveryId',pending.trigger_delivery_id,
+      'actorId',pending.actor_context #>> '{actor,actorId}',
+      'organizationId',pending.actor_context #>> '{tenant,organizationId}',
+      'teamId',pending.actor_context #>> '{tenant,teamId}',
+      'requestId',pending.actor_context #>> '{actionContext,requestId}') ORDER BY pending.seq),'[]')
+    FROM public.run_thread_pending_messages pending JOIN public.threads th ON th.id=pending.thread_id
+    JOIN public.channels c ON c.id=th.channel_id AND c.id=pending.channel_id
+    WHERE c.id IN (${channels}) AND c.organization_id=${uuid(organizationId)} AND ${owningTeam}=${uuid(teamId)}),
   'records',(SELECT COALESCE(jsonb_agg(observed ORDER BY thread_id,run_id),'[]') FROM (
     SELECT th.id thread_id,th.channel_id,r.id run_id,r.status,r.started_at,r.finished_at,
-      r.trigger_id,r.trigger_delivery_id,r.launch_parent_run_id,r.continuation_of_run_id,r.restart_of_run_id,
+      r.trigger_id,r.trigger_delivery_id,r.trigger_message_id,r.launch_parent_run_id,r.continuation_of_run_id,r.restart_of_run_id,
       r.authorization_origin #>> '{tenant,teamId}' team_id,
       r.authorization_origin #>> '{actor,actorId}' actor_id,
       r.authorization_origin #>> '{actionContext,effectiveUserId}' effective_user_id,
@@ -83,7 +113,43 @@ assert.deepEqual([packet.database, packet.role, packet.readOnly, packet.canWrite
   ['minis_chat_continuation_evidence_test', 'admission_observer', 'on', false])
 assert.deepEqual(packet.rooms.sort(), [...plan.channelIds].sort())
 const runs = packet.records.filter(row => row.run_id)
-if (phase === 'before-dispatch') assert.equal(runs.length, 0)
+assert.equal(packet.grants.length, plan.arms.length)
+if (phase === 'before-dispatch') {
+  assert.equal(runs.length, 0)
+  assert.equal(packet.pending.length, 0)
+  assert.ok(packet.grants.every(grant => grant.spaceMemberId && grant.historyMemberId && !grant.spaceDeletedAt))
+}
+if (checkpointArm && /-(?:before|after)-withdrawal$/.test(phase)) {
+  const current = packet.grants.find(grant => grant.threadId === checkpointArm.target.threadId)
+  assert.ok(current && !current.spaceDeletedAt)
+  if (phase.endsWith('-before-withdrawal')) assert.ok(current.spaceMemberId && current.historyMemberId)
+  else {
+    const beforePath = output.replace(/-after-withdrawal$/, '-before-withdrawal') + '.json'
+    const before = JSON.parse(readFileSync(beforePath)).grants.find(grant => grant.threadId === current.threadId)
+    const { spaceMemberId, historyMemberId, ...beforeTarget } = before
+    assert.ok(spaceMemberId && historyMemberId)
+    assert.deepEqual(current, { ...beforeTarget, spaceMemberId: null, historyMemberId: null })
+  }
+}
+if (checkpointArm && /-(?:pending|drained)$/.test(phase)) {
+  const { state } = JSON.parse(marker)
+  const messageId = state.pending.messageId
+  const queued = packet.pending.filter(row => row.threadId === checkpointArm.target.threadId && row.messageId === messageId)
+  const successors = runs.filter(row => row.thread_id === checkpointArm.target.threadId && row.trigger_message_id === messageId)
+  if (phase.endsWith('-pending')) {
+    assert.equal(queued.length, 1)
+    assert.equal(successors.length, 0)
+    const [observed] = queued
+    assert.deepEqual([observed.seq, observed.channelId, observed.agentId, observed.userId, observed.actorId,
+      observed.organizationId, observed.teamId, observed.requestId], [String(state.pending.seq),
+      checkpointArm.target.channelId, checkpointArm.target.agentId, state.pending.principalUserId,
+      userId, organizationId, teamId, state.next.ingress.requestId])
+    assert.equal(messageId, state.next.messageId)
+  } else {
+    assert.equal(queued.length, 0)
+    assert.deepEqual(successors.map(row => row.run_id), [state.child.id])
+  }
+}
 if (phase === 'after-calibration') {
   assert.equal(runs.length, 1)
   const [run] = runs
