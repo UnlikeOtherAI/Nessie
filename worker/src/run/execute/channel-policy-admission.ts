@@ -39,13 +39,15 @@ export const revalidateChannelPolicyRun = async <T extends PolicyInvocation>(
     organizationId: context.channel.organizationId,
     target: { agentId: payload.agentId, principalUserId: payload.principalUserId },
   })
-  const authorizedPayload = { ...payload, actorContext }
+  // The attempt refreshes its opaque human receipt on this actor object. The
+  // policy resolver parses a copy and returns the current membership role.
+  payload.actorContext.actor.roles = actorContext.actor.roles
   const viewer = await resolveDisclosureViewer(
-    prisma, authorizedPayload, context.channel.organizationId,
-    resolveRunTeamId({ actorContext: authorizedPayload.actorContext, channel: context.channel }),
+    prisma, payload, context.channel.organizationId,
+    resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
   )
   if (!viewerSatisfiesBasis(context.consumedSources.list(), viewer)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer read its saved context')
   }
-  return authorizedPayload
+  return payload
 }
