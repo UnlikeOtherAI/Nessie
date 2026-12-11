@@ -53,7 +53,9 @@ export const runTicketActivityTool = async (
       ...(privateWork ? { id: privateWork.taskId } : await personReadableTaskWhere(context.prisma, member)) },
     select: { id: true, projectId: true, runId: true, title: true },
   })
-  if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId))) throw new Error(NOT_FOUND)
+  if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId))) {
+    throw new Error(NOT_FOUND)
+  }
   recordProjectRead(context, member, ticket.projectId)
   const page = await readTicketActivity(context.prisma, member, ticket.id, {
     limit: args.limit ?? ACTIVITY_PAGE_SIZE,

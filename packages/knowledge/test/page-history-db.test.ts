@@ -216,7 +216,7 @@ dbTest('a version the viewer may not read is left out in the query, before the l
   const first = (await s.read(page, { now: NOW, limit: 2 }))!
   assert.deepEqual([first.end, first.more, lines(first.entries)], ['page', true, ['renamed', 'version_saved3']])
 
-  // A reader who holds the room reads them; an autonomous run reads only what carries no basis; nobody denied reads a version.
+  // A reader who holds the room reads them; an autonomous run, only what carries no basis; a denied one, no version.
   const holder = (await s.read(page, { now: NOW, viewer: s.reader({ scopeId: privateRoom, scopeType: 'channel' }) }))!
   assert.deepEqual(lines(holder.entries), ['renamed', 'version_saved4', 'version_saved3', 'version_saved2', 'version_saved1', 'created'])
   const autonomous = (await s.read(page, { now: NOW, viewer: { kind: 'autonomous' } }))!
