@@ -663,7 +663,10 @@ connection.
 5. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
    according to the effect. Pass `{ name, arguments }` and put `teamId` beside
    those fields on a multi-team connection. A wrong-effect refusal names the
-   runner to use.
+   runner to use. A tool whose effect depends on its arguments
+   (`effectForInput`: the checklist write and the two table write tools) runs
+   on the runner its arguments need; the index shows the effect it declares,
+   and its description says which values take which runner.
 
 `nessie_tool_section_list` is the list of sections. The handshake
 instructions are generated from the same registry (`discoveryInstructions` in
@@ -678,6 +681,18 @@ the scope it declares, including `clients_send` for customer messages,
 newsletter sending, spending and calls. The `missingScopes` list is advice
 from the credential's scopes; team section access is still checked on each
 call.
+
+A runner call whose arguments do not fit the tool's input schema is answered
+before anything runs, with `MCP_TOOL_INPUT_INVALID`: the tool's `name`, its
+`section`, and one `issues` entry per fault with the parameter's path
+(`rows[2].values.mista`) and the reason. It is a result with `isError`, like
+every tool refusal, not a protocol error: the runner used to throw one, which
+reached the model as a single line that named no parameter. The SDK still
+validates a direct call by a tool's own name itself.
+`api/test/mcp-error-mapping.test.ts` holds the shape and that a refused call
+enters no team; `api/test/mcp-board-writes.test.ts` holds the matched pair,
+where a date-only due date creates nothing and the same call with a date and
+time creates the ticket.
 
 Every result is compact JSON. A tool whose text result passes 50,000
 characters, the point where Claude Code saves a result to a file instead of
@@ -733,6 +748,16 @@ cards without description, custom fields or nulls; `nessie_task_get` reads the
 full ticket. Its cursor is bound to the person, filters, projects and issuing
 credential, and is refused (`CURSOR_INVALID`) for any other credential.
 
+`nessie_board_get` (`boards_read`) returns the board with its columns, its
+ticket types and its epics with their progress, and no tickets: the search is
+the one way to enumerate them. `tickets` in the answer says where they went,
+for a client that expected a list. On a board of 400 tickets the answer went
+from about 1,307,000 characters to about 3,300. `api/test/mcp-task-search-db.test.ts`
+fails if the answer carries a `tasks` key or passes 20,000 characters on that
+board, and `api/test/board-task-disclosure.test.ts` holds the search to the
+board list's rule: a ticket a run derived in a room the reader is not in is
+left out.
+
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
 withheld link, including one whose page or folder access changed, is left out
@@ -760,7 +785,13 @@ built-in agent tool for links; both wait until a use case asks for them.
 
 Pass the project ID to `nessie_table_list` for the project’s own tables.
 Use the returned key with `nessie_table_describe`, then `nessie_table_query`
-to read rows. For a spreadsheet in a document folder, pass its page ID to
+to read rows. `nessie_table_alter` and `nessie_table_rows_write` declare
+`write` and name their runner per action or mode: `remove_column`,
+`delete_table`, a type change with `emptyUnconvertible`, `delete` and
+`deleteWhere` take the delete runner; every other action and mode, inserts
+included, takes the write runner. `api/test/mcp-table-tools.test.ts` fails
+when a mode or action the tool offers has no runner, and runs each through
+its runner against a real team database. For a spreadsheet in a document folder, pass its page ID to
 `nessie_sheet_describe`, then request cells with `nessie_sheet_read_range`.
 
 `nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
@@ -774,7 +805,10 @@ without `readOnlyHint`, so an undeclared read is presented as a write.
 tool to `read`. Every tool also carries a `title`, a few words a person can
 read where a client lists tools; Claude's directory refuses a server whose
 tools have none, and the same test holds each to a short, unique, capitalised
-phrase.
+phrase. No two tools of a section share a description
+(`api/test/mcp-tool-sections.test.ts`): the CRM field tools had one
+description for defining and editing, and so had the timeline and the
+relationship-context tools.
 
 `POST /mcp` takes a body up to `MCP_REQUEST_MAX_BYTES`, the largest inline
 attachment (`MCP_ATTACHMENT_MAX_BYTES`, 10 MiB) base64-encoded plus room for

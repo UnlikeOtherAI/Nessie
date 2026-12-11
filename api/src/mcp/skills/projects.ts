@@ -17,7 +17,8 @@ export const projectsSkill: SectionSkill = {
     'document `pageId` ← nessie_task_get, nessie_doc_search',
   ],
   rules: [
-    'Find tickets with nessie_task_search, not by reading a whole board. Its cursor works only for this connection.',
+    'nessie_board_get lists a board’s columns, types and epics and no tickets: find tickets with nessie_task_search. '
+    + 'Its cursor works only for this connection.',
     'Mirrored tickets (Linear, Jira, GitHub, Trello): nessie_task_update and nessie_task_move push the change there '
       + 'or are refused; a ticket nessie_task_create makes on a mirrored board exists in Nessie only.',
     'Labels and ticket types belong to one board: use the ticket’s board’s ids. nessie_task_update `labelIds` '

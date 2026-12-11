@@ -66,6 +66,9 @@ export const MARKDOWN_NOTE =
   'Descriptions and comments are Markdown. To show an image inline, upload it '
   + 'with nessie_task_attachment_add and write `![alt](/api/attachments/<attachmentId>)`.'
 
+/** Where the ticket list went when the board answer stopped carrying it. */
+export const TICKETS_BY_SEARCH = 'Tickets: nessie_task_search with this boardId. None are listed here.'
+
 export const projectAccess = async (
   context: McpToolContext,
   projectId: string,
@@ -236,11 +239,10 @@ export const boardTools = (): McpToolDefinition[] => [
   {
     description:
       'Read one board: its columns, its ticket types (in order, each with its '
-      + 'typeId and role) and the tasks on it. Each task reports its type, '
-      + 'whether it is native to Nessie or mirrored from an external system, '
-      + 'and whether writes through Nessie reach that system. `epics` lists every '
-      + 'epic among the tasks or holding one of them, with its progress; a task\'s '
-      + 'parentTaskId names one of those epics.',
+      + 'typeId and role) and `epics`, every epic among its tickets or holding one '
+      + 'of them, with its progress. It lists no tickets: find them with '
+      + 'nessie_task_search and this boardId, and read one with nessie_task_get. '
+      + 'A ticket\'s parentTaskId names one of `epics`.',
     inputSchema: {
       boardId: z.string().uuid(),
       projectId: z.string().uuid(),
@@ -257,16 +259,16 @@ export const boardTools = (): McpToolDefinition[] => [
       const board = await findBoard(context.prisma, project.id, input.boardId as string)
       if (!board) return { error: 'Board not found.' }
 
-      // The same viewer-scoped disclosure as the board route and `nessie_task_get`.
-      const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
+      // Epics are read over the same viewer-scoped board task list the board route reads.
+      // The tickets themselves are `nessie_task_search`'s to list, one way to enumerate them.
+      const { epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
       }, taskViewerOf(context.actorContext, context.personDisplays))
       return {
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),
-        tasks: tasks.map((task) => ({ ...task, origin: describeOrigin(task.externalLink) })),
         epics,
-        truncated,
+        tickets: TICKETS_BY_SEARCH,
       }
     },
   },

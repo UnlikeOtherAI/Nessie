@@ -184,6 +184,19 @@ dbTest('nessie_task_search and a ticket’s documents answer as the person, the 
     assert.ok(largest < 40_000, `${largest} characters`)
   })
 
+  await t.test('the board answer lists no tickets and stays under 20,000 characters on the 400-ticket board', async () => {
+    const board = await call(ben, 'nessie_board_get', { projectId: w.work.id, boardId: w.work.board.id })
+    assert.equal(board.isError, false, board.text)
+    t.diagnostic(`nessie_board_get on the 400-ticket board: ${board.text.length} characters`)
+    // The search is the one way to enumerate tickets: the board answer has no list, and says where it went.
+    assert.equal('tasks' in board.payload, false, 'the board answer has no tasks key')
+    assert.equal('truncated' in board.payload, false, 'nothing is listed, so nothing is truncated')
+    assert.match(String(board.payload.tickets), /nessie_task_search/, 'an old client is told where the tickets went')
+    assert.deepEqual((board.payload.epics as { id: string }[]).map((epic) => epic.id).sort(), [...w.epics].sort(),
+      'the board still lists its epics')
+    assert.ok(board.text.length < 20_000, `the board answer is ${board.text.length} characters`)
+  })
+
   await t.test('MC-F7: documents lists the readable links only, with no count of the rest', async () => {
     const read = async (context: McpToolContext) => {
       const result = await call(context, 'nessie_task_get', { taskId: w.linkedTicket })
