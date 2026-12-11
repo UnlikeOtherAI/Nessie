@@ -11,7 +11,8 @@ import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { buildChannelRealtimeScopes } from '../../src/services/realtime-events.js'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
-import { weeklyRetirementCase } from './weekly-publication-cases.mjs'
+import { weeklyCadenceCase, weeklyRetirementCase, weeklySignOutCase } from './weekly-publication-cases.mjs'
+import { checkOwnerCadenceEdit } from './weekly-publication-cadence.mjs'
 import { installWeeklyRecipientClient } from './weekly-publication-recipient-client.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 import { canary, seedWeeklyPublication } from './weekly-publication-seed.js'
@@ -70,7 +71,7 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
   }
   assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
     c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
-  if (!retirement) {
+  if (variant === weeklySignOutCase.variant) {
     const adaProposal = await request('GET', endpoint)
     signedIn = f.ben
     assert.equal((await request('GET', endpoint)).eligible, false)
@@ -96,6 +97,10 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
   const fire = async at => {
     await assertDue(db, f.triggerId, at)
     return sweep(at)
+  }
+  if (variant === weeklyCadenceCase.variant) {
+    await checkOwnerCadenceEdit({ t, f, db, observer, grant, fire, request, endpoint, client })
+    return
   }
   if (retirement) {
     const active = f.activeRoom
