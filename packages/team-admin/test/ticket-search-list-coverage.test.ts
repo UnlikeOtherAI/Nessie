@@ -127,6 +127,14 @@ runDatabaseTest('searchProjectTasks any-word coverage ranks the list while picke
     const tampered = `${first.meta.nextCursor.slice(0, mid)}${first.meta.nextCursor[mid] === 'A' ? 'B' : 'A'}${first.meta.nextCursor.slice(mid + 1)}`
     await rejects({ ...filters, cursor: tampered })
     await rejects({ ...filters, cursor: encodeKeysetCursor({ createdAt: newer, id: full }) })
+    const unsealed = { projectIds: [s.work], teamId: s.team.id, textMode: 'any' as const, isReadable: async () => true }
+    await rejects({ ...filters, cursor: encodeKeysetCursor({ createdAt: newer, id: full }) }, unsealed)
+    const pageOneAnchor = first.data[1]!
+    const unsealedPage = await searchProjectTasks(prisma, s.org.id,
+      { ...filters, cursor: encodeSearchAnchor({
+        createdAt: new Date(pageOneAnchor.updatedAt), id: pageOneAnchor.id, coverage: 3,
+      }, false, true) }, unsealed)
+    assert.deepEqual(unsealedPage.data.map((row) => row.id), [tieMid, tieOld])
     await rejects({ ...filters, cursor: encodeSearchAnchor({ createdAt: newer, id: full, coverage: -1 }, false, true) })
     await rejects({ ...filters, cursor: encodeSearchAnchor({ createdAt: newer, id: full }, false, true) },
       optionsFor(s, 'all'))

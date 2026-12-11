@@ -57,9 +57,10 @@ dbTest('nessie_task_search and a ticket’s documents answer as the person, the 
     const viewer = { isOrganizationAdmin: false, organizationId: w.org.id, teamId: w.teamA.id, userId: w.ben.id }
     const projectIds = await listAccessibleProjectIds(w.prisma, viewer)
     const builtin = async (filters: TicketSearchFilters) => (await searchProjectTasks(w.prisma, w.org.id,
-      { ...filters, limit: 50 }, { projectIds, teamId: w.teamA.id, isReadable: async task => await runIsSearchSafe(w.prisma, {
-        runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id,
-      }) && canUserReadRunDerivedRecord(w.prisma, { organizationId: w.org.id, runId: task.runId,
+      { ...filters, limit: 50 }, { projectIds, teamId: w.teamA.id, isReadable: async task =>
+        await runIsSearchSafe(w.prisma, {
+          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id,
+        }) && canUserReadRunDerivedRecord(w.prisma, { organizationId: w.org.id, runId: task.runId,
           uoaIdentity: undefined, userId: w.ben.id }) })).data.map(task => task.id)
     const cases: [Record<string, unknown>, TicketSearchFilters][] = [
       [{ status: 'review' }, { status: 'review' }],
@@ -164,7 +165,8 @@ dbTest('nessie_task_search and a ticket’s documents answer as the person, the 
     const withHidden = await pageAll(ben, { text: 'checkout total', limit: 50 })
     const all = withHidden.flatMap(page => page.ids)
     assert.equal(new Set(all).size, all.length, 'no ticket twice')
-    assert.deepEqual(new Set(all), new Set(english), 'every admitted ticket, and no hidden one')
+    assert.deepEqual(new Set(all), new Set([...english, ...w.epics]), 'every admitted ticket (full words then epics), and no hidden one')
+    assert.deepEqual(all.slice(english.length), w.epics)
     await w.prisma.task.deleteMany({ where: { id: { in: w.hiddenRun.map(ticket => ticket.id) } } })
     const without = await pageAll(ben, { text: 'checkout total', limit: 50 })
     assert.deepEqual(without.map(({ ids, hasMore }) => ({ ids, hasMore })),
