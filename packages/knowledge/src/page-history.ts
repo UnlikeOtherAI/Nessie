@@ -78,7 +78,7 @@ const kindOf = (kind: FolderSyncJournalKind): DocumentActivityKind => {
 /** One change of either source, on the one timeline the page lists them in. */
 type Candidate = { at: Date; entry: DocumentActivityEntry; seq: bigint; source: 'j' | 'v' }
 
-/** Newest first; at one time a version comes before a journal row, then the lower number. */
+/** Newest first; at one time a version comes before a journal row, and a later journal row before an earlier one. */
 const newestFirst = (left: Candidate, right: Candidate): number => right.at.getTime() - left.at.getTime()
   || Number(right.source === 'v') - Number(left.source === 'v')
   || (left.seq === right.seq ? 0 : left.seq < right.seq ? 1 : -1)
@@ -88,7 +88,7 @@ const cursorOf = ({ at, seq, source }: Candidate): string => `${at.toISOString()
 /** A cursor is only ever one this read returned; anything else is refused, not guessed at. */
 const positionOf = (cursor: string): KnowledgePageChangesPosition & { num: number } => {
   const match = CURSOR.exec(cursor)
-  const [time, source, position] = match ?? []
+  const [, time, source, position] = match ?? []
   const at = time === undefined ? new Date(NaN) : new Date(time)
   if (time === undefined || source === undefined || position === undefined || Number.isNaN(at.getTime())) {
     throw new PageHistoryError('CURSOR_INVALID')
@@ -119,7 +119,9 @@ export const readPageHistory = async (
   input: ReadPageHistoryInput,
 ): Promise<DocumentActivityPage | null> => {
   const { page } = input
-  if (page.deletedAt !== null) return null
+  // The caller admitted the page a moment ago; it may have been deleted since.
+  if (page.deletedAt !== null || !(await prisma.knowledgePage.findFirst({
+    where: { id: page.id, organizationId: page.organizationId, deletedAt: null }, select: { id: true } }))) return null
   const limit = Math.max(1, Math.min(Math.trunc(input.query.limit ?? ACTIVITY_PAGE_SIZE), ACTIVITY_MAX_PAGE_SIZE))
   const position = input.query.before === undefined ? null : positionOf(input.query.before)
   // Rows older than the window may still be there, but the journal promises
@@ -132,10 +134,10 @@ export const readPageHistory = async (
       pageId: page.id,
       page: { organizationId: page.organizationId, deletedAt: null },
       ...readableKnowledgeVersionWhere(input.disclosureViewer ?? undefined),
-      // After a journal row, a version of the same time is still newer than the cursor.
+      // A version sorts before a journal row of the same time, so after a journal row it has been shown.
       ...(position ? (position.source === 'v'
         ? { OR: [{ createdAt: { lt: position.at } }, { createdAt: position.at, versionNumber: { lt: position.num } }] }
-        : { createdAt: { lte: position.at } }) : {}),
+        : { createdAt: { lt: position.at } }) : {}),
     },
     orderBy: [{ createdAt: 'desc' }, { versionNumber: 'desc' }],
     take: limit + 1,
@@ -169,7 +171,7 @@ export const readPageHistory = async (
   // The creation is older than the cursor when it is earlier, or of the same
   // time as a version: it then follows that version on the timeline.
   const createdFollows = position === null || createdAt.getTime() < position.at.getTime()
-    || (createdAt.getTime() === position.at.getTime() && position.source === 'v')
+    || (createdAt.getTime() === position.at.getTime() && (position.source === 'v' || position.seq > 0n))
   const created: Candidate = {
     at: createdAt,
     seq: 0n,

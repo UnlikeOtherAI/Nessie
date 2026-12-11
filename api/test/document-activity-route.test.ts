@@ -116,7 +116,7 @@ runDatabaseTest('a document’s history route keeps the team boundary in both di
     assert.equal(response.json().error.message, 'Page not found')
   }
 
-  assert.equal((await get('ada', inBravo, '?before=garbage')).statusCode, 404, 'the page is admitted before its cursor is read')
+  assert.equal((await get('ada', inBravo, '?before=2026-12-01T09:00:00.000Z_j1')).statusCode, 404, 'the page is admitted before its cursor is read')
 })
 
 runDatabaseTest('a document’s history route pages on its own cursor and refuses one it did not return', async (t) => {
@@ -158,9 +158,13 @@ runDatabaseTest('a document’s history route pages on its own cursor and refuse
   t.after(() => app.close())
   const url = `/api/knowledge-base/pages/${pageId}/activity`
 
+  // Not the shape of a cursor: the contract refuses it. The shape of one that names no moment: the read does.
   const bad = await app.inject({ method: 'GET', url: `${url}?before=garbage` })
   assert.equal(bad.statusCode, 400)
-  assert.equal(bad.json().error.code, 'CURSOR_INVALID')
+  assert.equal(bad.json().error.code, 'VALIDATION_ERROR')
+  const impossible = await app.inject({ method: 'GET', url: `${url}?before=2026-13-45T25:61:61.000Z_j1` })
+  assert.equal(impossible.statusCode, 400)
+  assert.equal(impossible.json().error.code, 'CURSOR_INVALID')
   assert.equal((await app.inject({ method: 'GET', url: `${url}?limit=0` })).statusCode, 400)
 
   const first = DocumentActivityPageSchema.parse((await app.inject({ method: 'GET', url: `${url}?limit=1` })).json().data)

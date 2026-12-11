@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { createNativeKnowledgeProvider, ensureAgentDocsSpace, recordKnowledgeChange } from '@nessie/knowledge'
-import { KB_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runKbPageActivityTool } from '../../src/run/pa-tools/knowledge-activity.js'
-import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { runDatabaseTest } from './support.js'
@@ -39,6 +39,10 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
       authorId: scope.userId, authorType: 'user', body: '<p>first</p>', createdBy: scope.userId,
       organizationId: scope.organizationId, projectId: scope.projectId, spaceId: home.spaceId, title: 'Pricing',
     })
+    // The page and its first version are the oldest changes, as the later ones assume.
+    const created = new Date(Date.now() - 10 * 3_600_000)
+    await pipeline.prisma.knowledgePage.update({ where: { id: page.id }, data: { createdAt: created } })
+    await pipeline.prisma.knowledgePageVersion.updateMany({ where: { pageId: page.id }, data: { createdAt: created } })
     const version = (versionNumber: number, hoursAgo: number, basisChannelId?: string) =>
       pipeline.prisma.knowledgePageVersion.create({ data: {
         pageId: page.id, versionNumber, body: `<p>version ${versionNumber}</p>`, authorType: 'user',
@@ -60,12 +64,12 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
     const consumedSources = createConsumedSourceSink()
     const context = {
       actorContext: seeded.payload.actorContext, agentId: scope.agentId, agentKind: 'shared',
-      channel, consumedSources, prisma: pipeline.prisma, run: { id: seeded.runId },
+      channel, consumedSources, personDisplays: createLivePersonDisplayResolver(), prisma: pipeline.prisma,
+      run: { id: seeded.runId },
     } as unknown as BuiltinToolRuntimeContext
 
-    const result = await dispatchKbTool('kb_page_activity', { pageId: page.id, limit: 3 }, context, `pageId=${page.id}`)
-    assert.equal(result?.success, true, result?.output)
-    const out = result!.output
+    const result = await runKbPageActivityTool(context, { pageId: page.id, limit: 3 })
+    const out = result.outputPreview
     assert.match(out, /Activity on document Pricing/)
     // The renamed row, the newest version and version 2 fill the limit; the unreadable version 3
     // took no slot, so the page still holds three changes and there is more behind them.
@@ -85,7 +89,18 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
     const next = out.match(/before=(\S+) for older/)?.[1]
     const older = await runKbPageActivityTool(context, { pageId: page.id, limit: 20, ...(next ? { before: next } : {}) })
     assert.match(older.outputPreview, /created the document/)
-    assert.match(older.outputPreview, /End of history: nothing older is on record\. Saved versions are kept for as long as the document exists\./)
+    assert.match(older.outputPreview, /End of history: nothing older is on record\. Changes are kept for as long as the document exists\./)
+
+    // A document older than the journal's window says from which date the journal answers.
+    const archive = await provider.createPage({
+      authorId: scope.userId, authorType: 'user', body: '<p>old</p>', createdBy: scope.userId,
+      organizationId: scope.organizationId, projectId: scope.projectId, spaceId: home.spaceId, title: 'Archive',
+    })
+    await pipeline.prisma.knowledgePage.update({ where: { id: archive.id }, data: { createdAt: new Date(Date.now() - 90 * 86_400_000) } })
+    await pipeline.prisma.knowledgePageVersion.updateMany({ where: { pageId: archive.id },
+      data: { createdAt: new Date(Date.now() - 90 * 86_400_000) } })
+    const windowed = await runKbPageActivityTool(context, { pageId: archive.id })
+    assert.match(windowed.outputPreview, /Saved versions are kept for as long as the document exists\. Renames, moves, archiving, restoring and publishing are kept for a limited time: none before \d{4}-\d{2}-\d{2} are on record\./)
   } finally {
     try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
     finally { await pipeline.stop() }
@@ -110,7 +125,8 @@ runDatabaseTest('kb_page_activity refuses another organisation’s page and an u
     const consumedSources = createConsumedSourceSink()
     const context = {
       actorContext: seeded.payload.actorContext, agentId: scope.agentId, agentKind: 'shared',
-      channel, consumedSources, prisma: pipeline.prisma, run: { id: seeded.runId },
+      channel, consumedSources, personDisplays: createLivePersonDisplayResolver(), prisma: pipeline.prisma,
+      run: { id: seeded.runId },
     } as unknown as BuiltinToolRuntimeContext
 
     const missing = await runKbPageActivityTool(context, { pageId: randomUUID() })
@@ -141,7 +157,7 @@ runDatabaseTest('kb_page_activity refuses another organisation’s page and an u
 })
 
 runDatabaseTest('kb_page_activity is a safe knowledge tool the dispatcher reaches', () => {
-  const definition = KB_TOOL_DEFINITIONS.find((tool) => tool.id === 'kb_page_activity')
+  const definition = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'kb_page_activity')
   assert.ok(definition)
   assert.equal(definition.safe, true)
   assert.equal(definition.category, 'knowledge')

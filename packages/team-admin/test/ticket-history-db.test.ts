@@ -63,7 +63,7 @@ const seedWorld = async () => {
     guarded: await board(guarded, 'Vault'), bravo: await board(bravo, 'Far'),
   }
   const label = async (boardId: string, projectId: string, name: string) => (await prisma.taskLabel.create({
-    data: { boardId, projectId, organizationId, name },
+    data: { boardId, projectId, organizationId, name, normalizedName: name.toLowerCase() },
   })).id
   const labels = { bug: await label(boards.launch.id, launch, 'Bug'), secret: await label(boards.guarded.id, guarded, 'Classified') }
   const ticket = async (projectId: string, title: string) => (await prisma.task.create({
@@ -151,7 +151,7 @@ runDatabaseTest('a ticket’s history lists its changes newest first, each with 
     fromColumnId: boards.launch.columns['To do'], toColumnId: boards.launch.columns.Doing }, 2)
   await change(world, launch, 'status_changed', { by: `source:${randomUUID()}`, origin: { kind: 'source', boardSourceId: randomUUID() },
     from: 'inbox', to: 'in_progress' }, 3)
-  await change(world, launch, 'description_edited', { detailSha256: 'a', previousDetailSha256: 'b' }, 4)
+  await change(world, launch, 'detail_edited', { detailSha256: 'a', previousDetailSha256: 'b' }, 4)
 
   const page = await readTicketActivity(world.prisma, world.ada, launch, { limit: 20 })
   assert.deepEqual([page.end, page.more, page.next], ['history', false, null])
@@ -205,6 +205,7 @@ runDatabaseTest('the team boundary holds in both directions, for the organisatio
   const session = { kind: 'session' } as const
   await change(world, tickets.launch, 'created', { by: users.ada, origin: session }, 0)
   await change(world, tickets.bravo, 'created', { by: users.dev, origin: session }, 0)
+  await change(world, tickets.guarded, 'created', { by: users.pia, origin: session }, 0)
 
   // Nothing from team B in team A's answers, and the reverse.
   assert.equal(await walk(world, viewerFor(world, 'ada', 'a'), tickets.bravo), 'NOT_FOUND')
@@ -216,7 +217,7 @@ runDatabaseTest('the team boundary holds in both directions, for the organisatio
   assert.equal(await walk(world, viewerFor(world, 'owen', 'a'), tickets.bravo), 'NOT_FOUND', 'Owen, team A selected')
   assert.equal(await walk(world, viewerFor(world, 'owen', 'b'), tickets.launch), 'NOT_FOUND', 'Owen, team B selected')
   // An organisation owner does reach a protected project of the selected team.
-  assert.equal(kindsOf(await readTicketActivity(world.prisma, viewerFor(world, 'owen', 'a'), tickets.guarded, { limit: 20 })), 'created')
+  assert.deepEqual(kindsOf(await readTicketActivity(world.prisma, viewerFor(world, 'owen', 'a'), tickets.guarded, { limit: 20 })), ['created'])
   // A membership lost is the next read refusing.
   await world.prisma.projectMember.deleteMany({ where: { projectId: world.projects.launch, userId: users.ada } })
   assert.equal(await walk(world, world.ada, tickets.launch), 'NOT_FOUND')
@@ -229,11 +230,11 @@ runDatabaseTest('a change that names something the reader may not see ends the h
   const ada = { by: users.ada, origin: { kind: 'session' as const } }
   // Three changes Ada can be told about in full, one that names a column of the
   // protected project, then three more she could have read and one she cannot.
-  for (const minute of [0, 1, 2]) await change(world, launch, 'description_edited', ada, minute)
+  for (const minute of [0, 1, 2]) await change(world, launch, 'detail_edited', ada, minute)
   const hiddenMove = await change(world, launch, 'column_entered', { ...ada,
     fromColumnId: boards.guarded.columns.Vault, toColumnId: boards.launch.columns.Doing }, 3)
   for (const minute of [4, 5, 6]) await change(world, launch, 'priority_changed', { ...ada, from: 'low', to: 'high' }, minute)
-  await change(world, launch, 'created', ada, 7)
+  await change(world, launch, 'created', ada, -1)
 
   // Newest first: the three stated changes, then the one that cannot be stated.
   const page = await readTicketActivity(world.prisma, world.ada, launch, { limit: 3 })
@@ -244,8 +245,8 @@ runDatabaseTest('a change that names something the reader may not see ends the h
   assert.equal(all.entries.length, 3, 'a larger limit is not filled from before the stop')
   assert.deepEqual(all.end, 'unavailable')
   // Walking back from just after the hidden change reaches it and stops the same way.
-  const stopped = await readTicketActivity(world.prisma, world.ada, launch, { limit: 3, before: `${at(4).toISOString()}_${randomUUID()}` })
-  assert.deepEqual(shape(stopped), ['unavailable', ['description_edited', 'description_edited']])
+  const stopped = await readTicketActivity(world.prisma, world.ada, launch, { limit: 3, before: `${at(3).toISOString()}_ffffffff-ffff-ffff-ffff-ffffffffffff` })
+  assert.deepEqual(shape(stopped), ['unavailable', []])
   const output = JSON.stringify([page, all, stopped])
   assert.ok(!output.includes('Vault') && !output.includes(hiddenMove), 'the withheld change is not in the answer')
 
@@ -254,7 +255,7 @@ runDatabaseTest('a change that names something the reader may not see ends the h
     data: { payload: { ...ada, fromColumnId: boards.ops.columns['Ops column'], toColumnId: boards.launch.columns.Doing } } })
   const whole = await walk(world, world.ada, launch, 4)
   assert.ok(Array.isArray(whole))
-  assert.deepEqual(whole.map((entry) => entry.end), ['page', 'page', 'history'])
+  assert.deepEqual(whole.map((entry) => entry.end), ['page', 'history'])
   assert.deepEqual(whole.flatMap(kindsOf), [
     'priority_changed', 'priority_changed', 'priority_changed', 'moved',
     'description_edited', 'description_edited', 'description_edited', 'created',
@@ -287,21 +288,22 @@ runDatabaseTest('a name that no longer exists ends the history the same way, whi
   const page = async () => readTicketActivity(world.prisma, world.ada, launch, { limit: 20 })
   assert.equal((await page()).entries.length, 7)
 
-  // Newest first: each deletion cuts the history at the change that names it,
-  // and everything newer is still read in full.
-  await world.prisma.agent.update({ where: { id: teamAgent }, data: { deletedAt: new Date() } })
-  assert.deepEqual(shape(await page()), ['unavailable', ['assigned']])
-  await world.prisma.user.delete({ where: { id: users.gone } })
-  assert.deepEqual(shape(await page()), ['unavailable', []])
-  await world.prisma.taskEvent.deleteMany({ where: { taskId: launch, eventType: 'assigned' } })
-  await world.prisma.task.delete({ where: { id: epicId } })
-  assert.deepEqual(shape(await page()), ['unavailable', ['type_changed']])
-  await world.prisma.taskType.delete({ where: { id: typeId } })
-  assert.deepEqual(shape(await page()), ['unavailable', ['moved']])
-  await world.prisma.boardColumn.delete({ where: { id: boards.launch.columns.Doing } })
-  assert.deepEqual(shape(await page()), ['unavailable', ['labels_changed']])
-  await world.prisma.taskLabel.delete({ where: { id: labels.bug } })
-  assert.deepEqual(shape(await page()), ['unavailable', []], 'the newest change is withheld too')
+  // Oldest name first: each deletion cuts the history at the change that names it,
+  // and every newer change is still read in full.
+  const removed: Array<[string, () => Promise<unknown>, string[]]> = [
+    ['a label', () => world.prisma.taskLabel.delete({ where: { id: labels.bug } }),
+      ['assigned', 'assigned', 'epic_changed', 'type_changed', 'moved']],
+    ['a column', () => world.prisma.boardColumn.delete({ where: { id: boards.launch.columns.Doing } }),
+      ['assigned', 'assigned', 'epic_changed', 'type_changed']],
+    ['a type', () => world.prisma.taskType.delete({ where: { id: typeId } }), ['assigned', 'assigned', 'epic_changed']],
+    ['an epic', () => world.prisma.task.delete({ where: { id: epicId } }), ['assigned', 'assigned']],
+    ['a person', () => world.prisma.user.delete({ where: { id: users.gone } }), ['assigned']],
+    ['an agent', () => world.prisma.agent.update({ where: { id: teamAgent }, data: { deletedAt: new Date() } }), []],
+  ]
+  for (const [what, remove, listed] of removed) {
+    await remove()
+    assert.deepEqual(shape(await page()), ['unavailable', listed], `after ${what} is gone`)
+  }
 })
 
 runDatabaseTest('a hidden change is never counted: it takes no slot, and `more` needs a change that can be stated', async (t) => {
@@ -314,7 +316,7 @@ runDatabaseTest('a hidden change is never counted: it takes no slot, and `more` 
   await change(world, launch, 'created', ada, 0)
   for (const minute of [1, 2, 3]) await change(world, launch, 'labels_changed', { ...ada, added: [world.labels.secret], removed: [] }, minute)
   const stated: string[] = []
-  for (const minute of [4, 5, 6]) stated.unshift(await change(world, launch, 'description_edited', ada, minute))
+  for (const minute of [4, 5, 6]) stated.unshift(await change(world, launch, 'detail_edited', ada, minute))
 
   // Two slots, both filled with stated changes although the next row is stated too.
   const page = await readTicketActivity(world.prisma, world.ada, launch, { limit: 2 })
@@ -345,7 +347,7 @@ runDatabaseTest('a cursor this read did not return is refused, and a walk over e
   const ada = { by: users.ada, origin: { kind: 'session' as const } }
   // Two changes in one stored instant, so order among equals is by id and must be kept across pages.
   const stored: Array<{ at: Date; id: string }> = []
-  for (const minute of [0, 0, 1, 1, 2, 2, 3, 3, 4]) stored.push({ at: at(minute), id: await change(world, launch, 'description_edited', ada, minute) })
+  for (const minute of [0, 0, 1, 1, 2, 2, 3, 3, 4]) stored.push({ at: at(minute), id: await change(world, launch, 'detail_edited', ada, minute) })
   const newestFirst = stored.slice(0).sort((left, right) => right.at.getTime() - left.at.getTime() || (left.id < right.id ? 1 : -1))
   const pages = await walk(world, world.ada, launch, 2)
   assert.ok(Array.isArray(pages))
@@ -373,13 +375,13 @@ runDatabaseTest('an author that can no longer be expressed is unavailable, and a
   const own = await agent({ projectId: world.projects.launch, teamId: world.teams.a, visibility: 'private', ownerUserId: users.ada })
   const someoneElses = await agent({ projectId: world.projects.launch, teamId: world.teams.a, visibility: 'private', ownerUserId: users.pia })
   const movedOut = await agent({ projectId: world.projects.bravo, teamId: world.teams.b, visibility: 'team' })
-  const byAgent = (agentId: string, minute: number) => change(world, launch, 'description_edited',
+  const byAgent = (agentId: string, minute: number) => change(world, launch, 'detail_edited',
     { by: `agent:${agentId}`, origin: { kind: 'agent', agentId, runId } }, minute)
   await byAgent(team, 0)
   await byAgent(own, 1)
   await byAgent(someoneElses, 2)
   await byAgent(movedOut, 3)
-  await change(world, launch, 'description_edited', { by: users.gone, origin: { kind: 'session' } }, 4)
+  await change(world, launch, 'detail_edited', { by: users.gone, origin: { kind: 'session' } }, 4)
   await world.prisma.user.delete({ where: { id: users.gone } })
 
   const page = await readTicketActivity(world.prisma, world.ada, launch, { limit: 20 }, {
@@ -403,7 +405,7 @@ runDatabaseTest('a run is told every project a returned change names, and only t
   await change(world, launch, 'created', { by: users.ada, origin: { kind: 'session' } }, 0)
   await change(world, launch, 'column_entered', { by: users.ada, origin: { kind: 'session' },
     fromColumnId: boards.ops.columns['Ops column'], toColumnId: boards.launch.columns.Doing }, 1)
-  await change(world, launch, 'description_edited', { by: users.ada, origin: { kind: 'session' } }, 2)
+  await change(world, launch, 'detail_edited', { by: users.ada, origin: { kind: 'session' } }, 2)
   const projects: string[] = []
   const page = await readTicketActivity(world.prisma, world.ada, launch, { limit: 20 },
     { onProjectRead: (projectId) => projects.push(projectId) })
@@ -416,6 +418,6 @@ runDatabaseTest('a run is told every project a returned change names, and only t
   const stopped: string[] = []
   const cut = await readTicketActivity(world.prisma, world.ada, launch, { limit: 2 },
     { onProjectRead: (projectId) => stopped.push(projectId) })
-  assert.deepEqual(shape(cut), ['unavailable', ['description_edited']])
+  assert.deepEqual(shape(cut), ['unavailable', []], 'the newest change names a hidden column, so nothing is listed')
   assert.deepEqual(stopped, [world.projects.launch])
 })

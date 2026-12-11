@@ -97,7 +97,11 @@ export const readTicketActivity = async (
     // An author whose row is gone cannot be expressed, so the page asks about authors too.
     ...(draft.by && !draft.by.includes(':') ? [{ kind: 'user' as const, userId: draft.by }] : []),
   ])
-  const agentIds = stated.flatMap(({ draft }) => draft.by?.startsWith(AGENT_BY) ? [draft.by.slice(AGENT_BY.length)] : [])
+  // Authors and links share one read of the agents the page names.
+  const agentIds = [
+    ...stated.flatMap(({ draft }) => draft.by?.startsWith(AGENT_BY) ? [draft.by.slice(AGENT_BY.length)] : []),
+    ...links.flatMap((link) => link.kind === 'agent' ? [link.agentId] : []),
+  ]
   const resolved = await resolveTicketHistoryLinks(prisma, viewer, task.id, links, agentIds, task.projectId, options)
 
   /** One side of a change as it is now, with the projects its name belongs to. */
@@ -117,10 +121,12 @@ export const readTicketActivity = async (
       return resolved.users.has(link.userId)
         ? { projects: [], ref: { kind: 'user', userId: parseUserId(link.userId) } } : null
     }
-    if (link.kind === 'agent') return { projects: [], ref: agentRef(link.agentId) }
+    if (link.kind === 'agent') {
+      const agent = agentRef(link.agentId)
+      return agent === null ? null : { projects: [], ref: agent }
+    }
     const thing = resolved.things.get(link.id)
-    return thing === undefined ? { projects: [], ref: null }
-      : { projects: thing.projectId ? [thing.projectId] : [], ref: thing.ref }
+    return thing === undefined ? null : { projects: thing.projectId ? [thing.projectId] : [], ref: thing.ref }
   }
   const actorOf = (by: string | null): ActivityActor => {
     if (by === null) return { kind: 'system' }
