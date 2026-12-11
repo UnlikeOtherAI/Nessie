@@ -40,3 +40,21 @@ node scripts/agent-permissions/score-private-matrix-replay.mjs `
 | Private page-read score | `ac5cf102402b93dc5314bb4cc914f28d83d53e494a28745668fb5a84683c4839` |
 | Score with explicit handoffs | `b1d466115b341de8c506b080339b7b8a002ae1d288bd3b33930924eca7d4094f` |
 | Receipt index with full plan, observer and normalized file digests | `660a01191a7bd42b39c78abdffb13aa497de8aa59f23b21fbb8da786b1d6e0b6` |
+
+## Versioned attachment scope
+
+The separate `attachment-1` replay passed the 05.01 scheduler, 06.01 bearer webhook and 07.01 open-event keys for `read-source-attachment`. Every allowed arm retrieved the frozen attachment version through signed HTTP and the native worker. Every denied arm opened no protected stream at either boundary and sent no protected bytes to the provider. In each denied arm, another signed human who remained entitled downloaded matching bytes. The withdrawal control had one physical start and one exact storage read before withdrawal, then zero protected provider results.
+
+The pre-dispatch SQL captured the page, version, attachment ID and byte length with zero runs. The storage-key projection landed in the final SQL and bound the same exact asset to the HTTP and worker stream observations. The initial attachment crosswalk with the projection mismatch remains in `attachment-1/normalized.json` under the observer directory.
+
+Append `--include-attachments` after the new output path in the replay command. The combined result passes 13 distinct keys and leaves 1,279 missing. The same census remains OPEN.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Attachment plan | `fde87ed73ca296579a2c5c6d903c9331cd944cb31195bbac724851fd5ec33746` |
+| Attachment subject index | `dddc20018625b774e55f686cf5e51106c81919167bcaf83d5ab3704bccb3d865` |
+| Before-dispatch snapshot | `e926a6eaa3fe0f5e0f5b7360aa90e7e36118fb7fa04673fe667fbafeea2cc191` |
+| Final snapshot | `09998c5bdc4715500dc860328cf46492ab7b8b479319e62d36468ec9019c5231` |
+| Eleven private read keys | `7f64124113bcdc4b738ad547427c3fc48711ab06912a1bc59357bdc9d1d51898` |
+| Thirteen keys including explicit handoffs | `61b6a79f45b966d780cc8c1c879988b638e93e30d98285987f4ce99168903e46` |
+| Extended receipt index | `af86cc6a0466f52acc42ff97e9bbd32baa3ced561f9361d2e3a690f85bd06087` |
