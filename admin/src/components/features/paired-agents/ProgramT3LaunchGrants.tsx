@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgramT3LaunchGrants } from '../../../facades/agent-access/t3-launch-grants'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../shared/Card'
 import { FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
@@ -21,6 +22,7 @@ export function ProgramT3LaunchGrants({ credentialId, teamId }: { credentialId: 
   const sponsor = sponsors.find(row => row.id === agentId)
   const pending = approve.isPending || revoke.isPending
   const title = t('pairedAgents.t3Launch.title')
+  const mutationError = approve.error ?? revoke.error
   return <Card as="section">
     <SectionLabel>{title}</SectionLabel>
     <p className="mt-2 text-sm text-[color:var(--tx3)]">{t('pairedAgents.t3Launch.description')}</p>
@@ -56,7 +58,9 @@ export function ProgramT3LaunchGrants({ credentialId, teamId }: { credentialId: 
             {t('pairedAgents.t3Launch.approve')}
           </button>
         </form> : <p className="text-sm text-[color:var(--tx3)]">{t('pairedAgents.t3Launch.empty')}</p>}
-        {approve.error || revoke.error ? <FormError>{t('pairedAgents.t3Launch.failed')}</FormError> : null}
+        {mutationError ? <FormError>
+          {formErrorMessage(mutationError, t('pairedAgents.t3Launch.failed'))}
+        </FormError> : null}
       </div>}
     </QueryState>
   </Card>
