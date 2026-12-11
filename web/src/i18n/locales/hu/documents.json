@@ -272,6 +272,20 @@
         "Csak azokat a jegyeket látja, amelyeket megnyithat, és csak amíg a jegy projektje még olvashatja a dokumentumot. A többi jegy kimarad, és nem számít bele. A <strong>További jegyek megjelenítése</strong> betölti a következőket."
       ]
     },
+    "activity": {
+      "title": "Nézze meg, mi változott egy dokumentumban",
+      "text": [
+        "A szöveg alatt minden dokumentumnak van egy <strong>Tevékenység</strong> csoportja. Egy kérdésre válaszol: mi változott, és ki változtatta."
+      ],
+      "steps": [
+        "Nyissa meg a dokumentumot, és görgessen a szöveg alá.",
+        "Nyomja meg a <strong>Tevékenység</strong> gombot a lista megjelenítéséhez, legújabbal kezdve: mikor jött létre a dokumentum, minden mentett verzió szerzővel és megjegyzéssel, valamint az átnevezések, áthelyezések, archiválások, visszaállítások és közzétételek.",
+        "A régebbi módosításokhoz nyomja meg a <strong>Továbbiak megjelenítése</strong> gombot."
+      ],
+      "after": [
+        "A mentett verziók és a létrehozás addig maradnak, amíg a dokumentum létezik. Az átnevezéseket, áthelyezéseket, archiválásokat és közzétételeket 31 napig őrizzük, és a lista megmondja, mely dátumtól tud válaszolni. A megrövidített lista ezt kimondja; sosem tűnik teljesnek."
+      ]
+    },
     "agents": {
       "title": "Ügynökök és dokumentumok",
       "text": [

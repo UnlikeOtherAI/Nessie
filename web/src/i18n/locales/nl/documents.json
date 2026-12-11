@@ -272,6 +272,20 @@
         "U ziet alleen tickets die u kunt openen, en alleen zolang het project van het ticket het document nog kan lezen. Andere tickets worden weggelaten en niet meegeteld. <strong>Meer tickets tonen</strong> laadt de volgende."
       ]
     },
+    "activity": {
+      "title": "Zien wat er in een document is veranderd",
+      "text": [
+        "Onder de tekst heeft elk document een groep <strong>Activiteit</strong>. Die beantwoordt één vraag: wat is er veranderd en wie heeft het veranderd."
+      ],
+      "steps": [
+        "Open het document en scrol onder de tekst.",
+        "Kies <strong>Activiteit</strong> om de lijst te tonen, nieuwste eerst: wanneer het document is gemaakt, elke opgeslagen versie met auteur en notitie, en hernoemen, verplaatsen, archiveren, herstellen en publiceren.",
+        "Kies <strong>Meer tonen</strong> voor oudere wijzigingen."
+      ],
+      "after": [
+        "Opgeslagen versies en het aanmaken blijven zolang het document bestaat. Hernoemen, verplaatsen, archiveren en publiceren worden 31 dagen bewaard, en de lijst zegt vanaf welke datum ze kan antwoorden. Een ingekorte lijst zegt dat; ze ziet er nooit compleet uit."
+      ]
+    },
     "agents": {
       "title": "Agents en documenten",
       "text": [

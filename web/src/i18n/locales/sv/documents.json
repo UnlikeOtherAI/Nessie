@@ -272,6 +272,20 @@
         "Du ser bara ärenden som du kan öppna, och bara så länge ärendets projekt fortfarande kan läsa dokumentet. Andra ärenden utelämnas och räknas inte. <strong>Visa fler ärenden</strong> läser in nästa."
       ]
     },
+    "activity": {
+      "title": "Se vad som ändrats i ett dokument",
+      "text": [
+        "Under texten har varje dokument en grupp <strong>Aktivitet</strong>. Den svarar på en fråga: vad har ändrats och vem ändrade det."
+      ],
+      "steps": [
+        "Öppna dokumentet och scrolla ner under texten.",
+        "Tryck på <strong>Aktivitet</strong> för att visa listan, nyast först: när dokumentet skapades, varje sparad version med författare och anteckning samt namnbyten, flyttar, arkiveringar, återställningar och publiceringar.",
+        "Tryck på <strong>Visa mer</strong> för äldre ändringar."
+      ],
+      "after": [
+        "Sparade versioner och skapandet finns kvar så länge dokumentet finns. Namnbyten, flyttar, arkivering och publicering sparas i 31 dagar, och listan säger från vilket datum den kan svara. En avkortad lista säger det; den ser aldrig komplett ut."
+      ]
+    },
     "agents": {
       "title": "Agenter och dokument",
       "text": [

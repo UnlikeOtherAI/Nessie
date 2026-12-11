@@ -272,6 +272,20 @@
         "Du ser bare saker du kan åpne, og bare så lenge sakens prosjekt fortsatt kan lese dokumentet. Andre saker utelates og telles ikke. <strong>Vis flere saker</strong> laster inn de neste."
       ]
     },
+    "activity": {
+      "title": "Se hva som er endret i et dokument",
+      "text": [
+        "Under teksten har hvert dokument en gruppe <strong>Aktivitet</strong>. Den svarer på ett spørsmål: hva er endret, og hvem endret det."
+      ],
+      "steps": [
+        "Åpne dokumentet og rull ned under teksten.",
+        "Trykk på <strong>Aktivitet</strong> for å vise listen, nyeste først: når dokumentet ble opprettet, hver lagrede versjon med forfatter og notat, og gi nytt navn, flytting, arkivering, gjenoppretting og publisering.",
+        "Trykk på <strong>Vis mer</strong> for eldre endringer."
+      ],
+      "after": [
+        "Lagrede versjoner og opprettelsen blir værende så lenge dokumentet finnes. Nytt navn, flytting, arkivering og publisering lagres i 31 dager, og listen sier fra hvilken dato den kan svare. En avkortet liste sier det; den ser aldri komplett ut."
+      ]
+    },
     "agents": {
       "title": "Agenter og dokumenter",
       "text": [

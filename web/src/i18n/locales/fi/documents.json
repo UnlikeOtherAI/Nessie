@@ -272,6 +272,20 @@
         "Näet vain tiketit, jotka voit avata, ja vain niin kauan kuin tiketin projekti voi vielä lukea dokumenttia. Muut tiketit jätetään pois eikä niitä lasketa. <strong>Näytä lisää tikettejä</strong> lataa seuraavat."
       ]
     },
+    "activity": {
+      "title": "Katso, mitä asiakirjassa on muuttunut",
+      "text": [
+        "Tekstin alla jokaisella asiakirjalla on <strong>Toiminta</strong>-ryhmä. Se vastaa yhteen kysymykseen: mikä muuttui ja kuka muutti."
+      ],
+      "steps": [
+        "Avaa asiakirja ja vieritä tekstin alapuolelle.",
+        "Paina <strong>Toiminta</strong>, niin luettelo näkyy uusin ensin: milloin asiakirja luotiin, jokainen tallennettu versio tekijöineen ja muistiinpanoineen sekä nimeämiset, siirrot, arkistoinnit, palautukset ja julkaisut.",
+        "Paina <strong>Näytä lisää</strong> nähdäksesi vanhemmat muutokset."
+      ],
+      "after": [
+        "Tallennetut versiot ja luominen säilyvät niin kauan kuin asiakirja on olemassa. Nimeämiset, siirrot, arkistoinnit ja julkaisut säilytetään 31 päivää, ja luettelo kertoo, mistä päivästä alkaen se voi vastata. Lyhennetty luettelo sanoo sen; se ei koskaan näytä täydelliseltä."
+      ]
+    },
     "agents": {
       "title": "Agentit ja dokumentit",
       "text": [

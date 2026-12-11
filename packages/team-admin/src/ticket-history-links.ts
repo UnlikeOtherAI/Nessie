@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { boardColumnDisplayName } from '@nessie/schemas'
+import { boardColumnDisplayName, type ActivityRef } from '@nessie/schemas'
 
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
 import { personReadableTaskWhere } from './task-access.js'
@@ -12,9 +12,8 @@ import type { HistoryLink } from './ticket-history-events.js'
  * for a file on a projectless ticket.
  */
 export type HistoryThing = {
-  kind: 'column' | 'epic' | 'file' | 'label' | 'type'
-  id: string
-  name: string
+  /** What the page shows for it: its id and its name as this reader may read it. */
+  ref: Extract<ActivityRef, { id: string }>
   projectId: string | null
 }
 
@@ -93,25 +92,25 @@ export const resolveTicketHistoryLinks = async (
   const things = new Map<string, HistoryThing>()
   for (const column of columnRows) {
     if (readableProjects.has(column.board.projectId)) {
-      things.set(column.id, { kind: 'column', id: column.id, name: boardColumnDisplayName(column),
+      things.set(column.id, { ref: { kind: 'column', id: column.id, name: boardColumnDisplayName(column) },
         projectId: column.board.projectId })
     }
   }
   for (const label of labelRows) {
     if (readableProjects.has(label.projectId)) {
-      things.set(label.id, { kind: 'label', id: label.id, name: label.name, projectId: label.projectId })
+      things.set(label.id, { ref: { kind: 'label', id: label.id, name: label.name }, projectId: label.projectId })
     }
   }
   for (const type of typeRows) {
     if (readableProjects.has(type.projectId)) {
-      things.set(type.id, { kind: 'type', id: type.id, name: type.name, projectId: type.projectId })
+      things.set(type.id, { ref: { kind: 'type', id: type.id, name: type.name }, projectId: type.projectId })
     }
   }
   for (const epic of epicRows) {
-    things.set(epic.id, { kind: 'epic', id: epic.id, name: epic.title ?? '', projectId: epic.projectId })
+    things.set(epic.id, { ref: { kind: 'epic', id: epic.id, name: epic.title ?? '' }, projectId: epic.projectId })
   }
   for (const file of fileRows) {
-    things.set(file.id, { kind: 'file', id: file.id, name: file.filename, projectId: taskProjectId })
+    things.set(file.id, { ref: { kind: 'file', id: file.id, name: file.filename }, projectId: taskProjectId })
   }
   return {
     things,

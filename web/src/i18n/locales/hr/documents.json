@@ -272,6 +272,20 @@
         "Vidite samo zadatke koje možete otvoriti, i to samo dok projekt zadatka još može čitati dokument. Ostali zadaci izostavljeni su i ne broje se. <strong>Prikaži još zadataka</strong> učitava sljedeće."
       ]
     },
+    "activity": {
+      "title": "Pogledajte što se promijenilo u dokumentu",
+      "text": [
+        "Ispod teksta svaki dokument ima skupinu <strong>Aktivnost</strong>. Odgovara na jedno pitanje: što se promijenilo i tko je to promijenio."
+      ],
+      "steps": [
+        "Otvorite dokument i pomaknite se ispod teksta.",
+        "Pritisnite <strong>Aktivnost</strong> za popis od najnovijeg: kada je dokument stvoren, svaka spremljena verzija s autorom i bilješkom te preimenovanja, premještanja, arhiviranja, vraćanja i objave.",
+        "Pritisnite <strong>Prikaži više</strong> za starije promjene."
+      ],
+      "after": [
+        "Spremljene verzije i stvaranje ostaju dok dokument postoji. Preimenovanja, premještanja, arhiviranje i objave čuvaju se 31 dan, a popis kaže od kojeg datuma može odgovoriti. Skraćeni popis to kaže; nikad ne djeluje potpuno."
+      ]
+    },
     "agents": {
       "title": "Agenti i dokumenti",
       "text": [

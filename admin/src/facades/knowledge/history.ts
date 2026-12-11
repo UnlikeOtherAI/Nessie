@@ -26,5 +26,11 @@ export const useDocumentHistory = (pageId: string, options: { enabled?: boolean 
 }
 
 /** The pages read so far, as the shared Activity group draws them. */
-export const documentHistoryFeed = (history: ReturnType<typeof useDocumentHistory>): ActivityFeed =>
-  historyFeed(history, 'document')
+export const documentHistoryFeed = (history: ReturnType<typeof useDocumentHistory>): ActivityFeed => historyFeed({
+  ...history,
+  // A document's changes name no things: only a ticket's carry sides.
+  data: history.data === undefined ? undefined : { pages: history.data.pages.map((page) => ({
+    ...page,
+    entries: page.entries.map((entry) => ({ ...entry, added: [], from: null, removed: [], to: null })),
+  })) },
+}, 'document')

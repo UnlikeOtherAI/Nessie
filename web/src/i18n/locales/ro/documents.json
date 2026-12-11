@@ -272,6 +272,20 @@
         "Vedeți doar tichetele pe care le puteți deschide și doar cât timp proiectul tichetului mai poate citi documentul. Celelalte tichete sunt omise și nu sunt numărate. <strong>Afișează mai multe tichete</strong> le încarcă pe următoarele."
       ]
     },
+    "activity": {
+      "title": "Vedeți ce s-a schimbat într-un document",
+      "text": [
+        "Sub text, fiecare document are un grup <strong>Activitate</strong>. Răspunde la o singură întrebare: ce s-a schimbat și cine a schimbat."
+      ],
+      "steps": [
+        "Deschideți documentul și derulați sub text.",
+        "Apăsați <strong>Activitate</strong> pentru a afișa lista, de la cel mai recent: când a fost creat documentul, fiecare versiune salvată cu autor și notă, plus redenumirile, mutările, arhivările, restaurările și publicările.",
+        "Apăsați <strong>Afișează mai multe</strong> pentru schimbări mai vechi."
+      ],
+      "after": [
+        "Versiunile salvate și crearea rămân cât există documentul. Redenumirile, mutările, arhivările și publicările se păstrează 31 de zile, iar lista spune de la ce dată poate răspunde. O listă tăiată spune asta; nu pare niciodată completă."
+      ]
+    },
     "agents": {
       "title": "Agenți și documente",
       "text": [

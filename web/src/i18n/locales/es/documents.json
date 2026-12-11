@@ -272,6 +272,20 @@
         "Solo ves los tickets que puedes abrir, y solo mientras el proyecto del ticket pueda leer el documento. Los demás tickets se omiten y no se cuentan. <strong>Mostrar más tickets</strong> carga los siguientes."
       ]
     },
+    "activity": {
+      "title": "Ver qué cambió en un documento",
+      "text": [
+        "Bajo su texto, cada documento tiene un grupo <strong>Actividad</strong>. Responde a una sola pregunta: qué cambió y quién lo cambió."
+      ],
+      "steps": [
+        "Abra el documento y desplácese por debajo de su texto.",
+        "Pulse <strong>Actividad</strong> para mostrar la lista, de lo más reciente a lo más antiguo: cuándo se creó el documento, cada versión guardada con su autor y nota, y los cambios de nombre, movimientos, archivados, restauraciones y publicaciones.",
+        "Pulse <strong>Mostrar más</strong> para ver cambios anteriores."
+      ],
+      "after": [
+        "Las versiones guardadas y la creación permanecen mientras exista el documento. Los cambios de nombre, movimientos, archivados y publicaciones se conservan 31 días, y la lista indica desde qué fecha puede responder. Una lista recortada lo dice; nunca parece completa."
+      ]
+    },
     "agents": {
       "title": "Agentes y documentos",
       "text": [
