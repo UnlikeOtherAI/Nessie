@@ -183,7 +183,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const stageOrder = ['initial', 'withdrawn', 'membership', 'quote', 'ticket-quote', 'ticket-read']
   const attempts = stageOrder.flatMap(stage => groups[stage].map(({ metadata }) => metadata))
   assert.equal(attempts.length, 40)
-  const calibration = { attempt: randomUUID(), ...comparison.calibration }
+  const calibration = { attempt: randomUUID(), ...comparison.calibration,
+    apiRead: randomUUID(), pairedRead: randomUUID(), apiReply: randomUUID(), pairedReply: randomUUID() }
   const fixture = { ...f.selected, principalId: f.cy, userIds: [f.ada, f.cy, f.fernSponsor],
     credentialIds: [credentialId, ...Object.values(credentials).map(item => item.credential.id)], targets }
   const phases = ['matrix-preflight', 'matrix-post-calibration', ...stageOrder.flatMap(stage =>
@@ -204,9 +205,35 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const { runId } = fire.data.data
   assert.ok(runId)
   const known = await physical.observe(runId)
-  await checkpoint('post-calibration', { ...known, attempt: calibration.attempt, runId,
-    requestId: fire.receipt.actionRequestId, receipt: fire.receipt })
-  t.diagnostic(JSON.stringify({ calibration: known, receipt: fire.receipt }))
+  const calibrationRows = await observer.messages(calibration.threadId)
+  const calibrationPost = calibrationRows.find(row => row.content === known.marker)
+  assert.ok(calibrationPost)
+  const calibrationPath = threadPath(calibration.threadId)
+  const apiRead = await client.request('GET', calibrationPath + '/' + calibrationPost.id, undefined,
+    { attempt: calibration.apiRead })
+  assert.equal(apiRead.receipt.status, 200)
+  assert.equal(apiRead.data.data.message.content, known.marker)
+  const pairedRead = await client.call(readChannel, { threadId: calibration.threadId }, { attempt: calibration.pairedRead })
+  assert.equal(pairedRead.data.messages.find(row => row.id === calibrationPost.id)?.content, known.marker)
+  const checkedQuote = { rootMessageId: calibrationPost.id, content: 'Synthetic observer calibration quote.' }
+  const apiReply = await client.request('POST', calibrationPath, checkedQuote, { attempt: calibration.apiReply })
+  assert.equal(apiReply.receipt.status, 201)
+  const pairedReply = await client.call(writeChannel, { threadId: calibration.threadId, ...checkedQuote },
+    { attempt: calibration.pairedReply })
+  assert.equal(pairedReply.receipt.isError, false)
+  const afterCalibration = await observer.messages(calibration.threadId)
+  for (const id of [apiReply.data.data.message.id, pairedReply.data.messageId]) {
+    const stored = afterCalibration.find(row => row.id === id)
+    assert.equal(stored?.content, checkedQuote.content)
+    assert.equal(stored?.userId, f.cy)
+    assert.equal(stored?.rootMessageId, calibrationPost.id)
+  }
+  const calibrationEvidence = { ...known, attempt: calibration.attempt, runId,
+    requestId: fire.receipt.actionRequestId, receipt: fire.receipt,
+    apiRead: apiRead.receipt, pairedRead: pairedRead.receipt, apiReply: apiReply.receipt, pairedReply: pairedReply.receipt,
+    postId: calibrationPost.id, allowedResultDigest: sha(known.marker), allowedEffectDigest: sha(checkedQuote.content) }
+  await checkpoint('post-calibration', calibrationEvidence)
+  t.diagnostic(JSON.stringify({ calibration: calibrationEvidence }))
 
   const leave = async (target, userId) => {
     const result = await client.request('DELETE', '/api/channels/' + target.channelId + '/members/' + userId, undefined, { userId })
