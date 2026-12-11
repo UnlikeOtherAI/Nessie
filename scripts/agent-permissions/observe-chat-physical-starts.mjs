@@ -21,7 +21,8 @@ export function recordPhysicalStart(event) {
 registerHooks({
   resolve(specifier, context, nextResolve) {
     const actual = nextResolve(specifier, context)
-    if (specifier !== '@nessie/runtime' || !actual.url.startsWith('file:')) return actual
+    if (specifier !== '@nessie/runtime' || !actual.url.startsWith('file:') ||
+        !context.parentURL?.endsWith('/worker/test-harness/pipeline.ts')) return actual
     const moduleUrl = JSON.stringify(actual.url)
     const source = `
       export * from ${moduleUrl}
