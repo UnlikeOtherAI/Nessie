@@ -78,6 +78,7 @@
     "items": [
       "在频道中，打开 <strong>Details</strong> → <strong>People</strong>，查看对话参与者。如果你可以管理频道，请选择 <strong>Add people</strong> 并选取一位队友。要移除某人，请在其姓名旁选择 <strong>Remove from channel</strong>。",
       "要更改哪些代理可以回复，请由组织所有者或管理员打开 <strong>Details</strong> → <strong>Agents</strong>。私信中的人员保持不变。如果需要让更多人参与讨论，请新建频道。",
+      "如果你是频道成员，可以通过 <strong>Details</strong> → <strong>Agents</strong> → <strong>添加我的助理</strong> 添加自己的个人助理。其他成员可以向助理询问共享对话中的内容。你的私密文档仍然保密。选择助理旁边的 <strong>Remove from channel</strong>，即可将其移出频道。如果需要重新授权，请先移除助理，再重新添加。",
       "要让繁忙的对话安静下来，请打开 <strong>Details</strong> → <strong>Notifications</strong>，然后开启 <strong>Mute this conversation</strong>。有人提及你时，仍会显示在提醒中。",
       "要为对话设置一个便于日后查找的名称，请在其标题中选择 <strong>Rename</strong>。发起对话的人以及可以管理其频道的人都可以使用此功能。要重命名频道本身，请打开 <strong>Details</strong> → <strong>General</strong>。"
     ]
