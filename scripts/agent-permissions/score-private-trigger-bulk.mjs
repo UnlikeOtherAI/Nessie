@@ -6,14 +6,18 @@ import { join } from 'node:path'
 
 const [subject, observer, inventoryFile, olderFile, indexSha, output, sealFile] = process.argv.slice(2)
 assert.ok(output)
-const build = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const seal = sealFile && JSON.parse(readFileSync(sealFile))
+const integrated = seal?.scenario === 'integrated-private-trigger-60'
+const build = integrated ? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4' : 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const pendingReplay = seal?.scenario === 'webhook-pending-drain'
-const fixture = pendingReplay ? 'f80fd940bd41f16e05148d230549ef016fa411e6'
+const fixture = integrated ? '7d96c08cc328bb05e14fc1d54601eb9627356341'
+  : pendingReplay ? 'f80fd940bd41f16e05148d230549ef016fa411e6'
   : seal ? '30c8e239a638bb9340e0c4f6f9527c9f0ec4b35b' : '858d3857c72ddcdcd1c22db2f6a8387b2b417de3'
 const ownerlessOperation = 'read-ownerless-page-under-exact-private-space-membership'
-const inventorySha = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
-const priorSha = pendingReplay ? '7ea964dcec4aff5f7bbfb1ab3413a8b0107bb7bea2397e0aaa2c4e58652b650c'
+const inventorySha = integrated ? 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1'
+  : '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
+const selectionSha = '84ea8e789b4e1417796b25a44fc24bfb67782dd75da7687f411fda61bf1ed25c'
+const priorSha = integrated ? null : pendingReplay ? '7ea964dcec4aff5f7bbfb1ab3413a8b0107bb7bea2397e0aaa2c4e58652b650c'
   : seal ? '2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3'
   : 'd946ee44be5e8f4b9f5403e83e2852d0d0d4e9f064e362b57b1ce6bc98708408'
 const sha = x => createHash('sha256').update(x).digest('hex')
@@ -24,10 +28,11 @@ const checked = (bytes, digest) => {
   return JSON.parse(bytes)
 }
 const inventory = checked(readFileSync(inventoryFile), inventorySha)
-const prior = checked(readFileSync(olderFile), priorSha)
+const selection = integrated ? checked(readFileSync(olderFile), selectionSha) : null
+const prior = priorSha ? checked(readFileSync(olderFile), priorSha) : { results: [] }
 const retained = new Set([...(prior.retainedPasses ?? []),
   ...(prior.results ?? prior.newResults).filter(row => row.verdict === 'PASS').map(row => row.key)])
-assert.equal(retained.size, pendingReplay ? 62 : seal ? 59 : 21)
+assert.equal(retained.size, integrated ? 0 : pendingReplay ? 62 : seal ? 59 : 21)
 if (seal) assert.deepEqual([seal.fixtureRevision, seal.indexSha256], [fixture, indexSha])
 const evaluator = execFileSync('git', ['show', build + ':scripts/agent-permissions/score.mjs'])
 const { caseKey, score } = await import('data:text/javascript;base64,' + evaluator.toString('base64'))
@@ -41,6 +46,11 @@ const frozen = take('plan.json')
 const planSha = refs.get('plan.json')
 assert.equal(frozen.sourceRevision, fixture)
 assert.equal(sha(raw(observer, 'frozen-plan.json')), planSha)
+if (integrated) {
+  assert.deepEqual([frozen.productRevision, frozen.inventorySha256, frozen.selectionSha256], [build, inventorySha, selectionSha])
+  assert.deepEqual(frozen.cases.map(row => JSON.stringify(row.key)).sort(),
+    selection.cases.map(row => JSON.stringify(row.key)).sort())
+}
 const batch = take('batch-results.json')
 assert.deepEqual(batch.plan, { file: 'plan.json', sha256: planSha })
 const packet = (phase, marker) => {
@@ -62,6 +72,12 @@ const calibration = checked(raw(observer, 'verified-calibration.json'),
 assert.equal(calibration.admissionSnapshotSha256, calibratedDb.sha256)
 assert.equal(calibration.calibration.sha256, refs.get('calibration.json'))
 assert.equal(calibration.records.length, seal && !pendingReplay ? 7 : 6)
+if (integrated) {
+  assert.deepEqual(before.physicalStarts, [])
+  assert.equal(calibratedDb.physicalStarts.length, 1)
+  const [witness] = calibratedDb.physicalStarts
+  assert.ok(calibratedDb.records.some(row => row.run_id === witness.runId && row.thread_id === witness.threadId && row.verified))
+}
 const traceDigests = seal?.traces ?? {
   'private-matrix-http.ndjson': '2f68f3f668db0310311ba6b55b7c8fbd65d893fcfb722df12a5338208aa94171',
   'bulk-native-resource.ndjson': '30818cc54245dae20a067fee1a02e4808e11c5e70307dc2742e1b32bfc659afb',
@@ -249,6 +265,8 @@ function observeArm(arm, operation, entry, observed) {
   assert.equal(run.source, source)
   const checkpoint = transition(entry, arm, run)
   assert.deepEqual(worker.frames.map(frame => frame.runId), [run.run_id], 'one physical start')
+  if (integrated) assert.deepEqual(after.physicalStarts.filter(event => event.threadId === arm.threadId)
+    .map(event => [event.runId, event.payloadThreadId]), [[run.run_id, arm.threadId]])
   const signed = signedRead(arm, observed.api.value, arm.principal, arm.apiSignal.status)
   const gate = one(native.rows, item => item.runId === run.run_id && item.toolCallId === operation, 'live native operation')
   assert.deepEqual([gate.threadId, gate.deliveryId, gate.teamId, gate.organizationId, gate.reader?.userId, gate.reader?.teamId],
@@ -351,7 +369,7 @@ for (const source of frozen.cases) {
   }
   plan.cases.push(row)
 }
-assert.equal(plan.cases.length, seal ? 3 : 38)
+assert.equal(plan.cases.length, integrated ? 60 : seal ? 3 : 38)
 mkdirSync(output)
 const save = (name, value) => {
   const bytes = JSON.stringify(value, null, 2) + '\n'
