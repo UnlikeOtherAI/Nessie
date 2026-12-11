@@ -77,3 +77,39 @@ The stress comparison renders synthetic tool-result content for both sides.
 Report its exact token savings separately from the native attribution and
 from history replay. The terminal answers and G4 scores in the recorded runs
 belong to the original provider requests.
+
+## Observed replay on Maxis
+
+Maxis ran the frozen comparison at `dc2a0e1776` using the same pinned Qwen4
+content tokenizer as the native receipts. Builderella timed out before issuing
+a job receipt. The three focused tests passed locally under the shared session
+lock. All 21 frozen dispositions matched.
+
+| Synthetic payloads | Full-body comparator | Candidate | Saved tokens |
+| --- | ---: | ---: | ---: |
+| New deliveries | 686 | 658 | 28 |
+| History renderings | 150 | 143 | 7 |
+
+The smallest positive complete-payload saving was seven tokens. One ordinary
+match saved seven tokens and the Unicode match saved 21. The tiny matching
+body stayed intact because a reference would have cost more. Exact reads,
+explicit full-body requests and new search hits kept their authorized body.
+
+One history replay kept its reference and saved seven tokens. In two cases
+the covering body disappeared, including a compaction that retained only a
+pointer. Both restored the exact body. Each restoration cost seven tokens
+relative to the old reference and ended at the same size as the full-body
+comparator. Revoked authority and a replaced version yielded unavailable
+rows instead of stale bytes. These are independent stress cases, so their
+restoration costs do not reduce the reported new-delivery savings.
+
+Counts for lost required or useful occurrences, unanchored references,
+unauthorized emissions, wrong versions, changed exact-read bytes and increased
+search payloads were all zero. The native receipts still establish zero
+substitutions with proved current authority and version. The observed
+28-token saving applies to the synthetic replay. It does not revise the
+native 59.99% whole-turn result or establish an effect on model answers.
+
+The redacted report is `comparison.json` in the local offline receipt
+directory. Its SHA-256 is
+`4e965a685d7bc3ce83d1e4ba566691486bf14235ec10a731cb7a5f770d007891`.
