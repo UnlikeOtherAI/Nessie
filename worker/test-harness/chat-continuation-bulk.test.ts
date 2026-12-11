@@ -13,12 +13,20 @@ import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 import type { prepareChatBulkViews } from './chat-bulk-resource-views.js'
 
-const executedProductRevision = '705bf74b50026fce35a165dc81502da845190906'
-const frozenInventoryProductRevision = executedProductRevision
-const proposalProductRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const inventorySha256 = '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c'
-const proposalSha256 = '4ed6b8482cf4047249eac8c923acd88178120c802333b498ecbca3bf6b9625dd'
-const repositoryProposalSha256 = 'ec3ab6c9cdad99d8b0cd1675670bc812a5fd65bbc91c96e6c1ba725d506235df'
+const historical = {
+  executedProductRevision: '705bf74b50026fce35a165dc81502da845190906',
+  proposalProductRevision: 'bff1fa9e81414dd5dbcb53242abcad8604abacb7',
+  inventorySha256: '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c',
+  proposalSha256: '4ed6b8482cf4047249eac8c923acd88178120c802333b498ecbca3bf6b9625dd',
+  repositoryProposalSha256: 'ec3ab6c9cdad99d8b0cd1675670bc812a5fd65bbc91c96e6c1ba725d506235df',
+  caseCount: 53,
+}
+const next = {
+  executedProductRevision: '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4',
+  inventorySha256: 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1',
+  selectionSha256: '643dd8b7ce3f1a651998987c094f43c573c17a145bcc9378917043150c57a44c',
+  caseCount: 41,
+}
 const proposalPath = 'docs/testing/agent-permissions/bff1fa9e-chat-continuation-tranche.json'
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
 type CaseKey = [string, string, string, string, string, string]
@@ -27,30 +35,41 @@ type View = Awaited<ReturnType<typeof prepareChatBulkViews>>
 type ToolScript = { toolName: string; toolCallId: string; arguments: Record<string, unknown> }
 
 function frozenCases(fixtureRevision: string) {
-  const ancestor = execFileSync('git', ['merge-base', executedProductRevision, fixtureRevision], { encoding: 'utf8' })
-  assert.equal(ancestor.trim(), executedProductRevision)
+  const selection = process.env.NESSIE_CHAT_BULK_SELECTION
+  const pins = selection ? next : historical
+  const { executedProductRevision, inventorySha256, caseCount } = pins
+  const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+  assert.equal(git(['merge-base', executedProductRevision, fixtureRevision]), executedProductRevision)
+  assert.ok(git(['diff', '--name-only', executedProductRevision, fixtureRevision]).split(/\r?\n/).every(path =>
+    !path || /^(?:worker\/test(?:-harness)?\/|api\/test\/|scripts\/agent-permissions\/)/.test(path)))
   const input = process.env.NESSIE_CHAT_CONTINUATION_INVENTORY
   assert.ok(input)
   const bytes = readFileSync(input, 'utf8')
   assert.equal(digest(bytes), inventorySha256)
   const inventory = JSON.parse(bytes) as { sourceRevision: string; cases: Case[] }
-  assert.equal(inventory.sourceRevision, frozenInventoryProductRevision)
-  const candidate = execFileSync('git', ['show', fixtureRevision + ':' + proposalPath], { encoding: 'utf8' })
-  assert.equal(digest(candidate), repositoryProposalSha256)
-  const proposal = JSON.parse(candidate) as { axes: string[]; cases: Case[] }
+  assert.equal(inventory.sourceRevision, executedProductRevision)
+  const candidate = selection ? readFileSync(selection, 'utf8')
+    : execFileSync('git', ['show', fixtureRevision + ':' + proposalPath], { encoding: 'utf8' })
+  assert.equal(digest(candidate), selection ? next.selectionSha256 : historical.repositoryProposalSha256)
+  const proposal = JSON.parse(candidate) as { axes: string[]; cases: { key: CaseKey }[];
+    sourceRevision?: string; caseCount?: number; inventorySha256?: string }
   assert.deepEqual(proposal.axes, axes)
+  if (selection) {
+    assert.equal(proposal.sourceRevision, executedProductRevision)
+    assert.equal(proposal.inventorySha256, inventorySha256)
+    assert.equal(proposal.caseCount, caseCount)
+  }
   const all = new Set(inventory.cases.map(row => JSON.stringify(axes.map(axis => row[axis]))))
   const seen = new Set<string>()
-  for (const row of proposal.cases) {
-    assert.deepEqual(row.key, axes.map(axis => row[axis]))
-    const exact = JSON.stringify(row.key)
+  const cases = proposal.cases.map(({ key }) => {
+    const exact = JSON.stringify(key)
     assert.ok(all.has(exact) && !seen.has(exact), exact)
     seen.add(exact)
-  }
-  assert.equal(seen.size, 53)
-  return proposal.cases
+    return { ...Object.fromEntries(axes.map((axis, index) => [axis, key[index]])), key } as Case
+  })
+  assert.equal(seen.size, caseCount)
+  return { cases, provenance: { ...pins, fixtureRevision, frozenInventoryProductRevision: executedProductRevision } }
 }
-
 function toolScenario(base: MockScenario, operations: readonly View['probes'][number][]) {
   const tool = (toolCallId: string, toolName: string, args: Record<string, unknown>): ToolScript =>
     ({ toolCallId, toolName, arguments: args })
@@ -75,12 +94,12 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const { sourceRevision: fixtureRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t, {
     databaseName: 'minis_chat_continuation_evidence_test', evidenceVariable: 'NESSIE_CHAT_CONTINUATION_EVIDENCE',
   })
-  const proposal = frozenCases(fixtureRevision)
+  const { cases: proposal, provenance } = frozenCases(fixtureRevision)
   const requestedEntries = new Set(process.env.NESSIE_CHAT_CONTINUATION_ENTRIES?.split(',').filter(Boolean) ?? [])
+  if ('selectionSha256' in provenance) assert.equal(requestedEntries.size, 0, 'Use the complete preregistered selection')
   assert.ok([...requestedEntries].every(entry => proposal.some(row => row.entry === entry)))
   const cases = requestedEntries.size ? proposal.filter(row => requestedEntries.has(row.entry)) : proposal
-  const provenance = { executedProductRevision, frozenInventoryProductRevision, proposalProductRevision, fixtureRevision,
-    inventorySha256, proposalSha256, repositoryProposalSha256 }
+  const { executedProductRevision } = provenance
   const base = parseScenario({ name: 'signed-chat-bulk', turns: [{ text: 'Synthetic comparison complete.' }] })
   const model = await startRunScopedMockProvider(t, base)
   Object.assign(process.env, { NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai',
