@@ -25,6 +25,7 @@ type FixtureRoutes = {
   documentWrite?: boolean
   ordinaryManual?: boolean
   ordinaryThreadHistory?: boolean
+  observeHttpBoundary?: (phase: 'request' | 'response', requestId: string) => void
   versionDownload?: boolean
 }
 
@@ -36,6 +37,11 @@ export async function triggerResourceApi(
   const { prisma } = server
   await prisma.$transaction(tx => seedDefaultPolicies(tx, scope.organizationId, scope.userId))
   const app = Fastify()
+  if (options.observeHttpBoundary) {
+    const observe = options.observeHttpBoundary
+    app.addHook('onRequest', async request => observe('request', request.id))
+    app.addHook('onResponse', async request => observe('response', request.id))
+  }
   t.after(() => app.close())
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
