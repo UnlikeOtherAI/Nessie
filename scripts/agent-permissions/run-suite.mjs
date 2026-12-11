@@ -7,17 +7,18 @@ import { weeklyDestinationCase, weeklyOrderCases, weeklyPublicationCases }
   from '../../api/test/fixtures/weekly-publication-cases.mjs'
 import { scoreBatches } from './score-batches.mjs'
 import { caseKey } from './score.mjs'
-import { configuredSource, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
+import { comparisons, planCoverage } from './suite-coverage.mjs'
 import { pnpm, withPermissionDatabase } from './suite-database.mjs'
 import { startTest } from './suite-process.mjs'
-import { explicitLaunches } from './suite-explicit.mjs'
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 const json = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' })
 const args = process.argv.slice(2)
+const planOnly = args[0] === '--plan'
+if (planOnly) args.shift()
 assert.ok(!args.length || (args.length === 3 && args[0] === '--inventory' && /^[a-f0-9]{64}$/.test(args[2])),
-  'Usage: pnpm test:permissions [--inventory candidate-inventory.json SHA256]')
+  'Usage: pnpm test:permissions [--plan] [--inventory candidate-inventory.json SHA256]')
 const root = git('rev-parse', '--show-toplevel')
 process.chdir(root)
 const revision = git('rev-parse', 'HEAD')
@@ -48,6 +49,10 @@ if (args.length) {
     unsupported: baseline.unsupported })
 }
 const census = JSON.parse(readFileSync(inventory))
+const coverage = planCoverage(census)
+json(join(output, 'coverage.json'), coverage)
+console.log(coverage.plannedKeys + ' distinct keys have live comparisons out of ' + coverage.inventoryKeys)
+if (planOnly) process.exit(0)
 const keys = census.cases.map(caseKey)
 assert.ok(keys.length > 0 && keys.length === new Set(keys).size)
 const inventoryDigest = hash(readFileSync(inventory))
@@ -70,7 +75,7 @@ async function run(database) {
   pnpm(['exec', 'turbo', 'run', 'build', '--filter=@nessie/api^...', '--filter=@nessie/worker...', '--concurrency=1'], dbEnv)
   clean()
   await startTest('scripts/agent-permissions/loopback-only.test.mjs', env, join(output, 'guard.tap')).done
-  async function check(name, work, scored = false) {
+  async function check(name, work, expectedKeys) {
     const directory = join(output, name)
     mkdirSync(directory)
     let failure
@@ -79,8 +84,11 @@ async function run(database) {
     } catch (error) {
       failure = error.message
     }
-    if (scored && (!failure || existsSync(join(directory, 'normalized', 'index.json')))) {
+    if (expectedKeys && (!failure || existsSync(join(directory, 'normalized', 'index.json')))) {
       try {
+        const normalized = JSON.parse(readFileSync(join(directory, 'normalized', 'plan.json')))
+        const expected = new Set(expectedKeys.map(key => JSON.stringify(key)))
+        for (const row of normalized.cases) assert.ok(expected.has(caseKey(row)), 'Unexpected comparison in ' + name)
         const ref = file => {
           const path = join(directory, 'normalized', file)
           return { file: relative(output, path).replaceAll('\\', '/'), sha256: hash(readFileSync(path)) }
@@ -93,13 +101,9 @@ async function run(database) {
     checks.push({ name, completed: !failure, ...(failure ? { error: failure } : {}) })
     console.log(name, checks.at(-1).error ?? 'completed')
   }
-  for (const [name, work] of [
-    ['configured-source', configuredSource], ['goal-source', goalSource],
-    ['weekly-recipients', weeklyRecipients], ['member-page', memberPage],
-    ['explicit-pages', context => explicitLaunches(context, true)],
-    ['explicit-handoffs', context => explicitLaunches(context, false)],
-  ]) {
-    await check(name, directory => work({ database, directory, env, revision, inventory, inventoryDigest }), true)
+  for (const comparison of comparisons) {
+    await check(comparison.name, directory =>
+      comparison.run({ database, directory, env, revision, inventory, inventoryDigest }), comparison.keys)
   }
   async function fixture(name, db, file, settings = {}, extraDbs = []) {
     await check(name, async directory => {
