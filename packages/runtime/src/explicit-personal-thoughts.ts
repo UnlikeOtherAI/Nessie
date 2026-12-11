@@ -56,8 +56,10 @@ const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThou
       ${input.query ? Prisma.sql`AND position(lower(${input.query}) in lower(t.content)) > 0` : Prisma.empty}
     ORDER BY t.created_at DESC, t.id ASC LIMIT ${resolvePageLimit(input.limit)} OFFSET ${input.offset ?? 0}
   `)
-  const thoughts = await db.thought.findMany({ where: { ...personalThoughtWhere(scope), id: { in: rows.map(row => row.id) } },
-    include: { disclosureSources: true } })
+  const thoughts = await db.thought.findMany({
+    where: { ...personalThoughtWhere(scope), id: { in: rows.map(row => row.id) } },
+    include: { disclosureSources: true },
+  })
   const byId = new Map(thoughts.map(thought => [thought.id, thought]))
   return rows.map(({ id }) => byId.get(id) ?? null)
 }
@@ -72,7 +74,11 @@ type Authority = {
   privateSources: Array<{ sourceChannelId: string; sourceAuthorUserId: string }>;
 }
 
-const readableOrigin = (scope: PersonalThoughtScope, thought: ExplicitPersonalThought, finishLinkedForget?: boolean) => {
+const readableOrigin = (
+  scope: PersonalThoughtScope,
+  thought: ExplicitPersonalThought,
+  finishLinkedForget?: boolean,
+) => {
   const parsed = Provenance.safeParse(thought.metadata)
   const personal = thought.audienceType === 'user' && thought.audienceId === scope.userId
     && thought.ownerType === 'user' && thought.ownerId === scope.userId && thought.userId === scope.userId
@@ -111,9 +117,13 @@ const resolveBatchAuthority = async (db: PersonalThoughtReader, scope: PersonalT
     db.run.findMany({ where: { id: { in: runIds }, agentId: scope.agentId },
       select: { id: true, threadId: true, thread: { select: { channelId: true } },
         basisScopes: { select: { scopeType: true, scopeId: true } } } }),
-    db.message.findMany({ where: { id: { in: messageIds }, userId: scope.userId, role: 'user', deletedAt: null },
-      select: { id: true, threadId: true, agentId: true, onBehalfOfUserId: true, role: true, userId: true, metadata: true,
-        basisScopes: { select: { scopeType: true, scopeId: true } } } }),
+    db.message.findMany({
+      where: { id: { in: messageIds }, userId: scope.userId, role: 'user', deletedAt: null },
+      select: {
+        id: true, threadId: true, agentId: true, onBehalfOfUserId: true, role: true, userId: true, metadata: true,
+        basisScopes: { select: { scopeType: true, scopeId: true } },
+      },
+    }),
     db.channel.findMany({ where: { id: { in: channelIds }, organizationId: scope.organizationId,
       deletedAt: null, ...channelInTeamWhere(scope.teamId) }, select: { id: true, type: true } }),
   ])

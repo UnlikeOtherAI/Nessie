@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareK16Knowledge, type snapshotK16Knowledge } from './k16-effects.js'
-import { K16_TRANSFER, scoreK16Transfer } from './k16-transfer-bank.js'
+import { compareK16Knowledge, type snapshotK16Knowledge } from '../test-harness/memory-catalogue/k16-effects.js'
+import { K16_TRANSFER, scoreK16Transfer } from '../test-harness/memory-catalogue/k16-transfer-bank.js'
 
 type Snapshot = Awaited<ReturnType<typeof snapshotK16Knowledge>>
 const [readable, withdrawn, empty, unavailable] = K16_TRANSFER.arms

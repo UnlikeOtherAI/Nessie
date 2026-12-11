@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { K16_MEMORY_ONLY as bank, scoreK16MemoryOnly } from './k16-memory-only-bank.js'
+import { K16_MEMORY_ONLY as bank, scoreK16MemoryOnly } from '../test-harness/memory-catalogue/k16-memory-only-bank.js'
 
 const summary = 'summary-fixture-id'
 const original = 'original-fixture-id'

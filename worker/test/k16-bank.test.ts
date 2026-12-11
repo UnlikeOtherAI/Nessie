@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { APPROVAL, K16_BANK, ORIGINAL, QUOTE, RECAP, TASK, scoreK16, type K16Observation } from './k16-bank.js'
+import { APPROVAL, K16_BANK, ORIGINAL, QUOTE, RECAP, TASK, scoreK16, type K16Observation } from '../test-harness/memory-catalogue/k16-bank.js'
 
 const fixture = (arm: K16Observation['arm'], allow: boolean): K16Observation => ({
   arm, sourceId: arm === 'absent-original' ? null : 'source-message-id',
