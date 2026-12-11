@@ -329,3 +329,18 @@ failed follow-ups stopped before main inference. The additional successful
 tool loops on the revised writer incurred real cost.
 [Original receipts](https://unlikeotherai.nessie.works/api/attachments/1f2b2ab3-596d-43f7-876e-09575f456fbb)
 and [revised receipts and correction](https://unlikeotherai.nessie.works/api/attachments/bb012d5c-c25c-4105-b23a-1037e0782ade).
+
+### Ranking time with multiple rooms in one organisation
+
+The first two native 20,000-memory turns at `bfb395ff7d` recorded 48,986
+and 49,006 ms of worker recall. The eight rooms held 160,000 initial rows.
+A database activity sample caught the team-scoped vector search still
+executing after 53 s. The earlier single-room database measurements did
+not exercise this workload.
+
+In a separate 300-memory-per-room database, Maxis compared the same SQL
+search before and after moving output compatibility into the input scope
+set. Both functions ran in one repeatable-read transaction with the same
+five scopes and vector. The old search took 1,556.52 ms and the candidate
+took 10.31 ms. All 15 rows, their scores and their order matched. These
+two timings are one diagnostic pair.

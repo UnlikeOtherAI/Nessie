@@ -37,3 +37,8 @@ The signed local session in `api/test/thought-outcome-postgres.test.ts` searches
 Automatic recall asks for 15 ranked candidates before it keeps up to five. The selected team applies inside both the lexical and vector candidate queries. A thought with a team stamp uses that team. An older thought without a stamp uses its project’s team, including a team that uses the project as its root. The worker rechecks team and source eligibility when it keeps a candidate.
 
 The shared-audience displacement check in `worker/test/db/thought-recall-ranking.test.ts` adds 16 stronger sibling-team matches beside one selected-team answer. Both searches must return the selected-team answer, including after those 16 additions.
+
+The team-scoped vector search checks each input audience against the output
+audience once per SQL statement. Every thought still joins by its resolved
+audience type and ID and must belong to the input organisation. The same
+team, retirement and private-agent filters apply before ranking.
