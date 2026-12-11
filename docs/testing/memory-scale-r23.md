@@ -2,8 +2,9 @@
 
 ## Status
 
-The current 341-query Jina corpus has compatible search receipts at nominal
-300 and 1,000. Qualification through 20,000 and full-path cost remain open.
+The current 341-query Jina corpus has compatible bounded Thought search
+receipts through nominal 3,000. Qualification at 10,000 and 20,000 and
+full-path cost remain open.
 Ranking and packing observations do not establish that the reader grounded its
 answer or performed the expected action.
 
@@ -136,6 +137,49 @@ If Remember vector search is scheduled, reserve its distinct passage keys
 separately and reuse the cached query task keys. Do not treat a thought-vector
 result as a Remember-vector result. The saved legacy 912 ms p95 is sufficient
 reason to track the worker fallback explicitly in any native high-scale run.
+
+## Bounded Thought search through 3,000
+
+Maxis ran revision `4a1390b2c9efd54d04e6167d420f341687a235db` in the
+existing serial lease and disposable retrieval database, PostgreSQL 16.16
+with pgvector 0.8.7. Both mocked Ledger checks and the focused benchmark
+typecheck passed before using live credentials. The 401 control returned one
+refusal and made one request. The scoped Ledger run appended exactly 2,000
+unique no-task Jina keys in 62.273 seconds, for 4,682 unique cache keys.
+Cached questions and smaller prefixes were reused. It used batches capped at
+64. The live gateway accepted the credentials. The test did not submit an
+invalid live credential.
+
+All six bounded conditions completed in 119.011 seconds. A separate read
+before and after the panel observed zero organizations and zero thought rows
+in the disposable database. The in-run count separately verified each actual
+live size. The raw and resolved 300/1,000 runs reproduced every original
+ranked list (341/341 for each). All 2,046 bounded searches returned results
+and zero search durations exceeded 800 ms. Each condition still returned some
+memory on all 60 negative prompts.
+
+| Store | Nominal / live | Current hits @1 / @3 / @5 of 265 | Noise entries / 1,705 | Harmful entries | Search p50 / p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw | 300 / 300 | 178 / 210 / 217 | 1,408 | 102 | 47.10 / 48.34 |
+| Raw | 1,000 / 1,000 | 169 / 201 / 211 | 1,420 | 55 | 51.84 / 55.18 |
+| Raw | 3,000 / 3,000 | 171 / 193 / 201 | 1,434 | 45 | 69.67 / 72.42 |
+| Resolved | 300 / 282 | 180 / 211 / 218 | 1,424 | 68 | 47.02 / 48.57 |
+| Resolved | 1,000 / 982 | 172 / 202 / 212 | 1,436 | 23 | 51.57 / 54.80 |
+| Resolved | 3,000 / 2,982 | 173 / 195 / 201 | 1,451 | 13 | 68.29 / 71.63 |
+
+From 1,000 to 3,000, the raw condition lost 10 current hit@5 pairs and the
+resolved condition lost 11, with zero gains. Five losses per condition moved
+to rank six. Two raw and three resolved losses were absent from the observed
+top 15. Raw complete history recall remained 15/16. Resolved history is
+unavailable by design when earlier versions are no longer searchable. The
+bounded run did not measure Remember, warm/cold conditions, actual worker
+fallback, reader tool use, model tokens, or task effects. R23 remains
+incomplete.
+
+The independent audit is identified by SHA-256
+`ee1b3385ae6c5dd28f2e1bc247de3ab5fb51a32b139b1fa1c74d9ed0b4016292`.
+The matched rank ledger is
+`88576b5d039cee0cc782513b662a64fa5db911562ffa563357a6ac2645b92483`.
 
 ## Native completion still required
 
