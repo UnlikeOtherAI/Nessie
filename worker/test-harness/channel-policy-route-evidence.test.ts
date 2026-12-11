@@ -48,7 +48,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const sourceComparison = process.env.NESSIE_CHANNEL_POLICY_SOURCE_COMPARISON === '1'
   const product = joint?.product ?? (sourceComparison ? head : historicalProduct)
   if (joint) {
-    assert.equal(product, '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4')
+    assert.equal(product, process.env.NESSIE_POLICY_PRODUCT_REVISION ?? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4')
     assert.equal(sourceComparison, true)
   }
   const overlay = joint ? '' : git('diff', '--name-only', product, 'HEAD')
@@ -80,7 +80,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const reply = `POLICY_REPLY_${randomUUID()}`
   const modelWire: { at: string; messages: readonly ProviderMessage[] }[] = []
-  const scenario = parseScenario({ name: 'channel-policy-signed', turns: [{ text: reply }] })
+  // The mock indexes turns by assistant messages already present, including
+  // the two seeded history entries (one may appear as a redaction).
+  const scenario = parseScenario({ name: 'channel-policy-signed', turns: Array(3).fill({ text: reply }) })
   const sink = await createMockLlmServer({
     scenario, mainScenarioResolver: ({ messages, isMain }) => {
       if (isMain) modelWire.push({ at: new Date().toISOString(), messages })
