@@ -12,6 +12,7 @@ import type { WsEventMessage } from '@nessie/runtime'
 import type { BoardWatchEvent } from '@nessie/team-admin'
 import type { UserSseConnection } from '../../api/src/realtime/connection-types.js'
 import type { RouteDeps } from '../../api/src/routes/types.js'
+import { seedWorkflowInstallation, seedWorkflowRun, workflowLocalActor } from '../test/db/workflow-local-fixture.js'
 import { createOutputEvidence } from './output-recipient-evidence.js'
 
 test('CRM watch reaches its authorized DM and board and call outputs respect recipient scope',
@@ -44,6 +45,8 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     const { createWsNotificationDelivery } = await import('../../api/src/realtime/notification-delivery.js')
     const { createLivePersonDisplayResolver, startCallForUser } = await import('@nessie/team-admin')
     const { notifyBoardWatchers } = await import('../src/control/board-watch-notify.js')
+    const { handleBudgetAlertDispatch } = await import('../src/control/budget-alert-dispatch.js')
+    const { executeWorkflowRun } = await import('../src/control/workflows.js')
     const { handleCallRingTimeout } = await import('../src/control/call-lifecycle.js')
     const { checkCrmRecordWatch } = await import('../src/control/crm-record-watch.js')
     const { dispatchOrchestratorDecisions } = await import('../src/run/orchestrate-dispatch.js')
@@ -74,6 +77,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     // Revocation may publish a setup notice through the installation's PA.
     await prisma.agent.create({ data: { organizationId, name: 'Personal Assistant', agentKind: 'personal_assistant',
       systemManaged: true, visibility: 'team', surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user' } })
+    await evidence.checkpoint('calibration-before', { organizationId, teamId, channelId })
     const watchOwner = { actor: { actorId: owner, actorType: 'user', roles: ['owner'] },
       actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId, projectId },
     } as AuthorizedActionContext
@@ -104,6 +108,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     assert.equal(observed.get(initialRun.id), 'completed')
     assert.deepEqual(starts, [calibration])
     assert.equal(await prisma.message.count({ where: { threadId: calibration.threadId, content: marker } }), 1)
+    await evidence.checkpoint('calibration-after', { organizationId, teamId, channelId, calibration })
     t.diagnostic(JSON.stringify({ calibration }))
 
     const binding = { externalOrgId: 'synthetic-org', externalTeamId: 'synthetic-team' }
@@ -247,6 +252,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     await prisma.team.update({ where: { id: teamId }, data: { callProvider: 'jitsi' } })
 
     const readers = new Map([allowed, denied].map(userId => [randomUUID(), userId]))
+    const otherReaderScopes = new Map<string, { organizationId: string; teamId: string; projectId: string }>()
     const crmProbeToken = randomUUID()
     const actors = new WeakMap<object, AuthorizedActionContext>()
     const tokenFor = (userId: string) => Array.from(readers).find(([, id]) => id === userId)![0]
@@ -261,7 +267,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       const userId = readers.get(token)
       if (!userId) return reply.code(401).send()
       const actor = { actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-        actionContext: { requestId: randomUUID() }, tenant: { organizationId, projectId, teamId },
+        actionContext: { requestId: request.id }, tenant: otherReaderScopes.get(userId) ?? { organizationId, projectId, teamId },
       } as AuthorizedActionContext
       actors.set(request, await prepareLocalFixtureActor(prisma, actor))
     })
@@ -313,6 +319,39 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       deny: { principal: denied, target: task.id, grantRevision: 'watch-without-project-membership' },
       apiComparator: 'GET /api/alerts reads the recipient’s persisted bell. No board-watch realtime or push sender.',
     })
+
+    const workflow = await seedWorkflowInstallation(prisma)
+    const workflowThread = await prisma.thread.create({ data: { channelId: workflow.channelId } })
+    await prisma.channel.update({ where: { id: workflow.channelId }, data: { visibility: 'private' } })
+    const outputMarker = 'The synthetic workflow completed its rehearsal.'
+    const workflowPlan = evidence.freeze([
+      '20.07', 'worker', 'workflow-controller', 'commit-publication', 'publication', 'configured-destination',
+    ], {
+      team: workflow.teamId, fixtureRevision: workflow.installationId, taskScope: workflow.channelId, census: 'supplemental',
+      allow: { principal: workflow.userId, target: workflowThread.id, grantRevision: 'current-destination-member' },
+      deny: { principal: workflow.userId, target: workflowThread.id, grantRevision: 'destination-membership-withdrawn' },
+      apiComparator: 'GET reads the committed copy; it cannot execute the workflow controller publication operation.',
+    })
+    readers.set(randomUUID(), workflow.userId)
+    otherReaderScopes.set(workflow.userId, workflow)
+
+    const periodStart = new Date('2026-12-07T00:00:00.000Z')
+    const markerRow = await prisma.budgetAlert.create({ data: {
+      organizationId, scopeType: 'team', scopeId: teamId, kind: 'threshold', period: 'weekly',
+      periodStart, percentUsed: 85,
+    } })
+    const budgetPlan = evidence.freeze([
+      '20.02', 'bell', 'budget-recipient', 'send-to-recipient', 'delivery', 'eligible-budget-recipient',
+    ], {
+      team: teamId, fixtureRevision: markerRow.id, taskScope: teamId, census: 'supplemental',
+      allow: { principal: allowed, target: markerRow.id, grantRevision: 'active-organization-admin' },
+      deny: { principal: denied, target: markerRow.id, grantRevision: 'ordinary-organization-member' },
+      apiComparator: 'GET /api/alerts reads the durable bell. This dispatcher has no realtime sender.',
+    })
+    const outputScope = { organizationId, teamId, channelId, relatedOrganizationId: workflow.organizationId,
+      workflowThreadId: workflowThread.id, calibration, budgetMarkerId: markerRow.id, boardTaskId: task.id }
+    await evidence.checkpoint('recipient-before', outputScope)
+
     const boardOffset = starts.length
     const notified = await notifyBoardWatchers(prisma, [boardEvent], { delivery: 'webhook' })
     assert.deepEqual(notified, { told: 1 })
@@ -431,6 +470,58 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     callPlan.capture('revoked-room-additional-observation', { principal: allowed,
       response: { status: revoked.statusCode, body: revoked.body }, alerts: revokedBell, retained })
 
+
+    await prisma.organizationMember.updateMany({ where: { organizationId, userId: allowed }, data: { role: 'admin' } })
+    const budget = await handleBudgetAlertDispatch({ prisma, encryptionKeyRing: pipeline.deps.atRestEncryptionKeyRing }, {
+      organizationId, scopeType: 'team', scopeId: teamId, kind: 'threshold', period: 'weekly',
+      periodStart: periodStart.toISOString(), percentUsed: 85, scopeLabel: 'Synthetic selected team',
+      reason: 'The synthetic weekly budget reached 85 percent.',
+    })
+    assert.equal(budget.sent, 0, 'No device transports are enabled in this fixture')
+    const budgetAlerts = await prisma.userAlert.findMany({ where: { budgetAlertId: markerRow.id },
+      orderBy: { userId: 'asc' } })
+    assert.deepEqual(budgetAlerts.map(row => row.userId).sort(), [owner, allowed].sort())
+    for (const side of ['allow', 'deny'] as const) {
+      const arm = budgetPlan.arm(side)
+      const listed = await bells(arm.principal, arm.attempts.api, raw => budgetPlan.capture(side + '-api-bell', raw))
+      const rows = budgetAlerts.filter(row => row.userId === arm.principal)
+      assert.deepEqual(listed.filter(alert => alert.kind === 'budget_alert').map(alert => alert.id), rows.map(row => row.id))
+      budgetPlan.capture(side + '-worker-bell', { attempt: arm.attempts.worker, rows })
+    }
+    await prisma.organizationMember.updateMany({ where: { organizationId, userId: allowed }, data: { role: 'member' } })
+
+    const workflowRuns: string[] = []
+    for (const side of ['allow', 'deny'] as const) {
+      const arm = workflowPlan.arm(side)
+      if (side === 'deny') await prisma.channelMember.deleteMany({
+        where: { channelId: workflow.channelId, userId: workflow.userId },
+      })
+      const run = await seedWorkflowRun(prisma, workflow, { graph: { steps: [{
+        id: 'announce', type: 'tool', title: 'Announce',
+        input: { toolName: 'message_send', channelId: workflow.channelId, threadId: workflowThread.id, body: outputMarker },
+      }] } })
+      workflowRuns.push(run.id)
+      await executeWorkflowRun({ prisma, workflowRunId: run.id, actorContext: workflowLocalActor(workflow, run),
+        ledgerIdentity: null })
+      const step = await prisma.workflowStepRun.findFirstOrThrow({ where: { workflowRunId: run.id } })
+      assert.equal(step.status, side === 'allow' ? 'completed' : 'failed')
+      const messages = await prisma.message.findMany({ where: { threadId: workflowThread.id } })
+      assert.equal(messages.length, 1, 'Only the eligible workflow publication writes a message')
+      const [copy] = messages
+      assert.ok(copy)
+      assert.equal(copy.content, outputMarker)
+      assert.equal(copy.userId, workflow.userId)
+      const url = `/api/threads/${workflowThread.id}/messages/${copy.id}`
+      const response = await get(arm.principal, url, arm.attempts.api)
+      assert.equal(response.statusCode, side === 'allow' ? 200 : 404, response.body)
+      if (side === 'allow') assert.equal(response.json().data.message.content, outputMarker)
+      workflowPlan.capture(side + '-api-copy', { attempt: arm.attempts.api, url, principal: arm.principal,
+        status: response.statusCode, body: response.body })
+      workflowPlan.capture(side + '-worker-commit', { attempt: arm.attempts.worker, workflowRunId: run.id,
+        stepStatus: step.status, messages })
+    }
+    assert.equal(await prisma.agentMailboxMessage.count({ where: { workflowRunId: { in: workflowRuns } } }), 0)
+
     await sleep(1_100)
     const outputStarts = starts.slice(boardOffset)
     assert.deepEqual(outputStarts, [])
@@ -445,6 +536,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       attempts: { allow: noStartPlan.arm('allow').attempts.worker, deny: noStartPlan.arm('deny').attempts.worker },
       before: callOffset, after: starts.length })
     noStartPlan.capture('database-run-census', { runs, jobs })
+    await evidence.checkpoint('recipient-after', { ...outputScope, callId: call.id, workflowRuns })
     t.diagnostic(JSON.stringify({ calibration, crmRun: { id: admitted.id, status: settled.get(admitted.id) },
       crmRestProbe: crmProbe.statusCode, outputStarts,
       boardAlerts: boardAlerts.map(a => a.id), callAlerts: callAlerts.map(a => a.id), callMessage: message.id }))
