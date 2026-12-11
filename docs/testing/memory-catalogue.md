@@ -28,6 +28,8 @@ The legacy fixture inventories missing kind, subject, vector, link and metadata 
 
 ### K20 installed Agent Store learning
 
+On Minis at `2b4ed493d0`, all 26 catalogue tests passed on PostgreSQL 16.16 with zero skips. Of the 143 frozen pairs, five qualified, 37 had component evidence and 101 remained unrun. K09/R03 and K20/R05, R13, R14, R17 and R28 gained component evidence. The K20 fixture gave each standard room a slug and a member of its own team, so the receiving agent had a valid destination for the allowed read. Two signed Memories reader tests and two standing-fact tests passed separately. [Register and raw test results](https://unlikeotherai.nessie.works/api/attachments/45a40a80-8e46-4b22-9ca0-0024668fe92b)
+
 The focused K20 fixture requires the same generated Prisma and built workspace dependencies as the catalogue runner, including the API route and Team Admin Store dependencies. It uses the frozen catalogue hash checked above and an already migrated dedicated loopback database. The install, withdrawal, and reload routes run through Fastify injection with a local human context revalidated against the fixture's real memberships. The worker uses lexical recall and the test rejects provider calls. To run just K20 from the repository root during the shared database slot:
 
 ```sh
