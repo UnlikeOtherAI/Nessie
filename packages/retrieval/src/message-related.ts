@@ -35,7 +35,7 @@ export const readMessagesPresentingTicket = async (
   scope: MessageSearchScope,
   query: { ticketId: string; take: number; after: string | null },
 ): Promise<PresentingMessageRow[]> => {
-  if (scope.channelIds.length === 0) return []
+  if (scope.threads.channelIds.length === 0) return []
   const params = new Params()
   const where = admitted(params, viewer, scope)
   const ticket = params.add(query.ticketId)
