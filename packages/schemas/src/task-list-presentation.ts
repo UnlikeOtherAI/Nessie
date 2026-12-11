@@ -53,15 +53,31 @@ export const TicketReferenceIntentSchema = z.object({
   'Select one ticket to explain or at least two to compare')
 export type TicketReferenceIntent = z.infer<typeof TicketReferenceIntentSchema>
 
+
+/**
+ * The two places a message names tickets: the list a tool presented and the
+ * shortlist a person asked about. The readers below, the projection to
+ * `entity_links`, its backfill and the read that admits an edge against the
+ * live source all go through these names and no others.
+ */
+export const MESSAGE_TICKET_REFERENCE_KEYS = {
+  presented: 'taskListPresentation',
+  reference: 'ticketReference',
+} as const
+
+/** Every such key, for a query that asks whether a message names any ticket. */
+export const MESSAGE_TICKET_REFERENCE_KEY_LIST: readonly string[] = Object.values(MESSAGE_TICKET_REFERENCE_KEYS)
+
 export const readTicketReference = (metadata: unknown): TicketReferenceIntent | undefined => {
-  if (!metadata || typeof metadata !== 'object' || !('ticketReference' in metadata)
+  if (!metadata || typeof metadata !== 'object' || !(MESSAGE_TICKET_REFERENCE_KEYS.reference in metadata)
     || !('authorship' in metadata) || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return undefined
-  const parsed = TicketReferenceIntentSchema.safeParse(metadata.ticketReference)
+  const parsed = TicketReferenceIntentSchema.safeParse(
+    (metadata as Record<string, unknown>)[MESSAGE_TICKET_REFERENCE_KEYS.reference])
   return parsed.success ? parsed.data : undefined
 }
 
 export const TaskListPresentationMessageMetadataSchema = z
-  .object({ taskListPresentation: TaskListPresentationSchema })
+  .object({ [MESSAGE_TICKET_REFERENCE_KEYS.presented]: TaskListPresentationSchema })
   .strict()
 
 /**
@@ -73,8 +89,20 @@ export const TaskListPresentationMessageMetadataSchema = z
  */
 export const readTaskListPresentation = (metadata: unknown): TaskListPresentation | null => {
   if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null
-  const candidate = (metadata as { taskListPresentation?: unknown }).taskListPresentation
+  const candidate = (metadata as Record<string, unknown>)[MESSAGE_TICKET_REFERENCE_KEYS.presented]
   if (candidate === undefined) return null
   const parsed = TaskListPresentationSchema.safeParse(candidate)
   return parsed.success ? parsed.data : null
+}
+
+/**
+ * Every ticket a message names, each once and in the order first named; null
+ * for a message that names none. Safe-parse, as the readers above are.
+ */
+export const presentedTicketIdsOf = (metadata: unknown): string[] | null => {
+  const ids = [
+    ...(readTaskListPresentation(metadata)?.taskIds ?? []),
+    ...(readTicketReference(metadata)?.taskIds ?? []),
+  ]
+  return ids.length === 0 ? null : [...new Set(ids)]
 }

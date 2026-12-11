@@ -66,6 +66,7 @@ import { startSmsApplicationReviewSweep } from './control/sms-application-review
 import { startSmsNumberRecoverySweep } from './control/sms-number-recovery-sweep.js'
 import { startUoaRevocationSweep } from './control/uoa-revocation-sweep.js'
 import { startExecutorOwnerGrantSweep } from './control/executor-owner-grant-sweep.js'
+import { startEntityLinkBackfill } from './control/entity-link-backfill.js'
 
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
@@ -79,6 +80,7 @@ export const startWorkerSweeps = (
   const stopSmsNumberRecoverySweep = startSmsNumberRecoverySweep(deps)
   const stopUoaRevocationSweep = startUoaRevocationSweep(deps)
   const stopExecutorOwnerGrantSweep = startExecutorOwnerGrantSweep(deps)
+  const stopEntityLinkBackfill = startEntityLinkBackfill(deps)
   const {
     abortSignal,
     automaticMembershipEnabled,
@@ -555,6 +557,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       stopSmsNumberRecoverySweep()
       stopUoaRevocationSweep()
       stopExecutorOwnerGrantSweep()
+      stopEntityLinkBackfill()
       clearInterval(triggerSweepInterval)
       clearInterval(gmailSendSweepInterval)
       clearInterval(activeCallExpiryInterval)

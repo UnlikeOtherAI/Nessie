@@ -301,3 +301,39 @@ export const EntityCardSchema = z.object({
 
 export type EntityCard<K extends ObjectKind = ObjectKind> =
   Omit<z.infer<typeof EntityCardSchema>, 'ref'> & { ref: EntityRef<K> }
+
+/**
+ * Where an edge between two things comes from (kernel.md → "Link type"). A
+ * closed vocabulary: a link that is none of these does not fit `relatedEntities`.
+ * `fk`, `join`, `content` and `identity` are read from Nessie's own database;
+ * `external` is answered by the service that owns the far end, and nothing is
+ * stored here.
+ */
+export const ENTITY_LINK_SOURCES = ['fk', 'join', 'content', 'identity', 'external'] as const
+export type EntityLinkSource = (typeof ENTITY_LINK_SOURCES)[number]
+
+/**
+ * One kind of edge, declared by the package that owns it and read through that
+ * owner's reader from each end. The declaration carries no database code.
+ *
+ * From each end the link is one group a person can ask for: `id` and
+ * `labelKey` name the group seen from the `from` end, `inverse` the group seen
+ * from the `to` end. The keys belong to the admin's `search` namespace.
+ */
+export type EntityLinkType<
+  Id extends string = string,
+  From extends ObjectKind = ObjectKind,
+  To extends ObjectKind = ObjectKind,
+> = {
+  readonly id: Id
+  readonly labelKey: string
+  readonly source: EntityLinkSource
+  readonly from: From
+  readonly to: To
+  readonly inverse: { readonly id: string; readonly labelKey: string }
+}
+
+/** Keeps the literal kinds in the declaration's type, so a reader is bound to its link's ends. */
+export const defineLinkType = <Id extends string, From extends ObjectKind, To extends ObjectKind>(
+  link: EntityLinkType<Id, From, To>,
+): EntityLinkType<Id, From, To> => link

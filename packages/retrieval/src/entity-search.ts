@@ -22,6 +22,7 @@ import type {
   SearchViewer,
 } from './entity-search-types.js'
 import { mergeKindPages } from './entity-search-merge.js'
+import { runUnderDeadline } from './remote-deadline.js'
 import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from './lexical-query.js'
 
 /** The deadline for one remote authority (a mailbox provider, DeepCRM); local results never wait longer. */
@@ -119,32 +120,13 @@ const runKind = async (
   request: Parameters<EntitySearchGenerator['search']>[0],
   deadlineMs: number,
 ): Promise<KindRun> => {
-  if (generator.authority === 'local') {
-    return { kind: generator.kind, state: 'ran', outcome: await generator.search(request) }
-  }
-  const controller = new AbortController()
-  const abortOuter = () => controller.abort()
-  request.signal.addEventListener('abort', abortOuter, { once: true })
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const deadline = new Promise<'timed_out'>((resolve) => {
-    timer = setTimeout(() => {
-      controller.abort()
-      resolve('timed_out')
-    }, deadlineMs)
+  const run = await runUnderDeadline({
+    authority: generator.authority, deadlineMs, signal: request.signal,
+    run: (signal) => generator.search({ ...request, signal }),
   })
-  try {
-    const outcome = await Promise.race([generator.search({ ...request, signal: controller.signal }), deadline])
-    return outcome === 'timed_out'
-      ? { kind: generator.kind, state: 'timed_out' }
-      : { kind: generator.kind, state: 'ran', outcome }
-  } catch {
-    // A provider failure is the provider's, not a hidden row's: the kind is
-    // omitted and said to be unavailable.
-    return { kind: generator.kind, state: 'unavailable' }
-  } finally {
-    if (timer) clearTimeout(timer)
-    request.signal.removeEventListener('abort', abortOuter)
-  }
+  return run.state === 'ran'
+    ? { kind: generator.kind, state: 'ran', outcome: run.value }
+    : { kind: generator.kind, state: run.state }
 }
 
 /**
