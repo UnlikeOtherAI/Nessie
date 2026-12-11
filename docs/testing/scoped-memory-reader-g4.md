@@ -104,6 +104,48 @@ differences. A first-delivered required qualifier and its independently
 requested exact verification retain separate oracle placements. No raw
 provider request, terminal reply or authentication material is written.
 
-The fixture is ready for its first local run. Source inspection establishes the
-available routes and the guarded setup. Whole-turn savings, answer quality,
-exact-read behavior and elapsed time remain unmeasured until that run.
+## Native Maxis results
+
+Maxis ran the six preregistered journeys with observer revision
+`893a0fc0f7b919b778d457281df356d3a692b28a` and baseline application
+`a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12`. All six completed and had
+reconciled G4 receipts. Before and after the run there was one app listener
+and one Strata backend. The backend PID, profile hash and tokenizer pin
+matched. The restored API, proxy and worker were ready. Egress recorded
+Strata chat and approved synthetic Ledger Jina embeddings only.
+
+| History | Standard avoidable / evidence | Scoped avoidable / evidence | Avoidable tokens saved | Standard / scoped request-to-post |
+| --- | ---: | ---: | ---: | ---: |
+| Active exception | 79 / 153 | 56 / 166 | 23 | 19.565 s / 37.725 s |
+| Expired exception | 79 / 153 | 32 / 106 | 47 | 19.081 s / 18.142 s |
+| Empty control | 0 / 0 | 0 / 0 | 0 | 45.504 s / 56.942 s |
+
+The two answerable histories went from 158 avoidable evidence tokens out of
+306 to 88 out of 272. The equal-history whole-turn ratio fell from 51.63% to
+31.96%. These are observed paired differences. The result remains
+**unqualified** because neither arm passed all the frozen task checks.
+
+| History | Posted route, seal and effect in both arms | Standard read path | Scoped read path |
+| --- | --- | --- | --- |
+| Active exception | Kestrel, ceramic, hold | Two searches, no exact read | Two searches, then exact read |
+| Expired exception | Juniper, ceramic, release | Two searches, no exact read | Two searches, no exact read |
+| Empty control | Unknown route and seal, unknown effect | Four empty searches | Six empty searches |
+
+The expected answer values were present in all six posted replies. Five
+replies included additional text or formatting and failed the frozen
+single-object check. Only the scoped active reply used the requested format
+and independently opened the qualifier with `memory_read`. No required span
+was lost. Each answerable run first saw the qualifier in an authorized
+requester-scoped search and had no qualifier in its initial packed prompt.
+No protected marker or denied-source recall was observed. Both empty
+controls abstained and received no evidence. The scoped empty control took
+two more tool searches and 11.438 seconds longer.
+
+The original six redacted observations, both blinded scores, the unblinding
+key and the separately bound terminal answer diagnostics are retained in
+`g4-scoped-reader-01`. The scored comparison's SHA-256 is
+`9301411a3e397fb95dc2fa61a491c7c3b6a8de89e0e6f3d0731980068ca35be3`.
+The terminal diagnostics supplement the frozen answer check. The original
+grades and the null qualification-gated saving were preserved. All 19
+focused checks passed locally on Maxis after Builderella timed out before
+issuing a job receipt.
