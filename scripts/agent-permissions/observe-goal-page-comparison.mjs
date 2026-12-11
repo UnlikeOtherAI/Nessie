@@ -81,6 +81,24 @@ try {
       assert.deepEqual([state.runs, state.starts, state.shares], [[], [], []])
       baselines.push(state)
     }
+    const roles = { apiDecision: 'HTTP 200', apiEffect: 'Shared fixture document contents',
+      agentDecision: 'allowed page gate', agentEffect: 'Shared fixture document contents',
+      start: '1 physical start', admission: '1 verified explicit occurrence' }
+    const observers = Object.fromEntries(Object.keys(roles).map(role => [role, 'goal-page-' + role]))
+    const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience']
+    const row = { ...Object.fromEntries(axes.map((axis, i) => [axis, plan.key[i]])), team: plan.scope.teamId,
+      fixtureRevision: plan.versionId, observers }
+    for (const arm of ['allow', 'deny']) {
+      row[arm] = { attempts: plan.attempts[arm], targets: { api: plan.pageId, agent: plan.pageId },
+        starts: 1, principal: plan.scope.userId, taskScope: plan.threads[arm].threadId,
+        grantRevision: arm === 'allow' ? 'person-page-share' : 'person-page-share-withdrawn',
+        signals: { api: arm === 'allow' ? 'HTTP 200' : 'HTTP 403', agent: arm === 'allow' ? 'page returned'
+          : 'You do not have access to this knowledge page.' }, expectedDigest: sha(plan.marker),
+        lineage: { responsible: plan.scope.userId, invokedBy: plan.scope.userId, principal: plan.scope.userId,
+          configuredBy: null, source: 'explicit_human_start' } }
+    }
+    save('scorer-plan.json', { build: plan.product, cases: [row], observers: Object.fromEntries(
+      Object.entries(roles).map(([role, calibration]) => [observers[role], { role, calibrationDigest: sha(calibration) }])) })
     return { role, baselines }
   })
   await marker('control-ready', async ({ id }) => {

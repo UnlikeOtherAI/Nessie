@@ -45,7 +45,13 @@ test('same member reads one explicitly shared page through two inherited Goals',
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
   const realtime = pipeline.deps.realtimeTransport
-  const chat = await createSignedChatBulkEntry(t, fixture, { ordinaryManual: true, documentWrite: true }, realtime)
+  const { registerKnowledgeShareRoutes } = await import('../../api/src/routes/knowledge-shares.js')
+  const { registerKnowledgeTaskRoutes } = await import('../../api/src/routes/knowledge-tasks.js')
+  const chat = await createSignedChatBulkEntry(t, fixture, { ordinaryManual: true, documentWrite: true,
+    register(app, deps) {
+      registerKnowledgeTaskRoutes(app, deps)
+      registerKnowledgeShareRoutes(app, deps)
+    } }, realtime)
   const authorPost = async (url: string, body: Record<string, unknown>, status: number) => {
     const reply = await chat.api.observeSignedResource('POST', url, body, authorId)
     assert.equal(reply.status, status, reply.body)
