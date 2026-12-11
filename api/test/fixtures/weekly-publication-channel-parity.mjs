@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { link, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -14,11 +14,14 @@ export async function prepareWeeklyChannelObserver({ database, fixture, ticketPh
 
   const sourceRevision = process.env.NESSIE_WEEKLY_PRODUCT_REVISION
   assert.match(sourceRevision ?? '', /^[0-9a-f]{40}$/)
+  const inventoryFile = new URL('../../../docs/testing/agent-permissions/inventory.json', import.meta.url)
+  const inventorySha256 = createHash('sha256').update(readFileSync(inventoryFile)).digest('hex')
+  assert.equal(inventorySha256, process.env.NESSIE_WEEKLY_INVENTORY_SHA256, 'Approved inventory must match the candidate')
   const phases = ['channel-preflight', 'channel-auth-calibrated', 'channel-granted', 'channel-first-post',
     'channel-second-post', 'channel-pre-attempts', 'channel-first-read', 'channel-grant-withdrawn',
     'channel-retained-read', 'channel-allowed-quotes', ...ticketPhases.beforeDeparture,
     'channel-member-withdrawn', 'channel-denied-reads', ...ticketPhases.afterDeparture, 'channel-denied-quotes']
-  const plan = { sourceRevision, inventorySha256: manifest.inventorySha256, database,
+  const plan = { sourceRevision, inventorySha256, selectionInventorySha256: manifest.inventorySha256, database,
     role: 'weekly_observer_recipient', fixture, phases }
   const at = dirname(directory)
   const temporary = join(at, '.ready-plan-' + randomUUID())
