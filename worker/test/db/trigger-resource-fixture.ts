@@ -25,7 +25,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { seedScope } from '../../test-harness/seed-scope.js'
 
-const PRIVATE_TEXT = 'Private fixture document contents'
+export const PRIVATE_TEXT = 'Private fixture document contents'
 export const SHARED_TEXT = 'Shared fixture document contents'
 const occurrence = new Date('2020-01-01T09:00:00.000Z')
 type TriggerType = 'scheduled' | 'webhook' | 'event'
@@ -221,5 +221,5 @@ export const setupTriggerResources = async (
   }
   return { prisma, scope, owner, ingressKeys, extraUserIds, createTrigger, admission, authorId: author.id,
     sharedPage, restrictedPage, restrictedText, fire, fireIngress, queuedPayload, assertResources,
-    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id, occurrence }
+    restrictedSpace: privateSpace, privateSpaceId: privateSpace.id, occurrence, privatePage, attachment, bytes }
 }

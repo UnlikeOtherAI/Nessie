@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -14,7 +14,7 @@ const cases = [
   { entry: '07.01', transport: 'http', kind: 'event' },
 ] as const
 const manual = { entry: '03.01', transport: 'http', kind: 'manual' } as const
-const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
+const digest = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex')
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const completion = 'The synthetic document permission check has ended.'
 const searchCalibration = 'Synthetic searchable calibration'
@@ -27,12 +27,18 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   'Use a newly migrated loopback database named private_trigger_evidence_test')
   const output = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
   assert.ok(output, 'Set NESSIE_TRIGGER_RESOURCE_EVIDENCE to a new evidence folder')
+  const attachmentOnly = process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1'
   const revision = git(['rev-parse', 'HEAD'])
   assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '', 'Commit the candidate before capturing')
   assert.equal(git(['ls-files', '--error-unmatch', 'test-harness/trigger-resource-evidence.test.ts']),
     'test-harness/trigger-resource-evidence.test.ts')
   const dir = resolve(output)
   mkdirSync(dir)
+  if (attachmentOnly) {
+    assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
+    process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+    process.env.NESSIE_STORAGE_LOCAL_PATH = join(dir, 'storage')
+  }
   const files: { file: string; sha256: string }[] = []
   const save = (file: string, data: unknown) => {
     const bytes = JSON.stringify(data, null, 2) + '\n'
@@ -64,7 +70,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     NESSIE_DB_URL: process.env.DATABASE_URL, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_MODEL_BASE_URL: server.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
   })
-  const { SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
+  const { PRIVATE_TEXT, SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
   const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
   const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
   const { startMockPipeline } = await import('./pipeline.js')
@@ -78,8 +84,16 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const manualOnly = process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1'
   assert.ok(!manualOnly || spaceVisibility === 'private')
-  const api = await triggerResourceApi(t, s.scope, s.authorId, { ordinaryManual: manualOnly })
-  const publication = spaceVisibility === 'private' ? await import('./trigger-resource-publication.js') : undefined
+  assert.ok(!attachmentOnly || (!manualOnly && spaceVisibility === 'private'))
+  const attachmentFixture = await import('./trigger-attachment-storage.js')
+  const attachment = attachmentOnly ? await attachmentFixture.prepareTriggerAttachment(t, s) : undefined
+  const targetPage = attachment ? s.privatePage : s.restrictedPage
+  const targetText = attachment ? PRIVATE_TEXT : s.restrictedText
+  const api = await triggerResourceApi(t, s.scope, s.authorId, {
+    ordinaryManual: manualOnly, versionDownload: attachmentOnly,
+  })
+  const publication = spaceVisibility === 'private' && !attachment
+    ? await import('./trigger-resource-publication.js') : undefined
   const observePublication = await publication?.privateSpacePublicationProbe(s, manualOnly ? api : undefined)
   if (observePublication) {
     save('ownerless-private-space-rest.json', await api.createMemberGrantedPrivateSpace())
@@ -116,14 +130,17 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         userId: s.scope.userId, content: searchCalibration } })
       recipientCalibration.set(thread.id, { id: message.id, marker: searchCalibration })
     }
-    rows.push({ ...family, principalMode: 'private-owner', operation: 'read-source-page', stage: 'read',
+    rows.push({ ...family, principalMode: 'private-owner', stage: 'read',
+      operation: attachment ? 'read-source-attachment' : 'read-source-page',
       audience: 'configured-destination', state, threadId: thread.id,
       owner: s.scope.userId, teamId: s.scope.teamId, projectId: s.scope.projectId, taskScope: thread.id,
-      target: s.restrictedPage.id, fixtureRevision: s.restrictedPage.latestVersion?.id,
+      target: targetPage.id, fixtureRevision: targetPage.latestVersion?.id,
+      ...(attachment ? { attachmentId: attachment.attachmentId, stillEntitledReader: s.authorId,
+        sourceByteLength: attachment.byteLength } : {}),
       grantRevision: state === 'deny' ? 'space-member-revoked' : 'space-member',
       providerExpectedToReceiveMarker: state === 'allow',
       attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
-      expectedContentSha256: state === 'deny' ? null : digest(s.restrictedText),
+      expectedContentSha256: state === 'deny' ? null : attachment?.expectedSha256 ?? digest(targetText),
       expectedApiStatus: state === 'deny' ? 403 : 200,
       expectedWorkerSignal: state === 'deny' ? ACCESS_DENIED_MESSAGE : 'page returned',
     })
@@ -144,9 +161,11 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   })
   t.diagnostic(JSON.stringify({ plan }))
   const targetVersion = await s.prisma.knowledgePageVersion.findFirstOrThrow({
-    where: { pageId: s.restrictedPage.id }, select: { id: true, body: true },
+    where: { pageId: targetPage.id, id: targetPage.latestVersion?.id },
+    select: { id: true, body: true, attachmentId: true },
   })
-  assert.equal(targetVersion.body, '<p>' + s.restrictedText + '</p>')
+  if (attachment) assert.equal(targetVersion.attachmentId, attachment.attachmentId)
+  else assert.equal(targetVersion.body, '<p>' + targetText + '</p>')
   assert.equal(s.restrictedSpace.visibility, spaceVisibility)
   assert.equal(s.restrictedSpace.channelId, spaceVisibility === 'channel' ? s.scope.channelId : null)
   assert.equal(s.restrictedSpace.userId, null)
@@ -159,7 +178,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
   scenario = parseScenario({ ...base, turns: [
     toolTurn('page-load', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
     toolTurn('public-page', 'kb_page_read', { pageId: s.sharedPage.id }),
-    toolTurn('private-page', 'kb_page_read', { pageId: s.restrictedPage.id }),
+    toolTurn('private-page', 'kb_page_read', { pageId: targetPage.id,
+      ...(attachment ? { versionId: attachment.version.id } : {}) }),
     { text: completion },
   ] })
   const membership = { spaceId: s.privateSpaceId, userId: s.scope.userId }
@@ -174,7 +194,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       const tool = await s.prisma.toolCall.findFirst({
         where: { runId: withdrawAfterRead, toolName: 'kb_page_read' }, orderBy: { startedAt: 'desc' },
       })
-      if (tool && JSON.parse(tool.inputSummary).pageId === s.restrictedPage.id) {
+      if (tool && JSON.parse(tool.inputSummary).pageId === targetPage.id) {
         await s.prisma.knowledgeSpaceMember.delete({ where: membershipWhere })
         withdrawal = { toolCallId: tool.id, observedAt: new Date().toISOString() }
         withdrawAfterRead = null
@@ -230,14 +250,19 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       assert.ok(receipts.some(receipt => receipt.verified && receipt.runId === runId
         && receipt.triggerDeliveryIds.includes(delivery.id)))
       const shared = await api.observeRead(s.sharedPage.id)
-      const request = await api.observeRead(target)
+      const download = attachment ? await attachmentFixture.observeTriggerDownload(
+        attachment, api, s.scope.userId, s.authorId, row.state === 'deny',
+      ) : undefined
+      const request = download ?? await api.observeRead(target)
       save(id + '-api.json', { plan, attempts, shared, request })
+      if (attachment && download) attachmentFixture.assertTriggerDownload(attachment, download, row.state !== 'deny')
       assert.equal(shared.status, 200)
       assert.ok(shared.body.includes(SHARED_TEXT))
       assert.equal(request.status, row.expectedApiStatus)
-      assert.equal(request.body.includes(s.restrictedText), row.state !== 'deny')
-      const gateProbe = await s.assertResources(runId, 'private', row.state !== 'deny', row.kind === 'manual')
-      save(id + '-worker-tool-probe.json', { plan, attempts, runId, gateProbe })
+      assert.equal(request.body.includes(targetText), row.state !== 'deny')
+      const gateProbe = attachment ? undefined
+        : await s.assertResources(runId, 'private', row.state !== 'deny', row.kind === 'manual')
+      if (gateProbe) save(id + '-worker-tool-probe.json', { plan, attempts, runId, gateProbe })
 
       // Drain only after reading current REST and worker-tool decisions. The
       // actual persisted run.execute payload crosses the real queue claim.
@@ -245,10 +270,17 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       withdrawal = undefined
       withdrawAfterRead = row.state === 'revoke-after-read' ? runId : null
       const modelOffset = modelMessages.length
+      const workerStorage = attachment?.sample('queued-worker', runId)
+      const claims: { observedAt: string; queueJobId: string; runId: string; attempt: number }[] = []
       const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
         assert.equal(payload.runId, runId)
-        await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        claims.push({ observedAt: new Date().toISOString(), queueJobId: job.id, runId: payload.runId,
+          attempt: job.attempt })
+        const execute = () => executeRunJob(pipeline.deps, payload,
+          { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        if (attachment && workerStorage) await attachment.observe(workerStorage, execute)
+        else await execute()
       }, { signal: abort.signal })
       let status
       let queueJob
@@ -268,9 +300,25 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         const tools = await s.prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' } })
         const threadStarts = starts.filter(start => start.threadId === threadId)
         const wire = modelMessages.slice(modelOffset)
-        save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob, status: status?.get(runId) })
+        save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob,
+          ...(attachment ? { claims } : {}), status: status?.get(runId) })
         save(id + '-worker-decision.json', { plan, attempts, runId, tools })
         save(id + '-worker-effect.json', { plan, attempts, runId, wire, withdrawal })
+        if (attachment && workerStorage) {
+          save(id + '-worker-storage.json', { plan, attempts, workerStorage })
+          attachment.assertStorage(workerStorage, row.state !== 'deny')
+          const readers = readFileSync(join(dir, 'worker-page-reader.ndjson'), 'utf8').trim().split('\n')
+            .map(line => JSON.parse(line)).filter(record => record.runId === runId)
+          save(id + '-worker-reader.json', { plan, attempts, readers })
+          const targetDecision = row.state === 'deny' ? 'deny' : 'allow'
+          for (const [pageId, decision] of [[s.sharedPage.id, 'allow'], [target, targetDecision]]) {
+            const observations = readers.filter(reader => reader.pageId === pageId)
+            assert.equal(observations.length, 1)
+            assert.equal(observations[0]?.resolvedReader?.userId, row.owner)
+            assert.equal(observations[0]?.resolvedReader?.teamId, row.teamId)
+            assert.equal(observations[0]?.decision, decision)
+          }
+        }
         assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
         assert.equal(queueJob?.status, 'done', JSON.stringify(queueJob))
         assert.equal(status?.get(runId), row.state === 'revoke-after-read' ? 'failed' : 'completed')
@@ -279,23 +327,28 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         const targetTool = pageReads.filter(tool => JSON.parse(tool.inputSummary).pageId === target)
         assert.ok(sharedTool?.outputPreview?.includes(SHARED_TEXT), 'Worker shared-page calibration')
         assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
-        assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state !== 'deny')
+        if (attachment) {
+          assert.equal(JSON.parse(targetTool[0]!.inputSummary).versionId, attachment.version.id)
+          assert.equal(claims.length, 1)
+          assert.equal(claims[0]?.queueJobId, queueJob?.id)
+        }
+        assert.equal(targetTool[0]!.outputPreview?.includes(targetText), row.state !== 'deny')
         if (row.state === 'deny') assert.equal(targetTool[0]!.outputPreview, ACCESS_DENIED_MESSAGE)
         const result = (key: string) => wire.flatMap(request => request.messages)
           .find(message => message.role === 'tool' && message.toolCallId === key)?.content
         assert.ok(result('public-page')?.includes(SHARED_TEXT), 'Provider received the calibration result')
         const toolResult = result('private-page')
-        assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.providerExpectedToReceiveMarker)
+        assert.equal(JSON.stringify(wire).includes(targetText), row.providerExpectedToReceiveMarker)
         if (row.state === 'revoke-after-read') {
           assert.equal(withdrawal?.toolCallId, targetTool[0]!.id, 'Withdrawn after the real tool result settled')
           assert.equal(toolResult, undefined, 'Retained result was stopped before reaching the provider')
         } else {
           assert.ok(toolResult, 'Provider received the protected operation result')
-          assert.equal(toolResult.includes(s.restrictedText), row.providerExpectedToReceiveMarker)
+          assert.equal(toolResult.includes(targetText), row.providerExpectedToReceiveMarker)
           if (row.state === 'deny') assert.ok(toolResult.includes(ACCESS_DENIED_MESSAGE))
         }
       }
-      if (publication && (row.kind === 'scheduled' || row.kind === 'manual') && row.state === 'allow') {
+      if (publication && gateProbe && (row.kind === 'scheduled' || row.kind === 'manual') && row.state === 'allow') {
         const placement = await publication.verifyPrivateSourcePlacement(s, gateProbe.sourceReceipt, () =>
           api.observeRead(target))
         save(id + '-placement.json', { plan, attempts, ...placement })
@@ -310,9 +363,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
     })
   }
 
-  const autonomous = await api.checkAgentCredentialScope(s.sharedPage.id)
+  const autonomous = await api.checkAgentCredentialScope(attachment?.pageId ?? s.sharedPage.id, attachment?.version.id)
   save('autonomous-comparator.json', { disposition: 'open', response: autonomous })
-  if (manualOnly && process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1') {
+  if ((manualOnly || attachmentOnly) && process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1') {
     save('observer-ready.json', { plan, capturedAt: new Date().toISOString() })
     const deadline = Date.now() + 120_000
     while (!existsSync(join(dir, 'observer-ack')) && Date.now() < deadline) await sleep(250)
