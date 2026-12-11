@@ -48,9 +48,9 @@ function caseDriver({ row, batch, client, db, observer, measure, firstAt, second
   let source, grant, originalGrant, originalScope, firstPost
   const request = async (method, path, payload, status = 200) => {
     const { data, receipt } = await client.request(method, path, payload, { userId })
-    measure(receipt.concurrentAtIngress)
     assert.deepEqual(receipt.roles, ['member'])
     assert.equal(receipt.status, status, method + ' ' + path + ' ' + JSON.stringify(data))
+    measure(receipt)
     return data
   }
   const createSource = async () => (await request('POST', '/api/calendars', { kind: 'person' }, 201)).data.id
@@ -160,7 +160,18 @@ function caseDriver({ row, batch, client, db, observer, measure, firstAt, second
   }
 }
 
+// Reconstruct the overlap of authenticated requests using only server ingress and
+// response-finish times. The initial create has one request per distinct owner.
+function peakCalendarCreates(receipts, owners) {
+  assert.deepEqual(receipts.map(r => r.actorId).sort(), [...owners].sort())
+  assert.equal(new Set(receipts.map(r => r.requestId)).size, owners.length)
+  assert.equal(new Set(receipts.map(r => r.attempt)).size, owners.length)
+  return Math.max(...receipts.map(({ receivedAt }) => receipts.filter(other =>
+    other.receivedAt <= receivedAt && receivedAt < other.finishedAt).length))
+}
+
 test('member consent follows the exact personal calendar across replacement', async t => {
+  const setupStarted = performance.now()
   assertDisposableDatabase()
   assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
   const { firstWednesday: firstAt, secondWednesday: secondAt } = nextPublicationDates(new Date())
@@ -177,15 +188,34 @@ test('member consent follows the exact personal calendar across replacement', as
   registerTriggerRoutes(app, server)
   registerNessieCalendarRoutes(app, server)
   await client.start()
+  const owners = batch.cases.map(row => row.userId)
+  // Issue the enrolled members' sessions before measuring their ordinary signed requests.
+  await Promise.all(owners.map(id => client.sessionId(id)))
+  const initialCreates = []
+  let phaseName
   let peakIngress = 0
-  const measure = active => { peakIngress = Math.max(peakIngress, active) }
+  let signedRequests = 0
+  const measure = receipt => {
+    signedRequests++
+    peakIngress = Math.max(peakIngress, receipt.concurrentAtIngress)
+    if (phaseName === 'prepare' && receipt.method === 'POST' && receipt.path === '/api/calendars') {
+      initialCreates.push(receipt)
+    }
+  }
   const drivers = batch.cases.map(row => caseDriver({ row, batch, client, db, observer, measure, firstAt, secondAt, thirdAt }))
   const phase = async method => {
-    const results = []
-    for (let i = 0; i < drivers.length; i += 4) {
-      results.push(...await Promise.all(drivers.slice(i, i + 4).map(driver => driver[method]())))
-    }
-    return results
+    phaseName = method
+    let active = 0
+    let peakDrivers = 0
+    const started = performance.now()
+    const results = await Promise.allSettled(drivers.map(async driver => {
+      peakDrivers = Math.max(++active, peakDrivers)
+      try { return await driver[method]() } finally { active-- }
+    }))
+    t.diagnostic(JSON.stringify({ phase: method, peakDrivers, elapsedMs: Math.round(performance.now() - started) }))
+    for (const result of results) if (result.status === 'rejected') throw result.reason
+    assert.equal(peakDrivers, drivers.length)
+    return results.map(result => result.value)
   }
   let events
   db.$on('query', query => { if (events) events.push(query) })
@@ -200,7 +230,11 @@ test('member consent follows the exact personal calendar across replacement', as
     for (const driver of expected) assert.equal(reads.filter(params => params.includes(driver.source)).length, 1)
     t.diagnostic(JSON.stringify({ at, ...observed }))
   }
+  const batchStarted = performance.now()
   await phase('prepare')
+  const peakSignedCreates = peakCalendarCreates(initialCreates, owners)
+  t.diagnostic(JSON.stringify({ signedOwnerCalendarCreates: initialCreates.length, peakSignedCreates }))
+  assert.ok(peakSignedCreates >= 50, 'At least 50 distinct owners must overlap at calendar-create HTTP ingress')
   await sweep(firstAt, drivers)
   await phase('replace')
   await sweep(secondAt, drivers.filter(d => d.control))
@@ -211,5 +245,8 @@ test('member consent follows the exact personal calendar across replacement', as
   assert.deepEqual(await phase('finish'), receipts)
   assert.equal(new Set(receipts.map(r => r.userId)).size, drivers.length)
   assert.equal(new Set(receipts.map(r => r.triggerId)).size, drivers.length)
-  t.diagnostic(JSON.stringify({ cases: drivers.length, replacementCount, peakIngress, sample: receipts[0] }))
+  const finished = performance.now()
+  t.diagnostic(JSON.stringify({ cases: drivers.length, replacementCount, signedRequests, peakIngress,
+    setupMs: Math.round(batchStarted - setupStarted), batchMs: Math.round(finished - batchStarted),
+    fixtureMs: Math.round(finished - setupStarted), sample: receipts[0] }))
 })
