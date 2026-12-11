@@ -150,6 +150,8 @@ test('searchNativePagesHybrid issues both channels when the query has embedding 
   assert.equal(queries.length, 2)
   assert.match(queries[0] ?? '', /websearch_to_tsquery/)
   assert.match(queries[1] ?? '', /embedding <=>/)
+  assert.match(queries[1] ?? '', /WITH admitted AS MATERIALIZED/)
+  assert.match(queries[1] ?? '', /FROM admitted\s+ORDER BY distance ASC\s+LIMIT/)
   assert.match(queries[1] ?? '', /c\.embedding_model =/)
 })
 
