@@ -87,7 +87,8 @@ test('no door offers a name that is not an argument', () => {
   for (const surface of SURFACES) {
     const { notOffered = [] } = CREATE_TICKET_SURFACE_DIFFERENCES[surface]
     assert.deepEqual(offeredBy(surface).sort(),
-      Object.keys(createTicketWireFields).filter((name) => !notOffered.includes(name as CreateTicketWireField)).sort(), surface)
+      Object.keys(createTicketWireFields).filter((name) => !notOffered.includes(name as CreateTicketWireField)).sort(),
+      surface)
   }
 })
 
@@ -112,7 +113,8 @@ test('TK-V8: what each door offers is the one schema converted, so a copy that d
   const described = await registry.call('nessie_tool_section_get', { tools: ['nessie_task_create'] })
   const listed = (described.payload.tools as { name: string; inputSchema: unknown }[]).find((tool) => tool.name === 'nessie_task_create')!
   const { properties, required, ...rest } = listed.inputSchema as Record<string, unknown>
-  const { teamId: _teamId, ...offered } = properties as Record<string, unknown>
+  const offered = Object.fromEntries(
+    Object.entries(properties as Record<string, unknown>).filter(([name]) => name !== 'teamId'))
   const expected = toJsonSchemaCompat(normalizeObjectSchema(createTicketFieldsFor('mcp')),
     { strictUnions: true, pipeStrategy: 'input' }) as Record<string, unknown>
   assert.deepEqual(unworded({ type: rest.type, properties: offered }), unworded({ type: 'object', properties: expected.properties }))
@@ -161,7 +163,8 @@ test('TK-V8: the hand-written schemas stay deleted', () => {
         let initializer: ts.Expression | undefined
         for (const member of node.properties) {
           if (!ts.isPropertyAssignment(member) || !ts.isIdentifier(member.name)) continue
-          if (member.name.text === key && ts.isStringLiteral(member.initializer) && member.initializer.text === value) matches = true
+          if (member.name.text === key && ts.isStringLiteral(member.initializer)
+            && member.initializer.text === value) matches = true
           if (member.name.text === property) initializer = member.initializer
         }
         if (matches && initializer) found = initializer
@@ -199,7 +202,8 @@ test('TK-V8: the hand-written schemas stay deleted', () => {
 
 test('TK-V5: a program whose holder is not admitted is refused before the tool runs, whatever it names', async (t) => {
   const refusals: string[] = []
-  for (const target of [{ projectId: randomUUID(), boardId: randomUUID() }, { projectId: randomUUID(), boardId: randomUUID() }]) {
+  const unknownTarget = () => ({ projectId: randomUUID(), boardId: randomUUID() })
+  for (const target of [unknownTarget(), unknownTarget()]) {
     // The credential and team are admitted per call before any tool runs; here admission itself fails.
     const server = buildNessieMcpServer({
       teams: [], scopes: ['boards_read', 'boards_write'],
@@ -403,7 +407,10 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
     ...mcpContext(prisma, h, h.ids.memberId, ['boards_read', 'boards_write'], [], team.id),
     getTask: async () => true as never,
     isProjectAccessibleToActor: async () => true,
-    realtime: { publishWs: async (_scopes: unknown, event: { event: string; data: unknown }) => { published.push(event); return {} as never } },
+    realtime: { publishWs: async (_scopes: unknown, event: { event: string; data: unknown }) => {
+      published.push(event)
+      return {} as never
+    } },
   } as unknown as McpToolContext
   const viaMcp = await mcp.run(context, input) as { task: { id: string }; error?: string }
   assert.ok(viaMcp.task, JSON.stringify(viaMcp))
@@ -412,9 +419,12 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
   // The same row, apart from what a door owns: its id, its timestamps and the
   // route's uploads (attachments are rows of their own, compared below).
   const row = async (taskId: string) => {
-    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } =
-      await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
-    return JSON.parse(JSON.stringify(rest, (_key, value: unknown) => (value instanceof Date ? value.toISOString() : value)))
+    const found: Record<string, unknown> = { ...(await prisma.task.findUniqueOrThrow({ where: { id: taskId } })) }
+    const rest = Object.fromEntries(
+      Object.entries(found).filter(([name]) => !['id', 'createdAt', 'updatedAt'].includes(name)))
+
+    return JSON.parse(JSON.stringify(rest,
+      (_key, value: unknown) => (value instanceof Date ? value.toISOString() : value)))
   }
   assert.deepEqual(await row(mcpTaskId), await row(routeTaskId))
   const stored = await row(mcpTaskId)
@@ -424,15 +434,18 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
     ownerUserId: h.ids.secondMemberId, iterationId: iteration.id, storyPoints: 3, status: 'assigned',
   })) assert.deepEqual(stored[field], expected, field)
 
-  const labels = (taskId: string) => prisma.taskLabelLink.findMany({ where: { taskId } }).then((links) => links.map(({ labelId }) => labelId))
+  const labels = (taskId: string) => prisma.taskLabelLink.findMany({ where: { taskId } })
+    .then((links) => links.map(({ labelId }) => labelId))
   assert.deepEqual(await labels(routeTaskId), [label.id])
   assert.deepEqual(await labels(mcpTaskId), [label.id])
-  const files = (taskId: string) => prisma.attachment.findMany({ where: { taskId } }).then((rows) => rows.map(({ id }) => id).sort())
+  const files = (taskId: string) => prisma.attachment.findMany({ where: { taskId } })
+    .then((rows) => rows.map(({ id }) => id).sort())
   assert.deepEqual(await files(routeTaskId), [...uploads].sort())
   assert.deepEqual(await files(mcpTaskId), [])
 
   // The same events, carrying the same facts apart from the door's own authorship.
-  const events = async (taskId: string) => (await prisma.taskEvent.findMany({ where: { taskId } })).map(({ eventType, payload }) => ({
+  const events = async (taskId: string) => (await prisma.taskEvent.findMany({ where: { taskId } }))
+    .map(({ eventType, payload }) => ({
     eventType,
     ...Object.fromEntries(Object.entries(payload).filter(([key]) => key !== 'by' && key !== 'origin')),
   }))

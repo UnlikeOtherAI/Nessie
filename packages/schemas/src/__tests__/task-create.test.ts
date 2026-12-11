@@ -48,7 +48,8 @@ const through = (surface: CreateTicketSurface, input: unknown): Outcome => {
   return parsed.success
     ? {
         accepted: true,
-        commandInput: JSON.parse(JSON.stringify(parsed.data, (_key, value: unknown) => (value instanceof Date ? value.toISOString() : value))),
+        commandInput: JSON.parse(JSON.stringify(parsed.data,
+          (_key, value: unknown) => (value instanceof Date ? value.toISOString() : value))),
       }
     : { accepted: false, path: parsed.error.issues[0]?.path.join('.') ?? '' }
 }
@@ -160,7 +161,8 @@ test('a door offers the one schema with only its declared differences', () => {
   for (const surface of SURFACES) {
     const { notOffered = [] } = CREATE_TICKET_SURFACE_DIFFERENCES[surface] as { notOffered?: readonly string[] }
     for (const name of notOffered) assert.ok(wire.includes(name), `${surface} can only leave out an argument`)
-    assert.deepEqual(Object.keys(createTicketFieldsFor(surface)), wire.filter((name) => !notOffered.includes(name)), surface)
+    assert.deepEqual(Object.keys(createTicketFieldsFor(surface)),
+      wire.filter((name) => !notOffered.includes(name)), surface)
     assert.deepEqual(Object.keys(createTicketFieldsFor(surface)), Object.keys(createTicketFieldsFor(surface)), `${surface} is stable`)
   }
   // The route and the builtin offer everything. A program has no conversation to take a project from.
@@ -171,7 +173,8 @@ test('a door offers the one schema with only its declared differences', () => {
   for (const surface of SURFACES) {
     assert.equal(z.object(createTicketFieldsFor(surface)).safeParse(VALID).success, true, `${surface} takes a full argument`)
   }
-  const withoutProject = (surface: CreateTicketSurface) => z.object(createTicketFieldsFor(surface)).safeParse({ ...VALID, projectId: undefined })
+  const withoutProject = (surface: CreateTicketSurface) =>
+    z.object(createTicketFieldsFor(surface)).safeParse({ ...VALID, projectId: undefined })
   assert.equal(withoutProject('route').success && withoutProject('builtin').success, true)
   assert.equal(withoutProject('mcp').success, false, 'MCP requires a project')
 

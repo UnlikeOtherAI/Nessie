@@ -57,7 +57,7 @@ export const createTicketFields = {
   /** A sprint of the project the ticket is in. An epic is in none. */
   iterationId: z.string().uuid().optional(),
   storyPoints: z.number().int().min(0).optional(),
-  /** The caller's own uploads that nothing else holds yet, linked to the ticket as it is created. Others are skipped. */
+  /** The caller's own uploads that nothing else holds yet, linked as the ticket is created. Others are skipped. */
   attachmentIds: TaskAttachmentIdsSchema.optional(),
 } satisfies z.ZodRawShape
 
@@ -114,7 +114,8 @@ export type CreateTicketInput = {
  */
 export const CreateTicketInputSchema = z.object(createTicketWireFields)
   .superRefine((value, context) => {
-    if (value.parentTaskId !== undefined && value.parentTicketId !== undefined && value.parentTaskId !== value.parentTicketId) {
+    const { parentTaskId, parentTicketId } = value
+    if (parentTaskId !== undefined && parentTicketId !== undefined && parentTaskId !== parentTicketId) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['parentTicketId'],
