@@ -15,7 +15,7 @@ import { withNativeFern } from './weekly-publication-agent.mjs'
 import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-observer.mjs'
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
 import {
-  weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRetirementCase, weeklySignOutCase,
+  weeklyCadenceCase, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRetirementCase, weeklySignOutCase,
 } from './weekly-publication-cases.mjs'
 import { checkPublicationOrder } from './weekly-publication-order.mjs'
 import { checkWeeklyChannelParity, prepareWeeklyChannelObserver } from './weekly-publication-channel-parity.mjs'
@@ -74,7 +74,7 @@ for (const { variant, database, expected } of testCases) {
     const sql = []
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
-    if ([weeklyRetirementCase.variant, weeklySignOutCase.variant].includes(variant)) {
+    if ([weeklyCadenceCase.variant, weeklyRetirementCase.variant, weeklySignOutCase.variant].includes(variant)) {
       const { checkWeeklyPublicationLifecycle } = await import('./weekly-publication-lifecycle.mjs')
       await checkWeeklyPublicationLifecycle({ t, db, observer, sql, variant })
       return
