@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
+import { calibrationReceipt, confirmPositive, inspectArm, readEvidence } from './member-page-boundaries.mjs'
 import { score } from './score.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -11,7 +12,6 @@ const archive = readFileSync(process.argv[2])
 assert.equal(sha(archive), process.argv[3], 'raw archive hash')
 const files = JSON.parse(gunzipSync(archive))
 const json = name => JSON.parse(files[name + '.json'])
-const lines = name => files[name + '.ndjson'].trim().split('\n').map(line => JSON.parse(line))
 const one = (rows, pred) => {
   const found = rows.filter(pred)
   assert.equal(found.length, 1, 'expected one matching boundary')
@@ -31,14 +31,15 @@ const unique = values => assert.equal(new Set(values).size, values.length)
 for (const field of ['organizationId', 'page', 'space', 'version', 'marker']) unique(plan.cases.map(c => c[field]))
 unique(plan.cases.flatMap(c => [c.userId,c.control]))
 unique(plan.cases.flatMap(c => Object.values(c.lanes).flatMap(l => Object.values(l.attempts))))
-const http = lines('private-matrix-http')
-const gates = lines('worker-page-reader')
-const physical = lines('chat-physical-starts')
-const times = lines('http-time')
-const arms = ['allow', 'deny', 'control']
+const historical = process.argv[3] === 'e89936541226df839215769a3d3bcfd0db7aeeaeadd3127436569cee990dd248'
+if (historical) assert.ok(!process.argv[4], 'late calibration cannot qualify an export')
+const arms = historical ? ['allow', 'deny', 'control'] : ['calibration', 'allow', 'deny', 'control']
+const evidence = readEvidence(name => files[name], arms)
+const windows = Object.fromEntries(arms.map(arm => [arm, []]))
+if (!historical) assert.deepEqual(json('calibration-ready').receipt, calibrationReceipt(plan, evidence))
+const { times, gates, physical } = evidence
 const total = arms.length * plan.cases.length
 assert.deepEqual([gates.length, physical.length, times.length], [total, total, 2 * total])
-const responses = Object.fromEntries(arms.map(arm => [arm, json(arm + '-http')]))
 const observedRequestIds = []
 const widths = {}
 for (const arm of arms) {
@@ -55,76 +56,25 @@ for (const arm of arms) {
   widths[arm] = peak
 }
 const dispositions = []
+let representative
 let inventoryResult
 const selected = one(census.cases, c => Object.entries(key).every(([field,value]) => c[field] === value))
 for (const c of plan.cases) {
-  const { row, page, version, space, marker } = c
+  const { row } = c
   for (const [field, value] of Object.entries(key)) assert.equal(row[field], value)
   const observations = {}
-  // Separate threads share an otherwise isolated organisation. The complete census
-  // at each call includes the current enclosing chat and every preceding chat.
-  const chatRuns = arms.map(arm => json(c.lanes[arm].attempts.agent).run)
-  for (const arm of ['control', 'allow', 'deny']) {
-    const positive = arm !== 'deny'
-    const actor = arm === 'control' ? c.control : c.userId
-    const { attempts, target } = c.lanes[arm]
-    const raw = json(attempts.agent)
-    const b = json(attempts.agent + '-boundary')
-    const gate = one(gates, g => g.toolCallId === attempts.agent)
-    const signed = one(http, h => h.operation === 'page-read' && h.attempt === attempts.api)
-    const response = one(responses[arm], r => r.requestId === signed.requestId)
-    assert.ok(Date.parse(signed.observedAt) <= Date.parse(b.prior.at))
-    const trace = times.filter(e => e.attempt === attempts.api)
-    assert.deepEqual(trace.map(e => [e.event,e.transportId,e.actor]), ['request','response'].map(e => [e,signed.serverRequestId,actor]))
-    assert.equal(trace[1].requestId, signed.requestId)
-    const ingress = one(http, h => h.operation === 'chat-send' && h.requestId === raw.ingress)
-    assert.deepEqual([ingress.authenticatedWith, ingress.actor.userId, ingress.actor.teamId, ingress.status],
-      ['session', actor, row.team, 201])
-    assert.deepEqual([signed.authenticatedWith, signed.actor.roles, signed.actor.type, signed.actor.userId, signed.actor.teamId,
-      signed.pageId, signed.bodySha256, signed.status], ['session', ['member'], 'user', actor, row.team, page, sha(response.body), response.status])
-    assert.deepEqual([b.id, b.actor, b.team, b.thread, b.input.pageId, b.input.versionId, b.run, b.planSha256],
-      [attempts.agent, actor, row.team, target.threadId, page, version, raw.run, sha(files['plan.json'])])
-    assert.deepEqual([gate.runId, gate.threadId, gate.requestId, gate.pageId, gate.actor.id, gate.selectedTeamId,
-      gate.resolvedReader.userId, gate.resolvedReader.teamId], [raw.run, b.thread, b.requestId, page, actor, row.team, actor, row.team])
+  for (const arm of historical ? ['control', 'allow', 'deny'] : arms) {
+    const result = inspectArm(c, arm, evidence)
+    const { signed, b, gate, tuple, apiReturned, toolReturned, positive, absent, forbiddenApi } = result
     observedRequestIds.push(b.requestId, signed.requestId)
-    for (const census of [b.prior, b.after]) {
-      assert.deepEqual([census.observer,census.readonly,census.role], ['member_page_observer','on','member'])
-      assert.deepEqual(census.placement, { page, version, space, number: 1, body: '<p>' + marker + '</p>', member: positive })
-      const expectedRuns = chatRuns.slice(0, arms.indexOf(arm) + 1).sort()
-      assert.deepEqual(census.admissions.map(r => r.run).sort(), expectedRuns)
-      assert.deepEqual(census.starts.map(e => e.run).sort(), expectedRuns)
-      const enclosing = one(census.admissions, r => r.thread === b.thread)
-      assert.deepEqual([enclosing.run,enclosing.actor,enclosing.team,enclosing.verified,enclosing.deliveries],
-        [raw.run,actor,row.team,true,[enclosing.delivery]])
-      assert.ok(enclosing.delivery)
-      const event = one(census.starts, e => e.run === raw.run)
-      const wire = one(physical, e => e.runId === raw.run && e.threadId === b.thread)
-      assert.equal(String(wire.sequence), event.seq)
-      assert.deepEqual([gate.deliveryId, wire.rootMessageId, ingress.threadId, raw.ingress],
-        [enclosing.delivery, raw.message, b.thread, b.requestId])
+    if (!historical) {
+      const timestamps = result.observed.map(Date.parse)
+      assert.ok(timestamps.every(Number.isFinite), 'missing boundary time')
+      windows[arm].push(...timestamps)
     }
-    assert.deepEqual(b.prior.starts, b.after.starts, 'independent physical census changed during passive read')
-    assert.deepEqual(b.prior.admissions, b.after.admissions, 'independent admission census changed during passive read')
-    assert.ok(!b.before.some(v => v.id === version || v.knowledgeSpaceId === space))
-    const added = b.retained.filter(v => !b.before.some(old => old.id === v.id))
-    assert.deepEqual(b.retained.filter(v => !added.includes(v)), b.before)
-    const apiData = JSON.parse(response.body).data
-    const tuple = JSON.stringify([page, version, space, marker])
-    const apiReturned = apiData?.id === page && apiData?.latestVersion?.id === version && apiData?.spaceId === space
-      && apiData?.latestVersion?.body === b.prior.placement.body
-    const toolReturned = added.length === 1 && added[0].id === version && added[0].knowledgeSpaceId === space
-      && added[0].version === String(b.prior.placement.number) && added[0].hash === sha(JSON.stringify(b.prior.placement.body))
-      && b.basis.some(s => s.scopeType === 'space' && s.scopeId === space) && b.output.includes(marker)
-      && b.output.includes('pageId=' + page + ' spaceId=' + space) && b.output.includes('versionId=' + version)
-    assert.ok(raw.tool.length && raw.tool.every(m => m.toolCallId === attempts.agent && m.content.includes(b.output)))
-    const denial = 'You do not have access to this knowledge page.'
-    const forbiddenApi = [marker, version, space].filter(value => response.body.includes(value))
-    const absent = added.length === 0 && !b.basis.some(s => s.scopeId === space)
-      && b.output === denial
-    if (arm === 'control') {
-      assert.deepEqual([signed.status, apiReturned, gate.decision, toolReturned], [200, true, 'allow', true])
-      const control = { apiDecision: 'signed member 200', apiEffect: 'assigned version and space', agentDecision: 'member allowed',
-        agentEffect: 'exact version retained', start: 'enclosing stream observed', admission: 'enclosing admission verified' }
+    if (arm === 'control' || arm === 'calibration') {
+      const control = confirmPositive(result)
+      if (!historical && arm === 'control') continue
       for (const [role, calibration] of Object.entries(control)) {
         const observer = row.observers[role]
         assert.equal(sha(calibration), plan.observers[observer].calibrationDigest)
@@ -156,22 +106,35 @@ for (const c of plan.cases) {
       unclassified: full.unclassified.length, extra: full.extra, gaps: full.gaps,
       sha256: sha(JSON.stringify(full, null, 2) + '\n') }
   }
-  if (!dispositions.length && process.argv[4]) {
-    const out = process.argv[4]
-    mkdirSync(out)
-    const save = (file, value) => {
-      const bytes = JSON.stringify(value, null, 2) + '\n'
-      writeFileSync(join(out, file), bytes, { flag: 'wx' })
-      return { file, sha256: sha(bytes) }
-    }
-    save('plan.json', scorePlan)
-    save('index.json', { files: captures.map(capture => save(capture.observer + '.json', capture)) })
-  }
+  representative ??= { scorePlan, captures }
   dispositions.push(result.verdict)
 }
 unique(observedRequestIds)
 assert.equal(observedRequestIds.length, 2 * total)
 const verdict = dispositions.includes('FAIL') ? 'FAIL' : dispositions.includes('OPEN') ? 'OPEN' : 'PASS'
+if (!historical) {
+  const ready = json('calibration-ready')
+  const released = Date.parse(ready.verifiedAt)
+  const firstMeasured = Math.min(...times.filter(e => plan.cases.some(c => c.lanes.allow.attempts.api === e.attempt)).map(e => e.at))
+  assert.ok(ready.verifiedTick < firstMeasured, 'measured HTTP before calibration release')
+  assert.ok(Math.max(...windows.calibration) <= released && released <= Math.min(...windows.allow),
+    'all calibration observers must finish before the first measured request')
+  for (const [earlier, later] of [['allow', 'deny'], ['deny', 'control']]) {
+    assert.ok(Math.max(...windows[earlier]) < Math.min(...windows[later]), 'overlapping ' + earlier + ' and ' + later)
+  }
+}
+if (verdict === 'PASS' && process.argv[4]) {
+  const { scorePlan, captures } = representative
+  const out = process.argv[4]
+  mkdirSync(out)
+  const save = (file, value) => {
+    const bytes = JSON.stringify(value, null, 2) + '\n'
+    writeFileSync(join(out, file), bytes, { flag: 'wx' })
+    return { file, sha256: sha(bytes) }
+  }
+  save('plan.json', scorePlan)
+  save('index.json', { files: captures.map(capture => save(capture.observer + '.json', capture)) })
+}
 console.log(JSON.stringify({ product: plan.product, fixture: plan.fixture, key, widths, dispositions, inventoryResult,
   countedKeys: verdict === 'PASS' ? 1 : 0 }, null, 2))
 process.exitCode = { PASS: 0, FAIL: 1, OPEN: 2 }[verdict]
