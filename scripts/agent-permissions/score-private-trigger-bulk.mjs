@@ -4,13 +4,17 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const [subject, observer, inventoryFile, olderFile, indexSha, output, ownerlessSeal] = process.argv.slice(2)
+const [subject, observer, inventoryFile, olderFile, indexSha, output, sealFile] = process.argv.slice(2)
 assert.ok(output)
 const build = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const fixture = ownerlessSeal ? '30c8e239a638bb9340e0c4f6f9527c9f0ec4b35b' : '858d3857c72ddcdcd1c22db2f6a8387b2b417de3'
+const seal = sealFile && JSON.parse(readFileSync(sealFile))
+const pendingReplay = seal?.scenario === 'webhook-pending-drain'
+const fixture = pendingReplay ? 'f80fd940bd41f16e05148d230549ef016fa411e6'
+  : seal ? '30c8e239a638bb9340e0c4f6f9527c9f0ec4b35b' : '858d3857c72ddcdcd1c22db2f6a8387b2b417de3'
 const ownerlessOperation = 'read-ownerless-page-under-exact-private-space-membership'
 const inventorySha = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
-const priorSha = ownerlessSeal ? '2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3'
+const priorSha = pendingReplay ? '7ea964dcec4aff5f7bbfb1ab3413a8b0107bb7bea2397e0aaa2c4e58652b650c'
+  : seal ? '2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3'
   : 'd946ee44be5e8f4b9f5403e83e2852d0d0d4e9f064e362b57b1ce6bc98708408'
 const sha = x => createHash('sha256').update(x).digest('hex')
 const raw = (dir, file) => readFileSync(join(dir, file))
@@ -23,8 +27,7 @@ const inventory = checked(readFileSync(inventoryFile), inventorySha)
 const prior = checked(readFileSync(olderFile), priorSha)
 const retained = new Set([...(prior.retainedPasses ?? []),
   ...(prior.results ?? prior.newResults).filter(row => row.verdict === 'PASS').map(row => row.key)])
-assert.equal(retained.size, ownerlessSeal ? 59 : 21)
-const seal = ownerlessSeal && JSON.parse(readFileSync(ownerlessSeal))
+assert.equal(retained.size, pendingReplay ? 62 : seal ? 59 : 21)
 if (seal) assert.deepEqual([seal.fixtureRevision, seal.indexSha256], [fixture, indexSha])
 const evaluator = execFileSync('git', ['show', build + ':scripts/agent-permissions/score.mjs'])
 const { caseKey, score } = await import('data:text/javascript;base64,' + evaluator.toString('base64'))
@@ -58,7 +61,7 @@ const calibration = checked(raw(observer, 'verified-calibration.json'),
   seal?.calibrationSha256 ?? 'a836c275ec7ca418b54aa4f7dee525b6dd19fb781d02f335f1780c34223728af')
 assert.equal(calibration.admissionSnapshotSha256, calibratedDb.sha256)
 assert.equal(calibration.calibration.sha256, refs.get('calibration.json'))
-assert.equal(calibration.records.length, ownerlessSeal ? 7 : 6)
+assert.equal(calibration.records.length, seal && !pendingReplay ? 7 : 6)
 const traceDigests = seal?.traces ?? {
   'private-matrix-http.ndjson': '2f68f3f668db0310311ba6b55b7c8fbd65d893fcfb722df12a5338208aa94171',
   'bulk-native-resource.ndjson': '30818cc54245dae20a067fee1a02e4808e11c5e70307dc2742e1b32bfc659afb',
@@ -82,7 +85,7 @@ const one = (rows, predicate, label) => {
 const targetOf = arm => arm.target.pageId ?? arm.target.spaceId ?? arm.target.threadId
 const knownSource = entry => ({
   '03.01': 'manual', '05.01': 'scheduler', '05.02': 'scheduler', '05.03': 'scheduler',
-  '05.04': 'webhook', '05.06': 'scheduler', '06.01': 'webhook', '06.02': 'webhook',
+  '05.04': 'webhook', '05.06': 'scheduler', '06.01': 'webhook', '06.02': 'webhook', '16.06': 'webhook',
 })[entry]
 
 function signedRead(arm, response, human, status) {
@@ -140,7 +143,7 @@ function originalSource(entry, arm, run) {
   return knownSource(entry)
 }
 function transition(entry, arm, run) {
-  if (!['05.04', '05.06'].includes(entry)) return null
+  if (!['05.04', '05.06', '16.06'].includes(entry)) return null
   const stage = entry === '05.04' ? 'retry-before' : 'recovery-before'
   const name = 'observer-checkpoint-' + arm.id + '-' + stage
   const scope = json(observer, name + '.scope.json')
@@ -154,6 +157,14 @@ function transition(entry, arm, run) {
   if (entry === '05.04') {
     assert.equal(check.delivery.status, 'failed')
     assert.deepEqual(check.runs, [])
+  } else if (entry === '16.06') {
+    assert.deepEqual([arm.ingress, arm.expectedPendingDrains, arm.expectedStarts], ['webhook', 1, 1])
+    const pending = one(check.pending, row => row.deliveryId === run.delivery_id, 'exact pending webhook delivery')
+    assert.equal(pending.triggerId, run.delivery_trigger_id)
+    const settled = one(after.pendingReplay, row => row.threadId === arm.threadId, 'exact webhook drain thread')
+    assert.ok(settled.pending.every(row => row.sequence !== pending.sequence && row.deliveryId !== pending.deliveryId))
+    assert.deepEqual(settled.starts.map(event => [event.runId, event.payloadThreadId]), [[run.run_id, arm.threadId]])
+    assert.equal(after.records.find(item => item.run_id === check.runs[0].id)?.status, 'completed')
   } else {
     assert.deepEqual(check.pending, [{ deliveryId: run.delivery_id }])
     assert.equal(after.records.find(item => item.run_id === check.runs[0].id)?.status, 'completed')
@@ -340,7 +351,7 @@ for (const source of frozen.cases) {
   }
   plan.cases.push(row)
 }
-assert.equal(plan.cases.length, ownerlessSeal ? 3 : 38)
+assert.equal(plan.cases.length, seal ? 3 : 38)
 mkdirSync(output)
 const save = (name, value) => {
   const bytes = JSON.stringify(value, null, 2) + '\n'
