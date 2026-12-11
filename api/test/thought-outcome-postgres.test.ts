@@ -36,7 +36,7 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
   })
 
   fixture = await seedLocalMemory(prisma)
-  const { a, org, other, user } = fixture
+  const { a, b, org, other, user } = fixture
 
   const authSecret = randomBytes(32).toString('hex')
   const ttlSeconds = 600
@@ -158,4 +158,19 @@ dbTest('a signed-in member settles pending reasoning only on the thought visible
     ['validation', 'failed', 'Previously settled'],
   ])
   assert.deepEqual(await prisma.thought.findUniqueOrThrow({ where: { id: denied } }), deniedThought)
+
+  await t.test('signed lexical search returns only the selected team’s organisation memory', async () => {
+    const marker = 'orgmemory' + randomUUID().replaceAll('-', '')
+    const save = (team: typeof a) => prisma.thought.create({ data: {
+      organizationId: org.id, teamId: team.id, projectId: team.projectId, content: marker, contentHash: randomUUID(),
+      ownerType: 'user', ownerId: user.id, userId: user.id,
+      audienceType: 'organization', audienceId: org.id, visibility: 'organization',
+    } })
+    const visible = await save(a)
+    await save(b)
+    const response = await app.inject({ method: 'POST', url: '/api/thoughts/search', headers,
+      payload: { query: marker, mode: 'lexical', threshold: 0 } })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.deepEqual(response.json().data.map((row: { id: string }) => row.id), [visible.id])
+  })
 })

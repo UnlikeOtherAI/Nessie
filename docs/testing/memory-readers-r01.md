@@ -27,3 +27,7 @@ pnpm --filter @nessie/worker exec node --test --test-reporter=tap --test-concurr
 ~~~
 
 Record the exact tested commit and TAP hashes alongside the two receipts. The source preparation does not create a new register verdict.
+
+## Organisation-audience search
+
+The signed local session in `api/test/thought-outcome-postgres.test.ts` searches for a unique word shared by two organisation-audience memories. The person belongs to both teams. Only the memory in the selected team should appear. Run the file against migrated PostgreSQL with `DATABASE_URL` set. The baseline PostgreSQL function raises an ambiguous-column error when it checks organisation membership. Migration `20261211030000_thought_organization_argument` qualifies the function argument in that comparison.
