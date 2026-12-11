@@ -61,6 +61,19 @@ ranked it first. Its paired unrelated question received zero optional memories
 on its first request and first main request. Both runs completed on Maxis.
 [Paired observations and restoration](https://unlikeotherai.nessie.works/api/attachments/b4378728-883c-4ed8-bb08-eeb6107f0ec1)
 
+The continued batch on the same build stopped at `near-06-negative`.
+All 14 positive controls delivered their required facts. All seven unrelated
+negatives and six of seven vocabulary-near negatives received no optional
+memory. The remaining question asked how analytics-dashboard is released.
+The first accepted request carried the billing-api and notifications release
+instructions, at ranks one and two in the independent recall ledger.
+The saved reply correctly said the analytics-dashboard procedure was
+unavailable. Its run was `46700974-d779-4dfa-b47f-322fdc6b4d2f` and its
+message was `3ddeebc5-0933-426e-82d2-f5880c7e049f`. This falsifies complete
+abstention at injection on this build. The 23 remaining negatives in each
+family were unobserved. Maxis restored the original worker, API, proxy and
+model profile. [All 28 arm proofs and restore checks](https://unlikeotherai.nessie.works/api/attachments/dfa413f5-ac5c-4b3c-bef5-f9e9a7313281)
+
 ### First observed negative
 
 Maxis resumed the same assignments with harness `cd272a8c7e` and app
