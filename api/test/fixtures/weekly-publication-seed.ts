@@ -159,6 +159,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient,
     return { ...dates, schedule, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher,
       selected, sibling, destination, twin, dm,
       sameTeamTwin, sameTeamTwinMessageId: sameTeamTwinItem.id, twinMessageId: twinItem.id,
-      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id, comparison, activeRoom }
+      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id,
+      comparison, activeRoom }
   }, { timeout: 45_000 })
 }

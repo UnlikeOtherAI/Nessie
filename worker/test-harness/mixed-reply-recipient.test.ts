@@ -302,7 +302,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
       status: response.status, response: read, worker, sourcePageRead: {
         requestId: pageRead.requestId, status: pageRead.status, bodySha256: digest(pageRead.body),
         containsOriginal: pageRead.body.includes(s.restrictedText),
-      }, feed: { requestId: feedResponse.requestId, status: feedResponse.status, bodySha256: digest(feedResponse.body) } })
+      }, feed: { requestId: feedResponse.requestId, status: feedResponse.status,
+        bodySha256: digest(feedResponse.body) } })
     assert.equal(storage.exactSpaceMembership, phase.permitted)
     assert.equal(storage.page.spaceId, s.privateSpaceId)
     assert.equal(storage.page.versionId, versionId)
@@ -344,7 +345,9 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   ] })
   const firstDeniedFrame = wire.length
   await prisma.$transaction(tx => enqueueRunExecution(tx, denied.payload, 'run:' + denied.runId))
-  const deniedAdmission = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: denied.runId } })
+  const deniedAdmission = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({
+    where: { runId: denied.runId },
+  })
   const deniedStatus = await executeQueued(denied.runId)
   const deniedCalls = await prisma.toolCall.findMany({ where: { runId: denied.runId },
     orderBy: { startedAt: 'asc' }, select: { toolName: true, success: true, outputPreview: true } })
