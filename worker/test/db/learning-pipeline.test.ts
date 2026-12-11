@@ -330,7 +330,7 @@ runDatabaseTest('a stateless success with empty acquisition cannot masquerade as
       const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
       assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
       assert.deepEqual(entry?.nessie.acquisition?.documents, [])
-      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned document/u)
+      assert.deepEqual(entry?.nessie.acquisition?.issue, { stage: 'extraction', code: 'no_candidates' })
       assert.ok(entry?.record.verdicts.filter(item => item.type !== 'nessie_acquisition')
         .every(item => item.verdict === 'PASS'), 'raw task success is still visible')
     } finally { await s.harness.cleanup(prepared) }
@@ -362,7 +362,7 @@ runDatabaseTest('a real consolidated template is a valid treatment and can be re
         captureConfig: { modelClient: s.harness.context.deps.modelClient, pool: s.harness.context.pool } },
       buildRunMemoryConsolidationJobPayload(run.payload))
     } finally { s.model.setUtilityAnswer(null) }
-    const [entry] = await s.harness.evaluate(fixture, arm, { ...prepared, episodeRuns: [] }, OPTIONS)
+    const [entry] = await s.harness.evaluate(fixture, arm, prepared, { ...OPTIONS, replaySavedMemories: true })
     assert.ok(entry)
     assert.equal(entry.nessie.acquisition?.failure, null)
     assert.equal(entry.nessie.acquisition?.documents.length, 1)

@@ -103,7 +103,6 @@ const main = async (): Promise<void> => {
   const { parseArms } = await import('./arms.js')
   const { fixtureById } = await import('./fixtures/index.js')
   const { confirmationFixture } = await import('./confirmation.js')
-  const { feedbackStudyFixture } = await import('./prospective-feedback.js')
   const { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader, resolveLearningWriterCap }
     = await import('./plan.js')
   const variant = values.variant ? Number(values.variant) : undefined
@@ -112,11 +111,13 @@ const main = async (): Promise<void> => {
   if (feedbackArms.length && (feedbackArms.length !== 2 || arms.length !== 2 || mode !== 'live')) {
     fail('Run the two paired feedback arms together in live mode.')
   }
-  const fixtures = (values.fixture ?? '').split(',').map((id) => {
+  const requestedFixtures = (values.fixture ?? '').split(',').map((id) => {
     const base = fixtureById(id.trim())
-    const fixture = variant === undefined ? base : confirmationFixture(base, variant)
-    return feedbackArms.length ? feedbackStudyFixture(fixture) : fixture
+    return variant === undefined ? base : confirmationFixture(base, variant)
   })
+  const fixtures = feedbackArms.length
+    ? requestedFixtures.map((await import('./prospective-feedback.js')).feedbackStudyFixture)
+    : requestedFixtures
   const repeats = Number(values.repeats)
   if (!Number.isSafeInteger(repeats) || repeats < 1) fail('--repeats must be a positive integer')
   const contextWindowTokens = values['context-window'] ? Number(values['context-window']) : undefined
