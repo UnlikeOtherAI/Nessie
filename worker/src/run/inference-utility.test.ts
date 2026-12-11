@@ -49,7 +49,7 @@ test('a cloud utility call requests non-streaming inference and returns its JSON
 })
 
 test('a response capped before visible writer output keeps its provider finish reason', async (t) => {
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+  t.mock.method(globalThis, 'fetch', async (_url: Parameters<typeof fetch>[0], init?: RequestInit) => {
     const request = JSON.parse(String(init?.body)) as { reasoning_effort?: string; response_format?: unknown }
     assert.equal(request.reasoning_effort, 'low')
     assert.deepEqual(request.response_format, { type: 'json_object' })
