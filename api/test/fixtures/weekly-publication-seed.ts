@@ -137,7 +137,7 @@ export async function seedWeeklyPublication(prisma: PrismaClient, options: { rec
         data: { organizationId, projectId: selected.projectId, runId: run.id, createdByUserId: ada,
           ownerUserId: ada, title: 'Alternate weekly follow-up' },
       })
-      const calibration = await channel(selected, 'Weekly observer calibration', [ada], 'standard', 'weekly-observer-calibration')
+      const calibration = await channel(selected, 'Weekly observer calibration', [cy], 'standard', 'weekly-observer-calibration')
       await tx.agentBinding.create({ data: { agentId: fern, channelId: calibration.channelId } })
       const calibrationTrigger = await tx.agentTrigger.create({
         data: { type: 'scheduled', agentId: fern, targetChannelId: calibration.channelId,
