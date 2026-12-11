@@ -81,7 +81,7 @@ export type TriggerRunTarget = Omit<TriggerRunAdmissionInput, 'triggerType'> & {
   id: string
   launchRevision: string
   type: AgentTriggerType
-  schedulerClaim?: { id: string; nextRunAt: Date }
+  schedulerClaim?: { id: string; nextRunAt: Date; observedAt: Date }
 }
 
 export const normalizePayload = (payload: unknown): Prisma.InputJsonValue => {

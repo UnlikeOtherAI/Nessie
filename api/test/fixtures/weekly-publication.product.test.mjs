@@ -152,6 +152,36 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
       return effects(sql)
     }
+    if (variant === 'wholly missed occurrence') {
+      const where = { triggerId: f.triggerId }
+      const prior = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+      assert.equal(prior.schedulerClaimId, null)
+      assert.deepEqual(prior.nextRunAt, firstWednesday)
+      assert.deepEqual(await db.agentTriggerDelivery.findMany({ where }), [])
+      assert.deepEqual(await observer.messages(f.destination.threadId), [])
+      const resumedAt = new Date(+secondWednesday + 61_000)
+      const sweep = () => sweepDueScheduledTriggers(db, {
+        now: resumedAt, limit: 1, humanAuthorityAdmission: authority.humanAuthority,
+      })
+      sql.length = 0
+      await Promise.all([sweep(), sweep()])
+      const missed = await db.agentTriggerDelivery.findMany({ where, orderBy: { dedupeKey: 'asc' } })
+      const observed = effects(sql)
+      t.diagnostic(JSON.stringify({ firstWednesday, secondWednesday, resumedAt, observed,
+        deliveries: missed.map(({ status, dedupeKey, result }) => ({ status, dedupeKey, result })) }))
+      assert.deepEqual(observed, { reads: 0, writes: 0 })
+      assert.deepEqual(missed.map(({ status, result }) => ({ status, result })),
+        [{ status: 'skipped', result: { reason: 'weekly_projection_missed' } }])
+      assert.deepEqual(await observer.messages(f.destination.threadId), [])
+      assert.deepEqual(await fire(resumedAt), { reads: 1, writes: 1 })
+      const after = await db.agentTriggerDelivery.findMany({ where, orderBy: { dedupeKey: 'asc' } })
+      assert.deepEqual(after.map(({ status }) => status), ['skipped', 'delivered'])
+      assert.deepEqual((await observer.messages(f.destination.threadId)).map(({ id, content }) => ({ id, content })),
+        [{ id: after[1].result.messageId, content: '29' }])
+      await Promise.all([sweep(), sweep()])
+      assert.equal(await db.agentTriggerDelivery.count({ where }), 2)
+      return
+    }
     if (expected) {
       await checkPublicationOrder({ t, db, f, observer, grant, endpoint, request, fire, sql, variant, expected,
         setActor: actor => { signedIn = actor }, calendarWeek, assertHidden })
@@ -201,11 +231,11 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     t.diagnostic(JSON.stringify({ variant, grantId: grant.id, grantedAt: grant.grantedAt,
       grantCommittedAt: grant.committedAt, withdrawnAt: withdrawal.withdrawnAt,
       withdrawalCommittedAt: withdrawal.withdrawalCommittedAt, deliveries }))
+    const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     if (variant === 'original') {
       // Recover the expired claim before any recipient reads either post.
-      assert.deepEqual(await fire(new Date(+secondWednesday + 61_000)), { reads: 0, writes: 0 })
+      assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     }
-    const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })
     assert.deepEqual(results.map(row => row.status), ['delivered', 'delivered', 'skipped'])
