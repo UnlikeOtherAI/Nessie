@@ -16,7 +16,7 @@ import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
 import { weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { checkPublicationOrder } from './weekly-publication-order.mjs'
-import { checkWeeklyChannelParity } from './weekly-publication-channel-parity.mjs'
+import { checkWeeklyChannelParity, prepareWeeklyChannelObserver } from './weekly-publication-channel-parity.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
@@ -83,6 +83,7 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     const recipientParity = variant === 'same recipient over signed HTTP and paired MCP'
     let client
     let server
+    let recipient
     if (recipientParity) {
       const { createServerContext } = await import('../../src/lib/server-context.js')
       const { installWeeklyRecipientClient } = await import('./weekly-publication-recipient-client.mjs')
@@ -111,7 +112,24 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       const { registerTaskCommentRoutes } = await import('../../src/routes/task-comments.js')
       registerMcpAgentAuthRoutes(app, deps)
       registerTaskCommentRoutes(app, deps)
-      await client.start()
+      const { credentialId } = await client.start()
+      const { prepareWeeklyTicketCredentials, weeklyTicketObserverPhases, checkWeeklyTicketParity } =
+        await import('./weekly-publication-ticket-parity.mjs')
+      const credentials = await prepareWeeklyTicketCredentials(client)
+      const thread = { threadId: f.destination.threadId }
+      const ids = { ...f.selected, ...f.destination, triggerId: f.triggerId, ticketId: f.ticketId,
+        userIds: [f.ada, f.cy], credentialIds: [credentialId, ...Object.values(credentials).map(item => item.credential.id)] }
+      const calibration = { http: randomUUID(), mcp: randomUUID() }
+      const checkpoint = await prepareWeeklyChannelObserver({ database, fixture: ids, calibration,
+        ticketPhases: weeklyTicketObserverPhases(2) })
+      const http = await client.request('GET', '/api/threads/' + thread.threadId + '/messages',
+        undefined, { attempt: calibration.http })
+      const mcp = await client.call('nessie_channels_messages_read', thread, { attempt: calibration.mcp })
+      assert.equal(http.receipt.status, 200)
+      assert.deepEqual(http.data.data, [])
+      assert.deepEqual(mcp.data.messages, [])
+      await checkpoint('auth-calibrated', { http: http.receipt, mcp: mcp.receipt })
+      recipient = { checkpoint, credentials, checkWeeklyTicketParity }
     }
     const windowMs = 168 * 3_600_000
     const firstRange = { from: new Date(+firstWednesday - windowMs).toISOString(), to: firstWednesday.toISOString() }
@@ -177,10 +195,12 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
       return effects(sql)
     }
-    if (client) {
-      const { checkWeeklyTicketParity } = await import('./weekly-publication-ticket-parity.mjs')
-      await checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent,
-        beforeDeparture: (posts, cases) => checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant }) })
+    if (recipient) {
+      const { checkpoint, credentials, checkWeeklyTicketParity } = recipient
+      await checkpoint('granted', { grant })
+      await checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent, checkpoint,
+        beforeDeparture: (posts, cases) =>
+          checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant, credentials }) })
       return
     }
     if (variant === 'wholly missed occurrence') {
