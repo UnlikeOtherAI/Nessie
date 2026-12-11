@@ -3,6 +3,7 @@ import {
   generatorSetOf,
   searchEntities,
   sqlReaderOf,
+  type MessageThreadAdmission,
   type SearchHit,
 } from '@nessie/retrieval'
 import { attributionFromActorContext, getQueryEmbedding } from '@nessie/runtime'
@@ -12,14 +13,20 @@ import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { toolPersonReader } from '../person-displays.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
-import { recordMessageChannelRead, recordPrivateConversationMessageRead } from './message-search-basis.js'
+import {
+  recordMessageChannelRead,
+  recordPrivateConversationMessageRead,
+  recordVisibleAgentRead,
+} from './message-search-basis.js'
 import { buildSnippet, formatChannelRef, formatMessageLine } from './tool-output.js'
 
 /**
  * The agent's message searches (`message_search`, `team_search`,
  * `authored_message_search`) through the one shared search a person's search
- * box uses (`@nessie/retrieval`), over the rooms this run may read. Each tool
- * keeps its own reach, presentation and stamping; none keeps its own SQL.
+ * box uses (`@nessie/retrieval`), over the threads this run may read: the
+ * message thread rule `message_history` asks too (`resolveRunMessageThreads`),
+ * inside each tool's own reach. Each tool keeps its own reach, presentation and
+ * stamping; none keeps its own SQL.
  *
  * The meaning arm runs whenever the run has a model client, so a paraphrase or
  * a misspelling still finds its message, in any language. Without one the
@@ -27,9 +34,9 @@ import { buildSnippet, formatChannelRef, formatMessageLine } from './tool-output
  */
 export const searchRunMessages = async (
   context: BuiltinToolRuntimeContext,
-  input: { query: string; channelIds: readonly string[]; take: number; authorUserId?: string },
+  input: { query: string; threads: MessageThreadAdmission; take: number; authorUserId?: string },
 ): Promise<SearchHit<'message'>[]> => {
-  if (input.channelIds.length === 0) return []
+  if (input.threads.channelIds.length === 0) return []
   const model = context.modelClient ?? null
   const { hits } = await searchEntities({
     viewer: {
@@ -40,7 +47,7 @@ export const searchRunMessages = async (
     },
     request: { query: input.query, mode: model ? 'hybrid' : 'lexical', kinds: ['message'], limit: input.take },
     generators: generatorSetOf(createMessageSearchGenerator(sqlReaderOf(context.prisma), {
-      channelIds: input.channelIds,
+      threads: input.threads,
       authorUserId: input.authorUserId,
     })),
     embedQuery: (text) => getQueryEmbedding(model, redactDetectedSecrets(text),
@@ -108,8 +115,9 @@ export const presentMessageHits = async (
 
 /**
  * Stamp the run for exactly the messages a tool returns, from each hit's
- * basis: the room it was read from, and the message's own private-conversation
- * lineage.
+ * basis: the room it was read from, the message's own private-conversation
+ * lineage, and a private agent's conversation as `agent:<id>`, as
+ * `message_history` stamps it.
  */
 export const stampReturnedMessages = (
   context: Pick<BuiltinToolRuntimeContext, 'channel' | 'consumedSources'>,
@@ -121,4 +129,5 @@ export const stampReturnedMessages = (
   recordPrivateConversationMessageRead(context, hits.map(({ basis }) => ({
     ...basis.lineage, channelId: basis.channelId, channelVisibility: basis.channelVisibility,
   })))
+  recordVisibleAgentRead(context, hits.flatMap(({ basis }) => basis.threadAgent ? [basis.threadAgent] : []))
 }

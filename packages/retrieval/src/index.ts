@@ -46,6 +46,7 @@ export {
   type MessageAuthorNames,
   type MessageHitBasis,
   type MessageSearchScope,
+  type MessageThreadAdmission,
   type SqlReader,
 } from './messages.js'
 export {

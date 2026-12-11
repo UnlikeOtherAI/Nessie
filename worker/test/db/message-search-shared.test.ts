@@ -58,6 +58,17 @@ runDatabaseTest('the agent searches messages through the shared search and stamp
     return { channel, thread: await prisma.thread.create({ data: { channelId: channel.id } }) }
   }
   const ops = await room('ops', 'public', [adaId, benId])
+  // Ada's Personal Assistant and her home with it: the run reads a room's own
+  // threads through the agent running it.
+  const assistant = await prisma.agent.create({ data: {
+    name: 'Assistant', organizationId, systemManaged: true, agentKind: 'personal_assistant',
+    surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user',
+  } })
+  const home = await prisma.channel.create({ data: {
+    organizationId, projectId: project.id, teamId: team.id, label: 'ada-assistant', slug: 'ada-assistant',
+    type: 'dm', visibility: 'private', dmKey: randomUUID(), members: { create: { userId: adaId } },
+  } })
+  await prisma.agentBinding.create({ data: { agentId: assistant.id, channelId: home.id, principalUserId: adaId } })
   const board = await room('board', 'protected', [adaId])
   const closed = await room('closed', 'protected', [benId])
 
@@ -96,7 +107,7 @@ runDatabaseTest('the agent searches messages through the shared search and stamp
       actor: { actorType: 'user', actorId: adaId }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: adaId, requestId: randomUUID() },
     }),
-    agentKind: 'personal_assistant', agentId: randomUUID(),
+    agentKind: 'personal_assistant', agentId: assistant.id,
     channel: ops.channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool },
     personDisplays: createLivePersonDisplayResolver(), prisma, run: { id: randomUUID(), threadId: ops.thread.id },
     ...overrides,

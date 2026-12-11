@@ -84,6 +84,8 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
     agentKind: 'shared', agentId: agent.id,
     personDisplays: createLivePersonDisplayResolver(),
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
+    // The run the cursors are sealed to.
+    run: { id: randomUUID(), threadId: thread.id },
   } as unknown as BuiltinToolRuntimeContext
 
   // Page through the whole conversation two at a time.
