@@ -9,8 +9,13 @@ const hash = body => createHash('sha256').update(body).digest('hex')
 
 export function installWeeklyRecipientClient(t, { app, server, f }) {
   assert.equal(server.config.mode, 'local')
+  const requests = new Map()
   const proofs = new Map()
   const sessions = new Map()
+  app.addHook('onRequest', async req => {
+    const attempt = req.headers['x-permissions-attempt']
+    if (attempt) requests.set(attempt, req.id)
+  })
   registerGlobalAuthHook(app, server)
   app.addHook('preHandler', async req => {
     const attempt = req.headers['x-permissions-attempt']
@@ -37,7 +42,7 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
     }
     return sessions.get(userId)
   }
-  const send = async (method, path, payload, { token, attempt, userId }) => {
+  const send = async (method, path, payload, { token, attempt, userId, expectUnauthorized = false }) => {
     const response = await fetch(new URL(path, address), { method,
       headers: { authorization: 'Bearer ' + token, 'x-permissions-attempt': attempt,
         accept: 'application/json, text/event-stream',
@@ -47,12 +52,21 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
     })
     const body = await response.text()
     const auth = proofs.get(attempt)
+    const requestId = requests.get(attempt)
     proofs.delete(attempt)
+    requests.delete(attempt)
+    assert.ok(requestId)
+    const receipt = { attempt, method, path, requestId, status: response.status, responseSha256: hash(body) }
+    if (expectUnauthorized) {
+      assert.equal(response.status, 401, body)
+      assert.equal(auth, undefined)
+      return { body, receipt }
+    }
     assert.ok(auth, 'No authenticated request observation for ' + attempt + ' (HTTP ' + response.status + ') ' + body)
     assert.equal(auth.actorId, userId)
     assert.equal(auth.teamId, f.selected.teamId)
     assert.equal(auth.organizationId, f.selected.organizationId)
-    return { body, receipt: { attempt, method, path, status: response.status, responseSha256: hash(body), ...auth } }
+    return { body, receipt: { ...receipt, ...auth } }
   }
   return {
     start: async () => {
@@ -67,9 +81,12 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
       assert.equal(reply.receipt.authenticatedWith, 'session')
       return { data: reply.body ? JSON.parse(reply.body) : undefined, receipt: reply.receipt }
     },
-    call: async (tool, args, { token = native.token, attempt = randomUUID() } = {}) => {
+    call: async (tool, args, { token = native.token, attempt = randomUUID(), expectUnauthorized = false } = {}) => {
       const rpc = { jsonrpc: '2.0', id: attempt, method: 'tools/call', params: { name: tool, arguments: args } }
-      const reply = await send('POST', '/mcp/teams/' + f.selected.teamId, rpc, { token, attempt, userId: f.cy })
+      const reply = await send('POST', '/mcp/teams/' + f.selected.teamId, rpc, {
+        token, attempt, userId: f.cy, expectUnauthorized,
+      })
+      if (expectUnauthorized) return { data: JSON.parse(reply.body), receipt: { ...reply.receipt, tool } }
       assert.ok(reply.receipt.credentialId)
       assert.equal(reply.receipt.status, 200, reply.body)
       const line = reply.body.split(/\r?\n/).find(entry => entry.startsWith('data: '))

@@ -268,7 +268,7 @@ private mark in the list. Its screenshots land in
 
 ## Weekly personal calendar count
 
-Open an active private weekly schedule that targets a protected standard channel in your selected team. With a personal Nessie calendar, an explicit time zone and a single weekly time, its detail page offers **Post my weekly calendar count**. The switch replaces the scheduled agent run with a count. Withdrawal stops subsequent occurrences. After editing or pausing the task, grant permission again for the current definition.
+Open an active private weekly schedule that targets a protected standard channel in your selected team. With a personal Nessie calendar, an explicit time zone and a single weekly time, its detail page offers **Post my weekly calendar count**. The switch replaces the scheduled agent run with a count. Withdrawal stops subsequent occurrences. If the scheduler resumes after a later weekly occurrence is due, it skips elapsed occurrences that have no delivery. The current week remains eligible. Recovery of an already committed delivery preserves its receipt and post. After editing or pausing the task, grant permission again for the current definition.
 
 The signed-in owner reviews the proposed operation with `GET /api/triggers/:triggerId/weekly-projection`. A POST to the same route carries `{ authorize, expectedScope }` from that review. The opaque token covers the exact rule revision, principal, calendar, channel, thread, operation, cadence and previous grant. Set up a new schedule to resume an ordinary scheduled agent run.
 
