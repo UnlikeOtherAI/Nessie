@@ -27,6 +27,12 @@ On this product, signed requests from 52 ordinary mailbox owners overlapped befo
 
 ## Member read qualification
 
+### Structured recipient, conversation steer and voice handoff
+
+The component fixture on product `306835dc1b` passed 9/9 for the 01.06 structured-recipient, 16.05 worker-steer and 18.02 signed voice-handoff paths. Each signed human read and native worker read returned the expected version marker with access and refused it after withdrawal. The retired voice installation also refused a subsequent handoff. The in-process tool sink measured the native read. Independent full-census scoring, a live provider and physical voice ingress remain open for these results. Minis verified all 60 indexed receipts from fixture `d36fb63cfda9600f7a5b27375a095093d5a1510e`. The index SHA-256 is `e2f6c48254ee234173eb0c7b0fd273f4ef7c85b507c313c25ba82d38a45d8809`. [Fixture entry](../../../worker/test/db/run-chat-entry-resources.test.ts)
+
+### Saved replies and Knowledge versions
+
 **Native History is limited to unrestricted messages.** This rule applies in the original thread when the live requester can read every source. The signed member may read a restricted reply directly. The native History comparison that expects the same reply is unsupported by this product decision and contributes zero passes. The original frozen key and its observations are retained. The separate assigned Knowledge page read remains eligible. [Disclosure standard](../../standards/disclosure-boundaries.md)
 
 A fresh 50-member batch calibrated all six observers before measurement and qualified the source-read key. [Qualified comparison and replay](306835dc-member-page.md)
