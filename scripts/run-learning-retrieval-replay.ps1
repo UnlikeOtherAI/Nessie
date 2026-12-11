@@ -14,6 +14,8 @@ $historyPath = (Resolve-Path -LiteralPath $Historical).Path
 $receiptPath = [IO.Path]::GetFullPath($Output)
 $databaseProfile = Join-Path $controlRoot 'private/learning-contract-db.json'
 $guard = Join-Path $controlRoot 'learning-qualification-a8aa75e0/loopback-only.cjs'
+# Node treats backslashes inside quoted NODE_OPTIONS values as escapes.
+$guardOption = '--require="' + $guard.Replace('\', '/') + '"'
 if (Test-Path -LiteralPath $receiptPath) { throw 'Use a new receipt directory.' }
 $repoPrefix = [IO.Path]::GetFullPath($repo).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 if ($receiptPath.StartsWith($repoPrefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Keep the receipts outside the checkout.' }
@@ -63,7 +65,7 @@ Confirm-Revision
   $previousDatabaseUrl = $env:DATABASE_URL
   try {
     $env:DATABASE_URL = $readerDatabaseUrl
-    $env:NODE_OPTIONS = '--require="' + $guard + '"'
+    $env:NODE_OPTIONS = $guardOption
     $plan = Join-Path $receiptPath 'frozen-plan.json'
     & node --import tsx test-harness/learning/freeze-retrieval-comparison.ts --historical $historyPath --output $plan
     if ($LASTEXITCODE -ne 0) { throw 'Read-only historical qualification failed before any provider request.' }
@@ -80,7 +82,7 @@ Confirm-Revision
     Confirm-Revision
     $before = Get-LocalReader
     $before | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $receiptPath 'model-before.json')
-    $env:NODE_OPTIONS = '--require="' + $guard + '"'
+    $env:NODE_OPTIONS = $guardOption
     try {
       & node --import tsx test-harness/learning/retrieval-replay.ts --phase evaluate @argsForReplay
       if ($LASTEXITCODE -ne 0) { throw 'The held-out replay halted. Read evaluate-receipt.json.' }
