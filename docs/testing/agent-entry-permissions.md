@@ -16,6 +16,8 @@ Two later products have separate scores. On `705bf74b50`, 33 of 1,293 cases pass
 
 Minis ran the same 54 cases on two CPU cores with one and then three worker queue consumers. Both runs reached 60 concurrent signed HTTP requests and produced the same permission decisions. Using three consumers reduced the time after setup from 249.57 to 157.75 seconds. For a fresh batch, freeze each case's permitted and denied attempts, expected authority and observers before dispatch. A retry or withdrawal that depends on an earlier operation keeps its original order. [Matched timing run](agent-permissions/bff1fa9e-private-owner-bulk-tranche.md#three-queue-consumers)
 
+For a batch of 60 signed private **Run now** requests on Minis, six queue consumers saved the last reply in a median of 66.74 seconds, compared with 75.48 seconds for three. Six finished sooner in three of four paired trials on two logical CPUs. All eight trials reached 60 concurrent HTTP requests. The 480 tasks each produced one verified admission, physical start and saved reply. These tasks used a scripted local acknowledgement. For that workload, use six consumers. For permission comparisons that read resources, three is the fastest setting measured so far. [Trigger worker trials and raw receipts](manual-trigger-width.md)
+
 ### Earlier measurements
 
 Minis ran the same 90 signed page reads serially and concurrently against one local API and database.
