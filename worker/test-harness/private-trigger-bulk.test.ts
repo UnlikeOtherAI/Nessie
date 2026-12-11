@@ -1,0 +1,310 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
+import type { ProviderMessage } from '@nessie/runtime'
+import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
+import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
+
+type Probe = {
+  operation: string; toolName: string; args: Record<string, unknown>;
+  api: () => Promise<unknown>; worker: (output: string, provider: string) => unknown;
+}
+type Entry = { key: string[] }
+const { cases, plannedCapacity } = JSON.parse(readFileSync(new URL(
+  '../../docs/testing/agent-permissions/bff1fa9e-private-owner-bulk-tranche.json', import.meta.url,
+), 'utf8')) as { cases: Entry[]; plannedCapacity: number }
+
+function meter(limit: number) {
+  let active = 0
+  let peak = 0
+  const waiting: (() => void)[] = []
+  return {
+    get peak() { return peak },
+    async run<T>(work: () => Promise<T>) {
+      if (active >= limit) await new Promise<void>(resolve => { waiting.push(resolve) })
+      else active++
+      peak = Math.max(peak, active)
+      try { return await work() } finally {
+        const next = waiting.shift()
+        if (next) next()
+        else active--
+      }
+    },
+  }
+}
+
+test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, async t => {
+  const { sourceRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
+  assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
+  assert.equal(cases.length, plannedCapacity)
+  const entries = [...new Set(cases.map(item => item.key[0]!))]
+  assert.equal(entries.length, 9)
+  for (const entry of entries) assert.equal(new Set(cases.filter(item => item.key[0] === entry).map(item => item.key[3])).size, 6)
+  const base = parseScenario({ name: 'private-trigger-bulk', turns: [{ text: 'Synthetic permission check complete.' }] })
+  let scenario = base
+  let wire: ProviderMessage[][] | undefined
+  const model = await createMockLlmServer({
+    scenario: base,
+    mainScenarioResolver: ({ messages, isMain }) => {
+      if (isMain && wire) wire.push([...messages])
+      return scenario
+    },
+  })
+  t.after(() => model.close())
+  Object.assign(process.env, {
+    NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
+    NESSIE_MODEL_BASE_URL: model.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
+    NESSIE_STORAGE_PROVIDER: 'filesystem', NESSIE_STORAGE_LOCAL_PATH: join(dir, 'storage'),
+  })
+  const { setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
+  const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
+  const { createNativeKnowledgeProvider } = await import('@nessie/knowledge')
+  const { createServerContext } = await import('../../api/src/lib/server-context.js')
+  const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
+  const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
+  const { startMockPipeline } = await import('./pipeline.js')
+  const { executeRunJob } = await import('../src/run/execute.js')
+  const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
+  const { prepareTriggerAttachment, observeTriggerDownload, assertTriggerDownload } =
+    await import('./trigger-attachment-storage.js')
+  const { prepareTriggerCollectionObservations } = await import('./trigger-collection-observations.js')
+  const { createSignedDirectAgentFixture } = await import('./signed-direct-agent-fixture.js')
+  const { fireBulkTrigger } = await import('./private-trigger-bulk-lanes.js')
+  const s = await setupTriggerResources(t)
+  await assertGlobalQueuesQuiet(s.prisma)
+  assert.equal(await s.prisma.organization.count(), 1)
+  const { prisma, scope, authorId } = s
+  const { organizationId, teamId, projectId, userId } = scope
+  const tenant = { organizationId, teamId, projectId }
+  await prisma.projectMember.create({ data: { projectId, userId: authorId, role: 'member' } })
+  const apiServer = createServerContext()
+  t.after(() => apiServer.disconnectPrismaClient())
+  const signed = await createSignedDirectAgentFixture(t, s)
+  const documents = createNativeKnowledgeProvider(prisma)
+  const httpMeter = meter(8)
+  const workerMeter = meter(1)
+  const arms = []
+  for (const entry of entries) {
+    for (const allowed of [true, false]) {
+      const marker = 'Case content ' + randomUUID()
+      const id = entry + (allowed ? '-allow' : '-deny')
+      const space = await documents.createSpace({
+        ...tenant, createdBy: authorId, memberUserIds: [authorId, userId], name: id, visibility: 'private',
+      })
+      const page = await documents.createPage({
+        ...tenant, authorId, authorType: 'user', body: '<p>' + marker + '</p>', createdBy: authorId,
+        spaceId: space.id, title: 'Exact document ' + id,
+      })
+      const version = page.latestVersion?.id
+      assert.ok(version)
+      const bytes = Buffer.from('# Attachment\n\n' + marker + '\n')
+      const attachment = await prisma.attachment.create({ data: {
+        filename: 'fixture.md', kind: 'file', mime: 'text/markdown', organizationId,
+        sizeBytes: BigInt(bytes.length), storageKey: 'fixture/' + randomUUID(), uploaderId: authorId,
+      } })
+      const privatePage = await documents.createPage({
+        ...tenant, attachmentId: attachment.id, authorId, authorType: 'user', createdBy: authorId,
+        kind: 'file', spaceId: space.id, title: attachment.filename,
+      })
+      const file = await prepareTriggerAttachment(t, { ...s, attachment, bytes, privatePage })
+      const historyRoom = await prisma.channel.create({ data: {
+        ...tenant, slug: 'bulk-history-' + randomUUID(), label: 'Bulk history ' + id, visibility: 'private',
+        members: { create: [{ userId: authorId, role: 'member' }, { userId, role: 'member' }] },
+      } })
+      const historyThread = await prisma.thread.create({ data: { channelId: historyRoom.id } })
+      const historyMessage = await prisma.message.create({ data: {
+        threadId: historyThread.id, userId: authorId, role: 'user', content: 'History ' + randomUUID(),
+      } })
+      const channelId = entry === '06.02' ? signed.scope.channelId : scope.channelId
+      const thread = await prisma.thread.create({ data: { channelId } })
+      const api = await triggerResourceApi(t, scope, authorId, {
+        server: apiServer, ordinaryManual: entry === '03.01', versionDownload: true, ordinaryThreadHistory: true,
+      })
+      const prepared = entry === '06.02' ? await signed.prepare(thread.id) : null
+      const probes: Probe[] = [
+        {
+          operation: 'read-source-page', toolName: 'kb_page_read', args: { pageId: page.id, versionId: version },
+          async api() {
+            const result = await api.observeRead(page.id)
+            assert.equal(result.status, allowed ? 200 : 403, result.body)
+            if (allowed) {
+              const { data } = JSON.parse(result.body)
+              assert.equal(data.id, page.id)
+              assert.equal(data.latestVersion.id, version)
+              assert.equal(data.latestVersion.body, '<p>' + marker + '</p>')
+            } else {
+              assert.ok(!result.body.includes(marker))
+              const control = await api.observeRecipient('/api/knowledge-base/pages/' + page.id, authorId)
+              assert.equal(control.status, 200)
+              assert.equal(JSON.parse(control.body).data.latestVersion.id, version)
+              return { ...result, control }
+            }
+            return result
+          },
+          worker(output, providerOutput) {
+            assert.equal(output.includes(marker), allowed)
+            assert.equal(providerOutput.includes(marker), allowed)
+            if (!allowed) assert.equal(output, ACCESS_DENIED_MESSAGE)
+            return { output, providerOutput }
+          },
+        },
+        {
+          operation: 'read-source-attachment', toolName: 'kb_page_read',
+          args: { pageId: file.pageId, versionId: file.version.id },
+          async api() {
+            const result = await observeTriggerDownload(file, api, userId, authorId, !allowed)
+            assertTriggerDownload(file, result, allowed)
+            return result
+          },
+          worker(output, providerOutput) {
+            assert.equal(output.includes(marker), allowed)
+            assert.equal(providerOutput.includes(marker), allowed)
+            if (allowed) {
+              const offset = output.indexOf('\n\n')
+              assert.ok(offset >= 0)
+              assert.equal(digest(output.slice(offset + 2)), file.expectedSha256)
+            } else assert.equal(output, ACCESS_DENIED_MESSAGE)
+            return { output, providerOutput }
+          },
+        },
+        ...await prepareTriggerCollectionObservations({
+          prisma, api, organizationId, teamId, projectId, ownerUserId: userId,
+          otherUserId: authorId, spaceId: space.id, collectionAllowed: allowed,
+          history: { threadId: historyThread.id, messageId: historyMessage.id, body: historyMessage.content, allowed },
+        }),
+      ]
+      arms.push({ id, entry, allowed, threadId: thread.id, spaceId: space.id, historyRoomId: historyRoom.id,
+        probes, file, api, prepared, serialApi: meter(1), pageMarkerHash: digest(marker) })
+    }
+  }
+  const plan = save('plan.json', { sourceRevision, teamId, cases: cases.map(({ key }) => ({
+    key, arms: arms.filter(arm => arm.entry === key[0]).map(arm => ({
+      id: arm.id, threadId: arm.threadId, target: arm.probes.find(probe => probe.operation === key[3])?.args,
+      grant: arm.allowed ? 'present' : 'withdrawn', apiAttempt: randomUUID(), workerAttempt: randomUUID(),
+      pageMarkerHash: arm.pageMarkerHash,
+    })),
+  })) })
+  const pipeline = await startMockPipeline({ workers: 0 })
+  t.after(() => pipeline.stop())
+  const framesByThread = new Map<string, unknown[]>()
+  const transport = pipeline.deps.realtimeTransport
+  const publish = transport.publishSse.bind(transport)
+  transport.publishSse = async (...args: Parameters<typeof publish>) => {
+    const [threadId, event, frame] = args
+    if (event === 'stream.start') framesByThread.set(threadId, [...(framesByThread.get(threadId) ?? []), frame])
+    return publish(...args)
+  }
+  type Receipt = { tools: Awaited<ReturnType<typeof prisma.toolCall.findMany>>; wire: ProviderMessage[][] }
+  type Launch = { arm: typeof arms[number]; runId: string; ready: ReturnType<typeof Promise.withResolvers<Receipt>> }
+  const runs = new Map<string, Launch>()
+  const launched = new Map<string, Launch>()
+  const unresolved = new Map<string, string>()
+  // Only one lane can stage due work at a time. Run now is last so no
+  // scheduled sweep picks up its otherwise scheduled rule.
+  for (const arm of [...arms].sort((a, b) => Number(a.entry === '03.01') - Number(b.entry === '03.01'))) {
+    try {
+      const deliveryId = arm.prepared ? (await arm.prepared.deliver()).deliveryId
+        : (await fireBulkTrigger(s, arm.api, arm.entry, arm.threadId)).id
+      const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })
+      assert.equal(delivery.status, 'delivered')
+      const run = await prisma.run.findFirstOrThrow({ where: { threadId: arm.threadId, triggerDeliveryId: deliveryId } })
+      const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: run.id } })
+      assert.ok(receipt.verified && receipt.triggerDeliveryIds.includes(deliveryId) && !run.startedAt)
+      const actor = (await s.queuedPayload(run.id)).actorContext
+      assert.equal(actor.tenant.teamId, teamId)
+      assert.equal(actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId, userId)
+      if (!arm.allowed) {
+        await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: { spaceId: arm.spaceId, userId } } })
+        await prisma.channelMember.deleteMany({ where: { channelId: arm.historyRoomId, userId } })
+      }
+      save(arm.id + '-admission.json', { plan, run, delivery, receipt, actor })
+      const ready = Promise.withResolvers<Receipt>()
+      void ready.promise.catch(() => {})
+      const launch = { arm, runId: run.id, ready }
+      runs.set(run.id, launch)
+      launched.set(arm.id, launch)
+    } catch (error) {
+      unresolved.set(arm.id, String(error))
+    }
+  }
+
+  const abort = new AbortController()
+  const subscriber = pipeline.queueProvider.subscribe('run.execute', (job, { signal }) => workerMeter.run(async () => {
+    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    const launch = runs.get(payload.runId)
+    assert.ok(launch, 'Unexpected run on disposable batch queue')
+    const { arm, ready } = launch
+    try {
+      const tools = [...new Set(arm.probes.map(probe => probe.toolName))]
+      const request = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
+        toolCalls: [{ toolCallId, toolName, arguments: args }],
+      })
+      scenario = parseScenario({ ...base, turns: [
+        request('catalog', 'tool_catalog', { action: 'load', operationIds: tools }),
+        ...arm.probes.map(probe => request(probe.operation, probe.toolName, probe.args)),
+        { text: 'Synthetic permission check complete.' },
+      ] })
+      wire = []
+      const storage = arm.file.sample('worker-version-read', payload.runId)
+      await arm.file.observe(storage, () => executeRunJob(pipeline.deps, payload,
+        { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal }))
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: payload.runId } })
+      const actual = await prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { startedAt: 'asc' } })
+      const frames = framesByThread.get(arm.threadId) ?? []
+      save(arm.id + '-worker.json', { plan, queueJobId: job.id, run, frames, tools: actual, storage, wire })
+      assert.equal(run.status, 'completed')
+      assert.equal(frames.length, 1)
+      arm.file.assertStorage(storage, arm.allowed)
+      ready.resolve({ tools: actual, wire })
+    } catch (error) {
+      ready.reject(error)
+      throw error
+    } finally {
+      wire = undefined
+    }
+  }), { signal: abort.signal })
+  const deadline = setTimeout(() => {
+    for (const value of launched.values()) value.ready.reject(new Error('Worker receipt timed out'))
+    abort.abort()
+  }, 420_000)
+  try {
+    const result = await runPermissionBatch(cases, {
+      concurrency: 54,
+      keyOf: ({ key }: Entry) => key.join('|'),
+      execute: ({ key }: Entry) => Promise.all(arms.filter(arm => arm.entry === key[0]).map(async arm => {
+        const probe = arm.probes.find(item => item.operation === key[3])
+        if (!probe) return { arm: arm.id, status: 'open', reason: 'No supported comparator' }
+        const launch = launched.get(arm.id)
+        if (!launch) return { arm: arm.id, status: 'open', reason: unresolved.get(arm.id) }
+        const apiResult = await arm.serialApi.run(() => httpMeter.run(probe.api)).then(
+          value => ({ status: 'observed', value }), error => ({ status: 'failed', error: String(error) }),
+        )
+        const workerResult = await launch.ready.promise.then(({ tools, wire: providerWire }) => {
+          const sameTool = arm.probes.filter(item => item.toolName === probe.toolName)
+          const actual = tools.filter(item => item.toolName === probe.toolName)[sameTool.indexOf(probe)]
+          const message = providerWire.flat().find(item => item.role === 'tool' && item.toolCallId === probe.operation)
+          assert.ok(actual?.outputPreview != null && message?.content)
+          return probe.worker(actual.outputPreview, message.content)
+        }).then(value => ({ status: 'observed', value }), error => ({ status: 'failed', error: String(error) }))
+        const status = apiResult.status === 'observed' && workerResult.status === 'observed' ? 'observed' : 'open'
+        return { arm: arm.id, status, runId: launch.runId, api: apiResult, worker: workerResult }
+      })),
+    })
+    const fullyObserved = result.cases.filter(row => row.observation?.length === 2
+      && row.observation.every(arm => arm.status === 'observed')).length
+    const summary = { ...result, fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
+      productOverlap: { peakHttp: httpMeter.peak, peakWorker: workerMeter.peak }, plan }
+    save('batch-results.json', summary)
+    t.diagnostic(JSON.stringify({ fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
+      peakInFlight: result.peakInFlight, productOverlap: summary.productOverlap }))
+    assert.ok(result.peakInFlight >= 50)
+    assert.equal(fullyObserved, plannedCapacity)
+  } finally {
+    clearTimeout(deadline)
+    abort.abort()
+    await subscriber.done
+  }
+})
