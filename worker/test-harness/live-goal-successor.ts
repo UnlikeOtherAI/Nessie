@@ -109,6 +109,7 @@ export async function observeLiveGoalPageReads(input: {
     } else {
       assert.equal(row.outputPreview, ACCESS_DENIED_MESSAGE)
       assert.ok(!output?.includes(sentinel))
+      assert.ok(!JSON.stringify(wire).includes(sentinel), 'The withdrawn source must stay out of successor context')
     }
     return { arm, id, target, toolCallRowId: row.id,
       durableOutputSha256: digest(row.outputPreview), providerOutputSha256: digest(output as string) }
