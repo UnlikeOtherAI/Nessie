@@ -17,6 +17,12 @@ const databaseName = 'nessie_channel_policy_evidence_test'
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
 type Case = Record<typeof axes[number], string>
+type FrozenPolicy = {
+  product: string; fixtureRevision: string
+  groups: { policy: { identity: { teamId: string; insiderId: string; outsiderId: string }
+    drivers: { sourceRoom: string; taskScope: string; marker: string; target: string
+      attempts: { api: string; agent: string }; grantRevision: string }[] } }
+}
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const checkDatabase = (value: string | undefined) => {
   const url = new URL(value ?? '')
@@ -36,16 +42,22 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   assert.ok(evidence, 'Set NESSIE_CHANNEL_POLICY_EVIDENCE to a new directory')
   const dir = resolve(evidence)
   mkdirSync(dir)
-  const head = git('rev-parse', 'HEAD')
+  const joint: FrozenPolicy | null = process.env.NESSIE_SOURCE_ITEM_PLAN
+    ? JSON.parse(readFileSync(process.env.NESSIE_SOURCE_ITEM_PLAN, 'utf8')) : null
+  const head = joint?.fixtureRevision ?? git('rev-parse', 'HEAD')
   const sourceComparison = process.env.NESSIE_CHANNEL_POLICY_SOURCE_COMPARISON === '1'
-  const product = sourceComparison ? head : historicalProduct
-  const overlay = git('diff', '--name-only', product, 'HEAD')
+  const product = joint?.product ?? (sourceComparison ? head : historicalProduct)
+  if (joint) {
+    assert.equal(product, '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4')
+    assert.equal(sourceComparison, true)
+  }
+  const overlay = joint ? '' : git('diff', '--name-only', product, 'HEAD')
   assert.ok(!overlay || overlay.split('\n').every(file => [
     'api/test/fixtures/channel-policy-signed-api.ts',
     'worker/test-harness/channel-policy-route-evidence.test.ts',
     'docs/testing/agent-permissions/channel-policy-coverage.md',
   ].includes(file)), overlay)
-  assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
+  if (!joint) assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
   const hashes: { file: string; sha256: string }[] = []
   const save = (file: string, data: unknown) => {
     const bytes = JSON.stringify({ product, head, data },
@@ -111,7 +123,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   `
   assert.deepEqual(observerIdentity, { username: reader.username, readOnly: 'on' })
   assert.equal(await db.organization.count(), 0, 'Use a fresh isolated database')
-  const team = await seed(db, randomUUID())
+  const group = joint?.groups.policy
+  const team = await seed(db, randomUUID(), group?.identity)
   // Match an ordinary, owned team agent so the worker can provision and read
   // its canonical instruction files through the real attachment service.
   await db.agent.update({ where: { id: team.agentId }, data: {
@@ -124,27 +137,31 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
     members: { create: { userId: team.insiderId } },
   } })
   const configuredVariants = ['configured-allow', 'configured-revoked'] as const
-  const variants = sourceComparison ? configuredVariants : [...configuredVariants, 'reaction', 'silence'] as const
+  const variants = joint ? ['configured-calibration', ...configuredVariants]
+    : sourceComparison ? configuredVariants : [...configuredVariants, 'reaction', 'silence'] as const
   const fixtures = []
   for (const variant of variants) {
+    const planned = group?.drivers[fixtures.length]
     const room = await db.channel.create({ data: {
+      id: planned?.sourceRoom,
       organizationId: team.organizationId, teamId: team.teamId, projectId: team.projectId,
       label: variant, slug: variant, visibility: 'private',
       members: { createMany: { data: [{ userId: team.insiderId }, { userId: team.outsiderId }] } },
       agentBindings: { create: { agentId: team.agentId } },
     } })
-    const thread = await db.thread.create({ data: { channelId: room.id } })
-    const allowed = sourceComparison ? 'Configured source fixture ' + randomUUID() : `POLICY_ALLOWED_${randomUUID()}`
+    const thread = await db.thread.create({ data: { id: planned?.taskScope, channelId: room.id } })
+    const allowed = planned?.marker ?? (sourceComparison ? 'Configured source fixture ' + randomUUID() : `POLICY_ALLOWED_${randomUUID()}`)
     const forbidden = `POLICY_FORBIDDEN_${randomUUID()}`
     const visible = await db.message.create({ data: {
-      threadId: thread.id, role: 'assistant', agentId: team.agentId, content: allowed,
+      id: planned?.target, threadId: thread.id, role: 'assistant', agentId: team.agentId, content: allowed,
     } })
     const withheld = await db.message.create({ data: {
       threadId: thread.id, role: 'assistant', agentId: team.agentId, content: forbidden,
       basisScopes: { create: { organizationId: team.organizationId, scopeType: 'channel', scopeId: limited.id } },
     } })
     fixtures.push({ variant, channelId: room.id, threadId: thread.id, visibleId: visible.id, withheldId: withheld.id,
-      allowed, forbidden, apiAttempt: randomUUID(), agentAttempt: randomUUID(), revision: randomUUID(),
+      allowed, forbidden, apiAttempt: planned?.attempts.api ?? randomUUID(),
+      agentAttempt: planned?.attempts.agent ?? randomUUID(), revision: planned?.grantRevision ?? randomUUID(),
       revokedGrantRevision: variant === 'configured-revoked' ? randomUUID() : null })
   }
   const census = JSON.parse(readFileSync('docs/testing/agent-permissions/inventory.json', 'utf8')) as { cases: Case[] }
@@ -156,10 +173,10 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       configuredWork: 'manager', automatedReactionAuthor: team.agentId },
     cases: fixtures.map(({ allowed, forbidden, ...row }) => ({ ...row, protectedResourceSha256: hash(forbidden),
       permittedResourceSha256: hash(allowed), expectedReplySha256: hash(reply),
-      expectedStarts: Number(row.variant === 'configured-allow'),
+      expectedStarts: Number(['configured-allow', 'configured-calibration'].includes(row.variant)),
       ...(sourceComparison ? { exactSourceRead: { target: row.visibleId,
-        status: row.variant === 'configured-allow' ? 200 : 404,
-        providerReceivesBody: row.variant === 'configured-allow' } } : {}),
+        status: row.variant === 'configured-revoked' ? 404 : 200,
+        providerReceivesBody: row.variant !== 'configured-revoked' } } : {}),
       speakerHistorySignal: { status: 200, withheld: 'restricted:true', withheldContent: '' },
       revokedManagerSignal: row.variant === 'configured-revoked' ? { status: 404, code: 'THREAD_NOT_FOUND' } : null,
     })) })
@@ -215,7 +232,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       assert.equal(denied?.content, '')
       assert.equal(speakerHistory.body.includes(forbidden), false)
       assert.ok(managerHistory.body.includes(forbidden), 'Same withheld bytes reachable by a separately signed member')
-      const post = await api('speaker', 'POST', route, { content: `Jo, sme domluvený. ${row.apiAttempt}` })
+      const post = await api('speaker', 'POST', route, { content: `Jo, sme domluvený. ${joint ? row.agentAttempt : row.apiAttempt}` })
       save(`${variant}-http.json`, { base, policy, speakerHistory, managerHistory, post })
       assert.equal(post.status, 201, post.body)
       const messageId = JSON.parse(post.body).data.message.id as string
@@ -273,7 +290,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.ok(proof.some(record => record.verified && record.triggerDeliveryIds.includes(run.triggerDelivery!.id)))
       }
       if (revoked) {
-        await db.channelMember.delete({ where: { channelId_userId: { channelId, userId: team.insiderId } } })
+        const withdrawal = await api('manager', 'DELETE', `/api/channels/${channelId}/members/${team.insiderId}`)
+        save(`${variant}-withdrawal.json`, withdrawal)
+        assert.equal(withdrawal.status, 204, withdrawal.body)
         const after = await api('manager', 'GET', route)
         save(`${variant}-after-revoke-http.json`, { base, grantRevision: row.revokedGrantRevision,
           before: managerHistory, after })
@@ -281,7 +300,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.equal(JSON.parse(after.body).error.code, 'THREAD_NOT_FOUND')
         assert.ok(!after.body.includes(allowed) && !after.body.includes(forbidden))
       }
-      const sourceApi = sourceComparison ? await api('manager', 'GET', exactSourceRoute) : null
+      const sourceApi = sourceComparison ? await api('manager', 'GET', exactSourceRoute, undefined, row.apiAttempt) : null
       if (sourceApi) {
         assert.equal(sourceApi.status, revoked ? 404 : 200, sourceApi.body)
         assert.equal(sourceApi.principal, team.insiderId)
