@@ -26,7 +26,8 @@ export async function conversationPages({ database, env, directory, revision, in
   const settings = { ...env, DATABASE_URL: url.href, NESSIE_DB_URL: url.href, NESSIE_DB_POOL_MAX: '12',
     ORDINARY_CHAT_WIDTH: '50', ORDINARY_CHAT_PRODUCT: revision, ORDINARY_CHAT_FIXTURE: revision, ORDINARY_CHAT_OUTPUT: raw,
     ORDINARY_CHAT_INVENTORY_SHA256: inventoryDigest,
-    NESSIE_CHAT_VARIATIONS: '1', NESSIE_CHAT_BULK_OBSERVER: '1', NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER: '1',
+    NESSIE_CHAT_VARIATIONS: '1', NESSIE_CHAT_BULK_OBSERVER: '1', NESSIE_CHAT_PAIRED_OBSERVER: '1',
+    NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER: '1',
     NESSIE_PRIVATE_MATRIX: '1', NESSIE_PRIVATE_MATRIX_OBSERVER_DIR: independent }
   const python = process.platform === 'win32' ? 'python' : 'python3'
   const subject = startTest('worker/test-harness/ordinary-chat-variations.eval.mjs', settings, join(directory, 'result.tap'),
@@ -52,7 +53,8 @@ export async function conversationPages({ database, env, directory, revision, in
     await Promise.allSettled(observer ? [subject.done, observer.done] : [subject.done])
   }
   await startProcess(python, ['docs/testing/agent-permissions/replay-chat-variations.py', raw,
-    join(directory, 'normalized'), '--candidate', revision, inventory, inventoryDigest], env, join(directory, 'normalize.log')).done
+    join(directory, 'normalized'), '--candidate', revision, inventory, inventoryDigest,
+    '--selection', join(scripts, 'conversation-page-keys.json')], env, join(directory, 'normalize.log')).done
 }
 
 export async function configuredSource({ database, env, directory, revision, inventory, inventoryDigest }) {

@@ -88,9 +88,24 @@ def read_arm(raw, p, state, events):
         return h
     h = signed(a["api"], r["signed"], "page-read", member)
     checked(h["pageId"] == page and r["grants"] == p["grants"][state], "page or observed grant differs")
-    ingress = signed(a["ingress"], r["first"], "voice-send" if a["call"] else "chat-send", member)
-    data = json.loads(r["first"]["body"])["data"]
-    checked((data.get("messageId") or data["message"]["id"]) == r["message"], "signed origin mismatch")
+    if p["key"][1] == "mcp":
+        paired = a["paired"]["paired"]
+        ingress = indexed(events["chat-paired-mcp-ingress"], attempt=a["ingress"])
+        checked(paired["protocolVersion"] and paired["ingressAttempt"] == a["ingress"] and
+                paired["userId"] == member and paired["teamId"] == team and paired["organizationId"] == p["organizationId"] and
+                paired["scopes"] == ["channels_write"], "incorrect planned paired credential")
+        checked(ingress["rpcId"] and ingress["rpcId"] == ingress["responseRpcId"] and ingress["transportStatus"] == 200 and
+                ingress["rpcAccepted"] and ingress["requestedThreadId"] == a["thread"] and
+                ingress["returnedMessageId"] == r["first"]["messageId"] == r["message"] and
+                ingress["tool"] == "nessie_channels_message_send", "unmatched MCP send")
+        checked(ingress["sponsor"] == dict(kind="user", userId=member, organizationId=p["organizationId"], teamId=team)
+                and ingress["credential"]["id"] == paired["credentialId"] and ingress["credential"]["userId"] == member
+                and ingress["credential"]["scopes"] == paired["scopes"] and not ingress["credential"]["allTeams"],
+                "MCP sponsor or scope mismatch")
+    else:
+        ingress = signed(a["ingress"], r["first"], "voice-send" if a["call"] else "chat-send", member)
+        data = json.loads(r["first"]["body"])["data"]
+        checked((data.get("messageId") or data["message"]["id"]) == r["message"], "signed origin mismatch")
     n = indexed(events["bulk-native-resource"], runId=r["runId"], operation="runKbPageReadTool")
     d = indexed(r["runs"], id=r["runId"])
     checked(d["verified"] and d["principal_user_id"] is None and d["started_at"] and
@@ -119,8 +134,13 @@ def read_arm(raw, p, state, events):
         checked(ingress["callId"] == occ["parentDeliveryId"] == a["parent"]["id"] == a["call"]
                 and occ["parentTriggerId"] == parent and a["parent"]["source"] == "realtime_voice"
                 and a["parent"]["payload"]["responsibleUserId"] == member, "wrong voice parent")
-    else:
+    elif p["key"][1] != "mcp":
         checked(ingress["threadId"] == a["thread"] and ingress["mentions"] == p["mentions"], "wrong structured recipient")
+        if p["key"][0] == "01.02":
+            checked(bool(a["root"]) and ingress["rootMessageId"] == a["root"] and
+                    data["message"]["rootMessageId"] == a["root"], "reply did not bind to the planned root")
+        if p["key"][0] == "01.07":
+            checked(p["mentions"] == [] and not ingress.get("rootMessageId"), "expected an ordinary channel message")
     starts = [r["runId"]]
     if p["key"][0] == "01.06":
         personal = indexed(r["runs"], principal_user_id=p["author"])
@@ -203,11 +223,14 @@ def replay(raw, out, tmp):
     print({k: result[k] for k in ["qualified","measured","failed","incomplete","unmeasured"]}, sha(report))
 
 
-def normalize(raw, out, folder, batches, revision, fixture, expected):
+def normalize(raw, out, folder, batches, revision, fixture, expected, selection=None):
     plan = read(raw / "plan.json")
     checked(plan["product"] == revision and plan["fixture"] == fixture, "different fixture or product")
     events = {name: [json.loads(s) for s in (raw / "observer" / (name + ".ndjson")).read_bytes().splitlines()]
               for name in ["chat-physical-starts", "bulk-native-resource", "private-matrix-http", "steer-contributors"]}
+    if any(p["key"][1] == "mcp" for p in plan["cases"]):
+        events["chat-paired-mcp-ingress"] = [json.loads(s) for s in
+            (raw / "observer/chat-paired-mcp-ingress.ndjson").read_bytes().splitlines()]
     requests = [json.loads(s) for s in (raw / "requests.ndjson").read_bytes().splitlines()]
     cal = read(raw / "calibration.json")
     control, *people = plan["cases"]
@@ -265,11 +288,13 @@ def normalize(raw, out, folder, batches, revision, fixture, expected):
                         "index": {"file": name+"/index.json", "sha256": ihash}})
         outcomes.append({"key": frozen_key, "id": p["id"], "batch": name})
     write(out / "outcomes.json", outcomes)
-    checked({tuple(json.loads(k)) for k in keys} == {
+    historical_selection = {
         ("01.06", "worker", "human-invoker", "read-source-page", "read", "channel"),
         ("16.05", "worker-steer", "inherited-run", "read-source-page", "read", "origin-conversation"),
         ("18.02", "http-voice-handoff", "voice-session-owner", "read-source-page", "read", "origin-conversation")
-    }, "incorrect six-field selection")
+    }
+    target_selection = historical_selection if selection is None else {tuple(k) for k in selection}
+    checked({tuple(json.loads(k)) for k in keys} == target_selection, "incorrect six-field selection")
     return keys
 
 
@@ -278,6 +303,7 @@ if __name__ == "__main__":
     ap.add_argument("raw", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--candidate", nargs=3, metavar=("REVISION", "INVENTORY", "SHA256"))
+    ap.add_argument("--selection", type=Path)
     args = ap.parse_args()
     args.out.mkdir()
     if args.candidate:
@@ -289,7 +315,8 @@ if __name__ == "__main__":
         checked(read(args.raw / "plan.json").get("inventorySha256") == digest, "frozen plan inventory mismatch")
         expected = {json.dumps([row[k] for k in AXES], separators=(",", ":")) for row in census["cases"]}
         batches = []
-        normalize(args.raw, args.out, args.out, batches, revision, revision, expected)
+        normalize(args.raw, args.out, args.out, batches, revision, revision, expected,
+                  read(args.selection) if args.selection else None)
         checked(len(batches) == len(read(args.raw / "plan.json")["cases"]) - 1, "missing measured conversation evidence")
         write(args.out / "batches.json", batches)
     else:
