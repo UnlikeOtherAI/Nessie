@@ -2,9 +2,14 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 
-const { tree, peaks, httpEvents, workerPeak, rows } = JSON.parse(gunzipSync(readFileSync(process.argv[2])))
+const { tree, peaks, httpEvents, workerPeak, rows, database } = JSON.parse(gunzipSync(readFileSync(process.argv[2])))
 assert.equal(tree, '769a489c5874caf14840c94df25a39d730612c44')
 assert.equal(rows.length, 52)
+assert.equal(database.readOnly, 'on')
+assert.equal(database.database, 'space_search_acceptance_test')
+const stored = new Map(database.rows.map(row => [row.run, row]))
+assert.equal(database.rows.length, rows.length)
+assert.equal(stored.size, rows.length)
 for (const field of ['userId', 'teamId', 'space', 'runId', 'thread', 'trigger', 'page', 'marker']) {
   assert.equal(new Set(rows.map(row => row[field])).size, rows.length, field)
 }
@@ -16,6 +21,12 @@ for (const row of rows) {
   assert.equal(row.reply.role, 'assistant')
   assert.equal(row.reply.agentId, row.agent)
   assert.deepEqual(row.reply.basisScopes, [{ scopeType: 'space', scopeId: row.space }])
+  const observed = stored.get(row.runId)
+  assert.deepEqual([observed.reply, observed.content, observed.thread, observed.agent],
+    [row.reply.id, row.marker, row.thread, row.agent])
+  assert.deepEqual(observed.basis, row.reply.basisScopes)
+  assert.deepEqual([observed.control, observed.control_text, observed.owner, observed.control_has_no_basis],
+    [row.control.id, row.control.content, row.userId, true])
   assert.equal(row.grant.userId, row.userId)
   assert.equal(row.grant.spaceId, row.space)
   assert.equal(row.write.messageId, row.reply.id)
