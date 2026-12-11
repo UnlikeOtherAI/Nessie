@@ -17,6 +17,22 @@ export async function fireBulkTrigger(
   observeStage: (stage: string, value: Record<string, unknown>) => Promise<void>,
 ) {
   const { prisma, admission } = s
+  const fireWhileBusy = async (fire: () => Promise<unknown>) => {
+    const blocker = await prisma.run.create({ data: { agentId: s.scope.agentId, threadId, status: 'running' } })
+    await fire()
+    const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId } })
+    assert.ok(pending.triggerDeliveryId && pending.triggerId)
+    const waiting = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: pending.triggerDeliveryId } })
+    await observeStage('recovery-before', { threadId, triggerId: pending.triggerId, deliveryId: waiting.id,
+      admittedRevision: waiting.launchRevision, blockerRunId: blocker.id, expectedState: 'pending',
+      deliveryStatus: waiting.status, pending })
+    await prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
+    assert.equal(await sweepPendingThreadMessages(prisma), 1)
+    return prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: waiting.id } })
+  }
+  if (entry === '16.06') {
+    return fireWhileBusy(() => s.fireIngress(api, threadId, 'webhook', 'private', occurrenceKey))
+  }
   if (entry === '05.01' || entry === '06.01' || entry === '07.01') {
     return s.fireIngress(api, threadId, entry === '05.01' ? 'scheduled' : entry === '06.01' ? 'webhook' : 'event',
       'private', occurrenceKey)
@@ -47,17 +63,7 @@ export async function fireBulkTrigger(
   assert.ok(['05.02', '05.03', '05.06'].includes(entry))
   const tick = { now: s.occurrence, limit: 1, humanAuthorityAdmission: admission }
   if (entry === '05.06') {
-    const blocker = await prisma.run.create({ data: { agentId: s.scope.agentId, threadId, status: 'running' } })
-    await sweepDueScheduledTriggers(prisma, tick)
-    const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId } })
-    assert.ok(pending.triggerDeliveryId)
-    const waiting = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: pending.triggerDeliveryId } })
-    await observeStage('recovery-before', { threadId, triggerId: trigger.id, deliveryId: waiting.id,
-      admittedRevision: waiting.launchRevision, blockerRunId: blocker.id, expectedState: 'pending',
-      deliveryStatus: waiting.status, pending })
-    await prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
-    assert.equal(await sweepPendingThreadMessages(prisma), 1)
-    return prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: pending.triggerDeliveryId } })
+    return fireWhileBusy(() => sweepDueScheduledTriggers(prisma, tick))
   }
   await sweepDueScheduledTriggers(prisma, tick)
   return prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
