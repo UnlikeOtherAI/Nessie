@@ -23,6 +23,10 @@ registerHooks({
           if (!design && !mailbox && !page) return
           const context = request.actorContext
           const identity = context?.actionContext.uoaIdentity
+          const designOccurrences = design && Array.isArray(request.body?.messages)
+            ? request.body.messages.filter(message => typeof message?.content === 'string').flatMap(message =>
+              Array.from(message.content.matchAll(/Synthetic occurrence ([a-f0-9-]{36})/g), match => match[1]))
+            : []
           appendFileSync(join(process.env.NESSIE_EXPLICIT_OBSERVER_DIR, 'http-actor.ndjson'), JSON.stringify({
             observedAt: new Date().toISOString(),
             route,
@@ -43,6 +47,7 @@ registerHooks({
             pageId: page ? request.params.pageId : null,
             versionId: page ? request.query?.versionId ?? null : null,
             threadId: mailbox ? request.body?.threadId ?? null : null,
+            designOccurrences,
             correlationId: mailbox ? request.body?.correlationId ?? null : null,
           }) + '\\n', { mode: 0o600 })
         })
