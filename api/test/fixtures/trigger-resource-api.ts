@@ -24,6 +24,7 @@ type FixtureRoutes = {
   ticketSteer?: boolean
   documentWrite?: boolean
   ordinaryManual?: boolean
+  ordinaryThreadHistory?: boolean
   versionDownload?: boolean
 }
 
@@ -48,6 +49,12 @@ export async function triggerResourceApi(
     signedEvidence = actor?.actor.actorType === 'user' ? {
       userId: actor.actor.actorId, teamId: actor.tenant.teamId, auth: request.authenticatedWith,
     } : undefined
+    if (['/api/knowledge-base/spaces/:spaceId/pages', '/api/knowledge-base/search',
+      '/api/threads/:threadId/messages'].includes(request.routeOptions.url ?? '') && signedEvidence?.auth === 'session') {
+      reply.header('x-fixture-resource-user', signedEvidence.userId)
+      reply.header('x-fixture-resource-team', signedEvidence.teamId)
+      reply.header('x-fixture-resource-request', ingressRequestId)
+    }
     if (request.routeOptions.url === '/api/events') {
       const actor = request.actorContext!
       reply.header('x-fixture-request-id', actor.actionContext.requestId)
@@ -101,6 +108,11 @@ export async function triggerResourceApi(
     registerThreadRoutes(app, signedDeps)
     registerSearchRoutes(app, signedDeps)
   } else registerTriggerIntakeRoutes(app, deps)
+  if (options.ordinaryThreadHistory && !options.ordinaryManual) {
+    const { registerThreadRoutes } = await import('../../src/routes/threads.js')
+    const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
+    registerThreadRoutes(app, { ...deps, personDisplays: createLivePersonDisplayResolver(), sharedModelClient: null })
+  }
   if (options.mailFetch) {
     const { registerConnectedMailRoutes } = await import('../../src/routes/connected-mail.js')
     registerConnectedMailRoutes(app, deps, options.mailFetch)
@@ -137,6 +149,16 @@ export async function triggerResourceApi(
     return { status: response.statusCode, body: response.body, ...observedActor }
   }
   return {
+    async observeSignedResource(method: 'GET' | 'POST', url: string,
+      payload?: Record<string, unknown>, userId = scope.userId) {
+      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      const response = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
+      const requestId = response.headers['x-fixture-resource-request']
+      assert.equal(response.headers['x-fixture-resource-user'], userId)
+      assert.equal(response.headers['x-fixture-resource-team'], scope.teamId)
+      assert.ok(typeof requestId === 'string' && requestId)
+      return { status: response.statusCode, body: response.body, requestId, principal: userId, team: scope.teamId }
+    },
     async observeVersionDownload(pageId: string, versionId: string, userId = scope.userId) {
       const path = `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
       const headers = userId === scope.userId ? member : await session(userId, 'member')
