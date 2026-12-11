@@ -36,3 +36,10 @@ does not suppress other readable candidates in the same prompt. Published copies
 without private source channels still follow the ordinary audience rules.
 Explicit reads keep their own source checks and the provider boundary still
 revalidates the full retained basis and exact versions.
+
+The orphan proof applies to a chosen read and reply sharing. Automatic recall
+runs before the requester is opened, so it cannot use that proof for an
+unreadable channel. Deliberate discovery can still return the owner's known
+orphan at the tool boundary. The proof does not add a room entitlement for the
+provider's current-basis check. An independently readable thought in the same
+recall stays eligible.

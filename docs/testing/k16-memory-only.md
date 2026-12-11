@@ -53,3 +53,15 @@ readable sibling and its version receipt survive. The provider boundary,
 deliberate exact reads, explicit tool searches and learned-service admission
 retain their existing rules. A subsequent tool search still needs its own
 provider admission. The regression and any native rerun await a Maxis slot.
+
+The deleted-room control distinguishes retrieval, chosen-read proof and provider
+admission. Before the change, raw automatic recall could select a known orphan
+in the author's PA home. It ran before requester opening, so recording that
+thought stamped the vanished channel as ordinary provenance. The provider could
+refuse that basis. Deliberate search in the owner's live turn still returns the
+trusted orphan at the tool boundary and records the existing owner proof for
+reply sharing. The proof adds no current channel access. An unrelated requester
+gets neither the record nor the proof. The regression retains the ordinary
+withdrawn-but-existing control and checks that the independently readable typed
+summary still reaches provider authorization. It also checks that the deliberate
+tool receipt with the vanished channel remains subject to that same boundary.
