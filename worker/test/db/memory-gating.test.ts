@@ -1,7 +1,7 @@
 import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { captureThought, captureUserMessageMemory } from '@nessie/memory'
+import { captureThought, captureUserMessageMemory, forgetMessageThoughts } from '@nessie/memory'
 import { roomShareOf } from '../../src/run/execute/agent-message.js'
 import { buildMemoryContext, recallMemories } from '../../src/run/execute/memory.js'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
@@ -69,7 +69,12 @@ runDatabaseTest('PA optional recall keeps the readable native copy when a siblin
         source_message_id: summaryAnchor.id, source_channel_id: s.devPaDmId, source_thread_id: summaryAnchor.threadId },
       privateConversationSources: [{ sourceChannelId: s.devPaDmId, sourceAuthorUserId: s.devId }],
     }, capture)
-    const message = await seedMessage(s.financeRoomId, 'Spend: Lantern customs review, wait for the stamp.')
+    const published = await captureThought({
+      ...common, channelId: s.devPaDmId, threadId: summaryAnchor.threadId, projectId: s.projectId,
+      ownerType: 'agent', ownerId: s.paAgentId, audienceType: 'channel', audienceId: s.devPaDmId,
+      visibility: 'channel', content: 'Lantern customs review: the home keeps an independent checklist.', skipExtraction: true,
+    }, capture)
+    const message = await seedMessage(s.financeRoomId, 'Spend: Lantern customs review, wait for the semaphore.')
     const original = await captureUserMessageMemory({
       ...common, channelId: s.financeRoomId, threadId: message.threadId, projectId: s.financeProjectId,
       messageId: message.id, content: message.content, sourceAudience: 'channel', memoryOrigin: 'user_authored_team_message',
@@ -92,9 +97,28 @@ runDatabaseTest('PA optional recall keeps the readable native copy when a siblin
       return { result, sink }
     }
 
+    const search = async (query: string, live = false) => {
+      const { context, run, sink } = await toolRun(prisma, pool, s, room, { live, userId: s.devId })
+      context.memoryCaptureConfig!.lexicalOnly = true
+      const output = await runMemorySearchTool(context, { query, limit: 20 })
+      const receipts = await prisma.thoughtRecall.findMany({ where: { runId: run.run.id },
+        select: { thoughtId: true, wasReferenced: true, appliedAt: true } })
+      const deps = { prisma, searchConfig: { pool, modelClient: context.memoryCaptureConfig!.modelClient } }
+      await authorizeContextSources(deps as never, { actorContext: context.actorContext } as never,
+        context.runContext!, [currentContextSourceReceipt(context.runContext!)])
+      return { output, receipts, sink }
+    }
+    const query = 'Lantern customs review'
+    const assertSearch = (result: Awaited<ReturnType<typeof search>>, ids: string[]) => {
+      assert.deepEqual(memoryIdsIn(result.output), [...ids].sort())
+      assert.deepEqual(result.receipts.map(row => row.thoughtId).sort(), [...ids].sort())
+      assert.ok(result.receipts.every(row => row.wasReferenced && row.appliedAt))
+    }
+
     const allowed = await recall()
     assert.ok(allowed.result.memories.some(memory => memory.id === readable.id))
     assert.ok(allowed.result.memories.some(memory => memory.id === original.id))
+    assertSearch(await search(query), [readable.id, original.id, published.id])
     await prisma.channelMember.delete({ where: { id: channelGrant.id } })
     await prisma.projectMember.delete({ where: { id: projectGrant.id } })
 
@@ -106,6 +130,16 @@ runDatabaseTest('PA optional recall keeps the readable native copy when a siblin
     assert.ok(!withdrawn.sink.list().some(scope => scope.scopeId === s.financeRoomId))
     assert.ok(!withdrawn.result.memories.some(memory => memory.id === s.thoughts.goneRoom))
     assert.deepEqual(withdrawn.sink.ownedRequestedMemoryScopes(), [])
+    for (const live of [false, true]) {
+      const mixed = await search(query, live)
+      assertSearch(mixed, [readable.id, published.id])
+      assert.ok(!mixed.output.includes('semaphore') && !mixed.output.includes(original.id))
+      assert.ok(!mixed.sink.list().some(scope => scope.scopeId === s.financeRoomId))
+      const deniedOnly = await search('semaphore', live)
+      assert.match(deniedOnly.output, /^No memories matched/)
+      assertSearch(deniedOnly, [])
+      assert.deepEqual(deniedOnly.sink.list(), [])
+    }
 
     const owner = await toolRun(prisma, pool, s, room, { live: true, userId: s.devId })
     const orphanQuery = 'private list of spend ideas'
@@ -122,6 +156,11 @@ runDatabaseTest('PA optional recall keeps the readable native copy when a siblin
     unrelated.context.memoryCaptureConfig!.lexicalOnly = true
     assert.deepEqual(memoryIdsIn(await runMemorySearchTool(unrelated.context, { query: orphanQuery })), [])
     assert.deepEqual(unrelated.sink.ownedRequestedMemoryScopes(), [])
+
+    assert.equal(await forgetMessageThoughts({ organizationId: s.organizationId, messageId: message.id }, pool), 1)
+    assert.equal(await prisma.message.count({ where: { id: message.id, deletedAt: null } }), 1)
+    assertSearch(await search(query), [readable.id, published.id])
+    assertSearch(await search('semaphore'), [])
   })
 })
 

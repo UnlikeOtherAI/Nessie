@@ -15,6 +15,8 @@ import {
 } from '@nessie/memory'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { DisclosureViewer, LiveEntitlements } from '@nessie/runtime'
+import { isChosenConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
+import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import {
   agentActsAsRequestingPerson,
@@ -168,6 +170,8 @@ export type RecallMemoriesOptions = {
   standingFacts?: boolean
   /** Run setup's live viewer, for optional native thoughts only. */
   optionalRecallViewer?: DisclosureViewer
+  /** Ranked tool discovery checks live source channels before retaining any result. */
+  rankedDiscovery?: boolean
   /**
    * The live person asking, when this recall is one they asked for
    * (`memory_search` in their own turn; `ConsumedSourceSink.requester`). It
@@ -304,18 +308,24 @@ export const recallMemories = async (
     return nothing
   }
 
+  const rankedViewer = options.rankedDiscovery
+    ? await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
+      context.channel.owningTeamId ?? context.channel.teamId, entitlements)
+    : undefined
+  const chosenBy = rankedViewer && isChosenConsumedSourceSink(context.consumedSources) ? requestedBy?.userId : undefined
   const canRecallLineage = (lineage: ThoughtDisclosureLineage) => thoughtWithinReach(lineage, reachableScopes)
     && (!lineageGate || lineageGate(thoughtLineageScopes(lineage),
       thoughtLineagePrivateSources(lineage, options.privateTodoScope)))
   const admitOptionalThought = (lineage: ThoughtDisclosureLineage) => canRecallLineage(lineage)
-    && canUseOptionalThoughtSources(lineage, options.optionalRecallViewer)
+    && canUseOptionalThoughtSources(lineage, rankedViewer ?? options.optionalRecallViewer, chosenBy)
 
   // The memory service is asked beside the thought search, never after it,
   // and what it finds is held to the gate below, as a thought would be. A
   // private checklist home keeps its intrinsic floor: no learned recall.
   const learnedPromise = options.privateTodoScope || options.exactMemoryId ? Promise.resolve(null)
     : learnedRecallFor(deps, context, payload, {
-    admit: (lineage) => thoughtWithinReach(lineage, scopes) && canRecallLineage(lineage),
+    admit: (lineage) => thoughtWithinReach(lineage, scopes)
+      && (rankedViewer ? admitOptionalThought(lineage) : canRecallLineage(lineage)),
     contained: scopes,
     limit,
     query: prompt,

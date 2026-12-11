@@ -90,7 +90,7 @@ export const runMemorySearchTool = async (
     query,
     undefined,
     { limit: searchLimit(input.limit), requestedBy: asker,
-      ...(exactId ? { exactMemoryId: exactId } : {}) },
+      ...(exactId ? { exactMemoryId: exactId } : { rankedDiscovery: true }) },
   )
   // What the model asked for is what it chose to use: these thoughts are
   // referenced, not just loaded (the recall ledger's `referenced`).
