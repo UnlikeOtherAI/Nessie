@@ -92,6 +92,26 @@ export const matchesMainLedger = (wire, ledger) =>
   && Object.entries(expectedLabel).every(([kind, label]) =>
     (wire.channels[kind] > 0) === (typeof ledger[label] === 'number' && ledger[label] > 0))
 
+// Keep only the failed proof conditions. Provider bodies and prompts stay in memory.
+export function missingInitialProof(capture, finish) {
+  const missing = []
+  if (finish.completed !== true) missing.push('completed-scoped-run')
+  if (capture.unmatched !== 0) missing.push('unattributed-request')
+  for (const [name, packet] of [['first-request', capture.firstAny], ['first-main', capture.firstMain]]) {
+    if (!packet) {
+      missing.push(name + '.absent')
+      continue
+    }
+    if (!packet.accepted) missing.push(name + '.acceptance')
+    if (packet.site.runId !== finish.runId) missing.push(name + '.run-binding')
+    if (!packet.wire?.valid) missing.push(name + '.wire')
+  }
+  if (capture.firstMain?.wire?.valid && !matchesMainLedger(capture.firstMain.wire, finish.mainLedger)) {
+    missing.push('main-ledger')
+  }
+  return missing
+}
+
 function binomialCdf(x, n, p) {
   let term = (1 - p) ** n
   let total = term
