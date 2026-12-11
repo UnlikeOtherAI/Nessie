@@ -26,6 +26,7 @@ export type TaskDialogHierarchy = {
  * so this costs no request of its own.
  */
 export const useTaskDialogHierarchy = (input: {
+  enabled?: boolean
   projectId: string | null
   /** The ticket's own board, or the one a create lands on; null is the project's default. */
   homeBoardId: string | null
@@ -34,12 +35,13 @@ export const useTaskDialogHierarchy = (input: {
   task: TaskRecord | null | undefined
   typeId: string | null
 }): TaskDialogHierarchy => {
-  const boardsQuery = useProjectBoards(input.projectId ?? undefined)
-  const boardId = input.projectId && !input.waitingForBoard && !boardsQuery.isPlaceholderData
+  const active = input.enabled ?? true
+  const boardsQuery = useProjectBoards(active ? input.projectId ?? undefined : undefined)
+  const boardId = active && input.projectId && !input.waitingForBoard && !boardsQuery.isPlaceholderData
     ? resolveHomeBoardId(boardsQuery.data, input.homeBoardId)
     : null
-  const typesQuery = useBoardTaskTypes(input.projectId, boardId)
-  const detail = usePresentedTask(input.task?.id)
+  const typesQuery = useBoardTaskTypes(active ? input.projectId : null, boardId)
+  const detail = usePresentedTask(active ? input.task?.id : undefined)
   const record = detail.data?.id === input.task?.id ? detail.data : null
   return {
     boardId,

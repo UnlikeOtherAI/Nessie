@@ -13,10 +13,13 @@
       "steps": [
         "打开 <strong>Search</strong>。在计算机上使用顶部栏，或在搜索框可见时按 <strong>Ctrl+K</strong>（Mac 上按 <strong>⌘K</strong>）。在手机浏览器中使用底部导航的 <strong>Search</strong>。",
         "输入至少两个字符。知道要查找的词时使用 <strong>Full text</strong>。选择 <strong>Semantic</strong> 保留这些匹配，并在可用时按含义查找消息、工单、文档和记忆。",
-        "选择结果打开它。在顶部栏结果中选择 <strong>See all results</strong> 打开完整搜索页面。"
+        "选择结果打开它。在顶部栏结果中选择 <strong>See all results</strong> 打开完整搜索页面。",
+        "顶栏搜索会在您输入时检查团队的本地内容。在完整搜索页面中，分组下方的<strong>更多</strong>会加载该类型的下一页，同时也会搜索已连接的邮箱。",
+        "要打开某个确切的项目，请粘贴 Nessie 链接或输入其引用，例如 <code>ticket:6a1f</code>。"
       ],
       "after": [
-        "搜索在所选团队中进行。如果要查找其他团队的内容，请切换到该团队后再次搜索。"
+        "搜索在所选团队中进行。如果要查找其他团队的内容，请切换到该团队后再次搜索。",
+        "如果已连接的邮箱尚未关联、已关闭或响应过慢，搜索框下方的一行文字会如实说明。"
       ]
     },
     "alerts": {

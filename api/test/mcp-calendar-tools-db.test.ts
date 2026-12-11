@@ -154,7 +154,7 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
       encryptionKeyRing: KEY_RING, getTask: async () => null, isProjectAccessibleToActor: async () => true,
       knowledge: null, prisma, scopes, spreadsheet: null,
     } satisfies McpToolContext
-    const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
+    const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [], scopes })
     const client = new Client({ name: 'calendar-tools-client', version: '1' })
     const [caller, service] = InMemoryTransport.createLinkedPair()
     t.after(async () => { await client.close(); await server.close() })
@@ -188,8 +188,10 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
 
   // A connected app finds the tools in the Calendar section and runs one through the runner for its effect.
   const listed = await reader('nessie_tool_section_list')
-  const section = (listed.payload.sections as { id: string; tools: { name: string }[] }[])
-    .find((candidate) => candidate.id === 'calendar')!
+  assert.ok((listed.payload.sections as { id: string }[]).some((candidate) => candidate.id === 'calendar'))
+  const section = (await reader('nessie_tool_section_list', { section: 'calendar' })).payload as {
+    tools: { name: string }[]
+  }
   assert.equal(section.tools.length, 15)
   assert.ok(section.tools.some((tool) => tool.name === 'nessie_calendar_meeting_create'))
   const ran = await reader('nessie_tool_run_read', { name: 'nessie_calendar_get', arguments: { from: FROM, to: TO } })

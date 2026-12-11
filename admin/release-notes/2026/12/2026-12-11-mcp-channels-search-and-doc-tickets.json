@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected assistants search Channels and read a document's linked tickets",
+  "changes": [
+    "nessie_doc_get now includes the linked tickets you may read (or states why tickets were not read when boards_read or the Projects section is unavailable), omitting hidden tickets without counting them.",
+    "Added nessie_channels_search to Channels · Inbox so connected assistants can search readable rooms and messages through the shared search with per-kind coverage and connection-bound cursors.",
+    "Section skills now bind ontology kinds and connections directly to shared schema definitions, and ticket and channel MCP tools enforce their declared scopes before running."
+  ]
+}

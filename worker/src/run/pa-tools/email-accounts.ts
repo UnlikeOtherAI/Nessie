@@ -97,6 +97,8 @@ export const runEmailAccountListTool = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<ToolExecutionResult> => {
   const member = await resolveActingMember(context)
+  // Even an empty inventory is information about this person's accounts.
+  context.consumedSources?.add({ scopeId: member.userId, scopeType: 'user' })
   const [providerConnections, mailboxes] = await Promise.all([
     listOwnedCommsConnections(context.prisma, {
       organizationId: member.organizationId,

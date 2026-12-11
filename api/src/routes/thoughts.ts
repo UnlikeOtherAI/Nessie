@@ -158,10 +158,10 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         channelId:
           actorContext.actionContext.channelId ?? actorContext.tenant.channelId,
         projectId: actorContext.tenant.projectId ?? null,
-        teamId:
-          actorContext.tenant.teamId
-          ?? actorContext.actionContext.teamId
-          ?? null,
+        // Only the selected team's memories, whatever their audience: the
+        // team is admitted inside the search query, before the limit, so a
+        // memory of another team is never ranked, marked accessed or logged.
+        teamId: actorContext.tenant.teamId ?? null,
         threadId: actorContext.actionContext.threadId ?? null,
         taskId: actorContext.actionContext.taskId ?? null,
         agentId: actorContext.actionContext.agentId ?? null,
@@ -171,12 +171,7 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         correlationId: actorContext.actionContext.correlationId ?? null,
         systemComponent: 'memory-search',
       })
-      // Only the selected team's memories, whatever their audience.
-      const inTeam = await ts.thoughtIdsInTeam(
-        results.map((result) => result.id),
-        actorContext.tenant.teamId ?? null,
-      )
-      return createApiResponse(results.filter((result) => inTeam.has(result.id)))
+      return createApiResponse(results)
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Search failed'
       return sendApiError(reply, 502, 'SEARCH_FAILED', msg)

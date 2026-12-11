@@ -44,13 +44,18 @@
   "can": {
     "heading": "Qué puede hacer",
     "items": [
-      "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos y gestionar etiquetas, tipos de ticket y listas de comprobación.",
+      "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos, vincular documentos que puedes leer y gestionar etiquetas, tipos de ticket y listas de comprobación.",
       "<strong>Documentos:</strong> leer tus espacios de conocimiento, redactar y editar documentos y spreadsheets, y pedirte que publiques uno.",
       "<strong>Clientes:</strong> lee las conversaciones y los contactos de clientes permitidos, gestiona conversaciones y listas y prepara boletines o comunicaciones. Las respuestas a clientes y los envíos de comunicaciones necesitan <strong>Enviar mensajes a clientes</strong>. El envío de boletines sigue estando a cargo de una persona.",
       "<strong>Agentes:</strong> consulta los agentes que puedes ver y cómo está configurado cada uno. Con <strong>Crear y cambiar agentes</strong>, también puedes crear agentes y cambiar los que puedes editar."
     ],
     "phoneVerification": "Para verificar tu número de teléfono, abre el enlace que te da la aplicación e introduce el código del SMS en Nessie.",
     "start": "Inicia una conversación con algo como «enumera mis proyectos de Nessie»."
+  },
+  "tools": {
+    "heading": "Cómo encuentra una aplicación las herramientas",
+    "body": "Nessie agrupa sus herramientas en secciones, como Proyectos y tickets, Documentos, Correo y Finanzas. Cuando una aplicación se conecta, recibe una línea sobre cada sección. Abre una sección para ver los nombres de sus herramientas y lee solo las entradas de las herramientas que necesita. Cada respuesta se mantiene breve, así la aplicación tiene espacio para tu trabajo.",
+    "skills": "Cada sección incluye una guía breve que la aplicación lee primero: para qué sirve la sección, de dónde sale cada identificador que necesita y qué pasos te corresponden a ti, como aprobaciones, contraseñas y pagos. Una guía no concede nada: cada herramienta sigue funcionando con tu acceso y los permisos que marcaste."
   },
   "agents": {
     "title": "Cambiar un agente desde una aplicación conectada",

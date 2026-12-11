@@ -51,6 +51,6 @@ export const runTicketEvalsUpdateTool = async (
   })
   recordProjectRead(context, member, ticket.projectId!)
   await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id,
-    projectId: outcome.projectId })
+    projectId: outcome.projectId, changes: ['evals'] })
   return result('ticket_evals_update', `ticketId=${ticketId} action=${change.action}`, evalsText(outcome.evals))
 }

@@ -11,7 +11,9 @@ import { QueryState } from '../../shared/QueryState'
 import { AgentDraftBadge } from './AgentDraftBadge'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
-import { BacklinksPanel } from './backlinks/BacklinksPanel'
+import { LinkedFromPages } from './backlinks/LinkedFromPages'
+import { RelatedPanel } from '../../shared/RelatedPanel'
+import { DocumentActivity } from './DocumentActivity'
 import { CommentsSection } from './comments/CommentsSection'
 import { KnowledgePane } from './KnowledgePane'
 import { DocxImportNotice } from './DocxImportNotice'
@@ -233,7 +235,11 @@ export const PagePreview = ({
         </div>
 
         {!page.publishedReadOnly ? <>
-        <BacklinksPanel pageId={page.id} />
+        <DocumentActivity pageId={page.id} />
+        <div className="mt-8 grid gap-3">
+          <LinkedFromPages pageId={page.id} />
+          <RelatedPanel groups={['document.tickets']} seed={{ kind: 'document', id: page.id }} />
+        </div>
         <AttachmentsDrawer
           canWrite={canWrite}
           inline

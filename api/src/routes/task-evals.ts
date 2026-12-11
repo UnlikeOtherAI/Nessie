@@ -42,6 +42,7 @@ export const registerTaskEvalRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const teamId = outcome.projectId ? await projectOwningTeamId(deps.prisma, outcome.projectId) : null
     if (teamId) await publishTaskActivity(deps.realtimeHub, {
       organizationId: access.actor.organizationId, projectId: outcome.projectId!, teamId, taskId: params.taskId,
+      changes: ['evals'],
     })
     return createApiResponse(TaskEvalsRecordSchema.parse(outcome.evals))
   })

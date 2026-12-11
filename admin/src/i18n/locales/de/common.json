@@ -491,5 +491,94 @@
   },
   "setupDoorway": {
     "action": "In {{place}} einrichten"
+  },
+  "activity": {
+    "title": "Aktivität",
+    "thing": {
+      "document": "Dokument",
+      "ticket": "Ticket"
+    },
+    "loading": "Aktivität wird geladen…",
+    "loadError": "Aktivität konnte nicht geladen werden.",
+    "empty": "Noch keine Änderungen.",
+    "showMore": "Weitere Änderungen anzeigen",
+    "someone": "Jemand",
+    "source": "Ein verbundenes Board",
+    "system": "Nessie",
+    "untitled": "Ohne Titel",
+    "end": {
+      "ticket": "Das ist der gesamte Verlauf. Er bleibt erhalten, solange das Ticket existiert.",
+      "document": "Das sind alle erfassten Änderungen."
+    },
+    "retentionSince": "Umbenennungen, Verschieben, Archivieren, Wiederherstellen und Veröffentlichen werden {{days}} Tage lang aufbewahrt; ältere als {{date}} sind daher nicht aufgeführt. Gespeicherte Versionen werden nie entfernt.",
+    "stopped": "Frühere Aktivität ist nicht verfügbar: Eine ältere Änderung verweist auf etwas, das sich nicht mehr öffnen lässt oder nicht mehr existiert.",
+    "change": {
+      "created": "erstellte das {{thing}}",
+      "moved": {
+        "fromTo": "verschob es von {{from}} nach {{to}}",
+        "to": "verschob es nach {{to}}",
+        "from": "verschob es aus {{from}}",
+        "none": "verschob es"
+      },
+      "status": {
+        "fromTo": "änderte den Status von {{from}} zu {{to}}",
+        "to": "setzte den Status auf {{to}}",
+        "from": "änderte den Status",
+        "none": "änderte den Status"
+      },
+      "priority": {
+        "fromTo": "änderte die Priorität von {{from}} zu {{to}}",
+        "to": "setzte die Priorität auf {{to}}",
+        "from": "änderte die Priorität",
+        "none": "änderte die Priorität"
+      },
+      "type": {
+        "fromTo": "änderte den Typ von {{from}} zu {{to}}",
+        "to": "setzte den Typ auf {{to}}",
+        "from": "entfernte den Typ",
+        "none": "änderte den Typ"
+      },
+      "epic": {
+        "fromTo": "verschob es vom Epic {{from}} zum Epic {{to}}",
+        "to": "ordnete es dem Epic {{to}} zu",
+        "from": "entfernte es aus dem Epic {{from}}",
+        "none": "änderte das Epic"
+      },
+      "assigned": {
+        "to": "wies es {{to}} zu",
+        "none": "änderte die Zuweisung"
+      },
+      "unassigned": {
+        "from": "entzog {{from}} die Zuweisung"
+      },
+      "labels": {
+        "added": "fügte Labels hinzu: {{added}}",
+        "removed": "entfernte Labels: {{removed}}",
+        "none": "änderte die Labels"
+      },
+      "description_edited": "bearbeitete die Beschreibung",
+      "comment_added": "fügte einen Kommentar hinzu",
+      "comment_edited": "bearbeitete einen Kommentar",
+      "comment_deleted": "löschte einen Kommentar",
+      "file": {
+        "added": "fügte Dateien hinzu: {{files}}",
+        "addedNone": "fügte eine Datei hinzu",
+        "removed": "entfernte Dateien: {{files}}",
+        "removedNone": "entfernte eine Datei"
+      },
+      "checklist_updated": "aktualisierte die Checkliste",
+      "evals_updated": "aktualisierte die Prüfungen",
+      "schedule": {
+        "fromTo": "änderte das Fälligkeitsdatum von {{from}} auf {{to}}",
+        "to": "setzte das Fälligkeitsdatum auf {{to}}",
+        "from": "entfernte das Fälligkeitsdatum",
+        "none": "änderte den Termin"
+      },
+      "version_saved": "speicherte Version {{version}}",
+      "renamed": "benannte es um",
+      "archived": "archivierte es",
+      "restored": "stellte es wieder her",
+      "published": "veröffentlichte es"
+    }
   }
 }

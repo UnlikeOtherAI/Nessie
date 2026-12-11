@@ -44,13 +44,18 @@
   "can": {
     "heading": "Çfarë mund të bëjë",
     "items": [
-      "<strong>Biletat:</strong> gjen projekte dhe tabela, krijon, redakton dhe zhvendos biletat, komenton, bashkëngjit skedarë, dhe menaxhon etiketat, llojet e biletave dhe listat e kontrollit.",
+      "<strong>Biletat:</strong> gjen projekte dhe tabela, krijon, redakton dhe zhvendos biletat, komenton, bashkëngjit skedarë, lidh dokumente që mund t’i lexoni, dhe menaxhon etiketat, llojet e biletave dhe listat e kontrollit.",
       "<strong>Dokumentet:</strong> lexon hapësirat tuaja të njohurive, harton dhe redakton dokumente dhe spreadsheet-e, dhe të kërkon të publikosh një të tillë.",
       "<strong>Klientët:</strong> lexoni bisedat dhe kontaktet e lejuara të klientëve, menaxhoni bisedat dhe listat dhe përgatitni buletine ose kontakte. Përgjigjet e klientëve dhe dërgimet e kontakteve kërkojnë <strong>Mesazho klientët</strong>. Dërgimi i buletineve mbetet në dorë të një personi.",
       "<strong>Agjentët:</strong> lexoni agjentët që shihni dhe si është konfiguruar secili. Me <strong>Krijo dhe ndrysho agjentë</strong>, mund të krijoni gjithashtu agjentë dhe të ndryshoni ata që keni leje t’i redaktoni."
     ],
     "phoneVerification": "Për të verifikuar numrin e telefonit, hapni lidhjen që ju jep aplikacioni dhe vendosni kodin e SMS-së në Nessie.",
     "start": "Nisni një bisedë me diçka si “listo projektet e mia në Nessie”."
+  },
+  "tools": {
+    "heading": "Si i gjen një aplikacion mjetet",
+    "body": "Nessie i grupon mjetet e tij në seksione, si Projektet dhe biletat, Dokumentet, Posta dhe Financat. Kur një aplikacion lidhet, merr nga një rresht për çdo seksion. Pastaj hap një seksion për të parë emrat e mjeteve të tij dhe lexon vetëm të dhënat hyrëse të mjeteve që i duhen. Çdo përgjigje mbetet e shkurtër, kështu që aplikacioni ka hapësirë për punën tuaj.",
+    "skills": "Çdo seksion vjen me një udhëzues të shkurtër që aplikacioni e lexon i pari: për çfarë shërben seksioni, nga vjen çdo ID që i duhet dhe cilët hapa mbeten për ju, si miratimet, fjalëkalimet dhe pagesat. Një udhëzues nuk jep asgjë: çdo mjet vazhdon të punojë me qasjen tuaj dhe me lejet që keni shënuar."
   },
   "agents": {
     "title": "Ndrysho një agjent nga një aplikacion i lidhur",

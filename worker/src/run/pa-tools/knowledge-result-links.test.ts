@@ -53,6 +53,24 @@ test('search returns an escaped exact-page link alongside its identifiers and sn
   assert.doesNotMatch(result.outputPreview, /link=/)
 })
 
+// docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5: one space
+// read per distinct space, shared by the confinement check and the provenance.
+test('search reads each hit space once', async () => {
+  const prisma = buildFakePrisma({ page, space, searchRows: [{
+    id: 'chunk-1', pageId: page.id, versionId: page.versions[0]!.id,
+    content: 'Plan evidence excerpt', startOffset: 0, endOffset: 21, updatedAt: new Date('2026-01-01'),
+  }] }) as unknown as { knowledgeSpace: { findFirst: (...args: unknown[]) => Promise<unknown> } }
+  const findFirst = prisma.knowledgeSpace.findFirst
+  let reads = 0
+  prisma.knowledgeSpace.findFirst = async (...args) => {
+    reads += 1
+    return findFirst(...args)
+  }
+  const result = await runKbSearchTool(makeContext(prisma as never), { query: 'Plan' })
+  assert.ok(result.outputPreview.includes(pageLink))
+  assert.equal(reads, 1)
+})
+
 test('published-only empty pages retain neutral links without exposing mutable draft titles', async () => {
   for (const kind of ['file', 'document'] as const) {
     const blank = buildPageRow({ kind, title: 'Hidden latest title', body: '',

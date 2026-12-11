@@ -48,7 +48,7 @@ export const registerKnowledgeBaseFileRoutes = (
   registerKnowledgeStorageUsageRoutes(app, deps)
   registerKnowledgeDocumentContentRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
-  const { provider, buildViewer, denyAccess, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, buildDisclosureViewer, denyAccess, accessPageSpace } = createKnowledgeAccess(deps)
 
   const canReadRequestedVersion = async (
     organizationId: string,
@@ -56,7 +56,7 @@ export const registerKnowledgeBaseFileRoutes = (
     pageId: string,
     versionId: string,
   ): Promise<boolean> => {
-    return canReadKnowledgeFileVersion({ provider, canReadVersion }, organizationId, viewer, pageId, versionId)
+    return canReadKnowledgeFileVersion({ provider, buildDisclosureViewer }, organizationId, viewer, pageId, versionId)
   }
 
   const requireFilePart = async (request: FastifyRequest, reply: FastifyReply) => {

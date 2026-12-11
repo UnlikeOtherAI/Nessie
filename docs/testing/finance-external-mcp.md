@@ -1,6 +1,6 @@
 # External Finance MCP acceptance
 
-The paired-program endpoint is `POST /mcp` or `POST /mcp/teams/:teamId`. A client starts with `tools/list`, calls `nessie_tool_section_list`, gets typed inputs and effects through `nessie_tool_section_get`, then uses the corresponding `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`. The compact list is intentionally limited to discovery and runners. A tool's absence from the top-level list alone says nothing about its availability. On a multi-team connection the runner takes the selected `teamId` beside `name` and `arguments`.
+The paired-program endpoint is `POST /mcp` or `POST /mcp/teams/:teamId`. A client starts with `tools/list`, finds the Finance tool names with `nessie_tool_section_get` and the `finance` section, gets typed inputs and effects by passing those names to `nessie_tool_section_get`, then uses the corresponding `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`. The compact list is intentionally limited to discovery and runners. A tool's absence from the top-level list alone says nothing about its availability. On a multi-team connection the runner takes the selected `teamId` beside `name` and `arguments`.
 
 ## Baseline
 

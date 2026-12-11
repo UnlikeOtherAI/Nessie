@@ -117,8 +117,9 @@
     "items": [
       "<strong>Kommentarer</strong>: skriv i boksen nederst og velg <strong>Publiser</strong>. <strong>Legg ved</strong> legger til en fil, enten som et dokument eller som et vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",
       "<strong>Vedlegg</strong>: <strong>Last opp fil</strong>, eller slipp filer på listen. Når du fjerner en fil, merkes den som fjernet, med ditt navn og en valgfri grunn; den kan fortsatt lastes ned.",
-      "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Velg et lenket dokument for å åpne det i Dokumenter, der en fil kan lastes ned.",
-      "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter."
+      "<strong>Dokumenter</strong>: lenk et dokument eller en mappe fra prosjektets Dokumenter, last opp en fil, eller start et <strong>Nytt notat</strong> eller <strong>Nytt spreadsheet</strong> som hører til saken. Velg et lenket dokument for å åpne det i Dokumenter, der en fil kan lastes ned. Hvert koblede dokument viser deretter saken under <strong>Koblede saker</strong>.",
+      "<strong>Etiketter</strong>: velg eksisterende, eller skriv et nytt navn og opprett det. <strong>Administrer etiketter…</strong> åpner tavlens innstillinger for etiketter.",
+      "<strong>Aktivitet</strong>: sakens tredje fane viser hva som er endret og hvem som endret det, nyeste først, så lenge saken finnes. Nevner en endring noe du ikke lenger kan åpne, stopper listen der og sier det."
     ]
   },
   "checklist": {

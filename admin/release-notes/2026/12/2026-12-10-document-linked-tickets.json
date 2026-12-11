@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "A document shows the tickets linked to it",
+  "changes": [
+    "An open document lists the tickets whose Documents link it under Linked tickets, below the text. Choosing one opens it on its board, and Back returns to the document.",
+    "Only tickets you can open are listed, and only while the ticket's project can still read the document. Tickets you cannot open are neither shown nor counted. Show more tickets loads the next page."
+  ]
+}

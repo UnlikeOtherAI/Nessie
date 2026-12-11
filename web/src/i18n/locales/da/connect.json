@@ -44,13 +44,18 @@
   "can": {
     "heading": "Hvad den kan",
     "items": [
-      "<strong>Tickets:</strong> finde projekter og tavler, oprette, redigere og flytte tickets, kommentere, vedhæfte filer og administrere etiketter, tickettyper og tjeklister.",
+      "<strong>Tickets:</strong> finde projekter og tavler, oprette, redigere og flytte tickets, kommentere, vedhæfte filer, linke dokumenter, du kan læse, og administrere etiketter, tickettyper og tjeklister.",
       "<strong>Dokumenter:</strong> læse dine vidensområder, skrive og redigere dokumenter og spreadsheets og bede dig udgive et.",
       "<strong>Kunder:</strong> læs tilladte kundesamtaler og kontakter, administrer samtaler og lister, og klargør nyhedsbreve eller outreach. Kundesvar og udsendelser kræver <strong>Skriv til kunder</strong>. Udsendelse af nyhedsbreve forbliver hos en person.",
       "<strong>Agenter:</strong> læs de agenter du kan se, og hvordan hver enkelt er sat op. Med <strong>Opret og ændr agenter</strong> kan du også oprette agenter og ændre dem, du må redigere."
     ],
     "phoneVerification": "Bekræft dit telefonnummer ved at åbne linket fra appen og indtaste sms-koden i Nessie.",
     "start": "Start en samtale med noget som „vis mine Nessie-projekter“."
+  },
+  "tools": {
+    "heading": "Sådan finder en app værktøjerne",
+    "body": "Nessie samler sine værktøjer i sektioner, f.eks. Projekter og opgaver, Dokumenter, Mail og Økonomi. Når en app forbinder, får den én linje om hver sektion. Den åbner en sektion for at se værktøjernes navne og læser kun input til de værktøjer, den har brug for. Hvert svar forbliver kort, så appen har plads til dit arbejde.",
+    "skills": "Hver sektion har en kort vejledning, som appen læser først: hvad sektionen er til, hvor hvert id, den skal bruge, kommer fra, og hvilke trin der er dine, f.eks. godkendelser, adgangskoder og betaling. En vejledning giver ingen adgang: hvert værktøj kører stadig med din adgang og de tilladelser, du satte flueben ved."
   },
   "agents": {
     "title": "Ændr en agent fra en tilsluttet app",

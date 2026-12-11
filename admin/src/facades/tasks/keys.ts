@@ -51,6 +51,10 @@ export const taskKeys = {
   // refreshes every board's badges through `boardWorkAll`.
   workAll: ['tasks', 'work'] as const,
   work: (taskId?: string) => ['tasks', 'work', taskId ?? 'none'] as const,
+  // What changed on a ticket, paged (an infinite-query object, never an
+  // array). Under the root like comments and attachments, so a change to the
+  // ticket and every `task.updated` nudge refresh an open Activity tab.
+  history: (taskId?: string) => ['tasks', 'history', taskId ?? 'none'] as const,
   // An epic's tickets, paged (an infinite-query object, never an array), and
   // the searches behind the Epic field and *Add existing…* (arrays of
   // TaskRecord, which the optimistic sweep may patch like any board's). Under

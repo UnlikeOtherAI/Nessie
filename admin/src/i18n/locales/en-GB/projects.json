@@ -304,6 +304,7 @@
     "sections": "Task details sections",
     "detailsTab": "Details",
     "checklistTab": "Checklist",
+    "activityTab": "Activity",
     "title": "Title",
     "titlePlaceholder": "What needs doing?",
     "excerpt": "Excerpt",

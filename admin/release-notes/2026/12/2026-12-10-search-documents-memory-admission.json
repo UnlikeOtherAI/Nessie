@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Document and memory search admit only what you may read, before ranking",
+  "changes": [
+    "Searching Documents, the agents' kb_search and connected programs' nessie_doc_search use one shared search: the spaces, pages and versions you may read are checked inside the search itself, so a document you cannot open never takes the place of one you can.",
+    "Document search reads every word of a query in any script, including Czech, German and Cyrillic, and needs every word to appear; OR and quoted phrases are no longer special.",
+    "A document in the restricted tier is still found by people who may open it, but its text is no longer shown as a search snippet.",
+    "Meaning-only document matches need a minimum similarity, so a search for something no document is about can come back empty.",
+    "Memory search ranks only the selected team's memories, so another team's memory no longer takes a place in the results or is marked as recalled.",
+    "Memory search asks the model for its query vector before opening a database transaction."
+  ]
+}

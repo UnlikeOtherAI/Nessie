@@ -258,6 +258,34 @@
         "Każdy projekt ma własny folder dokumentów, widoczny w projekcie pod <strong>Dokumenty</strong> oraz w Dokumentach pod <strong>Projekty</strong>. To ten sam folder w obu miejscach. Każdy członek projektu może w nim czytać i pisać, tak samo jak agenci pracujący w projekcie. <strong>Tabele</strong> na górze pokazują tabele należące do projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobacz zgłoszenia powiązane z dokumentem",
+      "text": [
+        "Zgłoszenie może powiązać dokumenty i foldery ze swojej sekcji <strong>Dokumenty</strong>; zobacz <boards>Tablice i zgłoszenia</boards>. Każdy powiązany dokument wyświetla potem te zgłoszenia w sekcji <strong>Powiązane zgłoszenia</strong>, pod swoim tekstem.",
+        "Taka sama lista pojawia się jeszcze w dwóch miejscach. Przy zgłoszeniu <strong>Przedstawiono w</strong> wymienia wiadomości, w których agent je pokazał. Na stronie klienta w Klientach <strong>Zgłoszenia</strong> wymienia zgłoszenia utworzone z jego rozmów."
+      ],
+      "steps": [
+        "Otwórz dokument i przewiń pod jego tekst.",
+        "Wybierz zgłoszenie, aby otworzyć je na jego tablicy. <strong>Wstecz</strong> wraca do dokumentu."
+      ],
+      "after": [
+        "Widzisz tylko zgłoszenia, które możesz otworzyć, i tylko dopóki projekt zgłoszenia może jeszcze czytać dokument. Pozostałe zgłoszenia są pomijane i nie są liczone. <strong>Pokaż więcej zgłoszeń</strong> wczytuje kolejne."
+      ]
+    },
+    "activity": {
+      "title": "Zobacz, co zmieniło się w dokumencie",
+      "text": [
+        "Pod tekstem każdy dokument ma grupę <strong>Aktywność</strong>. Odpowiada na jedno pytanie: co się zmieniło i kto to zmienił."
+      ],
+      "steps": [
+        "Otwórz dokument i przewiń poniżej tekstu.",
+        "Naciśnij <strong>Aktywność</strong>, aby zobaczyć listę od najnowszej zmiany: kiedy dokument powstał, każdą zapisaną wersję z autorem i notatką oraz zmiany nazwy, przeniesienia, archiwizację, przywrócenie i publikację.",
+        "Naciśnij <strong>Pokaż więcej</strong>, aby zobaczyć starsze zmiany."
+      ],
+      "after": [
+        "Zapisane wersje i utworzenie pozostają, dopóki istnieje dokument. Zmiany nazwy, przeniesienia, archiwizacja i publikacja są przechowywane przez 31 dni, a lista podaje, od jakiej daty może odpowiedzieć. Skrócona lista to mówi; nigdy nie wygląda na pełną."
+      ]
+    },
     "agents": {
       "title": "Agenci i dokumenty",
       "text": [

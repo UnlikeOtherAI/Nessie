@@ -151,10 +151,17 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: operation === 'define' ? 'nessie_clients_crm_field_define' : 'nessie_clients_crm_field_update',
     title: operation === 'define' ? 'Define a CRM field' : 'Edit a CRM field', effect: 'write',
     inputSchema: { ...Scope.shape, field: CrmFieldWriteSchema },
-    description: 'Define or edit a native typed field with current authority/schema revisions. Requires the same '
-      + 'CRM manager authority as Fields. Native confirmations and approvals retain their human decision checks. '
-      + 'After a lost Hours-definition response, read fresh schema and repeat the exact reviewed definition '
-      + 'with fresh revisions to reconcile product presentation; existing raw JSON alone is not completion.',
+    description: operation === 'define'
+      ? 'Define a new native typed field on a CRM object with current authority/schema revisions: its key, label, '
+        + 'type and, for a choice field, its choices. Requires the same CRM manager authority as Fields. A field '
+        + 'with that key already exists is refused, so change an existing field with '
+        + 'nessie_clients_crm_field_update. After a lost Hours-definition response, read fresh schema and repeat '
+        + 'the exact reviewed definition with fresh revisions to reconcile product presentation; existing raw '
+        + 'JSON alone is not completion. Native confirmations and approvals retain their human decision checks.'
+      : 'Change an existing custom CRM field with current authority/schema revisions: its label, description, '
+        + 'choices or the records a link field may point to. The field’s type and whether it holds several '
+        + 'values cannot change. Requires the same CRM manager authority as Fields; to add a field, use '
+        + 'nessie_clients_crm_field_define. Native confirmations and approvals retain their human decision checks.',
     run: (context, input) => withCrm(context, 'clients_write', (crm, scope) =>
       crm.records.write(context.actorContext, { ...scope, ...Scope.parse({ kind: input.kind,
         objectId: input.objectId }) }, {
@@ -227,8 +234,14 @@ export const clientsCrmTools = (): McpToolDefinition[] => [
     name: `nessie_clients_crm_${kind}_get`,
     title: kind === 'timeline' ? 'Read a CRM timeline' : 'Read CRM relationship context',
     effect: 'read', inputSchema: { ...Anchor.shape, query: CrmJournalQuerySchema.optional() },
-    description: 'Read permitted native CRM notes/interactions or typed relationship context for one record, '
-      + 'a page at a time.',
+    description: kind === 'timeline'
+      ? 'Read one CRM record’s notes and interactions, such as calls, meetings, emails and messages, a page at a '
+        + 'time, each with its kind and time. Text the person may not read is marked redacted, not shown. Add a '
+        + 'note or interaction with nessie_clients_crm_journal_add; to see which records this one is linked to, '
+        + 'use nessie_clients_crm_context_get.'
+      : 'Read which records one CRM record is linked to, in either direction, each with its relationship and '
+        + 'display name, a page at a time. Current links only. Change them with nessie_clients_crm_relation_write; '
+        + 'to page through one relation’s links, use nessie_clients_crm_relations_list.',
     run: (context, input) => withCrm(context, 'clients_read', (crm, scope) =>
       crm.journal.read(context.actorContext, { ...scope, ...Anchor.parse({ objectId: input.objectId,
         recordId: input.recordId }) }, kind, CrmJournalQuerySchema.parse(input.query ?? {}))),

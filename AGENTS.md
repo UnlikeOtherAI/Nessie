@@ -56,7 +56,7 @@ Four checks, applied to every change that adds or alters a capability:
    across twelve radii, which is also what had the Personal Assistant rendering
    as a portrait in the sidebar and a lightning bolt in the thread panel). The
    collapse histories live in
-   [docs/standards/design-system.md](docs/standards/design-system.md).
+   [docs/standards/design-system.md](docs/standards/design-system.md). Related groups on a thing (a document's tickets, a customer's tickets, a ticket's "Presented in") are the one `RelatedPanel`; `pnpm lint:related-surfaces` and [the Related sweep](docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md) say how.
 
 A new server capability ships with its surface in the same change, or with a
 deliberate, written decision that it is machine-only. "The API exists" is not a
@@ -460,7 +460,7 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`. CLI agents use the device grant.
-  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Calendar, Coding sessions, [Finance](docs/testing/finance-mcp.md) (a program prepares, the person posts), Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, Clients · Phone, and [Team](docs/standards/paired-agents.md#replace-the-selected-teams-avatar) (avatar consent, one-use proof and deployment).
+  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Calendar, Coding sessions, [Finance](docs/testing/finance-mcp.md) (a program prepares, the person posts), Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, Clients · Phone, and [Team](docs/standards/paired-agents.md#replace-the-selected-teams-avatar) (avatar consent, one-use proof and deployment); each has a typed [section skill](docs/standards/paired-agents.md#section-skills) in `api/src/mcp/skills/`.
   Every Clients action mirrors the UI except the person-only steps listed there; messaging customers, calls, purchases and batch or newsletter Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
   `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents, and `calendar_read`/`calendar_write` the [team calendar](docs/standards/team-calendar.md) and [calendars kept in Nessie](docs/standards/nessie-calendars.md), through the functions their screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
@@ -576,7 +576,7 @@ when one changes, the same turn updates it, not this section.
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
   Ticket reads never create folders; the [folder audit](docs/testing/automatic-document-folders.md) records other producers. For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
-  before writing code here.
+  before writing code here; a ticket's and a document's Activity group and their agent reads follow [history reads](docs/standards/history-reads.md).
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read

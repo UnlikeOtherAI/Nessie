@@ -82,3 +82,23 @@ test('searchNativePages omits the taskId filter when not supplied', async () => 
 
   assert.doesNotMatch(capture.sql ?? '', /p\.task_id/)
 })
+
+// docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5: whether
+// every version is readable comes from the query, so a hit hydrates only its
+// latest and published versions, never its whole history.
+test('searchNativePages hydrates only the latest and published versions of its hits', async () => {
+  const includes: unknown[] = []
+  const prisma = {
+    $queryRaw: async () => [{ id: '00000000-0000-4000-8000-000000000010', snippet: 'Runbook', fullAccess: true,
+      updatedAt: new Date('2026-01-01') }],
+    knowledgePage: {
+      findMany: async (args: { include: unknown }) => {
+        includes.push(args.include)
+        return []
+      },
+    },
+  } as unknown as PrismaClient
+  await searchNativePages(prisma, { organizationId, query: 'runbook', viewer: viewer() })
+  assert.equal(includes.length, 1)
+  assert.equal((includes[0] as { versions: { take?: number } }).versions.take, 1)
+})

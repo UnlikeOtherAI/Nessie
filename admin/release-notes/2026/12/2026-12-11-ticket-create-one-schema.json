@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "The Personal Assistant keeps every setting you give a new ticket",
+  "changes": [
+    "A ticket the Personal Assistant creates now keeps every setting it is given: the assignee, the owner, the sprint, the story points, the epic and files uploaded in the conversation. It used to leave out the ones its ticket tool had no field for, without saying so.",
+    "A ticket the Personal Assistant creates with no due date is no longer dated 1 January 1970.",
+    "A connected AI app can set an assignee, an owner, a sprint and story points when it creates a ticket with nessie_task_create. It can name the epic as parentTaskId or parentTicketId.",
+    "A ticket that the Personal Assistant or a connected app creates now appears on boards that are open, as a ticket created in Nessie does.",
+    "A new ticket's title loses its leading and trailing spaces, and a title of only spaces is refused. Creating a ticket in Nessie already removed those spaces.",
+    "nessie_task_create takes a due date in any format the app sends, such as 2026-12-24. Before, it required a full date and time.",
+    "Internal: creating a ticket has one shared input definition for the app, the Personal Assistant and connected apps. It has no effect of its own."
+  ]
+}

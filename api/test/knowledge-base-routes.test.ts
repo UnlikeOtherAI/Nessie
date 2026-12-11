@@ -180,8 +180,15 @@ const makeApp = (
 ) => {
   const auditLogs: Array<Record<string, unknown>> = []
   const calls: string[] = []
+  // The ranked document search reads the database through the shared search,
+  // not the provider: its queries are recorded here and find nothing.
+  const documentSearches: Prisma.Sql[] = []
   const prisma = {
     $queryRaw: async (query: Prisma.Sql) => {
+      if (/knowledge_page_chunks|FROM knowledge_pages p/.test(query.sql)) {
+        documentSearches.push(query)
+        return []
+      }
       if (effect !== 'owner-only') return [policyRow(effect)]
       const { agent, agentPolicy } = publication
       if (agent && agentPolicy && query.values.includes(agent.id)) {
@@ -236,6 +243,8 @@ const makeApp = (
     knowledgeSpaceMember: {
       findMany: async () => [],
     },
+    // A project-body release a ranked search would validate before its arms.
+    disclosureGrant: { findMany: async () => [] },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
   registerKnowledgeBaseRoutes(app, {
@@ -243,7 +252,7 @@ const makeApp = (
     knowledgeProvider: makeProvider(calls, providerOverrides),
     requireActorContext: () => actorContextOverride,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
-  return { app, auditLogs, calls }
+  return { app, auditLogs, calls, documentSearches }
 }
 
 test('knowledge routes deny before provider mutation when policy denies', async () => {
@@ -545,13 +554,9 @@ test('knowledge publish rejects an agent actor before touching policy or the pro
 
 test('knowledge search falls back to keyword mode when there is no query text', async () => {
   const searchCalls: string[] = []
-  const { app } = makeApp('allow', {
+  const { app, documentSearches } = makeApp('allow', {
     searchPages: async () => {
       searchCalls.push('searchPages')
-      return { data: [], meta: { cursor: null, hasMore: false } }
-    },
-    searchPagesHybrid: async () => {
-      searchCalls.push('searchPagesHybrid')
       return { data: [], meta: { cursor: null, hasMore: false } }
     },
   })
@@ -563,20 +568,15 @@ test('knowledge search falls back to keyword mode when there is no query text', 
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(searchCalls, ['searchPages'])
+  assert.deepEqual(documentSearches, [])
   await app.close()
 })
 
-test('knowledge search uses hybrid mode by default when a query is present', async () => {
+test('knowledge search uses the shared ranked search by default when a query is present', async () => {
   const searchCalls: string[] = []
-  const { app } = makeApp('allow', {
+  const { app, documentSearches } = makeApp('allow', {
     searchPages: async () => {
       searchCalls.push('searchPages')
-      return { data: [], meta: { cursor: null, hasMore: false } }
-    },
-    searchPagesHybrid: async (input) => {
-      searchCalls.push('searchPagesHybrid')
-      assert.equal(input.query, 'runbook')
-      assert.equal(input.queryEmbedding, null)
       return { data: [], meta: { cursor: null, hasMore: false } }
     },
   })
@@ -586,20 +586,20 @@ test('knowledge search uses hybrid mode by default when a query is present', asy
     payload: { query: 'runbook' },
   })
 
-  assert.equal(response.statusCode, 200)
-  assert.deepEqual(searchCalls, ['searchPagesHybrid'])
+  assert.equal(response.statusCode, 200, response.body)
+  assert.deepEqual(searchCalls, [])
+  // No model client: the words arm alone, every word a prefix, read in the documents' configuration.
+  assert.equal(documentSearches.length, 1)
+  assert.match(documentSearches[0]!.sql, /to_tsquery\('english'/)
+  assert.ok(documentSearches[0]!.values.includes('runbook:*'))
   await app.close()
 })
 
 test('knowledge search honors an explicit keyword mode even with a query present', async () => {
   const searchCalls: string[] = []
-  const { app } = makeApp('allow', {
+  const { app, documentSearches } = makeApp('allow', {
     searchPages: async () => {
       searchCalls.push('searchPages')
-      return { data: [], meta: { cursor: null, hasMore: false } }
-    },
-    searchPagesHybrid: async () => {
-      searchCalls.push('searchPagesHybrid')
       return { data: [], meta: { cursor: null, hasMore: false } }
     },
   })
@@ -611,6 +611,7 @@ test('knowledge search honors an explicit keyword mode even with a query present
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(searchCalls, ['searchPages'])
+  assert.deepEqual(documentSearches, [])
   await app.close()
 })
 
@@ -840,13 +841,7 @@ test('knowledge space listing forwards pagination direction and explicit persona
 })
 
 test('knowledge search is organization-wide unless a project is requested', async () => {
-  const seen: Array<string | undefined> = []
-  const { app } = makeApp('allow', {
-    searchPagesHybrid: async (input) => {
-      seen.push(input.projectId)
-      return { data: [], meta: { cursor: null, hasMore: false } }
-    },
-  })
+  const { app, documentSearches } = makeApp('allow')
 
   const orgWide = await app.inject({
     method: 'POST',
@@ -863,6 +858,6 @@ test('knowledge search is organization-wide unless a project is requested', asyn
   })
   assert.equal(narrowed.statusCode, 200)
 
-  assert.deepEqual(seen, [undefined, otherProjectId])
+  assert.deepEqual(documentSearches.map((query) => query.values.includes(otherProjectId)), [false, true])
   await app.close()
 })

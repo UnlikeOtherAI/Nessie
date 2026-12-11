@@ -272,15 +272,12 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const disclosureViewerFor = (viewer: SpaceViewer): DisclosureViewer | null =>
     viewer.disclosureViewer ?? null
 
-  const canReadVersionWithViewer = (
-    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
-    disclosureViewer: DisclosureViewer | null,
-  ): boolean => disclosureViewer === null || canReadKnowledgePageVersion(version, disclosureViewer)
-
+  // The one version rule, `canReadKnowledgePageVersion`, asked of this
+  // viewer: a viewer assembled without a disclosure viewer reads every version.
   const canReadVersion = (
     viewer: SpaceViewer,
     version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
-  ): boolean => canReadVersionWithViewer(version, disclosureViewerFor(viewer))
+  ): boolean => canReadKnowledgePageVersion(version, disclosureViewerFor(viewer))
 
   const canReadPageVersionsWithViewer = async (
     page: KnowledgePageRecord,

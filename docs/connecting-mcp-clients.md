@@ -127,27 +127,56 @@ a program, open it in **Programs** and revoke its credential.
 ### Workspace tools
 
 Start a conversation with something like “List my Nessie projects.” A
-connected app sees seven tools. It can use `nessie_tool_section_list` to find
-Projects and tickets, then `nessie_tool_section_get` for the
-`nessie_project_list` inputs. It passes that name and its arguments to
-`nessie_tool_run_read`. Changes and deletions use `nessie_tool_run_write`
-and `nessie_tool_run_delete` respectively. Scripts can also call a tool by
-its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
+connected app sees only the discovery and runner tools. The connection's
+instructions name every section in one line each. `nessie_tool_section_get`
+with the `projects` section returns its skill (what the section is for, where
+each id comes from, its rules) and its tools by name, title and effect, and
+with `tools: ["nessie_project_list"]` it returns that tool's inputs.
+`nessie_skill_get` reads a skill with the inputs of the tools it names. The app passes
+the name and its arguments to `nessie_tool_run_read`. Changes and deletions
+use `nessie_tool_run_write` and `nessie_tool_run_delete` respectively.
+Scripts can also call a tool by its own name. See
+[Tool sections](standards/paired-agents.md#tool-sections).
 
 - **Teams:** `nessie_team_list` names the teams this connection can reach. For
   a connection to several teams, pass the selected `teamId` on the runner call
   or as a direct tool argument.
 
+- **Finding tickets:** `nessie_task_search` finds tickets by words, in any
+  language, in the title, description, comments or custom field values, by a
+  ticket id or a mirrored ticket's key, and by project, board,
+  status, priority, assignee, type, epic or an epic's tickets. Each result is a
+  short card; `nessie_task_get` reads the full ticket, including the linked
+  documents you can read. Results come 25 at a time (up to 50); pass
+  `nextCursor` back to read the next page. A cursor works only for the
+  connection that received it.
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
-  `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
+  `nessie_board_get` for a board's columns, ticket types and epics. It lists
+  no tickets; `nessie_task_search` finds them, by board or by words. Then
+  `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types, checklists and evals (`nessie_task_evals_read`, `nessie_task_evals_write`: how a ticket is judged done, as tick boxes with a description and links). Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
-- **Documents:** `nessie_space_list` → `nessie_doc_list`, then
-  `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
-  `nessie_doc_publish`, which asks you to approve publishing. Use
-  `nessie_doc_file_create` to upload a file to a Documents space. Its
-  `archiveMode` can keep a ZIP, unpack it into a sibling folder, or import a
-  `.wf.zip` as an editable wireframe. A document created without naming a
-  space goes to your own My Docs. See [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
+- **Documents on a ticket:** `nessie_task_document_link_add` links a document
+  or folder you can read to a ticket you can change. It needs both the
+  `boards_write` and `documents_read` permissions. If people in the ticket's
+  project cannot read the document, nothing is linked: the program tells you to
+  open the ticket, choose **Link document or folder** under Documents and choose
+  **Make a copy**, because everyone in the project can read a copy. Remove a
+  link from the ticket in Nessie.
+- **Documents:** `nessie_space_list` → `nessie_doc_list` (short page summaries,
+  100 per page and up to 200; pass `nextCursor` back with the same `spaceId`
+  and `limit`), then `nessie_doc_get`, `nessie_doc_create`,
+  `nessie_doc_update` (drafts), and `nessie_doc_publish`, which asks you to
+  approve publishing. Use `nessie_doc_file_create` to upload a file to a
+  Documents space. Its `archiveMode` can keep a ZIP, unpack it into a sibling
+  folder, or import a `.wf.zip` as an editable wireframe. A document created
+  without naming a space goes to your own My Docs. See
+  [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
+- **Finding documents:** `nessie_doc_search` finds documents you can read by
+  what they say, in every space or one. `nessie_doc_versions` lists a
+  document's versions, newest first, 50 per page, and `nessie_doc_get` with a
+  `versionId` reads an earlier one. List and version cursors work only for the
+  connection that received them, for ten minutes. See
+  [document search and history](standards/document-search-and-history.md).
 - **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
   state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
   you have permission. Organisation owners and admins can use
@@ -156,6 +185,11 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   for the organisation or team policy. Create a link from the document's
   **Share** dialog or by sending a prepared email in **Clients › Outbox**.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
+- **Tables:** `nessie_table_list` → `nessie_table_describe`, then
+  `nessie_table_query` to read rows. A program adds, changes and restores rows
+  and columns through `nessie_tool_run_write`, and removes them through
+  `nessie_tool_run_delete`. A call on the wrong one is refused with the name of
+  the right one, and changes nothing.
 - **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
   then notes, claiming, assigning and closing conversations; contacts and
   contact lists and contact form submissions. **Message customers** — replying, or a
@@ -347,6 +381,11 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   not tick when you allowed it. Revoke it under Programs and connect again,
   ticking that permission. A program connected before Clients was available
   has no Clients permissions; connect it again to add them.
+- **A tool answers that an argument does not fit.** The answer
+  (`MCP_TOOL_INPUT_INVALID`) names the tool and each parameter at fault, such
+  as a date where a date and time is required, and says which section to read
+  it in. The program reads the tool's inputs with `nessie_tool_section_get` and
+  tries again; the refused call changed nothing.
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.

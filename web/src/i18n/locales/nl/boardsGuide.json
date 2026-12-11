@@ -117,8 +117,9 @@
     "items": [
       "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",
       "<strong>Bijlagen</strong>: <strong>Bestand uploaden</strong>, of sleep bestanden op de lijst. Een bestand verwijderen markeert het als verwijderd, met jouw naam en een optionele reden; het kan nog steeds worden gedownload.",
-      "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Kies een gekoppeld document om het in Documenten te openen, waar een bestand kan worden gedownload.",
-      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord."
+      "<strong>Documenten</strong>: koppel een document of map uit de Documenten van het project, upload een bestand, of start een <strong>Nieuwe notitie</strong> of <strong>Nieuwe spreadsheet</strong> die bij het ticket hoort. Kies een gekoppeld document om het in Documenten te openen, waar een bestand kan worden gedownload. Elk gekoppeld document toont het ticket daarna onder <strong>Gekoppelde tickets</strong>.",
+      "<strong>Labels</strong>: kies bestaande labels, of typ een nieuwe naam en maak die aan. <strong>Labels beheren…</strong> opent de labelinstellingen van het bord.",
+      "<strong>Activiteit</strong>: het derde tabblad van het ticket toont wat er is veranderd en wie het veranderde, nieuwste eerst, zolang het ticket bestaat. Noemt een wijziging iets wat u niet meer kunt openen, dan stopt de lijst daar en zegt dat."
     ]
   },
   "checklist": {

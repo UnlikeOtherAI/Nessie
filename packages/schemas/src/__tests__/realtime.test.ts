@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { WsEventNameSchema, WsEventSchema } from '../realtime.js'
+import { WsEventNameSchema, WsEventSchema, type WsEventNameDisagreement } from '../realtime.js'
 
 test('WsEventSchema accepts message reaction events', () => {
   assert.equal(WsEventNameSchema.parse('message.reaction'), 'message.reaction')
@@ -36,3 +36,18 @@ test('WsEventSchema accepts the revisioned call state events', () => {
   })
   assert.equal(parsed.event, 'call.updated')
 })
+
+/** `true` while the typed map and the event-name enum list the same names; otherwise a type error below. */
+type MapAndEnumAgree = [WsEventNameDisagreement] extends [never] ? true : never
+
+test('the event names, the wire envelopes and the typed map are one list', () => {
+  // Runtime: every envelope the wire carries names an event in the enum, and the enum names no other.
+  const onTheWire = WsEventSchema.options.map((option) => option.shape.event.value)
+  assert.deepEqual([...onTheWire].sort(), [...WsEventNameSchema.options].sort())
+  assert.equal(new Set(WsEventNameSchema.options).size, WsEventNameSchema.options.length, 'no name is listed twice')
+  // Compile time (this file is typechecked with the package): a name in the enum with no payload in
+  // the typed map, or a payload for a name the enum lacks, is a type error on the next line.
+  const mapAndEnumAgree: MapAndEnumAgree = true
+  assert.equal(mapAndEnumAgree, true)
+})
+

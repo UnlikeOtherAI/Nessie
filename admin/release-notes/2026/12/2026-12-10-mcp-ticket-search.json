@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps can find tickets and see a ticket's linked documents",
+  "changes": [
+    "A connected AI app can find tickets with nessie_task_search: by words in the title, description or a mirrored ticket's key, and by project, board, status, priority, assignee, type, epic or an epic's tickets. It returns short cards, 25 at a time and up to 50, instead of reading a whole board.",
+    "A search page continues only for the connection that received it.",
+    "nessie_task_get now lists the documents linked to the ticket that you can read. Links to documents you cannot read are left out."
+  ]
+}

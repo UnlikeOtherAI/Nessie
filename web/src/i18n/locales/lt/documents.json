@@ -258,6 +258,34 @@
         "Kiekvienas projektas turi savo dokumentų aplanką, rodomą projekte skiltyje <strong>Docs</strong> ir Dokumentuose skiltyje <strong>Projektai</strong>. Tai tas pats aplankas abiejose vietose. Visi projekto nariai gali skaityti ir rašyti jame, taip pat ir agentai, dirbantys projekte. Aplanko viršuje esanti <strong>Lentelės</strong> rodo projektui priklausančias lenteles."
       ]
     },
+    "linkedTickets": {
+      "title": "Pamatykite su dokumentu susietas užduotis",
+      "text": [
+        "Užduotis gali susieti dokumentus ir aplankus iš savo skyriaus <strong>Dokumentai</strong>; žr. <boards>Lentos ir užduotys</boards>. Kiekvienas susietas dokumentas po to išvardija tas užduotis skiltyje <strong>Susietos užduotys</strong>, po savo tekstu.",
+        "Toks pat sąrašas rodomas dar dviejose vietose. Prie užduoties <strong>Pateikta</strong> išvardija žinutes, kuriose agentas ją parodė. Kliento puslapyje skiltyje Klientai <strong>Užduotys</strong> išvardija užduotis, sukurtas iš jo pokalbių."
+      ],
+      "steps": [
+        "Atidarykite dokumentą ir slinkite žemiau jo teksto.",
+        "Pasirinkite užduotį, kad atidarytumėte ją jos lentoje. <strong>Back</strong> grąžina į dokumentą."
+      ],
+      "after": [
+        "Matote tik tas užduotis, kurias galite atidaryti, ir tik tol, kol užduoties projektas vis dar gali skaityti dokumentą. Kitos užduotys praleidžiamos ir neskaičiuojamos. <strong>Rodyti daugiau užduočių</strong> įkelia kitas."
+      ]
+    },
+    "activity": {
+      "title": "Pažiūrėkite, kas dokumente pasikeitė",
+      "text": [
+        "Po tekstu kiekvienas dokumentas turi grupę <strong>Veikla</strong>. Ji atsako į vieną klausimą: kas pasikeitė ir kas tai pakeitė."
+      ],
+      "steps": [
+        "Atidarykite dokumentą ir slinkite žemiau teksto.",
+        "Paspauskite <strong>Veikla</strong>, kad būtų rodomas sąrašas nuo naujausio: kada dokumentas sukurtas, kiekviena išsaugota versija su autoriumi ir pastaba bei pervadinimai, perkėlimai, archyvavimai, atkūrimai ir paskelbimai.",
+        "Paspauskite <strong>Rodyti daugiau</strong>, kad matytumėte senesnius pakeitimus."
+      ],
+      "after": [
+        "Išsaugotos versijos ir sukūrimas lieka, kol dokumentas egzistuoja. Pervadinimai, perkėlimai, archyvavimai ir paskelbimai saugomi 31 dieną, o sąrašas nurodo, nuo kurios datos gali atsakyti. Sutrumpintas sąrašas tai pasako; jis niekada neatrodo išsamus."
+      ]
+    },
     "agents": {
       "title": "Agentai ir dokumentai",
       "text": [
