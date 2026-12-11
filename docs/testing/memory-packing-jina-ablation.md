@@ -170,3 +170,20 @@ The worker's block estimates exceeded the composite limits in 60 small,
 306 medium and 16 large views. Those 382 views exceeded the limit by at most
 13 estimated tokens. The worker build and 53 focused tests passed on Maxis.
 [Selection, tokenizer and build receipts](https://unlikeotherai.nessie.works/api/attachments/d0e49291-9f55-4a48-92d9-6be6cbafdb72)
+
+### Standard scheduled reader
+
+On `70d000ea88` two signed scheduled runs used the standard context strategy.
+The first accepted model request carried Acme's correct invoice fact under
+`Relevant long-term memories:`. The saved answer gave the invoice address,
+required purchase-order subject and 45-day terms. The unrelated Australia
+question received no optional memory and its saved answer was “Canberra.”
+The Acme run used three main attempts and the Australia run used one.
+Their run IDs were `851cd817-267c-4d69-9d3e-0a789c5826bc` and
+`2032ac2f-7f02-40c1-b858-f3ae1f120214`. Maxis restored the shared app
+at `a8aa75e0ba` with the same model process and tokenizer.
+
+The shorter standalone heading belongs to Agent-managed context. To observe
+that path, run a fresh one-pair study with `-G5ContextStrategy agent_managed`.
+Keep the stored run strategy, first accepted heading and saved answers with
+that study. The standard run measures the grouped path.
