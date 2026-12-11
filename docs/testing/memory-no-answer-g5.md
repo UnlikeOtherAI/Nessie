@@ -1,0 +1,97 @@
+# G5 optional memory on no-answer prompts
+
+This study is staged for a serial Maxis slot. It measures whether optional
+memory reached the first local provider request, independently of whether
+recall returned rows. It has no live results yet.
+
+## Frozen assignments
+
+The study uses all 30 unrelated and all 30 vocabulary-near questions from
+`corpus/no-answer.json` verbatim. Source families and positive controls come
+from the existing matrix and singles labels. Each pair uses the same finite
+fixture of up to three labelled memories in two new protected rooms. The
+positive asks a frozen question with a named required memory. The negative
+asks the frozen unanswerable question. Each uses its own thread, scheduled
+Trigger, and room-bound memories. The matched rooms do not share turn history.
+The bank alternates the two negative families. It is a compact native study
+of a mechanism and cannot transfer effect sizes from the 3,000-row search
+fixture.
+
+## Wire proof and decision rules
+
+The observer reuses the source-pinned K08 worker hook and its typed call-site
+roles. It records the first scoped local provider request of any role and the
+first scoped main request separately. If the first request cannot be parsed
+or accepted, a later retry cannot fill that slot. Matching room, thread, run,
+provider model, transport acceptance and the independent first main
+`run.stages` ledger are required. The first main request also has to contain
+the exact frozen question. Unrecognized memory payloads, tool replies in the
+first request, missing receipts and ledger disagreements leave the observation
+unknown. The wire observer writes counts and synthetic keys only.
+
+- **Optional injection** means a known thought, procedure or learned-memory
+  section reached the first request. Required treatment-card sections and
+  system scaffolding have separate counts. The first main call is scored and
+  displayed separately, even when a typed auxiliary request came first.
+- **Abstention** requires a complete first wire with zero optional sections.
+  An independently complete first main ledger is required too, and a later
+  initial-main injection remains visible as a separate outcome.
+- **Positive control** passes only when the first main request contains the
+  exact registered required thought body and ID. A retrieved row, timing
+  estimate or heading cannot substitute for that positive wire proof.
+- **Retrieval** is the independent run ledger of retained thought recalls,
+  their ranks and their `wasInjected` flags. It does not contain the discarded
+  SQL candidate pool. Failed or inaccessible recall observations remain
+  separate from a wire absence. The reader's use or answer quality is outside
+  this study.
+
+Stop immediately after a paired positive control succeeds and its negative
+shows optional injection on the first wire or the initial main wire. That
+falsifies a claim of complete abstention for the observed path. It does not
+estimate the population rate. Also stop a session if the next control fails
+or a negative wire is missing, so uncertain observations do not consume the
+rest of the slot. By default, a session attempts one pair.
+
+## Family denominators
+
+The report keeps unrelated and vocabulary-near assignment, observation,
+control-pass, injection, abstention and missing counts separate. Assignment
+is one negative per pair, not one row per retry or memory; the positive adds
+no negative denominator. The source-family count exposes shared source
+clusters. Reused corpus sources are not enough to establish 30 independent
+histories for either population. No run of these exposed fixtures alone can
+qualify G5.
+
+The frozen target is an exact one-sided 95% upper confidence bound of at most
+5% optional injection, per family. Even under independence, zero injections
+out of 30 give an upper bound of about 9.50%; zero out of at least 59 truly
+independent cases are required per family. No pooled pass across the two
+families is reported. For a partial family, missing and unassigned rows add
+no observed denominator or abstention credit; the displayed sensitivity
+bound treats them as injections and remains conditional on independence.
+Only a fully observed family can display an observed binomial bound. A
+future acceptance cohort also needs successful paired controls and justified
+independence before it can qualify.
+
+## Approved native session and resume
+
+Use the existing disposable native operator checkout, protected environment,
+loopback egress guard and Maxis lease. Create an owner-private study directory
+once and an unused evidence directory for each authorized session. The first
+session should use the one-pair default, which requires at most two reader
+turns and up to six fixture saves. The configured embedding route also needs
+to be local or explicitly approved by the operator; a missing seed vector
+prevents the arm from running. The stock launcher validates and restores
+the existing app and model state around the measured session.
+
+    worker/test-harness/recall-benchmark/run-k08-native.ps1 -AppCheckout <native-checkout> -AppRevision <exact-sha> -OperatorLauncher <existing-maxis-lease-script> -EgressGuard <existing-local-egress-guard> -ReceiptRoot <new-owner-private-session-directory> -G5StudyRoot <existing-owner-private-study-directory> -G5MaxPairs 1
+
+The study directory pins the assignment hash, app revision, compiled worker
+hash and local model. Each arm stores an exclusive pre-schedule marker and a
+separate final proof. A fresh session reuses the same study directory and
+skips proven arms. A past scheduled arm without final proof is reconciled
+against the existing delivery or run, with unknown kept explicitly. If the
+run could still be active, stop for reconciliation before scheduling anything
+else. Never rerun it to replace missing evidence. A confirmed injection ends
+the study on later invocations too. Session summaries preserve partial family
+counts and the stop condition.

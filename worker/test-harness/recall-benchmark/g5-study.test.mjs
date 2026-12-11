@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { inspectWire, matchesMainLedger, plan, summarize, upper95 } from './g5-study.mjs'
+
+const id = '83105d91-e2ba-4b8c-a48a-0eb091a4316d'
+const active = { query: 'Where do we submit the synthetic form?', target: 'rule',
+  memories: [{ id, key: 'rule', text: 'Submit the form to the synthetic archive.' }] }
+const message = (content, role = 'user') => ({ role, content })
+const inspect = (...messages) => inspectWire({ model: 'fixture', messages }, active, 'main', 'fixture')
+
+test('first-main typed thoughts, treatment and scaffolding are separate', () => {
+  const treatment = 'How the person asking wants to be treated:\n- Keep the reply concise.'
+  const thought = `Relevant long-term memory: ${active.memories[0].text} [memory ${id}]`
+  const wire = inspect(message('Read only.', 'system'), message(treatment), message(thought), message(active.query))
+  assert.equal(wire.optional, true)
+  assert.equal(wire.positiveEvidence, true)
+  assert.deepEqual(wire.channels, { thought: 1, procedure: 0, learned: 0, treatment: 1, tool: 0, scaffolding: 1 })
+  assert.equal(matchesMainLedger(wire, { memory_cards: 10, memory_thoughts: 20 }), true)
+  assert.equal(matchesMainLedger(wire, { memory_cards: 10 }), false)
+  assert.equal(inspect(message(treatment), message(active.query)).optional, false)
+})
+
+test('unknown wire shape cannot become an abstention', () => {
+  assert.deepEqual(inspect(message('Different question.')), { valid: false })
+  assert.deepEqual(inspect(message(`Other renderer [memory ${id}]`), message(active.query)), { valid: false })
+  assert.deepEqual(inspect(message('No memories matched.', 'tool'), message(active.query)), { valid: false })
+})
+
+test('G5 upper bounds require complete and independent family denominators', () => {
+  assert.equal(plan.length, 60)
+  assert.ok(upper95(0, 30) > 0.09)
+  assert.ok(upper95(0, 59) < 0.05)
+  const rows = new Map([['off-00-negative', { status: 'missing' }]])
+  const { off, near } = summarize(rows)
+  assert.equal(off.missing, 1)
+  assert.equal(off.abstained, 0)
+  assert.equal(off.observedUpperIfIndependent, null)
+  assert.equal(off.conservativeUpperIfIndependent, 1)
+  assert.equal(near.assigned, 30)
+  assert.equal(near.qualified, false)
+})

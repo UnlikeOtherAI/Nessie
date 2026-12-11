@@ -5,7 +5,9 @@ param(
   [Parameter(Mandatory)][string]$OperatorLauncher,
   [Parameter(Mandatory)][string]$EgressGuard,
   [Parameter(Mandatory)][string]$ReceiptRoot,
-  [string]$PreviousActiveReceipt
+  [string]$PreviousActiveReceipt,
+  [string]$G5StudyRoot,
+  [ValidateRange(1, 60)][int]$G5MaxPairs = 1
 )
 $ErrorActionPreference = 'Stop'
 $AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path
@@ -21,6 +23,10 @@ if (!(Test-Path -LiteralPath $launcher -PathType Leaf) -or !(Test-Path -LiteralP
 if (Test-Path -LiteralPath $ReceiptRoot) { throw 'Use a fresh receipt directory' }
 $env:K08_RECEIPT_ROOT = (New-Item -ItemType Directory -Path $ReceiptRoot).FullName
 $env:K08_SOURCE = $AppCheckout
+if ($G5StudyRoot -and $PreviousActiveReceipt) { throw 'Choose one journey type' }
+$env:G5_STUDY_ROOT = if ($G5StudyRoot) { (Resolve-Path -LiteralPath $G5StudyRoot).Path } else { $null }
+$env:G5_MAX_PAIRS = if ($G5StudyRoot) { [string]$G5MaxPairs } else { $null }
+$env:G5_APP_REVISION = if ($G5StudyRoot) { $AppRevision } else { $null }
 $compiledWorker = Join-Path $AppCheckout 'worker/dist/run/execute/run-inference.js'
 $env:G4_WORKER_INFERENCE_SHA256 = (Get-FileHash -LiteralPath $compiledWorker).Hash.ToLowerInvariant()
 $env:G4_PREVIOUS_ACTIVE = if ($PreviousActiveReceipt) { (Resolve-Path -LiteralPath $PreviousActiveReceipt).Path } else { $null }
@@ -107,8 +113,9 @@ function Get-ModelBinding {
     if (!(Test-Path -LiteralPath (Join-Path $env:K08_RECEIPT_ROOT 'transport-hook.json') -PathType Leaf)) {
       throw 'The loaded worker did not attach the structural transport hook'
     }
-    node (Join-Path $harness 'run-k08-native-journeys.mjs')
-    if ($LASTEXITCODE -ne 0) { throw 'The scheduled G4 journey did not complete all receipts' }
+    $journey = if ($G5StudyRoot) { 'run-g5-native-journeys.mjs' } else { 'run-k08-native-journeys.mjs' }
+    node (Join-Path $harness $journey)
+    if ($LASTEXITCODE -ne 0) { throw 'The scheduled memory evaluation needs receipt reconciliation' }
   } finally {
     if ($replacement -and !$replacement.HasExited) {
       taskkill.exe /PID $replacement.Id /T /F | Out-Null
