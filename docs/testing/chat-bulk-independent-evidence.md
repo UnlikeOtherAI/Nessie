@@ -46,3 +46,29 @@ Run the same audit command against the extracted `chat-53-705bf74-attempt-04-evi
 ## Independent start calibration for a prospective run
 
 Preload `scripts/agent-permissions/observe-chat-physical-starts.mjs` after the inherited loopback guard. Use the same independent output directory as the signed HTTP and native resource probes. Give the independent PostgreSQL role SELECT on `public.thread_stream_events` and set `NESSIE_CHAT_OBSERVER_PHYSICAL_STARTS=1` for the collector. The calibration handshake joins the production `PgRealtimeTransport` post-publish receipt to the stored sequence, exact room and thread, and independently admitted run. A case whose frozen inventory expects zero new starts can use the same calibrated witness to prove absence in its own scoped interval.
+
+## Strict attempt 05
+
+Exact fixture `04d8bb2c30c8b047cf2e72ddf3821a138a7a61dc` froze 33 strict rows and declared 20 open before dispatch. Independent calibration joined the post-publish physical start to the exact committed PostgreSQL event, admitted Run and six signed and native resource probes. The resulting 27 joined component pairs included 20 formal passes on the 1,293-key census for `705bf74b`: six `01.03` HTTP, six `01.04` worker, six `16.05` worker, one `01.07` worker and one `01.02` HTTP. Seven paired MCP pairs lack separate normal authenticated ingress evidence. Six restart rows remain incomplete. The formal inventory stays OPEN.
+
+Extract `chat-53-705bf74-attempt-05-evidence.tar.gz`, run the component audit with the subject index below, then pass that new audit file to the strict scorer. Keep the historical audit and score outputs intact.
+
+```powershell
+$observer = '.artifacts/chat-53-705bf74-attempt-05-archive-check'
+node scripts/agent-permissions/audit-chat-bulk-evidence.mjs `
+  "$observer/raw" $observer "$observer/census-1293.json" `
+  73768e80d72b9fd169d64efb32fec1a3f05bf5a332b8ff4fd9fac2fe2f9978df "$observer/audit-reproduced.json"
+node scripts/agent-permissions/score-chat-bulk-evidence.mjs `
+  "$observer/raw" $observer "$observer/census-1293.json" "$observer/audit-reproduced.json" `
+  e6a1b9ee4d0bfecd28d529bea02898b379d1cd2dfe830b1359d3576d5eda2ce0 "$observer/score-reproduced"
+```
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Frozen plan | `998dec6d1e51c22a9c3e9652ba53fd7550d8355792ea58e41defbef70ecb9e9f` |
+| Frozen strict scorer plan | `e3d9a8f6da963b875a9a636f791fb1ad48b919155f880aedf0aec8fb69e9a00e` |
+| Independent strict preflight | `406066df5705dc91967a4cf49cfc0680bb633c8e94522d03e66fd3c305d55fbc` |
+| Independent calibration | `f20c410e22bb3024ddf3d7118afd7890b655d02b8be5bb262551962a23d26adf` |
+| Independent terminal SQL | `b2607bc14f9955dd65fc359c64a17e7151bbd0b7f14cce99f5736026dbd38b2c` |
+| Exact scorer result | `271c552acd8c2bd5ba7fda3e66a9be14106e730269cee880b3f252b73894c981` |
+| Raw evidence bundle | `e6b0529b5947276e54bf3db4a9bd8cf2f57362afe4524d14b73683bd29f0de7b` |
