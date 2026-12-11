@@ -25,3 +25,5 @@ The local list control revokes a source across more than one candidate batch. It
 The legacy fixture inventories missing kind, subject, vector, link and metadata separately. Linked controls fail closed without a paired service. The same local rows are also tested after detaching their fixture links. The summary fixture compares the rendered summary and paged captured original with the original conversation under separate caller and matched grants.
 
 The separate K16 native pilot freezes four ordinary scheduled-trigger arms in the K16 bank. Run its scorer controls offline first. The native launcher uses the shared Maxis slot, checks for idle work and a pinned Strata model, temporarily adds a wire observer to the same API, and restores its usual launcher and readiness checks when finished. The scheduler and worker remain the product's own. Live results are kept separately from the deterministic register.
+
+The [K16 transfer preregistration](k16-native-transfer.md) freezes an unseen target, separates a readable empty locator from missing or protected evidence, and records page/version changes independently from bootstrapping.
