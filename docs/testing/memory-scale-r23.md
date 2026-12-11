@@ -111,9 +111,11 @@ above the given missing-key ceiling before requesting any vector.
 After the Maxis slot and an embedding allowance are assigned, use the
 already-proven dedicated benchmark database and work in one lane. Run a
 3,000-row probe before either higher checkpoint. Embed only the first
-uncovered prefix with the original Jina model and key owner.
+uncovered prefix with the original Jina model. The Maxis launcher supplies
+the scoped Ledger credential through `BENCH_JINA_BEARER`. The Ledger option
+sends batches only to the configured service's Jina endpoint.
 
-    pnpm --filter @nessie/worker bench:recall embed --out <new-output-directory> --sizes 3000 --embedding-engine thoughts --max-new-vectors 2000 --jina-key-file <key-path>
+    pnpm --filter @nessie/worker bench:recall embed --out <new-output-directory> --sizes 3000 --embedding-engine thoughts --max-new-vectors 2000 --ledger-jina
     pnpm --filter @nessie/worker bench:recall thoughts --out <new-output-directory> --sizes 300,1000,3000 --bounded-scale
 
 The bounded run sends one query at a time on a one-connection pool, counts live

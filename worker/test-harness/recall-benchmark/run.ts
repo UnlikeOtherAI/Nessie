@@ -60,7 +60,13 @@ const exportCorpus = (): void => {
 
 const embed = async (): Promise<void> => {
   const jinaKeyFile = option('jina-key-file')
-  const source = jinaKeyFile ? jinaSource(readFileSync(jinaKeyFile, 'utf8').trim())
+  const ledger = rest.includes('--ledger-jina')
+  const ledgerToken = process.env.BENCH_JINA_BEARER?.trim()
+  if (ledger && (jinaKeyFile || option('ollama-url') || !ledgerToken)) {
+    throw new Error('--ledger-jina requires a scoped BENCH_JINA_BEARER and a single embedding provider.')
+  }
+  const source = ledger ? jinaSource(ledgerToken!, 'ledger')
+    : jinaKeyFile ? jinaSource(readFileSync(jinaKeyFile, 'utf8').trim())
     : ollamaSource(required('ollama-url'), required('ollama-model'))
   const manifest: EmbeddingManifest = { model: source.model, asymmetric: source.asymmetric,
     file: `embeddings-${source.model.replace(/[^a-z0-9.-]+/giu, '_')}.jsonl` }

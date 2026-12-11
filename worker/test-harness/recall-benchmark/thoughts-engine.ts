@@ -14,7 +14,7 @@ import type { BenchMemory, BenchQuery, EngineResult } from './types.js'
  * Nessie's own thought store, searched the way automatic recall searches it:
  * the real `match_thoughts_in_scopes` function through `@nessie/retrieval`, at
  * the depth `recallMemories` asks for. The store is one room of one
- * organisation, so access never decides a result here â€” only ranking does.
+ * organisation, so these results measure ranking within one authorized scope.
  */
 
 /** `recallMemories` keeps this many and searches three times deeper (`CONTAINED_RECALL_DEPTH`). */
