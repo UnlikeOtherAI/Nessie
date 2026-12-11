@@ -55,7 +55,7 @@
       "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
       "Paspauskite <strong>Sukurti paleidiklį</strong>."
     ],
-    "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu. Atverkite privatų savaitės tvarkaraštį ir įjunkite kalendoriaus įvykių skaičiavimą, kad būtų paskelbtas per ankstesnes 168 valandas asmeniniame kalendoriuje prasidėjusių įvykių skaičius. Išjungus nauji įrašai nebeskelbiami. Ankstesni skaičiai lieka pasirinktame kanale. Pasirinkite apsaugotą kanalą.",
+    "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu. Atverkite privatų savaitės tvarkaraštį ir įjunkite kalendoriaus įvykių skaičiavimą, kad būtų paskelbtas per ankstesnes 168 valandas asmeniniame kalendoriuje prasidėjusių įvykių skaičius. Išjungus nauji įrašai nebeskelbiami. Ankstesni skaičiai lieka pasirinktame kanale. Pasirinkite apsaugotą kanalą. Jei Nessie visiškai praleidžia savaitinį skaičiavimą ir ateina kitas suplanuotas laikas, praleisto rezultato nebeskelbia. Kiekvienos savaitės rezultatą Nessie skelbia tik kartą.",
     "figureAlt": "Paleidiklio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
     "figureCaption": "Tvarkaraštis: kada jis kartojasi, kurioje laiko juostoje ir ar tyliuosius paleidimus laikyti tyliais."
   },
