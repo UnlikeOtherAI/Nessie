@@ -94,3 +94,18 @@ Minis ran fixture `933ee51bc6f9641dedecc015db3d2f71d0380a1e` through local Fasti
 After the save, the consent route returned `eligible: true` and `authorized: false`. The original grant row still had an empty withdrawal timestamp and referred to the previous launch revision. Rae reviewed the changed scope after the skipped occurrence and authorized it. PostgreSQL recorded withdrawal of the old grant and creation of its replacement in the same commit. Rae could still read the first post after renewal, and its ID and commit timestamp matched the original.
 
 Minis ran the positive case on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` with fixture `aff26158cff31e6d2267d25ce1ed5266044dae71`, Node 24.23.0 and loopback PostgreSQL 16.16. The real scheduler ran at the fixture’s three supplied occurrence times. The bounded run passed with zero skips and exited before the worker benchmark window. The receipt includes the signed request IDs, reviewed scope hashes, grant revisions, delivery IDs and original message commit. [Minis acceptance receipt](weekly-publication-manager-receipt.json)
+
+## Organisation owner changing the publication room
+
+Run `node api/test/fixtures/run-weekly-publication.mjs --destination-only` for Rae's signed change from **Workshop weekly review** to **Workshop weekly counts**. Both are protected rooms in Rae's team. Rae belongs to both, and both have the same publishing agent. The task editor sends the new channel ID. The API selects that channel's default thread.
+
+| Scheduled occurrence in London | Grant and destination | Calendar reads | Message inserts |
+| --- | --- | ---: | ---: |
+| 13 Dec 2026, 09:00 | Original grant published `1` in Workshop weekly review | 1 | 1 |
+| 20 Dec 2026, 09:00 | Edited destination awaiting consent. Delivery skipped with `weekly_projection_not_authorized`. | 0 | 0 |
+| 27 Dec 2026, 09:00 | Fresh grant published `2` in Workshop weekly counts | 1 | 1 |
+| Repeat sweep at the same instant | Both rooms retained their single post | 0 | 0 |
+
+After the save, the signed review showed the new room as eligible and unauthorized. The old grant row remained on its original launch revision until Rae explicitly authorized the new scope. Both successful aggregates used the same personal calendar. The old room still served the original message ID and text, and the independent PostgreSQL observer confirmed its original commit time.
+
+Minis ran the destination case on product `0862c313e4` and fixture `9ba4380d63` with Node 24.23.0 and disposable loopback PostgreSQL 16.16. The loopback calibration and the destination case each passed with zero skips. Builderella timed out before accepting the submission. The bounded local run started after the Trigger timing trial finished. [Signed HTTP and scheduler receipts](weekly-publication-destination-receipt.json)
