@@ -44,6 +44,10 @@ db=$(docker run -d --rm --pull=never --network none "${cpu[@]}" --cpus=1 --memor
   "$pg" -c max_locks_per_transaction=256)
 finish() {
   result=$?
+  if [[ -n ${collector_pid:-} ]]; then
+    kill "$collector_pid" 2>/dev/null || true
+    wait "$collector_pid" 2>/dev/null || true
+  fi
   docker stop "$db" >/dev/null
   (cd "$out" && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > raw.sha256)
   echo "exit=$result" >> "$out/prerequisites.txt"
@@ -75,6 +79,8 @@ SQL
   for observer in private-matrix-observer observe-bulk-trigger-native observe-chat-physical-starts; do
     probes+=(--import "/app/scripts/agent-permissions/$observer.mjs")
   done
+  python3 "$out/overlay/scripts/agent-permissions/collect-chat-steer-contributors.py" "$db" "$out/raw" > "$out/collector.log" &
+  collector_pid=$!
 fi
 docker run "${args[@]}" -w /app/worker -e DATABASE_URL="$database" -e NESSIE_DB_URL="$database" \
   -e NESSIE_MODE=local -e NESSIE_DB_POOL_MAX=12 -e CHAT_WARM_CACHE=/app \
@@ -83,3 +89,7 @@ docker run "${args[@]}" -w /app/worker -e DATABASE_URL="$database" -e NESSIE_DB_
   timeout 18m node --max-old-space-size=4096 --import tsx --import /app/scripts/agent-permissions/register-workspace-source.mjs \
   "${probes[@]}" --test --test-isolation=none --test-concurrency=1 "test-harness/$testfile" > "$out/subject.tap" 2>&1
 cat "$out/raw/summary.json"
+if [[ -n ${collector_pid:-} ]]; then
+  wait "$collector_pid"
+  unset collector_pid
+fi
