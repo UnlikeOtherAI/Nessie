@@ -29,7 +29,6 @@ import { createProviderRequestHeadersResolver } from './inference-identity.js'
 import { resolveUtilityModel } from './execute/utility-model.js'
 
 const modelConfig = loadConfig().model
-export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_600
 
 type ExtractionDeps = {
   ledgerIdentity?: LedgerIdentityService | null
@@ -205,7 +204,6 @@ export const createMemoryCandidateExtractor = (
       routingProfileId: null,
     },
     baseMessages: extractionMessages(extraction),
-    maxOutputTokensOverride: MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
     modelConfig,
     organizationId: input.origin.organizationId,
     reasoningEffort: reasoningEffortForAgentEffort(target.effort),

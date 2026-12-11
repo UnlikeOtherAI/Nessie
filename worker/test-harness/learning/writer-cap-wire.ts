@@ -61,9 +61,7 @@ const responseShape = async (response: Response) => {
     ? 'sse' : 'other', complete, bytes: bytes.length, frames, done, finish, usage, errorFrame }
 }
 
-export type WriterResponseShape = Awaited<ReturnType<typeof responseShape>>
-
-export const observeWriterWire = async <T>(input: { model: string; cap: number; expectedPromptHash?: string },
+export const observeWriterWire = async <T>(model: string,
   run: () => Promise<T>) => {
   const send = inferenceTransport.fetch
   let calls = 0
@@ -73,11 +71,11 @@ export const observeWriterWire = async <T>(input: { model: string; cap: number; 
     if (url !== writerEndpoint || init.method !== 'POST' || typeof init.body !== 'string' || calls !== 0) {
       throw new Error('The writer comparison permits one request to the pinned loopback endpoint per cell.')
     }
-    const { max_completion_tokens: cap, ...request } = object(JSON.parse(init.body))
+    const request = object(JSON.parse(init.body))
     const promptHash = digest(JSON.stringify(request))
-    if (request.model !== input.model || request.reasoning_effort !== 'low'
+    if (request.model !== model || request.reasoning_effort !== 'low'
       || request.stream !== true || object(request.response_format).type !== 'json_object'
-      || cap !== input.cap || (input.expectedPromptHash && promptHash !== input.expectedPromptHash)) {
+      || 'max_tokens' in request || 'max_completion_tokens' in request) {
       throw new Error('The writer request differs from the registered comparison.')
     }
     calls += 1
@@ -89,7 +87,7 @@ export const observeWriterWire = async <T>(input: { model: string; cap: number; 
   try {
     const result = await run()
     if (calls !== 1 || !observedPromptHash || !capture) throw new Error('The comparison has no physical response.')
-    return { result, calls, requestHashWithoutCap: observedPromptHash, response: await capture }
+    return { result, calls, requestHash: observedPromptHash, response: await capture }
   } finally {
     inferenceTransport.fetch = send
   }

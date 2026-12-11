@@ -26,7 +26,6 @@ import { acquisitionFixture } from './prospective-feedback.js'
 import type { ArmSpec } from './arms.js'
 import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
 import { executeRunCompletionFollowup } from '../../src/run/execute/completion-followup.js'
-import { observeWriterWire, writerEndpoint } from './writer-cap-wire.js'
 
 export type EpisodeRun = {
   toolNames: string[]
@@ -210,28 +209,17 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
       const extract = createMemoryCandidateExtractor({
         prisma: context.prisma, ledgerIdentity: context.deps.ledgerIdentity,
         runInference: async (prisma, request) => {
-          const model = request.agent.model ?? ''
-          const cap = followupOnly ? context.writerMaxCompletionTokens : undefined
-          const maxOutputTokensOverride = cap ?? request.maxOutputTokensOverride
-          const invoke = () => runInferenceGraph(prisma, { ...request, maxOutputTokensOverride,
+          const result = await runInferenceGraph(prisma, { ...request,
             onInferenceAttempt: async attempt => {
               observe({ stage: 'extraction', code: 'provider_request_ready' })
               await request.onInferenceAttempt?.(attempt)
             },
           })
-          const result = cap === undefined ? await invoke() : await observeWriterWire({ model, cap }, async () => {
-            try { return { result: await invoke() } } catch (error) { return { error } }
-          }).then(({ result: outcome, response, requestHashWithoutCap }) => {
-            observe({ stage: 'extraction', code: 'writer_wire', maxCompletionTokens: cap, endpoint: writerEndpoint,
-              model, reasoningEffort: 'low', requestHashWithoutCap, response })
-            if ('error' in outcome) throw outcome.error
-            return outcome.result
-          })
           context.acquisitionTraces?.push({ key: `${freeze.key}/${index}`, status: result.status,
             sourceRunId: payload.runId,
             requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
               temperature: request.modelConfig.temperature ?? null, reasoningEffort: request.reasoningEffort ?? null,
-              maxOutputTokens: maxOutputTokensOverride ?? null, responseFormat: request.responseFormat?.type ?? null },
+              maxOutputTokens: request.maxOutputTokensOverride ?? null, responseFormat: request.responseFormat?.type ?? null },
             output: !followupOnly && typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
           return result
         },

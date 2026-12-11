@@ -24,7 +24,6 @@ export const buildManifest = (input: {
   arms: readonly ArmSpec[]
   repeats: number
   retrieval?: 'hybrid' | 'lexical'
-  writerMaxCompletionTokens?: number
 }): LearningRunManifest => {
   const git = (args: string[]) => execFileSync('git', args, { cwd: input.repoRoot, encoding: 'utf8' }).trim()
   const workerPackage = JSON.parse(readFileSync(join(input.repoRoot, 'worker/package.json'), 'utf8')) as {
@@ -41,8 +40,6 @@ export const buildManifest = (input: {
       + 'success at no more than the per-turn memory budget (evals.md, wave-1 gates).',
     studyDesign: pairedFeedback
       ? 'Same two scripted training examples, one actual human follow-up per arm, with disjoint held-out variants.'
-        + (input.writerMaxCompletionTokens === undefined ? ''
-          : ` Experiment writer completion cap ${input.writerMaxCompletionTokens} tokens for both arms.`)
       : 'Frozen audit over scripted common-history episodes with real extraction and readers: '
       + 'one organisation per (fixture, arm, repeat, held-out task), consolidation only before the task.',
     comparisonArms: input.arms.map((arm) => arm.id),

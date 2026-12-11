@@ -222,19 +222,17 @@ generation. On a length stop, it emits a provider error envelope inside the
 HTTP 200 stream. Nessie records that structured refusal as a failed extraction
 and still rejects malformed envelopes.
 
-The writer sets the total completion allowance in
-`MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS`. Its reasoning effort comes from the
-team's Low utility tier, with a deployment fallback of `low` for this helper.
-Reader `--effort` applies to the reader.
+Normal consolidation uses the team’s Low utility model and its output capacity.
+The feedback evaluation calls the same writer. Live retention probes also use
+the normal output capacity. Token usage is recorded after
+the call. Reader `--effort` applies to the reader.
 
-Run the diagnostic through the shared Maxis lease on the dedicated fixture
-database and with the loopback guard loaded before the worker. The prepare
-phase of `worker/test-harness/learning/writer-cap-probe.ts` freezes a new
-corrective second-turn source with one separate standing fact. Run evaluate
-with the resulting `--planSha256`. Evaluate makes two sequential writer
-calls against that same admitted input, in order, with caps of 1,600 and
-3,200. The request checksums must match after removing the cap. Both calls
-use the same model, `low` effort and streamed JSON object format.
+The standalone writer probe verifies that the OpenAI-compatible request omits
+both `max_tokens` and `max_completion_tokens`. Prepare the second-turn fixture
+with `worker/test-harness/learning/writer-cap-probe.ts` on the dedicated fixture
+database, then evaluate the frozen plan under the Maxis lease and loopback guard.
+The probe makes one call and records its response before persistence.
+The historical two-call comparison can be reproduced at `60a0c5d943`.
 
 The receipt records HTTP and SSE termination, frame shape and checksums,
 reported usage, answer byte count, candidate counts and validation results.
@@ -249,13 +247,11 @@ the promotion measure.
 
 ### End-to-end comparison with the larger writer cap
 
-Repeat variants 677 and 859 once each on the same local model, with the same
-corrective and neutral arms, Low writer and reader effort, lexical retrieval,
-262,144-token context and strict task budgets. Add `--feedback-writer-cap`
-when preparing each new plan. The resumed evaluation reads the frozen
-3,200-token completion cap and source revision from the plan and records
-them in the manifest.
-Existing plans and normal consolidation retain the 1,600-token default.
+The historical study at `25d3c7bbaf` ran variants 677 and 859 with corrective
+and neutral arms, Low effort, lexical retrieval and a 262,144-token context.
+Its frozen plan recorded a 3,200-token writer allowance. Reproduce that study
+on its recorded revision. New feedback plans use the ordinary writer.
+
 The probe's Violet Relay fact stays out of both comparison arms.
 
 Each writer must receive the registered second human message before cutoff.

@@ -4,7 +4,6 @@
 //   --repeats  independent organisations per arm   --mode     mock (default) | live
 //   --model    live: the agent's model name        --output   results directory, outside any worktree
 //   --effort   fixture agent reasoning effort      --plan     prepared plan for an explicit phase
-//   --feedback-writer-cap  use the registered 3,200-token writer-only allowance
 //   --observe-expert-procedure  verify B5 skill delivery on the local reader transport
 //   --api-url  a running API for verifier outcomes and Forget (needs NESSIE_LEARNING_API_TOKEN)
 //   --keep     leave the seeded organisations in place for inspection
@@ -31,7 +30,6 @@ const { values } = parseArgs({ args: cliArgs, options: {
   repeats: { type: 'string', default: '1' },
   model: { type: 'string' },
   effort: { type: 'string' },
-  'feedback-writer-cap': { type: 'boolean' },
   'observe-expert-procedure': { type: 'boolean', default: false },
   mode: { type: 'string', default: 'mock' },
   output: { type: 'string' },
@@ -103,7 +101,7 @@ const main = async (): Promise<void> => {
   const { parseArms } = await import('./arms.js')
   const { fixtureById } = await import('./fixtures/index.js')
   const { confirmationFixture } = await import('./confirmation.js')
-  const { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader, resolveLearningWriterCap }
+  const { assertPreparedAgents, learningAssignments, readPreparedPlan, resolveLearningReader }
     = await import('./plan.js')
   const variant = values.variant ? Number(values.variant) : undefined
   const arms = parseArms(values.arm ?? '')
@@ -130,16 +128,9 @@ const main = async (): Promise<void> => {
   }
   const plan = phase === 'evaluate' ? readPreparedPlan(JSON.parse(readFileSync(planPath!, 'utf8')), assignments) : null
   const reader = resolveLearningReader({ mode, variant, model: values.model, effort: values.effort }, plan?.plan)
-  const writerMaxCompletionTokens = resolveLearningWriterCap(values['feedback-writer-cap'], plan?.plan)
   const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim()
-  if (writerMaxCompletionTokens !== undefined && (feedbackArms.length !== 2 || fixtures.length !== 1 || repeats !== 1
-    || !values['local-only'] || retrieval !== 'lexical' || contextWindowTokens !== 262_144 || reader.effort !== 'low'
-    || !Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')))) {
-    fail('The registered writer cap requires one local lexical feedback pair, low reader effort, '
-      + 'the 262144 context window and the loopback guard.')
-  }
-  if (plan?.plan?.feedbackWriterRevision && plan.plan.feedbackWriterRevision !== sourceRevision) {
-    fail('The writer comparison must evaluate on the revision that prepared the plan.')
+  if (plan?.plan?.feedbackWriterRevision) {
+    fail('Replay this historical capped writer plan at its recorded revision: ' + plan.plan.feedbackWriterRevision)
   }
   mkdirSync(output, { recursive: true })
   if (mode === 'live') configureLocalModel(reader.model)
@@ -161,7 +152,7 @@ const main = async (): Promise<void> => {
 
   const agentModel = mode === 'live' ? { provider: 'openai', model: reader.model } : undefined
   const harness = await startLearningHarness({ mode, model, ...(contextWindowTokens ? { contextWindowTokens } : {}), lexicalOnly: values.retrieval === 'lexical',
-    agentModel, agentEffort: reader.effort, writerMaxCompletionTokens })
+    agentModel, agentEffort: reader.effort })
   const experimentId = `learning-${new Date().toISOString().replace(/[:.]/g, '-')}`
   let summary: { manifest: ReturnType<typeof buildManifest>; records: Awaited<ReturnType<typeof harness.evaluate>>;
     expected: number } | null = null
@@ -172,9 +163,7 @@ const main = async (): Promise<void> => {
       for (const { fixture, arm, repeat, taskId } of assignments) {
         prepared.push(await harness.prepare(fixture, arm, repeat, taskId))
       }
-      const feedbackWriterRevision = writerMaxCompletionTokens === undefined ? undefined : sourceRevision
-      writeFileSync(planPath!, JSON.stringify({ version: 1, mode, variant, reader, writerMaxCompletionTokens,
-        feedbackWriterRevision, prepared }), { encoding: 'utf8', flag: 'wx' })
+      writeFileSync(planPath!, JSON.stringify({ version: 1, mode, variant, reader, prepared }), { encoding: 'utf8', flag: 'wx' })
       return
     }
     if (plan) {
@@ -190,7 +179,7 @@ const main = async (): Promise<void> => {
     const observeExpertProcedureAt = values['observe-expert-procedure'] ? process.env['NESSIE_MODEL_BASE_URL'] : undefined
     const observeFeedbackAt = feedbackArms.length ? process.env['NESSIE_MODEL_BASE_URL'] : undefined
     summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: reader.model,
-      effort: reader.effort, fixtures, arms, repeats, retrieval, writerMaxCompletionTokens }),
+      effort: reader.effort, fixtures, arms, repeats, retrieval }),
       records, expected: assignments.length }
     await writeSummary(output, summary.manifest, records)
     writeFileSync(join(output, 'completion.json'), JSON.stringify({ status: 'running', expected: summary.expected, written: 0 }))

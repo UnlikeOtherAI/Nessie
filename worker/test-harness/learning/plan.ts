@@ -23,11 +23,11 @@ const preparedArmSchema = armKeySchema.extend({
     toolNames: z.array(z.string()), messageIds: z.array(z.string()),
   })),
 })
-export const FEEDBACK_WRITER_COMPLETION_CAP = 3_200
 const preparedPlanSchema = z.object({
   version: z.literal(1), mode: z.enum(['mock', 'live']), variant: z.number().int().optional(),
   reader: z.object({ model: z.string().min(1), effort: AgentEffortSchema }),
-  writerMaxCompletionTokens: z.literal(FEEDBACK_WRITER_COMPLETION_CAP).optional(),
+  // Historical plans pin the writer cap and revision for replay.
+  writerMaxCompletionTokens: z.literal(3_200).optional(),
   feedbackWriterRevision: z.string().regex(/^[a-f0-9]{40}$/u).optional(),
   prepared: z.array(preparedArmSchema),
 }).refine(plan => (plan.writerMaxCompletionTokens === undefined) === (plan.feedbackWriterRevision === undefined),
@@ -98,13 +98,6 @@ export const resolveLearningReader = (selection: {
     return plan.reader
   }
   return { model: selection.model ?? 'mock-model', effort: plan === null ? undefined : effort ?? DEFAULT_AGENT_EFFORT }
-}
-
-export const resolveLearningWriterCap = (selected: boolean | undefined, plan: PreparedPlan | null | undefined) => {
-  if (selected && plan !== undefined && !plan?.writerMaxCompletionTokens) {
-    throw new Error('Prepare a new plan to use --feedback-writer-cap.')
-  }
-  return plan?.writerMaxCompletionTokens ?? (selected ? FEEDBACK_WRITER_COMPLETION_CAP : undefined)
 }
 
 type PreparedAgent = {
