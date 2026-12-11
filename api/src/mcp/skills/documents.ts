@@ -15,13 +15,15 @@ export const documentsSkill: SectionSkill = {
     'project `projectId` ← nessie_project_list',
   ],
   rules: [
-    'Writes change a draft. Publishing is the person’s: nessie_doc_publish opens an approval for them and '
-      + 'publishes nothing.',
-    'Without `spaceId`, nessie_doc_create writes to the person’s own My Docs.',
+    'Every write changes a draft, and nessie_doc_create without `spaceId` writes to the person’s own My Docs. '
+      + 'Publishing is the person’s: nessie_doc_publish opens an approval for them and publishes nothing.',
+    'A document whose answer says it is published read-only shows its published words only: it has no history to '
+      + 'read and nothing to edit.',
     'Uploaded files keep their original bytes: change them with nessie_doc_source_read and '
       + 'nessie_doc_source_update, never by saving extracted text. Spreadsheets start with nessie_sheet_describe; '
       + 'wireframes with nessie_doc_package_read.',
-    'No search hits means nothing this account can read matched, not that no such document exists.',
+    'No search hits means nothing this account can read matched, not that no such document exists. nessie_doc_list '
+      + 'is paged: while it returns a next cursor, more of the space remains, so pass it back as `cursor`.',
     'The person creates a public link in the document’s Share dialog; nessie_doc_public_link_revoke stops one. '
       + 'The link list and the sharing policy are for organisation owners and admins.',
   ],

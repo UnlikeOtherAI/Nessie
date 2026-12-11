@@ -1,17 +1,23 @@
 import { isSelectedTeam, knowledgeSpaceInTeamWhere } from '@nessie/db'
 import { canReadSpace, canWriteSpace, coreDocumentFilename, ensureMyDocsSpace, isAgentCoreDocumentPage,
+  type KnowledgePageTreeNode,
 } from '@nessie/knowledge'
 import { z } from 'zod'
 
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { documentViewer, NOT_AVAILABLE, openMcpDocument, openMcpEditableDocument, PAGE_UNREACHABLE,
+import { describeWriteFailure } from './boards.js'
+import { documentViewer, NOT_AVAILABLE, openMcpEditableDocument, openMcpPage, PAGE_UNREACHABLE,
 } from './document-access.js'
 import { readDocumentVersion } from './document-search.js'
 import { spaceCreateTool } from './document-spaces.js'
 
 export { NOT_AVAILABLE, PAGE_UNREACHABLE }
+
+/** Pages per `nessie_doc_list` call: the default, and the most a call returns. */
+export const DOC_LIST_DEFAULT_LIMIT = 100
+export const DOC_LIST_MAX_LIMIT = 200
 
 /**
  * Documents â€” the knowledge base.
@@ -42,6 +48,20 @@ export { NOT_AVAILABLE, PAGE_UNREACHABLE }
 const SPACE_UNREACHABLE = {
   error: 'Space not found, or not one this account can use.',
 } as const
+
+/**
+ * One row of a space listing: what an agent needs to choose a page and the ids
+ * it passes on. No body, no version, no null field; the page itself is
+ * `nessie_doc_get`.
+ */
+const pageSummary = (page: KnowledgePageTreeNode) => ({
+  id: page.id,
+  title: page.title,
+  kind: page.kind,
+  ...(page.parentPageId ? { parentPageId: page.parentPageId } : {}),
+  ...(page.childPageIds.length ? { childPageIds: page.childPageIds } : {}),
+  updatedAt: page.updatedAt,
+})
 
 /**
  * Record that a write arrived through an agent credential.
@@ -152,10 +172,17 @@ export const documentTools = (): McpToolDefinition[] => [
   },
   spaceCreateTool,
   {
-    description: 'List readable folders and documents in a space. Follow parentPageId and childPageIds for the folder tree. '
-      + 'Use nessie_sheet_describe for a spreadsheet and nessie_doc_get for a document or uploaded file. '
-      + 'To find a document by what it says, use nessie_doc_search.',
-    inputSchema: { spaceId: z.string().uuid() },
+    description: 'List the documents and folders of one space as short summaries, in the order the Documents screen’s '
+      + 'own listing uses. Each has id, title, kind and updatedAt, its parentPageId unless it is at the root of the '
+      + 'space, and childPageIds unless it has none. The list carries no body and no version: read one with '
+      + 'nessie_doc_get. To find a document by what it says, use nessie_doc_search. It returns up to limit pages. '
+      + 'When nextCursor is not null the list is partial: pass it back as cursor for the next page.',
+    inputSchema: {
+      spaceId: z.string().uuid(),
+      cursor: z.string().uuid().optional().describe('nextCursor from the previous call, for the pages after it.'),
+      limit: z.number().int().min(1).max(DOC_LIST_MAX_LIMIT).optional()
+        .describe(`Pages per call; ${DOC_LIST_DEFAULT_LIMIT} by default, at most ${DOC_LIST_MAX_LIMIT}.`),
+    },
     effect: 'read',
     title: 'List documents',
     name: 'nessie_doc_list',
@@ -164,24 +191,35 @@ export const documentTools = (): McpToolDefinition[] => [
       const access = context.knowledge
       if (!access) return NOT_AVAILABLE
 
+      // The page-summaries route's admission, in its order.
       const organizationId = context.actorContext.tenant.organizationId
+      const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page', 'view')
+      if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
       const spaceId = input.spaceId as string
       const space = await access.provider.getSpace(organizationId, spaceId)
       const { viewer, error } = await documentViewer(context, access)
       if (!viewer) return { error }
       if (!space || !canReadSpace(space, viewer)) return SPACE_UNREACHABLE
 
-      const pages = await access.provider.listPages({
+      // The route's own rows. Every page this viewer cannot read is gone before
+      // the list is cut into pages, so no page, cursor or gap shows one exists.
+      const all = await access.provider.listPageSummaries({
         disclosureViewer: access.buildDisclosureViewer(viewer) ?? undefined,
         organizationId,
         spaceId,
+        includeRowFacts: false,
       })
-      return { pages: await access.filterReadablePages(viewer, pages) }
+      const after = typeof input.cursor === 'string' ? all.findIndex((page) => page.id === input.cursor) : -1
+      if (input.cursor !== undefined && after === -1) return describeWriteFailure({ error: 'CURSOR_INVALID' })
+      const pages = all.slice(after + 1, after + 1 + (input.limit ?? DOC_LIST_DEFAULT_LIMIT)).map(pageSummary)
+      return { pages, nextCursor: after + 1 + pages.length < all.length ? pages.at(-1)!.id : null }
     },
   },
   {
     description: 'Read one document by id, including its body, status and editing tools for its format. '
       + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text. '
+      + 'A document this account may read only as published comes back with publishedReadOnly true: its published '
+      + 'text, no editing tools and no history. '
       + 'agentInstructions marks an agent\'s AGENTS.md or personality.md, which keeps its filename. '
       + 'Pass a versionId from nessie_doc_versions to read that earlier version\'s body instead.',
     inputSchema: {
@@ -195,7 +233,7 @@ export const documentTools = (): McpToolDefinition[] => [
       if (typeof input.versionId === 'string') {
         return readDocumentVersion(context, input.pageId as string, input.versionId)
       }
-      const admitted = await openMcpDocument(context, input.pageId as string, 'read')
+      const admitted = await openMcpPage(context, input.pageId as string)
       if ('error' in admitted) return admitted
       const { page } = admitted
       const editingTools = page.publishedReadOnly ? [] : page.kind === 'file'
