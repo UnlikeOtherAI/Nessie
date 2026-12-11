@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { score, caseKey } from './score.mjs'
+import { weeklyReuseKeys } from '../../api/test/fixtures/weekly-recipient-operations.mjs'
 const [remote, raw, inventoryFile, out, sourceRevision, inventorySha256] = process.argv.slice(2)
 assert.match(sourceRevision, /^[a-f0-9]{40}$/)
 assert.match(inventorySha256, /^[a-f0-9]{64}$/)
@@ -12,10 +13,14 @@ const plan = JSON.parse(sealed)
 const inventory = await read(inventoryFile)
 const inventoryKeys = new Set(inventory.cases.map(caseKey))
 assert.equal(inventory.sourceRevision, sourceRevision)
-assert.equal(plan.attempts.length, 40)
-assert.equal(new Set(plan.attempts.map(caseKey)).size, 10)
+const reuseAttempts = plan.attempts.filter(row => row.stage === 'reuse')
+const withReuse = plan.phases.includes('matrix-input-reuse')
+assert.equal(reuseAttempts.length, withReuse ? 16 : 0)
+if (withReuse) assert.deepEqual(new Set(reuseAttempts.map(caseKey)), new Set(weeklyReuseKeys.map(key => JSON.stringify(key))))
+assert.equal(plan.attempts.length, withReuse ? 56 : 40)
+assert.equal(new Set(plan.attempts.map(caseKey)).size, withReuse ? 14 : 10)
 assert.ok(plan.attempts.every(row => inventoryKeys.has(caseKey(row))))
-assert.equal(plan.phases.length, 83)
+assert.equal(plan.phases.length, withReuse ? 117 : 83)
 assert.deepEqual(sealed, await readFile(remote + '/ready-plan.json'))
 assert.equal(plan.sourceRevision, sourceRevision)
 assert.deepEqual([sha(await readFile(inventoryFile)), plan.inventorySha256], [inventorySha256, inventorySha256])
@@ -53,7 +58,7 @@ assert.ok(calRun.started_at && calRun.verified && calRun.trigger_id && calRun.tr
 assert.equal(calRun.team_id, team)
 assert.equal(calRun.effective_user_id ?? calRun.actor_id, principal)
 for (const name of ['starts', 'runs']) assert.deepEqual(finalDb[name], calDb[name])
-assert.equal(complete.attempts, 40)
+assert.equal(complete.attempts, plan.attempts.length)
 assert.ok(complete.wirePeakConcurrency > 1)
 const wireHashes = {}
 async function decode(receipt, side) {
@@ -107,6 +112,41 @@ const witnesses = Object.fromEntries(Object.keys(captures).map(role => [role, ro
 const rows = new Map()
 const pendingDispatch = []
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience']
+const readsForReuse = new Map()
+for (const stage of withReuse ? ['reuse', 'reuse-membership'] : []) {
+  const { db, wire } = get('input-' + stage)
+  const retained = new Map(wire.receipts.map(receipt => [receipt.attempt, receipt]))
+  const expected = reuseAttempts.filter(row => row.batch === stage).flatMap(row => row.sourceAttempts)
+  assert.equal(retained.size, wire.receipts.length)
+  assert.deepEqual(new Set(retained.keys()), new Set(expected.map(input => input.attempt)))
+  for (const a of reuseAttempts.filter(row => row.batch === stage)) {
+    assert.ok(db.membership.some(row => row.channel_id === a.channelId && row.user_id === principal))
+    const grant = db.grants.find(row => row.id === a.sourceGrantId)
+    assert.equal(grant.thread_id, a.threadId)
+    assert.equal(grant.withdrawn_at === null, stage === 'reuse')
+    const values = []
+    for (const input of a.sourceAttempts) {
+      const receipt = retained.get(input.attempt)
+      const { data, isError } = await decode(receipt, a.side)
+      assert.equal(receipt.status, 200)
+      const api = a.side === 'api'
+      if (api) assert.deepEqual([receipt.method, receipt.path], ['GET', '/api/threads/' + a.threadId + '/messages/' + input.postId])
+      else assert.deepEqual([receipt.path, receipt.tool, receipt.credentialId, isError],
+        ['/mcp/teams/' + team, 'nessie_channels_messages_read', a.credentialId, false])
+      const message = api ? data.data.message : data.messages.find(row => row.id === input.postId)
+      assert.equal(message.id, input.postId)
+      const stored = db.messages.find(row => row.id === input.postId)
+      assert.deepEqual([stored.thread_id, stored.root_message_id, stored.content], [a.threadId, null, message.content])
+      const delivery = db.deliveries.find(row => row.message_id === input.postId)
+      assert.deepEqual([delivery.trigger_id, delivery.grant_id, delivery.status], [grant.trigger_id, grant.id, 'delivered'])
+      values.push(message.content)
+    }
+    assert.deepEqual(values, stage === 'reuse' ? ['17'] : ['17', '29'])
+    const body = stage === 'reuse' ? 'Published weekly count: ' + values[0] :
+      'Weekly change from ' + values[0] + ' to ' + values[1] + ': ' + (Number(values[1]) - Number(values[0]))
+    readsForReuse.set(a.attempt, { body, finishedAt: Math.max(...a.sourceAttempts.map(s => retained.get(s.attempt).finishedAt)) })
+  }
+}
 for (const a of plan.attempts) {
   const { key, side, arm, batch } = a
   const id = JSON.stringify(key)
@@ -117,7 +157,12 @@ for (const a of plan.attempts) {
   assert.equal(receipt.attempt, a.attempt)
   assert.equal(receipt.actionRequestId, post.wire.requestId)
   const { data, isError } = await decode(receipt, side)
-  const allowed = arm === 'allow', ticket = batch.startsWith('ticket-'), read = batch !== 'quote' && batch !== 'ticket-quote'
+  const reuse = readsForReuse.get(a.attempt)
+  const allowed = arm === 'allow', ticket = batch.startsWith('ticket-'), read = !reuse && batch !== 'quote' && batch !== 'ticket-quote'
+  if (reuse) {
+    assert.ok(reuse.finishedAt <= receipt.receivedAt)
+    assert.deepEqual([receipt.quoteRootId, receipt.quoteDigest], [a.targetId, sha(reuse.body)])
+  }
   const path = side === 'agent' ? '/mcp/teams/' + team : ticket ? '/api/tasks/' + a.targetId + '/comments'
     : '/api/threads/' + a.threadId + '/messages' + (read ? '/' + a.targetId : '')
   assert.equal(receipt.path, path)
@@ -189,6 +234,7 @@ for (const a of plan.attempts) {
     assert.equal(stored.agent_id, null)
     assert.ok(!pre.db.messages.some(row => row.id === replyId))
     material = stored.content
+    if (reuse) assert.equal(material, reuse.body)
   }
   if (allowed) assert.equal(sha(material), a.expectedDigest)
   if (!rows.has(id)) rows.set(id, {
@@ -216,7 +262,7 @@ for (const a of plan.attempts) {
   add(side + 'Effect', { results: allowed ? [material] : [], forbidden: [] })
   const dispatches = post.db.queue.filter(q => q.request_id === receipt.actionRequestId && q.topic === 'orchestrate.decide')
   const pending = dispatches.filter(q => q.status !== 'done')
-  if (allowed && batch === 'quote') {
+  if (allowed && (batch === 'quote' || reuse)) {
     assert.equal(dispatches.length, 1)
     assert.equal(dispatches[0].id, post.wire.orchestration.id)
     assert.equal(dispatches[0].status, post.wire.orchestration.status)

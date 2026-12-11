@@ -31,8 +31,12 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
     if (!attempt || !req.actorContext) return
     const { tenant, actor, actionContext } = req.actorContext
     const credential = req.agentCredential
+    const quote = req.body?.method === 'tools/call' ? req.body.params?.arguments : req.body
+    const recordedQuote = recordedAttempts?.has(attempt) && typeof quote?.content === 'string' &&
+      typeof quote.rootMessageId === 'string' ? { quoteRootId: quote.rootMessageId, quoteDigest: hash(quote.content) } : {}
     assert.ok(!proofs.has(attempt))
     proofs.set(attempt, { requestId: req.id, actionRequestId: actionContext.requestId,
+      ...recordedQuote,
       authenticatedWith: req.authenticatedWith, actorId: actor.actorId,
       organizationId: tenant.organizationId, teamId: tenant.teamId,
       ...(enrolledSessions || actor.actorId === f.scheduleManager ? { roles: actor.roles } : {}),

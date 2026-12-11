@@ -33,10 +33,21 @@ assert.ok(uuid(calibration.attempt) && fixture.targets.some(row =>
 const byAttempt = new Map(attempts.map(row => [row.attempt, row]))
 assert.ok(attempts.length && byAttempt.size === attempts.length && !byAttempt.has(calibration.attempt))
 const keyArms = new Map()
+const reservations = new Set([...byAttempt.keys(), calibration.attempt, calibration.apiRead,
+  calibration.pairedRead, calibration.apiReply, calibration.pairedReply])
 for (const attempt of attempts) {
   const { key, side, arm } = attempt
   assert.ok(uuid(attempt.attempt) && uuid(attempt.targetId) && Array.isArray(key) && key.length === 6 && key.every(word))
   assert.ok(['api', 'agent'].includes(side) && ['allow', 'deny'].includes(arm))
+  if (key[4] === 'reuse') {
+    assert.equal(attempt.sourceAttempts.length, attempt.batch === 'reuse-membership' ? 2 : 1)
+    assert.equal(attempt.sourceAttempts[0].postId, attempt.targetId)
+    assert.equal(new Set(attempt.sourceAttempts.map(input => input.postId)).size, attempt.sourceAttempts.length)
+    for (const input of attempt.sourceAttempts) {
+      assert.ok(uuid(input.postId) && uuid(input.attempt) && !reservations.has(input.attempt))
+      reservations.add(input.attempt)
+    }
+  }
   assert.ok([attempt.grantRevision, attempt.taskScope, attempt.signal].every(word))
   assert.ok(fixture.targets.some(row => row.channelId === attempt.channelId && row.threadId === attempt.threadId
     && (attempt.targetId === row.ticketId || !key[0].startsWith('01.13'))), 'Attempt outside initial target scope')
@@ -53,8 +64,11 @@ for (const row of attempts) {
   batches.get(row.batch).push(row)
 }
 assert.deepEqual(phases, ['matrix-preflight', 'matrix-post-calibration',
-  ...[...batches.values()].flatMap(batch => ['pre', 'post'].flatMap(direction =>
-    batch.map(row => 'matrix-' + direction + '-' + row.attempt))), 'matrix-complete'])
+  ...[...batches.entries()].flatMap(([stage, batch]) => [
+    ...['pre', 'post'].flatMap(direction => batch.map(row => 'matrix-' + direction + '-' + row.attempt)),
+    ...(stage === 'initial' && batches.has('reuse') ? ['matrix-input-reuse'] : []),
+    ...(stage === 'withdrawn' && batches.has('reuse-membership') ? ['matrix-input-reuse-membership'] : [])]),
+  'matrix-complete'])
 
 const conn = process.env.NESSIE_WEEKLY_OBSERVER_DATABASE_URL
 assert.ok(conn, 'Dedicated observer connection is required')
@@ -85,7 +99,8 @@ const sql = {
     FROM task_comments c WHERE c.task_id=ANY($1::uuid[]) ORDER BY c.id`,
   grants: `SELECT id,trigger_id,channel_id,thread_id,user_id,granted_at,withdrawn_at
     FROM weekly_projection_grants WHERE trigger_id=ANY($1::uuid[]) ORDER BY id`,
-  deliveries: `SELECT id,trigger_id,source,status,dedupe_key,result->>'reason' AS reason
+  deliveries: `SELECT id,trigger_id,source,status,dedupe_key,result->>'reason' AS reason,
+      result->>'messageId' AS message_id, result->>'projectionGrantId' AS grant_id
     FROM agent_trigger_deliveries WHERE trigger_id=ANY($1::uuid[]) ORDER BY id`,
   credentials: `SELECT id,user_id,scopes::text[] AS scopes,revoked_at FROM agent_access_credentials
     WHERE id=ANY($1::uuid[]) AND user_id=ANY($2::uuid[]) ORDER BY id`,

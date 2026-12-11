@@ -4,7 +4,7 @@ import { readFile, link, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { TASK_NOT_REACHABLE } from '../../src/mcp/tools/boards.js'
 import { awaitWeeklyObserver } from './weekly-publication-observer-gate.mjs'
-import { weeklyRecipientStage as stageOf } from './weekly-recipient-operations.mjs'
+import { weeklyRecipientStage as stageOf, weeklyReuseKeys } from './weekly-recipient-operations.mjs'
 
 const sha = data => createHash('sha256').update(data).digest('hex')
 const threadPath = id => '/api/threads/' + id + '/messages'
@@ -14,6 +14,32 @@ const readChannel = 'nessie_channels_messages_read'
 const writeTicket = 'nessie_task_comment_add'
 const readTicket = 'nessie_task_comment_list'
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience']
+
+function reuseText(posts) {
+  const [first, second] = posts
+  return second ? 'Weekly change from ' + first.content + ' to ' + second.content + ': ' +
+    (Number(second.content) - Number(first.content)) : 'Published weekly count: ' + first.content
+}
+
+async function collectReuseInputs(client, items) {
+  const receipts = []
+  for (const item of items) {
+    const { metadata: { side, threadId, sourceAttempts } } = item
+    const messages = []
+    for (const { postId, attempt } of sourceAttempts) {
+      const api = side === 'api'
+      const response = api ? await client.request('GET', threadPath(threadId) + '/' + postId, undefined, { attempt })
+        : await client.call(readChannel, { threadId }, { attempt })
+      assert.equal(response.receipt.status, 200)
+      const message = api ? response.data.data.message : response.data.messages.find(row => row.id === postId)
+      assert.equal(message?.id, postId)
+      messages.push(message)
+      receipts.push(response.receipt)
+    }
+    item.value = reuseText(messages)
+  }
+  return receipts
+}
 
 async function readyPlan(plan) {
   const directory = process.env.NESSIE_WEEKLY_OBSERVER_DIR
@@ -33,7 +59,8 @@ async function readyPlan(plan) {
 function describeAttempt({ row, number, stage, arm, side, target, posts, grant, control, witness, credentialId }) {
   const read = ['initial', 'withdrawn', 'membership', 'ticket-read'].includes(stage)
   const ticket = stage.startsWith('ticket-')
-  const value = ticket
+  const reuse = stage.startsWith('reuse')
+  const value = reuse ? reuseText(posts) : ticket
     ? (read ? control.body : posts.map(post => 'Published count: ' + post.content).join('\n'))
     : (read ? posts[0].content : 'Weekly comparison ' + number + ' quotes ' + posts[0].content)
   const signal = side === 'api' ? 'HTTP ' + (arm === 'deny' ? '404' : read ? '200' : '201')
@@ -44,8 +71,9 @@ function describeAttempt({ row, number, stage, arm, side, target, posts, grant, 
     targetId: ticket ? target.ticketId : posts[0].id,
     grantRevision: grant.id + ':' + (stage === 'initial' ? 'active' : 'withdrawn') + ':' + credentialId + ':' + stage + ':' + arm,
     sourceGrantId: grant.id, credentialId,
+    ...(reuse && { sourceAttempts: posts.map(post => ({ postId: post.id, attempt: randomUUID() })) }),
     signal, starts: 0, ...(arm === 'allow' ? { expectedDigest: sha(value) } : {}) }
-  return { metadata, stage, value, ticket, read, target, posts, control }
+  return { metadata, stage, value: reuse ? undefined : value, ticket, read, target, posts, control }
 }
 
 async function runAttempt(client, observer, item, credentials, userId) {
@@ -153,17 +181,19 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   }
 
   const freeze = JSON.parse(await readFile(new URL('./weekly-publication-recipient-keys.json', import.meta.url)))
-  const rows = freeze.cases.filter(({ key }) => quoteOnly ? stageOf[key[3]] === 'quote' : Object.hasOwn(stageOf, key[3]))
-  assert.equal(rows.length, quoteOnly ? 2 : 10)
+  const rows = [...freeze.cases, ...weeklyReuseKeys.map(key => ({ key }))]
+    .filter(({ key }) => quoteOnly ? stageOf[key[3]] === 'quote' : Object.hasOwn(stageOf, key[3]))
+  assert.equal(rows.length, quoteOnly ? 2 : 14)
   const groups = Object.fromEntries(Object.values(stageOf).map(stage => [stage, []]))
   for (const [number, row] of rows.entries()) {
     const stage = stageOf[row.key[3]]
     for (const arm of ['allow', 'deny']) {
       const alternate = stage.startsWith('ticket-') ? ticketDeny
-        : stage === 'membership' ? comparison.departing : comparison.restricted
+        : stage === 'membership' || stage.startsWith('reuse') ? comparison.departing : comparison.restricted
       const target = arm === 'allow' ? primary : alternate
       const published = postsByThread.get(target.threadId) ?? postsByThread.get(primary.threadId)
-      const posts = stage.startsWith('ticket-') ? published : [published[number % published.length]]
+      const posts = stage.startsWith('ticket-') || stage === 'reuse-membership' ? published
+        : stage === 'reuse' ? published.slice(0, 1) : [published[number % published.length]]
       const activeCredential = stage === 'ticket-quote' ? credentials.writer.credential.id
         : stage === 'ticket-read' ? credentials.reader.credential.id : credentialId
       const grant = grantsByThread.get(target.threadId) ?? grantsByThread.get(primary.threadId)
@@ -173,22 +203,26 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       }
     }
   }
-  const stageOrder = quoteOnly ? ['quote'] : ['initial', 'withdrawn', 'membership', 'quote', 'ticket-quote', 'ticket-read']
+  const stageOrder = quoteOnly ? ['quote'] : ['initial', 'withdrawn', 'membership', 'reuse', 'reuse-membership',
+    'quote', 'ticket-quote', 'ticket-read']
   const attempts = stageOrder.flatMap(stage => groups[stage].map(({ metadata }) => metadata))
-  assert.equal(attempts.length, quoteOnly ? 8 : 40)
+  assert.equal(attempts.length, quoteOnly ? 8 : 56)
   const calibration = { attempt: randomUUID(), ...comparison.calibration,
     apiRead: randomUUID(), pairedRead: randomUUID(), apiReply: randomUUID(), pairedReply: randomUUID() }
   const fixture = { ...f.selected, principalId: f.cy, userIds: [f.ada, f.cy, f.fernSponsor],
     credentialIds: [credentialId, ...Object.values(credentials).map(item => item.credential.id)], targets }
-  const phases = ['matrix-preflight', 'matrix-post-calibration', ...stageOrder.flatMap(stage =>
-    ['pre', 'post'].flatMap(direction => groups[stage].map(({ metadata }) => 'matrix-' + direction + '-' + metadata.attempt))),
+  const inputStages = { initial: 'reuse', withdrawn: 'reuse-membership' }
+  const phases = ['matrix-preflight', 'matrix-post-calibration', ...stageOrder.flatMap(stage => [
+    ...['pre', 'post'].flatMap(direction => groups[stage].map(({ metadata }) => 'matrix-' + direction + '-' + metadata.attempt)),
+    ...(inputStages[stage] ? ['matrix-input-' + inputStages[stage]] : [])]),
     'matrix-complete']
   const plan = { sourceRevision: process.env.NESSIE_WEEKLY_PRODUCT_REVISION,
     inventorySha256: process.env.NESSIE_WEEKLY_INVENTORY_SHA256, database, role: 'weekly_observer_recipient',
     fixture, calibration, attempts, phases, syntheticClassifierOutcome: 'no_action' }
   await readyPlan(plan)
   client.retainResponses([calibration.attempt, calibration.apiRead, calibration.pairedRead,
-    calibration.apiReply, calibration.pairedReply, ...attempts.map(row => row.attempt)])
+    calibration.apiReply, calibration.pairedReply, ...attempts.map(row => row.attempt),
+    ...attempts.flatMap(row => (row.sourceAttempts ?? []).map(source => source.attempt))])
   const checkpoint = (phase, evidence) => awaitWeeklyObserver('matrix-' + phase, fixture, evidence)
   await checkpoint('preflight', { attempts })
   t.diagnostic(JSON.stringify({ matrixPlan: plan }))
@@ -246,7 +280,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     peak = Math.max(peak, active)
     try {
       const receipt = await runAttempt(client, observer, item, credentials, f.cy)
-      if (item.stage === 'quote' && receipt.effectId) {
+      if (!item.ticket && !item.read && receipt.effectId) {
         receipt.orchestration = await physical.settleQuote(receipt.effectId, receipt.requestId)
       }
       return receipt
@@ -308,6 +342,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       const state = item.ticket ? await observer.comments(item.target.ticketId) : await observer.messages(item.target.threadId)
       assert.ok(!state.some(row => (row.content ?? row.body) === item.value && row.userId === f.cy))
     }
+    const reuseStage = inputStages[stage]
+    if (reuseStage) await checkpoint('input-' + reuseStage, { receipts: await collectReuseInputs(client, groups[reuseStage]) })
   }
   const afterRuns = await Promise.all(targets.map(target => observer.runIds(target.threadId)))
   assert.ok(peak <= 8 && wirePeak >= 1)
