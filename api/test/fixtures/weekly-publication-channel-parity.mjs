@@ -14,7 +14,8 @@ export async function prepareWeeklyChannelObserver({ database, fixture, ticketPh
 
   const sourceRevision = process.env.NESSIE_WEEKLY_PRODUCT_REVISION
   assert.match(sourceRevision ?? '', /^[0-9a-f]{40}$/)
-  const inventoryFile = new URL('../../../docs/testing/agent-permissions/inventory.json', import.meta.url)
+  const inventoryFile = process.env.NESSIE_WEEKLY_INVENTORY_PATH
+  assert.ok(inventoryFile, 'An independently materialized candidate census is required')
   const inventorySha256 = createHash('sha256').update(readFileSync(inventoryFile)).digest('hex')
   assert.equal(inventorySha256, process.env.NESSIE_WEEKLY_INVENTORY_SHA256, 'Approved inventory must match the candidate')
   const phases = ['channel-preflight', 'channel-auth-calibrated', 'channel-granted', 'channel-first-post',
