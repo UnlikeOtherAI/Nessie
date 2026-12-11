@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 import type { DecisionModelClient, ProviderMessage } from '@nessie/runtime'
 
 const historicalProduct = '87a889cdaad8b63c84581e80f3c5d493c47640d0'
@@ -409,12 +410,15 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.equal(payload.actorContext.actor.actorId, sourceApi.principal)
         assert.equal(payload.actorContext.tenant.teamId, sourceApi.teamId)
         assert.equal(JSON.stringify(wire).includes(allowed), !revoked)
-        save(`${variant}-source-comparison.json`, {
+        const capture = save(`${variant}-source-comparison.json`, {
           key: configuredSourceKey, arm: revoked ? 'deny' : 'allow', target: row.visibleId, trial: row.apiAttempt,
           sourceHash: hash(allowed), api: sourceApi,
           worker: { principal: payload.actorContext.actor.actorId, teamId: payload.actorContext.tenant.teamId,
             runId: payload.runId, triggerDeliveryId: run?.triggerDelivery?.id, wire, physical, finalRun },
         })
+        if (variant === 'configured-calibration' && process.env.NESSIE_POLICY_CALIBRATION_GATE === '1') {
+          await waitForTriggerEvidenceObserver(dir, 'calibration.ack', capture.sha256)
+        }
       }
       assert.equal(refusals.length, 1, 'Only the pre-dispatch blocked canary was attempted')
     })
