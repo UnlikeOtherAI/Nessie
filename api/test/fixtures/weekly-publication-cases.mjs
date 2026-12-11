@@ -1,5 +1,6 @@
 export const weeklyMatrixCase = { variant: 'same-key weekly recipient matrix', database: 'weekly_projection_test_matrix' }
 export const weeklySignOutCase = { variant: 'standing grant survives sign-out', database: 'weekly_projection_test_signout' }
+export const weeklyRetirementCase = { variant: 'retired publication room retains its post', database: 'weekly_projection_test_retired' }
 
 export const weeklyRecipientCases = [
   { variant: 'same recipient over signed HTTP and paired MCP', database: 'weekly_projection_test_recipient' },
@@ -9,6 +10,7 @@ export const weeklyRecipientCases = [
 export const weeklyPublicationCases = [
   ...weeklyRecipientCases,
   weeklySignOutCase,
+  weeklyRetirementCase,
   { variant: 'original', database: 'weekly_projection_test_original' },
   { variant: 'changed metadata', database: 'weekly_projection_test_metadata' },
   { variant: 'one more event', database: 'weekly_projection_test_extra' },

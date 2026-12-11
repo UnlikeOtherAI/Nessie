@@ -39,7 +39,8 @@ export function assertDisposableDatabase() {
     || db.searchParams.has('host')) throw new Error('Use a disposable loopback weekly_projection_test database')
 }
 
-export async function seedWeeklyPublication(prisma: PrismaClient, options: { recipientMatrix?: 'full' | 'quotes' } = {}) {
+export async function seedWeeklyPublication(prisma: PrismaClient,
+  options: { recipientMatrix?: 'full' | 'quotes'; retirement?: boolean } = {}) {
   assertDisposableDatabase()
   return prisma.$transaction(async tx => {
     const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
@@ -115,12 +116,19 @@ export async function seedWeeklyPublication(prisma: PrismaClient, options: { rec
       event(+firstWednesday - 168 * hour - 1), event(+firstWednesday), event(+secondWednesday),
       event(+secondWednesday - hour, benSource), event(+secondWednesday - hour, twinSource),
     ] })
-    const scheduleFor = (target: typeof destination) => tx.agentTrigger.create({
+    const scheduleFor = (target: typeof destination, nextRunAt = firstWednesday) => tx.agentTrigger.create({
       data: { type: 'scheduled', agentId: publisher, targetChannelId: target.channelId,
-        targetThreadId: target.threadId, nextRunAt: firstWednesday,
+        targetThreadId: target.threadId, nextRunAt,
         config: { ...schedule, createdByUserId: ada, launchOrigin: { ...selected, userId: ada } } },
     })
     const trigger = await scheduleFor(destination)
+    let activeRoom
+    if (options.retirement) {
+      const room = await channel(selected, 'Active weekly room', [ada], 'standard', 'active-weekly-room')
+      await tx.agentBinding.create({ data: { agentId: publisher, channelId: room.channelId } })
+      const scheduled = await scheduleFor(room, secondWednesday)
+      activeRoom = { ...room, triggerId: scheduled.id }
+    }
     let comparison
     if (options.recipientMatrix) {
       const publication = async (slug: string, users: string[]) => {
@@ -151,6 +159,6 @@ export async function seedWeeklyPublication(prisma: PrismaClient, options: { rec
     return { ...dates, schedule, ada, ben, cy, dev, siblingOwner, fern, fernSponsor, publisher,
       selected, sibling, destination, twin, dm,
       sameTeamTwin, sameTeamTwinMessageId: sameTeamTwinItem.id, twinMessageId: twinItem.id,
-      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id, comparison }
+      ticketId: ticket.id, triggerId: trigger.id, calendarId: source.id, benCalendarId: benSource.id, comparison, activeRoom }
   }, { timeout: 45_000 })
 }
