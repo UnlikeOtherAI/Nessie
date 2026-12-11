@@ -266,6 +266,49 @@ export const readKnowledgeChanges = async (
 }
 
 /**
+ * The kinds about one page that a document's history lists beside its
+ * versions (`page-history.ts`). A save is not among them: the version itself
+ * says who saved it and is kept for as long as the document exists, where a
+ * `version_created` row outlives the version it named only until the prune.
+ */
+export const KNOWLEDGE_PAGE_HISTORY_KINDS = ['page_renamed', 'page_moved', 'page_archived', 'page_restored', 'page_published'] as const
+
+/**
+ * Where a document's history stopped: the time of the last change shown, and
+ * whether that was a version (`v`) or a journal row (`j`, with its `seq`). A
+ * version sorts before a journal row of the same time.
+ */
+export type KnowledgePageChangesPosition = { at: Date; seq: bigint; source: 'j' | 'v' }
+
+/**
+ * One page's rows of the history kinds, newest first, as the journal can
+ * still answer them: nothing created before `since` is returned, whether or
+ * not the prune has reached it yet, so a reader is never told more than the
+ * retention window promises. `before` continues after the last change shown,
+ * so a page never repeats one and never skips the row after it.
+ */
+export const readKnowledgePageChanges = async (
+  client: JournalClient,
+  input: { organizationId: string; pageId: string; since: Date; limit: number; before?: KnowledgePageChangesPosition },
+): Promise<KnowledgeChangeRecord[]> => client.knowledgeChangeJournal.findMany({
+  where: {
+    organizationId: input.organizationId,
+    pageId: input.pageId,
+    kind: { in: [...KNOWLEDGE_PAGE_HISTORY_KINDS] },
+    AND: [
+      { createdAt: { gte: input.since } },
+      // After a version, a journal row of the same time still follows it.
+      ...(input.before ? [input.before.source === 'v'
+        ? { createdAt: { lte: input.before.at } }
+        : { OR: [{ createdAt: { lt: input.before.at } }, { createdAt: input.before.at, seq: { lt: input.before.seq } }] }]
+        : []),
+    ],
+  },
+  orderBy: [{ createdAt: 'desc' }, { seq: 'desc' }],
+  take: input.limit,
+}) as Promise<KnowledgeChangeRecord[]>
+
+/**
  * Delete rows created before `olderThan` and raise the floor to the highest
  * `seq` removed, in one transaction. Rows are removed as a `seq` prefix (every
  * row at or below the cut), so the floor states exactly what is gone. The

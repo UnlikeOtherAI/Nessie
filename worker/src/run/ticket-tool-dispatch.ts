@@ -18,6 +18,7 @@ import {
   runTicketTransitionTool,
   runTicketIterationSetTool,
   runTicketArchiveDoneTool,
+  runTicketActivityTool,
 } from './pa-tools.js'
 import { runDevThread } from './dev-thread-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -66,6 +67,8 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
     case 'ticket_archive_done':
       return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
+    case 'ticket_activity':
+      return wrapTool(inputSummary, () => runTicketActivityTool(context, args))
     default: return null
   }
 }

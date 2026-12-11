@@ -24,6 +24,7 @@ import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
 import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
+import { TaskActivityTab } from './TaskActivityTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
@@ -33,8 +34,8 @@ import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreat
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
 import { TabBar } from '../../../primitives/TabBar'
 
-type TaskDialogTab = 'details' | 'checklist'
-const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist']
+type TaskDialogTab = 'activity' | 'checklist' | 'details'
+const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist', 'activity']
 
 type TaskDialogProps = {
   readOnly?: boolean
@@ -209,8 +210,9 @@ const TaskDialogEditor = ({
     setFieldRefusal(null)
     setAttemptedCreate(false)
     setAddingToEpic(false)
-    // `taskTab=checklist` belongs to an existing task. A creation dialog has
-    // no checklist yet, so a retained edit URL must not select its empty pane.
+    // `taskTab=checklist` and `taskTab=activity` belong to an existing task. A
+    // creation dialog has no checklist and no history yet, so a retained edit
+    // URL must not select their empty panes.
     if (!isEdit || !hasExplicitTaskTab) resetDialogTabRef.current('details')
   }, [hasExplicitTaskTab, isEdit, open, task?.id])
 
@@ -295,7 +297,11 @@ const TaskDialogEditor = ({
         <div className="mb-5">
           <TabBar<TaskDialogTab>
             ariaLabel={t('taskDialog.sections')}
-            items={[{ label: t('taskDialog.detailsTab'), value: 'details' }, { label: t('taskDialog.checklistTab'), value: 'checklist' }]}
+            items={[
+              { label: t('taskDialog.detailsTab'), value: 'details' },
+              { label: t('taskDialog.checklistTab'), value: 'checklist' },
+              { label: t('taskDialog.activityTab'), value: 'activity' },
+            ]}
             onChange={setDialogTab}
             value={dialogTab}
           />
@@ -303,11 +309,12 @@ const TaskDialogEditor = ({
       ) : null}
 
       {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
+      {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab taskId={task.id} /> : null}
 
       {sourceView ? source?.header(sourceView) : null}
 
       <form
-        className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
+        className={dialogTab === 'details' ? 'task-dialog-form' : 'hidden'}
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
