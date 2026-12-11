@@ -168,7 +168,7 @@ export async function triggerResourceApi(
         if (!evidenceActors.has(userId)) evidenceActors.set(userId, await session(userId, 'member'))
       }
     },
-    async observeSignedResource(method: 'GET' | 'POST', url: string,
+    async observeSignedResource(method: 'GET' | 'POST' | 'PATCH', url: string,
       payload?: Record<string, unknown>, userId = scope.userId) {
       const headers = await signedActor(userId)
       const response = await app.inject({
