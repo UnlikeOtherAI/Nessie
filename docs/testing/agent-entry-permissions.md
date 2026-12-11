@@ -18,9 +18,17 @@ The suite reuses the workspace build cache. Every run starts with fresh database
 
 By default the suite checks the current product against the expectations frozen on `306835dc1b`. For a reviewed inventory of the current revision, use `pnpm test:permissions --inventory <inventory.json> <sha256>`. Exit 0 requires a passing current inventory. Exit 1 records a failed check or an execution error. Exit 2 records incomplete coverage.
 
+Each scored run saves `scorer-inputs.tar.gz` beside the report. It contains the inventory, manifest and the exact plans, indexes and normalized observer records used by the scorer. The original per-fixture logs stay in the run directory. To review a recorded score on another computer, extract its archive into an empty directory and pass its manifest and published digest to `node scripts/agent-permissions/score-batches.mjs`. Replay needs Node and the checkout only.
+
 On Minis, all 20 groups completed on `934a39e721` in one `pnpm test:permissions` run. The scorer qualified 29 distinct keys out of 1,304. It recorded zero failed or incomplete comparisons and 1,275 unmeasured keys. The suite exited 2 for open coverage. Replaying the saved manifest reproduced the score byte for byte (SHA-256 `8bd7f8dbc2fd46fd5e1d259b434bf5bee89bcc8edd5d2a71d5e3e75ecba5e9ba`). [Combined suite summary](agent-permissions/934a39e721-suite-summary.json)
 
 Fifty signed chat requests overlapped for 11.3 seconds in the allowed phase and 9.3 seconds after withdrawal. The Goal successor passed both arms in this combined run. All fourteen weekly recipient comparisons passed, including four covering reuse of the released counts. Across those four, 24 signed reads supplied the inputs for eight permitted writes and eight refused writes. The independent database observer confirmed the stored replies and zero added replies in the refused attempts.
+
+The [scorer inputs for this run](agent-permissions/934a39e721-scorer-inputs.tar.gz) contain 668 JSON files. The archive SHA-256 is `ff007a15f6457e68feec972a52c63ce124d528a93935710c9bc65bbea78d6336`. After extracting into `permission-evidence`, run this command from the repository root. It prints the full per-case report and exits 2 for the 1,275 unmeasured keys.
+
+```sh
+node scripts/agent-permissions/score-batches.mjs ./permission-evidence/manifest.json fc0e95a36a808c7ac9645ca126c061276c946f0534804fa374703575f405b3f9
+```
 
 On Minis, the combined Linux run on `e3b4bd61a9` qualified 24 of 1,304 keys. All 46 build tasks passed. Nineteen of 20 groups completed, including the 50-case assigned-item comparison and all 15 weekly-publication tests. The worker and PostgreSQL ran together in Ubuntu on WSL. The Goal test expected a nested reply in the top-level message feed and stopped before the denied arm. The command exited 1, with 1,280 keys unmeasured. The [suite summary](agent-permissions/e3b4bd61a9-suite-summary.json) records the groups. Its SHA-256 is `f94e9815f45a21e0c22e44c3277fa2aa975393b7925b080ad46eae7eeac6a6c7`, and the score SHA-256 is `2cff087e7672667a8c3cb39e31416dc52aa363cba3af8e9d9100f00de998785e`.
 
