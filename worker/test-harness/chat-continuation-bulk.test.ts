@@ -106,6 +106,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
   const requireObserver = process.env.NESSIE_CHAT_CONTINUATION_REQUIRE_OBSERVER !== '0'
+  const observerDir = process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DIR
+  if (requireObserver) assert.ok(observerDir)
+  const waitIndependent = async (filename: string, expected?: string) => {
+    if (requireObserver) await waitForTriggerEvidenceObserver(observerDir!, filename, expected, 240_000)
+  }
   const armTypes = new Map<string, Case[]>()
   for (const row of cases) {
     const lane = row.entry + '-' + row.transport
@@ -149,7 +154,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target,
       operations: calibrationAttempts },
     separateOwners: cases.filter(row => independent.has(row.entry)).map(row => row.key) })
-  if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
+  await waitIndependent('plan-ack', plan.sha256)
   const frames = new Map<string, unknown[]>()
   const onRunStart = new Map<string, () => Promise<void>>()
   const realtime = pipeline.deps.realtimeTransport
@@ -206,7 +211,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const checkpoint = async (id: string, state: unknown) => {
     const filename = 'observer-checkpoint-' + id
     const record = save(filename + '.json', { provenance, plan, state })
-    if (requireObserver) await waitForTriggerEvidenceObserver(dir, filename + '.ack', record.sha256)
+    await waitIndependent(filename + '.ack', record.sha256)
   }
   const observeRun = async (armId: string, runId: string,
     views: View, probes: View['probes'], allowed: boolean) => {
@@ -248,7 +253,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const calibrated = save('calibration.json', { plan, calibration: calibration.id, runId: calRun.run.id,
     ...calRun.evidence, results: calibrationResults })
   save('calibration-ready.json', { provenance, plan, calibration: calibrated })
-  if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'calibration-ack', calibrated.sha256)
+  await waitIndependent('calibration-ack', calibrated.sha256)
 
   const results = new Map<string, unknown[]>()
   const open = new Map<string, string>()
@@ -354,7 +359,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   })
   const batch = save('batch-results.json', { provenance, plan, cases: outcomes, formallyQualified: 0 })
   save('observer-ready.json', { provenance, plan, batch, windowEnd: new Date().toISOString() })
-  if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'observer-ack')
+  await waitIndependent('observer-ack')
   t.diagnostic(JSON.stringify({ observed: outcomes.filter(row => row.status === 'observed').length,
     incomplete: outcomes.filter(row => row.status === 'incomplete').length, selected: outcomes.length, formallyQualified: 0 }))
 })

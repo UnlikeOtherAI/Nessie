@@ -8,9 +8,10 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 export const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
 
-export async function waitForTriggerEvidenceObserver(dir: string, filename: string, expected?: string) {
+export async function waitForTriggerEvidenceObserver(dir: string, filename: string, expected?: string,
+  waitMs = 120_000) {
   const path = join(dir, filename)
-  const deadline = Date.now() + 120_000
+  const deadline = Date.now() + waitMs
   while (!existsSync(path) && Date.now() < deadline) await sleep(250)
   assert.ok(existsSync(path), 'Independent observer did not acknowledge ' + filename)
   if (expected) assert.equal(readFileSync(path, 'utf8').trim(), expected)
