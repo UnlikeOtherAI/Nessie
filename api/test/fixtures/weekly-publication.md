@@ -129,3 +129,16 @@ The rendered and signed tests each passed once with zero skips. Their TAP log SH
 Run `node api/test/fixtures/run-weekly-publication.mjs --calendar-source-only`. The batch uses one migrated loopback database and one HTTP server. Each of 52 enrolled members has a private weekly task and protected room. Each driver creates its member’s personal calendar, adds an event and grants access from the publisher’s weekly permissions list.
 
 After the first count, 50 members delete and recreate their calendars. A second signed request using the old consent scope must fail. Two members keep the original calendar. One also tries to rename it, which the personal calendar API rejects. At the next occurrence, only those two calendars may be counted. After fresh consent, all 52 tasks must publish exactly once. Repeating that sweep must preserve every original post and commit timestamp. The fixture reports observed HTTP concurrency separately from the number of owner/task cases. It adds no formal permission inventory keys.
+
+Minis passed the batch on fixture revision `1f4b451cd8c4aea185a364611890594f02b7ed67` and product base `a27234baa7`, using Node 24.23.0 and PostgreSQL 16.16 with commit timestamps enabled. Peak signed HTTP concurrency at the server was four. The scheduler processed each phase in one sweep.
+
+| Wednesday at 09:00 in London | Calendar count queries | Message inserts |
+| --- | ---: | ---: |
+| First publication | 52 | 52 |
+| Replacement awaiting consent, plus two original-source controls | 2 | 2 |
+| Fresh consent, plus both controls | 52 | 52 |
+| Same occurrence repeated | 0 | 0 |
+
+Across 50 replacement tasks, PostgreSQL recorded two distinct source IDs and two distinct grant IDs per task. All other scope fields matched within each pair. The 50 denied deliveries and 106 committed publications produced zero agent runs. For example, the first count of `1` in task `e2c177ee-4fbb-4996-9a52-f733394299e7` kept message ID `fd8b81bc-d780-4370-b2e4-9eb42e322ce4` and commit time `2026-12-11T06:44:37.826811Z` through renewal and repeat. The later count of `2` had message ID `ab819f21-3f83-4b33-8ed0-3ae3bdb25a0c`.
+
+Builderella timed out before accepting the submission. The local run used read-only warmed dependencies and the worker built on the product base, two CPU cores and a 3 GiB process-group memory limit. Both the loopback guard and batch passed with zero test skips. The batch log SHA-256 is `b9d08159feebc814916c75faba9310d1bcaa58fb1d67d53a376f5871bac2ace5`.
