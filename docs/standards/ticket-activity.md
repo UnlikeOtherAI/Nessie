@@ -421,7 +421,8 @@ reads say who made the change and how the call was authenticated.
 - `task.activity { taskId, projectId }` (`publishTaskActivity`) after every
   comment and attachment change — routes, MCP tools, worker builtins — and once
   per sync job that touched comments or files. `task.updated` from the task
-  routes, a new ticket included. `board.updated { projectId }`
+  routes, a new ticket included, and for a new ticket from `nessie_task_create`
+  and `ticket_create` too. `board.updated { projectId }`
   (`publishProjectBoardUpdated`) when a label or a ticket type is created,
   renamed, recoloured or deleted — and a type re-marked or reordered — because
   cards repaint; when a board is created, renamed or removed; and once when

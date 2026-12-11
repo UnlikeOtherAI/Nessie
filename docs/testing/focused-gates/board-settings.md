@@ -27,6 +27,38 @@ Back to [focused gates](../focused-gates.md).
 
 - Board placement and default-switch concurrency: `pnpm exec turbo run test:checklists --filter=@nessie/team-admin --concurrency=2` with an isolated migrated `DATABASE_URL`; the race waits for the actual PostgreSQL lock queue. Board creation, settings and project navigation: `pnpm exec turbo run test:boards-only --filter=@nessie/admin --concurrency=2`. The local headless `pnpm --filter @nessie/admin test:e2e:boards-only` journey checks desktop and phone creation, empty-name validation, failed-create retry and persisted rename against HTTP fixtures. Set `BOARDS_EVIDENCE` outside the worktree for screenshots. Database migration and API integration remain separate checks.
 
+## Creating a ticket
+
+The one input schema of the verb, its doors and its checks:
+[the ticket create sweep](../../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md).
+Each file runs in its package's `test`; the API and worker files need an
+isolated migrated `DATABASE_URL`, and skip those checks without one.
+
+- The schema itself, with no database: `pnpm --filter @nessie/schemas test`
+  runs `src/__tests__/task-create.test.ts`. It holds the fields, the alias
+  table (`parentTicketId` and `parentTaskId` parse to one command input), the
+  declared differences between doors, and the saved-argument bank
+  (`src/__tests__/fixtures/ticket-create.saved-arguments.json`): every shape
+  the four hand-written schemas took at `d19577363a` still parses through its
+  door, and each difference from what that door did before is explained in the
+  fixture or the test fails.
+- The doors against the schema: `api/test/ticket-create-parity.test.ts` in
+  `pnpm exec turbo run test --filter=@nessie/api` (the `work-boards`
+  component, and part of `test:ticket-grouping`). Without a database it checks
+  that every argument is on every door or on one that says why not, that each
+  door's words name only arguments it offers, that each door's offered schema is
+  the one schema converted, and that no hand-written schema has returned. With
+  one it checks that the route and MCP make the same ticket, `TaskEvent` and
+  announcement from one argument, and that each refuses before it reads a
+  board the caller may not reach, the same way whether that board exists, is
+  hidden or is missing.
+- The Personal Assistant's handler: `worker/test/db/ticket-create-verb.test.ts`
+  in `pnpm --filter @nessie/worker test:db` (the `db-boards` component). Every
+  argument reaches the row through `ticket_create`, including the ones the
+  handler used to drop; an invalid one is refused and makes no ticket; and who
+  is asking and their project are settled before the board is read.
+- The MCP section skills that read these schemas: `api/test/mcp-skills.test.ts`.
+
 ## Connected sources
 
 Board connected sources: see [board source settings](../board-source-settings.md) for the board-scoped connection journey and GitHub token authentication gates.

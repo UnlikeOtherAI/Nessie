@@ -1,5 +1,7 @@
+import { TICKET_PUBLICATION_FILE_MAX, createTicketFieldsFor, type CreateTicketWireField } from '@nessie/schemas'
+
+import { parametersOf } from './builtin-tool-parameters.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
-import { TICKET_PUBLICATION_FILE_MAX } from '@nessie/schemas'
 
 const UUID = { type: 'string', description: 'The UUID returned by a resolving tool.' } as const
 // Optional on every tool a shared agent can be lent: it is lent them only in
@@ -18,6 +20,28 @@ const PARENT_TICKET_ID = { type: 'string', description: 'An epic on the same boa
 // card holds only ids and each reader sees the rows their own access allows.
 const PRESENT = { type: 'boolean', description: 'Also post the tickets this call returns into the conversation as a ticket list the person can page through and open, drawn as the board draws them. Default false — you get the tickets either way; set it when the person should see the tickets themselves rather than your summary of them.' } as const
 const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To show an image inline, upload it with attachment_upload, attach it with ticket_attachment_add, and write ![alt](/api/attachments/<attachmentId>).'
+
+/**
+ * What each `ticket_create` argument means to a model. The words are this
+ * tool's own; the fields are the one input schema's (`createTicketFields` in
+ * `@nessie/schemas`), so a description for a name that is not an argument does
+ * not compile, and `parametersOf` derives the schema from the same shape.
+ */
+const TICKET_CREATE_DESCRIPTIONS = {
+  projectId: PROJECT_ID.description,
+  boardId: UUID.description,
+  dueDate: 'ISO date or timestamp.',
+  assigneeUserId: UUID.description,
+  assigneeAgentId: UUID.description,
+  labelIds: LABEL_IDS.description,
+  typeId: TYPE_ID.description,
+  parentTicketId: PARENT_TICKET_ID.description,
+  parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
+  ownerUserId: 'The person who answers for the ticket, as a person’s UUID from ticket_people_read. Absent leaves it with no owner.',
+  iterationId: 'A sprint of the project, by its iteration UUID. ticket_read shows the iterationId of a ticket that is already in one.',
+  storyPoints: 'The ticket’s size in story points: a whole number, 0 or more.',
+  attachmentIds: 'Files this conversation uploaded with attachment_upload and has not yet sent or attached. They become the ticket’s files as the ticket is created.',
+} satisfies Partial<Record<CreateTicketWireField, string>>
 
 /**
  * Project ticket operations for a person's delegated Personal Assistant.
@@ -100,8 +124,9 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
-    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId puts it in an open epic of that board; an epic itself is in no epic and no sprint. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID, parentTicketId: PARENT_TICKET_ID }, required: ['title'] },
+    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId (also accepted as parentTaskId) puts it in an open epic of that board; an epic itself is in no epic and no sprint. ownerUserId, iterationId and storyPoints are set as the ticket is made. To give it files from the start, upload them with attachment_upload and pass their ids as attachmentIds; a file added later goes on with ticket_attachment_add. ${MARKDOWN}`,
+    // The one input schema of the verb, generated: packages/schemas/src/task-create.ts.
+    parameters: parametersOf(createTicketFieldsFor('builtin', TICKET_CREATE_DESCRIPTIONS)),
   },
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,

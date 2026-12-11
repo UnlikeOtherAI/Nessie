@@ -13,11 +13,13 @@ import {
   getProjectTask,
   createBoardSourceWriteBack,
   moveProjectTaskToColumn,
+  publishTaskUpdated,
   setProjectTaskIteration,
+  taskTeamScope,
   transitionProjectTask,
   updateProjectTask,
 } from '@nessie/team-admin'
-import { TaskLabelIdsSchema } from '@nessie/schemas'
+import { CreateTicketInputSchema, TaskLabelIdsSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -184,46 +186,37 @@ export const runTicketBoardReadTool = async (
   return result('ticket_board_read', `projectId=${projectId}`, output)
 }
 
-const CreateInput = z.object({
-  projectId: IdSchema.optional(),
-  /** From `ticket_board_read`; absent lands the card on the default board. */
-  boardId: IdSchema.optional(),
-  title: z.string().trim().min(1),
-  purpose: z.string().optional(),
-  detail: z.string().optional(),
-  priority: PrioritySchema.optional(),
-  dueDate: z.coerce.date().optional(),
-  assigneeUserId: IdSchema.optional(),
-  assigneeAgentId: IdSchema.optional(),
-  labelIds: TaskLabelIdsSchema.optional(),
-  /** A type of the board the ticket lands on, from ticket_board_read. */
-  typeId: IdSchema.optional(),
-  /** An open epic of the board the ticket lands on. */
-  parentTicketId: IdSchema.optional(),
-})
-
+/**
+ * `ticket_create`. The arguments are the one input schema of the verb
+ * (`CreateTicketInputSchema` in `@nessie/schemas`), which `POST /api/tasks` and
+ * `nessie_task_create` parse too; the model's schema is generated from it.
+ *
+ * The caller is settled before the ticket's project or board is read: who is
+ * asking, then the project the call names and this agent's reach into it, then
+ * whether what is written may be released to the project's readers.
+ */
 export const runTicketCreateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { parentTicketId, ...parsed } = CreateInput.parse(input)
-  const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
+  const args = CreateTicketInputSchema.parse(input)
+  const projectId = ticketProjectIdFor(context, args.projectId)
   const member = await resolveActingMember(context)
-  await projectFor(context, member, args.projectId)
+  await projectFor(context, member, projectId)
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
-    projectId: args.projectId,
+    projectId,
     taskUserIds: [args.assigneeUserId ?? null],
   })
   const created = await createProjectTask(context.prisma, {
     rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
     ...args,
+    projectId,
     actorContext: member.actorContext,
     organizationId: member.organizationId,
     // A projectless ticket is in the run's team, like everything the run reads.
     teamId: member.teamId,
     createdByUserId: member.userId,
-    parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),
     assignmentAttention: createProjectTaskAssignmentAttention,
     ...ticketEventAuthorFor(context),
@@ -244,9 +237,14 @@ export const runTicketCreateTool = async (
       : {}),
   })
   if ('error' in created) return throwTaskCreateRefusal(created)
+  // A new ticket reaches every open board of its team, as one made at a screen
+  // does (`POST /api/tasks`).
+  await publishTaskUpdated(context.realtimeTransport, [await taskTeamScope(context.prisma, {
+    organizationId: member.organizationId, taskId: created.id, fallbackTeamId: member.teamId,
+  })], created.id, created.status)
   return result(
     'ticket_create',
-    `projectId=${args.projectId} title="${args.title}"`,
+    `projectId=${projectId} title="${args.title}"`,
     `Created ticket\n${await ticketLineFor(context, member, created)}`,
   )
 }

@@ -481,6 +481,10 @@ function").
   (`boards_read` for the list, `boards_write` for the rest; `_create` takes
   `role`), each publishing `board.updated` as the routes do; `_delete` requires
   `replacementTypeId`.
+- **On `ticket_create` both names parse on every door.** `parentTicketId` and
+  `parentTaskId` are one argument (`CREATE_TICKET_ALIASES` in `@nessie/schemas`);
+  two different values are refused. On the other verbs each door still takes its
+  own name.
 - **The epic an agent names is asked through the gate its tool reads tickets
   with**: one it may not read is `PARENT_NOT_FOUND`.
 - **Type administration is MCP-only among agents**, as label administration
