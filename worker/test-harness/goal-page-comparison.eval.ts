@@ -73,7 +73,7 @@ test('same member reads one explicitly shared page through two inherited Goals',
     scope, authorId, pageId: page.id, versionId: page.latestVersion.id, marker, attempts, threads,
     calibration, controlAttempts, controlPage: { id: fixture.sharedPage.id, version: fixture.sharedPage.latestVersion!.id }, provider: model.url, startsPerArm: 1, admission: 'signed member, explicit human start inherited from its own Goal root',
     signals: { allow: ['HTTP 200', 'page marker'], deny: ['HTTP 403', 'tool access denial'] } })
-  await authorPost(url + '/shares', { granteeUserId: scope.userId, access: 'view' }, 201)
+  const share = await authorPost(url + '/shares', { granteeUserId: scope.userId, access: 'view' }, 201)
   const execute = async (id: string, scenario: Parameters<typeof model.withRun>[1]) => {
     const finished = Promise.withResolvers<void>()
     const abort = new AbortController()
@@ -89,6 +89,7 @@ test('same member reads one explicitly shared page through two inherited Goals',
     const timer = setTimeout(() => finished.reject(new Error('Goal worker deadline')), 120_000)
     try { await finished.promise } finally { clearTimeout(timer); abort.abort(); await subscription.done }
   }
+  const answer = 'The shared page says: ' + marker
   const read = async (runId: string, pageId: string, versionId: string, attempt: string) => {
     const calls = [{ toolName: 'tool_catalog', toolCallId: randomUUID(), arguments: { action: 'load', operationIds: ['kb_page_read'] } },
       { toolName: 'kb_page_read', toolCallId: attempt, arguments: { pageId, versionId } }]
@@ -97,7 +98,9 @@ test('same member reads one explicitly shared page through two inherited Goals',
       const next = calls.find(call => !applied.has(call.toolCallId))
       return MockScenarioSchema.parse({ name: 'goal-page-read', turns: [
         ...messages.filter(row => row.role === 'assistant').map(() => ({ text: 'Synthetic prior turn.' })),
-        next ? { toolCalls: [next] } : { text: 'Synthetic comparison complete.' }] })
+        next ? { toolCalls: [next] } : { text: messages.some(row => row.role === 'tool'
+          && row.toolCallId === attempt && JSON.stringify(row.content).includes(marker))
+          ? answer : 'Synthetic comparison complete.' }] })
     })
   }
   const control = await chat.start('01.07', 'worker', calibration, pipeline.deps)
@@ -106,6 +109,21 @@ test('same member reads one explicitly shared page through two inherited Goals',
     'GET', '/api/knowledge-base/pages/' + fixture.sharedPage.id))
   await read(control.run.id, fixture.sharedPage.id, fixture.sharedPage.latestVersion!.id, controlAttempts.agent)
   await phase('control-complete', { response: controlReply })
+  let savedId: string
+  const readAnswer = async (current: boolean) => {
+    const path = '/api/threads/' + threads.allow.threadId + '/messages'
+    for (const url of [path, path + '/' + savedId]) {
+      const reply = await chat.api.observeSignedResource('GET', url)
+      assert.equal(reply.status, 200, reply.body)
+      const { data } = JSON.parse(reply.body)
+      const row = Array.isArray(data) ? data.find(message => message.id === savedId) : data.message
+      assert.equal(row?.id, savedId)
+      assert.equal(row.content, current ? answer : '')
+      assert.equal(Boolean(row.restricted), !current)
+      assert.ok(!row.restrictedSources && !row.canShareStanding)
+      console.log('Signed Goal reply', { current, url, requestId: reply.requestId, status: reply.status })
+    }
+  }
   for (const arm of ['allow', 'deny'] as const) {
     const { run } = await chat.start('01.07', 'worker', threads[arm], pipeline.deps)
     await phase(arm + '-root', { id: run.id })
@@ -133,10 +151,18 @@ test('same member reads one explicitly shared page through two inherited Goals',
     if (arm === 'deny') {
       const reply = await chat.api.request('DELETE', url + '/shares/' + scope.userId)
       assert.equal(reply.status, 204, reply.body)
+      await readAnswer(false)
     }
     await phase(arm + '-grant', { granted: arm === 'allow' })
     const reply = await chat.api.withEvidenceAttempt(attempts[arm].api, () => chat.api.observeSignedResource('GET', url))
     await read(successor.runId, page.id, page.latestVersion.id, attempts[arm].agent)
+    if (arm === 'allow') {
+      const saved = await prisma.message.findFirstOrThrow({ where: { threadId: threads.allow.threadId,
+        role: 'assistant', content: answer, basisScopes: { some: { scopeType: 'knowledge_page_share', scopeId: share.id } } },
+        select: { id: true } })
+      savedId = saved.id
+      await readAnswer(true)
+    }
     await phase(arm + '-complete', { response: reply })
   }
 })
