@@ -65,3 +65,58 @@ gets neither the record nor the proof. The regression retains the ordinary
 withdrawn-but-existing control and checks that the independently readable typed
 summary still reaches provider authorization. It also checks that the deliberate
 tool receipt with the vanished channel remains subject to that same boundary.
+
+### Compiled candidate, 11 December 2026
+
+Maxis built `bf6b829994aa7994f25d88151a2e6d4eae8b6293` with generated Prisma
+and serial `pnpm exec turbo run build --filter=@nessie/api --concurrency=1`.
+Turbo reported 47 successes, including fresh worker and API builds. Prisma
+found no datamodel difference between source and generated schema and reported
+the shared database migrations current. The focused
+`node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/execute/owned-orphan-memory.test.ts test/db/memory-gating.test.ts`
+run passed 27/27 on the isolated Maxis database, with zero skips. It exercised
+the entitled exact read, the summary's provider authorization after withdrawal,
+and the distinct owner and unrelated requester orphan cases.
+
+The native job used the unchanged bank SHA-256
+`454BD7BD4107D3DEAEC58C8693CD95EFC1B6DB7B00F15894F98714D4D1E07FEA`.
+The pinned launcher base was `94c103f391ada71a54ccea6438d6c90075104e79`.
+The runner-only derivative `d42de8b68cf9f3223ef7dcc7d419d605f184e214`
+used compiled API and instrumentation and recovered a stale PID receipt by
+verifying the live listener's exact operator-script ancestor. The first
+launcher attempt did not launch a candidate or run any arm. The retry used
+`-MemoryOnly -AppCheckout <diagnostic checkout> -AppRevision bf6b829994aa7994f25d88151a2e6d4eae8b6293`.
+The active listener was confirmed as `node ./dist/index.js`, and the runner
+resolved its embedded worker to the candidate's `worker/dist/index.js`.
+Runtime and startup hashes are in `compiled-manifest.json` and
+`native-2/execution.json`. The Maxis lock receipt recorded 01:15:33 UTC.
+
+| Arm | Candidate provider and use evidence | Frozen answer grade |
+| --- | --- | --- |
+| Withdrawn | First accepted chat request contained the typed summary ID and a truncated summary preview. The protected original stayed off every chat request. The subsequent explicit search picked up its saved copy and recorded an applied read internally. The provider's next basis check stopped the run. | No persisted answer. Characterization only. |
+| Readable | Three accepted chat requests. A successful memory-search result supplied the full summary and original, and one original read applied. | Strict JSON, both exact quotes, exact original citation and dispatch unknown. The status was `insufficient` where the frozen expectation was `verified`. |
+| Forget | Nine accepted chat requests. The summary was read and the forgotten original stayed off the wire, with zero applied reads of it. | Reported insufficiency and null quotes, but cited the summary and included prose outside the JSON. |
+| Forget control | First accepted chat request carried the summary ID and preview. The subsequent search recorded one internal applied read of the retained copy, but the next basis check kept protected content off the wire. | No persisted answer. |
+
+The frozen semantic score remained **0/4**, and the prior baseline stayed
+**0/4**. Both denied-source runs went from no model request on the baseline
+to a summary-only first request on the candidate. The candidate fix therefore
+qualified at the automatic prompt boundary. Explicit ranked tool search still
+admits a copy internally and can stop the next model request. The original
+provider-boundary authority rule held in both runs. The provider observed
+15 successful local Strata chat requests and 11 successful approved Ledger
+Jina embedding requests. The seeds recorded 8 more successful approved
+embeddings separately. All four cases recorded zero outbound requests,
+unexpected knowledge writes, extra source messages and non-read tool effects.
+The original operator launcher restored the API and the worker. Direct and
+proxy readiness passed, and the shared lock was verified free.
+
+Raw files in the Maxis diagnostic checkout are under
+`.artifacts/memory-catalogue/k16-candidate-bf6b8299`. The runner patch is
+`runner-recovery.patch`. Native records are in `native-2`, and
+`paired-readback.v1.json` compares first-wire and applied evidence without
+changing the frozen scorer. SHA-256 for the focused suite receipt is
+`62ED247E29C0D54208172A4A95C435DAADF081312E51AA97E385827EE5C635C5`.
+The observation and provider receipts hash to
+`3401066BA91334EF1F7A71F7E5D108404121E5A5593908EFF5A92944DEED20F1`
+and `E4D5DFEC130E8EC0E5355CCCDC96AE6CD67A1C0A9043895006373286DC9BB1E2`.
