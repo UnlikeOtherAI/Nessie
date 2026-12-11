@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { MockScenarioSchema } from '@nessie/mock-llm'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import type { launchChatContinuation } from '../../api/test/fixtures/signed-chat-continuation.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 import type { executeRunJob } from '../src/run/execute.js'
 import { ACCESS_DENIED_MESSAGE } from '../src/run/pa-tools/knowledge-page-gate.js'
@@ -11,25 +10,38 @@ import type { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 import type { createSignedChatBulkEntry } from './signed-chat-bulk-entry.js'
 import { digest } from './trigger-evidence-archive.js'
 
-type Resources = Record<'allowed' | 'denied', { pageId: string; versionId: string; sentinelSha256: string }>
+type Resource = { pageId: string; versionId: string; sentinelSha256: string }
 
-export async function observeLiveGoalSuccessor(input: {
+export async function observeLiveGoalPageReads(input: {
   checkpoint: (phase: string, data: unknown) => Promise<string>
   fixture: Awaited<ReturnType<typeof setupTriggerResources>>
   pipeline: Awaited<ReturnType<typeof startMockPipeline>>
   chat: Awaited<ReturnType<typeof createSignedChatBulkEntry>>
   model: Awaited<ReturnType<typeof startRunScopedMockProvider>>
-  successor: Awaited<ReturnType<typeof launchChatContinuation>>
+  rootId: string
+  runId: string
+  queueJobId: string
+  triggerDeliveryId?: string | null
   executeRunJob: typeof executeRunJob
-  resources: Resources
+  arms: Array<{ arm: 'allowed' | 'denied'; target: Resource; sentinel: string }>
 }) {
-  const { checkpoint, fixture, pipeline, chat, model, successor, executeRunJob, resources } = input
+  const { checkpoint, fixture, pipeline, chat, model, rootId, runId, queueJobId, executeRunJob } = input
   const { prisma, scope } = fixture
-  const { predecessorRunId: rootId, runId: successorId, queueJobId } = successor
-  const attempts = (['allowed', 'denied'] as const).map(arm => ({ arm, target: resources[arm], id: randomUUID() }))
-  await checkpoint('successor-ready', { rootId, successorId, queueJobId, attempts })
+  const attempts = input.arms.map(({ arm, target }) => ({ arm, target, id: randomUUID() }))
+  const calibration = runId === rootId
+  const ids = { rootId, ...(calibration ? { triggerDeliveryId: input.triggerDeliveryId } : { successorId: runId }),
+    queueJobId }
+  await checkpoint(calibration ? 'calibration-ready' : 'successor-ready', { ...ids, attempts })
+  if (!calibration) {
+    const removed = await prisma.knowledgeSpaceMember.deleteMany({
+      where: { spaceId: fixture.privateSpaceId, userId: scope.userId },
+    })
+    assert.equal(removed.count, 1)
+    await checkpoint('grant-withdrawn', { ...ids, spaceId: fixture.privateSpaceId, userId: scope.userId })
+  }
   const api = []
-  for (const { arm, target, id } of attempts) {
+  for (const [index, { arm, target, id }] of attempts.entries()) {
+    const { sentinel } = input.arms[index]!
     const response = await chat.api.withEvidenceAttempt(id, () =>
       chat.api.observeSignedResource('GET', '/api/knowledge-base/pages/' + target.pageId))
     assert.equal(response.principal, scope.userId)
@@ -40,8 +52,8 @@ export async function observeLiveGoalSuccessor(input: {
       const { data } = JSON.parse(response.body)
       assert.equal(data.id, target.pageId)
       assert.equal(data.latestVersion.id, target.versionId)
-      assert.ok(data.latestVersion.body.includes('Shared fixture document contents'))
-    } else assert.ok(!response.body.includes(fixture.restrictedText))
+      assert.ok(data.latestVersion.body.includes(sentinel))
+    } else assert.ok(!response.body.includes(sentinel))
     api.push({ arm, id, target, status: response.status, requestId: response.requestId,
       principal: response.principal, team: response.team, bodySha256: digest(response.body) })
   }
@@ -56,12 +68,12 @@ export async function observeLiveGoalSuccessor(input: {
   const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
     try {
       const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-      assert.equal(payload.runId, successorId)
+      assert.equal(payload.runId, runId)
       assert.equal(job.id, queueJobId)
       assert.equal(payload.actorContext.actor.actorType, 'user')
       assert.equal(payload.actorContext.actor.actorId, scope.userId)
       assert.equal(payload.actorContext.tenant.teamId, scope.teamId)
-      const { wire } = await model.withRun(successorId, messages => {
+      const { wire } = await model.withRun(runId, messages => {
         const applied = new Set(messages.filter(message => message.role === 'tool').map(message => message.toolCallId))
         const next = toolCalls.find(call => !applied.has(call.toolCallId))
         const prior = messages.filter(message => message.role === 'assistant').length
@@ -81,24 +93,25 @@ export async function observeLiveGoalSuccessor(input: {
     abort.abort()
     await subscription.done
   })
-  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: successorId } })).status, 'completed')
-  const rows = await prisma.toolCall.findMany({ where: { runId: successorId, toolName: 'kb_page_read' },
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'completed')
+  const rows = await prisma.toolCall.findMany({ where: { runId, toolName: 'kb_page_read' },
     orderBy: { startedAt: 'asc' } })
   assert.equal(rows.length, attempts.length)
   const effects = attempts.map(({ arm, id, target }, index) => {
     const row = rows[index]!
+    const { sentinel } = input.arms[index]!
     const output = wire.flat().find(message => message.role === 'tool' && message.toolCallId === id)?.content
     assert.equal(typeof output, 'string')
     assert.ok(row.outputPreview)
     if (arm === 'allowed') {
-      assert.ok(row.outputPreview.includes('Shared fixture document contents'))
-      assert.ok(output?.includes('Shared fixture document contents'))
+      assert.ok(row.outputPreview.includes(sentinel))
+      assert.ok(output?.includes(sentinel))
     } else {
       assert.equal(row.outputPreview, ACCESS_DENIED_MESSAGE)
-      assert.ok(!output?.includes(fixture.restrictedText))
+      assert.ok(!output?.includes(sentinel))
     }
     return { arm, id, target, toolCallRowId: row.id,
       durableOutputSha256: digest(row.outputPreview), providerOutputSha256: digest(output as string) }
   })
-  await checkpoint('after-comparison', { rootId, successorId, queueJobId, api, effects })
+  await checkpoint(calibration ? 'calibration-complete' : 'after-comparison', { ...ids, api, effects })
 }

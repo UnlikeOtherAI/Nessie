@@ -11,7 +11,7 @@ type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 /** Stamp only this fixture's real loopback inference requests. The header
  * identifies the queue run without changing its messages or authority. */
-export async function startRunScopedMockProvider(t: TestContext, base: MockScenario) {
+export async function startRunScopedMockProvider(t: TestContext, base: MockScenario, observerOrigin?: string) {
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const active = new Map<string, Lane>()
   const current = new AsyncLocalStorage<Lane>()
@@ -31,7 +31,12 @@ export async function startRunScopedMockProvider(t: TestContext, base: MockScena
   const transportModule = new URL('inference/inference-transport.js', import.meta.resolve('@nessie/runtime')).href
   const { inferenceTransport } = await import(transportModule) as { inferenceTransport: { fetch: Fetch } }
   const original = inferenceTransport.fetch
-  const endpoint = mock.url + '/v1/chat/completions'
+  if (observerOrigin) {
+    const observer = new URL(observerOrigin)
+    assert.ok(observer.protocol === 'http:' && observer.hostname === '127.0.0.1' && observer.port
+      && observer.origin === observerOrigin)
+  }
+  const endpoint = (observerOrigin ?? mock.url) + '/v1/chat/completions'
   t.mock.method(inferenceTransport, 'fetch', (url: string, init: RequestInit) => {
     if (url !== endpoint) return original(url, init)
     const lane = current.getStore()
