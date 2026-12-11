@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { QueryState } from '../../shared/QueryState'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { useTranslation } from 'react-i18next'
@@ -8,15 +8,39 @@ import {
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { Notice } from '../../primitives/Notice'
 import { SwitchRow } from '../../shared/SwitchRow'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 
 export function OwnedWeeklyTaskPermissions({ agentId, empty }: { agentId: string; empty: ReactNode }) {
   const { t } = useTranslation('triggers')
   const tasks = useOwnedWeeklyTasks(agentId)
+  const { generation } = useTeamContentContext()
   return <QueryState query={tasks} errorLabel={t('detail.loadFailed')} loadingLabel={t('detail.loading')}>
-    {() => tasks.data?.length ? tasks.data.map(task =>
-      <WeeklyPermissionSwitch key={task.id} triggerId={task.id} agentId={agentId}
-        state={task} busy={tasks.isFetching} />) : empty}
+    {() => <OwnedWeeklyPermissionRows key={`${generation}:${agentId}`} agentId={agentId}
+      tasks={tasks.data ?? []} busy={tasks.isFetching} empty={empty} />}
   </QueryState>
+}
+
+function OwnedWeeklyPermissionRows({ agentId, tasks, busy, empty }: {
+  agentId: string; tasks: (Projection & { id: string })[]; busy: boolean; empty: ReactNode
+}) {
+  const { t } = useTranslation('triggers')
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set())
+  function recordResult(id: string, wasRejected: boolean) {
+    setFailed(previous => {
+      if (previous.has(id) === wasRejected) return previous
+      const next = new Set(previous)
+      if (wasRejected) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+  const removedTaskFailed = Array.from(failed).some(id => !tasks.some(task => task.id === id))
+  return <>
+    {tasks.length ? tasks.map(task =>
+      <WeeklyPermissionSwitch key={task.id} triggerId={task.id} agentId={agentId}
+        state={task} busy={busy} onResult={wasRejected => recordResult(task.id, wasRejected)} />) : empty}
+    {removedTaskFailed && <Notice tone="danger" role="alert">{t('weeklyProjection.error')}</Notice>}
+  </>
 }
 
 export function WeeklyProjectionPermission({ triggerId }: { triggerId: string }) {
@@ -25,11 +49,11 @@ export function WeeklyProjectionPermission({ triggerId }: { triggerId: string })
     busy={query.isFetching || query.isError} /> : null
 }
 
-function WeeklyPermissionSwitch({ triggerId, agentId, state, busy }: {
-  triggerId: string; agentId?: string; state: Projection; busy: boolean
+function WeeklyPermissionSwitch({ triggerId, agentId, state, busy, onResult }: {
+  triggerId: string; agentId?: string; state: Projection; busy: boolean; onResult?: (wasRejected: boolean) => void
 }) {
   const { t } = useTranslation('triggers')
-  const change = useChangeWeeklyProjection(triggerId, agentId)
+  const change = useChangeWeeklyProjection(triggerId, agentId, onResult)
   const showSwitch = state.eligible || state.canWithdraw
   if (!showSwitch && !change.isError) return null
   const updatePermission = (authorize: boolean) => {
