@@ -78,6 +78,7 @@
     "items": [
       "Avaa kanavassa <strong>Tiedot</strong> → <strong>Henkilöt</strong> nähdäksesi keskustelun osallistujat. Jos voit hallita kanavaa, valitse <strong>Lisää henkilöitä</strong> ja valitse tiimikaveri. Poista henkilö valitsemalla hänen nimensä vierestä <strong>Poista kanavasta</strong>.",
       "Jos haluat muuttaa, mitkä agentit voivat vastata, organisaation omistaja tai ylläpitäjä avaa <strong>Tiedot</strong> → <strong>Agentit</strong>. Suoraviestin henkilöt pysyvät samoina. Aloita kanava, jos haluat tuoda keskusteluun lisää henkilöitä.",
+      "Jos olet kanavan jäsen, lisää henkilökohtainen avustajasi valitsemalla <strong>Tiedot</strong> → <strong>Agentit</strong> → <strong>Lisää oma avustajani</strong>. Muut jäsenet voivat kysyä siltä yhteisestä keskustelusta. Yksityiset asiakirjasi pysyvät yksityisinä. Poista avustaja kanavalta valitsemalla sen vierestä <strong>Poista kanavasta</strong>. Jos se tarvitsee uuden valtuutuksen, poista se ja lisää se uudelleen.",
       "Hiljennä vilkas keskustelu avaamalla <strong>Tiedot</strong> → <strong>Ilmoitukset</strong> ja ottamalla käyttöön <strong>Mykistä tämä keskustelu</strong>. Sinulle osoitetut maininnat näkyvät silti ilmoituksissa.",
       "Anna keskustelulle myöhemmin löytyvä nimi valitsemalla otsikosta <strong>Nimeä uudelleen</strong>. Tämä on käytettävissä keskustelun aloittajalle ja henkilöille, jotka voivat hallita sen kanavaa. Nimeä kanava uudelleen avaamalla <strong>Tiedot</strong> → <strong>Yleiset</strong>."
     ]

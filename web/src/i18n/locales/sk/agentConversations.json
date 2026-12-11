@@ -78,6 +78,7 @@
     "items": [
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Ľudia</strong>, aby ste videli, kto je v konverzácii. Ak môžete spravovať kanál, vyberte <strong>Pridať ľudí</strong> a zvoľte člena tímu. Ak chcete niekoho odstrániť, použite pri jeho mene <strong>Odstrániť z kanála</strong>.",
       "Ak chcete zmeniť agentov, ktorí môžu odpovedať, vlastník alebo správca organizácie otvorí <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Ľudia v priamej správe zostávajú rovnakí. Ak potrebujete zapojiť viac ľudí do diskusie, začnite kanál.",
+      "Ak ste členom kanála, cez <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Pridať môjho asistenta</strong> môžete pridať svojho osobného asistenta. Ostatní členovia sa ho môžu pýtať na spoločnú konverzáciu. Vaše súkromné dokumenty zostanú súkromné. Ak chcete asistenta z kanála odstrániť, vyberte pri ňom <strong>Odstrániť z kanála</strong>. Ak potrebuje nové oprávnenie, odstráňte ho a znova pridajte.",
       "Ak chcete stíšiť rušnú konverzáciu, otvorte <strong>Podrobnosti</strong> → <strong>Upozornenia</strong> a zapnite <strong>Stlmiť túto konverzáciu</strong>. Zmienky o vás sa vo vašich upozorneniach stále zobrazia.",
       "Ak chcete konverzácii dať názov, ktorý neskôr nájdete, v jej hlavičke vyberte <strong>Premenovať</strong>. Je to dostupné osobe, ktorá ju začala, a ľuďom, ktorí môžu spravovať jej kanál. Ak chcete premenovať samotný kanál, otvorte <strong>Podrobnosti</strong> → <strong>Všeobecné</strong>."
     ]
