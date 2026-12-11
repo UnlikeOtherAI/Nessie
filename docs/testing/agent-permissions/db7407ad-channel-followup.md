@@ -37,3 +37,9 @@ For fresh signed traffic, run `bash scripts/agent-permissions/run-configured-cha
 The healthy run also retained the worker's eyes reaction on the kickoff message after completion. The packet includes that row. It was outside the source-read score.
 
 The worker compiled on Minis after rebuilding the schemas, database and team-admin declarations in the isolated build container. The first compiler run had used older declarations from the warm checkout. Focused ESLint passed for both changed worker modules and the channel fixture. Replaying the archived score reproduced every normalized file byte for byte.
+
+## Integrated queue verification
+
+On `81872edbc4`, the normal worker build exited 0. In separate runs of the fixtures on the same source, the healthy follow-up and its calibration each completed on the first queue attempt. The temporary delay completed on the second attempt with the original job, run and occurrence. Read-only PostgreSQL observations matched one admission and one physical start for each of the three runs.
+
+The installation workflow returned signed run details showing a completed transform, a failed agent step and a skipped successor. Redelivery and recovery produced zero child runs and zero admissions. The human-controlled workflow admitted a child and claimed it. Three run-view component checks passed. The packet includes the earlier failed setup statuses and the individual final exits. [Minis build results, SQL observations and test output](integrated-queue-81872edb.zip)
