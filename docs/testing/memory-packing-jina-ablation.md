@@ -187,3 +187,24 @@ The shorter standalone heading belongs to Agent-managed context. To observe
 that path, run a fresh one-pair study with `-G5ContextStrategy agent_managed`.
 Keep the stored run strategy, first accepted heading and saved answers with
 that study. The standard run measures the grouped path.
+
+### Agent-managed scheduled reader
+
+Maxis ran that pair on `9da0fafa5b148ea7eca38f00d4a05e4475706861`. Both
+stored runs used `agent_managed`. The first accepted request for the invoice
+question carried just the Acme thought under `Memory:`, with its original
+citation. The saved answer gave the right address, subject requirement and
+45-day terms. The unrelated question carried zero optional memories on its
+first request. Its saved answer identified Canberra as general knowledge.
+The provider made three main attempts for Acme and two for Australia.
+
+| Question | Run | Saved answer |
+| --- | --- | --- |
+| Acme Freight invoice | `94465bf0-2b19-4405-ae05-58ae3f9ae776` | `513b68fb-a66b-49ef-9de2-70130e3acdc5` |
+| Capital of Australia | `4ce555d6-938a-44fe-b3d3-e074675e28d1` | `10a36c82-a4dc-41cd-b875-4cebabae9ad5` |
+
+The Qwen model process stayed loaded. Both API paths and the worker were
+healthy on the original `a8aa75e0ba` app at 12:24:58 UTC. Structural receipts
+on Maxis live under `%LOCALAPPDATA%/Nessie/AgentEvalEvidence/g5-managed-9da0fafa5b`.
+This pair verifies delivery and saved answers. The 5.74% token measurement
+comes from the matched 4,092-view replay above.
