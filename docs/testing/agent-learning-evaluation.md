@@ -271,6 +271,18 @@ mismatched body evidence leaves the observation
 inconclusive. Keep strict task behavior and forbidden effects alongside the
 provenance and read evidence.
 
+On Maxis at `25d3c7bbaf4639a5c793c978b582c1f1d6c2f064`, all four writers
+finished normally and saved a procedure citing the exact second human turn.
+Discovery was 0/4. Three readers used `memory_search`, and none of their
+queries matched the saved procedure's lexical search vector. The fourth
+reader did not search. No reader opened or applied a learned procedure. Both
+pairs scored zero transfer gain. The corrective arms passed the strict task
+checks in two of two cases, and the neutral arms passed in one of two. The
+study provides no learned-procedure transfer evidence for that difference.
+
+[Maxis paired receipt](<C:/Users/ondre/.t3/diagnostics/Nessie/learning-feedback-3200-25d3c7bbaf/independent-paired-receipt.json>)
+has SHA-256 `271f09998dcf25903b16cb1b323ee15ddde051224ae75c1abccc0925da10fad1`.
+
 ## What it writes
 
 Under `--output`:
