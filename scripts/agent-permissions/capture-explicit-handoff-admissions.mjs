@@ -62,7 +62,7 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
   SELECT DISTINCT entry, org, team, channel, thread FROM planned
 ), observed AS (
   SELECT s.entry, s.org, s.team, s.channel, s.thread, th.id AS observed_thread,
-    r.id AS run_id, r.status AS run_status, r.agent_id, r.launch_parent_run_id,
+    r.id AS run_id, r.status AS run_status, r.started_at AS run_started_at, r.agent_id, r.launch_parent_run_id,
     r.authorization_origin #>> '{actor,actorType}' AS actor_type,
     r.authorization_origin #>> '{actor,actorId}' AS actor_id,
     r.authorization_origin #>> '{tenant,organizationId}' AS stored_org,
@@ -73,6 +73,8 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
     p.verified, p.trigger_delivery_ids, p.nested_lineage,
     d.id AS delivery_id, d.dedupe_key, d.source, d.status AS delivery_status,
     d.launch_revision AS admitted_revision, t.launch_revision AS current_revision, t.type AS rule_type,
+    d.manual_authority->>'configuredByUserId' AS configured_by,
+    t.nested_root_trigger_id, t.nested_parent_trigger_id,
     t.id AS trigger_id, d.payload->>'kind' AS delivery_kind, d.payload->>'actorId' AS delivery_actor,
     d.payload->>'organizationId' AS delivery_org, d.payload->>'teamId' AS delivery_team,
     d.payload->>'uoaSubject' AS delivery_subject, d.payload->>'messageId' AS delivery_message,
