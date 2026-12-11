@@ -8,9 +8,11 @@ if (process.env.NESSIE_PRIVATE_MATRIX !== '1' || !process.env.NESSIE_PRIVATE_MAT
 const wrap = source => ({ url: 'data:text/javascript,' + encodeURIComponent(source), shortCircuit: true })
 const emitter = `
   import { appendFileSync } from 'node:fs'
+  import { createHash } from 'node:crypto'
   import { join } from 'node:path'
   const write = (name, row) => appendFileSync(join(process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DIR, name),
     JSON.stringify({ observedAt: new Date().toISOString(), ...row }) + '\\n', { mode: 0o600 })
+  const sha = value => createHash('sha256').update(value).digest('hex')
   const uoa = identity => identity ? {
     subject: identity.subject, organizationId: identity.organizationId, teamId: identity.teamId,
   } : null
@@ -51,16 +53,71 @@ registerHooks({
         ['POST /api/triggers/webhook', 'webhook-bearer'],
         ['POST /api/events', 'publish-event'],
       ])
+      if (process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1') {
+        paths.set('GET /api/knowledge-base/spaces/:spaceId/pages', 'list-space')
+        paths.set('POST /api/knowledge-base/search', 'search-pages')
+        paths.set('GET /api/threads/:threadId/messages', 'thread-history')
+        paths.set('POST /api/triggers/:triggerId/webhook', 'webhook-signed')
+      }
       export function fastify(...args) {
         const app = actual(...args)
+        if (process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1') {
+          const streams = new WeakMap()
+          app.addHook('onRequest', async (request, reply) => {
+            if (request.method !== 'GET' ||
+                request.routeOptions.url !== '/api/knowledge-base/pages/:pageId/versions/:versionId/download') return
+            const raw = reply.raw
+            const hash = createHash('sha256')
+            let byteLength = 0
+            let ending = false
+            const observe = (value, encoding) => {
+              const bytes = typeof value === 'string' ? Buffer.from(value, typeof encoding === 'string' ? encoding : undefined)
+                : ArrayBuffer.isView(value) ? Buffer.from(value.buffer, value.byteOffset, value.byteLength) : null
+              if (!bytes) return
+              byteLength += bytes.length
+              hash.update(bytes)
+            }
+            const originalWrite = raw.write
+            const originalEnd = raw.end
+            raw.write = function (...args) {
+              if (!ending) observe(args[0], args[1])
+              return originalWrite.apply(this, args)
+            }
+            raw.end = function (...args) {
+              ending = true
+              observe(args[0], args[1])
+              return originalEnd.apply(this, args)
+            }
+            streams.set(request, () => ({ byteLength, sha256: hash.digest('hex') }))
+          })
+          app.addHook('onResponse', async (request, reply) => {
+            const stream = streams.get(request)
+            if (!stream) return
+            const context = request.actorContext
+            write('bulk-http-stream.ndjson', {
+              attempt: request.headers['x-permissions-attempt'] ?? null, requestId: context?.actionContext.requestId ?? null,
+              userId: context?.actor.actorId ?? null, organizationId: context?.tenant.organizationId ?? null,
+              teamId: context?.tenant.teamId ?? null, authenticatedWith: request.authenticatedWith ?? null,
+              status: reply.statusCode, pageId: request.params.pageId, versionId: request.params.versionId, ...stream(),
+            })
+          })
+        }
         app.addHook('onSend', async (request, reply, payload) => {
           const route = request.routeOptions.url
           const operation = paths.get(request.method + ' ' + route)
           if (!operation) return payload
           const action = request.actorContext
           const response = reply.statusCode === 202 && typeof payload === 'string' &&
-            (operation === 'publish-event' || operation === 'webhook-bearer')
+            ['publish-event', 'webhook-bearer', 'webhook-signed'].includes(operation)
             ? JSON.parse(payload).data : undefined
+          const bulk = process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1'
+          const jsonResponse = bulk && typeof payload === 'string' &&
+            ['page-read', 'list-space', 'search-pages', 'thread-history'].includes(operation) ? JSON.parse(payload) : null
+          const rows = Array.isArray(jsonResponse?.data) ? jsonResponse.data.map(row => ({
+            id: row.page?.id ?? row.id,
+            textSha256: typeof row.snippet === 'string' ? sha(row.snippet)
+              : typeof row.content === 'string' ? sha(row.content) : undefined,
+          })) : undefined
           write('private-matrix-http.ndjson', { route, operation, status: reply.statusCode,
             authenticatedWith: request.authenticatedWith ?? null, serverRequestId: request.id,
             requestId: action?.actionContext.requestId ?? null,
@@ -70,6 +127,11 @@ registerHooks({
               uoaIdentity: uoa(action.actionContext.uoaIdentity),
             } : null,
             pageId: request.params?.pageId, versionId: request.params?.versionId,
+            ...(bulk ? { attempt: request.headers['x-permissions-attempt'] ?? null,
+              spaceId: request.params?.spaceId ?? request.body?.spaceId, threadId: request.params?.threadId,
+              querySha256: typeof request.body?.query === 'string' ? sha(request.body.query) : undefined,
+              bodySha256: typeof payload === 'string' ? sha(payload) : undefined,
+              returnedVersionId: jsonResponse?.data?.latestVersion?.id, rows } : {}),
             triggerId: request.params?.triggerId ?? response?.triggerId,
             eventType: operation === 'publish-event' ? request.body?.eventType : undefined,
             dedupeKey: operation === 'webhook-bearer' ? response?.dedupeKey : request.body?.dedupeKey,
