@@ -44,6 +44,13 @@ decisions for every case. The peak was 60 concurrent HTTP requests in both runs.
 The 54-case batch was 1.58 times faster with three consumers. Each width used its own disposable
 database. The accompanying comparison receipt has SHA-256 `4864fcbaafc632e02556ae096f015e3a810d89ba07a15704e65a900a66a5dbc9`.
 
+A further run at `858d3857c72ddcdcd1c22db2f6a8387b2b417de3` exercised a calibration
+occurrence before the measured cases and captured the failed-delivery and pending-delivery states
+before their recovery. All 54 pairs matched again. The timed batch took 144.73 seconds with
+60 concurrent HTTP requests and three active queue handlers. The 48-file subject index has
+SHA-256 `3b3a8295022ab42945340f2d6f6f33e01a93cced000f5644731e9923e6e6d4cf`.
+The component run ends after the independent terminal observation.
+
 ## Formal coverage
 
 | Pending subgroup | Keys | Matched source boundaries |
