@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const [raw, output, reference] = process.argv.slice(2)
+const [raw, output, reference, inventoryDigest, revision] = process.argv.slice(2)
 const sha = value => createHash('sha256').update(value).digest('hex')
 const json = file => JSON.parse(readFileSync(join(raw,file)))
 const lines = file => readFileSync(join(raw,file),'utf8').trimEnd().split('\n').map(line => JSON.parse(line))
@@ -29,11 +30,20 @@ function concurrency(intervals) {
   }
   return { peak, at50ms }
 }
-const manifestBytes = readFileSync(reference)
-assert.equal(sha(manifestBytes),'5dd973733f57a80ed5d4efd8b50ba5282df55f6ee84c9c4688aa8af89fb0a37a')
-const manifest = JSON.parse(manifestBytes)
 const plan = json('plan.json')
 assert.equal(sha(readFileSync(join(raw,'plan.json'))), readFileSync(join(raw,'plan.sha256'),'utf8').split(' ')[0])
+const referenceBytes = readFileSync(reference)
+assert.equal(sha(referenceBytes), inventoryDigest ?? '5dd973733f57a80ed5d4efd8b50ba5282df55f6ee84c9c4688aa8af89fb0a37a')
+const manifest = inventoryDigest ? { batches: [] } : JSON.parse(referenceBytes)
+if (inventoryDigest) {
+  const inventory = JSON.parse(referenceBytes)
+  assert.equal(inventory.sourceRevision, revision)
+  assert.equal(plan.product, revision)
+  assert.equal(plan.fixtureRevision, revision)
+  assert.deepEqual(Object.keys(plan.groups), ['item'])
+  assert.ok(inventory.cases.some(row => Object.entries(plan.groups.item.key).every(([axis, value]) => row[axis] === value)))
+  assert.ok(plan.observer)
+}
 const ids = new Set()
 const summary = {}
 const roles = ['apiDecision','apiEffect','agentDecision','agentEffect','start','admission']
@@ -48,11 +58,19 @@ for (const [name,group] of Object.entries(plan.groups)) {
   const first = item && json(firstPath)
   const entries = observed ? lines('observed/debug.jsonl') : []
   if (observed) {
-    assert.equal(observed.processorBlob, '3b37532076c3d25e3ab0ad41e65852562d6fc975')
+    const processorBlob = inventoryDigest
+      ? execFileSync('git', ['rev-parse', revision + ':worker/src/task-sets/processor.ts'], { encoding: 'utf8' }).trim()
+      : '3b37532076c3d25e3ab0ad41e65852562d6fc975'
+    assert.equal(observed.processorBlob, processorBlob)
     const collector = readFileSync(join(raw,'observed/observe-assigned-processor.mjs'))
     assert.equal(observed.collectorSha256, sha(collector))
     const canonical = bytes => bytes.toString().replaceAll('\r\n','\n')
-    assert.equal(canonical(collector), canonical(readFileSync(new URL('./observe-assigned-processor.mjs',import.meta.url))))
+    const current = readFileSync(new URL('./observe-assigned-processor.mjs',import.meta.url))
+    if (inventoryDigest || canonical(collector) !== canonical(current)) {
+      const expected = inventoryDigest ? revision + ':scripts/agent-permissions/observe-assigned-processor.mjs'
+        : '70c82c3e432a9f2eabc2dd3d8787957627ab3c7d'
+      assert.equal(canonical(collector), canonical(execFileSync('git', ['cat-file', 'blob', expected])))
+    }
     assert.equal(entries[0].event,'armed')
     assert.equal(entries[0].planSha256,sha(readFileSync(join(raw,'plan.json'))))
     assert.deepEqual(entries.slice(1,4).map(x=>x.event),['entry','calibrated','entry'])
@@ -182,7 +200,8 @@ for (const [name,group] of Object.entries(plan.groups)) {
       if (observed) {
         const hit = one(entries,x=>x.event === 'entry' && x.item === row.target)
         assert.deepEqual([hit.run,hit.attempt,hit.set,hit.team,hit.principal,hit.functionName,hit.url.split('?')[0]],
-          [run.run,run.attempt,row.taskScope,get.team,row.principal,'processTaskSetItem','file:///src/worker/src/task-sets/processor.ts'])
+          [run.run,run.attempt,row.taskScope,get.team,row.principal,'processTaskSetItem',
+            observed.processorUrl ?? 'file:///src/worker/src/task-sets/processor.ts'])
         assert.ok(entry.at <= hit.at && hit.at <= end.at)
         if (!row.calibration) actualIntervals.push([hit.at,end.at])
         add('start',hit.run,{...group.key, team:hit.team,principal:hit.principal,executionIds:[hit.run]})
@@ -216,5 +235,13 @@ for (const [name,group] of Object.entries(plan.groups)) {
     ...(observed && { processorEntryToReturn: concurrency(actualIntervals) }),
     ...(item && { processorDispatchToReturn:concurrency(processorIntervals) }) }
 }
-save(output,'manifest.json',manifest)
+if (inventoryDigest) {
+  assert.equal(manifest.batches.length, 25)
+  assert.equal(summary.item.measuredDrivers, 50)
+  assert.equal(summary.item.requestToSend.peak, 50)
+  assert.ok(summary.item.requestToSend.at50ms > 0)
+  assert.equal(summary.item.processorEntryToReturn.peak, 50)
+  assert.ok(summary.item.processorEntryToReturn.at50ms > 0)
+  save(output,'batches.json',manifest.batches)
+} else save(output,'manifest.json',manifest)
 save(output,'width.json',summary)

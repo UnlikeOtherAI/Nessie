@@ -77,6 +77,8 @@ async function run(database) {
   { env: { ...dbEnv, TURBO_SCOPE: '', TURBO_CONCURRENCY: '1' }, stdio: 'inherit' })
   clean()
   await startTest('scripts/agent-permissions/loopback-only.test.mjs', env, join(output, 'guard.tap')).done
+  database.sql(template, 'postgres', `CREATE ROLE resource_reader LOGIN NOINHERIT;
+    ALTER ROLE resource_reader SET default_transaction_read_only=on`)
   async function check(name, work, expectedKeys) {
     const directory = join(output, name)
     mkdirSync(directory)

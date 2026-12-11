@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -45,8 +46,11 @@ for (const [name, tuple, repeats] of specs) {
   groups[name] = { key: Object.fromEntries(axes.map(axis => [axis,key[axis]])), identity, drivers }
 }
 const observer = mode === 'processor-entry' ? {
-  start: 'V8 Debugger.setBreakpointOnFunctionCall at processTaskSetItem in /src/worker/src/task-sets/processor.ts',
-  processorBlob: '3b37532076c3d25e3ab0ad41e65852562d6fc975',
+  start: candidateDigest ? 'V8 function entry at processTaskSetItem in processorUrl' :
+    'V8 Debugger.setBreakpointOnFunctionCall at processTaskSetItem in /src/worker/src/task-sets/processor.ts',
+  processorBlob: candidateDigest ? execFileSync('git', ['rev-parse', product + ':worker/src/task-sets/processor.ts'],
+    { encoding: 'utf8' }).trim() : '3b37532076c3d25e3ab0ad41e65852562d6fc975',
+  ...(candidateDigest && { processorUrl: new URL('../../worker/src/task-sets/processor.ts', import.meta.url).href }),
   collectorSha256: sha(readFileSync(new URL('./observe-assigned-processor.mjs', import.meta.url))),
   admission: 'resource_reader repeatable-read snapshot before measured admissions and after settlement',
   calibration: groups.item.drivers[0].target,

@@ -4,6 +4,7 @@ import { weeklyRecipientStage } from '../../api/test/fixtures/weekly-recipient-o
 import { caseKey } from './score.mjs'
 import { configuredSource, conversationPages, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
 import { explicitLaunches } from './suite-explicit.mjs'
+import { assignedItem } from './suite-assigned-item.mjs'
 
 const weekly = JSON.parse(readFileSync(new URL('../../api/test/fixtures/weekly-publication-recipient-keys.json', import.meta.url)))
 const conversationKeys = JSON.parse(readFileSync(new URL('./conversation-page-keys.json', import.meta.url)))
@@ -15,6 +16,9 @@ export const comparisons = [
   ] },
   { name: 'goal-source', run: goalSource, keys: [
     ['17.01', 'worker', 'inherited-run', 'read-source-page', 'read', 'origin-conversation'],
+  ] },
+  { name: 'assigned-item', run: assignedItem, keys: [
+    ['15.01', 'worker', 'task-set-owner', 'read-assigned-item', 'read', 'task-set-destination'],
   ] },
   { name: 'weekly-recipients', run: weeklyRecipients,
     keys: weekly.cases.map(row => row.key).filter(key => Object.hasOwn(weeklyRecipientStage, key[3])) },
