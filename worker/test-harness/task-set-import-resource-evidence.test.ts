@@ -31,6 +31,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
   const scope = await seedScope(prisma, 'task-set-import', 'member')
   const { organizationId, projectId, teamId, userId, agentId } = scope
   const tenant = { organizationId, projectId, teamId }
+  await prisma.project.update({ where: { id: projectId }, data: { teamId } })
   const author = await prisma.user.create({ data: { displayName: 'Synthetic source author' } })
   await prisma.organizationMember.create({ data: { organizationId, userId: author.id, role: 'member' } })
   await prisma.teamMember.create({ data: { teamId, userId: author.id, role: 'member' } })
@@ -59,7 +60,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
       members: { create: [{ userId }, { userId: author.id }] },
     } })
     const space = await documents.createSpace({ ...tenant, name: state, visibility: 'channel', channelId: sourceRoom.id,
-      createdBy: author.id, memberAgentIds: [agentId] })
+      createdBy: author.id, memberUserIds: [userId], memberAgentIds: [agentId] })
     const attachment = await prisma.attachment.create({ data: {
       organizationId, filename: 'records.json', kind: 'file', mime: 'application/json',
       sizeBytes: BigInt(bytes.length), storageKey: 'fixture/' + randomUUID(), uploaderId: author.id,
@@ -76,9 +77,13 @@ test('task-set document import rechecks the owner before reading the pinned atta
     const set = await prisma.taskSet.findUniqueOrThrow({ where: { id: JSON.parse(draft.body).data.id } })
     assert.equal(set.status, 'draft')
     const grant = await prisma.channelMember.findFirstOrThrow({ where: { channelId: sourceRoom.id, userId } })
+    const spaceGrant = await prisma.knowledgeSpaceMember.findUniqueOrThrow({
+      where: { spaceId_userId: { spaceId: space.id, userId } }, select: { id: true },
+    })
     const allowed = state !== 'withdrawn'
     const contract = { state, taskSetId: set.id, threadId: set.executionThreadId, grantId: grant.id,
-      channelId: sourceRoom.id, ownerUserId: userId, controlUserId: author.id, processingAgentId: agentId,
+      channelId: sourceRoom.id, spaceId: space.id, spaceGrantId: spaceGrant.id,
+      ownerUserId: userId, controlUserId: author.id, processingAgentId: agentId,
       source, expectedBytes: file.byteLength, expectedSha256: file.expectedSha256, attachmentId: file.attachmentId,
       attempts: { start: randomUUID(), api: randomUUID(), worker: randomUUID() },
       expected: { httpStatus: allowed ? 200 : 403, protectedBytes: allowed ? bytes.length : 0,
@@ -109,7 +114,10 @@ test('task-set document import rechecks the owner before reading the pinned atta
     assert.equal(admission.source, 'explicit_human_start')
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: 'task-set:' + set.id + ':' + importing.revision } })
     assert.equal(job.topic, 'task_set.execute')
-    if (!allowed) await prisma.channelMember.delete({ where: { id: contract.grantId } })
+    if (!allowed) await prisma.$transaction([
+      prisma.channelMember.delete({ where: { id: contract.grantId } }),
+      prisma.knowledgeSpaceMember.delete({ where: { id: contract.spaceGrantId } }),
+    ])
     const http = await api.withEvidenceAttempt(contract.attempts.api, () =>
       observeTriggerDownload(file, api, userId, author.id, !allowed))
     assertTriggerDownload(file, http, allowed)
