@@ -349,6 +349,13 @@ bank. A new reader-chosen query that has no registered vector remains local
 and records an inconclusive transfer result. The fixed-query comparison
 remains available.
 
+When the reader revision requires database migrations absent from the writer
+database, clone that synthetic database on the same loopback PostgreSQL
+instance. Apply the reader migrations to the clone. Pass its name with
+`-FixtureDatabase nessie_learning_replay_<run>`. The launcher uses the same
+local account. The read-only freeze must reproduce all four original snapshots
+and their second-turn provenance before a provider is called.
+
 `probe-receipt.json` contains rank and index delivery, deliberate search,
 positive body delivery, denied read and unrelated no-answer controls, and
 the ordered missing-input embedding dispatches with local ledger costs.

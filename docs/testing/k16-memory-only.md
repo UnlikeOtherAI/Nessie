@@ -141,3 +141,11 @@ The [observed launcher](../../scripts/start-k16-observed-api.ps1) starts the
 compiled API from the chosen checkout. The historical patch in the evidence
 directory has SHA-256
 `8EF2E8981704FC6F4D930AB9E5CDF1D953FDD29735553E26D64EDAA37B104D30`.
+
+For a candidate with new migrations, provision a dedicated database on the
+existing Maxis PostgreSQL instance. Set `K16_FIXTURE_DATABASE_URL` from its
+private local profile and pass `-FixtureDatabase memory_baseline_k16_<run>`
+to the runner. The launcher checks both the shared database and the named
+fixture for active work before switching the API. The observed API and
+scheduler use the fixture. The original launcher resumes on its original
+database. The execution receipt records the database name.
