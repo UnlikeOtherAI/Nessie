@@ -116,13 +116,15 @@ runDatabaseTest('K20 installed learning stays with its version, receiving agent 
   assert.equal(sourceItem.sourceText, ORIGINAL_TEXT)
   assert.equal(await prisma.agentListingFindingDecision.count({ where: { itemId, versionId: version.id } }), 1)
 
-  const room = async (teamId: string) => {
+  const room = async (teamId: string, memberId: string) => {
     const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
-    return prisma.channel.create({ data: { label: 'Refund desk approval', teamId, projectId: team.projectId,
-      organizationId: f.ids.organizationId } })
+    return prisma.channel.create({ data: {
+      label: 'Refund desk approval', slug: `refund-desk-${teamId}`, teamId, projectId: team.projectId,
+      organizationId: f.ids.organizationId, members: { create: { userId: memberId } },
+    } })
   }
-  const primary = await room(f.ids.teamA)
-  const sibling = await room(f.people.admin.teamId)
+  const primary = await room(f.ids.teamA, f.people.owner.id)
+  const sibling = await room(f.people.admin.teamId, f.people.admin.id)
   await prisma.agentBinding.createMany({ data: [agentA, agentB, agentOmitted].map(agentId => ({ agentId, channelId: primary.id })) })
   const openRun = async (agentId: string, channel: typeof primary, background = false) => {
     const human = await prepareLocalFixtureActor(prisma, f.actor())
