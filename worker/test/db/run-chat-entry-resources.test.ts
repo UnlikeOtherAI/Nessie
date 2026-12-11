@@ -11,7 +11,10 @@ import { runDatabaseTest } from './support.js'
 
 runDatabaseTest('authenticated conversation entries retain the speaker and the native document reader', async t => {
   const s = await setupChatResources(t)
-  for (const arm of ['allow', 'deny'] as const) await t.test(arm, sub => checkEntries(sub, s, arm))
+  for (const arm of ['allow', 'deny'] as const) {
+    if (s.exact && arm === 'deny') await s.revokePageGrant()
+    await t.test(arm, sub => checkEntries(sub, s, arm))
+  }
 })
 
 async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupChatResources>>, arm: 'allow' | 'deny') {
@@ -22,68 +25,70 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     const run = await s.findRun(message, recipient.agentId)
     if (await s.observe(label, run.id, recipient, message, arm)) await s.finish(run.id)
   }
-  for (const label of ['text', 'mcp-text'] as const) await t.test(label, async () => {
-    const room = await thread()
-    const content = '„@PA“ je citát; mrkni pls na zmněny v doksu.'
-    const message = label === 'mcp-text' ? await s.mcpSend(room.id, content)
-      : (await s.post(`/api/threads/${room.id}/messages`, { content })).message.id
-    let calls = 0
-    const decision: DecisionModelClient = { evaluate: async input => {
-      calls++
-      assert.equal(input.state.latest_message, content)
-      assert.ok(input.questions.agent!.criteria[ordinary.agentId])
-      return { engagement: { type: 'choice', choice: 'reply', probabilities: { reply: 1 } },
-        agent: { type: 'choice', choice: ordinary.agentId, probabilities: { [ordinary.agentId]: 1 } } }
-    } }
-    await s.dispatch(message, [ordinary], decision)
-    assert.equal(calls, 1)
-    await reply(label, message)
-  })
-  if (arm === 'deny') await t.test('selected human and withdrawn sender are never sent to engagement', async () => {
-    const room = await thread()
-    const url = `/api/threads/${room.id}/messages`
-    let calls = 0
-    const decision: DecisionModelClient = { evaluate: async () => { calls++; return {} } }
-    const selected = await s.post(url, { content: '@Fixture PA member koukni pls.',
-      channelMentionUserIds: [personal.principalUserId] })
-    await s.dispatch(selected.message.id, [], decision)
-    assert.equal(calls, 0)
-    const { message } = await s.post(url, { content: 'zpráva s @textem' })
-    const unavailable = createUoaHumanAdmission(prisma)
-    unavailable.prepare = async () => ({ decision: { status: 'unavailable' } })
-    await assert.rejects(s.dispatch(message.id, [], decision, unavailable), /is unavailable/)
-    assert.equal(calls, 0)
-    const membership = await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
-    try {
-      await assert.rejects(s.dispatch(message.id, [], decision), /authorize it again/)
-    } finally {
-      await prisma.teamMember.create({ data: membership })
-    }
-    assert.equal(calls, 0)
-    assert.equal(await prisma.run.count({ where: { triggerMessageId: { in: [selected.message.id, message.id] } } }), 0)
-  })
-  await t.test('bound conversation creation', async () => {
-    const result = await s.post(`/api/agents/${ordinary.agentId}/conversations`, {
-      channelId, message: 'Podívej se na stránky.', clientMessageId: randomUUID(),
+  if (!s.exact) {
+    for (const label of ['text', 'mcp-text'] as const) await t.test(label, async () => {
+      const room = await thread()
+      const content = '„@PA“ je citát; mrkni pls na zmněny v doksu.'
+      const message = label === 'mcp-text' ? await s.mcpSend(room.id, content)
+        : (await s.post(`/api/threads/${room.id}/messages`, { content })).message.id
+      let calls = 0
+      const decision: DecisionModelClient = { evaluate: async input => {
+        calls++
+        assert.equal(input.state.latest_message, content)
+        assert.ok(input.questions.agent!.criteria[ordinary.agentId])
+        return { engagement: { type: 'choice', choice: 'reply', probabilities: { reply: 1 } },
+          agent: { type: 'choice', choice: ordinary.agentId, probabilities: { [ordinary.agentId]: 1 } } }
+      } }
+      await s.dispatch(message, [ordinary], decision)
+      assert.equal(calls, 1)
+      await reply(label, message)
     })
-    await s.dispatch(result.message.id, [ordinary])
-    await reply('bound', result.message.id)
-  })
-  await t.test('private assistant DM', async () => {
-    const dm = await ensurePersonalAssistantHome(prisma, { organizationId, userId, teamId, agentId: personal.agentId })
-    const recipient = { agentId: personal.agentId }
-    const message = await s.send(dm.threadId, [recipient])
-    await s.dispatch(message, [recipient])
-    await reply('dm', message, recipient)
-  })
-  await t.test('reply in a room thread', async () => {
-    const room = await thread()
-    const root = await s.send(room.id, [])
-    const message = await s.send(room.id, [ordinary], root)
-    assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: message } })).rootMessageId, root)
-    await s.dispatch(message, [ordinary])
-    await reply('thread', message)
-  })
+    if (arm === 'deny') await t.test('selected human and withdrawn sender are never sent to engagement', async () => {
+      const room = await thread()
+      const url = `/api/threads/${room.id}/messages`
+      let calls = 0
+      const decision: DecisionModelClient = { evaluate: async () => { calls++; return {} } }
+      const selected = await s.post(url, { content: '@Fixture PA member koukni pls.',
+        channelMentionUserIds: [personal.principalUserId] })
+      await s.dispatch(selected.message.id, [], decision)
+      assert.equal(calls, 0)
+      const { message } = await s.post(url, { content: 'zpráva s @textem' })
+      const unavailable = createUoaHumanAdmission(prisma)
+      unavailable.prepare = async () => ({ decision: { status: 'unavailable' } })
+      await assert.rejects(s.dispatch(message.id, [], decision, unavailable), /is unavailable/)
+      assert.equal(calls, 0)
+      const membership = await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+      try {
+        await assert.rejects(s.dispatch(message.id, [], decision), /authorize it again/)
+      } finally {
+        await prisma.teamMember.create({ data: membership })
+      }
+      assert.equal(calls, 0)
+      assert.equal(await prisma.run.count({ where: { triggerMessageId: { in: [selected.message.id, message.id] } } }), 0)
+    })
+    await t.test('bound conversation creation', async () => {
+      const result = await s.post(`/api/agents/${ordinary.agentId}/conversations`, {
+        channelId, message: 'Podívej se na stránky.', clientMessageId: randomUUID(),
+      })
+      await s.dispatch(result.message.id, [ordinary])
+      await reply('bound', result.message.id)
+    })
+    await t.test('private assistant DM', async () => {
+      const dm = await ensurePersonalAssistantHome(prisma, { organizationId, userId, teamId, agentId: personal.agentId })
+      const recipient = { agentId: personal.agentId }
+      const message = await s.send(dm.threadId, [recipient])
+      await s.dispatch(message, [recipient])
+      await reply('dm', message, recipient)
+    })
+    await t.test('reply in a room thread', async () => {
+      const room = await thread()
+      const root = await s.send(room.id, [])
+      const message = await s.send(room.id, [ordinary], root)
+      assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: message } })).rootMessageId, root)
+      await s.dispatch(message, [ordinary])
+      await reply('thread', message)
+    })
+  }
   await t.test('two recipients of one message include a member’s personal assistant', async () => {
     const room = await thread()
     const recipients = [ordinary, personal]
@@ -92,20 +97,22 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     await s.dispatch(message, recipients)
     assert.equal(await prisma.run.count({ where: { triggerMessageId: message } }), 2)
     await reply('multiple-shared', message, ordinary)
-    await reply('multiple-personal', message, personal)
+    if (!s.exact) await reply('multiple-personal', message, personal)
   })
-  await t.test('shared personal assistant presence independently addressed', async () => {
-    const room = await thread()
-    const message = await s.send(room.id, [s.ownPersonal])
-    await s.dispatch(message, [s.ownPersonal])
-    await reply('presence', message, s.ownPersonal)
-  })
-  await t.test('another member’s PA keeps its own resource comparator', async () => {
-    const room = await thread()
-    const message = await s.send(room.id, [personal])
-    await s.dispatch(message, [personal])
-    await reply('other-presence', message, personal)
-  })
+  if (!s.exact) {
+    await t.test('shared personal assistant presence independently addressed', async () => {
+      const room = await thread()
+      const message = await s.send(room.id, [s.ownPersonal])
+      await s.dispatch(message, [s.ownPersonal])
+      await reply('presence', message, s.ownPersonal)
+    })
+    await t.test('another member’s PA keeps its own resource comparator', async () => {
+      const room = await thread()
+      const message = await s.send(room.id, [personal])
+      await s.dispatch(message, [personal])
+      await reply('other-presence', message, personal)
+    })
+  }
   await t.test('a busy recipient drains a follow-up and consumes a steer in its original exchange', async () => {
     const room = await thread()
     const slot = { agentId: ordinary.agentId, threadId: room.id }
@@ -118,7 +125,10 @@ async function checkEntries(t: TestContext, s: Awaited<ReturnType<typeof setupCh
     await s.finish(busy.id)
     const drained = await drainPendingThreadMessages(prisma, slot)
     assert.ok(drained)
-    await s.observe('pending', drained, ordinary, next, arm)
+    if (s.exact) {
+      const claim = await s.claimForSteer(drained)
+      assert.equal(claim.claimed, true)
+    } else await s.observe('pending', drained, ordinary, next, arm)
     const steer = await s.send(room.id, [ordinary])
     await s.dispatch(steer, [ordinary])
     const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { messageId: steer } })
