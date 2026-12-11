@@ -13,10 +13,13 @@
       "steps": [
         "Apri <strong>Ricerca</strong>. Su un computer, usa la barra superiore o premi <strong>Ctrl+K</strong> (<strong>⌘K</strong> su un Mac) quando il campo di ricerca è visibile. In un browser del telefono, usa <strong>Ricerca</strong> nella navigazione inferiore.",
         "Inserisci almeno due caratteri. Usa <strong>Testo completo</strong> quando conosci le parole da cercare. Scegli <strong>Semantico</strong> per mantenere quelle corrispondenze e anche trovare messaggi, ticket, documenti e memorie per significato quando disponibile.",
-        "Seleziona un risultato per aprirlo. Dai risultati della barra superiore, scegli <strong>Vedi tutti i risultati</strong> per aprire la pagina di ricerca completa."
+        "Seleziona un risultato per aprirlo. Dai risultati della barra superiore, scegli <strong>Vedi tutti i risultati</strong> per aprire la pagina di ricerca completa.",
+        "La ricerca nella barra superiore controlla i contenuti locali del team mentre digiti. Nella pagina di ricerca completa, <strong>Altri</strong> sotto un gruppo carica la pagina successiva di quel tipo, e vengono cercate anche le caselle di posta collegate.",
+        "Per aprire un elemento preciso, incolla un collegamento Nessie o digita il suo riferimento, ad esempio <code>ticket:6a1f</code>."
       ],
       "after": [
-        "La ricerca viene eseguita nel team selezionato. Se stai cercando qualcosa in un altro team, passa a quel team e cerca di nuovo."
+        "La ricerca viene eseguita nel team selezionato. Se stai cercando qualcosa in un altro team, passa a quel team e cerca di nuovo.",
+        "Se una casella di posta collegata non è ancora associata, è disattivata o impiega troppo tempo a rispondere, una riga sotto il campo di ricerca te lo segnala."
       ]
     },
     "alerts": {

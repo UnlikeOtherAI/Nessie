@@ -263,7 +263,6 @@ export * from './agent-specialists.js'
 export * from './outcome-jobs.js'
 export * from './hubspot-sync.js'
 
-export { buildNessieResourcePath } from './resource-links.js'
 export * from './entity-ref.js'
 export * from './entity-search.js'
 export * from './comms-crm-records.js'

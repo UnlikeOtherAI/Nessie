@@ -13,10 +13,13 @@
       "steps": [
         "Ava <strong>Search</strong>. Arvutis kasuta ülariba või vajuta <strong>Ctrl+K</strong> (Maci puhul <strong>⌘K</strong>), kui otsinguväli on nähtav. Telefoni brauseris kasuta alumises navigeerimises valikut <strong>Search</strong>.",
         "Sisesta vähemalt kaks märki. Kasuta <strong>Full text</strong>, kui tead otsitavaid sõnu. Vali <strong>Semantic</strong>, et säilitada need vasted ning leida võimaluse korral tähenduse järgi ka sõnumeid, pileteid, dokumente ja mälestusi.",
-        "Ava tulemus selle valimisega. Ülariba tulemustest vali täieliku otsingulehe avamiseks <strong>See all results</strong>."
+        "Ava tulemus selle valimisega. Ülariba tulemustest vali täieliku otsingulehe avamiseks <strong>See all results</strong>.",
+        "Ülemise riba otsing kontrollib teie meeskonna kohalikku sisu kirjutamise ajal. Täisotsingulehel laadib <strong>Veel</strong> grupi all järgmise lehe sellest tüübist, ja otsitakse ka ühendatud postkastidest.",
+        "Täpse üksuse avamiseks kleepige Nessie link või sisestage selle viide, näiteks <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Otsing töötab valitud meeskonnas. Kui otsid midagi teisest meeskonnast, lülitu sellele meeskonnale ja otsi uuesti."
+        "Otsing töötab valitud meeskonnas. Kui otsid midagi teisest meeskonnast, lülitu sellele meeskonnale ja otsi uuesti.",
+        "Kui ühendatud postkast pole veel seotud, on välja lülitatud või vastab liiga aeglaselt, annab otsinguvälja all olev rida sellest teada."
       ]
     },
     "alerts": {

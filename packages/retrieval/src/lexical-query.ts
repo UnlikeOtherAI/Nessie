@@ -1,4 +1,4 @@
-import { parseEntityRef, SEARCH_KINDS, type SearchKind } from '@nessie/schemas'
+import { parseEntityPath, parseEntityRef, SEARCH_KINDS, type EntityRef, type SearchKind } from '@nessie/schemas'
 
 /**
  * Words in any script. The ASCII-only tokenizer this replaces dropped every
@@ -42,7 +42,10 @@ export type ExactReferences = {
   remainder: string
 }
 
-/** Exact references named in a query. A pasted Nessie link is parsed by the link tranche. */
+const isSearchRef = (ref: EntityRef): boolean =>
+  (SEARCH_KINDS as readonly string[]).includes(ref.kind)
+
+/** Exact references named in a query: a bare UUID, `<kind>:<id>`, or a pasted Nessie link. */
 export const parseExactReferences = (text: string): ExactReferences => {
   const anyKind: string[] = []
   const byKind: Partial<Record<SearchKind, string[]>> = {}
@@ -54,9 +57,11 @@ export const parseExactReferences = (text: string): ExactReferences => {
       found += 1
       continue
     }
-    const ref = found < MAX_EXACT ? parseEntityRef(token) : null
-    const kind = ref && (SEARCH_KINDS as readonly string[]).includes(ref.kind) ? ref.kind as SearchKind : null
-    if (ref && kind) {
+    const ref = found < MAX_EXACT
+      ? parseEntityRef(token) ?? parseEntityPath(token)?.ref ?? null
+      : null
+    if (ref && isSearchRef(ref)) {
+      const kind = ref.kind as SearchKind
       byKind[kind] = [...(byKind[kind] ?? []), ref.id]
       found += 1
       continue

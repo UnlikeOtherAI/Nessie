@@ -12,18 +12,38 @@
   "searching": "Recherche…",
   "noResults": "Aucun résultat",
   "searchFailed": "La recherche n’a pas pu aboutir. Réessayez.",
-  "expired": "Cette page de résultats de recherche de tickets a expiré.",
-  "restartTicketSearch": "Relancer la recherche de tickets",
-  "ticketNoResults": "Aucun résultat de ticket sur cette page.",
-  "sections": {
-    "channels": "Canaux", "projects": "Projets", "tickets": "Tickets", "messages": "Messages",
-    "knowledge": "Connaissances", "people": "Personnes", "agents": "Agents", "apps": "Applications", "memory": "Mémoire"
+  "expired": "Ces résultats supplémentaires ont expiré.",
+  "restartSearch": "Recommencer",
+  "moreKind": "Plus : {{kind}}",
+  "kinds": {
+    "agent": "Agents",
+    "app": "Applications",
+    "board": "Tableaux",
+    "channel": "Canaux",
+    "computer": "Ordinateurs",
+    "connection": "Comptes connectés",
+    "conversation": "Conversations",
+    "crm_record": "Fiches clients",
+    "dashboard": "Tableaux de bord",
+    "document": "Documents",
+    "mail_message": "Courriels des agents",
+    "mail_thread": "Courriels connectés",
+    "memory": "Mémoire",
+    "message": "Messages",
+    "person": "Personnes",
+    "project": "Projets",
+    "space": "Espaces de documents",
+    "task_set": "Tâches par lots",
+    "terminal": "Sessions d’ordinateur",
+    "ticket": "Tickets",
+    "trigger": "Déclencheurs"
   },
-  "alias": "Alias : {{value}}",
-  "tag": "Étiquette : {{value}}",
-  "protected": "Protégé",
-  "protectedAskMember": "Protégé · Demandez à un membre de vous ajouter",
-  "untitledTicket": "Ticket sans titre",
-  "memoryHybridMatch": "Mémoire · Correspondance hybride",
-  "memoryFullTextMatch": "Mémoire · Correspondance en texte intégral"
+  "coverage": {
+    "partial": "Résultats partiels de {{kind}} : certaines correspondances n’ont pas pu être vérifiées.",
+    "partialSources": "Résultats partiels de {{kind}} : {{sources}} n’a pas répondu.",
+    "timedOut": "{{kind}} a mis trop de temps à répondre et a été laissé de côté.",
+    "unavailable": "{{kind}} est inaccessible.",
+    "notConnected": "{{kind}} n’est pas encore connecté.",
+    "sectionDisabled": "{{kind}} n’est pas recherché car cette section est désactivée pour vous."
+  }
 }
