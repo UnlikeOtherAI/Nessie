@@ -16,7 +16,10 @@ import type { RouteDeps } from '../../src/routes/types.js'
 import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 
-const widths = [1, 50] as const
+const requestedWidth = Number(process.env.NESSIE_PERMISSION_PAGE_BATCH_WIDTH ?? '50')
+assert.ok(requestedWidth === 50 || requestedWidth === 90)
+const spaceCount = requestedWidth === 90 ? 6 : 5
+const widths = [1, requestedWidth] as const
 const route = '/api/knowledge-base/pages/:pageId'
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const revision = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -35,6 +38,12 @@ type ServerCall = {
   auth?: string
 }
 
+function latencyMs(durations: readonly number[]) {
+  const sorted = [...durations].sort((a, b) => a - b)
+  const at = (quantile: number) => sorted[Math.ceil(sorted.length * quantile) - 1]
+  return { p50: at(0.5), p95: at(0.95), p99: at(0.99), max: sorted.at(-1) }
+}
+
 function summarizeServer(calls: readonly ServerCall[]) {
   const timings = calls.flatMap(call => [[call.startMs, 1], [call.endMs!, -1]] as const)
     .sort(([a, actionA], [b, actionB]) => a - b || actionA - actionB)
@@ -46,10 +55,11 @@ function summarizeServer(calls: readonly ServerCall[]) {
   }
   assert.equal(active, 0)
   return { total: calls.length, peakInFlight,
-    elapsedMs: Math.max(...calls.map(call => call.endMs!)) - Math.min(...calls.map(call => call.startMs)) }
+    elapsedMs: Math.max(...calls.map(call => call.endMs!)) - Math.min(...calls.map(call => call.startMs)),
+    latencyMs: latencyMs(calls.map(call => call.endMs! - call.startMs)) }
 }
 
-test('compare 50 signed document permission checks at widths one and fifty', { timeout: 180_000 }, async t => {
+test('compare signed document permission checks at serial and concurrent widths', { timeout: 180_000 }, async t => {
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const db = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(db.protocol))
@@ -81,7 +91,7 @@ test('compare 50 signed document permission checks at widths one and fifty', { t
   const provider = createNativeKnowledgeProvider(prisma)
   const tenant = { organizationId, projectId, teamId }
   const pages = []
-  for (let slot = 0; slot < 5; slot++) {
+  for (let slot = 0; slot < spaceCount; slot++) {
     const marker = 'Synthetic permission batch marker ' + (slot + 1)
     const body = '<p>' + marker + '</p>'
     const space = await provider.createSpace({ ...tenant, name: 'Fixture source ' + (slot + 1),
@@ -117,10 +127,10 @@ test('compare 50 signed document permission checks at widths one and fifty', { t
     const allowed = grants.includes(slot)
     return { key: JSON.stringify([userId, teamId, 'read-source-page', pageId, versionId]),
       userId, pageId, spaceId, versionId, expectedStatus: allowed ? 200 : 403,
-      expectedDigest: allowed ? digest(body) : null, attempts: { 1: randomUUID(), 50: randomUUID() } }
+      expectedDigest: allowed ? digest(body) : null, attempts: { 1: randomUUID(), [requestedWidth]: randomUUID() } }
   }))
-  assert.equal(cases.length, 50)
-  assert.equal(cases.filter(row => row.expectedStatus === 200).length, 20)
+  assert.equal(cases.length, requestedWidth)
+  assert.equal(cases.filter(row => row.expectedStatus === 200).length, people.length * 2)
   const planSha256 = save('plan', { sourceRevision, widths, route, organizationId, teamId, projectId, cases })
   const active = new Map<string, ServerCall>()
   const known = new Map(cases.flatMap(row => widths.map(width => [row.attempts[width], row.key] as const)))
@@ -211,7 +221,8 @@ test('compare 50 signed document permission checks at widths one and fifty', { t
       assert.equal(call.requestId, result.cases.find(row => row.key === item.key)?.observation?.requestId)
     }
     summaries.push({ width, driver: { elapsedMs: result.elapsedMs, peakInFlight: result.peakInFlight,
-      total: result.total, passed: result.passed, failed: result.failed }, server: summarizeServer(calls) })
+      total: result.total, passed: result.passed, failed: result.failed,
+      latencyMs: latencyMs(result.cases.map(row => row.endMs - row.startMs)) }, server: summarizeServer(calls) })
     results.push(result.cases.map(row => [row.key, row.observation?.status, row.observation?.valueSha256]))
   }
   assert.deepEqual(results[0], results[1])
