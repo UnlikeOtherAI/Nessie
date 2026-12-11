@@ -11,6 +11,7 @@ import { registerGlobalAgentRoutes } from '../../api/src/routes/global-agents.js
 import { registerIntegrationHandoffRoutes } from '../../api/src/routes/integrations/handoffs.js'
 import { registerMailboxRoutes } from '../../api/src/routes/mailbox.js'
 import { ensurePersonalAssistantBootstrap } from '../../api/src/services/personal-assistant.js'
+import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 import { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 import { dispatchNextMailboxMessage } from '../src/control/mailbox.js'
 import type { MockPipeline } from './pipeline.js'
@@ -20,6 +21,8 @@ export const entryKinds = {
   '04.07': 'board_project_manager', '04.08': 'designer_draft', '04.09': 'mailbox_dispatch',
 } as const
 export type Entry = keyof typeof entryKinds
+
+export type HandoffPlacement = { channelId: string; threadId: string; correlationId: string }
 
 export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline, server: ServerContext) {
   const executorId = randomUUID()
@@ -69,8 +72,21 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     } })
   }
   const post = (path: string, body: Record<string, unknown>) => api.request('POST', path, body)
-  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id) => {
+  const freezeHandoff = async (correlationId: string, rejected = false): Promise<HandoffPlacement> => {
+    if (entry === '04.08') {
+      const home = await ensureGlobalAgentBootstrap(prisma, {
+        blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, teamId, userId,
+      })
+      return { channelId: home.channelId, threadId: home.threadId, correlationId }
+    }
+    assert.equal(entry, '04.09')
+    if (rejected) return { channelId, threadId: randomUUID(), correlationId }
+    const thread = await prisma.thread.create({ data: { channelId } })
+    return { channelId, threadId: thread.id, correlationId }
+  }
+  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id, placement?: HandoffPlacement) => {
     const instruction = 'Read the selected synthetic page ' + sourcePage
+      + (placement ? ' Synthetic occurrence ' + placement.correlationId : '')
     switch (entry) {
       case '04.01': {
         const created = await post('/api/agents/' + agentId + '/todos', {
@@ -101,14 +117,15 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
           systemPrompt: 'Read the synthetic fixture', tools: {},
         } })
       case '04.09': {
-        const thread = await prisma.thread.create({ data: { channelId } })
+        const threadId = placement?.threadId ?? (await prisma.thread.create({ data: { channelId } })).id
         const response = await post('/api/mailbox', { body: instruction, toAgentId: agentId,
-          threadId: denied ? randomUUID() : thread.id, correlationId: randomUUID() })
+          threadId: denied ? placement?.threadId ?? randomUUID() : threadId,
+          correlationId: placement?.correlationId ?? randomUUID() })
         if (response.status === 201) assert.equal(await dispatchNextMailboxMessage(prisma,
           pipeline.deps.realtimeTransport, s.admission, JSON.parse(response.body).data.id), true)
         return response
       }
     }
   }
-  return { ...s, api, launch, executorId, computerBase }
+  return { ...s, api, launch, freezeHandoff, executorId, computerBase }
 }
