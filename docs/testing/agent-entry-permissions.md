@@ -236,6 +236,10 @@ Inspect the receipt directory for the REST response, admission and grant rows se
 
 A space created through `POST /api/knowledge-base/spaces` can have private visibility and explicit members with a null `userId`. Current and older rows can have this shape. The first capture recorded HTTP and tool-level permission for an explicit member, followed by a provider turn that failed closed because the scope had no traceable source. The live exact-space basis lets the authorised member reuse the protected version while the membership holds. The commit check locks each observed version and its current placement, so a moved page requires a fresh read. The fixture moves a page to a space the caller cannot open and exercises the commit guard with the original mixed-source receipt. Recipient reads still need access to the exact space. Older outputs that lack its ID remain untraceable.
 
+## Concurrent ordinary chats
+
+Run `bash scripts/agent-permissions/run-ordinary-chat-wide.sh 50` from a prepared Linux or WSL checkout. On Minis, 50 signed chat requests overlapped for 11.958 seconds across structured replies, ordinary engagement and paired MCP sends. All 50 completed in a 199.121-second measured batch, with three worker jobs active at peak. These allowed reads exercised three previously qualified keys. [Setup, measurements and offline replay](agent-permissions/306835dc-ordinary-chat-wide.md)
+
 ## Concurrent private page checks
 
 Use the prepared API workspace and a fresh PostgreSQL database named `permission_page_batch_test` on `127.0.0.1`. Export `DATABASE_URL` and set `NESSIE_PERMISSION_PAGE_BATCH_EVIDENCE` to a new absolute directory. Apply the loopback guard to every Node process in the fixture.
