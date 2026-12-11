@@ -76,3 +76,28 @@ A token reduction by itself does not qualify the arm.
 
 The frozen arm order, expected outputs, source text, required spans and model
 pin live in `worker/test-harness/recall-benchmark/scoped-reader-fixture.mjs`.
+
+## Run the opt-in fixture
+
+Use the existing Maxis operator launcher and guard with the prepared
+`a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12` app checkout, the frozen local
+Qwen4 model and a fresh receipt directory. The launcher restores the app and
+verifies readiness after the six posted journeys. Use the shared Maxis slot.
+
+```powershell
+& worker/test-harness/recall-benchmark/run-k08-native.ps1 `
+  -Study scoped-reader -AppCheckout $baseline -AppRevision $baselineRevision `
+  -OperatorLauncher $operatorLauncher -EgressGuard $egressGuard `
+  -ReceiptRoot $newReceiptDirectory
+```
+
+The runner writes spans, tool names, G4 scores, source checks, durations and
+structured answer grades under anonymous arm keys to `blind-score.json`.
+It writes `arm-key.json` after the grades and `comparison.json` with the per-case
+differences. A first-delivered required qualifier and its independently
+requested exact verification retain separate oracle placements. No raw
+provider request, terminal reply or authentication material is written.
+
+The fixture is ready for its first local run. Source inspection establishes the
+available routes and the guarded setup. Whole-turn savings, answer quality,
+exact-read behavior and elapsed time remain unmeasured until that run.

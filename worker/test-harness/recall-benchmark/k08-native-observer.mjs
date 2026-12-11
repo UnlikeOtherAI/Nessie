@@ -2,6 +2,8 @@ import { subscribe } from 'node:diagnostics_channel'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { k08Fixture } from './k08-evidence-fixture.mjs'
+import { fixture as scopedFixture, plan as scopedPlan } from './scoped-reader-fixture.mjs'
 import { createK08EvidenceCapture, hasK08Query } from './k08-evidence-capture.mjs'
 import { syntheticId } from './k08-evidence-payloads.mjs'
 import { getK08CallSite } from './k08-native-call-site.mjs'
@@ -10,6 +12,8 @@ import { createStrataTokenOffsets } from './strata-token-offsets.mjs'
 
 installK08CallSite()
 
+const scoped = process.env.G4_NATIVE_STUDY === 'scoped-reader'
+const fixture = scoped ? scopedFixture : k08Fixture
 const root = process.env.K08_RECEIPT_ROOT
 const model = process.env.G4_MODEL
 const tokenizer = process.env.G4_TOKENIZER_PIN
@@ -26,11 +30,12 @@ const read = (name) => {
 
 function activeCase() {
   const active = read('active.json')
-  if (!active || !/^(?:active|expired)(?:-empty)?$/u.test(active.key)
+  const selected = active && scoped && scopedPlan.find(row => row.key === active.key)
+  if (!active || (scoped ? !selected : !/^(?:active|expired)(?:-empty)?$/u.test(active.key))
     || !syntheticId.test(active.channelId) || !syntheticId.test(active.threadId) || !syntheticId.test(active.protectedId)) return null
   if (activeCases.has(active.key)) return activeCases.get(active.key)
-  const history = active.key.split('-')[0]
-  const capture = createK08EvidenceCapture({ model, tokenizer, tokenize, ids: active.ids })
+  const history = selected ? selected.history : active.key.split('-')[0]
+  const capture = createK08EvidenceCapture({ model, tokenizer, tokenize, ids: active.ids, fixture })
   const current = { key: active.key, history, protectedId: active.protectedId, capture, turn: capture.start(history),
     channelId: active.channelId, threadId: active.threadId, runIds: new Set(), ordinals: new Set(),
     requests: 0, starts: 0, successes: 0, reviews: 0, otherCalls: 0, unclassified: 0,
@@ -85,7 +90,7 @@ subscribe('undici:request:bodySent', ({ request }) => {
   try {
     const wire = JSON.parse(Buffer.concat(packet.parts).toString('utf8'))
     const { active, site } = packet
-    const matches = hasK08Query(wire, active.history)
+    const matches = hasK08Query(wire, active.history, fixture)
     if (site?.role !== 'main' || !matches) {
       if (matches || site?.role === 'main') active.unclassified++
       return
@@ -95,7 +100,7 @@ subscribe('undici:request:bodySent', ({ request }) => {
     active.ordinals.add(site.ordinal)
     active.protectedSeen ||= wire.messages.some(message => ['system', 'user', 'tool'].includes(message.role)
       && typeof message.content === 'string'
-      && (message.content.includes(active.protectedId) || message.content.includes('G4-protected-Nightingale')))
+      && (message.content.includes(active.protectedId) || message.content.includes(fixture.protectedMarker)))
     const delivery = { ready: false, wire }
     active.forward.push(delivery)
     packet.delivery = delivery
