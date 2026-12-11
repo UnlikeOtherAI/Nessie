@@ -70,6 +70,76 @@ registerHooks({
       }
       export function fastify(...args) {
         const app = actual(...args)
+        if (process.env.NESSIE_CHAT_PAIRED_OBSERVER === '1') {
+          app.addHook('onRequest', async (request, reply) => {
+            if (request.method !== 'POST' || !['/mcp', '/mcp/teams/:teamId'].includes(request.routeOptions.url)) return
+            const attempt = request.headers['x-permissions-attempt']
+            if (typeof attempt !== 'string') return
+            const raw = reply.raw
+            const originalWrite = raw.write
+            const originalEnd = raw.end
+            const chunks = []
+            let length = 0
+            let ending = false
+            const observe = (value, encoding) => {
+              const bytes = typeof value === 'string' ? Buffer.from(value, typeof encoding === 'string' ? encoding : undefined)
+                : ArrayBuffer.isView(value) ? Buffer.from(value.buffer, value.byteOffset, value.byteLength) : null
+              if (!bytes) return
+              length += bytes.length
+              if (length <= 65536) chunks.push(bytes)
+            }
+            raw.write = function (...args) {
+              if (!ending) observe(args[0], args[1])
+              return originalWrite.apply(this, args)
+            }
+            raw.end = function (...args) {
+              ending = true
+              observe(args[0], args[1])
+              return originalEnd.apply(this, args)
+            }
+            raw.once('finish', () => {
+              const input = request.body
+              if (input?.method === 'initialize') {
+                const complete = Buffer.concat(chunks).toString()
+                const data = complete.split('\\n').find(line => line.startsWith('data: '))?.slice(6) ?? complete
+                const envelope = JSON.parse(data)
+                write('chat-initialize.ndjson', { attempt, status: raw.statusCode, rpcId: input.id, responseId: envelope.id,
+                  credentialId: request.agentCredential?.id, userId: request.actorContext?.actor.actorId,
+                  teamId: request.actorContext?.tenant.teamId, protocolVersion: envelope.result?.protocolVersion })
+                return
+              }
+              if (input?.method !== 'tools/call' || input.params?.name !== 'nessie_channels_message_send') return
+              const credential = request.agentCredential
+              const action = request.actorContext
+              const complete = length <= 65536 ? Buffer.concat(chunks).toString() : null
+              let envelope = null
+              let result = null
+              if (complete) {
+                const data = complete.split('\\n').find(line => line.startsWith('data: '))?.slice(6) ?? complete
+                try {
+                  envelope = JSON.parse(data)
+                  if (typeof envelope.result?.content?.[0]?.text === 'string') {
+                    result = JSON.parse(envelope.result.content[0].text)
+                  }
+                } catch { /* A response outside the expected JSON-RPC envelope remains unqualified. */ }
+              }
+              write('chat-paired-mcp-ingress.ndjson', { schema: 'nessie.chat-paired-mcp-ingress.v1', attempt,
+                route: request.routeOptions.url, serverRequestId: request.id, requestId: action?.actionContext.requestId ?? null,
+                rpcId: input.id, responseRpcId: envelope?.id ?? null, transportStatus: raw.statusCode,
+                rpcAccepted: !!envelope?.result && !envelope.result.isError && !envelope.error,
+                protocolVersion: request.headers['mcp-protocol-version'], tool: input.params.name, requestedThreadId: input.params.arguments?.threadId ?? null,
+                clientMessageId: input.params.arguments?.clientMessageId ?? null,
+                returnedMessageId: result?.messageId ?? null, returnedThreadId: result?.threadId ?? null,
+                responseSha256: complete ? sha(complete) : null,
+                sponsor: action ? { kind: action.actor.actorType, userId: action.actor.actorId,
+                  organizationId: action.tenant.organizationId, teamId: action.tenant.teamId } : null,
+                credential: credential ? { id: credential.id, userId: credential.userId,
+                  organizationId: credential.organizationId, scopes: credential.scopes,
+                  allTeams: credential.allTeams, resourceTeamId: credential.resourceTeamId } : null,
+              })
+            })
+          })
+        }
         if (process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1') {
           const streams = new WeakMap()
           app.addHook('onRequest', async (request, reply) => {

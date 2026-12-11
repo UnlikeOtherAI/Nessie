@@ -83,7 +83,9 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     })
     pairedTokens.set(credential.id, token)
     assert.deepEqual(credential.scopes, ['channels_write'])
-    return { ...thread, paired: { credentialId: credential.id, organizationId: credential.organizationId,
+    const initializeAttempt = randomUUID()
+    const negotiation = await api.withEvidenceAttempt(initializeAttempt, () => api.initializePairedChat(token))
+    return { ...thread, paired: { initializeAttempt, ...negotiation, credentialId: credential.id, organizationId: credential.organizationId,
       projectId: credential.projectId, teamId: credential.teamId, userId: credential.userId,
       scopes: credential.scopes, ingressAttempt: randomUUID() } }
   }
@@ -100,7 +102,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     const token = pairedTokens.get(paired.credentialId)
     assert.ok(token)
     const result = await api.withEvidenceAttempt(paired.ingressAttempt, () =>
-      api.callTool(token, 'nessie_channels_message_send', { threadId, content }))
+      api.callTool(token, 'nessie_channels_message_send', { threadId, content }, paired.protocolVersion))
     assert.ok(typeof result.messageId === 'string')
     return { messageId: result.messageId, ingress: { tool: 'nessie_channels_message_send',
       ...paired, messageId: result.messageId } }

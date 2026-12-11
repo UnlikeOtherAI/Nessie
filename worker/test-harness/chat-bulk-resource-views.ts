@@ -22,7 +22,7 @@ type Probe = {
   worker: (output: string, provider: string) => unknown
 }
 
-export async function prepareChatBulkViews(t: TestContext, s: Fixture, api: Api, allowed: boolean) {
+export async function prepareChatBulkViews(t: TestContext, s: Fixture, api: Api, allowed: boolean, pageOnly = false) {
   const { prisma, scope, authorId } = s
   const { organizationId, teamId, projectId, userId } = scope
   const tenant = { organizationId, teamId, projectId }
@@ -95,10 +95,10 @@ export async function prepareChatBulkViews(t: TestContext, s: Fixture, api: Api,
       } else assert.equal(output, ACCESS_DENIED_MESSAGE)
       return { output, providerOutput }
     },
-  }, ...await prepareTriggerCollectionObservations({
+  }, ...(pageOnly ? [] : await prepareTriggerCollectionObservations({
     prisma, api, ...tenant, ownerUserId: userId, otherUserId: authorId, spaceId: space.id, collectionAllowed: allowed,
     history: { threadId: historyThread.id, messageId: historyMessage.id, body: historyMessage.content, allowed },
-  })]
+  }))]
   return {
     file, probes, grant: { spaceId: space.id, historyChannelId: historyRoom.id, userId },
     async withdraw() {

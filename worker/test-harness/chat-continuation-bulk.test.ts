@@ -24,8 +24,8 @@ const historical = {
 const next = {
   executedProductRevision: '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4',
   inventorySha256: 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1',
-  selectionSha256: '643dd8b7ce3f1a651998987c094f43c573c17a145bcc9378917043150c57a44c',
-  caseCount: 41,
+  selectionSha256: 'd9cd738773a8636fcdf73ab4a18b6dfca9c33bb8bde4a8555d37148198baaa12',
+  caseCount: 51,
 }
 const proposalPath = 'docs/testing/agent-permissions/bff1fa9e-chat-continuation-tranche.json'
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
@@ -68,7 +68,9 @@ function frozenCases(fixtureRevision: string) {
     return { ...Object.fromEntries(axes.map((axis, index) => [axis, key[index]])), key } as Case
   })
   assert.equal(seen.size, caseCount)
-  return { cases, provenance: { ...pins, fixtureRevision, frozenInventoryProductRevision: executedProductRevision } }
+  const selected = selection ? cases.filter(row => ['01.02', '01.07'].includes(row.entry) && row.operation === 'read-source-page') : cases
+  if (selection) assert.equal(selected.length, 3)
+  return { cases: selected, provenance: { ...pins, fixtureRevision, frozenInventoryProductRevision: executedProductRevision } }
 }
 function toolScenario(base: MockScenario, operations: readonly View['probes'][number][]) {
   const tool = (toolCallId: string, toolName: string, args: Record<string, unknown>): ToolScript =>
@@ -151,7 +153,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     if (independent.has(family)) continue
     for (const allowed of [true, false]) {
       const target = await entry.prepare(family, transport)
-      const views = await prepareChatBulkViews(t, s, api, allowed)
+      const views = await prepareChatBulkViews(t, s, api, allowed, 'selectionSha256' in provenance)
       const attempts = keys.map(row => ({ key: row.key, apiAttempt: randomUUID(), workerAttempt: randomUUID() }))
       const id = lane + (allowed ? '-allow' : '-deny')
       arms.push({ id, family, transport, keys, allowed, target, views, attempts })
@@ -160,9 +162,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const calibrationTransport = cases.some(row => row.transport === 'mcp') ? 'mcp' : 'worker'
   const calibration = {
     id: 'observer-calibration', target: await entry.prepare('01.07', calibrationTransport),
-    views: await prepareChatBulkViews(t, s, api, true),
+    views: await prepareChatBulkViews(t, s, api, true, 'selectionSha256' in provenance),
   }
-  const calibrationAttempts = calibration.views.probes.map(probe => ({
+  const calibrationProbes = 'selectionSha256' in provenance
+    ? calibration.views.probes.filter(probe => probe.operation === 'read-source-page') : calibration.views.probes
+  const calibrationAttempts = calibrationProbes.map(probe => ({
     operation: probe.operation, apiAttempt: randomUUID(), workerAttempt: randomUUID(), target: probe.args,
     expected: probe.expected,
   }))
@@ -299,12 +303,12 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     return probe.worker(call.outputPreview, forwarded.content)
   }
   const calRun = await entry.start('01.07', calibrationTransport, calibration.target, pipeline.deps)
-  const calObserved = await observeRun(calibration.id, calRun.run.id, calibration.views, calibration.views.probes, true)
+  const calObserved = await observeRun(calibration.id, calRun.run.id, calibration.views, calibrationProbes, true)
   const calibrationResults = []
-  for (const [index, probe] of calibration.views.probes.entries()) {
+  for (const [index, probe] of calibrationProbes.entries()) {
     const attempt = calibrationAttempts[index]!
     calibrationResults.push({ ...attempt, api: await api.withEvidenceAttempt(attempt.apiAttempt, probe.api),
-      worker: validateTool(probe, calibration.views.probes, calObserved) })
+      worker: validateTool(probe, calibrationProbes, calObserved) })
   }
   const calibrated = save('calibration.json', { plan, calibration: calibration.id, runId: calRun.run.id,
     ...calRun.evidence, results: calibrationResults })

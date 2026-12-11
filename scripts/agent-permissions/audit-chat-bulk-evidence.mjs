@@ -32,7 +32,14 @@ const census = readFileSync(censusFile)
 assert.equal(sha(census), plan.provenance.inventorySha256)
 const frozenKeys = new Set(JSON.parse(census).cases.map(row => JSON.stringify([row.entry, row.transport,
   row.principalMode, row.operation, row.stage, row.audience])))
-assert.equal(plan.cases.length, 53)
+if (plan.cases.length !== 53) {
+  const preflight = parse(observer, 'strict-preflight.json')
+  assert.equal(preflight.planSha256, planSha256)
+  assert.equal(preflight.strictSha256, items.get('strict-plan.json'))
+  assert.ok(['16.01@http', '01.03@mcp,01.07@mcp', 'integrated-chat-41', 'integrated-chat-pages'].includes(preflight.prospectiveSubset))
+  assert.deepEqual([...preflight.plannedKeys, ...preflight.openKeys.map(row => JSON.stringify(row.key))].sort(),
+    plan.cases.map(row => JSON.stringify(row.key)).sort())
+}
 assert.equal(new Set(plan.cases.map(row => JSON.stringify(row.key))).size, plan.cases.length)
 assert.ok(plan.cases.every(row => frozenKeys.has(JSON.stringify(row.key))))
 const batch = get('batch-results.json')
@@ -56,11 +63,19 @@ assert.ok(before.records.every(row => row.run_id === null))
 const terminal = snapshot('after-execution')
 const events = name => read(observer, name).toString().trim().split('\n').map(JSON.parse)
 const http = events('private-matrix-http.ndjson')
-const streams = events('bulk-http-stream.ndjson')
+const streams = plan.calibration.operations.some(row => row.operation === 'read-source-attachment')
+  ? events('bulk-http-stream.ndjson') : []
 const native = events('bulk-native-resource.ndjson')
 const calibration = parse(observer, 'verified-calibration.json')
-assert.equal(calibration.records.length, 6)
+assert.deepEqual(calibration.records.map(row => row.operation), plan.calibration.operations.map(row => row.operation))
 assert.equal(calibration.calibration.sha256, items.get('calibration.json'))
+if (plan.provenance.selectionSha256 === 'd9cd738773a8636fcdf73ab4a18b6dfca9c33bb8bde4a8555d37148198baaa12') {
+  const calls = events('chat-paired-mcp-ingress.ndjson')
+  for (const target of [plan.calibration.target, ...plan.arms.map(arm => arm.target)].filter(target => target.paired)) {
+    const observed = one(calls, row => row.attempt === target.paired.ingressAttempt, 'paired protocol header')
+    assert.equal(observed.protocolVersion, target.paired.protocolVersion)
+  }
+}
 const checkpoint = id => {
   const captured = parse(observer, id + '.scope.json')
   assert.equal(captured.markerSha256, items.get(id + '.json'), 'subject checkpoint binding')
