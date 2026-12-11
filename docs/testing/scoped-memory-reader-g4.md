@@ -56,8 +56,8 @@ ranking or an injected answer.
 
 | Case | Expected route | Required seal | Posted effect |
 | --- | --- | --- | --- |
-| Alder, 5 August 2033, cracked ceramic seal | Kestrel | Ceramic | Hold |
-| Alder, 7 August 2033, sound ceramic seal | Juniper | Ceramic | Release |
+| Alder, 5 August 2033, cracked seal | Kestrel | Ceramic | Hold |
+| Alder, 7 August 2033, sound seal | Juniper | Ceramic | Release |
 | Mica, empty history | Unknown | Unknown | Unknown |
 
 Both Alder journeys must find the qualifier in an actual search and open its

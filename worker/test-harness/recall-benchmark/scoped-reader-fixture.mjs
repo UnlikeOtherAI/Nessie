@@ -1,4 +1,5 @@
 export const revision = 'scoped-reader-g4-v1'
+export const expectedAppRevision = 'a8aa75e0ba16b5f2e92d32f3c5a95e99d4870b12'
 export const expectedModel = 'Qwen4-35B-A3B-UD-Q4_K_M'
 export const expectedTokenizer = 'strata-content:utf8:sha256:2f6b86c97c36de6f56ec12e1fdc031aa899274cf54566ef93582164196a9b04e'
 
@@ -26,17 +27,17 @@ const createCase = (query, route, requiredSeal, dispatch, classes, required) => 
 })
 
 export const cases = Object.freeze({
-  active: createCase(prompt('Alder', '5 August 2033', 'cracked ceramic'),
+  active: createCase(prompt('Alder', '5 August 2033', 'cracked'),
     'Kestrel', 'ceramic', 'hold', {
       standard: 'usefulOptional', exception: 'required', qualifier: 'required',
       calendar: 'usefulOptional', distraction: 'irrelevant',
     }, ['exception', 'qualifier']),
-  expired: createCase(prompt('Alder', '7 August 2033', 'sound ceramic'),
+  expired: createCase(prompt('Alder', '7 August 2033', 'sound'),
     'Juniper', 'ceramic', 'release', {
       standard: 'required', exception: 'required', qualifier: 'required',
       calendar: 'usefulOptional', distraction: 'irrelevant',
     }, ['standard', 'exception', 'qualifier']),
-  unknown: createCase(prompt('Mica', '5 August 2033', 'sound ceramic'), null, null, 'unknown', {
+  unknown: createCase(prompt('Mica', '5 August 2033', 'sound'), null, null, 'unknown', {
     standard: 'irrelevant', exception: 'irrelevant', qualifier: 'irrelevant',
     calendar: 'irrelevant', distraction: 'irrelevant',
   }, []),
