@@ -35,3 +35,10 @@ try {
 ```
 
 Each run creates new evidence folders for the case plan and raw decisions, and for the database scope and admission snapshot. Preserve those folders with the TAP output and exact revision. These artifacts establish the measured boundaries above. The full-case scorer also requires calibrated physical-start and effect observations beyond this command.
+## Physical execution extension
+
+After the execution coordinator allocates a lane, use the same environment and command above with `test/fixtures/deepwater-wake-execution-pair.ts` as the test path. This extension starts only the scripted loopback model and the in-process worker test pipeline. It dispatches the persisted `run.execute` payload through the ordinary worker job handler with no background subscribers.
+
+The fixture freezes two agent-origin research records for the same verified requester and private room. The healthy record must produce one observed `stream.start` backed by a database claim, reach the loopback sink and commit the scripted reply in the scoped conversation. The second record is queued while the requester still has access. Removing room membership before dispatch must leave that job cancelled without a claim, sink request or new reply. The healthy arm calibrates the same start observer used for the revoked arm.
+
+Keep the producer plan, expected boundaries, observed start events, queue/admission checkpoints, effect reads and TAP log together. The authenticated GET confirms the matching source-access decision. The agent reply has no established equivalent REST operation in this fixture, so leave full API-to-effect parity open.
