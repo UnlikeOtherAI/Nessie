@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildLexicalTsQuery, lexicalCoverageTerms } from '@nessie/retrieval'
 import { AgentStoreCategorySchema, type AgentStoreAudience, type AgentStoreCategory } from '@nessie/schemas'
 
 import { agentListingVisibleSql, type AgentStoreReader } from '../visibility.js'
@@ -12,11 +13,12 @@ import { agentListingVisibleSql, type AgentStoreReader } from '../visibility.js'
  *   the ranking query by `agentListingVisibleSql`, the twin of
  *   `agentListingVisibleWhere` built from the same arms, and the `LIMIT` is
  *   applied there.
- * - The query uses the dictionaries the trigger wrote the vector with
- *   (`agent_listings_search_vector_refresh`): `simple` for the name, role and
- *   category, `english` for the prose — so it asks
- *   `websearch_to_tsquery('simple', q) || plainto_tsquery('english', q)`, plus
- *   a whitelisted prefix lexeme so a half-typed word narrows.
+ * - The shared lexical builder (`buildLexicalTsQuery` in `'any'` mode) makes
+ *   every Unicode word a safe prefix, so a half-typed word narrows without a
+ *   separate prefix term. Each word is tested with the dictionaries the
+ *   trigger wrote the vector with (`agent_listings_search_vector_refresh`):
+ *   `simple` for the name, role and category, `english` for the prose. A row
+ *   matching any word answers, and distinct-word coverage leads `ts_rank_cd`.
  * - Trigram similarity on `lower(name)` (the migration's `gin_trgm_ops` index)
  *   answers a mistyped query, and runs only when the words found nothing.
  *
@@ -28,13 +30,6 @@ const LISTING = 'l'
 
 const ALWAYS = Prisma.sql`TRUE`
 
-/** The last word as a safe prefix lexeme, or nothing: whitelisted rather than escaped, as the app search does. */
-const prefixTerm = (query: string): Prisma.Sql => {
-  const lastWord = query.split(/\s+/).pop() ?? ''
-  const safe = lastWord.toLowerCase().replace(/[^a-z0-9-]+/g, '').replace(/-+$/g, '')
-  return safe.length > 0 ? Prisma.sql`|| to_tsquery('simple', ${`${safe}:*`})` : Prisma.empty
-}
-
 const audienceNarrowing = (audience: AgentStoreAudience | null): Prisma.Sql =>
   audience === null ? ALWAYS : Prisma.sql`l."audience" = ${audience}::"AgentListingAudience"`
 
@@ -44,16 +39,17 @@ type SearchInput = {
   viewer: AgentStoreReader
 }
 
-const fullTextMatches = (input: SearchInput): Prisma.Sql => Prisma.sql`
+const fullTextMatches = (input: SearchInput, lexical: string, terms: readonly string[]): Prisma.Sql => Prisma.sql`
   SELECT l."id",
          l."category",
+         (SELECT count(*) FROM unnest(${terms}::text[]) AS w(term)
+           WHERE l."search_vector" @@ to_tsquery('simple', w.term)
+              OR l."search_vector" @@ to_tsquery('english', w.term))::int AS coverage,
          ts_rank_cd(l."search_vector", tsq.q)::float8 AS rank,
          lower(l."name") AS sort_name
   FROM "agent_listings" l
   CROSS JOIN LATERAL (
-    SELECT websearch_to_tsquery('simple', ${input.query})
-           || plainto_tsquery('english', ${input.query})
-           ${prefixTerm(input.query)} AS q
+    SELECT to_tsquery('simple', ${lexical}) || to_tsquery('english', ${lexical}) AS q
   ) tsq
   WHERE ${agentListingVisibleSql(input.viewer, LISTING)}
     AND ${audienceNarrowing(input.audience)}
@@ -63,6 +59,7 @@ const fullTextMatches = (input: SearchInput): Prisma.Sql => Prisma.sql`
 const trigramMatches = (input: SearchInput): Prisma.Sql => Prisma.sql`
   SELECT l."id",
          l."category",
+         0::int AS coverage,
          similarity(lower(l."name"), ${input.query})::float8 AS rank,
          lower(l."name") AS sort_name
   FROM "agent_listings" l
@@ -99,7 +96,7 @@ const runLane = async (
       SELECT m."id"::text AS id
       FROM matched m
       WHERE ${category}
-      ORDER BY m."rank" DESC, m."sort_name" ASC, m."id" ASC
+      ORDER BY m."coverage" DESC, m."rank" DESC, m."sort_name" ASC, m."id" ASC
       LIMIT ${options.limit}
     `),
     prisma.$queryRaw<CategoryRow[]>(Prisma.sql`
@@ -123,9 +120,12 @@ export const searchAgentListings = async (
   const query = options.query.trim()
   if (query.length === 0) return { countsByCategory: new Map(), ids: [] }
   const input = { ...options, query }
-  const fullText = await runLane(prisma, fullTextMatches(input), input)
-  // Read off the unsliced totals, so a category that excludes every hit does
-  // not summon the fuzzy lane.
-  if (fullText.countsByCategory.size > 0) return fullText
+  const lexical = buildLexicalTsQuery(query, 'any')
+  if (lexical !== null) {
+    const fullText = await runLane(prisma, fullTextMatches(input, lexical, lexicalCoverageTerms(lexical)), input)
+    // Read off the unsliced totals, so a category that excludes every hit does
+    // not summon the fuzzy lane.
+    if (fullText.countsByCategory.size > 0) return fullText
+  }
   return runLane(prisma, trigramMatches(input), input)
 }
