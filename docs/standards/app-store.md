@@ -21,7 +21,11 @@ file is the rule**.
   in Postgres (weighted name/aliases A, publisher B, tags C, prose D, plus a
   `pg_trgm` typo fallback); **the client filters nothing and re-sorts nothing**,
   because re-scoring the server's answer in the browser silently drops the
-  fuzzy matches only the index can find. `search_vector` is trigger-maintained
+  fuzzy matches only the index can find. The prefix term for a word still being
+  typed is the last word in any script (the shared search's `searchTerms`), and
+  the shared search (`GET /api/search`) offers apps through this same ranked
+  search (`createAppSearchGenerator`) only where the team allows the Admin
+  section. `search_vector` is trigger-maintained
   rather than a generated column — `array_to_string` is only STABLE and
   Postgres refuses it (`42P17`). Every `/api/apps` response goes through a
   presenter that cannot emit a `credentialRef`, auth/transport config, endpoint
