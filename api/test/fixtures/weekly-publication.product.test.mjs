@@ -106,7 +106,13 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     registerSearchRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
-    if (client) await client.start()
+    if (client) {
+      const { registerMcpAgentAuthRoutes } = await import('../../src/routes/mcp-agent-auth.js')
+      const { registerTaskCommentRoutes } = await import('../../src/routes/task-comments.js')
+      registerMcpAgentAuthRoutes(app, deps)
+      registerTaskCommentRoutes(app, deps)
+      await client.start()
+    }
     const windowMs = 168 * 3_600_000
     const firstRange = { from: new Date(+firstWednesday - windowMs).toISOString(), to: firstWednesday.toISOString() }
     const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
@@ -172,7 +178,9 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       return effects(sql)
     }
     if (client) {
-      await checkWeeklyChannelParity({ t, client, f, db, observer, grant, fire, consent })
+      const { checkWeeklyTicketParity } = await import('./weekly-publication-ticket-parity.mjs')
+      await checkWeeklyChannelParity({ t, client, f, db, observer, grant, fire, consent,
+        beforeDeparture: (posts, cases) => checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant }) })
       return
     }
     if (variant === 'wholly missed occurrence') {
