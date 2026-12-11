@@ -101,6 +101,8 @@ const resolveAttention = async (
     if (!projectMembership) return null
     const copyValues: Record<string, string | number> = { actor: formatPushCopy('en-GB', 'someone') }
     if (alert.task.title) copyValues.title = alert.task.title
+    const url = buildEntityPath('ticket', { id: alert.task.id, projectId: alert.task.projectId })
+    if (!url) return null
     return {
       alert,
       personUserId: alert.actorUserId,
@@ -112,7 +114,7 @@ const resolveAttention = async (
       surface: { kind: 'project_board', projectId: alert.task.projectId },
       title: 'Work assigned to you',
       titleCopyKey: 'workAssignedTitle',
-      url: buildEntityPath('ticket', { id: alert.task.id, projectId: alert.task.projectId }),
+      url,
     }
   }
 
