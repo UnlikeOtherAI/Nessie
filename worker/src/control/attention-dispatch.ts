@@ -1,6 +1,6 @@
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { buildNessieResourcePath, type AttentionDispatchJobPayload } from '@nessie/schemas'
+import { buildEntityPath, type AttentionDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -112,7 +112,7 @@ const resolveAttention = async (
       surface: { kind: 'project_board', projectId: alert.task.projectId },
       title: 'Work assigned to you',
       titleCopyKey: 'workAssignedTitle',
-      url: buildNessieResourcePath({ kind: 'ticket', id: alert.task.id, projectId: alert.task.projectId }),
+      url: buildEntityPath('ticket', { id: alert.task.id, projectId: alert.task.projectId }),
     }
   }
 

@@ -13,10 +13,13 @@
       "steps": [
         "Opnaðu <strong>Search</strong>. Í tölvu skaltu nota efstu stikuna eða ýta á <strong>Ctrl+K</strong> (<strong>⌘K</strong> á Mac) þegar leitarreiturinn er sýnilegur. Í símavafra skaltu nota <strong>Search</strong> í neðri leiðsögn.",
         "Sláðu inn að minnsta kosti tvo stafi. Notaðu <strong>Full text</strong> þegar þú veist hvaða orð á að leita að. Veldu <strong>Semantic</strong> til að halda þeim samsvörunum og finna einnig skilaboð, verkmiða, skjöl og minningar eftir merkingu þar sem það er í boði.",
-        "Veldu niðurstöðu til að opna hana. Úr niðurstöðum efstu stikunnar skaltu velja <strong>See all results</strong> til að opna alla leitarsíðuna."
+        "Veldu niðurstöðu til að opna hana. Úr niðurstöðum efstu stikunnar skaltu velja <strong>See all results</strong> til að opna alla leitarsíðuna.",
+        "Leitin í efsta stiku athugar staðbundið efni liðsins þíns á meðan þú skrifar. Á heildarleitarsíðunni hleður <strong>Meira</strong> undir hópi næstu síðu af þeirri gerð, og einnig er leitað í tengdum pósthólfum.",
+        "Til að opna nákvæmt atriði skaltu líma inn Nessie-tengil eða skrifa tilvísun hans, svo sem <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Leitin keyrir í völdu teyminu. Ef þú leitar að einhverju í öðru teymi skaltu skipta yfir í það teymi og leita aftur."
+        "Leitin keyrir í völdu teyminu. Ef þú leitar að einhverju í öðru teymi skaltu skipta yfir í það teymi og leita aftur.",
+        "Ef tengt pósthol er ekki enn tengt, slökkt eða svarar of hægt, segir lína undir leitarreitnum frá því."
       ]
     },
     "alerts": {

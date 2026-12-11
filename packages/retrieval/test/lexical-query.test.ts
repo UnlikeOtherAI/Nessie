@@ -28,3 +28,13 @@ test('exact references are taken out of the words and kept per kind', () => {
   assert.equal(parseExactReferences('dashboard:42').remainder, 'dashboard:42')
   assert.deepEqual(parseExactReferences('executor:7').byKind, {})
 })
+
+test('a pasted Nessie link is parsed as an exact reference for its kind', () => {
+  const parsed = parseExactReferences(
+    'https://acme.nessie.works/projects/p1/board?task=6a1f /knowledge-base/spaces/s1?pageId=9c2e checkout',
+  )
+  assert.deepEqual(parsed.byKind, { ticket: ['6a1f'], document: ['9c2e'] })
+  assert.equal(parsed.remainder, 'checkout')
+  assert.deepEqual(parseExactReferences('/channels/c1/threads/t1/replies/m1').byKind, { message: ['m1'] })
+  assert.equal(parseExactReferences('/admin/automations/triggers/tr1').remainder, '/admin/automations/triggers/tr1')
+})

@@ -5,10 +5,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
 
-import type { SearchResultItem } from '../../components/features/search/search-result-items'
+import type { EntitySearchHit } from '@nessie/schemas'
+
+import type { SearchHitGroup } from '../../components/features/search/search-groups'
 import { useCurrentOrganization } from '../../facades/organization/hooks'
 import {
-  useGlobalSearch,
+  LOCAL_SEARCH_KINDS,
+  useEntitySearch,
   usePersistedGlobalSearchMode,
 } from '../../facades/search/hooks'
 import { isStaleBuildError, reloadForStaleBuild } from '../../lib/build-freshness'
@@ -86,16 +89,15 @@ export const TopBarSearch = ({
   const listboxId = useId()
   const { load, surface } = useResultsSurface()
 
-  const results = useGlobalSearch(query, mode)
+  const results = useEntitySearch(query, mode, { kinds: LOCAL_SEARCH_KINDS, perKind: 4 })
   const active = query.trim().length >= 2
   // What is typed before the surface arrives is kept here and searched for
   // already; its hits are listed the moment there is something to list them.
-  const items = useMemo<SearchResultItem[]>(
-    () => active && surface
-      ? surface.buildSearchResultItems(results, results.appliedQuery, mode, { limitPerSection: 4 })
-      : [],
-    [active, mode, results, surface],
+  const groups = useMemo<SearchHitGroup[]>(
+    () => active && surface ? surface.groupSearchHits(results.hits, { perKind: 4 }) : [],
+    [active, results.hits, surface],
   )
+  const items = useMemo(() => groups.flatMap((group) => group.hits), [groups])
 
   useEffect(() => {
     setActiveIndex((current) => (current >= items.length ? 0 : current))
@@ -132,8 +134,8 @@ export const TopBarSearch = ({
   const fullSearchHref = () =>
     `/search?query=${encodeURIComponent(query.trim())}&mode=${mode}`
 
-  const openItem = (item: SearchResultItem) => {
-    navigate(item.href ?? fullSearchHref())
+  const openItem = (item: EntitySearchHit) => {
+    navigate(item.card.destination ?? fullSearchHref())
     close()
   }
 
@@ -214,8 +216,8 @@ export const TopBarSearch = ({
       {showDropdown ? (
         <surface.TopBarSearchResults
           activeIndex={activeIndex}
+          groups={groups}
           id={listboxId}
-          items={items}
           mode={mode}
           onActivate={setActiveIndex}
           onOpen={openItem}

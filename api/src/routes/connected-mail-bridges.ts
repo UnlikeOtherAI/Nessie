@@ -7,7 +7,7 @@ import {
   CreateTicketFromMailInputSchema,
   PERSON_MESSAGE_AUTHORSHIP,
   ShareMailToChannelInputSchema,
-  buildNessieResourcePath,
+  buildEntityPath,
   type AuthorizedActionContext,
   type ConnectedMailConversation,
 } from '@nessie/schemas'
@@ -418,7 +418,7 @@ export const registerConnectedMailBridgeRoutes = (
         messageId: created.message.id,
         threadId: targetThreadId,
         channelId: channel.id,
-        path: buildNessieResourcePath({ kind: 'message', channelId: channel.id, threadId: targetThreadId, id: created.message.id }),
+        path: buildEntityPath('message', { channelId: channel.id, threadId: targetThreadId, id: created.message.id }),
       }))
     } catch (error) {
       if (error instanceof ChannelPostForbiddenError) {

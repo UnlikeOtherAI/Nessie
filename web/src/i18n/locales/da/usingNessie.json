@@ -13,10 +13,13 @@
       "steps": [
         "Åbn <strong>Søg</strong>. På en computer skal du bruge den øverste bjælke eller trykke på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac), når søgefeltet er synligt. I en telefonbrowser skal du bruge <strong>Søg</strong> i den nederste navigation.",
         "Indtast mindst to tegn. Brug <strong>Fuld tekst</strong>, når du kender de ord, du vil lede efter. Vælg <strong>Semantisk</strong> for at beholde disse match og også finde beskeder, tickets, dokumenter og hukommelser efter betydning, når det er muligt.",
-        "Vælg et resultat for at åbne det. Fra resultaterne i den øverste bjælke skal du vælge <strong>Se alle resultater</strong> for at åbne hele søgesiden."
+        "Vælg et resultat for at åbne det. Fra resultaterne i den øverste bjælke skal du vælge <strong>Se alle resultater</strong> for at åbne hele søgesiden.",
+        "Søgningen i topbjælken søger i dit teams lokale indhold, mens du skriver. På den fulde søgeside indlæser <strong>Mere</strong> under en gruppe næste side af den type, og tilsluttede postkasser søges også.",
+        "For at åbne en bestemt ting kan du indsætte et Nessie-link eller skrive dens reference, f.eks. <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Søgning kører i det valgte team. Hvis du leder efter noget i et andet team, skal du skifte til det team og søge igen."
+        "Søgning kører i det valgte team. Hvis du leder efter noget i et andet team, skal du skifte til det team og søge igen.",
+        "Hvis en tilsluttet postkasse endnu ikke er forbundet, er slået fra eller svarer for langsomt, siger en linje under søgefeltet det."
       ]
     },
     "alerts": {
