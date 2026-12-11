@@ -58,19 +58,20 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
       body: payload === undefined ? undefined : JSON.stringify(payload),
       signal: AbortSignal.timeout(15_000),
     })
-    const body = await response.text()
+    const bytes = Buffer.from(await response.arrayBuffer())
+    const body = bytes.toString('utf8')
     const directory = process.env.NESSIE_WEEKLY_WIRE_DIR
     if (directory) {
       assert.match(attempt, /^[a-zA-Z0-9:-]{1,100}$/)
       const name = attempt.replaceAll(':', '-') + '.response'
-      await writeFile(join(directory, name), body, { flag: 'wx', mode: 0o600 })
+      await writeFile(join(directory, name), bytes, { flag: 'wx', mode: 0o600 })
     }
     const auth = proofs.get(attempt)
     const wire = requests.get(attempt)
     proofs.delete(attempt)
     requests.delete(attempt)
     assert.ok(wire?.requestId && wire.finishedAt)
-    const receipt = { attempt, method, path, ...wire, status: response.status, responseSha256: hash(body) }
+    const receipt = { attempt, method, path, ...wire, status: response.status, responseSha256: hash(bytes) }
     if (expectUnauthorized) {
       assert.equal(response.status, 401, body)
       assert.equal(auth, undefined)
