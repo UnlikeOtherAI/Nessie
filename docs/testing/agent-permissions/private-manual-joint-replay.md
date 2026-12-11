@@ -4,14 +4,13 @@ This procedure prepares one comparison for `03.01 / http / private-owner / read-
 
 Use product `87a889cdaad8b63c84581e80f3c5d493c47640d0`, fixture overlay `5816d4248c161b38a3277e1815ab90de93d5b75a` and the independent worker gate preload from `a0620fa777c147f9f46285ebd83d6456f1827df2`. The overlay changes four fixture files. The collector checks those boundaries and leaves the production files pinned. The earlier manual corpus remains separate.
 
-## Run on Maxis
+## Run the comparison
 
-Use the assigned Maxis slot and a newly migrated loopback `private_trigger_evidence_test` database. Set the fixture's writer connection independently from `admission_observer`. Grant the observer CONNECT, USAGE on `public` and SELECT on `threads`, `runs`, `agent_triggers`, `agent_trigger_deliveries` and `independent_run_admission_receipts`. Set the role's default transaction to read-only. The capture uses the local PostgreSQL client without prompting for a password. Configure local role authentication outside the repository.
+Use a newly migrated loopback `private_trigger_evidence_test` database on the machine running the fixture. Set the fixture's writer connection independently from `admission_observer`. Grant the observer CONNECT, USAGE on `public` and SELECT on `threads`, `runs`, `agent_triggers`, `agent_trigger_deliveries` and `independent_run_admission_receipts`. Set the role's default transaction to read-only. The capture uses the local PostgreSQL client without prompting for a password. Configure local role authentication outside the repository.
 
 From the prepared fixture checkout at the pinned overlay, set `$Collector` to the separate checkout containing the three scripts below. Set `$GateProbe` to a file extracted from `a0620fa777c147f9f46285ebd83d6456f1827df2:scripts/agent-permissions/observe-worker-page-reader.mjs`. Freeze a new evidence directory path before the test starts.
 
 ```powershell
-if ($env:COMPUTERNAME -ne 'Maxis') { throw 'The replay runs on Maxis only' }
 $overlay = '5816d4248c161b38a3277e1815ab90de93d5b75a'
 if ((git rev-parse HEAD).Trim() -ne $overlay) { throw 'Wrong fixture revision' }
 $guard = (Resolve-Path scripts/agent-permissions/loopback-only.cjs).Path
@@ -27,7 +26,6 @@ pnpm --filter @nessie/worker exec node --import tsx --import $http --import $gat
 The fixture must publish `plan.json` before dispatch. Exchange its SHA-256 independently. In a second Maxis console at the same pinned fixture checkout, set `$Collector`, `$Evidence`, and `$PlanSha256` from the agreed paths and frozen plan. Set `NESSIE_MANUAL_OBSERVER_DB_PORT` to the disposable loopback port. Set `NESSIE_MANUAL_OBSERVER_PSQL` if `psql` requires an absolute path. During the `observer-ready.json` window run:
 
 ```powershell
-if ($env:COMPUTERNAME -ne 'Maxis') { throw 'The capture runs on Maxis only' }
 $overlay = '5816d4248c161b38a3277e1815ab90de93d5b75a'
 node (Join-Path $Collector 'scripts/agent-permissions/capture-private-manual-admissions.mjs') (Join-Path $Evidence 'plan.json') $PlanSha256 $overlay (Join-Path $Evidence 'manual-admission')
 if ($LASTEXITCODE -ne 0) { throw 'Independent capture incomplete' }
