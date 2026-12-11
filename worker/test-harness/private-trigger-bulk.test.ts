@@ -25,8 +25,13 @@ const ownerlessSelection = JSON.parse(readFileSync(new URL(
   '../../docs/testing/agent-permissions/bff1fa9e-ownerless-next-tranche.json', import.meta.url,
 ), 'utf8')) as { sourceRevision: string; candidateSelectionSha256: string; cases: Entry[] }
 const ownerlessEnabled = process.env.NESSIE_PRIVATE_BULK_OWNERLESS === '1'
-const additional = ownerlessEnabled ? ownerlessSelection.cases : []
-const ownerlessEntries = new Set(additional.map(row => row.key[0]))
+const ownerlessCases = ownerlessEnabled ? ownerlessSelection.cases : []
+const pendingEnabled = process.env.NESSIE_PRIVATE_BULK_PENDING === '1'
+const pendingCases = pendingEnabled ? ['read-conversation', 'read-source-page', 'read-source-attachment'].map(operation => ({
+  key: ['16.06', 'worker', 'private-owner', operation, 'read', 'configured-destination'],
+})) : []
+const additional = [...ownerlessCases, ...pendingCases]
+const ownerlessEntries = new Set(ownerlessCases.map(row => row.key[0]))
 const cases = [...baseline.cases, ...additional]
 const plannedCapacity = baseline.plannedCapacity + additional.length
 
@@ -53,12 +58,12 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
   const { sourceRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   assert.equal(new Set(cases.map(row => row.key.join('|'))).size, plannedCapacity)
-  if (ownerlessEnabled) assert.equal(additional.length, 3)
+  if (ownerlessEnabled) assert.equal(ownerlessCases.length, 3)
   const entries = [...new Set(cases.map(item => item.key[0]!))]
-  assert.equal(entries.length, 9)
+  assert.equal(entries.length, pendingEnabled ? 10 : 9)
   for (const entry of entries) {
     const operations = cases.filter(item => item.key[0] === entry).map(item => item.key[3])
-    assert.equal(new Set(operations).size, ownerlessEntries.has(entry) ? 7 : 6)
+    assert.equal(new Set(operations).size, ownerlessEntries.has(entry) ? 7 : entry === '16.06' ? 3 : 6)
   }
   const base = parseScenario({ name: 'private-trigger-bulk', turns: [{ text: 'Synthetic permission check complete.' }] })
   const model = await startRunScopedMockProvider(t, base)
@@ -254,14 +259,15 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
         ...(probe?.expected?.sentinel ? { expectedProjectionSha256: digest(probe.expected.sentinel) } : {}),
         executionActor: arm.entry === '03.01' ? userId : arm.entry === '06.02' ? signed.scope.agentId : scope.agentId,
         ...(arm.entry === '07.01' ? { publisher: authorId } : {}),
+        ...(arm.entry === '16.06' ? { ingress: 'webhook', expectedPendingDrains: 1, expectedStarts: 1 } : {}),
       }
     }),
   }))
   const plan = save('plan.json', { sourceRevision, organizationId, ownerUserId: userId, teamId,
     channelIds: [scope.channelId, signed.scope.channelId], windowStart: new Date().toISOString(), cases: frozenCases,
     ...(calibration ? { calibration } : {}),
-    ...(ownerlessEnabled ? { productRevision: ownerlessSelection.sourceRevision,
-      selectionSha256: ownerlessSelection.candidateSelectionSha256,
+    ...(additional.length ? { productRevision: ownerlessSelection.sourceRevision,
+      ...(ownerlessEnabled ? { selectionSha256: ownerlessSelection.candidateSelectionSha256 } : {}),
       regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}) })
   if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const pipeline = await startMockPipeline({ workers: 0 })
@@ -444,7 +450,7 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
     const batch = save('batch-results.json', {
       sourceRevision, plan, fullyObserved, failed, open: dispositions.length - fullyObserved - failed, formalQualified: 0,
       distinctLaunches: launched.size, productOverlap, cases: dispositions, elapsedMs: result.elapsedMs,
-      ...(ownerlessEnabled ? { regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}),
+      ...(additional.length ? { regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}),
       peakInFlight: result.peakInFlight, driverCompleted: result.passed, driverErrors: result.failed,
     })
     const runIds = [...runs.keys()]
