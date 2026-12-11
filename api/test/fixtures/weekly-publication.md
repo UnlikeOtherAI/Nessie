@@ -46,6 +46,8 @@ The HTTP fixture supplies synthetic local session identities to the real local a
 
 ## Missed weeks and signed recipients
 
+Maxis ran the standalone seed at `37e77f6874` against fresh loopback PostgreSQL 16.16 with the default visibility. It exited 0 with empty stderr. The operator confirmed the organisation, Trigger and three protected standard rooms in PostgreSQL. The archived stdout contains the fixture identifiers. [Standalone seed receipt](../../../docs/testing/agent-permissions/weekly-standalone-seed-37e77f68.zip)
+
 Pass `--recipient-only` to run the missed-week case and the signed HTTP/MCP recipient cases. Run the default selection to include the already-committed recovery scenario.
 
 Pass `--signout-only` to exercise a standing grant across a signed session ending. The calendar owner grants consent, signs out through the session API, and verifies that the old session receives 401. The first scheduler sweep publishes `17` using the original grant. The owner starts a fresh local fixture session and withdraws consent. The next sweep records a skipped occurrence with zero calendar reads and zero message writes. The receipt includes the grant, session revocation, original post and skipped delivery so the sequence can be checked against database commits.
