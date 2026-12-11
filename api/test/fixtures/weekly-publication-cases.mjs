@@ -3,3 +3,9 @@ export const weeklyPublicationCases = [
   { variant: 'changed metadata', database: 'weekly_projection_test_metadata' },
   { variant: 'one more event', database: 'weekly_projection_test_extra' },
 ]
+
+export const weeklyOrderCases = [
+  { variant: 'withdrawal before first read', database: 'weekly_projection_test_withdrawn', expected: { reads: 0, writes: 0 } },
+  { variant: 'withdrawal waiting on publication', database: 'weekly_projection_test_waiting', expected: { reads: 1, writes: 1 } },
+  { variant: 'publication without contention', database: 'weekly_projection_test_control', expected: { reads: 1, writes: 1 } },
+]

@@ -6,6 +6,13 @@ export function observeWeeklyPublication(t, databaseUrl) {
   t.after(() => pool.end())
   const rows = async (query, id) => (await pool.query(query, [id])).rows
   return {
+    publicationCommits: threadId => rows(`SELECT id, pg_xact_commit_timestamp(xmin)::text AS "committedAt"
+      FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
+    grantCommit: id => rows(`SELECT withdrawn_at AS "withdrawnAt", pg_xact_commit_timestamp(xmin)::text AS "committedAt"
+      FROM weekly_projection_grants WHERE id = $1`, id),
+    blockers: pid => rows(`SELECT pid, query, wait_event AS "waitEvent", clock_timestamp()::text AS "observedAt"
+      FROM pg_stat_activity WHERE datname = current_database()
+        AND wait_event_type = 'Lock' AND $1 = ANY(pg_blocking_pids(pid))`, pid),
     messages: threadId => rows(`SELECT id, root_message_id AS "rootMessageId", user_id AS "userId",
       agent_id AS "agentId", content FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
     comments: taskId => rows(`SELECT id, author_user_id AS "userId", author_agent_id AS "agentId", body
