@@ -2,9 +2,9 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
-**78 of the 1,304 cases have evidence in the scorer. 75 passed, one failed, two are incomplete and 1,226 remain unmeasured.** For the configured follow-up (02.02), the allowed worker remained pending. For the assigned item (15.01), 25 allowed processors read their item and 25 refused after withdrawal. Their start times came from the fixture invoking the processor. The independent observer established admissions and claims, but could not establish those starts. The scorer counts the 25 repetitions as one incomplete case. [Configured follow-up and assigned item](configured-source-and-assigned-item.md)
+**78 of the 1,304 cases have evidence in the scorer. 76 passed, one failed, one is incomplete and 1,226 remain unmeasured.** The independent debugger observed the assigned-item processor enter all 50 measured attempts. All 25 pairs passed for 15.01. The configured follow-up (02.02) remains incomplete and the inherited Goal page read (17.01) failed. [Assigned-item evidence and replay](assigned-processor-start.md)
 
-Run `python docs/testing/agent-permissions/replay-source-item.py --include-goal` to rebuild the latest observations from both raw packets and score them with the four shared reference groups. The combined report SHA-256 is `827d95a687efa9343482ee3d56af50deecb5bc66f51d44a543ff343e53395f51`.
+Run `python docs/testing/agent-permissions/replay-processor-entry.py` to reproduce the combined report with SHA-256 `7296fdcca8c5c8a071f2715bd566b77743ee858416a25bcf8c83bc4f00a91390`. The earlier comparison retained 25 incomplete assigned-item pairs. Its aggregate with the Goal case remains reproducible with `python docs/testing/agent-permissions/replay-source-item.py --include-goal` and SHA-256 `827d95a687efa9343482ee3d56af50deecb5bc66f51d44a543ff343e53395f51`. [Original partial packet](configured-source-and-assigned-item.md)
 
 ## Five-group result with the Goal successor
 

@@ -43,12 +43,38 @@ for (const [name,group] of Object.entries(plan.groups)) {
   const http = lines(name + '-http.jsonl')
   const db = json(name + '-sql.json')
   assert.deepEqual([db.role,db.canWrite,db.readOnly],['resource_reader',false,'on'])
-  const first = item && json('item-first-start-sql.json')
+  const observed = item && plan.observer
+  const firstPath = observed ? 'observed/item-first-start-sql.json' : 'item-first-start-sql.json'
+  const first = item && json(firstPath)
+  const entries = observed ? lines('observed/debug.jsonl') : []
+  if (observed) {
+    assert.equal(observed.processorBlob, '3b37532076c3d25e3ab0ad41e65852562d6fc975')
+    const collector = readFileSync(join(raw,'observed/observe-assigned-processor.mjs'))
+    assert.equal(observed.collectorSha256, sha(collector))
+    const canonical = bytes => bytes.toString().replaceAll('\r\n','\n')
+    assert.equal(canonical(collector), canonical(readFileSync(new URL('./observe-assigned-processor.mjs',import.meta.url))))
+    assert.equal(entries[0].event,'armed')
+    assert.equal(entries[0].planSha256,sha(readFileSync(join(raw,'plan.json'))))
+    assert.deepEqual(entries.slice(1,4).map(x=>x.event),['entry','calibrated','entry'])
+    assert.deepEqual([entries[1].item,entries[2].run],[observed.calibration,entries[1].run])
+    assert.equal(entries[2].snapshotSha256,sha(readFileSync(join(raw,firstPath))))
+    assert.deepEqual(first.admissions.map(x=>[x.run,x.verified]),[[entries[1].run,true]])
+    assert.deepEqual([entries.at(-1).event, entries.at(-1).count], ['settled',group.drivers.length])
+    assert.equal(entries.filter(x=>x.event === 'entry').length, group.drivers.length)
+  }
   const runs = json(name + '-runs.json')
+  if (observed) {
+    assert.equal(runs.length,group.drivers.length)
+    assert.equal(db.admissions.length,group.drivers.length)
+    assert.equal(new Set(runs.map(run=>run.run)).size,runs.length)
+    assert.equal(first.runs.length,1)
+    assert.equal(first.runs[0].id,entries[1].run)
+    assert.deepEqual([first.canWrite,first.readOnly,first.role],[false,'on','resource_reader'])
+  }
   const events = item ? lines('item-events.jsonl') : []
   const captures = new Map()
   const intervals = []
-  const processorIntervals = []
+  const processorIntervals = [], actualIntervals = []
   if (!item) {
     for (const {file,sha256} of json('policy/index.json').data.hashes) {
       assert.equal(sha(readFileSync(join(raw,'policy',file))),sha256,file)
@@ -133,6 +159,13 @@ for (const [name,group] of Object.entries(plan.groups)) {
         assert.deepEqual([restored.restore.status,restored.restore.principal,restored.control.principal],
           [204,group.identity.outsiderId,row.principal])
         assert.equal(JSON.parse(restored.control.body).data.input,row.marker)
+        if (observed) {
+          for (const response of [withdrawal.before,withdrawal.leave,restored.restore,restored.control]) {
+            const signed = one(http,x=>x.phase === 'send' && x.requestId === response.requestId)
+            assert.deepEqual([signed.auth,signed.actor.actorId,signed.team,signed.method,signed.url,signed.status,signed.body ?? ''],
+              ['session',response.principal,get.team,response.method,response.url,response.status,response.body])
+          }
+        }
       }
       assert.equal(end.result,allow ? claim.journal : 'TASK_SET_SOURCE_ACCESS')
       assert.deepEqual(end.reads,allow ? [row.marker,row.marker] : [])
@@ -146,6 +179,14 @@ for (const [name,group] of Object.entries(plan.groups)) {
           configuredBy:trigger.owner,invokedBy:start.actor.actorId,responsible:lineage.responsibleSubject,
           principal:origin.actor.actorId,source:root.source,childSource:child.source}]})
       }
+      if (observed) {
+        const hit = one(entries,x=>x.event === 'entry' && x.item === row.target)
+        assert.deepEqual([hit.run,hit.attempt,hit.set,hit.team,hit.principal,hit.functionName,hit.url.split('?')[0]],
+          [run.run,run.attempt,row.taskScope,get.team,row.principal,'processTaskSetItem','file:///src/worker/src/task-sets/processor.ts'])
+        assert.ok(entry.at <= hit.at && hit.at <= end.at)
+        if (!row.calibration) actualIntervals.push([hit.at,end.at])
+        add('start',hit.run,{...group.key, team:hit.team,principal:hit.principal,executionIds:[hit.run]})
+      }
       // A fixture call-site timestamp and a prior SQL claim cannot independently witness processor entry.
     }
     captures.set(row,rolesSeen)
@@ -154,7 +195,7 @@ for (const [name,group] of Object.entries(plan.groups)) {
   const cal = captures.get(calibration)
   const witnesses = Object.fromEntries(roles.map(role=>[role,name+'-'+role]))
   for (const pair of new Set(group.drivers.filter(r=>!r.calibration).map(r=>r.pair))) {
-    const batch = 'source-item-'+name+'-'+pair
+    const batch = observed ? 'processor-entry-'+pair : 'source-item-'+name+'-'+pair
     const dir = join(output,batch)
     mkdirSync(dir)
     const arms = group.drivers.filter(r=>r.pair === pair)
@@ -172,6 +213,7 @@ for (const [name,group] of Object.entries(plan.groups)) {
     manifest.batches.push({name:batch,plan:{...p,file:batch+'/'+p.file},index:{...i,file:batch+'/'+i.file}})
   }
   summary[name] = { measuredDrivers:intervals.length, requestToSend:concurrency(intervals),
+    ...(observed && { processorEntryToReturn: concurrency(actualIntervals) }),
     ...(item && { processorDispatchToReturn:concurrency(processorIntervals) }) }
 }
 save(output,'manifest.json',manifest)
