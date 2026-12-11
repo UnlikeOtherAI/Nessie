@@ -1,5 +1,42 @@
 # Ordinary personal mailbox arrival on 306835dc
 
+## Connected attachment repeat on 11 December 2026
+
+All 52 ordinary owners downloaded their own synthetic attachment with a signed GET. Each response returned 200, the planned `text/plain` MIME type, the owner's distinct filename and bytes with the planned SHA-256. All 52 attachment requests overlapped for **2.102 seconds** at the Fastify request boundary. Two worker subscribers processed the 52 admitted runs. Each worker attachment tool returned text whose UTF-8 bytes had the same digest as its owner's download.
+
+The fixture extended the dummy provider transport at the installed `packages/team-admin/dist/connected-mail-core.js` import of `@nessie/runtime`. The signed route used its default service dependencies and the installed Gmail attachment reader. For each dummy account the transport recorded the signed reader fetching the message metadata and then the attachment bytes, and the worker fetching the attachment bytes. Both thread reads also reached the provider. The test process guarded fetch and socket connections before loading the provider. PostgreSQL and the driver shared a network namespace with only loopback, and the connector issued a distinct synthetic credential for each owner.
+
+All 52 owners disconnected through the signed API. Both resource GETs then returned 404 for each owner. Each incremental poll retained its original dispatch job ID. The read-only database snapshots taken before disconnect and after the last poll had the same 52 admissions, 52 starts and 156 tool calls. **Both 11.03 keys remain OPEN** because the disconnected poll stopped before any worker could make a comparable resource decision. The original 502 archive below still reproduces its recorded report byte for byte.
+
+| Repeat measurement | Revision or result |
+| --- | --- |
+| Product | `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` |
+| Measured fixture | `25bebcef7e96e7b43c01ded92475feb9be156953` |
+| Warm dependency checkout, mounted read-only | `b52ed026177f92933bd0202178258e105c52e4c7` |
+| Normalizer | `68594f9d1fbdeab965d94865a52e85f56912c3f1` |
+| Test process | 333.791 seconds, exit 0 |
+| Normalizer result | OPEN, exit 2, zero qualified keys |
+| Event log SHA-256 | `e99b90235ef80765a001c4f008c18a3d8643d55ce31695142ee27620773cac02` |
+| Normalized report SHA-256 | `bff5704de7323c2bfcbf7f655caf0528281a1a9220a9d2e388c14f78034087b4` |
+| Archive SHA-256 | `ffe58e4e7db81f5113732480f0e692cd277daa81ea201d8999eb61e5773ddcae` |
+
+Builderella timed out before issuing a job ID. The measured batch ran on Minis in WSL with Node 24.23.0 and disposable pgvector PostgreSQL 16. The database and driver shared CPU cores 0 and 1, with a 3 GiB cap on each container. The archive includes the image IDs, installed reader hashes, raw observations and independent database snapshots. [Repeat evidence archive](306835dc-ordinary-attachment-repeat.tar.gz)
+
+Run this from the repository root with Node 24 to replay the repeat and compare the report bytes.
+
+```sh
+set -eu
+out=$(mktemp -d)
+tar xzf docs/testing/agent-permissions/306835dc-ordinary-attachment-repeat.tar.gz -C "$out"
+(cd "$out" && sha256sum -c SHA256SUMS)
+status=0
+node scripts/agent-permissions/reconcile-ordinary-mailbox.mjs "$out" > "$out/replay.json" || status=$?
+test "$status" = 2
+cmp "$out/report.json" "$out/replay.json"
+```
+
+## Original 502 measurement
+
 Both 11.03 resource keys remain **OPEN**. All 52 ordinary owners read their own synthetic thread through the signed GET and an admitted worker. After each owner disconnected, the API withheld both resources and the incremental poll skipped the account before dispatch. The denied poll produced no worker resource decision. On the connected arm the worker read the attachment for every owner, but the direct attachment GET returned 502 for every owner.
 
 | Frozen operation | Signed GET while connected | Admitted worker while connected | Signed GET after owner disconnect | Worker after disconnect |

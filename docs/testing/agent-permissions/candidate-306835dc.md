@@ -2,7 +2,13 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
-**75 of the 1,304 cases passed independent scoring.** Four groups contribute 60 private Trigger cases, ten weekly recipient cases, three signed launch page reads and two signed handoff reads. Four of the five new launches used ordinary members. The mailbox launch used an organization administrator. All 15 calibration and comparison arms matched the signed actor and database admission. [Launch evidence and role assignments](306835dc-explicit-launch-independent.md)
+**76 of the 1,304 cases have an independent score. 75 passed, one failed and 1,228 remain unmeasured.** The new failure is the inherited Goal read (17.01). With an explicit document share active, the signed member received the expected page version. The worker acting for that member refused the same page. After the share was withdrawn, both readers refused it. Each worker arm had its own admitted successor and one observed start. The four API and worker attempts had distinct IDs fixed before execution. [Goal comparison and scorer receipt](306835dc-goal-page-receipt.json)
+
+Run `python docs/testing/agent-permissions/replay-goal-page-comparison.py` to rebuild the fifth batch from its raw observations and replay all five groups. The scorer exits 1 for the failed case. The replay command succeeds when it reproduces that exact result. The complete five-group report has SHA-256 `9e752fd838f5b24e7ed4ba0916b7f794089e4b3ff4e711303038d232664c2a07`.
+
+## Original four-group result
+
+Four groups contributed 60 private Trigger cases, ten weekly recipient cases, three signed launch page reads and two signed handoff reads. Four of the five launches used ordinary members. The mailbox launch used an organization administrator. All 15 calibration and comparison arms matched the signed actor and database admission. [Launch evidence and role assignments](306835dc-explicit-launch-independent.md)
 
 To reproduce this score from a clean checkout, run the following command with Python 3.12 or later and Node on the path. It verifies the archive, unpacks it in a fresh temporary directory, and runs the repository scorer. The replay checks the digest of the complete report. It needs no database, model, or original worktree.
 
@@ -50,7 +56,7 @@ node docs/testing/agent-permissions/materialize-306835dc.mjs inventory-70d413f4.
 
 The selection SHA-256 is `84ea8e789b4e1417796b25a44fc24bfb67782dd75da7687f411fda61bf1ed25c`. The inventory, key delta and selection each reproduced byte-for-byte. This freeze records source evidence.
 
-## Sealed Goal and recurring-slot evidence
+## Earlier Goal and recurring-slot evidence
 
 An offline review for ticket `49a2d167` found **zero additional qualifying keys**. Replaying the four published batches on Minis reproduced the archived report byte for byte (75 qualified, zero failures, 1,229 unmeasured, exit 2).
 

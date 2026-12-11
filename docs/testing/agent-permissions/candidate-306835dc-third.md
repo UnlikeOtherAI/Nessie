@@ -23,7 +23,7 @@ The raw machine-readable selection includes every exact key, registered comparat
 
 ## Personal mailbox follow-up
 
-On this product, signed requests from 52 ordinary mailbox owners overlapped before and after they disconnected their accounts. While connected, the API and the admitted worker returned each owner's expected thread. The worker also read each attachment. The signed attachment GET returned 502 because its route used the default provider transport and the fixture intercepted only the thread request. After disconnect, both signed reads returned 404 and the poller stopped before provider access or worker execution. These observations leave both 11.03 resource comparisons open. [Mailbox evidence and replay](ordinary-mailbox-306835dc.md)
+On this product, signed requests from 52 ordinary mailbox owners overlapped before and after they disconnected their accounts. The API and the admitted worker returned each owner's expected thread. The original signed attachment GETs returned 502 because the default provider transport was outside the fixture. With that transport connected to the dummy provider, all 52 owners downloaded their own attachment with the expected filename, MIME type and bytes. Each worker read matched its owner's download. After disconnect, both signed reads returned 404 and the poller stopped before provider access or worker execution. Both 11.03 resource comparisons remain open because no denied worker read took place. [Mailbox evidence and both replays](ordinary-mailbox-306835dc.md)
 
 ## Member read qualification
 
