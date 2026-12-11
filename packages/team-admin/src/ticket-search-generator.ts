@@ -276,14 +276,15 @@ const searchTicketsForViewer = async (
   // One row per ticket: its best score, and the place its words are best explained by.
   const lexicalRows = query.lexical ? await prisma.$queryRaw<WordRow[]>(Prisma.sql`
     SELECT w.id, w.created_at, w.updated_at, w.source, w.source_id,
-           row_number() OVER (ORDER BY w.best DESC, w.updated_at DESC, w.id)::int AS rank
+           row_number() OVER (ORDER BY w.cover DESC, w.best DESC, w.updated_at DESC, w.id)::int AS rank
     FROM (
       SELECT DISTINCT ON (m.id) m.id, m.created_at, m.updated_at, m.source, m.source_id,
-             max(m.score) OVER (PARTITION BY m.id) AS best
+             max(m.score) OVER (PARTITION BY m.id) AS best,
+             max(m.coverage) OVER (PARTITION BY m.id) AS cover
       FROM (${ticketWordMatches(admission, query.lexical)}) m
-      ORDER BY m.id, m.priority, m.score DESC, m.source_id
+      ORDER BY m.id, m.coverage DESC, m.priority, m.score DESC, m.source_id
     ) w
-    ORDER BY w.best DESC, w.updated_at DESC, w.id
+    ORDER BY w.cover DESC, w.best DESC, w.updated_at DESC, w.id
     LIMIT ${armLimit}`) : []
   const semanticRows = vector && query.mode === 'hybrid' ? await prisma.$queryRaw<ArmRow[]>(Prisma.sql`
     WITH admitted AS MATERIALIZED (

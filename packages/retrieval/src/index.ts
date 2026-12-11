@@ -76,6 +76,8 @@ export type {
 } from './entity-search-types.js'
 export {
   buildLexicalTsQuery,
+  lexicalCoverageTerms,
+  lexicalWords,
   normalizeSearchText,
   parseExactReferences,
   searchTerms,

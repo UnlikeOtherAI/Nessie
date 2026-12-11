@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
+import { buildLexicalTsQuery, lexicalCoverageTerms, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { searchSafeRunSql } from '@nessie/runtime'
 
 /**
@@ -82,27 +82,35 @@ export type TicketMatchSource = (typeof TICKET_MATCH_SOURCES)[number]
  * `id, created_at, updated_at, score, priority, source, source_id`. A
  * comment's audience is its ticket's (there is no comment audience, and a
  * narrower-audience provider comment is never imported), so every reader of
- * the ticket may match it; a deleted comment never matches.
+ * the ticket may match it; a deleted comment never matches. `coverage` is how
+ * many distinct query words that place holds; the words are any-of, so a place
+ * with every word outranks one with some.
  */
 export const ticketWordMatches = (admission: TicketAdmission, lexical: string): Prisma.Sql => {
   const where = admittedTicket(admission)
+  const terms = lexicalCoverageTerms(lexical)
+  const coverage = (vector: Prisma.Sql): Prisma.Sql => Prisma.sql`(
+    SELECT count(*) FROM unnest(${terms}::text[]) AS w(term) WHERE ${vector} @@ to_tsquery('simple', w.term))`
   return Prisma.sql`
     SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(${ticketDocument}, q) AS score, 0 AS priority,
-           'ticket'::text AS source, NULL::uuid AS source_id
+           'ticket'::text AS source, NULL::uuid AS source_id, ${coverage(ticketDocument)} AS coverage
     FROM tasks t, to_tsquery('simple', ${lexical}) q
     WHERE ${where} AND ${ticketDocument} @@ q
     UNION ALL
-    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(c.search_vector, q), 1, 'comment', c.id
+    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(c.search_vector, q), 1, 'comment', c.id,
+           ${coverage(Prisma.sql`c.search_vector`)}
     FROM tasks t
     JOIN task_comments c ON c.task_id = t.id
     CROSS JOIN to_tsquery('simple', ${lexical}) q
     WHERE ${where} AND c.deleted_at IS NULL AND c.search_vector @@ q
     UNION ALL
-    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(${fieldDocument}, q), 2, 'field', NULL
+    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(${fieldDocument}, q), 2, 'field', NULL,
+           ${coverage(fieldDocument)}
     FROM tasks t, to_tsquery('simple', ${lexical}) q
     WHERE ${where} AND ${fieldDocument} @@ q
     UNION ALL
-    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(to_tsvector('simple', o.label), q), 3, 'option', d.id
+    SELECT t.id, t.created_at, t.updated_at, ts_rank_cd(to_tsvector('simple', o.label), q), 3, 'option', d.id,
+           ${coverage(Prisma.sql`to_tsvector('simple', o.label)`)}
     FROM task_field_definitions d
     CROSS JOIN LATERAL jsonb_to_recordset(d.options) AS o(id text, label text)
     CROSS JOIN to_tsquery('simple', ${lexical}) q
@@ -135,7 +143,7 @@ export const ticketExactIds = (ids: readonly string[]): string[] => ids.filter((
  * The ids of every admitted ticket the text matches, unranked, for a list
  * that orders and pages by its own keyset. The text is read exactly as the
  * shared search reads it (`searchEntities`): exact references first, then
- * every remaining word as a required prefix in any script.
+ * every remaining word as a required prefix in any script (a list has no rank to lead with, unlike the ranked search).
  */
 export const listTicketTextMatches = async (
   prisma: Pick<PrismaClient, '$queryRaw'>,
@@ -145,7 +153,8 @@ export const listTicketTextMatches = async (
   const text = normalizeSearchText(rawText)
   const exact = parseExactReferences(text)
   const exactIds = ticketExactIds([...exact.anyKind, ...(exact.byKind.ticket ?? [])])
-  const lexical = buildLexicalTsQuery(exact.remainder)
+  // A list filter has no rank to put the fullest match first, so it keeps every word required.
+  const lexical = buildLexicalTsQuery(exact.remainder, 'all')
   if (admission.projectIds.length === 0 || !text) return []
   const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
     SELECT DISTINCT m.id FROM (
