@@ -991,6 +991,8 @@ function parseBuilderellaTomlRecipes(text) {
 test('builderella.toml defines portable component recipes with valid literal existing inputs', async () => {
   const repoRoot = fileURLToPath(new URL('..', import.meta.url))
   const raw = await readFile(new URL('../builderella.toml', import.meta.url), 'utf8')
+  const exclusions = /^exclude\s*=\s*\[([^\]]*)\]/m.exec(raw)?.[1] ?? ''
+  assert.doesNotMatch(exclusions, /["']builderella\.toml["']/, 'component submissions must capture their recipe file')
   const recipes = parseBuilderellaTomlRecipes(raw)
 
   const expected = [
