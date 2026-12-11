@@ -116,14 +116,16 @@ test('same member reads one explicitly shared page through two inherited Goals',
   await read(control.run.id, fixture.sharedPage.id, fixture.sharedPage.latestVersion!.id, controlAttempts.agent)
   await phase('control-complete', { response: controlReply })
   let savedId: string
+  let replyRootId: string | null
   const readAnswer = async (current: boolean) => {
     const path = '/api/threads/' + threads.allow.threadId + '/messages'
-    for (const url of [path, path + '/' + savedId]) {
+    const listing = replyRootId ? path + '?rootMessageId=' + encodeURIComponent(replyRootId) : path
+    for (const url of [listing, path + '/' + savedId]) {
       const reply = await chat.api.observeSignedResource('GET', url)
       assert.equal(reply.status, 200, reply.body)
       const { data } = JSON.parse(reply.body)
       const row = Array.isArray(data) ? data.find(message => message.id === savedId) : data.message
-      assert.equal(row?.id, savedId)
+      assert.equal(row?.id, savedId, 'Expected the saved Goal reply at ' + url)
       assert.equal(row.content, current ? answer : '')
       assert.equal(Boolean(row.restricted), !current)
       assert.ok(!row.restrictedSources && !row.canShareStanding)
@@ -165,8 +167,9 @@ test('same member reads one explicitly shared page through two inherited Goals',
     if (arm === 'allow') {
       const saved = await prisma.message.findFirstOrThrow({ where: { threadId: threads.allow.threadId,
         role: 'assistant', content: answer, basisScopes: { some: { scopeType: 'knowledge_page_share', scopeId: share.id } } },
-        select: { id: true } })
+        select: { id: true, rootMessageId: true } })
       savedId = saved.id
+      replyRootId = saved.rootMessageId
       await readAnswer(true)
     }
     await phase(arm + '-complete', { response: reply })
