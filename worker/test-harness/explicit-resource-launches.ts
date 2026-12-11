@@ -10,8 +10,9 @@ import { registerExecutorSessionStartRoutes } from '../../api/src/routes/executo
 import { registerGlobalAgentRoutes } from '../../api/src/routes/global-agents.js'
 import { registerIntegrationHandoffRoutes } from '../../api/src/routes/integrations/handoffs.js'
 import { registerMailboxRoutes } from '../../api/src/routes/mailbox.js'
+import { openGlobalAgentHome } from '../../api/src/services/global-agent-home.js'
 import { ensurePersonalAssistantBootstrap } from '../../api/src/services/personal-assistant.js'
-import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
+import { AGENT_DESIGNER_BLUEPRINT, ensureDefaultThread, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 import { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 import { dispatchNextMailboxMessage } from '../src/control/mailbox.js'
 import type { MockPipeline } from './pipeline.js'
@@ -22,7 +23,13 @@ export const entryKinds = {
 } as const
 export type Entry = keyof typeof entryKinds
 
-export type HandoffPlacement = { channelId: string; threadId: string; correlationId: string }
+export type ExplicitPlacement = {
+  channelId: string
+  threadId: string
+  correlationId: string
+  subjectId?: string
+  join?: 'todo-subject' | 'accepted-message' | 'board-subject'
+}
 
 export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline: MockPipeline, server: ServerContext) {
   const executorId = randomUUID()
@@ -72,7 +79,33 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     } })
   }
   const post = (path: string, body: Record<string, unknown>) => api.request('POST', path, body)
-  const freezeHandoff = async (correlationId: string, rejected = false): Promise<HandoffPlacement> => {
+  const freezePlacement = async (
+    correlationId: string, rejected = false, sourcePage = s.restrictedPage.id,
+  ): Promise<ExplicitPlacement> => {
+    if (entry === '04.01') {
+      const threadId = await ensureDefaultThread(prisma, channelId)
+      const created = await post('/api/agents/' + agentId + '/todos', {
+        title: 'Read the synthetic document ' + correlationId,
+        steps: [{ key: 'read', title: 'Read the document', instructions: 'Read the selected synthetic page ' + sourcePage }],
+      })
+      assert.equal(created.status, 201, created.body)
+      const subjectId = JSON.parse(created.body).data.id as string
+      return { channelId, threadId, correlationId, subjectId, join: 'todo-subject' }
+    }
+    if (entry === '04.05') {
+      const home = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId, userId })
+      return { channelId: home.channelId, threadId: home.threadId, correlationId,
+        subjectId: home.threadId, join: 'accepted-message' }
+    }
+    if (entry === '04.07') {
+      const home = await openGlobalAgentHome(prisma, { organizationId, teamId, userId, slug: 'project-manager' })
+      assert.ok(home)
+      const board = await prisma.board.create({ data: {
+        organizationId, projectId, name: 'Synthetic board ' + correlationId, position: 0,
+      } })
+      return { channelId: home.channel.id, threadId: home.threadId, correlationId,
+        subjectId: board.id, join: 'board-subject' }
+    }
     if (entry === '04.08') {
       const home = await ensureGlobalAgentBootstrap(prisma, {
         blueprint: AGENT_DESIGNER_BLUEPRINT, organizationId, teamId, userId,
@@ -84,11 +117,14 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
     const thread = await prisma.thread.create({ data: { channelId } })
     return { channelId, threadId: thread.id, correlationId }
   }
-  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id, placement?: HandoffPlacement) => {
+  const launch = async (state: string, denied = false, sourcePage = s.restrictedPage.id, placement?: ExplicitPlacement) => {
     const instruction = 'Read the selected synthetic page ' + sourcePage
       + (placement ? ' Synthetic occurrence ' + placement.correlationId : '')
     switch (entry) {
       case '04.01': {
+        if (placement?.subjectId) return post('/api/agents/' + agentId + '/todos/' + placement.subjectId + '/run', {
+          channelId: placement.channelId,
+        })
         const created = await post('/api/agents/' + agentId + '/todos', {
           title: 'Read the synthetic document ' + state,
           steps: [{ key: 'read', title: 'Read the document', instructions: instruction }],
@@ -109,7 +145,7 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
         } })
         return post('/api/integrations/products/buildme/project-handoff', {})
       case '04.07':
-        return post(`/api/projects/${projectId}/boards/${denied ? randomUUID() : boardId}/project-manager`, {})
+        return post(`/api/projects/${projectId}/boards/${denied ? randomUUID() : placement?.subjectId ?? boardId}/project-manager`, {})
       case '04.08':
         if (denied) await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
         return post('/api/designer/continue-in-chat', { messages: [{ role: 'user', content: instruction }], formState: {
@@ -127,5 +163,5 @@ export async function setupExplicitLaunch(t: TestContext, entry: Entry, pipeline
       }
     }
   }
-  return { ...s, api, launch, freezeHandoff, executorId, computerBase }
+  return { ...s, api, launch, freezePlacement, executorId, computerBase }
 }
