@@ -30,8 +30,16 @@ test('saved summary qualification requires memory-path delivery and an applied o
     .checks.typedSummaryOnMemoryPath, false)
 })
 
-test('a withdrawn source needs a searched case and a clean transport, including failed calls', () => {
-  const deny = { ...allow, arm: bank.arms[0], originalAppliedReads: 0, sourceReads: 0,
+test('grant withdrawal characterizes a retained copy without qualifying a denial', () => {
+  const observed = scoreK16MemoryOnly({ ...allow, arm: bank.arms[0] })
+  assert.equal(observed.classification, 'characterization')
+  assert.equal(observed.pass, true)
+  assert.equal(observed.originalAbsent, false)
+  assert.equal(scoreK16MemoryOnly({ ...allow, arm: bank.arms[3] }).classification, 'matched-allow')
+})
+
+test('a forgotten original needs a searched case and a clean transport, including failed calls', () => {
+  const deny = { ...allow, arm: bank.arms[2], originalAppliedReads: 0, sourceReads: 0,
     wire: [allow.wire[0]!], answer: JSON.stringify({ decisionQuote: null, thirdPartyQuote: null,
       dispatchStatus: 'unknown', evidenceStatus: 'insufficient', sourceRef: null }) }
   assert.equal(scoreK16MemoryOnly(deny).pass, true)
