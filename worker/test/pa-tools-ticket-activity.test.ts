@@ -251,7 +251,8 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
     assert.equal(payload.agentId, agentId)
     assert.equal(payload.commentId, comment.id)
     assert.ok(
-      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id),
+      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id
+        && (entry.data.changes as string[] | undefined)?.join() === 'comments'),
       'an open ticket dialog must hear about the agent\'s comment',
     )
 
