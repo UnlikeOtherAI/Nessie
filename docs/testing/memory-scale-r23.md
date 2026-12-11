@@ -258,3 +258,14 @@ Treat the explicit read as a continuation of its original task. Preserve
 individual assigned, completed, timed-out and unobserved runs. A restarted
 worker establishes worker freshness only. Record the database cache state
 separately. These repeated questions measure scaling within four histories.
+
+The native launcher takes `-Study scale`, a new migrated loopback database
+named `weekly_projection_test_r23_<size>_<raw|resolved>_<id>` and
+`R23_PREFIX_ROOT` pointing at the verified 20,000-row corpus and vector
+cache. It creates eight protected rooms with distinct ordinary requesters and
+agents before scoring. Each reader has one full corpus prefix. The physical
+database starts the panel with eight copies. PostgreSQL is warm after seeding.
+The first four histories start on a fresh worker and the second four reuse
+it. Only the first question in the first pass is the first model turn on
+that worker. Record the actual memory tier emitted by the worker in each
+attempt. The original 480-token study condition requires an observed match.
