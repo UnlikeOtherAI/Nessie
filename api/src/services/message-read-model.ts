@@ -172,6 +172,7 @@ export const mapMessageRecordWithAttachments = async (
   // have already authorized the read.
   viewer?: {
     sourceActor?: AuthorizedActionContext
+    signedThreadRead?: boolean
     personDisplays?: LivePersonDisplayResolver
     channelId: string
     organizationId: string
@@ -195,7 +196,7 @@ export const mapMessageRecordWithAttachments = async (
     prisma,
     viewer.organizationId,
     viewer.userId,
-    { sourceActor: viewer.sourceActor, teamId: viewer.teamId ?? null,
+    { sourceActor: viewer.sourceActor, signedThreadRead: viewer.signedThreadRead, teamId: viewer.teamId ?? null,
       uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
@@ -285,6 +286,7 @@ export const listThreadMessages = async (
   threadId: string,
   options: {
     sourceActor?: AuthorizedActionContext
+    signedThreadRead?: boolean
     personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
@@ -384,6 +386,7 @@ export const listThreadMessages = async (
   // unexplained hole.
   const viewer = options.organizationId
     ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
+      signedThreadRead: options.signedThreadRead,
       requiredScopes: page.flatMap((message) => message.basisScopes),
       teamId: options.teamId ?? null, sourceActor: options.sourceActor,
       uoaIdentity: options.uoaIdentity,
