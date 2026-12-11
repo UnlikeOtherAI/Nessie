@@ -4,6 +4,18 @@ import { setTimeout as delay } from 'node:timers/promises'
 
 const image = 'pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f'
 
+// Windows can run the test process against a Docker daemon owned by its WSL distribution.
+export function execDocker(args, options) {
+  const distribution = process.env.PERMISSION_SUITE_WSL_DOCKER
+  if (distribution) {
+    if (process.platform !== 'win32' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(distribution)) {
+      throw new Error('Expected a Windows host and a WSL distribution name')
+    }
+    return execFileSync('wsl.exe', ['--distribution', distribution, '--exec', 'docker', ...args], options)
+  }
+  return execFileSync('docker', args, options)
+}
+
 export function pnpm(args, env = process.env) {
   // npm_execpath is set by pnpm scripts and avoids the Windows command shim.
   if (process.env.npm_execpath && /\.[cm]?js$/i.test(process.env.npm_execpath)) {
@@ -15,7 +27,7 @@ export function pnpm(args, env = process.env) {
 
 export async function withPermissionDatabase(template, use) {
   const container = 'nessie-permissions-' + randomUUID()
-  const docker = (args, input) => execFileSync('docker', args, {
+  const docker = (args, input) => execDocker(args, {
     encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], timeout: 120_000,
   }).trim()
   docker(['run', '--detach', '--rm', '--cpus', '1', '--name', container, '-p', '127.0.0.1::5432',
@@ -43,7 +55,7 @@ export async function withPermissionDatabase(template, use) {
     const clone = database => docker(['exec', container, 'createdb', '-U', 'postgres', '-T', template, database])
     const sql = (database, role, query) => docker(['exec', '-i', container, 'psql', '-XqAt',
       '-v', 'ON_ERROR_STOP=1', '-U', role, '-d', database], query)
-    return await use({ url, clone, sql, port })
+    return await use({ url, clone, sql, port, container })
   } finally {
     docker(['stop', container])
   }

@@ -194,6 +194,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     inventorySha256: process.env.NESSIE_WEEKLY_INVENTORY_SHA256, database, role: 'weekly_observer_recipient',
     fixture, calibration, attempts, phases, syntheticClassifierOutcome: 'no_action' }
   await readyPlan(plan)
+  client.retainResponses([calibration.attempt, calibration.apiRead, calibration.pairedRead,
+    calibration.apiReply, calibration.pairedReply, ...attempts.map(row => row.attempt)])
   const checkpoint = (phase, evidence) => awaitWeeklyObserver('matrix-' + phase, fixture, evidence)
   await checkpoint('preflight', { attempts })
   t.diagnostic(JSON.stringify({ matrixPlan: plan }))

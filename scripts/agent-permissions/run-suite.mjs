@@ -3,13 +3,14 @@ import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { weeklyDestinationCase, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases }
+import { weeklyDestinationCase, weeklyOrderCases, weeklyPublicationCases }
   from '../../api/test/fixtures/weekly-publication-cases.mjs'
 import { scoreBatches } from './score-batches.mjs'
 import { caseKey } from './score.mjs'
-import { configuredSource, goalSource } from './suite-comparisons.mjs'
+import { configuredSource, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
 import { pnpm, withPermissionDatabase } from './suite-database.mjs'
 import { startTest } from './suite-process.mjs'
+import { explicitLaunches } from './suite-explicit.mjs'
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -92,7 +93,12 @@ async function run(database) {
     checks.push({ name, completed: !failure, ...(failure ? { error: failure } : {}) })
     console.log(name, checks.at(-1).error ?? 'completed')
   }
-  for (const [name, work] of [['configured-source', configuredSource], ['goal-source', goalSource]]) {
+  for (const [name, work] of [
+    ['configured-source', configuredSource], ['goal-source', goalSource],
+    ['weekly-recipients', weeklyRecipients], ['member-page', memberPage],
+    ['explicit-pages', context => explicitLaunches(context, true)],
+    ['explicit-handoffs', context => explicitLaunches(context, false)],
+  ]) {
     await check(name, directory => work({ database, directory, env, revision, inventory, inventoryDigest }), true)
   }
   async function fixture(name, db, file, settings = {}, extraDbs = []) {
@@ -127,8 +133,6 @@ async function run(database) {
     [...weeklyPublicationCases, ...weeklyOrderCases].map(row => row.database))
   await fixture('weekly-destination', 'weekly_projection_test_move', weekly, { NESSIE_WEEKLY_DESTINATION: '1' },
     [weeklyDestinationCase.database])
-  await fixture('weekly-recipients', 'weekly_projection_test_pair', weekly, { NESSIE_WEEKLY_MATRIX: '1' },
-    [weeklyMatrixCase.database])
   await fixture('weekly-calendar-replacement', 'weekly_projection_test_source',
     'api/test/fixtures/weekly-publication-calendar-source.test.mjs')
   await fixture('weekly-stable-subject', 'weekly_projection_test_subject', 'api/test/fixtures/weekly-stable-subject.test.mjs')

@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { closeSync, openSync, readFileSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
+
+export async function waitForFile(path, subject) {
+  let stopped
+  subject.done.then(() => { stopped = new Error('Subject exited before creating ' + basename(path)) },
+    error => { stopped = error })
+  const deadline = Date.now() + 600_000
+  while (!existsSync(path)) {
+    if (stopped) throw stopped
+    assert.ok(Date.now() < deadline, 'Timed out awaiting ' + basename(path))
+    await delay(100)
+  }
+}
 
 // One process per fixture keeps model configuration, environment and global listeners isolated.
-export function startNode(args, env, log, cwd = process.cwd()) {
+export function startNode(args, env, log, { cwd = process.cwd(), exitCodes = [0] } = {}) {
   const fd = openSync(log, 'wx')
   let child
   try {
@@ -15,7 +28,7 @@ export function startNode(args, env, log, cwd = process.cwd()) {
     closeSync(fd)
   }
   const done = once(child, 'close').then(([code, signal]) => {
-    assert.equal(code, 0, `${basename(log)} exited with ${code ?? signal}`)
+    assert.ok(exitCodes.includes(code), `${basename(log)} exited with ${code ?? signal}`)
   })
   // A sibling observer can fail while the parent is waiting for a checkpoint.
   done.catch(() => {})
