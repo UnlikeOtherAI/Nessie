@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "L’adresse",
-    "intro": "Chaque application d’IA se connecte à Nessie à une seule adresse :",
+    "intro": "Pour Claude et les autres clients personnalisés, utilisez l’adresse MCP générale.",
     "summary": "Pour une application IA qui prend en charge le MCP distant avec OAuth, copiez cette adresse. Nessie ouvre une page de connexion et d’approbation qui montre l’application et l’endroit où vous reviendrez.",
     "apiAddress": "Vous pouvez aussi utiliser <code>{{apiEndpoint}}</code>. Pour un déploiement d’entreprise, copiez l’adresse du serveur dans <strong>Votre paramètres › Sécurité › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Connectez-vous avec votre compte Nessie habituel, choisissez une équipe et vérifiez les autorisations que vous accordez à ChatGPT. Dans cette équipe, demandez-lui de trouver un projet, de mettre à jour un ticket, de lister et de lire les documents, de créer ou de modifier un brouillon de document, de modifier une feuille de calcul, de consulter une fiche client, de lire les messages entrants des clients ou de préparer un brouillon de newsletter. Vous pouvez aussi préparer une relance dans la boîte d’envoi ou rechercher un canal ou un numéro de téléphone que l’équipe utilise déjà.",
+    "dev": "Si vous accordez à ChatGPT un accès en lecture à Dev, vous pouvez consulter l’état d’une session de programmation ou demander « Quelle machine travaille sur quel ticket ? » Pour démarrer ou modifier une session, ouvrez Nessie.",
+    "limits": "L’application pour ChatGPT ne peut pas envoyer de messages de prospection, acheter de numéros de téléphone, effectuer de paiements ni lancer de sessions de programmation ou d’agents. Pour la connecter vous-même, ajoutez un nouveau serveur personnalisé dans ChatGPT.",
     "steps": [
       "Ouvrez <plugins>Plugins ChatGPT</plugins>, sélectionnez le bouton plus, puis <strong>Ajouter un serveur MCP personnalisé</strong>.",
       "Nommez-le <strong>Nessie</strong>, et sous <strong>Connexion</strong>, saisissez <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Ce que vous décidez lors de la connexion",
-    "intro": "Sur <strong>Connecter un programme</strong>, vérifiez le compte, l’équipe et l’adresse de retour. Continuez uniquement si vous avez juste commencé la connexion dans cette application.",
+    "intro": "Dans le navigateur, choisissez votre équipe en vous aidant du nom de l’organisation et de l’image ou des initiales de l’équipe. Sur <strong>Connecter un programme</strong>, vérifiez le compte, l’équipe et l’adresse de retour. Continuez uniquement si vous avez juste commencé la connexion dans cette application.",
     "items": [
       "<strong>Ce qu’elle peut faire.</strong> Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. Publier un document n’est jamais une autorisation : l’application peut seulement le demander, et vous approuvez chaque publication.",
       "<strong>Quelles équipes.</strong> Pour les connexions qui offrent un choix, commencez avec votre équipe actuelle ou sélectionnez <strong>Toutes mes équipes</strong>. Cela inclut les équipes auxquelles vous rejoignez plus tard. L’application fonctionne dans une équipe à la fois et les règles de chaque équipe s’appliquent."

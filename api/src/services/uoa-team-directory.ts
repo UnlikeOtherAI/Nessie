@@ -12,6 +12,9 @@ import {
 export type UoaTeamDirectoryEntry = {
   organizationId: string
   teamId: string
+  role?: 'owner' | 'admin'
+  orgSlug?: string
+  teamSlug?: string
   avatarImageUrl?: string
   label: string
   orgName?: string
@@ -131,7 +134,7 @@ const parseTeamDirectoryEntries = (
    */
   const teams = org.team_directory
   if (!Array.isArray(teams)) return []
-  return teams.flatMap((team) => {
+  return teams.flatMap<UoaTeamDirectoryEntry>((team) => {
     if (!team || typeof team !== 'object' || Array.isArray(team)) return []
     const entry = team as Record<string, unknown>
     const organizationId = trimString(entry.orgId)
@@ -155,6 +158,7 @@ const parseTeamDirectoryEntries = (
       teamId,
       ...(avatarImageUrl ? { avatarImageUrl } : {}),
       label,
+      ...(entry.role === 'owner' || entry.role === 'admin' ? { role: entry.role } : {}),
       ...(orgName ? { orgName } : {}),
       ...(teamSlug ? { teamSlug } : {}),
       ...(orgSlug ? { orgSlug } : {}),

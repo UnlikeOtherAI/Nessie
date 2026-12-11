@@ -6,6 +6,10 @@ rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
 
+When a signed-in call starts or reconnects, Nessie reads recent messages with
+the caller's selected-team permissions and the same author directory used by
+the conversation. The voice provider receives the roles and text of the turns.
+
 The channel header's call button is **one control** whose behaviour follows the
 conversation target: in an agent conversation or agent DM it starts a live
 voice call with that agent; a shared room's General thread keeps its
@@ -17,6 +21,30 @@ Structural, never a reading of content, and never a second phone glyph.
 Web search, transcript compaction, stored files and realtime call-card scopes
 use the admitted agent kind and the channel's actual visibility; none may
 assume a Personal Assistant or private DM after admission.
+### Fish Audio Live 3 browser calls
+
+The call button prefers Fish for browsers advertising `supportsFish` when the
+agent has no saved provider-specific voice. Nessie checks Ledger’s signed
+`POST /v1/fish/call-availability` before automatic selection. Once the origin,
+key and app grant are configured, Fish is primary. An explicit
+`NESSIE_VOICE_PROVIDER=fish` requires Fish. A failed mint never retries through
+another provider. Older clients keep their supported transport.
+
+Under **About → Model → More options → Voice**, choosing one of the 12 Fish
+presets selects Fish for a compatible browser. The device sends the preset’s
+voice library reference ID in `session.start.voice.reference_id`. With
+**Deployment default**, a Fish call uses the provider's default voice.
+
+Nessie authenticates the caller, binds the agent and thread, checks call limits
+and requests a credential through Ledger's signed `POST /v1/fish/live-token`.
+The browser receives one origin-bound token with a 60-second redemption window.
+It opens `wss://api.fish.audio/v1/duplex/converse` using the bearer subprotocol.
+Fish enforces the connection duration. Reconnecting needs a new call.
+The device sends 16 kHz PCM to Fish and plays its 24 kHz reply audio. Final caller
+turns enter the bound conversation through the normal message route. Nessie sends
+the agent's readable reply text to Fish for speech and records the spoken prefix
+reported by Fish. Ledger holds usage for reconciliation with provider evidence.
+
 The selected team's number detail assigns a voice agent through
 `PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
 owned-number voice flag before saving and has its own revision. The Calls
@@ -244,19 +272,18 @@ focused gate, immutable migration and verification limits.
   would let anything ever said in the DM read as an instruction. The seed is
   small on purpose: Gemini Live re-bills accumulated context on *every* turn.
 - **The voice and the manner are per-agent.** `Agent.voiceName` selects from
-  `GPT_LIVE_VOICES` (`gpt-live-1.1`, default `'marin'`) and `GEMINI_LIVE_VOICES`
-  (`gemini-4-live`, default `'Charon'`); `AgentSpeechFieldset.tsx` groups OpenAI
-  voices first and Google voices second. `Agent.speakingStyle` is the person's
-  own words for how the agent talks. Both sets live once in `@nessie/schemas`.
+  the Fish Live 3 presets, OpenAI voices (`gpt-live-1.1`, default `marin`),
+  and Google voices (`gemini-4-live`, default `Charon`). The picker and API
+  use the same catalogs in `@nessie/schemas`. `Agent.speakingStyle` is the
+  person's own words for how the agent talks.
   The style reaches the typed system prompt and live voice instruction through
   one `buildSpeakingStyleBlock`, at the same trust tier as the system prompt.
   Browser calls use the agent selected by the authorized conversation; the native
   handoff still calls the Personal Assistant.
-- **Direct device audio & dual providers (`gpt-live-1.1` first, `gemini-4-live` second).**
-  In both providers, device microphone audio streams directly to the provider and
-  generated speech plays directly back to the device; **no raw audio touches
-  Nessie or Ledger**.
-  - **OpenAI `gpt-live-1.1` (`openai-webrtc`, primary).** The browser acquires the
+- **OpenAI and Google voices.** Selecting a voice family under **More options**
+  takes precedence over the default Fish provider. Both transports keep the
+  microphone open during playback and send audio directly to the selected provider.
+  - **OpenAI `gpt-live-1.1` (`openai-webrtc`).** The browser acquires the
     microphone and sends its WebRTC SDP offer directly with `POST /api/voice/sessions`
     (or via `POST /api/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
     workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`
@@ -271,9 +298,12 @@ focused gate, immutable migration and verification limits.
     from recent streamed transcripts, enforces existing permissions and approval
     cards, records an idempotent outcome keyed by `delegationId` in `VoiceToolCall`,
     and returns spoken commentary (`session.commentary.append` with `delegation_id`).
-  - **Google `gemini-4-live` (`gemini-websocket`, secondary).** When an agent
+  - **Google `gemini-4-live` (`gemini-websocket`).** The browser waits for
+    Google's setup acknowledgement before sending microphone frames. The microphone
+    continues streaming during speech, and an interruption clears queued playback.
+    When an agent
     configures a Gemini voice or requests `provider: 'gemini'`, Nessie asks Ledger
-    for a constrained single-use ephemeral token (`uses: 1`, ~45-second start
+    for a constrained `v1beta` single-use ephemeral token (`uses: 1`, ~45-second start
     window, 15-minute session expiry) locked via `bidiGenerateContentSetup` and
     `fieldMask` to the verified model, audio modality, voice, system instruction,
     tool declarations, and input/output transcription. The client keeps `accessToken`

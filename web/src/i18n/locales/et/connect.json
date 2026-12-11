@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Aadress",
-    "intro": "Iga tehisintellekti rakendus ühendub Nessiega ühel aadressil:",
+    "intro": "Claude’i ja teiste kohandatud klientide jaoks kasuta üldist MCP-aadressi.",
     "summary": "OAuthiga kaug-MCP-d toetava AI-rakenduse puhul kopeeri see aadress. Nessie avab sisselogimis- ja heakskiiduekraani, mis näitab rakendust ning kohta, kuhu naased.",
     "apiAddress": "Võid kasutada ka <code>{{apiEndpoint}}</code>. Ettevõtte juurutuse puhul kopeeri serveri aadress jaotisest <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Logi sisse oma tavapärase Nessie kontoga, vali meeskond ja vaata üle ChatGPT-le antavad õigused. Selles meeskonnas saad paluda tal leida projekti, uuendada piletit, kuvada dokumentide loendi ja lugeda dokumente, luua või muuta dokumendi mustandit, muuta arvutustabelit, otsida kliendikirjet, lugeda klientidelt saabunud sõnumeid või koostada uudiskirja mustandi. Samuti saad väljundkaustas ette valmistada järelkirja või otsida kanalit või meeskonna olemasolevat telefoninumbrit.",
+    "dev": "Kui annad ChatGPT-le Dev-jaotises lugemisõiguse, saad vaadata programmeerimisseansi olekut või küsida „Milline arvuti millise piletiga tegeleb?“ Seansi alustamiseks või muutmiseks ava Nessie.",
+    "limits": "ChatGPT rakendus ei saa saata müügipöördumisi, osta telefoninumbreid, teha makseid ega käivitada programmeerimisseansse või agente. Rakenduse ise ühendamiseks lisa ChatGPT-s uus kohandatud server.",
     "steps": [
       "Ava <plugins>ChatGPT pistikprogrammid</plugins>, vali plussnupp ja seejärel <strong>Lisa kohandatud MCP server</strong>.",
       "Nimeta see <strong>Nessie</strong> ja sisesta jaotises <strong>Ühendus</strong> <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Mida otsustad ühendamisel",
-    "intro": "Kontrolli lehel <strong>Connect a program</strong> kontot, meeskonda ja tagasiaadressi. Jätka ainult siis, kui alustasid just selles rakenduses ühendust.",
+    "intro": "Vali brauseris meeskond organisatsiooni nime ja meeskonna pildi või algustähtede järgi. Kontrolli lehel <strong>Connect a program</strong> kontot, meeskonda ja tagasiaadressi. Jätka ainult siis, kui alustasid just selles rakenduses ühendust.",
     "items": [
       "<strong>Mida see tohib teha.</strong> Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
       "<strong>Millised meeskonnad.</strong> Kui ühendus pakub valikut, alusta praegusest meeskonnast või vali <strong>All my teams</strong>. See hõlmab ka hiljem liitutavaid meeskondi. Rakendus töötab korraga ühes meeskonnas ja iga meeskonna reeglid kehtivad seal."

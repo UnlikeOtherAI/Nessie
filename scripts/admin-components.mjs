@@ -27,6 +27,7 @@ export function normalizeAdminTestPath(relPath) {
 }
 
 const EXACT_TEST_OWNER = {
+  'program-approval-callback': 'shell-nav',
   // shell-nav
   'admin-menu-model': 'shell-nav',
   'admin-overhaul-removals': 'shell-nav',
@@ -287,11 +288,13 @@ export const ADMIN_COMPONENTS = [
       'admin/src/lib/open-team-session.ts',
       'admin/src/lib/opening-team.ts',
       'admin/src/lib/platform.ts',
+      'admin/src/lib/program-approval-team.ts',
       'admin/src/lib/program-handoff-location.ts',
       'admin/src/lib/reload-shortcut.ts',
       'admin/src/lib/session-snapshot-storage.ts',
       'admin/src/lib/shell-actions.ts',
       'admin/src/lib/sign-in-brand.ts',
+      'admin/src/lib/sign-in-continuation.ts',
       'admin/src/lib/storage.ts',
       'admin/src/lib/team-archive.ts',
       'admin/src/lib/team-path.ts',

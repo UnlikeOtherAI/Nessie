@@ -246,6 +246,18 @@ other is a bypass.
 
 ### OAuth 2.1 authorization code with PKCE — ChatGPT, Claude, Claude Code
 
+The ChatGPT app connects to `https://api.nessie.works/mcp/chatgpt`. Its 401
+names `/.well-known/oauth-protected-resource/mcp/chatgpt`. Use the shared
+registration, authorization and token endpoints below. Send the full ChatGPT
+resource URI at authorization. Code exchange and refresh keep that audience
+when the client omits `resource`. The API checks the audience on every call.
+Connecting to the general or team MCP endpoints requires a separate grant.
+
+The ChatGPT resource supports read and write scopes for boards, documents and
+Clients, and a separate read permission for Dev session summaries. Omitting
+`scope` requests board, document and Clients reads. A client requests writes
+and `coding_sessions_read` by name, and the person chooses which to allow.
+
 These clients can open a browser and speak only the MCP authorization profile;
 none of them can be handed a pasted bearer token. So Nessie runs the
 authorization server the profile describes, at the API origin:
@@ -323,7 +335,7 @@ following [the plan](../plans/2026-11-22-lasting-mcp-connections.md):
   did not ask for refresh. The consent panel says which (`lastsWhileUsed`).
 
 A signed-out person who follows a consent link signs in and lands back on it
-(`admin/src/navigation/sign-in-continuation.ts`). Only these program links
+(`admin/src/lib/sign-in-continuation.ts`). Only these program links
 survive sign-in; every other signed-out arrival starts over, because it may be
 the next person on the device signing in.
 

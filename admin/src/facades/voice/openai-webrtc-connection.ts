@@ -100,16 +100,23 @@ export const prepareOpenAiWebrtcOffer = async (
 
   let closed = false
   let channelOpen = false
+  let sessionStarted = false
+  let attached = false
+  let settleChannel!: (error?: Error) => void
+  // The caller can discard this offer when the server selects Fish or Gemini.
+  // Keep early channel events until an SDP answer arrives, without a rejecting background promise.
+  const channelResult = new Promise<Error | undefined>((resolve) => { settleChannel = resolve })
   let closedResolve: (() => void) | null = null
 
   const sendFrame = (dc: RTCDataChannel, frame: Record<string, unknown>): void => {
-    if (dc.readyState !== 'open' || closed) return
+    if (!sessionStarted || dc.readyState !== 'open' || closed) return
     dc.send(JSON.stringify(frame))
   }
 
   const cleanup = (keepStream = !ownsStream): void => {
     if (closed) return
     closed = true
+    settleChannel(new Error('The voice call was closed.'))
     closedResolve?.()
     closedResolve = null
     try { dc?.close() } catch { /* ignore */ }
@@ -136,44 +143,40 @@ export const prepareOpenAiWebrtcOffer = async (
 
   const dc = pc.createDataChannel('oai-events')
 
-  const openPromise = new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      reject(new Error('Timed out opening the voice data channel.'))
-    }, DATA_CHANNEL_OPEN_TIMEOUT_MS)
-
-    dc.onopen = () => {
-      clearTimeout(timeout)
-      channelOpen = true
+  dc.onopen = () => {
+    channelOpen = true
+    settleChannel()
+  }
+  dc.onerror = () => {
+    settleChannel(new Error('Could not open the OpenAI voice data channel.'))
+  }
+  dc.onclose = () => {
+    channelOpen = false
+    settleChannel(new Error('The OpenAI voice data channel closed.'))
+    closedResolve?.()
+    if (attached && !closed) {
+      deps.onDisconnect('The OpenAI voice data channel closed.')
+    }
+  }
+  dc.onmessage = (message: MessageEvent<string>) => {
+    if (closed || typeof message.data !== 'string') return
+    const event = parseOpenAiLiveEvent(message.data)
+    if (!event) return
+    if (event.kind === 'session-started' && !sessionStarted) {
+      sessionStarted = true
       if (currentMuted) sendFrame(dc, buildGptLiveInputAudioMute())
-      resolve()
     }
-    dc.onerror = () => {
-      clearTimeout(timeout)
-      reject(new Error('Could not open the OpenAI voice data channel.'))
-    }
-    dc.onclose = () => {
-      clearTimeout(timeout)
-      channelOpen = false
+    if (event.kind === 'session-closed') {
       closedResolve?.()
-      if (!closed) {
-        deps.onDisconnect('The OpenAI voice data channel closed.')
-      }
     }
-    dc.onmessage = (message: MessageEvent<string>) => {
-      if (closed || typeof message.data !== 'string') return
-      const event = parseOpenAiLiveEvent(message.data)
-      if (!event) return
-      if (event.kind === 'session-closed') {
-        closedResolve?.()
-      }
-      deps.onEvent(event)
-    }
-  })
+    deps.onEvent(event)
+  }
 
   pc.onconnectionstatechange = () => {
     if (closed) return
     if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-      deps.onDisconnect('The WebRTC voice connection ended.')
+      settleChannel(new Error('The WebRTC voice connection ended.'))
+      if (attached) deps.onDisconnect('The WebRTC voice connection ended.')
     }
   }
 
@@ -196,12 +199,18 @@ export const prepareOpenAiWebrtcOffer = async (
     offerSdp,
     cancel: (options) => cleanup(options?.keepStream ?? !ownsStream),
     completeWithAnswer: async (answerSdp) => {
+      const timeout = setTimeout(() => settleChannel(new Error('Timed out opening the voice data channel.')), DATA_CHANNEL_OPEN_TIMEOUT_MS)
       try {
         await pc.setRemoteDescription({ type: 'answer', sdp: answerSdp })
-        await openPromise
+        const error = await channelResult
+        if (error) throw error
+        if (closed || !channelOpen) throw new Error('The voice call was closed.')
+        attached = true
       } catch (error) {
         cleanup(!ownsStream)
         throw error
+      } finally {
+        clearTimeout(timeout)
       }
 
       return {
@@ -229,7 +238,7 @@ export const prepareOpenAiWebrtcOffer = async (
         },
         gracefulClose: async () => {
           if (closed) return
-          if (channelOpen && dc.readyState === 'open') {
+          if (sessionStarted && channelOpen && dc.readyState === 'open') {
             await new Promise<void>((resolve) => {
               const timer = setTimeout(() => {
                 closedResolve = null

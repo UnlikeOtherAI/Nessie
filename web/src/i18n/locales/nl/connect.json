@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Het adres",
-    "intro": "Elke AI-app verbindt met Nessie op één adres:",
+    "intro": "Gebruik voor Claude en andere aangepaste clients het algemene MCP-adres.",
     "summary": "Kopieer dit adres voor een AI-app die externe MCP met OAuth ondersteunt. Nessie opent een scherm voor inloggen en goedkeuren waarop de app staat en waarnaar je terugkeert.",
     "apiAddress": "Je kunt ook <code>{{apiEndpoint}}</code> gebruiken. Kopieer bij een enterprise-implementatie het serveradres in <strong>Je instellingen › Beveiliging › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Meld je aan met je gewone Nessie-account, kies een team en controleer de rechten die je ChatGPT geeft. Binnen dat team kun je vragen om een project te zoeken, een ticket bij te werken, documenten op te sommen en te lezen, een conceptdocument te maken of te bewerken, een spreadsheet te bewerken, een klantdossier op te zoeken, binnengekomen klantberichten te lezen of een nieuwsbrief in concept op te stellen. Je kunt ook een vervolgbericht in het postvak UIT voorbereiden of een kanaal of bestaand telefoonnummer van het team opzoeken.",
+    "dev": "Als je ChatGPT leestoegang tot Dev geeft, kun je de status van een programmeersessie opzoeken of vragen: ‘Welke computer werkt aan welk ticket?’ Open Nessie om een sessie te starten of te wijzigen.",
+    "limits": "De ChatGPT-app kan geen acquisitieberichten versturen, telefoonnummers kopen, betalingen doen of programmeersessies of agents starten. Voeg een nieuwe aangepaste server toe in ChatGPT om de app zelf te verbinden.",
     "steps": [
       "Open <plugins>ChatGPT-plug-ins</plugins>, selecteer de plusknop en kies daarna <strong>Aangepaste MCP-server toevoegen</strong>.",
       "Noem hem <strong>Nessie</strong>, en vul onder <strong>Verbinding</strong> <code>{{endpoint}}</code> in.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Wat je beslist wanneer je verbindt",
-    "intro": "Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
+    "intro": "Kies in de browser je team aan de hand van de organisatienaam en de teamafbeelding of initialen. Controleer bij <strong>Een programma verbinden</strong> het account, team en retouradres. Ga alleen verder als je de verbinding zojuist in die app bent gestart.",
     "items": [
       "<strong>Wat hij mag doen.</strong> Alle gevraagde rechten zijn geselecteerd. Haal het vinkje weg om ze afzonderlijk te kiezen, of selecteer alles en vink uit wat je niet wilt toestaan. Het publiceren van een document is nooit een recht: de app kan alleen vragen, en jij keurt elk document goed.",
       "<strong>Welke teams.</strong> Begin bij verbindingen met een keuze met je huidige team of selecteer <strong>Al mijn teams</strong>. Daaronder vallen ook teams waarvan je later lid wordt. De app werkt met één team tegelijk en de regels van elk team gelden."
