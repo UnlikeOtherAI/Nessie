@@ -3,8 +3,9 @@
 ## Status
 
 Maxis completed bounded Thought search at all five store sizes on the same
-341-query Jina corpus. End-to-end worker latency, reader outcomes and cost per
-verified success remain open.
+341-query Jina corpus. The native raw 300-memory comparison below covers two
+passes through four histories on one worker per product revision. Native
+qualification across all five sizes remains open.
 Ranking and packing observations do not establish that the reader grounded its
 answer or performed the expected action.
 
@@ -293,3 +294,38 @@ checks the tokenizer fingerprint and physical model process across the window.
 It counts grouped memory content on accepted main requests, records provider
 input and output usage from each run's ledger, and lists requests it cannot
 attribute to that run. Assess the saved answers against the frozen histories.
+
+### Native results with 300 raw memories per room
+
+| Observed on Maxis | Original writer `66ce1abfde` | Revised writer `bfb395ff7d` |
+| --- | ---: | ---: |
+| Correct initial answers | 8/8 | 8/8 |
+| Follow-ups quoting the original verbatim | 0/2 | 2/2 |
+| Follow-up search previews verifying the original ID and full body | 0/2 | 1/2 |
+| Follow-ups using `memory_read` by original ID | 0/2 | 0/2 |
+| Run-linked model input + output tokens across ten turns | 171,217 + 5,302 | 256,472 + 9,036 |
+| Model tokens per correct saved answer | 22,065 | 26,551 |
+| Accepted main-request memory content, tokens | 24,849 | 34,605 |
+| Matched physical model calls / calls without a run match | 32 / 7 | 46 / 10 |
+| Run-linked embedding calls | 18 | 22 |
+| Median / slowest signed request to saved reply | 18.26 s / 34.32 s | 23.18 s / 67.77 s |
+
+Both revised follow-ups used `memory_search`. The fresh reader's stored tool
+preview ends mid-sentence after the correct original ID and `view=body`.
+The reused reader's preview contains the entire original and that reader also
+searched documents. Both saved replies contain the entire original sentence.
+The separate correction came after the scored turns. The reused room replaced
+its original only after its member explicitly reported the change. The
+successor names the new channel and delay and cites that member's message.
+The fresh room kept its original. All 15 observed consolidation jobs
+finished before restoration at 12:56:01 UTC.
+
+Qwen selected the 900 tier on both revisions. Each Greyhawk question still
+sent 16 memory IDs on the first main request although the agent correctly
+declined to supply an invoice address. The two ratios above include only
+model usage attributed to the ten assigned runs. Embedding token usage and
+calls without a run match are outside the ratios. The original writer's two
+failed follow-ups stopped before main inference. The additional successful
+tool loops on the revised writer incurred real cost.
+[Original receipts](https://unlikeotherai.nessie.works/api/attachments/1f2b2ab3-596d-43f7-876e-09575f456fbb)
+and [revised receipts and correction](https://unlikeotherai.nessie.works/api/attachments/bb012d5c-c25c-4105-b23a-1037e0782ade).
