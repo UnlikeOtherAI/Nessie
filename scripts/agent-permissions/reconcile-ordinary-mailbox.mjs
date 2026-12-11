@@ -16,6 +16,11 @@ const exactly = rows => { assert.equal(rows.length, 1); return rows[0] }
 const inventory = read('inventory.json')
 assert.equal(sha(inventory), 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1')
 const plan = json('plan.json')
+const repeat = plan.version === 2
+if (!repeat) {
+  assert.equal(plan.version, undefined)
+  assert.equal(sha(read('events.jsonl')), '491e7786d0bc3b19f103b9ddf27d273ff3e734c54db35dedfc2b99a1ab28a2ad')
+}
 const census = new Set(JSON.parse(inventory).cases.map(caseKey))
 assert.equal(new Set(plan.keys.map(caseKey)).size, 2)
 assert.ok(plan.keys.every(key => census.has(caseKey(key)) && key.entry === '11.03'))
@@ -32,11 +37,35 @@ assert.deepEqual(checkpoint.starts, final.starts)
 assert.deepEqual(checkpoint.admissions, final.admissions)
 assert.deepEqual(checkpoint.deliveries, final.deliveries)
 assert.equal(matching('fixture-error').length, 0)
-assert.equal(matching('phase').length, 6)
+assert.equal(matching('phase').length, repeat ? 8 : 6)
 assert.ok(matching('phase').every(r => r.total === 52 && r.rejected === 0))
 const owners = plan.cases.map(c => c.owner)
 assert.equal(new Set(owners).size, 52)
 assert.equal(new Set(matching('connected').map(c => c.account)).size, 52)
+
+if (repeat) {
+  assert.equal(plan.cases.length, 52)
+  assert.equal(new Set(plan.cases.map(c => c.filename)).size, 52)
+  assert.equal(new Set(plan.cases.flatMap(c => [c.threadDigest, c.attachmentDigest])).size, 104)
+  assert.equal(read('batch.exit').trim(), '0')
+  const connectedEffects = json('connected-effects.json')
+  assert.equal(connectedEffects.role, effects.role)
+  const byToolId = (a, b) => a.id.localeCompare(b.id)
+  assert.deepEqual(connectedEffects.tools.toSorted(byToolId), effects.tools.toSorted(byToolId))
+  assert.deepEqual(connectedEffects.topics, effects.topics)
+  assert.deepEqual(counts(effects.tools.map(tool => tool.name)),
+    { gmail_thread_read: 52, gmail_attachment_read: 52, tool_catalog: 52 })
+  assert.equal(matching('attachment-response').length, 52)
+  assert.equal(matching('provider-read').length, 52 * 5)
+  assert.equal(matching('provider-poll').length, 52)
+  assert.deepEqual(effects.topics, { 'run.execute': 52, 'trigger.event.dispatch': 52,
+    'run.completion.followup': 52, 'comms.sync.incremental': 52 })
+  assert.deepEqual([effects.syncJobs, effects.mailEvents], [52, 52])
+  assert.deepEqual(checkpoint.jobs, final.jobs)
+  assert.deepEqual(checkpoint.runs, final.runs)
+  assert.equal(final.starts.length, 52)
+  assert.equal(final.admissions.length, 52)
+}
 
 const transport = new Map(matching('ingress').map(r => [r.owner + '/' + r.id, r]))
 const intervals = matching('http').map(end => {
@@ -49,8 +78,9 @@ function width(selected) {
   const edges = selected.flatMap(r => [[r.start, 1, r.owner], [r.end, -1, r.owner]])
     .sort((a,b) => a[0] - b[0] || a[1] - b[1])
   const active = new Set()
-  let peak = 0, msAt50 = 0, previous = 0
+  let peak = 0, msAt50 = 0, msAt52 = 0, previous = 0
   for (const [time, direction, owner] of edges) {
+    if (active.size === 52) msAt52 += time - previous
     if (active.size >= 50) msAt50 += time - previous
     if (direction > 0) { assert.ok(!active.has(owner)); active.add(owner) }
     else assert.ok(active.delete(owner))
@@ -58,11 +88,46 @@ function width(selected) {
     previous = time
   }
   assert.equal(active.size, 0)
-  return { requests: selected.length, peakOwners: peak, msAt50 }
+  return { requests: selected.length, peakOwners: peak, msAt50, ...(repeat ? { msAt52 } : {}) }
 }
 const crosswalk = []
 const api = matching('resource')
 const http = matching('http')
+function checkConnectedAttachment(c, account, reads) {
+  for (const arm of ['allow', 'deny']) {
+    for (const resource of ['thread', 'attachment']) {
+      const r = exactly(reads.filter(row => row.arm === arm && row.resource === resource))
+      assert.equal(r.status, arm === 'allow' ? 200 : 404)
+      assert.deepEqual(r.observed, arm === 'allow' ? [r.expected] : [])
+    }
+  }
+  const file = exactly(reads.filter(r => r.arm === 'allow' && r.resource === 'attachment'))
+  const response = exactly(matching('attachment-response').filter(r => r.requestId === file.requestId))
+  assert.equal(response.owner, c.owner)
+  assert.equal(response.digest, c.attachmentDigest)
+  assert.equal(file.bodyHash, response.digest)
+  assert.equal(c.mime, 'text/plain')
+  assert.equal(response.mime, c.mime)
+  assert.match(c.filename, /^fixture-\d+\.txt$/)
+  assert.equal(response.disposition, `attachment; filename="${c.filename}"; filename*=UTF-8''${c.filename}`)
+  const interval = exactly(intervals.filter(r => r.requestId === file.requestId))
+  assert.ok(interval.route.endsWith('/messages/:messageId/attachments/:attachmentIndex'))
+  const prefix = '/gmail/v1/users/me/'
+  const message = prefix + 'messages/' + plan.ids.message
+  const thread = prefix + 'threads/' + plan.ids.thread
+  const bytes = message + '/attachments/' + plan.ids.attachment
+  const calls = matching('provider-read').filter(r => r.owner === c.owner)
+  assert.ok(calls.every(r => r.account === account.id && r.arm === 'allow'))
+  assert.deepEqual(calls.map(r => [r.side, r.path]), [
+    ['api', thread], ['api-attachment', message], ['api-attachment', bytes], ['worker', thread], ['worker', bytes],
+  ])
+  assert.ok(interval.start < calls[1].at && calls[2].at < response.at && response.at < interval.end)
+  const adapterPoll = exactly(matching('provider-poll').filter(r => r.owner === c.owner))
+  assert.deepEqual([adapterPoll.arm, adapterPoll.account], ['allow', account.id])
+  return { digest: response.digest, mime: response.mime, filename: c.filename,
+    requestId: file.requestId, providerCalls: calls.map(({ side, path, at }) => ({ side, path, at })) }
+}
+
 for (const c of plan.cases) {
   const account = exactly(effects.accounts.filter(r => r.owner === c.owner))
   assert.equal(account.status, 'disconnected')
@@ -103,6 +168,13 @@ for (const c of plan.cases) {
     return { id: tool.id, name: tool.name, digest }
   })
   assert.deepEqual(worker.map(r => r.name).sort(), ['gmail_attachment_read','gmail_thread_read'])
+  let attachment
+  if (repeat) {
+    const job = exactly(final.jobs.filter(r => r.id === claim.job))
+    assert.deepEqual([job.run, job.status, run.agent_id, run.thread_id], [run.id, 'done', c.agent, connected.thread])
+    assert.deepEqual(trigger.origin, { organizationId: c.org, projectId: c.project, teamId: c.team, userId: c.owner })
+    attachment = checkConnectedAttachment(c, account, reads)
+  }
   const before = exactly(matching('poll').filter(r => r.owner === c.owner && r.arm === 'allow'))
   const after = exactly(matching('poll').filter(r => r.owner === c.owner && r.arm === 'deny'))
   assert.equal(before.jobs.length, 1)
@@ -114,7 +186,8 @@ for (const c of plan.cases) {
   assert.ok(reads.every(r => r.arm === 'allow' ? r.at < disconnect.at : r.at > disconnect.at))
   assert.ok(!matching('provider-read').some(r => r.owner === c.owner && r.at > disconnect.at))
   crosswalk.push({ owner: c.owner, account: account.id, trigger: trigger.id, delivery: delivery.id, run: run.id,
-    job: claim.job, admission, start: start.sequence, worker, pollJobs: after.jobs, disconnect: disconnect.requestId,
+    ...(repeat ? { attachment } : {}), job: claim.job, admission, start: start.sequence,
+    worker, pollJobs: after.jobs, disconnect: disconnect.requestId,
     reads: reads.map(({ requestId, resource, arm, status, observed }) => ({ requestId, resource, arm, status, observed })) })
 }
 assert.equal(matching('provider-poll').filter(r => r.arm === 'deny').length, 0)
@@ -135,6 +208,13 @@ const widths = Object.fromEntries(['allow','deny'].map(arm => {
   const ids = new Set(api.filter(r => r.arm === arm).map(r => r.requestId))
   return [arm, width(intervals.filter(r => ids.has(r.requestId)))]
 }))
+if (repeat) {
+  const ids = new Set(api.filter(r => r.arm === 'allow' && r.resource === 'attachment').map(r => r.requestId))
+  widths.connectedAttachments = width(intervals.filter(r => ids.has(r.requestId)))
+  assert.equal(widths.connectedAttachments.requests, 52)
+  assert.equal(widths.connectedAttachments.peakOwners, 52)
+  assert.ok(widths.connectedAttachments.msAt52 > 0)
+}
 const report = { product: JSON.parse(inventory).sourceRevision, verdict: 'OPEN', qualifiedKeys: [],
   keys, eventCount: events.length, events: counts(events.map(r => r.type)), toolEvents: counts(effects.tools.map(r => r.name)),
   providerReads: counts(matching('provider-read').map(r => r.side + ' ' + r.path)), widths,

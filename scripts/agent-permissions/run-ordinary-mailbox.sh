@@ -2,6 +2,7 @@
 set -euo pipefail
 out=$(realpath -m "${1:?provide fresh output path}")
 warm=${NESSIE_WARM_CHECKOUT:?provide the pinned warm checkout}
+mkdir -p "$(dirname "$out")"
 product=306835dc1b3dde6e9c6f98a96f9c1f415e5934d4
 test "$(git -C "$warm" rev-parse HEAD)" = b52ed026177f92933bd0202178258e105c52e4c7
 git -C "$warm" diff --quiet "$product" -- api/src api/prisma worker/src packages pnpm-lock.yaml
@@ -27,6 +28,7 @@ control=(--cpuset-cpus 0,1 --cpus 2 --memory 3g)
   git -C "$warm" rev-parse HEAD
   git rev-parse "$product^{tree}" "$product:pnpm-lock.yaml"
   sha256sum "$fixture" "$observer" "$guard" "$out/inventory.json"
+  sha256sum "$warm/packages/team-admin/dist/connected-mail-core.js" "$warm/packages/comms-google/dist/gmail/mail-attachment.js"
   echo "$nodeImage $dbImage"
 } > "$out/pins.txt"
 docker run --rm -d "${control[@]}" --network none --name "$pg" -e POSTGRES_PASSWORD -e POSTGRES_DB=mailbox_qualification_test "$dbImage" > "$out/db-id"
@@ -67,7 +69,22 @@ SQL
 }
 snapshot before
 status=0
-"${driver[@]}" -e NODE_OPTIONS=--require=/src/$guard "$nodeImage" node --import tsx --import "./$observer" --test "$fixture" > "$out/batch.tap" 2>&1 || status=$?
+"${driver[@]}" -e NODE_OPTIONS=--require=/src/$guard "$nodeImage" node --import tsx --import "./$observer" --test "$fixture" > "$out/batch.tap" 2>&1 &
+driverPid=$!
+while [[ ! -f "$out/connected.ready" ]] && kill -0 "$driverPid" 2>/dev/null; do sleep 0.5; done
+if [[ -f "$out/connected.ready" ]]; then
+  snapshot connected
+  "${sql[@]}" -U mailbox_observer -c "SELECT jsonb_build_object('at',statement_timestamp(),
+    'active', count(*) filter(where status='active'), 'disconnected', count(*) filter(where status='disconnected'))
+    FROM comms_connections" > "$out/connected-accounts.json"
+  touch "$out/connected.observed"
+fi
+wait "$driverPid" || status=$?
 snapshot final
 echo "$status" > "$out/batch.exit"
-exit "$status"
+if [[ "$status" != 0 ]]; then exit "$status"; fi
+reconciled=0
+node scripts/agent-permissions/reconcile-ordinary-mailbox.mjs "$out" > "$out/report.json" || reconciled=$?
+echo "$reconciled" > "$out/normalize.exit"
+# A valid positive control still has no denied worker comparison. Its verdict is OPEN (2).
+test "$reconciled" = 2
