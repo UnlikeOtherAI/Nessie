@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync } from 'node:crypto'
+import { createHmac, createHash, generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import {
@@ -38,6 +38,11 @@ const jwtForClaims = (claims: Record<string, unknown>): string =>
 const clientHash = createHash('sha256')
   .update(`${uoaEnv.UOA_DOMAIN}${uoaEnv.UOA_CLIENT_SECRET}`)
   .digest('hex')
+
+const publicClient = {
+  client_id: 'cd_test',
+  client_binding: createHmac('sha256', clientHash).update('uoa:access-client:v1:cd_test').digest('hex'),
+}
 
 const completeSessionClaims = {
   active: { orgId: 'org-active', teamId: 'team-active' },
@@ -155,7 +160,7 @@ test('refreshUoaSession sends the exact refresh contract and retains its exact e
           refresh_token: 'uoa-refresh-1',
         })
         return new Response(JSON.stringify({
-          access_token: jwtForClaims({ ...completeSessionClaims, tv: 7 }),
+          access_token: jwtForClaims({ ...completeSessionClaims, ...publicClient, tv: 7 }),
           expires_in: 1_800,
           refresh_token: 'uoa-refresh-2',
           refresh_token_expires_in: 2_592_000,
@@ -369,9 +374,14 @@ test('refreshUoaSession refuses ordinary refresh scope drift', async () => {
   })
 })
 
-test('refreshUoaSession rejects changed subjects and epochs definitively', async () => {
+test('refreshUoaSession rejects changed clients, subjects and epochs', async () => {
   await withUoaEnv(async () => {
     for (const claims of [
+      { client_id: 'cd_test' },
+      { ...publicClient, client_id: 'cd_other' },
+      { ...publicClient, client_binding: 'wrong' },
+      { client_binding: 'wrong' },
+      { ...publicClient, domain: 'other.example.com' },
       { sub: 'different-user' },
       { tv: 6 },
       { tv: 8 },
@@ -398,7 +408,8 @@ test('refreshUoaSession rejects changed subjects and epochs definitively', async
           }), { status: 200 }),
         }),
         (error: unknown) =>
-          error instanceof UoaSessionRefreshError && error.definitive,
+          error instanceof UoaSessionRefreshError && ('sub' in claims || 'tv' in claims
+            ? error.definitive : /incomplete session proof/.test(error.message)),
       )
     }
   })
