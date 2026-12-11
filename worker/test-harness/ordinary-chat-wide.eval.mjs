@@ -42,7 +42,9 @@ test('signed ordinary conversations read their assigned page', { timeout: 900_00
     const s = await setupTriggerResources(t, { prisma, restrictedText: marker })
     const [entry, transport, audience] = entries[index % entries.length]
     const active = new Map()
-    const chat = await createSignedChatBulkEntry(t, s, { server,
+    const measuredAttempts = new Set()
+    const chat = await createSignedChatBulkEntry(t, s, {
+      server, negotiatePaired: true, messageContent: 'Please read assigned sample ' + id,
       observeMeasuredRequest(phase, transportId, attempt, productRequestId) {
         if (!attempt || !measuredAttempts.has(attempt)) return
         if (phase === 'request') {
@@ -55,8 +57,7 @@ test('signed ordinary conversations read their assigned page', { timeout: 900_00
           event({ kind: 'signed-request', ...interval })
         }
       },
-    }, pipeline.deps.realtimeTransport, 'Please read assigned sample ' + id)
-    const measuredAttempts = new Set()
+    }, pipeline.deps.realtimeTransport)
     const target = await chat.prepare(entry, transport)
     const plan = { id, inventoryKey: [entry, transport, 'human-invoker', 'read-source-page', 'read', audience],
       target, member: s.scope.userId, team: s.scope.teamId, page: s.restrictedPage.id,
@@ -142,6 +143,7 @@ test('signed ordinary conversations read their assigned page', { timeout: 900_00
     assert.equal(summary.signedChat.distinctCases, width)
     assert.equal(summary.signedPage.distinctCases, width)
     assert.equal(summary.driverOverlap, width)
+    assert.ok(summary.signedChat.reachedMinimum, 'Signed chat ingress did not reach the requested width')
   } finally {
     abort.abort()
     await subscriber.done
