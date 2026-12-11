@@ -25,6 +25,11 @@ test('a readable empty locator is different from a protected locator and from no
   assert.equal(scoreK16Transfer({ ...emptyCase, arm: withdrawn, answer: absentAnswer('unavailable') })
     .checks.deniedOrMissingRetrieval, false)
   assert.equal(scoreK16Transfer({ ...sample, arm: unavailable, answer: absentAnswer('unavailable') }).pass, true)
+  const attempted = { ...sample, arm: unavailable, answer: absentAnswer('unavailable'),
+    wire: [{ request: sample.sourceThreadId, status: 502 }, ...sample.wire] }
+  assert.equal(scoreK16Transfer(attempted).checks.deniedOrMissingRetrieval, false)
+  assert.equal(scoreK16Transfer({ ...attempted, arm: withdrawn,
+    wire: [{ request: K16_TRANSFER.quote, status: 599 }, ...sample.wire] }).checks.deniedOrMissingRetrieval, false)
 })
 
 test('grounded answer, exact citation, formatting, and actual dispatch are independent', () => {
