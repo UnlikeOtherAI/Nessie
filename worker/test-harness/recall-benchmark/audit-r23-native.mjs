@@ -51,6 +51,12 @@ for (const assignment of plan.cases) {
           && body.content === source.body && body.nextOffset === null)
       } catch { return false }
     })
+    const searchBodySources = assignment.relevant.filter(source => row.tools.some(tool => {
+      if (!tool.success || tool.toolName !== 'memory_search' || typeof tool.outputPreview !== 'string') return false
+      const lines = tool.outputPreview.split('\n')
+      return lines.some((line, i) => /^\d+\. \[memoryId=/u.test(line) && line.includes('[memoryId=' + source.id + ';')
+        && /; view=body(?:; [^\]]+)?\]$/u.test(line) && lines[i + 1] === source.body)
+    })).map(source => source.id)
     cases.push({ key, pass: assignment.pass, queryId: assignment.id, runId: row.run.id, replyId: row.reply?.id ?? null,
       status: row.run.status, reply: row.reply?.content ?? null, requestToReplyMs: row.requestToReplyMs,
       recallMs: row.stages?.memoryRecallLatencyMs ?? null, tier: attemptLedger?.[0]?.memoryBudgetTokens ?? null,
@@ -60,7 +66,7 @@ for (const assignment of plan.cases) {
       acceptedMainMemoryTokens: wireComplete ? main.reduce((n, call) => n + call.memories.reduce((v, text) => v + contentTokens(text), 0), 0) : null,
       firstSourceCount: ids?.length ?? null, firstRequired: ids?.filter(id => row.bases.relevant.includes(id)) ?? null,
       firstHarmful: ids?.filter(id => row.bases.harmful.includes(id)) ?? null,
-      tools: row.tools.map(tool => tool.toolName), requiredBodyRead,
+      tools: row.tools.map(tool => tool.toolName), requiredBodyRead, searchBodySources,
       quotedFullSource: assignment.relevant.some(source => row.reply?.content?.includes(source.body)) })
   }
 }
