@@ -1,0 +1,175 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import cookie from '@fastify/cookie'
+import { PrismaClient } from '@prisma/client'
+import { computeNextCronRunAt } from '@nessie/runtime'
+import { verifySessionToken } from '../../src/auth/session.js'
+import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
+import { createServerContext } from '../../src/lib/server-context.js'
+import { registerAuthRoutes } from '../../src/routes/auth.js'
+import { registerWeeklyProjection } from '../../src/routes/trigger-weekly-projection.js'
+import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-scheduler.js'
+import { observeWeeklyPublication } from './weekly-publication-observer.mjs'
+import { effects } from './weekly-publication-scheduler.mjs'
+import { assertDisposableDatabase, nextPublicationDates, schedule } from './weekly-publication-seed.js'
+import { weeklyTestIssuer } from './weekly-test-issuer.mjs'
+
+const operation = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
+
+test('weekly grants follow the signed stable subject and exact selected team', async t => {
+  assertDisposableDatabase()
+  assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
+  const issuer = weeklyTestIssuer(t)
+  const server = createServerContext()
+  t.after(() => server.disconnectPrismaClient())
+  server.config.auth.providers = [{ providerId: 'uoa', type: 'uoa', label: 'Test UOA', enabled: true, autoRedirect: false }]
+  const app = Fastify({ requestIdHeader: 'request-id' })
+  await app.register(cookie)
+  t.after(() => app.close())
+  let active = 0, peak = 0, requests = 0
+  const signed = new Map()
+  app.addHook('onRequest', async () => { requests++; peak = Math.max(peak, ++active) })
+  app.addHook('onResponse', async () => { active-- })
+  registerGlobalAuthHook(app, server)
+  app.addHook('preHandler', async req => {
+    if (!req.actorContext) return
+    const { actor, tenant, actionContext } = req.actorContext
+    signed.set(req.id, { actor: actor.actorId, team: tenant.teamId, org: tenant.organizationId,
+      subject: actionContext.uoaIdentity?.subject, mode: req.authenticatedWith })
+  })
+  registerAuthRoutes(app, server)
+  registerWeeklyProjection(app, server)
+  const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
+  t.after(() => db.$disconnect())
+  const observer = observeWeeklyPublication(t, process.env.DATABASE_URL)
+  const rows = Array.from({ length: 52 }, (_, i) => ({ subject: 'weekly-' + randomUUID(), withdraw: i < 50 }))
+  const { firstWednesday: first, secondWednesday: second } = nextPublicationDates(new Date())
+  const third = computeNextCronRunAt({ config: schedule, currentDate: second })
+  const fires = [first, second, third]
+  let reads = 0, writes = 0
+  db.$on('query', e => { const count = effects([e.query]); reads += count.reads; writes += count.writes })
+  async function phase(name, owners, fn) {
+    const start = performance.now()
+    let index = 0, drivers = 0, max = 0
+    const tasks = await Promise.allSettled(Array.from({ length: 4 }, async () => {
+      while (index < owners.length) {
+        const row = owners[index++]
+        max = Math.max(++drivers, max)
+        try { await fn(row) } finally { drivers-- }
+      }
+    }))
+    t.diagnostic(JSON.stringify({ phase: name, owners: owners.length, peakDrivers: max, ms: Math.round(performance.now() - start) }))
+    for (const result of tasks) if (result.status === 'rejected') throw result.reason
+  }
+  async function request(row, method, url, status, payload) {
+    const id = randomUUID()
+    const response = await app.inject({ method, url, payload, headers: { 'request-id': id,
+      ...(row.token && url !== '/api/auth/session' || method === 'DELETE' ? { authorization: 'Bearer ' + row.token } : {}) } })
+    const data = response.body ? response.json() : {}
+    assert.equal(response.statusCode, status, method + ' ' + url + ' ' + (data.error?.code ?? '') + ' ' +
+      (data.error?.message ?? '').replace(/[A-Za-z0-9_+\/=.-]{30,}/g, '[omitted]'))
+    if (status === 200 && url === row.path) {
+      assert.deepEqual(signed.get(id), { actor: row.userId, team: row.teamId, org: row.organizationId,
+        subject: row.subject, mode: 'session' })
+    }
+    signed.delete(id)
+    return data.data
+  }
+  async function login(row) {
+    const { token } = await request(row, 'POST', '/api/auth/session', 200, issuer.loginInput(row.subject))
+    const verified = await verifySessionToken(token, server.authSecret)
+    assert.ok(verified.ok)
+    const { sub, org, proj, team, uoaIdentity, sid, providerType } = verified.claims
+    assert.ok(providerType === 'uoa' && uoaIdentity.subject === row.subject && uoaIdentity.organizationId === issuer.orgId
+      && uoaIdentity.teamId === issuer.teamId && uoaIdentity.assuranceCredentialId)
+    if (row.userId) assert.ok(sub === row.userId && org === row.organizationId && team === row.teamId && sid !== row.sid)
+    Object.assign(row, { userId: sub, organizationId: org, projectId: proj, teamId: team, identity: uoaIdentity, sid, token })
+  }
+  await phase('first sign-in', rows, login)
+  const { organizationId, projectId, teamId } = rows[0]
+  const scope = { organizationId, projectId, teamId }
+  assert.equal((await db.organization.findUniqueOrThrow({ where: { id: organizationId } })).externalOrgId, issuer.orgId)
+  assert.equal((await db.team.findUniqueOrThrow({ where: { id: teamId } })).externalTeamId, issuer.teamId)
+  const { id: agentId } = await db.agent.create({ data: { ...scope, name: 'Weekly reporter', agentKind: 'shared' } })
+  async function seed(row) {
+    const { userId, identity } = row
+    assert.ok(row.teamId === teamId && row.organizationId === organizationId)
+    assert.equal((await db.user.findUniqueOrThrow({ where: { id: userId }, select: { uoaSub: true } })).uoaSub, row.subject)
+    const channel = await db.channel.create({ data: { ...scope, label: 'Weekly room', slug: row.subject,
+      visibility: 'protected', type: 'standard', members: { create: { userId } }, threads: { create: {} },
+      agentBindings: { create: { agentId } } }, include: { threads: true } })
+    const channelId = channel.id, threadId = channel.threads[0].id
+    const calendar = await db.nessieCalendar.create({ data: { teamId, organizationId, ownerKind: 'person',
+      ownerUserId: userId, createdByUserId: userId, name: '' } })
+    await db.nessieCalendarEvent.createMany({ data: fires.map(at => ({ calendarId: calendar.id, teamId, organizationId,
+      createdByUserId: userId, title: 'Private event', startsAt: new Date(+at - 60_000), endsAt: at })) })
+    const rule = await db.agentTrigger.create({ data: { agentId, type: 'scheduled', nextRunAt: first,
+      targetChannelId: channelId, targetThreadId: threadId, config: { ...schedule, createdByUserId: userId,
+        launchOrigin: { ...scope, userId, uoaIdentity: identity } } } })
+    row.path = '/api/triggers/' + rule.id + '/weekly-projection'
+    row.scope = { organizationId, teamId, userId, subject: 'uoa:' + row.subject, triggerId: rule.id,
+      launchRevision: rule.launchRevision, calendarId: calendar.id, channelId, threadId, operation, ...schedule }
+  }
+  async function consent(row, authorize) {
+    const current = await request(row, 'GET', row.path, 200)
+    assert.ok(current.eligible && current.authorized === !authorize)
+    assert.deepEqual(await request(row, 'POST', row.path, 200, { authorize, expectedScope: current.expectedScope }), { authorized: authorize })
+    const [grant, ...extra] = await db.weeklyProjectionGrant.findMany({ where: { triggerId: row.scope.triggerId } })
+    assert.ok(grant && !extra.length)
+    for (const [key, value] of Object.entries(row.scope)) assert.equal(grant[key], value, key)
+    assert.equal(grant.withdrawnAt === null, authorize)
+    if (authorize) row.grantId = grant.id
+    else assert.equal(grant.id, row.grantId)
+  }
+  await phase('signed consent', rows, async row => { await seed(row); await consent(row, true) })
+  async function sweep(at, expectedPublished, repeat = false) {
+    reads = writes = 0
+    const mark = issuer.observations.length
+    await sweepDueScheduledTriggers(db, { now: at, limit: rows.length, humanAuthorityAdmission: server.humanAuthority })
+    const evidence = issuer.observations.slice(mark)
+    t.diagnostic(JSON.stringify({ at, repeat, reads, writes, authoritySubjects: new Set(evidence.map(x => x.subject)).size }))
+    assert.equal(reads, expectedPublished)
+    assert.equal(writes, expectedPublished)
+    if (repeat) return
+    for (const row of rows) {
+      const { triggerId, threadId, launchRevision } = row.scope
+      assert.ok(evidence.some(o => o.subject === row.subject && o.path === '/org/assurance/validate'))
+      const delivery = await db.agentTriggerDelivery.findUniqueOrThrow({ where: {
+        triggerId_dedupeKey: { triggerId, dedupeKey: 'scheduled:' + triggerId + ':' + at.toISOString() } } })
+      assert.equal(delivery.launchRevision, launchRevision)
+      if (at === third && row.withdraw) {
+        assert.equal(delivery.status, 'skipped')
+        assert.deepEqual(delivery.result, { reason: 'weekly_projection_not_authorized' })
+      } else {
+        assert.equal(delivery.status, 'delivered')
+        const post = (await observer.messages(threadId)).find(m => m.id === delivery.result.messageId)
+        assert.ok(post && post.content === '1' && post.agentId === agentId)
+        assert.deepEqual(delivery.result, { projectionGrantId: row.grantId, messageId: post.id })
+        const commit = (await observer.publicationCommits(threadId)).find(m => m.id === post.id)
+        assert.ok(Date.parse(commit.committedAt))
+        ;(row.commits ??= []).push(commit)
+      }
+    }
+  }
+  await sweep(first, 52)
+  const leaving = rows.filter(r => r.withdraw)
+  await phase('signed session end', leaving, async row => {
+    await request(row, 'DELETE', '/api/auth/session', 204)
+    await request(row, 'GET', row.path, 401)
+    assert.ok(issuer.observations.some(o => o.subject === row.subject && o.path === '/auth/revoke'))
+    row.token = undefined
+  })
+  await sweep(second, 52)
+  await phase('fresh sign-in and withdrawal', leaving, async row => { await login(row); await consent(row, false) })
+  await sweep(third, 2)
+  await sweep(third, 0, true)
+  for (const row of rows) {
+    assert.deepEqual(await observer.publicationCommits(row.scope.threadId), row.commits.sort((a, b) => a.id.localeCompare(b.id)))
+    assert.equal((await observer.runIds(row.scope.threadId)).length, 0)
+    t.diagnostic(JSON.stringify({ grantId: row.grantId, scope: row.scope, withdrawn: row.withdraw, publications: row.commits }))
+  }
+  t.diagnostic(JSON.stringify({ owners: rows.length, signedOutAndWithdrawn: leaving.length, requests, peakFastifyRequests: peak,
+    externalOrg: issuer.orgId, externalTeam: issuer.teamId }))
+})
