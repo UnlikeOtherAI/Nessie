@@ -33,15 +33,19 @@ export const nativePlan = Object.freeze({
   ]),
 })
 
-export function makeOracle(tokenizer) {
+export const k08Fixture = Object.freeze({ revision, sources, cases, protectedMarker: 'G4-protected-Nightingale' })
+
+export function makeFixtureOracle({ revision, cases, independentExact }, tokenizer) {
   return {
     revision,
     tokenizer,
     histories: Object.entries(cases).map(([id, fixture]) => ({
-      id, answerable: true, queries: [{ id: 'route', placements: Object.fromEntries(
+      id, answerable: fixture.answerable ?? true, queries: [{ id: 'route', placements: Object.fromEntries(
         Object.entries(fixture.classes).flatMap(([span, classification]) => [
           [`packed:${span}`, { span, classification }],
           [`read:first:${span}`, { span, classification }],
+          ...(fixture.answerable && span === independentExact
+            ? [[`read:verify:${span}`, { span, classification: 'usefulOptional' }]] : []),
           ...Array.from({ length: MAX_READ_REPEATS }, (_, index) =>
             [`read:repeat:${index + 1}:${span}`, { span, classification: 'redundant' }]),
         ]),
@@ -49,3 +53,5 @@ export function makeOracle(tokenizer) {
     })),
   }
 }
+
+export const makeOracle = tokenizer => makeFixtureOracle(k08Fixture, tokenizer)

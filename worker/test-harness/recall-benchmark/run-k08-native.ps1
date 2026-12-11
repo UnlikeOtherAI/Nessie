@@ -5,7 +5,8 @@ param(
   [Parameter(Mandatory)][string]$OperatorLauncher,
   [Parameter(Mandatory)][string]$EgressGuard,
   [Parameter(Mandatory)][string]$ReceiptRoot,
-  [string]$PreviousActiveReceipt
+  [string]$PreviousActiveReceipt,
+  [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled'
 )
 $ErrorActionPreference = 'Stop'
 $AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path
@@ -21,8 +22,11 @@ if (!(Test-Path -LiteralPath $launcher -PathType Leaf) -or !(Test-Path -LiteralP
 if (Test-Path -LiteralPath $ReceiptRoot) { throw 'Use a fresh receipt directory' }
 $env:K08_RECEIPT_ROOT = (New-Item -ItemType Directory -Path $ReceiptRoot).FullName
 $env:K08_SOURCE = $AppCheckout
+$env:G4_APP_REVISION = $AppRevision
+$env:G4_NATIVE_STUDY = $Study
 $compiledWorker = Join-Path $AppCheckout 'worker/dist/run/execute/run-inference.js'
 $env:G4_WORKER_INFERENCE_SHA256 = (Get-FileHash -LiteralPath $compiledWorker).Hash.ToLowerInvariant()
+if ($Study -eq 'scoped-reader' -and $PreviousActiveReceipt) { throw 'Run the preregistered scoped-reader plan from a fresh receipt directory' }
 $env:G4_PREVIOUS_ACTIVE = if ($PreviousActiveReceipt) { (Resolve-Path -LiteralPath $PreviousActiveReceipt).Path } else { $null }
 $pwsh = (Get-Process -Id $PID).Path
 $harness = $PSScriptRoot
@@ -107,8 +111,9 @@ function Get-ModelBinding {
     if (!(Test-Path -LiteralPath (Join-Path $env:K08_RECEIPT_ROOT 'transport-hook.json') -PathType Leaf)) {
       throw 'The loaded worker did not attach the structural transport hook'
     }
-    node (Join-Path $harness 'run-k08-native-journeys.mjs')
-    if ($LASTEXITCODE -ne 0) { throw 'The scheduled G4 journey did not complete all receipts' }
+    $entry = if ($Study -eq 'scoped-reader') { 'run-scoped-reader-native.mjs' } else { 'run-k08-native-journeys.mjs' }
+    node (Join-Path $harness $entry)
+    if ($LASTEXITCODE -ne 0) { throw 'The G4 journey did not complete all receipts' }
   } finally {
     if ($replacement -and !$replacement.HasExited) {
       taskkill.exe /PID $replacement.Id /T /F | Out-Null
