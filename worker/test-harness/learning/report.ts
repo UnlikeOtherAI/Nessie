@@ -15,6 +15,7 @@ import {
 
 import type { ExpertProcedureDelivery } from './expert-procedure-observer.js'
 import type { AcquisitionIssue, AcquisitionStep } from './acquisition-progress.js'
+import type { FeedbackPersistedMemory } from './prospective-feedback.js'
 
 /** What Nessie measures beside the shared record. */
 export type NessieMetrics = {
@@ -23,7 +24,13 @@ export type NessieMetrics = {
   acquisition?: { documents: Array<{ id: string; kind: 'procedure' | 'template' | 'example' }>;
     removedDocumentIds: string[]; failure: string | null; issue?: AcquisitionIssue | null; steps?: AcquisitionStep[];
     savedByKind?: { procedure: number; knowledge: number }; readProcedureIds?: string[];
-    behaviorStatus?: 'Passed' | 'Failed' | 'Inconclusive' | 'Blocked' }
+    behaviorStatus?: 'Passed' | 'Failed' | 'Inconclusive' | 'Blocked';
+    feedbackStages?: {
+      initialRunId: string | null; secondRunId: string | null; secondHumanMessageId: string | null;
+      persisted: FeedbackPersistedMemory[]; automaticallyShownProcedureIds: string[];
+      searchReferencedProcedureIds: string[]; openedProcedureIds: string[]; appliedProcedureIds: string[];
+      completeReadEvidence: boolean;
+    } }
   retrievalLatencyMs?: number | null
   totalInputTokens?: number
   totalOutputTokens?: number
