@@ -22,10 +22,13 @@ import { toVectorLiteral } from './query.js'
  * Everything else is one SQL fragment, repeated in the exact-id query, the
  * words arm, the meaning arm and the card read, before any ordering or limit:
  * the organisation, the selected team, those threads, a live room, a live
- * non-system message, and no disclosure basis at all. A search returns content
- * scoped by room membership alone and has nowhere to draw a withheld
- * placeholder, so a message that carries a basis is left out rather than
- * evaluated (docs/standards/disclosure-boundaries.md). A hidden message
+ * non-system message, and the message's disclosure basis
+ * (docs/standards/disclosure-boundaries.md). A search has nowhere to draw a
+ * withheld placeholder, so a message whose basis the reader does not satisfy
+ * is left out, never shown as a snippet: a person hands in the scopes they
+ * hold and the messages a live grant lifts for them, the decision a thread
+ * read makes (`personMessageBasisAdmission`, `api/src/services`); a run hands
+ * in none and finds only messages with no basis at all. A hidden message
  * therefore never takes a place in either arm's window.
  *
  * Words use the `simple` configuration over `messages_content_simple_fts_idx`:
@@ -65,9 +68,30 @@ export type MessageThreadAdmission = {
   mailboxIds: readonly string[]
 }
 
+/**
+ * Which messages that carry a disclosure basis this reader may find. The
+ * caller decides with the read predicate; the generator applies the answer.
+ */
+export type MessageBasisAdmission =
+  /** Only a message with no basis at all: a run, whose answer can travel where its sources may not. */
+  | { kind: 'unrestricted' }
+  /**
+   * A person: a message whose every basis scope is one they hold, or one a
+   * live disclosure grant lifts for them. The same decision as a thread read.
+   */
+  | {
+    kind: 'viewer'
+    heldScopes: readonly { scopeType: string; scopeId: string }[]
+    liftedMessageIds: readonly string[]
+  }
+
+export const UNRESTRICTED_MESSAGES: MessageBasisAdmission = Object.freeze({ kind: 'unrestricted' })
+
 export type MessageSearchScope = {
   /** The threads this viewer may search, inside the caller's own reach. */
   threads: MessageThreadAdmission
+  /** The basis-carrying messages this viewer may find. */
+  basis: MessageBasisAdmission
   /** Narrowing: messages a person wrote themselves. */
   authorUserId?: string
   /** Narrowing: messages a person or an agent sent. */
@@ -156,7 +180,7 @@ const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScop
     ...threadAdmitted(params, scope.threads),
     'm.deleted_at IS NULL',
     `m.role <> 'system'`,
-    'NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id)',
+    basisAdmitted(params, scope.basis),
   ]
   if (scope.authorUserId) clauses.push(`m.user_id = ${params.add(scope.authorUserId)}::uuid`)
   if (scope.senderId) {
@@ -180,6 +204,23 @@ const threadAdmitted = (params: Params, threads: MessageThreadAdmission): string
   `NOT EXISTS (SELECT 1 FROM email_conversations ec
         WHERE ec.thread_id = t.id AND ec.mailbox_id <> ALL(${params.add([...threads.mailboxIds])}::uuid[]))`,
 ]
+
+/**
+ * The message's basis: none at all, or (for a person) every scope on it one
+ * the reader holds, or a message a live grant lifts for them.
+ */
+const basisAdmitted = (params: Params, basis: MessageBasisAdmission): string => {
+  if (basis.kind === 'unrestricted') {
+    return 'NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = m.id)'
+  }
+  const types = params.add(basis.heldScopes.map((scope) => scope.scopeType))
+  const ids = params.add(basis.heldScopes.map((scope) => scope.scopeId))
+  return `(NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs
+          WHERE mbs.message_id = m.id AND NOT EXISTS (
+            SELECT 1 FROM unnest(${types}::text[], ${ids}::text[]) AS held(scope_type, scope_id)
+            WHERE held.scope_type = mbs.scope_type AND held.scope_id = mbs.scope_id::text))
+        OR m.id = ANY(${params.add([...basis.liftedMessageIds])}::uuid[]))`
+}
 
 const FROM = `messages m
       JOIN threads t ON t.id = m.thread_id

@@ -28,6 +28,7 @@ import {
 } from '@nessie/schemas'
 
 import type { MessageSearchResult } from '../contracts/messaging.js'
+import { personMessageBasisAdmission } from './message-search-basis.js'
 
 /**
  * A person's message search: the rooms it reaches, the threads in them the
@@ -35,9 +36,10 @@ import type { MessageSearchResult } from '../contracts/messaging.js'
  * and the one message generator (`@nessie/retrieval`) that searches them for
  * `GET /api/search` and for the in-channel search.
  *
- * The generator fails **closed** on disclosure: a snippet list has nowhere to
- * render a withheld placeholder, so a message that carries any basis is left
- * out rather than evaluated
+ * A snippet list has nowhere to render a withheld placeholder, so a message
+ * with a disclosure basis is a hit only when the thread read would show it to
+ * this person in full (`personMessageBasisAdmission`), decided inside every
+ * candidate query
  * ([docs/standards/disclosure-boundaries.md](../../../docs/standards/disclosure-boundaries.md)).
  */
 
@@ -140,8 +142,10 @@ export const createPersonMessageSearchGenerator = (
   usesQueryVector: true,
   search: async (request) => {
     const viewer = { ...request.viewer, sourceActor: actor }
+    const threads = await personMessageThreads(prisma, viewer)
     return createMessageSearchGenerator(sqlReaderOf(prisma), {
-      threads: await personMessageThreads(prisma, viewer),
+      threads,
+      basis: await personMessageBasisAdmission(prisma, viewer, threads),
       authorNames: personAuthorNames(prisma, viewer, personDisplays),
     }).search(request)
   },
@@ -182,6 +186,7 @@ export const searchMessages = async (
   if (threads.channelIds.length === 0) return []
   const generator = createMessageSearchGenerator(sqlReaderOf(prisma), {
     threads,
+    basis: await personMessageBasisAdmission(prisma, viewer, threads),
     senderId: input.senderId,
     createdBefore: parseDate(input.before),
     createdAfter: parseDate(input.after),

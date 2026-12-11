@@ -3,6 +3,7 @@ import {
   generatorSetOf,
   searchEntities,
   sqlReaderOf,
+  UNRESTRICTED_MESSAGES,
   type MessageThreadAdmission,
   type SearchHit,
 } from '@nessie/retrieval'
@@ -48,6 +49,9 @@ export const searchRunMessages = async (
     request: { query: input.query, mode: model ? 'hybrid' : 'lexical', kinds: ['message'], limit: input.take },
     generators: generatorSetOf(createMessageSearchGenerator(sqlReaderOf(context.prisma), {
       threads: input.threads,
+      // A run finds only messages with no basis: its answer can travel where
+      // the sources may not (`UNRESTRICTED_MESSAGES_ONLY`, message-search-basis.ts).
+      basis: UNRESTRICTED_MESSAGES,
       authorUserId: input.authorUserId,
     })),
     embedQuery: (text) => getQueryEmbedding(model, redactDetectedSecrets(text),
