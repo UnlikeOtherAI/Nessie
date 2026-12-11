@@ -18,6 +18,8 @@ Minis ran the same 54 cases on two CPU cores with one and then three worker queu
 
 For a batch of 60 signed private **Run now** requests on Minis, six queue consumers saved the last reply in a median of 66.74 seconds, compared with 75.48 seconds for three. Six finished sooner in three of four paired trials on two logical CPUs. All eight trials reached 60 concurrent HTTP requests. The 480 tasks each produced one verified admission, physical start and saved reply. These tasks used a scripted local acknowledgement. For that workload, use six consumers. The 60 resource comparisons shared 20 measured worker runs. Three consumers were busy for 97.1% of the 203.10-second worker interval. That corpus has one measured pool size. [Trigger worker trials](manual-trigger-width.md) · [Rescored permission batch](private-trigger-306835-width-baseline.json)
 
+The calendar replacement fixture runs 52 distinct members in each phase on one migrated database. All 52 signed calendar creates overlapped after authentication. Later requests also reached 52 in flight with no synchronization. On Minis, the lifecycle batch took 49.28 seconds. Including setup and teardown, the same 52 cases took 51.56 seconds with 52 drivers and 56.24 seconds with four in one pair of runs. The scheduler read only the two original calendars while the 50 replacements awaited fresh consent. [Weekly fixture, measured concurrency and timings](../../api/test/fixtures/weekly-publication.md#concurrent-signed-calendar-operations)
+
 ### Earlier measurements
 
 Minis ran the same 90 signed page reads serially and concurrently against one local API and database.
