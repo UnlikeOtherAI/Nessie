@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
+import { waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 
 const cases = [
   { entry: '05.01', transport: 'scheduler', kind: 'scheduled' },
@@ -19,7 +20,7 @@ const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).
 const completion = 'The synthetic document permission check has ended.'
 const searchCalibration = 'Synthetic searchable calibration'
 
-test('private trigger REST and worker page-read evidence', { timeout: 300_000 }, async t => {
+test('private trigger REST and worker page-read evidence', { timeout: 480_000 }, async t => {
   const address = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(address.protocol)
     && ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname)
@@ -160,6 +161,8 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
       workerEffect: 'tool result received by mock provider' },
   })
   t.diagnostic(JSON.stringify({ plan }))
+  const independentObserver = process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
+  if (independentObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const targetVersion = await s.prisma.knowledgePageVersion.findFirstOrThrow({
     where: { pageId: targetPage.id, id: targetPage.latestVersion?.id },
     select: { id: true, body: true, attachmentId: true },
@@ -366,10 +369,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
 
   const autonomous = await api.checkAgentCredentialScope(attachment?.pageId ?? s.sharedPage.id, attachment?.version.id)
   save('autonomous-comparator.json', { disposition: 'open', response: autonomous })
-  if ((manualOnly || attachmentOnly) && process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1') {
+  if (independentObserver || ((manualOnly || attachmentOnly) &&
+    process.env.NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER === '1')) {
     save('observer-ready.json', { plan, capturedAt: new Date().toISOString() })
-    const deadline = Date.now() + 120_000
-    while (!existsSync(join(dir, 'observer-ack')) && Date.now() < deadline) await sleep(250)
-    t.diagnostic(existsSync(join(dir, 'observer-ack')) ? 'Independent observer acknowledged' : 'Observer window elapsed')
+    await waitForTriggerEvidenceObserver(dir, 'observer-ack')
   }
 })
