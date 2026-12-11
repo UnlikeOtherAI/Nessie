@@ -53,9 +53,9 @@ export async function triggerResourceApi(
     reply.header('x-fixture-request-id', actor.actionContext.requestId)
     if (actor.tenant.teamId) reply.header('x-fixture-team-id', actor.tenant.teamId)
     if (actor.tenant.projectId) reply.header('x-fixture-project-id', actor.tenant.projectId)
+    reply.header('x-fixture-actor-id', actor.actor.actorId)
     if (actor.actor.actorType === 'user') {
-      reply.header('x-fixture-actor-id', actor.actor.actorId)
-      reply.header('x-fixture-actor-roles', JSON.stringify(actor.actor.roles))
+      if (actor.actor.roles) reply.header('x-fixture-actor-roles', JSON.stringify(actor.actor.roles))
       if (request.authenticatedWith) reply.header('x-fixture-auth', request.authenticatedWith)
     }
     if (request.routeOptions.url === '/api/events') {
@@ -122,6 +122,8 @@ export async function triggerResourceApi(
     method: 'POST', url: '/api/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
   })
   const member = await session(scope.userId, options.role ?? 'member')
+  const evidenceActors = new Map([[scope.userId, member]])
+  const signedActor = (userId: string) => evidenceActors.get(userId) ?? session(userId, 'member')
   const signedHeaders = (headers: { authorization: string }) => {
     const attempt = evidenceAttempt.getStore()
     return attempt ? { ...headers, 'x-permissions-attempt': attempt } : headers
@@ -149,16 +151,21 @@ export async function triggerResourceApi(
     withEvidenceAttempt<T>(attempt: string, invoke: () => Promise<T>): Promise<T> {
       return evidenceAttempt.run(attempt, invoke)
     },
+    async prepareEvidenceActors(userIds: readonly string[]): Promise<void> {
+      for (const userId of userIds) {
+        if (!evidenceActors.has(userId)) evidenceActors.set(userId, await session(userId, 'member'))
+      }
+    },
     async observeSignedResource(method: 'GET' | 'POST', url: string,
       payload?: Record<string, unknown>, userId = scope.userId) {
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      const headers = await signedActor(userId)
       const response = await app.inject({ method, url, headers: signedHeaders(headers), ...(payload ? { payload } : {}) })
       const { requestId } = observeSigned(response.headers, userId)
       return { status: response.statusCode, body: response.body, requestId, principal: userId, team: scope.teamId }
     },
     async observeVersionDownload(pageId: string, versionId: string, userId = scope.userId) {
       const path = `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      const headers = await signedActor(userId)
       const response = await app.inject({ method: 'GET', url: path, headers: signedHeaders(headers) })
       const { requestId, signedEvidence } = observeSigned(response.headers, userId)
       return { status: response.statusCode, body: response.body, raw: response.rawPayload,
@@ -174,7 +181,7 @@ export async function triggerResourceApi(
     },
     async observeRecipient(url: string, userId: string) {
       assert.ok(options.ordinaryManual)
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      const headers = await signedActor(userId)
       const response = await app.inject({ method: 'GET', url, headers: signedHeaders(headers) })
       const proof = observeSigned(response.headers, userId)
       return { url, status: response.statusCode, body: response.body, ...proof }
