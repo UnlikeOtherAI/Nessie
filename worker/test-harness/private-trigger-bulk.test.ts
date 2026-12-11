@@ -7,6 +7,7 @@ import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseScenario } from '@nessie/mock-llm'
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
+import { prepareOwnerlessPageProbe } from './ownerless-page-evidence.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
@@ -17,9 +18,17 @@ type Probe = {
   api: () => Promise<unknown>; worker: (output: string, provider: string) => unknown;
 }
 type Entry = { key: string[] }
-const { cases, plannedCapacity } = JSON.parse(readFileSync(new URL(
+const baseline = JSON.parse(readFileSync(new URL(
   '../../docs/testing/agent-permissions/bff1fa9e-private-owner-bulk-tranche.json', import.meta.url,
 ), 'utf8')) as { cases: Entry[]; plannedCapacity: number }
+const ownerlessSelection = JSON.parse(readFileSync(new URL(
+  '../../docs/testing/agent-permissions/bff1fa9e-ownerless-next-tranche.json', import.meta.url,
+), 'utf8')) as { sourceRevision: string; candidateSelectionSha256: string; cases: Entry[] }
+const ownerlessEnabled = process.env.NESSIE_PRIVATE_BULK_OWNERLESS === '1'
+const additional = ownerlessEnabled ? ownerlessSelection.cases : []
+const ownerlessEntries = new Set(additional.map(row => row.key[0]))
+const cases = [...baseline.cases, ...additional]
+const plannedCapacity = baseline.plannedCapacity + additional.length
 
 function meter(limit: number) {
   let active = 0
@@ -40,13 +49,17 @@ function meter(limit: number) {
   }
 }
 
-test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }, async t => {
+test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', { timeout: 1_260_000 }, async t => {
   const { sourceRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
-  assert.equal(cases.length, plannedCapacity)
+  assert.equal(new Set(cases.map(row => row.key.join('|'))).size, plannedCapacity)
+  if (ownerlessEnabled) assert.equal(additional.length, 3)
   const entries = [...new Set(cases.map(item => item.key[0]!))]
   assert.equal(entries.length, 9)
-  for (const entry of entries) assert.equal(new Set(cases.filter(item => item.key[0] === entry).map(item => item.key[3])).size, 6)
+  for (const entry of entries) {
+    const operations = cases.filter(item => item.key[0] === entry).map(item => item.key[3])
+    assert.equal(new Set(operations).size, ownerlessEntries.has(entry) ? 7 : 6)
+  }
   const base = parseScenario({ name: 'private-trigger-bulk', turns: [{ text: 'Synthetic permission check complete.' }] })
   const model = await startRunScopedMockProvider(t, base)
   Object.assign(process.env, {
@@ -143,6 +156,9 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
       })
       await api.prepareEvidenceActors([userId, authorId])
       const prepared = entry === '06.02' ? await signed.prepare(thread.id, occurrenceKey) : null
+      const ownerless = ownerlessEntries.has(entry) ? await prepareOwnerlessPageProbe({
+        prisma, documents, api, scope, authorId, allowed, denial: ACCESS_DENIED_MESSAGE,
+      }) : undefined
       const probes: Probe[] = [
         {
           operation: 'read-source-page', toolName: 'kb_page_read', args: { pageId: page.id, versionId: version },
@@ -192,6 +208,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
             return { output, providerOutput }
           },
         },
+        ...(ownerless ? [ownerless.probe] : []),
         ...await prepareTriggerCollectionObservations({
           prisma, api, organizationId, teamId, projectId, ownerUserId: userId,
           otherUserId: authorId, spaceId: space.id, collectionAllowed: allowed,
@@ -199,7 +216,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
         }),
       ]
       arms.push({ id, entry, allowed, threadId: thread.id, spaceId: space.id, historyRoomId: historyRoom.id,
-        probes, file, api, prepared, channelId, occurrenceKey, calibration,
+        probes, file, api, prepared, channelId, occurrenceKey, calibration, ownerless,
         attachmentEvidence: { attachmentId: attachment.id, key: attachment.storageKey, bytes: bytes.length } })
     }
   }
@@ -242,7 +259,10 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
   }))
   const plan = save('plan.json', { sourceRevision, organizationId, ownerUserId: userId, teamId,
     channelIds: [scope.channelId, signed.scope.channelId], windowStart: new Date().toISOString(), cases: frozenCases,
-    ...(calibration ? { calibration } : {}) })
+    ...(calibration ? { calibration } : {}),
+    ...(ownerlessEnabled ? { productRevision: ownerlessSelection.sourceRevision,
+      selectionSha256: ownerlessSelection.candidateSelectionSha256,
+      regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}) })
   if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
@@ -279,7 +299,8 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
         await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: { spaceId: arm.spaceId, userId } } })
         await prisma.channelMember.deleteMany({ where: { channelId: arm.historyRoomId, userId } })
       }
-      save(arm.id + '-admission.json', { plan, run, delivery, receipt, actor })
+      const ownerlessGrant = await arm.ownerless?.observeGrant()
+      save(arm.id + '-admission.json', { plan, run, delivery, receipt, actor, ownerlessGrant })
       const ready = Promise.withResolvers<Receipt>()
       void ready.promise.catch(() => {})
       const launch = { arm, runId: run.id, ready }
@@ -387,7 +408,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
   try {
     measureHttp = true
     const result = await runPermissionBatch(cases, {
-      concurrency: 54,
+      concurrency: plannedCapacity,
       keyOf: ({ key }: Entry) => key.join('|'),
       execute: ({ key }: Entry) => Promise.all(measuredArms.filter(arm => arm.entry === key[0]).map(async arm => {
         const attempted = frozenCases.find(row => row.key === key)?.arms.find(row => row.id === arm.id)
@@ -423,6 +444,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
     const batch = save('batch-results.json', {
       sourceRevision, plan, fullyObserved, failed, open: dispositions.length - fullyObserved - failed, formalQualified: 0,
       distinctLaunches: launched.size, productOverlap, cases: dispositions, elapsedMs: result.elapsedMs,
+      ...(ownerlessEnabled ? { regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}),
       peakInFlight: result.peakInFlight, driverCompleted: result.passed, driverErrors: result.failed,
     })
     const runIds = [...runs.keys()]
