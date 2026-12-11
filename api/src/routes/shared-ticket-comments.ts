@@ -61,7 +61,7 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
         if (!result) return unavailable()
         if (result.forbidden) return sendApiError(reply, 403, 'COMMENT_DENIED', 'Cannot comment on this ticket')
         if (result.changed?.teamId) {
-          await publishTaskActivity(deps.realtimeHub, { ...result.changed, teamId: result.changed.teamId })
+          await publishTaskActivity(deps.realtimeHub, { ...result.changed, teamId: result.changed.teamId, changes: ['comments'] })
         }
         return createApiResponse(result.data)
       },

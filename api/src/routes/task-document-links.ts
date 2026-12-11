@@ -60,6 +60,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
           const teamId = task?.projectId ? await projectOwningTeamId(deps.prisma, task.projectId) : null
           if (teamId && task?.projectId) await publishTaskActivity(deps.realtimeHub, {
             organizationId: admitted.actor.organizationId, taskId: params.taskId, projectId: task.projectId, teamId,
+            changes: ['documents'],
           })
         }
         return reply.sent ? reply : createApiResponse(result.value)
