@@ -65,3 +65,18 @@ The matrix launches one genuine signed Trigger in a separate calibration thread 
 Set `NESSIE_WEEKLY_WIRE_DIR` to a new private directory to retain exact response bytes by attempt without credentials or headers. The matrix uses the same prospective handshake with the multi-target observer. Use a freshly migrated fixture database and a separate SELECT-only observer role before beginning a held run.
 
 Pass `--matrix-quote-only` to replay the two channel quote keys. The real decision consumer settles each persisted quote's orchestration job before the post-attempt observation. The fixture supplies a scripted no-action engagement answer when the ordinary consumer calls the classifier. The run subscriber remains active, so an independently admitted follow-up would still be recorded. This reproduces the specified synthetic decision profile.
+
+## Task owner editing the weekly hour
+
+Pass `--cadence-only` to reproduce the existing member’s attempt to move her own weekly task from Wednesday 09:00 to 10:00 in Europe/London. Ada owns the calendar and the task in the protected Weekly review room. The editor saves through `PUT /api/triggers/:triggerId`. At product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4`, that route requires an organisation owner or admin. Ada’s signed request returned HTTP 403, `FORBIDDEN`, with the message “Owner or admin access required”.
+
+The signed consent reads before and after the refusal returned the same authorised 09:00 scope. The scheduler kept publishing under the original grant. PostgreSQL retained the first message, including its original commit timestamp of `2026-12-11T05:35:39.035457Z`. The refused save left no 10:00 occurrence or new consent scope to exercise.
+
+| Scheduled occurrence (UTC) | Count | Calendar reads | Message inserts | Delivery and message ID |
+| --- | ---: | ---: | ---: | --- |
+| 2027-10-27 08:00, before edit attempt | 17 | 1 | 1 | `f3ac59b5-7f0b-4af2-95fe-aa4236709d83` |
+| 2027-11-03 09:00, after refusal | 29 | 1 | 1 | `339826d1-c127-42ca-aa30-2f0c9a8f7ed0` |
+
+The task was `c09f1f83-081d-423d-9080-d99206da5e8c`. Both delivery receipts reference grant `2752b69c-3907-4f56-94c9-fdca32eacd85`. Both signed reads returned scope `b3ab3994876fe36fe2763fbd724becde3c2ae94fd40472aa60b64ace0d18a3ca` for channel `2e864b16-579f-4735-9a13-1686503033ba`. The refused edit’s action request ID was `b17d8e18-0299-4d1c-aa93-85134c419c21`.
+
+Minis ran fixture `933ee51bc6f9641dedecc015db3d2f71d0380a1e` through local Fastify with Node 24.23.0 and PostgreSQL 16.16. Builderella timed out before issuing a job ID. The bounded local run used warmed dependencies and a fresh migrated database. One fixture case passed with zero skips. Test log SHA-256 was `dc06afdab8ad038a07ee8b855228335897bd220f5c19935f018cc20f5075d079`.
