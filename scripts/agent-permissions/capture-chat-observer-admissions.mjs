@@ -97,6 +97,7 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
       r.context_view #>> '{manifest,revision}' context_manifest_revision,
       r.context_view #>> '{manifest,scope,team}' context_manifest_team,
       r.context_view #>> '{manifest,scope,principal}' context_manifest_principal,
+      r.context_view #>> '{manifest,scope,work}' context_manifest_work,
       r.authorization_origin #>> '{tenant,teamId}' team_id,
       r.authorization_origin #>> '{actor,actorId}' actor_id,
       r.authorization_origin #>> '{actionContext,effectiveUserId}' effective_user_id,
@@ -166,6 +167,27 @@ if (checkpointArm && /-(?:pending|drained)$/.test(phase)) {
     assert.equal(queued.length, 0)
     assert.deepEqual(successors.map(row => row.run_id), [state.child.id])
   }
+}
+if (checkpointArm && phase.endsWith('-initialized-restart')) {
+  const { state } = JSON.parse(marker)
+  const predecessor = runs.find(row => row.run_id === state.predecessorRunId)
+  const successor = runs.find(row => row.run_id === state.successorRunId)
+  assert.ok(predecessor && successor && predecessor.run_id !== successor.run_id)
+  assert.deepEqual([predecessor.thread_id, successor.thread_id, predecessor.status],
+    [checkpointArm.target.threadId, checkpointArm.target.threadId, 'cancelled'])
+  assert.ok(predecessor.started_at && predecessor.finished_at && predecessor.context_view_revision > 0)
+  assert.deepEqual([predecessor.context_view_version, Number(predecessor.context_manifest_revision),
+    predecessor.context_manifest_team, predecessor.context_manifest_principal, predecessor.context_manifest_work],
+    ['1', predecessor.context_view_revision, teamId, 'user:' + userId, predecessor.run_id])
+  assert.equal(predecessor.delivery_trigger_id, state.predecessorTriggerId)
+  assert.ok(predecessor.verified && successor.verified && !successor.started_at)
+  assert.deepEqual([successor.restart_of_run_id, successor.source, successor.occurrence.kind, successor.occurrence.actorId],
+    [predecessor.run_id, 'explicit_human_start', 'run_restart', userId])
+  const lineage = successor.nested_lineage
+  assert.deepEqual([lineage.parentRunId, lineage.parentTriggerId, lineage.rootTriggerId, lineage.parentDeliveryId,
+    lineage.rootDeliveryId, lineage.triggerId, lineage.deliveryId], [predecessor.run_id, predecessor.delivery_trigger_id,
+    predecessor.delivery_trigger_id, predecessor.trigger_delivery_id, predecessor.trigger_delivery_id,
+    successor.delivery_trigger_id, successor.trigger_delivery_id])
 }
 if (phase === 'after-calibration') {
   assert.equal(runs.length, 1)
