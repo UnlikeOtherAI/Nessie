@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Message search finds Czech, German and every other language by their own words",
+  "changes": [
+    "Searching inside a room finds messages by their own words in any language. Before, letters outside a–z were dropped, so a Czech or German word such as \"zaokrouhlování\" searched for fragments and missed.",
+    "Agents' message search (message_search, team_search and the search of your own messages) uses the same search as people do. It finds Czech and German messages, ranks the best match first rather than the newest, and, when the agent has a model, also finds a message described in other words or with a typo.",
+    "Rooms are found by name or description, including a misspelt name. A protected room you are not in is found by its name only: its description is no longer searched for people who cannot see it.",
+    "An agent listing a room's files is now held only to the messages whose files it lists, not to every message in the room.",
+    "Searching messages finds only the conversations you could open. Before, a search over a room also returned other people's private agents' conversations in it and a mailbox conversation your mailbox access refuses. An agent's search no longer returns another agent's conversation, a deleted room, a dashboard chat or a mail conversation it cannot read either, and team_search no longer lists their titles.",
+    "A dashboard's chat is searched from inside the chat by the people who may read the dashboard; the search box and agents' searches leave it out.",
+    "message_history's nextBefore now continues only the read that returned it, in the same run; one used in another room, thread or run is refused.",
+    "A reply built from a protected source is now found by the people who may read it in full, through the search box and the search inside a room. Before, a search left out every message that carried a source restriction, even for the people the conversation shows it to. Anyone else still finds nothing of it, not even a snippet, and agents' searches still leave such messages out."
+  ]
+}

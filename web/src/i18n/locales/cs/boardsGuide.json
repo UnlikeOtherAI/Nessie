@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Komentáře, soubory, dokumenty a štítky",
     "text": [
-      "Kliknutím na kartu ji otevřete. Každé pole se uloží, jakmile ho změníte."
+      "Kliknutím na kartu ji otevřete. Každé pole se uloží, jakmile ho změníte.",
+      "Úkol po otevření ukáže celý popis; dlouhý popis se dá posouvat. Chcete-li ho změnit, zvolte <strong>Upravit popis</strong> nebo klikněte do textu."
     ],
     "items": [
       "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",
       "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout.",
-      "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Nový spreadsheet</strong>, který patří k úkolu.",
-      "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky."
+      "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Nový spreadsheet</strong>, který patří k úkolu. Kliknutím na propojený dokument ho otevřete v Dokumentech, kde lze soubor stáhnout. Každý propojený dokument pak tento úkol uvádí pod <strong>Propojené úkoly</strong>.",
+      "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky.",
+      "<strong>Aktivita</strong>: třetí karta úkolu uvádí od nejnovější, co se na něm změnilo a kdo to změnil, dokud úkol existuje. Pokud změna zmiňuje něco, co už nemůžete otevřít, seznam se tam zastaví a řekne to."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Zadejte název kontrolního seznamu a zvolte <strong>Vytvořit kontrolní seznam</strong>.",
       "Napište každý krok a zvolte <strong>Přidat krok</strong>. <strong>Upravit krok</strong> přidá pokyny; šipkami měníte pořadí; <strong>Odebrat</strong> smaže krok.",
       "Až je krok hotový, zaškrtněte ho a pod něj napište výsledek."
+    ]
+  },
+  "evals": {
+    "title": "Ověření",
+    "text": [
+      "Ověření říkají, podle čeho poznáte, že je úkol hotový. Každé je zaškrtávací políčko s krátkým názvem a může mít popis toho, co ověřit, a odkazy na dokumenty nebo stránky, které pomohou. Lidé i agenti je zaškrtávají, jak práce jednotlivými ověřeními projde.",
+      "Podíl zaškrtnutých se ukazuje jako malé procento pod pruhy priority úkolu: na kartách nástěnky, v zobrazení Seznam a v seznamu úkolů epicu."
+    ],
+    "steps": [
+      "Otevřete úkol. <strong>Ověření</strong> najdete pod popisem.",
+      "Do pole <strong>Nové ověření</strong> napište, podle čeho poznáte, že je práce hotová, a zvolte <strong>Přidat ověření</strong>. Pro každou věc, kterou je třeba zkontrolovat, přidejte jedno ověření.",
+      "Kliknutím na název ověření zobrazíte jeho popis a odkazy. <strong>Upravit</strong> mění název a popis a přidává odkazy: <strong>Odkázat na dokument</strong> vybere jakýkoli dokument, který můžete otevřít v Dokumentech, a <strong>Přidat odkaz</strong> přijme webovou adresu. Šipky mění pořadí ověření; <strong>Odstranit</strong> jedno smaže.",
+      "Zaškrtněte ověření, když jím práce projde. Vše se ukládá průběžně."
+    ],
+    "after": [
+      "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl."
     ]
   },
   "finish": {

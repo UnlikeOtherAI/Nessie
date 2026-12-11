@@ -14,7 +14,7 @@ import {
   type TaskCommentWriteBack,
 } from '@nessie/team-admin'
 import { TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
-  type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
+  type TaskActivityChanges, type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -95,7 +95,7 @@ const commentWriteBackFor = (context: BuiltinToolRuntimeContext): TaskCommentWri
 /** An open ticket dialog refreshes on this, whoever changed the ticket. */
 export const announceTicketActivity = async (
   context: BuiltinToolRuntimeContext,
-  input: { organizationId: string; taskId: string; projectId: string | null },
+  input: { organizationId: string; taskId: string; projectId: string | null; changes: TaskActivityChanges },
 ): Promise<void> => {
   // The ticket's project's team, never the run's: a projectless ticket repaints no board.
   const teamId = input.projectId ? await projectOwningTeamId(context.prisma, input.projectId) : null
@@ -225,7 +225,10 @@ export const runTicketCommentAddTool = async (
     'The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.',
   )
   const { comment, projectId, propagated } = created
-  await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id, projectId })
+  await announceTicketActivity(context, {
+    organizationId: member.organizationId, taskId: ticket.id, projectId,
+    changes: args.attachmentIds?.length ? ['comments', 'files'] : ['comments'],
+  })
   const link = ticket.externalLink
   const provider = link ? providerName(link.provider) : ''
   const where = !link
@@ -274,7 +277,9 @@ export const runTicketCommentUpdateTool = async (
   )
   if ('error' in updated) return refuse(updated)
   const { projectId } = updated
-  await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id, projectId })
+  await announceTicketActivity(context, {
+    organizationId: member.organizationId, taskId: ticket.id, projectId, changes: ['comments'],
+  })
   return result('ticket_comment_update', `ticketId=${args.ticketId} commentId=${args.commentId}`, 'Updated comment.')
 }
 
@@ -295,6 +300,9 @@ export const runTicketCommentDeleteTool = async (
   )
   if ('error' in deleted) return refuse(deleted)
   const { projectId } = deleted
-  await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id, projectId })
+  // A removed comment marks its files too, which the card counts.
+  await announceTicketActivity(context, {
+    organizationId: member.organizationId, taskId: ticket.id, projectId, changes: ['comments', 'files'],
+  })
   return result('ticket_comment_delete', `ticketId=${args.ticketId} commentId=${args.commentId}`, 'Deleted comment.')
 }

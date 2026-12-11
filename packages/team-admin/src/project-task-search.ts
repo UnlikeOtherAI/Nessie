@@ -5,15 +5,17 @@ import {
 } from '@nessie/schemas'
 import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 
-import { readLinearBoardProjection } from './linear-board-projection.js'
-import { boardTaskPoolWhere } from './board-placement.js'
-import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
+import { resolveLinearBoardProjection } from './linear-board-projection.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
+import {
+  searchProjectTaskPage, searchSafeTaskRunAdmission,
+} from './project-task-search-query.js'
 import { isUuid } from './task-access.js'
 import {
-  cursorFilterKey, parseCursor, searchAnchor, decodeSearchAnchor, encodeSearchAnchor, searchOrder,
-  searchCursorWhere, type SearchAnchor, type TicketSearchCursor,
+  cursorFilterKey, parseCursor, searchAnchor, decodeSearchAnchor, encodeSearchAnchor,
+  type SearchAnchor, type TicketSearchCursor,
 } from './ticket-search-cursor.js'
+import { listTicketTextMatches } from './ticket-search-match.js'
 
 /**
  * Searching the ticket pool — the read behind the assistant's `ticket_search`.
@@ -29,7 +31,12 @@ export const TICKET_SEARCH_LIMIT = 50
 export const TICKET_SEARCH_MAX_LIMIT = 200
 
 export type TicketSearchFilters = {
-  /** Matched against title, purpose, detail and the provider's own key. */
+  /**
+   * Words in any language, each a prefix, matched as the shared search
+   * matches them (`listTicketTextMatches`): the title, purpose and detail, a
+   * comment, a text or number field value or a chosen option's label; or a
+   * ticket id or a mirrored ticket's exact key such as ENG-214.
+   */
   text?: string
   projectId?: string
   boardId?: string
@@ -64,34 +71,16 @@ export type TicketSearchFilters = {
 }
 
 /**
- * `remoteAssigneeDisplay` is written only when no identity link resolved
- * (`board-source-apply.ts`), so "has a display name" is the durable test for
- * unmapped, and it is the same one the board card and its filter use.
+ * Every `TicketSearchFilters` key, at runtime. The record type makes a new
+ * filter a compile error here until it is listed, and a caller that mirrors the
+ * filters (`nessie_task_search`) holds a parity test against this list.
  */
-const UNMAPPED_LINK: Prisma.TaskExternalLinkWhereInput = {
-  remoteAssigneeDisplay: { not: null },
+const FILTER_KEYS: Record<keyof TicketSearchFilters, true> = {
+  text: true, projectId: true, boardId: true, status: true, priority: true, assigneeUserId: true,
+  assigneeAgentId: true, unmappedAssignee: true, unassigned: true, typeId: true, isEpic: true,
+  parentTaskId: true, includeArchived: true, cursor: true, direction: true, limit: true,
 }
-
-const textWhere = (text: string): Prisma.TaskWhereInput => ({
-  OR: [
-    { title: { contains: text, mode: 'insensitive' } },
-    { purpose: { contains: text, mode: 'insensitive' } },
-    { detail: { contains: text, mode: 'insensitive' } },
-    // The provider's key is how a person refers to a mirrored ticket out loud
-    // ("what happened to ENG-214?"), so it is part of the text a search covers.
-    { externalLink: { externalKey: { contains: text, mode: 'insensitive' } } },
-  ],
-})
-
-const unmappedWhere = (needle: string): Prisma.TaskWhereInput => ({
-  externalLink: {
-    ...UNMAPPED_LINK,
-    OR: [
-      { remoteAssigneeExternalId: needle },
-      { remoteAssigneeDisplay: { contains: needle, mode: 'insensitive' } },
-    ],
-  },
-})
+export const TICKET_SEARCH_FILTER_KEYS = Object.keys(FILTER_KEYS) as (keyof TicketSearchFilters)[]
 
 /** One ticket-search page, keyset-ordered by activity time then id. */
 export type ProjectTaskSearchPage = {
@@ -100,12 +89,35 @@ export type ProjectTaskSearchPage = {
 }
 
 export type SearchProjectTasksOptions = {
-  /** The caller's explicit project entitlement; undefined means all org projects. */
+  /**
+   * The caller's explicit project entitlement in the selected team; undefined
+   * means all org projects, which only a filter-only list may ask for. A text
+   * search names its projects, because they are its admission.
+   */
   projectIds?: string[]
+  /** The selected team: required for run-derived ticket admission in the shared matcher. */
+  teamId?: string
+  /**
+   * Admission for a run-derived ticket row `t`, composed into the keyset query
+   * before ORDER BY and take. Defaults to `searchSafeTaskRunAdmission(teamId)`;
+   * `ticketEpicLines` passes its reader's room-membership rule so a private
+   * room's child tickets stay visible to a member who may read them.
+   */
+  runAdmission?: (task: Prisma.Sql) => Prisma.Sql
   /** Run-derived records pass the caller's canonical disclosure decision here. */
   isReadable: (task: ProjectTaskRecord) => Promise<boolean>
-  /** Human paging binds a hidden-candidate continuation to this exact viewer. */
-  continuation?: { secret: string; userId: string }
+  /**
+   * Human paging binds a hidden-candidate continuation to this exact viewer.
+   * `credentialId` also binds it to the agent credential that issued it, so
+   * another credential of the same person cannot continue it.
+   */
+  continuation?: { secret: string; userId: string; credentialId?: string }
+  /**
+   * `'any'` (agent tools and MCP) matches a ticket on any query word and leads
+   * with distinct-word coverage before the keyset order; `'all'` (the default,
+   * for a picker the person types into) requires every word.
+   */
+  textMode?: 'any' | 'all'
 }
 
 export class TicketSearchCursorError extends Error {}
@@ -114,20 +126,6 @@ const TICKET_SEARCH_SCAN_LIMIT = 200
 const TICKET_SEARCH_CURSOR_PREFIX = 'tsc1.'
 const TICKET_SEARCH_CURSOR_KEY_PURPOSE = 'nessie.ticket-search-cursor.v1\0'
 const TICKET_SEARCH_CURSOR_TTL_MS = 10 * 60 * 1000
-
-/**
- * The hierarchy filters as a `where` fragment (docs/standards/ticket-types-and-epics.md):
- * an epic's own tickets, tickets in no epic, epics or everything else, and a
- * type or none.
- */
-const hierarchyWhere = (filters: TicketSearchFilters): Prisma.TaskWhereInput[] => [
-  ...(filters.typeId === 'none' ? [{ typeId: null }] : filters.typeId ? [{ typeId: filters.typeId }] : []),
-  ...(filters.isEpic === true ? [{ type: { is: { role: 'epic' as const } } }] : []),
-  ...(filters.isEpic === false ? [{ OR: [{ typeId: null }, { type: { is: { role: 'standard' as const } } }] }] : []),
-  ...(filters.parentTaskId === 'none'
-    ? [{ parentTaskId: null }]
-    : filters.parentTaskId ? [{ parentTaskId: filters.parentTaskId }] : []),
-]
 
 const EMPTY_PAGE: ProjectTaskSearchPage = { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
 
@@ -160,9 +158,17 @@ const canListEpicTickets = async (
  *
  * Every caller supplies project entitlement rather than the generic task-list
  * visibility predicate: projectless, owned, or assigned cross-project tickets
- * have no project board doorway and must not appear in this search. The
- * readable callback runs during the keyset walk, so a restricted run cannot
- * make a short page, an inaccessible title, or a false next-page signal.
+ * have no project board doorway and must not appear in this search. Run-derived
+ * ticket admission sits inside the keyset query's `WHERE` before ORDER BY and
+ * take (`searchProjectTaskPage`), so a hidden run's ticket never spends the scan
+ * budget or advances the cursor. The readable callback then re-authorises each
+ * returned candidate during the walk, so a basis-bearing row cannot make an
+ * inaccessible title or a false next-page signal.
+ *
+ * Text narrows to the tickets the shared matcher admits inside its own query,
+ * so a hidden ticket never reaches the walk or spends its scan budget. In
+ * `'any'` mode (`textMode`) the matches lead with distinct-word coverage before
+ * the keyset order, and the sealed cursor binds that coverage as well.
  */
 export const searchProjectTasks = async (
   prisma: PrismaClient,
@@ -183,12 +189,16 @@ export const searchProjectTasks = async (
       })
     : null
   if (filters.boardId && !board) return EMPTY_PAGE
-  const managed = board?.managedSourceId ? await readLinearBoardProjection(prisma, board.id, options.projectIds) : null
+  const managed = board?.managedSourceId
+    ? await resolveLinearBoardProjection(prisma, board.id, options.projectIds)
+    : null
 
   const text = filters.text?.trim()
+  const textMode = options.textMode ?? 'all'
   const unmapped = filters.unmappedAssignee?.trim()
-  const filterKey = cursorFilterKey(filters, options.projectIds)
+  const filterKey = cursorFilterKey(filters, options.projectIds, textMode)
   const parentOrder = Boolean(filters.parentTaskId && filters.parentTaskId !== 'none')
+  const coverageOrder = Boolean(text && textMode === 'any')
   const decodedKeysetCursor = decodeSearchAnchor(filters.cursor)
   let cursor = decodedKeysetCursor
     ? { ...decodedKeysetCursor, anchorVisible: false, inclusive: false }
@@ -206,6 +216,7 @@ export const searchProjectTasks = async (
         || decoded.filterKey !== filterKey
         || decoded.organizationId !== organizationId
         || decoded.userId !== options.continuation.userId
+        || (decoded.credentialId ?? null) !== (options.continuation.credentialId ?? null)
       ) throw new TicketSearchCursorError('Invalid task search cursor')
       cursor = {
         anchorVisible: decoded.anchorVisible,
@@ -213,6 +224,7 @@ export const searchProjectTasks = async (
         id: decoded.id,
         inclusive: decoded.inclusive,
         ...(decoded.parentPosition !== undefined ? { parentPosition: decoded.parentPosition } : {}),
+        ...(decoded.coverage !== undefined ? { coverage: decoded.coverage } : {}),
       }
     } catch (error) {
       if (error instanceof TicketSearchCursorError) throw error
@@ -220,7 +232,20 @@ export const searchProjectTasks = async (
     }
   }
   if (cursor && parentOrder && cursor.parentPosition === undefined) throw new TicketSearchCursorError('Invalid epic order cursor')
+  if (cursor && coverageOrder !== Number.isSafeInteger(cursor.coverage)) throw new TicketSearchCursorError('Invalid task search cursor')
   if (filters.cursor && !cursor) throw new TicketSearchCursorError('Invalid task search cursor')
+  if (text && !options.projectIds) throw new Error('A ticket text search needs the projects it may read')
+  const textMatches = text && options.projectIds
+    ? await listTicketTextMatches(prisma, {
+        organizationId,
+        teamId: options.teamId ?? '',
+        projectIds: options.projectIds,
+        includeArchived: Boolean(filters.includeArchived || managed),
+      }, text, textMode)
+    : null
+  const coverageById = coverageOrder && textMatches
+    ? new Map(textMatches.map((match) => [match.id, match.coverage]))
+    : null
   const direction = filters.direction ?? 'forward'
   const limit = Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT)
   const readable: ProjectTaskRecord[] = []
@@ -229,51 +254,60 @@ export const searchProjectTasks = async (
   let exhausted = false
   let lastScanned: SearchAnchor | undefined
 
+  const runAdmission = options.runAdmission ?? searchSafeTaskRunAdmission(options.teamId)
   while (readable.length <= limit && scanned < TICKET_SEARCH_SCAN_LIMIT) {
     const take = Math.min(limit + 1, TICKET_SEARCH_SCAN_LIMIT - scanned)
-    const cursorWhere = searchCursorWhere(parentOrder, direction, scanCursor)
-    const tasks = await prisma.task.findMany({
-      where: {
-        organizationId,
-        projectId: { not: null },
-        // Channel-root projects back standalone/internal conversations. They
-        // deliberately have no project-board surface for a human search row.
-        project: { channelRoot: false },
-        ...(filters.status ? { status: filters.status } : {}),
-        ...(filters.priority ? { priority: filters.priority } : {}),
-        ...(filters.assigneeAgentId ? { assigneeAgentId: filters.assigneeAgentId } : {}),
-        ...(filters.unassigned
-          ? { assigneeUserId: null, assigneeAgentId: null, NOT: { externalLink: UNMAPPED_LINK } }
-          : {}),
-        ...(filters.includeArchived || managed ? {} : { archivedAt: null }),
-        AND: [
-          ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
-          ...(board ? managed ? [managed.where] : [{ projectId: board.projectId }, boardTaskPoolWhere(board)] : []),
-          ...(filters.projectId && !(managed?.aggregate && filters.projectId === board?.projectId)
-            ? [{ projectId: filters.projectId }] : []),
-          ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),
-          ...(text ? [textWhere(text)] : []),
-          ...(unmapped ? [unmappedWhere(unmapped)] : []),
-          ...hierarchyWhere(filters),
-          ...(cursorWhere ? [cursorWhere] : []),
-        ],
-      },
-      include: projectTaskInclude,
-      orderBy: searchOrder(parentOrder, direction),
+    const keys = await searchProjectTaskPage(prisma, {
+      organizationId,
+      ...(options.projectIds ? { projectIds: options.projectIds } : {}),
+      ...(board ? { board } : {}),
+      ...(managed ? { managed } : {}),
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.priority ? { priority: filters.priority } : {}),
+      ...(filters.assigneeAgentId ? { assigneeAgentId: filters.assigneeAgentId } : {}),
+      ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
+      ...(filters.unassigned ? { unassigned: true } : {}),
+      ...(filters.includeArchived ? { includeArchived: true } : {}),
+      ...(filters.projectId ? { projectId: filters.projectId } : {}),
+      ...(textMatches ? { textMatches } : {}),
+      ...(coverageOrder ? { coverageOrder } : {}),
+      ...(unmapped ? { unmappedAssignee: unmapped } : {}),
+      ...(filters.typeId ? { typeId: filters.typeId } : {}),
+      ...(filters.isEpic !== undefined ? { isEpic: filters.isEpic } : {}),
+      ...(filters.parentTaskId ? { parentTaskId: filters.parentTaskId } : {}),
+      runAdmission,
+      parentOrder,
+      direction,
+      cursor: scanCursor,
       take,
     })
-    scanned += tasks.length
-    if (tasks.length < take) exhausted = true
-    const candidates = tasks.map(mapProjectTask)
+    scanned += keys.length
+    if (keys.length < take) exhausted = true
+    const rows = keys.length > 0
+      ? await prisma.task.findMany({
+          where: { id: { in: keys.map((key) => key.id) } },
+          include: projectTaskInclude,
+        })
+      : []
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    const candidates = keys.flatMap((key) => {
+      const row = byId.get(key.id)
+      return row ? [mapProjectTask(row)] : []
+    })
     const permitted = await Promise.all(candidates.map((task) => options.isReadable(task)))
     for (const [index, task] of candidates.entries()) {
       if (permitted[index]) readable.push(task)
       if (readable.length > limit) break
     }
-    if (readable.length > limit || exhausted || tasks.length === 0) break
-    const scannedTask = tasks.at(-1)
-    if (!scannedTask) break
-    lastScanned = searchAnchor(scannedTask)
+    if (readable.length > limit || exhausted || keys.length === 0) break
+    const scannedKey = keys.at(-1)
+    if (!scannedKey) break
+    lastScanned = {
+      id: scannedKey.id,
+      createdAt: new Date(scannedKey.updated_at),
+      parentPosition: scannedKey.parent_position,
+      ...(coverageById ? { coverage: coverageById.get(scannedKey.id) ?? 0 } : {}),
+    }
     scanCursor = { ...lastScanned, anchorVisible: false, inclusive: false }
   }
 
@@ -289,7 +323,7 @@ export const searchProjectTasks = async (
     cursorOptions: { anchorVisible?: boolean; inclusive?: boolean } = {},
   ): string | null => {
     if (!anchor) return null
-    if (!options.continuation) return encodeSearchAnchor(anchor, parentOrder)
+    if (!options.continuation) return encodeSearchAnchor(anchor, parentOrder, coverageOrder)
     return sealOpaqueCursor({
       keyPurpose: TICKET_SEARCH_CURSOR_KEY_PURPOSE,
       prefix: TICKET_SEARCH_CURSOR_PREFIX,
@@ -303,17 +337,20 @@ export const searchProjectTasks = async (
       inclusive: Boolean(cursorOptions.inclusive),
       organizationId,
       userId: options.continuation.userId,
+      ...(options.continuation.credentialId ? { credentialId: options.continuation.credentialId } : {}),
       ...(parentOrder ? { parentPosition: anchor.parentPosition ?? null } : {}),
+      ...(coverageOrder ? { coverage: anchor.coverage ?? null } : {}),
       version: 1,
     } satisfies TicketSearchCursor)
   }
-  const firstAnchor = first ? searchAnchor(first) : undefined
-  const lastAnchor = last ? searchAnchor(last) : undefined
+  const firstAnchor = first ? searchAnchor(first, coverageById?.get(first.id)) : undefined
+  const lastAnchor = last ? searchAnchor(last, coverageById?.get(last.id)) : undefined
   const nextAnchor = hasAdjacentReadable ? lastAnchor : lastScanned
   const sameAnchor = (
     left: SearchAnchor | undefined,
     right: SearchAnchor | undefined,
-  ): boolean => Boolean(left && right && left.id === right.id && left.createdAt.getTime() === right.createdAt.getTime())
+  ): boolean => Boolean(left && right && left.id === right.id && left.createdAt.getTime() === right.createdAt.getTime()
+    && (!coverageOrder || left.coverage === right.coverage))
 
   return direction === 'backward'
     ? {
@@ -359,6 +396,15 @@ export const searchProjectTasks = async (
               })),
         },
       }
+}
+
+/**
+ * `remoteAssigneeDisplay` is written only when no identity link resolved
+ * (`board-source-apply.ts`), so "has a display name" is the durable test for
+ * unmapped, and it is the same one the board card and its filter use.
+ */
+const UNMAPPED_LINK: Prisma.TaskExternalLinkWhereInput = {
+  remoteAssigneeDisplay: { not: null },
 }
 
 /** A provider person holding tickets that no Nessie account answers for. */

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { buildLexicalTsQuery } from '@nessie/retrieval'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import { compileCatalogWhere, searchStoreApps, storeCatalogWhere } from '../src/index.js'
@@ -49,7 +50,7 @@ const fakePrisma = (
       const lane = query.sql.includes('ts_rank_cd')
         ? answers.fullText ?? NOTHING
         : answers.trigram ?? NOTHING
-      if (query.sql.includes('count(*)')) {
+      if (query.sql.includes('GROUP BY m."primary_category"')) {
         return lane.counts.map(([category, total]) => ({ category, total }))
       }
       return lane.ids.map((id) => ({ id }))
@@ -75,13 +76,13 @@ const search = async (
 }
 
 const sliceQuery = (captured: Capture[]): Capture => {
-  const found = captured.find((entry) => !entry.sql.includes('count(*)'))
+  const found = captured.find((entry) => !entry.sql.includes('GROUP BY m."primary_category"'))
   assert.ok(found, 'no slice query was issued')
   return found
 }
 
 const countQuery = (captured: Capture[]): Capture => {
-  const found = captured.find((entry) => entry.sql.includes('count(*)'))
+  const found = captured.find((entry) => entry.sql.includes('GROUP BY m."primary_category"'))
   assert.ok(found, 'no count query was issued')
   return found
 }
@@ -111,7 +112,7 @@ test('the slice is ordered and cut inside the query, not after it', async () => 
   const { captured } = await search({ fullText: oneCategory(20_000) }, { limit: 100 })
 
   const slice = sliceQuery(captured)
-  assert.match(slice.sql, /ORDER BY m\."rank" DESC/)
+  assert.match(slice.sql, /ORDER BY m\."coverage" DESC, m\."rank" DESC/)
   assert.match(slice.sql, /LIMIT \? OFFSET \?/)
   assert.deepEqual(slice.values.slice(-2), [100, 0])
 })
@@ -195,14 +196,15 @@ test('both lanes carry the compiled store clause verbatim', async () => {
   assert.ok(predicate.includes('"e"."organization_id"'))
 })
 
-test('the search text is a bound parameter, never text spliced into SQL', async () => {
+test('the search words are bound parameters, never text spliced into SQL', async () => {
   const hostile = `o'brien'); DROP TABLE mcp_catalog_entries; --`
   const { captured } = await search({ fullText: oneCategory(1) }, { query: hostile })
 
   for (const entry of captured) {
-    assert.ok(!entry.text.includes('DROP TABLE'), `query text carried user input:\n${entry.text}`)
+    assert.ok(!entry.sql.includes('DROP TABLE'), `query text carried user input:\n${entry.sql}`)
+    assert.ok(!entry.sql.includes("o'brien"), `query text carried the raw input:\n${entry.sql}`)
   }
-  assert.ok(sliceQuery(captured).values.includes(hostile))
+  assert.ok(sliceQuery(captured).values.includes(buildLexicalTsQuery(hostile, 'any')))
 })
 
 test('a clause term the compiler does not understand fails loudly instead of being dropped', async () => {

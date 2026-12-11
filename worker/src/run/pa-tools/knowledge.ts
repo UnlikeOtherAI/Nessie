@@ -5,7 +5,7 @@ import {
   createNativeKnowledgeProvider,
   mapPage,
   pageInclude,
-  searchNativePagesHybrid,
+  searchDocumentsOnce,
   readableKnowledgePage,
   readablePageTree,
   knowledgeVersionCaption,
@@ -138,40 +138,49 @@ export const runKbSearchTool = async (
   if (outsideFolders) return { inputSummary: `query=${query}`, outputPreview: outsideFolders, toolName: 'kb_search' }
 
   const organizationId = String(context.channel.organizationId)
-  const limit = clampKbSearchLimit(input.limit)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } = await resolveKnowledgeAccessViewers(context)
-  const queryEmbedding = await resolveQueryEmbedding(context, query)
   const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
+  // An email reply reads only its reviewed project: that narrowing is part of
+  // the query, so the limit is spent inside it. Asking for another project there finds nothing.
+  const reviewedProjectId = context.runContext?.emailTriggerReply?.scope.projectId ?? undefined
+  const otherProject = Boolean(reviewedProjectId && input.projectId && input.projectId !== reviewedProjectId)
 
-  const result = await searchNativePagesHybrid(context.prisma, {
-    publishedOnly,
-    disclosureViewer,
+  // The shared search (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md):
+  // the run's readable spaces, pages and versions are admitted inside every
+  // query, and the cards are read again under the same admission, so a page
+  // this run may not read never takes one of its places.
+  const result = await searchDocumentsOnce(context.prisma, {
     organizationId,
-    query,
-    queryEmbedding,
-    embeddingModel: context.modelClient?.embeddingModel,
     viewer,
-    projectId: input.projectId,
+    disclosureViewer,
+    publishedOnly,
+    projectId: reviewedProjectId ?? input.projectId,
     spaceId: input.spaceId,
-    ...(fence ? { spaceIds: fence } : {}),
+    ...(fence || otherProject ? { spaceIds: otherProject ? [] : fence ?? [] } : {}),
     taskId: input.taskId,
-    limit,
+  }, {
+    query,
+    mode: 'hybrid',
+    limit: clampKbSearchLimit(input.limit),
+    embedQuery: (text) => resolveQueryEmbedding(context, text),
+    embeddingModel: context.modelClient?.embeddingModel ?? null,
   })
 
+  // One read per distinct space: what the email-reply confinement checks and
+  // the provenance every snippet carries.
   const provider = createNativeKnowledgeProvider(context.prisma)
-  const readableHits = (
-    await Promise.all(result.data.map(async (hit) => {
-      if (!websiteChatSpaceAllowed(context, hit.page.spaceId) || !emailReplyKnowledgePageAllowed(context, hit.page)) {
-        return null
-      }
-      const space = await provider.getSpace(organizationId, hit.page.spaceId)
-      if (!space || !emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)) return null
-      const page = await readableKnowledgePage(provider, hit.page, disclosureViewer, publishedOnly)
-      return page && (!context.runContext?.emailTriggerReply || page.publishedVersion
+  const spaceIds = [...new Set(result.hits.map(({ match }) => match.page.spaceId))]
+  const spaces = new Map((await Promise.all(spaceIds.map((id) => provider.getSpace(organizationId, id))))
+    .filter((space): space is KnowledgeSpaceRecord => space !== null).map((space) => [space.id, space]))
+  const readableHits = result.hits.flatMap(({ match, snippet }) => {
+    const { page } = match
+    const space = spaces.get(page.spaceId)
+    const confined = websiteChatSpaceAllowed(context, page.spaceId) && emailReplyKnowledgePageAllowed(context, page)
+      && space !== undefined && emailReplyKnowledgeSpaceAllowed(context, space) && canReadSpace(space, viewer)
+      && (!context.runContext?.emailTriggerReply || page.publishedVersion !== null
         && emailReplyKnowledgeVersionAllowed(context, page.publishedVersion, reviewedInstructionAgentIds))
-        ? { ...hit, page } : null
-    })))
-    .filter((hit): hit is (typeof result.data)[number] => hit !== null)
+    return confined ? [{ page, snippet }] : []
+  })
 
   if (readableHits.length === 0) {
     const filters = [fence ? 'channel folders' : null, input.spaceId ? 'space' : null,
@@ -187,14 +196,11 @@ export const runKbSearchTool = async (
     }
   }
 
-  // A snippet is content. Every space a hit came from is provenance, so the
-  // distinct spaces behind this page of results are recorded before the
-  // snippets reach the model.
-  const hitSpaceIds = [...new Set(readableHits.map((hit) => hit.page.spaceId))]
-  const hitSpaces = (
-    await Promise.all(hitSpaceIds.map((id) => provider.getSpace(organizationId, id)))
-  ).filter((space): space is KnowledgeSpaceRecord => space !== null)
-  recordKnowledgeSpaceRead(context, hitSpaces)
+  // A snippet is content. Every space a returned hit came from is provenance,
+  // so exactly those spaces and versions are recorded before the snippets
+  // reach the model.
+  recordKnowledgeSpaceRead(context, [...new Set(readableHits.map((hit) => hit.page.spaceId))]
+    .flatMap((id) => spaces.get(id) ?? []))
   for (const hit of readableHits) await recordPageVersionRead(context, hit.page)
   const posted = input.present ? await postReferenceList(context, {
     kind: 'documents', publishedOnly, pageIds: readableHits.map(hit => hit.page.id),

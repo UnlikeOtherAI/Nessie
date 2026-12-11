@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Komentarze, pliki, dokumenty i etykiety",
     "text": [
-      "Kliknij kartę, aby ją otworzyć. Każde pole zapisuje się przy zmianie."
+      "Kliknij kartę, aby ją otworzyć. Każde pole zapisuje się przy zmianie.",
+      "Zgłoszenie pokazuje cały opis po otwarciu; długi opis sprawia, że zgłoszenie się przewija. Wybierz <strong>Edytuj opis</strong> albo kliknij tekst, aby go zmienić."
     ],
     "items": [
       "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",
       "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać.",
-      "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy spreadsheet</strong>, które należą do zgłoszenia.",
-      "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy."
+      "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy spreadsheet</strong>, które należą do zgłoszenia. Wybierz powiązany dokument, aby otworzyć go w Dokumentach, gdzie można pobrać plik. Każdy powiązany dokument wyświetla potem to zgłoszenie w sekcji <strong>Powiązane zgłoszenia</strong>.",
+      "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy.",
+      "<strong>Aktywność</strong>: trzecia karta zgłoszenia pokazuje od najnowszej, co się zmieniło i kto to zmienił, dopóki zgłoszenie istnieje. Jeśli zmiana dotyczy czegoś, czego nie możesz już otworzyć, lista kończy się w tym miejscu i to mówi."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Nadaj liście tytuł i wybierz <strong>Utwórz listę kontrolną</strong>.",
       "Wpisz każdy krok i wybierz <strong>Dodaj krok</strong>. <strong>Edytuj krok</strong> dodaje instrukcje; strzałki zmieniają kolejność; <strong>Usuń</strong> kasuje krok.",
       "Odhacz krok, gdy jest gotowy, i zapisz pod nim wynik."
+    ]
+  },
+  "evals": {
+    "title": "Sprawdzenia",
+    "text": [
+      "Sprawdzenia pokazują, skąd wiadomo, że zgłoszenie jest zrobione. Każde to pole wyboru z krótkim tytułem, które może mieć opis tego, co sprawdzić, oraz linki do dokumentów lub stron, które pomagają. Osoby i agenci zaznaczają je, gdy praca przechodzi kolejne sprawdzenia.",
+      "Odsetek zaznaczonych pokazuje się jako mały procent pod paskami priorytetu zgłoszenia: na kartach tablicy, w widoku Lista i na liście zgłoszeń epiku."
+    ],
+    "steps": [
+      "Otwórz zgłoszenie. <strong>Sprawdzenia</strong> znajdują się pod opisem.",
+      "Napisz, skąd wiesz, że praca jest gotowa, w polu <strong>Nowe sprawdzenie</strong> i wybierz <strong>Dodaj sprawdzenie</strong>. Dodaj jedno sprawdzenie dla każdej rzeczy do sprawdzenia.",
+      "Kliknij tytuł sprawdzenia, aby zobaczyć jego opis i linki. <strong>Edytuj</strong> zmienia tytuł i opis oraz dodaje linki: <strong>Powiąż dokument</strong> wybiera dowolny dokument, który możesz otworzyć w Dokumentach, a <strong>Dodaj link</strong> przyjmuje adres WWW. Strzałki zmieniają kolejność sprawdzeń; <strong>Usuń</strong> kasuje jedno.",
+      "Zaznacz sprawdzenie, gdy praca je spełnia. Wszystko zapisuje się w miarę zmian."
+    ],
+    "after": [
+      "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć."
     ]
   },
   "finish": {

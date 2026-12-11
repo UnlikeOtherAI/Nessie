@@ -1,150 +1,79 @@
 import { Prisma } from '@prisma/client'
-import { parseUserId, type TeamMemberRecord } from '@nessie/schemas'
+import { generatorSetOf, searchEntities, type SearchHit, type SearchViewer } from '@nessie/retrieval'
+import { parseUserId } from '@nessie/schemas'
 import {
-  listTeamMembers,
-  resolveLocalUserIdsByUoaSub,
-  resolveUoaRosterTeam,
+  createPersonSearchGenerator,
+  readTeamRoster,
   UoaRosterIdentityError,
   UoaRosterRejectedError,
   UoaRosterUnavailableError,
-  withUoaRosterSubjectAssertion,
+  type RosterPerson,
+  type TeamRoster,
   type UoaRosterDeps,
-  type UoaRosterTeam,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 import { clampLimit, formatSection } from './tool-output.js'
 
 /**
- * `people_search` mirrors what the Members page shows. On a UOA-linked team
- * the roster of record is UnlikeOtherAI's org API — the same
- * `listTeamMembers` read `GET /api/team/members` relays — and the
- * local user table answers only when the team is not UOA-linked (local mode).
- * A failed UOA read is reported in words, never silently answered from local
- * rows: a stale local list naming people UOA has removed is worse than an
- * honest error.
+ * `people_search` is the shared search's person kind (`@nessie/retrieval`),
+ * the one a person's search box asks: the run's team's roster from the
+ * authority that holds it, every page of it, matched by name and email in any
+ * language (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, T5).
+ *
+ * On an organisation UnlikeOtherAI binds, the roster of record is its team
+ * roster, read as the person the run acts for; on an install without an
+ * identity provider, the install's active local accounts in this team, never
+ * the whole organisation. A failed UnlikeOtherAI read is reported in words,
+ * never answered from local rows: a stale local list naming people UOA has
+ * removed is worse than an honest error.
  */
 
-const matchesQuery = (member: TeamMemberRecord, query: string): boolean =>
-  (member.displayName ?? '').toLowerCase().includes(query)
-  || (member.email ?? '').toLowerCase().includes(query)
+/** A roster is read page by page; an agent can wait longer for it than a search box does. */
+const ROSTER_DEADLINE_MS = 20_000
 
-const searchUoaRoster = async (
+const rosterFailure = (detail: string): Error => new Error(
+  'The team roster lives in UnlikeOtherAI and could not be read '
+  + `(${detail}). The local user table is not the roster of `
+  + 'record here, so no local answer is given — try again shortly.',
+)
+
+const isRosterError = (error: unknown): error is Error =>
+  error instanceof UoaRosterUnavailableError
+  || error instanceof UoaRosterRejectedError
+  || error instanceof UoaRosterIdentityError
+
+/** Each hit's line, with what the roster says about the person now. */
+const personLines = async (
   context: BuiltinToolRuntimeContext,
-  team: UoaRosterTeam,
-  searchQuery: string,
-  take: number,
-  deps: UoaRosterDeps,
-): Promise<ToolExecutionResult> => {
-  let roster: TeamMemberRecord[]
-  try {
-    const subjectDeps = await withUoaRosterSubjectAssertion(
-      team,
-      context.actorContext.actionContext.uoaIdentity,
-      deps,
-    )
-    roster = (await listTeamMembers(team, { limit: 100, status: 'ACTIVE' }, subjectDeps)).items
-  } catch (error) {
-    if (
-      error instanceof UoaRosterUnavailableError
-      || error instanceof UoaRosterRejectedError
-      || error instanceof UoaRosterIdentityError
-    ) {
-      throw new Error(
-        'The team roster lives in UnlikeOtherAI and could not be read '
-        + `(${error.message}). The local user table is not the roster of `
-        + 'record here, so no local answer is given — try again shortly.',
-      )
-    }
-    throw error
-  }
-
-  const query = searchQuery.toLowerCase()
-  const matched = roster
-    .filter((member) => matchesQuery(member, query))
-    .sort((a, b) =>
-      (a.displayName ?? a.uoaSub).localeCompare(b.displayName ?? b.uoaSub))
-    .slice(0, take)
-
-  // Local rows keyed on the stable UOA subject (never email) so results carry
-  // the `userId` that `send_message` and mentions take, when a linked row
-  // exists — and so the caller's own row can say "(you)".
-  //
-  // Scoped to this organization by the shared resolver: `User.uoaSub` is
-  // globally unique, so an unscoped lookup would hand this team a local
-  // principal id for someone who only ever signed into a different one.
-  const localIdBySub = await resolveLocalUserIdsByUoaSub(
-    context.prisma,
-    context.channel.organizationId,
-    matched.map((member) => member.uoaSub),
-  )
-  const actingUserId = matched.length > 0 ? requireActingUserId(context) : null
-
-  const lines = matched.map((member, index) => {
-    const localUserId = localIdBySub.get(member.uoaSub)
-    const youLabel = localUserId === actingUserId ? ' (you)' : ''
+  roster: TeamRoster,
+  hits: readonly SearchHit<'person'>[],
+  actingUserId: string,
+): Promise<string[]> => {
+  const subjects = roster.authority === 'uoa' && hits.length > 0
+    ? new Map((await context.prisma.user.findMany({
+      where: { id: { in: hits.map((hit) => hit.card.ref.id) } },
+      select: { id: true, uoaSub: true },
+    })).map((user) => [user.id, user.uoaSub]))
+    : new Map<string, string | null>()
+  const people = new Map<string, RosterPerson>(roster.people.flatMap((person) => {
+    const key = roster.authority === 'uoa' ? person.uoaSub : person.userId
+    return key ? [[key, person] as const] : []
+  }))
+  return hits.map((hit, index) => {
+    const userId = hit.card.ref.id
+    const person = people.get(roster.authority === 'uoa' ? subjects.get(userId) ?? '' : userId)
+    const youLabel = userId === actingUserId ? ' (you)' : ''
+    const name = person?.displayName ?? person?.email ?? person?.uoaSub ?? hit.card.title
+    const email = person?.email ? ` <${person.email}>` : ''
     const parts = [
-      `uoaSub=${member.uoaSub}`,
-      ...(localUserId ? [`userId=${localUserId}`] : []),
-      `role=${member.teamRole ?? member.orgRole ?? 'member'}`,
-      ...(member.status ? [`status=${member.status}`] : []),
+      ...(person?.uoaSub ? [`uoaSub=${person.uoaSub}`] : []),
+      `userId=${userId}`,
+      `role=${person?.role ?? 'member'}`,
+      ...(person?.status ? [`status=${person.status}`] : []),
     ]
-    const name = member.displayName ?? member.uoaSub
-    const email = member.email ? ` <${member.email}>` : ''
     return `${index + 1}. ${name}${youLabel}${email} | ${parts.join(' | ')}`
   })
-
-  return {
-    inputSummary: `query=${searchQuery}`,
-    outputPreview:
-      formatSection(`People (${lines.length}) — UnlikeOtherAI team roster`, lines)
-      || `No people matched "${searchQuery}" in the UnlikeOtherAI team roster.`,
-    toolName: 'people_search',
-  }
-}
-
-const searchLocalUsers = async (
-  context: BuiltinToolRuntimeContext,
-  searchQuery: string,
-  take: number,
-): Promise<ToolExecutionResult> => {
-  const people = await context.prisma.user.findMany({
-    where: {
-      organizationMembers: {
-        some: { organizationId: context.channel.organizationId },
-      },
-      OR: [
-        { displayName: { contains: searchQuery, mode: 'insensitive' } },
-        { email: { contains: searchQuery, mode: 'insensitive' } },
-      ],
-    },
-    orderBy: { displayName: 'asc' },
-    select: {
-      id: true,
-      displayName: true,
-      email: true,
-      organizationMembers: {
-        where: { organizationId: context.channel.organizationId },
-        select: { role: true },
-        take: 1,
-      },
-    },
-    take,
-  })
-
-  const lines = people.map((person, index) => {
-    const role = person.organizationMembers[0]?.role ?? 'member'
-    const youLabel = person.id === requireActingUserId(context) ? ' (you)' : ''
-    return `${index + 1}. ${person.displayName}${youLabel} <${person.email}> | userId=${person.id} | role=${role}`
-  })
-
-  return {
-    inputSummary: `query=${searchQuery}`,
-    outputPreview:
-      formatSection(`People (${lines.length})`, lines) ||
-      `No people matched "${searchQuery}".`,
-    toolName: 'people_search',
-  }
 }
 
 export const runPeopleSearchTool = async (
@@ -158,26 +87,49 @@ export const runPeopleSearchTool = async (
     throw new Error('query is required.')
   }
   const take = clampLimit(limit, 10)
-
-  // Same resolution as GET /api/team/members: the run's channel names the
-  // team, and only a team carrying both external ids on a deployment with UOA
-  // credentials is UOA-linked. Null means local mode — the one case where the
-  // local user table legitimately answers.
-  const channel = await context.prisma.channel.findFirst({
-    where: {
-      id: context.channel.id,
-      organizationId: context.channel.organizationId,
-    },
-    select: { teamId: true },
-  })
-  const team = await resolveUoaRosterTeam(context.prisma, {
+  const viewer: SearchViewer = {
     organizationId: context.channel.organizationId,
-    teamId: channel?.teamId,
-  })
-  if (team) {
-    return searchUoaRoster(context, team, searchQuery, take, rosterDeps)
+    teamId: resolveRunTeamId(context),
+    userId: requireActingUserId(context),
   }
-  return searchLocalUsers(context, searchQuery, take)
+  // One roster read per call, shared by the search and the lines it prints.
+  const once: { read?: Promise<TeamRoster> } = {}
+  const roster = (): Promise<TeamRoster> => {
+    once.read ??= readTeamRoster(context.prisma, viewer, {
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity, rosterDeps,
+    })
+    return once.read
+  }
+  const { hits, coverage } = await searchEntities({
+    viewer,
+    request: { query: searchQuery, mode: 'lexical', kinds: ['person'], limit: take },
+    generators: generatorSetOf(createPersonSearchGenerator(context.prisma, { roster })),
+    embedQuery: async () => null,
+    embeddingModel: null,
+    // A tool answers one page; there is nothing to continue.
+    continuation: { seal: () => '', open: () => { throw new Error('No continuation') } },
+    remoteDeadlineMs: ROSTER_DEADLINE_MS,
+  })
+  const state = coverage.find((entry) => entry.kind === 'person')?.state
+  if (state === 'timed_out') throw rosterFailure('it did not answer in time')
+  // The search read the roster unless the query named nothing; the same read prints the lines.
+  const people = await once.read?.catch((error: unknown) => {
+    throw isRosterError(error) ? rosterFailure(error.message) : error
+  })
+  if (state !== 'searched') throw new Error('People search is unavailable right now; try again shortly.')
+
+  const personHits = hits.filter((hit): hit is SearchHit<'person'> => hit.card.ref.kind === 'person')
+  const lines = people ? await personLines(context, people, personHits, viewer.userId) : []
+  const uoa = people?.authority === 'uoa'
+  return {
+    inputSummary: `query=${searchQuery}`,
+    outputPreview:
+      formatSection(uoa ? `People (${lines.length}) — UnlikeOtherAI team roster` : `People (${lines.length})`, lines)
+      || (uoa
+        ? `No people matched "${searchQuery}" in the UnlikeOtherAI team roster.`
+        : `No people matched "${searchQuery}".`),
+    toolName: 'people_search',
+  }
 }
 
 export const runUpdatePreferencesTool = async (

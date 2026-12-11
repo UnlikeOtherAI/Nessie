@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps find Nessie's tools in a few small answers",
+  "changes": [
+    "The list of tool sections a connected AI app reads first no longer names every tool. It went from about 81,000 characters to about 2,900.",
+    "Opening a section now lists its tools by name, title and effect without their input schemas. An app asks for the schemas of the tools it needs by name. Clients · People and CRM went from about 172,000 characters to about 9,800.",
+    "The instructions an app receives when it connects now list each section in one line, generated from the sections themselves.",
+    "Tool results are sent as compact JSON. Nessie logs a warning when a result passes 50,000 characters.",
+    "The Nessie MCP server now reports version 2.0.0, because an app that read schemas from a whole section must now ask for them by tool name.",
+    "The Connect page at nessie.works/docs/connect explains how a connected app finds the tools, in every language."
+  ]
+}

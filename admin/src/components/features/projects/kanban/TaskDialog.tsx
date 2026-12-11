@@ -22,8 +22,11 @@ import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
+import { RelatedPanel } from '../../../shared/RelatedPanel'
 import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
+import { TaskEvalsSection } from './TaskEvalsSection'
+import { TaskActivityTab } from './TaskActivityTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
@@ -33,8 +36,8 @@ import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreat
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
 import { TabBar } from '../../../primitives/TabBar'
 
-type TaskDialogTab = 'details' | 'checklist'
-const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist']
+type TaskDialogTab = 'activity' | 'checklist' | 'details'
+const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist', 'activity']
 
 type TaskDialogProps = {
   readOnly?: boolean
@@ -77,7 +80,7 @@ const TaskDialogEditor = ({
   source,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
-  const { data: projects = [] } = useProjects()
+  const { data: projects = [] } = useProjects(open)
   const isEdit = Boolean(task)
   const location = useLocation()
   const pickDestination = !task && !projectId
@@ -95,7 +98,7 @@ const TaskDialogEditor = ({
   // ticket's own (null is the default board, as on the server), else the board
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
-  const { data: homeBoards = [] } = useProjectBoards(fieldsProjectId ?? undefined)
+  const { data: homeBoards = [] } = useProjectBoards(open ? fieldsProjectId ?? undefined : undefined)
   const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
 
   const titleRef = useRef<HTMLInputElement>(null)
@@ -194,6 +197,7 @@ const TaskDialogEditor = ({
     resetAutosave(openedRef.current.baseline, openedRef.current.taskColumnId ?? null)
   }, [open, resetAutosave, setDraft, task?.id])
   const hierarchy = useTaskDialogHierarchy({
+    enabled: open,
     projectId: fieldsProjectId,
     homeBoardId,
     waitingForBoard: pickDestination && !destination.boardId,
@@ -209,8 +213,9 @@ const TaskDialogEditor = ({
     setFieldRefusal(null)
     setAttemptedCreate(false)
     setAddingToEpic(false)
-    // `taskTab=checklist` belongs to an existing task. A creation dialog has
-    // no checklist yet, so a retained edit URL must not select its empty pane.
+    // `taskTab=checklist` and `taskTab=activity` belong to an existing task. A
+    // creation dialog has no checklist and no history yet, so a retained edit
+    // URL must not select their empty panes.
     if (!isEdit || !hasExplicitTaskTab) resetDialogTabRef.current('details')
   }, [hasExplicitTaskTab, isEdit, open, task?.id])
 
@@ -295,7 +300,11 @@ const TaskDialogEditor = ({
         <div className="mb-5">
           <TabBar<TaskDialogTab>
             ariaLabel={t('taskDialog.sections')}
-            items={[{ label: t('taskDialog.detailsTab'), value: 'details' }, { label: t('taskDialog.checklistTab'), value: 'checklist' }]}
+            items={[
+              { label: t('taskDialog.detailsTab'), value: 'details' },
+              { label: t('taskDialog.checklistTab'), value: 'checklist' },
+              { label: t('taskDialog.activityTab'), value: 'activity' },
+            ]}
             onChange={setDialogTab}
             value={dialogTab}
           />
@@ -303,11 +312,12 @@ const TaskDialogEditor = ({
       ) : null}
 
       {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
+      {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab taskId={task.id} /> : null}
 
       {sourceView ? source?.header(sourceView) : null}
 
       <form
-        className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
+        className={dialogTab === 'details' ? 'task-dialog-form' : 'hidden'}
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
@@ -389,8 +399,10 @@ const TaskDialogEditor = ({
           />
           {isEdit && task ? (
             <>
+              <TaskEvalsSection canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <TaskClientConversationLine taskId={task.id} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
+              <RelatedPanel groups={['ticket.presented_in']} seed={{ kind: 'ticket', id: task.id }} />
               {task.type?.role === 'epic' ? (
                 <TaskEpicChildrenSection
                   boardId={hierarchy.boardId}

@@ -6,6 +6,7 @@ import {
   runKbCommentReplyTool,
   runKbCommentResolveTool,
   runKbCommentsListTool,
+  runKbPageActivityTool,
   runKbDocumentComposeTool,
   runKbDocumentEditTool,
   runKbDraftWriteTool,
@@ -16,6 +17,7 @@ import {
   runKbPageDiffTool,
   runKbPagePresenceTool,
   runKbPageReadTool,
+  runKbPageVersionsTool,
   runKbPublishRequestTool,
   runKbSearchTool,
   runKbWorkbookReadTool,
@@ -119,12 +121,23 @@ export const dispatchKbTool = (
       return wrapTool(inputSummary, () =>
         runKbPagePresenceTool(context, { pageId: String(args.pageId ?? '') }),
       )
+    case 'kb_page_activity':
+      return wrapTool(inputSummary, () =>
+        runKbPageActivityTool(context, { pageId: String(args.pageId ?? ''), before: args.before, limit: args.limit }),
+      )
     case 'kb_page_diff':
       return wrapTool(inputSummary, () =>
         runKbPageDiffTool(context, {
           pageId: String(args.pageId ?? ''),
           fromVersionId: String(args.fromVersionId ?? ''),
           toVersionId: String(args.toVersionId ?? ''),
+        }),
+      )
+    case 'kb_page_versions':
+      return wrapTool(inputSummary, () =>
+        runKbPageVersionsTool(context, {
+          pageId: String(args.pageId ?? ''),
+          cursor: args.cursor,
         }),
       )
     case 'kb_list':

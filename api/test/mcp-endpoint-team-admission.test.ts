@@ -472,40 +472,44 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
   const { tools } = await f.rpc('tools/list')
   assert.deepEqual(tools.map((tool: { name: string }) => tool.name), [
     'nessie_team_target', 'nessie_team_list', 'nessie_tool_section_list', 'nessie_tool_section_get',
-    'nessie_tool_run_read', 'nessie_tool_run_write', 'nessie_tool_run_delete',
+    'nessie_skill_get', 'nessie_tool_run_read', 'nessie_tool_run_write', 'nessie_tool_run_delete',
   ])
   const titles = [...nessieMcpTools(), ...tools].map(tool => tool.title)
   assert.ok(titles.every(title => /^[A-Z][^_]{2,59}$/.test(title)))
   assert.equal(new Set(titles).size, titles.length)
-  for (const tool of tools.slice(0, 5)) {
+  for (const tool of tools.slice(0, 6)) {
     assert.match(tool.name, /_(list|get|read|target)$/)
     assert.equal(tool.annotations.readOnlyHint, true)
   }
-  assert.equal(tools[5].annotations.readOnlyHint, false)
-  assert.equal(tools[5].annotations.destructiveHint, false)
-  assert.equal(tools[5].annotations.openWorldHint, true)
-  assert.equal(tools[6].annotations.destructiveHint, true)
+  assert.equal(tools[6].annotations.readOnlyHint, false)
+  assert.equal(tools[6].annotations.destructiveHint, false)
+  assert.equal(tools[6].annotations.openWorldHint, true)
+  assert.equal(tools[7].annotations.destructiveHint, true)
 
   const call = (name: string, args: Record<string, unknown>) =>
     f.rpc('tools/call', { name, arguments: args })
   const result = await call('nessie_tool_section_list', {})
   const { sections } = JSON.parse(result.content[0].text) as {
-    sections: { id: string; title: string; summary: string; tools: { name: string; title: string }[] }[]
+    sections: { id: string; title: string; when: string; missingScopes: string[]; tools?: unknown }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
     'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
     'channels-inbox', 'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns',
     'clients-channels', 'clients-phone', 'team',
   ])
-  assert.ok(sections.every(section => section.title && section.summary))
+  assert.ok(sections.every(section => section.title && section.when && section.tools === undefined))
+  assert.deepEqual(sections[0]!.missingScopes, ['boards_write', 'documents_read'], 'the credential holds boards_read')
   const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_download'] })
   assert.deepEqual(reports.map(({ name, effect }) => [name, effect]), [
     ['nessie_finance_report_export', 'write'], ['nessie_finance_report_download', 'read'],
   ])
   const projects = await f.sectionTools({ section: 'projects' })
+  assert.ok(projects.every(tool => !('inputSchema' in tool)), 'a section answer carries no schemas')
   const named = await f.sectionTools({ tools: ['nessie_board_list', 'nessie_label_create'] })
-  assert.deepEqual(named, ['nessie_board_list', 'nessie_label_create'].map(name => projects.find(tool => tool.name === name)))
-  assert.deepEqual(projects.map(({ name, title }) => ({ name, title })), sections[0]!.tools)
+  assert.deepEqual(named.map(({ name, title, effect }) => ({ name, title, effect })),
+    ['nessie_board_list', 'nessie_label_create'].map(name => projects.find(tool => tool.name === name)))
+  const listed = await call('nessie_tool_section_list', { section: 'projects' })
+  assert.deepEqual(JSON.parse(listed.content[0].text).tools, projects)
   const validator = new AjvJsonSchemaValidator()
   const boardList = named[0]!
   assert.equal(boardList.effect, 'read')

@@ -8,9 +8,11 @@ renders.
 
 Agents can format the canonical product destinations through `nessie_link`,
 using names and IDs already obtained from lookup tools. Shared resource paths
-live in `packages/schemas/src/resource-links.ts`; message links reuse
-`buildChannelMessagePath`. This creates links only: the existing navigation
-framework handles arrival, and destination readers enforce access as usual.
+and their inverse (`parseEntityPath`, for pasted links) live in
+`packages/schemas/src/entity-ref.ts` as the exhaustive `KINDS` record; message
+links reuse `buildChannelMessagePath`. This creates links only: the existing
+navigation framework handles arrival, and destination readers enforce access
+as usual.
 
 A cold start — a push notification, an auth return, a pasted link — lands on
 a screen with no stack beneath it. **The stack seeds the registry's parent

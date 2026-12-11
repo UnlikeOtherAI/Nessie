@@ -172,7 +172,7 @@
         "family": "Execucions"
       },
       "search": {
-        "covers": "Cerca de missatges, a tota l'organització o limitada a un canal.",
+        "covers": "Una sola cerca a l'equip seleccionat, que només retorna el que podeu llegir i indica què ha cercat.",
         "family": "Cerca"
       },
       "secrets": {

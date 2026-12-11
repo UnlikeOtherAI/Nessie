@@ -135,6 +135,22 @@ export const recordKnowledgeVersionRead = (
     ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
     hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
   })
+  recordKnowledgeVersionBasis(context, version)
+}
+
+/**
+ * A version's basis alone, for a read that says a version exists — who saved
+ * it, when, and what they called it — without reading its body. The basis
+ * goes in, because even that much is derived from the version; the receipt of
+ * a body read (`recordAdmittedVersion`) does not, because no body was read
+ * and gates that ask whether a run read a version must keep hearing no.
+ */
+export const recordKnowledgeVersionBasis = (
+  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
+  version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
+): void => {
+  const sink = context.consumedSources
+  if (!sink) return
   for (const scope of version.basisScopes) sink.add(scope)
   for (const source of version.disclosureSources) sink.addPrivateConversationSource(source)
 }

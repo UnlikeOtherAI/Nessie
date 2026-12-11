@@ -190,12 +190,14 @@ import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
 import { registerRunSteeringRoutes } from './routes/run-steering.js'
 import { registerRunRoutes } from './routes/runs.js'
+import { registerRelatedRoutes } from './routes/related.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
 import { registerTaskGroupingRoutes } from './routes/task-grouping.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
+import { registerTaskEvalRoutes } from './routes/task-evals.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
 import { registerDevRoutes } from './routes/dev.js'
 import { registerTeamRoutes } from './routes/teams.js'
@@ -444,6 +446,7 @@ export const registerApiRoutes = (
   registerGoalRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
+  registerRelatedRoutes(app, deps)
   registerSecretRoutes(app, deps)
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
@@ -490,6 +493,7 @@ export const registerApiRoutes = (
   registerTaskRoutes(app, deps)
   registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
+  registerTaskEvalRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
   registerDevRoutes(app, deps)
   registerBillingRoutes(app, deps)

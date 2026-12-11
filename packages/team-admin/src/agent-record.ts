@@ -52,6 +52,14 @@ export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannel
   uoaMembershipVerified?: boolean
 }
 
+/**
+ * The mailboxes whose mail a reader of this reach reads: the mailbox reader
+ * rule, asked alike of a mail room and of a mail conversation.
+ */
+export const buildReadableMailboxWhere = (visibility: ChannelReachScope): Prisma.AgentMailboxWhereInput =>
+  mailboxReadableWhere({ ...visibility,
+    isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels })
+
 export const buildAccessibleChannelWhere = (
   visibility: ChannelReachScope,
 ): Prisma.ChannelWhereInput => ({
@@ -69,8 +77,7 @@ export const buildAccessibleChannelWhere = (
   ] }, { OR: [
     { systemChannelType: null },
     { systemChannelType: { not: 'agent_email' } },
-    { agentMailbox: { is: mailboxReadableWhere({ ...visibility,
-      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
+    { agentMailbox: { is: buildReadableMailboxWhere(visibility) } },
   ] }],
   ...(visibility.includeAllOrgChannels
     ? {}
@@ -80,8 +87,7 @@ export const buildAccessibleChannelWhere = (
           // visibility is public. Only ordinary channels are browsable.
           { type: 'standard', systemChannelType: null, visibility: 'public' },
           { members: { some: { userId: visibility.userId } } },
-          { systemChannelType: 'agent_email', agentMailbox: { is: mailboxReadableWhere({ ...visibility,
-            isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
+          { systemChannelType: 'agent_email', agentMailbox: { is: buildReadableMailboxWhere(visibility) } },
         ],
       }),
 })
@@ -92,8 +98,7 @@ export const buildAccessibleThreadWhere = (
   channel: buildAccessibleChannelWhere(visibility),
   AND: [{ OR: [
     { emailConversation: { is: null } },
-    { emailConversation: { is: { mailbox: { is: mailboxReadableWhere({ ...visibility,
-      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } } } },
+    { emailConversation: { is: { mailbox: { is: buildReadableMailboxWhere(visibility) } } } },
   ] }],
 })
 

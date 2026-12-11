@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Comentários, ficheiros, documentos e etiquetas",
     "text": [
-      "Clique num cartão para o abrir. Cada campo é guardado à medida que o altera."
+      "Clique num cartão para o abrir. Cada campo é guardado à medida que o altera.",
+      "Um ticket mostra toda a descrição quando o abre; uma descrição longa faz o ticket deslocar-se. Escolha <strong>Editar descrição</strong>, ou clique no texto, para a alterar."
     ],
     "items": [
       "<strong>Comentários</strong>: escreva na caixa em baixo e escolha <strong>Publicar</strong>. <strong>Anexar</strong> acrescenta um ficheiro, como documento ou como anexo. Os seus próprios comentários podem ser editados ou eliminados a partir do menu.",
       "<strong>Anexos</strong>: <strong>Carregar ficheiro</strong>, ou arraste ficheiros para a lista. Remover um ficheiro marca-o como removido, com o seu nome e um motivo opcional; continua a poder ser transferido.",
-      "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou um <strong>Novo spreadsheet</strong> que pertença ao ticket.",
-      "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro."
+      "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou um <strong>Novo spreadsheet</strong> que pertença ao ticket. Escolha um documento ligado para o abrir em Documentos, onde um ficheiro pode ser transferido. Cada documento ligado lista depois o ticket em <strong>Tickets associados</strong>.",
+      "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro.",
+      "<strong>Atividade</strong>: o terceiro separador do pedido lista o que mudou e quem mudou, do mais recente para o mais antigo, enquanto o pedido existir. Se uma alteração nomeia algo que já não pode abrir, a lista pára aí e di-lo."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Dê um título à lista e escolha <strong>Criar lista de verificação</strong>.",
       "Escreva cada passo e escolha <strong>Adicionar passo</strong>. <strong>Editar passo</strong> acrescenta instruções; as setas reordenam; <strong>Remover</strong> elimina um passo.",
       "Assinale um passo quando estiver concluído, e escreva o resultado por baixo."
+    ]
+  },
+  "evals": {
+    "title": "Verificações",
+    "text": [
+      "As verificações dizem como saber que um ticket está concluído. Cada uma é uma caixa de verificação com um título curto, e pode ter uma descrição do que verificar e ligações para os documentos ou páginas que ajudam. Pessoas e agentes assinalam-nas à medida que o trabalho passa cada verificação.",
+      "A percentagem assinalada aparece como uma pequena percentagem por baixo das barras de prioridade do ticket: nos cartões do quadro, na vista Lista e na lista de tickets de um épico."
+    ],
+    "steps": [
+      "Abra o ticket. <strong>Verificações</strong> fica por baixo da descrição.",
+      "Escreva como vai saber que o trabalho está concluído em <strong>Nova verificação</strong> e escolha <strong>Adicionar verificação</strong>. Adicione uma verificação para cada coisa a confirmar.",
+      "Clique no título de uma verificação para ver a descrição e as ligações. <strong>Editar</strong> altera o título e a descrição e acrescenta ligações: <strong>Ligue um documento</strong> escolhe qualquer documento que possa abrir em Documentos, e <strong>Adicionar ligação</strong> aceita um endereço Web. As setas reordenam as verificações; <strong>Remover</strong> elimina uma.",
+      "Assinale uma verificação quando o trabalho a cumprir. Tudo é guardado à medida que altera."
+    ],
+    "after": [
+      "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes."
     ]
   },
   "finish": {

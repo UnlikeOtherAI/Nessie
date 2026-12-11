@@ -148,7 +148,7 @@ export const useMailboxSenderChange = (agentId: string | undefined) => {
 }
 
 export type MailSearchMatch = {
-  messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: string; score: number
+  messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: string
 }
 
 export const useMailboxSearch = (agentId: string | undefined, query: string) => {

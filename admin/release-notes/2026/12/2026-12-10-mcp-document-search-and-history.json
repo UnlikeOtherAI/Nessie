@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected assistants can search documents and read their history",
+  "changes": [
+    "A connected assistant can search the documents you can read by what they say, with nessie_doc_search. It finds the same documents as the Documents search for you in the selected team.",
+    "A connected assistant can list a document's versions, newest first, with nessie_doc_versions, and read an earlier version by passing its versionId to nessie_doc_get.",
+    "Both follow your access: a document you may read only in its published form, or no longer through a share, shows no history to the assistant, as it shows none to you."
+  ]
+}

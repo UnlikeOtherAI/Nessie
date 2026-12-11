@@ -45,13 +45,18 @@
   "can": {
     "heading": "Què pot fer",
     "items": [
-      "<strong>Tiquets:</strong> trobar projectes i taulers, crear, editar i moure tiquets, comentar, adjuntar fitxers, i gestionar etiquetes, tipus de tiquet i llistes de comprovació.",
+      "<strong>Tiquets:</strong> trobar projectes i taulers, crear, editar i moure tiquets, comentar, adjuntar fitxers, enllaçar documents que pots llegir, i gestionar etiquetes, tipus de tiquet i llistes de comprovació.",
       "<strong>Documents:</strong> llegir els teus espais de coneixement, redactar i editar documents i spreadsheets, i demanar-te que n'publiquis un.",
       "<strong>Clients:</strong> llegeix converses i contactes de clients permesos, administra converses i llistes i prepara butlletins o comunicacions. Les respostes als clients i l'enviament de comunicacions necessiten <strong>Envia missatges als clients</strong>. L'enviament de butlletins continua en mans d'una persona.",
       "<strong>Agents:</strong> consulta els agents que pots veure i com està configurat cadascun. Amb <strong>Crear i canviar agents</strong>, també pots crear agents i canviar els que pots editar."
     ],
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
+  },
+  "tools": {
+    "heading": "Com troba les eines una aplicació",
+    "body": "Nessie agrupa les seves eines en seccions, com ara Projectes i tiquets, Documents, Correu i Finances. Quan una aplicació es connecta, rep una línia sobre cada secció. Després obre una secció per veure'n les eines pel nom i només llegeix les dades d'entrada de les eines que necessita. Cada resposta és breu, i així a l'aplicació li queda espai per a la teva feina.",
+    "skills": "Cada secció inclou una guia breu que l'aplicació llegeix primer: per a què serveix la secció, d'on surt cada identificador que necessita i quins passos et queden a tu, com ara les aprovacions, les contrasenyes i els pagaments. Una guia no concedeix res: cada eina continua funcionant amb el teu accés i els permisos que vas marcar."
   },
   "agents": {
     "title": "Canvia un agent des d’una aplicació connectada",

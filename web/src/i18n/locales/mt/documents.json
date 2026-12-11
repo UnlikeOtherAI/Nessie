@@ -259,6 +259,34 @@
         "Kull proġett għandu l-folder tiegħu tad-dokumenti, muri fil-proġett taħt <strong>Dokumenti</strong> u f’Dokumenti taħt <strong>Proġetti</strong>. Huwa l-istess folder fiż-żewġ postijiet. Kulmin fil-proġett jista’ jaqra u jikteb fih, u hekk ukoll l-aġenti li jaħdmu fil-proġett. <strong>Tabelli</strong> fil-quċċata jelenkaw it-tabelli li jappartjenu lill-proġett."
       ]
     },
+    "linkedTickets": {
+      "title": "Ara l-biljetti marbutin ma' dokument",
+      "text": [
+        "Biljett jista' jorbot dokumenti u folders mit-taqsima <strong>Dokumenti</strong> tiegħu; ara <boards>Bordijiet u biljetti</boards>. Kull dokument marbut imbagħad jelenka dawk il-biljetti taħt <strong>Biljetti marbutin</strong>, taħt it-test tiegħu.",
+        "L-istess tip ta’ lista tidher f’żewġ postijiet oħra. Fuq biljett, <strong>Ippreżentat fi</strong> jelenka l-messaġġi fejn aġent uriħ. Fuq il-paġna ta’ klijent f’Klijenti, <strong>Biljetti</strong> jelenka l-biljetti magħmulin mill-konversazzjonijiet tiegħu."
+      ],
+      "steps": [
+        "Iftaħ id-dokument u żerżaq 'l isfel mit-test tiegħu.",
+        "Agħżel biljett biex tiftaħ fuq il-bord tiegħu. <strong>Lura</strong> iroddok lura għad-dokument."
+      ],
+      "after": [
+        "Tara biss il-biljetti li tista' tiftaħ, u biss sakemm il-proġett tal-biljett jista' jkompli jaqra d-dokument. Il-biljetti l-oħra jitħallew barra u ma jingħaddux. <strong>Uri aktar biljetti</strong> igħabbi dawk li jmiss."
+      ]
+    },
+    "activity": {
+      "title": "Ara x'inbidel f'dokument",
+      "text": [
+        "Taħt it-test tiegħu, kull dokument għandu grupp <strong>Attività</strong>. Twieġeb mistoqsija waħda: x'inbidel u min biddlu."
+      ],
+      "steps": [
+        "Iftaħ id-dokument u żerżaq taħt it-test.",
+        "Agħfas <strong>Attività</strong> biex turi l-lista, l-aktar riċenti l-ewwel: meta nħoloq id-dokument, kull verżjoni miżmuma bl-awtur u n-nota tagħha, u t-tibdil tal-isem, it-trasferimenti, l-arkivjar, ir-restawr u l-pubblikazzjoni.",
+        "Agħfas <strong>Uri aktar</strong> għal bidliet eqdem."
+      ],
+      "after": [
+        "Il-verżjonijiet miżmuma u l-ħolqien jibqgħu sakemm id-dokument jeżisti. It-tibdil tal-isem, it-trasferimenti, l-arkivjar u l-pubblikazzjoni jinżammu għal 31 jum, u l-lista tgħid minn liema data tista' tweġibx. Lista maqtugħa tgħid hekk; qatt ma tidher kompluta."
+      ]
+    },
     "agents": {
       "title": "Aġenti u dokumenti",
       "text": [

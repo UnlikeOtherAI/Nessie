@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Kommentaarid, failid, dokumendid ja sildid",
     "text": [
-      "Klõpsa kaardil, et see avada. Iga väli salvestub, kui seda muudad."
+      "Klõpsa kaardil, et see avada. Iga väli salvestub, kui seda muudad.",
+      "Pilet näitab kogu oma kirjeldust, kui seda avad; pikk kirjeldus muudab pileti kerimiseks. Muutmiseks vali <strong>Muuda kirjeldust</strong> või klõpsa tekstil."
     ],
     "items": [
       "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",
       "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida.",
-      "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile.",
-      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded."
+      "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile. Seotud dokumendi avamiseks vali see; see avaneb Dokumentides, kus faili saab alla laadida. Iga seotud dokument loetleb seejärel pileti jaotises <strong>Lingitud piletid</strong>.",
+      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded.",
+      "<strong>Tegevus</strong>: pileti kolmas vaheleht loetleb uuemast vanemani, mis muutus ja kes seda muutis, seni kuni pilet on olemas. Kui muudatus nimetab midagi, mida te enam avada ei saa, loend peatub seal ja ütleb seda."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Anna kontrollnimekirjale pealkiri ja vali <strong>Loo kontrollnimekiri</strong>.",
       "Kirjuta iga samm ja vali <strong>Lisa samm</strong>. <strong>Muuda sammu</strong> lisab juhised; noolte abil järjestad ümber; <strong>Eemalda</strong> kustutab sammu.",
       "Märgi samm ära, kui see on tehtud, ja kirjuta tulemus selle alla."
+    ]
+  },
+  "evals": {
+    "title": "Kontrollid",
+    "text": [
+      "Kontrollid näitavad, kuidas sa tead, et pilet on valmis. Iga kontroll on märkeruut lühikese pealkirjaga; sellel võib olla kirjeldus, mida kontrollida, ning lingid abistavate dokumentide või lehtede juurde. Inimesed ja agendid märgivad need ära, kui töö igast kontrollist läbi saab.",
+      "Märgitud osa kuvatakse piletiprioriteedi ribade all väikese protsendina: tahvli kaartidel, loendivaates ja epicu piletite loendis."
+    ],
+    "steps": [
+      "Ava pilet. <strong>Kontrollid</strong> asuvad kirjelduse all.",
+      "Kirjuta väljale <strong>Uus kontroll</strong>, kuidas sa tead, et töö on valmis, ja vali <strong>Lisa kontroll</strong>. Lisa üks kontroll iga kontrollitava asja kohta.",
+      "Klõpsa kontrolli pealkirjale, et näha selle kirjeldust ja linke. <strong>Muuda</strong> muudab pealkirja ja kirjeldust ning lisab linke: <strong>Seo dokument</strong> valib ükskõik millise dokumendi, mida saad Dokumentides avada, ja <strong>Lisa link</strong> võtab veebiaadressi. Nooled muudavad kontrollide järjekorda; <strong>Eemalda</strong> kustutab ühe.",
+      "Märgi kontroll ära, kui töö selle läbib. Kõik salvestub, kui seda muudad."
+    ],
+    "after": [
+      "Kontrollid ei liiguta kunagi piletit: sa võid pileti liigutada veergu Valmis ka siis, kui kontrollid on veel märkimata. Dokumendi lingi valimine avab dokumendi Dokumentides, kus faili saab alla laadida; link ei anna kellelegi juurdepääsu dokumendile, mida ta ei saanud varem avada."
     ]
   },
   "finish": {

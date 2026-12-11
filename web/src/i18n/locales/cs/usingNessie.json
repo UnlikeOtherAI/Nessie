@@ -13,10 +13,13 @@
       "steps": [
         "Otevřete <strong>Hledat</strong>. Na počítači použijte horní lištu nebo stiskněte <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu), když je vyhledávací pole viditelné. V prohlížeči telefonu použijte <strong>Hledat</strong> v dolní navigaci.",
         "Zadejte alespoň dva znaky. Když znáte hledaná slova, použijte <strong>Celý text</strong>. Volbou <strong>Sémantické</strong> zachováte tyto výsledky a zároveň podle významu najdete dostupné zprávy, tikety, dokumenty a vzpomínky.",
-        "Výsledek otevřete jeho výběrem. Z výsledků v horní liště zvolte <strong>Zobrazit všechny výsledky</strong> a otevřete celou stránku vyhledávání."
+        "Výsledek otevřete jeho výběrem. Z výsledků v horní liště zvolte <strong>Zobrazit všechny výsledky</strong> a otevřete celou stránku vyhledávání.",
+        "Hledání v horní liště prohledává lokální obsah týmu během psaní. Na celé stránce hledání tlačítko <strong>Další</strong> pod skupinou načte další stránku daného druhu a prohledají se i připojené schránky.",
+        "Chcete-li otevřít přesnou položku, vložte odkaz Nessie nebo zadejte její odkaz, například <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Vyhledávání probíhá ve vybraném týmu. Pokud něco hledáte v jiném týmu, přepněte se do něj a hledejte znovu."
+        "Vyhledávání probíhá ve vybraném týmu. Pokud něco hledáte v jiném týmu, přepněte se do něj a hledejte znovu.",
+        "Pokud připojená schránka ještě není propojena, je vypnutá nebo odpovídá příliš dlouho, řádek pod vyhledávacím polem vás na to upozorní."
       ]
     },
     "alerts": {

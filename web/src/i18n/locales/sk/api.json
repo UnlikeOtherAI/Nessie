@@ -172,7 +172,7 @@
         "family": "Behy"
       },
       "search": {
-        "covers": "Vyhľadávanie správ, v rámci celej organizácie alebo obmedzené na jeden kanál.",
+        "covers": "Jedno vyhľadávanie vo vybranom tíme, ktoré vráti len to, čo smiete čítať, a uvedie, čo prehľadalo.",
         "family": "Vyhľadávanie"
       },
       "secrets": {

@@ -54,6 +54,7 @@ const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_update', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_labels_read', 'ticket_comment_list', 'ticket_comment_add',
+  'ticket_evals_read', 'ticket_evals_update',
   'ticket_research_ready',
   'ticket_attachment_list',
 ])

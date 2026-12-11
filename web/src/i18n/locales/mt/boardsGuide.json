@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Kummenti, fajls, dokumenti u tikketti",
     "text": [
-      "Ikklikkja kartuna biex tiftaħha. Kull kamp jisejvja hekk kif tbiddlu."
+      "Ikklikkja kartuna biex tiftaħha. Kull kamp jisejvja hekk kif tbiddlu.",
+      "Biljett juri d-deskrizzjoni kollha tiegħu meta tiftaħ; deskrizzjoni twila tagħmel il-biljett jiskrolla. Biex tbiddilha, agħżel <strong>Editja d-deskrizzjoni</strong>, jew ikklikkja t-test."
     ],
     "items": [
       "<strong>Kummenti</strong>: ikteb fil-kaxxa fil-qiegħ u agħżel <strong>Ippubblika</strong>. <strong>Ehmeż</strong> iżid fajl, jew bħala dokument jew bħala attachment. Il-kummenti tiegħek stess jistgħu jiġu editjati jew imħassra mill-menu tagħhom.",
       "<strong>Fajls mehmuża</strong>: <strong>Tella’ fajl</strong>, jew waqqa’ fajls fuq il-lista. Jekk tneħħi fajl, jiġi mmarkat bħala mneħħi, bl-isem tiegħek u raġuni fakultattiva; jibqa’ jista’ jinżel.",
-      "<strong>Dokumenti</strong>: torbot dokument jew folder mid-Docs tal-proġett, ittella’ fajl, jew ibda <strong>Nota ġdida</strong> jew <strong>Spreadsheet ġdid</strong> li jappartjenu għall-biljett.",
-      "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord."
+      "<strong>Dokumenti</strong>: torbot dokument jew folder mid-Docs tal-proġett, ittella’ fajl, jew ibda <strong>Nota ġdida</strong> jew <strong>Spreadsheet ġdid</strong> li jappartjenu għall-biljett. Agħżel dokument marbut biex jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel. Kull dokument marbut imbagħad jelenka l-biljett taħt <strong>Biljetti marbutin</strong>.",
+      "<strong>Tikketti</strong>: agħżel dawk eżistenti, jew ikteb isem ġdid u oħloqu. <strong>Immaniġġa t-tikketti…</strong> jiftaħ l-issettjar tat-tikketti tal-bord.",
+      "<strong>Attività</strong>: it-tielet tab tat-tiket telenka x'inbidel fuqu u min biddlu, l-aktar riċenti l-ewwel, sakemm it-tiket jeżisti. Jekk bidla tsemmi xi ħaġa li m'għadekx tista' tiftaħ, il-lista tieqaf hemm u tgħid hekk."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Agħti lill-checklist titlu u agħżel <strong>Oħloq checklist</strong>.",
       "Ikteb kull pass u agħżel <strong>Żid pass</strong>. <strong>Editja l-pass</strong> iżid istruzzjonijiet; il-frecċi jirriordnaw; <strong>Neħħi</strong> jħassar pass.",
       "Immarka pass meta jkun lest, u ikteb ir-riżultat taħtu."
+    ]
+  },
+  "evals": {
+    "title": "Verifiki",
+    "text": [
+      "Il-verifiki juru kif tkun taf li biljett ikun lest. Kull verifika hija kaxxa li timmarka b’titlu qasir; tista’ jkollha deskrizzjoni ta’ x’għandu jiġi ċċekkjat u link għal dokumenti jew paġni li jgħinu. Nies u aġenti jimmarkaw il-verifiki hekk kif ix-xogħol jgħaddi minnhom.",
+      "Is-sehem ta’ dawk immarkati jidher bħala perċentwali żgħir taħt il-bars tal-prijorità tal-biljett: fuq il-kartuni tal-bord, fil-vista Lista u fil-lista tal-biljetti ta’ epic."
+    ],
+    "steps": [
+      "Iftaħ il-biljett. <strong>Verifiki</strong> hija taħt id-deskrizzjoni.",
+      "Ikteb kif ser tkun taf li x-xogħol lest f’<strong>Verifika ġdida</strong> u agħżel <strong>Żid verifika</strong>. Żid verifika waħda għal kull ħaġa li trid tiċċekkja.",
+      "Ikklikkja t-titlu ta’ verifika biex tara d-deskrizzjoni u l-links tagħha. <strong>Editja</strong> tbiddel it-titlu u d-deskrizzjoni u żżid links: <strong>Orbot dokument</strong> jagħżel kwalunkwe dokument li tista’ tiftaħ fid-Documents, u <strong>Żid link</strong> jieħu indirizz tal-web. Il-frecċi jerġgħu jordnu l-verifiki; <strong>Neħħi</strong> ihassar waħda.",
+      "Immarka verifika meta x-xogħol jgħaddi minnha. Kollox jisejvja hekk kif tbiddel."
+    ],
+    "after": [
+      "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh."
     ]
   },
   "finish": {

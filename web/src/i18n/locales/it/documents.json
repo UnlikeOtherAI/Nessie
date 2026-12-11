@@ -259,6 +259,34 @@
         "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto. <strong>Tabelle</strong>, in cima, elenca le tabelle che appartengono al progetto."
       ]
     },
+    "linkedTickets": {
+      "title": "Vedere i ticket collegati a un documento",
+      "text": [
+        "Un ticket può collegare documenti e cartelle dalla sua sezione <strong>Documenti</strong>; vedi <boards>Bacheche e ticket</boards>. Ogni documento collegato elenca poi quei ticket sotto <strong>Ticket collegati</strong>, sotto il suo testo.",
+        "Lo stesso tipo di elenco compare in altri due punti. In un ticket, <strong>Presentato in</strong> elenca i messaggi in cui un agente lo ha presentato. Nella pagina di un cliente, in Clienti, <strong>Ticket</strong> elenca i ticket creati dalle sue conversazioni."
+      ],
+      "steps": [
+        "Apri il documento e scorri sotto il suo testo.",
+        "Scegli un ticket per aprirlo sulla sua bacheca. <strong>Indietro</strong> ti riporta al documento."
+      ],
+      "after": [
+        "Vedi solo i ticket che puoi aprire, e solo finché il progetto del ticket può ancora leggere il documento. Gli altri ticket vengono omessi e non contati. <strong>Mostra altri ticket</strong> carica i successivi."
+      ]
+    },
+    "activity": {
+      "title": "Vedere cosa è cambiato in un documento",
+      "text": [
+        "Sotto il testo, ogni documento ha un gruppo <strong>Attività</strong>. Risponde a una sola domanda: cosa è cambiato e chi l'ha cambiato."
+      ],
+      "steps": [
+        "Apra il documento e scorra sotto il suo testo.",
+        "Prema <strong>Attività</strong> per mostrare l'elenco, dal più recente: quando il documento è stato creato, ogni versione salvata con autore e nota, e rinomine, spostamenti, archiviazioni, ripristini e pubblicazioni.",
+        "Prema <strong>Mostra altro</strong> per le modifiche più vecchie."
+      ],
+      "after": [
+        "Le versioni salvate e la creazione restano finché esiste il documento. Rinomine, spostamenti, archiviazioni e pubblicazioni sono conservati per 31 giorni, e l'elenco indica da quale data può rispondere. Un elenco troncato lo dice; non appare mai completo."
+      ]
+    },
     "agents": {
       "title": "Agenti e documenti",
       "text": [

@@ -14,6 +14,7 @@ import { dashboardKeys } from '../dashboards/keys'
 import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
+import { invalidateTaskActivity } from '../tasks/activity-realtime'
 import { taskKeys } from '../tasks/keys'
 import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
@@ -231,20 +232,14 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'task.activity') {
-      // Content-free (a task id and its project id), like `board.updated`: a
-      // comment, file, checklist or epic grouping changed on this ticket. The refetch is the
-      // entitlement check. `presented` is its own root, so it is named; the
-      // board lists carry the card counts and refresh by project.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTickets(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.documents(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.documentLinks(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })
-      void queryClient.invalidateQueries({
-        queryKey: taskKeys.forProject(message.data.projectId),
-      })
+      // Content-free (a task id, its project id, and the names of the parts
+      // that changed), like `board.updated`. The refetch is the entitlement
+      // check. Each part refreshes the reads that can hold it: the ticket's
+      // own activity and, only for what a board card counts or lists
+      // (comments, files, epic grouping), the project's lists. A frame
+      // without `changes` (a writer on the previous build) refreshes every
+      // part. `presented` is its own root, so it is named.
+      invalidateTaskActivity(queryClient, message.data)
       return
     }
 

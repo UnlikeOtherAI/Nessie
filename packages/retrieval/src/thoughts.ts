@@ -44,6 +44,11 @@ export type SearchThoughtCandidatesInput = {
   userId: string
   outputAudienceType: ThoughtAudienceType
   outputAudienceId: string
+  /**
+   * The selected team, admitted inside the candidate set before any ranking or
+   * limit (`scoped_thought_candidates_in_team`). Null admits nothing.
+   */
+  teamId: string | null
   threshold?: number
   limit?: number
 }
@@ -78,8 +83,10 @@ const buildThoughtSearchQuery = (
         input.outputAudienceId,
         threshold,
         limit,
+        input.teamId,
       ],
-      sql: 'SELECT * FROM match_thoughts_scoped($1::vector, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, $6, $7)',
+      sql: 'SELECT * FROM match_thoughts_scoped($1::vector, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, '
+        + '$6, $7, $8::uuid)',
     }
   }
 
@@ -93,8 +100,10 @@ const buildThoughtSearchQuery = (
         input.outputAudienceId,
         threshold,
         limit,
+        input.teamId,
       ],
-      sql: 'SELECT * FROM match_thoughts_lexical($1, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, $6, $7)',
+      sql: 'SELECT * FROM match_thoughts_lexical($1, $2::uuid, $3::uuid, $4::"ThoughtAudienceType", $5::uuid, '
+        + '$6, $7, $8::uuid)',
     }
   }
 
@@ -108,8 +117,10 @@ const buildThoughtSearchQuery = (
       input.outputAudienceId,
       threshold,
       limit,
+      input.teamId,
     ],
-    sql: 'SELECT * FROM match_thoughts_hybrid($1::vector, $2, $3::uuid, $4::uuid, $5::"ThoughtAudienceType", $6::uuid, $7, $8)',
+    sql: 'SELECT * FROM match_thoughts_hybrid($1::vector, $2, $3::uuid, $4::uuid, $5::"ThoughtAudienceType", '
+      + '$6::uuid, $7, $8, $9::uuid)',
   }
 }
 

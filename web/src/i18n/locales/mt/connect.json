@@ -45,13 +45,18 @@
   "can": {
     "heading": "X’jista’ jagħmel",
     "items": [
-      "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
+      "<strong>Biljetti:</strong> isib proġetti u boards, joħloq, jeditja u jmexxi biljetti, jikkummenta, janness fajls, jorbot dokumenti li tista' taqra, u jimmaniġġja t-tikketti, it-tipi tal-biljetti u l-checklists.",
       "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
       "<strong>Klijenti:</strong> aqra konverżazzjonijiet u kuntatti tal-klijenti permessi, immaniġġja konverżazzjonijiet u listi, u ħejji newsletters jew komunikazzjoni. It-tweġibiet tal-klijenti u l-bgħit ta’ komunikazzjoni jeħtieġu <strong>Ibgħat messaġġi lill-klijenti</strong>. Il-bgħit tan-newsletters jibqa’ f’idejn persuna.",
       "<strong>Aġenti:</strong> aqra l-aġenti li tara u kif hu mwaqqaf kull wieħed. B’<strong>Oħloq u tibdel aġenti</strong>, tista’ wkoll toħloq aġenti u tbiddel dawk li tista’ teditja."
     ],
     "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
     "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
+  },
+  "tools": {
+    "heading": "Kif app issib l-għodod",
+    "body": "Nessie jiġbor l-għodod tiegħu f’taqsimiet, bħal Proġetti u biljetti, Dokumenti, Posta u Finanzi. Meta app tikkonnettja, tirċievi linja waħda dwar kull taqsima. Imbagħad tiftaħ taqsima biex tara l-ismijiet tal-għodod tagħha, u taqra biss l-input tal-għodod li għandha bżonn. Kull tweġiba tibqa’ qasira, u għalhekk l-app ikollha spazju għax-xogħol tiegħek.",
+    "skills": "Kull taqsima tiġi b’gwida qasira li l-app taqra l-ewwel: għal xiex inhi t-taqsima, minn fejn jiġi kull ID li għandha bżonn, u liema passi jibqgħu f’idejk, bħal approvazzjonijiet, passwords u ħlas. Gwida ma tagħti xejn: kull għodda xorta taħdem bl-aċċess tiegħek u bil-permessi li mmarkajt."
   },
   "agents": {
     "title": "Ibdel aġent minn applikazzjoni konnessa",

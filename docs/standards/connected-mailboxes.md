@@ -437,6 +437,17 @@ the named monitor's unresolved authorization failure.
   bounded body selection. A capped scan or unavailable text is disclosed as an
   incomplete conversation. Discovery never marks mail read; only rendered
   message IDs may enter the separate human mark-read action.
+- **The shared search asks each readable account once, under its share of the
+  deadline.** `GET /api/search`'s `mail_thread` kind
+  (`createConnectedMailSearchGenerator` in `connected-mail-unified.ts`) searches
+  exactly the accounts `listConnectedMailAccounts` gives the person in the selected
+  team, one provider query of words per account, as the bounded, cancellable external
+  read, so drafts, spam and deleted mail are dropped before a snippet forms. Each
+  account is a coverage source named by its own label: `searched`, `timed_out` past
+  its share (3.5 s, inside the search's 4 s remote deadline, after which its provider
+  I/O is cancelled) or `unavailable`; with none connected the kind is `not_connected`.
+  A paired program's credential is not offered this kind; it reads mail through its
+  own mailbox grants.
 - **Account lifecycle is available from the Personal Assistant without making
   chat a credential surface.** `email_account_list` returns the exact kind and
   id for every Google/Microsoft account the person owns and every SMTP/IMAP

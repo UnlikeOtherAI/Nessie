@@ -259,6 +259,34 @@
         "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin. Léiríonn <strong>Tablaí</strong>, ag barr an fhillteáin, na tablaí a bhaineann leis an tionscadal."
       ]
     },
+    "linkedTickets": {
+      "title": "Féach ar na ticéid atá nasctha le doiciméad",
+      "text": [
+        "Is féidir le ticéad doiciméid agus fillteáin óna chuid <strong>Doiciméid</strong> a nascadh; féach <boards>Cláir agus ticéid</boards>. Ansin liostálann gach doiciméad nasctha na ticéid sin faoi <strong>Ticéid nasctha</strong>, faoina théacs.",
+        "Tá liosta den chineál céanna le feiceáil in dhá áit eile. Ar thicéad, liostaíonn <strong>Curtha i láthair i</strong> na teachtaireachtaí inar thaispeáin gníomhaire é. Ar leathanach custaiméara in Custaiméirí, liostaíonn <strong>Ticéid</strong> na ticéid a cruthaíodh óna chuid comhráite."
+      ],
+      "steps": [
+        "Oscail an doiciméad agus scrollaigh faoina théacs.",
+        "Roghnaigh ticéad chun é a oscailt ar a chlár. Tugann <strong>Back</strong> ar ais chuig an doiciméad thú."
+      ],
+      "after": [
+        "Ní fheiceann tú ach ticéid ar féidir leat a oscailt, agus ar feadh an ama is féidir le tionscadal an ticéid an doiciméad a léamh. Fágtar na ticéid eile ar lár agus ní chomhairtear iad. Luchtaíonn <strong>Taispeáin tuilleadh ticéad</strong> na cinn eile."
+      ]
+    },
+    "activity": {
+      "title": "Féach cad a athraigh i ndoiciméad",
+      "text": [
+        "Faoin téacs, tá grúpa <strong>Gníomhaíocht</strong> ag gach doiciméad. Freagraíonn sé aon cheist amháin: cad a athraigh agus cé a d'athraigh é."
+      ],
+      "steps": [
+        "Oscail an doiciméad agus scrollaigh faoin téacs.",
+        "Brúigh <strong>Gníomhaíocht</strong> chun an liosta a thaispeáint, an ceann is nuaí ar dtús: cathain a cruthaíodh an doiciméad, gach leagan sábháilte lena údar agus lena nóta, agus athainmniú, bogadh, cartlannú, athchóiriú agus foilsiú.",
+        "Brúigh <strong>Taispeáin níos mó</strong> le haghaidh athruithe níos sine."
+      ],
+      "after": [
+        "Fanann leaganacha sábháilte agus an cruthú chomh fada agus a bhíonn an doiciméad ann. Coinnítear athainmniú, bogadh, cartlannú agus foilsiú ar feadh 31 lá, agus deir an liosta ón dáta cén uair is féidir leis freagairt. Deir liosta gearrtha é sin; ní bhíonn cuma iomlán air riamh."
+      ]
+    },
     "agents": {
       "title": "Gníomhairí agus doiciméid",
       "text": [

@@ -46,7 +46,7 @@ const familyRows: { key: Family; prefixes: string[] }[] = [
   { key: 'executors', prefixes: ['/api/executors', '/api/execution-environment-templates'] },
   { key: 'runs', prefixes: ['/api/runs'] },
   { key: 'uploads', prefixes: ['/api/uploads', '/api/attachments'] },
-  { key: 'search', prefixes: ['/api/messages/search'] },
+  { key: 'search', prefixes: ['/api/search'] },
   { key: 'secrets', prefixes: ['/api/secrets', '/api/settings/scoped'] },
   { key: 'connectedTools', prefixes: ['/api/mcp'] },
   { key: 'health', prefixes: ['/api/health'] },

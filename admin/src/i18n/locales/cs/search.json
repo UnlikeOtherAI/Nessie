@@ -12,18 +12,38 @@
   "searching": "Hledání…",
   "noResults": "Žádné výsledky",
   "searchFailed": "Hledání se nepodařilo dokončit. Zkuste to znovu.",
-  "expired": "Platnost této stránky s výsledky hledání úkolů vypršela.",
-  "restartTicketSearch": "Spustit hledání úkolů znovu",
-  "ticketNoResults": "Na této stránce nejsou žádné výsledky úkolů.",
-  "sections": {
-    "channels": "Kanály", "projects": "Projekty", "tickets": "Úkoly", "messages": "Zprávy",
-    "knowledge": "Znalosti", "people": "Lidé", "agents": "Agenti", "apps": "Aplikace", "memory": "Paměť"
+  "expired": "Platnost dalších výsledků vypršela.",
+  "restartSearch": "Spustit znovu",
+  "moreKind": "Další: {{kind}}",
+  "kinds": {
+    "agent": "Agenti",
+    "app": "Aplikace",
+    "board": "Nástěnky",
+    "channel": "Kanály",
+    "computer": "Počítače",
+    "connection": "Připojené účty",
+    "conversation": "Konverzace",
+    "crm_record": "Záznamy zákazníků",
+    "dashboard": "Přehledy",
+    "document": "Dokumenty",
+    "mail_message": "Pošta agenta",
+    "mail_thread": "Připojená pošta",
+    "memory": "Paměť",
+    "message": "Zprávy",
+    "person": "Lidé",
+    "project": "Projekty",
+    "space": "Prostory dokumentů",
+    "task_set": "Dávkové úlohy",
+    "terminal": "Relace počítače",
+    "ticket": "Úkoly",
+    "trigger": "Spouštěče"
   },
-  "alias": "Alias: {{value}}",
-  "tag": "Štítek: {{value}}",
-  "protected": "Chráněné",
-  "protectedAskMember": "Chráněné · Požádejte člena o přidání",
-  "untitledTicket": "Úkol bez názvu",
-  "memoryHybridMatch": "Paměť · Kombinovaná shoda",
-  "memoryFullTextMatch": "Paměť · Shoda v celém textu"
+  "coverage": {
+    "partial": "Zobrazujeme částečné výsledky z: {{kind}} — některé shody se nepodařilo ověřit.",
+    "partialSources": "Zobrazujeme částečné výsledky z: {{kind}} — {{sources}} neodpovědělo.",
+    "timedOut": "{{kind}} odpovídalo příliš dlouho a bylo vynecháno.",
+    "unavailable": "{{kind}} se nepodařilo načíst.",
+    "notConnected": "{{kind}} zatím není připojeno.",
+    "sectionDisabled": "{{kind}} se neprohledává, protože máte tuto sekci vypnutou."
+  }
 }

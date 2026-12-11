@@ -2,7 +2,7 @@ import { isSelectedTeam } from '@nessie/db'
 import {
   TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TableCreateToolInputSchema, TableImportMappingEntrySchema,
   TableImportFileRequestSchema, TableKeySchema, TableListToolInputSchema, TableQuerySchema,
-  TableViewSaveToolInputSchema, type TableToolId,
+  TableViewSaveToolInputSchema, type TableAlterToolInput, type TableToolId, type TableWriteMode,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
@@ -34,15 +34,42 @@ const NOT_AVAILABLE = { error: 'Tables are not available on this deployment.' } 
 const table = TableKeySchema.describe('The table\'s key, from nessie_table_list.')
 const loose = z.unknown().optional()
 
+const RowMode = z.enum(['insert', 'update', 'upsert', 'delete', 'restore', 'updateWhere', 'deleteWhere'])
+const AlterActions = z.enum(['add_column', 'update_column', 'remove_column', 'restore_column', 'update_table',
+  'delete_table', 'restore_table'])
+type AlterActionName = TableAlterToolInput['action']
+
+/**
+ * Which runner a call needs. Removing rows, a column or a table is the delete
+ * runner's, and so is a type change that empties values. Every other mode and
+ * action keeps or restores data, so it is an ordinary write. Each record covers
+ * every mode and action the shared parser accepts, so one added there without a
+ * runner does not compile.
+ */
+const ROW_EFFECT = {
+  insert: 'write', update: 'write', upsert: 'write', restore: 'write', updateWhere: 'write',
+  delete: 'delete', deleteWhere: 'delete',
+} satisfies Record<TableWriteMode, McpToolEffect>
+const ALTER_EFFECT = {
+  add_column: 'write', update_column: 'write', restore_column: 'write', update_table: 'write', restore_table: 'write',
+  remove_column: 'delete', delete_table: 'delete',
+} satisfies Record<AlterActionName, McpToolEffect>
+
+const rowWriteEffect: McpToolDefinition['effectForInput'] = ({ mode }) => ROW_EFFECT[mode as TableWriteMode]
+const alterEffect: McpToolDefinition['effectForInput'] = ({ action, emptyUnconvertible }) =>
+  action === 'update_column' && emptyUnconvertible === true
+    ? 'delete' : ALTER_EFFECT[action as AlterActionName]
+
 const tableTool = (
   name: string, title: string, toolId: TableToolId, effect: McpToolEffect, description: string,
-  inputSchema: Record<string, ZodTypeAny>,
+  inputSchema: Record<string, ZodTypeAny>, effectForInput?: McpToolDefinition['effectForInput'],
 ): McpToolDefinition => ({
   name,
   title,
   description,
   effect,
   inputSchema,
+  ...(effectForInput ? { effectForInput } : {}),
   run: async (context, input) => {
     // First, before anything opens a team database.
     requireScope(context.scopes, effect === 'read' ? 'documents_read' : 'documents_write')
@@ -102,15 +129,15 @@ export const tableTools = (): McpToolDefinition[] => [
     + 'boolean, date, instant, enum). Everyone in the team can see and edit it unless you name a project. The '
     + 'team\'s database is created if it has none.',
     TableCreateToolInputSchema.shape),
-  tableTool('nessie_table_alter', 'Change a table', 'table_alter', 'delete',
+  tableTool('nessie_table_alter', 'Change a table', 'table_alter', 'write',
     'Change a table\'s structure, one action a call: add_column, update_column, remove_column, restore_column, '
     + 'update_table, delete_table, restore_table. A type change that would empty values is refused with how '
     + 'many; repeat it with "emptyUnconvertible": true to empty them. Removed columns and deleted tables are '
-    + 'kept for 30 days.',
+    + 'kept for 30 days. remove_column, delete_table and "emptyUnconvertible" use the delete runner; every other '
+    + 'action uses the write runner.',
     {
       table,
-      action: z.enum(['add_column', 'update_column', 'remove_column', 'restore_column', 'update_table',
-        'delete_table', 'restore_table']),
+      action: AlterActions,
       column: z.union([z.string(), z.record(z.unknown())]).optional()
         .describe('add_column: the new column. Every other column action: its key, or a removed column\'s id.'),
       name: z.string().optional(),
@@ -121,15 +148,15 @@ export const tableTools = (): McpToolDefinition[] => [
       required: z.boolean().optional(),
       unique: z.boolean().optional(),
       emptyUnconvertible: z.boolean().optional(),
-    }),
-  tableTool('nessie_table_rows_write', 'Write table rows', 'table_rows_write', 'delete',
+    }, alterEffect),
+  tableTool('nessie_table_rows_write', 'Write table rows', 'table_rows_write', 'write',
     'Write up to 500 rows in one table. Modes: insert, update (by id), upsert (on a unique column), delete and '
     + 'restore (by id), and updateWhere and deleteWhere (every row a filter matches, with "expectedCount" from '
     + 'a count you made first). Each row answers accepted or refused with the reason. Deleted rows are kept '
-    + 'for 30 days.',
+    + 'for 30 days. delete and deleteWhere use the delete runner; every other mode uses the write runner.',
     {
       table,
-      mode: z.enum(['insert', 'update', 'upsert', 'delete', 'restore', 'updateWhere', 'deleteWhere']),
+      mode: RowMode,
       rows: z.array(z.unknown()).optional(),
       on: z.string().optional(),
       ids: z.array(z.string()).optional(),
@@ -139,7 +166,7 @@ export const tableTools = (): McpToolDefinition[] => [
       set: z.record(z.unknown()).optional(),
       expectedCount: z.number().int().optional(),
       idempotencyKey: z.string().optional(),
-    }),
+    }, rowWriteEffect),
   tableTool('nessie_table_import', 'Import into a table', 'table_import', 'write',
     'Import a CSV or Excel file into a table: a document you can read ({"pageId"}), an upload ({"attachmentId"}), '
     + 'or a file sent inline ({"filename", "contentBase64"}, at most 10 MiB). First call with only the source '

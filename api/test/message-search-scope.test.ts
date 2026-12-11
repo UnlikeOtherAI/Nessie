@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
-import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { searchMessages } from '../src/services/message-search.js'
 
@@ -108,6 +108,16 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       visibility: 'public',
     },
   })
+  // A mailbox's room is read through the mailbox's reader rule, not its member
+  // list: this one is the mailbox of Alice's own private agent.
+  const aliceAgent = await prisma.agent.create({ data: {
+    name: `alice-agent-${short}`, organizationId: organization.id, teamId: team.id,
+    visibility: 'private', ownerUserId: alice.id,
+  } })
+  await prisma.agentMailbox.create({ data: {
+    organizationId: organization.id, agentId: aliceAgent.id, teamId: team.id, principalUserId: alice.id,
+    address: `${randomUUID()}@agents.test`, channelId: systemRoom.id,
+  } })
   await prisma.channelMember.createMany({
     data: [
       { channelId: privateChannel.id, userId: alice.id },
@@ -148,6 +158,13 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   }
 }
 
+/** The request actor the search route hands in: whose agent access decides agents' conversations. */
+const actorFor = (organizationId: string, teamId: string, userId: string): AuthorizedActionContext => ({
+  actor: { actorType: 'user', actorId: userId, roles: ['member'] },
+  tenant: { organizationId, projectId: null, teamId },
+  actionContext: { requestId: randomUUID() },
+}) as AuthorizedActionContext
+
 const search = (
   prisma: PrismaClient,
   s: Seed,
@@ -162,6 +179,7 @@ const search = (
     query: s.canary,
     teamId: s.teamId,
     userId,
+    sourceActor: actorFor(s.organizationId, extra.teamId ?? s.teamId, userId),
     ...extra,
   } as Parameters<typeof searchMessages>[1])
 
@@ -169,6 +187,7 @@ runDatabaseTest('another team’s public channel never reaches a search, for an 
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: s.organizationId } })
     await prisma.organization.deleteMany({ where: { id: s.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
@@ -188,6 +207,7 @@ runDatabaseTest('an organisation owner or admin searches only public channels an
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: s.organizationId } })
     await prisma.organization.deleteMany({ where: { id: s.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
@@ -212,6 +232,7 @@ runDatabaseTest('a participant still finds their own private, direct and system 
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: s.organizationId } })
     await prisma.organization.deleteMany({ where: { id: s.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
@@ -235,6 +256,7 @@ runDatabaseTest('semantic message search adds meaning matches without widening c
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: s.organizationId } })
     await prisma.organization.deleteMany({ where: { id: s.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()
@@ -270,6 +292,7 @@ runDatabaseTest('semantic message search adds meaning matches without widening c
     queryEmbedding: vector,
     teamId: s.teamId,
     userId: s.memberId,
+    sourceActor: actorFor(s.organizationId, s.teamId, s.memberId),
   })
   assert.deepEqual(results.map((result) => result.channelId), [s.publicChannelId])
   // The vector arm ranks the same team-bound rooms: from the sibling team, nothing.
@@ -281,6 +304,7 @@ runDatabaseTest('semantic message search adds meaning matches without widening c
     queryEmbedding: vector,
     teamId: s.siblingTeamId,
     userId: s.memberId,
+    sourceActor: actorFor(s.organizationId, s.siblingTeamId, s.memberId),
   }), [])
   assert.equal(results[0]?.id, s.messageIdsByLabel['public'])
 })
@@ -293,6 +317,7 @@ runDatabaseTest('a soft-deleted channel is never searched, even by its members',
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
+    await prisma.agentMailbox.deleteMany({ where: { organizationId: s.organizationId } })
     await prisma.organization.deleteMany({ where: { id: s.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
     await prisma.$disconnect()

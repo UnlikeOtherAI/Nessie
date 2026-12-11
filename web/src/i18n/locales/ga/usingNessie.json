@@ -13,10 +13,13 @@
       "steps": [
         "Oscail <strong>Search</strong>. Ar ríomhaire, úsáid an barra barr nó brúigh <strong>Ctrl+K</strong> (<strong>⌘K</strong> ar Mac) nuair atá an réimse cuardaigh le feiceáil. I mbrabhsálaí gutháin, úsáid <strong>Search</strong> sa nascleanúint ag an mbun.",
         "Cuir dhá charachtar ar a laghad isteach. Úsáid <strong>Full text</strong> nuair atá a fhios agat na focail atá le lorg. Roghnaigh <strong>Semantic</strong> chun na meaitseálacha sin a choinneáil agus teachtaireachtaí, ticéid, doiciméid agus cuimhní a aimsiú de réir brí nuair atá siad ar fáil.",
-        "Roghnaigh toradh chun é a oscailt. Ó thorthaí an bharra barr, roghnaigh <strong>See all results</strong> chun an leathanach cuardaigh iomlán a oscailt."
+        "Roghnaigh toradh chun é a oscailt. Ó thorthaí an bharra barr, roghnaigh <strong>See all results</strong> chun an leathanach cuardaigh iomlán a oscailt.",
+        "Seiceálann an cuardach ar an mbarra barr ábhar áitiúil do fhoirne agus tú ag clóscríobh. Ar leathanach iomlán an chuardaigh, luchtaíonn <strong>Tuilleadh</strong> faoi ghrúpa an chéad leathanach eile den chineál sin, agus cuartaítear boscaí poist nasctha freisin.",
+        "Chun rud cruinn a oscailt, greamaigh nasc Nessie nó clóscríobh a thagairt, mar shampla <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Ritheann an cuardach san fhoireann roghnaithe. Má tá rud á lorg agat i bhfoireann eile, athraigh go dtí an fhoireann sin agus cuardaigh arís."
+        "Ritheann an cuardach san fhoireann roghnaithe. Má tá rud á lorg agat i bhfoireann eile, athraigh go dtí an fhoireann sin agus cuardaigh arís.",
+        "Má tá bosca poist nasctha gan nasc fós, múchta nó ag tógáil ró-fhada le freagra a thabhairt, déanann líne faoi réimse an chuardaigh sin soiléir."
       ]
     },
     "alerts": {

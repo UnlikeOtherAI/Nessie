@@ -77,6 +77,12 @@ const SearchInput = z.object({
   present: z.boolean().optional(),
 })
 
+/**
+ * The person's ticket list as the run's member reads it. `text` is the shared
+ * ticket matcher's (`listTicketTextMatches`, the words the shared search
+ * ranks), admitted inside its own query; the filters, the keyset order, the
+ * shared agent's own-project confinement and the lines below are this tool's.
+ */
 export const runTicketSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
@@ -91,8 +97,12 @@ export const runTicketSearchTool = async (
     { ...filters, ...(parentTicketId ? { parentTaskId: parentTicketId } : {}) },
     {
       projectIds: await searchableProjectIds(context, member, args.projectId),
+      teamId: member.teamId,
+      textMode: 'any',
       isReadable: async (task) => (
-        await runIsSearchSafe(context.prisma, task.runId)
+        await runIsSearchSafe(context.prisma, {
+          runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,
+        })
         && canUserReadRunDerivedRecord(context.prisma, {
           organizationId: member.organizationId,
           runId: task.runId,

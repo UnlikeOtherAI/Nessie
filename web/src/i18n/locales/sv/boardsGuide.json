@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Kommentarer, filer, dokument och etiketter",
     "text": [
-      "Klicka på ett kort för att öppna det. Varje fält sparas när du ändrar det."
+      "Klicka på ett kort för att öppna det. Varje fält sparas när du ändrar det.",
+      "Ett ärende visar hela sin beskrivning när du öppnar det; en lång beskrivning gör att ärendet scrollar. Välj <strong>Redigera beskrivning</strong>, eller klicka på texten, för att ändra den."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",
       "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner.",
-      "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt spreadsheet</strong> som hör till ärendet.",
-      "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter."
+      "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt spreadsheet</strong> som hör till ärendet. Välj ett länkat dokument för att öppna det i Dokument, där en fil kan laddas ner. Varje länkat dokument visar sedan ärendet under <strong>Länkade ärenden</strong>.",
+      "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter.",
+      "<strong>Aktivitet</strong>: ärendets tredje flik visar vad som ändrats och vem som ändrade det, nyast först, så länge ärendet finns. Om en ändring nämner något du inte längre kan öppna slutar listan där och säger det."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Ge checklistan en titel och välj <strong>Skapa checklista</strong>.",
       "Skriv varje steg och välj <strong>Lägg till steg</strong>. <strong>Redigera steg</strong> lägger till instruktioner; pilarna ändrar ordningen; <strong>Ta bort</strong> raderar ett steg.",
       "Bocka av ett steg när det är klart, och skriv resultatet under det."
+    ]
+  },
+  "evals": {
+    "title": "Kontroller",
+    "text": [
+      "Kontroller visar hur du ser att ett ärende är klart. Varje kontroll är en bockruta med en kort titel, och den kan ha en beskrivning av vad som ska kontrolleras samt länkar till dokument eller sidor som hjälper till. Personer och agenter bockar av kontrollerna allteftersom arbetet klarar varje kontroll.",
+      "Den andel som är bockad visas som en liten procentsats under ärendets prioritetsstaplar: på tavlans kort, i listvyn och i en epics lista över ärenden."
+    ],
+    "steps": [
+      "Öppna ärendet. <strong>Kontroller</strong> finns under beskrivningen.",
+      "Skriv hur du ser att arbetet är klart under <strong>Ny kontroll</strong> och välj <strong>Lägg till kontroll</strong>. Lägg till en kontroll för varje sak som ska kontrolleras.",
+      "Klicka på en kontrolls titel för att se dess beskrivning och länkar. <strong>Redigera</strong> ändrar titel och beskrivning och lägger till länkar: <strong>Länka ett dokument</strong> väljer valfritt dokument du kan öppna i Dokument, och <strong>Lägg till länk</strong> tar en webbadress. Pilarna ändrar ordningen på kontrollerna; <strong>Ta bort</strong> raderar en.",
+      "Bocka av en kontroll när arbetet klarar den. Allt sparas när du ändrar det."
+    ],
+    "after": [
+      "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare."
     ]
   },
   "finish": {

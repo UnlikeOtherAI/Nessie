@@ -1929,9 +1929,11 @@ model Organization {
   dashboards                            Dashboard[]
   dashboardDataSources                  DashboardDataSource[]
   tasks                                 Task[]
+  entityLinks                           EntityLink[]
   outcomeJobs                           OutcomeJob[]
   inferenceRoutingProfileRevisions      InferenceRoutingProfileRevision[]
   taskChecklists                        TaskChecklist[]
+  taskEvals                             TaskEval[]
   budgets                               Budget[]
   plans                                 Plan[]
   ticketCommentPublications              TicketCommentPublication[]
@@ -3039,6 +3041,9 @@ model TaskComment {
   deletedAt                DateTime? @map("deleted_at")
   createdAt                DateTime  @default(now()) @map("created_at")
   updatedAt                DateTime  @updatedAt @map("updated_at")
+  /// The comment's words for ticket search, in the `simple` configuration;
+  /// Postgres writes it, and the partial GIN index skips deleted comments.
+  searchVector             Unsupported("tsvector")? @default(dbgenerated("to_tsvector('simple'::regconfig, COALESCE(body, ''::text))")) @map("search_vector")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   task         Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -8004,6 +8009,8 @@ model Task {
   externalLink            TaskExternalLink?
   boardWatchNotifications BoardWatchNotification[]
   checklist               TaskChecklist?
+  /// How the ticket is judged done: ordered tick boxes (docs/standards/ticket-activity.md → "Ticket evals").
+  evals                   TaskEval[]
   labels                  TaskLabelLink[]
   comments                TaskComment[]
   externalAssets          TaskExternalAsset[]
@@ -8081,6 +8088,43 @@ model TaskEmbedding {
   @@map("task_embeddings")
 }
 
+/// A structured reference inside content, projected in the transaction that
+/// writes its source: a message that presents a ticket
+/// (docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md). A
+/// projection, never an authority: a read admits the live source, the far end
+/// and the viewer again. The primary key is the uniqueness key, so a replay
+/// cannot duplicate a row. The ends are polymorphic and carry no foreign keys;
+/// the trigger `messages_entity_links_removed` takes a message's rows with it.
+model EntityLink {
+  organizationId String   @map("organization_id") @db.Uuid
+  linkType       String   @map("link_type")
+  toKind         String   @map("to_kind")
+  toId           String   @map("to_id") @db.Uuid
+  sourceKind     String   @map("source_kind")
+  sourceId       String   @map("source_id") @db.Uuid
+  recordedAt     DateTime @default(now()) @map("recorded_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([sourceKind, sourceId, linkType, toKind, toId])
+  @@index([organizationId, toKind, toId, linkType], map: "entity_links_to_idx")
+  @@map("entity_links")
+}
+
+/// Where the backfill of existing presentations stands: one row per link type,
+/// written in the transaction that projected its batch.
+model EntityLinkBackfillState {
+  id        String    @id
+  /// The last message id examined; null when a pass has reached the end.
+  cursor    String?   @db.Uuid
+  examined  Int       @default(0)
+  projected Int       @default(0)
+  passes    Int       @default(0)
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("entity_link_backfill_states")
+}
+
 /// Task-owned work, accessible through the ticket entitlement alone.
 /// Private agent to-dos and templates are independent.
 model TaskChecklist {
@@ -8119,6 +8163,29 @@ model TaskChecklistStep {
   @@unique([checklistId, key])
   @@index([checklistId])
   @@map("task_checklist_steps")
+}
+
+/// One way to tell a ticket is done: a tick box with its own description and
+/// links (docs/standards/ticket-activity.md → "Ticket evals"). Ticking them all
+/// never moves the ticket; the board shows how many are ticked.
+model TaskEval {
+  id             String       @id @default(uuid()) @db.Uuid
+  taskId         String       @map("task_id") @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  sequence       Int
+  title          String
+  description    String       @default("")
+  /// `[{ label, url }]`: an in-app path or an http(s) address, validated by `TaskEvalLinkSchema`.
+  links          Json         @default("[]")
+  checkedAt      DateTime?    @map("checked_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  task           Task         @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, sequence])
+  @@index([organizationId])
+  @@map("task_evals")
 }
 
 model TaskEvent {
@@ -10768,6 +10835,8 @@ model KnowledgeChangeJournal {
   @@index([spaceId, seq])
   @@index([organizationId, createdAt])
   @@index([createdAt])
+  /// One page's rows newest first, for a document's history.
+  @@index([pageId, createdAt(sort: Desc), seq(sort: Desc)], map: "knowledge_change_journal_page_created_idx")
   @@map("knowledge_change_journal")
 }
 

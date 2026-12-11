@@ -148,6 +148,11 @@ export type RecalledMemories = {
    * for a search a person asked for.
    */
   standing: StandingFacts
+  /**
+   * With `deferThoughtAdmission`: stamps the run's sources with the lineage
+   * and version of exactly the given memories (and the learned entries' sources).
+   */
+  admitThoughts?: (kept: readonly SearchResult[]) => Promise<void>
 }
 
 export type RecallMemoriesOptions = {
@@ -173,6 +178,13 @@ export type RecallMemoriesOptions = {
    * takes is a read of their request.
    */
   requestedBy?: RequestedReadAsker | null
+  /**
+   * Leave the thoughts' lineage and versions out of the run's sources and hand
+   * back `admitThoughts`: run setup fits the memory block to its budget first
+   * and stamps only what the block keeps
+   * (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5).
+   */
+  deferThoughtAdmission?: boolean
 }
 
 /**
@@ -434,26 +446,34 @@ export const recallMemories = async (
     context.consumedSources.addAll(personal.basis)
   }
 
+  const learned = await learnedPromise
+  const memories = [...personal.memories, ...results]
   // Record what this run actually consumed. The basis of anything the run
   // later materialises is computed from this sink, so a memory that reached
-  // the model is provenance even if the model never quotes it.
-  await admitRememberedThoughtLineage(deps.prisma, context.consumedSources, takenLineages)
-  const learned = await learnedPromise
-  if (learned) {
-    // What its card entries' sources name, and the lineage of each placed
-    // memory, enter the run like any recalled lineage.
-    for (const scope of learned.learned.scopes) context.consumedSources.add(scope)
-    const taken = new Set(takenLineages.map((lineage) => lineage.thoughtId))
-    await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
-      learned.lineages.filter((lineage) => !taken.has(lineage.thoughtId)))
+  // the model is provenance even if the model never quotes it — and one that
+  // never reached it is not.
+  const admitThoughts = async (kept: readonly SearchResult[]) => {
+    const keptIds = new Set(kept.map((memory) => memory.id))
+    const keptLineages = takenLineages.filter((lineage) => keptIds.has(lineage.thoughtId))
+    await admitRememberedThoughtLineage(deps.prisma, context.consumedSources, keptLineages)
+    if (learned) {
+      // What its card entries' sources name, and the lineage of each placed
+      // memory, enter the run like any recalled lineage.
+      for (const scope of learned.learned.scopes) context.consumedSources.add(scope)
+      const admitted = new Set(keptLineages.map((lineage) => lineage.thoughtId))
+      await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
+        learned.lineages.filter((lineage) => !admitted.has(lineage.thoughtId)))
+    }
+    for (const memory of kept) context.consumedSources.recordAdmittedVersion?.({
+      // An earlier version is its own version, so a later recheck reads it through the same history gate.
+      kind: 'thought', id: memory.id, version: options.replacedVersion ? REPLACED_THOUGHT_VERSION : '1',
+      hash: hashJsonValue(memory.content),
+    })
   }
-  for (const memory of [...personal.memories, ...results]) context.consumedSources.recordAdmittedVersion?.({
-    // An earlier version is its own version, so a later recheck reads it through the same history gate.
-    kind: 'thought', id: memory.id, version: options.replacedVersion ? REPLACED_THOUGHT_VERSION : '1',
-    hash: hashJsonValue(memory.content),
-  })
-  return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results],
-    standing }
+  const recalled = { learned: learned?.learned ?? null, lineages: takenLineages, memories, standing }
+  if (options.deferThoughtAdmission) return { ...recalled, admitThoughts }
+  await admitThoughts(memories)
+  return recalled
 }
 
 /**
@@ -475,8 +495,8 @@ export const retrieveRunRecall = async (
     toolNames?: ReadonlySet<string> } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
-    const { learned, memories, standing } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
-      { ...options, standingFacts: true })
+    const { admitThoughts, learned, memories, standing } = await recallMemories(deps, context, payload, prompt,
+      liveEntitlements, { ...options, standingFacts: true, deferThoughtAdmission: true })
     const candidates = learned
       ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
       : null
@@ -497,6 +517,10 @@ export const retrieveRunRecall = async (
       console.debug('[worker] memory block omitted entries', { omitted: packed.omitted, runId: context.run.id })
     }
     const keptThoughts = new Set([...packed.selected.thoughts, ...packed.selected.procedures].map((entry) => entry.id))
+    // Only the thoughts the block holds enter the run's sources: one the
+    // budget left out never reached the model, so it is no provenance.
+    const keptMemories = memories.filter((memory) => keptThoughts.has(memory.id))
+    await admitThoughts?.(keptMemories)
     const { cards, learned: keptLearned } = packed.selected
     // A standing fact enters the run only when the block holds it: its lineage
     // and its version join the run's sources then, as a ranked thought's did
@@ -511,7 +535,7 @@ export const retrieveRunRecall = async (
       learnedContext: cards.length > 0 || keptLearned.length > 0
         ? { cards: [...cards], learned: [...keptLearned] }
         : null,
-      memories: [...memories.filter((memory) => keptThoughts.has(memory.id)), ...keptFacts],
+      memories: [...keptMemories, ...keptFacts],
     }
   } catch (error) {
     console.warn(

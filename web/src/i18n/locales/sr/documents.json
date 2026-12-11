@@ -259,6 +259,34 @@
         "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mesta. Svi u projektu mogu da čitaju i pišu u njoj, kao i agenti koji rade u projektu. <strong>Tabele</strong>, na vrhu, prikazuju tabele koje pripadaju projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Pogledajte zadatke povezane sa dokumentom",
+      "text": [
+        "Zadatak može povezati dokumente i fascikle iz svog odeljka <strong>Dokumenti</strong>; pogledajte <boards>Table i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svog teksta.",
+        "Isti takav spisak pojavljuje se na još dva mesta. Na zadatku <strong>Prikazano u</strong> navodi poruke u kojima ga je agent prikazao. Na stranici klijenta u Klijentima <strong>Zadaci</strong> navodi zadatke koji su nastali iz njegovih razgovora."
+      ],
+      "steps": [
+        "Otvorite dokument i pomerite se ispod njegovog teksta.",
+        "Izaberite zadatak da ga otvorite na njegovoj tabli. <strong>Nazad</strong> vas vraća na dokument."
+      ],
+      "after": [
+        "Vidite samo zadatke koje možete da otvorite, i to samo dok projekat zadatka još može da čita dokument. Ostali zadaci se izostavljaju i ne broje se. <strong>Prikaži još zadataka</strong> učitava sledeće."
+      ]
+    },
+    "activity": {
+      "title": "Погледајте шта се променило у документу",
+      "text": [
+        "Испод текста сваки документ има групу <strong>Активност</strong>. Одговара на једно питање: шта се променило и ко је то променио."
+      ],
+      "steps": [
+        "Отворите документ и померите се испод текста.",
+        "Притисните <strong>Активност</strong> за списак од најновијег: када је документ направљен, свака сачувана верзија са аутором и белешком, као и преименовања, премештања, архивирања, враћања и објављивања.",
+        "Притисните <strong>Прикажи више</strong> за старије промене."
+      ],
+      "after": [
+        "Сачуване верзије и прављење остају док документ постоји. Преименовања, премештања, архивирање и објављивање чувају се 31 дан, а списак каже од ког датума може да одговори. Скраћени списак то каже; никад не изгледа потпуно."
+      ]
+    },
     "agents": {
       "title": "Agenti i dokumenti",
       "text": [
