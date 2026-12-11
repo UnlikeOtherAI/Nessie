@@ -91,3 +91,26 @@ describe('nested declared objects', () => {
     }
   })
 })
+
+describe('nullable schema parameters', () => {
+  const schema = {
+    type: 'object',
+    properties: {
+      cursor: { type: ['string', 'null'] },
+      label: { type: 'string' },
+      limit: { type: ['integer', 'null'] },
+      note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+    },
+  }
+
+  it('coerces stringified "None" and "null" to null only when the schema allows null', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: 'None', label: 'None', limit: '2', note: 'null' }),
+      { cursor: null, label: 'None', limit: 2, note: null },
+    )
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { cursor: 'c2', limit: 'None' }),
+      { cursor: 'c2', limit: null },
+    )
+  })
+})
