@@ -11,7 +11,9 @@ import { searchSafeRunSql } from '@nessie/runtime'
  * `nessie_task_search`, `GET /api/tasks/search` and the pickers) both read
  * these fragments, so a ticket matches the same words wherever it is looked
  * for. Every fragment carries the admission in its own `WHERE`, before any
- * ordering or limit.
+ * ordering or limit. An agent or MCP search matches any word and ranks by
+ * distinct-word coverage; a person typing into a picker keeps every word
+ * required.
  */
 
 /** Admission for one ticket row `t`; the caller has decided `projectIds` for this viewer and team. */
@@ -139,27 +141,32 @@ export const ticketExactMatches = (
 /** Only well-formed ids reach a `::uuid` cast; anything else answers as a missing id does. */
 export const ticketExactIds = (ids: readonly string[]): string[] => ids.filter((id) => UUID.test(id))
 
+export type TicketTextMatch = { id: string; coverage: number }
+
 /**
- * The ids of every admitted ticket the text matches, unranked, for a list
- * that orders and pages by its own keyset. The text is read exactly as the
- * shared search reads it (`searchEntities`): exact references first, then
- * every remaining word as a required prefix in any script (a list has no rank to lead with, unlike the ranked search).
+ * Every admitted ticket the text matches, with its distinct-word coverage (the
+ * best arm's, as in `ticket-search-generator.ts`; an exact id or key leads).
+ * In `'all'` mode every remaining word is a required prefix, for a picker the
+ * person narrows by typing; in `'any'` mode at least one word matches and the
+ * caller orders by `coverage` first.
  */
 export const listTicketTextMatches = async (
   prisma: Pick<PrismaClient, '$queryRaw'>,
   admission: TicketAdmission,
   rawText: string,
-): Promise<string[]> => {
+  mode: 'any' | 'all' = 'all',
+): Promise<TicketTextMatch[]> => {
   const text = normalizeSearchText(rawText)
   const exact = parseExactReferences(text)
   const exactIds = ticketExactIds([...exact.anyKind, ...(exact.byKind.ticket ?? [])])
-  // A list filter has no rank to put the fullest match first, so it keeps every word required.
-  const lexical = buildLexicalTsQuery(exact.remainder, 'all')
+  const lexical = buildLexicalTsQuery(exact.remainder, mode)
   if (admission.projectIds.length === 0 || !text) return []
-  const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
-    SELECT DISTINCT m.id FROM (
-      SELECT e.id FROM (${ticketExactMatches(admission, exactIds, text)}) e
-      ${lexical ? Prisma.sql`UNION ALL SELECT w.id FROM (${ticketWordMatches(admission, lexical)}) w` : Prisma.empty}
-    ) m`)
-  return rows.map((row) => row.id)
+  const exactCoverage = lexicalCoverageTerms(lexical).length + 1
+  const rows = await prisma.$queryRaw<TicketTextMatch[]>(Prisma.sql`
+    SELECT m.id::text AS id, max(m.coverage)::int AS coverage FROM (
+      SELECT e.id, ${exactCoverage} AS coverage FROM (${ticketExactMatches(admission, exactIds, text)}) e
+      ${lexical ? Prisma.sql`UNION ALL SELECT w.id, w.coverage FROM (${ticketWordMatches(admission, lexical)}) w` : Prisma.empty}
+    ) m
+    GROUP BY m.id`)
+  return rows
 }

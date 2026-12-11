@@ -140,9 +140,10 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
   title: 'Find tickets',
   effect: 'read',
   description:
-    'Find tickets in the projects this account can open, newest activity first. Use it to answer "which tickets…" '
+    'Find tickets in the projects this account can open, best word coverage first, then newest activity. Use it to answer "which tickets…" '
     + 'instead of reading a whole board. `text` finds every ticket whose title, purpose, description, comments or '
-    + 'custom field values contain all its words (each as the start of a word, in any language), or the ticket a '
+    + 'custom field values contain any of its words (each as the start of a word, in any language), with the tickets '
+    + 'matching the most words first, or the ticket a '
     + 'pasted id or mirrored key names. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
     + 'isEpic or parentTaskId (an epic’s tickets). Each result is a short card; read the full ticket, its description, '
     + 'comments and linked documents with nessie_task_get. When hasMore is true the list is partial: pass nextCursor '
@@ -165,7 +166,7 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     try {
       page = await searchTasksForUser(context.prisma, organizationId, taskSearchFiltersOf(input),
         { accessibleProjectIds: projectIds, isOrganizationAdmin: isAdminActor(actor) },
-        context.cursorSecret, userId, actor.actionContext.uoaIdentity, teamId, context.personDisplays, credentialId)
+        context.cursorSecret, userId, actor.actionContext.uoaIdentity, teamId, context.personDisplays, credentialId, 'any')
     } catch (error) {
       if (error instanceof TicketSearchCursorError) return describeWriteFailure({ error: 'CURSOR_INVALID' })
       throw error

@@ -71,7 +71,7 @@ runDatabaseTest('the matcher admits inside its own query, in every place a ticke
   })
   const admission = { organizationId: s.org.id, teamId: s.team.id, projectIds: [s.work], includeArchived: false }
   const match = async (text: string, over: Partial<typeof admission> = {}) =>
-    (await listTicketTextMatches(prisma, { ...admission, ...over }, text)).sort()
+    (await listTicketTextMatches(prisma, { ...admission, ...over }, text)).map((row) => row.id).sort()
   const sorted = (...list: string[]) => [...list].sort()
 
   await t.test('a comment, a text value and a chosen option are words of the ticket', async () => {
