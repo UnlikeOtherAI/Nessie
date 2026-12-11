@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { computeNextCronRunAt, isJsonRecord } from '@nessie/runtime'
+import { buildNextScheduledRunAt, computeNextCronRunAt, isJsonRecord } from '@nessie/runtime'
 import { projectionDestination, weeklyProjectionCadence, weeklyProjectionSubject,
   WEEKLY_CALENDAR_COUNT } from '@nessie/team-admin'
 import type { TriggerRunAdmission } from './trigger-run-admission.js'
@@ -20,9 +20,9 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
   const cadence = weeklyProjectionCadence(trigger.config)
   const at = isJsonRecord(payload) && payload.triggerId === trigger.id && typeof payload.scheduledFor === 'string'
     ? new Date(payload.scheduledFor) : null
-  const skip = async () => {
+  const skip = async (reason = 'weekly_projection_not_authorized') => {
     await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId }, data: {
-      status: 'skipped', result: { reason: 'weekly_projection_not_authorized' },
+      status: 'skipped', result: { reason },
     } })
     return true
   }
@@ -36,6 +36,13 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
     || grant.channelId !== trigger.targetChannelId || grant.threadId !== trigger.targetThreadId) return skip()
   const scheduled = computeNextCronRunAt({ config: trigger.config, currentDate: new Date(at.getTime() - 1) })
   if (scheduled?.getTime() !== at.getTime()) return skip()
+  // The scheduler fences this claim and reuses existing delivery outcomes before
+  // reaching here. Skip a fresh occurrence superseded by a later civil fire.
+  if (trigger.schedulerClaim) {
+    const now = trigger.schedulerClaim.observedAt
+    const next = buildNextScheduledRunAt({ config: trigger.config, from: at, now, type: trigger.type })
+    if (next && next <= now) return skip('weekly_projection_missed')
+  }
   if (!await tx.channel.count({ where: projectionDestination(grant) })) return skip()
   // The Personal Assistant's ordinary launch has a binding exemption. Shared publication has none.
   if (trigger.agent.agentKind === 'personal_assistant') {
