@@ -16,10 +16,15 @@ mkdir "$out/overlay" "$out/raw"
 # Overlay only committed changed source, preserving the shared warm checkout.
 mapfile -t changed < <("$gitcmd" diff --name-only "$warm_revision" "$product" -- api/src api/prisma worker/src packages pnpm-lock.yaml | tr -d '\r')
 mounts=()
+declare -A mounted
 for path in "${changed[@]}"; do
   case "$path" in worker/src/*.ts|api/src/*.ts|packages/runtime/src/*.ts) ;; *) echo "Unsupported warm overlay $path" >&2; exit 1;; esac
-  "$gitcmd" archive "$product" "$path" | tar -x -C "$out/overlay"
-  mounts+=(-v "$out/overlay/$path:/app/$path:ro")
+  dir=${path%/*}
+  if [[ -z "${mounted[$dir]:-}" ]]; then
+    "$gitcmd" archive "$product" "$dir" | tar -x -C "$out/overlay"
+    mounts+=(-v "$out/overlay/$dir:/app/$dir:ro")
+    mounted[$dir]=1
+  fi
 done
 # Compare the warm executable sources to the product independently of the fixture branch.
 "$gitcmd" ls-tree -r "$product" -- api/src api/prisma worker/src packages pnpm-lock.yaml > "$out/product-tree"
