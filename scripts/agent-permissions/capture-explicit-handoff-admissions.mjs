@@ -14,7 +14,7 @@ assert.equal(git('merge-base', productRevision, fixtureRevision), productRevisio
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
 const isObserver = file => file === 'scripts/agent-permissions/observe-worker-page-reader.mjs'
 const changed = git('diff', '--name-only', productRevision, fixtureRevision).split('\n').filter(Boolean)
-assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/explicit-resource-[a-z-]+\.ts$/.test(file)),
+assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/explicit-resource-[a-z-]+(?:\.test)?\.ts$/.test(file)),
   'Expected an explicit-resource harness overlay')
 
 const digest = data => createHash('sha256').update(data).digest('hex')
@@ -62,7 +62,7 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
   SELECT DISTINCT entry, org, team, channel, thread FROM planned
 ), observed AS (
   SELECT s.entry, s.org, s.team, s.channel, s.thread, th.id AS observed_thread,
-    r.id AS run_id, r.status AS run_status, r.started_at AS run_started_at, r.agent_id, r.launch_parent_run_id,
+    r.id AS run_id, r.status AS run_status, r.started_at AS run_started_at, r.agent_id, r.trigger_id AS run_trigger_id, r.launch_parent_run_id,
     r.authorization_origin #>> '{actor,actorType}' AS actor_type,
     r.authorization_origin #>> '{actor,actorId}' AS actor_id,
     r.authorization_origin #>> '{tenant,organizationId}' AS stored_org,
@@ -71,7 +71,7 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
     r.authorization_origin #>> '{actionContext,effectiveUserId}' AS effective_user,
     r.authorization_origin #>> '{actionContext,uoaIdentity,subject}' AS uoa_subject,
     p.verified, p.trigger_delivery_ids, p.nested_lineage,
-    d.id AS delivery_id, d.dedupe_key, d.source, d.status AS delivery_status,
+    d.id AS delivery_id, d.trigger_id AS delivery_trigger_id, d.dedupe_key, d.source, d.status AS delivery_status,
     d.launch_revision AS admitted_revision, t.launch_revision AS current_revision, t.type AS rule_type,
     d.manual_authority->>'configuredByUserId' AS configured_by,
     t.nested_root_trigger_id, t.nested_parent_trigger_id,
@@ -94,7 +94,7 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
   LEFT JOIN public.runs r ON r.thread_id = th.id AND c.id IS NOT NULL
   LEFT JOIN public.agent_trigger_deliveries d ON d.id = r.trigger_delivery_id
   LEFT JOIN public.messages kickoff ON kickoff.id::text = d.payload->>'messageId' AND kickoff.thread_id = th.id
-  LEFT JOIN public.agent_triggers t ON t.id = r.trigger_id
+  LEFT JOIN public.agent_triggers t ON t.id = COALESCE(r.trigger_id, d.trigger_id)
   LEFT JOIN public.independent_run_admission_receipts p ON p.run_id = r.id
 ), mail AS (
   SELECT s.arm, s.thread AS planned_thread, s.correlation AS planned_correlation,
