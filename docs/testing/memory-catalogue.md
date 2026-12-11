@@ -55,3 +55,5 @@ The separate K16 native pilot freezes four ordinary scheduled-trigger arms in th
 The [K16 transfer preregistration](k16-native-transfer.md) freezes an unseen target, separates a readable empty locator from missing or protected evidence, and records page/version changes independently from bootstrapping.
 
 The [K16 saved-summary diagnostic](k16-memory-only.md) qualifies memory-adapter evidence in a fresh task thread.
+
+On Maxis at `6f24121e888dba10fbe398a4d75bb09371751ceb`, all 26 deterministic tests passed against a fresh PostgreSQL fixture with zero skips. Five of 143 pairs qualified, 38 have component evidence and 100 remain unrun. K04/R08 now covers both window switches and all three whole-index boundaries. The prior run at `9da0fafa5b` failed K04/R18 because its test still expected a 200-unit procedure index. The replacement checks that the whole condition and citation fit or the entire index is omitted. [Register and raw results](https://unlikeotherai.nessie.works/api/attachments/17bd2a76-848d-4432-8f96-b4079863ece2).
