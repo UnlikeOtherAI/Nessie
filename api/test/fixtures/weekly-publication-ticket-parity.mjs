@@ -7,8 +7,26 @@ const readChannel = 'nessie_channels_messages_read'
 const readTicket = 'nessie_task_comment_list'
 const writeTicket = 'nessie_task_comment_add'
 const sourceDigest = value => createHash('sha256').update(value).digest('hex')
+const readScopes = ['channels_read', 'boards_read']
 
-export async function checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant }) {
+export async function prepareWeeklyTicketCredentials(client) {
+  return { writer: await client.mint([...readScopes, 'boards_write']), reader: await client.mint(readScopes),
+    fullScope: await client.mint([...readScopes, 'boards_write']) }
+}
+
+export function weeklyTicketObserverPhases(posts) {
+  const around = phase => ['ticket-pre-' + phase, 'ticket-post-' + phase]
+  return {
+    beforeDeparture: ['ticket-preregister', ...posts.flatMap(post =>
+      ['source-read', 'quote-http', 'quote-mcp'].flatMap(phase => around(phase + '-' + post.id))),
+    ...around('writer-revoke'), ...around('retained-comments'), ...posts.flatMap(post =>
+      ['retained-read', 'revoked-writer', 'read-only'].flatMap(phase => around(phase + '-' + post.id))),
+    ...around('http-current-writer')],
+    afterDeparture: [...around('current-acl-http'), ...around('current-acl-mcp')],
+  }
+}
+
+export async function checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant, credentials }) {
   const frozenKey = operation => {
     const matches = cases.filter(({ group, key }) => group === 'weeklyTicket' && key[3] === operation)
     assert.equal(matches.length, 1, operation)
@@ -21,10 +39,7 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   const thread = { threadId: f.destination.threadId }
   const ticketPath = '/api/tasks/' + task.taskId + '/comments'
   const channelPath = '/api/threads/' + thread.threadId + '/messages'
-  const readScopes = ['channels_read', 'boards_read']
-  const writer = await client.mint([...readScopes, 'boards_write'])
-  const reader = await client.mint(readScopes)
-  const fullScope = await client.mint([...readScopes, 'boards_write'])
+  const { writer, reader, fullScope } = credentials ?? await prepareWeeklyTicketCredentials(client)
   const attemptPlan = {}
   const plan = (phase, post, caseKey) => {
     const slot = post ? phase + ':' + post.id : phase
