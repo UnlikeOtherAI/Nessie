@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
-import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
+import { weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
+
+const orderOnly = process.argv.includes('--order-only')
+const cases = orderOnly ? weeklyOrderCases : [...weeklyPublicationCases, ...weeklyOrderCases]
 
 const container = 'weekly-projection-' + randomUUID()
 const dbName = 'weekly_projection_test'
@@ -9,8 +12,9 @@ function exec(command, args, capture = false) {
   return execFileSync(command, args, { encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit',
     shell: process.platform === 'win32' && command === 'pnpm' })
 }
-exec('docker', ['run', '--detach', '--rm', '--name', container, '-p', '127.0.0.1::5432',
-  '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', '-e', 'POSTGRES_DB=' + dbName, 'pgvector/pgvector:pg16',
+exec('docker', ['run', '--detach', '--rm', '--cpus', '1', '--name', container, '-p', '127.0.0.1::5432',
+  '-e', 'POSTGRES_HOST_AUTH_METHOD=trust', '-e', 'POSTGRES_DB=' + dbName,
+  'pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f',
   '-c', 'track_commit_timestamp=on'])
 try {
   const port = exec('docker', ['port', container, '5432/tcp'], true).trim().match(/^127\.0\.0\.1:(\d+)$/)?.[1]
@@ -30,11 +34,12 @@ try {
   exec('pnpm', ['install', '--frozen-lockfile'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:generate'])
   exec('pnpm', ['--filter', '@nessie/api', 'prisma:migrate:deploy'])
-  for (const { database } of weeklyPublicationCases) {
+  for (const { database } of cases) {
     exec('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', dbName, database])
   }
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node', '--import', 'tsx', '--test',
+    ...(orderOnly ? ['--test-name-pattern', 'withdrawal|without contention'] : []),
     'test/fixtures/weekly-publication.product.test.mjs'])
 } finally {
   exec('docker', ['stop', container])

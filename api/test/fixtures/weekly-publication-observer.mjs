@@ -5,7 +5,15 @@ export function observeWeeklyPublication(t, databaseUrl) {
   const pool = createPgPool({ connectionString: databaseUrl, options: '-c default_transaction_read_only=on' }, { max: 1 })
   t.after(() => pool.end())
   const rows = async (query, id) => (await pool.query(query, [id])).rows
+  const commitTime = `to_char(pg_xact_commit_timestamp(xmin) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`
   return {
+    publicationCommits: threadId => rows(`SELECT id, ${commitTime} AS "committedAt"
+      FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
+    grantCommit: id => rows(`SELECT withdrawn_at AS "withdrawnAt", ${commitTime} AS "committedAt"
+      FROM weekly_projection_grants WHERE id = $1`, id),
+    blockers: pid => rows(`SELECT pid, query, wait_event AS "waitEvent", clock_timestamp()::text AS "observedAt"
+      FROM pg_stat_activity WHERE datname = current_database()
+        AND wait_event_type = 'Lock' AND $1 = ANY(pg_blocking_pids(pid))`, pid),
     messages: threadId => rows(`SELECT id, root_message_id AS "rootMessageId", user_id AS "userId",
       agent_id AS "agentId", content FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
     comments: taskId => rows(`SELECT id, author_user_id AS "userId", author_agent_id AS "agentId", body
