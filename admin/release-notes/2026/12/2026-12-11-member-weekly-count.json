@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Control your weekly calendar count from the agent’s Triggers tab",
+  "changes": ["Team members can review where their private weekly task will post their calendar count, turn it on and return to the same tab to turn it off."]
+}
