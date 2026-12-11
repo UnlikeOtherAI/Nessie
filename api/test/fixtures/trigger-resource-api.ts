@@ -27,6 +27,7 @@ type FixtureRoutes = {
   ordinaryManual?: boolean
   ordinaryThreadHistory?: boolean
   observeHttpBoundary?: (phase: 'request' | 'response', requestId: string) => void
+  observeMeasuredRequest?: (phase: 'request' | 'response', transportId: string, attempt?: string, requestId?: string) => void
   versionDownload?: boolean
 }
 
@@ -42,6 +43,17 @@ export async function triggerResourceApi(
     const observe = options.observeHttpBoundary
     app.addHook('onRequest', async request => observe('request', request.id))
     app.addHook('onResponse', async request => observe('response', request.id))
+  }
+  if (options.observeMeasuredRequest) {
+    const observe = options.observeMeasuredRequest
+    const markedAttempt = (header: unknown) => typeof header === 'string' ? header : undefined
+    app.addHook('onRequest', async request => {
+      observe('request', request.id, markedAttempt(request.headers['x-permissions-attempt']))
+    })
+    app.addHook('onResponse', async request => {
+      observe('response', request.id, markedAttempt(request.headers['x-permissions-attempt']),
+        request.actorContext?.actionContext.requestId)
+    })
   }
   t.after(() => app.close())
   registerGlobalAuthHook(app, server)

@@ -7,6 +7,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { runPermissionBatch } from '../../../scripts/agent-permissions/run-permission-batch.mjs'
+import { createPermissionRequestTimings, jointMeasurementEnabled, joinPermissionStart } from '../../../scripts/agent-permissions/permission-joint-measurement.mjs'
 import { seedScope } from '../../../worker/test-harness/seed-scope.js'
 import { createServerContext } from '../../src/lib/server-context.js'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
@@ -134,6 +135,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
   assert.equal(cases.length, requestedWidth)
   assert.equal(cases.filter(row => row.expectedStatus === 200).length, people.length * 2)
   const planSha256 = save('plan', { sourceRevision, widths, route, organizationId, teamId, projectId, cases })
+  const jointTimings = jointMeasurementEnabled() ? createPermissionRequestTimings() : undefined
   const active = new Map<string, ServerCall>()
   const known = new Map(cases.flatMap(row => widths.map(width => [row.attempts[width], row.key] as const)))
   const app = Fastify()
@@ -144,6 +146,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     if (typeof attempt === 'string' && key && request.routeOptions.url === route) {
       assert.ok(!active.has(attempt))
       active.set(attempt, { key, attempt, startMs: performance.now() })
+      jointTimings?.observe('request', request.id, attempt)
     }
   })
   registerGlobalAuthHook(app, server)
@@ -156,6 +159,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     const attempt = request.headers['x-permissions-attempt']
     const call = typeof attempt === 'string' ? active.get(attempt) : undefined
     if (!call) return
+    jointTimings?.observe('response', request.id, call.attempt, request.actorContext?.actionContext.requestId)
     const context = request.actorContext
     Object.assign(call, { endMs: performance.now(), status: reply.statusCode,
       pageId: (request.params as { pageId: string }).pageId,
@@ -195,7 +199,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     check(item, observation)
     calibrations.push({ key: item.key, observation })
   }
-  save('calibration', { planSha256, calibrations })
+  const calibrationSha256 = save('calibration', { planSha256, calibrations })
   if (compareSerial) {
     // Warm every member and both decision paths outside the timed batches.
     const warmCases = people.flatMap(person => [200, 403].map(status =>
@@ -208,6 +212,8 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     save('untimed-warmup', { planSha256, ...warm })
     assert.equal(warm.failed, 0)
   }
+  const release = await joinPermissionStart('page', planSha256, calibrationSha256)
+  const intervals = []
   const summaries = []
   const results = []
   for (const width of widths) {
@@ -233,6 +239,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
       assert.equal(call.teamId, teamId)
       assert.equal(call.organizationId, organizationId)
       assert.equal(call.auth, 'session')
+      if (jointTimings && call.requestId) intervals.push(jointTimings.validated(item.key, call.attempt, call.requestId))
       assert.equal(call.requestId, result.cases.find(row => row.key === item.key)?.observation?.requestId)
     }
     summaries.push({ width, driver: { elapsedMs: result.elapsedMs, peakInFlight: result.peakInFlight,
@@ -241,6 +248,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     results.push(result.cases.map(row => [row.key, row.observation?.status, row.observation?.valueSha256]))
   }
   if (compareSerial) assert.deepEqual(results[0], results[1])
+  if (release) save('joint-requests', { fixture: 'page', release, planSha256, calibrationSha256, intervals })
   save('summary', { planSha256, semanticCaseCount: cases.length, executionOrder: widths, results: summaries })
   t.diagnostic(JSON.stringify(summaries))
 })
