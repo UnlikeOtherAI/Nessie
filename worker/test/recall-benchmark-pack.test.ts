@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { thoughtFloorFor } from '../../src/run/execute/memory-budget.js'
-import { buildCorpus } from './corpus.js'
-import { packRuns } from './pack.js'
-import type { EngineRun } from './types.js'
+import { thoughtFloorFor } from '../src/run/execute/memory-budget.js'
+import { buildCorpus } from '../test-harness/recall-benchmark/corpus.js'
+import { packRuns } from '../test-harness/recall-benchmark/pack.js'
+import type { EngineRun } from '../test-harness/recall-benchmark/types.js'
 
 test('the model-floor comparison uses ranked cosine and keeps unknown scores and learned entries', () => {
   const bank = buildCorpus(0)

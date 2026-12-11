@@ -126,8 +126,10 @@ export const renderMemorySection = (input: MemorySectionInput): RenderedMemorySe
   for (const section of SECTIONS) {
     const entries = input[section.key]
     if (entries.length === 0) continue
-    const part = [section.heading, ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index))]
-      .join('\n')
+    const part = [
+      section.heading,
+      ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index)),
+    ].join('\n')
     parts.push(part)
     sections[section.label] = estimateTokens(part)
   }
@@ -247,8 +249,8 @@ export const packMemorySection = (
     if (entry.index || !entry.reference || length > MEMORY_ENTRY_CHARS
       || length + 1 + entry.reference.length <= MEMORY_ENTRY_CHARS) continue
     completeThoughtIds.push(entry.id)
-    if (estimateTokens(renderMemorySection(selected).text!) > input.budgetTokens
-      || renderMemoryBlocks(selected).reduce((sum, block) => sum + estimateTokens(block.text), 0) > input.budgetTokens) {
+    const blockTokens = renderMemoryBlocks(selected).reduce((sum, block) => sum + estimateTokens(block.text), 0)
+    if (estimateTokens(renderMemorySection(selected).text!) > input.budgetTokens || blockTokens > input.budgetTokens) {
       completeThoughtIds.pop()
     }
   }

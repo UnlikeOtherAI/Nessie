@@ -470,9 +470,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md). Incoming channel webhooks run `api/test/channel-webhooks*.test.ts` through `pnpm exec turbo run test --filter=@nessie/api` with `DATABASE_URL` exported; see [channel webhooks](../standards/channel-webhooks.md#verification).
 
-- Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
-
-- The request-only [deterministic memory casebook runner](memory-catalogue.md) emits a receipt for each frozen kind/path pair. It uses a dedicated migrated loopback PostgreSQL fixture and deterministic inputs.
+- Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use". The request-only [deterministic memory casebook runner](memory-catalogue.md) emits a receipt per frozen kind/path pair on a dedicated migrated loopback PostgreSQL fixture.
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
