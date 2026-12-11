@@ -38,10 +38,13 @@ export type FullRegistryClient = {
 export const connectFullRegistry = async (options: {
   scopes?: AgentAccessScope[]
   teams?: number
+  /** A fixed team URL (`/mcp/teams/<id>`): the endpoint reaches this team only. */
+  pathTeamId?: string
 } = {}): Promise<FullRegistryClient> => {
   const teams = [team('team-a', 'Team A'), team('team-b', 'Team B')].slice(0, options.teams ?? 1)
   const connection: McpConnection = {
-    teams,
+    teams: options.pathTeamId ? teams.filter(({ teamId }) => teamId === options.pathTeamId) : teams,
+    ...(options.pathTeamId ? { pathTeamId: options.pathTeamId } : {}),
     tablesEnabled: true,
     scopes: options.scopes ?? [],
     contextIn: async () => ({ context: { scopes: options.scopes ?? [] } as unknown as McpToolContext }),

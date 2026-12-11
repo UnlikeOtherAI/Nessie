@@ -694,6 +694,13 @@ enters no team; `api/test/mcp-board-writes.test.ts` holds the matched pair,
 where a date-only due date creates nothing and the same call with a date and
 time creates the ticket.
 
+A fixed team URL (`/mcp/teams/<id>`) does not change `tools/list`: every
+tool keeps the one generic `teamId` schema, so two credentials with the same
+scopes list identical bytes (MC-S2). The call adapter (`runAdmittedTool`)
+holds the target instead: no `teamId` means the URL's team, the same id is
+accepted, and another team's id is refused with `TEAM_NOT_CONNECTED` before
+any team context opens. `api/test/mcp-discovery-shapes.test.ts` holds both.
+
 Every result is compact JSON. A tool whose text result passes 50,000
 characters, the point where Claude Code saves a result to a file instead of
 showing it, logs a warning with its name; the answer is not cut.
