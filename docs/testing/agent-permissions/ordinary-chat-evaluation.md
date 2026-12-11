@@ -17,6 +17,8 @@ fixture saves the six-part cases before dispatch and records the tested Git
 revision, binding, requester, owner, durable delivery and observed effects.
 The earlier page-read results below remain specific to their revisions.
 
+Both shared-room cases passed on Minis with product `a12ad403d9` and fixture `8d64530124`. The requester's HTTP read included the shared text and withheld the private text, which the owner could read. Addressed alone and alongside another agent, the PA started under the distinct requester and owner identities. Only the shared text reached the scripted provider and the persisted owner-attributed reply. The requester could read that reply. Missing placement proof, replacing the placement, and the owner leaving the room each produced zero starts, tool calls, provider requests and replies. The corrected fixture identifies the published message by its run ID. The passing evidence index has SHA-256 `381333ee21943ad801ea47f5ff88ea9b6307adb7ac585f227a3313620fc07b20`.
+
 Run one bounded process in the coordinator's reserved slot on a clean checkout
 with current package declarations, a regenerated Prisma client and a migrated,
 disposable PostgreSQL database. Set `DATABASE_URL` and `NESSIE_DB_URL` to
