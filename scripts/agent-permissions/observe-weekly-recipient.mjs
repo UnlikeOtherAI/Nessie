@@ -11,6 +11,7 @@ if (!planPath || !exchangePath || !rawPath || extra.length) {
 const planBytes = await readFile(planPath)
 const plan = JSON.parse(planBytes)
 const digest = value => createHash('sha256').update(value).digest('hex')
+const observerSha256 = digest(await readFile(new URL(import.meta.url)))
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 const sha = /^[0-9a-f]{40}$/
 const hash = /^[0-9a-f]{64}$/
@@ -67,10 +68,10 @@ const queries = {
   membership: ['SELECT user_id, role FROM channel_members WHERE channel_id=$1 AND user_id=ANY($2::uuid[]) ORDER BY user_id', [allowed.channelId, allowed.userIds]],
   grants: ['SELECT id, granted_at, withdrawn_at FROM weekly_projection_grants WHERE trigger_id=$1 ORDER BY id', [allowed.triggerId]],
   deliveries: ["SELECT id, dedupe_key, status, source, delivered_at, result->>'reason' AS reason FROM agent_trigger_deliveries WHERE trigger_id=$1 ORDER BY id", [allowed.triggerId]],
-  credentials: ['SELECT id, user_id, scopes, revoked_at FROM agent_access_credentials WHERE id=ANY($1::uuid[]) AND user_id=ANY($2::uuid[]) ORDER BY id', [allowed.credentialIds, allowed.userIds]],
+  credentials: ['SELECT id, user_id, scopes::text[] AS scopes, revoked_at FROM agent_access_credentials WHERE id=ANY($1::uuid[]) AND user_id=ANY($2::uuid[]) ORDER BY id', [allowed.credentialIds, allowed.userIds]],
   task: ['SELECT id, project_id, board_id, organization_id, team_id FROM tasks WHERE id=$1', [allowed.ticketId]],
   projectMembership: ['SELECT m.user_id, m.role FROM project_members m JOIN tasks t ON t.project_id=m.project_id WHERE t.id=$1 AND m.user_id=ANY($2::uuid[]) ORDER BY m.user_id', [allowed.ticketId, allowed.userIds]],
-  comments: ['SELECT id, author_user_id, author_agent_id, body FROM task_comments WHERE task_id=$1 ORDER BY id', [allowed.ticketId]],
+  comments: ["SELECT c.id, c.author_user_id, c.author_agent_id, c.body, encode(sha256(convert_to(to_jsonb(c)::text, 'UTF8')), 'hex') AS row_sha256 FROM task_comments c WHERE c.task_id=$1 ORDER BY c.id", [allowed.ticketId]],
   runs: ['SELECT id, status, created_at FROM runs WHERE thread_id=$1 ORDER BY id', [allowed.threadId]],
 }
 
@@ -134,7 +135,7 @@ try {
     const requestSha256 = digest(bytes)
     const snapshot = await takeSnapshot()
     const sealed = JSON.stringify({ phase, sourceRevision: plan.sourceRevision, inventorySha256: plan.inventorySha256,
-      planSha256: digest(planBytes), requestSha256, ...snapshot }, null, 2) + '\n'
+      planSha256: digest(planBytes), observerSha256, requestSha256, ...snapshot }, null, 2) + '\n'
     await writeFile(join(raw, 'snapshot-' + phase + '.json'), sealed, { flag: 'wx', mode: 0o600 })
     const ack = { phase, requestSha256, snapshotSha256: digest(sealed) }
     const temp = join(exchange, 'ack-' + phase + '.tmp')
