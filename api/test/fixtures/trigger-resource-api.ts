@@ -200,9 +200,23 @@ export async function triggerResourceApi(
       const proof = observeSigned(response.headers, userId)
       return { url, status: response.statusCode, body: response.body, ...proof }
     },
-    async callTool(token: string, name: string, args: Record<string, unknown>) {
+    async initializePairedChat(token: string) {
+      const id = randomUUID()
       const response = await app.inject({ method: 'POST', url: '/mcp', headers: {
         ...signedHeaders({ authorization: 'Bearer ' + token }), accept: 'application/json, text/event-stream',
+      }, payload: { jsonrpc: '2.0', id, method: 'initialize', params: { protocolVersion: '2025-11-25',
+        capabilities: {}, clientInfo: { name: 'synthetic-page-reader', version: '1' } } } })
+      assert.equal(response.statusCode, 200)
+      const data = response.body.split('\n').find(line => line.startsWith('data: '))?.slice(6) ?? response.body
+      const reply = JSON.parse(data)
+      assert.equal(reply.id, id)
+      assert.match(reply.result.protocolVersion, /^\d{4}-\d{2}-\d{2}$/)
+      return { rpcId: id, protocolVersion: reply.result.protocolVersion as string }
+    },
+    async callTool(token: string, name: string, args: Record<string, unknown>, protocolVersion?: string) {
+      const response = await app.inject({ method: 'POST', url: '/mcp', headers: {
+        ...signedHeaders({ authorization: 'Bearer ' + token }), accept: 'application/json, text/event-stream',
+        ...(protocolVersion ? { 'mcp-protocol-version': protocolVersion } : {}),
       }, payload: { jsonrpc: '2.0', id: randomUUID(), method: 'tools/call', params: { name, arguments: args } } })
       assert.equal(response.statusCode, 200, response.body)
       const data = response.body.split('\n').find(line => line.startsWith('data: '))?.slice(6) ?? response.body
