@@ -3,9 +3,15 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { summarizePermissionOverlap } from './permission-joint-measurement.mjs'
 
-const [rawDirectory, serverFile, indexSha, serverSha, fixtureRevision, output] = process.argv.slice(2)
+const [rawDirectory, serverFile, indexSha, serverSha, fixtureRevision, output, ...options] = process.argv.slice(2)
 assert.ok(output, 'Expected subject directory, independent trace, snapshot digests, fixture revision and a new output file')
+const minimumCases = options.length ? Number(options[1]) : undefined
+if (options.length) {
+  assert.ok(options.length === 2 && options[0] === '--min-cases' && Number.isSafeInteger(minimumCases) && minimumCases > 0,
+    'Expected --min-cases followed by a positive integer')
+}
 assert.match(fixtureRevision, /^[0-9a-f]{40}$/)
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const checked = (file, digest) => {
@@ -212,8 +218,15 @@ for (const width of plan.widths) {
   }
   prior = transport
   const duration = records => records.map(([start, end]) => inMillis(end - start))
+  const atMinimum = spans => summarizePermissionOverlap(spans.map(([start, end], index) => ({
+    key: driver.cases[index].key, requestId: driver.cases[index].observation.requestId,
+    startEpochMs: inMillis(start - transport.first), endEpochMs: inMillis(end - transport.first),
+  })), minimumCases).millisecondsAtMinimum
   metrics.push({ width, clientPeak: client.peak, ingressPeak: transport.peak, handlerPeak: handler.peak,
     driverElapsedMs: driver.elapsedMs, serverWindowMs: inMillis(transport.last - transport.first),
+    ...(minimumCases === undefined ? {} : {
+      minimumCases, ingressMsAtMinimum: atMinimum(transportSpans), handlerMsAtMinimum: atMinimum(handlerSpans),
+    }),
     ...(cohort === 90 ? { requestsPerSecond: cohort * 1000 / driver.elapsedMs } : {}),
     intakeMs: percentiles(intakeMs), handlerMs: percentiles(duration(handlerSpans)),
     replyMs: percentiles(finishMs) })
@@ -229,3 +242,4 @@ const report = { evidenceClass: 'component-only', fixtureRevision, batchSourceSh
 const bytes = JSON.stringify(report, null, 2) + '\n'
 writeFileSync(output, bytes, { flag: 'wx', mode: 0o600 })
 console.log(JSON.stringify({ outputSha256: sha(bytes), evidenceClass: report.evidenceClass, metrics }))
+if (minimumCases !== undefined && !metrics.some(row => row.handlerMsAtMinimum > 0)) process.exitCode = 1

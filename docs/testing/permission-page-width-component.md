@@ -55,6 +55,8 @@ Fixture `763528390e827be2cf98732bb313f4653d583dbc` changes only the test fixture
 
 The wider run reached the target of at least 50 simultaneous product handlers and completed the same cohort at 1.57 times the serial throughput. Handler concurrency counts overlapping real requests, including asynchronous waits. The aggregate timing locates the added latency before and inside the route. The formal evaluator remains outside this component result.
 
+Replaying the independently recorded entry and exit times measured **3.444 seconds with at least 50 distinct page handlers in flight**. At ingress, at least 50 requests overlapped for 4.663 seconds. Each of the 90 cases made one measured request per width. The serial control spent zero time at 50. With a target of 58, ingress still reached the target, but the handler check correctly returned exit status 1. Add `--min-cases 50` after a fresh output path in the replay command to require actual handler concurrency. The width-50-target report SHA-256 is `22dea0ad0472a74b6595cdd11c6c650e96ab88e611babc9bdf04517b5e9e938e`. Omitting the option reproduces the original report below.
+
 Use the same replay command with `../minis-private-resource-eval/.artifacts/evidence-permission-page-batch-3` and `.artifacts/resource-width-observer-3`. The index SHA, observer SHA and fixture revision arguments are the values below. The prior 50-case receipt still reproduces byte-for-byte.
 
 | Receipt | SHA-256 |
