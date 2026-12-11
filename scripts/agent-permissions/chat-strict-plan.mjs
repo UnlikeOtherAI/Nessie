@@ -43,18 +43,23 @@ function resourceArm(row, arm) {
     atEffect: { exactSpaceMember: allowed, historyChannelMember: allowed } }
   const principal = arm.expectedEffectiveHumanId
   const isRestart = entry === '16.01'
+  const isAutomatic = entry === '16.02' && Boolean(arm.automatic)
   // A restart's parent Trigger ID is allocated by normal ingress. The observer
   // resolves this preregistered relation at the held boundary before reading.
   return { attempts: { api: apiAttempt, agent: workerAttempt }, targets: { api: expected.resourceId, agent: expected.resourceId },
     operationTarget: target, resourceVersionId: expected.versionId ?? null, taskScope, executionScope,
     grantState, grantRevision: hash(JSON.stringify(grantState)), signals, principal, starts: 1,
     ...(allowed ? { expectedDigest: project(expected) } : {}),
-    lineage: { configuredBy: null, invokedBy: principal, responsible: principal, principal,
-      source: 'explicit_human_start', ...(isRestart ? {} : { parentTriggerId: null }) },
-    occurrenceKind: isRestart ? 'run_restart' : 'conversation_message',
+    lineage: { configuredBy: isAutomatic ? principal : null, invokedBy: principal, responsible: principal, principal,
+      source: isAutomatic ? 'manual' : 'explicit_human_start', ...(isRestart || isAutomatic ? {} : { parentTriggerId: null }) },
+    occurrenceKind: isAutomatic ? 'manual_trigger_fire' : isRestart ? 'run_restart' : 'conversation_message',
+    ...(isAutomatic ? { automatic: arm.automatic, rootOccurrenceBinding: {
+      armId: arm.id, stage: 'automatic-predecessor', continuity: 'same verified original delivery and token_limit checkpoint',
+    } } : {}),
     ...(isRestart ? { parentTriggerBinding: { armId: arm.id, stage: 'initialized-restart',
       from: 'verified direct Trigger of assigned and signed-cancelled source Run' } } : {}),
-    sourceRelation: isRestart ? 'signed restart of frozen arm predecessor after committed context assignment'
+    sourceRelation: isAutomatic ? 'ordinary manual trigger followed by real uninterrupted automatic continuation'
+      : isRestart ? 'signed restart of frozen arm predecessor after committed context assignment'
       : entry === '16.05' ? 'exact drained pending conversation source' : 'exact authenticated conversation_message' }
 }
 
@@ -63,7 +68,7 @@ export function buildChatStrictPlan(frozen) {
   const plan = { build: provenance.executedProductRevision, inventorySha256: provenance.inventorySha256,
     fixtureRevision: provenance.fixtureRevision, observers: {}, cases: [], open: [], calibration: frozen.calibration }
   for (const { key } of frozen.cases) {
-    if (open[key[0]]) {
+    if (open[key[0]] && !(key[0] === '16.02' && frozen.automaticContinuation)) {
       plan.open.push({ key, reason: open[key[0]] })
       continue
     }
@@ -102,7 +107,7 @@ export function validateChatStrictPlan(inventory, plan, cases) {
     }
     for (const state of ['allow', 'deny']) {
       const arm = row[state]
-      assert.equal(arm.lineage.configuredBy, null)
+      assert.equal(arm.lineage.configuredBy, row.entry === '16.02' ? arm.principal : null)
       for (const field of ['invokedBy', 'responsible', 'principal']) {
         assert.equal(arm.lineage[field], arm.principal)
       }

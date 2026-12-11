@@ -129,5 +129,24 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     const run = await prisma.run.findFirstOrThrow({ where: { triggerMessageId: message.messageId, agentId, threadId } })
     return { run, evidence: { ...message, orchestra } }
   }
-  return { api, prepare, start, postMessage, dispatch }
+  const startManualPredecessor = async (
+    target: Awaited<ReturnType<typeof prepare>>,
+    attempts: { createAttempt: string; fireAttempt: string; occurrenceKey: string },
+  ) => {
+    const created = await api.withEvidenceAttempt(attempts.createAttempt, () =>
+      post('/api/agents/' + target.agentId + '/triggers', {
+        type: 'manual', name: 'Synthetic token limit', visibility: 'private',
+        targetChannelId: target.channelId, targetThreadId: target.threadId,
+        config: { prompt: 'Read the shared fixture list and continue.' },
+      }))
+    const triggerId = created.data.id as string
+    assert.ok(triggerId)
+    const fired = await api.withEvidenceAttempt(attempts.fireAttempt, () => api.manual(triggerId, attempts.occurrenceKey))
+    const deliveryId = JSON.parse(fired.body).data.delivery.id as string
+    const run = await prisma.run.findFirstOrThrow({
+      where: { triggerId, triggerDeliveryId: deliveryId, threadId: target.threadId },
+    })
+    return { runId: run.id, triggerId, deliveryId, created: created.signed, fired }
+  }
+  return { api, prepare, start, postMessage, dispatch, startManualPredecessor }
 }

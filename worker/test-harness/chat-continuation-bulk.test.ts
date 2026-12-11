@@ -13,11 +13,17 @@ import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 import type { prepareChatBulkViews } from './chat-bulk-resource-views.js'
 
-const executedProductRevision = '705bf74b50026fce35a165dc81502da845190906'
+const automaticSelection = process.env.NESSIE_AUTOMATIC_CONTINUATION_SELECTION
+const executedProductRevision = automaticSelection
+  ? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4' : '705bf74b50026fce35a165dc81502da845190906'
 const frozenInventoryProductRevision = executedProductRevision
 const proposalProductRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const inventorySha256 = '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c'
-const proposalSha256 = '4ed6b8482cf4047249eac8c923acd88178120c802333b498ecbca3bf6b9625dd'
+const inventorySha256 = automaticSelection
+  ? 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1'
+  : '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c'
+const proposalSha256 = automaticSelection
+  ? 'd9cd738773a8636fcdf73ab4a18b6dfca9c33bb8bde4a8555d37148198baaa12'
+  : '4ed6b8482cf4047249eac8c923acd88178120c802333b498ecbca3bf6b9625dd'
 const repositoryProposalSha256 = 'ec3ab6c9cdad99d8b0cd1675670bc812a5fd65bbc91c96e6c1ba725d506235df'
 const proposalPath = 'docs/testing/agent-permissions/bff1fa9e-chat-continuation-tranche.json'
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
@@ -35,11 +41,26 @@ function frozenCases(fixtureRevision: string) {
   assert.equal(digest(bytes), inventorySha256)
   const inventory = JSON.parse(bytes) as { sourceRevision: string; cases: Case[] }
   assert.equal(inventory.sourceRevision, frozenInventoryProductRevision)
+  const all = new Set(inventory.cases.map(row => JSON.stringify(axes.map(axis => row[axis]))))
+  if (automaticSelection) {
+    const bytes = readFileSync(automaticSelection, 'utf8')
+    assert.equal(digest(bytes), proposalSha256)
+    const selected = JSON.parse(bytes) as { sourceRevision: string; inventorySha256: string; cases: { key: CaseKey }[] }
+    assert.equal(selected.sourceRevision, executedProductRevision)
+    assert.equal(selected.inventorySha256, inventorySha256)
+    const keys = selected.cases.filter(row => row.key[0] === '16.02')
+    assert.equal(keys.length, 6)
+    assert.equal(new Set(keys.map(row => JSON.stringify(row.key))).size, 6)
+    return keys.map(({ key }) => {
+      assert.ok(all.has(JSON.stringify(key)))
+      const [entry, transport, principalMode, operation, stage, audience] = key
+      return { key, entry, transport, principalMode, operation, stage, audience }
+    })
+  }
   const candidate = execFileSync('git', ['show', fixtureRevision + ':' + proposalPath], { encoding: 'utf8' })
   assert.equal(digest(candidate), repositoryProposalSha256)
   const proposal = JSON.parse(candidate) as { axes: string[]; cases: Case[] }
   assert.deepEqual(proposal.axes, axes)
-  const all = new Set(inventory.cases.map(row => JSON.stringify(axes.map(axis => row[axis]))))
   const seen = new Set<string>()
   for (const row of proposal.cases) {
     assert.deepEqual(row.key, axes.map(axis => row[axis]))
@@ -86,7 +107,8 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   Object.assign(process.env, { NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai',
     NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: model.url + '/v1',
     NESSIE_MODEL_API_KEY: 'synthetic-chat-batch', OPENAI_API_KEY: 'synthetic-chat-batch',
-    NESSIE_STORAGE_PROVIDER: 'filesystem', NESSIE_STORAGE_LOCAL_PATH: join(dir, 'storage') })
+    NESSIE_STORAGE_PROVIDER: 'filesystem', NESSIE_STORAGE_LOCAL_PATH: join(dir, 'storage'),
+    ...(automaticSelection ? { NESSIE_RUN_BACKSTOP_MAX_TOKENS: '20000' } : {}) })
   const { setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
   const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
   const { createSignedChatBulkEntry } = await import('./signed-chat-bulk-entry.js')
@@ -133,7 +155,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       const views = await prepareChatBulkViews(t, s, api, allowed)
       const attempts = keys.map(row => ({ key: row.key, apiAttempt: randomUUID(), workerAttempt: randomUUID() }))
       const id = lane + (allowed ? '-allow' : '-deny')
-      arms.push({ id, family, transport, keys, allowed, target, views, attempts })
+      const automatic = family === '16.02' && automaticSelection ? { createAttempt: randomUUID(),
+        fireAttempt: randomUUID(), occurrenceKey: randomUUID(), tokenBackstop: 20_000 } : undefined
+      arms.push({ id, family, transport, keys, allowed, target, views, attempts, automatic })
     }
   }
   const calibration = {
@@ -148,6 +172,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const describe = (arm: Arm) => ({
     id: arm.id, expectedStarts: 1, expectedEffectiveHumanId: scope.userId, target: arm.target,
     expected: arm.allowed ? 'allow' : 'deny', grant: arm.views.grant,
+    ...(arm.automatic ? { automatic: arm.automatic } : {}),
     attempts: arm.attempts.map(attempt => {
       const probe = arm.views.probes.find(candidate => candidate.operation === attempt.key[3])
       assert.ok(probe)
@@ -156,6 +181,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   })
   const channelIds = [...new Set([calibration.target.channelId, ...arms.map(arm => arm.target.channelId)])]
   const stagingPlan = { provenance, sourceRevision: executedProductRevision, requestedEntries: [...requestedEntries],
+    ...(automaticSelection ? { automaticContinuation: true } : {}),
     windowStart: new Date().toISOString(), scope, channelIds, cases: cases.map(row => ({ key: row.key })),
     arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target,
       operations: calibrationAttempts },
@@ -211,6 +237,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
           return
         }
         const { wire } = await model.withRun(runId, scenario, () => observe ? observe(execute) : execute())
+        if (automaticSelection) abort.abort() // Leave a newly produced successor for its own measured subscriber.
         outcome.resolve({ wire, jobId: job.id })
       } catch (error) {
         if (!actualRunId || actualRunId === runId) outcome.reject(error)
@@ -357,6 +384,28 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
           assignedContextSha256: digest(JSON.stringify(assignment)), providerInputSha256,
           predecessorQueueJobId: reached.jobId, cancelled, relaunched,
         })
+      } else if (family === '16.02' && arm.automatic) {
+        const { runId: predecessorRunId, ...ingress } = await entry.startManualPredecessor(target, arm.automatic)
+        const { prepareAutomaticBudgetScenario } = await import('./automatic-continuation-budget-scenario.js')
+        const budget = prepareAutomaticBudgetScenario(base, arm.automatic.tokenBackstop, s.sharedPage.spaceId)
+        let physical: Awaited<ReturnType<typeof runQueued>> | undefined
+        const prepared = await prepareContinuationPredecessor(prisma, {
+          entry: '16.02', predecessorRunId, resourceQuery: '',
+          budgetStopScenario: messages => budget(messages),
+          runQueued: async (id, scenario) => {
+            physical = await runQueued(id, messages => scenario([...messages]))
+            return physical
+          },
+        })
+        await checkpoint(arm.id + '-automatic-predecessor', { predecessorRunId, ingress, prepared, physical })
+        if (prepared.kind === 'open') { open.set(arm.id, prepared.reason); continue }
+        if (prepared.evidence.deferredJob) {
+          open.set(arm.id, 'Automatic continuation deferred; no immediate successor was observed')
+          continue
+        }
+        const launched = await launchChatContinuation(prisma, { entry: '16.02', predecessorRunId })
+        runId = launched.runId
+        await checkpoint(arm.id + '-successor', launched)
       } else if (family === '16.03' || family === '17.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
         // A predecessor's synthetic search can park or advance its own work
