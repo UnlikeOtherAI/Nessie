@@ -35,7 +35,7 @@ import {
   type OpenAiEmbeddingResponse,
   resolveOpenAiTemperature,
 } from './openai-chat-protocol.js'
-import { OpenAiProtocolError, OpenAiStreamTransportError } from './openai-tool-protocol.js'
+import { OpenAiProtocolError, OpenAiStreamProviderError, OpenAiStreamTransportError } from './openai-tool-protocol.js'
 import { applyReasoningDialect, resolveReasoningDialect } from './reasoning-dialect.js'
 import { applyVercelAnthropicContinuation } from './vercel-anthropic-messages.js'
 
@@ -470,6 +470,7 @@ export const createOpenAiLikeConnector = (
           provider,
           requestId: request.requestId,
           ...(error instanceof OpenAiProtocolError || error instanceof OpenAiStreamTransportError
+            || error instanceof OpenAiStreamProviderError
             ? { usage: error.usage, finishReason: error.finishReason } : {}),
         })
       }
