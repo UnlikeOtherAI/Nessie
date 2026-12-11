@@ -113,6 +113,8 @@ The command verifies the replay against the original packed results for all
 three budgets, both store sizes and both correction states. Its output names
 the query and required record for each miss.
 
+Run the historical ablation with the packer from its original revision. Later
+packers can change the rendered text even when the ranking is identical.
 From the repository root with the benchmark dependencies installed:
 
     pnpm --filter @nessie/worker exec tsx test-harness/recall-benchmark/run-packing-ablation.ts <frozen-benchmark-directory>
@@ -124,3 +126,14 @@ query-family deltas and the individual lost and added evidence IDs. It reads no
 embedding vectors and writes only to standard output. Maxis ran the replay
 offline using the locked budget-selector source and the existing pure token
 estimator. No runtime, retrieval, storage or visibility policy changed.
+
+## Complete short facts
+
+Maxis compared the production packer at `d526f1ab27` and `6d72339c58` on
+the same 341 questions, two store sizes, two correction states and three
+context sizes. All 4,092 prompts kept the same ordered memory IDs and stayed
+within their original limits. Of 1,998 previously clipped entries, 918 were
+restored in 850 prompts. The change added 1,753 estimated tokens in total
+(0.43 per prompt, at most six). The 360 unrelated and 360 vocabulary-near
+prompts used 238 and 126 extra tokens respectively. These figures measure
+what the packer renders. They do not measure whether an agent uses a fact.

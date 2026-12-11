@@ -47,6 +47,14 @@ app checkout and its full Git revision:
 node worker/test-harness/recall-benchmark/g5-control-packing.mjs <app-checkout> <app-revision>
 ```
 
+### Which positive controls fit on the candidate
+
+At `6d72339c58`, the compiled packer preserved the complete target for
+30/30 unrelated and 30/30 vocabulary-near positive controls under both renderers.
+The matched check at `d526f1ab27` preserved 19/30 and 25/30. These are
+single-entry packing results. Each negative still needs its own matched native
+positive and observed first request on the candidate.
+
 ### First observed negative
 
 Maxis resumed the same assignments with harness `cd272a8c7e` and app
@@ -144,7 +152,13 @@ the existing app and model state around the measured session.
     worker/test-harness/recall-benchmark/run-k08-native.ps1 -AppCheckout <native-checkout> -AppRevision <exact-sha> -OperatorLauncher <existing-maxis-lease-script> -EgressGuard <existing-local-egress-guard> -ReceiptRoot <new-owner-private-session-directory> -G5StudyRoot <existing-owner-private-study-directory> -G5MaxPairs 1
 
 The study directory pins the assignment hash, app revision, compiled worker
-hash and local model. Each arm stores an exclusive pre-schedule marker and a
+hash and local model. To serve a separately built candidate, pass its
+checkout and revision with `-SharedRuntime` pointing to the original app's
+runtime directory and `-FixtureDatabase` naming a migrated disposable
+`weekly_projection_test_g5_*` copy on the shared PostgreSQL instance.
+The launcher restores the original app from its own checkout.
+
+The study stores an exclusive pre-schedule marker for each arm and a
 separate final proof. A fresh session reuses the same study directory and
 skips proven arms. A past scheduled arm without final proof is reconciled
 against the existing delivery or run, with unknown kept explicitly. If the
