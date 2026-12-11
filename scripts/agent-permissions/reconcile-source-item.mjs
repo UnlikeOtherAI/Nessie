@@ -49,8 +49,10 @@ for (const [name,group] of Object.entries(plan.groups)) {
   const entries = observed ? lines('observed/debug.jsonl') : []
   if (observed) {
     assert.equal(observed.processorBlob, '3b37532076c3d25e3ab0ad41e65852562d6fc975')
-    assert.equal(observed.collectorSha256, sha(readFileSync(new URL('./observe-assigned-processor.mjs',import.meta.url))
-      .toString().replaceAll('\r\n','\n')))
+    const collector = readFileSync(join(raw,'observed/observe-assigned-processor.mjs'))
+    assert.equal(observed.collectorSha256, sha(collector))
+    const canonical = bytes => bytes.toString().replaceAll('\r\n','\n')
+    assert.equal(canonical(collector), canonical(readFileSync(new URL('./observe-assigned-processor.mjs',import.meta.url))))
     assert.equal(entries[0].event,'armed')
     assert.equal(entries[0].planSha256,sha(readFileSync(join(raw,'plan.json'))))
     assert.deepEqual(entries.slice(1,4).map(x=>x.event),['entry','calibrated','entry'])
@@ -61,6 +63,14 @@ for (const [name,group] of Object.entries(plan.groups)) {
     assert.equal(entries.filter(x=>x.event === 'entry').length, group.drivers.length)
   }
   const runs = json(name + '-runs.json')
+  if (observed) {
+    assert.equal(runs.length,group.drivers.length)
+    assert.equal(db.admissions.length,group.drivers.length)
+    assert.equal(new Set(runs.map(run=>run.run)).size,runs.length)
+    assert.equal(first.runs.length,1)
+    assert.equal(first.runs[0].id,entries[1].run)
+    assert.deepEqual([first.canWrite,first.readOnly,first.role],[false,'on','resource_reader'])
+  }
   const events = item ? lines('item-events.jsonl') : []
   const captures = new Map()
   const intervals = []
@@ -149,6 +159,13 @@ for (const [name,group] of Object.entries(plan.groups)) {
         assert.deepEqual([restored.restore.status,restored.restore.principal,restored.control.principal],
           [204,group.identity.outsiderId,row.principal])
         assert.equal(JSON.parse(restored.control.body).data.input,row.marker)
+        if (observed) {
+          for (const response of [withdrawal.before,withdrawal.leave,restored.restore,restored.control]) {
+            const signed = one(http,x=>x.phase === 'send' && x.requestId === response.requestId)
+            assert.deepEqual([signed.auth,signed.actor.actorId,signed.team,signed.method,signed.url,signed.status,signed.body ?? ''],
+              ['session',response.principal,get.team,response.method,response.url,response.status,response.body])
+          }
+        }
       }
       assert.equal(end.result,allow ? claim.journal : 'TASK_SET_SOURCE_ACCESS')
       assert.deepEqual(end.reads,allow ? [row.marker,row.marker] : [])

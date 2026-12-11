@@ -28,7 +28,7 @@ node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test
 
 ## Measured on 306835dc
 
-Both exact keys remain **OPEN**. The unchanged aggregate scorer returned 75 qualified, zero scored failures, two incomplete and 1,227 unmeasured out of 1,304. The policy fixture failed its healthy-start assertions. The task-set fixture passed its comparison assertions. Neither fixture exit status substitutes for an independent start receipt.
+Both exact keys scored **OPEN** in this packet. A subsequent [processor-entry replay](assigned-processor-start.md) qualified the assigned-item key. The unchanged aggregate scorer returned 75 qualified, zero scored failures, two incomplete and 1,227 unmeasured out of 1,304. The policy fixture failed its healthy-start assertions. The task-set fixture passed its comparison assertions. Neither fixture exit status substitutes for an independent start receipt.
 
 | Exact key | Signed resource API | Worker and independent store |
 | --- | --- | --- |
