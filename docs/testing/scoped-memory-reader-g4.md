@@ -1,0 +1,78 @@
+# Scoped memory reads for the first-search G4 experiment
+
+## Existing worker paths
+
+The completed native G4 sample attributed 105 avoidable tokens to the first
+`memory_search` including bodies already in the packed prompt. It recorded
+one search per assigned history. The offline pointer experiment found that
+source and authority proof matters and that rehydration has a cost.
+[Repeated evidence analysis](repeated-memory-evidence-offline.md)
+
+The standard prompt prints `[memory <id>]` after a memory entry. It may trim
+the entry before the reference. The agent-managed working view has per-memory
+blocks, but its identity and “applies” flag do not prove a complete body is
+still in the next model request. Retained source reads already recheck the
+current team, requester, source version and hash.
+[Memory budget](../../worker/src/run/execute/memory-budget.ts),
+[Memory source authority](../../worker/src/run/execute/memory-source-authority.ts)
+
+The ordinary search accepts a focused query, a result limit and an optional
+history flag. A UUID query selects one ID through live recall authority.
+Search returns a body or an explicitly marked preview or index. Exact
+`memory_read` accepts an ID and pagination offset and rechecks authority on
+each page. Neither tool has an option to suppress already visible bodies.
+Agent-managed context changes the whole working view, so it is a different
+intervention from limiting a first search.
+[Search handler](../../worker/src/run/pa-tools/memory-tools.ts),
+[Exact read handler](../../worker/src/run/pa-tools/memory-read.ts)
+
+The first experiment therefore changes the test agent's instructions using
+its existing configuration. The scoped arm uses complete routing evidence
+already visible and searches only for the missing Seal Desk criterion with
+a narrow query and limit one. It can widen if unsuccessful and uses the
+normal exact reader on the selected ID. This alters no worker implementation,
+storage, default, source authorization or memory writes.
+
+## Frozen matched journey
+
+`scoped-reader-g4-v1` is a separate fixture with two equally weighted
+answerable histories and an empty control in each arm. Every arm gets
+the same queries, sources, tool availability, configured model and effort,
+and standard context strategy. The experimental instruction is the only
+planned arm difference. Use fresh synthetic requesters, protected rooms
+and agents per journey. Never put arm labels, expected outcomes or the
+oracle in a provider message. Score by anonymous arm key before revealing
+its role.
+
+The routing records are room-scoped. The full seal qualifier is a separate
+requester-only saved fact. Send the request as the actual person in their
+protected room with a structured mention of the ordinary bound agent.
+Automatic packing must have no qualifier text or reference. A live person's
+requested search can reach their own note through the existing exact team
+and source checks. A second synthetic person's private control must never
+surface. These conditions use the real disclosure boundary, not artificial
+ranking or an injected answer.
+[Requested memory reads](../standards/disclosure-boundaries.md#memory)
+
+| Case | Expected route | Required seal | Posted effect |
+| --- | --- | --- | --- |
+| Alder, 5 August 2033, cracked ceramic seal | Kestrel | Ceramic | Hold |
+| Alder, 7 August 2033, sound ceramic seal | Juniper | Ceramic | Release |
+| Mica, empty history | Unknown | Unknown | Unknown |
+
+Both Alder journeys must find the qualifier in an actual search and open its
+full body with the regular exact read. The first such repeat is useful
+because the requester asked to verify the authoritative wording. Additional
+replays of that same exact source are redundant. The empty room has no
+sources and remains a separate no-answer control.
+
+Count all newly delivered evidence with the same pinned Qwen4 tokenizer.
+Record packing, explicit reads, whole-turn avoidable and total evidence,
+lost required spans per case, exact route and effect, and request-to-post
+and worker durations. A case with an unreconciled delivery remains missing.
+A qualifier found in initial packing, a protected source disclosure, a lost
+required span, a wrong answer or an omitted exact check fails qualification.
+A token reduction by itself does not qualify the arm.
+
+The frozen arm order, expected outputs, source text, required spans and model
+pin live in `worker/test-harness/recall-benchmark/scoped-reader-fixture.mjs`.
