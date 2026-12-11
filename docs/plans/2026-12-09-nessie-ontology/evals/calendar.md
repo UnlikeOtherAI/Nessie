@@ -10,7 +10,7 @@ sweep's later areas. Shared rules are in [common.md](common.md).
 | --- | --- | --- |
 | The team calendar | [team calendar](../../../standards/team-calendar.md) | Who is busy, away or free; working hours; time off; sharing |
 | Calendar kept in Nessie | `NessieCalendar` | Created, renamed and removed in Nessie |
-| Nessie calendar event | `NessieCalendarEvent` | Attendees are a text array, and there is no target column: an event cannot point at a project, conversation or document |
+| Nessie calendar event | `NessieCalendarEvent` | Attendees are a `uuid[]` of user ids (`attendeeUserIds`), and there is no target column: an event cannot point at a project, conversation or document |
 | Google and Microsoft calendars | Provider content | Person-scoped capabilities ([Google](../../../standards/google-workspace.md), [Microsoft calendar](../../../standards/microsoft-calendar.md)) |
 | Meeting for a group | team calendar | |
 
@@ -20,7 +20,7 @@ sweep's later areas. Shared rules are in [common.md](common.md).
   card appears in mail.
 - **Agent tools.** `calendar_event_create` and its siblings are part of
   `email-calendar` and are backed by Google.
-- **MCP.** Section `calendar`, 14 tools. `calendar_event_*` is backed by
+- **MCP.** Section `calendar`, 15 tools. `calendar_event_*` is backed by
   Nessie calendars. **The same verb name has two backings.**
 - **Search.** None.
 

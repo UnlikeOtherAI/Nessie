@@ -23,6 +23,7 @@ surface only. It is evaluated at baseline. Shared rules are in
 - **Agent tools.** None by category. The CFO agent works through its own
   homes, cards and browser grants.
 - **MCP.** Section `finance`, 78 tools. A program prepares; a person posts.
+  Payroll has pages and routes but no MCP tool and no agent tool.
 - **Search.** Per section only; `nessie_finance_client_search` covers
   clients.
 - **Links.** Mail → Finance (`mail_send_to_finance`). A receipt and its
