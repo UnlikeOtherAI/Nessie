@@ -95,16 +95,21 @@ function Wait-Ready ($Process, $Label) {
     Pop-Location
     $env:K16_IDLE_CHECK = $null
   }
-  $old = [int](Get-Content -LiteralPath $pidFile)
-  $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$old"
-  if (!$owner -or $owner.CommandLine.Replace('\','/') -notlike "*$($originalEntry.Replace('\','/'))*") {
-    throw 'The current listener owner is not the expected shared API launcher.'
-  }
+  # Resolve the active tree even when an earlier operator restart left a stale PID receipt.
+  $old = $null
   $listener = (Get-NetTCPConnection -LocalPort 15454 -State Listen | Select-Object -First 1).OwningProcess
-  for ($depth = 0; $depth -lt 16 -and $listener -ne $old -and $listener -gt 1; $depth++) {
-    $listener = (Get-CimInstance Win32_Process -Filter "ProcessId=$listener").ParentProcessId
+  for ($depth = 0; $depth -lt 16 -and $listener -gt 1; $depth++) {
+    $process = Get-CimInstance Win32_Process -Filter "ProcessId=$listener"
+    if (!$process) { break }
+    $command = $process.CommandLine.Replace('\','/')
+    $launcher = [regex]::Escape($originalEntry.Replace('\','/'))
+    if ($process.Name -in @('pwsh.exe', 'powershell.exe') -and $command -match ('(?i)(?:^|\s)-File\s+"?' + $launcher + '(?:"|\s|$)')) {
+      $old = $process.ProcessId
+      break
+    }
+    $listener = $process.ParentProcessId
   }
-  if ($listener -ne $old) { throw 'The listener is outside the shared API process tree.' }
+  if (!$old) { throw 'No active listener ancestor is the exact original operator launcher.' }
   $bankName = if ($MemoryOnly) { 'k16-memory-only-bank.ts' }
     elseif ($Transfer) { 'k16-transfer-bank.ts' } else { 'k16-bank.ts' }
   [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = $appHead; model = $health.model;
