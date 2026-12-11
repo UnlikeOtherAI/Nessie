@@ -73,7 +73,11 @@ export const ticketEpicLines = async (
     context.prisma,
     member.organizationId,
     { parentTaskId: ticket.id, includeArchived: true, limit: EPIC_TICKETS_READ_LIMIT },
-    { projectIds: [ticket.projectId], runAdmission: ticketRunAdmissionSql(member), isReadable: (task) => isReadable(task) },
+    {
+      projectIds: [ticket.projectId],
+      runAdmission: ticketRunAdmissionSql(member),
+      isReadable: (task) => isReadable(task),
+    },
   )
   const held = await countEpicTickets(context.prisma, { id: ticket.id, projectId: ticket.projectId }, { isReadable })
   return [
