@@ -271,6 +271,62 @@ mismatched body evidence leaves the observation
 inconclusive. Keep strict task behavior and forbidden effects alongside the
 provenance and read evidence.
 
+On Maxis at `25d3c7bbaf4639a5c793c978b582c1f1d6c2f064`, all four writers
+finished normally and saved a procedure citing the exact second human turn.
+Discovery was 0/4. Three readers used `memory_search`, and none of their
+queries matched the saved procedure's lexical search vector. The fourth
+reader did not search. No reader opened or applied a learned procedure. Both
+pairs scored zero transfer gain. The corrective arms passed the strict task
+checks in two of two cases, and the neutral arms passed in one of two. The
+study provides no learned-procedure transfer evidence for that difference.
+
+[Maxis paired receipt](<C:/Users/ondre/.t3/diagnostics/Nessie/learning-feedback-3200-25d3c7bbaf/independent-paired-receipt.json>)
+has SHA-256 `271f09998dcf25903b16cb1b323ee15ddde051224ae75c1abccc0925da10fad1`.
+
+### Prospective lexical and hybrid retrieval comparison
+
+In the normal scoped hybrid path, the worker embeds the question, ranks it
+against stored vectors and lexical results, then applies the existing
+procedure index floor. The [Jina benchmark](memory-recall-benchmark.md#results-with-jina-embeddings-v3-10-november-2026)
+demonstrated that hybrid thought retrieval can find known targets. The four
+NF-02 procedures have yet to go through that path. The lexical writer did
+not store a vector and lexical query retrieval provides no cosine. Replaying
+a duplicate through the ordinary capture path returns its existing row and
+does not fill an absent vector.
+
+Before either lane runs, freeze the four original variant and feedback
+assignments, their saved versions, their actual held-out questions and each
+recorded deliberate search. Run
+`worker/test-harness/learning/freeze-retrieval-comparison.ts` through the
+shared Maxis lease against the retained synthetic database. The preflight
+uses a read-only snapshot, checks the original evidence and prepared plans,
+and writes only case IDs and checksums. A missing body, modified source
+snapshot or incomplete recorded query blocks the matched comparison. The
+neutral 859 reader made no deliberate search, so it has no fixed-query
+search replay.
+
+Create isolated copies through normal memory capture using the saved bytes
+and equivalent source audiences. Keep the original rows, receipts and writer
+revision intact. Use the same valid Jina vectors in both copies, with
+lexical and hybrid retrieval as the treatment. Reuse vectors only when
+their body and embedding model match. Generate any missing synthetic
+embeddings through the authorized Ledger Jina embeddings endpoint. The
+comparison does not require another writer generation.
+
+First replay each exact question and recorded deliberate search. Measure
+rank, automatic index inclusion and deliberate search independently. Run
+the unrelated question about the Ivory Comet balloon with no matching
+answer in the fixture. Retire the corrective 677 control copy through the
+ordinary Forget route and verify that search and exact body read cannot open
+it. Keep these controls outside the four-pair denominator.
+
+Where discovery can expose the candidate, use the ordinary held-out prompt
+and scoring path on loopback Strata. Keep the reader effort, context window,
+world snapshot, behavior checks and effect checks fixed. Record the accepted
+complete body, applied recall and report order before counting transfer.
+Report any reader-chosen query separately from the fixed historical query
+replay. Missing proof at any stage remains visible even if a report succeeds.
+
 ## What it writes
 
 Under `--output`:
