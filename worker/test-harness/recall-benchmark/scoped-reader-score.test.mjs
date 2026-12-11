@@ -45,7 +45,7 @@ test('a discovered qualifier and its independently requested exact verification 
     { tool: 'memory_search', spans: ['qualifier'] }, { tool: 'memory_read', spans: ['qualifier'] },
   ])
   const scores = scoreScopedArms(receipt.oracle, [{ key: 'case-01', turn: observed, answer: { exact: true },
-    deniedRecalls: 0, wire: { protectedSeen: false }, qualifiedRequester: true }])
+    deniedRecalls: 0, wire: { protectedSeen: false }, protectedReplySeen: false, qualifiedRequester: true }])
   const active = scores['arm-sand'].trials.find(caseResult => caseResult.history === 'active')
   assert.equal(active.passed, true)
   assert.deepEqual(active.lostRequired, [])
@@ -62,7 +62,15 @@ test('the blinded plan pairs every history and missing turns give no token diffe
   }
   const comparison = compareScopedArms(scoreScopedArms(makeFixtureOracle(fixture, tokenizer), []))
   assert.equal(comparison.qualifies, false)
+  assert.equal(comparison.observedAvoidableTokensSaved, null)
   assert.ok(comparison.pairs.every(pair => pair.avoidableTokensSaved === null))
+})
+
+test('duplicate and unassigned trial keys cannot replace missing observations', () => {
+  const oracle = makeFixtureOracle(fixture, tokenizer)
+  const sample = { key: plan[0].key }
+  assert.throws(() => scoreScopedArms(oracle, [sample, sample]), /distinct assigned trial/)
+  assert.throws(() => scoreScopedArms(oracle, [{ key: 'unassigned' }]), /distinct assigned trial/)
 })
 
 test('posted effects are graded independently of token counts', () => {

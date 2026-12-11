@@ -74,6 +74,12 @@ A qualifier found in initial packing, a protected source disclosure, a lost
 required span, a wrong answer or an omitted exact check fails qualification.
 A token reduction by itself does not qualify the arm.
 
+The comparison reports the observed change in avoidable tokens over the
+answerable histories only when both arms meet the task and access checks.
+A positive number counts tokens saved and zero means a tie. Two answerable
+histories support a diagnostic comparison. The programme's G4 improvement
+claim still needs its independent cohort and paired uncertainty bound.
+
 The frozen arm order, expected outputs, source text, required spans and model
 pin live in `worker/test-harness/recall-benchmark/scoped-reader-fixture.mjs`.
 
