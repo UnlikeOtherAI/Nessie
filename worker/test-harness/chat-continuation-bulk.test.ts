@@ -92,6 +92,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const { RunExecuteJobPayloadSchema, RunCompletionFollowupJobPayloadSchema } = await import('@nessie/schemas')
   const { resolveEffectiveUserId } = await import('../src/run/pa-tools/access.js')
   const { launchChatContinuation } = await import('../../api/test/fixtures/signed-chat-continuation.js')
+  const { prepareContinuationPredecessor } = await import('../../api/test/fixtures/signed-continuation-predecessor.js')
+  const { GOAL_DISPATCH_TOPIC } = await import('@nessie/team-admin')
+  const { dispatchGoalContinuation } = await import('../src/run/outcome-jobs/goal-dispatch.js')
   const s = await setupTriggerResources(t)
   const { prisma, scope } = s
   await assertGlobalQueuesQuiet(prisma)
@@ -147,15 +150,23 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     separateOwners: cases.filter(row => independent.has(row.entry)).map(row => row.key) })
   if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const frames = new Map<string, unknown[]>()
+  const onRunStart = new Map<string, () => Promise<void>>()
   const realtime = pipeline.deps.realtimeTransport
   const publish = realtime.publishSse.bind(realtime)
   realtime.publishSse = async (...args: Parameters<typeof publish>) => {
     const [threadId, event, frame] = args
-    if (event === 'stream.start') frames.set(threadId, [...(frames.get(threadId) ?? []), frame])
-    return publish(...args)
+    const result = await publish(...args)
+    if (event === 'stream.start') {
+      frames.set(threadId, [...(frames.get(threadId) ?? []), frame])
+      if (frame && typeof frame === 'object' && 'runId' in frame && typeof frame.runId === 'string') {
+        await onRunStart.get(frame.runId)?.()
+      }
+    }
+    return result
   }
   const runQueued = async (runId: string, scenario: (messages: readonly ProviderMessage[]) => MockScenario,
-    observe?: <T>(work: () => Promise<T>) => Promise<T>) => {
+    observe?: (work: () => Promise<void>) => Promise<void>, onStart?: () => Promise<void>) => {
+    if (onStart) onRunStart.set(runId, onStart)
     const abort = new AbortController()
     const outcome = Promise.withResolvers<{ wire: ProviderMessage[][]; jobId: string }>()
     void outcome.promise.catch(() => {})
@@ -181,6 +192,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       }
       return result
     } finally {
+      onRunStart.delete(runId)
       clearTimeout(timer)
       abort.abort()
       await subscription.done
@@ -273,8 +285,36 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
           predecessorRunId: predecessor.run.id, api })
         runId = relaunched.runId
         await checkpoint(arm.id + '-restarted', relaunched)
+      } else if (family === '16.03' || family === '17.01') {
+        const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
+        const search = arm.views.probes.find(probe => probe.operation === 'search-entitled-items')
+        assert.ok(typeof search?.args.query === 'string')
+        const prepared = await prepareContinuationPredecessor(prisma, {
+          entry: family, predecessorRunId: predecessor.run.id, resourceQuery: search.args.query,
+          runQueued: (id, scenario, onStart) => runQueued(id, messages => scenario([...messages]), undefined, onStart),
+          createGoal: id => api.observeSignedResource('POST', '/api/goals', { sourceRunId: id,
+            spec: { schemaVersion: 1, objective: 'Complete the synthetic evidence task',
+              criteria: [{ id: 'result', requirement: 'Provide the final result', required: true }] } }),
+        })
+        await checkpoint(arm.id + '-predecessor', { predecessor, prepared })
+        if (prepared.kind === 'open') { open.set(arm.id, prepared.reason); continue }
+        const launched = await launchChatContinuation(prisma, {
+          entry: family, predecessorRunId: predecessor.run.id, api,
+          ...('approvalId' in prepared ? { approvalId: prepared.approvalId } : {}),
+          ...(family === '17.01' ? { consume: async () => {
+            await followup(predecessor.run.id)
+            const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: GOAL_DISPATCH_TOPIC,
+              payload: { path: ['sourceRunId'], equals: predecessor.run.id } } })
+            await dispatchGoalContinuation(prisma, job.payload, pipeline.deps.humanAuthorityAdmission)
+          } } : {}),
+        })
+        if ('rule' in prepared.evidence && prepared.evidence.rule) {
+          await prisma.policyRule.delete({ where: { id: prepared.evidence.rule.id } })
+        }
+        runId = launched.runId
+        await checkpoint(arm.id + '-successor', launched)
       } else {
-        open.set(arm.id, 'No normal continuation predecessor configured in the batch fixture')
+        open.set(arm.id, 'No calibrated real token-limit stop for an automatic continuation')
         continue
       }
       if (!arm.allowed) {
