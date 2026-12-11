@@ -268,6 +268,8 @@ export const searchTasksForUser = async (
   personDisplays: LivePersonDisplayResolver | undefined,
   /** The agent credential a paired program searches with; its cursors continue for it alone. */
   credentialId?: string,
+  /** `'any'` ranks by distinct-word coverage for agents and MCP; `'all'` keeps a picker requiring every word. */
+  textMode: 'any' | 'all' = 'all',
 ) => {
   // Managed board membership and its canonical access predicate apply before paging.
   const canonical = filters.boardId ? await linearReadableProjectIds(prisma, filters.boardId, {
@@ -275,6 +277,7 @@ export const searchTasksForUser = async (
   const options = {
     projectIds: canonical ?? viewer.accessibleProjectIds,
     teamId,
+    textMode,
     continuation: { secret: cursorSecret, userId, ...(credentialId ? { credentialId } : {}) },
     isReadable: async (task: ProjectTaskRecord) => (
       await runIsSearchSafe(prisma, { runId: task.runId, organizationId, teamId })

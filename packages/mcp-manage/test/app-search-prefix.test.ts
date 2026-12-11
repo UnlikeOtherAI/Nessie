@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { buildLexicalTsQuery } from '@nessie/retrieval'
 import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 
 import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
@@ -12,15 +13,14 @@ import { searchStoreApps, storeCatalogWhere } from '../src/index.js'
  *
  * Whole-word full-text matches lexemes and the trigram fallback needs three
  * characters, so a two-letter prefix of a real name matched nothing — the
- * store stopped narrowing in the middle of typing. The ranking query now ORs
- * a whitelisted `to_tsquery('simple', '<term>:*')` onto the word query.
+ * store stopped narrowing in the middle of typing. The shared lexical builder
+ * now builds every word as a `<term>:*` prefix in `'any'` mode.
  *
  * Two halves, as in `app-search-postgres.test.ts`:
  * - **Unit** (no database): the raw query text must never carry the user's
  *   string — a hostile query (quotes, `:*`, `&`, `|`, backslash) can neither
- *   break nor inject into the SQL because it only ever travels as a bound
- *   parameter, and the one assembled term is rebuilt from whitelisted
- *   characters.
+ *   break nor inject into the SQL because only its whitelisted words travel,
+ *   as bound parameters.
  * - **Postgres** (gated on `DATABASE_URL`, seeded per-suite): a 2-character
  *   prefix matches the app whose name starts with it; an exact name still
  *   outranks a prose mention; a typo still reaches the trigram lane.
@@ -66,15 +66,13 @@ const captureSearch = async (query: string): Promise<Capture[]> => {
   return captured
 }
 
-test('a short query adds a whitelisted prefix term, bound as a parameter', async () => {
+test('a short query is a whitelisted prefix term from the shared builder, bound as a parameter', async () => {
   const captured = await captureSearch('fi')
   const slice = captured.find((entry) => entry.sql.includes('ts_rank_cd'))
   assert.ok(slice, 'no full-text query was issued')
-  assert.ok(slice.sql.includes(`|| to_tsquery('simple',`), 'no prefix term was assembled')
   assert.ok(!slice.sql.includes('fi'), 'the query text must never carry the user value')
-  // The assembled 'fi:*' and the raw 'fi' both travel as bind parameters.
   assert.ok(slice.values.includes('fi:*'))
-  assert.ok(slice.values.includes('fi'))
+  assert.deepEqual(slice.values.find(Array.isArray), ['fi:*'])
 })
 
 test('a hostile query cannot break or inject into the SQL', async () => {
@@ -83,36 +81,30 @@ test('a hostile query cannot break or inject into the SQL', async () => {
   assert.ok(captured.length > 0)
   for (const entry of captured) {
     assert.ok(!entry.sql.includes('DROP TABLE'), 'user text reached the query text')
-    assert.ok(!entry.sql.includes(':*') || entry.sql.includes(`|| to_tsquery('simple',`), 'stray :*')
+    assert.ok(!entry.sql.includes(':*'), 'stray :*')
   }
-  // The raw hostile string only ever appears as a bound parameter…
   const slice = captured.find((entry) => entry.sql.includes('ts_rank_cd'))
   assert.ok(slice)
-  assert.ok(slice.values.includes(hostile))
-  // …and the assembled prefix term is rebuilt from the shared search's words:
-  // operators, quotes, and backslashes are gone before ':*' is appended.
-  const prefix = slice.values.find(
-    (value): value is string =>
-      typeof value === 'string' && value !== hostile && value.endsWith(':*'),
-  )
-  assert.ok(prefix, 'no prefix term was bound')
-  assert.equal(prefix, 'fi:*')
+  assert.ok(!slice.values.includes(hostile), 'the full-text lane never binds raw hostile text')
+  assert.ok(slice.values.includes(buildLexicalTsQuery(hostile, 'any')))
 })
 
 test('a prefix in any script is a prefix: Czech and Cyrillic letters are not dropped', async () => {
-  for (const [query, term] of [['Fakturace př', 'př:*'], ['Сбер', 'сбер:*'], ['google-dr', 'dr:*']]) {
+  for (const [query, lexical] of [
+    ['Fakturace př', 'fakturace:* | př:*'],
+    ['Сбер', 'сбер:*'],
+    ['google-dr', 'google:* | dr:*'],
+  ]) {
     const slice = (await captureSearch(query)).find((entry) => entry.sql.includes('ts_rank_cd'))
     assert.ok(slice)
-    assert.ok(slice.values.includes(term), `${query} → ${String(slice.values)}`)
-    assert.match(term, /^[\p{L}\p{M}\p{N}]+:\*$/u)
+    assert.ok(slice.values.includes(lexical), `${query} → ${String(slice.values)}`)
   }
 })
 
-test('a query with no safe lexeme assembles no prefix term', async () => {
+test('a query with no safe lexeme skips the full-text lane for the trigram lane', async () => {
   const captured = await captureSearch('!!!')
-  const slice = captured.find((entry) => entry.sql.includes('ts_rank_cd'))
-  assert.ok(slice)
-  assert.ok(!slice.sql.includes(`|| to_tsquery('simple',`), 'an empty lexeme must not reach tsquery')
+  assert.ok(captured.length > 0)
+  assert.ok(!captured.some((entry) => entry.sql.includes('ts_rank_cd')))
 })
 
 // ─── Postgres: the prefix actually ranks ────────────────────────────────────

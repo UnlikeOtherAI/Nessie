@@ -11,11 +11,32 @@ One server search answers every search box and the agent's own search tools
 - **Service:** `packages/retrieval/src/entity-search.ts` (`searchEntities`).
   It normalises the text (NFC), takes out exact references (`<kind>:<id>`, a
   bare UUID, or a pasted Nessie link), builds one Unicode-aware `simple`
-  prefix query in which any word matches (each words arm orders by the number
-  of distinct words matched, then its own rank, then id, so a hit with every
-  word leads; no stopword list, no language detection), fetches at most one query vector outside any transaction, and
-  runs each offered kind's generator in parallel. A remote authority has a
-  4 s deadline; local results never wait for it.
+  prefix query with `buildLexicalTsQuery(text, 'any')` (no stopword list, no
+  language detection), fetches at most one query vector outside any
+  transaction, and runs each offered kind's generator in parallel. A remote
+  authority has a 4 s deadline; local results never wait for it.
+- **Mode rule:** an agent- or program-facing text search matches **any** query
+  word and ranks by how many distinct words matched (coverage), so one absent
+  word never hides an otherwise matching row. A picker the person types into
+  to narrow a list keeps **all** words required through an explicit option.
+
+  | Surface / caller | Entry point | Mode |
+  | --- | --- | --- |
+  | Assistant `ticket_search` | `worker/src/run/pa-tools/ticket-search.ts` → `searchProjectTasks({ textMode: 'any' })` → `listTicketTextMatches` | `any`, coverage leads the keyset order |
+  | MCP `nessie_task_search` | `api/src/mcp/tools/task-search.ts` → `searchTasksForUser(…, 'any')` → `searchProjectTasks` | `any`, coverage leads the keyset order |
+  | Ticket pickers and epic list | `GET /api/tasks/search` (`api/src/routes/tasks.ts`) → `searchTasksForUser(…, 'all')` → `TicketSearchPicker`, `useEpicTickets` | `all`, keyset order |
+  | Shared search and `agent_list` agents | `agent-list.ts` (`searchEntitledAgents` → `matchNamedRows`) | `any`, coverage before field-weighted score |
+  | Shared search and `people_search` people | `team-people-search.ts` (`searchTeamPeople` → `matchNamedRows`) | `any`, coverage before field-weighted score |
+  | Shared search projects | `project-directory.ts` (`searchAdmittedProjects` → `matchNamedRows`) | `any`, coverage before field-weighted score |
+  | Project directory lookup box | `GET /api/projects/search` → `listProjectDirectory` → `searchAdmittedProjects({ mode: 'all' })` | `all` |
+  | App Store search box and shared-search `app` kind | `packages/mcp-manage/src/apps/app-search.ts` (`searchStoreApps`) | `any` (`buildLexicalTsQuery`), `simple \|\| english`, coverage before `ts_rank_cd` |
+  | Agent Store search box | `packages/team-admin/src/agent-store/catalogue/search.ts` (`searchAgentListings`) | `any` (`buildLexicalTsQuery`), `simple \|\| english`, coverage before `ts_rank_cd` |
+
+  For `ticket_search` and `nessie_task_search`, the sealed keyset cursor binds
+  the coverage anchor and the text mode alongside the viewer, credential and
+  filters, so a cursor cannot be replayed across modes or by another caller.
+  Every arm keeps its admission inside its own `WHERE`, before `ORDER BY` and
+  `LIMIT`, so a hidden row never takes a visible row's place or enters a count.
 - **Admission:** every generator puts the selected team and its owner's read
   rule inside every candidate `WHERE`, before any ranking or limit. Exact ids
   take the same admitted path as any other hit, and cards are admitted again

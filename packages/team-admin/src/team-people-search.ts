@@ -176,7 +176,7 @@ export const searchTeamPeople = async (
     // A UOA member Nessie has not referenced yet has no id an exact reference could name.
     id: person.userId ?? `uoa:${person.uoaSub ?? ''}`,
     fields: [{ field: 'name', text: person.displayName }, { field: 'email', text: person.email }],
-  }), take)
+  }), take, 'any')
   const found: TeamPersonMatch[] = []
   for (const match of matches) {
     const { row: person } = match

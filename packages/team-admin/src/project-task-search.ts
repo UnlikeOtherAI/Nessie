@@ -112,6 +112,12 @@ export type SearchProjectTasksOptions = {
    * another credential of the same person cannot continue it.
    */
   continuation?: { secret: string; userId: string; credentialId?: string }
+  /**
+   * `'any'` (agent tools and MCP) matches a ticket on any query word and leads
+   * with distinct-word coverage before the keyset order; `'all'` (the default,
+   * for a picker the person types into) requires every word.
+   */
+  textMode?: 'any' | 'all'
 }
 
 export class TicketSearchCursorError extends Error {}
@@ -159,9 +165,10 @@ const canListEpicTickets = async (
  * returned candidate during the walk, so a basis-bearing row cannot make an
  * inaccessible title or a false next-page signal.
  *
- * Text narrows to the tickets the shared matcher admits inside its own query
- * (every match, unranked: this list keeps its keyset order and paging), so a
- * hidden ticket never reaches the walk or spends its scan budget.
+ * Text narrows to the tickets the shared matcher admits inside its own query,
+ * so a hidden ticket never reaches the walk or spends its scan budget. In
+ * `'any'` mode (`textMode`) the matches lead with distinct-word coverage before
+ * the keyset order, and the sealed cursor binds that coverage as well.
  */
 export const searchProjectTasks = async (
   prisma: PrismaClient,
@@ -187,9 +194,11 @@ export const searchProjectTasks = async (
     : null
 
   const text = filters.text?.trim()
+  const textMode = options.textMode ?? 'all'
   const unmapped = filters.unmappedAssignee?.trim()
-  const filterKey = cursorFilterKey(filters, options.projectIds)
+  const filterKey = cursorFilterKey(filters, options.projectIds, textMode)
   const parentOrder = Boolean(filters.parentTaskId && filters.parentTaskId !== 'none')
+  const coverageOrder = Boolean(text && textMode === 'any')
   const decodedKeysetCursor = decodeSearchAnchor(filters.cursor)
   let cursor = decodedKeysetCursor
     ? { ...decodedKeysetCursor, anchorVisible: false, inclusive: false }
@@ -215,6 +224,7 @@ export const searchProjectTasks = async (
         id: decoded.id,
         inclusive: decoded.inclusive,
         ...(decoded.parentPosition !== undefined ? { parentPosition: decoded.parentPosition } : {}),
+        ...(decoded.coverage !== undefined ? { coverage: decoded.coverage } : {}),
       }
     } catch (error) {
       if (error instanceof TicketSearchCursorError) throw error
@@ -222,6 +232,7 @@ export const searchProjectTasks = async (
     }
   }
   if (cursor && parentOrder && cursor.parentPosition === undefined) throw new TicketSearchCursorError('Invalid epic order cursor')
+  if (cursor && coverageOrder !== Number.isSafeInteger(cursor.coverage)) throw new TicketSearchCursorError('Invalid task search cursor')
   if (filters.cursor && !cursor) throw new TicketSearchCursorError('Invalid task search cursor')
   if (text && !options.projectIds) throw new Error('A ticket text search needs the projects it may read')
   const textMatches = text && options.projectIds
@@ -230,7 +241,10 @@ export const searchProjectTasks = async (
         teamId: options.teamId ?? '',
         projectIds: options.projectIds,
         includeArchived: Boolean(filters.includeArchived || managed),
-      }, text)
+      }, text, textMode)
+    : null
+  const coverageById = coverageOrder && textMatches
+    ? new Map(textMatches.map((match) => [match.id, match.coverage]))
     : null
   const direction = filters.direction ?? 'forward'
   const limit = Math.min(filters.limit ?? TICKET_SEARCH_LIMIT, TICKET_SEARCH_MAX_LIMIT)
@@ -256,6 +270,7 @@ export const searchProjectTasks = async (
       ...(filters.includeArchived ? { includeArchived: true } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
       ...(textMatches ? { textMatches } : {}),
+      ...(coverageOrder ? { coverageOrder } : {}),
       ...(unmapped ? { unmappedAssignee: unmapped } : {}),
       ...(filters.typeId ? { typeId: filters.typeId } : {}),
       ...(filters.isEpic !== undefined ? { isEpic: filters.isEpic } : {}),
@@ -291,6 +306,7 @@ export const searchProjectTasks = async (
       id: scannedKey.id,
       createdAt: new Date(scannedKey.updated_at),
       parentPosition: scannedKey.parent_position,
+      ...(coverageById ? { coverage: coverageById.get(scannedKey.id) ?? 0 } : {}),
     }
     scanCursor = { ...lastScanned, anchorVisible: false, inclusive: false }
   }
@@ -307,7 +323,7 @@ export const searchProjectTasks = async (
     cursorOptions: { anchorVisible?: boolean; inclusive?: boolean } = {},
   ): string | null => {
     if (!anchor) return null
-    if (!options.continuation) return encodeSearchAnchor(anchor, parentOrder)
+    if (!options.continuation) return encodeSearchAnchor(anchor, parentOrder, coverageOrder)
     return sealOpaqueCursor({
       keyPurpose: TICKET_SEARCH_CURSOR_KEY_PURPOSE,
       prefix: TICKET_SEARCH_CURSOR_PREFIX,
@@ -323,16 +339,18 @@ export const searchProjectTasks = async (
       userId: options.continuation.userId,
       ...(options.continuation.credentialId ? { credentialId: options.continuation.credentialId } : {}),
       ...(parentOrder ? { parentPosition: anchor.parentPosition ?? null } : {}),
+      ...(coverageOrder ? { coverage: anchor.coverage ?? null } : {}),
       version: 1,
     } satisfies TicketSearchCursor)
   }
-  const firstAnchor = first ? searchAnchor(first) : undefined
-  const lastAnchor = last ? searchAnchor(last) : undefined
+  const firstAnchor = first ? searchAnchor(first, coverageById?.get(first.id)) : undefined
+  const lastAnchor = last ? searchAnchor(last, coverageById?.get(last.id)) : undefined
   const nextAnchor = hasAdjacentReadable ? lastAnchor : lastScanned
   const sameAnchor = (
     left: SearchAnchor | undefined,
     right: SearchAnchor | undefined,
-  ): boolean => Boolean(left && right && left.id === right.id && left.createdAt.getTime() === right.createdAt.getTime())
+  ): boolean => Boolean(left && right && left.id === right.id && left.createdAt.getTime() === right.createdAt.getTime()
+    && (!coverageOrder || left.coverage === right.coverage))
 
   return direction === 'backward'
     ? {

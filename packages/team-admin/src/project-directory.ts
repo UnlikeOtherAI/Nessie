@@ -61,7 +61,7 @@ export const searchAdmittedProjects = async (
   viewer: ProjectViewer,
   query: Pick<GeneratorQuery, 'text' | 'exactIds'>,
   take: number,
-  options: { includeProtected: boolean } = { includeProtected: true },
+  options: { includeProtected: boolean; mode?: 'any' | 'all' } = { includeProtected: true },
 ) => {
   const exactIds = query.exactIds.filter((id) => UUID.test(id))
   if (!hasNameQuery({ text: query.text, exactIds })) return []
@@ -72,7 +72,7 @@ export const searchAdmittedProjects = async (
   return matchNamedRows(projects, { text: query.text, exactIds }, (project) => ({
     id: project.id,
     fields: [{ field: 'name', text: project.name }, { field: 'description', text: project.description }],
-  }), take)
+  }), take, options.mode ?? 'any')
 }
 
 /** Projects in the shared search: a limited card for a protected project the viewer is not in. */
@@ -208,8 +208,9 @@ export const listProjectDirectory = async (
       options)
   }
   const includeProtected = options.includeProtectedMatches ?? false
+  // The directory lookup box is a picker the person narrows by typing, so every word stays required.
   const matches = await searchAdmittedProjects(prisma, viewer, { text: query, exactIds: [] },
-    options.limit ?? Number.MAX_SAFE_INTEGER, { includeProtected })
+    options.limit ?? Number.MAX_SAFE_INTEGER, { includeProtected, mode: 'all' })
   if (matches.length === 0) return []
   const order = matches.map(({ row }) => row.id)
   const { data } = await readDirectory(prisma, viewer, { includeProtected, ids: order })
