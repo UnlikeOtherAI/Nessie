@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 import { explicitResourcePlan } from './explicit-resource-plan.js'
-import type { Entry } from './explicit-resource-launches.js'
+import type { Entry, HandoffPlacement } from './explicit-resource-launches.js'
 
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
 const complete = { text: 'The synthetic operation has ended.' }
@@ -21,12 +21,21 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
   assert.ok(['postgresql:', 'postgres:'].includes(address.protocol) && address.hostname === '127.0.0.1'
     && address.pathname === '/explicit_resource_evidence_test'
     && [...address.searchParams.keys()].every(key => poolOptions.includes(key)))
+  const prospective = process.env.NESSIE_EXPLICIT_HANDOFF === '1'
+  if (prospective) assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const output = process.env.NESSIE_EXPLICIT_EVIDENCE
   assert.ok(output)
   const dir = resolve(output)
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
   const revision = git('rev-parse', 'HEAD')
+  const productRevision = process.env.NESSIE_EXPLICIT_PRODUCT_REVISION
+  if (prospective) {
+    assert.match(productRevision ?? '', /^[a-f0-9]{40}$/)
+    git('merge-base', '--is-ancestor', productRevision!, revision)
+    git('diff', '--exit-code', productRevision!, revision, '--', ':(top)api/src', ':(top)api/prisma',
+      ':(top)worker/src', ':(top)packages')
+  }
   mkdirSync(dir)
   const files: Record<string, string> = {}
   const save = (name: string, record: unknown) => {
@@ -85,10 +94,12 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
   }
   const selected = process.env.NESSIE_EXPLICIT_ENTRY
   assert.ok(!selected || Object.hasOwn(entryKinds, selected))
-  for (const entry of Object.keys(entryKinds) as Entry[]) {
-    if (selected && entry !== selected) continue
-    await t.test(entry, async c => {
-      const s = await setupExplicitLaunch(c, entry, pipeline, server)
+  assert.ok(!prospective || !selected, 'The prospective packet covers both handoff entries')
+  const entries = prospective ? ['04.08', '04.09'] as const : (Object.keys(entryKinds) as Entry[])
+    .filter(entry => !selected || entry === selected)
+  const allStates = ['calibration', 'deny', 'allow'] as const
+  const prepare = async (entry: Entry, context: typeof t) => {
+      const s = await setupExplicitLaunch(context, entry, pipeline, server)
       const { scope } = s
       const shared = 'Shared fixture document contents'
       const membership = { spaceId: s.privateSpaceId, userId: scope.userId }
@@ -103,9 +114,29 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
         room: computer ? s.executorId + '/nessie' : scope.channelId, shared, marker: s.restrictedText,
         denial: ACCESS_DENIED_MESSAGE })
       const frozen = plan.cases[0]!
+      const placements: Partial<Record<typeof allStates[number] | 'rejected', HandoffPlacement>> = {}
+      if (prospective) {
+        for (const state of allStates) {
+          const key = state === 'calibration' ? randomUUID() : frozen[state].attempts.agent
+          placements[state] = await s.freezeHandoff(key)
+        }
+        placements.rejected = await s.freezeHandoff(plan.rejectedStartControl.attempt, true)
+        frozen.taskScope = placements.allow!.channelId
+      }
       save(entry + '-plan', { ...plan, at: new Date().toISOString(), calibrationTarget: s.sharedPage.id,
-        sourceBytes: computer ? undefined : sha(restrictedVersion.body ?? ''), scripted: true })
-      const states = computer ? ['deny', 'allow'] as const : ['calibration', 'deny', 'allow'] as const
+        sourceBytes: computer ? undefined : sha(restrictedVersion.body ?? ''), scripted: true,
+        ...(prospective ? { productRevision, sourceRevision: revision, organizationId: scope.organizationId,
+          teamId: scope.teamId, observerScopes: Object.entries(placements).map(([state, placement]) => ({ state, ...placement })) }
+          : {}) })
+      return { s, plan, frozen, restrictedVersion, sharedVersion, computer, membership, shared, placements }
+  }
+  const exercise = async (entry: Entry, c: typeof t, prepared: Awaited<ReturnType<typeof prepare>>,
+    phase: 'all' | 'calibration' | 'qualifying',
+  ) => {
+      const { s, plan, frozen, restrictedVersion, sharedVersion, computer, membership, shared, placements } = prepared
+      const { scope } = s
+      const states = phase === 'calibration' ? ['calibration'] as const
+        : computer || phase === 'qualifying' ? ['deny', 'allow'] as const : allStates
       for (const state of states) {
         await c.test(state, async () => {
           const calibrating = state === 'calibration'
@@ -119,7 +150,8 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
             select: { id: true } })
           if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
             data: { state: 'allowed' } })
-          const ingress = await s.launch(state, false, target.id)
+          const placement = placements[state]
+          const ingress = await s.launch(state, false, target.id, placement)
           save(key + '-ingress', { attempts: row.attempts, ingress, at: new Date().toISOString() })
           assert.ok([200, 201, 202].includes(ingress.status), ingress.body)
           const runs = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId },
@@ -145,6 +177,11 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
           assert.ok(receipt.verified && run.triggerDeliveryId)
           assert.ok(receipt.triggerDeliveryIds.includes(run.triggerDeliveryId))
           assert.equal(run.startedAt, null)
+          if (placement) {
+            assert.equal(run.threadId, placement.threadId)
+            assert.equal(run.thread.channelId, placement.channelId)
+            assert.ok(kickoff.content.includes(placement.correlationId))
+          }
           if (row.state === 'deny') {
             await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: membership } })
             if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
@@ -184,9 +221,12 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
           ] })
           const offset = wire.length
           const ac = new AbortController()
+          const claims: { queueJobId: string; runId: string; attempt: number; observedAt: string }[] = []
           const sub = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
             const actual = RunExecuteJobPayloadSchema.parse(job.payload)
             assert.equal(actual.runId, runId)
+            if (prospective) claims.push({ queueJobId: job.id, runId: actual.runId,
+              attempt: job.attempt, observedAt: new Date().toISOString() })
             const attempt = { attempt: job.attempt, maxAttempts: job.maxAttempts }
             await executeRunJob(pipeline.deps, actual, attempt, { signal })
           }, { signal: ac.signal })
@@ -228,7 +268,7 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
             }, select: { id: true, idempotencyKey: true, status: true, topic: true, errorMessage: true } }) : []
             const terminal = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { status: true } })
             save(key + '-worker', { attempt: row.attempts?.agent, runId, streamStarts, finalState, terminal,
-              tools, commands, commandJobs, requests })
+              tools, commands, commandJobs, requests, ...(prospective ? { claims } : {}) })
             assert.equal(finalState?.status, 'done', JSON.stringify(finalState))
             if (computer && row.state === 'allow') {
               assert.ok(streamStarts.length >= 1)
@@ -267,10 +307,24 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
               assert.equal(reads[0]?.outputPreview?.includes(marker), allowed)
               if (allowed) assert.ok(result.includes(version.id))
               else assert.equal(reads[0]?.outputPreview, ACCESS_DENIED_MESSAGE)
+              if (prospective) {
+                assert.equal(claims.length, 1)
+                assert.equal(claims[0]?.queueJobId, finalState?.id)
+                const records = readFileSync(join(dir, 'worker-page-reader.ndjson'), 'utf8').trim().split('\n')
+                  .map(line => JSON.parse(line)).filter(record => record.runId === runId)
+                save(key + '-worker-reader', { records })
+                const gate = records.filter(record => record.pageId === target.id && record.toolCallId === 'target')
+                assert.equal(gate.length, 1)
+                assert.equal(gate[0]?.resolvedReader?.userId, scope.userId)
+                assert.equal(gate[0]?.resolvedReader?.teamId, scope.teamId)
+                assert.equal(gate[0]?.decision, allowed ? 'allow' : 'deny')
+              }
             }
           }
+          if (prospective && calibrating) save(entry + '-calibration-pass', { runId, threadId: run.threadId })
         })
       }
+      if (phase === 'calibration') return
       const inventory = async () => {
         const { organizationId } = scope
         const runs = await prisma.run.count({ where: { agent: { organizationId } } })
@@ -283,11 +337,51 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
         return { runs, deliveries, pending }
       }
       const previous = await inventory()
-      const denied = await s.launch('denied-start', true)
+      const denied = await s.launch('denied-start', true, s.restrictedPage.id, placements.rejected)
       const after = await inventory()
       save(entry + '-denied-start', { attempt: plan.rejectedStartControl.attempt, denied, before: previous, after })
       assert.ok([400, 401, 403, 404, 409, 422].includes(denied.status), denied.body)
       assert.deepEqual(after, previous)
-    })
   }
+  if (!prospective) {
+    for (const entry of entries) {
+      await t.test(entry, async c => exercise(entry, c, await prepare(entry, c), 'all'))
+    }
+    return
+  }
+  const handoffs = []
+  for (const entry of entries) handoffs.push({ entry, fixture: await prepare(entry, t) })
+  const plans = Object.fromEntries(entries.map(entry => [entry + '-plan.json', files[entry + '-plan']]))
+  save('plan-frozen', { plans, productRevision, sourceRevision: revision, capturedAt: new Date().toISOString() })
+  for (const { entry, fixture } of handoffs) {
+    await t.test(entry + ' calibration', c => exercise(entry, c, fixture, 'calibration'))
+  }
+  assert.ok(entries.every(entry => files[entry + '-calibration-pass']), 'Both calibrations must finish before qualifying')
+  save('calibration-ready', { plans, productRevision, capturedAt: new Date().toISOString() })
+  await waitForFile(dir, 'qualifying-release.json', 600_000)
+  const release = JSON.parse(readFileSync(join(dir, 'qualifying-release.json'), 'utf8'))
+  assert.deepEqual(release.plans, plans)
+  assert.equal(release.productRevision, productRevision)
+  assert.ok(release.observerReady === true)
+  const inventory = readFileSync(release.censusPath, 'utf8')
+  assert.equal(sha(inventory), release.censusSha256)
+  const census = JSON.parse(inventory)
+  assert.equal(census.sourceRevision, productRevision)
+  for (const { fixture } of handoffs) {
+    assert.ok(census.cases.some((row: Record<string, unknown>) =>
+      Object.entries(fixture.plan.key).every(([field, value]) => row[field] === value)))
+  }
+  save('qualifying-release-record', release)
+  for (const { entry, fixture } of handoffs) {
+    await t.test(entry, c => exercise(entry, c, fixture, 'qualifying'))
+  }
+  save('observer-ready', { plans, capturedAt: new Date().toISOString() })
+  await waitForFile(dir, 'observer-ack', 120_000)
 })
+
+async function waitForFile(directory: string, name: string, milliseconds: number) {
+  const file = join(directory, name)
+  const deadline = Date.now() + milliseconds
+  while (!existsSync(file) && Date.now() < deadline) await sleep(250)
+  assert.ok(existsSync(file), 'Timed out waiting for ' + name)
+}
