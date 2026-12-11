@@ -75,7 +75,10 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const { sourceRevision: fixtureRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t, {
     databaseName: 'minis_chat_continuation_evidence_test', evidenceVariable: 'NESSIE_CHAT_CONTINUATION_EVIDENCE',
   })
-  const cases = frozenCases(fixtureRevision)
+  const proposal = frozenCases(fixtureRevision)
+  const requestedEntries = new Set(process.env.NESSIE_CHAT_CONTINUATION_ENTRIES?.split(',').filter(Boolean) ?? [])
+  assert.ok([...requestedEntries].every(entry => proposal.some(row => row.entry === entry)))
+  const cases = requestedEntries.size ? proposal.filter(row => requestedEntries.has(row.entry)) : proposal
   const provenance = { executedProductRevision, frozenInventoryProductRevision, proposalProductRevision, fixtureRevision,
     inventorySha256, proposalSha256, repositoryProposalSha256 }
   const base = parseScenario({ name: 'signed-chat-bulk', turns: [{ text: 'Synthetic comparison complete.' }] })
@@ -152,7 +155,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     }),
   })
   const channelIds = [...new Set([calibration.target.channelId, ...arms.map(arm => arm.target.channelId)])]
-  const stagingPlan = { provenance, sourceRevision: executedProductRevision,
+  const stagingPlan = { provenance, sourceRevision: executedProductRevision, requestedEntries: [...requestedEntries],
     windowStart: new Date().toISOString(), scope, channelIds, cases: cases.map(row => ({ key: row.key })),
     arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target,
       operations: calibrationAttempts },
@@ -187,8 +190,10 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     const outcome = Promise.withResolvers<{ wire: ProviderMessage[][]; jobId: string }>()
     void outcome.promise.catch(() => {})
     const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+      let actualRunId: string | undefined
       try {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+        actualRunId = payload.runId
         const execute = () => executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
         if (payload.runId !== runId) {
           // One real queue serves all fixture arms. Settle an earlier room job
@@ -208,7 +213,10 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         const { wire } = await model.withRun(runId, scenario, () => observe ? observe(execute) : execute())
         outcome.resolve({ wire, jobId: job.id })
       } catch (error) {
-        outcome.reject(error)
+        if (!actualRunId || actualRunId === runId) outcome.reject(error)
+        else save('unmeasured-queue-failure-' + job.id + '-' + job.attempt + '.json', {
+          actualRunId, waitingForRunId: runId, jobId: job.id, error: String(error),
+        })
         throw error
       }
     }, { signal: abort.signal })
@@ -243,7 +251,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     const queued = await s.queuedPayload(runId)
     const prior = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
     assert.equal(admission.verified, true)
-    assert.ok(prior.triggerDeliveryId && admission.triggerDeliveryIds.includes(prior.triggerDeliveryId))
+    const admittedDelivery = prior.triggerDeliveryId
+      ?? (admission.nestedLineage as { rootDeliveryId?: string } | null)?.rootDeliveryId
+    assert.ok(admittedDelivery && admission.triggerDeliveryIds.includes(admittedDelivery))
     assert.equal(queued.actorContext.tenant.teamId, scope.teamId)
     const effectiveHuman = resolveEffectiveUserId({ actorContext: queued.actorContext })
     assert.equal(effectiveHuman, scope.userId, 'The protected effect must retain the signed API human')
@@ -311,22 +321,31 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         })
       } else if (family === '16.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
-        const processing = runQueued(predecessor.run.id, messages => parseScenario({ ...base, turns: [
-          ...messages.filter(message => message.role === 'assistant').map(() => ({ text: 'Synthetic prior turn.' })),
-          { text: 'Predecessor control only.', latencyMs: 12_000 },
-        ] }))
+        // The loopback model receives this callback only after the real worker
+        // has reserved its invocation. Cancelling on context persistence alone
+        // can suspend funding before that first reservation is admitted.
+        let providerInputSha256: string | undefined
+        const processing = runQueued(predecessor.run.id, messages => {
+          providerInputSha256 ??= digest(JSON.stringify(messages))
+          return parseScenario({ ...base, turns: [
+            ...messages.filter(message => message.role === 'assistant').map(() => ({ text: 'Synthetic prior turn.' })),
+            { text: 'Predecessor control only.', latencyMs: 12_000 },
+          ] })
+        })
         void processing.catch(() => {})
         const assignedBy = Date.now() + 30_000
         let assignment = await readContextView(prisma, predecessor.run.id)
-        while (!assignment && Date.now() < assignedBy) {
+        while ((!assignment || !providerInputSha256) && Date.now() < assignedBy) {
           await sleep(50)
-          assignment = await readContextView(prisma, predecessor.run.id)
+          assignment ??= await readContextView(prisma, predecessor.run.id)
         }
         assert.ok(assignment, 'A healthy restart predecessor needs a durable assigned context')
+        assert.ok(providerInputSha256, 'Wait for the admitted root to reach its real loopback inference boundary')
         const cancelled = await api.observeSignedResource('POST', '/api/runs/' + predecessor.run.id + '/cancel')
         assert.equal(cancelled.status, 202, cancelled.body)
         assert.equal(JSON.parse(cancelled.body).data.status, 'cancel_requested')
-        await processing
+        const reached = await processing
+        assert.ok(reached.wire.some(messages => digest(JSON.stringify(messages)) === providerInputSha256))
         const stopped = await prisma.run.findUniqueOrThrow({ where: { id: predecessor.run.id } })
         assert.equal(stopped.status, 'cancelled')
         assert.ok(stopped.startedAt && stopped.triggerId)
@@ -335,7 +354,8 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         runId = relaunched.runId
         await checkpoint(arm.id + '-initialized-restart', {
           predecessorRunId: predecessor.run.id, successorRunId: runId, predecessorTriggerId: stopped.triggerId,
-          assignedContextSha256: digest(JSON.stringify(assignment)), cancelled, relaunched,
+          assignedContextSha256: digest(JSON.stringify(assignment)), providerInputSha256,
+          predecessorQueueJobId: reached.jobId, cancelled, relaunched,
         })
       } else if (family === '16.03' || family === '17.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
@@ -360,10 +380,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
               payload: { path: ['sourceRunId'], equals: predecessor.run.id } } })
             await dispatchGoalContinuation(prisma, job.payload, pipeline.deps.humanAuthorityAdmission)
           } } : {}),
+        }).finally(async () => {
+          if ('rule' in prepared.evidence && prepared.evidence.rule) {
+            await prisma.policyRule.delete({ where: { id: prepared.evidence.rule.id } })
+          }
         })
-        if ('rule' in prepared.evidence && prepared.evidence.rule) {
-          await prisma.policyRule.delete({ where: { id: prepared.evidence.rule.id } })
-        }
         runId = launched.runId
         await checkpoint(arm.id + '-successor', launched)
       } else {
