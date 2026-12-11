@@ -138,12 +138,15 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
 /** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
 export const goalAttachedInstructionContext = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext,
-  assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>, scope: ContextScope) => {
+  assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>, scope: ContextScope,
+  admittingSourceRunId?: string) => {
   const blocks: ContextBlock[] = []
   const receipts = new Map<string, ContextSourceReceipt>()
   const runIds = new Set(assignment.admittedBlocks.map(block => block.sourceLineage.sourceRunId).filter(Boolean))
   for (const runId of runIds) {
     const source = await readContextView(deps.prisma, runId!)
+    // The initial root view admits its current instructions together with the Goal.
+    if (!source && runId === admittingSourceRunId) continue
     if (!source) throw new ContextDurabilityError('The assignment’s admitted source instructions are unavailable')
     if (source.manifest.scope.team !== scope.team || source.manifest.scope.principal !== scope.principal) {
       throw new ContextDurabilityError('Assignment instruction source belongs to another selected team or actor')
