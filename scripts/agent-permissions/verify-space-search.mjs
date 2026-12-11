@@ -49,15 +49,34 @@ for (const row of rows) {
 }
 const pending = new Set()
 const measured = {}
+const ownerIds = rows.map(row => row.userId)
+const activeByOwner = new Map()
+const ownerPeaks = {}
 for (const [phase, key, event] of httpEvents) {
+  // The HTTP observer prefixes each request ID with its fixture owner's UUID.
+  const owner = ownerIds.find(id => key.startsWith(id))
+  assert.ok(owner)
   if (event === 'request') {
     assert.ok(!pending.has(key))
     pending.add(key)
-  } else assert.ok(pending.delete(key))
+    activeByOwner.set(owner, (activeByOwner.get(owner) ?? 0) + 1)
+  } else {
+    assert.equal(event, 'response')
+    assert.ok(pending.delete(key))
+    const active = activeByOwner.get(owner)
+    assert.ok(active > 0)
+    if (active === 1) activeByOwner.delete(owner)
+    else activeByOwner.set(owner, active - 1)
+  }
   measured[phase] = Math.max(measured[phase] ?? 0, pending.size)
+  ownerPeaks[phase] = Math.max(ownerPeaks[phase] ?? 0, activeByOwner.size)
 }
 assert.equal(pending.size, 0)
+assert.equal(activeByOwner.size, 0)
 assert.deepEqual(peaks, measured)
+assert.deepEqual(Object.keys(ownerPeaks).sort(),
+  ['channel', 'channelControl', 'direct', 'fire', 'global', 'globalControl', 'listing', 'page'])
+for (const peak of Object.values(ownerPeaks)) assert.equal(peak, rows.length)
 const workerEvents = rows.flatMap(row => [[row.workerStart, 1], [row.workerEnd, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
 let running = 0
 let maxRunning = 0
@@ -65,6 +84,6 @@ for (const [, delta] of workerEvents) maxRunning = Math.max(maxRunning, running 
 assert.equal(maxRunning, workerPeak)
 assert.ok(Math.max(...rows.map(r => r.admittedAt)) <= Math.min(...rows.map(r => r.workerStart)))
 const waits = rows.map(row => row.workerStart - row.admittedAt).sort((a, b) => a - b)
-console.log(JSON.stringify({ tree, owners: rows.length, readRequests: requests.size, peaks, workerPeak,
+console.log(JSON.stringify({ tree, owners: rows.length, readRequests: requests.size, peaks, ownerPeaks, workerPeak,
   admittedBeforeFirstClaim: rows.length, admissionToHandlerMs: { min: waits[0], median: (waits[25] + waits[26]) / 2, max: waits.at(-1) },
   firstClickToLastHandlerMs: Math.max(...rows.map(r => r.workerEnd)) - Math.min(...rows.map(r => r.clickAt)) }, null, 2))
