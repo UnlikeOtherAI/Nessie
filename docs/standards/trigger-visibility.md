@@ -130,6 +130,11 @@ Every unattended fire builds its identity in one place,
   trigger's detail page, then **Take over and reauthorize** when prompted.
   That changes who authorises and pays for the schedule. Its automatic runs
   continue using the agent's access.
+- **Recurring cron agent runs:** once a later occurrence is due in the configured
+  timezone, a wholly missed occurrence records a skip with no new run.
+  An already-admitted occurrence keeps its original delivery and is eligible
+  for recovery once under current authority. Fixed-delay intervals calculate
+  their next time from the scheduler's dispatch time when overdue.
 - **Team-wide webhook and event:** hosted dispatch checks the payer's standing
   before queueing. Run startup verifies that standing again through
   `prepareConfiguredMachineAuthority`.
