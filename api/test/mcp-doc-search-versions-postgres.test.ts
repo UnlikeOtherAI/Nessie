@@ -178,7 +178,8 @@ dbSuite('paired-agent document search and history', () => {
       return null
     }
     assert.ok('page' in mcp, `${seat} reads the page through the route: ${JSON.stringify(mcp)}`)
-    assert.deepEqual(mcp.page, route, `${seat} reads ${pageId}`)
+    // Over the wire the server's JSON drops the optional row-fact keys left undefined.
+    assert.deepEqual(JSON.parse(JSON.stringify(mcp.page)), route, `${seat} reads ${pageId}`)
     return mcp
   }
 
@@ -465,14 +466,17 @@ dbSuite('paired-agent document search and history', () => {
     for (const [who, overrides] of [
       ['another credential of Ben', { actorContext: otherCredential }],
       ['another server secret', { cursorSecret: 'another-deployment-secret' }],
-      ['no credential', { actorContext: { ...base.actorContext,
-        actionContext: { ...base.actorContext.actionContext, agentCredentialId: undefined } } }],
     ] as const) {
       assert.deepEqual(await replay(overrides), { code: 'CURSOR_INVALID',
         error: 'That cursor is not one this list returned.', retryable: false }, who)
     }
     assert.deepEqual(await replay({}, pages.rota.id), { code: 'CURSOR_INVALID',
       error: 'That cursor is not one this list returned.', retryable: false }, 'another page')
+    // Review finding 6: an arbitrary positive version number is no longer a cursor.
+    for (const forged of ['4', '1', '999999999']) {
+      assert.deepEqual(await tool('nessie_doc_versions').run(base, { pageId: pages.history.id, cursor: forged }),
+        { code: 'CURSOR_INVALID', error: 'That cursor is not one this list returned.', retryable: false }, forged)
+    }
     // Without the deployment secret or an agent credential, the tool refuses before reading.
     for (const overrides of [{ cursorSecret: undefined }, { actorContext: { ...base.actorContext,
       actionContext: { ...base.actorContext.actionContext, agentCredentialId: undefined } } }]) {

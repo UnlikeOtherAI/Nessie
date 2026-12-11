@@ -221,22 +221,23 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
         actionContext: { ...world.contextFor('dev:b').actorContext.actionContext, agentCredentialId: credentialId } },
     })
     const [, secondPage] = await pageAll('dev:b', sister.spaceId, { limit: 200 })
-    for (const overrides of [
-      asOtherCredential(randomUUID()),
-      { cursorSecret: 'another-deployment-secret' },
-      { actorContext: { ...world.contextFor('dev:b').actorContext,
-        actionContext: { ...world.contextFor('dev:b').actorContext.actionContext, agentCredentialId: undefined } } },
-    ]) {
+    for (const overrides of [asOtherCredential(randomUUID()), { cursorSecret: 'another-deployment-secret' }]) {
       const refused = await call('dev:b', 'nessie_doc_list',
         { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor }, overrides)
       assert.deepEqual(refused.payload, CURSOR_INVALID)
+    }
+    // Without a cursor secret or an agent credential, the tool refuses before reading.
+    for (const overrides of [{ cursorSecret: undefined }, { actorContext: { ...world.contextFor('dev:b').actorContext,
+      actionContext: { ...world.contextFor('dev:b').actorContext.actionContext, agentCredentialId: undefined } } }]) {
+      assert.deepEqual((await call('dev:b', 'nessie_doc_list',
+        { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor }, overrides)).payload,
+      { error: 'Document listing is unavailable on this connection.' })
     }
     // Another space of the same team, and another limit on the same space, are refused.
     assert.deepEqual((await call('dev:b', 'nessie_doc_list',
       { spaceId: sister.spaceId, limit: 50, cursor: first.page.nextCursor })).payload, CURSOR_INVALID)
     // Matched allow: the same credential, space and limit continues the list.
-    const next = await call('dev:b', 'nessie_doc_list',
-      { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor })
+    const next = await list('dev:b', { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor })
     assert.deepEqual(next.page, secondPage!.page)
   })
 
@@ -356,10 +357,11 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
     // Without a sealed cursor, an arbitrary page id is refused rather than naming an offset.
     assert.deepEqual((await call('dev:b', 'nessie_doc_list',
       { spaceId: sister.spaceId, cursor: second!.page.pages.at(-1)!.id })).payload, CURSOR_INVALID)
-    const exact = await pagesFrom('dev:b', sister.spaceId, 3, { limit: 150 })
-    assert.equal(targetOf('dev:b', sister.spaceId, 150, exact[1]!.page.nextCursor), exact[1]!.page.pages.at(-1)!.id)
-    const end = await list('dev:b', { spaceId: sister.spaceId, cursor: exact[1]!.page.nextCursor, limit: 150 })
-    assert.deepEqual(end.page, { pages: [], nextCursor: null }, 'a cursor past the last page ends the list')
+    const exact = await pagesFrom('dev:b', sister.spaceId, 3, { limit: 130 })
+    assert.equal(targetOf('dev:b', sister.spaceId, 130, exact[1]!.page.nextCursor), exact[1]!.page.pages.at(-1)!.id)
+    const end = await list('dev:b', { spaceId: sister.spaceId, cursor: exact[1]!.page.nextCursor, limit: 130 })
+    assert.deepEqual(end.page, { pages: exact[2]!.page.pages, nextCursor: null }, 'the last short page ends the list')
+    assert.equal(end.page.pages.length, SISTER_PAGES - 260)
   })
 
   await t.test('each refusal has a matched allow, and the list reads nothing it should not', async () => {
