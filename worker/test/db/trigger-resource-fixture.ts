@@ -155,10 +155,11 @@ export const setupTriggerResources = async (
       topic: 'run.execute', payload: { path: ['runId'], equals: runId },
     } })).payload,
   )
-  const fireIngress = async (api: TriggerIntake, threadId: string, type: TriggerType, visibility: Visibility) => {
+  const fireIngress = async (
+    api: TriggerIntake, threadId: string, type: TriggerType, visibility: Visibility, key: string = randomUUID(),
+  ) => {
     if (type === 'scheduled') return fire(threadId, type, visibility)
     const { trigger, eventType } = await createTrigger(threadId, type, visibility)
-    const key = randomUUID()
     const idempotencyKey = type === 'webhook' ? await api.webhook(trigger.id, key) : await api.publish(eventType, key)
     ingressKeys.push(idempotencyKey)
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey } })
