@@ -6,7 +6,7 @@ import type { ProviderMessage } from '@nessie/runtime'
 
 const runHeader = 'x-nessie-fixture-run-id'
 type RunScenario = MockScenario | ((messages: readonly ProviderMessage[]) => MockScenario)
-type Lane = { runId: string; scenario: RunScenario; wire: ProviderMessage[][] }
+type Lane = { runId: string; scenario: RunScenario; wire: ProviderMessage[][]; afterFirstTurn?: () => Promise<void> }
 type Fetch = (url: string, init: RequestInit) => Promise<Response>
 
 /** Stamp only this fixture's real loopback inference requests. The header
@@ -43,13 +43,22 @@ export async function startRunScopedMockProvider(t: TestContext, base: MockScena
     if (!lane) return original(url, init)
     const headers = new Headers(init.headers)
     headers.set(runHeader, lane.runId)
-    return original(url, { ...init, headers })
+    const response = original(url, { ...init, headers })
+    if (!lane.afterFirstTurn) return response
+    return response.then(async result => {
+      if (lane.wire.length && lane.afterFirstTurn) {
+        const deliver = lane.afterFirstTurn
+        delete lane.afterFirstTurn
+        await deliver()
+      }
+      return result
+    })
   })
   return {
     url: mock.url,
-    async withRun<T>(runId: string, scenario: RunScenario, execute: () => Promise<T>) {
+    async withRun<T>(runId: string, scenario: RunScenario, execute: () => Promise<T>, afterFirstTurn?: () => Promise<void>) {
       assert.ok(!active.has(runId), 'A concurrent claim is already using this run')
-      const lane: Lane = { runId, scenario, wire: [] }
+      const lane: Lane = { runId, scenario, wire: [], afterFirstTurn }
       active.set(runId, lane)
       try {
         const result = await current.run(lane, execute)

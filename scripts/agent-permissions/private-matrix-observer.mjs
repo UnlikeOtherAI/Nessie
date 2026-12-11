@@ -60,6 +60,7 @@ registerHooks({
         paths.set('POST /api/triggers/:triggerId/webhook', 'webhook-signed')
       }
       if (process.env.NESSIE_CHAT_BULK_OBSERVER === '1') {
+        if (process.env.NESSIE_CHAT_VARIATIONS === '1') paths.set('POST /api/voice/sessions/:sessionId/pa-send', 'voice-send')
         paths.set('POST /api/agents/:agentId/conversations', 'chat-open')
         paths.set('POST /api/threads/:threadId/messages', 'chat-send')
         paths.set('POST /api/runs/:runId/cancel', 'chat-cancel')
@@ -198,6 +199,9 @@ registerHooks({
               uoaIdentity: uoa(action.actionContext.uoaIdentity),
             } : null,
             pageId: request.params?.pageId, versionId: request.params?.versionId,
+            ...(operation === 'voice-send' ? { callId: request.params.sessionId } : {}),
+            ...(process.env.NESSIE_CHAT_VARIATIONS === '1' && operation === 'chat-send'
+              ? { mentions: request.body?.agentMentions } : {}),
             ...(bulk ? { attempt: request.headers['x-permissions-attempt'] ?? null,
               spaceId: request.params?.spaceId ?? request.body?.spaceId, threadId: request.params?.threadId,
               querySha256: typeof request.body?.query === 'string' ? sha(request.body.query) : undefined,

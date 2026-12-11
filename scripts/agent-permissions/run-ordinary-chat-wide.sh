@@ -44,6 +44,10 @@ db=$(docker run -d --rm --pull=never --network none "${cpu[@]}" --cpus=1 --memor
   "$pg" -c max_locks_per_transaction=256)
 finish() {
   result=$?
+  if [[ -n ${collector_pid:-} ]]; then
+    kill "$collector_pid" 2>/dev/null || true
+    wait "$collector_pid" 2>/dev/null || true
+  fi
   docker stop "$db" >/dev/null
   (cd "$out" && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > raw.sha256)
   echo "exit=$result" >> "$out/prerequisites.txt"
@@ -59,10 +63,33 @@ docker run "${args[@]}" -w /app/api -e DATABASE_URL="$url/wide_template" "$node"
   node /app/node_modules/prisma/build/index.js migrate deploy > "$out/migrate.log"
 docker exec "$db" createdb -U postgres -T wide_template ordinary_chat_wide_test
 database="$url/ordinary_chat_wide_test?connection_limit=12&pool_timeout=120"
+testfile=ordinary-chat-wide.eval.mjs
+probes=()
+if [[ ${2:-} == variations ]]; then
+  testfile=ordinary-chat-variations.eval.mjs
+  mkdir "$out/raw/observer"
+  docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d ordinary_chat_wide_test <<'SQL'
+CREATE ROLE conversation_reader LOGIN;
+ALTER ROLE conversation_reader SET default_transaction_read_only TO on;
+GRANT SELECT ON runs,agent_trigger_deliveries,agent_triggers,independent_run_admission_receipts,
+  thread_stream_events,tool_calls,task_events,knowledge_space_members TO conversation_reader;
+SQL
+  args+=(-e NESSIE_PRIVATE_MATRIX=1 -e NESSIE_CHAT_BULK_OBSERVER=1 -e NESSIE_CHAT_VARIATIONS=1
+    -e NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER=1 -e NESSIE_PRIVATE_MATRIX_OBSERVER_DIR=/out/observer)
+  for observer in private-matrix-observer observe-bulk-trigger-native observe-chat-physical-starts; do
+    probes+=(--import "/app/scripts/agent-permissions/$observer.mjs")
+  done
+  python3 "$out/overlay/scripts/agent-permissions/collect-chat-steer-contributors.py" "$db" "$out/raw" > "$out/collector.log" &
+  collector_pid=$!
+fi
 docker run "${args[@]}" -w /app/worker -e DATABASE_URL="$database" -e NESSIE_DB_URL="$database" \
   -e NESSIE_MODE=local -e NESSIE_DB_POOL_MAX=12 -e CHAT_WARM_CACHE=/app \
   -e ORDINARY_CHAT_PRODUCT="$product" -e ORDINARY_CHAT_FIXTURE="$fixture" \
   -e ORDINARY_CHAT_WIDTH="$width" -e ORDINARY_CHAT_OUTPUT=/out "$node" \
   timeout 18m node --max-old-space-size=4096 --import tsx --import /app/scripts/agent-permissions/register-workspace-source.mjs \
-  --test --test-isolation=none --test-concurrency=1 test-harness/ordinary-chat-wide.eval.mjs > "$out/subject.tap" 2>&1
+  "${probes[@]}" --test --test-isolation=none --test-concurrency=1 "test-harness/$testfile" > "$out/subject.tap" 2>&1
 cat "$out/raw/summary.json"
+if [[ -n ${collector_pid:-} ]]; then
+  wait "$collector_pid"
+  unset collector_pid
+fi
