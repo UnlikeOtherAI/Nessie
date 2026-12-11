@@ -109,3 +109,17 @@ Run `node api/test/fixtures/run-weekly-publication.mjs --destination-only` for R
 After the save, the signed review showed the new room as eligible and unauthorized. The old grant row remained on its original launch revision until Rae explicitly authorized the new scope. Both successful aggregates used the same personal calendar. The old room still served the original message ID and text, and the independent PostgreSQL observer confirmed its original commit time.
 
 Minis ran the destination case on product `0862c313e4` and fixture `9ba4380d63` with Node 24.23.0 and disposable loopback PostgreSQL 16.16. The loopback calibration and the destination case each passed with zero skips. Builderella timed out before accepting the submission. The bounded local run started after the Trigger timing trial finished. [Signed HTTP and scheduler receipts](weekly-publication-destination-receipt.json)
+
+## Member calendar-count consent
+
+In the Studio team, open the Weekly reporter agent and choose **Triggers**. Ada is an enrolled organisation member and owns the existing weekly task and calendar. Review the Wednesday 09:00 Europe/London count for Weekly review, enable it, leave and reopen Triggers, then turn it off. Reopen Triggers again to check that the switch is off.
+
+Run the signed route regression against a migrated, disposable loopback `weekly_projection_test` database with the guard enabled, from `api/`:
+
+```sh
+node --require ../scripts/agent-permissions/loopback-only.cjs --import tsx --test test/fixtures/weekly-member-consent.test.mjs
+```
+
+On Minis, product and fixture revision `a4fc368f9e69cdad5eb92b3c7263d7eb574e9c41` passed the rendered Triggers tab test and the signed loopback test with Node 24.23.0, warmed workspace dependencies and a fresh migrated PostgreSQL database. The rendered test mounted the shared agent’s real Triggers tab with a member session and exercised the switch through grant, reopen, withdrawal and reopen. The signed test used Ada’s enrolled `member` role from the Studio team. It read Weekly reporter through its ordinary agent detail route, discovered Ada’s private task and verified the same grant lifecycle. Cy, another enrolled member in the destination channel, received an empty list. Both generic trigger lists and the schedule edit returned 403. Generic trigger detail returned 404. The test found zero active grants and zero task runs at the end.
+
+The rendered and signed tests each passed once with zero skips. Their TAP log SHA-256 values are `b744452294ec1dcf561ba3762cc9e50462881e24ce971098df43e3eb89cc84ea` and `63a52ded4ccf18d135ef710f5046275f623a311792398f7b8c2213aa563dc7f9`, respectively. The interactive browser journey remains for the integration owner on the shared local fixture.
