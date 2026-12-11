@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
-import { weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
+import { weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases } from './weekly-publication-cases.mjs'
 
 const orderOnly = process.argv.includes('--order-only')
-const cases = orderOnly ? weeklyOrderCases : [...weeklyPublicationCases, ...weeklyOrderCases]
+const recipientOnly = process.argv.includes('--recipient-only')
+if (orderOnly && recipientOnly) throw new Error('Choose one weekly fixture selection')
+const cases = orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases : [...weeklyPublicationCases, ...weeklyOrderCases]
+const testPattern = orderOnly ? 'withdrawal|without contention'
+  : recipientOnly ? weeklyRecipientCases.map(({ variant }) => variant).join('|') : null
 
 const container = 'weekly-projection-' + randomUUID()
 const dbName = 'weekly_projection_test'
@@ -39,7 +43,7 @@ try {
   }
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node', '--import', 'tsx', '--test',
-    ...(orderOnly ? ['--test-name-pattern', 'withdrawal|without contention'] : []),
+    ...(testPattern ? ['--test-name-pattern', testPattern] : []),
     'test/fixtures/weekly-publication.product.test.mjs'])
 } finally {
   exec('docker', ['stop', container])
