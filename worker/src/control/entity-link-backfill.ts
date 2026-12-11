@@ -45,7 +45,9 @@ export const backfillMessageTicketLinks = async (
 ): Promise<EntityLinkBackfillStep> =>
   prisma.$transaction(async (tx) => {
     const state = await tx.entityLinkBackfillState.findUnique({ where: { id: MESSAGE_PRESENTS_LINK_TYPE } })
-    if ((state?.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) return { examined: 0, projected: 0, passComplete: false, rested: true }
+    if ((state?.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) {
+      return { examined: 0, projected: 0, passComplete: false, rested: true }
+    }
     const cursor = state?.cursor ?? null
     // The window is decided first, in id order after the recorded cursor; the live
     // messages in it that present a ticket and have no row yet are the step's work.

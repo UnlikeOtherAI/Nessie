@@ -146,7 +146,8 @@ export const walk = async (
   for (;;) {
     try {
       const { groups } = await relatedEntities({
-        viewer: { organizationId: context.actor.organizationId, teamId: context.actor.teamId, userId: context.actor.userId },
+        viewer: { organizationId: context.actor.organizationId, teamId: context.actor.teamId,
+          userId: context.actor.userId },
         seed: { kind: 'document', id: pageId }, links: ['document.tickets'], limit, ...(cursor ? { cursor } : {}),
         seeds: personRelatedSeeds(services),
         readers: [documentTicketsReader(context.prisma, async () => context)], continuation,

@@ -33,7 +33,8 @@ const makeRoom = async (
     label: `${label}-${randomUUID().slice(0, 6)}`, slug: `${label}-${randomUUID().slice(0, 8)}`,
     organizationId: world.organizationId, projectId: project, teamId: team, type: 'standard',
     visibility: access.visibility,
-    ...(access.members ? { members: { create: access.members.map((person) => ({ userId: world.users[person] })) } } : {}),
+    ...(access.members
+      ? { members: { create: access.members.map((person) => ({ userId: world.users[person] })) } } : {}),
   } })
   const thread = await world.prisma.thread.create({ data: { channelId: channel.id, title: 'General' } })
   return { channelId: channel.id, threadId: thread.id }
@@ -82,7 +83,8 @@ dbTest('messages a reader cannot open change nothing: results, order, more and c
 
     const people: [Person, 'a'][] = [['ada', 'a'], ['owen', 'a'], ['pia', 'a'], ['sam', 'a']]
     const read = async () => Promise.all(people.map(async ([person, team]) =>
-      JSON.stringify([await walkPresented(world, person, team, ticket, 2), await walkPresented(world, person, team, ticket, 5)])))
+      JSON.stringify([await walkPresented(world, person, team, ticket, 2),
+        await walkPresented(world, person, team, ticket, 5)])))
     const before = await read()
 
     // Twins that must change nothing: newer than every readable one and between them. A private room Ada is

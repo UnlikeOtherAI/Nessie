@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A plain-text title match must never be presented as a document relationship,
 // and a ticket that links a document is one: the document lists it under
-// Linked tickets, the row opens it on its board and Back returns to the document.
+// Tickets, the row opens it on its board and Back returns to the document.
 import assert from 'node:assert/strict'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
@@ -49,7 +49,6 @@ try {
   await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
   await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}?view=tree&pageId=${about.id}`)
   await page.getByRole('heading', { name: 'About', exact: true }).last().waitFor()
-  await page.getByRole('button', { name: /Linked from \(1\)/i }).click()
   await page.getByTestId('document-backlinks').getByRole('button', { name: 'Related note', exact: true }).waitFor()
   assert.equal(await page.getByText(/Unlinked mentions/i).count(), 0)
   assert.equal(await page.getByText(/7_Powers \(2\) \(1\)\.pdf/).count(), 1,
@@ -57,10 +56,10 @@ try {
   await page.screenshot({ path: `${shots}/nessie-knowledge-backlinks.png`, fullPage: true })
 
   const documentUrl = page.url()
-  await page.getByRole('button', { name: /Linked tickets \(1\)/i }).click()
-  const row = page.getByTestId('document-linked-tickets').getByRole('button', { name: new RegExp(ticket.title) })
+  const row = page.getByTestId('related-document.tickets').getByTestId('related-card-ticket')
+    .filter({ hasText: ticket.title })
   await row.waitFor()
-  await page.getByTestId('document-backlinks').screenshot({ path: `${shots}/nessie-document-linked-tickets.png` })
+  await page.getByTestId('related-panel').screenshot({ path: `${shots}/nessie-document-linked-tickets.png` })
   await row.click()
   await page.waitForURL((url) => url.pathname === `/projects/${project.id}/board`
     && url.searchParams.get('task') === ticket.id)

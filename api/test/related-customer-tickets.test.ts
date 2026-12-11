@@ -96,7 +96,9 @@ dbTest('conversations and tickets a reader cannot open change nothing: results, 
     const customer = await seedCustomer(world)
     const shared = await customer.a.endpoint('team')
     const own = await Promise.all([1, 2, 3].map((step) => createTicket(world, projects.launch, `Customer step ${step}`)))
-    for (const [index, ticket] of own.entries()) await conversation(world, customer.a, [shared.id], [ticket], 10 * (index + 1))
+    for (const [index, ticket] of own.entries()) {
+      await conversation(world, customer.a, [shared.id], [ticket], 10 * (index + 1))
+    }
 
     const people: Person[] = ['ada', 'pam']
     const read = async () => Promise.all(people.map(async (person) =>

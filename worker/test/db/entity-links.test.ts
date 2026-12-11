@@ -44,7 +44,9 @@ const world = async () => {
     consumedSources: createConsumedSourceSink(),
     run: { id: randomUUID(), threadId: thread.id },
   } as unknown as RunContext
-  return { prisma, organizationId: organization.id, thread, agent, tickets: tickets.map((ticket) => ticket.id), context }
+  return {
+    prisma, organizationId: organization.id, thread, agent, tickets: tickets.map((ticket) => ticket.id), context,
+  }
 }
 type World = Awaited<ReturnType<typeof world>>
 
@@ -182,7 +184,8 @@ runDatabaseTest('the backfill records its progress, resumes after a failed step,
       assert.equal(state.passes, ENTITY_LINK_BACKFILL_PASSES)
       assert.equal(state.cursor, null)
       // A rested walk does nothing, and a replayed pass writes no duplicate.
-      assert.deepEqual(await backfillMessageTicketLinks(resumed, 4), { examined: 0, projected: 0, passComplete: false, rested: true })
+      assert.deepEqual(await backfillMessageTicketLinks(resumed, 4),
+        { examined: 0, projected: 0, passComplete: false, rested: true })
       await resumed.entityLinkBackfillState.update({ where: { id: 'message.presents' }, data: { passes: 0 } })
       while (!(await backfillMessageTicketLinks(resumed, 4)).rested) { /* a second walk */ }
       assert.deepEqual(await resumed.entityLink.findMany({ where: { sourceId: { in: ids } } })

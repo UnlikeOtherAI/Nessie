@@ -56,7 +56,9 @@ const listed = (
   },
 })
 
-const seed = (kind: ObjectKind, admitted: boolean | Promise<boolean> = true, calls: string[] = []): AnyRelatedSeedReader => ({
+const seed = (
+  kind: ObjectKind, admitted: boolean | Promise<boolean> = true, calls: string[] = [],
+): AnyRelatedSeedReader => ({
   kind,
   admits: async (_viewer, ref) => {
     calls.push(ref.id)
@@ -183,7 +185,9 @@ test('a group this surface does not offer from the seed kind is refused before a
 test('a continuation is bound to the viewer, the seed, the group and the page size', async () => {
   const calls: RelatedGroupRequest[] = []
   const codec = memoryCodec()
-  const run = (input: { viewer?: typeof viewer; id?: string; links?: string[]; cursor?: string | null; limit?: number }) =>
+  const run = (input: {
+    viewer?: typeof viewer; id?: string; links?: string[]; cursor?: string | null; limit?: number
+  }) =>
     relatedEntities({
       viewer: input.viewer ?? viewer, seed: { kind: 'ticket', id: input.id ?? 'ticket-1' }, links: input.links ?? ['ticket.documents'],
       limit: input.limit, cursor: input.cursor, seeds: [seed('ticket')],
