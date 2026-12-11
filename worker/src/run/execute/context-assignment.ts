@@ -21,23 +21,34 @@ export const runContextScope = (payload: RunExecuteJobPayload, context: RunConte
 /** Recheck the actual owner and each active admitted revision at every inference boundary. */
 export const readRunGoalAssignment = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext, expectedRevision?: number) => {
+  let refreshedBinding: Pick<RunContext['run'], 'goalOwnerKind' | 'goalOwnerId' | 'goalRevision' | 'outcomeJobId'>
+    | undefined
   if (!context.run.goalOwnerId && context.run.goalBudgetRootRunId) {
     const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: context.run.goalBudgetRootRunId },
-      select: { goalOwnerKind: true, goalOwnerId: true } })
+      select: { goalOwnerKind: true, goalOwnerId: true, goalRevision: true, outcomeJobId: true } })
     // A shared technical envelope does not activate Goal mode or create owner authority.
     if (!root.goalOwnerKind && !root.goalOwnerId) return null
-    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id,
-      expectedRevision, deps.humanAuthorityAdmission)
+    if (context.run.goalBudgetRootRunId !== context.run.id) {
+      return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id,
+        expectedRevision, deps.humanAuthorityAdmission)
+    }
+    // A person can attach a Goal to this root after the worker loads its run.
+    refreshedBinding = root
   }
-  const binding = context.run
-  const { goalOwnerKind, goalOwnerId, goalRevision } = binding
+  const { goalOwnerKind, goalOwnerId, goalRevision } = refreshedBinding ?? context.run
   if (!goalOwnerKind && !goalOwnerId) return null
   if (!goalOwnerId || (goalOwnerKind !== 'outcome_job' && goalOwnerKind !== 'ticket_work')) {
     throw new ContextDurabilityError('Goal assignment owner mapping is incomplete')
   }
-  return loadGoalAssignment(deps.prisma, payload.actorContext,
-    { kind: goalOwnerKind, id: goalOwnerId }, expectedRevision
-      ?? (context.run.goalOwnerId ? goalRevision ?? undefined : undefined))
+  const assignment = await loadGoalAssignment(deps.prisma, payload.actorContext,
+    { kind: goalOwnerKind, id: goalOwnerId }, expectedRevision ?? goalRevision ?? undefined)
+  if (refreshedBinding) {
+    if (assignment.budgetRootRunId !== context.run.id) {
+      throw new ContextDurabilityError('Goal assignment belongs to another budget root')
+    }
+    Object.assign(context.run, refreshedBinding)
+  }
+  return assignment
 }
 
 export const goalContextBlocks = (assignment: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>>,
