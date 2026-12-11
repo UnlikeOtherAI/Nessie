@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID, createHash } from 'node:crypto'
-import { appendFileSync, linkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { parseScenario } from '@nessie/mock-llm'
@@ -9,23 +9,21 @@ import { summarizePermissionOverlap } from '../../scripts/agent-permissions/perm
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.ts'
 import { checkObserver, observeConversation, observeGrant, observerEvents } from './chat-variation-observation.mjs'
 
-const axes = [
-  ['01.06', 'worker', 'human-invoker', 'read-source-page', 'read', 'channel'],
-  ['16.05', 'worker-steer', 'inherited-run', 'read-source-page', 'read', 'origin-conversation'],
-  ['18.02', 'http-voice-handoff', 'voice-session-owner', 'read-source-page', 'read', 'origin-conversation'],
-]
+const conversationKeys = JSON.parse(readFileSync(new URL('../../scripts/agent-permissions/conversation-page-keys.json', import.meta.url)))
+const axes = process.env.ORDINARY_CHAT_INVENTORY_SHA256 ? conversationKeys :
+  conversationKeys.filter(([entry]) => ['01.06', '16.05', '18.02'].includes(entry))
 const output = process.env.ORDINARY_CHAT_OUTPUT ?? '/out'
 const save = (file, value) => writeFileSync(join(output, file + '.json'), JSON.stringify(value) + '\n', { flag: 'wx' })
 const now = () => performance.timeOrigin + performance.now()
 const sha = s => createHash('sha256').update(s).digest('hex')
 
-test('compare the signed member and native page read at three conversation entries', { timeout: 1_050_000 }, async t => {
+test('compare the signed member and native page read at each selected conversation entry', { timeout: 1_050_000 }, async t => {
   assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
   const database = new URL(process.env.DATABASE_URL)
   assert.equal(database.hostname, '127.0.0.1')
   assert.ok(!database.searchParams.has('host') && ['/ordinary_chat_wide_test', '/ordinary_chat_variations_test'].includes(database.pathname))
   const width = Number(process.env.ORDINARY_CHAT_WIDTH)
-  assert.ok(Number.isInteger(width) && width >= 3 && width <= 100)
+  assert.ok(Number.isInteger(width) && width >= axes.length && width <= 100)
   const base = parseScenario({ name: 'chat-variation', turns: [{ text: 'Done.' }] })
   const model = await startRunScopedMockProvider(t, base)
   Object.assign(process.env, { NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
@@ -64,12 +62,12 @@ test('compare the signed member and native page read at three conversation entri
     }
   }
   for (let i = -1; i < width; i++) {
-    const key = axes[Math.max(i, 0) % 3]
+    const key = axes[Math.max(i, 0) % axes.length]
     const id = randomUUID()
     const marker = 'Assigned sample ' + randomUUID()
     const s = await setupTriggerResources(t, { prisma, restrictedText: marker })
     const { organizationId, teamId, channelId, agentId, userId } = s.scope
-    const mentions = [{ type: 'agent', agentId }]
+    const mentions = key[0] === '01.07' ? [] : [{ type: 'agent', agentId }]
     if (key[0] === '01.06') {
       await prisma.projectMember.create({ data: { projectId: s.scope.projectId, userId: s.authorId } })
       await prisma.channelMember.create({ data: { channelId, userId: s.authorId } })
@@ -79,7 +77,7 @@ test('compare the signed member and native page read at three conversation entri
     }
     if (key[0] === '16.05') await prisma.channel.update({ where: { id: channelId }, data: { type: 'dm' } })
     const active = new Map()
-    const chat = await createSignedChatBulkEntry(t, s, { server, register: registerVoiceRoutes,
+    const chat = await createSignedChatBulkEntry(t, s, { server, register: registerVoiceRoutes, negotiatePaired: true,
       observeMeasuredRequest(phase, localId, attempt, productRequestId) {
         if (!attempt) return
         if (phase === 'request') active.set(localId, now())
@@ -94,7 +92,10 @@ test('compare the signed member and native page read at three conversation entri
     const arms = {}
     for (const state of i === -1 ? ['allow'] : ['allow', 'deny']) {
       const voice = key[0] === '18.02'
-      const room = await prisma.thread.create({ data: { channelId, ...(voice ? { agentId, startedByUserId: userId } : {}) } })
+      const paired = key[1] === 'mcp' ? await chat.prepare(key[0], key[1]) : null
+      const room = paired ? { id: paired.threadId } : await prisma.thread.create({
+        data: { channelId, ...(voice ? { agentId, startedByUserId: userId } : {}) },
+      })
       let call = null
       if (voice) {
         const device = await prisma.voiceInstallation.create({ data: { organizationId, userId, platform: 'web' } })
@@ -110,7 +111,9 @@ test('compare the signed member and native page read at three conversation entri
         assert.equal(parent.source, 'realtime_voice')
         assert.equal(parent.payload.responsibleUserId, userId)
       }
-      arms[state] = { thread: room.id, call, parent, state, ingress: randomUUID(), steer: randomUUID(),
+      const root = key[0] === '01.02' ? (await chat.postMessage(room.id)).messageId : null
+      arms[state] = { thread: room.id, call, parent, root, paired, state,
+        ingress: paired?.paired.ingressAttempt ?? randomUUID(), steer: randomUUID(),
         api: randomUUID(), agent: randomUUID(), control: randomUUID(), steerText: 'Please read assigned page ' + randomUUID() }
     }
     const members = await observeGrant(reader, s.privateSpaceId)
@@ -135,11 +138,18 @@ test('compare the signed member and native page read at three conversation entri
     const post = (attempt, url, body) => chat.api.withEvidenceAttempt(attempt, () => chat.api.observeSignedResource('POST', url, body))
     const send = (attempt, content, rootMessageId) => post(attempt, '/api/threads/' + arm.thread + '/messages',
       { content, agentMentions: mentions, ...(rootMessageId ? { rootMessageId } : {}) })
-    const first = arm.call ? await post(arm.ingress, '/api/voice/sessions/' + arm.call + '/pa-send',
-      { text: 'Read the assigned sample page.' }) : await send(arm.ingress, 'Read the assigned sample page.')
-    assert.equal(first.status, 201, first.body)
-    const data = JSON.parse(first.body).data
-    const message = data.messageId ?? data.message.id
+    let first, message
+    if (arm.paired) {
+      const result = await chat.sendPaired(arm.paired)
+      first = result.ingress
+      message = result.messageId
+    } else {
+      first = arm.call ? await post(arm.ingress, '/api/voice/sessions/' + arm.call + '/pa-send',
+        { text: 'Read the assigned sample page.' }) : await send(arm.ingress, 'Read the assigned sample page.', arm.root)
+      assert.equal(first.status, 201, first.body)
+      const data = JSON.parse(first.body).data
+      message = data.messageId ?? data.message.id
+    }
     const ingressJob = await chat.dispatch(message, agentId, deps)
     const run = await prisma.run.findFirstOrThrow({ where: { agentId, threadId: arm.thread, triggerMessageId: message } })
     const read = (attempt, actor) => chat.api.withEvidenceAttempt(attempt, () => chat.api.observeSignedResource(

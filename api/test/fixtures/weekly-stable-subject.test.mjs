@@ -50,16 +50,25 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   const fires = [first, second, third]
   let reads = 0, writes = 0
   db.$on('query', e => { const count = effects([e.query]); reads += count.reads; writes += count.writes })
-  async function phase(name, owners, fn) {
+  async function phase(name, owners, fn, width = owners.length) {
     const start = performance.now()
-    let drivers = 0, max = 0
-    const tasks = await Promise.allSettled(owners.map(async row => {
-      max = Math.max(++drivers, max)
-      try { await fn(row) } finally { drivers-- }
-    }))
-    t.diagnostic(JSON.stringify({ phase: name, owners: owners.length, peakDrivers: max, ms: Math.round(performance.now() - start) }))
-    for (const result of tasks) if (result.status === 'rejected') throw result.reason
-    assert.equal(max, owners.length)
+    let drivers = 0, max = 0, failures = 0, firstError
+    peak = 0
+    for (let i = 0; i < owners.length; i += width) {
+      const results = await Promise.allSettled(owners.slice(i, i + width).map(async row => {
+        max = Math.max(++drivers, max)
+        try { await fn(row) } finally { drivers-- }
+      }))
+      for (const result of results) if (result.status === 'rejected') {
+        failures++
+        firstError ??= result.reason
+      }
+    }
+    t.diagnostic(JSON.stringify({ phase: name, owners: owners.length, failures, peakDrivers: max,
+      peakFastifyRequests: peak, ms: Math.round(performance.now() - start) }))
+    if (failures) throw firstError
+    assert.equal(max, width)
+    return peak
   }
   async function request(row, method, url, status, payload) {
     const id = randomUUID()
@@ -67,7 +76,16 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     const response = await app.inject({ method, url, payload, headers: { 'request-id': id,
       ...(usesBearer ? { authorization: 'Bearer ' + row.token } : {}) } })
     const data = response.body ? response.json() : {}
-    assert.equal(response.statusCode, status, method + ' ' + url + ' ' + (data.error?.code ?? ''))
+    if (response.statusCode !== status) {
+      const detail = String(data.error?.message ?? '')
+      const databaseCode = detail.match(/\bP\d{4}\b/)?.[0]
+      const cause = databaseCode ?? [
+        ['Unique constraint', 'unique constraint'], [" reach database server", 'database unavailable'],
+        ['start a transaction', 'transaction start'], ['Transaction already closed', 'closed transaction'],
+        ['connection pool', 'connection pool'], ['timed out', 'timeout'],
+      ].find(([message]) => detail.includes(message))?.[1]
+      assert.fail([method, url, response.statusCode, data.error?.code, cause, 'expected', status].filter(Boolean).join(' '))
+    }
     if (status === 200 && url === row.path) {
       assert.deepEqual(signed.get(id), { actor: row.userId, team: row.teamId, org: row.organizationId,
         subject: row.subject, mode: 'session' })
@@ -86,7 +104,9 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     if (row.userId) assert.ok(sub === row.userId && org === row.organizationId && team === row.teamId && sid !== row.sid)
     Object.assign(row, { userId: sub, organizationId: org, projectId: proj, teamId: team, identity: uoaIdentity, sid, token })
   }
-  await phase('first sign-in', rows, login)
+  // Establish the shared tenant before provisioning its remaining ordinary member sessions.
+  await phase('first tenant sign-in', rows.slice(0, 1), login)
+  await phase('remaining member sign-ins', rows.slice(1), login, 4)
   assert.equal(new Set(rows.map(r => r.userId)).size, rows.length)
   const { organizationId, projectId, teamId } = rows[0]
   const scope = { organizationId, projectId, teamId }
@@ -130,7 +150,9 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     row.changes.push({ authorize, committedAt: change.committedAt, signedSubject: row.subject,
       validatedSignIn: authorize ? 1 : 2 })
   }
-  await phase('signed consent', rows, async row => { await seed(row); await consent(row, true) })
+  await phase('prepare weekly tasks', rows, seed, 4)
+  const grantPeak = await phase('signed consent', rows, row => consent(row, true))
+  assert.equal(grantPeak, rows.length)
   async function sweep(at, expectedPublished, repeat = false) {
     reads = writes = 0
     const mark = issuer.observations.length
@@ -174,7 +196,9 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     row.token = undefined
   })
   await sweep(second, 52)
-  await phase('fresh sign-in and withdrawal', leaving, async row => { await login(row); await consent(row, false) })
+  await phase('fresh sign-in', leaving, login, 4)
+  const withdrawalPeak = await phase('signed withdrawal', leaving, row => consent(row, false))
+  assert.equal(withdrawalPeak, leaving.length)
   await sweep(third, 2)
   await sweep(third, 0, true)
   for (const row of rows) {
@@ -184,8 +208,8 @@ test('weekly grants follow the signed stable subject and exact selected team', a
       grantChanges: row.changes, deliveries: row.deliveries, signedRequests: row.signedRequests }))
   }
   assert.equal(new Set(rows.map(row => row.grantId)).size, rows.length)
-  assert.ok(peak >= leaving.length, `Only ${peak} Fastify requests overlapped`)
   const [database] = await db.$queryRawUnsafe('SHOW server_version')
-  t.diagnostic(JSON.stringify({ node: process.version, postgres: database.server_version, owners: rows.length, signedOutAndWithdrawn: leaving.length, requests, peakFastifyRequests: peak,
+  t.diagnostic(JSON.stringify({ node: process.version, postgres: database.server_version, owners: rows.length,
+    signedOutAndWithdrawn: leaving.length, requests, grantPeak, withdrawalPeak,
     externalOrg: issuer.orgId, externalTeam: issuer.teamId }))
 })

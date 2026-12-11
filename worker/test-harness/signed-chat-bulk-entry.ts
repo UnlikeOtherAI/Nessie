@@ -150,5 +150,5 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     const run = await prisma.run.findFirstOrThrow({ where: { triggerMessageId: message.messageId, agentId, threadId } })
     return { run, evidence: { ...message, orchestra } }
   }
-  return { api, prepare, start, postMessage, dispatch }
+  return { api, prepare, start, postMessage, sendPaired, dispatch }
 }
