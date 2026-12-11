@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-export const observerEvents = name => readFileSync('/out/observer/' + name + '.ndjson', 'utf8')
+export const observerEvents = name => readFileSync(join(process.env.ORDINARY_CHAT_OUTPUT ?? '/out', 'observer', name + '.ndjson'), 'utf8')
   .trim().split('\n').filter(Boolean).map(JSON.parse)
 
 export async function observeConversation(reader, threadId) {

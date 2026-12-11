@@ -2,12 +2,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { weeklyRecipientStage } from '../../api/test/fixtures/weekly-recipient-operations.mjs'
 import { caseKey } from './score.mjs'
-import { configuredSource, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
+import { configuredSource, conversationPages, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
 import { explicitLaunches } from './suite-explicit.mjs'
 
 const weekly = JSON.parse(readFileSync(new URL('../../api/test/fixtures/weekly-publication-recipient-keys.json', import.meta.url)))
 const launch = (entry, operation, audience) => [entry, 'http', 'human-invoker', operation, 'read', audience]
 export const comparisons = [
+  { name: 'conversation-pages', run: conversationPages, keys: [
+    ['01.06', 'worker', 'human-invoker', 'read-source-page', 'read', 'channel'],
+    ['16.05', 'worker-steer', 'inherited-run', 'read-source-page', 'read', 'origin-conversation'],
+    ['18.02', 'http-voice-handoff', 'voice-session-owner', 'read-source-page', 'read', 'origin-conversation'],
+  ] },
   { name: 'configured-source', run: configuredSource, keys: [
     ['02.02', 'worker-run', 'saved-policy-authorizer', 'read-configured-source-as-live-authorizer', 'read', 'configured-destination'],
   ] },
