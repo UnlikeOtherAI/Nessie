@@ -207,7 +207,9 @@ dbTest('the shared search admits every ticket inside its query, for the person a
   await t.test('a misspelled query is carried by the meaning arm, and only for tickets the person may read',
     async () => {
       const words = await search(ben(), { query: 'rounding drfit', kinds: 'ticket', mode: 'lexical' })
-      assert.deepEqual(words.hits, [])
+      // Words are any-of: "rounding" still reaches the readable tickets; nothing hidden and no meaning-only
+      // ticket appears, and the misspelt word costs only itself.
+      assert.deepEqual(new Set(ids(words)), new Set(w.readable))
       assert.deepEqual(ticketCoverage(words), { kind: 'ticket', state: 'searched', more: false })
       const meaning = await search(ben(), { query: 'rounding drfit', kinds: 'ticket', mode: 'hybrid' })
       assert.equal(ids(meaning)[0], w.meaning)

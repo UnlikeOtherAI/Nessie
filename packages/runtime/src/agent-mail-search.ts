@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   fuseHybridCandidates,
   generatorSetOf,
+  lexicalCoverageTerms,
   searchEntities,
   toVectorLiteral,
   type EntitySearchGenerator,
@@ -131,14 +132,18 @@ const searchAgentMailForViewer = async (
     WHERE ${where} AND m.id IN (${uuidList(exactIds)})
     ORDER BY m.id
     LIMIT ${take}`) : []
+  // Words matched lead, so a message with every word beats one with some.
+  const covered = Prisma.sql`(SELECT count(*) FROM unnest(${lexicalCoverageTerms(query.lexical)}::text[]) AS w(term)
+    WHERE ${mailDocument} @@ to_tsquery('simple', w.term))`
   const lexicalRows = query.lexical ? await prisma.$queryRaw<ArmRow[]>(Prisma.sql`
     SELECT m.id, m.occurred_at,
-           row_number() OVER (ORDER BY ts_rank_cd(${mailDocument}, q) DESC, m.occurred_at DESC, m.id)::int AS rank
+           row_number() OVER (ORDER BY ${covered} DESC, ts_rank_cd(${mailDocument}, q) DESC,
+                              m.occurred_at DESC, m.id)::int AS rank
     FROM email_messages m
     LEFT JOIN email_message_processing p ON p.message_id = m.id
     CROSS JOIN to_tsquery('simple', ${query.lexical}) q
     WHERE ${where} AND ${mailDocument} @@ q
-    ORDER BY ts_rank_cd(${mailDocument}, q) DESC, m.occurred_at DESC, m.id
+    ORDER BY ${covered} DESC, ts_rank_cd(${mailDocument}, q) DESC, m.occurred_at DESC, m.id
     LIMIT ${armLimit}`) : []
   // A message is as near as its nearest chunk of the current extraction, over
   // the admitted set materialised before the distance order and limit.

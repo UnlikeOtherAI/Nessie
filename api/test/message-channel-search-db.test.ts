@@ -111,6 +111,8 @@ const seed = async (prisma: PrismaClient) => {
     twins.push(await message(ops, loud, unit([5, 1]), { role: 'system', userId: null }))
     twins.push(await message(ops, loud, unit([5, 1]), { deletedAt: new Date() }))
   }
+  // Rank bait: one word of a query, said over and over, outranks a fuller match on `ts_rank_cd` alone.
+  const bait = await message(ops, 'Zebra zebra zebra zebra zebra zebra zebra', null)
   const czech = await message(ops, 'Musíme opravit zaokrouhlování faktur do pátku', null)
   const czechTwin = await message(board, 'Musíme opravit zaokrouhlování faktur do pátku', null)
   const german = await message(ops, 'Der Rundungsfehler beim Export bleibt bestehen', null)
@@ -134,7 +136,7 @@ const seed = async (prisma: PrismaClient) => {
   }
   return {
     suffix, tag, org, ada, ben, cy, fern, dev, owen, teamA: a.team, teamB: b.team, ops, board, secret, dm, assistant,
-    weekly, sibling, readable, twins, czech, czechTwin, german, meaning, meaningTwin, root, reply, restricted,
+    weekly, sibling, readable, twins, bait, czech, czechTwin, german, meaning, meaningTwin, root, reply, restricted,
     paCanary, weeklyPost, actor, cleanup,
   }
 }
@@ -220,9 +222,17 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
     const crossing = await search(w.actor(w.owen.id, w.teamB.id, true), { query: w.readable[0]!, kinds: 'message' })
     assert.deepEqual(ids(crossing), [])
     const rooms = await search(w.actor(w.owen.id, w.teamB.id, true), { query: `ops ${w.tag}`, kinds: 'channel' })
-    assert.deepEqual(ids(rooms), [])
+    // The tag is any-of: team B's own rooms answer, team A's #ops never does.
+    assert.ok(!ids(rooms).includes(w.ops.channel.id))
+    assert.ok(ids(rooms).includes(w.sibling.channel.id))
     const own = await search(w.actor(w.dev.id, w.teamB.id), { query: `sibling ${w.tag}`, kinds: 'channel' })
     assert.deepEqual(ids(own), [w.sibling.channel.id])
+  })
+
+  await t.test('words are any-of and the message with the most of them leads', async () => {
+    const found = ids(await search(ben(), { query: 'invoice rounding drift zebra', kinds: 'message', limit: '50' }))
+    assert.ok(found.includes(w.bait), 'one word is enough to answer')
+    assert.ok(w.readable.every((id) => found.indexOf(id) < found.indexOf(w.bait)), 'every word outranks one word')
   })
 
   await t.test('Czech, German, slang and misspelt queries find the message by its own words or its meaning',
@@ -235,7 +245,9 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
       const german = await search(ben(), { query: 'Rundungsfehler', kinds: 'message' })
       assert.deepEqual(ids(german), [w.german])
       const typo = await search(ben(), { query: 'rounding drfit', kinds: 'message', mode: 'lexical' })
-      assert.deepEqual(typo.hits, [])
+      // "rounding" still answers; the misspelt word costs only itself, and nothing hidden or meaning-only appears.
+      assert.ok(ids(typo).every((id) => w.readable.includes(id) || id === w.czech || id === w.german))
+      assert.ok(!ids(typo).includes(w.meaning) && !ids(typo).some((id) => w.twins.includes(id)))
       assert.deepEqual(coverage(typo, 'message'), { kind: 'message', state: 'searched', more: false })
       for (const query of ['rounding drfit', 'ty halíře nesedej po exportu']) {
         const meaning = await search(ben(), { query, kinds: 'message', mode: 'hybrid' })
@@ -294,7 +306,8 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
 
   await t.test('rooms are found by name, description and a misspelt name, inside the directory rule', async () => {
     const byName = await search(ben(), { query: `ops-${w.tag}`, kinds: 'channel' })
-    assert.deepEqual(ids(byName), [w.ops.channel.id])
+    // Words are any-of: the shared tag also reaches the sister rooms, but the room with both words leads.
+    assert.equal(ids(byName)[0], w.ops.channel.id)
     assert.deepEqual(byName.hits[0]?.passage, { text: `ops-${w.tag}`, field: 'name', label: null })
     assert.deepEqual(byName.hits[0]?.card.visual, { type: 'room', visibility: 'public' })
     const byDescription = await search(ben(), { query: 'rota', kinds: 'channel' })
@@ -303,14 +316,14 @@ dbTest('messages and rooms are admitted inside every candidate query, for the pe
       'description')
     // A protected room Ben is not in: its name finds the limited card, its description finds nothing.
     const protectedRoom = await search(ben(), { query: `board-${w.tag}`, kinds: 'channel' })
-    assert.deepEqual(ids(protectedRoom), [w.board.channel.id])
+    assert.equal(ids(protectedRoom)[0], w.board.channel.id)
     assert.equal(protectedRoom.hits[0]?.card.state, 'limited')
     assert.deepEqual(protectedRoom.hits[0]?.card.visual, { type: 'room', visibility: 'protected' })
     assert.deepEqual(ids(await search(ben(), { query: 'acquisition shortlist', kinds: 'channel' })), [])
     assert.deepEqual(ids(await search(w.actor(w.ada.id, w.teamA.id), { query: 'acquisition shortlist',
       kinds: 'channel' })), [w.board.channel.id])
     // A private room and a direct message Ben is not in are not found by name.
-    assert.deepEqual(ids(await search(ben(), { query: `secret-${w.tag}`, kinds: 'channel' })), [])
+    assert.ok(!ids(await search(ben(), { query: `secret-${w.tag}`, kinds: 'channel' })).includes(w.secret.channel.id))
     assert.deepEqual(ids(await search(ben(), { query: 'ada-cy', kinds: 'channel' })), [])
     assert.deepEqual(ids(await search(w.actor(w.cy.id, w.teamA.id), { query: 'ada-cy', kinds: 'channel' })),
       [w.dm.channel.id])

@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  lexicalCoverageTerms,
+  lexicalWords,
   searchTerms,
   type EntitySearchGenerator,
   type GeneratorQuery,
@@ -61,12 +63,15 @@ export const searchAdmittedChannels = async (
   const words = query.lexical
     ? Prisma.sql`(${document} @@ to_tsquery('simple', ${query.lexical}))`
     : Prisma.sql`FALSE`
-  // Like the words arm, every query word must be near a word of the name (or,
-  // read in full, the description): a typo in one word, never one word of two.
-  const terms = (query.lexical ?? '').split(' & ').map((term) => term.replace(/:\*$/, '')).filter(Boolean)
+  // Like the words arm, a room is near when any query word is near a word of
+  // the name (or, read in full, the description): a typo in one word.
+  const terms = lexicalWords(query.lexical)
   const near = (term: string) => Prisma.sql`GREATEST(word_similarity(${term}, lower(c.label)),
     CASE WHEN ${full} THEN word_similarity(${term}, lower(coalesce(c.description, ''))) ELSE 0 END)`
-  const nearness = terms.length > 0 ? Prisma.sql`LEAST(${Prisma.join(terms.map(near))})` : null
+  const nearness = terms.length > 0 ? Prisma.sql`GREATEST(${Prisma.join(terms.map(near))})` : null
+  // Words matched lead, so a room whose name holds every word beats one that holds some.
+  const covered = Prisma.sql`(SELECT count(*) FROM unnest(${lexicalCoverageTerms(query.lexical)}::text[]) AS w(term)
+    WHERE ${document} @@ to_tsquery('simple', w.term))`
   const exact = exactIds.length > 0
     ? Prisma.sql`(c.id IN (${Prisma.join(exactIds.map((id) => Prisma.sql`${id}::uuid`))}))`
     : Prisma.sql`FALSE`
@@ -74,7 +79,8 @@ export const searchAdmittedChannels = async (
   const order = [
     ...exactIds.length > 0 ? [Prisma.sql`${exact} DESC`] : [],
     ...query.lexical
-      ? [Prisma.sql`${words} DESC`, Prisma.sql`ts_rank_cd(${document}, to_tsquery('simple', ${query.lexical})) DESC`]
+      ? [Prisma.sql`${words} DESC`, Prisma.sql`${covered} DESC`,
+        Prisma.sql`ts_rank_cd(${document}, to_tsquery('simple', ${query.lexical})) DESC`]
       : [],
     ...nearness ? [Prisma.sql`${nearness} DESC`] : [],
     Prisma.sql`lower(c.label)`, Prisma.sql`c.id`,
