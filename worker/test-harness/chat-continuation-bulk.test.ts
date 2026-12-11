@@ -8,6 +8,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { parseScenario, type MockScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
+import { buildChatStrictPlan, validateChatStrictPlan } from '../../scripts/agent-permissions/chat-strict-plan.mjs'
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 import type { prepareChatBulkViews } from './chat-bulk-resource-views.js'
@@ -92,6 +93,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const { executeRunCompletionFollowup } = await import('../src/run/execute/completion-followup.js')
   const { RunExecuteJobPayloadSchema, RunCompletionFollowupJobPayloadSchema } = await import('@nessie/schemas')
   const { resolveEffectiveUserId } = await import('../src/run/pa-tools/access.js')
+  const { readContextView } = await import('../src/run/execute/context-state-store.js')
   const { launchChatContinuation } = await import('../../api/test/fixtures/signed-chat-continuation.js')
   const { prepareContinuationPredecessor } = await import('../../api/test/fixtures/signed-continuation-predecessor.js')
   const { GOAL_DISPATCH_TOPIC } = await import('@nessie/team-admin')
@@ -150,11 +152,18 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     }),
   })
   const channelIds = [...new Set([calibration.target.channelId, ...arms.map(arm => arm.target.channelId)])]
-  const plan = save('plan.json', { provenance, sourceRevision: executedProductRevision,
+  const stagingPlan = { provenance, sourceRevision: executedProductRevision,
     windowStart: new Date().toISOString(), scope, channelIds, cases: cases.map(row => ({ key: row.key })),
     arms: arms.map(describe), calibration: { id: calibration.id, target: calibration.target,
       operations: calibrationAttempts },
-    separateOwners: cases.filter(row => independent.has(row.entry)).map(row => row.key) })
+    separateOwners: cases.filter(row => independent.has(row.entry)).map(row => row.key) }
+  const strictPlan = buildChatStrictPlan(stagingPlan)
+  const inventory = JSON.parse(readFileSync(process.env.NESSIE_CHAT_CONTINUATION_INVENTORY!, 'utf8'))
+  const preflight = validateChatStrictPlan(inventory, strictPlan, cases)
+  const strict = save('strict-plan.json', strictPlan)
+  const plan = save('plan.json', { ...stagingPlan, strict, preflight })
+  if (process.env.NESSIE_CHAT_CONTINUATION_PLAN_ONLY === '1') return
+  const unqualified = new Map(strictPlan.open.map(row => [JSON.stringify(row.key), row.reason]))
   await waitIndependent('plan-ack', plan.sha256)
   const frames = new Map<string, unknown[]>()
   const onRunStart = new Map<string, () => Promise<void>>()
@@ -273,6 +282,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const results = new Map<string, unknown[]>()
   const open = new Map<string, string>()
   for (const arm of arms) {
+    const reasons = arm.keys.map(row => unqualified.get(JSON.stringify(row.key)))
+    if (reasons.every(Boolean)) {
+      open.set(arm.id, [...new Set(reasons)].join('; '))
+      continue
+    }
     try {
       const { family, target } = arm
       let runId
@@ -297,18 +311,32 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         })
       } else if (family === '16.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
+        const processing = runQueued(predecessor.run.id, messages => parseScenario({ ...base, turns: [
+          ...messages.filter(message => message.role === 'assistant').map(() => ({ text: 'Synthetic prior turn.' })),
+          { text: 'Predecessor control only.', latencyMs: 12_000 },
+        ] }))
+        void processing.catch(() => {})
+        const assignedBy = Date.now() + 30_000
+        let assignment = await readContextView(prisma, predecessor.run.id)
+        while (!assignment && Date.now() < assignedBy) {
+          await sleep(50)
+          assignment = await readContextView(prisma, predecessor.run.id)
+        }
+        assert.ok(assignment, 'A healthy restart predecessor needs a durable assigned context')
         const cancelled = await api.observeSignedResource('POST', '/api/runs/' + predecessor.run.id + '/cancel')
-        assert.equal(cancelled.status, 200, cancelled.body)
-        assert.equal(JSON.parse(cancelled.body).data.status, 'cancelled')
-        const pending = await prisma.queueJob.findFirst({ where: {
-          topic: 'run.execute', runId: predecessor.run.id, status: 'pending',
-        } })
-        if (pending) await runQueued(predecessor.run.id, toolScenario(base, []))
-        await checkpoint(arm.id + '-cancelled-root', { predecessor, cancelled })
+        assert.equal(cancelled.status, 202, cancelled.body)
+        assert.equal(JSON.parse(cancelled.body).data.status, 'cancel_requested')
+        await processing
+        const stopped = await prisma.run.findUniqueOrThrow({ where: { id: predecessor.run.id } })
+        assert.equal(stopped.status, 'cancelled')
+        assert.ok(stopped.startedAt && stopped.triggerId)
         const relaunched = await launchChatContinuation(prisma, { entry: family,
           predecessorRunId: predecessor.run.id, api })
         runId = relaunched.runId
-        await checkpoint(arm.id + '-restarted', relaunched)
+        await checkpoint(arm.id + '-initialized-restart', {
+          predecessorRunId: predecessor.run.id, successorRunId: runId, predecessorTriggerId: stopped.triggerId,
+          assignedContextSha256: digest(JSON.stringify(assignment)), cancelled, relaunched,
+        })
       } else if (family === '16.03' || family === '17.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
         // A predecessor's synthetic search can park or advance its own work

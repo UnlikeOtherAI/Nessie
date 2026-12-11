@@ -16,7 +16,8 @@ type Probe = {
   operation: string
   toolName: string
   args: Record<string, unknown>
-  expected: { resourceId: string; sentinel?: string; contentSha256?: string; versionId?: string }
+  expected: { resourceId: string; sentinel?: string; contentSha256?: string; versionId?: string
+    deniedHttpStatus?: number; workerRefusal?: string; workerAbsence?: string }
   api: () => Promise<unknown>
   worker: (output: string, provider: string) => unknown
 }
