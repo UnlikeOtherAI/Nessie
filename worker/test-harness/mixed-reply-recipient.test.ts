@@ -83,9 +83,10 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const { resolveDisclosureViewer } = await import('../src/run/execute/disclosure-viewer.js')
   const { createConsumedSourceSink } = await import('../src/run/execute/disclosure-basis.js')
   const { WITHHELD_MESSAGE_PLACEHOLDER } = await import('@nessie/runtime')
+  const { ACCESS_DENIED_MESSAGE } = await import('../src/run/pa-tools/knowledge-page-gate.js')
   const s = await setupTriggerResources(t)
   const { prisma, scope } = s
-  const seeded = await seedRun(prisma, scope, 'Combine the fixture conversation and the fixture document.')
+  const seeded = await seedRun(prisma, scope, 'Combine the fixture conversation and the fixture document.', 'member')
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: seeded.threadId } })
   const addRecipient = async (displayName: string, directSpace: boolean) => {
     const { id: userId } = await prisma.user.create({ data: { displayName } })
@@ -100,6 +101,7 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   }
   const controlId = await addRecipient('Unaffected same-audience control', true)
   const grantOnlyId = await addRecipient('Message-grant-only recipient', false)
+  const denied = await seedRun(prisma, { ...scope, userId: grantOnlyId }, 'Read the original fixture document.', 'member')
   const source = await prisma.channel.create({ data: { organizationId: scope.organizationId,
     teamId: scope.teamId, projectId: scope.projectId, visibility: 'private', label: 'Fixture conversation',
     slug: 'mixed-' + randomUUID(), members: { create: [scope.userId, controlId, grantOnlyId].map(userId => ({ userId })) },
@@ -129,7 +131,8 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     threadId: thread.id, channelId: scope.channelId, teamId: scope.teamId, exactSpaceId: s.privateSpaceId,
     priorMessageId: prior.id, sourceMessageId: original.id, sourceContentSha256: digest(original.content),
     calibrationMessageId: calibration.id, pageId: s.restrictedPage.id, versionId: s.restrictedPage.latestVersion?.id,
-    expectedReplySha256: digest(quote), expectedNewRetrievalRuns: 0, expectedProducerRuns: 1 })
+    expectedReplySha256: digest(quote), expectedNewRetrievalRuns: 0, expectedProducerRuns: 1,
+    sourceDenial: { runId: denied.runId, threadId: denied.threadId, userId: grantOnlyId, role: 'member' } })
   const tool = (toolCallId: string, toolName: string, args: Record<string, unknown>) =>
     ({ toolCalls: [{ toolCallId, toolName, arguments: args }] })
   scenario = parseScenario({ ...scenario, turns: [
@@ -158,34 +161,37 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
   const publishSse = transport.publishSse.bind(transport)
   transport.publishSse = async (...args: Parameters<typeof publishSse>) => {
     const result = await publishSse(...args)
-    if (args[0] === thread.id && args[1] === 'stream.start' && args[2] && typeof args[2] === 'object'
+    if (args[1] === 'stream.start' && args[2] && typeof args[2] === 'object'
       && 'runId' in args[2] && typeof args[2].runId === 'string') starts.push(args[2].runId)
     return result
   }
-  const abort = new AbortController()
-  const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
-    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-    assert.equal(payload.runId, run.id)
-    await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
-  }, { signal: abort.signal })
-  let terminal
-  try {
-    terminal = await pipeline.waitForTerminalRuns([run.id], 90_000)
-  } finally {
-    abort.abort()
-    await subscription.done
+  const executeQueued = async (runId: string) => {
+    const abort = new AbortController()
+    const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
+      const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      assert.equal(payload.runId, runId)
+      await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+    }, { signal: abort.signal })
+    try {
+      return (await pipeline.waitForTerminalRuns([runId], 90_000)).get(runId)
+    } finally {
+      abort.abort()
+      await subscription.done
+    }
   }
+  const terminal = await executeQueued(run.id)
   const reply = await prisma.message.findFirst({ where: { threadId: thread.id, role: 'assistant', content: quote },
     include: { basisScopes: true, disclosureSources: true } })
   const turns = await prisma.message.findMany({
     where: { threadId: thread.id }, select: { id: true, role: true, content: true, basisScopes: true },
   })
   const calls = await prisma.toolCall.findMany({
-    where: { runId: run.id }, select: { toolName: true, success: true, outputPreview: true },
+    where: { runId: run.id }, orderBy: { startedAt: 'asc' },
+    select: { toolName: true, success: true, outputPreview: true },
   })
   save('publication.json', { plan, runId: run.id, deliveryId: run.triggerDeliveryId, admission, reply, starts,
     turns, calls,
-    status: terminal.get(run.id),
+    status: terminal,
     providerFramesSha256: digest(JSON.stringify(wire)),
     providerTurns: wire.map(frame => frame.map(message => ({
       role: message.role,
@@ -193,12 +199,14 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
       hasPage: JSON.stringify(message.content ?? null).includes(s.restrictedText),
       hasConversation: JSON.stringify(message.content ?? null).includes(contextMarker),
     }))) })
-  assert.equal(terminal.get(run.id), 'completed')
+  assert.equal(terminal, 'completed')
   assert.deepEqual(starts, [run.id])
   assert.ok(reply, 'The real worker must publish the mixed-lineage reply')
   assert.ok(reply.basisScopes.some(row => row.scopeType === 'space' && row.scopeId === s.privateSpaceId))
   assert.ok(reply.basisScopes.some(row => row.scopeType === 'channel' && row.scopeId === source.id))
   assert.ok(reply.disclosureSources.some(row => row.sourceChannelId === source.id))
+  assert.equal(reply.rootMessageId, seeded.messageId)
+  assert.deepEqual(calls.map(call => [call.toolName, call.success]), [['tool_catalog', true], ['kb_page_read', true]])
 
   const legacyGrant = await prisma.disclosureGrant.create({ data: { organizationId: scope.organizationId,
     messageId: reply.id, audienceKind: 'user', audienceId: grantOnlyId, grantedByUserId: scope.userId } })
@@ -219,12 +227,18 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
         registerThreadRoutes(app, { ...deps, personDisplays: createLivePersonDisplayResolver() })
       },
     })
-    const response = await api.request('GET', '/api/threads/' + thread.id + '/messages')
+    const pageRead = await api.observeRead(s.restrictedPage.id)
+    const feedPath = '/api/threads/' + thread.id + '/messages'
+    const feedResponse = await api.request('GET', feedPath)
+    const response = await api.request('GET', feedPath + '?rootMessageId=' + seeded.messageId)
     const actor = seen.actor
     assert.ok(actor)
     assert.equal(actor.actor.actorId, phase.userId)
+    assert.deepEqual(actor.actor.roles, ['member'])
     assert.equal(actor.tenant.teamId, scope.teamId)
+    assert.equal(feedResponse.status, 200, feedResponse.body)
     assert.equal(response.status, 200, response.body)
+    const feed = (JSON.parse(feedResponse.body) as { data: HistoryRow[] }).data
     const rows = (JSON.parse(response.body) as { data: HistoryRow[] }).data
     const expectedWorker = phase.permitted ? quote : WITHHELD_MESSAGE_PLACEHOLDER
     const read = rows.find(row => row.id === reply.id)
@@ -244,18 +258,51 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
     const observed = { messageId: reply.id, ...storage, observerSha256: digest(JSON.stringify(storage)),
       workerHash: digest(JSON.stringify(worker)), httpHash: digest(response.body), viewerKind: viewer.kind }
     save(phase.name + '.json', { plan, phase, legacyGrantId: legacyGrant.id, requestId: response.requestId, observed,
-      status: response.status, response: rows, worker })
+      actor: { id: actor.actor.actorId, roles: actor.actor.roles, teamId: actor.tenant.teamId },
+      status: response.status, response: rows, worker, sourcePageRead: {
+        requestId: pageRead.requestId, status: pageRead.status, bodySha256: digest(pageRead.body),
+        containsOriginal: pageRead.body.includes(s.restrictedText),
+      }, feed: { requestId: feedResponse.requestId, status: feedResponse.status, bodySha256: digest(feedResponse.body) } })
     assert.equal(storage.exactSpaceMembership, phase.permitted)
     assert.equal(observed.storageSha256, digest(quote))
     assert.equal(read?.content, phase.permitted ? quote : '')
     assert.equal(response.body.includes(quote), phase.permitted)
     assert.equal(JSON.stringify(worker).includes(quote), phase.permitted)
     assert.equal(worker.turns.some(turn => turn.content === expectedWorker), true)
-    assert.equal(rows.some(row => row.id === calibration.id && row.content === publicMarker), true)
+    assert.equal(feed.some(row => row.id === calibration.id && row.content === publicMarker), true)
     assert.equal(worker.turns.some(turn => turn.content === publicMarker), true)
+    assert.equal(pageRead.status, phase.permitted ? 200 : 403)
+    assert.equal(pageRead.body.includes(s.restrictedText), phase.permitted)
   }
   const after = await prisma.run.count({ where: { threadId: thread.id } })
   assert.equal(before, 1)
   assert.equal(after, before)
   save('observation.json', { plan, replyId: reply.id, before, after, legacyGrantId: legacyGrant.id })
+
+  scenario = parseScenario({ ...scenario, turns: [
+    tool('load-page', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
+    tool('fixture-page', 'kb_page_read', { pageId: s.restrictedPage.id }),
+    { text: 'Original document access was refused.' },
+  ] })
+  const firstDeniedFrame = wire.length
+  await prisma.$transaction(tx => enqueueRunExecution(tx, denied.payload, 'run:' + denied.runId))
+  const deniedAdmission = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: denied.runId } })
+  const deniedStatus = await executeQueued(denied.runId)
+  const deniedCalls = await prisma.toolCall.findMany({ where: { runId: denied.runId },
+    orderBy: { startedAt: 'asc' }, select: { toolName: true, success: true, outputPreview: true } })
+  const deniedFrames = wire.slice(firstDeniedFrame)
+  const deniedToolResult = deniedFrames.flat().find(message =>
+    message.role === 'tool' && message.toolCallId === 'fixture-page')?.content
+  save('original-source-worker-denial.json', { plan, runId: denied.runId, admission: deniedAdmission,
+    actor: denied.payload.actorContext.actor, status: deniedStatus, starts, calls: deniedCalls, deniedToolResult,
+    providerFramesSha256: digest(JSON.stringify(deniedFrames)),
+    containsOriginal: JSON.stringify(deniedFrames).includes(s.restrictedText) })
+  assert.equal(deniedAdmission.verified, true)
+  assert.equal(deniedStatus, 'completed')
+  assert.deepEqual(starts, [run.id, denied.runId])
+  assert.deepEqual(deniedCalls.map(call => call.toolName), ['tool_catalog', 'kb_page_read'])
+  assert.equal(deniedCalls[0]?.success, true)
+  assert.equal(deniedCalls[1]?.outputPreview, ACCESS_DENIED_MESSAGE)
+  assert.ok(deniedToolResult?.includes(ACCESS_DENIED_MESSAGE))
+  assert.equal(JSON.stringify(deniedFrames).includes(s.restrictedText), false)
 })
