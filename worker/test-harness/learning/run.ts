@@ -187,6 +187,7 @@ const main = async (): Promise<void> => {
     const records: Awaited<ReturnType<typeof harness.evaluate>> = []
     const api = learningApiFromEnv(values['api-url'] ?? null)
     const observeExpertProcedureAt = values['observe-expert-procedure'] ? process.env['NESSIE_MODEL_BASE_URL'] : undefined
+    const observeFeedbackAt = feedbackArms.length ? process.env['NESSIE_MODEL_BASE_URL'] : undefined
     summary = { manifest: buildManifest({ repoRoot, sourceRevision, experimentId, mode, model: reader.model,
       effort: reader.effort, fixtures, arms, repeats, retrieval, writerMaxCompletionTokens }),
       records, expected: assignments.length }
@@ -196,7 +197,7 @@ const main = async (): Promise<void> => {
       const prepared = plan ? plan.prepared[index]! : await harness.prepare(fixture, arm, repeat, taskId)
       try {
         const armRecords = await harness.evaluate(fixture, arm, prepared, { experimentId,
-          modelLabel: reader.model, api, observeExpertProcedureAt })
+          modelLabel: reader.model, api, observeExpertProcedureAt, observeFeedbackAt })
         for (const record of armRecords) {
           await sink.write(record)
           records.push(record)

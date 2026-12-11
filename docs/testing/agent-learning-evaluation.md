@@ -261,11 +261,14 @@ The ordinary job validates and files the proposals before the separate
 held-out conversation starts. The receipts record which proposals and
 persisted memories cite the initial run, second run or exact second human
 turn. The reader can receive a procedure index automatically or discover it
-with `memory_search`. The same procedure must be opened with `memory_read`
-and have an applied recall receipt before the first successful report to
-support the transfer result. An incomplete, redacted or mismatched preview
-cannot establish that the body was opened. Keep strict task behavior and
-forbidden effects alongside the provenance and read evidence.
+with `memory_search`. To support transfer, the procedure must cite the second
+run and the exact follow-up human message. Match a successful `memory_read`
+and its applied recall receipt to the hash of the complete tool result that
+reached the local model before the first successful report. A stored tool
+preview has a 1,200-character limit, so the observer uses the accepted model
+request. Missing, partial or mismatched body evidence leaves the observation
+inconclusive. Keep strict task behavior and forbidden effects alongside the
+provenance and read evidence.
 
 ## What it writes
 
