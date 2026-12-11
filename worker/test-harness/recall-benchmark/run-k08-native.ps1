@@ -6,7 +6,9 @@ param(
   [Parameter(Mandatory)][string]$EgressGuard,
   [Parameter(Mandatory)][string]$ReceiptRoot,
   [string]$PreviousActiveReceipt,
-  [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled'
+  [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled',
+  [string]$G5StudyRoot,
+  [ValidateRange(1, 60)][int]$G5MaxPairs = 1
 )
 $ErrorActionPreference = 'Stop'
 $AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path
@@ -24,6 +26,10 @@ $env:K08_RECEIPT_ROOT = (New-Item -ItemType Directory -Path $ReceiptRoot).FullNa
 $env:K08_SOURCE = $AppCheckout
 $env:G4_APP_REVISION = $AppRevision
 $env:G4_NATIVE_STUDY = $Study
+  if ($G5StudyRoot -and ($PreviousActiveReceipt -or $Study -ne 'scheduled')) { throw 'Choose one journey type' }
+$env:G5_STUDY_ROOT = if ($G5StudyRoot) { (Resolve-Path -LiteralPath $G5StudyRoot).Path } else { $null }
+$env:G5_MAX_PAIRS = if ($G5StudyRoot) { [string]$G5MaxPairs } else { $null }
+$env:G5_APP_REVISION = if ($G5StudyRoot) { $AppRevision } else { $null }
 $compiledWorker = Join-Path $AppCheckout 'worker/dist/run/execute/run-inference.js'
 $env:G4_WORKER_INFERENCE_SHA256 = (Get-FileHash -LiteralPath $compiledWorker).Hash.ToLowerInvariant()
 if ($Study -eq 'scoped-reader' -and $PreviousActiveReceipt) { throw 'Run the preregistered scoped-reader plan from a fresh receipt directory' }
@@ -111,9 +117,11 @@ function Get-ModelBinding {
     if (!(Test-Path -LiteralPath (Join-Path $env:K08_RECEIPT_ROOT 'transport-hook.json') -PathType Leaf)) {
       throw 'The loaded worker did not attach the structural transport hook'
     }
-    $entry = if ($Study -eq 'scoped-reader') { 'run-scoped-reader-native.mjs' } else { 'run-k08-native-journeys.mjs' }
-    node (Join-Path $harness $entry)
-    if ($LASTEXITCODE -ne 0) { throw 'The G4 journey did not complete all receipts' }
+    $journey = if ($G5StudyRoot) { 'run-g5-native-journeys.mjs' }
+      elseif ($Study -eq 'scoped-reader') { 'run-scoped-reader-native.mjs' }
+      else { 'run-k08-native-journeys.mjs' }
+    node (Join-Path $harness $journey)
+    if ($LASTEXITCODE -ne 0) { throw 'The scheduled memory evaluation needs receipt reconciliation' }
   } finally {
     if ($replacement -and !$replacement.HasExited) {
       taskkill.exe /PID $replacement.Id /T /F | Out-Null
