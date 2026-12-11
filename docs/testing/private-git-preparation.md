@@ -8,11 +8,16 @@ preparation can run unrelated root/native hooks despite consumer settings.
 After the script-disabled frozen install, run:
 
 ```sh
-node --test scripts/private-git-package-build.test.mjs
+node --test scripts/private-git-package-build.test.mjs scripts/available-memory.test.mjs
 node scripts/prepare-private-git-packages.mjs
 ```
 
-The second command requires at least 10 GiB free RAM before each compilation.
+The second command requires at least 10 GiB of available RAM before each
+compilation. Available means what the operating system can hand to a new
+process (`scripts/available-memory.mjs`): on macOS that is the free, inactive,
+speculative and purgeable pages from `vm_stat`, and on Linux `MemAvailable`.
+`os.freemem()` alone counts only unused pages, which on a macOS machine that
+has run for a while is near zero, so the check could never pass there.
 It prepares only `@deep/identity`, `@deep/memory`, `@deep/agent` and
 `@remember-ninja/learning`, in dependency order. It uses the installed Nessie
 TypeScript 5.9.3 compiler and the pinned repositories' audited compiler-only
