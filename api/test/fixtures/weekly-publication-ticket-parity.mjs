@@ -23,11 +23,37 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   const readScopes = ['channels_read', 'boards_read']
   const writer = await client.mint([...readScopes, 'boards_write'])
   const reader = await client.mint(readScopes)
-  const call = (tool, args, credential, phase, expectUnauthorized = false) => client.call(tool, args, {
-    token: credential.token, attempt: phase + ':' + randomUUID(), expectUnauthorized,
+  const fullScope = await client.mint([...readScopes, 'boards_write'])
+  const attemptPlan = {}
+  const plan = (phase, post, caseKey) => {
+    const slot = post ? phase + ':' + post.id : phase
+    assert.ok(!attemptPlan[slot])
+    attemptPlan[slot] = { id: randomUUID(), caseKey }
+  }
+  for (const post of posts) {
+    for (const phase of ['ticket-source-http', 'ticket-source-mcp', 'ticket-quote-http', 'ticket-quote-mcp']) {
+      plan(phase, post, writeKey)
+    }
+    for (const phase of ['ticket-retained-source-http', 'ticket-retained-source-mcp']) plan(phase, post, retrievalKey)
+    for (const phase of ['ticket-revoked-writer-mcp', 'ticket-read-only-mcp']) plan(phase, post, controlKey)
+  }
+  plan('ticket-committed-read-http', undefined, retrievalKey)
+  plan('ticket-committed-read-mcp', undefined, retrievalKey)
+  plan('ticket-writer-revoke', undefined, controlKey)
+  for (const phase of ['ticket-current-writer-http', 'ticket-current-acl-http', 'ticket-current-acl-mcp']) {
+    plan(phase, undefined, null)
+  }
+  Object.freeze(attemptPlan)
+  const attemptFor = (phase, post) => {
+    const attempt = attemptPlan[post ? phase + ':' + post.id : phase]?.id
+    assert.ok(attempt, phase)
+    return attempt
+  }
+  const call = (tool, args, credential, phase, post, expectUnauthorized = false) => client.call(tool, args, {
+    token: credential.token, attempt: attemptFor(phase, post), expectUnauthorized,
   })
-  const request = (method, path, body, phase) => client.request(method, path, body, {
-    attempt: phase + ':' + randomUUID(),
+  const request = (method, path, body, phase, post) => client.request(method, path, body, {
+    attempt: attemptFor(phase, post),
   })
   const stored = () => observer.fullComments(task.taskId)
   const diagnostic = (phase, details) => t.diagnostic(JSON.stringify({
@@ -37,6 +63,8 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   diagnostic('preregister', { caseKeys: [writeKey, retrievalKey, controlKey],
     writer: { id: writer.credential.id, scopes: writer.credential.scopes },
     reader: { id: reader.credential.id, scopes: reader.credential.scopes },
+    currentAclControl: { id: fullScope.credential.id, scopes: fullScope.credential.scopes },
+    attemptPlan,
     posts: posts.map(post => ({ id: post.id, excerptSha256: sourceDigest(post.content) })),
     expected: { httpQuoteStatus: 201, mcpQuoteStatus: 200, revokedWriterStatus: 401,
       activeReadOnlyMissingScope: 'boards_write', committedRowsUnchangedAfterDenials: true } })
@@ -60,12 +88,12 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   }
 
   for (const post of posts) {
-    const httpRead = await request('GET', channelPath, undefined, 'ticket-source-http')
-    const mcpRead = await call(readChannel, thread, writer, 'ticket-source-mcp')
+    const httpRead = await request('GET', channelPath, undefined, 'ticket-source-http', post)
+    const mcpRead = await call(readChannel, thread, writer, 'ticket-source-mcp', post)
     const body = 'Published count: ' + excerpt(httpRead.data.data, post)
     assert.equal('Published count: ' + excerpt(mcpRead.data.messages, post), body)
-    const http = await request('POST', ticketPath, { body }, 'ticket-quote-http')
-    const mcp = await call(writeTicket, { ...task, body }, writer, 'ticket-quote-mcp')
+    const http = await request('POST', ticketPath, { body }, 'ticket-quote-http', post)
+    const mcp = await call(writeTicket, { ...task, body }, writer, 'ticket-quote-mcp', post)
     assert.equal(http.receipt.status, 201)
     assert.equal(mcp.receipt.isError, false)
     const after = await stored()
@@ -105,18 +133,18 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   }
 
   for (const post of posts) {
-    const httpRead = await request('GET', channelPath, undefined, 'ticket-retained-source-http')
-    const mcpRead = await call(readChannel, thread, reader, 'ticket-retained-source-mcp')
+    const httpRead = await request('GET', channelPath, undefined, 'ticket-retained-source-http', post)
+    const mcpRead = await call(readChannel, thread, reader, 'ticket-retained-source-mcp', post)
     assert.equal(excerpt(httpRead.data.data, post), excerpt(mcpRead.data.messages, post))
     diagnostic('retained-read', { caseKey: retrievalKey, postId: post.id, excerptSha256: sourceDigest(post.content),
       withdrawal: withdrawn.receipt, revoked, retained, httpTicketRead: httpList.receipt, mcpTicketRead: mcpList.receipt,
       httpSourceRead: httpRead.receipt, mcpSourceRead: mcpRead.receipt, commentIds: quotes })
 
     const body = 'Published count: ' + post.content
-    const revokedAttempt = await call(writeTicket, { ...task, body }, writer, 'ticket-revoked-writer-mcp', true)
+    const revokedAttempt = await call(writeTicket, { ...task, body }, writer, 'ticket-revoked-writer-mcp', post, true)
     assert.equal(revokedAttempt.receipt.status, 401)
     assert.deepEqual(await stored(), committed)
-    const readOnlyAttempt = await call(writeTicket, { ...task, body }, reader, 'ticket-read-only-mcp')
+    const readOnlyAttempt = await call(writeTicket, { ...task, body }, reader, 'ticket-read-only-mcp', post)
     assert.equal(readOnlyAttempt.receipt.isError, true)
     assert.equal(readOnlyAttempt.data.scope, 'boards_write')
     const after = await stored()
@@ -136,7 +164,6 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
 
   return async () => {
     // Both normal interfaces now face the same loss of the ticket's current read gate.
-    const fullScope = await client.mint([...readScopes, 'boards_write'])
     const baseline = await stored()
     const body = 'Withdrawn ticket access control'
     const http = await request('POST', ticketPath, { body }, 'ticket-current-acl-http')
