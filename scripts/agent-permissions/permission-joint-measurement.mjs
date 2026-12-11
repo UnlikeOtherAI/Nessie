@@ -96,6 +96,8 @@ export async function releasePermissionStart(directory, fixtures, timeoutMs = 90
   }
 }
 
+/** @typedef {{ key: string, attempt: string, requestId: string, startEpochMs: number, endEpochMs: number }} PermissionRequestInterval */
+
 export function createPermissionRequestTimings() {
   const active = new Map()
   const complete = new Map()
@@ -112,6 +114,12 @@ export function createPermissionRequestTimings() {
         }
       }
     },
+    /**
+     * @param {string} key
+     * @param {string} attempt
+     * @param {string} requestId
+     * @returns {PermissionRequestInterval}
+     */
     validated(key, attempt, requestId) {
       const interval = complete.get(requestId)
       if (interval?.attempt !== attempt) throw new Error('Missing validated request interval: ' + attempt)

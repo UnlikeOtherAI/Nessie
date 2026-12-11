@@ -296,7 +296,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   save('calibration-ready.json', { provenance, plan, calibration: calibrated })
   await waitIndependent('calibration-ack', calibrated.sha256)
   const release = await joinPermissionStart('chat', plan.sha256, calibrated.sha256)
-  const intervals = []
+  const intervals: ReturnType<ReturnType<typeof createPermissionRequestTimings>['validated']>[] = []
 
   const results = new Map<string, unknown[]>()
   const open = new Map<string, string>()
