@@ -2,7 +2,13 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
-**76 of the 1,304 cases have an independent score. 75 passed, one failed and 1,228 remain unmeasured.** The new failure is the inherited Goal read (17.01). With an explicit document share active, the signed member received the expected page version. The worker acting for that member refused the same page. After the share was withdrawn, both readers refused it. Each worker arm had its own admitted successor and one observed start. The four API and worker attempts had distinct IDs fixed before execution. [Goal comparison and scorer receipt](306835dc-goal-page-receipt.json)
+**78 of the 1,304 cases have evidence in the scorer. 75 passed, one failed, two are incomplete and 1,226 remain unmeasured.** For the configured follow-up (02.02), the allowed worker remained pending. For the assigned item (15.01), 25 allowed processors read their item and 25 refused after withdrawal. Their start times came from the fixture invoking the processor. The independent observer established admissions and claims, but could not establish those starts. The scorer counts the 25 repetitions as one incomplete case. [Configured follow-up and assigned item](configured-source-and-assigned-item.md)
+
+Run `python docs/testing/agent-permissions/replay-source-item.py --include-goal` to rebuild the latest observations from both raw packets and score them with the four shared reference groups. The combined report SHA-256 is `827d95a687efa9343482ee3d56af50deecb5bc66f51d44a543ff343e53395f51`.
+
+## Five-group result with the Goal successor
+
+The five-group replay measured 76 cases, with 75 passes and one failure. In the inherited Goal read (17.01), the signed member used an explicit document share to retrieve the expected page version. The worker acting for that member refused the same page. After the share was withdrawn, both readers refused it. Each worker arm had its own admitted successor and one observed start. The four API and worker attempts had distinct IDs fixed before execution. [Goal comparison and scorer receipt](306835dc-goal-page-receipt.json)
 
 Run `python docs/testing/agent-permissions/replay-goal-page-comparison.py` to rebuild the fifth batch from its raw observations and replay all five groups. The scorer exits 1 for the failed case. The replay command succeeds when it reproduces that exact result. The complete five-group report has SHA-256 `9e752fd838f5b24e7ed4ba0916b7f794089e4b3ff4e711303038d232664c2a07`.
 
