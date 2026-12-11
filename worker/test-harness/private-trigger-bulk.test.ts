@@ -86,6 +86,9 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
   const documents = createNativeKnowledgeProvider(prisma)
   const httpMeter = meter(8)
   const workerMeter = meter(1)
+  const activeHttp = new Set<string>()
+  let peakHttpRequests = 0
+  let measureHttp = false
   const arms = []
   for (const entry of entries) {
     for (const allowed of [true, false]) {
@@ -122,6 +125,13 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
       const thread = await prisma.thread.create({ data: { channelId } })
       const api = await triggerResourceApi(t, scope, authorId, {
         server: apiServer, ordinaryManual: entry === '03.01', versionDownload: true, ordinaryThreadHistory: true,
+        observeHttpBoundary(phase, requestId) {
+          if (!measureHttp) return
+          const key = id + ':' + requestId
+          if (phase === 'request') activeHttp.add(key)
+          else activeHttp.delete(key)
+          peakHttpRequests = Math.max(peakHttpRequests, activeHttp.size)
+        },
       })
       const prepared = entry === '06.02' ? await signed.prepare(thread.id) : null
       const probes: Probe[] = [
@@ -271,6 +281,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
     abort.abort()
   }, 420_000)
   try {
+    measureHttp = true
     const result = await runPermissionBatch(cases, {
       concurrency: 54,
       keyOf: ({ key }: Entry) => key.join('|'),
@@ -296,7 +307,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
     const fullyObserved = result.cases.filter(row => row.observation?.length === 2
       && row.observation.every(arm => arm.status === 'observed')).length
     const summary = { ...result, fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
-      productOverlap: { peakHttp: httpMeter.peak, peakWorker: workerMeter.peak }, plan }
+      productOverlap: { peakHttpRequests, peakHttpCases: httpMeter.peak, peakWorkerHandlers: workerMeter.peak }, plan }
     save('batch-results.json', summary)
     t.diagnostic(JSON.stringify({ fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
       peakInFlight: result.peakInFlight, productOverlap: summary.productOverlap }))
