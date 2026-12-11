@@ -182,7 +182,7 @@
       "Ovisno o izboru, može se prikazati dodatno polje, recimo za prostoriju ako se sastajete uživo. Ako promijenite izbor i polje nestane, odgovor iz tog polja se zanemaruje.",
       "Otvorite detalje da pregledate podatke na kartici bez traženja nove poruke od agenta.",
       "Tekst starijih poruka možete pretraživati čak i kada dugmad na njihovim karticama više nisu dostupna.",
-      "U istom razgovoru možete pitati za raniju odluku. Agent može ponovo otvoriti detalje kartice kojima ima pristup.",
+      "U istom razgovoru možete pitati za raniju odluku. Agent može ponovo otvoriti karticu iz historije razgovora samo ako poruka s karticom nema dodatnih ograničenja pristupa.",
       "Iznad polja za poruku <strong>Čeka se vaš odgovor</strong> prikazuje karticu na koju možete odgovoriti. Odgovorite tu ili otvorite izvornu poruku da pročitate razgovor.",
       "Dok agent priprema karticu, mogu se prikazati naslov i odlomak. Nakon objave možete koristiti dostupnu dugmad. Ako status vodi do zadatka koji je objavio karticu, odaberite ga da vidite tok razmišljanja agenta u razgovoru.",
       "Kad web stranica ili usluga traži lozinku ili kod, agent objavljuje karticu za siguran unos. Ono što ukucate ide direktno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",

@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Agents reopen only unrestricted cards from conversation history",
+  "changes": ["When you ask about an earlier decision, the agent can reopen a card only if its message has no additional access restrictions, even when you can read the card yourself."]
+}

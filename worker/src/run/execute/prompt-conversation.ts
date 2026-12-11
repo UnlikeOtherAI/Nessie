@@ -13,6 +13,7 @@ import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
 import { loadMessageCards } from '../message-cards.js'
 import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/clients-record-card.js'
+import { unrestrictedMessagesOnly } from '../pa-tools/message-search-basis.js'
 import { conversationWindowSize } from './conversation-window.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
@@ -335,14 +336,12 @@ export const admitConversationTurns = async (
   })
 }
 
-/** Expand through the same room, ticket, and disclosure filters as the prompt.
- * The exact-thread tool has already checked live membership and agent visibility.
- */
+/** Native History may expand only unrestricted cards admitted to this conversation. */
 export const readSettledCard = async (
   prisma: PrismaClient, reader: ConversationAdmission & ConversationScope, messageId: string,
 ): Promise<string | null> => {
   const row = await prisma.message.findFirst({
-    where: { AND: [roomConversationWhere(reader), { id: messageId, role: 'assistant',
+    where: { AND: [roomConversationWhere(reader), unrestrictedMessagesOnly, { id: messageId, role: 'assistant',
       agentCards: { some: { organizationId: reader.organizationId, status: { not: 'open' } } } }] },
     select: CONVERSATION_TURN_SELECT,
   })

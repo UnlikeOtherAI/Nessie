@@ -182,7 +182,7 @@
       "În funcție de alegere, poate apărea un câmp suplimentar, de exemplu pentru sală în cazul unei întâlniri față în față. Dacă schimbați opțiunea și câmpul dispare, răspunsul introdus acolo este ignorat.",
       "Deschideți detaliile pentru a consulta datele de pe card fără să cereți un alt mesaj de la agent.",
       "Puteți căuta în continuare în textul mesajelor mai vechi, chiar dacă butoanele de pe cardurile lor au dispărut.",
-      "Puteți întreba despre o decizie anterioară în aceeași conversație. Agentul poate redeschide detaliile cardului pe care are permisiunea să le citească.",
+      "Puteți întreba despre o decizie anterioară în aceeași conversație. Agentul poate redeschide un card din istoricul conversației numai dacă mesajul care îl conține nu are restricții suplimentare de acces.",
       "Deasupra casetei de mesaj, <strong>Se așteaptă răspunsul dvs.</strong> afișează un card la care puteți răspunde. Răspundeți acolo sau deschideți mesajul inițial.",
       "În timp ce agentul pregătește cardul, puteți vedea titlul și un fragment. Folosiți butoanele disponibile după publicare. Dacă starea trimite la execuția care a publicat cardul, selectați-o pentru a vedea raționamentul agentului în conversație.",
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",

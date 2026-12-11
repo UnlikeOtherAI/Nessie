@@ -182,7 +182,7 @@
       "Podle vaší volby se může objevit další pole, třeba pro místnost při osobní schůzce. Pokud volbu změníte a pole zmizí, jeho obsah se při odeslání nepoužije.",
       "Rozbalte podrobnosti a prohlédněte si údaje na kartě, aniž byste agenta žádali o další zprávu.",
       "Text starších zpráv můžete dál vyhledat, i když už tlačítka na jejich kartách nejsou k dispozici.",
-      "Na dřívější rozhodnutí se můžete zeptat ve stejné konverzaci. Agent si může znovu otevřít podrobnosti karty, ke kterým má přístup.",
+      "Na dřívější rozhodnutí se můžete zeptat ve stejné konverzaci. Agent může z historie znovu otevřít kartu jen tehdy, pokud zpráva s kartou nemá další omezení přístupu.",
       "Nad polem pro zprávu najdete pod označením <strong>Čeká se na vás</strong> kartu, na kterou můžete odpovědět. Zvolte Odpovědět zde nebo si přes Přejít na zprávu přečtěte původní konverzaci.",
       "Během přípravy karty se může zobrazit její název a úryvek. Po zveřejnění můžete použít dostupné ovládací prvky. Pokud stav odkazuje na běh, který kartu zveřejnil, vyberte jej a prohlédněte si postup agenta v této konverzaci.",
       "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",

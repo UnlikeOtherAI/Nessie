@@ -182,7 +182,7 @@
       "Pilihan Anda dapat memunculkan kolom lain, misalnya nama ruangan untuk pertemuan tatap muka. Jika Anda mengubah pilihan dan kolom itu menghilang, isinya akan diabaikan.",
       "Buka detail untuk memeriksa data pada kartu tanpa meminta pesan baru dari agen.",
       "Anda masih dapat mencari teks pesan lama, meskipun tombol pada kartunya sudah tidak tersedia.",
-      "Anda dapat menanyakan keputusan sebelumnya dalam percakapan yang sama. Agen dapat membuka kembali detail kartu yang boleh dibacanya.",
+      "Anda dapat menanyakan keputusan sebelumnya dalam percakapan yang sama. Agen hanya dapat membuka kembali kartu dari riwayat percakapan jika pesan yang memuatnya tidak memiliki pembatasan akses tambahan.",
       "Di atas kotak pesan, <strong>Menunggu jawaban Anda</strong> menampilkan kartu yang dapat Anda jawab. Jawab di sana atau buka pesan aslinya.",
       "Saat agen menyiapkan kartu, judul dan cuplikannya mungkin sudah terlihat. Gunakan tombol yang tersedia setelah kartu diposting. Jika statusnya tertaut ke proses yang memposting kartu, pilih status itu untuk melihat alur pemikiran agen dalam percakapan.",
       "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan.",

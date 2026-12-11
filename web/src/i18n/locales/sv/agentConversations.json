@@ -182,7 +182,7 @@
       "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
       "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
       "Du kan fortfarande söka i texten i äldre meddelanden även om knapparna på korten har försvunnit.",
-      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan öppna de kortuppgifter som den har rätt att läsa igen.",
+      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan bara öppna kortet igen från samtalshistoriken om meddelandet med kortet saknar ytterligare åtkomstbegränsningar.",
       "Ovanför meddelandefältet visar <strong>Väntar på dig</strong> ett kort som du kan besvara. Svara där eller gå till det ursprungliga meddelandet.",
       "Medan agenten förbereder kortet kan du se rubriken och ett utdrag. Använd knapparna när kortet har publicerats. Om statusen länkar till körningen som publicerade kortet kan du välja den för att se hur agenten resonerade i samtalet.",
       "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen.",
