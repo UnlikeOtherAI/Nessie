@@ -35,7 +35,7 @@ for i in {1..60}; do
   docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null && break
   sleep 1
 done
-node_image=sha256:9d266751ca3d7fdbe651c878ffd5ad0a42fed49a18c283509267c97f025b7496
+node_image=node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f
 args=(--rm --pull=never --cpus=2 --memory=5g --network "container:$db" --read-only --tmpfs /tmp:rw,size=512m
   -v "$warm:/app:ro" -v "$out/overlay/worker/test-harness:/app/worker/test-harness:ro"
   -v "$out/overlay/scripts/agent-permissions:/app/scripts/agent-permissions:ro" -v "$out/raw:/out"
