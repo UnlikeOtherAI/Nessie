@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
@@ -7,6 +7,7 @@ import { setTimeout as pause } from 'node:timers/promises'
 import { continuation, db, frozenInputs, makeRoom, pool, queries, request, size, store } from './r23-native-fixture.mjs'
 
 const root = process.env.K08_RECEIPT_ROOT
+const completedRunIds = []
 const write = (name, row) => writeFileSync(join(root, name), JSON.stringify(row,
   (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n', { flag: 'wx' })
 const terminal = ['completed', 'failed', 'cancelled']
@@ -53,6 +54,7 @@ async function turn(key, actor, query, text) {
     requestToReplyMs: reply ? +reply.createdAt - +start : null,
     recalls: recalls.map(r => ({ ...r, corpusId: actor.idMap.get(r.thoughtId) ?? null })) }
   write(key + '-observed.json', result)
+  if (run.status === 'completed') completedRunIds.push(run.id)
   rmSync(join(root, 'r23-active.json'))
   return result
 }
@@ -81,6 +83,7 @@ try {
   const physicalRows = await db.thought.count()
   assert.equal(physicalRows, 8 * size)
   write('r23-plan.json', { revision: process.env.G4_APP_REVISION, model: process.env.G4_MODEL,
+    runnerSha256: createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex'),
     tokenizer: process.env.G4_TOKENIZER_PIN, size, store, physicalRows, databaseCache: 'warmed by fixture setup',
     cases: tasks.map(({ key, pass, actor, query }) => ({ key, pass, id: query.id, question: query.text,
       live: actor.live, threadId: actor.threadId, roomId: actor.roomId, actorId: actor.actorId, agentId: actor.agentId,
@@ -102,15 +105,24 @@ try {
     write('correction-source-before-settlement.json', { originalId, runId: result.run.id })
   }
   phase = 'background-settlement'
+  const assignedJobs = async () => (await pool.query(`SELECT assigned.id, f.status::text AS followup,
+      c.status::text AS consolidation
+    FROM unnest($1::uuid[]) WITH ORDINALITY AS assigned(id, position)
+    LEFT JOIN queue_jobs f ON f.topic='run.completion.followup'
+      AND f.idempotency_key='run-completion-followup:' || assigned.id::text
+    LEFT JOIN queue_jobs c ON c.topic='memory.run.consolidate'
+      AND c.idempotency_key='memory-run-consolidate:' || assigned.id::text
+    ORDER BY assigned.position`, [completedRunIds])).rows
+  // A completion follow-up creates the consolidation job. Only its committed
+  // completion can make an absent child conclusive for this run.
   const settled = await until(async () => {
-    const pending = await pool.query(`SELECT count(*)::int AS count FROM queue_jobs WHERE topic='memory.run.consolidate'
-      AND status::text IN ('pending', 'processing', 'running')`)
-    return pending.rows[0].count === 0
+    const rows = await assignedJobs()
+    return rows.every(row => row.followup === 'done' && (row.consolidation === null || row.consolidation === 'done')) && rows
   }, 180_000)
   const jobs = await pool.query(`SELECT status::text, count(*)::int AS count FROM queue_jobs
     WHERE topic='memory.run.consolidate' GROUP BY status ORDER BY status`)
   write('r23-terminal.json', { completed: true, turns: 10, size, store, consolidationSettled: Boolean(settled),
-    consolidationJobs: jobs.rows })
+    assignedJobs: settled || await assignedJobs(), consolidationJobs: jobs.rows })
 } catch (error) {
   write('r23-stopped.json', { phase, error: error instanceof Error ? error.message.replace(/postgres(?:ql)?:\/\/\S+/gu, '[database]') : 'Unknown error' })
   process.exitCode = 1
