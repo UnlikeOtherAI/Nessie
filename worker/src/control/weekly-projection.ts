@@ -1,9 +1,10 @@
 import type { Prisma } from '@prisma/client'
-import { buildNextScheduledRunAt, computeNextCronRunAt, isJsonRecord } from '@nessie/runtime'
+import { computeNextCronRunAt, isJsonRecord } from '@nessie/runtime'
 import { projectionDestination, weeklyProjectionCadence, weeklyProjectionSubject,
   WEEKLY_CALENDAR_COUNT } from '@nessie/team-admin'
 import type { TriggerRunAdmission } from './trigger-run-admission.js'
 import type { TriggerRunTarget } from './trigger-run.js'
+import { isSupersededCronClaim } from './scheduled-occurrence.js'
 import { deliverScheduledMessage } from './scheduled-message.js'
 
 /** Called after the trigger, live launch authority, destination and unique receipt are locked. */
@@ -38,11 +39,7 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
   if (scheduled?.getTime() !== at.getTime()) return skip()
   // The scheduler fences this claim and reuses existing delivery outcomes before
   // reaching here. Skip a fresh occurrence superseded by a later civil fire.
-  if (trigger.schedulerClaim) {
-    const now = trigger.schedulerClaim.observedAt
-    const next = buildNextScheduledRunAt({ config: trigger.config, from: at, now, type: trigger.type })
-    if (next && next <= now) return skip('weekly_projection_missed')
-  }
+  if (isSupersededCronClaim(trigger)) return skip('weekly_projection_missed')
   if (!await tx.channel.count({ where: projectionDestination(grant) })) return skip()
   // The Personal Assistant's ordinary launch has a binding exemption. Shared publication has none.
   if (trigger.agent.agentKind === 'personal_assistant') {
