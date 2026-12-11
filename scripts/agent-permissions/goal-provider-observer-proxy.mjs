@@ -92,7 +92,9 @@ export async function openGoalProviderProxy(origin, record) {
     server.once('error', reject)
     server.listen({ host: endpoint.hostname, port: Number(endpoint.port) }, resolve)
   })
+  endpoint.port = String(server.address().port)
   return {
+    origin: endpoint.origin,
     route(value) {
       assert.equal(source, undefined)
       source = loopbackOrigin(value)
