@@ -34,6 +34,7 @@ registerHooks({
             actor: context ? {
               type: context.actor.actorType,
               id: context.actor.actorId,
+              roles: context.actor.roles,
               organizationId: context.tenant.organizationId,
               teamId: context.tenant.teamId,
               effectiveUserId: context.actionContext.effectiveUserId ?? null,
