@@ -88,20 +88,25 @@ export async function prepareContinuationPredecessor(prisma: PrismaClient, input
       conditions: { approvalActionType: 'tool.invoke', requiresApproval: true },
       bindings: { create: { actorType: 'user', actorId: principal } },
     }, select: { id: true } })
-    await runQueued(predecessorRunId, () => scripted)
-    const parked = await prisma.run.findUniqueOrThrow({ where: { id: predecessorRunId }, select: { status: true } })
-    assert.equal(parked.status, 'waiting_approval')
-    const approvals = await prisma.approvalRequest.findMany({ where: {
-      runId: predecessorRunId, status: 'pending', action: 'tool.invoke', toolName: 'kb_search',
-    }, select: { id: true, requesterId: true, status: true, argsHash: true }, take: 2 })
-    assert.equal(approvals.length, 1)
-    const approval = approvals[0]!
-    assert.ok(approval.argsHash)
-    const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: predecessorRunId },
-      select: { id: true, reason: true, consumedByRunId: true } })
-    assert.equal(checkpoint.consumedByRunId, null)
-    return { kind: 'prepared' as const, predecessorRunId, approvalId: approval.id,
-      evidence: { ...initialEvidence, rule, approval, checkpoint } }
+    try {
+      await runQueued(predecessorRunId, () => scripted)
+      const parked = await prisma.run.findUniqueOrThrow({ where: { id: predecessorRunId }, select: { status: true } })
+      assert.equal(parked.status, 'waiting_approval')
+      const approvals = await prisma.approvalRequest.findMany({ where: {
+        runId: predecessorRunId, status: 'pending', action: 'tool.invoke', toolName: 'kb_search',
+      }, select: { id: true, requesterId: true, status: true, argsHash: true }, take: 2 })
+      assert.equal(approvals.length, 1)
+      const approval = approvals[0]!
+      assert.ok(approval.argsHash)
+      const checkpoint = await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: predecessorRunId },
+        select: { id: true, reason: true, consumedByRunId: true } })
+      assert.equal(checkpoint.consumedByRunId, null)
+      return { kind: 'prepared' as const, predecessorRunId, approvalId: approval.id,
+        evidence: { ...initialEvidence, rule, approval, checkpoint } }
+    } catch (error) {
+      await prisma.policyRule.delete({ where: { id: rule.id } })
+      throw error
+    }
   }
 
   assert.ok(createGoal, 'A signed Goal API callback is required')
