@@ -27,7 +27,7 @@ const discovery = async (mcp) => {
 
 /** Arms on the wire. `forArm(undefined)` is a request that names no arm. */
 const armChecks = async (forArm) => {
-  const [none, a1, a2, a3] = await Promise.all([forArm(undefined), forArm('a1'), forArm('a2'), forArm('a3')])
+  const [none, a1, a2, a3] = await Promise.all([undefined, 'a1', 'a2', 'a3'].map(async arm => discovery(await forArm(arm))))
   const pilotSkills = (text) => JSON.parse(text).sections.find(section => section.id === PILOT_SECTION).skills
   const pilotWorkflows = (text) => JSON.parse(text).workflows
   const checks = [

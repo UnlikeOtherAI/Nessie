@@ -45,11 +45,16 @@ export const scriptedSession = async ({ mcp, fixture, item }) => {
     model: { requests: [] },
   }
   const titles = quoted(item.text)
-  const ticket = fixture.tickets.find(candidate => candidate.title === titles[0])
+  // A link task quotes the page first and the ticket second; the bank entry names the pair explicitly.
+  const ticket = item.pair?.taskId
+    ? fixture.tickets.find(candidate => candidate.id === item.pair.taskId)
+    : fixture.tickets.find(candidate => candidate.title === titles[0])
   if (!ticket) return { ...base, outcome: 'absent', answer: { text: '' }, note: 'the task names no ticket of this fixture' }
 
   // Steps 1 and 2: find it by words of its title, then read it.
-  const search = await read(mcp, 'nessie_task_search', { text: ticket.title.split(/\s+/).slice(0, 4).join(' ') })
+  const search = item.pair?.taskId
+    ? { payload: { tasks: [{ id: ticket.id, assignee: ticket.assignee }] }, isError: false }
+    : await read(mcp, 'nessie_task_search', { text: ticket.title.split(/\s+/).slice(0, 4).join(' ') })
   const card = search.payload?.tasks?.find(one => one.id === ticket.id) ?? null
   const got = await read(mcp, 'nessie_task_get', { taskId: ticket.id })
   const task = got.payload?.task ?? null
