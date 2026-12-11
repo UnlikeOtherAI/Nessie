@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "f686ed5ddea0d02221f4595f5551c07ff3d58832",
+  "frozenInventorySha256": "7de4c35b03ae40e1db0dc5d6f2264f78109d310c7becec7fab73250fe3b90cb2",
+  "keyDimensions": ["entry", "transport", "principalMode", "operation", "stage", "audience"],
+  "owner": "Executor session actions and Run continuation maintainers",
+  "resolveHistoricalDisposition": {
+    "entry": "17.04",
+    "variant": "Coding session resume",
+    "source": "api/src/routes/executor-session-views.ts",
+    "status": "scope-resolved-for-next-freeze",
+    "reason": "The existing-session actions route supports managed input and has no standalone resume verb. The previous frozen bytes and their historical disposition remain unchanged."
+  },
+  "add": [
+    {"key":["17.04","http-session-action","session-owner","queue-managed-input-on-addressed-session","write","existing-coding-session"],"status":"supported","source":"packages/executor-manage/src/executor-session-actions.ts#requestExecutorSessionAction","observe":"Owner with current interactive managed view receives one pending action on the same executor and session. A matched noninteractable target is denied. Observe the action rather than equating it with a provider turn."},
+    {"key":["17.04","http-session-action","session-owner","read-owned-managed-action-status","retrieval","existing-coding-session"],"status":"supported","source":"packages/executor-manage/src/executor-session-actions.ts#readExecutorSessionAction","observe":"The action owner reads the pending or settled receipt. An independently entitled shared session viewer still cannot read that action. Match action, executor, session and actor across both surfaces."},
+    {"key":["17.04","http-session-action","session-owner","replay-managed-action-without-new-action-or-run","control","existing-coding-session"],"status":"control","source":"packages/executor-manage/src/executor-session-actions.ts#requestExecutorSessionAction","observe":"Identical request ID and body reuse the action. Changed body or target under that ID is refused. Inspect action count, prior and resulting session identifier, and zero new Nessie Runs."},
+    {"key":["17.04","http-session-action","session-owner","reject-standalone-resume-without-action-or-run","control","existing-coding-session"],"status":"control","source":"api/src/routes/executor-session-views.ts#registerExecutorSessionViewRoutes","observe":"In a healthy session whose managed input works, standalone resume fails schema validation with 400 and writes no new action or Run. This protocol refusal does not supply an allow arm for resume."},
+    {"key":["17.04","daemon-session-view-exchange","saved-session-owner-via-paired-daemon","offer-managed-action-under-live-original-session-authority","resume","existing-coding-session"],"status":"supported-comparator-open","source":"packages/executor-manage/src/executor-session-actions.ts#exchangeSessionActions","observe":"Observe an offer with the same session and action ID. Withhold it after expiry, revoked owner authority or scope change. HTTP accepted intent alone does not prove this offer."},
+    {"key":["17.04","signed-session-authority","saved-session-owner-via-paired-daemon","recheck-exact-managed-action-at-signed-effect","resume","existing-coding-session"],"status":"supported-comparator-open","source":"packages/executor-manage/src/executor-session-authority-check.ts#checkExecutorSessionAuthority","observe":"For a signed managed action, match saved owner, action ID, original scope, daemon epoch, selection digest and phase. Independently observe allowed effect and withdrawal before effect. A signed check for kind view is different."}
+  ],
+  "unsupported": [
+    {"entry":"17.04","transport":"http-session-action","operation":"resume","status":"unsupported-standalone-verb","source":"api/src/routes/executor-session-views.ts#registerExecutorSessionViewRoutes","controlOperation":"reject-standalone-resume-without-action-or-run"}
+  ],
+  "unknownComparators": [
+    {"entry":"17.04","transport":"daemon-session-view-exchange","reason":"The HTTP receipt and signed daemon offer intentionally have different observations. Independently establish the matched protected-effect comparator without assigning the daemon a human API identity."},
+    {"entry":"17.04","transport":"signed-session-authority","reason":"Current product verifies signed action authority. Actual native managed input and its provider effect still require an independent observation. Neither a session view nor the launch receipt fills this gap."}
+  ],
+  "retain": [
+    {"key":["04.04","http-computer-start","selected-team-pairing-owner","admit-owned-computer-start","admission","paired-computer-session"],"source":"api/src/routes/executor-session-starts.ts#registerExecutorSessionStartRoutes","scope":"Fresh Computer start through the pairing owner. It consumes a new start intent."},
+    {"key":["04.04","http","session-owner","dispatch-scoped-session-command","write","session"],"source":"api/src/services/executor-session-starts.ts#startExecutorSession","scope":"Prepared worker-command effect downstream of a new start. HTTP acceptance, command delivery and completed native session remain separate."},
+    {"key":["04.04","direct-session-launch","selected-team-pairing-owner","reuse-start-intent-without-second-launch","control","paired-computer-session"],"source":"api/src/services/executor-session-starts.ts#startExecutorSession","scope":"Replay of the start intent, not replay of an existing-session action or a consumed checkpoint."},
+    {"key":["04.04","http-thread-executor-run","human-invoker","launch-opaque-selected-computer-choice-in-existing-thread","admission","existing-thread-computer-run"],"source":"api/src/routes/executors.ts","scope":"Explicit selected Computer launch in an existing conversation can start a fresh Run. Existing conversation does not imply existing coding session."},
+    {"key":["16.02","http-continue","continuing-human-with-checkpoint","claim-authorized-stopped-run-checkpoint-once","resume","origin-conversation"],"source":"api/src/routes/runs.ts","scope":"One-use stopped Nessie Run checkpoint. Successful continuation returns a resulting Run ID; another use or prohibited checkpoint returns a conflict. Compare the admitted continuing human, not Computer owner custody."},
+    {"key":["16.02","worker-run","inherited-run","preserve-origin-occurrence-on-checkpoint-resume","resume","origin-conversation"],"source":"packages/team-admin/src/run-resume-core.ts#resumeSuspendedRun","scope":"Protected continuation preserves original occurrence and source scope at execution. API acceptance or a persisted continuation alone does not establish its physical claim or effect."}
+  ],
+  "supersededOrExactDuplicates": [],
+  "fixtureReferences": [
+    {"path":"api/test/executor-original-custody-routes-postgres.test.ts","scope":"Mounted owner managed POST, identical replay, shared reader denied, standalone 400, same action target and zero new Runs."},
+    {"path":"packages/executor-manage/test/executor-session-authority-postgres.test.ts","scope":"Service-bound managed action and status owner/shared-reader split."},
+    {"path":"api/test/executor-session-starts-postgres.test.ts","scope":"Fresh owner Computer start and denied route/target scope."},
+    {"path":"api/test/executor-session-start-replay-postgres.test.ts","scope":"Fresh start request idempotency and same destination."},
+    {"path":"api/test/run-continuation-parity.test.ts","scope":"Checkpoint continuation service and policy; mounted HTTP and independently observed protected effect remain separate."}
+  ]
+}
