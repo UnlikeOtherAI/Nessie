@@ -48,6 +48,7 @@ halves=(policy item)
 if [[ $mode = processor-entry ]]; then
   halves=(item)
   mkdir "$out"/{driver,release,observed}
+  cp scripts/agent-permissions/observe-assigned-processor.mjs "$out/observed/"
   driver_out="$out/driver"
   cp "$out/plan.json" "$driver_out/plan.json"
   extra_mounts=(-v "$out/release:/release:ro" -v "$out/plan.json:/out/plan.json:ro")
