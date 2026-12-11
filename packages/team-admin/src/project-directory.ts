@@ -1,59 +1,128 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, parseProjectId, parseUserId,
+import type { EntitySearchGenerator, GeneratorQuery, SearchHit } from '@nessie/retrieval'
+import { buildEntityPath, buildPage, decodeKeysetCursor, resolvePageLimit, parseProjectId, parseUserId,
   type PaginationParams, type ProjectDirectoryEntry } from '@nessie/schemas'
 import { UoaRosterIdentityError } from './uoa-org-roster.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from './live-person-display.js'
+import { hasNameQuery, matchNamedRows } from './name-search.js'
 import { mapProjectRecord, projectCountsInclude, type ProjectViewer } from './project-structure.js'
 
 type DirectoryDisplay = { personDisplays?: LivePersonDisplayResolver; uoaIdentity?: UoaSessionIdentity }
 type DirectoryOptions = { includeProtectedMatches?: boolean; limit?: number; query?: string } & DirectoryDisplay
 
-const directoryWhere = (viewer: ProjectViewer, options: DirectoryOptions): Prisma.ProjectWhereInput => {
-  const query = options.query?.trim()
-  return {
-    channelRoot: false,
-    deletedAt: null,
-    organizationId: viewer.organizationId,
-    // Non-members only see public projects in the directory; protected
-    // projects are hidden from them. Members and admins see everything.
-    ...(viewer.isOrganizationAdmin
-      ? {}
-      : {
-          OR: [
-            { visibility: 'public' },
-            { members: { some: { userId: viewer.userId } } },
-            // Protected projects stay absent from the browse directory,
-            // but an explicit name/description search may reveal their
-            // limited card (team-model.md: discoverable, not invisible).
-            ...(options.includeProtectedMatches && query
-              ? [{ visibility: 'protected' as const }]
-              : []),
-          ],
-        }),
-    AND: [
-      projectInTeamWhere(viewer.teamId),
-      ...(query
-        ? [{
-            OR: [
-              { name: { contains: query, mode: 'insensitive' as const } },
-              { description: { contains: query, mode: 'insensitive' as const } },
-            ],
-          }]
-        : []),
-    ],
-  }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const TITLE_MAX = 300
+
+/**
+ * The projects of the selected team this viewer may find. Non-members browse
+ * public projects only; a protected project stays absent from the browse
+ * directory, but an explicit search may reveal its limited card
+ * (team-model.md: discoverable, not invisible). Members and admins see
+ * everything in the team.
+ */
+const directoryWhere = (
+  viewer: ProjectViewer,
+  options: { includeProtected?: boolean; ids?: readonly string[] },
+): Prisma.ProjectWhereInput => ({
+  channelRoot: false,
+  deletedAt: null,
+  organizationId: viewer.organizationId,
+  ...(viewer.isOrganizationAdmin
+    ? {}
+    : {
+        OR: [
+          { visibility: 'public' },
+          { members: { some: { userId: viewer.userId } } },
+          ...(options.includeProtected ? [{ visibility: 'protected' as const }] : []),
+        ],
+      }),
+  AND: [
+    projectInTeamWhere(viewer.teamId),
+    ...(options.ids ? [{ id: { in: [...options.ids] } }] : []),
+  ],
+})
+
+const PROJECT_SEARCH_SELECT = {
+  id: true, name: true, description: true, visibility: true, archivedAt: true, avatarEmoji: true,
+  avatarAttachmentId: true, updatedAt: true,
+} as const
+
+/**
+ * The projects whose name or description the query names, best first
+ * (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, T5). The
+ * directory's own admission is the one query's `WHERE`; the shared name
+ * matcher ranks the admitted rows, so a project the viewer may not find never
+ * changes which come back, their order, or whether there are more.
+ */
+export const searchAdmittedProjects = async (
+  prisma: PrismaClient,
+  viewer: ProjectViewer,
+  query: Pick<GeneratorQuery, 'text' | 'exactIds'>,
+  take: number,
+  options: { includeProtected: boolean } = { includeProtected: true },
+) => {
+  const exactIds = query.exactIds.filter((id) => UUID.test(id))
+  if (!hasNameQuery({ text: query.text, exactIds })) return []
+  const projects = await prisma.project.findMany({
+    where: directoryWhere(viewer, options),
+    select: { ...PROJECT_SEARCH_SELECT, members: { where: { userId: viewer.userId }, select: { userId: true } } },
+  })
+  return matchNamedRows(projects, { text: query.text, exactIds }, (project) => ({
+    id: project.id,
+    fields: [{ field: 'name', text: project.name }, { field: 'description', text: project.description }],
+  }), take)
 }
+
+/** Projects in the shared search: a limited card for a protected project the viewer is not in. */
+export const createProjectSearchGenerator = (
+  prisma: PrismaClient,
+  authority: { isOrganizationAdmin: boolean },
+): EntitySearchGenerator<'project'> => ({
+  kind: 'project',
+  authority: 'local',
+  usesQueryVector: false,
+  search: async ({ viewer, query, take }) => ({
+    state: 'searched',
+    hits: (await searchAdmittedProjects(prisma, { ...viewer, ...authority }, query, take))
+      .map(({ row: project, exact, passage }): SearchHit<'project'> => {
+        const full = authority.isOrganizationAdmin || project.members.length > 0
+        return {
+          card: {
+            ref: { kind: 'project', id: project.id },
+            title: project.name.slice(0, TITLE_MAX),
+            context: null,
+            state: !full ? 'limited' : project.archivedAt ? 'archived' : null,
+            updatedAt: project.updatedAt.toISOString(),
+            // A public project opens for anyone in the team; a protected one only for its members.
+            destination: full || project.visibility === 'public'
+              ? buildEntityPath('project', { id: project.id })
+              : null,
+            visual: {
+              type: 'project',
+              avatarAttachmentId: full ? project.avatarAttachmentId : null,
+              avatarEmoji: full ? project.avatarEmoji : null,
+              visibility: project.visibility,
+            },
+          },
+          passage,
+          exact,
+          basis: { projectId: project.id },
+        }
+      }),
+  }),
+})
 
 const readDirectory = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   viewer: ProjectViewer,
   options: {
     /** Explicit search is the doorway through which a protected project is discoverable. */
-    includeProtectedMatches?: boolean
+    includeProtected?: boolean
+    /** A search's admitted matches: only these. */
+    ids?: readonly string[]
     limit?: number
-    query?: string
     page?: PaginationParams
   } = {},
 ) => {
@@ -126,10 +195,27 @@ const hydrateDirectory = async (
   }))}))
 }
 
+/**
+ * The browse directory, or with a query the projects the shared name matcher
+ * finds (`searchAdmittedProjects`), in its order: the one text matcher.
+ */
 export const listProjectDirectory = async (
   prisma: PrismaClient, viewer: ProjectViewer, options: DirectoryOptions = {},
-): Promise<ProjectDirectoryEntry[]> => hydrateDirectory(prisma,viewer,(await readDirectory(prisma,viewer,
-  options)).data,options)
+): Promise<ProjectDirectoryEntry[]> => {
+  const query = options.query?.trim()
+  if (!query) {
+    return hydrateDirectory(prisma, viewer, (await readDirectory(prisma, viewer, { limit: options.limit })).data,
+      options)
+  }
+  const includeProtected = options.includeProtectedMatches ?? false
+  const matches = await searchAdmittedProjects(prisma, viewer, { text: query, exactIds: [] },
+    options.limit ?? Number.MAX_SAFE_INTEGER, { includeProtected })
+  if (matches.length === 0) return []
+  const order = matches.map(({ row }) => row.id)
+  const { data } = await readDirectory(prisma, viewer, { includeProtected, ids: order })
+  const byId = new Map(data.map((entry) => [entry.id as string, entry]))
+  return hydrateDirectory(prisma, viewer, order.flatMap((id) => byId.get(id) ?? []), options)
+}
 
 export const listProjectDirectoryPage = async (
   prisma: PrismaClient, viewer: ProjectViewer, query: PaginationParams = {}, display: DirectoryDisplay = {},
