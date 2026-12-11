@@ -52,16 +52,14 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   db.$on('query', e => { const count = effects([e.query]); reads += count.reads; writes += count.writes })
   async function phase(name, owners, fn) {
     const start = performance.now()
-    let index = 0, drivers = 0, max = 0
-    const tasks = await Promise.allSettled(Array.from({ length: 4 }, async () => {
-      while (index < owners.length) {
-        const row = owners[index++]
-        max = Math.max(++drivers, max)
-        try { await fn(row) } finally { drivers-- }
-      }
+    let drivers = 0, max = 0
+    const tasks = await Promise.allSettled(owners.map(async row => {
+      max = Math.max(++drivers, max)
+      try { await fn(row) } finally { drivers-- }
     }))
     t.diagnostic(JSON.stringify({ phase: name, owners: owners.length, peakDrivers: max, ms: Math.round(performance.now() - start) }))
     for (const result of tasks) if (result.status === 'rejected') throw result.reason
+    assert.equal(max, owners.length)
   }
   async function request(row, method, url, status, payload) {
     const id = randomUUID()
@@ -186,6 +184,7 @@ test('weekly grants follow the signed stable subject and exact selected team', a
       grantChanges: row.changes, deliveries: row.deliveries, signedRequests: row.signedRequests }))
   }
   assert.equal(new Set(rows.map(row => row.grantId)).size, rows.length)
+  assert.ok(peak >= leaving.length, `Only ${peak} Fastify requests overlapped`)
   const [database] = await db.$queryRawUnsafe('SHOW server_version')
   t.diagnostic(JSON.stringify({ node: process.version, postgres: database.server_version, owners: rows.length, signedOutAndWithdrawn: leaving.length, requests, peakFastifyRequests: peak,
     externalOrg: issuer.orgId, externalTeam: issuer.teamId }))

@@ -10,6 +10,8 @@ From a clean candidate checkout with Node 24, Python 3.11 or later, the locked p
 
 The command writes the product revision, fixture logs, scored observations and missing keys under the printed `.artifacts/permissions-suite-*` directory. The conversation batch supplies a separate plan and observations per member, covering three distinct keys. Configured follow-up, inherited Goal, five explicit launches, the assigned Knowledge page and ten weekly recipient cases also export scored comparisons. The weekly matrix joins 40 signed HTTP and paired MCP attempts with an independent read-only observer. The Knowledge fixture calibrates its observers before checking 50 members and contributes one distinct key. The mailbox launch uses an organisation administrator. The remaining integrated fixtures report behavior checks.
 
+The suite reuses the workspace build cache. Every run starts with fresh databases and observations. It also checks the member's weekly consent controls, explicit document shares, settled cards in native History, and recovery of the original configured follow-up after a temporary failure before its worker claim. The retry uses its own database, and the scorer checks the run and admission against the original occurrence.
+
 By default the suite checks the current product against the expectations frozen on `306835dc1b`. For a reviewed inventory of the current revision, use `pnpm test:permissions --inventory <inventory.json> <sha256>`. Exit 0 requires a passing current inventory. Exit 1 records a failed check or an execution error. Exit 2 records incomplete coverage.
 
 ## Verified permission cases

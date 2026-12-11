@@ -28,7 +28,9 @@ const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' 
 const checkDatabase = (value: string | undefined) => {
   const url = new URL(value ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(url.protocol)
-    && ['127.0.0.1', '[::1]'].includes(url.hostname) && url.pathname === `/${databaseName}`
+    && ['127.0.0.1', '[::1]'].includes(url.hostname)
+    && (url.pathname === `/${databaseName}` || (process.env.NESSIE_CHANNEL_POLICY_RETRY_PROBE === '1'
+      && url.pathname === '/nessie_channel_policy_retry_test'))
     && !url.searchParams.has('host') && !url.searchParams.has('hostaddr'))
   return url
 }
@@ -38,6 +40,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const writer = checkDatabase(process.env.DATABASE_URL)
   const reader = checkDatabase(process.env.ADMISSION_OBSERVER_DATABASE_URL)
   assert.equal(reader.host, writer.host)
+  assert.equal(reader.pathname, writer.pathname)
   assert.notEqual(reader.username, writer.username)
   const evidence = process.env.NESSIE_CHANNEL_POLICY_EVIDENCE
   assert.ok(evidence, 'Set NESSIE_CHANNEL_POLICY_EVIDENCE to a new directory')
