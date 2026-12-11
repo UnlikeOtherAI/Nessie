@@ -89,7 +89,7 @@ const responseFor = (path: string): EntitySearchResponse => {
   return {
     query,
     mode: url.searchParams.get('mode') === 'hybrid' ? 'hybrid' : 'lexical',
-    hits: single && url.searchParams.get('cursor') ? [ticketHit('t3')] : [ticketHit('t1'), ticketHit('t2')],
+    hits: single ? [ticketHit('t1'), ticketHit('t2'), ticketHit('t3')] : [ticketHit('t1'), ticketHit('t2')],
     coverage: [
       { kind: 'ticket', state: 'searched', more: !single },
       { kind: 'mail_thread', state: 'timed_out' },
@@ -143,6 +143,7 @@ const mount = async (initialEntry: string, element: React.ReactElement) => {
     calls,
     container,
     settle: () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)) }),
+    type,
     unmount: async () => {
       await act(async () => { root.unmount() })
       container.remove()
