@@ -207,6 +207,7 @@ export const OrchestrateDecideJobPayloadSchema = z.object({
       // A non-null principal turns the organization-singleton PA row into one
       // distinct engagement candidate for this channel member.
       principalUserId: z.string().uuid().optional(),
+      presenceBindingId: z.string().uuid().optional(),
       role: z.string().min(1),
       systemPrompt: z.string().nullable(),
     }),

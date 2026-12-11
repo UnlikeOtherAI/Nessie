@@ -2,7 +2,8 @@ import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nes
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
 import { revalidateInvestigation } from './investigation-receipts.js'
-import { createNestedRunAuthority } from './nested-manual-authority.js'
+import { createConversationRunAuthority } from './nested-manual-authority.js'
+import { lockPresencePublication, presenceSourceFor } from './shared-presence-authority.js'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
@@ -74,11 +75,14 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  const assertHumanAuthority = createNestedRunAuthority(deps, payload.actorContext, payload.runId)
+  const assertHumanAuthority = createConversationRunAuthority(deps, payload.actorContext, payload.runId)
   deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  if (presenceSourceFor(payload.actorContext)) {
+    context.authorizePresencePost = tx => lockPresencePublication(tx, payload.actorContext)
+  }
   // Project routes this physical turn; it is not part of the human authority
   // receipt. Keep the actor (and its opaque receipt) while replacing only the
   // ambient session project before funding, provider headers and usage writes.

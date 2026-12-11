@@ -101,7 +101,15 @@ export const registerPersonalAssistantRoutes = (
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
-    })
+    }, { actor: actorContext, admission: deps.humanAuthority })
+    if (result.kind === 'unavailable') {
+      sendApiError(reply, 503, 'PERSONAL_ASSISTANT_AUTHORITY_UNAVAILABLE', 'Current owner authority is unavailable.')
+      return reply
+    }
+    if (result.kind === 'forbidden') {
+      sendApiError(reply, 403, 'PERSONAL_ASSISTANT_PRESENCE_FORBIDDEN', 'Sign in as the assistant owner to add this presence.')
+      return reply
+    }
     if (result.kind !== 'created') {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply

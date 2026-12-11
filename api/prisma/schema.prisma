@@ -5379,6 +5379,7 @@ model AgentBinding {
   // The partial database indexes retain pair uniqueness for ordinary bindings
   // and key presences by (agent, channel, principal).
   principalUserId String?  @map("principal_user_id") @db.Uuid
+  placementAuthorizer Json? @map("placement_authorizer")
   createdAt       DateTime @default(now()) @map("created_at")
   agent           Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
   channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)

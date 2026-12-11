@@ -1,5 +1,18 @@
 # Personal-assistant tools and route mirroring
 
+When a member uses **Add my assistant**, the channel placement retains the
+owner's verified authority reference. The owner's interactive PA home can
+place the assistant through `pa_join_channel` under the same checks. A
+different room member can then ask that presence to answer. The message
+identifies the requester and the binding identifies the owner. Both must
+still be authorized in the selected team and room. Removing the presence
+ends work tied to that placement, including queued work.
+
+A prior placement without owner proof needs an explicit owner placement
+before it can answer someone else. A room answer uses shared conversation
+content. Private owner reads, including `kb_page_read`, remain withheld by
+the shared PA tool policy. See the [paired verification](../testing/agent-permissions/ordinary-chat-evaluation.md#owner-placed-shared-pa).
+
 Person-requested Clients catalogue/typed records/fields, outreach/templates,
 personal watches and advanced machine-only profile operations share the
 [internal management admission](outreach.md#internal-management-tools) and

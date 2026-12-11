@@ -8,6 +8,7 @@ import type { MessageWithReactions } from './message-read-model.js'
 
 export type ChannelAgent = {
   id: string
+  presenceBindingId?: string
   name: string
   principalUserId?: string
   role: string
@@ -19,6 +20,7 @@ export type AgentMentionChannel = {
   organizationId: string
   systemChannelType: string | null
   agentBindings: Array<{
+    id?: string
     principalUserId: string | null
     agent: { agentKind: string; id: string; name: string; role: string; systemPrompt: string | null }
   }>
@@ -96,6 +98,7 @@ export const resolveAgentMentionsForSend = async (
   )
   const channelAgents: ChannelAgent[] = channel.agentBindings.map((binding) => ({
     id: binding.agent.id,
+    ...(binding.principalUserId && binding.id ? { presenceBindingId: binding.id } : {}),
     name: binding.agent.name,
     ...(binding.principalUserId ? { principalUserId: binding.principalUserId } : {}),
     role: binding.agent.role,
