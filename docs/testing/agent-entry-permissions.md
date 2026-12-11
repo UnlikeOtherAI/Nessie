@@ -26,6 +26,8 @@ The weekly publication fixture produced 17 and 29, retained both totals after ch
 
 Keep new component receipts with their tested revision. The integration branch also contains [ordinary chat and PA comparisons](agent-permissions/ordinary-chat-evaluation.md), [event-producer comparisons](agent-permissions/event-producer-pairs.json) and [call and CRM observations](agent-permissions/utility-and-output-coverage.md). Score each against the matching frozen cases before adding it to the programme total.
 
+Mac's ontology branch changes which threads a person or agent can read through channel history. The base characterization found that a reader could receive a thread they could not open directly. Before phase exit, repeat the permitted and withheld thread reads on the combined revision, including a page with hidden threads. Track the three search tools independently. Mac owns the history fix and search follow-up. [History change and characterization tests](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/src/commit/90acadfe36c8ac5cc184fd2493c754eeede7fc6b/worker/src/run/pa-tools/message-history.test.ts)
+
 ## Freeze the cases
 
 Reconcile the route registrations, worker subscriptions, model and session starts, continuations and output-only effects against the [source inventory](agent-permissions/README.md). Each case has six dimensions: entry, transport, principal mode, operation, stage and audience. Record every unresolved classification. Have a second owner freeze the applicable keys against the exact product revision. Save the file and its SHA-256 before checking the planned keys in both directions. A newly reachable route needs its own classification.
