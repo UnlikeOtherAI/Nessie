@@ -272,6 +272,20 @@
         "Matote tik tas užduotis, kurias galite atidaryti, ir tik tol, kol užduoties projektas vis dar gali skaityti dokumentą. Kitos užduotys praleidžiamos ir neskaičiuojamos. <strong>Rodyti daugiau užduočių</strong> įkelia kitas."
       ]
     },
+    "activity": {
+      "title": "Pažiūrėkite, kas dokumente pasikeitė",
+      "text": [
+        "Po tekstu kiekvienas dokumentas turi grupę <strong>Veikla</strong>. Ji atsako į vieną klausimą: kas pasikeitė ir kas tai pakeitė."
+      ],
+      "steps": [
+        "Atidarykite dokumentą ir slinkite žemiau teksto.",
+        "Paspauskite <strong>Veikla</strong>, kad būtų rodomas sąrašas nuo naujausio: kada dokumentas sukurtas, kiekviena išsaugota versija su autoriumi ir pastaba bei pervadinimai, perkėlimai, archyvavimai, atkūrimai ir paskelbimai.",
+        "Paspauskite <strong>Rodyti daugiau</strong>, kad matytumėte senesnius pakeitimus."
+      ],
+      "after": [
+        "Išsaugotos versijos ir sukūrimas lieka, kol dokumentas egzistuoja. Pervadinimai, perkėlimai, archyvavimai ir paskelbimai saugomi 31 dieną, o sąrašas nurodo, nuo kurios datos gali atsakyti. Sutrumpintas sąrašas tai pasako; jis niekada neatrodo išsamus."
+      ]
+    },
     "agents": {
       "title": "Agentai ir dokumentai",
       "text": [

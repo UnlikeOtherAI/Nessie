@@ -272,6 +272,20 @@
         "Sie sehen nur Tickets, die Sie öffnen können, und nur solange das Projekt des Tickets das Dokument noch lesen kann. Andere Tickets werden ausgelassen und nicht mitgezählt. <strong>Weitere Tickets anzeigen</strong> lädt die nächsten."
       ]
     },
+    "activity": {
+      "title": "Sehen, was sich an einem Dokument geändert hat",
+      "text": [
+        "Unter seinem Text hat jedes Dokument die Gruppe <strong>Aktivität</strong>. Sie beantwortet eine Frage: Was hat sich geändert, und wer hat es geändert?"
+      ],
+      "steps": [
+        "Öffnen Sie das Dokument und scrollen Sie unter den Text.",
+        "Drücken Sie <strong>Aktivität</strong>, um die Liste mit der neuesten Änderung zuerst zu zeigen: wann das Dokument erstellt wurde, jede gespeicherte Version mit Autor und Notiz sowie Umbenennen, Verschieben, Archivieren, Wiederherstellen und Veröffentlichen.",
+        "Mit <strong>Mehr anzeigen</strong> sehen Sie ältere Änderungen."
+      ],
+      "after": [
+        "Gespeicherte Versionen und die Erstellung bleiben, solange das Dokument besteht. Umbenennen, Verschieben, Archivieren und Veröffentlichen werden 31 Tage aufbewahrt, und die Liste nennt das Datum, ab dem sie antworten kann. Eine gekürzte Liste sagt das; sie wirkt nie vollständig."
+      ]
+    },
     "agents": {
       "title": "Agenten und Dokumente",
       "text": [

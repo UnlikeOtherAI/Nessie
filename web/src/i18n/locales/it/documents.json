@@ -272,6 +272,20 @@
         "Vedi solo i ticket che puoi aprire, e solo finché il progetto del ticket può ancora leggere il documento. Gli altri ticket vengono omessi e non contati. <strong>Mostra altri ticket</strong> carica i successivi."
       ]
     },
+    "activity": {
+      "title": "Vedere cosa è cambiato in un documento",
+      "text": [
+        "Sotto il testo, ogni documento ha un gruppo <strong>Attività</strong>. Risponde a una sola domanda: cosa è cambiato e chi l'ha cambiato."
+      ],
+      "steps": [
+        "Apra il documento e scorra sotto il suo testo.",
+        "Prema <strong>Attività</strong> per mostrare l'elenco, dal più recente: quando il documento è stato creato, ogni versione salvata con autore e nota, e rinomine, spostamenti, archiviazioni, ripristini e pubblicazioni.",
+        "Prema <strong>Mostra altro</strong> per le modifiche più vecchie."
+      ],
+      "after": [
+        "Le versioni salvate e la creazione restano finché esiste il documento. Rinomine, spostamenti, archiviazioni e pubblicazioni sono conservati per 31 giorni, e l'elenco indica da quale data può rispondere. Un elenco troncato lo dice; non appare mai completo."
+      ]
+    },
     "agents": {
       "title": "Agenti e documenti",
       "text": [

@@ -131,7 +131,7 @@ export const ActivityRetentionSchema = z.discriminatedUnion('kind', [
 ])
 export type ActivityRetention = z.infer<typeof ActivityRetentionSchema>
 
-const pageShape = <E extends z.ZodTypeAny>(entry: E, cursor: z.ZodTypeAny) => z.object({
+const pageShape = <E extends z.ZodTypeAny, C extends z.ZodTypeAny>(entry: E, cursor: C) => z.object({
   entries: z.array(entry),
   more: z.boolean(),
   next: cursor.nullable(),

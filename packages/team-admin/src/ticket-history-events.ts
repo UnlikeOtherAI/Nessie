@@ -24,7 +24,7 @@ const KINDS = {
 } as const satisfies Record<string, TicketActivityKind>
 
 /** Every journal type the history lists, for the query's `eventType` filter. */
-export const TICKET_HISTORY_EVENT_TYPES: readonly string[] = Object.keys(KINDS)
+export const TICKET_HISTORY_EVENT_TYPES: string[] = Object.keys(KINDS)
 
 export type HistoryLink =
   | { kind: 'column' | 'epic' | 'file' | 'label' | 'type'; id: string }
@@ -65,6 +65,13 @@ const id = (value: unknown): string | null => {
   if (value === undefined || value === null) return null
   if (typeof value === 'string' && UUID.test(value)) return value
   throw UNSTATEABLE
+}
+
+/** An id the row must carry. */
+const requiredId = (value: unknown): string => {
+  const found = id(value)
+  if (found === null) throw UNSTATEABLE
+  return found
 }
 
 const link = (kind: 'column' | 'epic' | 'file' | 'label' | 'type', value: unknown): HistorySlot | null => {
@@ -110,7 +117,8 @@ const listOf =
   (kind: 'file' | 'label', value: unknown): HistorySlot[] => {
     if (value === undefined || value === null) return []
     if (!Array.isArray(value)) throw UNSTATEABLE
-    return value.map((entry) => ({ link: { kind, id: id(entry) } }))
+    // An entry that is not an id cannot be resolved: the whole row is unstateable.
+    return value.map((entry): HistorySlot => ({ link: { kind, id: requiredId(entry) } }))
   }
 
 const sidesOf = (type: string, payload: Payload): Sides => {

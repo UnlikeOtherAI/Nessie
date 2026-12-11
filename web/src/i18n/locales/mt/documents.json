@@ -272,6 +272,20 @@
         "Tara biss il-biljetti li tista' tiftaħ, u biss sakemm il-proġett tal-biljett jista' jkompli jaqra d-dokument. Il-biljetti l-oħra jitħallew barra u ma jingħaddux. <strong>Uri aktar biljetti</strong> igħabbi dawk li jmiss."
       ]
     },
+    "activity": {
+      "title": "Ara x'inbidel f'dokument",
+      "text": [
+        "Taħt it-test tiegħu, kull dokument għandu grupp <strong>Attività</strong>. Twieġeb mistoqsija waħda: x'inbidel u min biddlu."
+      ],
+      "steps": [
+        "Iftaħ id-dokument u żerżaq taħt it-test.",
+        "Agħfas <strong>Attività</strong> biex turi l-lista, l-aktar riċenti l-ewwel: meta nħoloq id-dokument, kull verżjoni miżmuma bl-awtur u n-nota tagħha, u t-tibdil tal-isem, it-trasferimenti, l-arkivjar, ir-restawr u l-pubblikazzjoni.",
+        "Agħfas <strong>Uri aktar</strong> għal bidliet eqdem."
+      ],
+      "after": [
+        "Il-verżjonijiet miżmuma u l-ħolqien jibqgħu sakemm id-dokument jeżisti. It-tibdil tal-isem, it-trasferimenti, l-arkivjar u l-pubblikazzjoni jinżammu għal 31 jum, u l-lista tgħid minn liema data tista' tweġibx. Lista maqtugħa tgħid hekk; qatt ma tidher kompluta."
+      ]
+    },
     "agents": {
       "title": "Aġenti u dokumenti",
       "text": [

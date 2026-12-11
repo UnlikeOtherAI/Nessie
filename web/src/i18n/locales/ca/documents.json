@@ -272,6 +272,20 @@
         "Només veus els tiquets que pots obrir, i només mentre el projecte del tiquet encara pugui llegir el document. Els altres tiquets s'ometen i no es compten. <strong>Mostra més tiquets</strong> carrega els següents."
       ]
     },
+    "activity": {
+      "title": "Veure què ha canviat en un document",
+      "text": [
+        "Sota el text, cada document té un grup <strong>Activitat</strong>. Respon una sola pregunta: què ha canviat i qui ho ha canviat."
+      ],
+      "steps": [
+        "Obriu el document i baixeu per sota del text.",
+        "Premeu <strong>Activitat</strong> per mostrar la llista, de més recent a més antic: quan es va crear el document, cada versió desada amb autor i nota, i els canvis de nom, moviments, arxivaments, restauracions i publicacions.",
+        "Premeu <strong>Mostra'n més</strong> per veure canvis més antics."
+      ],
+      "after": [
+        "Les versions desades i la creació romanen mentre el document existeixi. Els canvis de nom, moviments, arxivaments i publicacions es conserven 31 dies, i la llista indica des de quina data pot respondre. Una llista retallada ho diu; mai no sembla completa."
+      ]
+    },
     "agents": {
       "title": "Agents i documents",
       "text": [

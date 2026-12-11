@@ -12,7 +12,8 @@ import {
   type TicketActivityQuery,
 } from '@nessie/schemas'
 
-import { findAccessibleTask, type ProjectViewer } from './task-access.js'
+import type { ProjectViewer } from './project-structure.js'
+import { findAccessibleTask } from './task-access.js'
 import type { TicketPersonNames } from './ticket-actor-display.js'
 import { TICKET_HISTORY_EVENT_TYPES, ticketHistoryDraft, type HistoryLink, type HistorySlot, type TicketHistoryDraft } from './ticket-history-events.js'
 import { resolveTicketHistoryLinks } from './ticket-history-links.js'
@@ -45,13 +46,15 @@ const CURSOR = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([0-9a-f]{8}-[0-9
 const AGENT_BY = 'agent:'
 
 type Row = { createdAt: Date; id: string }
+type Position = { at: Date; id: string }
 
 /** A cursor is only ever one this read returned; anything else is refused, not guessed at. */
-const positionOf = (cursor: string): Row & { at: Date } => {
+const positionOf = (cursor: string): Position => {
   const match = CURSOR.exec(cursor)
-  const at = match ? new Date(match[1]) : new Date(NaN)
-  if (!match || Number.isNaN(at.getTime())) throw new TicketHistoryError('CURSOR_INVALID')
-  return { at, id: match[2] }
+  const [, time, id] = match ?? []
+  const at = time === undefined ? new Date(NaN) : new Date(time)
+  if (id === undefined || Number.isNaN(at.getTime())) throw new TicketHistoryError('CURSOR_INVALID')
+  return { at, id }
 }
 
 const slotsOf = (draft: TicketHistoryDraft): HistorySlot[] =>
@@ -99,7 +102,7 @@ export const readTicketActivity = async (
 
   /** One side of a change as it is now, with the projects its name belongs to. */
   type Side = { projects: string[]; ref: ActivityRef | null }
-  const agentRef = (id: string): ActivityRef | null => {
+  const agentRef = (id: string): Extract<ActivityRef, { kind: 'agent' | 'delegated' }> | null => {
     const display = resolved.agents.get(id)
     if (!display || display.kind === 'unavailable') return null
     return display.kind === 'agent'
@@ -116,7 +119,8 @@ export const readTicketActivity = async (
     }
     if (link.kind === 'agent') return { projects: [], ref: agentRef(link.agentId) }
     const thing = resolved.things.get(link.id)
-    return { projects: thing?.projectId ? [thing.projectId] : [], ref: thing ?? null }
+    return thing === undefined ? { projects: [], ref: null }
+      : { projects: thing.projectId ? [thing.projectId] : [], ref: thing.ref }
   }
   const actorOf = (by: string | null): ActivityActor => {
     if (by === null) return { kind: 'system' }
@@ -141,7 +145,7 @@ export const readTicketActivity = async (
       sides.push(side)
     }
     // The comment a change is about is only checked; a hidden link is always a comment.
-    if (!draft.hidden.every((link) => resolved.comments.has(link.id))) return null
+    if (!draft.hidden.every((link) => link.kind === 'comment' && resolved.comments.has(link.id))) return null
     return {
       entry: {
         id: row.id, at: row.createdAt.toISOString(), kind: draft.kind, actor: actorOf(draft.by),
