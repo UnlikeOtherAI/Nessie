@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, createPrivateKey, createPublicKey, randomBytes, randomUUID, sign, verify } from 'node:crypto'
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, verify } from 'node:crypto'
 import undici from 'undici'
 import { completeSessionClaims, testPrivateKeyPem, uoaEnv } from '../uoa-auth.fixture.js'
 
@@ -23,9 +23,11 @@ export function weeklyTestIssuer(t) {
     team_directory: [{ orgId, teamId, name: 'Studio', orgName: 'Test organization' }] }
   const client = createHash('sha256').update(settings.UOA_DOMAIN + settings.UOA_CLIENT_SECRET).digest('hex')
   const key = createPublicKey(testPrivateKeyPem)
+  const issuerKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+  const signIns = new Map()
   const codes = new Map(), references = new Map(), families = new Map(), access = new Map()
   const observations = []
-  function record(path, subject) { observations.push({ path, subject, orgId, teamId }) }
+  function record(path, subject, signIn) { observations.push({ path, subject, orgId, teamId, signIn }) }
   const transport = async (input, init) => {
     const url = new URL(String(input)), headers = new Headers(init?.headers)
     assert.equal(url.origin, settings.UOA_BASE_URL)
@@ -36,13 +38,15 @@ export function weeklyTestIssuer(t) {
       codes.delete(code)
       const { subject } = entry
       const assuranceId = randomUUID(), reference = secret(), refresh = secret()
-      const identity = { subject, assuranceId, expires: new Date(Date.now() + 1_800_000).toISOString() }
+      const signIn = (signIns.get(subject) ?? 0) + 1
+      signIns.set(subject, signIn)
+      const identity = { subject, assuranceId, signIn, expires: new Date(Date.now() + 1_800_000).toISOString() }
       references.set(reference, identity)
       families.set(refresh, subject)
       const encode = v => Buffer.from(JSON.stringify(v)).toString('base64url')
       const payload = encode({ alg: 'RS256' }) + '.' + encode({ ...completeSessionClaims, sub: subject, active,
         org, client_id: client, email: subject + '@example.test', assurance_id: assuranceId, assurance_version: 1 })
-      const token = payload + '.' + sign('RSA-SHA256', Buffer.from(payload), testPrivateKeyPem).toString('base64url')
+      const token = payload + '.' + sign('RSA-SHA256', Buffer.from(payload), issuerKey).toString('base64url')
       access.set(token, subject)
       record(url.pathname, subject)
       return Response.json({ access_token: token, refresh_token: refresh, assurance_ref: reference,
@@ -55,7 +59,13 @@ export function weeklyTestIssuer(t) {
       families.delete(refresh)
       return new Response(null, { status: 204 })
     }
-    if (url.pathname.startsWith('/billing/v1/')) return new Response(null, { status: 204 })
+    if (url.pathname === '/billing/v1/service-access/confirm') {
+      const body = JSON.parse(init.body)
+      assert.ok(body.organisation_id === orgId && body.team_id === teamId &&
+        Array.from(references.values()).some(identity => identity.subject === body.user_id))
+      record(url.pathname, body.user_id)
+      return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+    }
     if (url.pathname === '/settings/me/global') return Response.json({ settings: {} })
     let subject
     const assertion = headers.get('x-uoa-subject-assertion')
@@ -67,7 +77,7 @@ export function weeklyTestIssuer(t) {
       assert.ok(proof && proof.subject === claims.sub && claims.tv === completeSessionClaims.tv)
       assert.deepEqual(claims.active, active)
       subject = proof.subject
-      record(url.pathname, subject)
+      record(url.pathname, subject, proof.signIn)
       if (url.pathname === '/org/assurance/validate') {
         const args = JSON.parse(init.body)
         assert.ok(args.assurance_ref === claims.assurance_ref && args.org_id === orgId && args.team_id === teamId)
@@ -76,7 +86,7 @@ export function weeklyTestIssuer(t) {
       }
     } else subject = access.get(headers.get('x-uoa-access-token')?.slice(7))
     assert.ok(subject && url.pathname === '/org/me', 'unexpected upstream endpoint ' + url.pathname)
-    return Response.json({ ok: true, org, self_identity: { subject, email: subject + '@example.test', display_name: 'Weekly member' } })
+    return Response.json({ ok: true, org, self_identity: { subject, email: subject + '@example.test', display_name: 'Weekly member', avatar_image_url: null } })
   }
   // Override only the existing pinned-fetch transport. The loopback socket guard stays installed.
   const previousFetch = undici.fetch

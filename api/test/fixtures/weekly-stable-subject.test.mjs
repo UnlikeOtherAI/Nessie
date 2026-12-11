@@ -44,7 +44,7 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   const db = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
   t.after(() => db.$disconnect())
   const observer = observeWeeklyPublication(t, process.env.DATABASE_URL)
-  const rows = Array.from({ length: 52 }, (_, i) => ({ subject: 'weekly-' + randomUUID(), withdraw: i < 50 }))
+  const rows = Array.from({ length: 52 }, (_, i) => ({ subject: 'weekly-' + randomUUID(), withdraw: i < 50, commits: [], signedRequests: [], changes: [], deliveries: [] }))
   const { firstWednesday: first, secondWednesday: second } = nextPublicationDates(new Date())
   const third = computeNextCronRunAt({ config: schedule, currentDate: second })
   const fires = [first, second, third]
@@ -65,15 +65,16 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   }
   async function request(row, method, url, status, payload) {
     const id = randomUUID()
+    const usesBearer = row.token && (url !== '/api/auth/session' || method === 'DELETE')
     const response = await app.inject({ method, url, payload, headers: { 'request-id': id,
-      ...(row.token && url !== '/api/auth/session' || method === 'DELETE' ? { authorization: 'Bearer ' + row.token } : {}) } })
+      ...(usesBearer ? { authorization: 'Bearer ' + row.token } : {}) } })
     const data = response.body ? response.json() : {}
-    assert.equal(response.statusCode, status, method + ' ' + url + ' ' + (data.error?.code ?? '') + ' ' +
-      (data.error?.message ?? '').replace(/[A-Za-z0-9_+\/=.-]{30,}/g, '[omitted]'))
+    assert.equal(response.statusCode, status, method + ' ' + url + ' ' + (data.error?.code ?? ''))
     if (status === 200 && url === row.path) {
       assert.deepEqual(signed.get(id), { actor: row.userId, team: row.teamId, org: row.organizationId,
         subject: row.subject, mode: 'session' })
     }
+    row.signedRequests.push({ method, path: url, status: response.statusCode, requestId: id })
     signed.delete(id)
     return data.data
   }
@@ -88,6 +89,7 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     Object.assign(row, { userId: sub, organizationId: org, projectId: proj, teamId: team, identity: uoaIdentity, sid, token })
   }
   await phase('first sign-in', rows, login)
+  assert.equal(new Set(rows.map(r => r.userId)).size, rows.length)
   const { organizationId, projectId, teamId } = rows[0]
   const scope = { organizationId, projectId, teamId }
   assert.equal((await db.organization.findUniqueOrThrow({ where: { id: organizationId } })).externalOrgId, issuer.orgId)
@@ -115,13 +117,20 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   async function consent(row, authorize) {
     const current = await request(row, 'GET', row.path, 200)
     assert.ok(current.eligible && current.authorized === !authorize)
+    const proofMark = issuer.observations.length
     assert.deepEqual(await request(row, 'POST', row.path, 200, { authorize, expectedScope: current.expectedScope }), { authorized: authorize })
+    const validations = issuer.observations.slice(proofMark).filter(o => o.subject === row.subject && o.path === '/org/assurance/validate')
+    assert.ok(validations.some(o => o.signIn === (authorize ? 1 : 2)))
     const [grant, ...extra] = await db.weeklyProjectionGrant.findMany({ where: { triggerId: row.scope.triggerId } })
     assert.ok(grant && !extra.length)
     for (const [key, value] of Object.entries(row.scope)) assert.equal(grant[key], value, key)
     assert.equal(grant.withdrawnAt === null, authorize)
     if (authorize) row.grantId = grant.id
     else assert.equal(grant.id, row.grantId)
+    const [change] = await observer.grantCommit(grant.id)
+    assert.ok(Date.parse(change.committedAt) && (change.withdrawnAt !== null) === !authorize)
+    row.changes.push({ authorize, committedAt: change.committedAt, signedSubject: row.subject,
+      validatedSignIn: authorize ? 1 : 2 })
   }
   await phase('signed consent', rows, async row => { await seed(row); await consent(row, true) })
   async function sweep(at, expectedPublished, repeat = false) {
@@ -135,10 +144,15 @@ test('weekly grants follow the signed stable subject and exact selected team', a
     if (repeat) return
     for (const row of rows) {
       const { triggerId, threadId, launchRevision } = row.scope
-      assert.ok(evidence.some(o => o.subject === row.subject && o.path === '/org/assurance/validate'))
+      assert.ok(evidence.some(o => o.subject === row.subject && o.path === '/org/assurance/validate' && o.signIn === 1))
+      const standing = await db.weeklyProjectionGrant.findUniqueOrThrow({ where: { id: row.grantId } })
+      for (const [field, value] of Object.entries(row.scope)) assert.equal(standing[field], value, field)
+      assert.equal(standing.withdrawnAt !== null, at === third && row.withdraw)
       const delivery = await db.agentTriggerDelivery.findUniqueOrThrow({ where: {
         triggerId_dedupeKey: { triggerId, dedupeKey: 'scheduled:' + triggerId + ':' + at.toISOString() } } })
       assert.equal(delivery.launchRevision, launchRevision)
+      row.deliveries.push({ id: delivery.id, scheduledAt: at, status: delivery.status, result: delivery.result,
+        validatedSignIn: 1 })
       if (at === third && row.withdraw) {
         assert.equal(delivery.status, 'skipped')
         assert.deepEqual(delivery.result, { reason: 'weekly_projection_not_authorized' })
@@ -149,7 +163,7 @@ test('weekly grants follow the signed stable subject and exact selected team', a
         assert.deepEqual(delivery.result, { projectionGrantId: row.grantId, messageId: post.id })
         const commit = (await observer.publicationCommits(threadId)).find(m => m.id === post.id)
         assert.ok(Date.parse(commit.committedAt))
-        ;(row.commits ??= []).push(commit)
+        row.commits.push(commit)
       }
     }
   }
@@ -168,8 +182,11 @@ test('weekly grants follow the signed stable subject and exact selected team', a
   for (const row of rows) {
     assert.deepEqual(await observer.publicationCommits(row.scope.threadId), row.commits.sort((a, b) => a.id.localeCompare(b.id)))
     assert.equal((await observer.runIds(row.scope.threadId)).length, 0)
-    t.diagnostic(JSON.stringify({ grantId: row.grantId, scope: row.scope, withdrawn: row.withdraw, publications: row.commits }))
+    t.diagnostic(JSON.stringify({ grantId: row.grantId, scope: row.scope, withdrawn: row.withdraw, publications: row.commits,
+      grantChanges: row.changes, deliveries: row.deliveries, signedRequests: row.signedRequests }))
   }
-  t.diagnostic(JSON.stringify({ owners: rows.length, signedOutAndWithdrawn: leaving.length, requests, peakFastifyRequests: peak,
+  assert.equal(new Set(rows.map(row => row.grantId)).size, rows.length)
+  const [database] = await db.$queryRawUnsafe('SHOW server_version')
+  t.diagnostic(JSON.stringify({ node: process.version, postgres: database.server_version, owners: rows.length, signedOutAndWithdrawn: leaving.length, requests, peakFastifyRequests: peak,
     externalOrg: issuer.orgId, externalTeam: issuer.teamId }))
 })
