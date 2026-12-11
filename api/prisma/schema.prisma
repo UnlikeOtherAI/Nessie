@@ -10794,6 +10794,8 @@ model KnowledgeChangeJournal {
   @@index([spaceId, seq])
   @@index([organizationId, createdAt])
   @@index([createdAt])
+  /// One page's rows newest first, for a document's history.
+  @@index([pageId, createdAt(sort: Desc), seq(sort: Desc)], map: "knowledge_change_journal_page_created_idx")
   @@map("knowledge_change_journal")
 }
 

@@ -272,6 +272,20 @@
         "Näed ainult neid pileteid, mida saad avada, ja ainult seni, kuni pileti projekt saab dokumenti veel lugeda. Muud piletid jäetakse välja ja neid ei loeta. <strong>Näita rohkem pileteid</strong> laadib järgmised."
       ]
     },
+    "activity": {
+      "title": "Vaadake, mis dokumendis muutus",
+      "text": [
+        "Teksti all on igal dokumendil rühm <strong>Tegevus</strong>. See vastab ühele küsimusele: mis muutus ja kes seda muutis."
+      ],
+      "steps": [
+        "Avage dokument ja kerige teksti alla.",
+        "Vajutage <strong>Tegevus</strong>, et näha loendit uuemast vanemani: millal dokument loodi, iga salvestatud versioon koos autori ja märkusega ning ümbernimetamised, teisaldused, arhiveerimised, taastamised ja avaldamised.",
+        "Vanemate muudatuste nägemiseks vajutage <strong>Näita rohkem</strong>."
+      ],
+      "after": [
+        "Salvestatud versioonid ja loomine säilivad seni, kuni dokument on olemas. Ümbernimetamisi, teisaldusi, arhiveerimisi ja avaldamisi säilitatakse 31 päeva ning loend ütleb, millisest kuupäevast ta vastata oskab. Lühendatud loend ütleb seda; see ei näi kunagi täielik."
+      ]
+    },
     "agents": {
       "title": "Agendid ja dokumendid",
       "text": [

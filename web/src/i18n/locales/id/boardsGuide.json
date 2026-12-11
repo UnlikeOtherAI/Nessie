@@ -117,7 +117,8 @@
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
       "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh.",
       "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>.",
-      "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan."
+      "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan.",
+      "<strong>Aktivitas</strong>: tab ketiga tiket mendaftar apa yang berubah dan siapa yang mengubahnya, terbaru lebih dulu, selama tiket ada. Jika suatu perubahan menyebut sesuatu yang tidak lagi bisa Anda buka, daftar berhenti di situ dan mengatakannya."
     ]
   },
   "checklist": {

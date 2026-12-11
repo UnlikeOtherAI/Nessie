@@ -272,6 +272,20 @@
         "Þú sérð aðeins verkbeiðnir sem þú getur opnað, og aðeins á meðan verkefni verkbeiðninnar getur enn lesið skjalið. Aðrar verkbeiðnir eru ekki sýndar og ekki taldar. <strong>Sýna fleiri verkbeiðnir</strong> hleður þeim næstu."
       ]
     },
+    "activity": {
+      "title": "Sjáðu hvað breyttist í skjali",
+      "text": [
+        "Undir textanum hefur hvert skjal hópinn <strong>Virkni</strong>. Hann svarar einni spurningu: hvað breyttist og hver breytti því."
+      ],
+      "steps": [
+        "Opnaðu skjalið og flettu niður fyrir textann.",
+        "Ýttu á <strong>Virkni</strong> til að sýna listann, nýjast fyrst: hvenær skjalið var búið til, hver vistuð útgáfa með höfundi og athugasemd, og endurnefningar, tilfærslur, geymsla í skjalasafni, endurheimt og birting.",
+        "Ýttu á <strong>Sýna meira</strong> fyrir eldri breytingar."
+      ],
+      "after": [
+        "Vistaðar útgáfur og gerð skjalsins haldast eins lengi og skjalið er til. Endurnefningar, tilfærslur, geymsla í skjalasafni og birting eru geymd í 31 dag og listinn segir frá hvaða degi hann getur svarað. Stytt listi segir það; hann virðist aldrei tæmandi."
+      ]
+    },
     "agents": {
       "title": "Umboðsmenn og skjöl",
       "text": [

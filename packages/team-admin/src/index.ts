@@ -536,6 +536,7 @@ export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wirefra
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 
 export * from './task-document-links.js'
+export * from './ticket-history.js'
 export { lockClientsEmailTakeover } from './inbound-email-send-claim.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'

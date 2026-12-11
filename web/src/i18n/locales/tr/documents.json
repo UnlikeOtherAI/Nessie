@@ -272,6 +272,20 @@
         "Yalnızca açabildiğiniz görevleri ve yalnızca görevin projesi belgeyi hâlâ okuyabildiği sürece görürsünüz. Diğer görevler dışarıda bırakılır ve sayılmaz. <strong>Daha fazla görev göster</strong> sonrakileri yükler."
       ]
     },
+    "activity": {
+      "title": "Bir belgede neyin değiştiğini görün",
+      "text": [
+        "Her belgenin metninin altında bir <strong>Etkinlik</strong> grubu vardır. Tek bir soruyu yanıtlar: ne değişti ve kim değiştirdi."
+      ],
+      "steps": [
+        "Belgeyi açın ve metnin altına kaydırın.",
+        "Listeyi en yeniden başlayarak göstermek için <strong>Etkinlik</strong> düğmesine basın: belgenin ne zaman oluşturulduğu, yazarı ve notuyla her kayıtlı sürüm, ayrıca yeniden adlandırma, taşıma, arşivleme, geri yükleme ve yayımlama.",
+        "Daha eski değişiklikler için <strong>Daha fazla göster</strong> düğmesine basın."
+      ],
+      "after": [
+        "Kayıtlı sürümler ve oluşturma, belge var olduğu sürece kalır. Yeniden adlandırma, taşıma, arşivleme ve yayımlama 31 gün saklanır ve liste hangi tarihten itibaren yanıt verebildiğini söyler. Kısaltılmış liste bunu söyler; hiçbir zaman eksiksiz görünmez."
+      ]
+    },
     "agents": {
       "title": "Ajanlar ve belgeler",
       "text": [

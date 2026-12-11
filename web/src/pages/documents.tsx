@@ -45,6 +45,7 @@ const sections: GuideSection[] = [
   { id: 'download-a-file', key: 'download' },
   { figures: [desktop('project', 'project-docs')], id: 'project-docs', key: 'project' },
   { id: 'linked-tickets', key: 'linkedTickets' },
+  { id: 'activity', key: 'activity' },
   { id: 'deep-research', key: 'research' },
   { id: 'agents', key: 'agents',
     subsections: [

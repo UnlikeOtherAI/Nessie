@@ -272,6 +272,20 @@
         "Shihni vetëm biletat që mund t'i hapni, dhe vetëm për sa kohë projekti i biletës mund ta lexojë ende dokumentin. Biletat e tjera lihen jashtë dhe nuk numërohen. <strong>Shfaq më shumë bileta</strong> ngarkon të tjerat."
       ]
     },
+    "activity": {
+      "title": "Shihni çfarë ka ndryshuar në një dokument",
+      "text": [
+        "Nën tekst, çdo dokument ka një grup <strong>Aktiviteti</strong>. Ai përgjigjet një pyetjeje: çfarë ka ndryshuar dhe kush e ndryshoi."
+      ],
+      "steps": [
+        "Hapni dokumentin dhe lëvizni poshtë tekstit.",
+        "Shtypni <strong>Aktiviteti</strong> për të shfaqur listën, nga më e reja: kur u krijua dokumenti, çdo version i ruajtur me autorin dhe shënimin, si dhe riemërtimet, zhvendosjet, arkivimet, rikthimet dhe publikimet.",
+        "Shtypni <strong>Shfaq më shumë</strong> për ndryshime më të vjetra."
+      ],
+      "after": [
+        "Versionet e ruajtura dhe krijimi qëndrojnë për sa kohë ekziston dokumenti. Riemërtimet, zhvendosjet, arkivimet dhe publikimet ruhen 31 ditë, dhe lista tregon nga cila datë mund të përgjigjet. Një listë e shkurtuar e thotë këtë; nuk duket kurrë e plotë."
+      ]
+    },
     "agents": {
       "title": "Agjentët dhe dokumentet",
       "text": [

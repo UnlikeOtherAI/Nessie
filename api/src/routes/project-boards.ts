@@ -7,6 +7,7 @@ import { registerTaskLabelRoutes } from './task-labels.js'
 import { registerTaskTypeRoutes } from './task-types.js'
 import { registerTaskCommentRoutes } from './task-comments.js'
 import { registerTaskAttachmentRoutes } from './task-attachments.js'
+import { registerTicketHistoryRoutes } from './ticket-history.js'
 import { registerBoardSourceConnectionRoutes } from './board-sources/connections.js'
 import { registerBoardSourceRoutes } from './board-sources/sources.js'
 import { registerLinearBoardRoutes } from './board-sources/linear-boards.js'
@@ -21,6 +22,7 @@ export function registerProjectBoardRoutes(app: FastifyInstance, deps: RouteDeps
   registerTaskTypeRoutes(app, deps)
   registerTaskCommentRoutes(app, deps)
   registerTaskAttachmentRoutes(app, deps)
+  registerTicketHistoryRoutes(app, deps)
   registerBoardSourceConnectionRoutes(app, deps)
   registerBoardSourceRoutes(app, deps)
   registerLinearBoardRoutes(app, deps)
