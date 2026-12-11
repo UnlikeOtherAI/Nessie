@@ -23,3 +23,5 @@ node scripts/agent-permissions/score.mjs inventory-f686ed5d.json 7de4c35b03ae40e
 ```
 
 This source freeze grants no runtime outcomes. In particular, ordinary engagement and later page access are separate observations. The other person's PA resource comparator, retained publisher versus child role comparator, and hosted call invitation recipient observation remain open.
+
+For the next freeze, 17.04 concerns managed input on an existing coding session. The standalone `resume` action is an invalid-input control. The disposition distinguishes both from starting a Computer job and continuing a Nessie Run from a checkpoint. [Supported operations and runnable comparisons](coding-continuation-f686ed5d.md)
