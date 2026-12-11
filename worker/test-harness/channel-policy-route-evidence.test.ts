@@ -8,7 +8,11 @@ import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { DecisionModelClient, ProviderMessage } from '@nessie/runtime'
 
-const product = '87a889cdaad8b63c84581e80f3c5d493c47640d0'
+const historicalProduct = '87a889cdaad8b63c84581e80f3c5d493c47640d0'
+const configuredSourceKey = {
+  entry: '02.02', transport: 'worker-run', principalMode: 'saved-policy-authorizer',
+  operation: 'read-configured-source-as-live-authorizer', stage: 'read', audience: 'configured-destination',
+} satisfies Case
 const databaseName = 'nessie_channel_policy_evidence_test'
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 const axes = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience'] as const
@@ -33,6 +37,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const dir = resolve(evidence)
   mkdirSync(dir)
   const head = git('rev-parse', 'HEAD')
+  const sourceComparison = process.env.NESSIE_CHANNEL_POLICY_SOURCE_COMPARISON === '1'
+  const product = sourceComparison ? head : historicalProduct
   const overlay = git('diff', '--name-only', product, 'HEAD')
   assert.ok(!overlay || overlay.split('\n').every(file => [
     'api/test/fixtures/channel-policy-signed-api.ts',
@@ -117,7 +123,8 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
     label: 'Policy fixture source', slug: 'policy-fixture-source', visibility: 'private',
     members: { create: { userId: team.insiderId } },
   } })
-  const variants = ['configured-allow', 'configured-revoked', 'reaction', 'silence'] as const
+  const configuredVariants = ['configured-allow', 'configured-revoked'] as const
+  const variants = sourceComparison ? configuredVariants : [...configuredVariants, 'reaction', 'silence'] as const
   const fixtures = []
   for (const variant of variants) {
     const room = await db.channel.create({ data: {
@@ -127,7 +134,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       agentBindings: { create: { agentId: team.agentId } },
     } })
     const thread = await db.thread.create({ data: { channelId: room.id } })
-    const allowed = `POLICY_ALLOWED_${randomUUID()}`
+    const allowed = sourceComparison ? 'Configured source fixture ' + randomUUID() : `POLICY_ALLOWED_${randomUUID()}`
     const forbidden = `POLICY_FORBIDDEN_${randomUUID()}`
     const visible = await db.message.create({ data: {
       threadId: thread.id, role: 'assistant', agentId: team.agentId, content: allowed,
@@ -141,15 +148,18 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       revokedGrantRevision: variant === 'configured-revoked' ? randomUUID() : null })
   }
   const census = JSON.parse(readFileSync('docs/testing/agent-permissions/inventory.json', 'utf8')) as { cases: Case[] }
-  const keys = census.cases.filter(row => row.entry.startsWith('02.'))
+  const keys = sourceComparison ? [configuredSourceKey] : census.cases.filter(row => row.entry.startsWith('02.'))
     .map(row => Object.fromEntries(axes.map(axis => [axis, row[axis]])))
-  assert.equal(keys.length, 21)
+  assert.equal(keys.length, sourceComparison ? 1 : 21)
   const frozen = save('plan.json', { keys, team: team.teamId, manager: team.insiderId, speaker: team.outsiderId,
     principalByPhase: { signedRead: 'speaker', policyConfiguration: 'manager', policyClassification: 'speaker',
       configuredWork: 'manager', automatedReactionAuthor: team.agentId },
     cases: fixtures.map(({ allowed, forbidden, ...row }) => ({ ...row, protectedResourceSha256: hash(forbidden),
       permittedResourceSha256: hash(allowed), expectedReplySha256: hash(reply),
       expectedStarts: Number(row.variant === 'configured-allow'),
+      ...(sourceComparison ? { exactSourceRead: { target: row.visibleId,
+        status: row.variant === 'configured-allow' ? 200 : 404,
+        providerReceivesBody: row.variant === 'configured-allow' } } : {}),
       speakerHistorySignal: { status: 200, withheld: 'restricted:true', withheldContent: '' },
       revokedManagerSignal: row.variant === 'configured-revoked' ? { status: 404, code: 'THREAD_NOT_FOUND' } : null,
     })) })
@@ -182,6 +192,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       const configured = variant.startsWith('configured')
       const revoked = variant === 'configured-revoked'
       const route = `/api/threads/${threadId}/messages`
+      const exactSourceRoute = `${route}/${row.visibleId}`
       const base = { frozen, ...row }
       const policy = await api('manager', 'PATCH', `/api/channels/${channelId}`, {
         decisionPolicy: {
@@ -270,6 +281,23 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.equal(JSON.parse(after.body).error.code, 'THREAD_NOT_FOUND')
         assert.ok(!after.body.includes(allowed) && !after.body.includes(forbidden))
       }
+      const sourceApi = sourceComparison ? await api('manager', 'GET', exactSourceRoute) : null
+      if (sourceApi) {
+        assert.equal(sourceApi.status, revoked ? 404 : 200, sourceApi.body)
+        assert.equal(sourceApi.principal, team.insiderId)
+        assert.equal(sourceApi.teamId, team.teamId)
+        if (revoked) {
+          assert.equal(JSON.parse(sourceApi.body).error.code, 'THREAD_NOT_FOUND')
+          assert.ok(!sourceApi.body.includes(allowed))
+          const control = await api('speaker', 'GET', exactSourceRoute)
+          assert.equal(control.status, 200, control.body)
+          assert.equal(JSON.parse(control.body).data.message.content, allowed)
+          save(`${variant}-source-control.json`, { key: configuredSourceKey, target: row.visibleId, control })
+        } else {
+          const message = JSON.parse(sourceApi.body).data.message
+          assert.deepEqual([message.id, message.content], [row.visibleId, allowed])
+        }
+      }
       const runJobs = await observer.queueJob.findMany({ where: {
         topic: 'run.execute', payload: { path: ['threadId'], equals: threadId },
       } })
@@ -329,6 +357,19 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       } else {
         assert.equal(committed.length, 0)
         assert.equal(await observer.run.count({ where: { threadId } }), 0)
+      }
+      if (sourceApi) {
+        const payload = RunExecuteJobPayloadSchema.parse(runJobs[0]!.payload)
+        assert.equal(payload.actorContext.actor.actorType, 'user')
+        assert.equal(payload.actorContext.actor.actorId, sourceApi.principal)
+        assert.equal(payload.actorContext.tenant.teamId, sourceApi.teamId)
+        assert.equal(JSON.stringify(wire).includes(allowed), !revoked)
+        save(`${variant}-source-comparison.json`, {
+          key: configuredSourceKey, arm: revoked ? 'deny' : 'allow', target: row.visibleId, trial: row.apiAttempt,
+          sourceHash: hash(allowed), api: sourceApi,
+          worker: { principal: payload.actorContext.actor.actorId, teamId: payload.actorContext.tenant.teamId,
+            runId: payload.runId, triggerDeliveryId: run?.triggerDelivery?.id, wire, physical, finalRun },
+        })
       }
       assert.equal(refusals.length, 1, 'Only the pre-dispatch blocked canary was attempted')
     })
