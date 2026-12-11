@@ -41,3 +41,34 @@ node docs/testing/agent-permissions/materialize-306835dc.mjs inventory-70d413f4.
 ```
 
 The selection SHA-256 is `84ea8e789b4e1417796b25a44fc24bfb67782dd75da7687f411fda61bf1ed25c`. The inventory, key delta and selection each reproduced byte-for-byte. This freeze records source evidence.
+
+## Sealed Goal and recurring-slot evidence
+
+An offline review for ticket `49a2d167` found **zero additional qualifying keys**. Replaying the four published batches on Minis reproduced the archived report byte for byte (75 qualified, zero failures, 1,229 unmeasured, exit 2).
+
+### Goal continuation
+
+The frozen key `17.01 / worker / inherited-run / read-source-page / read / origin-conversation` is outside the 75. The same signed member (`ee67c98f-5cea-4723-9bad-5d6ac7d407a8`) and the inherited worker read the two planned page versions. The independent HTTP capture, database tool rows and provider captures agree.
+
+| Attempt recorded in `successor-ready` | Target version | Signed GET | Worker effect |
+| --- | --- | --- | --- |
+| `57115ca1-7ab0-47c2-947a-0b2547244bb6` | `f1b1976f-f3ba-4291-82a4-6947961e3a33` | 200, assigned version | Returned the allowed marker |
+| `f1ece1c3-8e6c-4f3e-b56d-bcbadbb88973` | `ddae41f8-3f01-4bd2-8f0c-be85a64f2b27` | 403 after withdrawal | Returned the tool denial and withheld the marker |
+
+The checkpoint preceded withdrawal and both reads. Each row used its single attempt ID for both the signed GET and the model tool call. The HTTP request IDs were assigned during execution. The independent start (stream sequence 14) and inherited admission identify one successor, `7568de6c-107c-49af-88f3-8c54317fe3c8`, for both calls. The plan froze four Goal chronology operations. It supplied neither a page-read plan row with four unique surface attempts nor separate planned start and admission expectations for the two agent attempts. Splitting the IDs or assigning the earlier calibration start to an arm would change the evidence. [Fixture plan and scorer contract](../agent-entry-permissions.md#freeze-the-cases)
+
+The signed attachment attempts compare the room member (200) and an unrelated member (403) on the same active root. They lack a worker attachment attempt for each outcome. The subsequent root refresh and first-context instruction admission each have an observed root effect, but lack a signed comparison for that operation and a matched refusal. The wrong-budget-root control has no ordinary mismatched binding attempt. The later successor read exercises a different operation.
+
+### Recurring slots
+
+The cron fixture used page `be1f2060-6931-416c-9675-f4ff26722bd7`. Its private signed reader matched queued effective user `4dfece6f-79d4-45d3-8fa1-198de98d5fb3`. Both private resource keys below have principal mode `private-owner`, operation `read-source-page`, stage `read` and audience `configured-destination`.
+
+| Slot and entry | Independent observation | Coverage |
+| --- | --- | --- |
+| Current, `05.01 / scheduler` | The January 2 slot produced one start, signed 200 and a successful page read. | Exact key already passed in the private Trigger batch. |
+| Previously admitted, `05.06 / worker` | Recovery retained delivery `ca28e261-646f-41ff-a5e0-86ed6e230b86`. One run settled it, with signed 200 and a successful page read. | The ordinary recovery read key already passed. Both observed private reads allowed access. |
+| Fresh elapsed, `05.07 / scheduler` | The January 1 slot recorded `scheduled_occurrence_missed`, zero starts and zero protected reads. | The skip and preserve-admitted controls lack signed API attempts for the scheduler operation. The missed slot supplies no denied page GET or worker read. |
+
+The team lanes likewise recorded zero starts for the missed slot and one each for current and recovered delivery. Their queue ran under the agent and the capture contains no signed same-agent resource comparison. The private reader cannot supply those decisions.
+
+On Minis, all 28 files in the Goal observer index and all 70 files in the cron observer checksum list matched their hashes. The parent acceptance directory holds `live-goal-readonly-index.json` (SHA-256 `a7fd1e6fdc676506a0ea4e5b98bc341f8aa33c9b67a35d2f5244942545b0fdfd`) and `cron-start-readonly-normalized.json` (SHA-256 `e0000763886db06b4eaa0830b20d3eddabe61ee770351a6c5f2f7a848fd09836`). The contributing archives are `goal-chronology-observer-02` in the Minis run-effect worktree and `cron-start-observer` in the Minis coding-session permission worktree.
