@@ -74,3 +74,33 @@ The [raw receipts](manual-trigger-width-receipts.tar.gz) have SHA-256 `30c24ae12
 python3 scripts/benchmarks/manual-trigger-width.py series-1 a b c d
 python3 scripts/benchmarks/manual-trigger-width.py series-2 a b c d
 ```
+
+## Setup for successive batches
+
+Keep the existing setup. On Minis, reusing the TypeScript transforms saved 1.28 s of setup on the second 60-request batch in one comparison. The three fresh-cache launches ranged from 20.36 to 24.11 s. The reuse series took 35.31 s longer end to end. This trial did not establish a repeatable setup or end-to-end gain.
+
+The archived private Trigger command took 319.80 s on product `306835dc`. Its 60 drivers ran for 204.98 s across 20 measured worker runs, leaving 114.82 s outside the driver. The first 47.04 s ended at plan freeze. A separate calibration handler took 20.77 s. From the final observer-ready marker to command exit took 20.66 s. That last interval includes evidence handling and shutdown. The archive does not attribute it to a removable sleep. All 60 original keys matched the independent score. [Archived run](private-trigger-306835-width-baseline.json)
+
+The manual Trigger benchmark already skips package installation and compilation in a prepared checkout, applies migrations once per series and clones an empty database for each batch. The setup comparison holds the worker count at three and runs two successive batches of 60 signed requests against the same prepared product. Each batch uses a fresh process and a local scripted acknowledgement. Before it can send requests, the host saves its plan and takes a read-only SQL snapshot of the Trigger, thread and owner IDs. After the subject exits, a second query joins each committed reply to its verified admission and physical start.
+
+| Series and batch | Command setup (s) | Batch start to last committed reply (s) | After last commit (s) | Full command (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Control, first | 22.38 | 101.82 | 0.82 | 125.01 |
+| Control, second | 24.11 | 132.33 | 0.90 | 157.34 |
+| Reuse, first (populates cache) | 20.36 | 97.54 | 1.14 | 119.03 |
+| Reuse, second (reads cache) | 22.82 | 170.82 | 1.35 | 194.99 |
+
+The two control batches took **324.14 s** together, including 41.79 s outside the two Node commands. The reuse series took **359.45 s**, including 45.42 s outside those commands. Series timing starts at evidence directory creation and ends after verification and cleanup. It includes checkout validation, PostgreSQL startup, migration, cloning, and final SQL observations. Both series started with fresh PostgreSQL servers. Each of the four batches peaked at **60 simultaneous signed requests and three worker handlers**. The 240 synthetic own-task replies all matched the observers, with zero retries. These four batches contributed **zero formal permission comparisons**.
+
+The experimental runner kept the first launch's transforms on a series-owned Docker volume and mounted it read-only for the second. Both mounts contained 1,299 entries occupying 14,328 KiB at observation. The runner removed the volume and server at exit. Other jobs ran on Minis during the measurements. Batch execution varied by 73.29 s across the four commands, so their difference cannot isolate a cache effect. The ordinary runner continues to discard the transform cache at process-container exit.
+
+### Inputs and replay
+
+The Builderella controller timed out before issuing a job ID. The single Minis WSL fallback ran the two series sequentially against product `bdb8a47f0db27ac19d3f786aaf1e3a5f3232781f`, with the same read-only Linux checkout, dependency pins, generated Prisma schema and digest-pinned images listed above. The measured experimental fixture and runner revision was `a117bd50481a39c87d7104e963f92f5b576d7d09`. Both Node and PostgreSQL were restricted to CPUs 0 and 1, with respective memory limits of 4 and 2 GiB. Networking was loopback-only.
+
+The [setup receipts](manual-trigger-setup-receipts.tar.gz) have SHA-256 `7ce7716d0780506336a09c527e5624e46733bca265cd8df17623f59cfbf692de`. They include the frozen plans, pre-fire SQL rows, signed receipts, final SQL rows, timestamps, mount observations, and the tested source files. Extract them to a fresh directory and pass each series to the scorer.
+
+```sh
+python3 scripts/benchmarks/manual-trigger-width.py path/to/control a b
+python3 scripts/benchmarks/manual-trigger-width.py path/to/reuse a b
+```
