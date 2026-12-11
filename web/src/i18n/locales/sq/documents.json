@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Shihni biletat e lidhura me një dokument",
       "text": [
-        "Një biletë mund të lidhë dokumente dhe dosje nga seksioni i saj <strong>Dokumentet</strong>; shihni <boards>Tabelat dhe detyrat</boards>. Çdo dokument i lidhur i radhit më pas ato bileta te <strong>Bileta të lidhura</strong>, poshtë tekstit të tij."
+        "Një biletë mund të lidhë dokumente dhe dosje nga seksioni i saj <strong>Dokumentet</strong>; shihni <boards>Tabelat dhe detyrat</boards>. Çdo dokument i lidhur i radhit më pas ato bileta te <strong>Bileta të lidhura</strong>, poshtë tekstit të tij.",
+        "Të njëjtin lloj liste e shihni edhe në dy vende të tjera. Te një biletë, <strong>Paraqitur në</strong> rendit mesazhet ku një agjent e ka shfaqur. Në faqen e një klienti te Klientët, <strong>Bileta</strong> rendit biletat e krijuara nga bisedat e tij."
       ],
       "steps": [
         "Hapni dokumentin dhe zbrisni poshtë tekstit të tij.",
-        "Shtypni <strong>Bileta të lidhura</strong> për të shfaqur listën. Numri pranë saj numëron biletat e shfaqura, dhe një + do të thotë se ka më shumë.",
         "Zgjidhni një biletë për ta hapur në tabelën e saj. <strong>Prapa</strong> ju kthen te dokumenti."
       ],
       "after": [

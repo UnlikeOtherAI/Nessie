@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Ver os tickets associados a um documento",
       "text": [
-        "Um ticket pode ligar documentos e pastas a partir da sua secção <strong>Documentos</strong>; consulte <boards>Quadros e tickets</boards>. Cada documento ligado lista depois esses tickets em <strong>Tickets associados</strong>, por baixo do seu texto."
+        "Um ticket pode ligar documentos e pastas a partir da sua secção <strong>Documentos</strong>; consulte <boards>Quadros e tickets</boards>. Cada documento ligado lista depois esses tickets em <strong>Tickets associados</strong>, por baixo do seu texto.",
+        "O mesmo tipo de lista aparece em mais dois lugares. Num ticket, <strong>Apresentado em</strong> lista as mensagens em que um agente o apresentou. Na página de um cliente, em Clientes, <strong>Tickets</strong> lista os tickets criados a partir das suas conversas."
       ],
       "steps": [
         "Abra o documento e desloque-se para baixo do texto.",
-        "Prima <strong>Tickets associados</strong> para mostrar a lista. O número ao lado conta os tickets apresentados, e um + significa que há mais.",
         "Escolha um ticket para o abrir no respetivo quadro. <strong>Voltar</strong> leva-o de volta ao documento."
       ],
       "after": [

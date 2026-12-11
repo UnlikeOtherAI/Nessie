@@ -1,10 +1,30 @@
 {
   "groups": {
-    "document": { "tickets": "Tickets" },
-    "crm_record": { "tickets": "Tickets" },
-    "ticket": { "presented_in": "Presented in", "documents": "Documents", "customers": "Customer" },
-    "message": { "presents": "Tickets presented" }
+    "document": {
+      "tickets": "Linked tickets"
+    },
+    "crm_record": {
+      "tickets": "Tickets"
+    },
+    "ticket": {
+      "presented_in": "Presented in",
+      "documents": "Documents",
+      "customers": "Customer"
+    },
+    "message": {
+      "presents": "Tickets presented"
+    }
   },
-  "showMore": "Show more",
+  "more": {
+    "document": {
+      "tickets": "Show more tickets"
+    },
+    "crm_record": {
+      "tickets": "Show more tickets"
+    },
+    "ticket": {
+      "presented_in": "Show more messages"
+    }
+  },
   "unavailable": "This list couldn’t be loaded."
 }

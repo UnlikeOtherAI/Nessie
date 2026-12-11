@@ -57,7 +57,7 @@ const RelatedGroupSection = ({ groupId, seed }: { groupId: string; seed: EntityR
           onClick={group.fetchMore}
           type="button"
         >
-          {t('showMore')}
+          {t(`more.${groupId}`)}
         </button>
       ) : null}
     </div>

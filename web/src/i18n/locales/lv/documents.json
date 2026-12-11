@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Skatiet ar dokumentu saistītos uzdevumus",
       "text": [
-        "Uzdevums var saistīt dokumentus un mapes no savas sadaļas <strong>Dokumenti</strong>; skatiet <boards>Projektu dēļi un uzdevumi</boards>. Pēc tam katrs saistītais dokuments zem sava teksta sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šos uzdevumus."
+        "Uzdevums var saistīt dokumentus un mapes no savas sadaļas <strong>Dokumenti</strong>; skatiet <boards>Projektu dēļi un uzdevumi</boards>. Pēc tam katrs saistītais dokuments zem sava teksta sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šos uzdevumus.",
+        "Tāds pats saraksts parādās vēl divās vietās. Pie uzdevuma <strong>Parādīts šeit</strong> uzskaita ziņojumus, kuros aģents to parādīja. Klienta lapā sadaļā Klienti <strong>Uzdevumi</strong> uzskaita uzdevumus, kas izveidoti no viņa sarunām."
       ],
       "steps": [
         "Atveriet dokumentu un ritiniet zem tā teksta.",
-        "Nospiediet <strong>Saistītie uzdevumi</strong>, lai parādītu sarakstu. Blakus esošais skaitlis norāda parādīto uzdevumu skaitu, un + nozīmē, ka to ir vairāk.",
         "Izvēlieties uzdevumu, lai atvērtu to tā dēlī. <strong>Back</strong> atgriež jūs dokumentā."
       ],
       "after": [

@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Zobrazení úkolů propojených s dokumentem",
       "text": [
-        "Úkol může propojit dokumenty a složky ze své sekce <strong>Dokumenty</strong>; viz <boards>Nástěnky a úkoly</boards>. Každý propojený dokument pak tyto úkoly uvádí pod <strong>Propojené úkoly</strong>, pod svým textem."
+        "Úkol může propojit dokumenty a složky ze své sekce <strong>Dokumenty</strong>; viz <boards>Nástěnky a úkoly</boards>. Každý propojený dokument pak tyto úkoly uvádí pod <strong>Propojené úkoly</strong>, pod svým textem.",
+        "Stejný druh seznamu se objevuje ještě na dvou místech. U úkolu <strong>Zobrazeno v</strong> uvádí zprávy, ve kterých jej agent zobrazil. Na stránce zákazníka v Klientech <strong>Úkoly</strong> uvádí úkoly vytvořené z jeho konverzací."
       ],
       "steps": [
         "Otevřete dokument a posuňte se pod jeho text.",
-        "Klepnutím na <strong>Propojené úkoly</strong> zobrazíte seznam. Číslo vedle něj udává počet zobrazených úkolů a znaménko + znamená, že jich je víc.",
         "Úkol otevřete na jeho nástěnce výběrem. Tlačítko <strong>Zpět</strong> vás vrátí k dokumentu."
       ],
       "after": [

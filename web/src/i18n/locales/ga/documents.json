@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Féach ar na ticéid atá nasctha le doiciméad",
       "text": [
-        "Is féidir le ticéad doiciméid agus fillteáin óna chuid <strong>Doiciméid</strong> a nascadh; féach <boards>Cláir agus ticéid</boards>. Ansin liostálann gach doiciméad nasctha na ticéid sin faoi <strong>Ticéid nasctha</strong>, faoina théacs."
+        "Is féidir le ticéad doiciméid agus fillteáin óna chuid <strong>Doiciméid</strong> a nascadh; féach <boards>Cláir agus ticéid</boards>. Ansin liostálann gach doiciméad nasctha na ticéid sin faoi <strong>Ticéid nasctha</strong>, faoina théacs.",
+        "Tá liosta den chineál céanna le feiceáil in dhá áit eile. Ar thicéad, liostaíonn <strong>Curtha i láthair i</strong> na teachtaireachtaí inar thaispeáin gníomhaire é. Ar leathanach custaiméara in Custaiméirí, liostaíonn <strong>Ticéid</strong> na ticéid a cruthaíodh óna chuid comhráite."
       ],
       "steps": [
         "Oscail an doiciméad agus scrollaigh faoina théacs.",
-        "Brúigh <strong>Ticéid nasctha</strong> chun an liosta a thaispeáint. Comhaireann an uimhir lena thaobh na ticéid a thaispeántar, agus ciallaíonn + go bhfuil tuilleadh ann.",
         "Roghnaigh ticéad chun é a oscailt ar a chlár. Tugann <strong>Back</strong> ar ais chuig an doiciméad thú."
       ],
       "after": [

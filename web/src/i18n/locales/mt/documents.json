@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Ara l-biljetti marbutin ma' dokument",
       "text": [
-        "Biljett jista' jorbot dokumenti u folders mit-taqsima <strong>Dokumenti</strong> tiegħu; ara <boards>Bordijiet u biljetti</boards>. Kull dokument marbut imbagħad jelenka dawk il-biljetti taħt <strong>Biljetti marbutin</strong>, taħt it-test tiegħu."
+        "Biljett jista' jorbot dokumenti u folders mit-taqsima <strong>Dokumenti</strong> tiegħu; ara <boards>Bordijiet u biljetti</boards>. Kull dokument marbut imbagħad jelenka dawk il-biljetti taħt <strong>Biljetti marbutin</strong>, taħt it-test tiegħu.",
+        "L-istess tip ta’ lista tidher f’żewġ postijiet oħra. Fuq biljett, <strong>Ippreżentat fi</strong> jelenka l-messaġġi fejn aġent uriħ. Fuq il-paġna ta’ klijent f’Klijenti, <strong>Biljetti</strong> jelenka l-biljetti magħmulin mill-konversazzjonijiet tiegħu."
       ],
       "steps": [
         "Iftaħ id-dokument u żerżaq 'l isfel mit-test tiegħu.",
-        "Agħfas <strong>Biljetti marbutin</strong> biex turi l-lista. In-numru ħdejha jgħodd il-biljetti murija, u + ifisser li hemm aktar.",
         "Agħżel biljett biex tiftaħ fuq il-bord tiegħu. <strong>Lura</strong> iroddok lura għad-dokument."
       ],
       "after": [

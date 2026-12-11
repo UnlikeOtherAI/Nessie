@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "See the tickets linked to a document",
       "text": [
-        "A ticket can link documents and folders from its <strong>Documents</strong> section; see <boards>Boards and tickets</boards>. Each linked document then lists those tickets under <strong>Linked tickets</strong>, below its text."
+        "A ticket can link documents and folders from its <strong>Documents</strong> section; see <boards>Boards and tickets</boards>. Each linked document then lists those tickets under <strong>Linked tickets</strong>, below its text.",
+        "The same kind of list appears in two more places. On a ticket, <strong>Presented in</strong> lists the messages where an agent showed it. On a customer’s page in Clients, <strong>Tickets</strong> lists the tickets made from their conversations."
       ],
       "steps": [
         "Open the document and scroll below its text.",
-        "Press <strong>Linked tickets</strong> to show the list. The number beside it counts the tickets shown, and a + means there are more.",
         "Choose a ticket to open it on its board. <strong>Back</strong> returns you to the document."
       ],
       "after": [

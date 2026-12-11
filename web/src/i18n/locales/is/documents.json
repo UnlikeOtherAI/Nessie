@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Sjá verkbeiðnir sem tengjast skjali",
       "text": [
-        "Verkbeiðni getur tengt skjöl og möppur úr hlutanum <strong>Skjöl</strong>; sjá <boards>Spjöld og verkbeiðnir</boards>. Hvert tengt skjal sýnir síðan þessar verkbeiðnir undir <strong>Tengdar verkbeiðnir</strong>, fyrir neðan textann sinn."
+        "Verkbeiðni getur tengt skjöl og möppur úr hlutanum <strong>Skjöl</strong>; sjá <boards>Spjöld og verkbeiðnir</boards>. Hvert tengt skjal sýnir síðan þessar verkbeiðnir undir <strong>Tengdar verkbeiðnir</strong>, fyrir neðan textann sinn.",
+        "Sams konar listi birtist á tveimur stöðum til viðbótar. Á verkbeiðni sýnir <strong>Kynnt í</strong> skilaboðin þar sem aðstoðarmaður sýndi hana. Á síðu viðskiptavinar í Viðskiptavinum sýnir <strong>Verkbeiðnir</strong> verkbeiðnir sem urðu til úr samtölum hans."
       ],
       "steps": [
         "Opnaðu skjalið og skrunaðu niður fyrir textann.",
-        "Ýttu á <strong>Tengdar verkbeiðnir</strong> til að sýna listann. Talan við hliðina telur verkbeiðnirnar sem sjást og + þýðir að þær eru fleiri.",
         "Veldu verkbeiðni til að opna hana á spjaldinu sínu. <strong>Til baka</strong> fer með þig aftur í skjalið."
       ],
       "after": [

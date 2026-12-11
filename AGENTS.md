@@ -56,7 +56,7 @@ Four checks, applied to every change that adds or alters a capability:
    across twelve radii, which is also what had the Personal Assistant rendering
    as a portrait in the sidebar and a lightning bolt in the thread panel). The
    collapse histories live in
-   [docs/standards/design-system.md](docs/standards/design-system.md).
+   [docs/standards/design-system.md](docs/standards/design-system.md). Related groups on a thing (a document's tickets, a customer's tickets, a ticket's "Presented in") are the one `RelatedPanel`; `pnpm lint:related-surfaces` and [the Related sweep](docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md) say how.
 
 A new server capability ships with its surface in the same change, or with a
 deliberate, written decision that it is machine-only. "The API exists" is not a

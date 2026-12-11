@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "A dokumentumhoz kapcsolt jegyek megtekintése",
       "text": [
-        "Egy jegy a saját <strong>Dokumentumok</strong> szakaszából kapcsolhat dokumentumokat és mappákat; lásd: <boards>Táblák és feladatok</boards>. Minden kapcsolt dokumentum ezután a szövege alatt, a <strong>Kapcsolt jegyek</strong> alatt listázza ezeket a jegyeket."
+        "Egy jegy a saját <strong>Dokumentumok</strong> szakaszából kapcsolhat dokumentumokat és mappákat; lásd: <boards>Táblák és feladatok</boards>. Minden kapcsolt dokumentum ezután a szövege alatt, a <strong>Kapcsolt jegyek</strong> alatt listázza ezeket a jegyeket.",
+        "Ugyanilyen lista még két helyen jelenik meg. Egy jegynél a <strong>Bemutatva itt</strong> felsorolja azokat az üzeneteket, amelyekben egy ügynök megmutatta. Egy ügyfél oldalán az Ügyfelek között a <strong>Jegyek</strong> felsorolja a beszélgetéseiből létrehozott jegyeket."
       ],
       "steps": [
         "Nyissa meg a dokumentumot, és görgessen a szövege alá.",
-        "A lista megjelenítéséhez nyomja meg a <strong>Kapcsolt jegyek</strong> gombot. Mellette a szám a megjelenített jegyek számát mutatja, a + pedig azt, hogy van még több.",
         "Válasszon egy jegyet, hogy megnyissa a táblájában. A <strong>Vissza</strong> visszavisz a dokumentumhoz."
       ],
       "after": [

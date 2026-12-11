@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Vedeți tichetele asociate unui document",
       "text": [
-        "Un tichet poate lega documente și dosare din secțiunea sa <strong>Documente</strong>; vedeți <boards>Tablouri și tichete</boards>. Fiecare document legat listează apoi aceste tichete la <strong>Tichete asociate</strong>, sub textul său."
+        "Un tichet poate lega documente și dosare din secțiunea sa <strong>Documente</strong>; vedeți <boards>Tablouri și tichete</boards>. Fiecare document legat listează apoi aceste tichete la <strong>Tichete asociate</strong>, sub textul său.",
+        "Același fel de listă apare în alte două locuri. La un tichet, <strong>Prezentat în</strong> enumeră mesajele în care un agent l-a arătat. Pe pagina unui client din Clienți, <strong>Tichete</strong> enumeră tichetele create din conversațiile acestuia."
       ],
       "steps": [
         "Deschideți documentul și derulați sub textul acestuia.",
-        "Apăsați <strong>Tichete asociate</strong> pentru a afișa lista. Numărul de lângă ea numără tichetele afișate, iar semnul + înseamnă că mai sunt.",
         "Alegeți un tichet pentru a-l deschide pe tabloul său. <strong>Back</strong> vă readuce la document."
       ],
       "after": [

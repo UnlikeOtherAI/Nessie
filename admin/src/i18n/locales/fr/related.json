@@ -1,10 +1,30 @@
 {
   "groups": {
-    "document": { "tickets": "Tickets" },
-    "crm_record": { "tickets": "Tickets" },
-    "ticket": { "presented_in": "Présenté dans", "documents": "Documents", "customers": "Client" },
-    "message": { "presents": "Tickets présentés" }
+    "document": {
+      "tickets": "Tickets liés"
+    },
+    "crm_record": {
+      "tickets": "Tickets"
+    },
+    "ticket": {
+      "presented_in": "Présenté dans",
+      "documents": "Documents",
+      "customers": "Client"
+    },
+    "message": {
+      "presents": "Tickets présentés"
+    }
   },
-  "showMore": "Afficher plus",
+  "more": {
+    "document": {
+      "tickets": "Afficher plus de tickets"
+    },
+    "crm_record": {
+      "tickets": "Afficher plus de tickets"
+    },
+    "ticket": {
+      "presented_in": "Afficher plus de messages"
+    }
+  },
   "unavailable": "Impossible de charger cette liste."
 }
