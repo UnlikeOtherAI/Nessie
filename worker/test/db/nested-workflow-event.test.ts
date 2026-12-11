@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { createWorkflowTrigger } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
@@ -8,14 +8,14 @@ import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { planProducerCase } from '../../test-harness/producer-observation.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
+import { buildMailboxActorContext } from '../../src/control/mailbox-actor-context.js'
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { executeWorkflowRun } from '../../src/control/workflows.js'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { realtime } from './mailbox-serialization-fixture.js'
 import { seedWorkflowInstallation, workflowLocalActor } from './workflow-local-fixture.js'
 
-test('the open-event workflow retains its publisher and holds service mail without a child execution grant', {
-  skip: !process.env.DATABASE_URL,
-}, async t => {
+const checkEventWorkflow = async (t: TestContext, withdrawPublisher: boolean) => {
   const prisma = new PrismaClient()
   const seed = await seedWorkflowInstallation(prisma)
   const publisher = await prisma.user.create({ data: { displayName: 'Synthetic event publisher' } })
@@ -41,18 +41,21 @@ test('the open-event workflow retains its publisher and holds service mail witho
     { actorContext: workflowLocalActor(seed), authorUserId: seed.userId })
   assert.ok(rule)
   const api = await triggerResourceApi(t, seed, publisher.id, { role: 'owner' })
-  const observe = planProducerCase(['07.02', 'worker', 'workflow-controller',
+  const observe = withdrawPublisher ? planProducerCase(['07.02', 'worker', 'workflow-controller',
     'inspect-event-workflow-agent-step-mailbox', 'admission', 'step-agent'], {
     actor: publisher.id, agent: agent.id, team: teamId, resource: installationId, fixtureRevision: rule.id,
   }, { allow: 'publisher may publish in the team', deny: 'publisher lost the admin role before mailbox dispatch',
-    partial: 'The admitted installation may queue the step. Its service has no child execution grant.' })
+    partial: 'The admitted installation may queue the step. Its service has no child execution grant.' }) : null
   const admission = localFixtureAdmission(prisma)
   const key = randomUUID()
   const response = await api.postEvent(eventType, key)
   assert.equal(response.statusCode, 202, response.body)
-  const idempotencyKey = 'trigger-event:' + organizationId + ':' + key
-  const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey } })
-  observe('allow', 'api', { status: response.statusCode, requestId: response.headers['x-fixture-request-id'] },
+  const requestId = response.headers['x-fixture-request-id']
+  assert.equal(typeof requestId, 'string')
+  const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'trigger.event.dispatch',
+    payload: { path: ['actorContext', 'actionContext', 'requestId'], equals: String(requestId) },
+  } })
+  observe?.('allow', 'api', { status: response.statusCode, requestId: response.headers['x-fixture-request-id'] },
     { queueJobId: job.id, publisher: publisher.id })
   await dispatchEventTriggers(prisma, TriggerEventDispatchJobPayloadSchema.parse(job.payload), {}, admission, job.id)
   const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: rule.id } })
@@ -60,37 +63,76 @@ test('the open-event workflow retains its publisher and holds service mail witho
   const controller = AuthorizedActionContextSchema.parse(workflow.admissionActorContext)
   assert.equal(controller.actor.actorType, 'service')
   assert.equal(controller.actor.actorId, installationId)
+  const { config } = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: rule.id }, select: { config: true } })
+  assert.deepEqual(config, { events: [eventType], authorUserId: seed.userId })
+  assert.equal(controller.actionContext.effectiveUserId, undefined)
+  assert.equal(controller.actionContext.authorizerOrigin, undefined)
   await executeWorkflowRun({ prisma, workflowRunId: workflow.id, actorContext: controller,
     ledgerIdentity: null, humanAuthorityAdmission: admission })
   const mail = await prisma.agentMailboxMessage.findFirstOrThrow({ where: { workflowRunId: workflow.id } })
   assert.deepEqual(delivery.eventPublisher, { userId: publisher.id, organizationId, teamId,
-    queueJobId: job.id, requestId: response.headers['x-fixture-request-id'] })
+    queueJobId: job.id, requestId, callerKey: key })
   assert.deepEqual([mail.actorType, mail.actorId, mail.toAgentId], ['service', installationId, agent.id])
   assert.equal(mail.uoaIdentity, null)
   assert.ok(mail.workflowStepRunId)
   const readStep = () => prisma.workflowStepRun.findUniqueOrThrow({ where: { id: mail.workflowStepRunId! },
     select: { id: true, status: true, agentRunId: true } })
   assert.equal((await readStep()).status, 'running')
-  observe('allow', 'agent', { controller: controller.actor, configurator: seed.userId, publisher: publisher.id },
+  observe?.('allow', 'agent', { controller: controller.actor, configurator: seed.userId, publisher: publisher.id },
     { deliveryId: delivery.id, workflowRunId: workflow.id, mailboxId: mail.id, step: await readStep() })
 
   const membership = { organizationId_userId: { organizationId, userId: publisher.id } }
-  await prisma.organizationMember.update({ where: membership, data: { role: 'member' } })
-  const denied = await api.postEvent(eventType, randomUUID())
-  assert.equal(denied.statusCode, 403, denied.body)
-  assert.equal(denied.headers['x-fixture-actor-id'], publisher.id)
-  observe('deny', 'api', { status: denied.statusCode, requestId: denied.headers['x-fixture-request-id'] },
-    { body: denied.json() })
+  if (withdrawPublisher) {
+    await prisma.organizationMember.update({ where: membership, data: { role: 'member' } })
+    const denied = await api.postEvent(eventType, randomUUID())
+    assert.equal(denied.statusCode, 403, denied.body)
+    assert.equal(denied.headers['x-fixture-actor-id'], publisher.id)
+    observe?.('deny', 'api', { status: denied.statusCode, requestId: denied.headers['x-fixture-request-id'] },
+      { body: denied.json() })
+  }
 
+  const publisherRole = (await prisma.organizationMember.findUniqueOrThrow({ where: membership })).role
+  assert.equal(publisherRole, withdrawPublisher ? 'member' : 'admin')
+  assert.equal((await prisma.workflowInstallation.findUniqueOrThrow({ where: { id: installationId } })).status, 'active')
+  const stepActor = buildMailboxActorContext({
+    actorId: installationId, actorType: 'service', channelId, organizationId, projectId,
+    targetAgentId: agent.id, teamId, threadId: thread.id, uoaIdentity: mail.uoaIdentity,
+  })
+  await assert.rejects(
+    createWorkerHumanAuthority({ prisma, humanAuthorityAdmission: admission }, stepActor),
+    (error: unknown) => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied',
+  )
   assert.ok(await dispatchNextMailboxMessage(prisma, realtime, admission, mail.id))
   const held = await prisma.agentMailboxMessage.findUniqueOrThrow({ where: { id: mail.id },
-    select: { id: true, status: true, deliveredAt: true, attempts: true } })
+    select: { id: true, status: true, deliveredAt: true, attempts: true, claimedAt: true, visibleAt: true } })
   assert.equal(held.status, 'queued')
   assert.equal(held.deliveredAt, null)
   assert.equal(held.attempts, 0)
+  assert.equal(held.claimedAt, null)
+  assert.ok(held.visibleAt > mail.visibleAt, 'dispatch claimed the mail and deferred its next visibility')
   const step = await readStep()
+  assert.equal(step.status, 'running')
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: workflow.id } })).status, 'running')
   assert.equal(step.agentRunId, null)
   assert.equal(await prisma.run.count({ where: { threadId: thread.id, agentId: agent.id } }), 0)
-  observe('deny', 'agent', { mailboxActor: mail.actorId, actorType: mail.actorType, publisher: publisher.id },
+  const admissions = await prisma.independentRunAdmissionReceipt.count({
+    where: { OR: [
+      { triggerDeliveryIds: { has: delivery.id } },
+      { nestedLineage: { path: ['rootDeliveryId'], equals: delivery.id } },
+    ] },
+  })
+  assert.equal(admissions, 0)
+  t.diagnostic(JSON.stringify({ publisherRole, deliveryId: delivery.id, workflowRunId: workflow.id,
+    mailboxId: mail.id, stepId: step.id, authority: 'denied', admissions, childRuns: 0,
+    mailboxClaim: 'deferred', nextVisibleAt: held.visibleAt }))
+  observe?.('deny', 'agent', { mailboxActor: mail.actorId, actorType: mail.actorType, publisher: publisher.id },
     { held, step })
-})
+}
+
+test('open-event workflow service mail is held even while the publisher remains authorized', {
+  skip: !process.env.DATABASE_URL,
+}, t => checkEventWorkflow(t, false))
+
+test('publisher withdrawal also leaves open-event workflow service mail without a child run', {
+  skip: !process.env.DATABASE_URL,
+}, t => checkEventWorkflow(t, true))
