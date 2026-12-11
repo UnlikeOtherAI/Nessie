@@ -231,6 +231,21 @@ dbTest('a version the viewer may not read is left out in the query, before the l
   assert.deepEqual(lines((await s.read(page, { now: NOW, limit: 2 }))!.entries), lines(first.entries))
 })
 
+dbTest('withheld versions never crowd a page out: the limit counts only what the reader may be told', async (t) => {
+  const s = await seed(t)
+  const pageId = await s.createPage(day('2026-11-20T09:00:00.000Z'))
+  const privateRoom = randomUUID()
+  for (const [number, hour] of [[2, 10], [3, 11], [4, 12], [5, 13]] as const) {
+    await s.version(pageId, number, day(`2026-11-22T${hour}:00:00.000Z`), s.ada, privateRoom)
+  }
+  const page = await s.refreshed(pageId)
+  const first = (await s.read(page, { now: NOW, limit: 1 }))!
+  assert.deepEqual([first.end, first.more, lines(first.entries)], ['page', true, ['version_saved1']],
+    'four withheld versions are newer than the readable one and take no slot')
+  const rest = (await s.read(page, { now: NOW, limit: 1, before: first.next! }))!
+  assert.deepEqual([rest.end, rest.more, lines(rest.entries)], ['history', false, ['created']])
+})
+
 dbTest('a page that no longer exists answers as missing, whatever its journal rows still say', async (t) => {
   const s = await seed(t)
   const pageId = await s.createPage()

@@ -576,7 +576,7 @@ when one changes, the same turn updates it, not this section.
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
   Ticket reads never create folders; the [folder audit](docs/testing/automatic-document-folders.md) records other producers. For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
-  before writing code here.
+  before writing code here; a ticket's and a document's Activity group and their agent reads follow [history reads](docs/standards/history-reads.md).
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read
