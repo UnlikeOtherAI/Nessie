@@ -40,8 +40,9 @@ export function useChangeWeeklyProjection(triggerId: string, agentId?: string) {
   return useMutation({
     mutationKey: key,
     mutationFn: (input: { authorize: boolean; expectedScope: string }) => api.post(url, input),
-    onSettled: () => Promise.all([queries.invalidateQueries({ queryKey: key }),
-      ...(agentId ? [queries.invalidateQueries({ queryKey: triggerKeys.weeklyTasks(agentId, context.generation) })] : []),
-    ]),
+    onSettled: async () => {
+      await queries.invalidateQueries({ queryKey: key })
+      if (agentId) await queries.invalidateQueries({ queryKey: triggerKeys.weeklyTasks(agentId, context.generation) })
+    },
   })
 }
