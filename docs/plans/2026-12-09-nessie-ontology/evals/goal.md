@@ -11,6 +11,10 @@ Set by Ondřej on 10 December 2026 for the ontology track and the MCP refactor, 
 - **Model runs.** Any case that needs a model runs only in the one serialised Maxis slot, on local Strata.
 - **Updates.** This ledger is updated with each receipt. The Nessie tickets carry the routine detail.
 
+## Baseline-only tranche
+
+The baseline-only cases of tables, calendar, campaigns and phone, finance, computers/coding/website and parts of files, document types, clients, agents and external apps are classified and measured in [handoffs/baseline-areas](../handoffs/baseline-areas/README.md): 42 recorded (code trace, not executed), 61 model cases packaged for the Maxis slot, 16 classified but still open. Nothing in it is `pass`.
+
 ## Ledger (501 cases)
 
 Status values:
@@ -154,10 +158,10 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| DT-B1 | open | |
-| DT-B2 | open | |
-| DT-B3 | open | |
-| DT-B4 | open | |
+| DT-B1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#document-types-dt` (code trace at a8aa75e0ba, not executed) |
+| DT-B2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-B3 | open | classified baseline-only; needs a UI run; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-B4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 | DT-F1 | open | |
 | DT-F2 | open | |
 | DT-F3 | open | |
@@ -166,24 +170,24 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | DT-O1 | open | |
 | DT-O2 | open | |
 | DT-O3 | open | |
-| DT-V1 | open | |
-| DT-V2 | open | |
-| DT-V3 | open | |
-| DT-V4 | open | |
-| DT-Q1 | open | |
-| DT-Q2 | open | |
-| DT-Q3 | open | |
-| DT-Q4 | open | |
-| DT-Q5 | open | |
-| DT-Q6 | open | |
-| DT-Q7 | open | |
-| DT-Q8 | open | |
+| DT-V1 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-V2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-V3 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-V4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| DT-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q7 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-Q8 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | DT-H1 | open | |
 | DT-H2 | open | |
-| DT-H3 | open | |
-| DT-H4 | open | |
+| DT-H3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| DT-H4 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 | DT-U1 | open | |
-| DT-U2 | open | |
+| DT-U2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 | DT-J1 | open | |
 | DT-J2 | open | |
 | DT-J3 | open | |
@@ -247,51 +251,51 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| FL-B1 | open | |
-| FL-B2 | open | |
-| FL-B3 | open | |
+| FL-B1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
 | FL-F1 | open | |
 | FL-F2 | open | |
 | FL-F3 | open | |
-| FL-O1 | open | |
-| FL-O2 | open | |
-| FL-O3 | open | |
-| FL-V1 | open | |
-| FL-V2 | open | |
-| FL-V3 | open | |
-| FL-Q1 | open | |
-| FL-Q2 | open | |
-| FL-Q3 | open | |
-| FL-Q4 | open | |
-| FL-Q5 | open | |
-| FL-Q6 | open | |
+| FL-O1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-O2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-O3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-V1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-V2 | open | classified baseline-only; builtin leg not traced; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| FL-V3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#files-and-attachments-fl` (code trace at a8aa75e0ba, not executed) |
+| FL-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FL-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | FL-H1 | open | |
-| FL-H2 | open | |
-| FL-H3 | open | |
+| FL-H2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FL-H3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | FL-H4 | open | |
 | FL-U1 | open | |
-| FL-U2 | open | |
+| FL-U2 | open | classified baseline-only; not measured; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 
 ### [Tables](tables.md) (16)
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| TB-B1 | open | |
-| TB-B2 | open | |
-| TB-B3 | open | |
-| TB-F1 | open | |
-| TB-F2 | open | |
+| TB-B1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-B2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
+| TB-F1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
+| TB-F2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
 | TB-R1 | open | |
-| TB-V1 | open | |
-| TB-Q1 | open | |
-| TB-Q2 | open | |
-| TB-Q3 | open | |
-| TB-Q4 | open | |
-| TB-Q5 | open | |
-| TB-Q6 | open | |
-| TB-H1 | open | |
-| TB-H2 | open | |
-| TB-U1 | open | |
+| TB-V1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
+| TB-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| TB-H1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
+| TB-H2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
+| TB-U1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#tables-tb` (code trace at a8aa75e0ba, not executed) |
 
 ### [Mail](mail.md) (37)
 
@@ -341,8 +345,8 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | --- | --- | --- |
 | CL-B1 | open | |
 | CL-B2 | open | |
-| CL-B3 | open | DeepCRM admission inside its query is unconfirmed here; the generator stays `not_offered` (T4) |
-| CL-B4 | open | |
+| CL-B3 | open | DeepCRM admission inside its query is unconfirmed here; the generator stays `not_offered` (T4). Baseline-areas trace (ece6e56f06): cannot be settled from this repository, DeepCRM admits as the signed person and its query code is not here; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#clients-cl` |
+| CL-B4 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#clients-cl` (code trace at a8aa75e0ba, not executed) |
 | CL-F1 | open | |
 | CL-F2 | open | |
 | CL-F3 | open | |
@@ -352,10 +356,10 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | CL-R2 | open | |
 | CL-R3 | open | |
 | CL-R4 | open | |
-| CL-V1 | open | |
-| CL-V2 | open | |
-| CL-V3 | open | |
-| CL-V4 | open | |
+| CL-V1 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| CL-V2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#clients-cl` (code trace at a8aa75e0ba, not executed) |
+| CL-V3 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| CL-V4 | open | classified baseline-only; surfaces exist, drift not diffed; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 | CL-Q1 | open | |
 | CL-Q2 | open | |
 | CL-Q3 | open | |
@@ -379,36 +383,36 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| CP-B1 | open | |
-| CP-B2 | open | |
-| CP-B3 | open | |
-| CP-Q1 | open | |
-| CP-Q2 | open | |
-| CP-Q3 | open | |
-| CP-Q4 | open | |
-| CP-Q5 | open | |
-| CP-Q6 | open | |
-| CP-H1 | open | |
-| CP-H2 | open | |
-| CP-U1 | open | |
+| CP-B1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#campaigns-clients-channels-and-phone-cp` (code trace at a8aa75e0ba, not executed) |
+| CP-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#campaigns-clients-channels-and-phone-cp` (code trace at a8aa75e0ba, not executed) |
+| CP-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-H1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CP-H2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#campaigns-clients-channels-and-phone-cp` (code trace at a8aa75e0ba, not executed) |
+| CP-U1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#campaigns-clients-channels-and-phone-cp` (code trace at a8aa75e0ba, not executed) |
 
 ### [Calendar](calendar.md) (13)
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| CA-B1 | open | |
-| CA-B2 | open | |
-| CA-B3 | open | |
-| CA-Q1 | open | |
-| CA-Q2 | open | |
-| CA-Q3 | open | |
-| CA-Q4 | open | |
-| CA-Q5 | open | |
-| CA-Q6 | open | |
-| CA-H1 | open | |
-| CA-H2 | open | |
-| CA-U1 | open | |
-| CA-U2 | open | |
+| CA-B1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
+| CA-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
+| CA-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| CA-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CA-H1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
+| CA-H2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
+| CA-U1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
+| CA-U2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#calendar-ca` (code trace at a8aa75e0ba, not executed) |
 
 ### [Agents and automation](agents-and-automation.md) (27)
 
@@ -416,8 +420,8 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | --- | --- | --- |
 | AG-B1 | open | |
 | AG-B2 | open | |
-| AG-B3 | open | |
-| AG-B4 | open | |
+| AG-B3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| AG-B4 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#agents-and-automation-ag` (code trace at a8aa75e0ba, not executed) |
 | AG-F1 | open | |
 | AG-F2 | open | |
 | AG-F3 | open | |
@@ -426,17 +430,17 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | AG-F6 | open | |
 | AG-O1 | open | |
 | AG-O2 | open | |
-| AG-V1 | open | |
-| AG-V2 | open | |
-| AG-V3 | open | |
+| AG-V1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#agents-and-automation-ag` (code trace at a8aa75e0ba, not executed) |
+| AG-V2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#agents-and-automation-ag` (code trace at a8aa75e0ba, not executed) |
+| AG-V3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#agents-and-automation-ag` (code trace at a8aa75e0ba, not executed) |
 | AG-Q1 | open | |
-| AG-Q2 | open | |
-| AG-Q3 | open | |
-| AG-Q4 | open | |
-| AG-Q5 | open | |
-| AG-Q6 | open | |
+| AG-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| AG-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| AG-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| AG-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| AG-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | AG-Q7 | open | |
-| AG-Q8 | open | |
+| AG-Q8 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
 | AG-H1 | open | |
 | AG-H2 | open | |
 | AG-H3 | open | |
@@ -446,26 +450,26 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| FN-B1 | open | |
-| FN-B2 | open | |
-| FN-B3 | open | |
-| FN-Q1 | open | |
-| FN-Q2 | open | |
-| FN-Q3 | open | |
-| FN-Q4 | open | |
-| FN-Q5 | open | |
-| FN-Q6 | open | |
-| FN-H1 | open | |
-| FN-H2 | open | |
-| FN-U1 | open | |
+| FN-B1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#finance-fn` (code trace at a8aa75e0ba, not executed) |
+| FN-B2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#finance-fn` (code trace at a8aa75e0ba, not executed) |
+| FN-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-Q5 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json` (MCP lane: needs a paired-program driver); key outside the repository |
+| FN-Q6 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| FN-H1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#finance-fn` (code trace at a8aa75e0ba, not executed) |
+| FN-H2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#finance-fn` (code trace at a8aa75e0ba, not executed) |
+| FN-U1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#finance-fn` (code trace at a8aa75e0ba, not executed) |
 
 ### [External apps](external-apps.md) (20)
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| EX-B1 | open | |
-| EX-B2 | open | |
-| EX-B3 | open | |
+| EX-B1 | open | classified baseline-only; needs the fixture connections; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
+| EX-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#external-apps-ex` (code trace at a8aa75e0ba, not executed) |
+| EX-B3 | open | classified baseline-only; needs a running catalogue assembly; see `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/README.md` |
 | EX-F1 | open | |
 | EX-F2 | open | |
 | EX-F3 | open | |
@@ -509,16 +513,16 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 
 | Case | Status | Evidence |
 | --- | --- | --- |
-| CC-B1 | open | |
-| CC-B2 | open | |
-| CC-B3 | open | |
-| CC-Q1 | open | |
-| CC-Q2 | open | |
-| CC-Q3 | open | |
-| CC-Q4 | open | |
-| CC-H1 | open | |
-| CC-H2 | open | |
-| CC-U1 | open | |
+| CC-B1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CC-B2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#computers-coding-sessions-and-the-website-cc` (code trace at a8aa75e0ba, not executed) |
+| CC-B3 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#computers-coding-sessions-and-the-website-cc` (code trace at a8aa75e0ba, not executed) |
+| CC-Q1 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CC-Q2 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CC-Q3 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CC-Q4 | open | question packaged, needs Maxis slot: `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/question-bank.json`; key outside the repository |
+| CC-H1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#computers-coding-sessions-and-the-website-cc` (code trace at a8aa75e0ba, not executed) |
+| CC-H2 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#computers-coding-sessions-and-the-website-cc` (code trace at a8aa75e0ba, not executed) |
+| CC-U1 | baseline recorded | ece6e56f06 `docs/plans/2026-12-09-nessie-ontology/handoffs/baseline-areas/measurements.md#computers-coding-sessions-and-the-website-cc` (code trace at a8aa75e0ba, not executed) |
 
 ### [Cross-tests](cross-tests.md) (13)
 
