@@ -8,7 +8,7 @@ import { confinedInternalEventRun } from '../execute/internal-event-run-setup.js
 import { learnedShownByThoughts } from '../execute/learned-recall.js'
 import { truncateForContext } from '../execute/memory-budget.js'
 import { recallMemories } from '../execute/memory.js'
-import { memoryIndexEntry } from '../execute/memory-index.js'
+import { isInstalledProcedure, memoryIndexEntry } from '../execute/memory-index.js'
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
@@ -97,8 +97,8 @@ export const runMemorySearchTool = async (
   const recallIds = memories.flatMap((memory) => memory.recallId ? [memory.recallId] : [])
   if (recallIds.length > 0) await markRecallsReferenced(recallIds, run.run.id, capture.pool).catch(() => 0)
   // Plain results contain body text, so they need the same outcome receipt as
-  // memory_read. Learned documents below expose only an index, not an applied body.
-  const bodies = memories.filter(memory => !learningMetadataOf(memory.metadata))
+  // memory_read. An index is referenced here and applied when its body is opened.
+  const bodies = memories.filter(memory => !learningMetadataOf(memory.metadata) && !isInstalledProcedure(memory))
   if (bodies.length) {
     const db = await capture.pool.connect()
     try {
@@ -153,10 +153,15 @@ export const runMemorySearchTool = async (
     ...memories.map((memory, index) => {
       const learning = learningMetadataOf(memory.metadata)
       const record = learning?.kind ?? memoryRecordKind(memory.metadata)
+      const installed = isInstalledProcedure(memory)
+      const indexEntry = installed || Boolean(learning)
       const content = learning ? `${memoryIndexEntry(memory).text}. State: ${learning.state}. `
         + 'Open its body with memory_read before applying it.' : memoryEvidenceBody(memory)
-      const text = truncateForContext(content, MAX_RESULT_CHARACTERS)
-      const view = learning ? 'index' : text === content ? 'body' : 'preview'
+      const guidance = ' Open its body with memory_read before applying it.'
+      const text = installed && !learning
+        ? truncateForContext(memoryIndexEntry(memory).text, MAX_RESULT_CHARACTERS - guidance.length) + guidance
+        : truncateForContext(content, MAX_RESULT_CHARACTERS)
+      const view = indexEntry ? 'index' : text === content ? 'body' : 'preview'
       const learnedAt = new Date(memory.createdAt)
       return `${index + 1}. [memoryId=${memory.id}; learned=${Number.isNaN(learnedAt.getTime()) ? memory.createdAt : learnedAt.toISOString().slice(0, 10)}; `
         + `${sourceReference(byId.get(memory.id))}; view=${view}${record ? `; record=${record}` : ''}]\n${text}`

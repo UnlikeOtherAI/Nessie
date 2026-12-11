@@ -40,7 +40,7 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
-import { isSavedProcedure, memoryIndexEntry, memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { isInstalledProcedure, isSavedProcedure, memoryIndexEntry, memoryIndexParts, type RecalledThought } from './memory-index.js'
 import { recallStandingFacts, type StandingFacts } from './standing-fact-recall.js'
 
 const MAX_MEMORY_RESULTS = 5
@@ -113,7 +113,7 @@ export const buildMemoryContext = (input: {
   const parts = memoryIndexParts(input.memories)
   const section = { cards: input.learned?.cards ?? [], learned: input.learned?.learned ?? [], ...parts }
   return { ...renderMemorySection(section), blocks: renderMemoryBlocks(section),
-    hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(isSavedProcedure) }
+    hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(memory => isSavedProcedure(memory) || isInstalledProcedure(memory)) }
 }
 
 /** Which memory tools a run holds, from its resolved toolset. */
