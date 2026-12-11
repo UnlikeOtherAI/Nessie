@@ -13,10 +13,13 @@
       "steps": [
         "Hapni <strong>Kërko</strong>. Në kompjuter, përdorni shiritin e sipërm ose shtypni <strong>Ctrl+K</strong> (<strong>⌘K</strong> në Mac) kur fusha e kërkimit është e dukshme. Në shfletuesin e telefonit, përdorni <strong>Kërko</strong> në navigimin e poshtëm.",
         "Futni të paktën dy karaktere. Përdorni <strong>Tekst i plotë</strong> kur dini fjalët që kërkoni. Zgjidhni <strong>Semantik</strong> për t’i mbajtur ato përputhje dhe gjithashtu për të gjetur mesazhe, bileta, dokumente dhe kujtesa sipas kuptimit kur janë të disponueshme.",
-        "Zgjidhni një rezultat për ta hapur. Nga rezultatet e shiritit të sipërm, zgjidhni <strong>Shih të gjitha rezultatet</strong> për të hapur faqen e plotë të kërkimit."
+        "Zgjidhni një rezultat për ta hapur. Nga rezultatet e shiritit të sipërm, zgjidhni <strong>Shih të gjitha rezultatet</strong> për të hapur faqen e plotë të kërkimit.",
+        "Kërkimi në shiritin e sipërm kontrollon përmbajtjen lokale të skuadrës tuaj ndërsa shkruani. Në faqen e plotë të kërkimit, <strong>Më shumë</strong> nën një grup ngarkon faqen e ardhshme të atij lloji, dhe kërkohen edhe kutitë postare të lidhura.",
+        "Për të hapur një element të saktë, ngjitni një lidhje Nessie ose shkruani referencën e saj, si <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Kërkimi ekzekutohet në ekipin e zgjedhur. Nëse kërkoni diçka në një ekip tjetër, kaloni te ai ekip dhe kërkoni përsëri."
+        "Kërkimi ekzekutohet në ekipin e zgjedhur. Nëse kërkoni diçka në një ekip tjetër, kaloni te ai ekip dhe kërkoni përsëri.",
+        "Nëse një kuti postare e lidhur nuk është ende e lidhur, është e fikur ose zgjat shumë për t'u përgjigjur, një rresht nën fushën e kërkimit ju njofton."
       ]
     },
     "alerts": {

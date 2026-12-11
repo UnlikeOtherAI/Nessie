@@ -44,13 +44,18 @@
   "can": {
     "heading": "Kaj lahko počne",
     "items": [
-      "<strong>Naloge:</strong> najde projekte in table, ustvarja, ureja in premika naloge, komentira, priloži datoteke ter upravlja oznake, vrste nalog in kontrolne sezname.",
+      "<strong>Naloge:</strong> najde projekte in table, ustvarja, ureja in premika naloge, komentira, priloži datoteke, poveže dokumente, ki jih lahko berete, ter upravlja oznake, vrste nalog in kontrolne sezname.",
       "<strong>Dokumenti:</strong> bere vaše prostore znanja, pripravlja in ureja dokumente ter spreadsheete ter vas prosi, naj objavite enega.",
       "<strong>Odjemalci:</strong> preberite dovoljene pogovore s strankami in stike, upravljajte pogovore in sezname ter pripravite novice ali nagovore. Odgovori strankam in pošiljanje nagovorov potrebujejo <strong>Sporočanje strankam</strong>. Pošiljanje novic ostane v rokah osebe.",
       "<strong>Agenti:</strong> preberite agente, ki jih vidite, in kako so nastavljeni. Z <strong>Ustvarjanje in spreminjanje agentov</strong> lahko tudi ustvarjate agente in spreminjate tiste, ki jih smete urejati."
     ],
     "phoneVerification": "Za potrditev telefonske številke odprite povezavo iz aplikacije in v Nessie vnesite kodo iz SMS-a.",
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
+  },
+  "tools": {
+    "heading": "Kako aplikacija najde orodja",
+    "body": "Nessie svoja orodja združuje v razdelke, na primer Projekti in zahtevki, Dokumenti, Pošta in Finance. Ko se aplikacija poveže, dobi po eno vrstico o vsakem razdelku. Nato odpre razdelek, da vidi imena njegovih orodij, in prebere vhodne podatke samo tistih orodij, ki jih potrebuje. Vsak odgovor ostane kratek, zato ima aplikacija prostor za vaše delo.",
+    "skills": "Vsak razdelek ima kratek vodnik, ki ga aplikacija prebere najprej: čemu je razdelek namenjen, od kod pride vsak ID, ki ga potrebuje, in kateri koraki ostanejo vam, na primer odobritve, gesla in plačila. Vodnik ne podeli ničesar: vsako orodje še naprej deluje z vašim dostopom in dovoljenji, ki ste jih označili."
   },
   "agents": {
     "title": "Sprememba agenta iz povezane aplikacije",

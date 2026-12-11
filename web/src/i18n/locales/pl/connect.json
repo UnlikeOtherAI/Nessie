@@ -44,13 +44,18 @@
   "can": {
     "heading": "Co może zrobić",
     "items": [
-      "<strong>Zgłoszenia:</strong> znajdować projekty i tablice, tworzyć, edytować i przenosić zgłoszenia, komentować, dołączać pliki oraz zarządzać etykietami, typami zgłoszeń i listami kontrolnymi.",
+      "<strong>Zgłoszenia:</strong> znajdować projekty i tablice, tworzyć, edytować i przenosić zgłoszenia, komentować, dołączać pliki, łączyć dokumenty, które możesz czytać, oraz zarządzać etykietami, typami zgłoszeń i listami kontrolnymi.",
       "<strong>Dokumenty:</strong> czytać przestrzenie wiedzy, pisać i edytować dokumenty oraz spreadsheety oraz prosić cię o opublikowanie jednego z nich.",
       "<strong>Clients:</strong> czytaj dozwolone rozmowy i kontakty klientów, zarządzaj rozmowami i listami oraz przygotowuj newslettery lub outreach. Odpowiedzi klientów i wysyłanie outreach wymagają <strong>Message customers</strong>. Wysyłanie newsletterów pozostaje z człowiekiem.",
       "<strong>Agenci:</strong> czytaj agentów, których widzisz, i sposób ich konfiguracji. Dzięki <strong>Tworzenie i zmiana agentów</strong> możesz także tworzyć agentów i zmieniać tych, których wolno ci edytować."
     ],
     "phoneVerification": "Aby zweryfikować numer telefonu, otwórz link z aplikacji i wpisz kod z SMS-a w Nessie.",
     "start": "Rozpocznij rozmowę czymś w rodzaju „wypisz moje projekty w Nessie”."
+  },
+  "tools": {
+    "heading": "Jak aplikacja znajduje narzędzia",
+    "body": "Nessie dzieli swoje narzędzia na sekcje, takie jak Projekty i zgłoszenia, Dokumenty, Poczta i Finanse. Gdy aplikacja się połączy, dostaje po jednym wierszu o każdej sekcji. Następnie otwiera sekcję, żeby zobaczyć nazwy jej narzędzi, i odczytuje dane wejściowe tylko tych narzędzi, których potrzebuje. Każda odpowiedź pozostaje krótka, więc aplikacja ma miejsce na twoją pracę.",
+    "skills": "Każda sekcja ma krótki przewodnik, który aplikacja czyta najpierw: do czego służy sekcja, skąd pochodzi każdy potrzebny identyfikator i które kroki należą do ciebie, na przykład zatwierdzenia, hasła i płatności. Przewodnik nie nadaje żadnych uprawnień: każde narzędzie nadal działa z twoim dostępem i zaznaczonymi przez ciebie uprawnieniami."
   },
   "agents": {
     "title": "Zmiana agenta z połączonej aplikacji",

@@ -54,12 +54,41 @@ cannot release material the destination is forbidden to receive.
 Ticket copy destinations carry `taskId` with `parentPageId: null`; the transfer
 accepts that binding only for copies into the ticket project’s canonical Documents space.
 
+The same links are read from the document: an open document lists the tickets
+that link it under **Linked tickets**, drawn by the shared `RelatedPanel` (group
+`document.tickets`, `GET /api/related`) and not by a panel of its own. Each row
+opens the ticket on its board through `useOpenRoute`, so Back returns to the
+document. `readDocumentLinkedTicketRows` in the ticket–document owner applies
+every rule above in this direction: the person must read the page as the ticket
+side requires (including every retained version, so a published-only reader gets
+nothing), each ticket must pass `findAccessibleTask`'s predicate
+(`personReadableTaskWhere`) inside the selected team, and the ticket's board
+audience must read the page and its current folder descendants. The board rule is
+asked once per project and every rule is decided before ordering and the page
+limit, so a ticket the person cannot open is omitted, never counted, and the
+read's extra row exists only for another readable ticket. There is no count
+anywhere. Rows are newest link first over the page-leading
+`task_document_links(page_id)` index, with a link-time-and-ticket position that
+the service seals into a viewer-bound continuation. The route asks the knowledge
+`view` policy before any lookup and answers a missing, unreadable, policy-denied
+or another team's page with the same 404. The cards are the one ticket card
+(`ticketCardOf`), and the pages that link a page by wikilink stay a separate
+list ("Linked from"). The focused gate is `test:related`
+(`api/test/task-document-links-tickets.test.ts` and the Related suites); see
+[the Related sweep](../plans/2026-12-09-nessie-ontology/step3-related-sweep.md).
+
 REST: `GET/POST /api/knowledge-base/tasks/:taskId/links` and
 `DELETE /api/knowledge-base/tasks/:taskId/links/:pageId`. These routes use the
 normal ticket disclosure gate, knowledge policy and shared service. Writes also
 require project modification access; read-only Knowledge access is sufficient
 because linking does not edit the source. Audit events record the link change and the
 content-free `task.activity` event refreshes open tickets.
+
+A paired program adds a link with `nessie_task_document_link_add`, which runs the
+same gate, policy and shared command and needs `boards_write` and `documents_read`.
+Its `copy_required` answer hands the copy to the person and writes no link
+([paired agents](paired-agents.md#the-tools)). Removing a link and a built-in
+agent tool for links have no caller outside the app yet.
 
 ## Access: one predicate, asked everywhere
 
@@ -389,10 +418,22 @@ reads say who made the change and how the call was authenticated.
 
 ## Realtime is content-free
 
-- `task.activity { taskId, projectId }` (`publishTaskActivity`) after every
-  comment and attachment change — routes, MCP tools, worker builtins — and once
-  per sync job that touched comments or files. `task.updated` from the task
-  routes, a new ticket included. `board.updated { projectId }`
+- `task.activity { taskId, projectId, changes? }` (`publishTaskActivity`) after
+  every comment, attachment, checklist, document-link and epic-grouping change —
+  routes, MCP tools, worker builtins — and once per sync job that touched
+  comments or files. `changes` names the parts that changed (`comments`,
+  `files`, `checklist`, `documents`, `grouping`), never what was written, and
+  each writer passes the parts it wrote. The client
+  (`admin/src/facades/tasks/activity-realtime.ts`) refreshes the ticket's reads
+  for those parts, and the project's lists only for `comments`, `files` and
+  `grouping`, which is what a card counts or lists. `changes` is a new key
+  inside the unchanged envelope: a client on the previous build drops it and
+  refreshes everything, and a writer on the previous build publishes none,
+  which the current client reads the same way, so the swap needs no shim.
+  `WsEventNameSchema`, the `WsEventSchema` envelopes and the typed `WsEventMap`
+  are one list, held by `packages/schemas/src/__tests__/realtime.test.ts`.
+  `task.updated` from the task routes, a new ticket included, and for a new
+  ticket from `nessie_task_create` and `ticket_create` too. `board.updated { projectId }`
   (`publishProjectBoardUpdated`) when a label or a ticket type is created,
   renamed, recoloured or deleted — and a type re-marked or reordered — because
   cards repaint; when a board is created, renamed or removed; and once when
@@ -411,7 +452,7 @@ reads say who made the change and how the call was authenticated.
 
 | Surface | Tools | Reaches |
 |---|---|---|
-| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get` | `boards_read` / `boards_write` |
+| MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get`; `nessie_task_search` over the search `ticket_search` runs; `documents` on `nessie_task_get` from `listTaskDocumentLinks`, readable links only | `boards_read` / `boards_write`; `documents` also needs `documents_read` |
 | Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds`, `typeId` and `parentTicketId` on `ticket_create`/`ticket_update`; `typeId`, `isEpic` and `parentTicketId` on `ticket_search`; `ticket_read` names a ticket's epic or an epic's tickets; each board read names the board's types | `personalAssistantOnly` |
 | Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-setup.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add` | a shared agent in a project channel, per explicit grant |
 
@@ -428,9 +469,24 @@ reads say who made the change and how the call was authenticated.
   as the other ticket tools do ([global agents](../global-agents.md) → "Project
   tickets from the Personal Assistant"): what the run read beyond what the
   project's readers already read goes in only when the person asking can read
-  it ([requester authority](disclosure-boundaries/requester-authority.md)). Comment bodies are not searched in v1:
-  search fails closed on anything carrying a basis, and comment text has not
-  been given one.
+  it ([requester authority](disclosure-boundaries/requester-authority.md)).
+- **Ticket search reads comments and custom field values.** A comment's
+  audience is its ticket's (there is no comment audience column, and a
+  narrower-audience provider comment is never imported, above), so every
+  reader of the ticket may find it by a comment's words, as opening the ticket
+  already shows the comment. Text and number field values match as words, a
+  choice by its option's label; a person field is not searched (names are
+  UOA's). Deleted comments never match. One matcher serves every surface:
+  `packages/team-admin/src/ticket-search-match.ts` holds the admission (the
+  viewer's projects, a live project, not archived unless a list asks, and the
+  search-safe rule for a run-derived ticket) inside each arm's own query, in
+  the `simple` configuration, which assumes no language. `GET /api/search`
+  ranks it (`ticket-search-generator.ts`, with the meaning arm in `hybrid`);
+  `searchProjectTasks` narrows its filters and keyset pages to every match it
+  admits, so `ticket_search`, `nessie_task_search`, `GET /api/tasks/search`
+  and the pickers find the same set. A passage quotes the comment, or names the
+  custom field it matched in; a ticket that fails the search-safe rule is not
+  matched at all, so none of its comments is ever a passage.
 - MCP tool definitions carry no category ([tool-categories.md](tool-categories.md));
   the builtins are `category: 'projects'`.
 

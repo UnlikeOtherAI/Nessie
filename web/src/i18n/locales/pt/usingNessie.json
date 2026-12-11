@@ -13,10 +13,13 @@
       "steps": [
         "Abra <strong>Pesquisar</strong>. No computador, use a barra superior ou pressione <strong>Ctrl+K</strong> (<strong>⌘K</strong> no Mac) quando o campo de pesquisa estiver visível. No navegador do telefone, use <strong>Pesquisar</strong> na navegação inferior.",
         "Digite pelo menos dois caracteres. Use <strong>Texto completo</strong> quando souber quais palavras procurar. Escolha <strong>Semântica</strong> para manter essas correspondências e também encontrar mensagens, tickets, documentos e memórias por significado, quando disponível.",
-        "Selecione um resultado para abri-lo. Nos resultados da barra superior, escolha <strong>Ver todos os resultados</strong> para abrir a página de pesquisa completa."
+        "Selecione um resultado para abri-lo. Nos resultados da barra superior, escolha <strong>Ver todos os resultados</strong> para abrir a página de pesquisa completa.",
+        "A pesquisa na barra superior consulta o conteúdo local da sua equipa enquanto escreve. Na página de pesquisa completa, <strong>Mais</strong> sob um grupo carrega a página seguinte desse tipo, e as caixas de correio ligadas também são pesquisadas.",
+        "Para abrir um item exato, cole uma ligação Nessie ou escreva a sua referência, como <code>ticket:6a1f</code>."
       ],
       "after": [
-        "A pesquisa é executada na equipe selecionada. Se você estiver procurando algo em outra equipe, mude para essa equipe e pesquise novamente."
+        "A pesquisa é executada na equipe selecionada. Se você estiver procurando algo em outra equipe, mude para essa equipe e pesquise novamente.",
+        "Se uma caixa de correio ligada ainda não estiver associada, estiver desativada ou demorar demasiado a responder, uma linha sob o campo de pesquisa avisa-o."
       ]
     },
     "alerts": {

@@ -17,7 +17,6 @@ import {
   projectReadableParents,
   projectTicketActors,
   searchProjectTasks,
-  searchProjectTasksHybrid,
   moveProjectTaskToColumn,
   projectTaskVisibilityWhere,
   resolveProjectTaskDetailPlacement,
@@ -248,35 +247,40 @@ export const getTaskDetail = async (
 }
 
 /**
- * Search that powers the human Search page. It deliberately accepts only the
- * caller's entitled project ids: generic task visibility also includes
+ * The person's ticket list with filters (pickers, an epic's tickets, the
+ * search box's ticket section until it reads `GET /api/search`, and
+ * `nessie_task_search`). It deliberately accepts only the caller's entitled
+ * project ids in the selected team: generic task visibility also includes
  * projectless and personally owned work, neither of which has this surface's
- * promised board doorway. Run-derived rows take the same disclosure decision
+ * promised board doorway. Text is matched by the shared ticket matcher inside
+ * its own admitted query; run-derived rows take the same disclosure decision
  * as list/detail before their title or provider key reaches the browser.
  */
 export const searchTasksForUser = async (
   prisma: PrismaClient,
   organizationId: string,
   filters: TicketSearchFilters,
-  accessibleProjectIds: string[] | 'all',
+  viewer: { accessibleProjectIds: string[]; isOrganizationAdmin: boolean },
   cursorSecret: string,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
   teamId: string,
   personDisplays: LivePersonDisplayResolver | undefined,
-  searchMode: {
-    embeddingModel: string | null
-    mode: 'fulltext' | 'semantic'
-    queryEmbedding: number[] | null
-  } = { embeddingModel: null, mode: 'fulltext', queryEmbedding: null },
+  /** The agent credential a paired program searches with; its cursors continue for it alone. */
+  credentialId?: string,
+  /** `'any'` ranks by distinct-word coverage for agents and MCP; `'all'` keeps a picker requiring every word. */
+  textMode: 'any' | 'all' = 'all',
 ) => {
+  // Managed board membership and its canonical access predicate apply before paging.
   const canonical = filters.boardId ? await linearReadableProjectIds(prisma, filters.boardId, {
-    organizationId, userId, teamId, isOrganizationAdmin: accessibleProjectIds === 'all' }) : undefined
+    organizationId, userId, teamId, isOrganizationAdmin: viewer.isOrganizationAdmin }) : undefined
   const options = {
-    ...(canonical ? { projectIds: canonical } : accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
-    continuation: { secret: cursorSecret, userId },
+    projectIds: canonical ?? viewer.accessibleProjectIds,
+    teamId,
+    textMode,
+    continuation: { secret: cursorSecret, userId, ...(credentialId ? { credentialId } : {}) },
     isReadable: async (task: ProjectTaskRecord) => (
-      await runIsSearchSafe(prisma, task.runId)
+      await runIsSearchSafe(prisma, { runId: task.runId, organizationId, teamId })
       && canUserReadRunDerivedRecord(prisma, {
         organizationId,
         // A search row is never basis-bearing (`runIsSearchSafe`), so no
@@ -287,25 +291,10 @@ export const searchTasksForUser = async (
       })
     ),
   }
-  // Managed board membership and its canonical access predicate must be applied before paging.
-  // The general hybrid index has no board-membership filter.
-  const page = searchMode.mode === 'semantic' && canonical === undefined
-    ? await searchProjectTasksHybrid(
-        prisma,
-        {
-          embeddingModel: searchMode.embeddingModel,
-          limit: filters.limit,
-          organizationId,
-          ...(accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
-          query: filters.text ?? '',
-          queryEmbedding: searchMode.queryEmbedding,
-        },
-        { isReadable: options.isReadable },
-      )
-    : await searchProjectTasks(prisma, organizationId, filters, options)
+  const page = await searchProjectTasks(prisma, organizationId, filters, options)
   // Once per page: a result's epic is named only when this viewer can read it.
   const data = await projectReadableParents(prisma, page.data, {
-    isReadable: async (ticket) => (await runIsSearchSafe(prisma, ticket.runId))
+    isReadable: async (ticket) => (await runIsSearchSafe(prisma, { runId: ticket.runId, organizationId, teamId }))
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,

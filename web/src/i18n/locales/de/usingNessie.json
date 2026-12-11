@@ -13,10 +13,13 @@
       "steps": [
         "Öffnen Sie <strong>Suche</strong>. Am Computer nutzen Sie die obere Leiste oder drücken <strong>Strg+K</strong> (<strong>⌘K</strong> auf dem Mac), sobald das Suchfeld sichtbar ist. Im mobilen Browser wählen Sie <strong>Suche</strong> in der unteren Navigation.",
         "Geben Sie mindestens zwei Zeichen ein. Wählen Sie <strong>Volltext</strong>, wenn Sie nach bestimmten Wörtern suchen. Wenn Sie <strong>Semantisch</strong> wählen, bleiben diese Treffer erhalten und Nessie findet zusätzlich, sofern verfügbar, Nachrichten, Tickets, Dokumente und Erinnerungen nach ihrer Bedeutung.",
-        "Wählen Sie einen Treffer, um ihn zu öffnen. Wählen Sie in den Suchergebnissen der oberen Leiste <strong>Alle Ergebnisse anzeigen</strong>, um die vollständige Suchseite zu öffnen."
+        "Wählen Sie einen Treffer, um ihn zu öffnen. Wählen Sie in den Suchergebnissen der oberen Leiste <strong>Alle Ergebnisse anzeigen</strong>, um die vollständige Suchseite zu öffnen.",
+        "Die Suche in der oberen Leiste durchsucht die lokalen Inhalte Ihres Teams während der Eingabe. Auf der vollständigen Suchseite lädt <strong>Mehr</strong> unter einer Gruppe die nächste Seite dieses Typs; auch verbundene Postfächer werden durchsucht.",
+        "Um genau einen Eintrag zu öffnen, fügen Sie einen Nessie-Link ein oder geben Sie seine Kennung ein, etwa <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Die Suche läuft im ausgewählten Team. Wenn Sie etwas in einem anderen Team suchen, wechseln Sie zu diesem Team und suchen Sie dort erneut."
+        "Die Suche läuft im ausgewählten Team. Wenn Sie etwas in einem anderen Team suchen, wechseln Sie zu diesem Team und suchen Sie dort erneut.",
+        "Wenn ein verbundenes Postfach noch nicht verknüpft ist, deaktiviert ist oder zu lange zum Antworten braucht, weist eine Zeile unter dem Suchfeld darauf hin."
       ]
     },
     "alerts": {

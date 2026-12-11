@@ -7,8 +7,8 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
-  addTaskDocumentLink, listTaskDocumentLinks, removeTaskDocumentLink, TaskDocumentLinkError,
-  type TaskDocumentLinkContext,
+  addTaskDocumentLink, listTaskDocumentLinks, removeTaskDocumentLink,
+  TaskDocumentLinkError, type TaskDocumentLinkContext,
 } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
@@ -58,6 +58,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
           const teamId = task?.projectId ? await projectOwningTeamId(deps.prisma, task.projectId) : null
           if (teamId && task?.projectId) await publishTaskActivity(deps.realtimeHub, {
             organizationId: admitted.actor.organizationId, taskId: params.taskId, projectId: task.projectId, teamId,
+            changes: ['documents'],
           })
         }
         return reply.sent ? reply : createApiResponse(result.value)

@@ -120,8 +120,8 @@ function createStubTree(t) {
 }
 
 test('REPO_LINT_TASKS, root package.json scripts, and turbo.json //#lint:* entries stay 1:1', () => {
-  assert.equal(REPO_LINT_TASKS.length, 15);
-  assert.equal(new Set(REPO_LINT_TASKS).size, 15);
+  assert.equal(REPO_LINT_TASKS.length, 16);
+  assert.equal(new Set(REPO_LINT_TASKS).size, 16);
 
   const rootPackage = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8'));
   const turboConfig = JSON.parse(stripJsonComments(readFileSync(join(REPO_ROOT, 'turbo.json'), 'utf8')));

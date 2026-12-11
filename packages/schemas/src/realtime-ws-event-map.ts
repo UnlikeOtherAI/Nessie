@@ -1,5 +1,6 @@
 import type { MailAccountUpdatedEvent, MailSendSettledEvent } from './mail-events.js'
-import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
+import type { BoardUpdatedEvent, DirectoryUpdatedEvent, TaskActivityEvent } from './realtime-ws-payloads.js'
+import type { WsEventName } from './realtime-ws.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorSessionChanged, type ExecutorStatusChanged } from './executor-realtime.js'
 import { type FolderSyncRealtimeUpdate } from '@nessie/executor-protocol/executor-folder-sync-person'
@@ -198,13 +199,26 @@ export type WsEventMap = {
   }
   /** Content-free revision invalidation; the entitled REST read remains authoritative. */
   'dashboard.updated': { dashboardId: string; revision: number }
-  /** Content-free: a ticket's comments, attachments or labels changed. */
-  'task.activity': { taskId: TaskId; projectId: string }
+  /** Content-free: parts of a ticket changed, each naming the reads that can hold it. */
+  'task.activity': TaskActivityEvent
   /** Content-free, and on the holder's user scope only: see the schema. */
   'executor.lease.changed': { leaseId: string; threadId: ThreadId }
+  /** A board's columns, labels, types or ticket rules changed; a project id and a flag only. */
+  'board.updated': BoardUpdatedEvent
   /** Content-free: a product integration run (a DeepWater research) changed. */
   'integration.run.updated': IntegrationRunUpdatedEvent
   /** Content-free: a team's product (DeepCRM's tools or sync state) changed. */
   'integration.product.updated': IntegrationProductUpdatedEvent
   'table.changed': TableChangedPayload
+  /** A browser the person's computer presents opened; only its owner's sockets are addressed. */
+  'kelpie.presentation': { clientId: string; threadId: string }
 }
+
+/**
+ * `WsEventNameSchema` and `WsEventMap` are one list. This is `never` while every event name
+ * has a payload here and no payload is for a name the enum lacks; `realtime.test.ts` refuses
+ * to typecheck while it is not.
+ */
+export type WsEventNameDisagreement =
+  | Exclude<WsEventName, keyof WsEventMap>
+  | Exclude<keyof WsEventMap, WsEventName>

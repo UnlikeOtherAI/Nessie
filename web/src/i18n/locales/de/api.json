@@ -172,7 +172,7 @@
         "family": "Läufe"
       },
       "search": {
-        "covers": "Nachrichtensuche, organisationsweit oder auf einen Kanal beschränkt.",
+        "covers": "Eine Suche im ausgewählten Team, die nur liefert, was Sie lesen dürfen, und angibt, was sie durchsucht hat.",
         "family": "Suche"
       },
       "secrets": {

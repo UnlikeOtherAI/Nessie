@@ -44,13 +44,18 @@
   "can": {
     "heading": "Šta može da radi",
     "items": [
-      "<strong>Zadaci:</strong> pronalazi projekte i table, pravi, menja i pomera zadatke, komentariše, prilaže fajlove i upravlja oznakama, vrstama zadataka i kontrolnim listama.",
+      "<strong>Zadaci:</strong> pronalazi projekte i table, pravi, menja i pomera zadatke, komentariše, prilaže fajlove, povezuje dokumente koje možete da čitate i upravlja oznakama, vrstama zadataka i kontrolnim listama.",
       "<strong>Dokumenti:</strong> čita vaše prostore za znanje, pravi nacrte i menja dokumente i spreadsheete, i traži od vas da objavite jedan.",
       "<strong>Klijenti:</strong> čitajte dopuštene razgovore s klijentima i kontakte, upravljajte razgovorima i spisakima te pripremajte biltene ili kampanje. Odgovori klijenata i slanje kampanja zahtijevaju <strong>Pošalji poruku klijentima</strong>. Slanje biltena ostaje na osobi.",
       "<strong>Agenti:</strong> čitajte agente koje vidite i kako su podešeni. Sa <strong>Pravljenje i menjanje agenata</strong> možete i da pravite agente i da menjate one koje smete da uređujete."
     ],
     "phoneVerification": "Da biste potvrdili broj telefona, otvorite link iz aplikacije i unesite SMS kod u Nessie.",
     "start": "Počnite razgovor nečim poput „izlistaj moje Nessie projekte“."
+  },
+  "tools": {
+    "heading": "Kako aplikacija pronalazi alate",
+    "body": "Nessie grupiše svoje alate u odeljke, kao što su Projekti i tiketi, Dokumenti, Pošta i Finansije. Kada se aplikacija poveže, dobija po jedan red o svakom odeljku. Zatim otvara odeljak da vidi nazive njegovih alata i čita ulazne podatke samo za alate koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad.",
+    "skills": "Svaki odeljak dolazi s kratkim vodičem koji aplikacija prvo pročita: čemu odeljak služi, odakle dolazi svaki ID koji joj je potreban i koji koraci ostaju vama, kao što su odobrenja, lozinke i plaćanje. Vodič ne daje nikakva prava: svaki alat i dalje radi s vašim pristupom i dozvolama koje ste označili."
   },
   "agents": {
     "title": "Menjanje agenta iz povezane aplikacije",

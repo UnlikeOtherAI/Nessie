@@ -422,13 +422,15 @@ test('document list and read carry the selected team proof and enforce the same 
       return decision
     },
   })
-  const page = { id: 'file', spaceId: 'space', kind: 'file' } as KnowledgePageRecord
+  const page = { id: 'file', title: 'Crew list', spaceId: 'space', kind: 'file', parentPageId: null,
+    updatedAt: '2026-12-10T10:00:00.000Z' } as KnowledgePageRecord
   const hidden = { ...page, id: 'restricted' }
   const sheet: KnowledgePageRecord = { ...page, id: 'sheet', kind: 'spreadsheet' }
   const pages = [page, sheet, hidden]
   const context = {
     actorContext: { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
-      actionContext: { uoaIdentity: identity } },
+      actionContext: { uoaIdentity: identity, agentCredentialId: 'credential-1' } },
+    cursorSecret: 'document-formats-cursor-secret',
     humanAuthority: authority, scopes: ['documents_read'],
     // No page here is an agent's instructions.
     prisma: { agentCoreDocument: { findUnique: async () => null } },
@@ -436,7 +438,9 @@ test('document list and read carry the selected team proof and enforce the same 
     knowledge: {
       provider: { getSpace: async () => ({}),
         getPage: async (_org: string, id: string) => pages.find(row => row.id === id),
-        listPages: async () => pages },
+        // The summaries projection is where the provider keeps the hidden page out.
+        listPageSummaries: async () => pages.filter(row => row.id !== hidden.id)
+          .map(row => ({ ...row, childPageIds: [] })) },
       buildViewer: async (actor: McpToolContext['actorContext']) => {
         const proof = await consumeActorHumanAuthority(context.prisma, actor)
         assert.equal(proof.status, 'allowed')
@@ -449,7 +453,10 @@ test('document list and read carry the selected team proof and enforce the same 
   } as unknown as McpToolContext
   const list = documentTools().find(tool => tool.name === 'nessie_doc_list')!
   const read = documentTools().find(tool => tool.name === 'nessie_doc_get')!
-  assert.deepEqual(await list.run(context, { spaceId: 'space' }), { pages: [page, sheet] })
+  assert.deepEqual(await list.run(context, { spaceId: 'space' }), { nextCursor: null, pages: [
+    { id: 'file', title: 'Crew list', kind: 'file', updatedAt: page.updatedAt },
+    { id: 'sheet', title: 'Crew list', kind: 'spreadsheet', updatedAt: page.updatedAt },
+  ] })
   assert.deepEqual(await openPage(context, sheet.id, 'read'), { page: sheet })
   assert.equal((await read.run(context, { pageId: page.id }) as { page: KnowledgePageRecord }).page, page)
   assert.ok('error' in (await read.run(context, { pageId: hidden.id }) as object))

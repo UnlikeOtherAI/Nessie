@@ -13,10 +13,13 @@
       "steps": [
         "Otvorite <strong>Pretraži</strong>. Na računaru koristite gornju traku ili pritisnite <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu) kada je polje za pretraživanje vidljivo. U pregledniku telefona koristite <strong>Pretraži</strong> u donjoj navigaciji.",
         "Unesite najmanje dva znaka. Koristite <strong>Puni tekst</strong> kada znate reči koje tražite. Izaberite <strong>Semantičko</strong> da biste zadržali ta podudaranja i, gde je dostupno, pronašli poruke, tikete, dokumente i sećanja prema značenju.",
-        "Izaberite rezultat da biste ga otvorili. U rezultatima gornje trake izaberite <strong>Prikaži sve rezultate</strong> da biste otvorili celu stranicu pretrage."
+        "Izaberite rezultat da biste ga otvorili. U rezultatima gornje trake izaberite <strong>Prikaži sve rezultate</strong> da biste otvorili celu stranicu pretrage.",
+        "Претрага у горњој траци проверава локални садржај вашег тима док куцате. На пуној страници претраге <strong>Више</strong> испод групе учитава следећу страницу те врсте, а претражују се и повезани поштански сандучићи.",
+        "Да бисте отворили тачну ставку, залепите Nessie везу или унесите њену референцу, попут <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Pretraga se izvršava u izabranom timu. Ako nešto tražite u drugom timu, pređite u taj tim i ponovo pretražite."
+        "Pretraga se izvršava u izabranom timu. Ako nešto tražite u drugom timu, pređite u taj tim i ponovo pretražite.",
+        "Ако повезани поштански сандучић још није повезан, искључен је или предуго одговара, ред испод поља за претрагу вас о томе обавештава."
       ]
     },
     "alerts": {

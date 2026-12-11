@@ -149,7 +149,7 @@ export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
   description:
     'What changed in a knowledge page between two versions, as line-diff hunks (- removed, + added), '
     + 'at most 12000 characters. A document-change wake names the pageId and both versionIds; read the '
-    + 'change with this before you act on it.',
+    + 'change with this before you act on it. Without version ids, list them with kb_page_versions.',
   parameters: {
     type: 'object',
     properties: {
@@ -158,6 +158,32 @@ export const KB_PAGE_DIFF_TOOL_DEFINITION: BuiltinToolDefinition = {
       toVersionId: { type: 'string', description: 'The newer version, the one the change ends at' },
     },
     required: ['pageId', 'fromVersionId', 'toVersionId'],
+  },
+  safe: true,
+}
+
+/**
+ * The history a person opens beside a document, for an agent asked what
+ * changed and when. It is how a run finds the two `versionId`s `kb_page_diff`
+ * compares (docs/standards/agent-documents.md).
+ */
+export const KB_PAGE_VERSIONS_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_versions',
+  category: 'knowledge',
+  summary: 'List a document\'s saved versions, newest first: when and by whom it changed.',
+  label: 'Document version history',
+  description:
+    "List a document's saved versions, newest first, 50 per call. Use it to see when and by whom a document "
+    + 'changed, or to find an earlier version. Each line gives versionId, versionNumber, time, author and the '
+    + 'name given to the change. Pass the returned cursor for older versions. Compare two with '
+    + 'kb_page_diff(pageId, fromVersionId, toVersionId); read one with kb_page_read(pageId, versionId).',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+      cursor: { type: 'string', description: 'nextCursor from the previous call, for older versions' },
+    },
+    required: ['pageId'],
   },
   safe: true,
 }
@@ -422,6 +448,29 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const KB_PAGE_ACTIVITY_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_activity',
+  category: 'knowledge',
+  summary: 'Read what changed on a knowledge page and who changed it.',
+  label: 'KB Page Activity',
+  description:
+    'List a document’s changes, newest first, each with who made it and when: every saved version (with its number '
+    + 'and what its author called the save), and its renames, moves, archiving, restoring and publishing. It holds no '
+    + 'document text: read a version with kb_page_read. Saved versions stay for as long as the document exists; the '
+    + 'other changes are kept for a limited time, and the last line says from which date on it can answer. Pass its '
+    + 'before back for older changes.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+      before: { type: 'string', description: 'The before value the last page ended with' },
+      limit: { type: 'integer', description: 'Changes to return (1-50, default 20)', minimum: 1, maximum: 50 },
+    },
+    required: ['pageId'],
+  },
+  safe: true,
+}
+
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...WIREFRAME_TOOL_DEFINITIONS,
   KB_SEARCH_TOOL_DEFINITION,
@@ -429,6 +478,8 @@ export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   KB_PAGE_PRESENCE_TOOL_DEFINITION,
   KB_WORKBOOK_READ_TOOL_DEFINITION,
   KB_PAGE_DIFF_TOOL_DEFINITION,
+  KB_PAGE_VERSIONS_TOOL_DEFINITION,
+  KB_PAGE_ACTIVITY_TOOL_DEFINITION,
   KB_LIST_TOOL_DEFINITION,
   KB_DRAFT_WRITE_TOOL_DEFINITION,
   KB_DOCUMENT_COMPOSE_TOOL_DEFINITION,

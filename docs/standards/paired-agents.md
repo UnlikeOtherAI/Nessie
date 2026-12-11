@@ -432,146 +432,8 @@ protected-resource document rather than in the standard metadata.
 
 ## Clients
 
-- [Newsletter signup forms](newsletter.md#signup-forms-over-mcp) and
-  [contact forms](contact-forms.md#mcp) use the selected team's form editor
-  permissions. Resending a signup confirmation requires `clients_send`.
-
-Three scopes reach Clients: `clients_read` (the inbox, contacts, contact
-lists, newsletters and contact forms), `clients_write` (notes, taking,
-assigning and closing conversations, contact lists, preparing newsletters) and
-`clients_send` (a reply, a first email or a first text — anything a customer
-receives). Each tool calls the function the Clients route calls; the
-conversation note, claim and update routes and tools share
-`services/comms/conversation-changes.ts`.
-
-- **`clients_send` allows customer messages.** It is
-  a standing permission, unlike publishing, because the product owner decided that
-  a program may answer customers for a person who allows it; the person can
-  leave it off and keep every send to themselves. A send needs everything the
-  person's own Send needs — the conversation assigned to them, a responder
-  grant, the reply to the customer's latest message, the revisions they read —
-  and leaves a `comms.customer_message.sent` audit entry carrying the
-  credential, because the message itself is authored as the person.
-- **A program is never Meta's human agent.** Its Facebook and Instagram
-  replies keep the standard 24-hour window (`McpClientsRuntime`), as Nessie's
-  own agents do ([`clients-meta-channels.md`](clients-meta-channels.md)).
-  Reading tells a customer nothing: no read receipt, no typing bubble, and a
-  program's read does not mark the conversation read for the person.
-- **Newsletter** tools draft emails, start them from Nessie's designs, keep the
-  team's brand, configure follow-up, review audiences and read delivery. Test send, Send, Schedule, Resend and Resume require
-  `clients_send` and the same authority as in Clients › Newsletter.
-  See the [paired newsletter tools](newsletter.md#paired-mcp-programs).
-- [Clients conversations](clients-conversations.md#mcp) covers Inbox filters,
-  sender history, linked tickets, message dispositions, resuming the channel agent,
-  received files and images, and draft review.
-- Channel services, outreach batches and message templates use the same
-  selected-team services as their UI. `clients_read` discovers channels,
-  definitions, batch reports, templates and service-request outcomes;
-  `clients_write` configures services, prepares and reviews batches, changes
-  wording and submits WhatsApp wording for provider approval. Batch Send and
-  Resume require `clients_send` and the channel's current send authority.
-  Send admits only the exact completed review revision. MCP cannot resolve a
-  human approval card. Service setup cannot grant an app, browser or calendar
-  connection; the existing writer validates each named resource.
-- CRM business/location records and structured opening hours use canonical
-  Clients product actions and DeepCRM's native MCP under the same selected UOA team. Nessie does not introduce
-  a second CRM store or substitute a generic note for typed hours. Photo
-  interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
-- Paired clients can review and act on [message CRM suggestions](clients-crm-message-suggestions.md#mcp)
-  and run [Add contacts imports](comms-contact-lists.md#mcp), including file uploads.
-  The person opens the provider address for Mailchimp or LinkedIn sign-in.
-- Paired agents can manage [sales stages](clients-outbox.md#mcp), read the
-  [Clients dashboard](clients-dashboard.md#mcp) and draft or import
-  [saved replies](clients-saved-replies.md#mcp) in the selected team. A person publishes each saved reply.
-- Which agents work a channel follows the channel page's Agents section and
-  the agent's Access tab: `nessie_clients_channel_agents_list` (`clients_read`)
-  reads a channel's agents, their roles and instructions;
-  `nessie_clients_channel_agent_set` (`clients_write`) adds an agent or changes
-  its role (`read`, `on_request`, `draft`, `auto`) or instructions;
-  `nessie_clients_channel_agent_remove` (`clients_write`) takes it off; and
-  `nessie_agent_clients_channels_list` (`clients_read`) lists the channels one
-  agent is on. Only the channel's manager may read or change its agents.
-- Clients channel tools read sync health and permissions with `clients_read`.
-  People who can see a channel can also read its agent activity. `clients_write`
-  covers email enrollment, sync, access changes, handover and disconnection
-  within the user's current channel authority. Each of these changes, and an
-  agent set or removed, first prepares the person's live UOA authority
-  (`withClientsPerson`), as the browser request does: the selected-team MCP
-  actor is rebuilt without it, and a change that saves its authorizer (the
-  channel monitor, an agent's grantor) otherwise read as not found. Agent
-  candidates count the person's own team agents only once UOA confirms their
-  membership (`uoaMembershipVerified`). Provider
-  consent and mailbox passwords stay with the person.
-  [Channel management](clients-mailbox-enrollment.md#mcp), [Meta and channel agents](clients-meta-channels.md#mcp), [mailbox sign-in](connected-mailboxes.md#mcp).
-- Paired agents manage [SMS numbers and prepaid credit](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
-  within the selected team. Setting aside or settling prepaid credits and
-  [placing or transferring a call](voice-calling.md#phone-calls-over-mcp) require `clients_send`.
-- [Telephone profile tools](voice-calling.md#telephone-profile-over-mcp) read or
-  change the connected person’s number and visibility. The person enters the
-  SMS code in Your settings › Profile.
-- [Customer service tools](clients-services.md#mcp) manage a channel’s service
-  definitions and read a conversation’s request outcomes.
-- `nessie_clients_outbox_tracking_get` reads the team switch with `clients_read`.
-  `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
-  it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`
-  requires `clients_write`, permission to edit the waiting email and its current revision.
-- [Clients translation](clients-translation.md#mcp) covers team settings,
-  personal language preferences, conversation overrides, message and draft
-  translation, and contact language policy. Sending a translated reply
-  requires `clients_send`.
-- The [website chat tools](../plans/2026-10-16-website-chat/api.md#mcp) mirror Clients → Channels.
-  Reads require `clients_read`. Creation and changes require `clients_write` and the same access as the page.
-- [SMS number acquisition](../plans/clients-sms-implementation.md#sms-acquisition-over-mcp)
-  lists the number, application and checkout tools and the authority each requires.
-- `nessie_clients_outbox_list` (`clients_read`) reads one Clients › Outbox list
-  for the selected team with the reviewed revision. `nessie_clients_outbox_email_senders_list`
-  (`clients_read`) lists the mailboxes the caller can send from. Use
-  `nessie_clients_outbox_email_update` (`clients_write`) to save From, To and Cc,
-  then `nessie_clients_outbox_email_send` (`clients_send`) to send or schedule
-  the reviewed revision. See [Outbox](clients-outbox.md#mcp) for the mailbox and draft checks.
-- Paired tools list and filter People, assign identities, link records, and manage
-  merges and suggestions under the People page's access rules. The CRM tools also
-  read deleted records and soft-delete or restore them with the record editor's
-  revision and confirmation checks. See [contact tools](comms-contacts.md#mcp)
-  and [record lifecycle tools](clients-crm-records.md#mcp).
-- `clients_read` also opens individual items and requests
-  (`nessie_clients_outbox_item_get`, `nessie_clients_outbox_request_get`), reads
-  `nessie_clients_outbox_summary`, and opens history with
-  `nessie_clients_outbox_versions_list` and `nessie_clients_outbox_version_get`.
-  With `clients_write`, use `nessie_clients_outbox_update` to save the draft,
-  or `nessie_clients_outbox_send_back`, `nessie_clients_outbox_skip`,
-  `nessie_clients_outbox_restore` and `nessie_clients_outbox_unschedule` to move it.
-  `nessie_clients_outbox_followup_prepare` takes the latest customer message and
-  conversation revisions. `nessie_clients_outbox_sms_send` uses `clients_send`.
-- Use `nessie_clients_file_upload` with `clients_write` to upload a file for
-  `nessie_clients_email_start` or `nessie_clients_reply_send`. Email-ready
-  pictures also return Markdown, as does `nessie_clients_email_link_preview`.
-  With `clients_read`, `nessie_clients_email_media_check` shows what a person's
-  Outbox Send would share. Sending over MCP requires an active link for each
-  document. A person can share it in Documents or send it from the Outbox.
-- MCP reaches everything a person does in Clients. A few steps stay with the
-  person, and a tool that leads to one returns the address they open: the
-  consent click on a provider’s own page (Google, Microsoft, Meta, Mailchimp,
-  LinkedIn); typing a password or secret, which never passes through a tool
-  argument; paying for an SMS number and the carrier’s identity check;
-  creating a public document link; answering an approval card that is
-  human-only; publishing a Knowledge page, saved replies included; hiring
-  a Nessie recruit; and deciding who else may use a mailbox or number of
-  yours (agents with access, sharing it with the team, transferring it), with
-  disconnecting a personal or shared mailbox; taking a Clients-only address as
-  a private mailbox; and setting up a WhatsApp number, which happens in Meta's
-  own sign-up window. A personal WhatsApp or mobile
-  number's conversations are its owner's alone and are not shown to a
-  program. A program’s read never sends a read receipt or a typing
-  indicator.
-- Email signatures use `nessie_clients_signature_get`, `nessie_clients_signature_values_get`
-  and `nessie_clients_signature_address_get` with `clients_read`. With
-  `clients_write`, use `nessie_clients_signature_template_set`,
-  `nessie_clients_signature_field_create`, `nessie_clients_signature_field_update`,
-  `nessie_clients_signature_field_delete`, `nessie_clients_signature_values_set`,
-  `nessie_clients_signature_picture_upload` and `nessie_clients_signature_address_set`.
-  The [email signature standard](email-signatures.md#paired-mcp-tools) covers
-  who can change each setting and how to preview an address.
+The Clients tools, their scopes and the person-only steps are in
+[the Clients chapter](paired-agents/clients.md).
 
 ## Agents
 
@@ -783,39 +645,177 @@ agent output without a consumed source.
 
 ## Tool sections
 
-A connected app sees seven tools in `tools/list`.
+`tools/list` holds the discovery and runner tools only, the same for every
+connection.
 
 1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
-2. Use `nessie_tool_section_list` to find a section and see its tool names and
-   titles.
-3. Use `nessie_tool_section_get` with a `section` id or a `tools` list of names.
-   It returns each tool's description, effect and JSON input schema.
-4. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
+2. Use `nessie_tool_section_list` for the sections: each one's id, title,
+   `when` line, the scopes its tools ask for (`scopes.read`, `scopes.change`),
+   the ones this credential lacks (`missingScopes`) and its workflow skills,
+   with no tool names. Pass a `section` id for that section's tool index: each
+   tool's name, title and effect.
+3. Use `nessie_tool_section_get` with a `section` id for that section's skill
+   and the same index, or with a `tools` list of names for each tool's
+   description, effect and JSON input schema. A section answer carries no
+   schemas; it says to ask for them by name.
+4. `nessie_skill_get` reads one skill, by section id or workflow skill id, with
+   the schemas of the tools it names.
+5. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
    according to the effect. Pass `{ name, arguments }` and put `teamId` beside
    those fields on a multi-team connection. A wrong-effect refusal names the
-   runner to use.
+   runner to use. A tool whose effect depends on its arguments
+   (`effectForInput`: the checklist write and the two table write tools) runs
+   on the runner its arguments need; the index shows the effect it declares,
+   and its description says which values take which runner.
 
-The sections are Projects and tickets, Documents, Tables (when enabled),
-Agents, Calendar, Coding sessions, Finance, Website, Mail, Clients · Inbox, Clients · Outbox and email,
-Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
-Clients · Phone. Document sharing is in Documents.
+`nessie_tool_section_list` is the list of sections. The handshake
+instructions are generated from the same registry (`discoveryInstructions` in
+`api/src/mcp/discovery.ts`): how to call, one line per section from its
+skill's `when`, then teams and authority. Tables is listed only where it is
+enabled. Document sharing is in Documents.
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.
 Section discovery gives schema information. Running a tool still requires
 the scope it declares, including `clients_send` for customer messages,
-newsletter sending, spending and calls.
+newsletter sending, spending and calls. The `missingScopes` list is advice
+from the credential's scopes; team section access is still checked on each
+call.
+
+A runner call whose arguments do not fit the tool's input schema is answered
+before anything runs, with `MCP_TOOL_INPUT_INVALID`: the tool's `name`, its
+`section`, and one `issues` entry per fault with the parameter's path
+(`rows[2].values.mista`) and the reason. It is a result with `isError`, like
+every tool refusal, not a protocol error: the runner used to throw one, which
+reached the model as a single line that named no parameter. The SDK still
+validates a direct call by a tool's own name itself.
+`api/test/mcp-error-mapping.test.ts` holds the shape and that a refused call
+enters no team; `api/test/mcp-board-writes.test.ts` holds the matched pair,
+where a date-only due date creates nothing and the same call with a date and
+time creates the ticket.
+
+A fixed team URL (`/mcp/teams/<id>`) does not change `tools/list`: every
+tool keeps the one generic `teamId` schema, so two credentials with the same
+scopes list identical bytes (MC-S2). The call adapter (`runAdmittedTool`)
+holds the target instead: no `teamId` means the URL's team, the same id is
+accepted, and another team's id is refused with `TEAM_NOT_CONNECTED` before
+any team context opens. `api/test/mcp-discovery-shapes.test.ts` holds both.
+
+Every result is compact JSON. A tool whose text result passes 50,000
+characters, the point where Claude Code saves a result to a file instead of
+showing it, logs a warning with its name; the answer is not cut.
+
+`api/test/mcp-discovery-shapes.test.ts` builds the server from the whole
+registry, Tables and the bound coding-session operations included, and fails
+when the section list passes 16,000 characters, a section answer 12,000 or the
+instructions 3,000, or when the section list names a tool. It also holds
+`tools/list`, the instructions and every skill byte-identical for credentials
+with different scopes and teams. Version `2.0.0` (`NESSIE_MCP_SERVER`) is the
+release where a section answer stopped carrying schemas.
+
+### Section skills
+
+Every section has a skill: short, model-facing English that says what the
+section is for, its things and the tools that give each id, its rules
+(authority, the person's own steps, what cannot be undone) and where to look
+next. It is typed code, one file per section in `api/src/mcp/skills/`, and
+`ToolSection.skill` is required, so a section without one does not compile.
+`renderSkill` turns it into Markdown from the skill and the registry alone; it
+takes no connection, team or viewer, so every connection gets the same bytes.
+The title, the team section line and the scope line are generated.
+
+A skill grants nothing. Reading one needs no scope and reads no team data;
+every tool it names still checks its scope, the team and the section.
+
+Section skills ship in their minimum form (`when`, `things`, `rules`,
+`elsewhere`); workflow skills follow a measured pilot. The pilot,
+`projects.ticket-context`, and its placebo (`NESSIE_MCP_SKILL_EVAL=1` on a
+local stack only) are gated by [the P6 runbook](../plans/2026-12-10-mcp-sections-and-skills/evals/README.md).
+Backticks are reserved for scopes and input parameters; tool names are bare.
+A skill never counts tools, speaks about the viewer or carries an address.
+
+`api/test/mcp-skills.test.ts` holds the drift checks D1 to D11: every named
+tool exists in the section or one it points to; every backticked word is a
+scope or a parameter; every thing names a source tool; the declared scopes
+equal what the section's tools refuse without (probed per scope and per `mode`
+or `action`); sizes (2,600 characters a skill, 110 a `when` line, 32,000 for a
+skill with its schemas); and `toolSetHash`, which fails when a section's tools
+change and prints the new value, so the skill is read again before it is
+updated.
 
 ## The tools
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
+
+`nessie_task_search` (`boards_read`) calls the Search page's
+`searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its
+inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;
+limit 25, at most 50); `TASK_SEARCH_EXCLUDED_FILTERS` names the ones it leaves
+out, and a parity test fails on a filter that is neither. It returns compact
+cards without description, custom fields or nulls; `nessie_task_get` reads the
+full ticket. Its `text` matches any word ranked by distinct-word coverage
+before activity time (`GET /api/tasks/search` pickers keep requiring every
+word). Its cursor is bound to the person, filters, projects, text mode,
+coverage anchor and issuing credential, and is refused (`CURSOR_INVALID`) for
+any other credential.
+
+`nessie_board_get` (`boards_read`) returns the board with its columns, its
+ticket types and its epics with their progress, and no tickets: the search is
+the one way to enumerate them. `tickets` in the answer says where they went,
+for a client that expected a list. On a board of 400 tickets the answer went
+from about 1,307,000 characters to about 3,300. `api/test/mcp-task-search-db.test.ts`
+fails if the answer carries a `tasks` key or passes 20,000 characters on that
+board, and `api/test/board-task-disclosure.test.ts` holds the search to the
+board list's rule: a ticket a run derived in a room the reader is not in is
+left out.
+
+`nessie_task_create` (`boards_write`) takes the arguments of `POST /api/tasks`,
+parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
+[the ticket create sweep](../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md)).
+`projectId` is required: a program has no conversation to take one from. Beside
+`title`, `purpose`, `detail`, `boardId`, `typeId`, `labelIds`, `priority` and
+`dueDate`, that is `parentTaskId` (or `parentTicketId`, the same argument),
+`assigneeUserId` or `assigneeAgentId` (a person or an agent from
+`nessie_task_assignee_list`), `ownerUserId`, `iterationId` and `storyPoints`. It
+does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
+ticket that exists. The project's access is decided before the board, labels,
+type or epic is read. A new ticket is announced to the open boards of its team,
+as one made in Nessie is.
+
+`documents` on `nessie_task_get` lists the linked pages the person may read
+(`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
+withheld link, including one whose page or folder access changed, is left out
+and not counted; `documentsNotRead` says why when none could be read.
+
 A paired app with `boards_write` can delete a native ticket by passing its
 `taskId` to `nessie_task_delete` through the delete runner. Deletion removes
 the ticket and its comments. Mirrored tickets are managed at their source.
 
+`nessie_task_document_link_add` links an existing document or folder to a
+ticket through the write runner. It needs both `boards_write` and
+`documents_read`, and takes the route's `{ taskId, pageId }`. It follows
+`POST /api/knowledge-base/tasks/:taskId/links` step for step: Projects section
+admission in the selected team, the ticket read gate, the `knowledge_page`
+`view` policy, the person's document viewer, the shared `addTaskDocumentLink`
+command, then the `task.activity` event. The link and its one
+`kb.page.ticket_linked` audit record name the person who approved the
+credential; a retry adds neither again. When the ticket's project cannot read
+the document, the answer is `copy_required` with a `personStep`: the person
+makes the copy from the ticket's Documents in Nessie. That answer links,
+copies, audits and announces nothing. Its one permitted write is the shared
+command's own: it creates the project's Documents space, with its journal
+entry, if the project has none. There is no MCP tool to remove a link and no
+built-in agent tool for links; both wait until a use case asks for them.
+
 Pass the project ID to `nessie_table_list` for the project’s own tables.
 Use the returned key with `nessie_table_describe`, then `nessie_table_query`
-to read rows. For a spreadsheet in a document folder, pass its page ID to
+to read rows. `nessie_table_alter` and `nessie_table_rows_write` declare
+`write` and name their runner per action or mode: `remove_column`,
+`delete_table`, a type change with `emptyUnconvertible`, `delete` and
+`deleteWhere` take the delete runner; every other action and mode, inserts
+included, takes the write runner. `api/test/mcp-table-tools.test.ts` fails
+when a mode or action the tool offers has no runner, and runs each through
+its runner against a real team database. For a spreadsheet in a document folder, pass its page ID to
 `nessie_sheet_describe`, then request cells with `nessie_sheet_read_range`.
 
 `nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
@@ -829,7 +829,10 @@ without `readOnlyHint`, so an undeclared read is presented as a write.
 tool to `read`. Every tool also carries a `title`, a few words a person can
 read where a client lists tools; Claude's directory refuses a server whose
 tools have none, and the same test holds each to a short, unique, capitalised
-phrase.
+phrase. No two tools of a section share a description
+(`api/test/mcp-tool-sections.test.ts`): the CRM field tools had one
+description for defining and editing, and so had the timeline and the
+relationship-context tools.
 
 `POST /mcp` takes a body up to `MCP_REQUEST_MAX_BYTES`, the largest inline
 attachment (`MCP_ATTACHMENT_MAX_BYTES`, 10 MiB) base64-encoded plus room for
@@ -839,6 +842,18 @@ the nessie.works proxy above that ceiling.
 
 `GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
 stream or session, which is the Streamable HTTP specification's answer to both.
+
+### Finding documents and reading their history
+
+`nessie_doc_search`, `nessie_doc_list`, `nessie_doc_versions` and `nessie_doc_get` (with or without a `versionId`) use
+`documents_read` and the Documents routes' search, summary projection, page admission and version check. `nessie_doc_get`
+also returns readable linked `tickets` (or `ticketsNotRead` when `boards_read` or Projects is absent), omitting
+unreadable rows without counting them. `nessie_doc_list` returns 100 summaries per page (max 200); `nessie_doc_versions`
+returns 50 newest first. Cursors are sealed to credential, target and limit for ten minutes (`CURSOR_INVALID` on replay).
+Published-only readers get that projection from `nessie_doc_get` with no history or editing tools; see
+[document search and history](document-search-and-history.md). `nessie_channels_search` (`channels_read`) searches
+readable rooms and messages over the shared search service with per-kind coverage and a credential-bound cursor. Tools
+with a declared `requiredScope` refuse missing scopes before `run`. Skills check `ObjectKind` and `EntityLinkType` (D12).
 
 ### Document sharing
 

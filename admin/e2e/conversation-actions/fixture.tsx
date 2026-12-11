@@ -1,5 +1,4 @@
-import { buildSearchResultItems } from '../../src/components/features/search/search-result-items'
-import type { GlobalSearchResults } from '../../src/facades/search/hooks'
+import { agentMessageDisplayText } from '../../src/i18n/agent-failure-notice'
 import { useTranslation } from 'react-i18next'
 import mixedCases from './mixed-cases.json'
 import { buildFeedMessageRefs } from '../../src/components/features/channels/feed-message-refs'
@@ -45,10 +44,8 @@ const FixtureContent = () => {
     <button data-switch-locale onClick={() => void i18n.changeLanguage(i18n.language === 'cs' ? 'en-GB' : 'cs')}>
       Switch locale
     </button>
-    <p data-search>{buildSearchResultItems({ channels: [], projects: [], tasks: [], knowledge: [], people: [],
-      agents: [], apps: [], thoughts: [], messages: [{ id: 'search', threadId: 'fixture', channelId: 'fixture',
-        channelLabel: 'Room', snippet: '', createdAt: '2026-10-12T00:52:00Z', authorName: 'Maxis',
-        notice: { key: 'local_receipt_missing' } }] } as unknown as GlobalSearchResults, 'receipt', 'fulltext')[0]?.primary}</p>
+    <p data-search>{agentMessageDisplayText({ content: '',
+      metadata: { agentPresentationNotice: { key: 'local_receipt_missing' } } })}</p>
     <p data-preview>{conversationBodyLine({ activeRun: null, lastMessagePreview: '',
       lastMessageNotice: { key: 'local_receipt_missing' } })}</p>
     <p data-reference>{buildFeedMessageRefs([{ id: 'reference', role: 'assistant', content: 'local_receipt_missing',

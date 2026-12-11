@@ -190,6 +190,7 @@ import { registerProjectRoutes } from './routes/projects.js'
 import { registerResourceLockRoutes } from './routes/resource-locks.js'
 import { registerRunSteeringRoutes } from './routes/run-steering.js'
 import { registerRunRoutes } from './routes/runs.js'
+import { registerRelatedRoutes } from './routes/related.js'
 import { registerSearchRoutes } from './routes/search.js'
 import { registerSecretRoutes } from './routes/secrets.js'
 import { registerStatusRoutes } from './routes/statuses.js'
@@ -444,6 +445,7 @@ export const registerApiRoutes = (
   registerGoalRoutes(app, deps)
   registerOutcomeJobRoutes(app, deps)
   registerSearchRoutes(app, deps)
+  registerRelatedRoutes(app, deps)
   registerSecretRoutes(app, deps)
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)

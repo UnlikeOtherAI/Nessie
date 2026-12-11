@@ -13,10 +13,13 @@
       "steps": [
         "Obre <strong>Cerca</strong>. En un ordinador, fes servir la barra superior o prem <strong>Ctrl+K</strong> (<strong>⌘K</strong> al Mac) quan el camp de cerca sigui visible. En un navegador del telèfon, fes servir <strong>Cerca</strong> a la navegació inferior.",
         "Introdueix almenys dos caràcters. Fes servir <strong>Text complet</strong> quan sàpigues quines paraules busques. Tria <strong>Semàntica</strong> per mantenir aquestes coincidències i trobar també missatges, tiquets, documents i memòries pel significat quan estigui disponible.",
-        "Selecciona un resultat per obrir-lo. Als resultats de la barra superior, tria <strong>Veure tots els resultats</strong> per obrir la pàgina de cerca completa."
+        "Selecciona un resultat per obrir-lo. Als resultats de la barra superior, tria <strong>Veure tots els resultats</strong> per obrir la pàgina de cerca completa.",
+        "La cerca de la barra superior consulta el contingut local de la teva equip mentre escrius. A la pàgina de cerca completa, <strong>Més</strong> sota un grup carrega la pàgina següent d'aquest tipus, i també es cerquen les bústies connectades.",
+        "Per obrir un element exacte, enganxa un enllaç de Nessie o escriu la seva referència, com <code>ticket:6a1f</code>."
       ],
       "after": [
-        "La cerca s’executa a l’equip seleccionat. Si busques alguna cosa en un altre equip, canvia a aquell equip i torna a cercar."
+        "La cerca s’executa a l’equip seleccionat. Si busques alguna cosa en un altre equip, canvia a aquell equip i torna a cercar.",
+        "Si una bústia connectada encara no està vinculada, està desactivada o triga massa a respondre, una línia sota el camp de cerca t'ho indica."
       ]
     },
     "alerts": {

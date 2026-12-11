@@ -13,10 +13,13 @@
       "steps": [
         "Atidarykite <strong>Paieška</strong>. Kompiuteryje naudokite viršutinę juostą arba, kai matomas paieškos laukas, paspauskite <strong>Ctrl+K</strong> (Mac sistemoje <strong>⌘K</strong>). Telefono naršyklėje apatinėje navigacijoje naudokite <strong>Paieška</strong>.",
         "Įveskite bent du simbolius. Kai žinote ieškomus žodžius, naudokite <strong>Visas tekstas</strong>. Pasirinkite <strong>Semantinė</strong>, kad išlaikytumėte tuos rezultatus ir, jei galima, papildomai rastumėte žinutes, bilietus, dokumentus ir atmintis pagal reikšmę.",
-        "Pasirinkite rezultatą, kad jį atidarytumėte. Viršutinės juostos rezultatuose pasirinkite <strong>Rodyti visus rezultatus</strong>, kad atidarytumėte visą paieškos puslapį."
+        "Pasirinkite rezultatą, kad jį atidarytumėte. Viršutinės juostos rezultatuose pasirinkite <strong>Rodyti visus rezultatus</strong>, kad atidarytumėte visą paieškos puslapį.",
+        "Paieška viršutinėje juostoje rašymo metu tikrina jūsų komandos vietinį turinį. Visame paieškos puslapyje <strong>Daugiau</strong> po grupe įkelia kito puslapio tos rūšies rezultatus, taip pat ieškoma prisijungtų pašto dėžių.",
+        "Norėdami atidaryti tikslų elementą, įklijuokite Nessie nuorodą arba įveskite jos nuorodą, pvz., <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Paieška vykdoma pasirinktoje komandoje. Jei ko nors ieškote kitoje komandoje, perjunkite į ją ir ieškokite dar kartą."
+        "Paieška vykdoma pasirinktoje komandoje. Jei ko nors ieškote kitoje komandoje, perjunkite į ją ir ieškokite dar kartą.",
+        "Jei prisijungta pašto dėžutė dar neprijungta, išjungta arba per ilgai atsako, eilutė po paieškos lauku apie tai praneša."
       ]
     },
     "alerts": {

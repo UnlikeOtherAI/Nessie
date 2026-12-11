@@ -128,6 +128,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** A path id that is not a uuid names nothing; Postgres would 500 on the cast. */
 export const isUuid = (value: string): boolean => UUID.test(value)
 
+/**
+ * The tickets a person may read, as one predicate: `findAccessibleTask`'s rule
+ * for a person, without the id, so a list asks it inside its own query.
+ */
+export const personReadableTaskWhere = async (
+  prisma: Pick<Prisma.TransactionClient, 'project'>,
+  viewer: ProjectViewer,
+): Promise<Prisma.TaskWhereInput> => ({
+  organizationId: viewer.organizationId,
+  AND: [
+    // A task goes with its soft-deleted project, for admins too.
+    { OR: [{ projectId: null }, { project: { deletedAt: null } }] },
+    projectTaskVisibilityWhere(await projectTaskVisibilityFor(prisma, viewer)),
+  ],
+})
+
 const accessibleTaskWhere = async (
   prisma: Prisma.TransactionClient,
   viewer: ProjectViewer | AgentTaskActor,
@@ -151,15 +167,7 @@ const accessibleTaskWhere = async (
       project: agentBoundProjectWhere(viewer.agentId, viewer.teamId),
     }
   }
-  return {
-    id: taskId,
-    organizationId: viewer.organizationId,
-    AND: [
-      // A task goes with its soft-deleted project, for admins too.
-      { OR: [{ projectId: null }, { project: { deletedAt: null } }] },
-      projectTaskVisibilityWhere(await projectTaskVisibilityFor(prisma, viewer)),
-    ],
-  }
+  return { id: taskId, ...(await personReadableTaskWhere(prisma, viewer)) }
 }
 
 /**

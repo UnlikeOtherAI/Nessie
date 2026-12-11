@@ -29,6 +29,19 @@ const requireId = (value: unknown, name: string): string => {
   return value
 }
 
+/**
+ * Which computers a person may use, and who else may, is information about
+ * that person's reach; even an empty list is. It enters the run's
+ * consumed-source sink before any of it is read, as the connected-accounts
+ * inventory does.
+ */
+export const recordExecutorInventoryRead = (
+  context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
+  actorContext: AuthorizedActionContext,
+): void => {
+  context.consumedSources?.add({ scopeId: actorContext.actor.actorId, scopeType: 'user' })
+}
+
 const formatExecutor = (executor: {
   id: string
   label: string
@@ -207,6 +220,7 @@ export const runExecutorListTool = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<ToolExecutionResult> => {
   const actorContext = await requireDelegatedExecutorSurface(context)
+  recordExecutorInventoryRead(context, actorContext)
   const executors = await listVisibleExecutors(context.prisma, actorContext)
   return {
     inputSummary: '',
@@ -224,6 +238,7 @@ export const runExecutorInspectTool = async (
   input: { executorId: unknown },
 ): Promise<ToolExecutionResult> => {
   const actorContext = await requireDelegatedExecutorSurface(context)
+  recordExecutorInventoryRead(context, actorContext)
   const executorId = requireId(input.executorId, 'executorId')
   const people = await prepareExecutorAssignmentRoster(context.prisma, actorContext)
   const [found, access] = await Promise.all([

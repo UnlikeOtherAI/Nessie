@@ -7,7 +7,7 @@
 
 ## Connect an AI app
 
-- [Connect ChatGPT, Claude and other AI apps](https://nessie.works/docs/connect): the address, the steps for each app, what the person decides when connecting, and what a connected app can do.
+- [Connect ChatGPT, Claude and other AI apps](https://nessie.works/docs/connect): the address, the steps for each app, what the person decides when connecting, what a connected app can do and how it finds the tools.
 - [MCP and connected tools](https://nessie.works/docs/mcp): how Nessie's MCP server and its credentials work, its scopes, and connecting MCP servers to Nessie.
 
 ## Discovery documents

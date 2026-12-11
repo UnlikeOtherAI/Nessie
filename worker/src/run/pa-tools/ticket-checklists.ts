@@ -53,7 +53,7 @@ const write = async (
   })
   recordProjectRead(context, member, ticket.projectId!)
   await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id,
-    projectId: outcome.projectId })
+    projectId: outcome.projectId, changes: ['checklist'] })
   return result(toolId, `ticketId=${ticketId} action=${change.action}`, checklistText(outcome.checklist))
 }
 export const runTicketChecklistApplyTool = async (

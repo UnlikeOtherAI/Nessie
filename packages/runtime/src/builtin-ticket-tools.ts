@@ -1,5 +1,7 @@
+import { TICKET_PUBLICATION_FILE_MAX, createTicketFieldsFor, type CreateTicketWireField } from '@nessie/schemas'
+
+import { parametersOf } from './builtin-tool-parameters.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
-import { TICKET_PUBLICATION_FILE_MAX } from '@nessie/schemas'
 
 const UUID = { type: 'string', description: 'The UUID returned by a resolving tool.' } as const
 // Optional on every tool a shared agent can be lent: it is lent them only in
@@ -20,6 +22,28 @@ const PRESENT = { type: 'boolean', description: 'Also post the tickets this call
 const MARKDOWN = 'Ticket descriptions (detail) and comments are Markdown. To show an image inline, upload it with attachment_upload, attach it with ticket_attachment_add, and write ![alt](/api/attachments/<attachmentId>).'
 
 /**
+ * What each `ticket_create` argument means to a model. The words are this
+ * tool's own; the fields are the one input schema's (`createTicketFields` in
+ * `@nessie/schemas`), so a description for a name that is not an argument does
+ * not compile, and `parametersOf` derives the schema from the same shape.
+ */
+const TICKET_CREATE_DESCRIPTIONS = {
+  projectId: PROJECT_ID.description,
+  boardId: UUID.description,
+  dueDate: 'ISO date or timestamp.',
+  assigneeUserId: UUID.description,
+  assigneeAgentId: UUID.description,
+  labelIds: LABEL_IDS.description,
+  typeId: TYPE_ID.description,
+  parentTicketId: PARENT_TICKET_ID.description,
+  parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
+  ownerUserId: 'The person who answers for the ticket, as a person’s UUID from ticket_people_read. Absent leaves it with no owner.',
+  iterationId: 'A sprint of the project, by its iteration UUID. ticket_read shows the iterationId of a ticket that is already in one.',
+  storyPoints: 'The ticket’s size in story points: a whole number, 0 or more.',
+  attachmentIds: 'Files this conversation uploaded with attachment_upload and has not yet sent or attached. They become the ticket’s files as the ticket is created.',
+} satisfies Partial<Record<CreateTicketWireField, string>>
+
+/**
  * Project ticket operations for a person's delegated Personal Assistant.
  * There is deliberately no hard delete: the board's reversible equivalent is
  * `ticket_transition` to `cancelled`, followed by `inbox` to restore it.
@@ -34,7 +58,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true,
     summary: 'Search tickets across projects.', safe: true,
-    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text matches the title, purpose, detail and the provider key of a mirrored ticket (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Omit every filter but text to search everything you can reach.',
+    description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text finds every ticket whose title, purpose, detail, comments or custom field values hold all its words, each as the start of a word and in any language, or the ticket a pasted ticketId or provider key names (for example ENG-214). Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Omit every filter but text to search everything you can reach.',
     parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words to look for. Omit to list by filter alone.' }, projectId: UUID, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, typeId: { type: 'string', description: 'A typeId from ticket_board_read, or none for tickets with no type.' }, isEpic: { type: 'boolean', description: 'true: epics only; false: every ticket that is not an epic.' }, parentTicketId: { type: 'string', description: 'An epic’s ticketId to list its tickets, or none for tickets in no epic.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
   },
   {
@@ -100,8 +124,9 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_create', category: 'projects', label: 'Create Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Create a ticket in an accessible project.', safe: false,
-    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId puts it in an open epic of that board; an epic itself is in no epic and no sprint. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID, title: { type: 'string' }, purpose: { type: 'string' }, detail: { type: 'string' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: 'string', description: 'ISO date or timestamp.' }, assigneeUserId: UUID, assigneeAgentId: UUID, labelIds: LABEL_IDS, typeId: TYPE_ID, parentTicketId: PARENT_TICKET_ID }, required: ['title'] },
+    description: `Create a project ticket. It is owned by the user and can be assigned to one person or agent. Give a boardId from ticket_board_read to put it on a particular board; without one it lands on the project’s default board. typeId must be a type of the board it lands on; omit it for no type. parentTicketId (also accepted as parentTaskId) puts it in an open epic of that board; an epic itself is in no epic and no sprint. ownerUserId, iterationId and storyPoints are set as the ticket is made. To give it files from the start, upload them with attachment_upload and pass their ids as attachmentIds; a file added later goes on with ticket_attachment_add. ${MARKDOWN}`,
+    // The one input schema of the verb, generated: packages/schemas/src/task-create.ts.
+    parameters: parametersOf(createTicketFieldsFor('builtin', TICKET_CREATE_DESCRIPTIONS)),
   },
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
@@ -211,6 +236,12 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Archive completed tickets from one project.', safe: false,
     description: 'Archive completed tickets in one explicit project, optionally only tickets untouched for the given days.',
     parameters: { type: 'object', properties: { projectId: UUID, olderThanDays: { type: 'integer', minimum: 1 } }, required: ['projectId'] },
+  },
+  {
+    id: 'ticket_activity', category: 'projects', label: 'Read Ticket Activity', personalAssistantOnly: true,
+    summary: 'Read what changed on a ticket and who changed it.', safe: true,
+    description: `List a ticket’s own changes, newest first, each with who made it and when: moves, status, priority, type, epic, assignee, labels, description, comments, files, checklist and due date. It has no comment text (read that with ticket_comment_list) and no agent work (that is shown on the ticket itself). The last line matters: when older changes are not shown because one of them names something you can no longer read, say that the history stops there, and never that nothing happened before it. Pass its before back for older changes. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, before: { type: 'string', description: 'The before value the last page ended with' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, required: ['ticketId'] },
   },
 ]
 

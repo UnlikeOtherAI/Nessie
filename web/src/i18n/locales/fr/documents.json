@@ -258,6 +258,34 @@
         "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet. <strong>Tableaux</strong>, en haut, liste les tableaux qui appartiennent au projet."
       ]
     },
+    "linkedTickets": {
+      "title": "Voir les tickets liés à un document",
+      "text": [
+        "Un ticket peut lier des documents et des dossiers depuis sa section <strong>Documents</strong> ; voir <boards>Tableaux et tickets</boards>. Chaque document lié affiche ensuite ces tickets sous <strong>Tickets liés</strong>, sous son texte.",
+        "Le même type de liste apparaît à deux autres endroits. Sur un ticket, <strong>Présenté dans</strong> liste les messages où un agent l’a présenté. Sur la page d’un client, dans Clients, <strong>Tickets</strong> liste les tickets créés à partir de ses conversations."
+      ],
+      "steps": [
+        "Ouvrez le document et faites défiler sous son texte.",
+        "Choisissez un ticket pour l'ouvrir sur son tableau. <strong>Retour</strong> vous ramène au document."
+      ],
+      "after": [
+        "Vous ne voyez que les tickets que vous pouvez ouvrir, et seulement tant que le projet du ticket peut encore lire le document. Les autres tickets sont omis et non comptés. <strong>Afficher plus de tickets</strong> charge les suivants."
+      ]
+    },
+    "activity": {
+      "title": "Voir ce qui a changé sur un document",
+      "text": [
+        "Sous son texte, chaque document a un groupe <strong>Activité</strong>. Il répond à une seule question : qu'est-ce qui a changé, et qui l'a changé."
+      ],
+      "steps": [
+        "Ouvrez le document et faites défiler sous son texte.",
+        "Appuyez sur <strong>Activité</strong> pour afficher la liste, du plus récent au plus ancien : la création du document, chaque version enregistrée avec son auteur et sa note, ainsi que les renommages, déplacements, archivages, restaurations et publications.",
+        "Appuyez sur <strong>Afficher plus</strong> pour voir les changements plus anciens."
+      ],
+      "after": [
+        "Les versions enregistrées et la création restent tant que le document existe. Les renommages, déplacements, archivages et publications sont conservés 31 jours, et la liste indique à partir de quelle date elle peut répondre. Une liste tronquée le dit ; elle ne paraît jamais complète."
+      ]
+    },
     "agents": {
       "title": "Agents et documents",
       "text": [

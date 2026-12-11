@@ -34,7 +34,9 @@ test('paired issuer and series approval retains the exact native operation over 
 
   const section = await call(paired, 'nessie_tool_section_get', { section: 'finance' })
   assert.equal(section.error, false)
-  const descriptor = section.value.tools.find((tool: { name: string }) => tool.name === 'nessie_finance_issuer_propose')
+  assert.ok(section.value.tools.some((tool: { name: string }) => tool.name === 'nessie_finance_issuer_propose'))
+  const described = await call(paired, 'nessie_tool_section_get', { tools: ['nessie_finance_issuer_propose'] })
+  const descriptor = described.value.tools[0]
   assert.equal(descriptor?.effect, 'write')
   const schema = JSON.stringify(descriptor?.inputSchema)
   for (const field of ['issuer.configure', 'expectedConfigurationVersion', 'series.create', 'seriesId'])

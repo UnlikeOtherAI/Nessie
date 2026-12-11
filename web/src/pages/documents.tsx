@@ -1,5 +1,5 @@
 // /docs/documents: the guide to Documents — folders, spaces, documents, files,
-// versions, sharing and agents (skills/product-docs/SKILL.md §3). The words
+// versions, sharing, linked tickets and agents (skills/product-docs/SKILL.md §3). The words
 // are the `documents` catalog; the order, the heading ids and the screenshots
 // are here. Spreadsheets and folder sync are separate jobs with pages of their own.
 import { useCopy } from '../i18n/catalog'
@@ -44,6 +44,8 @@ const sections: GuideSection[] = [
   { figures: [phone('phoneFolder', 'phone-folder'), phone('phoneDocument', 'phone-document')], id: 'on-your-phone', key: 'phone' },
   { id: 'download-a-file', key: 'download' },
   { figures: [desktop('project', 'project-docs')], id: 'project-docs', key: 'project' },
+  { id: 'linked-tickets', key: 'linkedTickets' },
+  { id: 'activity', key: 'activity' },
   { id: 'deep-research', key: 'research' },
   { id: 'agents', key: 'agents',
     subsections: [
@@ -58,6 +60,7 @@ const sections: GuideSection[] = [
 ]
 
 const tags = linkTags({
+  boards: '/docs/boards',
   connect: '/docs/connect',
   folderSync: '/docs/folder-sync',
   spreadsheets: '/docs/spreadsheets',

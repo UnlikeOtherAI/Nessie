@@ -13,10 +13,13 @@
       "steps": [
         "Otwórz <strong>Szukaj</strong>. Na komputerze użyj górnego paska lub naciśnij <strong>Ctrl+K</strong> (<strong>⌘K</strong> na Macu), gdy pole wyszukiwania jest widoczne. W przeglądarce telefonu użyj <strong>Szukaj</strong> w dolnej nawigacji.",
         "Wpisz co najmniej dwa znaki. Użyj <strong>Pełnego tekstu</strong>, gdy znasz słowa, których szukasz. Wybierz <strong>Semantyczne</strong>, aby zachować te dopasowania i także znaleźć wiadomości, tickety, dokumenty i wspomnienia według znaczenia, gdy jest to dostępne.",
-        "Wybierz wynik, aby go otworzyć. Z wyników na górnym pasku wybierz <strong>Zobacz wszystkie wyniki</strong>, aby otworzyć pełną stronę wyszukiwania."
+        "Wybierz wynik, aby go otworzyć. Z wyników na górnym pasku wybierz <strong>Zobacz wszystkie wyniki</strong>, aby otworzyć pełną stronę wyszukiwania.",
+        "Wyszukiwanie na górnym pasku sprawdza lokalne treści zespołu podczas pisania. Na pełnej stronie wyszukiwania <strong>Więcej</strong> pod grupą wczytuje kolejną stronę tego typu, a wyszukiwane są także podłączone skrzynki pocztowe.",
+        "Aby otworzyć konkretny element, wklej link Nessie lub wpisz jego odwołanie, na przykład <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Wyszukiwanie działa w wybranym zespole. Jeśli szukasz czegoś w innym zespole, przełącz się do tego zespołu i wyszukaj ponownie."
+        "Wyszukiwanie działa w wybranym zespole. Jeśli szukasz czegoś w innym zespole, przełącz się do tego zespołu i wyszukaj ponownie.",
+        "Jeśli podłączona skrzynka pocztowa nie jest jeszcze połączona, jest wyłączona lub odpowiada zbyt długo, informuje o tym wiersz pod polem wyszukiwania."
       ]
     },
     "alerts": {

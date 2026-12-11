@@ -24,7 +24,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { buildNessieResourcePath, detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
+import { buildEntityPath, detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { chromium } from 'playwright-core'
 
@@ -176,7 +176,7 @@ const runPage = async (input) => {
   const parked = await prisma.cloudBrowserSession.findFirst({ where: { runId: card.waitRunId, status: { in: LIVE } } })
   if (parked) await browserCloud.releaseCloudBrowserSession(browserDeps, { releasedBy: 'reaper', sessionId: parked.id })
 
-  const conversationPath = buildNessieResourcePath({ kind: 'conversation', channelId: homeChannelId, id: homeThreadId })
+  const conversationPath = buildEntityPath('conversation', { channelId: homeChannelId, id: homeThreadId })
   await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 180_000, waitUntil: 'domcontentloaded' })
   const shown = viewer.getByTestId('agent-card').filter({ hasText: `Password for ${host}` }).last()
   const field = shown.getByLabel('Fixture password')
@@ -209,7 +209,7 @@ const verifyCfoAccess = async ({ prisma, token, viewer }) => {
   const cfo = await prisma.agent.findFirstOrThrow({
     select: { id: true }, where: { organizationId: me.context.organizationId, systemSlug: 'cfo' },
   })
-  const path = buildNessieResourcePath({ kind: 'agent', id: cfo.id })
+  const path = buildEntityPath('agent', { id: cfo.id })
   await viewer.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
   await viewer.getByRole('tab', { name: 'Advanced', exact: true }).click()
   await viewer.getByTestId('agent-advanced-access').click()
@@ -287,8 +287,8 @@ const main = async () => {
     // take minutes on a busy machine; pay for it once, before any card waits.
     const renderDiagnostics = watchRenderDiagnostics(viewer)
     try {
-      const conversationPath = buildNessieResourcePath({
-        kind: 'conversation', channelId: agent.homeChannelId, id: agent.homeThreadId,
+      const conversationPath = buildEntityPath('conversation', {
+        channelId: agent.homeChannelId, id: agent.homeThreadId,
       })
       await viewer.goto(`${ADMIN_URL}${conversationPath}`, { timeout: 600_000, waitUntil: 'domcontentloaded' })
       await Promise.race([

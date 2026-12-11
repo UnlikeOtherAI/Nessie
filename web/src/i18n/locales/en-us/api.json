@@ -172,7 +172,7 @@
         "family": "Runs"
       },
       "search": {
-        "covers": "Message search, organization-wide or scoped to one channel.",
+        "covers": "One search across the selected team, returning only what you can read and saying what it searched.",
         "family": "Search"
       },
       "secrets": {

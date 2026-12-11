@@ -258,6 +258,34 @@
         "Her projenin kendi belge klasörü vardır; projede <strong>Belgeler</strong> altında ve Belgeler’de <strong>Projeler</strong> altında gösterilir. İki yerde de aynı klasördür. Projedeki herkes içine okuyup yazabilir; projede çalışan ajanlar da öyle. <strong>Tablolar</strong>, klasörün en üstünde, projeye ait tabloları listeler."
       ]
     },
+    "linkedTickets": {
+      "title": "Bir belgeye bağlı görevleri görün",
+      "text": [
+        "Bir görev, kendi <strong>Belgeler</strong> bölümünden belge ve klasör bağlayabilir; bkz. <boards>Panolar ve işler</boards>. Bağlanan her belge daha sonra bu görevleri metninin altında <strong>Bağlı görevler</strong> başlığı altında listeler.",
+        "Aynı türde bir liste iki yerde daha görünür. Bir görevde <strong>Sunulduğu yer</strong>, bir aracının görevi gösterdiği mesajları listeler. Müşteriler bölümünde bir müşterinin sayfasında <strong>Görevler</strong>, konuşmalarından oluşturulan görevleri listeler."
+      ],
+      "steps": [
+        "Belgeyi açın ve metninin altına kaydırın.",
+        "Bir görevi panosunda açmak için seçin. <strong>Back</strong> sizi belgeye geri götürür."
+      ],
+      "after": [
+        "Yalnızca açabildiğiniz görevleri ve yalnızca görevin projesi belgeyi hâlâ okuyabildiği sürece görürsünüz. Diğer görevler dışarıda bırakılır ve sayılmaz. <strong>Daha fazla görev göster</strong> sonrakileri yükler."
+      ]
+    },
+    "activity": {
+      "title": "Bir belgede neyin değiştiğini görün",
+      "text": [
+        "Her belgenin metninin altında bir <strong>Etkinlik</strong> grubu vardır. Tek bir soruyu yanıtlar: ne değişti ve kim değiştirdi."
+      ],
+      "steps": [
+        "Belgeyi açın ve metnin altına kaydırın.",
+        "Listeyi en yeniden başlayarak göstermek için <strong>Etkinlik</strong> düğmesine basın: belgenin ne zaman oluşturulduğu, yazarı ve notuyla her kayıtlı sürüm, ayrıca yeniden adlandırma, taşıma, arşivleme, geri yükleme ve yayımlama.",
+        "Daha eski değişiklikler için <strong>Daha fazla göster</strong> düğmesine basın."
+      ],
+      "after": [
+        "Kayıtlı sürümler ve oluşturma, belge var olduğu sürece kalır. Yeniden adlandırma, taşıma, arşivleme ve yayımlama 31 gün saklanır ve liste hangi tarihten itibaren yanıt verebildiğini söyler. Kısaltılmış liste bunu söyler; hiçbir zaman eksiksiz görünmez."
+      ]
+    },
     "agents": {
       "title": "Ajanlar ve belgeler",
       "text": [

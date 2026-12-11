@@ -1,7 +1,9 @@
 import { z } from 'zod'
+import { generatorSetOf, searchEntities } from '@nessie/retrieval'
+import { ENTITY_SEARCH_LIMIT_MAX } from '@nessie/schemas'
 import {
   AGENT_BINDING_ERROR_CODES, AgentBindingError, bindAgentToChannel, checkPolicy,
-  getChannelIfMember, listAgentsForUser,
+  createAgentSearchGenerator, getChannelIfMember, listAgentsForUser,
 } from '@nessie/team-admin'
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -25,25 +27,34 @@ export const runAgentListTool = async (
   const args = AgentListInputSchema.parse(input)
   const member = await resolveActingMember(context)
 
+  // A query is the shared search's agent kind, the one a person's search box
+  // asks (docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md, T5): a
+  // name or role in any language, misspellings included, best first.
+  const found = args.query ? await searchEntities({
+    viewer: { organizationId: member.organizationId, teamId: member.teamId, userId: member.userId },
+    request: { query: args.query, mode: 'lexical', kinds: ['agent'], limit: ENTITY_SEARCH_LIMIT_MAX },
+    generators: generatorSetOf(createAgentSearchGenerator(context.prisma, {
+      includeUnbound: member.isOrganizationAdmin, includeSystemManaged: false, sourceActor: member.actorContext,
+    })),
+    embedQuery: async () => null,
+    embeddingModel: null,
+    // A tool answers one page; there is nothing to continue.
+    continuation: { seal: () => '', open: () => { throw new Error('No continuation') } },
+  }) : null
+
   // The list the Agents page shows this person, scoped by entitlement: an owner
   // reaches every non-system agent including unbound ones, anybody else reaches
-  // an agent through a channel they can see it working in.
-  const agents = await listAgentsForUser(
+  // an agent through a channel they can see it working in. A search's hits are
+  // read through the same entitlement, in their order.
+  const matches = await listAgentsForUser(
     context.prisma,
     member.userId,
     member.organizationId,
     member.teamId,
     member.isOrganizationAdmin, false, member.actorContext,
+    found ? { agentIds: found.hits.map((hit) => hit.card.ref.id) } : {},
   )
-
-  // Narrowing happens here rather than in the query so the entitlement read
-  // stays the single shared one; it is a filter over an already-authorized list.
-  const needle = args.query?.toLowerCase()
-  const matches = needle
-    ? agents.filter((agent) =>
-      agent.name.toLowerCase().includes(needle)
-      || agent.role.toLowerCase().includes(needle))
-    : agents
+  const more = found?.coverage.some((entry) => entry.kind === 'agent' && 'more' in entry && entry.more) ?? false
 
   // Provenance for a delegated read (AGENTS.md: the obligation sits on the
   // read, not on the reply). The rule and why team rows are excluded from
@@ -62,13 +73,16 @@ export const runAgentListTool = async (
     return `- ${formatAgentMarkdownLink(agent)} | role=${agent.role} | ${channels}`
   })
 
-  const empty = needle
+  const empty = args.query
     ? `No agent you can see matches "${args.query}".`
     : 'No agents are visible to you.'
+  const listed = formatSection(`Agents (${lines.length})`, lines)
 
   return {
-    inputSummary: needle ? `query="${args.query}"` : 'all',
-    outputPreview: formatSection(`Agents (${lines.length})`, lines) || empty,
+    inputSummary: args.query ? `query="${args.query}"` : 'all',
+    outputPreview: listed
+      ? `${listed}${more ? '\nMore agents match; narrow the query to see them.' : ''}`
+      : empty,
     toolName: 'agent_list',
   }
 }

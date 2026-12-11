@@ -25,7 +25,7 @@ standard hosted encryption fixture inputs. Registration does not claim it passed
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification); the Microsoft calendar: [family calendar](focused-gates/family-calendar.md).
 
-T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md). Tables and team databases: [database, API, tool, admin and local browser gates](focused-gates/tables.md).
+T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md). Tables and team databases: [database, API, tool, admin and local browser gates](focused-gates/tables.md). Ticket and document Activity: [history reads](../standards/history-reads.md#verification).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at
@@ -468,7 +468,7 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 ## Agents, conversations and boards
 
-- Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md). Incoming channel webhooks run `api/test/channel-webhooks*.test.ts` through `pnpm exec turbo run test --filter=@nessie/api` with `DATABASE_URL` exported; see [channel webhooks](../standards/channel-webhooks.md#verification).
+- Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md), which also hold the checks for creating a ticket from each door. Incoming channel webhooks run `api/test/channel-webhooks*.test.ts` through `pnpm exec turbo run test --filter=@nessie/api` with `DATABASE_URL` exported; see [channel webhooks](../standards/channel-webhooks.md#verification).
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use". The request-only [deterministic memory casebook runner](memory-catalogue.md) emits a receipt per frozen kind/path pair on a dedicated migrated loopback PostgreSQL fixture.
 
@@ -529,7 +529,7 @@ Build the admin's workspace dependencies first through Turbo
 the journey starts the source-based API and Vite server from its own checkout.
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Card opening, per-column scrolling and paired-MCP assignment checks follow [card tools](card-tools.md).
-- Ticket documents and automatic folders: `pnpm exec turbo run test:empty-document-folders --filter=@nessie/api --concurrency=2` covers database-free route fixtures and archive planning. Run local headless admin `test:e2e:empty-document-folders`; see [the folder audit](automatic-document-folders.md). For document/folder links, run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links).
+- Ticket documents and automatic folders: `pnpm exec turbo run test:empty-document-folders --filter=@nessie/api --concurrency=2` covers database-free route fixtures and archive planning. Run local headless admin `test:e2e:empty-document-folders`; see [the folder audit](automatic-document-folders.md). For document/folder links, run `test:ticket-documents` through Turbo on API/worker with an exclusive migrated `DATABASE_URL`, and local `test:e2e:ticket-document-links` on admin; a document's Linked tickets are a Related group (`api/test/task-document-links-tickets.test.ts` runs in the same API gate, and with `test:related` on `@nessie/api`, `test:entity-links` on `@nessie/worker`, root `pnpm lint:related-surfaces` and the local headless `test:e2e:related-sweep` and `test:e2e:knowledge-backlinks` journeys covers admission before the limit, no counts, the team boundary, the message-write projection, backfill resumption, and the three placements at 1280 and 390 px); see [ticket activity](../standards/ticket-activity.md#internal-document-and-folder-links) and [the Related sweep](../plans/2026-12-09-nessie-ontology/step3-related-sweep.md).
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 

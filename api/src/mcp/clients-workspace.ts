@@ -81,8 +81,8 @@ export const createClientsWorkspace = (
   return {
     list: (sectionId) => {
       if (sectionId === undefined) {
-        return { sections: sections.map(({ id, title, summary, tools: listed }) =>
-          ({ id, title, summary, tools: listed.length })) }
+        return { sections: sections.map(({ id, title, skill, tools: listed }) =>
+          ({ id, title, when: skill.when, tools: listed.length })) }
       }
       const section = sections.find(({ id }) => id === sectionId)
       if (!section) {

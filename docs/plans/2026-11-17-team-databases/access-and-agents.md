@@ -322,13 +322,16 @@ every other tool.
 | `nessie_table_query` | Query a table | read | `documents_read` |
 | `nessie_table_export` | Export a table | read | `documents_read` |
 | `nessie_table_create` | Create a table | write | `documents_write` |
-| `nessie_table_alter` | Change a table | delete | `documents_write` |
-| `nessie_table_rows_write` | Write table rows | delete | `documents_write` |
+| `nessie_table_alter` | Change a table | write; delete for `remove_column`, `delete_table` and `emptyUnconvertible` | `documents_write` |
+| `nessie_table_rows_write` | Write table rows | write; delete for `delete` and `deleteWhere` | `documents_write` |
 | `nessie_table_import` | Import into a table | write | `documents_write` |
 | `nessie_table_view_save` | Save a table view | write | `documents_write` |
 
-`nessie_table_alter` and `nessie_table_rows_write` can delete, so they
-declare `delete`. A paired program's `nessie_table_query` answers up to
+`nessie_table_alter` and `nessie_table_rows_write` can delete, so each
+declares `write` and classifies its arguments (`effectForInput`): the runner
+follows the action or mode, and a call on the wrong runner is refused with the
+name of the right one. `api/test/mcp-table-tools.test.ts` fails when a mode or
+action has no runner. A paired program's `nessie_table_query` answers up to
 1,000 rows a call, the person's own limit, because the result goes to the
 person's own program and not into a Nessie run. `nessie_table_import` takes a
 document or an inline attachment within `MCP_ATTACHMENT_MAX_BYTES`.

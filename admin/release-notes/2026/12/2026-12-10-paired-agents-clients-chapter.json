@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "pullRequest": 73,
+  "title": "Paired-agent Clients rules move to their own chapter",
+  "changes": ["Internal documentation only, with no visible effect: the paired-agent rules for Clients tools now live in a chapter file of their own, linked from the main paired-agents standard."]
+}

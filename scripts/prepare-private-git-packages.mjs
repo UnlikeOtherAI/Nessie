@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { freemem } from 'node:os'
+import { availableMemoryBytes } from './available-memory.mjs'
 import { preparePrivateGitPackage } from './private-git-package-build.mjs'
 import { privateGitPackageRecipes } from './private-git-package-recipes.mjs'
 import { preparePrivateGitBuildTools } from './private-git-build-tools.mjs'
@@ -10,7 +10,8 @@ if (process.argv.length !== 2) throw new Error('This command takes no arguments;
 // Identity's exact-object fetch also initializes the shared producer object store.
 let buildTools
 for (const recipe of privateGitPackageRecipes) {
-  if (freemem() < 10 * 1024 ** 3) throw new Error('Private-package compilation requires 10 GiB free RAM')
+  // Memory the OS can hand over now, not just unused pages (macOS keeps released memory as inactive).
+  if (availableMemoryBytes() < 10 * 1024 ** 3) throw new Error('Private-package compilation requires 10 GiB of available RAM')
   if (recipe.name === '@deep/agent') buildTools = await preparePrivateGitBuildTools(root)
   console.log(JSON.stringify(preparePrivateGitPackage({
     root, recipe, cacheRoot: join(root, '.artifacts/private-package-preparation'),

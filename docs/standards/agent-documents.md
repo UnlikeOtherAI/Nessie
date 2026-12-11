@@ -176,6 +176,15 @@ ordinary agent runs unless an administrator deliberately disables/restricts
 them. The prompt supplies the real home id whenever that read set is present.
 `kb_page_read` pins a `versionId`, returns bounded text plus `nextOffset`, and
 requires both for continuation so one read cannot mix revisions.
+`kb_page_versions` lists a page's saved versions, newest first, fifty a call with
+a `nextCursor` (a version number) for older ones, so an agent asked what changed
+this month finds the two `versionId`s `kb_page_diff` compares. It lists through
+`readableKnowledgePageVersions` in `@nessie/knowledge`, the function behind
+`GET /api/knowledge-base/pages/:pageId/versions`, after the route's own gates:
+the page is admitted by its space or a person-to-person share, in the selected
+team, and a reader who cannot read every retained version (a published-only
+reader) is refused the list. The page's home and each version returned are
+recorded in the consumed-source sink before the list reaches the model.
 `kb_page_diff` shows what changed between two versions of one page as bounded
 line-diff hunks; it passes the same gates for the page and for each version
 (`knowledge-page-gate.ts`) and records both
@@ -308,7 +317,7 @@ route does not grant access to knowledge files. Ordinary upload routes continue
 to own their existing binding step.
 
 Compose and edit receipts return the canonical named-document destination from
-`buildNessieResourcePath`. After a fenced save, the document recorder announces
+`buildEntityPath`. After a fenced save, the document recorder announces
 completion without document content; the live dialog hydrates the final saved
 target and status through the authorized document-session detail endpoint.
 

@@ -13,10 +13,13 @@
       "steps": [
         "Abre <strong>Buscar</strong>. En un ordenador, usa la barra superior o pulsa <strong>Ctrl+K</strong> (<strong>⌘K</strong> en Mac) cuando el campo de búsqueda esté visible. En el navegador del teléfono, usa <strong>Buscar</strong> en la navegación inferior.",
         "Introduce al menos dos caracteres. Usa <strong>Texto completo</strong> cuando sepas qué palabras buscar. Elige <strong>Semántica</strong> para conservar esas coincidencias y encontrar también mensajes, tickets, documentos y recuerdos por significado cuando esté disponible.",
-        "Selecciona un resultado para abrirlo. En los resultados de la barra superior, elige <strong>Ver todos los resultados</strong> para abrir la página de búsqueda completa."
+        "Selecciona un resultado para abrirlo. En los resultados de la barra superior, elige <strong>Ver todos los resultados</strong> para abrir la página de búsqueda completa.",
+        "La búsqueda de la barra superior consulta el contenido local de tu equipo mientras escribes. En la página completa de búsqueda, <strong>Más</strong> bajo un grupo carga la siguiente página de ese tipo, y también se busca en los buzones conectados.",
+        "Para abrir un elemento exacto, pega un enlace de Nessie o escribe su referencia, como <code>ticket:6a1f</code>."
       ],
       "after": [
-        "La búsqueda se realiza en el equipo seleccionado. Si buscas algo en otro equipo, cambia a ese equipo y vuelve a buscar."
+        "La búsqueda se realiza en el equipo seleccionado. Si buscas algo en otro equipo, cambia a ese equipo y vuelve a buscar.",
+        "Si un buzón conectado aún no está vinculado, está desactivado o tarda demasiado en responder, una línea bajo el campo de búsqueda te lo indica."
       ]
     },
     "alerts": {

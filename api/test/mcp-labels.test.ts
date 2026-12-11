@@ -161,7 +161,11 @@ runDatabaseTest('effect runners read, create and delete labels with direct-call 
 
   const directInvalid = await call(write, { ...project, name: '' })
   assert.equal(directInvalid.isError, true)
-  assert.deepEqual(await run('write', write, { ...project, name: '' }), directInvalid)
+  // The runner names the parameter in a structured result; the SDK still refuses the direct call itself.
+  const runnerInvalid = await run('write', write, { ...project, name: '' })
+  assert.equal(runnerInvalid.isError, true)
+  assert.equal(payload(runnerInvalid).code, 'MCP_TOOL_INPUT_INVALID')
+  assert.deepEqual(payload(runnerInvalid).issues.map((issue: { path: string }) => issue.path), ['name'])
 
   const directRead = await call(read, project)
   assert.equal(directRead.isError, false)

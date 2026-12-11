@@ -172,7 +172,7 @@
         "family": "Izpildes"
       },
       "search": {
-        "covers": "Ziņu meklēšana visai organizācijai vai ierobežota vienam kanālam.",
+        "covers": "Viena meklēšana izvēlētajā komandā, kas atgriež tikai to, ko drīkstat lasīt, un norāda, kur tā meklēja.",
         "family": "Meklēšana"
       },
       "secrets": {

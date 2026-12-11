@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Ticket search finds words in comments and custom fields",
+  "changes": [
+    "Searching tickets now finds a ticket by the words in its comments, its text and number fields and the options chosen in its choice fields, as well as its title and description.",
+    "Ticket search reads words in any language, so Czech, German or Cyrillic words match, and each word you type can be the start of a longer one.",
+    "Assistants and connected AI apps that search tickets use the same matching as the search box and find the same tickets."
+  ]
+}
