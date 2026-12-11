@@ -752,8 +752,11 @@ inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;
 limit 25, at most 50); `TASK_SEARCH_EXCLUDED_FILTERS` names the ones it leaves
 out, and a parity test fails on a filter that is neither. It returns compact
 cards without description, custom fields or nulls; `nessie_task_get` reads the
-full ticket. Its cursor is bound to the person, filters, projects and issuing
-credential, and is refused (`CURSOR_INVALID`) for any other credential.
+full ticket. Its `text` matches any word ranked by distinct-word coverage
+before activity time (`GET /api/tasks/search` pickers keep requiring every
+word). Its cursor is bound to the person, filters, projects, text mode,
+coverage anchor and issuing credential, and is refused (`CURSOR_INVALID`) for
+any other credential.
 
 `nessie_board_get` (`boards_read`) returns the board with its columns, its
 ticket types and its epics with their progress, and no tickets: the search is

@@ -98,6 +98,7 @@ export const runTicketSearchTool = async (
     {
       projectIds: await searchableProjectIds(context, member, args.projectId),
       teamId: member.teamId,
+      textMode: 'any',
       isReadable: async (task) => (
         await runIsSearchSafe(context.prisma, {
           runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,

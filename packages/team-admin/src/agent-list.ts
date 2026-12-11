@@ -289,7 +289,7 @@ export const searchEntitledAgents = async (
   return matchNamedRows(agents, { text: query.text, exactIds }, (agent) => ({
     id: agent.id,
     fields: [{ field: 'name', text: agent.name }, { field: 'role', text: agent.role }],
-  }), take)
+  }), take, 'any')
 }
 
 /** Agents in the shared search; also the assistant's `agent_list` when it is given a query. */

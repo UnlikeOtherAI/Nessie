@@ -214,6 +214,8 @@ export const registerTaskRoutes = (
         actorContext.actionContext.uoaIdentity,
         selectedTeamIdOf(actorContext.tenant),
         deps.personDisplays,
+        undefined,
+        'all',
       )
     } catch (error) {
       if (error instanceof TicketSearchCursorError) {

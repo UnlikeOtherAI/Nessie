@@ -4,7 +4,7 @@ import { searchSafeRunSql } from '@nessie/runtime'
 
 import { linearBoardProjectionSql, type LinearBoardProjection } from './linear-board-projection.js'
 import type { SearchAnchor } from './ticket-search-cursor.js'
-import { uuidList } from './ticket-search-match.js'
+import { uuidList, type TicketTextMatch } from './ticket-search-match.js'
 
 /**
  * The structural ticket keyset page (`searchProjectTasks`). The run-derived
@@ -25,7 +25,9 @@ export type StructuralTaskSearchQuery = {
   unassigned?: boolean
   includeArchived?: boolean
   projectId?: string
-  textMatches?: readonly string[]
+  textMatches?: readonly TicketTextMatch[]
+  /** Lead with `tm.coverage DESC` (forward) over `textMatches`, before the keyset order. */
+  coverageOrder?: boolean
   unmappedAssignee?: string
   typeId?: string | 'none'
   isEpic?: boolean
@@ -55,31 +57,39 @@ export const searchSafeTaskRunAdmission = (
 
 const keysetCursorSql = (
   parentOrder: boolean,
+  coverageOrder: boolean,
   direction: PaginationDirection,
   cursor: SearchAnchor & { inclusive: boolean },
 ): Prisma.Sql => {
   const backward = direction === 'backward'
+  const idAfter = cursor.inclusive
+    ? backward ? Prisma.sql`>=` : Prisma.sql`<=`
+    : backward ? Prisma.sql`>` : Prisma.sql`<`
+  let keyset: Prisma.Sql
   if (!parentOrder) {
-    const after = backward ? Prisma.sql`>` : Prisma.sql`<`
-    const idAfter = cursor.inclusive
-      ? backward ? Prisma.sql`>=` : Prisma.sql`<=`
-      : after
-    return Prisma.sql`(t.updated_at ${after} ${cursor.createdAt}
+    keyset = Prisma.sql`(t.updated_at ${idAfter} ${cursor.createdAt}
       OR (t.updated_at = ${cursor.createdAt} AND t.id ${idAfter} ${cursor.id}::uuid))`
+  } else {
+    const rank = cursor.parentPosition ?? null
+    const idBefore = cursor.inclusive
+      ? backward ? Prisma.sql`<=` : Prisma.sql`>=`
+      : backward ? Prisma.sql`<` : Prisma.sql`>`
+    if (rank === null) {
+      keyset = backward
+        ? Prisma.sql`(t.parent_position IS NOT NULL OR (t.parent_position IS NULL AND t.id ${idBefore} ${cursor.id}::uuid))`
+        : Prisma.sql`(t.parent_position IS NULL AND t.id ${idBefore} ${cursor.id}::uuid)`
+    } else {
+      keyset = backward
+        ? Prisma.sql`(t.parent_position < ${rank} OR (t.parent_position = ${rank} AND t.id ${idBefore} ${cursor.id}::uuid))`
+        : Prisma.sql`(t.parent_position > ${rank} OR t.parent_position IS NULL
+            OR (t.parent_position = ${rank} AND t.id ${idBefore} ${cursor.id}::uuid))`
+    }
   }
-  const rank = cursor.parentPosition ?? null
-  const idBefore = cursor.inclusive
-    ? backward ? Prisma.sql`<=` : Prisma.sql`>=`
-    : backward ? Prisma.sql`<` : Prisma.sql`>`
-  if (rank === null) {
-    return backward
-      ? Prisma.sql`(t.parent_position IS NOT NULL OR (t.parent_position IS NULL AND t.id ${idBefore} ${cursor.id}::uuid))`
-      : Prisma.sql`(t.parent_position IS NULL AND t.id ${idBefore} ${cursor.id}::uuid)`
-  }
-  return backward
-    ? Prisma.sql`(t.parent_position < ${rank} OR (t.parent_position = ${rank} AND t.id ${idBefore} ${cursor.id}::uuid))`
-    : Prisma.sql`(t.parent_position > ${rank} OR t.parent_position IS NULL
-        OR (t.parent_position = ${rank} AND t.id ${idBefore} ${cursor.id}::uuid))`
+  if (!coverageOrder) return keyset
+  const coverageAfter = backward ? Prisma.sql`>` : Prisma.sql`<`
+  const coverage = cursor.coverage ?? 0
+  return Prisma.sql`(tm.coverage ${coverageAfter} ${coverage}
+    OR (tm.coverage = ${coverage} AND ${keyset}))`
 }
 
 export const searchProjectTaskPage = async (
@@ -123,11 +133,12 @@ export const searchProjectTaskPage = async (
       ? Prisma.sql`t.project_id IN (${uuidList(input.projectIds)})`
       : Prisma.sql`FALSE`)
   }
-  if (input.textMatches) {
-    clauses.push(input.textMatches.length > 0
-      ? Prisma.sql`t.id IN (${uuidList(input.textMatches)})`
-      : Prisma.sql`FALSE`)
+  if (input.textMatches && input.textMatches.length === 0) {
+    clauses.push(Prisma.sql`FALSE`)
+  } else if (input.textMatches && !input.coverageOrder) {
+    clauses.push(Prisma.sql`t.id IN (${uuidList(input.textMatches.map((match) => match.id))})`)
   }
+  const coverageOrder = Boolean(input.coverageOrder && input.textMatches && input.textMatches.length > 0)
   if (input.unmappedAssignee) {
     clauses.push(Prisma.sql`EXISTS (
       SELECT 1 FROM task_external_links tel
@@ -150,20 +161,28 @@ export const searchProjectTaskPage = async (
 
   const admitRun = input.runAdmission ?? searchSafeTaskRunAdmission(null)
   clauses.push(Prisma.sql`(${t}.run_id IS NULL OR ${admitRun(t)})`)
-  if (input.cursor) clauses.push(keysetCursorSql(input.parentOrder, input.direction, input.cursor))
+  if (input.cursor) clauses.push(keysetCursorSql(input.parentOrder, coverageOrder, input.direction, input.cursor))
 
   const backward = input.direction === 'backward'
-  const orderBy = input.parentOrder
+  const keysetOrder = input.parentOrder
     ? backward
       ? Prisma.sql`t.parent_position DESC NULLS FIRST, t.id DESC`
       : Prisma.sql`t.parent_position ASC NULLS LAST, t.id ASC`
     : backward
       ? Prisma.sql`t.updated_at ASC, t.id ASC`
       : Prisma.sql`t.updated_at DESC, t.id DESC`
+  const orderBy = coverageOrder
+    ? Prisma.sql`${backward ? Prisma.sql`tm.coverage ASC, ` : Prisma.sql`tm.coverage DESC, `}${keysetOrder}`
+    : keysetOrder
+  const matched = input.textMatches
+  const coverageJoin = coverageOrder && matched
+    ? Prisma.sql`JOIN unnest(${matched.map((match) => match.id)}::uuid[], ${matched.map((match) => match.coverage)}::int[]) AS tm(id, coverage) ON tm.id = t.id`
+    : Prisma.empty
 
   return prisma.$queryRaw<{ id: string; updated_at: Date; parent_position: number | null }[]>(Prisma.sql`
     SELECT t.id, t.updated_at, t.parent_position
     FROM tasks t
+    ${coverageJoin}
     WHERE ${Prisma.join(clauses, '\n      AND ')}
     ORDER BY ${orderBy}
     LIMIT ${input.take}`)
