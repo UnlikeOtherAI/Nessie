@@ -78,6 +78,7 @@
     "items": [
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Osoby</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia.",
       "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Agenci</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
+      "Jeśli należysz do kanału, wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong> → <strong>Dodaj mojego asystenta</strong>, aby dodać swojego osobistego asystenta. Pozostali członkowie mogą zadawać mu pytania o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne. Wybierz <strong>Usuń z kanału</strong> obok asystenta, aby usunąć go z kanału. Jeśli potrzebuje nowej zgody, usuń go i dodaj ponownie.",
       "Aby wyciszyć aktywną rozmowę, otwórz <strong>Szczegóły</strong> → <strong>Powiadomienia</strong> i włącz opcję <strong>Wycisz tę rozmowę</strong>. Wzmianki o Tobie nadal będą pojawiać się w alertach.",
       "Aby nadać rozmowie nazwę, którą łatwo później znaleźć, wybierz w jej nagłówku opcję <strong>Zmień nazwę</strong>. Jest ona dostępna dla osoby, która rozpoczęła rozmowę, oraz dla osób mogących zarządzać jej kanałem. Aby zmienić nazwę samego kanału, otwórz <strong>Szczegóły</strong> → <strong>Ogólne</strong>."
     ]

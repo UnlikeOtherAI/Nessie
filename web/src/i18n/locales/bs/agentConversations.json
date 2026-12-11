@@ -78,6 +78,7 @@
     "items": [
       "U kanalu otvorite <strong>Detalji</strong> → <strong>Ljudi</strong> da vidite ko je u razgovoru. Ako možete upravljati kanalom, izaberite <strong>Dodaj ljude</strong> i odaberite člana tima. Da nekoga uklonite, pored njegovog imena upotrijebite <strong>Ukloni iz kanala</strong>.",
       "Da promijeni ko može odgovarati, vlasnik organizacije ili administrator otvara <strong>Detalji</strong> → <strong>Agenti</strong>. Ljudi u direktnoj poruci ostaju isti. Započnite kanal ako trebate uključiti više ljudi u raspravu.",
+      "Ako ste član kanala, otvorite <strong>Detalji</strong> → <strong>Agenti</strong> → <strong>Dodaj mog asistenta</strong> da dodate svog ličnog asistenta. Ostali članovi mogu ga pitati o zajedničkom razgovoru. Vaši privatni dokumenti ostaju privatni. Odaberite <strong>Ukloni iz kanala</strong> pored asistenta da ga uklonite s kanala. Ako mu treba novo odobrenje, uklonite ga pa ga ponovo dodajte.",
       "Da utišate zauzet razgovor, otvorite <strong>Detalji</strong> → <strong>Obavještenja</strong> i uključite <strong>Utišaj ovaj razgovor</strong>. Spominjanja vas i dalje se pojavljuju u vašim upozorenjima.",
       "Da razgovoru date ime koje ćete kasnije pronaći, izaberite <strong>Preimenuj</strong> u njegovom zaglavlju. To je dostupno osobi koja ga je započela i ljudima koji mogu upravljati njegovim kanalom. Da preimenujete sam kanal, otvorite <strong>Detalji</strong> → <strong>Općenito</strong>."
     ]

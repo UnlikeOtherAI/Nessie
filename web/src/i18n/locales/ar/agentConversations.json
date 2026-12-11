@@ -78,6 +78,7 @@
     "items": [
       "في قناة، افتح <strong>Details</strong> → <strong>People</strong> لمعرفة مَن في المحادثة. إذا كنت تستطيع إدارة القناة، اختر <strong>Add people</strong> واختر زميلًا. لإزالة شخص، استخدم <strong>Remove from channel</strong> بجانب اسمه.",
       "لتغيير مَن يمكنه الرد، يفتح مالك أو مدير منظّمة <strong>Details</strong> → <strong>Agents</strong>. تبقى الأشخاص في رسالة مباشرة كما هي. ابدأ قناة إذا كنت تحتاج إلى إدخال المزيد من الأشخاص إلى النقاش.",
+      "إذا كنت عضوًا في القناة، افتح <strong>Details</strong> → <strong>Agents</strong> → <strong>إضافة مساعدي</strong> لإضافة مساعدك الشخصي. يمكن للأعضاء الآخرين سؤاله عن المحادثة المشتركة. تظل مستنداتك الخاصة سرية. اختر <strong>Remove from channel</strong> بجوار مساعدك لإزالته من القناة. إذا احتاج إلى إذن جديد، فأزله ثم أضفه مجددًا.",
       "لإخماد محادثة مزدحمة، افتح <strong>Details</strong> → <strong>Notifications</strong> وفعّل <strong>Mute this conversation</strong>. تبقى الإشارات إلىك ظاهرية في تنبيهاتك.",
       "لإعطاء محادثة اسمًا يمكنك العثور عليه لاحقًا، اختر <strong>Rename</strong> في ترويستها. هذا متاح للشخص الذي بدأها وللأشخاص الذين يمكنهم إدارة قناته. لإعادة تسمية القناة نفسها، افتح <strong>Details</strong> → <strong>General</strong>."
     ]
