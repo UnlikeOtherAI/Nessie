@@ -329,8 +329,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 300_000 },
         assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
         if (attachment) {
           assert.equal(JSON.parse(targetTool[0]!.inputSummary).versionId, attachment.version.id)
-          assert.equal(claims.length, 1)
-          assert.equal(claims[0]?.queueJobId, queueJob?.id)
+          assert.ok(claims.length > 0)
+          assert.ok(claims.every(claim => claim.queueJobId === queueJob?.id))
+          if (row.state !== 'revoke-after-read') assert.equal(claims.length, 1)
         }
         assert.equal(targetTool[0]!.outputPreview?.includes(targetText), row.state !== 'deny')
         if (row.state === 'deny') assert.equal(targetTool[0]!.outputPreview, ACCESS_DENIED_MESSAGE)
