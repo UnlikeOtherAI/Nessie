@@ -194,6 +194,18 @@ test('compare signed document permission checks at serial and concurrent widths'
     calibrations.push({ key: item.key, observation })
   }
   save('calibration', { planSha256, calibrations })
+  if (requestedWidth === 90) {
+    // Warm every member and both decision paths outside the timed batches.
+    const warmCases = people.flatMap(person => [200, 403].map(status =>
+      cases.find(row => row.userId === person.userId && row.expectedStatus === status)!))
+    const warm = await runPermissionBatch(warmCases, { concurrency: 5, execute: async (item: typeof cases[number]) => {
+      const observation = await read(item)
+      check(item, observation)
+      return observation
+    } })
+    save('untimed-warmup', { planSha256, ...warm })
+    assert.equal(warm.failed, 0)
+  }
   const summaries = []
   const results = []
   for (const width of widths) {
