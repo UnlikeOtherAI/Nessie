@@ -232,7 +232,8 @@ runDatabaseTest('an agent attaches a file, linked the moment it is stored, and 1
     const events = await prisma.taskEvent.findMany({ where: { taskId, eventType: 'attachment_added' } })
     assert.equal(events.length, 1, 'the link is audited as a person\'s would be')
     assert.ok(
-      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId),
+      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId
+        && (event.data.changes as string[] | undefined)?.join() === 'files'),
       'an open dialog must hear about the new file',
     )
 
@@ -382,7 +383,8 @@ runDatabaseTest('a comment on a read-only mirror stays in Nessie and says so', a
     assert.equal(added.comment.external, null)
     assert.deepEqual(added.comment.author, { kind: 'user', userId: s.userId })
     assert.ok(
-      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId),
+      published.some((event) => event.event === 'task.activity' && event.data.taskId === taskId
+        && (event.data.changes as string[] | undefined)?.join() === 'comments'),
       'an open dialog must hear about the new comment',
     )
 

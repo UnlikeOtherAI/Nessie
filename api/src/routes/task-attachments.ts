@@ -32,7 +32,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
   // Content-free, on the ticket's project's team; a projectless ticket repaints no board.
   const announce = async (organizationId: string, taskId: string, projectId: string | null): Promise<void> => {
     const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
-    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId })
+    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId, changes: ['files'] })
   }
 
   app.get('/api/tasks/:taskId/attachments', async (request, reply) => {

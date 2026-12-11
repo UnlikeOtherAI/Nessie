@@ -25,8 +25,9 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
   const comment = JSON.parse(created.body).data
   assert.deepEqual(comment.author, { kind: 'user', userId: h.ids.memberId })
   assert.deepEqual(comment.attachments.map((entry: { id: string }) => entry.id), [file])
+  // A comment that brings a file counts on both of a card's badges.
   assert.deepEqual(h.published, [
-    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId } },
+    { event: 'task.activity', data: { taskId: h.ids.taskId, projectId: h.ids.projectId, changes: ['comments', 'files'] } },
   ])
 
   h.as(h.ids.secondMemberId)
@@ -53,6 +54,8 @@ runDatabaseTest('comment routes: any reader comments, only the author edits or d
   assert.equal(kept.removedByUserId, h.ids.memberId)
   assert.equal(kept.removedReason, 'Removed with the comment.')
   assert.equal((await h.app.inject({ method: 'DELETE', url: `${base}/${comment.id}` })).statusCode, 404)
+  assert.deepEqual(h.published.slice(1).map((event) => (event.data as { changes?: string[] }).changes),
+    [['comments'], ['comments', 'files']], 'an edit names comments; a delete also marks the comment\'s files')
   assert.equal(h.published.filter((event) => event.event === 'task.activity').length, 3)
 
   assert.equal((await h.app.inject({ method: 'GET', url: `${base}?cursor=nope` })).statusCode, 400)

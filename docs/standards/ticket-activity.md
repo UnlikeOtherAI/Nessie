@@ -418,11 +418,22 @@ reads say who made the change and how the call was authenticated.
 
 ## Realtime is content-free
 
-- `task.activity { taskId, projectId }` (`publishTaskActivity`) after every
-  comment and attachment change — routes, MCP tools, worker builtins — and once
-  per sync job that touched comments or files. `task.updated` from the task
-  routes, a new ticket included, and for a new ticket from `nessie_task_create`
-  and `ticket_create` too. `board.updated { projectId }`
+- `task.activity { taskId, projectId, changes? }` (`publishTaskActivity`) after
+  every comment, attachment, checklist, document-link and epic-grouping change —
+  routes, MCP tools, worker builtins — and once per sync job that touched
+  comments or files. `changes` names the parts that changed (`comments`,
+  `files`, `checklist`, `documents`, `grouping`), never what was written, and
+  each writer passes the parts it wrote. The client
+  (`admin/src/facades/tasks/activity-realtime.ts`) refreshes the ticket's reads
+  for those parts, and the project's lists only for `comments`, `files` and
+  `grouping`, which is what a card counts or lists. `changes` is a new key
+  inside the unchanged envelope: a client on the previous build drops it and
+  refreshes everything, and a writer on the previous build publishes none,
+  which the current client reads the same way, so the swap needs no shim.
+  `WsEventNameSchema`, the `WsEventSchema` envelopes and the typed `WsEventMap`
+  are one list, held by `packages/schemas/src/__tests__/realtime.test.ts`.
+  `task.updated` from the task routes, a new ticket included, and for a new
+  ticket from `nessie_task_create` and `ticket_create` too. `board.updated { projectId }`
   (`publishProjectBoardUpdated`) when a label or a ticket type is created,
   renamed, recoloured or deleted — and a type re-marked or reordered — because
   cards repaint; when a board is created, renamed or removed; and once when
