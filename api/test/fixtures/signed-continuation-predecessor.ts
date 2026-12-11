@@ -22,6 +22,8 @@ type Input = {
   runQueued: (runId: string, scenario: Scenario, observe?: () => Promise<void>) => Promise<unknown>
   /** The coordinator supplies an actual context/output-admission stop script for its model fixture. */
   budgetStopScenario?: Scenario
+  /** Fresh signed private Trigger run. Compare stop controls with a separate length probe. */
+  automaticControl?: 'stop' | 'length'
   /** Signed POST /api/goals in this predecessor's human session. */
   createGoal?: (runId: string) => Promise<SignedGoalResponse>
 }
@@ -58,8 +60,35 @@ export async function prepareContinuationPredecessor(prisma: PrismaClient, input
     assert.notEqual(source.interactive, true)
     assert.equal(predecessor.goalOwnerId, null)
     assert.deepEqual(predecessor.triggerDelivery, { source: 'manual', status: 'delivered', trigger: { type: 'manual' } })
-    if (!budgetStopScenario) return { kind: 'open' as const,
-      reason: 'The coordinated fixture has no supported physical output-admission stop scenario.', evidence: initialEvidence }
+    if (!budgetStopScenario) {
+      const reason = 'The full worker does not supply a hard output target to the loop token-stop predicate.'
+      if (!input.automaticControl) return { kind: 'open' as const, reason, evidence: initialEvidence }
+      const finish = input.automaticControl
+      const scenario = searchScenario(resourceQuery, false)
+      for (const turn of scenario.turns) {
+        if ('text' in turn && turn.text) {
+          turn.finishReason = finish
+          turn.usage = { outputTokens: finish === 'length' ? 128 : 16 }
+        }
+      }
+      await runQueued(predecessorRunId, () => scenario)
+      const run = await prisma.run.findUniqueOrThrow({ where: { id: predecessorRunId },
+        select: { status: true, finishedAt: true } })
+      const successfulSearches = await prisma.toolCall.count({
+        where: { runId: predecessorRunId, toolName: 'kb_search', success: true },
+      })
+      const checkpoint = await prisma.runCheckpoint.findUnique({ where: { runId: predecessorRunId },
+        select: { id: true, reason: true, consumedByRunId: true } })
+      const automaticJobs = await prisma.queueJob.count({ where: { topic: RUN_AUTO_CONTINUATION_TOPIC,
+        payload: { path: ['stoppedRun', 'id'], equals: predecessorRunId } } })
+      assert.ok(successfulSearches > 0, 'The private Trigger control must execute the resource tool')
+      assert.ok(run.finishedAt)
+      if (finish === 'stop') assert.equal(run.status, 'completed')
+      assert.ok(checkpoint?.reason !== 'token_limit')
+      assert.equal(automaticJobs, 0)
+      return { kind: 'open' as const, reason,
+        evidence: { ...initialEvidence, finish, run, successfulSearches, checkpoint, automaticJobs } }
+    }
     await runQueued(predecessorRunId, budgetStopScenario)
     const checkpoint = await prisma.runCheckpoint.findUnique({ where: { runId: predecessorRunId },
       select: { id: true, reason: true, consumedByRunId: true } })
