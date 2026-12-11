@@ -1,5 +1,7 @@
 # Frozen agent permission inventory
 
+The [17.01 shared-page comparison](goal-shared-page-35a5920c.md) links the original Goal false refusal and its measured successor, including the four distinct attempts and offline replay.
+
 `inventory.json` enumerates the required comparisons for the recorded product revision independently of the plan and observations. Each comparison identifies the entry, transport, principal mode, operation, stage and audience. Source paths point to the entry handler or the closest identified control, adapter or effect. Each profile in the generator selects operations to observe. A source path establishes an audit starting point. End-to-end receipt collection still needs to establish which input or effect reached that boundary for the same run.
 
 The 141 numbered variants carry forward the historical register. `entries.txt` expands registrations when they have different transport or authority boundaries, even when they converge downstream. Multiple mentions require evidence for every actual agent recipient. The recipient identity belongs in the receipt and fixture, while the register records the shared principal mode and audience. For a browser action that shares HTTP admission, record the browser interaction as part of the HTTP case. A separate entry exists when the transport has separate admission.
