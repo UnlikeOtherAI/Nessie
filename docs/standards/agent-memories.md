@@ -712,6 +712,10 @@ An authorized index may offer memory_read. A read receipt proves retrieval only.
 
 Conversation summaries are labeled as derived evidence. Open the original for exact wording and qualifications. An empty lexical-only search identifies that retrieval mode. When no source is searched, the tool reports that separately.
 
+When a person asks to reopen or quote a recalled memory, the agent can open
+its cited ID with `memory_read`. Runs with that tool receive this guidance
+alongside the instructions for reading a procedure index.
+
 Search labels shortened text as a preview. Open the full body with memory_read
 before relying on a qualification that may fall beyond the preview. Body pages
 use UTF-16 offsets and cap each response at 4,000 units. Continue with the
