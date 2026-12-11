@@ -253,7 +253,7 @@ runDatabaseTest('a task from an unreachable project is not writable by id', asyn
   }
 })
 
-runDatabaseTest('a runner call with a date-only due date is refused with its path and creates nothing; a full date-time creates the ticket', async () => {
+runDatabaseTest('a runner call with an invalid due date is refused with its path and creates nothing; a valid date creates the ticket', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   const context = contextFor(prisma, s)
@@ -262,18 +262,19 @@ runDatabaseTest('a runner call with a date-only due date is refused with its pat
   const [caller, service] = InMemoryTransport.createLinkedPair()
   await server.connect(service)
   await client.connect(caller)
-  // MC-V3's matched pair: the same call through the write runner, with a date where a date and time
-  // is required, and with a full date-time.
+  // MC-V3's matched pair: the same call through the write runner, with an invalid date
+  // string and with a full date-time.
   const run = async (dueDate: string) => {
     const result = await client.callTool({ name: 'nessie_tool_run_write', arguments: {
       name: 'nessie_task_create', arguments: { projectId: s.projectId, title: 'Due today', dueDate } } })
     return { isError: result.isError === true, text: (result.content as { text: string }[])[0]!.text }
   }
   try {
-    const refused = await run('2026-12-10')
+    const refused = await run('not-a-date')
     assert.equal(refused.isError, true, refused.text)
-    assert.equal(JSON.parse(refused.text).code, 'MCP_TOOL_INPUT_INVALID')
-    assert.deepEqual(JSON.parse(refused.text).issues, [{ path: 'dueDate', message: 'Invalid datetime' }])
+    const parsed = JSON.parse(refused.text) as { code: string; issues: { path: string }[] }
+    assert.equal(parsed.code, 'MCP_TOOL_INPUT_INVALID')
+    assert.deepEqual(parsed.issues.map((issue) => issue.path), ['dueDate'])
     assert.equal(await prisma.task.count({ where: { projectId: s.projectId } }), 0, 'a refused argument has no effect')
 
     const allowed = await run('2026-12-10T10:00:00.000Z')

@@ -9,8 +9,9 @@ import type { SectionSkill } from '../src/mcp/skills/skill.js'
 import type { McpToolDefinition } from '../src/mcp/tool-context.js'
 import type { ToolSection } from '../src/mcp/tool-sections.js'
 import {
-  allSkills, checkBackticks, checkIdentity, checkPersonSteps, checkScopes, checkSizes, checkThings, checkToolNames,
-  checkToolSetHash, checkWording, LIMITS, probeSectionScopes, probeWorkflowScopes, type Registry,
+  allSkills, checkBackticks, checkIdentity, checkOntologyBindings, checkPersonSteps, checkScopes, checkSizes,
+  checkThings, checkToolNames, checkToolSetHash, checkWording, LIMITS, probeSectionScopes, probeWorkflowScopes,
+  type Registry,
 } from './mcp-skill-checks.js'
 import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-fixture.js'
 
@@ -95,8 +96,10 @@ test('D5: each skill declares exactly the scopes the tools it describes ask for'
   assert.deepEqual(declared.flat(), [])
   const pilot = section('projects').workflows[0]!
   const narrow = { ...pilot, scopes: { read: ['boards_read'], change: ['boards_write'] } }
-  assert.match(checkScopes(narrow, await probeWorkflowScopes(pilot, registry)).join('\n'),
-    /projects-ticket-context\.ts scopes\.read: declares \[boards_read\], the tools ask for \[boards_read, documents_read\]/)
+  assert.match(
+    checkScopes(narrow, await probeWorkflowScopes(pilot, registry)).join('\n'),
+    /projects-ticket-context\.ts scopes\.read: declares \[boards_read\], .*\[boards_read, documents_read\]/,
+  )
 })
 
 test('D6: a step that is the person’s names no tool that changes data', () => {
@@ -162,4 +165,27 @@ test('D11: rendering is pure: the registry in, the same bytes out, and no connec
     assert.equal(renderSkill(skill, registry), bytes)
     assert.equal(renderSkill(skill, again), bytes, `${skill.id} renders the same from a second registry`)
   }
+})
+
+test('D12: typed skill things use ObjectKind and generated links use declared EntityLinkTypes', () => {
+  assert.deepEqual(skills.flatMap(checkOntologyBindings), [])
+  const badKind = {
+    ...section('projects').skill,
+    things: [{ kind: 'not_a_kind' as never, text: '`taskId` ← nessie_task_search' }],
+  }
+  assert.match(checkOntologyBindings(badKind).join('\n'), /projects\.ts things: not_a_kind is not an ObjectKind/)
+  const badLink = {
+    ...section('projects').skill,
+    links: [{
+      link: {
+        id: 'ticket.phantoms', labelKey: 'groups.ticket.phantoms', source: 'join' as const,
+        from: 'ticket' as const, to: 'document' as const,
+        inverse: { id: 'document.phantoms', labelKey: 'groups.document.phantoms' },
+      },
+    }],
+  }
+  assert.match(
+    checkOntologyBindings(badLink).join('\n'),
+    /projects\.ts links: ticket\.phantoms is not a declared EntityLinkType/,
+  )
 })

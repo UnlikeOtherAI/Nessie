@@ -395,7 +395,11 @@ dbSuite('paired-agent document search and history', () => {
     assert.equal(rota.publishedReadOnly, true)
     assert.equal(rota.title, 'Lighthouse keeper rota for the winter.')
     assert.doesNotMatch(JSON.stringify(rota), /protected roster/u, 'no word of the draft')
-    assert.deepEqual(await run('nessie_doc_get', 'pam:a', { pageId: pages.rota.id }), { page: rota, editingTools: [] })
+    assert.deepEqual(await run('nessie_doc_get', 'pam:a', { pageId: pages.rota.id }), {
+      page: rota,
+      editingTools: [],
+      ticketsNotRead: 'Linked tickets need the boards_read scope.',
+    })
     // The published form opens the page and nothing else. The history, the
     // older version and the edit stay refused, as their routes refuse her.
     assert.deepEqual(await run('nessie_doc_versions', 'pam:a', { pageId: pages.rota.id }), UNREACHABLE)

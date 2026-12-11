@@ -61,7 +61,9 @@ const sideProject = async (prisma: PrismaClient, s: TicketWorkSeed, name: string
     name, isDefault: true, position: 0 } })
   const column = await prisma.boardColumn.create({ data: { boardId: board.id, organizationId: s.organizationId,
     name: `${name} column`, category: 'todo', position: 0 } })
-  if (members.length) await prisma.projectMember.createMany({ data: members.map((userId) => ({ projectId: project.id, userId })) })
+  if (members.length) {
+    await prisma.projectMember.createMany({ data: members.map((userId) => ({ projectId: project.id, userId })) })
+  }
   const ticket = await prisma.task.create({ data: { organizationId: s.organizationId, projectId: project.id, title: `${name} ticket` } })
   return { projectId: project.id, columnId: column.id, ticketId: ticket.id }
 }
@@ -88,7 +90,10 @@ runDatabaseTest('ticket_activity reads what the person may read and stamps the p
   assert.equal(result.success, true, result.output)
   assert.match(result.output, /Activity on ticket Fix login redirect/)
   assert.match(result.output, /created the ticket/)
-  assert.match(result.output, /End of history: nothing older is on record\. Changes are kept for as long as the ticket exists\./)
+  assert.match(
+    result.output,
+    /End of history: nothing older is on record\. Changes are kept for as long as the ticket exists\./,
+  )
   assert.doesNotMatch(result.output, /run\.timing/, "a run's own row is not ticket activity")
   assert.deepEqual(run.stamps(), [`project:${s.projectId}`])
 })
@@ -216,7 +221,8 @@ runDatabaseTest('the team boundary holds in both directions, for the organisatio
   ]
   for (const [reader, userId, room, ticket, stamps] of allowed) {
     const run = assistant(prisma, s, userId, room)
-    assert.match((await runTicketActivityTool(run.context, { ticketId: ticket })).outputPreview, /Activity on ticket/, reader)
+    const res = await runTicketActivityTool(run.context, { ticketId: ticket })
+    assert.match(res.outputPreview, /Activity on ticket/, reader)
     assert.deepEqual(run.stamps(), stamps, reader)
   }
   // Losing the project is the next read refusing.

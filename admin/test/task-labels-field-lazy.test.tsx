@@ -27,7 +27,10 @@ test('the board\'s label list is read when the Labels field is entered, not when
     defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
   })
   t.after(async () => {
-    await act(() => root.unmount())
+    await act(async () => {
+      root.unmount()
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
     cache.clear()
     if (previousReact) Object.defineProperty(globalThis, 'React', previousReact)
     else Reflect.deleteProperty(globalThis, 'React')

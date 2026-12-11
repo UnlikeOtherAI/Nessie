@@ -103,3 +103,10 @@ export const MESSAGE_PRESENTS_LINK = defineLinkType({
   id: 'message.presents', labelKey: 'groups.message.presents', source: 'content', from: 'message', to: 'ticket',
   inverse: { id: 'ticket.presented_in', labelKey: 'groups.ticket.presented_in' },
 })
+
+/** Every link type declared by the ontology surface, held against MCP skill links by D12. */
+export const ENTITY_LINK_TYPES = [
+  TICKET_DOCUMENT_LINK,
+  CUSTOMER_TICKET_LINK,
+  MESSAGE_PRESENTS_LINK,
+] as const

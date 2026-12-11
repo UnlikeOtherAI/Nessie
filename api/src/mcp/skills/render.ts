@@ -1,7 +1,7 @@
 import type { AgentAccessScope } from '@prisma/client'
-import type { ConfigurableTeamSection } from '@nessie/schemas'
+import { KINDS, type ConfigurableTeamSection, type ObjectKind } from '@nessie/schemas'
 
-import type { SectionId, SectionSkill } from './skill.js'
+import type { SectionId, SectionSkill, SkillLinkLine, SkillThingLine } from './skill.js'
 
 /** What the renderer reads of the registry: nothing of a connection, a team or a viewer. */
 export type SkillRegistrySection = {
@@ -13,6 +13,46 @@ export type SkillRegistrySection = {
 /** The rail names a person sees for the team sections a tool section is gated by. */
 const TEAM_SECTION_NAMES: Record<ConfigurableTeamSection, string> = {
   admin: 'Admin', comms: 'Clients', dev: 'Computers', finance: 'Finance', projects: 'Projects', search: 'Search',
+}
+
+/**
+ * Exhaustive English labels for `ObjectKind` in MCP skills, bound to `KINDS`
+ * so removing or adding a kind fails to compile until skills account for it.
+ */
+export const KIND_SKILL_LABELS = {
+  agent: 'agent',
+  app: 'app',
+  board: 'board',
+  channel: 'room or direct message',
+  computer: 'computer',
+  connection: 'connection',
+  conversation: 'conversation',
+  crm_record: 'CRM record',
+  dashboard: 'dashboard',
+  document: 'document',
+  mail_message: 'agent mail message',
+  mail_thread: 'mail thread',
+  memory: 'memory',
+  message: 'message',
+  person: 'person',
+  project: 'project',
+  space: 'space',
+  task_set: 'task set',
+  terminal: 'terminal',
+  ticket: 'ticket',
+  trigger: 'trigger',
+} as const satisfies Record<keyof typeof KINDS, string>
+
+export const formatSkillThing = (entry: SkillThingLine): string =>
+  typeof entry === 'string' ? entry : `${KIND_SKILL_LABELS[entry.kind]} ${entry.text}`
+
+export const formatSkillLink = (entry: SkillLinkLine): string => {
+  if (typeof entry === 'string') return entry
+  const [from, to]: readonly [ObjectKind, ObjectKind] = entry.direction === 'inverse'
+    ? [entry.link.to, entry.link.from]
+    : [entry.link.from, entry.link.to]
+  const base = `${KIND_SKILL_LABELS[from]} → ${KIND_SKILL_LABELS[to]}`
+  return entry.via ? `${base}: ${entry.via}` : base
 }
 
 const scopeList = (scopes: readonly AgentAccessScope[]) => scopes.map(scope => `\`${scope}\``).join(', ')
@@ -39,8 +79,8 @@ export const renderSkill = (skill: SectionSkill, registry: readonly SkillRegistr
   const block = (heading: string, items: readonly string[]) => {
     if (items.length) lines.push('', `## ${heading}`, ...items)
   }
-  block('Things (id ← where it comes from)', skill.things.map(line => `- ${line}`))
-  block('Connections', (skill.links ?? []).map(line => `- ${line}`))
+  block('Things (id ← where it comes from)', skill.things.map(line => `- ${formatSkillThing(line)}`))
+  block('Connections', (skill.links ?? []).map(line => `- ${formatSkillLink(line)}`))
   block('Steps', (skill.steps ?? []).map((step, index) =>
     `${index + 1}. ${step.by === 'person' ? '**Person:** ' : ''}${step.text}`))
   block('Rules', skill.rules.map(line => `- ${line}`))

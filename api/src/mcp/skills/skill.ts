@@ -1,3 +1,4 @@
+import type { EntityLinkType, ObjectKind } from '@nessie/schemas'
 import type { AgentAccessScope } from '@prisma/client'
 
 /**
@@ -24,6 +25,25 @@ export type SectionId = typeof SECTION_IDS[number]
 /** One step of a workflow skill, and whose step it is. */
 export type SkillStep = { by: 'agent' | 'person'; text: string }
 
+/**
+ * One "Things" line: either free text (for concepts outside `ObjectKind`), or a
+ * kind in `ObjectKind` whose label is generated from `KINDS` (P8b / D12).
+ */
+export type SkillThingLine = string | {
+  kind: ObjectKind
+  text: string
+}
+
+/**
+ * One "Connections" line: either written text, or a declared `EntityLinkType`
+ * whose endpoints are generated from `KINDS` and checked against `ENTITY_LINK_TYPES` (P8b / D12).
+ */
+export type SkillLinkLine = string | {
+  link: EntityLinkType
+  direction?: 'forward' | 'inverse'
+  via?: string
+}
+
 export type SectionSkill = {
   /** The section id for a section skill; `<section>.<workflow>` for a workflow skill. */
   id: string
@@ -36,9 +56,9 @@ export type SectionSkill = {
   /** What the section's tools ask for: the read tools' scopes, and the writing and deleting tools'. */
   scopes: { read: AgentAccessScope[]; change: AgentAccessScope[] }
   /** At most 8 lines: a thing, its id parameter in backticks, `←`, the tools that give the id. */
-  things: string[]
+  things: SkillThingLine[]
   /** At most 6 lines on how things connect. */
-  links?: string[]
+  links?: SkillLinkLine[]
   /** At most 8 steps, in the order they are taken, and whose each one is. */
   steps?: SkillStep[]
   /** At most 5 lines: authority, the person's own steps, irreversible effects. */

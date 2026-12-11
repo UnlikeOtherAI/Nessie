@@ -2,10 +2,11 @@ import { createHash } from 'node:crypto'
 
 import { normalizeObjectSchema } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
+import { ENTITY_LINK_TYPES, OBJECT_KINDS } from '@nessie/schemas'
 import { AgentAccessScope } from '@prisma/client'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { renderSkill } from '../src/mcp/skills/render.js'
+import { formatSkillLink, formatSkillThing, renderSkill } from '../src/mcp/skills/render.js'
 import { SECTION_IDS, type SectionSkill } from '../src/mcp/skills/skill.js'
 import type { McpToolDefinition } from '../src/mcp/tool-context.js'
 import type { ToolSection } from '../src/mcp/tool-sections.js'
@@ -62,8 +63,8 @@ export const parameterNames = (tool: Pick<McpToolDefinition, 'inputSchema'>): Se
 /** The skill's own text, line by line, with where each line came from. */
 const textLines = (skill: SectionSkill) => [
   { field: 'when', text: skill.when },
-  ...skill.things.map(text => ({ field: 'things', text })),
-  ...(skill.links ?? []).map(text => ({ field: 'links', text })),
+  ...skill.things.map(entry => ({ field: 'things', text: formatSkillThing(entry) })),
+  ...(skill.links ?? []).map(entry => ({ field: 'links', text: formatSkillLink(entry) })),
   ...(skill.steps ?? []).map(step => ({ field: 'steps', text: step.text })),
   ...skill.rules.map(text => ({ field: 'rules', text })),
   ...skill.elsewhere.map(entry => ({ field: 'elsewhere', text: entry.for })),
@@ -108,20 +109,24 @@ export const checkBackticks = (skill: SectionSkill, registry: Registry): string[
 /** D4: every thing names its id, the id is an input of the section, and at least one tool gives it. */
 export const checkThings = (skill: SectionSkill, registry: Registry): string[] => {
   const sectionTools = sectionOf(registry, skill)?.tools ?? []
-  return skill.things.flatMap(line => thingSegments(line).flatMap(({ subject, sources }) => {
-    const ids = backticked(subject)
-    if (!ids.length || !namedTools(sources).length) {
-      return [`${skillFile(skill)} things: "${line}" needs an id in backticks, then ← and the tools that give it`]
-    }
-    return ids.flatMap(id => sectionTools.some(tool => parameterNames(tool).has(id)) ? []
-      : [`${skillFile(skill)} things: \`${id}\` is an input of no ${skill.section} tool`])
-  }))
+  return skill.things.flatMap(entry => {
+    const line = formatSkillThing(entry)
+    return thingSegments(line).flatMap(({ subject, sources }) => {
+      const ids = backticked(subject)
+      if (!ids.length || !namedTools(sources).length) {
+        return [`${skillFile(skill)} things: "${line}" needs an id in backticks, then ← and the tools that give it`]
+      }
+      return ids.flatMap(id => sectionTools.some(tool => parameterNames(tool).has(id)) ? []
+        : [`${skillFile(skill)} things: \`${id}\` is an input of no ${skill.section} tool`])
+    })
+  })
 }
 
 const ALL_SCOPES = Object.values(AgentAccessScope) as AgentAccessScope[]
 const PROBE_TIMEOUT_MS = 500
 
 const refusedScope = async (tool: McpToolDefinition, held: AgentAccessScope[], input: Record<string, unknown>) => {
+  if (tool.requiredScope && !held.includes(tool.requiredScope)) return tool.requiredScope
   let timer: NodeJS.Timeout | undefined
   try {
     await Promise.race([tool.run({ scopes: held } as never, input),
@@ -294,3 +299,30 @@ export const checkWording = (skill: SectionSkill): string[] => textLines(skill).
   ...(/\byou can\b/i.test(text) ? [`${skillFile(skill)} ${field}: says "you can"`] : []),
   ...(/https?:\/\/|www\./i.test(text) ? [`${skillFile(skill)} ${field}: carries an address`] : []),
 ])
+
+const VALID_OBJECT_KINDS = new Set<string>(OBJECT_KINDS)
+
+/** D12: typed `thing.kind` is an `ObjectKind` and generated links name declared `EntityLinkType`s. */
+export const checkOntologyBindings = (skill: SectionSkill): string[] => {
+  const file = skillFile(skill)
+  const problems: string[] = []
+  for (const entry of skill.things) {
+    if (typeof entry === 'string') continue
+    if (!VALID_OBJECT_KINDS.has(entry.kind)) {
+      problems.push(`${file} things: ${entry.kind} is not an ObjectKind`)
+    }
+  }
+  for (const entry of skill.links ?? []) {
+    if (typeof entry === 'string') continue
+    const match = ENTITY_LINK_TYPES.some(declared =>
+      declared.id === entry.link.id
+      && declared.from === entry.link.from
+      && declared.to === entry.link.to
+      && declared.source === entry.link.source
+      && declared.inverse.id === entry.link.inverse.id)
+    if (!match) {
+      problems.push(`${file} links: ${entry.link.id} is not a declared EntityLinkType`)
+    }
+  }
+  return problems
+}

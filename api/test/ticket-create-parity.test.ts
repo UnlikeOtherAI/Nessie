@@ -467,3 +467,37 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
     [{ taskId: routeTaskId, status: 'assigned' }])
   assert.deepEqual(published, [{ event: 'task.updated', data: { taskId: mcpTaskId, status: 'assigned' } }])
 })
+
+test('P8c: nessie_task_create declares boards_write and the MCP runner refuses before tool.run', async (t) => {
+  assert.equal(mcp.requiredScope, 'boards_write')
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  let lookedUp = false
+  const server = buildNessieMcpServer({
+    scopes: ['boards_read'],
+    teams: [{ teamId: randomUUID(), publicId: 'team-1', name: 'Team' }],
+    contextIn: async () => ({
+      context: {
+        scopes: ['boards_read'],
+        prisma: new Proxy({}, { get: () => { lookedUp = true; throw new Error('DB touched before scope gate') } }),
+        getTask: async () => { lookedUp = true; return null },
+      } as unknown as McpToolContext,
+    }),
+  })
+  const client = new Client({ name: 'p8c-scope-test', version: '1.0.0' })
+  await server.connect(serverTransport)
+  await client.connect(clientTransport)
+  t.after(async () => { await client.close(); await server.close() })
+
+  const res = await client.callTool({
+    name: 'nessie_tool_run_write',
+    arguments: {
+      name: 'nessie_task_create',
+      arguments: { projectId: randomUUID(), title: 'Should refuse before run' },
+    },
+  })
+  assert.equal(res.isError, true)
+  const content = (res.content as { type: string; text: string }[])[0]?.text ?? ''
+  const payload = JSON.parse(content) as { scope?: string; error?: string }
+  assert.equal(payload.scope, 'boards_write')
+  assert.equal(lookedUp, false, 'declared scope must refuse before any lookup inside tool.run')
+})

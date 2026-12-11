@@ -7,12 +7,13 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { documentViewer, NOT_AVAILABLE, openMcpEditableDocument, openMcpPage, PAGE_UNREACHABLE,
+import { admitMcpDocument, documentViewer, NOT_AVAILABLE, openMcpEditableDocument, PAGE_UNREACHABLE,
 } from './document-access.js'
 import { DOCUMENT_CURSOR_INVALID, hasDocumentCursorAuthority, openDocListCursor, sealDocListCursor,
 } from './document-cursor.js'
 import { readDocumentVersion } from './document-search.js'
 import { spaceCreateTool } from './document-spaces.js'
+import { readDocumentTickets } from './document-tickets.js'
 
 export { NOT_AVAILABLE, PAGE_UNREACHABLE }
 
@@ -229,7 +230,8 @@ export const documentTools = (): McpToolDefinition[] => [
     },
   },
   {
-    description: 'Read one document by id, including its body, status and editing tools for its format. '
+    description: 'Read one document by id, including its body, status, editing tools for its format and the linked '
+      + 'tickets this account may read (or why tickets were not read). '
       + 'Uploaded files retain original bytes; use the advertised source tools instead of editing extracted text. '
       + 'A document this account may read only as published comes back with publishedReadOnly true: its published '
       + 'text, no editing tools and no history. '
@@ -240,22 +242,27 @@ export const documentTools = (): McpToolDefinition[] => [
       versionId: z.string().uuid().optional().describe('A version id from nessie_doc_versions.'),
     },
     effect: 'read',
+    requiredScope: 'documents_read',
     title: 'Read a document',
     name: 'nessie_doc_get',
     run: async (context, input) => {
       if (typeof input.versionId === 'string') {
         return readDocumentVersion(context, input.pageId as string, input.versionId)
       }
-      const admitted = await openMcpPage(context, input.pageId as string)
+      requireScope(context.scopes, 'documents_read')
+      const admitted = await admitMcpDocument(context, input.pageId as string, 'read', true)
       if ('error' in admitted) return admitted
-      const { page } = admitted
+      const { actor, page, viewer } = admitted
       const editingTools = page.publishedReadOnly ? [] : page.kind === 'file'
         ? ['nessie_doc_source_read', 'nessie_doc_source_update'] : page.kind === 'package'
           ? ['nessie_doc_package_read', 'nessie_doc_package_edit'] : page.kind === 'spreadsheet'
             ? ['nessie_sheet_describe', 'nessie_sheet_read_range', 'nessie_sheet_write_range'] : page.kind === 'document'
               ? ['nessie_doc_update'] : []
-      const core = await isAgentCoreDocumentPage(context.prisma, page.id)
-      return { page, editingTools, ...(page.kind === 'file' && !page.publishedReadOnly
+      const [core, tickets] = await Promise.all([
+        isAgentCoreDocumentPage(context.prisma, page.id),
+        readDocumentTickets(context, { actor, viewer }, page.id),
+      ])
+      return { page, editingTools, ...tickets, ...(page.kind === 'file' && !page.publishedReadOnly
         ? { attachmentId: page.latestVersion?.attachmentId ?? null } : {}),
       ...(core ? { agentInstructions: { agentId: core.agentId, role: core.role,
         filename: coreDocumentFilename(core.role) } } : {}) }

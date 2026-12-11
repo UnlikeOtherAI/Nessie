@@ -139,6 +139,7 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
   name: 'nessie_task_search',
   title: 'Find tickets',
   effect: 'read',
+  requiredScope: 'boards_read',
   description:
     'Find tickets in the projects this account can open, best word coverage first, then newest activity. Use it to answer "which tickets…" '
     + 'instead of reading a whole board. `text` finds every ticket whose title, purpose, description, comments or '

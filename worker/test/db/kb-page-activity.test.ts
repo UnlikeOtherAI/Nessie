@@ -89,20 +89,33 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
 
     // The oldest page says how far back the journal answers, in words.
     const next = out.match(/before=(\S+) for older/)?.[1]
-    const older = await runKbPageActivityTool(context, { pageId: page.id, limit: 20, ...(next ? { before: next } : {}) })
+    const older = await runKbPageActivityTool(
+      context,
+      { pageId: page.id, limit: 20, ...(next ? { before: next } : {}) },
+    )
     assert.match(older.outputPreview, /created the document/)
-    assert.match(older.outputPreview, /End of history: nothing older is on record\. Changes are kept for as long as the document exists\./)
+    assert.match(
+      older.outputPreview,
+      /End of history: nothing older is on record\. Changes are kept for as long as the document exists\./,
+    )
 
     // A document older than the journal's window says from which date the journal answers.
     const archive = await provider.createPage({
       authorId: scope.userId, authorType: 'user', body: '<p>old</p>', createdBy: scope.userId,
       organizationId: scope.organizationId, projectId: scope.projectId, spaceId: home.spaceId, title: 'Archive',
     })
-    await pipeline.prisma.knowledgePage.update({ where: { id: archive.id }, data: { createdAt: new Date(Date.now() - 90 * 86_400_000) } })
-    await pipeline.prisma.knowledgePageVersion.updateMany({ where: { pageId: archive.id },
-      data: { createdAt: new Date(Date.now() - 90 * 86_400_000) } })
+    const oldAt = new Date(Date.now() - 90 * 86_400_000)
+    await pipeline.prisma.knowledgePage.update({ where: { id: archive.id }, data: { createdAt: oldAt } })
+    await pipeline.prisma.knowledgePageVersion.updateMany({ where: { pageId: archive.id }, data: { createdAt: oldAt } })
     const windowed = await runKbPageActivityTool(context, { pageId: archive.id })
-    assert.match(windowed.outputPreview, /Saved versions are kept for as long as the document exists\. Renames, moves, archiving, restoring and publishing are kept for a limited time: none before \d{4}-\d{2}-\d{2} are on record\./)
+    assert.match(
+      windowed.outputPreview,
+      new RegExp(
+        'Saved versions are kept for as long as the document exists\\. '
+        + 'Renames, moves, archiving, restoring and publishing are kept for a limited time: '
+        + 'none before \\d{4}-\\d{2}-\\d{2} are on record\\.',
+      ),
+    )
   } finally {
     try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
     finally { await pipeline.stop() }

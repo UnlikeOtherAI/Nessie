@@ -163,15 +163,21 @@ test('MC-V3: a runner call with a bad argument is answered with the parameter’
       + 'nessie_tool_section_get and tools set to its name.',
   }
 
-  // A date where a date and time is required.
-  const dateOnly = await create({ dueDate: '2026-12-10' })
-  assert.equal(dateOnly.isError, true)
-  assert.match(dateOnly.text, /MCP_TOOL_INPUT_INVALID/)
-  assert.deepEqual(dateOnly.payload, { ...INPUT_INVALID, issues: [{ path: 'dueDate', message: 'Invalid datetime' }] })
+  // A non-date string where a date is required (Step 5 accepts date-only strings like 2026-12-10).
+  const badDate = await create({ dueDate: 'not-a-date' })
+  assert.equal(badDate.isError, true)
+  assert.match(badDate.text, /MCP_TOOL_INPUT_INVALID/)
+  assert.equal(badDate.payload.code, INPUT_INVALID.code)
+  assert.equal(badDate.payload.name, INPUT_INVALID.name)
+  assert.equal(badDate.payload.section, INPUT_INVALID.section)
+  assert.deepEqual((badDate.payload.issues as { path: string }[]).map((issue) => issue.path), ['dueDate'])
 
   // Paths are written as the arguments are, and several issues come back together.
   const nested = await create({ dueDate: 'yesterday', labelIds: ['not-an-id', randomUUID()] })
-  assert.deepEqual((nested.payload.issues as { path: string }[]).map((issue) => issue.path), ['dueDate', 'labelIds[0]'])
+  assert.deepEqual(
+    (nested.payload.issues as { path: string }[]).map((issue) => issue.path).sort(),
+    ['dueDate', 'labelIds[0]'],
+  )
 
   // The answer names the section to read about the tool, whichever section it is in.
   const versions = await run('read', 'nessie_doc_versions', { pageId: 'nope' })

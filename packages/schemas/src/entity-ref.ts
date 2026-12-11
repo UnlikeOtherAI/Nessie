@@ -289,15 +289,19 @@ const patterns: readonly [ObjectKind, RegExp, PathMatch][] = [
     id, projectId: s[0] }))],
   ['channel', pathPattern('channels', SEGMENT), (s) => matchTarget('channel', { id: s[0] })],
   ['computer', pathPattern('admin', 'computers', SEGMENT), (s) => matchTarget('computer', { id: s[0] })],
-  ['connection', pathPattern('settings', 'accounts', `(${SEGMENT}):${SEGMENT}`), (s) => {
+  ['connection', pathPattern('settings', 'accounts', `${SEGMENT}:${SEGMENT}`), (s) => {
     const id = s[1]
     const store = s[0]
     return id && (store === 'comms' || store === 'mailbox')
       ? matched('connection', { id, accountKind: store === 'mailbox' ? 'mailbox' : 'provider' })
       : null
   }],
-  ['conversation', pathPattern('channels', SEGMENT, 'threads', SEGMENT),
-    (s) => matchTarget('conversation', { id: s[1], channelId: s[0] })],
+  ['conversation', pathPattern('channels', SEGMENT, 'threads', SEGMENT), (s, q) => {
+    const messageId = queryValue(q, 'messageId')
+    return messageId
+      ? matchTarget('message', { id: messageId, channelId: s[0], threadId: s[1] })
+      : matchTarget('conversation', { id: s[1], channelId: s[0] })
+  }],
   ['crm_record', pathPattern('comms', '(customers|businesses)', SEGMENT, SEGMENT, SEGMENT), (s) => {
     const [surface, provider, teamId, recordId] = s
     if (!surface || !provider || !teamId || !recordId) return null

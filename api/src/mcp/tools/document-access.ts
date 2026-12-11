@@ -2,6 +2,7 @@ import { canReadSpace, canWriteSpace, viewerHoldsPageShare, isAgentCoreDocumentP
   type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
   prepareActorHumanAuthority } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { KnowledgeAccess, McpToolContext } from '../tool-context.js'
 import { AGENT_CORE_HUMAN_EDIT_REQUIRED, agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { requireScope } from '../scopes.js'
@@ -83,15 +84,20 @@ export const openMcpEditableDocument = async (context: McpToolContext, pageId: s
  */
 export const admitMcpDocument = async (
   context: McpToolContext, pageId: string, mode: 'read' | 'write', publishedProjection = false,
-): Promise<{ page: KnowledgePageRecord; space: KnowledgeSpaceRecord; viewer: SpaceViewer } | { error: string }> => {
+): Promise<{
+  actor: AuthorizedActionContext
+  page: KnowledgePageRecord
+  space: KnowledgeSpaceRecord
+  viewer: SpaceViewer
+} | { error: string }> => {
   const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page',
     mode === 'read' ? 'read' : 'edit')
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
   const access = context.knowledge
   if (!access) return NOT_AVAILABLE
   const organizationId = context.actorContext.tenant.organizationId
-  const { viewer, error } = await documentViewer(context, access)
-  if (!viewer) return { error }
+  const { actor, viewer, error } = await documentViewer(context, access)
+  if (!viewer || !actor) return { error: error ?? 'Team access could not be verified. Retry the call.' }
   const page = await access.provider.getPage(organizationId, pageId)
   if (!page) return PAGE_UNREACHABLE
   const space = await access.provider.getSpace(organizationId, page.spaceId)
@@ -103,7 +109,7 @@ export const admitMcpDocument = async (
   })) return PAGE_UNREACHABLE
   const readable = (await access.filterReadablePages(viewer, [page], publishedProjection))[0]
   if (!readable || mode === 'write' && readable.publishedReadOnly) return PAGE_UNREACHABLE
-  return { page: readable, space, viewer }
+  return { actor, page: readable, space, viewer }
 }
 
 /**
