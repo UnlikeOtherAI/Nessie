@@ -78,6 +78,7 @@
     "items": [
       "Kanālā atveriet <strong>Details</strong> → <strong>People</strong>, lai redzētu, kas piedalās sarunā. Ja varat pārvaldīt kanālu, izvēlieties <strong>Add people</strong> un atlasiet komandas biedru. Lai kādu noņemtu, pie viņa vārda izmantojiet <strong>Remove from channel</strong>.",
       "Lai mainītu, kuri aģenti var atbildēt, organizācijas īpašnieks vai administrators atver <strong>Details</strong> → <strong>Agents</strong>. Tiešās ziņas dalībnieki nemainās. Ja diskusijā jāiesaista vairāk cilvēku, sāciet kanālu.",
+      "Ja esat kanāla dalībnieks, atveriet <strong>Details</strong> → <strong>Agents</strong> → <strong>Pievienot manu asistentu</strong>, lai pievienotu savu personīgo asistentu. Citi dalībnieki var tam uzdot jautājumus par kopīgo sarunu. Jūsu privātie dokumenti paliek privāti. Lai izņemtu asistentu no kanāla, blakus tam izvēlieties <strong>Remove from channel</strong>. Ja vajadzīga jauna atļauja, izņemiet asistentu un pievienojiet to vēlreiz.",
       "Lai apklusinātu aktīvu sarunu, atveriet <strong>Details</strong> → <strong>Notifications</strong> un ieslēdziet <strong>Mute this conversation</strong>. Jūsu pieminējumi joprojām parādīsies brīdinājumos.",
       "Lai sarunai piešķirtu nosaukumu, ko vēlāk varat atrast, tās galvenē izvēlieties <strong>Rename</strong>. Tas pieejams sarunas sāktājam un cilvēkiem, kuri var pārvaldīt tās kanālu. Lai pārdēvētu pašu kanālu, atveriet <strong>Details</strong> → <strong>General</strong>."
     ]

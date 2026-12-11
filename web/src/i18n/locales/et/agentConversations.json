@@ -78,6 +78,7 @@
     "items": [
       "Kanalis avage <strong>Details</strong> → <strong>People</strong>, et näha, kes on vestluses. Kui saate hallata kanali, valige <strong>Add people</strong> ja valige meeskonnakaaslane. Et keegi eemaldada, kasutage <strong>Remove from channel</strong> nende nime kõrval.",
       "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Agents</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
+      "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Agents</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
       "Et vaikida kiiret vestlust, avage <strong>Details</strong> → <strong>Notifications</strong> ja lülitage sisse <strong>Mute this conversation</strong>. Mainimised sinu kohta ilmuvad endiselt hoiatustes.",
       "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>."
     ]
