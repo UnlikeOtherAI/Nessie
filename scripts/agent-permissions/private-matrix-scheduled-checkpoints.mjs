@@ -70,6 +70,9 @@ SELECT jsonb_build_object(
     FROM runs r LEFT JOIN independent_run_admission_receipts p ON p.run_id = r.id WHERE r.thread_id = th.id),
   'pending', (SELECT COALESCE(jsonb_agg(jsonb_build_object('deliveryId', pending.trigger_delivery_id)), '[]')
     FROM run_thread_pending_messages pending WHERE pending.thread_id = th.id),
+  ${arm.attachmentId ? `'version', (SELECT jsonb_build_object('id', v.id, 'pageId', v.page_id,
+    'attachmentId', v.attachment_id) FROM knowledge_page_versions v WHERE v.id = ${uuid(arm.fixtureRevision)}
+    AND v.page_id = ${uuid(arm.target)} AND v.attachment_id = ${uuid(arm.attachmentId)}),` : ''}
   'spaceGrant', (SELECT member.id FROM knowledge_pages page JOIN knowledge_space_members member ON member.space_id = page.space_id
     WHERE page.id = ${uuid(arm.target)} AND member.user_id = ${uuid(arm.actor)})
 ) FROM threads th WHERE th.id = ${thread} AND th.channel_id = ${channel};
@@ -84,6 +87,9 @@ COMMIT;
     assert.equal(snapshot.database, 'private_trigger_evidence_test')
     assert.equal(snapshot.canWrite, false)
     assert.equal(snapshot.threadId, arm.threadId)
+    if (arm.attachmentId) assert.deepEqual(snapshot.version, {
+      id: arm.fixtureRevision, pageId: arm.target, attachmentId: arm.attachmentId,
+    })
     const stem = entry + '-' + state + '-' + boundary
     writeFileSync(join(dir, stem + '.sql'), sql, { flag: 'wx', mode: 0o600 })
     writeFileSync(join(dir, stem + '.json'), raw, { flag: 'wx', mode: 0o600 })

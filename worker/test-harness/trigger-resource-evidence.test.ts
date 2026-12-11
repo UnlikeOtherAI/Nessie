@@ -85,7 +85,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
   assert.equal(await s.prisma.organization.count(), 1, 'The global pollers require an otherwise empty test database')
   const manualOnly = process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1'
   assert.ok(!manualOnly || spaceVisibility === 'private')
-  assert.ok(!attachmentOnly || (!manualOnly && spaceVisibility === 'private'))
+  assert.ok(!attachmentOnly || (spaceVisibility === 'private'))
   const attachmentFixture = await import('./trigger-attachment-storage.js')
   const attachment = attachmentOnly ? await attachmentFixture.prepareTriggerAttachment(t, s) : undefined
   const targetPage = attachment ? s.privatePage : s.restrictedPage
@@ -124,9 +124,9 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
   const planned = families.flatMap(family => (['allow', 'deny'] as const).map(state => ({ family, state })))
   const rows = []
   const retained = { family: manualOnly ? manual : cases[0], state: 'revoke-after-read' as const }
-  for (const { family, state } of spaceVisibility === 'private' ? [...planned, retained] : planned) {
+  for (const { family, state } of spaceVisibility === 'private' && !(attachmentOnly && manualOnly) ? [...planned, retained] : planned) {
     const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
-    if (manualOnly) {
+    if (manualOnly && !attachmentOnly) {
       const message = await s.prisma.message.create({ data: { threadId: thread.id, role: 'user',
         userId: s.scope.userId, content: searchCalibration } })
       recipientCalibration.set(thread.id, { id: message.id, marker: searchCalibration })
@@ -147,8 +147,12 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
     })
   }
   const plan = save('plan.json', {
+    ...(attachment && manualOnly ? {
+      productRevision: 'bff1fa9e81414dd5dbcb53242abcad8604abacb7',
+      inventorySha256: '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101',
+    } : {}),
     sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows,
-    ...(manualOnly ? { recipientCalibration: Object.fromEntries(recipientCalibration), recipientKeys: [
+    ...(manualOnly && !attachmentOnly ? { recipientCalibration: Object.fromEntries(recipientCalibration), recipientKeys: [
       ['list-entitled-items', 'discovery'], ['search-entitled-items', 'discovery'],
       ['read-conversation', 'read'], ['forward-authorized-provider-input', 'inference'],
       ['commit-publication', 'publication'], ['publish-to-audience', 'publication'],
@@ -161,7 +165,7 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
       workerEffect: 'tool result received by mock provider' },
   })
   t.diagnostic(JSON.stringify({ plan }))
-  const independentObserver = process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
+  const independentObserver = attachmentOnly && manualOnly || process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
   if (independentObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const targetVersion = await s.prisma.knowledgePageVersion.findFirstOrThrow({
     where: { pageId: targetPage.id, id: targetPage.latestVersion?.id },
@@ -343,6 +347,14 @@ test('private trigger REST and worker page-read evidence', { timeout: 480_000 },
         assert.ok(result('public-page')?.includes(SHARED_TEXT), 'Provider received the calibration result')
         const toolResult = result('private-page')
         assert.equal(JSON.stringify(wire).includes(targetText), row.providerExpectedToReceiveMarker)
+        if (attachment && manualOnly && row.state === 'allow') {
+          const output = targetTool[0]!.outputPreview ?? ''
+          const offset = output.indexOf('\n\n')
+          assert.ok(offset >= 0)
+          const protectedBytes = output.slice(offset + 2)
+          assert.equal(digest(protectedBytes), attachment.expectedSha256)
+          assert.ok(toolResult?.includes(protectedBytes))
+        }
         if (row.state === 'revoke-after-read') {
           assert.equal(withdrawal?.toolCallId, targetTool[0]!.id, 'Withdrawn after the real tool result settled')
           assert.equal(toolResult, undefined, 'Retained result was stopped before reaching the provider')
