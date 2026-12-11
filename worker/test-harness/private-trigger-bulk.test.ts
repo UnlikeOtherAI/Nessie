@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
 import test from 'node:test'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
@@ -83,7 +84,13 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
   const apiServer = createServerContext()
   t.after(() => apiServer.disconnectPrismaClient())
   const signed = await createSignedDirectAgentFixture(t, s)
-  const documents = createNativeKnowledgeProvider(prisma)
+  const fixtureAttachments = new Map<string, Buffer>()
+  const documents = createNativeKnowledgeProvider(prisma, {
+    async readMarkdownAttachment(id, org) {
+      const bytes = org === organizationId ? fixtureAttachments.get(id) : undefined
+      return bytes ? Readable.from([bytes]) : null
+    },
+  })
   const httpMeter = meter(8)
   const workerMeter = meter(1)
   const activeHttp = new Set<string>()
@@ -108,6 +115,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
         filename: 'fixture.md', kind: 'file', mime: 'text/markdown', organizationId,
         sizeBytes: BigInt(bytes.length), storageKey: 'fixture/' + randomUUID(), uploaderId: authorId,
       } })
+      fixtureAttachments.set(attachment.id, bytes)
       const privatePage = await documents.createPage({
         ...tenant, attachmentId: attachment.id, authorId, authorType: 'user', createdBy: authorId,
         kind: 'file', spaceId: space.id, title: attachment.filename,
