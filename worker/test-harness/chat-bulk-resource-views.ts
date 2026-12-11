@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import type { triggerResourceApi } from '../../api/test/fixtures/trigger-resource-api.js'
@@ -37,7 +38,12 @@ export async function prepareChatBulkViews(t: TestContext, s: Fixture, api: Api,
     filename: 'fixture.md', kind: 'file', mime: 'text/markdown', organizationId, sizeBytes: BigInt(bytes.length),
     storageKey: 'fixture/' + randomUUID(), uploaderId: authorId,
   } })
-  const privatePage = await documents.createPage({ ...tenant, attachmentId: attachment.id, authorId,
+  const files = createNativeKnowledgeProvider(prisma, {
+    async readMarkdownAttachment(id, org) {
+      return id === attachment.id && org === organizationId ? Readable.from([bytes]) : null
+    },
+  })
+  const privatePage = await files.createPage({ ...tenant, attachmentId: attachment.id, authorId,
     authorType: 'user', createdBy: authorId, spaceId: space.id, title: attachment.filename })
   const file = await prepareTriggerAttachment(t, { ...s, attachment, bytes, privatePage })
   const historyRoom = await prisma.channel.create({ data: {
