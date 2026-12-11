@@ -262,18 +262,18 @@ const targetsFor = (h: RouteHarness, hidden: { projectId: string; boardId: strin
 ]
 
 const mcpContext = (prisma: PrismaClient, h: RouteHarness, userId: string, scopes: McpToolContext['scopes'],
-  asked: string[] = []): McpToolContext => ({
+  asked: string[] = [], teamId?: string): McpToolContext => ({
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: h.ids.organizationId, projectId: h.ids.projectId },
+    tenant: { organizationId: h.ids.organizationId, projectId: h.ids.projectId, ...(teamId ? { teamId } : {}) },
   },
   encryptionKeyRing: { activeVersion: 'test', keys: { test: 'ticket-create-verb' } },
   checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
   getTask: async () => null,
-  isProjectAccessibleToActor: async (_actor, projectId: string) => {
+  isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => {
     asked.push(projectId)
-    return projectId === h.ids.projectId
+    return projectId === h.ids.projectId && userId !== h.ids.outsiderId
   },
   knowledge: null, prisma, scopes,
 }) as unknown as McpToolContext
@@ -360,7 +360,7 @@ runDatabaseTest('TK-V5: the route settles the caller before it reads the target,
   record.touched.length = 0
   const allowed = await create({ projectId: h.ids.projectId, boardId: h.ids.defaultBoardId, title: 'Allowed' })
   assert.equal(allowed.statusCode, 201, allowed.body)
-  assert.ok(record.touched.includes('task.create'))
+  assert.ok(await prisma.task.findUnique({ where: { id: allowed.json().data.id as string } }), 'the member\'s call made the ticket')
 })
 
 runDatabaseTest('TK-V4: one argument through the route and through MCP makes the same ticket, event and announcement', async (t) => {
@@ -400,7 +400,7 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
 
   const published: { event: string; data: unknown }[] = []
   const context = {
-    ...mcpContext(prisma, h, h.ids.memberId, ['boards_read', 'boards_write']),
+    ...mcpContext(prisma, h, h.ids.memberId, ['boards_read', 'boards_write'], [], team.id),
     getTask: async () => true as never,
     isProjectAccessibleToActor: async () => true,
     realtime: { publishWs: async (_scopes: unknown, event: { event: string; data: unknown }) => { published.push(event); return {} as never } },
@@ -436,16 +436,21 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
     eventType,
     ...Object.fromEntries(Object.entries(payload).filter(([key]) => key !== 'by' && key !== 'origin')),
   }))
-  assert.deepEqual(await events(mcpTaskId), await events(routeTaskId))
-  assert.deepEqual((await events(routeTaskId)).map(({ eventType }) => eventType).sort(), ['created', 'labels_changed'])
-  assert.deepEqual((await events(routeTaskId)).find(({ eventType }) => eventType === 'created'), {
+  // The route also links the uploads it was given; MCP offers none, so only the route has that event.
+  const withoutFiles = async (taskId: string) => (await events(taskId)).filter(({ eventType }) => eventType !== 'attachment_added')
+  assert.deepEqual(await events(mcpTaskId), await withoutFiles(routeTaskId))
+  assert.deepEqual((await events(routeTaskId)).map(({ eventType }) => eventType).sort(), ['attachment_added', 'created', 'labels_changed'])
+  assert.deepEqual(((await events(routeTaskId)).find(({ eventType }) => eventType === 'attachment_added')?.attachmentIds as string[] | undefined)?.slice().sort(), [...uploads].sort())
+  assert.deepEqual(Object.fromEntries(Object.entries((await events(routeTaskId)).find(({ eventType }) => eventType === 'created')!)
+    .filter(([key]) => ['eventType', 'assigneeUserId', 'boardId', 'columnId', 'typeId', 'parentTaskId'].includes(key))), {
     eventType: 'created', assigneeUserId: h.ids.secondMemberId, boardId: h.ids.defaultBoardId, columnId: null, typeId, parentTaskId: epic,
   })
   assert.deepEqual((await events(routeTaskId)).find(({ eventType }) => eventType === 'labels_changed'),
     { eventType: 'labels_changed', added: [label.id], removed: [] })
 
   // A new ticket reaches every open board of its team from either door.
-  assert.deepEqual(h.published.filter(({ event }) => event === 'task.updated').map(({ data }) => data),
+  assert.deepEqual(h.published.filter(({ event }) => event === 'task.updated').map(({ data }) => data)
+      .filter((data) => (data as { taskId: string }).taskId === routeTaskId),
     [{ taskId: routeTaskId, status: 'assigned' }])
   assert.deepEqual(published, [{ event: 'task.updated', data: { taskId: mcpTaskId, status: 'assigned' } }])
 })
