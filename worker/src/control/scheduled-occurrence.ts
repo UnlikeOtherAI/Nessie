@@ -13,7 +13,7 @@ export const isSettledScheduledOccurrence = (
 
 /** A fresh cron slot is elapsed once a later civil occurrence is already due. */
 export const isSupersededCronClaim = (trigger: {
-  type: string; config: unknown; schedulerClaim?: { nextRunAt: Date; observedAt: Date }
+  type: string; config?: unknown; schedulerClaim?: { nextRunAt: Date; observedAt: Date }
 }): boolean => {
   const claim = trigger.schedulerClaim
   if (trigger.type !== 'scheduled' || !claim) return false
