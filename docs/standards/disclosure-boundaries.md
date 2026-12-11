@@ -846,16 +846,16 @@ Facts not restated there:
   channels plus the conversations the searcher is a member of. A direct message
   or a system room (`systemChannelType` set: Personal Assistant, agent mailbox,
   external agent) is participant-only even when its visibility says public
-  (`personMessageReach`, `api/src/services/message-search.ts`). The channel read
+  (`personMessageThreads`, `api/src/services/message-search.ts`). The channel read
   predicate (`getVisibleChannel`, `api/src/lib/request-helpers.ts`) must stay
   aligned with this rule. Both leave out a soft-deleted channel
   (`Channel.deletedAt`, stamped by a channel delete and by its project's
   delete) for every searcher, members of it included. People and agents search
   through one generator (`createMessageSearchGenerator`,
-  `packages/retrieval/src/messages.ts`): each hands in its own reach, and the
-  generator keeps the organisation, the selected team, that reach, live non-system
-  messages and the any-basis exclusion inside every candidate query, before its
-  limit. An agent's search stamps the run from the basis of exactly the
+  `packages/retrieval/src/messages.ts`) over the threads the message thread rule
+  admits in its reach ([agent communications](agent-communications.md#what-agents-can-do)),
+  with the organisation, team, live non-system messages and the any-basis rule
+  in every candidate query, before its limit. An agent's search stamps the run from the basis of exactly the
   messages it returns (`stampReturnedMessages`,
   `worker/src/run/pa-tools/message-search-run.ts`).
 - `buildVisibleChannelWhere` (`worker/src/run/pa-tools/access.ts`) returns a

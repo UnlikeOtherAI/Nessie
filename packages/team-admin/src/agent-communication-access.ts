@@ -29,23 +29,40 @@ export const communicationThreadWhere = (actor: AuthorizedActionContext) => buil
   includeAllOrgChannels: false,
 })
 
+/**
+ * The agents among `agentIds` whose conversations this person may read: the
+ * agent list's own predicate, or a system agent they have a home with. The
+ * person's live entitlements are resolved once for the whole set.
+ */
+export const filterReadableCommunicationAgents = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, agentIds: readonly string[],
+): Promise<string[]> => {
+  const teamId = actor.tenant.teamId
+  if (agentIds.length === 0 || !teamId || actor.actor.actorType !== 'user') return []
+  const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actor)
+  const readable: string[] = []
+  for (const agentId of new Set(agentIds)) {
+    if (await isAgentAccessibleToActor(prisma, actor, agentId, liveEntitlements)) {
+      readable.push(agentId)
+      continue
+    }
+    const systemAgent = await prisma.agent.findFirst({
+      where: { id: agentId, systemManaged: true, deletedAt: null,
+        OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null }] },
+      select: { id: true },
+    })
+    if (systemAgent && await isAgentVisibleForConversations(prisma, {
+      sourceActor: actor,
+      agentId, organizationId: actor.tenant.organizationId, teamId,
+      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
+    })) readable.push(agentId)
+  }
+  return readable
+}
+
 export const canReadCommunicationAgent = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, agentId: string,
-): Promise<boolean> => {
-  if (!actor.tenant.teamId || actor.actor.actorType !== 'user') return false
-  const liveEntitlements = await resolveOriginalActorEntitlements(prisma, actor)
-  if (await isAgentAccessibleToActor(prisma, actor, agentId, liveEntitlements)) return true
-  const systemAgent = await prisma.agent.findFirst({
-    where: { id: agentId, systemManaged: true, deletedAt: null,
-      OR: [{ organizationId: actor.tenant.organizationId }, { organizationId: null }] },
-    select: { id: true },
-  })
-  return Boolean(systemAgent) && await isAgentVisibleForConversations(prisma, {
-      sourceActor: actor,
-      agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
-      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
-    })
-}
+): Promise<boolean> => (await filterReadableCommunicationAgents(prisma, actor, [agentId])).length === 1
 
 export const readCommunicationBasis = async (
   prisma: PrismaClient,

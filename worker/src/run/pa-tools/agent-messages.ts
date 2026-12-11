@@ -3,6 +3,7 @@ import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveAccessibleChannelIds, resolveEffectiveUserId } from './access.js'
 import { presentMessageHits, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
+import { resolveRunMessageThreads } from './message-thread-reader.js'
 import {
   insertMessageBasis,
   insertPrivateConversationSources,
@@ -34,7 +35,8 @@ export const runMessageSearchTool = async (
 
   // The shared search, best match first; the snippets are content from these
   // rooms, so the run inherits exactly the returned messages' scope.
-  const hits = await searchRunMessages(context, { query: searchQuery, channelIds, take })
+  const threads = await resolveRunMessageThreads(context, channelIds)
+  const hits = await searchRunMessages(context, { query: searchQuery, threads, take })
   const { returned, lines } = await presentMessageHits(context, hits, { query: searchQuery, withThreadTitle: false })
   stampReturnedMessages(context, returned)
 
