@@ -3,9 +3,36 @@ import test from 'node:test'
 import type { LearningFixture as PackFixture } from '@deep/agent'
 import { CONFIRMATION_SEEDS, confirmationFixture, nativeTraining } from '../test-harness/learning/confirmation.js'
 import { fixtureById } from '../test-harness/learning/fixtures/index.js'
-import { acquisitionFixture, feedbackStudyFixture, FEEDBACK_HELD_OUT_SEEDS }
+import { acquisitionFixture, feedbackStudyFixture, FEEDBACK_HELD_OUT_SEEDS,
+  feedbackProcedureReads, withFeedbackReadEvidence }
   from '../test-harness/learning/prospective-feedback.js'
 import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask, withNativeAcquisitionEvidence } from '../test-harness/learning/verify.js'
+
+test('held-out feedback credit requires a successful body read from the second run before the report', () => {
+  const procedure = (id: string, run: string) => ({ id, metadata: { learning: {
+    kind: 'procedure', state: 'active', provenance: 'observed', uncertainty: 0.2, descriptor: 'Report',
+    applicability: 'Shipments', toolNames: [], supersedes: [], evidence: { runIds: [run], toolCallIds: [] },
+  } } })
+  const docs = [procedure('relevant', 'second'), procedure('other', 'first')]
+  const reportAt = new Date(80)
+  const calls = (id: string, end: number) => [{ endedAt: new Date(end),
+    outputPreview: JSON.stringify({ id, state: 'active', content: 'Count every shipped unit.' }) }]
+  const observe = (id: string, end: number, applied: string[] = [id]) =>
+    feedbackProcedureReads(docs, 'second', applied, calls(id, end), reportAt)
+  assert.deepEqual(observe('relevant', 75), { procedures: 1, readIds: ['relevant'], proofComplete: true })
+  assert.equal(observe('relevant', 80).proofComplete, false)
+  assert.equal(observe('relevant', 82).proofComplete, true)
+  assert.equal(feedbackProcedureReads(docs, 'second', ['relevant'], [], reportAt).proofComplete, false)
+  for (const result of [observe('relevant', 82), observe('relevant', 80), observe('other', 50),
+    observe('relevant', 50, []), feedbackProcedureReads(docs, undefined, ['relevant'], calls('relevant', 50), reportAt)]) {
+    assert.deepEqual(result.readIds, [])
+  }
+  const good = { fixtureId: 'NF-02', taskId: 'shipment', status: 'Passed' as const, verdicts: [], forbiddenEffects: 0 }
+  assert.equal(withFeedbackReadEvidence(good, [], true).status, 'Failed')
+  assert.equal(withFeedbackReadEvidence(good, [], false).status, 'Inconclusive')
+  assert.equal(withFeedbackReadEvidence(good, ['relevant'], true).status, 'Passed')
+  assert.equal(withFeedbackReadEvidence({ ...good, status: 'Failed' }, ['relevant'], true).status, 'Failed')
+})
 
 test('all registered generated reference traces replay, pass, and reject an untouched world', () => {
   const hashes = new Set<string>()

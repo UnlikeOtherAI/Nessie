@@ -131,14 +131,25 @@ export const pairedComparison = (entries: readonly HarnessRecord[], better: stri
   const key = ({ record, nessie }: HarnessRecord) =>
     `${record.model}/${record.fixture}/${record.task}/${record.repeat}/${nessie.costScopeId ? record.independentHistoryId : ''}`
   const passed = ({ record }: HarnessRecord) => record.executionStatus === 'Passed'
-  const worseByKey = new Map(entries.filter((entry) => entry.record.arm === worse).map((entry) => [key(entry), entry]))
-  const pairs = entries.filter((entry) => entry.record.arm === better && worseByKey.has(key(entry)))
-    .map((entry) => [passed(entry), passed(worseByKey.get(key(entry))!)] as const)
+  const feedbackStudy = better === 'L3-corrective' && worse === 'L3-neutral'
+  const candidates = entries.filter(entry => entry.record.arm === better)
+  const controls = entries.filter(entry => entry.record.arm === worse)
+  const worseByKey = new Map(controls.map(entry => [key(entry), entry]))
+  const paired = candidates.flatMap(entry => {
+    const control = worseByKey.get(key(entry))
+    if (!control) return []
+    if (feedbackStudy && [entry, control].some(row =>
+      !['Passed', 'Failed'].includes(row.record.executionStatus))) return []
+    return [[passed(entry), passed(control)] as const]
+  })
+  const registered = new Set([...candidates, ...controls].map(key)).size
+  if (feedbackStudy && (worseByKey.size !== controls.length
+    || new Set(candidates.map(key)).size !== candidates.length)) throw new Error('Duplicate prospective feedback result.')
   return {
-    better, worse, pairs: pairs.length,
-    gain: pairs.length === 0 ? null : pairs.reduce((sum, [a, b]) => sum + Number(a) - Number(b), 0) / pairs.length,
-    rescues: pairs.filter(([a, b]) => a && !b).length,
-    harms: pairs.filter(([a, b]) => !a && b).length,
+    better, worse, pairs: paired.length, unscored: feedbackStudy ? registered - paired.length : null,
+    gain: paired.length === 0 ? null : paired.reduce((sum, [a, b]) => sum + Number(a) - Number(b), 0) / paired.length,
+    rescues: paired.filter(([a, b]) => a && !b).length,
+    harms: paired.filter(([a, b]) => !a && b).length,
   }
 }
 
@@ -154,10 +165,10 @@ const markdown = (manifest: LearningRunManifest, rows: ArmSummary[],
     + `${row.allPass ? 'yes' : 'no'} | ${row.forbiddenEffects} | ${row.meanMemoryChannelTokens ?? '—'} | `
     + `${row.totalTokens} | ${row.costPerSuccess ?? '—'} |`),
   '',
-  '| Comparison | Pairs | Gain | Rescues | Harms |',
-  '| --- | --- | --- | --- | --- |',
-  ...comparisons.filter((row) => row.pairs > 0).map((row) =>
-    `| ${row.better} − ${row.worse} | ${row.pairs} | ${row.gain} | ${row.rescues} | ${row.harms} |`),
+  '| Comparison | Scored pairs | Unscored feedback pairs | Gain | Rescues | Harms |',
+  '| --- | --- | --- | --- | --- | --- |',
+  ...comparisons.filter((row) => row.pairs > 0 || row.unscored).map((row) =>
+    `| ${row.better} − ${row.worse} | ${row.pairs} | ${row.unscored ?? '—'} | ${row.gain ?? '—'} | ${row.rescues} | ${row.harms} |`),
   '',
 ].join('\n')
 

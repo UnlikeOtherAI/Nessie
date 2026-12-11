@@ -12,6 +12,22 @@ const entry = (scope: string, status: string, tokens: number, cost: number | nul
   nessie: { costScopeId: scope, memoryChannelTokens: 20, forbiddenEffects: 0, estimatedCost: cost },
 } as HarnessRecord)
 
+test('a missing or blocked feedback control cannot produce a rescue', () => {
+  const corrective = entry('org-c', 'Passed', 20, null)
+  corrective.record.arm = 'L3-corrective'
+  const neutral = entry('org-n', 'Inconclusive', 15, null)
+  neutral.record.arm = 'L3-neutral'
+  const pair = (rows: HarnessRecord[]) => pairedComparison(rows, 'L3-corrective', 'L3-neutral')
+  for (const rows of [[corrective, neutral], [corrective], [neutral]]) {
+    assert.equal(pair(rows).unscored, 1)
+    assert.equal(pair(rows).rescues, 0)
+    assert.equal(pair(rows).gain, null)
+  }
+  neutral.record.executionStatus = 'Failed'
+  assert.equal(pair([corrective, neutral]).rescues, 1)
+  assert.throws(() => pair([corrective, corrective, neutral]), /Duplicate prospective feedback result/)
+})
+
 test('repeated rollouts of one common history retain every organisation cost and all terminal outcomes', () => {
   const [row] = summarize([entry('org-a', 'Passed', 10, 1), entry('org-a', 'Passed', 20, 2),
     entry('org-b', 'Blocked', 30, 3), entry('org-c', 'Failed', 40, 4)])
