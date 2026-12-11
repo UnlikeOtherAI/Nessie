@@ -52,6 +52,7 @@ type CollectionTarget = {
     deniedHttpStatus: 200 | 403 | 404
     sentinel?: string
     workerRefusal?: string
+    workerAbsence?: string
   }
 }
 
@@ -97,9 +98,11 @@ const collectionObservation = (
         disposition: expected.allowed ? 'present' : response.status === 200 ? 'absent' : 'http-denied' }
     },
     worker(outputPreview: string, providerToolResult: string) {
-      if (!expected.allowed && expected.workerRefusal) {
-        assert.ok(outputPreview.includes(expected.workerRefusal), target.operation + ' worker refusal')
-        assert.ok(providerToolResult.includes(expected.workerRefusal), target.operation + ' loopback provider refusal')
+      if (!expected.allowed) {
+        const confirmation = expected.workerRefusal ?? expected.workerAbsence
+        assert.ok(confirmation, target.operation + ' frozen native denial or absence')
+        assert.ok(outputPreview.includes(confirmation), target.operation + ' native outcome')
+        assert.ok(providerToolResult.includes(confirmation), target.operation + ' loopback provider outcome')
       }
       const response = assertProjection(workerRows(target.operation, outputPreview), outputPreview, expected, 'worker')
       const provider = assertProjection(workerRows(target.operation, providerToolResult), providerToolResult,
@@ -163,12 +166,16 @@ export const prepareTriggerCollectionObservations = async (input: CollectionOpti
     collectionObservation(api, input.ownerUserId, otherUserId, teamId, options)
   const search = { toolName: 'kb_search', args: { spaceId, query, limit: 8 }, method: 'POST',
     url: '/api/knowledge-base/search', payload: { spaceId, query, limit: 8, mode: 'keyword' } } as const
-  const searchExpected = { resourceId: searched.id, allowed: collectionAllowed, deniedHttpStatus: 200 } as const
+  const searchExpected = {
+    resourceId: searched.id, allowed: collectionAllowed, deniedHttpStatus: 200,
+    workerAbsence: 'No knowledge-base pages matched',
+  } as const
   return [
     target({
       operation: 'list-entitled-items', toolName: 'kb_list', args: { spaceId: listSpace.id }, method: 'GET',
       url: '/api/knowledge-base/spaces/' + listSpace.id + '/pages',
-      expected: { resourceId: listed.id, allowed: history.allowed, deniedHttpStatus: 200 },
+      expected: { resourceId: listed.id, allowed: history.allowed, deniedHttpStatus: 200,
+        workerAbsence: 'has no readable pages in this scope.' },
     }),
     target({ ...search, operation: 'search-entitled-items', expected: searchExpected }),
     target({ ...search, operation: 'read-preview', expected: { ...searchExpected, sentinel: preview } }),
