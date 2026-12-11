@@ -14,6 +14,9 @@ export const weeklyPublicationCases = [
 
 export const weeklyOrderCases = [
   { variant: 'withdrawal before first read', database: 'weekly_projection_test_withdrawn', expected: { reads: 0, writes: 0 } },
+  { variant: 'withdrawal after aggregate read', database: 'weekly_projection_test_afterread', expected: { reads: 1, writes: 0 } },
+  { variant: 'withdrawal after aggregate read with regrant', database: 'weekly_projection_test_regrant',
+    expected: { reads: 1, writes: 0 } },
   { variant: 'withdrawal waiting on publication', database: 'weekly_projection_test_waiting', expected: { reads: 1, writes: 1 } },
   { variant: 'publication without contention', database: 'weekly_projection_test_control', expected: { reads: 1, writes: 1 } },
 ]
