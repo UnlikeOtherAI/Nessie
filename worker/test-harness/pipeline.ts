@@ -45,6 +45,7 @@ export const seedRun = async (
   prisma: PrismaClient,
   scope: SeedScope,
   messageContent: string,
+  role: 'owner' | 'member' = 'owner',
 ): Promise<SeededRun> => {
   const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
   const message = await prisma.message.create({
@@ -69,7 +70,7 @@ export const seedRun = async (
   })
   const payload = RunExecuteJobPayloadSchema.parse({
     actorContext: {
-      actor: { actorId: scope.userId, actorType: 'user', roles: ['owner'] },
+      actor: { actorId: scope.userId, actorType: 'user', roles: [role] },
       actionContext: {
         agentId: scope.agentId,
         channelId: scope.channelId,
