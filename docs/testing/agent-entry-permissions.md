@@ -4,6 +4,13 @@ For each independent agent entry, run the same protected operation through its a
 
 ## Verified permission cases
 
+Minis ran the same 90 signed page reads serially and concurrently against one local API and database.
+Both passes returned 30 authorized pages and 60 denials. The concurrent run took 6.53 seconds,
+down from 10.28 seconds, with 57 actual page handlers overlapping. These timings cover requests
+after warm-up. The signed API measurements have their own receipts. A scored Trigger comparison
+also requires the admitted worker's observation. [Concurrency measurements](permission-page-width-component.md)
+and [54 selected Trigger comparisons](agent-permissions/bff1fa9e-private-owner-bulk-tranche.md).
+
 The combined score on `bff1fa9e81414dd5dbcb53242abcad8604abacb7` covers 21 of its 1,292 frozen cases. Eight compare a private owner’s page reads across manual, scheduled, retry, recovery, webhook and event entries. Eight compare signed version-specific attachment downloads with the native worker through those same entries. Five compare the invoking person’s page reads through To-do Run now, BuildMe, Project Manager, Continue Design and human mailbox. Every pair returned the authorized bytes and withheld them after withdrawal. Each arm had one physical start matched to its admission. In each denied attachment case, the API and worker opened zero protected streams, and a second reader with a current grant could still download the exact version. The remaining 1,271 cases have no qualifying result in this score. [Private reads and combined score](private-trigger-matrix-evidence.md) · [Five human launch comparisons](explicit-handoff-permission-evidence.md#to-do-buildme-and-project-manager)
 
 On `bff1fa9e81414dd5dbcb53242abcad8604abacb7`, Continue Design (04.08) and human mailbox send (04.09) passed independent scoring. For each handoff the signed member and the worker read the same permitted page version. After grant withdrawal the API returned 403, the worker denied the read, and no protected bytes reached the scripted provider. Each arm had one observed start matched to its admission. The read-only snapshot established the delivery and admission. The fixture supplied the stored rule identity, so the current rule revision has no independent measurement in this run. The report covers two of 1,292 cases on this revision. [Frozen inventory](agent-permissions/candidate-bff1fa9e.md) · [Signed ingress, worker observations and scorer replay](explicit-handoff-permission-evidence.md)
