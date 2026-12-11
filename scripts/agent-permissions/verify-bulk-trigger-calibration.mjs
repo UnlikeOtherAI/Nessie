@@ -46,6 +46,8 @@ const distinct = (rows, predicate, label) => {
 const records = []
 const expectedNames = ['read-source-page', 'read-source-attachment', 'list-entitled-items', 'search-entitled-items',
   'read-preview', 'read-conversation']
+const ownerlessOperation = 'read-ownerless-page-under-exact-private-space-membership'
+if (plan.cases.some(row => row.key[3] === ownerlessOperation)) expectedNames.push(ownerlessOperation)
 assert.deepEqual(receipt.operations.map(row => row.operation).sort(), [...expectedNames].sort())
 for (const expected of plan.calibration.operations) {
   const seen = distinct(receipt.operations, row => row.operation === expected.operation, 'calibration operation')
@@ -82,7 +84,18 @@ for (const expected of plan.calibration.operations) {
     assert.equal(sha(api.body), stream.sha256)
   } else {
     assert.equal(signed.bodySha256, sha(api.body))
-    if (expected.operation === 'read-source-page') {
+    if (expected.operation === 'read-source-page' || expected.operation === ownerlessOperation) {
+      if (expected.operation === ownerlessOperation) {
+        const shape = distinct(snapshot.targets, row => row.page_id === target.pageId && row.version_id === target.versionId,
+          'independent ownerless calibration shape')
+        assert.deepEqual([shape.space_visibility, shape.space_owner_user_id, shape.owner_space_member], ['private', null, true])
+        assert.equal(shape.space_owner_agent_id, null)
+        assert.equal(shape.space_team_id, plan.teamId)
+        const space = expected.expected.ownerlessSpace
+        assert.equal(shape.space_id, target.spaceId ?? space.id)
+        if (space.createdBy) assert.equal(shape.space_creator_id, space.createdBy)
+        assert.equal(shape.owner_space_membership_id, expected.expected.membershipId)
+      }
       const version = JSON.parse(api.body).data.latestVersion
       assert.equal(version.id, target.versionId)
       const content = /^<p>([^<>]+)<\/p>$/.exec(version.body)?.[1]
