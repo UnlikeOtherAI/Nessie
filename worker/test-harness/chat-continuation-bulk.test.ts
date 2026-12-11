@@ -129,9 +129,15 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   await assertGlobalQueuesQuiet(prisma)
   assert.equal(await prisma.organization.count(), 1)
   await prisma.projectMember.create({ data: { projectId: scope.projectId, userId: s.authorId, role: 'member' } })
+  // The ordinary Trigger creation route is restricted to organization managers.
+  if (automaticSelection) await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId } },
+    data: { role: 'owner' },
+  })
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
-  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true },
+  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true,
+    ...(automaticSelection ? { role: 'owner' } : {}) },
     pipeline.deps.realtimeTransport)
   const { api } = entry
   const requireObserver = process.env.NESSIE_CHAT_CONTINUATION_REQUIRE_OBSERVER !== '0'
