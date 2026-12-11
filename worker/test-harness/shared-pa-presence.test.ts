@@ -154,6 +154,12 @@ test('a placed PA answers another member from shared room content under both cur
     const start = seen.length
     await executeRunJob(pipeline.deps, payload, { attempt: 0, maxAttempts: 1 }, {})
     const wire = seen.slice(start)
+    const execution = await prisma.run.findUniqueOrThrow({ where: { id: run.id },
+      select: { status: true, startedAt: true, principalUserId: true } })
+    const replies = await prisma.message.findMany({ where: { threadId: c.threadId, role: 'assistant' },
+      select: { id: true, agentId: true, onBehalfOfUserId: true, content: true } })
+    save(c.entry + '-effects.json', { runId: run.id, execution, wire, replies })
+    assert.ok(execution.startedAt)
     assert.ok(wire.some(record => record.main && record.input.includes(c.allowed)))
     assert.ok(wire.every(record => !record.input.includes(c.withheld)))
     assert.ok(wire.every(record => !record.tools.includes('kb_page_read')))
