@@ -18,6 +18,8 @@ type Case = { id: string; threadId: string; kind: Kind; at: Date; next: Date }
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
 
 async function createCases(s: Fixture, kind: Kind) {
+  const { organizationId, projectId, teamId, userId } = s.scope
+  const launchOrigin = { organizationId, projectId, teamId, userId }
   const cases: Case[] = []
   for (const hours of cadences) {
     const cron = hours === 24 ? '0 0 * * *' : `0 */${hours} * * *`
@@ -31,7 +33,7 @@ async function createCases(s: Fixture, kind: Kind) {
         type: kind === 'interval' ? 'interval' : 'scheduled', visibility, targetThreadId: thread.id,
         config: kind === 'interval' ? { interval_minutes: hours * 60 } : { cron, timezone: 'UTC' },
         nextRunAt: at.toISOString(), targetChannelId: s.scope.channelId,
-      }, { actorContext: s.owner, launchOrigin: { ...s.owner.tenant, userId: s.scope.userId } })
+      }, { actorContext: s.owner, launchOrigin })
       assert.ok(trigger)
       assert.equal(trigger.visibility, visibility)
       cases.push({ id: trigger.id, threadId: thread.id, kind, at, next })
@@ -54,7 +56,8 @@ async function admitBeforeSettlement(s: Fixture, cases: Case[]) {
       source: 'scheduler', admissionPolicy: 'scheduled_fail_closed', humanAuthorityAdmission: s.admission,
       dedupeKey: `scheduled:${claim.id}:${scheduledFor}`, payload: { scheduledFor, triggerId: claim.id },
       trigger: { ...claim, agent, agentId: claim.agentId, targetChannelId: claim.targetChannelId,
-        targetThreadId: claim.targetThreadId, schedulerClaim: { id: claim.schedulerClaimId, nextRunAt: claim.nextRunAt, observedAt } },
+        targetThreadId: claim.targetThreadId,
+        schedulerClaim: { id: claim.schedulerClaimId, nextRunAt: claim.nextRunAt, observedAt } },
     })
   }
 }
@@ -72,7 +75,8 @@ async function snapshot(observer: PrismaClient, cases: Case[]) {
       select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true } })
     const jobs = await tx.queueJob.findMany({ where: { runId: { in: runs.map(r => r.id) }, topic: 'run.execute' },
       select: { id: true, runId: true } })
-    const messages = await tx.message.findMany({ where: { threadId: { in: threads } }, select: { id: true, threadId: true } })
+    const messages = await tx.message.findMany({ where: { threadId: { in: threads } },
+      select: { id: true, threadId: true } })
     assert.equal(await tx.runThreadPendingMessage.count({ where: { threadId: { in: threads } } }), 0)
     return { triggers, deliveries, runs, jobs, messages }
   })
@@ -137,16 +141,15 @@ runDatabaseTest('one scheduler sweep settles a mixed batch of ordinary schedules
     }
   }
   const sweepStart = performance.now()
-  const samplingRun = sample()
-  let sweepMs: number
-  try {
-    await sweepDueScheduledTriggers(s.prisma, { now, limit: cases.length, humanAuthorityAdmission: s.admission })
-    sweepMs = performance.now() - sweepStart
-  } finally {
-    sampling = false
-    await samplingRun
+  const sweep = async () => {
+    try {
+      await sweepDueScheduledTriggers(s.prisma, { now, limit: cases.length, humanAuthorityAdmission: s.admission })
+      return performance.now() - sweepStart
+    } finally {
+      sampling = false
+    }
   }
-
+  const [sweepMs] = await Promise.all([sweep(), sample()])
   const after = await snapshot(observer, cases)
   for (const c of cases) {
     const effects = verify(after, c, true)
@@ -157,6 +160,8 @@ runDatabaseTest('one scheduler sweep settles a mixed batch of ordinary schedules
   assert.equal(settled, due)
   t.diagnostic(JSON.stringify({ active: before.triggers.length, due, settled, peakLeases,
     newDeliveries: after.deliveries.length - before.deliveries.length, newRuns: after.runs.length - before.runs.length,
-    newJobs: after.jobs.length - before.jobs.length, skipped: after.deliveries.filter(d => d.status === 'skipped').length,
-    setupMs: sweepStart - started, sweepMs, settledPerSecond: settled * 1000 / sweepMs, totalMs: performance.now() - started }))
+    newJobs: after.jobs.length - before.jobs.length,
+    skipped: after.deliveries.filter(d => d.status === 'skipped').length,
+    setupMs: sweepStart - started, sweepMs, settledPerSecond: settled * 1000 / sweepMs,
+    totalMs: performance.now() - started }))
 })
