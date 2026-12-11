@@ -15,8 +15,6 @@ import { MAX_STANDING_FACTS } from './standing-facts.js'
 
 /** One card slot, recalled thought or learned entry, its `[memory <id>]` reference included. */
 export const MEMORY_ENTRY_CHARS = 220
-/** One procedure index line (n4 fills the slot). */
-export const PROCEDURE_INDEX_LINE_CHARS = 200
 /** At most this many procedure index lines are offered. */
 export const MAX_PROCEDURE_INDEX_LINES = 3
 /** A procedure line below this similarity is never offered. */
@@ -84,7 +82,7 @@ export type MemorySectionInput = {
   learned: readonly MemoryEntry[]
 }
 
-type Section = { label: MemorySectionLabel; key: keyof MemorySectionInput; heading: string; cap: number
+type Section = { label: MemorySectionLabel; key: keyof MemorySectionInput; heading: string; cap?: number
   line: (body: string, index: number) => string
   /** What one entry is called when it stands in a block of its own (`renderMemoryBlocks`). */
   single?: string }
@@ -93,16 +91,18 @@ const SECTIONS: readonly Section[] = [
   { label: 'memory_cards', key: 'cards', heading: 'How the person asking wants to be treated:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}` },
   { label: 'memory_procedures', key: 'procedures', heading: 'Procedures that may apply:',
-    cap: PROCEDURE_INDEX_LINE_CHARS, line: (body) => `- ${body}`, single: 'Procedure that may apply:' },
+    line: (body) => `- ${body}`, single: 'Procedure that may apply:' },
   { label: 'memory_thoughts', key: 'thoughts', heading: 'Relevant long-term memories:',
     cap: MEMORY_ENTRY_CHARS, line: (body, index) => `${index + 1}. ${body}`, single: 'Relevant long-term memory:' },
   { label: 'memory_learned', key: 'learned', heading: 'Learned memories:',
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}`, single: 'Learned memory:' },
 ]
 
-const entryBody = (entry: MemoryEntry, cap: number): string => {
+const entryBody = (entry: MemoryEntry, cap?: number): string => {
   const reference = entry.reference ? ` ${entry.reference}` : ''
-  return `${truncateForContext(entry.text.trim(), Math.max(4, cap - reference.length))}${reference}`
+  const text = entry.text.trim()
+  // Procedure conditions can end in an exception. The packer prices the whole index line.
+  return (cap === undefined ? text : truncateForContext(text, Math.max(4, cap - reference.length))) + reference
 }
 
 export type RenderedMemorySection = {
