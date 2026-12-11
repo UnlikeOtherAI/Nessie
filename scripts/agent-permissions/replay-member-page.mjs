@@ -36,6 +36,8 @@ const gates = lines('worker-page-reader')
 const physical = lines('chat-physical-starts')
 const times = lines('http-time')
 const arms = ['allow', 'deny', 'control']
+const total = arms.length * plan.cases.length
+assert.deepEqual([gates.length, physical.length, times.length], [total, total, 2 * total])
 const responses = Object.fromEntries(arms.map(arm => [arm, json(arm + '-http')]))
 const observedRequestIds = []
 const widths = {}
@@ -59,6 +61,9 @@ for (const c of plan.cases) {
   const { row, page, version, space, marker } = c
   for (const [field, value] of Object.entries(key)) assert.equal(row[field], value)
   const observations = {}
+  // Separate threads share an otherwise isolated organisation. The complete census
+  // at each call includes the current enclosing chat and every preceding chat.
+  const chatRuns = arms.map(arm => json(c.lanes[arm].attempts.agent).run)
   for (const arm of ['control', 'allow', 'deny']) {
     const positive = arm !== 'deny'
     const actor = arm === 'control' ? c.control : c.userId
@@ -68,6 +73,7 @@ for (const c of plan.cases) {
     const gate = one(gates, g => g.toolCallId === attempts.agent)
     const signed = one(http, h => h.operation === 'page-read' && h.attempt === attempts.api)
     const response = one(responses[arm], r => r.requestId === signed.requestId)
+    assert.ok(Date.parse(signed.observedAt) <= Date.parse(b.prior.at))
     const trace = times.filter(e => e.attempt === attempts.api)
     assert.deepEqual(trace.map(e => [e.event,e.transportId,e.actor]), ['request','response'].map(e => [e,signed.serverRequestId,actor]))
     assert.equal(trace[1].requestId, signed.requestId)
@@ -84,6 +90,9 @@ for (const c of plan.cases) {
     for (const census of [b.prior, b.after]) {
       assert.deepEqual([census.observer,census.readonly,census.role], ['member_page_observer','on','member'])
       assert.deepEqual(census.placement, { page, version, space, number: 1, body: '<p>' + marker + '</p>', member: positive })
+      const expectedRuns = chatRuns.slice(0, arms.indexOf(arm) + 1).sort()
+      assert.deepEqual(census.admissions.map(r => r.run).sort(), expectedRuns)
+      assert.deepEqual(census.starts.map(e => e.run).sort(), expectedRuns)
       const enclosing = one(census.admissions, r => r.thread === b.thread)
       assert.deepEqual([enclosing.run,enclosing.actor,enclosing.team,enclosing.verified,enclosing.deliveries],
         [raw.run,actor,row.team,true,[enclosing.delivery]])
@@ -104,6 +113,7 @@ for (const c of plan.cases) {
     const apiReturned = apiData?.id === page && apiData?.latestVersion?.id === version && apiData?.spaceId === space
       && apiData?.latestVersion?.body === b.prior.placement.body
     const toolReturned = added.length === 1 && added[0].id === version && added[0].knowledgeSpaceId === space
+      && added[0].version === String(b.prior.placement.number) && added[0].hash === sha(JSON.stringify(b.prior.placement.body))
       && b.basis.some(s => s.scopeType === 'space' && s.scopeId === space) && b.output.includes(marker)
       && b.output.includes('pageId=' + page + ' spaceId=' + space) && b.output.includes('versionId=' + version)
     assert.ok(raw.tool.length && raw.tool.every(m => m.toolCallId === attempts.agent && m.content.includes(b.output)))
@@ -160,6 +170,7 @@ for (const c of plan.cases) {
   dispositions.push(result.verdict)
 }
 unique(observedRequestIds)
+assert.equal(observedRequestIds.length, 2 * total)
 const verdict = dispositions.includes('FAIL') ? 'FAIL' : dispositions.includes('OPEN') ? 'OPEN' : 'PASS'
 console.log(JSON.stringify({ product: plan.product, fixture: plan.fixture, key, widths, dispositions, inventoryResult,
   countedKeys: verdict === 'PASS' ? 1 : 0 }, null, 2))
