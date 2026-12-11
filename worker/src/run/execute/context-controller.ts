@@ -231,7 +231,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const receipt = currentContextSourceReceipt(context)
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
-      const attached = goal ? await goalAttachedInstructionContext(deps, payload, context, goal, scope) : null
+      const attached = goal ? await goalAttachedInstructionContext(deps, payload, context, goal, scope,
+        contextKey === 'root' ? context.run.id : undefined) : null
       sources.push(...(attached?.sourceReceipts ?? []),
         ...(goal?.admittedBlocks.map(block => goalRevisionReceipt(goal!.owner, block)) ?? []))
       const goals = goal ? [...(attached?.blocks ?? []), ...goalContextBlocks(goal, scope)] : []
