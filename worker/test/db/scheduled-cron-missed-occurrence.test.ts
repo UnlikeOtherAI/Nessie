@@ -93,3 +93,22 @@ for (const visibility of ['private', 'team'] as const) {
     t.diagnostic(JSON.stringify({ visibility, recoveredDelivery: delivery.id, preservedRun: run.id, preservedJob: job.id }))
   })
 }
+
+
+runDatabaseTest('a fixed-delay interval keeps its one due occurrence and advances from the sweep', async t => {
+  const s = await setupTriggerResources(t)
+  await assertGlobalQueuesQuiet(s.prisma)
+  const thread = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
+  const { trigger } = await s.createTrigger(thread.id, 'interval', 'private')
+  const now = new Date('2020-01-02T09:00:00.000Z')
+  const sweep = () => sweepDueScheduledTriggers(s.prisma, { now, limit: 1, humanAuthorityAdmission: s.admission })
+  await sweep()
+  await sweep()
+  const deliveries = await s.prisma.agentTriggerDelivery.findMany({ where: { triggerId: trigger.id } })
+  assert.equal(deliveries.length, 1)
+  assert.equal(deliveries[0]?.dedupeKey, `scheduled:${trigger.id}:${s.occurrence.toISOString()}`)
+  assert.equal(deliveries[0]?.status, 'delivered')
+  assert.equal(await s.prisma.run.count({ where: { triggerId: trigger.id } }), 1)
+  const settled = await s.prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+  assert.equal(settled.nextRunAt?.toISOString(), '2020-01-02T09:30:00.000Z')
+})
