@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { KnowledgeAccess, McpToolContext } from '../src/mcp/tool-context.js'
+import { openDocVersionsCursor } from '../src/mcp/tools/document-cursor.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgePageReadRoutes } from '../src/routes/knowledge-page-reads.js'
@@ -21,9 +22,9 @@ import { checkPolicy } from '../src/services/policy.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
- * `nessie_doc_search`, `nessie_doc_versions` and `nessie_doc_get` with a
- * `versionId`, against a real database, the real provider and the routes they
- * stand beside.
+ * `nessie_doc_search`, `nessie_doc_versions`, `nessie_doc_get` and its
+ * `versionId` read, against a real database, the real provider and the routes
+ * they stand beside.
  *
  * Every read is asked of the route and of the tool for the same person and the
  * same selected team, and the answers must agree: a member (Ben), a reader of
@@ -103,6 +104,7 @@ dbSuite('paired-agent document search and history', () => {
   const contextFor = (seat: Seat, overrides: Partial<McpToolContext> = {}): McpToolContext => ({
     actorContext: actors.get(seat)!,
     checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
+    cursorSecret: 'mcp-doc-search-cursor-secret',
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-doc-search-encryption-root' } },
     getTask: async () => null,
     isProjectAccessibleToActor: async () => true,
@@ -152,6 +154,33 @@ dbSuite('paired-agent document search and history', () => {
     return response.statusCode === 200
       ? (response.json().data as Array<{ id: string }>).map((version) => version.id)
       : { status: response.statusCode }
+  }
+
+  /** The page route's answer for this reader, without the envelope the tool does not carry. */
+  const PAGE_ENVELOPE = ['policyChainTrace', 'researchReader', 'sourceRef', 'visibilityReason']
+  const routePage = async (seat: Seat, pageId: string) => {
+    const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,
+      headers: headers(seat) })
+    if (response.statusCode !== 200) return { httpStatus: response.statusCode }
+    return Object.fromEntries(Object.entries(response.json().data as Record<string, unknown>)
+      .filter(([key]) => !PAGE_ENVELOPE.includes(key)))
+  }
+
+  /**
+   * `nessie_doc_get` serves this reader the page `GET /api/knowledge-base/pages/:pageId`
+   * serves, or refuses it as the route does.
+   */
+  const pageParity = async (seat: Seat, pageId: string): Promise<Record<string, unknown> | null> => {
+    const route = await routePage(seat, pageId)
+    const mcp = await run('nessie_doc_get', seat, { pageId })
+    if ('httpStatus' in route) {
+      assert.deepEqual(mcp, UNREACHABLE, `${seat} is refused the page by the route (${route.httpStatus})`)
+      return null
+    }
+    assert.ok('page' in mcp, `${seat} reads the page through the route: ${JSON.stringify(mcp)}`)
+    // Over the wire the server's JSON drops the optional row-fact keys left undefined.
+    assert.deepEqual(JSON.parse(JSON.stringify(mcp.page)), route, `${seat} reads ${pageId}`)
+    return mcp
   }
 
   /** Every page of the tool's answer, followed by its cursor to the end. */
@@ -231,7 +260,7 @@ dbSuite('paired-agent document search and history', () => {
       const [person, side] = seat.split(':') as [Person, 'a' | 'b']
       const selected = side === 'a' ? a : b
       const prepared = await prepareActorHumanAuthority(admission, {
-        actionContext: { requestId: randomUUID(), teamId: selected.teamId },
+        actionContext: { requestId: randomUUID(), teamId: selected.teamId, agentCredentialId: randomUUID() },
         actor: { actorId: ids[person], actorType: 'user', roles: [person === 'owen' ? 'owner' : 'member'] },
         tenant: { organizationId: organization.id, projectId: selected.projectId, teamId: selected.teamId },
       } as AuthorizedActionContext)
@@ -339,7 +368,7 @@ dbSuite('paired-agent document search and history', () => {
     assert.deepEqual(history.ids, await routeVersions('ben:a', pages.history.id))
     const first = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id })
     assert.equal((first.versions as unknown[]).length, 50)
-    assert.equal(first.nextCursor, '4')
+    assert.match(first.nextCursor as string, /^dvc1\./u)
 
     // An older version, read under the same admission.
     const older = await run('nessie_doc_get', 'ben:a', { pageId: pages.rota.id, versionId: rotaVersions.published })
@@ -353,6 +382,30 @@ dbSuite('paired-agent document search and history', () => {
     assert.equal(((await run('nessie_doc_get', 'sam:a', { pageId: pages.notes.id,
       versionId: (await routeVersions('sam:a', pages.notes.id) as string[])[1] })).version as { versionNumber: number })
       .versionNumber, 1, 'Sam reads the first draft through the share')
+  })
+
+  test('the page read is the page route’s for every reader, and serves a published-only reader as the route does', async () => {
+    for (const seat of SEATS) {
+      for (const page of Object.values(pages)) await pageParity(seat, page.id)
+    }
+
+    // Pam's rota is its published form: the published words, by their caption,
+    // with nothing to edit and no history, as the route serves it.
+    const rota = (await run('nessie_doc_get', 'pam:a', { pageId: pages.rota.id })).page as Record<string, unknown>
+    assert.equal(rota.publishedReadOnly, true)
+    assert.equal(rota.title, 'Lighthouse keeper rota for the winter.')
+    assert.doesNotMatch(JSON.stringify(rota), /protected roster/u, 'no word of the draft')
+    assert.deepEqual(await run('nessie_doc_get', 'pam:a', { pageId: pages.rota.id }), { page: rota, editingTools: [] })
+    // The published form opens the page and nothing else. The history, the
+    // older version and the edit stay refused, as their routes refuse her.
+    assert.deepEqual(await run('nessie_doc_versions', 'pam:a', { pageId: pages.rota.id }), UNREACHABLE)
+    assert.deepEqual(await run('nessie_doc_get', 'pam:a', { pageId: pages.rota.id,
+      versionId: rotaVersions.published }), UNREACHABLE)
+    assert.deepEqual(await run('nessie_doc_update', 'pam:a', { pageId: pages.rota.id, body: '<p>Overwritten</p>' },
+      { scopes: ['documents_read', 'documents_write'] }), UNREACHABLE)
+    // Matched allow: Ben, who may read the whole history, reads the draft by its own title.
+    assert.equal(((await run('nessie_doc_get', 'ben:a', { pageId: pages.rota.id })).page as { title: string }).title,
+      'Keeper rota')
   })
 
   test('a connected program finds a page, lists its history and reads an older version', async () => {
@@ -387,32 +440,71 @@ dbSuite('paired-agent document search and history', () => {
       assert.deepEqual(older.page, { id: pages.rota.id, spaceId: ids.spaceA, title: 'Keeper rota', kind: 'document',
         latestVersionId: rotaVersions.draft, publishedVersionId: rotaVersions.published })
       assert.equal((older.version as { body: string }).body, '<p>Lighthouse keeper rota for the winter.</p>')
-      // A malformed cursor is an input error: a structured result naming the parameter, answered before any read.
+      // A cursor this page did not issue is refused as CURSOR_INVALID.
       const malformed = await client.callTool({ name: 'nessie_tool_run_read', arguments: {
         name: 'nessie_doc_versions', arguments: { pageId: hit.id, cursor: 'abc' } } })
       assert.equal(malformed.isError, true)
-      assert.deepEqual(JSON.parse((malformed.content as Array<{ text: string }>)[0]!.text), {
-        code: 'MCP_TOOL_INPUT_INVALID', name: 'nessie_doc_versions', section: 'documents',
-        issues: [{ path: 'cursor', message: 'Invalid' }],
-        error: 'The arguments do not fit nessie_doc_versions. Each issue names a parameter; read the tool’s inputs with '
-          + 'nessie_tool_section_get and tools set to its name.',
-      })
+      assert.equal(JSON.parse((malformed.content as Array<{ text: string }>)[0]!.text).code, 'CURSOR_INVALID')
     } finally {
       await Promise.allSettled([client.close(), server.close()])
     }
   })
 
-  // A hybrid score carries a recency term computed at request time, so it is
-  // removed as a timing is; everything else must be byte-identical.
+  test('a versions cursor is sealed to the credential and page that issued it', async () => {
+    const first = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id })
+    const cursor = first.nextCursor as string
+    assert.ok(cursor)
+    const second = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id, cursor })
+    assert.deepEqual((second.versions as Array<{ versionNumber: number }>).map((version) => version.versionNumber),
+      [3, 2, 1])
+
+    const base = contextFor('ben:a')
+    const replay = async (overrides: Partial<McpToolContext>, pageId = pages.history.id) =>
+      tool('nessie_doc_versions').run({ ...base, ...overrides }, { pageId, cursor })
+    const otherCredential = { ...base.actorContext,
+      actionContext: { ...base.actorContext.actionContext, agentCredentialId: randomUUID() } }
+    for (const [who, overrides] of [
+      ['another credential of Ben', { actorContext: otherCredential }],
+      ['another server secret', { cursorSecret: 'another-deployment-secret' }],
+    ] as const) {
+      assert.deepEqual(await replay(overrides), { code: 'CURSOR_INVALID',
+        error: 'That cursor is not one this list returned.', retryable: false }, who)
+    }
+    assert.deepEqual(await replay({}, pages.rota.id), { code: 'CURSOR_INVALID',
+      error: 'That cursor is not one this list returned.', retryable: false }, 'another page')
+    // Review finding 6: an arbitrary positive version number is no longer a cursor.
+    for (const forged of ['4', '1', '999999999']) {
+      assert.deepEqual(await tool('nessie_doc_versions').run(base, { pageId: pages.history.id, cursor: forged }),
+        { code: 'CURSOR_INVALID', error: 'That cursor is not one this list returned.', retryable: false }, forged)
+    }
+    // Without the deployment secret or an agent credential, the tool refuses before reading.
+    for (const overrides of [{ cursorSecret: undefined }, { actorContext: { ...base.actorContext,
+      actionContext: { ...base.actorContext.actionContext, agentCredentialId: undefined } } }]) {
+      assert.deepEqual(await tool('nessie_doc_versions').run({ ...base, ...overrides } as McpToolContext,
+        { pageId: pages.history.id }), { error: 'Version history is unavailable on this connection.' })
+    }
+  })
+
+  // A hybrid score carries a recency term computed at request time, and a sealed
+  // cursor a fresh IV, so both are reduced to their facts; everything else must
+  // be byte-identical.
   const withoutTimings = (key: string, value: unknown) => key === 'score' ? undefined : value
+  const historyAt = async (seat: Seat) => {
+    const first = await run('nessie_doc_versions', seat, { pageId: pages.history.id })
+    const cursor = first.nextCursor as string
+    return [
+      first.versions,
+      openDocVersionsCursor(contextFor(seat), pages.history.id, cursor),
+      await run('nessie_doc_versions', seat, { pageId: pages.history.id, cursor }),
+    ]
+  }
   const snapshot = async (seats: readonly Seat[]) => JSON.parse(JSON.stringify(await Promise.all(seats.map(
     async (seat) => [
       await routeSearch(seat, { query: 'lighthouse' }),
       await routeSearch(seat, { query: 'lighthouse', limit: 2 }),
       await mcpSearch(seat, { query: 'lighthouse' }),
       await mcpSearch(seat, { query: 'lighthouse', limit: 2 }),
-      await run('nessie_doc_versions', seat, { pageId: pages.history.id }),
-      await run('nessie_doc_versions', seat, { pageId: pages.history.id, cursor: '4' }),
+      await historyAt(seat),
     ])), withoutTimings))
   /** Six twins (three times the small page) that outscore every admitted hit. */
   const twins = async (spaceId: string, projectId: string, author: string, restrictTo?: string) => {
@@ -506,21 +598,27 @@ dbSuite('paired-agent document search and history', () => {
 
   test('version visibility follows publication and share changes in the same scope', async () => {
     // Sam's share revoked, then granted again with edit.
+    assert.ok(await pageParity('sam:a', pages.notes.id), 'Sam reads the shared page as the route serves it')
     await prisma.knowledgePageShare.deleteMany({ where: { pageId: pages.notes.id, granteeUserId: ids.sam } })
     assert.equal(await versionsParity('sam:a', pages.notes.id), null)
+    assert.equal(await pageParity('sam:a', pages.notes.id), null, 'and loses the page with the share')
     await prisma.knowledgePageShare.create({ data: { organizationId: ids.organization, pageId: pages.notes.id,
       spaceId: ids.myDocs, granteeUserId: ids.sam, grantedByUserId: ids.ben, access: 'edit' } })
     assert.equal((await versionsParity('sam:a', pages.notes.id))?.length, 2)
+    assert.ok(await pageParity('sam:a', pages.notes.id))
 
     // Ben publishes the protected redraft: Pam loses the published words.
     await provider.publishPage({ organizationId: ids.organization, pageId: pages.rota.id, actorUserId: ids.ben })
     for (const seat of ['pam:a', 'sam:a', 'ben:a'] as const) await searchParity(seat, { query: 'lighthouse' })
     assert.ok(!(await mcpSearch('pam:a', { query: 'lighthouse' })).some((hit) => hit.id === pages.rota.id))
     assert.equal(await versionsParity('pam:a', pages.rota.id), null)
+    assert.equal(await pageParity('pam:a', pages.rota.id), null, 'and with them the page')
 
     // Pam joins the protected roster: the whole history opens to her.
     await prisma.projectMember.create({ data: { projectId: ids.protectedProject, userId: ids.pam, role: 'member' } })
     assert.deepEqual(await versionsParity('pam:a', pages.rota.id), [rotaVersions.draft, rotaVersions.published])
+    assert.equal(((await pageParity('pam:a', pages.rota.id))!.page as { title: string }).title, 'Keeper rota',
+      'and the page in full')
     // Within team A's space: Pam now reads 18 twins plus three single mentions, more than one page of 20.
     const found = (await searchParity('pam:a', { query: 'lighthouse', spaceId: ids.spaceA }))
       .find((hit) => hit.id === pages.rota.id)

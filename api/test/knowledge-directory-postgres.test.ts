@@ -12,6 +12,7 @@ import { documentTools } from '../src/mcp/tools/documents.js'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeDirectoryRoutes } from '../src/routes/knowledge-directory.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { checkPolicy } from '../src/services/policy.js'
 import { shouldDeliverWsNotification } from '../src/realtime/notification-delivery.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -188,8 +189,10 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal((await read('viewer', `pages/${document.id}`)).statusCode, 404)
   const listDocuments = documentTools().find(tool => tool.name === 'nessie_doc_list')!
   const list = (userId: string, selectedTeamId = team.id) => listDocuments.run({
-    prisma, scopes: ['documents_read'], knowledge: access,
-    actorContext: preparedActors.get(`${userId}:${selectedTeamId}`)!,
+    prisma, scopes: ['documents_read'], knowledge: access, cursorSecret: 'knowledge-directory-cursor-secret',
+    checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
+    actorContext: { ...preparedActors.get(`${userId}:${selectedTeamId}`)!,
+      actionContext: { agentCredentialId: 'directory-test-credential' } },
   } as McpToolContext, { spaceId: space.id })
   const listedIds = async (userId: string) => {
     const result = await list(userId) as { pages: Array<{ id: string }> }
