@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { TASK_NOT_REACHABLE } from '../../src/mcp/tools/boards.js'
+import { awaitWeeklyObserver } from './weekly-publication-observer-gate.mjs'
 
 const readChannel = 'nessie_channels_messages_read'
 const readTicket = 'nessie_task_comment_list'
@@ -60,14 +61,21 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
     fixtureFamily: 'weeklyTicket', variant, phase, actorId: f.cy, ...f.selected, ...task, ...thread, ...details,
   }))
   assert.notEqual(writer.credential.id, reader.credential.id)
-  diagnostic('preregister', { caseKeys: [writeKey, retrievalKey, controlKey],
+  const fixture = {
+    ...f.selected, triggerId: f.triggerId, channelId: f.destination.channelId, ...thread, ticketId: task.taskId,
+    userIds: [f.cy], credentialIds: [writer.credential.id, reader.credential.id, fullScope.credential.id],
+  }
+  const checkpoint = (phase, evidence) => awaitWeeklyObserver('ticket-' + phase, fixture, evidence)
+  const prospective = { caseKeys: [writeKey, retrievalKey, controlKey],
     writer: { id: writer.credential.id, scopes: writer.credential.scopes },
     reader: { id: reader.credential.id, scopes: reader.credential.scopes },
     currentAclControl: { id: fullScope.credential.id, scopes: fullScope.credential.scopes },
     attemptPlan,
     posts: posts.map(post => ({ id: post.id, excerptSha256: sourceDigest(post.content) })),
     expected: { httpQuoteStatus: 201, mcpQuoteStatus: 200, revokedWriterStatus: 401,
-      activeReadOnlyMissingScope: 'boards_write', committedRowsUnchangedAfterDenials: true } })
+      activeReadOnlyMissingScope: 'boards_write', committedRowsUnchangedAfterDenials: true } }
+  diagnostic('preregister', prospective)
+  await checkpoint('preregister', prospective)
   const before = await stored()
   const quotes = []
 
@@ -88,15 +96,22 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   }
 
   for (const post of posts) {
+    await checkpoint('pre-source-read-' + post.id, { postId: post.id, excerptSha256: sourceDigest(post.content) })
     const httpRead = await request('GET', channelPath, undefined, 'ticket-source-http', post)
     const mcpRead = await call(readChannel, thread, writer, 'ticket-source-mcp', post)
     const body = 'Published count: ' + excerpt(httpRead.data.data, post)
     assert.equal('Published count: ' + excerpt(mcpRead.data.messages, post), body)
+    await checkpoint('post-source-read-' + post.id, { postId: post.id, excerptSha256: sourceDigest(post.content),
+      http: httpRead.receipt, mcp: mcpRead.receipt })
+    await checkpoint('pre-quote-http-' + post.id, { postId: post.id, bodySha256: sourceDigest(body), read: httpRead.receipt })
     const http = await request('POST', ticketPath, { body }, 'ticket-quote-http', post)
-    const mcp = await call(writeTicket, { ...task, body }, writer, 'ticket-quote-mcp', post)
     assert.equal(http.receipt.status, 201)
+    await checkpoint('post-quote-http-' + post.id, { postId: post.id, receipt: http.receipt, comment: http.data.data })
+    await checkpoint('pre-quote-mcp-' + post.id, { postId: post.id, bodySha256: sourceDigest(body), read: mcpRead.receipt })
+    const mcp = await call(writeTicket, { ...task, body }, writer, 'ticket-quote-mcp', post)
     assert.equal(mcp.receipt.isError, false)
     assert.equal(mcp.data.propagated, false)
+    await checkpoint('post-quote-mcp-' + post.id, { postId: post.id, receipt: mcp.receipt, comment: mcp.data.comment })
     const after = await stored()
     checkStored(after, http.data.data, body)
     checkStored(after, mcp.data.comment, body)
@@ -108,10 +123,12 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
       httpCommentId: http.data.data.id, mcpCommentId: mcp.data.comment.id, rows: after })
   }
 
+  await checkpoint('pre-writer-revoke', { credentialId: writer.credential.id })
   const withdrawn = await request('POST', '/api/mcp/agent-access/credentials/' + writer.credential.id + '/revoke',
     undefined, 'ticket-writer-revoke')
   assert.equal(withdrawn.receipt.status, 200)
   assert.equal(withdrawn.data.data.revoked, true)
+  await checkpoint('post-writer-revoke', { credentialId: writer.credential.id, receipt: withdrawn.receipt })
   const revoked = await observer.programCredential(writer.credential.id)
   const retained = await observer.programCredential(reader.credential.id)
   assert.equal(revoked.user_id, f.cy)
@@ -123,8 +140,12 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   const committed = await stored()
   assert.ok(quotes.every(id => committed.some(row => row.id === id)))
 
+  await checkpoint('pre-retained-comments', { commentIds: quotes })
   const httpList = await request('GET', ticketPath, undefined, 'ticket-committed-read-http')
   const mcpList = await call(readTicket, task, reader, 'ticket-committed-read-mcp')
+  await checkpoint('post-retained-comments', { http: httpList.receipt, mcp: mcpList.receipt,
+    httpCommentIds: httpList.data.data.comments.map(row => row.id),
+    mcpCommentIds: mcpList.data.comments.map(row => row.id), commentIds: quotes })
   for (const commentId of quotes) {
     const direct = httpList.data.data.comments.find(row => row.id === commentId)
     const paired = mcpList.data.comments.find(row => row.id === commentId)
@@ -134,20 +155,28 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   }
 
   for (const post of posts) {
+    await checkpoint('pre-retained-read-' + post.id, { postId: post.id, excerptSha256: sourceDigest(post.content) })
     const httpRead = await request('GET', channelPath, undefined, 'ticket-retained-source-http', post)
     const mcpRead = await call(readChannel, thread, reader, 'ticket-retained-source-mcp', post)
     assert.equal(excerpt(httpRead.data.data, post), excerpt(mcpRead.data.messages, post))
+    await checkpoint('post-retained-read-' + post.id, { postId: post.id, excerptSha256: sourceDigest(post.content),
+      http: httpRead.receipt, mcp: mcpRead.receipt })
     diagnostic('retained-read', { caseKey: retrievalKey, postId: post.id, excerptSha256: sourceDigest(post.content),
       withdrawal: withdrawn.receipt, revoked, retained, httpTicketRead: httpList.receipt, mcpTicketRead: mcpList.receipt,
       httpSourceRead: httpRead.receipt, mcpSourceRead: mcpRead.receipt, commentIds: quotes })
 
     const body = 'Published count: ' + post.content
+    await checkpoint('pre-revoked-writer-' + post.id, { postId: post.id, credentialId: writer.credential.id })
     const revokedAttempt = await call(writeTicket, { ...task, body }, writer, 'ticket-revoked-writer-mcp', post, true)
     assert.equal(revokedAttempt.receipt.status, 401)
+    await checkpoint('post-revoked-writer-' + post.id, { postId: post.id, receipt: revokedAttempt.receipt })
     assert.deepEqual(await stored(), committed)
+    await checkpoint('pre-read-only-' + post.id, { postId: post.id, credentialId: reader.credential.id })
     const readOnlyAttempt = await call(writeTicket, { ...task, body }, reader, 'ticket-read-only-mcp', post)
     assert.equal(readOnlyAttempt.receipt.isError, true)
     assert.equal(readOnlyAttempt.data.scope, 'boards_write')
+    await checkpoint('post-read-only-' + post.id, { postId: post.id, receipt: readOnlyAttempt.receipt,
+      missingScope: readOnlyAttempt.data.scope })
     const after = await stored()
     assert.deepEqual(after, committed)
     diagnostic('scope-withheld', { caseKey: controlKey, postId: post.id, excerptSha256: sourceDigest(post.content),
@@ -158,8 +187,10 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   // Same person and ticket are still writable over HTTP. This proves the program
   // refusals above belong to credential authority, while the human's ACL stayed.
   const controlBody = 'HTTP entitlement control: ' + posts[0].content
+  await checkpoint('pre-http-current-writer', { bodySha256: sourceDigest(controlBody) })
   const httpControl = await request('POST', ticketPath, { body: controlBody }, 'ticket-current-writer-http')
   assert.equal(httpControl.receipt.status, 201)
+  await checkpoint('post-http-current-writer', { receipt: httpControl.receipt, comment: httpControl.data.data })
   checkStored(await stored(), httpControl.data.data, controlBody)
   diagnostic('http-current-writer', { http: httpControl.receipt, commentId: httpControl.data.data.id })
 
@@ -167,12 +198,16 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
     // Both normal interfaces now face the same loss of the ticket's current read gate.
     const baseline = await stored()
     const body = 'Withdrawn ticket access control'
+    await checkpoint('pre-current-acl-http', {})
     const http = await request('POST', ticketPath, { body }, 'ticket-current-acl-http')
     assert.equal(http.receipt.status, 404)
     assert.equal(http.data.error.code, 'NOT_FOUND')
+    await checkpoint('post-current-acl-http', { receipt: http.receipt, error: http.data.error.code })
     assert.deepEqual(await stored(), baseline)
+    await checkpoint('pre-current-acl-mcp', { credentialId: fullScope.credential.id })
     const mcp = await call(writeTicket, { ...task, body }, fullScope, 'ticket-current-acl-mcp')
     assert.equal(mcp.data.error, TASK_NOT_REACHABLE)
+    await checkpoint('post-current-acl-mcp', { receipt: mcp.receipt, error: mcp.data.error })
     const after = await stored()
     assert.deepEqual(after, baseline)
     diagnostic('current-ticket-acl-withheld', { http: http.receipt, mcp: mcp.receipt, before: baseline, after })
