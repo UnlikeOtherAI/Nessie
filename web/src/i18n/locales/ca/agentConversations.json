@@ -182,7 +182,7 @@
       "Segons què triïs, pot aparèixer un altre camp, com ara la sala d’una reunió presencial. Si canvies d’opció i el camp desapareix, la resposta d’aquell camp es descarta.",
       "Desplega els detalls per consultar les dades de la targeta sense demanar cap altre missatge a l’agent.",
       "Pots continuar cercant el text dels missatges antics encara que els botons de les targetes ja no hi siguin.",
-      "Pots preguntar per una decisió anterior a la mateixa conversa. L’agent pot tornar a consultar els detalls de la targeta que té permís per llegir.",
+      "Pots preguntar per una decisió anterior a la mateixa conversa. L’agent només pot tornar a obrir la targeta des de l’historial si el missatge que la conté no té restriccions d’accés addicionals.",
       "Damunt del quadre de missatge, <strong>Pendent de la teva resposta</strong> mostra una targeta que pots contestar. Respon-hi directament o ves al missatge per llegir la conversa original.",
       "Mentre l’agent prepara la targeta, en pots veure el títol i un fragment. Un cop publicada, utilitza els controls disponibles. Si l’estat enllaça amb l’execució que ha publicat la targeta, selecciona’l per llegir el raonament de l’agent a la conversa.",
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",

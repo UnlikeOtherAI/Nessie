@@ -279,7 +279,9 @@ this standard, not an exception to it.
   the worker can replace a settled card's generated assistant text with its service, subtitle and message reference.
   The adjacent state note names the card, decision, submitted fields and recorded outcome. Chat replies keep the
   person's words. The stored text still serves search and clients. Reopening the reference checks current access
-  to the thread, agent and source message. Long cards return a `nextCardRef` after secret redaction.
+  to the thread, agent and source message. Native History can reopen a card only when its message has
+  no persisted disclosure basis scopes, even if the requester holds every scope. Long cards return a
+  `nextCardRef` after secret redaction.
   The [ten-card regression](../../worker/test-harness/settled-card-history.mjs) measures cumulative history text
   with the pinned `cl100k_base` encoder and checks the facts available for recall. It reports the extra input for
   one follow-up that needs the original details, including the second pass over the transcript.

@@ -182,7 +182,7 @@
       "Podľa výberu sa môže zobraziť ďalšie pole, napríklad na zadanie miestnosti pri osobnom stretnutí. Ak zmeníte výber a pole zmizne, jeho obsah sa pri odoslaní nezohľadní.",
       "Rozbaľte podrobnosti a prezrite si údaje na karte bez toho, aby ste od agenta žiadali ďalšiu správu.",
       "Staršie správy môžete aj naďalej vyhľadávať podľa textu, aj keď už tlačidlá na ich kartách nie sú k dispozícii.",
-      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent si môže znova otvoriť podrobnosti karty, ku ktorým má prístup.",
+      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent môže z histórie znova otvoriť kartu len vtedy, ak správa s kartou nemá ďalšie obmedzenia prístupu.",
       "Nad poľom správy sa pod označením <strong>Čaká sa na vás</strong> zobrazí karta, na ktorú môžete odpovedať. Odpovedzte priamo tam alebo prejdite na pôvodnú správu.",
       "Kým agent pripravuje kartu, môžete vidieť jej názov a úryvok. Po zverejnení použite dostupné tlačidlá. Ak stav odkazuje na beh, ktorý kartu zverejnil, vyberte ho a pozrite si postup agenta v tejto konverzácii.",
       "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí.",

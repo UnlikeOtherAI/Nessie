@@ -182,7 +182,7 @@
       "Seçiminize bağlı olarak ek bir alan açılabilir. Örneğin yüz yüze görüşmeyi seçtiğinizde toplantı odası alanı görünebilir. Seçiminizi değiştirince alan kaybolursa o alana yazdığınız yanıt dikkate alınmaz.",
       "Karttaki verileri incelemek için ayrıntıları açın. Bunun için ajandan yeni bir mesaj istemeniz gerekmez.",
       "Kartlardaki düğmeler artık görünmese bile eski mesajların metninde arama yapabilirsiniz.",
-      "Aynı sohbette önceki bir karar hakkında soru sorabilirsiniz. Ajan, okuma yetkisi olan kart ayrıntılarını yeniden açabilir.",
+      "Aynı sohbette önceki bir karar hakkında soru sorabilirsiniz. Ajan, kartı sohbet geçmişinden ancak kartı içeren mesajda ek erişim kısıtlaması yoksa yeniden açabilir.",
       "Mesaj kutusunun üstündeki <strong>Yanıtınız bekleniyor</strong> bölümünde yanıtlayabileceğiniz bir kart görünür. Orada yanıt verin veya ilk mesaja gidin.",
       "Ajan kartı hazırlarken başlık ve kısa bir alıntı görebilirsiniz. Kart yayımlandıktan sonra kullanılabilir düğmelere basabilirsiniz. Kartın durumu onu yayımlayan çalışmaya bağlantı veriyorsa ajanın bu sohbetteki düşünce sürecini görmek için durumu seçin.",
       "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",

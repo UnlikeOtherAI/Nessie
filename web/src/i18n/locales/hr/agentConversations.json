@@ -182,7 +182,7 @@
       "Ovisno o odabiru, može se prikazati dodatno polje, primjerice za prostoriju ako se sastajete uživo. Ako promijenite odabir i polje nestane, zanemaruje se ono što ste u njega upisali.",
       "Otvorite pojedinosti kako biste pregledali podatke na kartici bez traženja nove poruke od agenta.",
       "Tekst starijih poruka možete i dalje pretraživati čak i kad gumbi na njihovim karticama više nisu dostupni.",
-      "O ranijoj odluci možete pitati u istom razgovoru. Agent može ponovno otvoriti pojedinosti kartice kojima ima pristup.",
+      "O ranijoj odluci možete pitati u istom razgovoru. Agent može ponovno otvoriti karticu iz povijesti razgovora samo ako poruka s karticom nema dodatnih ograničenja pristupa.",
       "Iznad polja za poruku <strong>Čeka se vaš odgovor</strong> prikazuje karticu na koju možete odgovoriti. Odgovorite ondje ili otvorite izvornu poruku.",
       "Dok agent priprema karticu, mogu se prikazati naslov i ulomak. Nakon objave možete koristiti dostupne gumbe. Ako status vodi do zadatka koji je objavio karticu, odaberite ga kako biste vidjeli tijek razmišljanja agenta u razgovoru.",
       "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
