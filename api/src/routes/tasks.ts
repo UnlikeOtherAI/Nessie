@@ -13,7 +13,7 @@ import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
   AssignTaskBodySchema,
-  CreateTaskBodySchema,
+  CreateTicketInputSchema,
   MoveTaskBodySchema,
   SearchTasksQuerySchema,
   ticketSearchFiltersOf,
@@ -262,11 +262,14 @@ export const registerTaskRoutes = (
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const body = parseInput(CreateTaskBodySchema, request.body, reply)
-    if (!body) return reply
+    // The one input schema of the verb: `ticket_create` and
+    // `nessie_task_create` parse the same arguments.
+    const args = parseInput(CreateTicketInputSchema, request.body, reply)
+    if (!args) return reply
     // A project id is not an organisation-wide capability: creation is
-    // limited to the caller's current project entitlement.
-    if (body.projectId && !(await canAccessProject(actorContext, body.projectId))) {
+    // limited to the caller's current project entitlement, decided before the
+    // ticket's board, iteration, labels, type or epic is read.
+    if (args.projectId && !(await canAccessProject(actorContext, args.projectId))) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
@@ -276,23 +279,8 @@ export const registerTaskRoutes = (
       actorContext,
       organizationId: actorContext.tenant.organizationId,
       createdByUserId: actorContext.actor.actorId,
-      title: body.title,
-      purpose: body.purpose,
-      detail: body.detail,
-      projectId: body.projectId,
-      boardId: body.boardId,
-      iterationId: body.iterationId,
-      storyPoints: body.storyPoints,
-      priority: body.priority,
-      dueDate: body.dueDate,
-      assigneeUserId: body.assigneeUserId,
-      assigneeAgentId: body.assigneeAgentId,
-      ownerUserId: body.ownerUserId,
-      labelIds: body.labelIds,
-      typeId: body.typeId,
-      parentTaskId: body.parentTaskId,
+      ...args,
       parentReadable: canReadTask(actorContext),
-      attachmentIds: body.attachmentIds,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
     })

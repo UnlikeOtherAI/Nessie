@@ -765,6 +765,19 @@ board, and `api/test/board-task-disclosure.test.ts` holds the search to the
 board list's rule: a ticket a run derived in a room the reader is not in is
 left out.
 
+`nessie_task_create` (`boards_write`) takes the arguments of `POST /api/tasks`,
+parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
+[the ticket create sweep](../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md)).
+`projectId` is required: a program has no conversation to take one from. Beside
+`title`, `purpose`, `detail`, `boardId`, `typeId`, `labelIds`, `priority` and
+`dueDate`, that is `parentTaskId` (or `parentTicketId`, the same argument),
+`assigneeUserId` or `assigneeAgentId` (a person or an agent from
+`nessie_task_assignee_list`), `ownerUserId`, `iterationId` and `storyPoints`. It
+does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
+ticket that exists. The project's access is decided before the board, labels,
+type or epic is read. A new ticket is announced to the open boards of its team,
+as one made in Nessie is.
+
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
 withheld link, including one whose page or folder access changed, is left out
