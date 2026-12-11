@@ -260,6 +260,8 @@ export type BoardUpdatedEvent = z.infer<typeof BoardUpdatedEventSchema>
  */
 export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'documents', 'grouping'])
 export type TaskActivityChange = z.infer<typeof TaskActivityChangeSchema>
+/** At least one part: the wire refuses an empty list, so a writer cannot publish one. */
+export type TaskActivityChanges = readonly [TaskActivityChange, ...TaskActivityChange[]]
 
 /**
  * Parts of a ticket changed — added, edited, removed, or applied by a sync.
