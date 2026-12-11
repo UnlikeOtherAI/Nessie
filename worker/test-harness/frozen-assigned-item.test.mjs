@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { appendFileSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { claimRunExecution } from '@nessie/db'
@@ -26,6 +26,20 @@ test('signed owner starts and journal recovery read the planned assigned item', 
   const plan = JSON.parse(readFileSync(process.env.NESSIE_SOURCE_ITEM_PLAN))
   assert.equal(plan.product, '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4')
   const { identity, drivers } = plan.groups.item
+  const observing = process.env.NESSIE_ITEM_DEBUG_OBSERVER === '1'
+  async function handshake(name) {
+    writeFileSync('/out/' + name + '.ready', '', { flag: 'wx' })
+    const deadline = Date.now() + 120_000
+    while (!existsSync('/release/' + name)) {
+      assert.ok(Date.now() < deadline, 'Observer did not acknowledge ' + name)
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+  }
+  if (observing) {
+    // Expose only the live binding for V8's function-call breakpoint.
+    Object.defineProperty(globalThis, '__assignedProcessor', { value: processTaskSetItem })
+    await handshake('armed')
+  }
   const scope = await seed(db, randomUUID(), identity)
   const { organizationId, projectId, teamId, insiderId: owner, outsiderId: colleague } = scope
   await db.projectMember.create({ data: { projectId, userId: owner, role: 'member' } })
@@ -116,5 +130,6 @@ test('signed owner starts and journal recovery read the planned assigned item', 
     for (const row of drivers.filter(row => row.calibration === phase)) active.push(await admit(await prepare(row)))
     const settled = await Promise.allSettled(active.map(read))
     for (const result of settled) if (result.status === 'rejected') throw result.reason
+    if (observing) await handshake(phase ? 'calibrated' : 'settled')
   }
 })
