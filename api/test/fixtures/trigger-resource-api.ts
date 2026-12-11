@@ -82,7 +82,13 @@ export async function triggerResourceApi(
     registerKnowledgeSpaceRoutes(app, deps, knowledge)
     if (options.versionDownload) {
       const { registerKnowledgeBaseFileRoutes } = await import('../../src/routes/knowledge-base-files.js')
-      registerKnowledgeBaseFileRoutes(app, deps)
+      const { createFileService, getStorage } = await import('@nessie/runtime')
+      const storageConfig = server.config.storage
+      const fileService = createFileService({
+        prisma, storage: getStorage(storageConfig), maxUploadBytes: storageConfig.maxUploadBytes,
+        signedDownloadMinBytes: storageConfig.signedDownloadMinBytes,
+      })
+      registerKnowledgeBaseFileRoutes(app, { ...deps, fileService })
     }
   }
   if (options.ordinaryManual) {
