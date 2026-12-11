@@ -4,6 +4,8 @@ For each independent agent entry, run the same protected operation through its a
 
 ## Verified permission cases
 
+On `bff1fa9e81414dd5dbcb53242abcad8604abacb7`, Continue Design (04.08) and human mailbox send (04.09) passed independent scoring. For each handoff the signed member and the worker read the same permitted page version. After grant withdrawal the API returned 403, the worker denied the read, and no protected bytes reached the scripted provider. Each arm had one observed start matched to its admission. The read-only snapshot established the delivery and admission. The fixture supplied the stored rule identity, so the current rule revision has no independent measurement in this run. The report covers two of 1,292 cases on this revision. [Frozen inventory](agent-permissions/candidate-bff1fa9e.md) · [Signed ingress, worker observations and scorer replay](explicit-handoff-permission-evidence.md)
+
 On `87a889cdaad8b63c84581e80f3c5d493c47640d0`, eight of the 1,238 registered comparisons have independent passing scores across three reports. All eight concern a private owner's page read. The signed HTTP request and the agent returned the permitted page. After withdrawal, HTTP returned 403 and the worker withheld the protected contents. The observers matched each worker start to its admitted occurrence.
 
 | How the agent started | Passing entries | Evidence |
