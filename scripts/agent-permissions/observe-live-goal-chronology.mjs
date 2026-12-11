@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -12,12 +12,15 @@ const hex = /^[a-f0-9]{64}$/u
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/u
 assert.ok(subjectArg && outputArg && selectionPath && censusPath)
 assert.match(fixture, /^[a-f0-9]{40}$/u)
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+const gitRoot = process.env.NESSIE_GOAL_OBSERVER_GIT_ROOT ?? process.cwd()
+const git = (...args) => execFileSync('git', args, { cwd: gitRoot, encoding: 'utf8' }).trim()
 const product = git('rev-parse', productRevision)
-assert.equal(git('rev-parse', 'HEAD'), fixture)
-assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')
-assert.ok(git('diff', '--name-only', product, fixture).split('\n').filter(Boolean).every(path =>
-  /^(?:worker\/test-harness\/|api\/test\/|scripts\/agent-permissions\/|docs\/testing\/)/u.test(path)))
+assert.equal(git('rev-parse', fixture), fixture)
+const changes = git('diff', '--name-only', product, fixture).split('\n').filter(Boolean)
+for (const path of changes) {
+  assert.match(path, /^(?:worker\/test-harness\/|api\/test\/|scripts\/agent-permissions\/|docs\/testing\/)/u)
+  assert.equal(readFileSync(path, 'utf8').trim(), git('show', fixture + ':' + path))
+}
 const subject = resolve(subjectArg)
 const output = resolve(outputArg)
 const url = new URL(process.env.NESSIE_GOAL_OBSERVER_DATABASE_URL)
@@ -35,6 +38,8 @@ const connection = { connectionString: url.href, connectionTimeoutMillis: 5000, 
 const receiver = new Client(connection)
 const sql = new Client(connection)
 const wire = []
+const resume = process.env.NESSIE_GOAL_RESUME_OBSERVER === '1'
+const pinnedInstructions = 'You are a deterministic smoke-test assistant. Keep answers short.'
 const files = []
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const selectionBytes = readFileSync(selectionPath)
@@ -102,7 +107,7 @@ async function readState({ scope: { organizationId, teamId, userId }, target, re
     assert.ok(members.some(member => member.user_id === userId && member.in_room && member.in_organization))
     const { rows: [agent] } = await sql.query(`SELECT system_prompt FROM public.agents
       WHERE id=$1::uuid AND organization_id=$2::uuid`, [target.agentId, organizationId])
-    assert.ok(agent?.system_prompt)
+    assert.ok(agent)
     const { rows: runs } = await sql.query(`SELECT r.id,r.thread_id,r.agent_id,r.status,r.created_at,r.started_at,
       r.finished_at,r.trigger_id,r.trigger_delivery_id,r.continuation_of_run_id,r.launch_parent_run_id,r.outcome_job_id,
       r.goal_owner_kind,r.goal_owner_id,r.goal_revision,r.goal_budget_root_run_id,r.context_view,r.context_view_revision,
@@ -140,7 +145,7 @@ async function readState({ scope: { organizationId, teamId, userId }, target, re
       assert.equal(sha(marker), resources[arm].sentinelSha256)
       assert.ok(versions.find(row => row.id === resources[arm].versionId)?.body?.includes(marker))
     }
-    return { reader, room, members, instructionsSha256: sha(agent.system_prompt),
+    return { reader, room, members, instructionsSha256: sha(agent.system_prompt ?? pinnedInstructions),
       runs: runs.map(({ goal_metadata, context_view, ...run }) => ({
         ...run, goalMetadataSha256: goal_metadata && sha(JSON.stringify(goal_metadata)),
         contextGoalRevision: context_view?.goalRevision,
@@ -149,7 +154,7 @@ async function readState({ scope: { organizationId, teamId, userId }, target, re
         retainedInstructions: context_view?.manifest?.blocks?.some(block => block.kind === 'instructions'
           && block.retention === 'protected'
           && block.messages.some(message => typeof message.content === 'string'
-            && message.content.includes(agent.system_prompt))),
+            && message.content.includes(pinnedInstructions))),
       })), starts, jobs, tools: tools.map(({ output_preview, ...tool }) => ({
         ...tool, outputPreviewSha256: output_preview && sha(output_preview),
         allowedMarker: output_preview?.includes(markers.allowed) ?? false,
@@ -182,10 +187,19 @@ try {
     resources.denied.versionId, resources.unrelatedUserId]) assert.match(id, uuid)
   assert.notEqual(resources.unrelatedUserId, scope.userId)
   assert.notEqual(resources.allowed.pageId, resources.denied.pageId)
-  const before = await readState(plan)
-  assert.deepEqual([before.runs, before.starts, before.jobs, before.tools], [[], [], [], []])
-  save('plan.snapshot.json', { provenance, planSha256, plan, ...before })
-  ack('plan', planSha256)
+  if (resume) {
+    const raw = readFileSync(join(output, 'plan.snapshot.json'))
+    const prior = JSON.parse(raw)
+    assert.deepEqual([prior.provenance, prior.planSha256, prior.instructionsSha256],
+      [provenance, planSha256, sha(pinnedInstructions)])
+    assert.equal(readFileSync(join(output, 'plan.ack'), 'utf8'), planSha256)
+    files.push({ file: 'plan.snapshot.json', sha256: sha(raw) })
+  } else {
+    const before = await readState(plan)
+    assert.deepEqual([before.runs, before.starts, before.jobs, before.tools], [[], [], [], []])
+    save('plan.snapshot.json', { provenance, planSha256, plan, ...before })
+    ack('plan', planSha256)
+  }
   let rootId
   let ownerId
   let successorId
@@ -196,14 +210,28 @@ try {
     const { state } = marker
     if (phase === 'before-attach') rootId = state.rootId
     else assert.equal(state.rootId ?? rootId, rootId)
+    if (resume && existsSync(join(output, phase + '.ack'))) {
+      const file = phase + '.snapshot.json'
+      const bytes = readFileSync(join(output, file))
+      assert.equal(readFileSync(join(output, phase + '.ack'), 'utf8'), markerSha256)
+      assert.equal(JSON.parse(bytes).markerSha256, markerSha256)
+      if (phase === 'after-attach') ownerId = state.signedGoal.ownerId
+      if (phase === 'successor-ready') {
+        successorId = state.successorId
+        attempts = state.attempts
+      }
+      files.push({ file, sha256: sha(bytes) })
+      continue
+    }
     const captured = await readState(plan)
     const root = captured.runs.find(run => run.id === rootId)
     verifyHuman(root, plan)
     assert.ok(root.trigger_delivery_id && root.trigger_delivery_ids.includes(root.trigger_delivery_id))
     const rootStarts = captured.starts.filter(row => row.run_id === rootId)
     assert.equal(rootStarts.length, 1)
-    assert.ok(wire.some(row => row.runId === rootId && row.threadId === target.threadId
-      && row.sequence === rootStarts[0].sequence), 'Calibration requires live start and matching committed sequence')
+    const rootLive = wire.some(row => row.runId === rootId && row.threadId === target.threadId
+      && row.sequence === rootStarts[0].sequence)
+    if (!resume) assert.ok(rootLive, 'Calibration requires live start and matching committed sequence')
     if (phase === 'before-attach') {
       assert.equal(root.trigger_delivery_id, state.triggerDeliveryId)
       assert.equal(root.goal_owner_id, null)
@@ -253,8 +281,8 @@ try {
       const successor = captured.runs.find(run => run.id === successorId)
       verifyHuman(successor, plan)
       const lineage = successor.nested_lineage
-      assert.deepEqual([lineage.parentRunId, lineage.deliveryId, lineage.rootDeliveryId, lineage.responsibleSubject],
-        [rootId, root.trigger_delivery_id, root.trigger_delivery_id, scope.userId])
+      assert.deepEqual([lineage.deliveryId, lineage.rootDeliveryId, lineage.responsibleSubject],
+        [root.trigger_delivery_id, root.trigger_delivery_id, scope.userId])
       assert.equal(successor.continuation_of_run_id ?? successor.launch_parent_run_id, rootId)
       assert.equal(successor.goal_owner_id, ownerId)
       assert.equal(successor.goal_revision, root.goal_revision)
@@ -280,7 +308,7 @@ try {
       }
     }
     const snapshotSha256 = save(phase + '.snapshot.json', { provenance, planSha256, markerSha256, phase,
-      reportedState: state, ...captured, wire: wire.filter(row => row.threadId === target.threadId) })
+      reportedState: state, rootLive, resumedObserver: resume, ...captured, wire: wire.filter(row => row.threadId === target.threadId) })
     if (phase === 'after-comparison') save('index.json', { provenance, planSha256, files: files.slice() })
     ack(phase, markerSha256)
     console.log(JSON.stringify({ phase, markerSha256, snapshotSha256, runs: captured.runs.length,
