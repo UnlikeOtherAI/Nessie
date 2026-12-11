@@ -252,18 +252,34 @@ export const BoardUpdatedEventSchema = z.object({
 export type BoardUpdatedEvent = z.infer<typeof BoardUpdatedEventSchema>
 
 /**
- * A ticket's comments, attachments or labels changed — added, edited, removed,
- * or applied by a sync.
+ * A part of a ticket that changed, named for the reads that can hold it: the
+ * comments and the files a ticket dialog shows, its checklist, the documents
+ * linked to it, and its place in an epic. A board card counts `comments` and
+ * `files` and lists an epic's tickets, so those three are also what the
+ * project's lists carry. A name says nothing about what was written.
+ */
+export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'documents', 'grouping'])
+export type TaskActivityChange = z.infer<typeof TaskActivityChangeSchema>
+/** At least one part: the wire refuses an empty list, so a writer cannot publish one. */
+export type TaskActivityChanges = readonly [TaskActivityChange, ...TaskActivityChange[]]
+
+/**
+ * Parts of a ticket changed — added, edited, removed, or applied by a sync.
  *
- * Content-free for the `board.updated` reason: ids only, on the organisation
- * scope, and the client's refetch of the comments/attachments reads is
+ * Content-free for the `board.updated` reason: ids and these part names only,
+ * on the ticket's team scope, and the client's refetch of what they name is
  * entitlement-checked, so a task id reaching a non-member reveals nothing they
- * can read. A new name inside the unchanged envelope, so a replica or client
- * that predates it ignores it.
+ * can read.
+ *
+ * `changes` is a new key inside the unchanged envelope, as `board.updated`'s
+ * `ticketRulesChanged` was. A reader on the previous build drops a key it does
+ * not know and refreshes everything; a writer on it publishes no key, which a
+ * current reader answers the same way (`task-activity-contract.test.ts`).
  */
 export const TaskActivityEventSchema = z.object({
   taskId: TaskIdSchema,
   projectId: z.string().uuid(),
+  changes: z.array(TaskActivityChangeSchema).min(1).optional(),
 })
 export type TaskActivityEvent = z.infer<typeof TaskActivityEventSchema>
 

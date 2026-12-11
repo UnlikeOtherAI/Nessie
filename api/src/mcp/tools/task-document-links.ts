@@ -79,7 +79,7 @@ export const taskDocumentLinkTools = (): McpToolDefinition[] => [
       }
       // The route announces on the ticket's project as it stands after the write.
       const current = await context.prisma.task.findUnique({ where: { id: task.id }, select: { projectId: true } })
-      await announceTaskActivity(context, task.id, current?.projectId ?? null)
+      await announceTaskActivity(context, task.id, current?.projectId ?? null, ['documents'])
       return { status: 'linked', linked: true, taskId: task.id, pageId }
     },
   },
