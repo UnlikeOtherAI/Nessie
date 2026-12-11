@@ -169,10 +169,16 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     assert.equal(settled.get(admitted.id), 'completed')
     const crmStart = { runId: admitted.id, threadId: admitted.threadId }
     assert.deepEqual(starts, [calibration, crmStart])
-    assert.equal(await prisma.message.count({ where: { threadId: admitted.threadId, content: marker } }), 1)
+    const scopedReplies = await prisma.message.findMany({
+      where: { threadId: admitted.threadId, content: marker },
+      select: { id: true, threadId: true, role: true, content: true },
+    })
+    assert.equal(scopedReplies.length, 1)
+    assert.equal(scopedReplies[0]?.role, 'assistant')
     entryPlan.capture('allowed-worker-admission', { attempt: entryPlan.arm('allow').attempts.worker,
       actor: queued.actorContext, delivery: admitted.triggerDelivery, trigger: admitted.trigger,
-      queueJob: job.id, runId: admitted.id, status: settled.get(admitted.id), starts: starts.slice(1) })
+      queueJob: job.id, runId: admitted.id, status: settled.get(admitted.id),
+      starts: starts.slice(1), replies: scopedReplies })
     t.diagnostic(JSON.stringify({ crmRun: admitted.id, status: settled.get(admitted.id), starts: starts.slice(1) }))
 
     const queueGate = Promise.withResolvers<void>()
@@ -181,6 +187,7 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
     const refreshWatch = () => prisma.commsCrmRecordWatch.findUniqueOrThrow({ where: { id: watch.id },
       include: { authority: true } })
     let revokedRunId: string
+    let messageCountBeforeDispatch: number
     try {
       await checkCrmRecordWatch({ prisma, pool: pipeline.pool, connection: { mcpUrl: mock.url, identity: null },
         readFeed: async () => ({ changes: [queuedEvent], next_cursor: queuedEvent.seq, has_more: false }),
@@ -190,12 +197,16 @@ test('CRM watch reaches its authorized DM and board and call outputs respect rec
       revokedRunId = pending.id
       assert.equal(pending.threadId, watchThread.id)
       await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: new Date() } })
+      messageCountBeforeDispatch = await prisma.message.count({ where: { threadId: watchThread.id } })
     } finally { queueGate.resolve() }
     const revokedStatus = await pipeline.waitForTerminalRuns([revokedRunId], 120_000)
     assert.equal(revokedStatus.get(revokedRunId), 'cancelled')
     assert.deepEqual(starts, [calibration, crmStart])
+    const messageCountAfterDispatch = await prisma.message.count({ where: { threadId: watchThread.id } })
+    assert.equal(messageCountAfterDispatch, messageCountBeforeDispatch)
     entryPlan.capture('revoked-before-queue-use', { attempt: entryPlan.arm('deny').attempts.worker,
-      runId: revokedRunId, status: revokedStatus.get(revokedRunId),
+      runId: revokedRunId, status: revokedStatus.get(revokedRunId), threadId: watchThread.id,
+      messageCountBeforeDispatch, messageCountAfterDispatch,
       starts: starts.filter(start => start.runId === revokedRunId) })
     await prisma.channel.update({ where: { id: watchThread.channelId }, data: { archivedAt: null } })
     await prisma.teamMember.deleteMany({ where: { teamId, userId: owner } })
