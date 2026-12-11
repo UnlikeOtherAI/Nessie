@@ -20,6 +20,7 @@ export NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION=fixture
 export NESSIE_ENCRYPTION_KEY_RING="{\"fixture\":\"$(openssl rand -hex 32)\"}"
 nodeImage=$(docker image inspect node:24-bookworm --format '{{.Id}}')
 dbImage=$(docker image inspect pgvector/pgvector:pg16 --format '{{.Id}}')
+test "$(node --version)" = v24.23.0
 control=(--cpuset-cpus 0,1 --cpus 2 --memory 3g)
 {
   git rev-parse HEAD
