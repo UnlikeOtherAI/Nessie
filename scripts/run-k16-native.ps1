@@ -5,6 +5,8 @@ param(
   [Parameter(Mandatory)][string]$ExpectedModel,
   [Parameter(Mandatory)][string]$Output,
   [Parameter(Mandatory)][string]$ExpectedRevision,
+  [string]$AppCheckout,
+  [ValidatePattern('^[0-9a-f]{40}$')][string]$AppRevision,
   [switch]$Transfer,
   [switch]$MemoryOnly
 )
@@ -17,6 +19,24 @@ if ($revision -ne $ExpectedRevision -or (git -C $repo status --porcelain)) {
 }
 $runtime = (Resolve-Path -LiteralPath $SharedRuntime).Path
 $baseline = (Resolve-Path -LiteralPath (Join-Path $runtime '../..')).Path
+if ([bool]$AppCheckout -ne [bool]$AppRevision) { throw 'Supply the application checkout and its revision together.' }
+$appRoot = if ($AppCheckout) { (Resolve-Path -LiteralPath $AppCheckout).Path } else { $baseline }
+$appHead = (git -C $appRoot rev-parse HEAD).Trim()
+if ($AppRevision -and ($appHead -ne $AppRevision -or (git -C $appRoot status --porcelain))) {
+  throw 'The application checkout must be clean at the requested revision.'
+}
+$appApi = Join-Path $appRoot 'api'
+Push-Location $appApi
+try {
+  $workerEntry = & node --input-type=module -e "import {realpathSync} from 'node:fs'; import {fileURLToPath} from 'node:url'; console.log(realpathSync(fileURLToPath(import.meta.resolve('@nessie/worker'))))"
+  if ($LASTEXITCODE -ne 0) { throw 'The API cannot resolve its embedded worker.' }
+} finally { Pop-Location }
+$expectedWorker = (Resolve-Path -LiteralPath (Join-Path $appRoot 'worker/dist/index.js')).Path
+if ($workerEntry -ne $expectedWorker) { throw 'The API resolves its worker outside the selected build.' }
+$recallModules = [ordered]@{}
+foreach ($name in 'memory', 'memory-lineage', 'run-setup') {
+  $recallModules[$name] = (Get-FileHash -LiteralPath (Join-Path $appRoot "worker/dist/run/execute/$name.js")).Hash
+}
 $originalEntry = Join-Path $runtime 'start-api.ps1'
 $pidFile = Join-Path $runtime 'api.pid'
 $env:K16_TRANSFER_BANK = if ($Transfer) { '1' } else { $null }
@@ -24,7 +44,7 @@ $env:K16_MEMORY_ONLY_BANK = if ($MemoryOnly) { '1' } else { $null }
 $env:K16_LIVE_RECEIPTS = [IO.Path]::GetFullPath($Output)
 $env:K16_WIRE_PATH = Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl'
 $env:K16_OBSERVER = Join-Path $repo 'worker/test-harness/memory-catalogue/k16-observe-provider.mjs'
-$env:K16_TRANSPORT_MODULE = Join-Path $baseline 'packages/runtime/dist/inference/inference-transport.js'
+$env:K16_TRANSPORT_MODULE = Join-Path $appRoot 'packages/runtime/dist/inference/inference-transport.js'
 if (!(Test-Path -LiteralPath $env:K16_TRANSPORT_MODULE)) { throw 'The shared runtime is missing its inference transport.' }
 $pwsh = (Get-Process -Id $PID).Path
 
@@ -87,7 +107,9 @@ function Wait-Ready ($Process, $Label) {
   if ($listener -ne $old) { throw 'The listener is outside the shared API process tree.' }
   $bankName = if ($MemoryOnly) { 'k16-memory-only-bank.ts' }
     elseif ($Transfer) { 'k16-transfer-bank.ts' } else { 'k16-bank.ts' }
-  [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
+  [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = $appHead; model = $health.model;
+    embeddedWorker = $workerEntry; recallModuleHashes = $recallModules;
+    restoreRevision = (git -C $baseline rev-parse HEAD).Trim();
     machine = 'Maxis'; retrieval = 'native hybrid with Jina'; effort = 'low'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
     bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo "worker/test-harness/memory-catalogue/$bankName")).Hash
   } | ConvertTo-Json | Set-Content -LiteralPath $receipt
@@ -96,7 +118,7 @@ function Wait-Ready ($Process, $Label) {
   if ($LASTEXITCODE) { throw 'Could not stop the idle shared API to install the observer.' }
   $observed = $null
   try {
-    $observed = Start-Api (Join-Path $PSScriptRoot 'start-k16-observed-api.ps1') 'observed-api' @('-SharedRuntime', $runtime)
+    $observed = Start-Api (Join-Path $PSScriptRoot 'start-k16-observed-api.ps1') 'observed-api' @('-SharedRuntime', $runtime, '-AppCheckout', $appRoot)
     Wait-Ready $observed 'observed'
     $env:K16_MAXIS_LEASE = 'held'
     New-Item -ItemType File (Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl.armed') | Out-Null
