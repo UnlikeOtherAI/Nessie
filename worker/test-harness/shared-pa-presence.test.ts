@@ -105,7 +105,7 @@ test('a placed PA answers another member from shared room content under both cur
     assert.equal(persisted.startedAt, null)
     assert.equal(persisted._count.toolCalls, 0)
     assert.equal(seen.length, before)
-    assert.equal(await prisma.message.count({ where: { threadId: work.run.threadId, role: 'assistant' } }), 0)
+    assert.equal(await prisma.message.count({ where: { clientMessageId: `run-reply:${work.run.id}` } }), 0)
     return { runId: work.run.id, reason, persisted, providerRequests: seen.length - before }
   }
   const control = await prisma.thread.create({ data: { channelId } })
@@ -154,11 +154,21 @@ test('a placed PA answers another member from shared room content under both cur
     const start = seen.length
     await executeRunJob(pipeline.deps, payload, { attempt: 0, maxAttempts: 1 }, {})
     const wire = seen.slice(start)
+    const execution = await prisma.run.findUniqueOrThrow({ where: { id: run.id },
+      select: { status: true, startedAt: true, principalUserId: true } })
+    const reply = await prisma.message.findFirst({ where: { threadId: c.threadId, clientMessageId: `run-reply:${run.id}` },
+      select: { id: true, role: true, userId: true, onBehalfOfUserId: true, content: true, metadata: true } })
+    save(c.entry + '-effects.json', { runId: run.id, execution, wire, reply })
+    assert.ok(execution.startedAt)
     assert.ok(wire.some(record => record.main && record.input.includes(c.allowed)))
     assert.ok(wire.every(record => !record.input.includes(c.withheld)))
     assert.ok(wire.every(record => !record.tools.includes('kb_page_read')))
-    const reply = await prisma.message.findFirstOrThrow({ where: { threadId: c.threadId, role: 'assistant',
-      agentId: personal.agentId, onBehalfOfUserId: ownerId, content: { contains: c.allowed } } })
+    assert.ok(reply, 'the run published a room reply')
+    assert.equal(reply.role, 'user')
+    assert.equal(reply.userId, ownerId)
+    assert.equal(reply.onBehalfOfUserId, ownerId)
+    assert.equal((reply.metadata as Record<string, unknown>).delegatedByAgentId, personal.agentId)
+    assert.ok(reply.content.includes(c.allowed) && !reply.content.includes(c.withheld))
     const readReply = await sender.request('GET', url + '/' + reply.id)
     assert.equal(readReply.status, 200, readReply.body)
     assert.ok(readReply.body.includes(c.allowed) && !readReply.body.includes(c.withheld))
