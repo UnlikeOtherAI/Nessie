@@ -12,6 +12,15 @@ and ledger. It retained a single missing-proof reason. The study stopped
 before the first negative. Both families have zero observed negatives.
 The original app, worker and Strata profile were restored. [Maxis receipts](https://unlikeotherai.nessie.works/api/attachments/f43cbe73-aafd-45f7-832d-793fc5ed2866)
 
+The second positive control bound both accepted requests to its run but
+could not verify their content. A later scheduled Maxis request showed the
+ordinary dated thread label, such as `[#29c768 Fri 2026-12-11 09:54]`.
+The G5 observer expected a date missing the day, so it could not recognize
+an otherwise identical question carrying the real label. The corrected
+observer compares the full question after the normal dated or undated label.
+The original controls retain their missing-proof result. A new native pair
+is needed to measure abstention. [Second control receipts](https://unlikeotherai.nessie.works/api/attachments/b94d7edf-f311-4d3e-9aed-298e6cd71024)
+
 Subsequent missing receipts identify failed conditions for request attribution,
 provider acceptance, run binding, wire inspection and ledger agreement.
 The original control keeps its recorded outcome.

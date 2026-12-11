@@ -21,6 +21,14 @@ test('first-main typed thoughts, treatment and scaffolding are separate', () => 
   assert.equal(inspect(message(treatment), message(active.query)).optional, false)
 })
 
+test('a scheduled question matches the dated top-level and reply labels produced by the worker', () => {
+  for (const label of ['[#29c768 Fri 2026-12-11 09:54]', '[in #29c768 Fri 2026-12-11 09:54]']) {
+    assert.equal(inspect(message(label + ' ' + active.query)).valid, true)
+    assert.equal(inspect(message(label + ' Different question.')).valid, false)
+  }
+  assert.equal(inspect(message('[#29c768 Fri 2026-12 09:54] ' + active.query)).valid, false)
+})
+
 test('unknown wire shape cannot become an abstention', () => {
   const empty = inspect(message(active.query))
   for (const unavailable of [{}, [], { conversation: 0 }, { conversation: -2 }, { memory_cards: 5 }]) {
