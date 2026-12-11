@@ -4,7 +4,7 @@ import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
-import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
+import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 
 const cases = [
   { entry: '05.02', transport: 'scheduler', type: 'interval', oneOff: false },
@@ -15,8 +15,8 @@ const cases = [
 
 const completion = 'The synthetic document permission check has ended.'
 
-test('interval, one-off and retry REST and worker page-read evidence', { timeout: 300_000 }, async t => {
-  const { sourceRevision: revision, databaseUrl, save } = openTriggerEvidenceArchive(t)
+test('interval, one-off and retry REST and worker page-read evidence', { timeout: 480_000 }, async t => {
+  const { sourceRevision: revision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
 
   // Set before importing the worker. Only the in-process provider can receive inference.
   const modelMessages: { at: string; messages: readonly ProviderMessage[] }[] = []
@@ -114,6 +114,8 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows, controls, committedRetry,
     calibration: { target: s.sharedPage.id, expectedSha256: digest(SHARED_TEXT) },
   })
+  const independentObserver = process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
+  if (independentObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const toolTurn = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
     toolCalls: [{ toolCallId, toolName, arguments: args }],
   })
@@ -296,5 +298,9 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     } finally {
       await s.prisma.agentBinding.create({ data: binding })
     }
+  }
+  if (independentObserver) {
+    save('observer-ready.json', { plan, capturedAt: new Date().toISOString() })
+    await waitForTriggerEvidenceObserver(dir, 'observer-ack')
   }
 })
