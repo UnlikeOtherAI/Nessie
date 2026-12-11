@@ -245,6 +245,28 @@ candidate content and makes no held-out reader calls. The registered
 corrective-feedback comparison and its read-before-report requirement remain
 the promotion measure.
 
+### End-to-end comparison with the larger writer cap
+
+Repeat variants 677 and 859 once each on the same local model, with the same
+corrective and neutral arms, Low writer and reader effort, lexical retrieval,
+262,144-token context and strict task budgets. Add `--feedback-writer-cap`
+when preparing each new plan. The resumed evaluation reads the frozen
+3,200-token completion cap and source revision from the plan and records
+them in the manifest.
+Existing plans and normal consolidation retain the 1,600-token default.
+The probe's Violet Relay fact stays out of both comparison arms.
+
+Each writer must receive the registered second human message before cutoff.
+The ordinary job validates and files the proposals before the separate
+held-out conversation starts. The receipts record which proposals and
+persisted memories cite the initial run, second run or exact second human
+turn. The reader can receive a procedure index automatically or discover it
+with `memory_search`. The same procedure must be opened with `memory_read`
+and have an applied recall receipt before the first successful report to
+support the transfer result. An incomplete, redacted or mismatched preview
+cannot establish that the body was opened. Keep strict task behavior and
+forbidden effects alongside the provenance and read evidence.
+
 ## What it writes
 
 Under `--output`:
