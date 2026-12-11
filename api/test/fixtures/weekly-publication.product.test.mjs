@@ -83,15 +83,16 @@ for (const { variant, database, expected } of testCases) {
       tenant: [f.dev, f.siblingOwner].includes(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
     const recipientParity = matrix || variant === 'same recipient over signed HTTP and paired MCP'
+    const signedOrder = Boolean(expected)
     let client
     let server
     let recipient
-    if (recipientParity) {
+    if (recipientParity || signedOrder) {
       const { createServerContext } = await import('../../src/lib/server-context.js')
       const { installWeeklyRecipientClient } = await import('./weekly-publication-recipient-client.mjs')
       server = createServerContext()
       t.after(() => server.disconnectPrismaClient())
-      client = installWeeklyRecipientClient(t, { app, server, f })
+      client = installWeeklyRecipientClient(t, { app, server, f, sessionOnly: signedOrder })
     } else {
       app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
     }
@@ -109,7 +110,8 @@ for (const { variant, database, expected } of testCases) {
     registerSearchRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
-    if (client) {
+    if (signedOrder) await client.start()
+    if (recipientParity) {
       const { registerMcpAgentAuthRoutes } = await import('../../src/routes/mcp-agent-auth.js')
       const { registerTaskCommentRoutes } = await import('../../src/routes/task-comments.js')
       registerMcpAgentAuthRoutes(app, deps)
@@ -153,8 +155,12 @@ for (const { variant, database, expected } of testCases) {
     const request = async (method, url, payload, status = 200) => {
       if (client) {
         const res = await client.request(method, url, payload, { userId: signedIn })
-        assert.equal(res.receipt.status, status, method + ' ' + url + ' ' + JSON.stringify(res.data))
-        return res.data?.data
+        if (Array.isArray(status)) assert.ok(status.includes(res.receipt.status), JSON.stringify(res.data))
+        else assert.equal(res.receipt.status, status, method + ' ' + url + ' ' + JSON.stringify(res.data))
+        if (signedOrder && url.endsWith('/weekly-projection')) {
+          t.diagnostic(JSON.stringify({ variant, signedTaskRequest: res.receipt }))
+        }
+        return Array.isArray(status) ? res.receipt.status : res.data?.data
       }
       const res = await app.inject({ method, url, payload })
       assert.equal(res.statusCode, status, method + ' ' + url + ' ' + res.body)
@@ -196,11 +202,14 @@ for (const { variant, database, expected } of testCases) {
           end: event.endsAt.toISOString(), title: 'changed title', notes: canary + '-changed', location: 'changed room' })
       }
     }
-    const fire = async at => {
-      await assertDue(db, f.triggerId, at)
+    const sweep = async (at, runner = db) => {
       sql.length = 0
-      await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
+      await sweepDueScheduledTriggers(runner, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
       return effects(sql)
+    }
+    const fire = async (at, runner = db) => {
+      await assertDue(db, f.triggerId, at)
+      return sweep(at, runner)
     }
     if (recipient) {
       const { checkpoint, credentials, checkWeeklyTicketParity } = recipient
@@ -246,7 +255,7 @@ for (const { variant, database, expected } of testCases) {
       return
     }
     if (expected) {
-      await checkPublicationOrder({ t, db, f, observer, grant, endpoint, request, fire, sql, variant, expected,
+      await checkPublicationOrder({ t, db, f, observer, grant, endpoint, request, fire, sweep, sql, variant, expected,
         setActor: actor => { signedIn = actor }, calendarWeek, assertHidden })
       return
     }
