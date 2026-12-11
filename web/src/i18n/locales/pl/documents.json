@@ -190,7 +190,7 @@
       ],
       "after": [
         "Ktoś, kto może edytować twój dokument, nadal nie może go udostępniać, przenosić, publikować ani usuwać. Jego zmiany zapisują się jako wersje na jego nazwisko, a ty je publikujesz. Udostępnienie folderu obejmuje również elementy dodane później. Zarządzaj udostępnianiem w zespole, do którego należy dokument. Odbiorcy widzą tylko dokumenty i nazwy folderów, do których mają dostęp. Udostępnione dokumenty nie pojawiają się w wyszukiwarce drugiej osoby.",
-        "Gdy udostępnisz dokument bezpośrednio danej osobie, cel realizowany w jej imieniu może czytać tekst dokumentu, dopóki udostępnienie jest aktywne."
+        "Gdy udostępnisz dokument bezpośrednio danej osobie, cel realizowany w jej imieniu może czytać tekst dokumentu, dopóki udostępnienie jest aktywne. Odbiorca może przeczytać zapisaną odpowiedź w rozmowie dotyczącej celu, dopóki dokument jest mu udostępniany i ma dostęp do pozostałych źródeł."
       ]
     },
     "links": {

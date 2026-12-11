@@ -190,7 +190,7 @@
       ],
       "after": [
         "Belgenizi düzenleyebilen biri yine de paylaşamaz, taşıyamaz, yayınlayamaz ya da silemez. Değişiklikleri kendi adına sürüm olarak kaydedilir ve siz yayınlarsınız. Klasör paylaşımı sonradan eklenen öğeleri de kapsar. Paylaşımı belgenin ait olduğu ekipte yönetin. Alıcılar yalnızca erişebildikleri belgeleri ve klasör adlarını görür. Paylaşılan belgeler diğer kişinin aramasında görünmez.",
-        "Bir belgeyi doğrudan biriyle paylaşırsanız o kişi adına yürütülen bir hedef, paylaşım etkin olduğu sürece belgenin metnini okuyabilir."
+        "Bir belgeyi doğrudan biriyle paylaşırsanız o kişi adına yürütülen bir hedef, paylaşım etkin olduğu sürece belgenin metnini okuyabilir. Belge paylaşıldığı ve alıcının diğer kaynaklara erişimi olduğu sürece alıcı, hedefin konuşmasında kaydedilen yanıtı okuyabilir."
       ]
     },
     "links": {
