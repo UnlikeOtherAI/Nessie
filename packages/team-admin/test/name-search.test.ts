@@ -21,6 +21,7 @@ const ROWS: Row[] = [
   { id: 'f6', name: 'Paweł Łukasz', email: 'pawel@acme.test' },
   { id: 'g7', name: 'Pía Rasmussen', email: 'pia@acme.test' },
   { id: 'h8', name: 'Jana Horká', email: 'hana@acme.test' },
+  { id: 'i9', name: 'Dana Smith', email: 'dana@acme.test' },
 ]
 
 const describe = (row: Row) => ({
@@ -62,8 +63,10 @@ test('a misspelt or shortened name is found only when nothing matched by its wor
   assert.deepEqual(ids('Lovelce'), ['a1'])
   assert.deepEqual(ids('ondra'), ['d4'])
   assert.deepEqual(ids('Rasmusen'), ['g7'])
-  // "jana" names Jana by her words, so Hana's near email never joins in.
+  // "jana" names Jana by her words, so Dana, one letter away, never joins in.
   assert.deepEqual(ids('jana'), ['h8'])
+  // A word that names nobody finds both names one letter away, by name.
+  assert.deepEqual(ids('xana'), ['i9', 'h8'])
   // Short words have no near matches at all.
   assert.deepEqual(ids('adx'), [])
 })
