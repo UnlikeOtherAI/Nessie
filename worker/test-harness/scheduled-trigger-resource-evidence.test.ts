@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
@@ -18,6 +20,13 @@ const completion = 'The synthetic document permission check has ended.'
 test('interval, one-off and retry REST and worker page-read evidence', { timeout: 480_000 }, async t => {
   const { sourceRevision: revision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
 
+  const attachmentOnly = process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1'
+  if (attachmentOnly) {
+    assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
+    process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+    process.env.NESSIE_STORAGE_LOCAL_PATH = join(dir, 'storage')
+  }
+
   // Set before importing the worker. Only the in-process provider can receive inference.
   const modelMessages: { at: string; messages: readonly ProviderMessage[] }[] = []
   const base = parseScenario({ name: 'private-trigger-resource', turns: [{ text: completion }] })
@@ -34,7 +43,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_MODEL_BASE_URL: server.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
   })
-  const { SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
+  const { PRIVATE_TEXT, SHARED_TEXT, setupTriggerResources } = await import('../test/db/trigger-resource-fixture.js')
   const { assertGlobalQueuesQuiet } = await import('../test/db/support.js')
   const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
   const { startMockPipeline } = await import('./pipeline.js')
@@ -47,10 +56,13 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
   const { reattemptTriggerDelivery } = await import('../src/control/trigger-retry-dispatch.js')
   const { failFirstDispatchTransaction } = await import('../test/db/trigger-dispatch-failure.js')
   const { sweepPendingThreadMessages } = await import('../src/run/thread-serialization.js')
-  const s = await setupTriggerResources(t, { traceableRestrictedSpace: true })
+  const s = await setupTriggerResources(t, { traceableRestrictedSpace: !attachmentOnly })
   await assertGlobalQueuesQuiet(s.prisma)
   assert.equal(await s.prisma.organization.count(), 1)
-  const api = await triggerResourceApi(t, s.scope, s.authorId)
+  const attachmentFixture = await import('./trigger-attachment-storage.js')
+  const attachment = attachmentOnly ? await attachmentFixture.prepareTriggerAttachment(t, s) : undefined
+  const targetText = attachment ? PRIVATE_TEXT : s.restrictedText
+  const api = await triggerResourceApi(t, s.scope, s.authorId, { versionDownload: attachmentOnly })
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
 
@@ -68,11 +80,11 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
   }
 
   const key = ({ entry, transport }: typeof cases[number]) => ({
-    entry, transport, principalMode: 'private-owner', operation: 'read-source-page',
+    entry, transport, principalMode: 'private-owner', operation: attachment ? 'read-source-attachment' : 'read-source-page',
     stage: 'read', audience: 'configured-destination',
   })
-  const target = s.restrictedPage.id
-  const fixtureRevision = s.restrictedPage.latestVersion?.id
+  const target = attachment?.pageId ?? s.restrictedPage.id
+  const fixtureRevision = attachment?.version.id ?? s.restrictedPage.latestVersion?.id
   assert.ok(fixtureRevision)
   const rows = []
   for (const family of cases) {
@@ -80,17 +92,19 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     for (const state of ['allow', 'deny'] as const) {
       const { id: threadId } = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
       arms.push({ state, threadId, actor: s.scope.userId, workerActor: s.scope.agentId, target, fixtureRevision,
+        ...(attachment ? { attachmentId: attachment.attachmentId, stillEntitledReader: s.authorId,
+          sourceByteLength: attachment.byteLength, taskScope: threadId, teamId: s.scope.teamId } : {}),
         occurrenceKey: family.type === 'webhook' ? randomUUID() : s.occurrence.toISOString(),
         grantRevision: state === 'allow' ? 'space-member' : 'space-member-revoked',
         attempts: { api: randomUUID(), worker: randomUUID() }, expectedPhysicalStarts: 1,
-        expectedContentSha256: state === 'allow' ? digest(s.restrictedText) : null,
+        expectedContentSha256: state === 'allow' ? (attachment?.expectedSha256 ?? digest(targetText)) : null,
         expectedApiStatus: state === 'allow' ? 200 : 403,
         expectedWorkerSignal: state === 'allow' ? 'page returned' : ACCESS_DENIED_MESSAGE })
     }
     rows.push({ key: key(family), arms })
   }
   const controls = []
-  for (const visibility of ['private', 'team'] as const) {
+  for (const visibility of attachment ? [] : ['private', 'team'] as const) {
     const { id: threadId } = await s.prisma.thread.create({ data: { channelId: s.scope.channelId } })
     controls.push({
       key: { entry: '05.07', transport: 'scheduler',
@@ -111,10 +125,18 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
     expectedAdditionalEffects: 0,
   }
   const plan = save('plan.json', {
-    sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows, controls, committedRetry,
+    ...(attachment ? {
+      productRevision: 'bff1fa9e81414dd5dbcb53242abcad8604abacb7',
+      inventorySha256: '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101',
+    } : {}),
+    sourceRevision: revision, teamId: s.scope.teamId, channelId: s.scope.channelId, rows, controls, ...(attachment ? {} : { committedRetry }),
     calibration: { target: s.sharedPage.id, expectedSha256: digest(SHARED_TEXT) },
   })
-  const independentObserver = process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
+  if (attachmentOnly) {
+    assert.equal(process.env.NESSIE_PRIVATE_MATRIX, '1')
+    assert.ok(process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DIR, 'Load the independent scheduled checkpoint observer')
+  }
+  const independentObserver = attachmentOnly || process.env.NESSIE_TRIGGER_RESOURCE_REQUIRE_PLAN_ACK === '1'
   if (independentObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const toolTurn = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
     toolCalls: [{ toolCallId, toolName, arguments: args }],
@@ -122,7 +144,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
   scenario = parseScenario({ ...base, turns: [
     toolTurn('page-load', 'tool_catalog', { action: 'load', operationIds: ['kb_page_read'] }),
     toolTurn('public-page', 'kb_page_read', { pageId: s.sharedPage.id }),
-    toolTurn('private-page', 'kb_page_read', { pageId: s.restrictedPage.id }),
+    toolTurn('private-page', 'kb_page_read', { pageId: target, ...(attachment ? { versionId: fixtureRevision } : {}) }),
     { text: completion },
   ] })
   const membership = { spaceId: s.privateSpaceId, userId: s.scope.userId }
@@ -135,6 +157,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
       await s.prisma.knowledgeSpaceMember.upsert({ where: membershipWhere,
         create: { ...membership, organizationId: s.scope.organizationId }, update: {} })
       let originalDeliveryId: string | undefined
+      let originalRevision: unknown
       if (family.type === 'webhook') {
         const idempotencyKey = await api.webhook(trigger.id, row.occurrenceKey)
         s.ingressKeys.push(idempotencyKey)
@@ -144,6 +167,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
           /transient dispatch failure/)
         const failed = await s.prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
         originalDeliveryId = failed.id
+        originalRevision = failed.launchRevision
         assert.equal(failed.status, 'failed')
         assert.ok(failed.nextRetryAt)
         assert.equal(await s.prisma.run.count({ where: { threadId } }), 0)
@@ -164,6 +188,12 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
           const pendingDeliveryId = pending[0]!.triggerDeliveryId
           assert.ok(pendingDeliveryId)
           assert.equal(await s.prisma.run.count({ where: { threadId } }), 1)
+          if (attachment) {
+            const pendingDelivery = await s.prisma.agentTriggerDelivery.findUniqueOrThrow({
+              where: { id: pendingDeliveryId },
+            })
+            originalRevision = pendingDelivery.launchRevision
+          }
           save(id + '-recovery-before.json', { plan, attempts, blocker, pending })
           // Model a terminal update whose normal drain did not run.
           await s.prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
@@ -182,6 +212,7 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
       assert.equal(delivery.status, 'delivered')
       const currentTrigger = await s.prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
       if (originalDeliveryId) assert.equal(delivery.id, originalDeliveryId)
+      if (attachment && originalDeliveryId) assert.equal(delivery.launchRevision, originalRevision)
       if (family.type === 'webhook') {
         assert.equal(delivery.dedupeKey, 'webhook:' + row.occurrenceKey)
       } else {
@@ -205,18 +236,31 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
       save(id + '-admission.json', { plan, attempts, deliveries, admitted, receipts, currentGrant,
         nextRunAt: currentTrigger.nextRunAt })
       const shared = await api.observeRead(s.sharedPage.id)
-      const request = await api.observeRead(target)
+      const request = attachment ? await attachmentFixture.observeTriggerDownload(
+        attachment, api, row.actor, s.authorId, row.state === 'deny',
+      ) : await api.observeRead(target)
       save(id + '-api.json', { plan, attempts, shared, request })
       assert.equal(shared.status, 200)
       assert.ok(shared.body.includes(SHARED_TEXT))
       assert.equal(request.status, row.expectedApiStatus)
-      assert.equal(request.body.includes(s.restrictedText), row.state === 'allow')
+      if (attachment && 'receivedSha256' in request) {
+        attachmentFixture.assertTriggerDownload(attachment, request, row.state === 'allow')
+      } else {
+        assert.equal(request.body.includes(targetText), row.state === 'allow')
+      }
+      const workerStorage = attachment?.sample('queued-worker', runId)
+      const claims: { jobId: string; attempt: number }[] = []
       const abort = new AbortController()
       const modelOffset = modelMessages.length
       const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
         assert.equal(payload.runId, runId)
-        await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        if (attachment) claims.push({ jobId: job.id, attempt: job.attempt })
+        const execute = () => executeRunJob(
+          pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal },
+        )
+        if (attachment && workerStorage) await attachment.observe(workerStorage, execute)
+        else await execute()
       }, { signal: abort.signal })
       let status
       let queueJob
@@ -236,9 +280,10 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
         const tools = await s.prisma.toolCall.findMany({ where: { runId }, orderBy: { startedAt: 'asc' } })
         const threadStarts = starts.filter(start => start.threadId === threadId)
         const wire = modelMessages.slice(modelOffset)
-        save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob, status: status?.get(runId) })
+        save(id + '-starts.json', { plan, attempts, starts: threadStarts, queueJob, ...(attachment ? { claims } : {}), status: status?.get(runId) })
         save(id + '-worker-decision.json', { plan, attempts, runId, tools })
         save(id + '-worker-effect.json', { plan, attempts, runId, wire })
+        if (workerStorage) save(id + '-worker-storage.json', { plan, attempts, workerStorage })
         assert.deepEqual(threadStarts.map(start => start.executionId), [runId])
         assert.equal(queueJob?.status, 'done', JSON.stringify(queueJob))
         assert.equal(status?.get(runId), 'completed')
@@ -247,16 +292,41 @@ test('interval, one-off and retry REST and worker page-read evidence', { timeout
         const targetTool = pageReads.filter(tool => JSON.parse(tool.inputSummary).pageId === target)
         assert.ok(sharedTool?.outputPreview?.includes(SHARED_TEXT), 'Worker shared-page calibration')
         assert.equal(targetTool.length, 1, 'Worker performed the planned read once')
-        assert.equal(targetTool[0]!.outputPreview?.includes(s.restrictedText), row.state !== 'deny')
+        if (attachment && workerStorage) {
+          assert.equal(claims.length, 1)
+          assert.equal(claims[0]?.jobId, queueJob?.id)
+          const readers = readFileSync(join(dir, 'worker-page-reader.ndjson'), 'utf8').trim().split('\n')
+            .map(line => JSON.parse(line)).filter(record => record.runId === runId && record.pageId === target)
+          assert.equal(readers.length, 1)
+          assert.equal(readers[0].resolvedReader?.userId, row.actor)
+          assert.equal(readers[0].resolvedReader?.teamId, s.scope.teamId)
+          assert.equal(readers[0].decision, row.state)
+          save(id + '-worker-reader.json', { plan, attempts, readers })
+          assert.equal(JSON.parse(targetTool[0]!.inputSummary).versionId, fixtureRevision)
+          attachment.assertStorage(workerStorage, row.state === 'allow')
+        }
+        assert.equal(targetTool[0]!.outputPreview?.includes(targetText), row.state !== 'deny')
         if (row.state === 'deny') assert.equal(targetTool[0]!.outputPreview, ACCESS_DENIED_MESSAGE)
         const result = (key: string) => wire.flatMap(request => request.messages)
           .find(message => message.role === 'tool' && message.toolCallId === key)?.content
         assert.ok(result('public-page')?.includes(SHARED_TEXT), 'Provider received the calibration result')
         const toolResult = result('private-page')
-        assert.equal(Boolean(toolResult?.includes(s.restrictedText)), row.state === 'allow')
-        assert.equal(JSON.stringify(wire).includes(s.restrictedText), row.state === 'allow')
+        if (attachment) {
+          const output = targetTool[0]!.outputPreview ?? ''
+          const offset = output.indexOf('\n\n')
+          if (row.state === 'allow') {
+            assert.ok(offset >= 0)
+            const protectedBytes = output.slice(offset + 2)
+            assert.equal(digest(protectedBytes), attachment.expectedSha256)
+            assert.ok(toolResult?.includes(protectedBytes))
+          } else {
+            assert.ok(toolResult?.includes(ACCESS_DENIED_MESSAGE))
+          }
+        }
+        assert.equal(Boolean(toolResult?.includes(targetText)), row.state === 'allow')
+        assert.equal(JSON.stringify(wire).includes(targetText), row.state === 'allow')
       }
-      if (threadId === committedRetry.threadId) {
+      if (!attachment && threadId === committedRetry.threadId) {
         const observations = async () => ({
           runs: await s.prisma.run.findMany({ where: { threadId }, orderBy: { id: 'asc' }, select: { id: true } }),
           messages: await s.prisma.message.findMany({ where: { threadId }, orderBy: { id: 'asc' },
