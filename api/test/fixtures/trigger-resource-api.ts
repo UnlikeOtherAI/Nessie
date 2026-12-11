@@ -190,7 +190,7 @@ export async function triggerResourceApi(
     },
     async callTool(token: string, name: string, args: Record<string, unknown>) {
       const response = await app.inject({ method: 'POST', url: '/mcp', headers: {
-        authorization: 'Bearer ' + token, accept: 'application/json, text/event-stream',
+        ...signedHeaders({ authorization: 'Bearer ' + token }), accept: 'application/json, text/event-stream',
       }, payload: { jsonrpc: '2.0', id: randomUUID(), method: 'tools/call', params: { name, arguments: args } } })
       assert.equal(response.statusCode, 200, response.body)
       const data = response.body.split('\n').find(line => line.startsWith('data: '))?.slice(6) ?? response.body
