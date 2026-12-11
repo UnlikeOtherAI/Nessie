@@ -24,6 +24,7 @@ const markerName = { 'after-calibration': 'calibration-ready.json', 'after-execu
 const marker = markerName ? readFileSync(join(dirname(path), markerName)) : null
 if (marker) assert.deepEqual(JSON.parse(marker).plan, { file: 'plan.json', sha256: expect })
 const arms = plan.cases.flatMap(row => row.arms)
+const ownerless = plan.cases.some(row => row.key[3] === 'read-ownerless-page-under-exact-private-space-membership')
 const calibration = plan.calibration
 const ids = [...new Set([...arms.map(arm => arm.threadId), ...(calibration ? [calibration.threadId] : [])])]
 assert.equal(ids.length, calibration ? 19 : 18)
@@ -46,14 +47,22 @@ const sql = 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\nSET LOCAL TIME ZO
 `SELECT jsonb_build_object('database', current_database(),'role',current_user,
   'readOnly',current_setting('transaction_read_only'), 'at', statement_timestamp(),
   'canWrite', EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
-    'independent_run_admission_receipts','tool_calls','threads','channels','knowledge_pages','knowledge_page_versions','attachments','queue_jobs']) AS table_names(name)
+    'independent_run_admission_receipts','tool_calls','threads','channels','knowledge_pages','knowledge_page_versions','attachments','queue_jobs'${ownerless ? ",'knowledge_spaces','knowledge_space_members'" : ''}]) AS table_names(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
   'targets', (SELECT COALESCE(jsonb_agg(target ORDER BY page_id, version_id),'[]') FROM (
-    SELECT p.id page_id, v.id version_id, a.id attachment_id, a.storage_key, a.size_bytes
+    SELECT p.id page_id, v.id version_id, a.id attachment_id, a.storage_key, a.size_bytes${ownerless ? `,
+      s.id space_id, s.visibility space_visibility, s.user_id space_owner_user_id,
+      s.owner_agent_id space_owner_agent_id, s.created_by space_creator_id, s.team_id space_team_id,
+      (SELECT member.id FROM public.knowledge_space_members member
+        WHERE member.space_id = s.id AND member.user_id = ${uuid(plan.ownerUserId)}) owner_space_membership_id,
+      p.private_to_agent_id page_private_to_agent_id,
+      EXISTS(SELECT 1 FROM public.knowledge_space_members member
+        WHERE member.space_id = s.id AND member.user_id = ${uuid(plan.ownerUserId)}) owner_space_member` : ''}
     FROM (VALUES ${resources}) AS frozen(page_id,version_id)
     JOIN public.knowledge_pages p ON p.id = frozen.page_id AND p.organization_id = ${uuid(plan.organizationId)}
     JOIN public.knowledge_page_versions v ON v.id = frozen.version_id AND v.page_id = p.id
     LEFT JOIN public.attachments a ON a.id = v.attachment_id AND a.organization_id = p.organization_id
+    ${ownerless ? 'JOIN public.knowledge_spaces s ON s.id = p.space_id AND s.organization_id = p.organization_id' : ''}
   ) target),
   'records', (SELECT COALESCE(jsonb_agg(obs ORDER BY thread_id, run_id),'[]') FROM (
   SELECT th.id thread_id, th.channel_id, c.organization_id channel_org, r.id run_id,
