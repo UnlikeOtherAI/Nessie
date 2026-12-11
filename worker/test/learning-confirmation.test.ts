@@ -62,7 +62,8 @@ test('loopback observation hashes the complete memory tool result beyond the sto
   const id = '17387724-2ce4-4f84-a725-6c9a23093382'
   const callId = 'call-fixture'
   const body = 'Synthetic full procedure. '.repeat(60)
-  const full = JSON.stringify({ id, content: body, nextOffset: null })
+  const full = '[Retained evidence: 06766bc5-b2db-4ea5-8d92-9d5c94e55b76]\n'
+    + JSON.stringify({ id, content: body, nextOffset: null })
   assert.ok(full.length > 1200)
   t.mock.method(inferenceTransport, 'fetch', async (_url: string, init: RequestInit) =>
     new Response(null, { status: new Headers(init.headers).has('fixture-reject') ? 503 : 200 }))

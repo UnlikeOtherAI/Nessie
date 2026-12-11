@@ -23,6 +23,9 @@ export const readTargetId = (input: unknown): string | undefined => {
   return typeof id === 'string' && (offset === undefined || offset === 0) ? id : undefined
 }
 
+const retainedEvidenceLine = /^\[Retained evidence: [0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\]\n/u
+const successfulCallLine = /\n\[Persisted successful tool_call id: ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\]$/u
+
 const deliveredReads = (messages: unknown, targets: ReadonlySet<string>, sentAtMs: number): DeliveredMemoryRead[] => {
   if (!Array.isArray(messages)) return []
   const calls = new Map<string, string | undefined>()
@@ -39,7 +42,8 @@ const deliveredReads = (messages: unknown, targets: ReadonlySet<string>, sentAtM
     const { tool_call_id: callId, content } = fields
     if (fields.role !== 'tool' || typeof callId !== 'string' || typeof content !== 'string') continue
     const target = calls.get(callId)
-    const body = readJsonObject(content)
+    // Remove only the structural lines that the closed tool exchange adds to complete output.
+    const body = readJsonObject(content.replace(retainedEvidenceLine, '').replace(successfulCallLine, ''))
     if (target === undefined || !targets.has(target) || body.id !== target
       || typeof body.content !== 'string' || body.nextOffset !== null) continue
     result.push({ callId, memoryId: target, callHash: digest(callId), bodyHash: digest(body.content),
