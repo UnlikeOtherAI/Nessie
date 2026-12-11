@@ -4,17 +4,25 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { JSDOM } from 'jsdom'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
+import type { AgentRecord } from '../src/lib/api-client'
+import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import copy from '../src/i18n/locales/en-GB/triggers.json'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 
-test('weekly permission shows its scope, waits for submission and explains a stale proposal', async () => {
+test('a member can review, grant, reopen and withdraw weekly consent from the agent Triggers tab', async () => {
   const dom = new JSDOM('<main id="app"></main>', { url: 'https://fixture.test' })
   const globals = { window: dom.window, document: dom.window.document, React, IS_REACT_ACT_ENVIRONMENT: true }
   const saved = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
   Object.assign(globalThis, globals)
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { ApiClientProvider } = await import('@nessie/client-core')
-  const { OwnedWeeklyTaskPermissions, WeeklyProjectionPermission } = await import('../src/components/features/triggers/WeeklyProjectionPermission.js')
+  const { MemoryRouter } = await import('react-router-dom')
+  const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
+  const { AgentScheduleTab } = await import('../src/components/features/agents/AgentScheduleTab.js')
+  const agent = { id: 'reporter', name: 'Weekly reporter', agentKind: 'shared', visibility: 'team' } as AgentRecord
+  const member = { me: { user: { id: 'task-owner', roleIds: ['member'] } } } as AuthSessionContextValue
+  const { WeeklyProjectionPermission } =
+    await import('../src/components/features/triggers/WeeklyProjectionPermission.js')
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const host = dom.window.document.querySelector('main')!
   const root = createRoot(host)
@@ -26,6 +34,7 @@ test('weekly permission shows its scope, waits for submission and explains a sta
   let finish: (() => void) | undefined
   const api = {
     get: async (path: string) => {
+      if (path === '/api/agents/reporter/managed-run-sources') return []
       if (path === '/api/agents/reporter/weekly-projections') return [{ id: 'rule', taskName: 'Weekly review', ...view }]
       assert.equal(path, url)
       return { ...view }
@@ -41,19 +50,25 @@ test('weekly permission shows its scope, waits for submission and explains a sta
   } as unknown as import('@nessie/client-core').ApiClient
   const settle = () => React.act(async () => { await delay(30) })
   const mount = (key: string, memberTab = true) => React.act(async () => {
-    root.render(<QueryClientProvider client={cache}><ApiClientProvider client={api}>
-      {memberTab ? <OwnedWeeklyTaskPermissions key={key} agentId="reporter" empty={null} />
-        : <WeeklyProjectionPermission key={key} triggerId="rule" />}
-    </ApiClientProvider></QueryClientProvider>)
+    root.render(<MemoryRouter initialEntries={['/admin/agents/reporter?tab=schedule']}>
+      <AuthSessionContext.Provider value={member}>
+        <QueryClientProvider client={cache}><ApiClientProvider client={api}>
+          {memberTab ? <AgentScheduleTab key={key} agent={agent} />
+            : <WeeklyProjectionPermission key={key} triggerId="rule" />}
+        </ApiClientProvider></QueryClientProvider>
+      </AuthSessionContext.Provider>
+    </MemoryRouter>)
   })
   const submit = () => React.act(async () => { button()!.click(); await delay(30) })
   const release = () => React.act(async () => { assert.ok(finish); finish(); finish = undefined; await delay(30) })
   try {
-    activateTeamContent({ apiOrigin: 'https://fixture.test', organizationId: 'org', teamId: 'team', userId: 'owner' })
+    activateTeamContent({ apiOrigin: 'https://fixture.test', organizationId: 'org',
+      teamId: 'team', userId: 'task-owner' })
     await mount('first')
     await settle()
     assert.equal(button()?.getAttribute('aria-checked'), 'false')
-    for (const scope of ['Weekly review', 'Wednesday', '09:00', 'Europe/London', '168 hours', 'protected channel Planning']) {
+    const displayed = ['Weekly review', 'Wednesday', '09:00', 'Europe/London', '168 hours', 'protected channel Planning']
+    for (const scope of displayed) {
       assert.ok(host.textContent?.includes(scope), scope)
     }
     await submit()

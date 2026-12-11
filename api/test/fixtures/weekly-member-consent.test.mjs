@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { createServerContext } from '../../src/lib/server-context.js'
+import { registerAgentIndexRoutes } from '../../src/routes/agent-index.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { installWeeklyRecipientClient } from './weekly-publication-recipient-client.mjs'
 import { assertDisposableDatabase, seedWeeklyPublication } from './weekly-publication-seed.js'
@@ -15,10 +16,10 @@ test('an enrolled member discovers, grants, reopens and withdraws only her own w
   const app = Fastify()
   t.after(() => app.close())
   const client = installWeeklyRecipientClient(t, { app, server, f, sessionOnly: true, enrolledSessions: true })
+  registerAgentIndexRoutes(app, server)
   registerTriggerRoutes(app, server)
   await client.start()
 
-  const list = `/api/agents/${f.publisher}/weekly-projections`
   const request = async (method, path, payload, status = 200, userId = f.ada) => {
     const response = await client.request(method, path, payload, { userId })
     assert.deepEqual(response.receipt.roles, ['member'])
@@ -26,6 +27,9 @@ test('an enrolled member discovers, grants, reopens and withdraws only her own w
     t.diagnostic(JSON.stringify(response.receipt))
     return response.data?.data
   }
+  const agent = await request('GET', `/api/agents/${f.publisher}`)
+  assert.equal(agent.name, 'Weekly reporter')
+  const list = `/api/agents/${agent.id}/weekly-projections`
   const open = async authorized => {
     const rows = await request('GET', list)
     assert.deepEqual(rows.map(row => row.id), [f.triggerId])
@@ -45,6 +49,7 @@ test('an enrolled member discovers, grants, reopens and withdraws only her own w
   const reopened = await open(true)
   assert.deepEqual(await request('GET', list, undefined, 200, f.cy), [])
   await request('GET', '/api/triggers', undefined, 403)
+  await request('GET', `/api/agents/${agent.id}/triggers?state=live`, undefined, 403)
   await request('GET', task, undefined, 404)
   await request('PUT', task, { config: { cron: '0 10 * * 3', timezone: 'Europe/London' } }, 403)
   await change(false, reopened.expectedScope)
