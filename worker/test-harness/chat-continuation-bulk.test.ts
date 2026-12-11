@@ -77,8 +77,10 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   })
   const proposal = frozenCases(fixtureRevision)
   const requestedEntries = new Set(process.env.NESSIE_CHAT_CONTINUATION_ENTRIES?.split(',').filter(Boolean) ?? [])
-  assert.ok([...requestedEntries].every(entry => proposal.some(row => row.entry === entry)))
-  const cases = requestedEntries.size ? proposal.filter(row => requestedEntries.has(row.entry)) : proposal
+  const selector = (row: Case) => row.entry + '@' + row.transport
+  assert.ok([...requestedEntries].every(entry => proposal.some(row => row.entry === entry || selector(row) === entry)))
+  const cases = requestedEntries.size
+    ? proposal.filter(row => requestedEntries.has(row.entry) || requestedEntries.has(selector(row))) : proposal
   const provenance = { executedProductRevision, frozenInventoryProductRevision, proposalProductRevision, fixtureRevision,
     inventorySha256, proposalSha256, repositoryProposalSha256 }
   const base = parseScenario({ name: 'signed-chat-bulk', turns: [{ text: 'Synthetic comparison complete.' }] })
@@ -98,7 +100,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   const { resolveEffectiveUserId } = await import('../src/run/pa-tools/access.js')
   const { readContextView } = await import('../src/run/execute/context-state-store.js')
   const { launchChatContinuation } = await import('../../api/test/fixtures/signed-chat-continuation.js')
-  const { prepareContinuationPredecessor } = await import('../../api/test/fixtures/signed-continuation-predecessor.js')
+  const { prepareContinuationPredecessor } = await import('./signed-continuation-predecessor.js')
   const { GOAL_DISPATCH_TOPIC } = await import('@nessie/team-admin')
   const { dispatchGoalContinuation } = await import('../src/run/outcome-jobs/goal-dispatch.js')
   const s = await setupTriggerResources(t)
@@ -129,7 +131,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     const { entry: family, transport } = keys[0]!
     if (independent.has(family)) continue
     for (const allowed of [true, false]) {
-      const target = await entry.prepare(family)
+      const target = await entry.prepare(family, transport)
       const views = await prepareChatBulkViews(t, s, api, allowed)
       const attempts = keys.map(row => ({ key: row.key, apiAttempt: randomUUID(), workerAttempt: randomUUID() }))
       const id = lane + (allowed ? '-allow' : '-deny')

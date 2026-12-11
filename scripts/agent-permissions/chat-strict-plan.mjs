@@ -27,7 +27,7 @@ function witness(operation, calibration, role) {
 }
 
 function resourceArm(row, arm) {
-  const { entry, operation } = row
+  const { entry, operation, transport } = row
   const { expected, apiAttempt, workerAttempt, target } = arm.attempts.find(item =>
     JSON.stringify(item.key) === caseKey(row))
   const allowed = arm.expected === 'allow'
@@ -43,6 +43,12 @@ function resourceArm(row, arm) {
     atEffect: { exactSpaceMember: allowed, historyChannelMember: allowed } }
   const principal = arm.expectedEffectiveHumanId
   const isRestart = entry === '16.01'
+  const credentialBinding = transport === 'mcp' ? arm.target.paired : null
+  if (transport === 'mcp') {
+    assert.ok(credentialBinding?.credentialId && credentialBinding.ingressAttempt)
+    assert.equal(credentialBinding.userId, principal)
+    assert.deepEqual(credentialBinding.scopes, ['channels_write'])
+  }
   // A restart's parent Trigger ID is allocated by normal ingress. The observer
   // resolves this preregistered relation at the held boundary before reading.
   return { attempts: { api: apiAttempt, agent: workerAttempt }, targets: { api: expected.resourceId, agent: expected.resourceId },
@@ -52,6 +58,8 @@ function resourceArm(row, arm) {
     lineage: { configuredBy: null, invokedBy: principal, responsible: principal, principal,
       source: 'explicit_human_start', ...(isRestart ? {} : { parentTriggerId: null }) },
     occurrenceKind: isRestart ? 'run_restart' : 'conversation_message',
+    ...(credentialBinding ? { credentialBinding: { ...credentialBinding,
+      mechanism: 'human-paired agent access credential', activeAtIngress: true } } : {}),
     ...(isRestart ? { parentTriggerBinding: { armId: arm.id, stage: 'initialized-restart',
       from: 'verified direct Trigger of assigned and signed-cancelled source Run' } } : {}),
     sourceRelation: isRestart ? 'signed restart of frozen arm predecessor after committed context assignment'
@@ -108,6 +116,13 @@ export function validateChatStrictPlan(inventory, plan, cases) {
       }
       assert.equal(arm.targets.api, arm.targets.agent)
       assert.equal(arm.starts, 1)
+      if (row.transport === 'mcp') {
+        const paired = arm.credentialBinding
+        assert.ok(paired.activeAtIngress && paired.credentialId && paired.ingressAttempt)
+        assert.equal(paired.userId, arm.principal)
+        assert.equal(paired.teamId, row.team)
+        assert.deepEqual(paired.scopes, ['channels_write'])
+      }
       assert.deepEqual(arm.grantState.before, { exactSpaceMember: true, historyChannelMember: true })
       assert.deepEqual(arm.grantState.atEffect,
         { exactSpaceMember: state === 'allow', historyChannelMember: state === 'allow' })
