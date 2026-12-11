@@ -2,13 +2,58 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { startNode, startTest, waitForFile } from './suite-process.mjs'
+import { startNode, startProcess, startTest, waitForFile } from './suite-process.mjs'
 import { weeklyMatrixCase } from '../../api/test/fixtures/weekly-publication-cases.mjs'
 
 const scripts = import.meta.dirname
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const save = (file, value) => writeFileSync(file, value + '\n', { flag: 'wx' })
 const policyDatabase = 'nessie_channel_policy_evidence_test'
+
+export async function conversationPages({ database, env, directory, revision, inventory, inventoryDigest }) {
+  const name = 'ordinary_chat_variations_test'
+  database.clone(name)
+  database.sql(name, 'postgres', `CREATE ROLE conversation_reader LOGIN NOINHERIT;
+    ALTER ROLE conversation_reader SET default_transaction_read_only=on;
+    GRANT SELECT ON runs,agent_trigger_deliveries,agent_triggers,independent_run_admission_receipts,
+      thread_stream_events,tool_calls,task_events,knowledge_space_members TO conversation_reader;`)
+  const raw = join(directory, 'raw')
+  const independent = join(raw, 'observer')
+  mkdirSync(independent, { recursive: true, mode: 0o700 })
+  const url = new URL(database.url(name))
+  url.searchParams.set('connection_limit', '12')
+  url.searchParams.set('pool_timeout', '120')
+  const settings = { ...env, DATABASE_URL: url.href, NESSIE_DB_URL: url.href, NESSIE_DB_POOL_MAX: '12',
+    ORDINARY_CHAT_WIDTH: '50', ORDINARY_CHAT_PRODUCT: revision, ORDINARY_CHAT_FIXTURE: revision, ORDINARY_CHAT_OUTPUT: raw,
+    ORDINARY_CHAT_INVENTORY_SHA256: inventoryDigest,
+    NESSIE_CHAT_VARIATIONS: '1', NESSIE_CHAT_BULK_OBSERVER: '1', NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER: '1',
+    NESSIE_PRIVATE_MATRIX: '1', NESSIE_PRIVATE_MATRIX_OBSERVER_DIR: independent }
+  const python = process.platform === 'win32' ? 'python' : 'python3'
+  const subject = startTest('worker/test-harness/ordinary-chat-variations.eval.mjs', settings, join(directory, 'result.tap'),
+    ['--import', 'tsx', '--import', './scripts/agent-permissions/private-matrix-observer.mjs',
+      '--import', './scripts/agent-permissions/observe-bulk-trigger-native.mjs',
+      '--import', './scripts/agent-permissions/observe-chat-physical-starts.mjs'])
+  let observer
+  try {
+    const planFile = join(raw, 'plan.json')
+    await waitForFile(planFile, subject)
+    const bytes = readFileSync(planFile)
+    const plan = JSON.parse(bytes)
+    assert.deepEqual([plan.product, plan.fixture, plan.inventorySha256], [revision, revision, inventoryDigest])
+    const digest = sha(bytes)
+    save(join(directory, 'plan.sha256'), digest)
+    observer = startProcess(python, [join(scripts, 'collect-chat-steer-contributors.py'), database.container,
+      raw, '--database', name], env, join(directory, 'observer.log'))
+    await Promise.all([observer.done, subject.done])
+    assert.equal(sha(readFileSync(planFile)), digest, 'Conversation plan changed during measurement')
+  } finally {
+    observer?.stop()
+    subject.stop()
+    await Promise.allSettled(observer ? [subject.done, observer.done] : [subject.done])
+  }
+  await startProcess(python, ['docs/testing/agent-permissions/replay-chat-variations.py', raw,
+    join(directory, 'normalized'), '--candidate', revision, inventory, inventoryDigest], env, join(directory, 'normalize.log')).done
+}
 
 export async function configuredSource({ database, env, directory, revision, inventory, inventoryDigest }) {
   database.clone(policyDatabase)

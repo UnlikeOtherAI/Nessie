@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID, createHash } from 'node:crypto'
-import { appendFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, linkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import test from 'node:test'
 import { parseScenario } from '@nessie/mock-llm'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
@@ -13,13 +14,16 @@ const axes = [
   ['16.05', 'worker-steer', 'inherited-run', 'read-source-page', 'read', 'origin-conversation'],
   ['18.02', 'http-voice-handoff', 'voice-session-owner', 'read-source-page', 'read', 'origin-conversation'],
 ]
-const save = (file, value) => writeFileSync('/out/' + file + '.json', JSON.stringify(value) + '\n', { flag: 'wx' })
+const output = process.env.ORDINARY_CHAT_OUTPUT ?? '/out'
+const save = (file, value) => writeFileSync(join(output, file + '.json'), JSON.stringify(value) + '\n', { flag: 'wx' })
 const now = () => performance.timeOrigin + performance.now()
 const sha = s => createHash('sha256').update(s).digest('hex')
 
 test('compare the signed member and native page read at three conversation entries', { timeout: 1_050_000 }, async t => {
   assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
-  assert.equal(new URL(process.env.DATABASE_URL).pathname, '/ordinary_chat_wide_test')
+  const database = new URL(process.env.DATABASE_URL)
+  assert.equal(database.hostname, '127.0.0.1')
+  assert.ok(!database.searchParams.has('host') && ['/ordinary_chat_wide_test', '/ordinary_chat_variations_test'].includes(database.pathname))
   const width = Number(process.env.ORDINARY_CHAT_WIDTH)
   assert.ok(Number.isInteger(width) && width >= 3 && width <= 100)
   const base = parseScenario({ name: 'chat-variation', turns: [{ text: 'Done.' }] })
@@ -84,7 +88,7 @@ test('compare the signed member and native page read at three conversation entri
             startEpochMs: active.get(localId), endEpochMs: now() }
           active.delete(localId)
           requests.push(interval)
-          appendFileSync('/out/requests.ndjson', JSON.stringify(interval) + '\n')
+          appendFileSync(join(output, 'requests.ndjson'), JSON.stringify(interval) + '\n')
         }
       } }, deps.realtimeTransport)
     const arms = {}
@@ -121,8 +125,10 @@ test('compare the signed member and native page read at three conversation entri
   }
   t.after(() => server.disconnectPrismaClient())
   t.after(() => pipeline.stop())
-  save('plan', { product: process.env.ORDINARY_CHAT_PRODUCT, fixture: process.env.ORDINARY_CHAT_FIXTURE,
-    readerRole, cases: cases.map(c => c.plan) })
+  save('freezing', { product: process.env.ORDINARY_CHAT_PRODUCT, fixture: process.env.ORDINARY_CHAT_FIXTURE,
+    inventorySha256: process.env.ORDINARY_CHAT_INVENTORY_SHA256, readerRole, cases: cases.map(c => c.plan) })
+  linkSync(join(output, 'freezing.json'), join(output, 'plan.json'))
+  unlinkSync(join(output, 'freezing.json'))
   const runArm = async ({ plan, chat, s }, state) => {
     const { id, key, agentId, page, version, mentions } = plan
     const arm = plan.arms[state]
@@ -194,4 +200,7 @@ test('compare the signed member and native page read at three conversation entri
   }
   save('summary', Object.fromEntries(Object.entries(results).map(([state, { batch, ingress }]) =>
     [state, { completed: batch.passed, errors: batch.failed, ingress }])))
+  for (const [state, { batch }] of Object.entries(results)) {
+    assert.equal(batch.failed, 0, state + ' case failures are recorded in ' + state + '-batch.json')
+  }
 })

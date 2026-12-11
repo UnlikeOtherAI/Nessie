@@ -191,8 +191,21 @@ def replay(raw, out, tmp):
     checked(sha(original) == PREVIOUS, "prior combined score changed")
     prior = json.loads(original)
     m = read(manifest)
+    keys = normalize(raw, out, folder, m["batches"], prior["product"], FIXTURE, set(prior["missing"]))
+    write(manifest, m)
+    report = score(manifest, folder)
+    result = json.loads(report)
+    checked([c for c in result["cases"] if c["key"] not in keys] == prior["cases"], "prior verdicts changed")
+    checked(result["sources"][:len(prior["sources"])] == prior["sources"], "prior sources changed")
+    checked(result["missing"] == [k for k in prior["missing"] if k not in {r["key"] for r in result["cases"]}],
+            "unmeasured inventory changed")
+    (out / "report.json").write_bytes(report)
+    print({k: result[k] for k in ["qualified","measured","failed","incomplete","unmeasured"]}, sha(report))
+
+
+def normalize(raw, out, folder, batches, revision, fixture, expected):
     plan = read(raw / "plan.json")
-    checked(plan["product"] == prior["product"] and plan["fixture"] == FIXTURE, "different fixture or product")
+    checked(plan["product"] == revision and plan["fixture"] == fixture, "different fixture or product")
     events = {name: [json.loads(s) for s in (raw / "observer" / (name + ".ndjson")).read_bytes().splitlines()]
               for name in ["chat-physical-starts", "bulk-native-resource", "private-matrix-http", "steer-contributors"]}
     requests = [json.loads(s) for s in (raw / "requests.ndjson").read_bytes().splitlines()]
@@ -214,7 +227,7 @@ def replay(raw, out, tmp):
     keys = set()
     for p in people:
         frozen_key = json.dumps(p["key"], separators=(",", ":"))
-        checked(frozen_key in prior["missing"], "not an unmeasured frozen key")
+        checked(frozen_key in expected, "comparison outside supplied inventory selection")
         keys.add(frozen_key)
         name = "conversation-" + p["id"]
         row = dict(zip(AXES, p["key"]), team=p["teamId"], fixtureRevision=p["version"],
@@ -248,8 +261,8 @@ def replay(raw, out, tmp):
         phash = write(batchdir / "plan.json", {"observers": contract, "cases": [row], "build": plan["product"]})
         files = [{"file": role + ".json", "sha256": write(batchdir / (role + ".json"), capture)} for role, capture in captures.items()]
         ihash = write(batchdir / "index.json", {"files": files})
-        m["batches"].append({"name": name, "plan": {"file": name+"/plan.json", "sha256": phash},
-                             "index": {"file": name+"/index.json", "sha256": ihash}})
+        batches.append({"name": name, "plan": {"file": name+"/plan.json", "sha256": phash},
+                        "index": {"file": name+"/index.json", "sha256": ihash}})
         outcomes.append({"key": frozen_key, "id": p["id"], "batch": name})
     write(out / "outcomes.json", outcomes)
     checked({tuple(json.loads(k)) for k in keys} == {
@@ -257,22 +270,28 @@ def replay(raw, out, tmp):
         ("16.05", "worker-steer", "inherited-run", "read-source-page", "read", "origin-conversation"),
         ("18.02", "http-voice-handoff", "voice-session-owner", "read-source-page", "read", "origin-conversation")
     }, "incorrect six-field selection")
-    write(manifest, m)
-    report = score(manifest, folder)
-    result = json.loads(report)
-    checked([c for c in result["cases"] if c["key"] not in keys] == prior["cases"], "prior verdicts changed")
-    checked(result["sources"][:len(prior["sources"])] == prior["sources"], "prior sources changed")
-    checked(result["missing"] == [k for k in prior["missing"] if k not in {r["key"] for r in result["cases"]}],
-            "unmeasured inventory changed")
-    (out / "report.json").write_bytes(report)
-    print({k: result[k] for k in ["qualified","measured","failed","incomplete","unmeasured"]}, sha(report))
+    return keys
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("raw", type=Path)
     ap.add_argument("out", type=Path)
+    ap.add_argument("--candidate", nargs=3, metavar=("REVISION", "INVENTORY", "SHA256"))
     args = ap.parse_args()
     args.out.mkdir()
-    with tempfile.TemporaryDirectory() as work:
-        replay(args.raw, args.out, Path(work))
+    if args.candidate:
+        revision, inventory, digest = args.candidate
+        data = Path(inventory).read_bytes()
+        checked(sha(data) == digest, "inventory digest mismatch")
+        census = json.loads(data)
+        checked(census["sourceRevision"] == revision, "inventory revision mismatch")
+        checked(read(args.raw / "plan.json").get("inventorySha256") == digest, "frozen plan inventory mismatch")
+        expected = {json.dumps([row[k] for k in AXES], separators=(",", ":")) for row in census["cases"]}
+        batches = []
+        normalize(args.raw, args.out, args.out, batches, revision, revision, expected)
+        checked(len(batches) == len(read(args.raw / "plan.json")["cases"]) - 1, "missing measured conversation evidence")
+        write(args.out / "batches.json", batches)
+    else:
+        with tempfile.TemporaryDirectory() as work:
+            replay(args.raw, args.out, Path(work))

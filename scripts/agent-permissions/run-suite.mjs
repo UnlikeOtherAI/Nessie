@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { weeklyDestinationCase, weeklyOrderCases, weeklyPublicationCases }
   from '../../api/test/fixtures/weekly-publication-cases.mjs'
 import { scoreBatches } from './score-batches.mjs'
@@ -84,16 +84,35 @@ async function run(database) {
     } catch (error) {
       failure = error.message
     }
-    if (expectedKeys && (!failure || existsSync(join(directory, 'normalized', 'index.json')))) {
+    const normalized = join(directory, 'normalized')
+    const batchList = join(normalized, 'batches.json')
+    if (expectedKeys && (!failure || existsSync(join(normalized, 'index.json')) || existsSync(batchList))) {
       try {
-        const normalized = JSON.parse(readFileSync(join(directory, 'normalized', 'plan.json')))
         const expected = new Set(expectedKeys.map(key => JSON.stringify(key)))
-        for (const row of normalized.cases) assert.ok(expected.has(caseKey(row)), 'Unexpected comparison in ' + name)
-        const ref = file => {
-          const path = join(directory, 'normalized', file)
-          return { file: relative(output, path).replaceAll('\\', '/'), sha256: hash(readFileSync(path)) }
+        const seen = new Set()
+        const normalizedRoot = realpathSync(normalized)
+        const pin = ref => {
+          const path = realpathSync(resolve(normalizedRoot, ref.file))
+          const rel = relative(normalizedRoot, path)
+          assert.ok(rel && !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep), 'File outside comparison')
+          const sha256 = hash(readFileSync(path))
+          if (ref.sha256 !== undefined) assert.equal(sha256, ref.sha256, 'Normalized evidence changed')
+          return { file: relative(output, path).replaceAll('\\', '/'), sha256 }
         }
-        batches.push({ name, plan: ref('plan.json'), index: ref('index.json') })
+        const repetitions = existsSync(batchList) ? JSON.parse(readFileSync(batchList)) :
+          [{ plan: { file: 'plan.json' }, index: { file: 'index.json' } }]
+        const groupBatches = repetitions.map(repetition => {
+          const plan = pin(repetition.plan)
+          const index = pin(repetition.index)
+          for (const row of JSON.parse(readFileSync(join(output, plan.file))).cases) {
+            const key = caseKey(row)
+            assert.ok(expected.has(key), 'Unexpected comparison in ' + name)
+            seen.add(key)
+          }
+          return { name: repetition.name ? name + '/' + repetition.name : name, plan, index }
+        })
+        assert.deepEqual(seen, expected, 'Missing declared comparisons in ' + name)
+        batches.push(...groupBatches)
       } catch (error) {
         failure = [failure, error.message].filter(Boolean).join('\n')
       }
@@ -118,17 +137,6 @@ async function run(database) {
   await fixture('manual-run', 'manual_trigger_test', 'api/test/trigger-visibility-routes.test.ts',
     { NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE: '1' })
   await fixture('ordinary-chat', 'ordinary_chat_test', 'worker/test/db/run-chat-entry-resources.test.ts')
-  await check('fifty-signed-chats', async directory => {
-    const db = 'ordinary_chat_wide_test'
-    database.clone(db)
-    const url = new URL(database.url(db))
-    url.search = 'connection_limit=12&pool_timeout=120'
-    const settings = { ...env, DATABASE_URL: url.href, NESSIE_DB_URL: url.href,
-      ORDINARY_CHAT_WIDTH: '50', ORDINARY_CHAT_PRODUCT: revision, ORDINARY_CHAT_FIXTURE: revision,
-      ORDINARY_CHAT_OUTPUT: directory }
-    await startTest('worker/test-harness/ordinary-chat-wide.eval.mjs', settings,
-      join(directory, 'result.tap'), ['--import', 'tsx']).done
-  })
   await fixture('shared-assistant', 'shared_assistant_test', 'worker/test-harness/shared-pa-presence.test.ts')
   await fixture('workflow-recovery', 'workflow_recovery_test', 'worker/test/db/nested-workflow-event.test.ts')
   await fixture('native-history', 'message_history_test', 'worker/test/db/message-history.test.ts')

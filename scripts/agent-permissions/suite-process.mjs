@@ -18,11 +18,11 @@ export async function waitForFile(path, subject) {
 }
 
 // One process per fixture keeps model configuration, environment and global listeners isolated.
-export function startNode(args, env, log, { cwd = process.cwd(), exitCodes = [0] } = {}) {
+export function startProcess(executable, args, env, log, { cwd = process.cwd(), exitCodes = [0] } = {}) {
   const fd = openSync(log, 'wx')
   let child
   try {
-    child = spawn(process.execPath, args, { cwd, env, stdio: ['ignore', fd, fd], windowsHide: true,
+    child = spawn(executable, args, { cwd, env, stdio: ['ignore', fd, fd], windowsHide: true,
       timeout: 25 * 60_000, killSignal: 'SIGKILL' })
   } finally {
     closeSync(fd)
@@ -33,6 +33,10 @@ export function startNode(args, env, log, { cwd = process.cwd(), exitCodes = [0]
   // A sibling observer can fail while the parent is waiting for a checkpoint.
   done.catch(() => {})
   return { done, stop: () => child.kill('SIGKILL') }
+}
+
+export function startNode(args, env, log, options) {
+  return startProcess(process.execPath, args, env, log, options)
 }
 
 export function startTest(file, env, log, preloads = []) {
