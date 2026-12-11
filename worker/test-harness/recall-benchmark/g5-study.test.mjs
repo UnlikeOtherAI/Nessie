@@ -16,15 +16,35 @@ test('first-main typed thoughts, treatment and scaffolding are separate', () => 
   assert.equal(wire.optional, true)
   assert.equal(wire.positiveEvidence, true)
   assert.deepEqual(wire.channels, { thought: 1, procedure: 0, learned: 0, treatment: 1, tool: 0, scaffolding: 1 })
-  assert.equal(matchesMainLedger(wire, { memory_cards: 10, memory_thoughts: 20 }), true)
+  assert.equal(matchesMainLedger(wire, { conversation: 18, memory_cards: 10, memory_thoughts: 20 }), true)
   assert.equal(matchesMainLedger(wire, { memory_cards: 10 }), false)
   assert.equal(inspect(message(treatment), message(active.query)).optional, false)
 })
 
 test('unknown wire shape cannot become an abstention', () => {
+  const empty = inspect(message(active.query))
+  for (const unavailable of [{}, [], { conversation: 0 }, { conversation: -2 }, { memory_cards: 5 }]) {
+    assert.equal(matchesMainLedger(empty, unavailable), false)
+  }
+  assert.equal(matchesMainLedger(empty, { conversation: 18 }), true)
   assert.deepEqual(inspect(message('Different question.')), { valid: false })
   assert.deepEqual(inspect(message(`Other renderer [memory ${id}]`), message(active.query)), { valid: false })
   assert.deepEqual(inspect(message('No memories matched.', 'tool'), message(active.query)), { valid: false })
+})
+
+test('abstention needs a matched allow and clean initial wire and main requests', () => {
+  const clean = { status: 'observed', firstAny: { optional: false }, firstMain: { optional: false } }
+  const control = { status: 'observed', firstMain: { positiveEvidence: true } }
+  const rows = new Map([['near-00-positive', control], ['near-00-negative', clean],
+    ['near-01-positive', control], ['near-01-negative', { ...clean, firstMain: { optional: true } }],
+    ['near-02-positive', control], ['near-02-negative', { ...clean, firstAny: { optional: true } }],
+    ['near-03-negative', clean]])
+  const { near } = summarize(rows)
+  assert.equal(near.abstained, 1)
+  assert.equal(near.injected, 2)
+  assert.equal(near.firstWireInjected, 1)
+  assert.equal(near.firstMainInjected, 1)
+  assert.equal(near.missing, 1)
 })
 
 test('G5 upper bounds require complete and independent family denominators', () => {
