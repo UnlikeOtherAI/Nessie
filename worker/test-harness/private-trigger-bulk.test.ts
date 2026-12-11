@@ -11,7 +11,7 @@ import { runPermissionBatch } from '../../scripts/agent-permissions/run-permissi
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 
 type Probe = {
-  operation: string; toolName: string; args: Record<string, unknown>; expected?: unknown;
+  operation: string; toolName: string; args: Record<string, unknown>; expected?: { resourceId: string; sentinel?: string; contentSha256?: string; versionId?: string };
   api: () => Promise<unknown>; worker: (output: string, provider: string) => unknown;
 }
 type Entry = { key: string[] }
@@ -142,6 +142,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
           peakHttpRequests = Math.max(peakHttpRequests, activeHttp.size)
         },
       })
+      await api.prepareEvidenceActors([userId, authorId])
       const prepared = entry === '06.02' ? await signed.prepare(thread.id) : null
       const probes: Probe[] = [
         {
@@ -209,7 +210,8 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
       return {
         id: arm.id, threadId: arm.threadId, target: probe?.args, expected: probe?.expected,
         grant: arm.allowed ? 'present' : 'withdrawn', apiAttempt: randomUUID(), workerAttempt: randomUUID(),
-        source: key[1], configuredBy: userId, responsibleHuman: userId,
+        source: key[1], configuredBy: userId, responsibleHuman: userId, controlUserId: authorId,
+        ...(probe?.expected?.sentinel ? { expectedProjectionSha256: digest(probe.expected.sentinel) } : {}),
         executionActor: arm.entry === '03.01' ? userId : arm.entry === '06.02' ? signed.scope.agentId : scope.agentId,
         ...(arm.entry === '07.01' ? { publisher: authorId } : {}),
       }
