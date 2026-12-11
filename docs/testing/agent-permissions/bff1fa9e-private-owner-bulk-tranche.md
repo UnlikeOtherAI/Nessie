@@ -2,11 +2,36 @@
 
 The [selection](bff1fa9e-private-owner-bulk-tranche.json) contains 54 distinct keys from the frozen `bff1fa9e81414dd5dbcb53242abcad8604abacb7` inventory. Six resource views share the same private-owner fixture design across nine ingress and recovery lanes.
 
+## Concurrent component run on Minis
+
+On fixture `8bcb9fe68c298c57e470a8413aa58b9de3223a3d`, all **54 comparisons passed in both permission states**.
+The [batch fixture](../../../worker/test-harness/private-trigger-bulk.test.ts) prepared one admitted occurrence per entry
+and permission state. It ran six different resource checks per occurrence against the same disposable database.
+The timed batch took 279.94 seconds after preparation. It had 54 cases in flight, a peak of 60 signed resource
+requests inside Fastify and one worker consuming jobs. The independent terminal database read matched all 18 completed
+runs and separately identified the two recovery blockers.
+
+The observer joined every pair to its signed request, native reader and worker tool result. It independently matched
+HTTP response bytes for 45 pairs. The nine attachment cases also require an independent HTTP byte observation on the
+download stream. The earlier run at `ac9a08a0` matched 36 pairs. Nine page controls failed in the fixture, and the
+nine positive preview controls used text that the worker redacted. The new run used request-local signed controls
+and ordinary synthetic preview text. The 21-key formal score retains its existing evidence pending formal calibration.
+
+| Raw receipt for the 54-pair run | SHA-256 |
+| --- | --- |
+| Frozen plan | `de0ba5957de411b627e7903d9586b52a5a08f62d6c5b6c15f1647c132f54d5ab` |
+| Per-case results | `02decc15bd13948e8820f60af89b0c8faedc0874e0c5755cb7f5b2a839a2b89f` |
+| Index of 43 raw receipt files | `b8e2ee48746ce78aed2d75919e04908aa1ba1bebe72af61efd4fe8b6feae7930` |
+| Independent terminal database observation | `a7f1ed3f523cfe32fadab199def8bdc6951fd1d716f35e68691d218ae17bfe69` |
+| Independent component audit | `b80a6395f4b3f53589e0eebd5251f42815a74202ab41990702fb118dd8307966` |
+
+## Formal coverage
+
 | Pending subgroup | Keys | Matched source boundaries |
 | --- | ---: | --- |
 | Knowledge discovery | 24 | Space pages GET and native `kb_list` compare exact document IDs. Knowledge search POST and native `kb_search` compare matching IDs and, as a separate effect, only the bounded snippet marker. Use the same query and selected space. |
 | Shared conversation history | 8 | Thread messages GET and `message_history` with an explicit thread ID. Compare plain messages in an entitled room and a restricted room. Do not use restricted derived content, cards or channel-wide paging. The worker history query filters restricted basis independently of the API. |
-| Signed direct-agent intake | 6 | The registered signature intake returns to a private-owner agent. Adapt the workflow-shaped fixture before collecting any of the six resource views in this lane. |
+| Signed direct-agent intake | 6 | The registered signature intake starts a private-owner agent. The batch uses the direct-agent fixture for each resource view. |
 
 **Sixteen of these keys are already independently scored** on the exact product, with eight page reads and eight versioned attachment downloads. Reuse those captures. The combined 21-key score also contains five explicit-launch comparisons that are outside this tranche. [Pinned replay and score](../private-trigger-matrix-evidence.md)
 
