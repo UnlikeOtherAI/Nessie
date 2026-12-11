@@ -72,3 +72,26 @@ node scripts/agent-permissions/score-chat-bulk-evidence.mjs `
 | Independent terminal SQL | `b2607bc14f9955dd65fc359c64a17e7151bbd0b7f14cce99f5736026dbd38b2c` |
 | Exact scorer result | `271c552acd8c2bd5ba7fda3e66a9be14106e730269cee880b3f252b73894c981` |
 | Raw evidence bundle | `e6b0529b5947276e54bf3db4a9bd8cf2f57362afe4524d14b73683bd29f0de7b` |
+
+## Targeted signed restart
+
+Fixture `a172641de8b618764bab2199dae73af0e847b726` independently froze the six `16.01` HTTP keys from the original 705 selection. In both arms the signed human cancelled a physical predecessor after its context assignment had committed and the loopback provider had admitted its input. The independent checkpoint joined the successor's admitted restart to the exact cancelled Run and original parent/root Trigger and delivery. The successor started once, and its six resource receipts matched the signed direct resource API. Six formal passes bring the exact 705 ledger to 26 passes and 1,267 open keys.
+
+Extract `chat-restart-705bf74-targeted-26-evidence.tar.gz`, run the same component and strict commands using the subject index and audit digest below, then verify the union with the earlier exact 20 scores.
+
+```powershell
+$observer = '.artifacts/chat-restart-705bf74-targeted-26-archive-check'
+node scripts/agent-permissions/combine-chat-bulk-scores.mjs `
+  "$observer/census-1293.json" "$observer/combined-reproduced.json" `
+  "$observer/prior-20-score" "$observer/strict-score"
+```
+
+| Restart receipt | SHA-256 |
+| --- | --- |
+| Subject index | `cf3edcb073504cd2f3f0b3df5aea75791e8e5bf87f926cff6e098cb9a9a9902d` |
+| Frozen plan | `1fb852a283b3a32ac00070ef49ddff33921ba1ea30bb3e888df26ef857e3f6e4` |
+| Independent terminal SQL | `7c21ba6b9cf5704e23326ac0d3dc776fac5f37efaeee8492daec181aebca96da` |
+| Component crosswalk | `97430d19012d0e52a458ab0ea7333811caca83f785a55c2100ca62e2bea27fa9` |
+| Exact six-row result | `ce8626aa5c7c0b790e22ccbbad266377e6d448879034f6273ad8de337c4f30a0` |
+| Combined exact 705 ledger | `36cc18fb16a2cc296507f31bf84f773ac42ead838f7ec2d0a0d2a57e65008c73` |
+| Raw evidence bundle | `ab3b97ca90a279a9200a39b53c4187df4dd3471b088a4ec173244347bf3e3df6` |

@@ -13,7 +13,28 @@ assert.match(phase, /^(before-dispatch|after-calibration|after-execution)$/)
 assert.equal(plan.sourceRevision, revision)
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
-const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
+const integratedProduct = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
+const productRevision = plan.productRevision === integratedProduct
+  ? integratedProduct : 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
+if (productRevision === integratedProduct) {
+  const inventory = readFileSync(process.env.NESSIE_TRANSITION_OBSERVER_INVENTORY)
+  const selection = readFileSync(process.env.NESSIE_TRANSITION_OBSERVER_SELECTION)
+  assert.deepEqual([sha(inventory), plan.inventorySha256], Array(2).fill(
+    'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1'))
+  assert.deepEqual([sha(selection), plan.selectionSha256], Array(2).fill(
+    '84ea8e789b4e1417796b25a44fc24bfb67782dd75da7687f411fda61bf1ed25c'))
+  const inventoryData = JSON.parse(inventory)
+  const selectionData = JSON.parse(selection)
+  assert.deepEqual([inventoryData.sourceRevision, selectionData.sourceRevision, selectionData.inventorySha256],
+    [productRevision, productRevision, plan.inventorySha256])
+  const dimensions = ['entry', 'transport', 'principalMode', 'operation', 'stage', 'audience']
+  const allKeys = new Set(inventoryData.cases.map(row => JSON.stringify(dimensions.map(field => row[field]))))
+  const keys = rows => rows.map(row => JSON.stringify(row.key)).sort()
+  const selected = keys(selectionData.cases)
+  assert.equal(new Set(selected).size, 60)
+  assert.ok(selected.every(key => allKeys.has(key)))
+  assert.deepEqual(keys(plan.cases), selected)
+}
 assert.equal(git('rev-parse', 'HEAD'), revision)
 assert.equal(git('merge-base', productRevision, revision), productRevision)
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
@@ -54,6 +75,12 @@ const sql = 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\nSET LOCAL TIME ZO
     'independent_run_admission_receipts','tool_calls','threads','channels','knowledge_pages','knowledge_page_versions','attachments','queue_jobs'${ownerless ? ",'knowledge_spaces','knowledge_space_members'" : ''}
     ${pendingThreads ? ",'run_thread_pending_messages','thread_stream_events'" : ''}]) AS table_names(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
+  ${productRevision === integratedProduct ? `'physicalStarts',(SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'sequence',e.id::text,'threadId',e.thread_id,'runId',e.data->>'runId','storedAt',e.created_at,
+      'payloadThreadId',e.data->>'threadId') ORDER BY e.id),'[]') FROM public.thread_stream_events e
+    JOIN public.threads th ON th.id=e.thread_id JOIN public.channels c ON c.id=th.channel_id
+    WHERE e.event_name='stream.start' AND th.id IN (${threads}) AND c.id IN (${channels})
+      AND c.organization_id=${uuid(plan.organizationId)}),` : ''}
   ${pendingThreads ? `'pendingReplay',(SELECT COALESCE(jsonb_agg(jsonb_build_object('threadId', th.id,
       'pending', (SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence', p.seq::text, 'messageId', p.message_id,
         'deliveryId', p.trigger_delivery_id) ORDER BY p.seq),'[]') FROM public.run_thread_pending_messages p WHERE p.thread_id=th.id),
@@ -118,6 +145,7 @@ writeFileSync(out+'.scope.json',JSON.stringify({planSha256:expect,sourceRevision
   productRevision, phase, sqlSha256:sha(sql), markerSha256:marker && sha(marker)})+'\n',{flag:'wx',mode:0o600})
 assert.deepEqual([...new Set(result.records.map(row => row.thread_id))].sort(), ids.sort())
 if (phase === 'before-dispatch') assert.ok(result.records.every(row => row.run_id === null))
+if (phase === 'before-dispatch' && result.physicalStarts) assert.deepEqual(result.physicalStarts, [])
 if (pendingReplay.length) {
   assert.deepEqual(result.pendingReplay.map(row => row.threadId).sort(), [...pendingThreadIds].sort())
   if (phase !== 'after-execution') assert.ok(result.pendingReplay.every(row => !row.pending.length && !row.starts.length))
@@ -128,6 +156,8 @@ if (phase === 'after-calibration') {
   assert.equal(calibrationRun.thread_id, calibration.threadId)
   assert.equal(calibrationRun.source, calibration.triggerSource)
   assert.deepEqual([calibrationRun.verified, calibrationRun.status], [true, 'completed'])
+  if (result.physicalStarts) assert.deepEqual(result.physicalStarts.map(row => [row.runId, row.threadId, row.payloadThreadId]),
+    [[calibrationRun.run_id, calibration.threadId, calibration.threadId]])
 }
 if (phase !== 'before-dispatch') assert.ok(result.records.filter(row => row.verified).every(row =>
   row.runtime_team === plan.teamId && row.runtime_org === plan.organizationId &&
