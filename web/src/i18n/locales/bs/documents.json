@@ -190,7 +190,7 @@
       ],
       "after": [
         "Osoba koja može uređivati vaš dokument i dalje ne može da ga podijeli, premjesti, objavi ili obriše. Njene izmjene se čuvaju kao verzije pod njenim imenom, a vi ih objavljujete. Dijeljenje fascikle obuhvata i naknadno dodani sadržaj. Dijeljenjem upravljate u timu kojem dokument pripada. Primaoci vide samo dokumente i nazive fascikli kojima imaju pristup. Podijeljeni dokumenti se ne pojavljuju u pretrazi druge osobe.",
-        "Ako dokument podijelite direktno s nekim, cilj koji se izvršava u ime te osobe može čitati tekst dokumenta dok je dijeljenje aktivno."
+        "Ako dokument podijelite direktno s nekim, cilj koji se izvršava u ime te osobe može čitati tekst dokumenta dok je dijeljenje aktivno. Primalac može pročitati sačuvani odgovor u razgovoru o cilju dok dijeljenje važi i ima pristup ostalim izvorima."
       ]
     },
     "links": {

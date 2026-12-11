@@ -190,7 +190,7 @@
       ],
       "after": [
         "Kdo, ki lahko ureja vaš dokument, ga še vedno ne more deliti, premakniti, objaviti ali izbrisati. Njegove spremembe se shranijo kot različice na njegovo ime, vi pa jih objavite. Skupna raba mape zajema tudi pozneje dodano vsebino. Skupno rabo upravljajte v ekipi, ki ji pripada dokument. Prejemniki vidijo le dokumente in imena map, do katerih imajo dostop. Deljeni dokumenti se ne prikažejo v iskanju druge osebe.",
-        "Če dokument delite neposredno z drugo osebo, lahko cilj, ki se izvaja v njenem imenu, bere besedilo dokumenta, dokler je deljenje aktivno."
+        "Če dokument delite neposredno z drugo osebo, lahko cilj, ki se izvaja v njenem imenu, bere besedilo dokumenta, dokler je deljenje aktivno. Prejemnik lahko prebere shranjeni odgovor v pogovoru o cilju, dokler je dokument v skupni rabi z njim in ima dostop do drugih virov."
       ]
     },
     "links": {

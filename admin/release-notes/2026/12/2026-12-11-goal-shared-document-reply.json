@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Read a Goal’s reply about a document shared with you",
+  "changes": [
+    "Open the Goal conversation to read its saved answer while the direct document share is active and you have access to the other sources it used."
+  ]
+}

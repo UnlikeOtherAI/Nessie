@@ -190,7 +190,7 @@
       ],
       "after": [
         "Keegi, kes võib sinu dokumenti muuta, ei saa seda ikka jagada, liigutada, avaldada ega kustutada. Tema muudatused salvestatakse versioonidena tema nime all ja sina avaldad need. Kausta jagamine hõlmab ka hiljem lisatud sisu. Halda jagamist dokumendi meeskonnas. Saajad näevad ainult neid dokumente ja kaustade nimesid, millele neil on juurdepääs. Jagatud dokumendid ei ilmu teise inimese otsingusse.",
-        "Kui jagad dokumenti otse kellegagi, saab tema nimel töötav eesmärk dokumendi teksti lugeda seni, kuni jagamine kehtib."
+        "Kui jagad dokumenti otse kellegagi, saab tema nimel töötav eesmärk dokumendi teksti lugeda seni, kuni jagamine kehtib. Saaja saab eesmärgi vestluses salvestatud vastust lugeda seni, kuni jagamine kehtib ja tal on juurdepääs teistele allikatele."
       ]
     },
     "links": {

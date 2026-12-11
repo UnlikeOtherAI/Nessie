@@ -190,7 +190,7 @@
       ],
       "after": [
         "Někdo, kdo může váš dokument upravovat, ho stále nemůže sdílet, přesouvat, zveřejnit ani smazat. Jeho změny se uloží jako verze pod jeho jménem a zveřejníte je vy. Sdílení složky zahrnuje i později přidané položky. Sdílení spravujete v týmu, kterému dokument patří. Příjemci vidí jen dokumenty a názvy složek, ke kterým mají přístup. Sdílené dokumenty se nezobrazují ve vyhledávání druhé osoby.",
-        "Když dokument nasdílíte přímo konkrétní osobě, může cíl spuštěný jejím jménem číst jeho text, dokud sdílení trvá."
+        "Když dokument nasdílíte přímo konkrétní osobě, může cíl spuštěný jejím jménem číst jeho text, dokud sdílení trvá. Příjemce si může přečíst uloženou odpověď v konverzaci cíle, dokud sdílení platí a má přístup k ostatním zdrojům."
       ]
     },
     "links": {

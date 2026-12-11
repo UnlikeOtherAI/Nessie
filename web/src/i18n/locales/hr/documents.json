@@ -190,7 +190,7 @@
       ],
       "after": [
         "Osoba koja može uređivati vaš dokument i dalje ne može dijeliti, premještati, objavljivati ili brisati ga. Njezine promjene spremaju se kao verzije pod njezinim imenom, a vi ih objavljujete. Dijeljenje mape obuhvaća i naknadno dodani sadržaj. Dijeljenjem upravljajte u timu kojem dokument pripada. Primatelji vide samo dokumente i nazive mapa kojima imaju pristup. Dijeljeni dokumenti ne pojavljuju se u pretrazi druge osobe.",
-        "Ako dokument podijelite izravno s nekim, cilj koji se izvršava u ime te osobe može čitati tekst dokumenta dok je dijeljenje aktivno."
+        "Ako dokument podijelite izravno s nekim, cilj koji se izvršava u ime te osobe može čitati tekst dokumenta dok je dijeljenje aktivno. Primatelj može pročitati spremljeni odgovor u razgovoru o cilju dok je dijeljenje aktivno i ima pristup ostalim izvorima."
       ]
     },
     "links": {

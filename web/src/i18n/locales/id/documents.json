@@ -190,7 +190,7 @@
       ],
       "after": [
         "Orang yang dapat menyunting dokumen Anda tetap tidak dapat membagikan, memindahkan, menerbitkan, atau menghapusnya. Perubahan mereka disimpan sebagai versi atas nama mereka, dan Anda yang menerbitkannya. Berbagi folder juga mencakup konten yang ditambahkan kemudian. Kelola akses di tim pemilik dokumen. Penerima hanya dapat melihat dokumen dan nama folder yang boleh mereka akses. Dokumen yang dibagikan tidak muncul dalam pencarian orang lain.",
-        "Jika Anda membagikan dokumen langsung kepada seseorang, tujuan yang dijalankan atas namanya dapat membaca teks dokumen selama akses berbagi masih berlaku."
+        "Jika Anda membagikan dokumen langsung kepada seseorang, tujuan yang dijalankan atas namanya dapat membaca teks dokumen selama akses berbagi masih berlaku. Penerima dapat membaca jawaban yang tersimpan dalam percakapan tujuan selama dokumen masih dibagikan dan penerima memiliki akses ke sumber lainnya."
       ]
     },
     "links": {

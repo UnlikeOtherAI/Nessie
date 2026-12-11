@@ -243,7 +243,8 @@ const assertDisclosureSourcesRecorded = (message: ShareableMessage): void => {
  * wrote there (docs/standards/disclosure-boundaries/requester-authority.md).
  */
 export const viewerMayShareDisclosure = (message: ShareableMessage, viewer: DisclosureViewer): boolean =>
-  disclosureSourcesRecorded(message) && viewerSatisfiesBasis(disclosureLineageScopes(message.disclosureSources), viewer)
+  !message.basisScopes.some(requiresDirectKnowledgeAccess) && disclosureSourcesRecorded(message)
+  && viewerSatisfiesBasis(disclosureLineageScopes(message.disclosureSources), viewer)
 
 /**
  * A published document body's share with its project
