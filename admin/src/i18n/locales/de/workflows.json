@@ -1,4 +1,5 @@
 {
+  "serviceAgentStepReason": "Dieser Workflow läuft als Dienst. Damit dieser Agentenschritt ausgeführt werden kann, muss eine Person den Workflow starten.",
   "newWorkflow": "Neuer Workflow",
   "workflowCount": "Workflows ({{count}})",
   "failedToggle": "Was ist fehlgeschlagen?",
