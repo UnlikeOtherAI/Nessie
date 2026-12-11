@@ -159,3 +159,14 @@ used 3,121,311 content tokens including the facts and references. The
 `Memory:` heading used 2,940,643, saving exactly four tokens per occurrence.
 This comparison excludes message envelopes and generation. It measures
 the label change alone and does not establish task success.
+
+The compiled worker at `c1f5a65d1c` then packed the original ranked inputs.
+All 4,092 ordered selections matched and every previously complete entry
+remained complete. The shorter label left room to finish 929 additional
+entries: 237 required for the question, 48 acceptable, 40 labelled harmful
+and 604 other. Counting those longer excerpts as well, the managed content
+used 2,942,197 Qwen tokens, a saving of 179,114 (5.74%) from `6d72339c58`.
+The worker's block estimates exceeded the composite limits in 60 small,
+306 medium and 16 large views. Those 382 views exceeded the limit by at most
+13 estimated tokens. The worker build and 53 focused tests passed on Maxis.
+[Selection, tokenizer and build receipts](https://unlikeotherai.nessie.works/api/attachments/d0e49291-9f55-4a48-92d9-6be6cbafdb72)
