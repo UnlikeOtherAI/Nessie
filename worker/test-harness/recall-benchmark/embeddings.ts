@@ -97,10 +97,14 @@ export class EmbeddingCache {
     return vector
   }
 
+  missing(tag: EmbeddingTag, texts: readonly string[]): string[] {
+    return [...new Set(texts)].filter(text => !this.vectors.has(embeddingKey(tag, text)))
+  }
+
   /** Embeds what is missing, in batches, appending as it goes so an interrupted run resumes. */
   async ensure(tag: EmbeddingTag, texts: readonly string[], batchSize = 64,
     progress: (done: number, total: number) => void = () => undefined): Promise<void> {
-    const missing = [...new Set(texts)].filter(text => !this.vectors.has(embeddingKey(tag, text)))
+    const missing = this.missing(tag, texts)
     if (missing.length === 0) return
     if (!this.source) throw new Error(`${missing.length} ${tag} embeddings are missing and no model is configured.`)
     for (let start = 0; start < missing.length; start += batchSize) {
