@@ -335,6 +335,27 @@ test('recalled thoughts render capped at 220 characters and measure per section'
   assert.equal(buildMemoryContext({ memories: [] }).text, null)
 })
 
+test('a citation can use spare section space to preserve a short fact in either prompt format', () => {
+  const id = 'fd39bd7d-6859-4a77-b9b1-14891654e021'
+  const reference = `[memory ${id}]`
+  const text = 'a'.repeat(175) + ' until Friday'
+  const memories = [{ id, content: text, similarity: 1 }]
+  const input = { cards: [], learned: [], procedures: [], thoughts: [{ id, reference, text }] }
+  const compact = buildMemoryContext({ memories })
+  const originalTokens = compact.sections.memory_thoughts!
+  const tight = packMemorySection({ ...input, budgetTokens: originalTokens })
+  assert.equal(tight.text, compact.text)
+  const roomy = packMemorySection({ ...input, budgetTokens: 240 })
+  const rendered = buildMemoryContext({ memories, selected: roomy.selected })
+  assert.ok(rendered.text?.includes(text + ' ' + reference))
+  assert.ok(rendered.blocks[0]?.text.includes(text + ' ' + reference))
+  assert.equal(rendered.text, roomy.text)
+  assert.ok(roomy.tokens > originalTokens)
+  assert.equal(packMemorySection({ ...roomy.selected, budgetTokens: originalTokens }).text, tight.text)
+  const index = packMemorySection({ ...input, thoughts: [{ ...input.thoughts[0]!, index: true }], budgetTokens: 240 })
+  assert.equal(index.text, compact.text)
+})
+
 test('the packer fills cards, then procedures, then thoughts and learned entries by alternating rank', () => {
   const line = (id: string, score?: number) => ({ id, text: `${id} ${'z'.repeat(80)}`,
     ...(score === undefined ? {} : { score }) })

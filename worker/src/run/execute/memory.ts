@@ -30,7 +30,7 @@ import { resolveRunTeamId } from '../pa-tools/access.js'
 import { agentMemoryEnabled, buildLearnedContext, type LearnedContext, type LearnedRecall } from '../learned-memory.js'
 import { learnedRecallFor, learnedShownByThoughts, type RecallDeps } from './learned-recall.js'
 import { memorySectionBudgetTokens, packMemorySection, renderMemoryBlocks, renderMemorySection, thoughtFloorFor,
-  type MemoryBlock, type RenderedMemorySection } from './memory-budget.js'
+  type MemoryBlock, type MemorySectionInput, type RenderedMemorySection } from './memory-budget.js'
 
 import { admitRememberedThoughtLineage, canUseOptionalThoughtSources, isSuppressedMemory, recallLineageGate,
   requiresMemoryDestinationContainment, requiresProjectWriteRecallContainment, retainThoughtsWithLineage,
@@ -112,11 +112,12 @@ export { requiresMemoryDestinationContainment } from './memory-lineage.js'
 export const buildMemoryContext = (input: {
   memories: readonly RecalledThought[]
   learned?: LearnedContext | null
+  selected?: MemorySectionInput
 }): RenderedMemorySection & { blocks: MemoryBlock[]; hasProcedureIndex: boolean } => {
-  const parts = memoryIndexParts(input.memories)
-  const section = { cards: input.learned?.cards ?? [], learned: input.learned?.learned ?? [], ...parts }
+  const section = input.selected ?? { cards: input.learned?.cards ?? [], learned: input.learned?.learned ?? [],
+    ...memoryIndexParts(input.memories) }
   return { ...renderMemorySection(section), blocks: renderMemoryBlocks(section),
-    hasProcedureIndex: parts.procedures.length > 0
+    hasProcedureIndex: section.procedures.length > 0
       || input.memories.some(memory => isSavedProcedure(memory) || isInstalledProcedure(memory)) }
 }
 
@@ -491,7 +492,7 @@ export const retrieveRunRecall = async (
   liveEntitlements?: LiveEntitlements,
   options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope;
     toolNames?: ReadonlySet<string>; optionalRecallViewer?: DisclosureViewer } = {},
-): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
+): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[]; selected?: MemorySectionInput }> => {
   try {
     const { learned, memories, standing } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
       { ...options, standingFacts: true })
@@ -526,6 +527,7 @@ export const retrieveRunRecall = async (
     for (const fact of keptFacts) context.consumedSources.recordAdmittedVersion?.({
       kind: 'thought', id: fact.id, version: '1', hash: hashJsonValue(fact.content) })
     return {
+      selected: packed.selected,
       learnedContext: cards.length > 0 || keptLearned.length > 0
         ? { cards: [...cards], learned: [...keptLearned] }
         : null,
