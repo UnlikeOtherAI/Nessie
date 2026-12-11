@@ -95,6 +95,30 @@ const seed = async (prisma: PrismaClient) => {
   await embedAll('message_embeddings', 'message_id', hiddenMessages, NEAREST)
   await embedAll('message_embeddings', 'message_id', readableMessages, READABLE)
 
+  // Enough hidden rows in the sibling room that the planner prefers the HNSW
+  // index over a sequential scan, as it does on a production-sized table.
+  const noiseVector = fixedVector(3)
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO tasks (id, organization_id, project_id, title, status, priority, run_id, created_at, updated_at)
+     SELECT gen_random_uuid(), $1::uuid, $2::uuid, 'noise', 'inbox', 'medium', $3::uuid, now(), now()
+     FROM generate_series(1, 5000)`, org.id, work.id, hiddenRun.id)
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO task_embeddings (id, task_id, content_hash, embedding, embedding_model, dims, status, updated_at)
+     SELECT gen_random_uuid(), t.id, 'noise', $1::vector, $2, $3, 'indexed', now()
+     FROM tasks t WHERE t.project_id = $4::uuid AND t.title = 'noise'`,
+    `[${noiseVector.join(',')}]`, MODEL, EMBEDDING_DIMENSIONS, work.id)
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO messages (id, thread_id, role, user_id, content, created_at)
+     SELECT gen_random_uuid(), $1::uuid, 'user', $2::uuid, 'noise', now()
+     FROM generate_series(1, 5000)`, sibling.thread.id, dev!.id)
+  await prisma.$executeRawUnsafe(
+    `INSERT INTO message_embeddings (id, message_id, content_hash, embedding, embedding_model, dims, status, updated_at)
+     SELECT gen_random_uuid(), m.id, 'noise', $1::vector, $2, $3, 'indexed', now()
+     FROM messages m WHERE m.thread_id = $4::uuid AND m.content = 'noise'`,
+    `[${noiseVector.join(',')}]`, MODEL, EMBEDDING_DIMENSIONS, sibling.thread.id)
+  await prisma.$executeRawUnsafe('ANALYZE tasks')
+  await prisma.$executeRawUnsafe('ANALYZE messages')
+
   const viewer = { organizationId: org.id, teamId: a.team.id, userId: ben!.id }
   const cleanup = async () => {
     await prisma.organization.delete({ where: { id: org.id } })
@@ -103,6 +127,8 @@ const seed = async (prisma: PrismaClient) => {
   return { org, viewer, hiddenTickets, readableTickets, hiddenMessages, readableMessages, cleanup }
 }
 
+// Explicit exception to the 5 s CI budget: the fixture seeds 10,000 noise rows
+// so the embeddings table resembles a production-sized relation.
 dbTest('40 nearer hidden rows never consume the 40-row HNSW arm limit for tickets or messages', async (t) => {
   const prisma = new PrismaClient()
   const w = await seed(prisma)
