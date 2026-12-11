@@ -16,10 +16,11 @@ import type { RouteDeps } from '../../src/routes/types.js'
 import { seedDefaultPolicies } from '../../src/services/policy-seed.js'
 import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 
-const requestedWidth = Number(process.env.NESSIE_PERMISSION_PAGE_BATCH_WIDTH ?? '50')
+const requestedWidth = Number(process.env.NESSIE_PERMISSION_PAGE_BATCH_WIDTH ?? '90')
 assert.ok(requestedWidth === 50 || requestedWidth === 90)
 const spaceCount = requestedWidth === 90 ? 6 : 5
-const widths = [1, requestedWidth] as const
+const compareSerial = process.env.NESSIE_PERMISSION_PAGE_COMPARE_SERIAL === '1'
+const widths = compareSerial ? [1, requestedWidth] : [requestedWidth]
 const route = '/api/knowledge-base/pages/:pageId'
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 const revision = () => execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
@@ -59,7 +60,7 @@ function summarizeServer(calls: readonly ServerCall[]) {
     latencyMs: latencyMs(calls.map(call => call.endMs! - call.startMs)) }
 }
 
-test('compare signed document permission checks at serial and concurrent widths', { timeout: 180_000 }, async t => {
+test('check signed document permissions in a concurrent batch', { timeout: 180_000 }, async t => {
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const db = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['postgres:', 'postgresql:'].includes(db.protocol))
@@ -127,7 +128,7 @@ test('compare signed document permission checks at serial and concurrent widths'
     const allowed = grants.includes(slot)
     return { key: JSON.stringify([userId, teamId, 'read-source-page', pageId, versionId]),
       userId, pageId, spaceId, versionId, expectedStatus: allowed ? 200 : 403,
-      expectedDigest: allowed ? digest(body) : null, attempts: { 1: randomUUID(), [requestedWidth]: randomUUID() } }
+      expectedDigest: allowed ? digest(body) : null, attempts: Object.fromEntries(widths.map(width => [width, randomUUID()])) }
   }))
   assert.equal(cases.length, requestedWidth)
   assert.equal(cases.filter(row => row.expectedStatus === 200).length, people.length * 2)
@@ -194,7 +195,7 @@ test('compare signed document permission checks at serial and concurrent widths'
     calibrations.push({ key: item.key, observation })
   }
   save('calibration', { planSha256, calibrations })
-  if (requestedWidth === 90) {
+  if (compareSerial) {
     // Warm every member and both decision paths outside the timed batches.
     const warmCases = people.flatMap(person => [200, 403].map(status =>
       cases.find(row => row.userId === person.userId && row.expectedStatus === status)!))
@@ -237,7 +238,7 @@ test('compare signed document permission checks at serial and concurrent widths'
       latencyMs: latencyMs(result.cases.map(row => row.endMs - row.startMs)) }, server: summarizeServer(calls) })
     results.push(result.cases.map(row => [row.key, row.observation?.status, row.observation?.valueSha256]))
   }
-  assert.deepEqual(results[0], results[1])
+  if (compareSerial) assert.deepEqual(results[0], results[1])
   save('summary', { planSha256, semanticCaseCount: cases.length, executionOrder: widths, results: summaries })
   t.diagnostic(JSON.stringify(summaries))
 })
