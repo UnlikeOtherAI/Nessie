@@ -49,10 +49,9 @@ export const ticketContextPlacebo: SectionSkill = {
     + 'of them says anything about the other.',
     'What is written stays as it was written until its author changes it. A reader cannot change it by reading it, '
     + 'however closely it is read.',
-    'A reader brings a question to a text, and the text is the same text for every reader. What differs is the '
-    + 'question, never the words on the page.',
-    'The same word means the same thing in one sentence and the next. A text that keeps its words steady can be read '
-    + 'once and understood alike each time.',
+    'A reader brings a question to a text, and the text is the same for every reader. What differs is the question, '
+    + 'never the words.',
+    'A word means the very same thing in one sentence and the next. A steady text reads alike each time.',
   ],
   elsewhere: [],
   standsInFor: ticketContextSkill,
