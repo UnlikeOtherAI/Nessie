@@ -27,6 +27,8 @@ On this product, signed requests from 52 ordinary mailbox owners overlapped befo
 
 ## Member read qualification
 
+In a subsequent batch, 50 consenting members' signed and worker reads agreed on the assigned page version and space. All 50 denied reads also agreed, and the second member retained access in every fixture. The focused scorer accepted the comparison. Its calibration control ran after both measured groups, so the batch adds zero cases to the programme total. The native History comparison for the saved reply has its own outstanding positive read. [Member page receipts and observation times](306835dc-member-page.md)
+
 The two 09.05 rows use the same synthetic normal member before and after withdrawal of direct space membership. A second member retains the same source and destination access. A third member has a legacy grant on the committed message and no direct space membership.
 
 | Selection operation | Comparison | Boundary |
