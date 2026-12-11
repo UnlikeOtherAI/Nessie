@@ -321,6 +321,17 @@ before submission with hybrid and zero with lexical. One hybrid reader met
 every criterion. This is a matched replay of four saved procedures on two tasks.
 [Frozen inputs, controls and live reader receipts](https://unlikeotherai.nessie.works/api/attachments/b444415b-7623-4af2-a739-3a8d8d8b8a59)
 
+Maxis repeated the same eight readers at `d526f1ab27` with the complete
+applicability and exception text in the procedure index. All eight reports
+met the quantity, shipment-ID and event-order checks. Lexical readers opened
+zero procedures. Hybrid readers opened and applied both corrective procedures
+and neither neutral procedure. The two hybrid readers on task 859 exceeded
+its six-call limit (eight corrective, seven neutral). Only hybrid corrective
+677 passed every criterion, the same strict result as at `21cbe2ba75`.
+Hybrid full reads fell from three to two. These are repeat observations on
+the same two tasks and four histories. The evaluation receipt SHA-256 is
+`973dc44748bcf152d155a175bcdcbe2c3e1acca09a78ea72002ea6ab8fc55ab0`.
+
 Before either lane runs, freeze the four original variant and feedback
 assignments, their saved versions, their actual held-out questions and each
 recorded deliberate search. Run
