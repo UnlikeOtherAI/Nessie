@@ -37,18 +37,26 @@ export type SectionSkill = {
   scopes: { read: AgentAccessScope[]; change: AgentAccessScope[] }
   /** At most 8 lines: a thing, its id parameter in backticks, `←`, the tools that give the id. */
   things: string[]
-  /** At most 6 lines on how things connect. Added only once a workflow pilot has shown it helps. */
+  /** At most 6 lines on how things connect. */
   links?: string[]
-  /** At most 8 steps. Added only once a workflow pilot has shown it helps. */
+  /** At most 8 steps, in the order they are taken, and whose each one is. */
   steps?: SkillStep[]
   /** At most 5 lines: authority, the person's own steps, irreversible effects. */
   rules: string[]
   /** At most 3 neighbouring sections and what to look for there. */
   elsewhere: { section: SectionId; for: string }[]
   /**
-   * A hash of what the skill describes: for a section skill, its section's
-   * tool names. The skills test fails with the new value when the tools
-   * change, so the skill is read again before the hash is updated.
+   * A hash of what the skill describes: a section skill's section tool names,
+   * a workflow skill's named tools with their effects and parameters. The
+   * skills test fails with the new value when the tools change, so the skill
+   * is read again before the hash is updated.
    */
   toolSetHash: string
+  /**
+   * Only on an evaluation placebo (docs/plans/2026-12-10-mcp-sections-and-skills/evals.md,
+   * arm A3): the skill it stands in for. A placebo's text names no tool on
+   * purpose, so the schemas beside it, and the tools it is re-read against,
+   * are that skill's.
+   */
+  standsInFor?: SectionSkill
 }

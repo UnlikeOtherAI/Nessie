@@ -10,7 +10,7 @@ import type { McpToolDefinition } from '../src/mcp/tool-context.js'
 import type { ToolSection } from '../src/mcp/tool-sections.js'
 import {
   allSkills, checkBackticks, checkIdentity, checkPersonSteps, checkScopes, checkSizes, checkThings, checkToolNames,
-  checkToolSetHash, checkWording, LIMITS, probeSectionScopes, type Registry,
+  checkToolSetHash, checkWording, LIMITS, probeSectionScopes, probeWorkflowScopes, type Registry,
 } from './mcp-skill-checks.js'
 import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-fixture.js'
 
@@ -64,7 +64,7 @@ test('D4: every thing names its id, an input of the section, and the tools that 
     /`mailboxId` is an input of no projects tool/)
 })
 
-test('D5: each skill declares exactly the scopes its section’s tools ask for', async () => {
+test('D5: each skill declares exactly the scopes the tools it describes ask for', async () => {
   const probed = await Promise.all(registry.map(async entry =>
     checkScopes(entry.skill, await probeSectionScopes(entry))))
   assert.deepEqual(probed.flat(), [])
@@ -87,6 +87,16 @@ test('D5: each skill declares exactly the scopes its section’s tools ask for',
   assert.match(problems,
     /projects\.ts scopes\.read: declares \[boards_read\], the tools ask for \[boards_read, documents_read\]/)
   assert.match(problems, /scopes\.change: .*finance_write/)
+
+  // A workflow skill declares what the tools it names ask for, in whichever section they are.
+  const workflows = registry.flatMap(section => section.workflows)
+  const declared = await Promise.all(workflows.map(async skill =>
+    checkScopes(skill, await probeWorkflowScopes(skill, registry))))
+  assert.deepEqual(declared.flat(), [])
+  const pilot = section('projects').workflows[0]!
+  const narrow = { ...pilot, scopes: { read: ['boards_read'], change: ['boards_write'] } }
+  assert.match(checkScopes(narrow, await probeWorkflowScopes(pilot, registry)).join('\n'),
+    /projects-ticket-context\.ts scopes\.read: declares \[boards_read\], the tools ask for \[boards_read, documents_read\]/)
 })
 
 test('D6: a step that is the person’s names no tool that changes data', () => {

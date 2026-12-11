@@ -145,7 +145,8 @@ export const buildNessieMcpServer = (
   catalogServices?: T3CatalogToolServices,
 ): McpServer => {
   const multiTeam = connection.requireTeamId === true || connection.teams.length > 1
-  const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
+  const sections = nessieMcpToolSections(codingSessions, catalogServices,
+    { tables: connection.tablesEnabled === true, skillEvalArm: connection.skillEvalArm })
   const server = new McpServer(
     {
       icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
@@ -260,7 +261,9 @@ export const buildNessieMcpServer = (
     const skill = findSkill(sections, String(skillId))
     if (!skill) return toolResult(skillNotFound(String(skillId)), true)
     const markdown = renderSkill(skill, sections)
-    const described = describeTools(skillToolNames(markdown).filter(name => sectionTools.has(name)))
+    // A placebo's own text names no tool; the schemas beside it are the skill's it stands in for.
+    const named = skillToolNames(renderSkill(skill.standsInFor ?? skill, sections))
+    const described = describeTools(named.filter(name => sectionTools.has(name)))
     return 'unknown' in described ? unknownTool(described.unknown) : toolResult({ skill: markdown, ...described })
   })
 

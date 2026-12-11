@@ -131,7 +131,7 @@ test('SK-S5 and SK-H4: every skill is the same bytes for every credential and te
     const mcp = await connectFullRegistry(options)
     try {
       const skills: string[] = []
-      for (const { id } of sections) {
+      for (const id of sections.flatMap(section => [section.skill.id, ...section.workflows.map(skill => skill.id)])) {
         const got = await mcp.call('nessie_skill_get', { skill: id })
         assert.equal(got.isError, false, `${id}: ${got.text}`)
         skills.push(got.text)
