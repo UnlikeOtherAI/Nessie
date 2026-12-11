@@ -1,3 +1,4 @@
+import { matchesUoaClient } from './uoa-client-binding.js'
 import { randomUUID } from 'node:crypto'
 import type { UoaAssuranceInput } from './uoa-assurance.js'
 import { sameOriginalAssurance } from './uoa-refresh-original.js'
@@ -210,7 +211,7 @@ export const parseUoaSessionExchange = (
   const selectedTeam = resolveExternalTeamSelection(identity.team)
   if (
     claims.domain !== settings.domain
-    || claims.client_id !== clientHash(settings)
+    || !matchesUoaClient(claims, clientHash(settings))
     || !identity.externalSubject
     || !identity.team
     || identity.uoaTokenVersion === undefined
