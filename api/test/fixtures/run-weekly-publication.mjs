@@ -1,17 +1,21 @@
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
-import { weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases } from './weekly-publication-cases.mjs'
+import {
+  weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases, weeklySignOutCase,
+} from './weekly-publication-cases.mjs'
 
 const orderOnly = process.argv.includes('--order-only')
 const recipientOnly = process.argv.includes('--recipient-only')
 const quoteOnly = process.argv.includes('--matrix-quote-only')
 const matrixOnly = quoteOnly || process.argv.includes('--matrix-only')
-if ([orderOnly, recipientOnly, matrixOnly].filter(Boolean).length > 1) throw new Error('Choose one weekly fixture selection')
+const signOutOnly = process.argv.includes('--signout-only')
+if ([orderOnly, recipientOnly, matrixOnly, signOutOnly].filter(Boolean).length > 1) throw new Error('Choose one weekly fixture selection')
 const cases = orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
-  : matrixOnly ? [weeklyMatrixCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
+  : matrixOnly ? [weeklyMatrixCase] : signOutOnly ? [weeklySignOutCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
 const testPattern = orderOnly ? 'withdrawal|without contention'
-  : recipientOnly ? weeklyRecipientCases.map(({ variant }) => variant).join('|') : null
+  : recipientOnly ? weeklyRecipientCases.map(({ variant }) => variant).join('|')
+    : signOutOnly ? weeklySignOutCase.variant : null
 
 const container = 'weekly-projection-' + randomUUID()
 const dbName = 'weekly_projection_test'
