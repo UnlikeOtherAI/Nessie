@@ -8,6 +8,7 @@ import {
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { HumanAuthorityDeferredError } from './human-authority.js'
+import { consumePresencePeople, presenceSourceFor } from './execute/shared-presence-authority.js'
 
 import { FatalToolExecutionError } from './tool-execution-errors.js'
 
@@ -32,7 +33,10 @@ export const resolveRunLiveEntitlements = async (
       || JSON.stringify(actor.actionContext.uoaIdentity) !== JSON.stringify(input.uoaIdentity)) {
       throw new HumanAuthorityDeferredError('denied')
     }
-    const prepared = await consumeActorHumanAuthority(prisma, actor)
+    const source = presenceSourceFor(actor)
+    const prepared = source
+      ? await consumePresencePeople(prisma, source)
+      : await consumeActorHumanAuthority(prisma, actor)
     if (prepared.status === 'allowed') return prepared.entitlements
     throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
   }

@@ -78,6 +78,7 @@
     "items": [
       "In a channel, open <strong>Details</strong> → <strong>People</strong> to see who is in the conversation. If you can manage the channel, choose <strong>Add people</strong> and select a teammate. To remove someone, use <strong>Remove from channel</strong> beside their name.",
       "To change which agents can reply, an organisation owner or admin opens <strong>Details</strong> → <strong>Agents</strong>. The people in a direct message stay the same. Start a channel if you need to bring more people into the discussion.",
+      "If you’re a channel member, open <strong>Details</strong> → <strong>Agents</strong> → <strong>Add my assistant</strong> to add your Personal Assistant. Other members can ask it about the shared conversation. Your private documents stay private. Use <strong>Remove from channel</strong> beside your assistant to remove it from the channel. If it needs a new authorisation, remove it and add it again.",
       "To quiet a busy conversation, open <strong>Details</strong> → <strong>Notifications</strong> and switch on <strong>Mute this conversation</strong>. Mentions of you still appear in your alerts.",
       "To give a conversation a name you can find later, choose <strong>Rename</strong> in its header. This is available to the person who started it and to people who can manage its channel. To rename the channel itself, open <strong>Details</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "Your choice can reveal another field, such as a room for an in-person meeting. If you change your choice and the field disappears, your answer to that field is ignored.",
       "Expand the details to inspect the data on a card without requesting another message from the agent.",
       "You can still search for the text of older posts, even when their card controls are gone.",
-      "You can ask about an earlier decision in the same conversation. The agent can reopen the card details it has permission to read.",
+      "You can ask about an earlier decision in the same conversation. The agent can reopen a card from history only if the message containing it has no additional access restrictions.",
       "Above the message box, <strong>Waiting on you</strong> shows a card you can answer. Choose Answer here to fill it in, or Go to message to read the original exchange.",
       "While the agent prepares a card, you may see its title and an excerpt. Use the controls once the card is posted. When the status links to the posting run, select it to see the agent’s thought process in this conversation.",
       "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",

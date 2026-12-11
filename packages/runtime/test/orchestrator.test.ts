@@ -74,10 +74,11 @@ test('selectFollowingAgentIds dedupes candidate ids', () => {
 
 // ── mention path unchanged ─────────────────────────────────────────────────
 
-test('an @mention replies to the named agent without consulting the model', async () => {
+test('a selected mention replies to the agent without consulting the model', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'hey @Aria can you take this',
+    agentMentions: [{ type: 'agent', agentId: aria.id }],
+    content: 'hey @Beck can you take this',
     recentMessages: [],
     triggerIsHuman: true,
   })
@@ -90,7 +91,8 @@ test('an @mention replies to the named agent without consulting the model', asyn
 test('multiple @mentions reply for each named agent (mention behavior intact)', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: '@Aria @Beck please both weigh in',
+    agentMentions: [aria, beck].map(({ id }) => ({ type: 'agent', agentId: id })),
+    content: 'please both weigh in',
     recentMessages: [],
     triggerIsHuman: true,
     // Follow state must not alter the mention fast path.
@@ -105,7 +107,8 @@ test('multiple @mentions reply for each named agent (mention behavior intact)', 
 test('an @mention in another language is still a structurally threaded reply', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'ahoj @Aria, můžeš se na to prosím kouknout?',
+    agentMentions: [{ type: 'agent', agentId: aria.id }],
+    content: 'ahoj, můžeš se na to prosím kouknout?',
     recentMessages: [],
     triggerIsHuman: true,
   })
@@ -152,22 +155,26 @@ test('a structured mention addresses only the selected duplicate-named agent', a
   }])
 })
 
-test('plain @PA never addresses a presence', async () => {
+test('the engagement model can stay silent when plain text names a PA', async () => {
   const principalUserId = '33333333-3333-3333-3333-333333333333'
-  const decisions = await decideAgentEngagement(forbiddenModel(), {
+  let calls = 0
+  const model = makeModel(JSON.stringify({ action: 'none' }), () => { calls++ })
+  const decisions = await decideAgentEngagement(model, {
     agents: [{ ...aria, name: 'PA', principalUserId }],
     content: '@PA can you take this?',
     recentMessages: [],
     triggerIsHuman: true,
   })
 
+  assert.equal(calls, 1)
   assert.deepEqual(decisions, [])
 })
 
-test('an @mention of no known agent stays silent (user-to-user)', async () => {
+test('a selected human stays a user-to-user address', async () => {
   const decisions = await decideAgentEngagement(forbiddenModel(), {
     agents: [aria, beck],
-    content: 'hey @Charlie are you around?',
+    selectedMentionUserIds: ['33333333-3333-3333-3333-333333333333'],
+    content: 'hey @Aria are you around?',
     recentMessages: [],
     triggerIsHuman: true,
   })

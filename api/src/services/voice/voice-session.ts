@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import type { LedgerVoiceCallInput } from './ledger-client.js'
+import { requireVoiceOccurrence } from './voice-occurrence.js'
+import { requireVoiceThreadReadAccess } from './voice-record-access.js'
 
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
@@ -141,6 +144,8 @@ export type VoiceCredentialResult = {
 }
 
 export type StartVoiceSessionInput = {
+  admittedCallId?: string
+  fetchImpl?: LedgerVoiceCallInput['fetchImpl']
   actorContext: AuthorizedActionContext
   agentId: string
   authSecret: string
@@ -225,8 +230,13 @@ export const startVoiceSession = async (
   const limits = resolveVoiceLimits(env)
   const provider: VoiceProvider = input.provider ?? (input.openai ? 'openai' : 'gemini')
 
+  const callId = input.admittedCallId ?? randomUUID()
+  await requireVoiceOccurrence(prisma, input.actorContext, {
+    id: callId, agentId: input.agentId, channelId: input.channelId,
+    threadId: input.threadId, installationId: input.installation.id,
+  }, !input.admittedCallId)
+
   if (provider === 'fish') {
-    const callId = randomUUID()
     const minted = await mintFishVoice({ ...input, callId, origin: input.origin, maxDurationMs: limits.maxDurationMs })
     const session = await createVoiceSessionRow(prisma, {
       ...input, ...limits, id: callId, ledgerSessionId: minted.sessionId, model: 'live-3',
@@ -246,8 +256,8 @@ export const startVoiceSession = async (
     if (!input.sdp || input.sdp.trim().length === 0) {
       throw new VoiceSessionError('VOICE_SDP_REQUIRED', 'A WebRTC offer is required to start this voice call.', 400)
     }
-    const callId = randomUUID()
     const created = await createOpenAiLiveSession({
+      ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
       actorContext: input.actorContext,
       ledgerIdentity: input.ledgerIdentity,
       env,
@@ -280,10 +290,10 @@ export const startVoiceSession = async (
     }
   }
 
-  const callId = randomUUID()
   const geminiModel = input.gemini?.model
     ?? (env['NESSIE_VOICE_GEMINI_MODEL']?.trim() || GEMINI_DEFAULT_MODEL)
   const credential = await mintVoiceCredential({
+    ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
     actorContext: input.actorContext,
     deviceId: ledgerDeviceId(input.installation.id, input.authSecret),
     ledgerIdentity: input.ledgerIdentity,
@@ -314,6 +324,7 @@ export const startVoiceSession = async (
 }
 
 export type RotateVoiceSessionInput = {
+  fetchImpl?: LedgerVoiceCallInput['fetchImpl']
   actorContext: AuthorizedActionContext
   authSecret: string
   ledgerIdentity: LedgerIdentityService | null
@@ -335,6 +346,11 @@ export const rotateVoiceSession = async (
   input: RotateVoiceSessionInput,
 ): Promise<VoiceCredentialResult> => {
   const env = input.env ?? process.env
+  const requireCurrentCall = async () => {
+    await requireVoiceOccurrence(prisma, input.actorContext, input.session)
+    await requireVoiceThreadReadAccess(prisma, input.actorContext, input.session)
+  }
+  await requireCurrentCall()
   const billingContext = await voiceSessionBillingContext(
     prisma, input.actorContext, input.session, true, input.rosterDeps,
   )
@@ -360,7 +376,9 @@ export const rotateVoiceSession = async (
     if (!openai) {
       throw new VoiceSessionError('VOICE_OPENAI_CONFIG_MISSING', 'OpenAI voice call configuration is missing.', 500)
     }
+    await requireCurrentCall()
     const created = await createOpenAiLiveSession({
+      ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
       actorContext: billingContext,
       ledgerIdentity: input.ledgerIdentity,
       env,
@@ -380,7 +398,9 @@ export const rotateVoiceSession = async (
     expiresAt = parseCredentialExpiry(created.expiresAt)
   } else {
     const gemini = input.gemini ?? (input.buildGemini ? await input.buildGemini(billingContext) : undefined)
+    await requireCurrentCall()
     const minted = await mintVoiceCredential({
+      ...(input.fetchImpl ? { fetchImpl: input.fetchImpl } : {}),
       actorContext: billingContext,
       deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
       ledgerIdentity: input.ledgerIdentity,

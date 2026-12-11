@@ -55,7 +55,7 @@
       "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
       "Paspauskite <strong>Sukurti paleidiklį</strong>."
     ],
-    "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu.",
+    "instructions": "Kiekvieną kartą, kai agentas pabunda, jis dirba pagal savo instrukcijas. Jose nurodykite, ką turi daryti suplanuotas paleidimas, arba paprašykite agento pokalbyje — tuomet užduotis įrašoma kartu su tvarkaraščiu. Atverkite privatų savaitės tvarkaraštį ir įjunkite kalendoriaus įvykių skaičiavimą, kad būtų paskelbtas per ankstesnes 168 valandas asmeniniame kalendoriuje prasidėjusių įvykių skaičius. Išjungus nauji įrašai nebeskelbiami. Ankstesni skaičiai lieka pasirinktame kanale. Pasirinkite apsaugotą kanalą. Jei Nessie visiškai praleidžia savaitinį skaičiavimą ir ateina kitas suplanuotas laikas, praleisto rezultato nebeskelbia. Kiekvienos savaitės rezultatą Nessie skelbia tik kartą. Kai agentas veikia nustatytu laiku, Nessie visiškai praleistą paleidimą praleidžia atėjus kitam numatytam laikui. Į eilę jau įtraukti darbai gali būti vykdomi, jei prieiga vis dar leidžiama. Jei išjungsite savaitinį skaičiavimą, kol Nessie jį rengia, Nessie to skaičiaus neskelbs, jei pakeitimas įsigalios prieš paskelbiant. Norėdami įjungti arba išjungti savaitinio kalendoriaus įvykių skaičiaus skelbimą, atverkite: Agento puslapis → Paleidikliai.",
     "figureAlt": "Paleidiklio kūrimas: Cron tvarkaraštis, kartojamas darbo dienomis 9:00 Europe/London laiko juostoje",
     "figureCaption": "Tvarkaraštis: kada jis kartojasi, kurioje laiko juostoje ir ar tyliuosius paleidimus laikyti tyliais."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Pasirinkite matomumą, kai rodomas laukas <strong>Kam jis skirtas</strong>. Katalogo įvykių ir „Sentry“ webhookų matomumas yra fiksuotas. Naujas tvarkaraštis pradedamas kaip <strong>privatus</strong>; webhook, įvykis ar rankinis paleidiklis pradedamas kaip <strong>komandos</strong>. Pasirinkimą vėliau galite pakeisti paleidiklio redaktoriuje.",
       "<strong>Privatus</strong> — paleidiklį matote tik jūs ir tik jūs galite jį keisti. Jis veikia jūsų vardu, todėl agentas gali naudoti failus ir susietas paskyras, prie kurių prieigą turite jūs.",
-      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai taikoma automatiniams paleidimams. Paspaudus <strong>Vykdyti</strong>, naudojamos jūsų prieigos teisės.",
+      "<strong>Visai komandai</strong> — jis veikia su paties agento prieiga komandoje ir niekada su jūsų asmeniniais failais. Tai galioja ir paspaudus <strong>Vykdyti</strong>.",
       "Organizacijos savininkai ir administratoriai sąrašuose mato jiems pasiekiamus komandos paleidiklius ir savo privačius paleidiklius. Privataus paleidiklio nemato niekas kitas, net organizacijos savininkas ar administratorius.",
       "Asmeninio asistento paleidikliai visada yra privatūs. Paleidikliai <strong>Užduoties pokytis</strong> ir <strong>Dokumento pokytis</strong> visada skirti visai komandai.",
       "Kai įprastą webhooką padarote privatų, jo API raktas pakeičiamas. Nepasirašytoms užklausoms nustatykite naują raktą užklausas siunčiančioje integracijoje. Jei užklausos pasirašomos, išsaugodami įveskite kitą pasirašymo slaptąjį raktą ir nustatykite jį siuntėjo pusėje."
@@ -130,6 +130,7 @@
       "Įmontuoti agentai savo paleidiklių neturi; vietoj to paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",
       "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",
+      "Jei įvykis paleidžia darbo eigą su agento veiksmu, kurį turi pradėti žmogus, vykdymas nepavyksta. Atverkite vykdymo informaciją ir peržiūrėkite priežastį. Naują vykdymą pradėkite rankiniu būdu su savo teisėmis.",
       "Apie pokalbius, patvirtinimus ir paleidimo sustabdymą žr. <conversations>darbas su agentu</conversations>."
     ]
   },

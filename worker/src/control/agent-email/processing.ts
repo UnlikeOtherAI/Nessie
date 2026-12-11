@@ -128,7 +128,7 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
       const current = await tx.agentMailbox.findFirst({
         where: { id: mailbox.id, enabled: true, status: 'active', retiredAt: null,
           deletedAt: null, agent: { deletedAt: null } },
-        select: { admittedTrigger: { select: { id: true, enabled: true, status: true,
+        select: { admittedTrigger: { select: { id: true, launchRevision: true, enabled: true, status: true,
           agentId: true, targetChannelId: true } } },
       })
       const standing = current?.admittedTrigger
@@ -137,14 +137,15 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
         : !instructions.trim() ? 'no_instructions'
         : !standing?.enabled || standing.status !== 'active' || standing.agentId !== mailbox.agentId
           || standing.targetChannelId !== mailbox.channelId ? 'standing_trigger_unavailable' : null
-      if (skip) {
+      if (skip || !standing) {
         await tx.emailMessageProcessing.update({ where: { messageId: source.id },
-          data: { admissionState: 'skipped', admissionDecision: { wake: false, reason: skip } } })
+          data: { admissionState: 'skipped', admissionDecision: { wake: false, reason: skip ?? 'standing_trigger_unavailable' } } })
         return null
       }
-      return tx.emailMessageProcessing.update({ where: { messageId: source.id },
+      const processing = await tx.emailMessageProcessing.update({ where: { messageId: source.id },
         data: { admissionAttempts: { increment: 1 }, authorizationHash: emailAuthorizationHash(mailbox.inferenceOrigin),
           authorizationOrigin: mailbox.inferenceOrigin ?? Prisma.DbNull } })
+      return { admissionAttempts: processing.admissionAttempts, trigger: standing }
     })
     if (admitted) {
       try {
@@ -183,26 +184,29 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
           const current = await tx.agentMailbox.findFirst({ where: { id: mailbox.id, enabled: true,
             status: 'active', retiredAt: null, deletedAt: null, incomingInstructions: mailbox.incomingInstructions,
             agent: { deletedAt: null, systemPrompt: mailbox.agent.systemPrompt } },
-            include: { admittedTrigger: { select: { id: true, enabled: true, status: true,
-              agentId: true, targetChannelId: true } } } })
+            select: { inferenceOrigin: true, agent: { select: { executionMode: true } } } })
           if (!current
             || emailAuthorizationHash(current.inferenceOrigin) !== emailAuthorizationHash(mailbox.inferenceOrigin)) {
             throw new Error('Mail instruction or capability changed during admission')
           }
-          const executionAvailable = mailbox.agent.executionMode === 'inference'
-            || mailbox.agent.executionMode === 'external_mcp'
-          const trigger = current.admittedTrigger
-          const triggerAvailable = trigger?.enabled && trigger.status === 'active'
-            && trigger.agentId === mailbox.agentId && trigger.targetChannelId === mailbox.channelId
+          const executionAvailable = current.agent.executionMode === 'inference'
+            || current.agent.executionMode === 'external_mcp'
+          // Hold the exact standing grant used by the judge until its receipt and wake commit.
+          const trigger = admitted.trigger
+          const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM agent_triggers
+            WHERE id = ${trigger.id}::uuid AND admitted_mailbox_id = ${mailbox.id}::uuid
+              AND launch_revision = ${trigger.launchRevision} AND enabled AND status = 'active'
+            FOR NO KEY UPDATE`
+          const triggerAvailable = locked.length > 0
           const wake = answer.choice === 'act' && executionAvailable && triggerAvailable
           await tx.emailMessageProcessing.update({ where: { messageId: source.id }, data: {
-            admissionState: wake ? 'admitted' : executionAvailable && triggerAvailable ? 'declined' : 'unavailable',
+            admissionState: wake ? 'admitted' : !triggerAvailable ? 'skipped' : executionAvailable ? 'declined' : 'unavailable',
             admissionDecision: { wake, instruction: instructions, choice: answer.choice,
               probabilities: answer.probabilities, reason: !executionAvailable ? 'external_execution_unavailable'
                 : !triggerAvailable ? 'standing_trigger_unavailable'
                 : wake ? 'authorized_instructions_call_for_action' : 'instructions_do_not_call_for_action' },
           } })
-          if (wake && trigger) await postReferenceAndWake(tx, mailbox, source.conversation, source, trigger.id)
+          if (wake) await postReferenceAndWake(tx, mailbox, source.conversation, source, trigger.id)
         })
       } catch (error) {
         if (error instanceof QueueRetryAfterError) {

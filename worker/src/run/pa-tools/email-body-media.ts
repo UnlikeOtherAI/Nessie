@@ -58,7 +58,7 @@ const readPage = async (context: EmailMediaContext, pageId: string, input: {
     ? await loadReadableVersion(context, opened, opened.page.publishedVersionId) : selected
   if (!version || 'refused' in version || (input.attachmentId && version.attachmentId !== input.attachmentId)) return null
   recordKnowledgeSpaceRead(context, [opened.space])
-  recordKnowledgeVersionRead(context, version)
+  recordKnowledgeVersionRead(context, version, opened.space.id)
   return opened.page
 }
 

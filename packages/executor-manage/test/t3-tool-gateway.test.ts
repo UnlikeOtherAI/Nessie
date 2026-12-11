@@ -9,7 +9,14 @@ import { unknownT3Launch } from '../src/t3-session/broker/launch-receipt-evidenc
 import { codingSessionToolScope } from '../src/coding-session-tool-adapter.js'
 import { createT3CodingSessionToolGateway, createT3FiniteReadGateway, type T3CodingSessionToolGatewayServices }
   from '../src/t3-session/broker/tool-gateway.js'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { prepareT3BrokerExecution } from '../src/t3-session/broker/inspection-create.js'
+import { consumeT3PairedLaunchOrigin } from '../src/t3-session/authorization/paired-launch-origin.js'
+import { readT3ActorToolGrantStatus } from '../src/t3-session/authorization/actor-tool-grant.js'
+import type { T3BrokerDeps } from '../src/t3-session/broker/exchange.js'
+import type { T3CredentialDb } from '../src/t3-session/authorization/credential-store.js'
+import { consumeT3LaunchOrigin, readT3LaunchOrigin } from '../src/t3-session/authorization/launch-origin.js'
 
 const routing = decodeExecutorT3Routing({ transportVersion: 1, protocolVersion: 2, sourceRevision: T3_SOURCE_COMMIT,
   executorId: 'c27efe19-cb5e-45a1-8c0c-cf6dd4ed7fa1', environmentId: 'prostředí/原文',
@@ -229,4 +236,112 @@ test('actual launch gateway refuses absent authority without claiming no prior e
   const ui = createT3FiniteReadGateway({} as T3CodingSessionToolGatewayServices)
   assert.equal(JSON.parse((await ui.execute(actor, launchOperation, decoded, {})).content[0]!.text).error,
     'CODING_SESSION_OPERATION_UNBOUND')
+})
+
+test('worker launch origin refuses a changed or revoked Trigger before a synthetic effect', async () => {
+  const id = routing.executorId
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'worker-origin', agentId: id } })
+  const original = { parentRunId: id, parentTriggerId: id, parentDeliveryId: id,
+    rootTriggerId: id, rootDeliveryId: id, responsibleSubject: id }
+  let evidence: typeof original | null = original
+  const tx = {
+    run: { findUnique: async () => ({ agentId: id, authorityCapturePending: false,
+      authorizationOrigin: captureActorAuthorityReference(actor),
+      thread: { channel: { id, organizationId: id } } }) },
+    channel: { findFirst: async () => ({ projectId: null, teamId: id, systemChannelType: 'client_channel' }) },
+    $queryRaw: async (query: { sql: string }) => query.sql.includes('AS "responsibleSubject"')
+      ? evidence ? [evidence] : [] : [{ allowed: true }],
+  } as unknown as T3CredentialDb
+  const saved = await readT3LaunchOrigin(tx, actor, id)
+  assert.deepEqual(saved, original)
+  const sink: string[] = []
+  const effect = async () => {
+    await consumeT3LaunchOrigin(tx, actor, saved)
+    sink.push('synthetic-effect')
+  }
+  await effect()
+  evidence = { ...original, rootDeliveryId: '276538a4-6d9b-49b5-9bcb-ae047656244a' }
+  await assert.rejects(effect, /T3_ENVIRONMENT_AUTHORITY_CHANGED/)
+  evidence = null
+  await assert.rejects(effect, /T3_ENVIRONMENT_AUTHORITY_CHANGED/)
+  assert.deepEqual(sink, ['synthetic-effect'])
+  await assert.rejects(() => readT3LaunchOrigin(tx, actor, undefined), /T3_ENVIRONMENT_AUTHORITY_CHANGED/)
+})
+
+test('the paired human credential cannot attach a worker parent', async () => {
+  const id = routing.executorId
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'paired-origin', agentCredentialId: id } })
+  const tx = {} as T3CredentialDb
+  await consumeT3LaunchOrigin(tx, actor, undefined)
+  await assert.rejects(() => readT3LaunchOrigin(tx, actor, id), /T3_ENVIRONMENT_AUTHORITY_CHANGED/)
+  await assert.rejects(() => readT3LaunchOrigin(tx, { ...actor, actor: { ...actor.actor, actorType: 'agent' } },
+    undefined), /T3_ENVIRONMENT_AUTHORITY_CHANGED/)
+})
+
+test('paired credential scope is current but cannot create a fresh broker inspection without a Trigger target', async () => {
+  const id = routing.executorId
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'paired-origin', agentCredentialId: id } })
+  const input = decodeExecutorT3ToolInput(launchOperation, launchArgs())
+  const request = snapshotT3ToolRequest(launchOperation, input, routing)
+  const credential = { kind: 'actor' as const, actor }
+  let accessScopes = ['coding_sessions_execute']
+  const tx = { agentAccessCredential: { findUnique: async () => ({
+    organizationId: id, teamId: id, userId: id, tokenVersion: 1, user: { tokenVersion: 1 },
+    uoaIdentity: null, expiresAt: new Date(Date.now() + 120_000), revokedAt: null,
+    scopes: ['coding_sessions_execute', 'coding_sessions_read'], accessScopes,
+  }) } } as unknown as T3CredentialDb
+  const method = { method: 'orchestration.launchThread' as const }
+  assert.equal((await readT3ActorToolGrantStatus(tx, actor, 'command', method)).current, true)
+  accessScopes = ['coding_sessions_read']
+  assert.equal((await readT3ActorToolGrantStatus(tx, actor, 'command', method)).current, false)
+  accessScopes = ['coding_sessions_execute']
+  let touchedBroker = false
+  const deps = { authorization: { inspect: async () => ({ initiation: null }) }, get prisma() {
+    touchedBroker = true
+    throw new Error('unexpected inspection write')
+  } } as unknown as T3BrokerDeps
+  await assert.rejects(() => prepareT3BrokerExecution(deps, credential, request, AbortSignal.timeout(1000)),
+    /T3_LAUNCH_ORIGIN_REQUIRED/)
+  assert.equal(touchedBroker, false)
+})
+
+test('paired start consumes the approved sponsor and occurrence again before the effect', async () => {
+  const id = routing.executorId
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'paired-effect', agentCredentialId: id } })
+  const grant = { id, credentialId: id, agentId: id }
+  const scopeKeys = ['coding_sessions_execute', launchOperation.name]
+  let liveGrant: typeof grant | null = grant
+  let sponsorEnabled = true
+  let deliveryCurrent = true
+  const tx = {
+    $executeRaw: async () => 0,
+    $queryRaw: async (query: { sql: string }) => query.sql.includes('launch_delivery_is_current') && deliveryCurrent
+      ? [{ id }] : [],
+    t3PairedLaunchGrant: { findFirst: async () => liveGrant },
+    agent: { findUnique: async () => ({ organizationId: id, deletedAt: null,
+      toolPolicy: Object.fromEntries(scopeKeys.map(key => [key, sponsorEnabled])) }),
+    findFirst: async () => ({ id }) },
+    toolRegistryEntry: { findMany: async () => scopeKeys.map(toolId => ({ toolId })) },
+  } as unknown as T3CredentialDb
+  const target = { executorId: routing.executorId, environmentId: routing.environmentId }
+  const origin = { grantId: id, commandId: 'paired-start', triggerId: id, deliveryId: id, requestDigest: '0'.repeat(64) }
+  const effects: string[] = []
+  const attempt = async () => {
+    await consumeT3PairedLaunchOrigin(tx, actor, target, origin)
+    effects.push('synthetic-start')
+  }
+  await attempt()
+  deliveryCurrent = false
+  await assert.rejects(attempt)
+  deliveryCurrent = true
+  sponsorEnabled = false
+  await assert.rejects(attempt)
+  sponsorEnabled = true
+  liveGrant = null
+  await assert.rejects(attempt)
+  assert.deepEqual(effects, ['synthetic-start'])
 })

@@ -12,6 +12,7 @@ export const enqueueMessageAgentWake = async (tx: Prisma.TransactionClient, cont
   channelId: string
   channelAgents: ChannelAgent[]
   agentMentions: AgentMention[]
+  selectedMentionUserIds?: string[] | undefined
   answeredCard?: boolean
 }): Promise<void> => {
   const { input, message, channelId, channelAgents, agentMentions } = context
@@ -22,6 +23,7 @@ export const enqueueMessageAgentWake = async (tx: Prisma.TransactionClient, cont
     actorContext: input.actorContext,
     ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
     agentMentions,
+    ...(context.selectedMentionUserIds?.length ? { selectedMentionUserIds: context.selectedMentionUserIds } : {}),
     channelAgents,
     channelId: parseChannelId(channelId),
     content: input.content,

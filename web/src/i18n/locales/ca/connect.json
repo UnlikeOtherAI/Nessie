@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Per iniciar sessions de programació des d’una aplicació connectada, obre La teva configuració → Seguretat → Nessie MCP. Tria l’aplicació, un entorn T3 i un agent de Nessie i confirma el permís. El pots revocar a la mateixa pàgina.",
   "address": {
     "heading": "L'adreça",
     "intro": "Per a Claude i altres clients personalitzats, feu servir l’adreça MCP general.",

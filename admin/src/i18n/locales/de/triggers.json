@@ -1100,15 +1100,22 @@
     "private": "Privat",
     "team": "Teamweit",
     "privateHelp": "Nur Sie sehen diesen Auslöser. Er läuft in Ihrem Namen, sodass der Agent die Dateien und verbundenen Konten nutzen kann, auf die Sie Zugriff haben.",
-    "teamHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team. Wenn Sie Jetzt starten wählen, gelten Ihre eigenen Rechte.",
+    "teamHelp": "Inhaber und Administratoren der Organisation mit Zugriff auf den Agenten sehen diesen Auslöser. Automatische Ausführungen und Jetzt starten verwenden die Rechte des Agenten in diesem Team.",
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
     "teamFact": "Teamweit. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team.",
+    "teamRunNowFact": "Teamweit. Automatische Ausführungen und „Jetzt starten“ verwenden die Rechte des Agenten in diesem Team.",
     "sentryFact": "Teamweit. Bevor Nessie Sentry-Tickets anlegt, prüft es den Zugriff der Person, die den Webhook autorisiert hat, auf das Zielprojekt.",
     "webhookReconnect": "Dieser Webhook ist jetzt privat. Erstellen Sie auf seiner Seite ein Geheimnis. Der bisherige Schlüssel funktioniert nicht mehr.",
     "webhookSignedReconnect": "Dieser Webhook ist jetzt privat. Hinterlegen Sie das neue Signaturgeheimnis in Ihrer Integration. Das bisherige Geheimnis funktioniert nicht mehr.",
     "webhookSigningSecret": "Neues Signaturgeheimnis",
     "webhookSigningSecretHelp": "Geben Sie ein anderes Signaturgeheimnis mit mindestens 16 Zeichen ein. Hinterlegen Sie es nach dem Speichern in der sendenden Integration.",
     "webhookSigningSecretReused": "Das neue Signaturgeheimnis muss sich vom bisherigen unterscheiden."
+  },
+  "weeklyProjection": {
+    "label": "Meine wöchentliche Terminanzahl posten",
+    "description": "{{cron}} ({{zone}}). Im geschützten Kanal {{channel}} wird nur die Anzahl der Termine aus meinem persönlichen Kalender veröffentlicht, die in den letzten 168 Stunden begonnen haben. Dies ersetzt den geplanten Lauf. Ausschalten beendet künftige Beiträge. Vorhandene Beiträge bleiben im Kanal.",
+    "stale": "Die Berechtigung passt nicht mehr zur Aufgabe. Schalten Sie sie vor der erneuten Freigabe aus.",
+    "error": "Die Berechtigung konnte nicht geändert werden. Prüfen Sie die Aufgabe und versuchen Sie es erneut."
   }
 }

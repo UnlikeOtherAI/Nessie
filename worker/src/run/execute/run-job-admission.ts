@@ -1,6 +1,8 @@
+import { runHasCurrentStartOccurrence } from '@nessie/db'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import { finishWithdrawnQuestionRun } from './ticket-question-claim.js'
 import { kickoffMetadata } from '../../control/ticket-work-run.js'
+import { ChannelDecisionPolicyError } from '@nessie/team-admin'
 import { assertHumanRunScope } from '../human-authority.js'
 import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -20,6 +22,8 @@ import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
 import { admitMemberRules, type MemberRulesDecision } from './member-rules-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { ticketReferenceNeedsWorkKickoff } from '../ticket-reference.js'
+import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
+import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 
 // Everything a run job decides before it may claim its run: whether there is
 // still a run to execute at all, and where its reply will land. Nothing here
@@ -92,16 +96,19 @@ export const admitRunJob = async (
     select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
       delegationRootRunId: true, continuationOfRunId: true },
   })
-  if (
-    existingRun
-    && (existingRun.status === 'completed'
-      || existingRun.status === 'failed'
-      || existingRun.status === 'cancelled')
-  ) {
+  if (!existingRun) return null
+  if (existingRun.status === 'completed' || existingRun.status === 'failed' || existingRun.status === 'cancelled') {
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return null
   }
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
+  if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
+    await updateRunStatus(deps.prisma, payload.runId, 'cancelled', deps.realtimeTransport)
+    await deps.prisma.task.updateMany({
+      where: { runId: payload.runId, id: payload.taskId }, data: { status: 'cancelled' },
+    })
+    return null
+  }
   await deps.assertHumanAuthority?.()
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
@@ -144,7 +151,7 @@ export const admitRunJob = async (
   // is deactivated. This is deliberately a quiet cancellation, not the normal
   // failure path: posting a failure would itself be an unauthorized PA action.
   try {
-    await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context)
+    await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context, payload.actorContext)
   } catch (error) {
     if (!(error instanceof PersonalAssistantPresencePlacementError)) throw error
     await cancelRunBeforeExecution(deps, context)
@@ -180,6 +187,16 @@ export const admitRunJob = async (
   if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
     await cancelRunBeforeExecution(deps, context)
     return null
+  }
+  if (payload.actorContext.actionContext.purpose === 'channel.policy') {
+    await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
+    try {
+      await revalidateChannelPolicyRun(deps.prisma, payload, context)
+    } catch (error) {
+      if (!(error instanceof ChannelDecisionPolicyError)) throw error
+      await cancelRunBeforeExecution(deps, context)
+      return null
+    }
   }
   return { context, message, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }
 }

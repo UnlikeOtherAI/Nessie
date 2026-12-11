@@ -1,4 +1,4 @@
-import { projectOwningTeamId } from '@nessie/db'
+import { IndependentRunAdmissionError, lockRunTriggerContributors, projectOwningTeamId } from '@nessie/db'
 import { resolveTicketMachineWork } from './executor-ticket-binding.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -55,12 +55,38 @@ const requireTicketQuestionScope = async (db: Client, binding: NonNullable<Await
   if (origin?.executorId !== binding.executorId || (origin.role ?? 'implementer') !== target.role) throw denied()
 }
 
+/**
+ * The computer's authority describes where a provider session may run. A new
+ * agent session also requires the binding's current Nessie Trigger lineage.
+ * A compare-mode or grandfathered Run without retained Trigger evidence cannot start one.
+ */
+const requireCodingStartAdmission = async (
+  db: Client, runId: string, payload: Record<string, unknown>,
+): Promise<void> => {
+  const args = record(payload.args) ? payload.args : {}
+  if (args.tool !== 'session_start') return
+  if (!record(args.arguments)) throw denied()
+  if (args.arguments.agent === 'terminal') return
+  try {
+    await lockRunTriggerContributors(db, runId)
+  } catch (error) {
+    if (error instanceof IndependentRunAdmissionError) throw denied()
+    throw error
+  }
+  const [receipt] = await db.$queryRaw<{ verified: boolean }[]>`
+    SELECT verified FROM independent_run_admission_receipts
+    WHERE run_id = ${runId}::uuid AND cardinality(trigger_delivery_ids) > 0 FOR SHARE
+  `
+  if (!receipt?.verified) throw denied()
+}
+
 /** Creation alone chooses a page. Delivery must validate that original selection without replacing it. */
 export const stampExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
 ): Promise<Record<string, unknown>> => {
   const binding = await bindingFor(db, bindingId)
   if (!codingPayload(binding, payload) || !binding) return payload
+  await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   if (payload.codingSessionAuthority !== undefined) throw denied()
   if (binding.executor.organization.externalOrgId === null) return payload
@@ -130,6 +156,7 @@ export const verifyExecutorSessionCommandAuthority = async (
 ): Promise<ExecutorCodingSessionAuthority | null> => {
   const binding = await bindingFor(db, bindingId)
   if (!codingPayload(binding, payload) || !binding) return null
+  await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   if (binding.executor.organization.externalOrgId === null) {
     if (payload.codingSessionAuthority !== undefined) throw denied()

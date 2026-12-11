@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Untuk memulai sesi pemrograman dari aplikasi terhubung, buka Pengaturan Anda → Keamanan → Nessie MCP. Pilih aplikasi, lingkungan T3, dan agen Nessie, lalu konfirmasi izin. Anda dapat mencabut izin di halaman yang sama.",
   "address": {
     "heading": "Alamatnya",
     "intro": "Gunakan alamat MCP umum untuk Claude dan klien kustom lainnya.",

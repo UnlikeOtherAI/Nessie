@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { RunExecuteJobPayloadSchema, parseUserId } from '@nessie/schemas'
+import { revalidateUnattendedTriggerRunAdmission } from '../../worker/src/run/execute/scheduled-trigger-admission.js'
+import { admitSponsoredChild } from '../../worker/test-harness/nested-sponsored-start.js'
 import { allocateSmsNumber } from '../../packages/team-admin/src/sms-number-allocation.js'
 import { withSmsNumber } from '../../packages/team-admin/test/sms-domain-support.js'
 import { recordPhoneAssistantText, phoneCallListWhere } from '../src/services/voice/telephony/phone-call-transcript.js'
@@ -122,9 +125,29 @@ test('signed guest SMS and voice intake each create one private owner booking re
         assert.deepEqual(run.trigger?.deliveries.map(delivery => [delivery.id, delivery.status]),
           [[run.triggerDeliveryId, 'delivered']])
         assert.equal(run.triggerDeliveryId, review.requestId)
+        const delivery = run.trigger!.deliveries[0]!
+        const source = delivery.payload as Record<string, unknown>
+        assert.equal(delivery.source, origin.kind === 'sms' ? 'personal_sms.booking_request' : 'personal_voice.booking_request')
+        assert.deepEqual([source.actorId, source.uoaSubject, source.organizationId, source.teamId, source.responderId],
+          [owner.id, ownerSubject, organizationId, teamId, specialist.id])
+        assert.equal(source[origin.kind === 'sms' ? 'receiptId' : 'callId'],
+          origin.kind === 'sms' ? origin.receiptId : origin.callId)
+        const child = await admitSponsoredChild(prisma, run, {
+          organizationId, teamId, root: delivery.id, subject: ownerSubject,
+        })
+        assert.equal(await prisma.toolCall.count({ where: { runId: run.id } }), 0)
+        assert.equal(await prisma.approvalRequest.count({ where: { runId: run.id } }), 0)
         const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:${run.id}` } })
-        const payload = job.payload as { actorContext: { actionContext: { effectiveUserId: string } } }
-        assert.equal(payload.actorContext.actionContext.effectiveUserId, owner.id)
+        const { actorContext } = RunExecuteJobPayloadSchema.parse(job.payload)
+        assert.equal(actorContext.actionContext.effectiveUserId, owner.id)
+        assert.equal(await revalidateUnattendedTriggerRunAdmission(prisma,
+          { run, channel: run.thread.channel, agent: { id: home.agentId } },
+          { ...actorContext, actionContext: {
+            ...actorContext.actionContext, effectiveUserId: parseUserId(guestSubject),
+          } },
+        ), 'cancelled', 'the transport caller cannot substitute for the review owner')
+        await prisma.agentTrigger.update({ where: { id: delivery.triggerId }, data: { enabled: false } })
+        await child.denied(/authorize it again/)
       }
       await prisma.commsEndpointAgentAccess.delete({ where: { id: delegate.id } })
       const newReceipt = { ...sms, receiptId: await capture() }

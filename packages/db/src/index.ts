@@ -1,6 +1,10 @@
+export { EXPLICIT_START_DELIVERY, ManualStartAuthorityError, recordManualStartDelivery } from './manual-trigger-delivery.js'
+export { admitConversationMessage, conversationDeliveryWhere } from './conversation-message-admission.js'
+export { recordChannelPolicyDelivery } from './channel-policy-delivery.js'
 export * from './team-section-access.js'
 export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
 export { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
+export { runHasCurrentStartOccurrence } from './run-start-occurrence.js'
 export { readTaskSetAttemptOrigin } from './independent-run-admission.js'
 export { readTaskSetManualDelivery, readTaskSetRunManualDelivery } from './independent-run-admission.js'
 import { type Prisma, PrismaClient } from '@prisma/client'
@@ -27,6 +31,7 @@ export {
   QUEUE_NOTIFY_CHANNEL,
   wakeDelayedRunJob,
 } from './queue.js'
+export { publicEventOccurrenceKey, triggerDeliveryDedupeWhere } from './public-event-occurrence.js'
 export {
   loadMailboxDeliveryStep,
   mailboxDeliveryRunSource,

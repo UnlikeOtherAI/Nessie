@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Lai sāktu programmēšanas sesijas no pievienotas lietotnes, atveriet Jūsu iestatījumi → Drošība → Nessie MCP. Atlasiet lietotni, T3 vidi un Nessie aģentu un apstipriniet atļauju. Tajā pašā lapā atļauju var atsaukt.",
   "address": {
     "heading": "Adrese",
     "intro": "Claude un citiem pielāgotajiem klientiem izmantojiet vispārējo MCP adresi.",

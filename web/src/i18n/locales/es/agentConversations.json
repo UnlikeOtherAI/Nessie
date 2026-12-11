@@ -78,6 +78,7 @@
     "items": [
       "En un canal, abre <strong>Detalles</strong> → <strong>Personas</strong> para ver quién participa en la conversación. Si puedes gestionar el canal, elige <strong>Añadir personas</strong> y selecciona a un miembro del equipo. Para quitar a alguien, usa <strong>Quitar del canal</strong> junto a su nombre.",
       "Para cambiar qué agentes pueden responder, el propietario o administrador de la organización abre <strong>Detalles</strong> → <strong>Agentes</strong>. Las personas de un mensaje directo no cambian. Inicia un canal si necesitas incluir a más personas en la conversación.",
+      "Si eres miembro del canal, abre <strong>Detalles</strong> → <strong>Agentes</strong> → <strong>Añadir mi asistente</strong> para añadir a tu asistente personal. Los demás miembros pueden preguntarle sobre la conversación compartida. Tus documentos privados siguen siendo privados. Usa <strong>Quitar del canal</strong> junto al asistente para quitarlo del canal. Si necesita una nueva autorización, quítalo y vuelve a añadirlo.",
       "Para silenciar una conversación activa, abre <strong>Detalles</strong> → <strong>Notificaciones</strong> y activa <strong>Silenciar esta conversación</strong>. Las menciones a tu nombre seguirán apareciendo en tus avisos.",
       "Para ponerle un nombre a una conversación y encontrarla más tarde, elige <strong>Cambiar nombre</strong> en su encabezado. Esta opción está disponible para quien la inició y para las personas que pueden gestionar su canal. Para cambiar el nombre del canal, abre <strong>Detalles</strong> → <strong>General</strong>."
     ]
@@ -181,7 +182,7 @@
       "Según lo que elijas, puede aparecer otro campo, como la sala para una reunión presencial. Si cambias de opción y el campo desaparece, se descarta lo que hayas escrito en él.",
       "Despliega los detalles para consultar los datos de la tarjeta sin pedirle otro mensaje al agente.",
       "Puedes seguir buscando el texto de mensajes antiguos aunque los botones de sus tarjetas ya no aparezcan.",
-      "Puedes preguntar por una decisión anterior en la misma conversación. El agente puede volver a abrir los detalles de la tarjeta que tiene permiso para leer.",
+      "Puedes preguntar por una decisión anterior en la misma conversación. El agente solo puede volver a abrir una tarjeta desde el historial si el mensaje que la contiene no tiene restricciones de acceso adicionales.",
       "Encima del cuadro de mensaje, <strong>Pendiente de tu respuesta</strong> muestra una tarjeta que puedes contestar. Elige Responder aquí o usa Ir al mensaje para leer la conversación original.",
       "Mientras el agente prepara una tarjeta, puedes ver el título y un extracto. Los controles están disponibles cuando se publica. Si el estado enlaza con la ejecución que publicó la tarjeta, selecciónalo para ver el razonamiento del agente en la conversación.",
       "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación.",

@@ -65,9 +65,13 @@ export const loadOrchestrationContext = async (
 ) => {
   const { actorContext, channelAgents, content, messageId, role, threadId } = payload
   // Exclude the trigger by identity: another turn can arrive before this job runs.
+  // Public policy outcomes must not depend on restricted turns displacing
+  // visible ones from the bounded history.
+  const policyHistory = policyDecision ? { basisScopes: { none: {} } } : {}
   const recentDbMessages = await deps.prisma.message.findMany({
     where: {
       threadId, role: { not: 'system' },
+      ...policyHistory,
       ...(triggerCreatedAt ? { createdAt: { lte: triggerCreatedAt } } : {}),
     },
     orderBy: { createdAt: 'desc' },
@@ -90,10 +94,7 @@ export const loadOrchestrationContext = async (
     id: payload.channelId, organizationId: channel.organizationId,
   })
   const visible = partitionByDisclosure(recentDbMessages, viewer).visible
-  // Policy effects can include a public reaction. Do not derive those effects
-  // from turns restricted beyond the room, even when the requester can read them.
-  const recentOrdered = visible.filter((message) =>
-    !policyDecision || message.basisScopes.length === 0).reverse()
+  const recentOrdered = visible.reverse()
   const annotate = await loadAttachmentAnnotator(
     deps.prisma,
     channel.organizationId,
@@ -118,6 +119,9 @@ export const loadOrchestrationContext = async (
         threadId,
         role: 'assistant',
         agentId: { in: candidateAgentIds },
+        // A restricted reply's existence and author must not affect public
+        // policy results, just as its content must stay out of the window.
+        ...policyHistory,
         ...(replyRootContextId
           ? { OR: [{ rootMessageId: replyRootContextId }, { id: replyRootContextId }] }
           : {}),

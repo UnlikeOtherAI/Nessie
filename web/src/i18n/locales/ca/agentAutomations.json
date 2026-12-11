@@ -55,7 +55,7 @@
       "Per a una comprovació que normalment no troba res, activa <strong>Agrupa les execucions sense novetats en un sol missatge d'estat</strong>: una execució sense res de nou edita el darrer missatge en lloc d'afegir-ne un altre.",
       "Prem <strong>Crea el disparador</strong>."
     ],
-    "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació.",
+    "instructions": "Cada vegada que es desperta, l'agent treballa segons les seves pròpies instruccions. Explica-hi què ha de fer una execució programada, o demana-ho a l'agent en una conversa, que desa la tasca juntament amb la programació. Obriu la programació setmanal privada i activeu el recompte del calendari per publicar quants esdeveniments del calendari personal han començat durant les 168 hores anteriors. Desactivar-lo atura les publicacions futures. Els recomptes anteriors es mantenen al canal seleccionat. Trieu un canal protegit. Si Nessie es perd del tot un recompte setmanal i arriba la següent hora programada, omet el recompte que s’ha perdut. Nessie només publica el recompte de cada setmana una vegada. Quan un agent s’executa a hores fixes, Nessie omet una execució perduda del tot tan bon punt arriba l’hora de la següent. Les tasques que ja són a la cua es poden executar si encara tenen accés. Si desactives el recompte setmanal mentre Nessie el prepara, Nessie l’omet si el canvi s’aplica abans de publicar-lo. Per activar o desactivar la publicació del recompte setmanal del calendari, aneu a: Pàgina d’un agent → Disparadors.",
     "figureAlt": "Creació d'un disparador: una programació Cron que es repeteix els dies laborables a les 9:00 a la zona horària Europe/London",
     "figureCaption": "Una programació: quan es repeteix, en quina zona horària i si les execucions sense novetats es mantenen en silenci."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Tria la visibilitat quan aparegui el camp <strong>Per a qui és</strong>. Aquesta opció no apareix als esdeveniments del catàleg ni als webhooks de Sentry. Una programació nova comença com a <strong>privada</strong>; un webhook, un esdeveniment o un disparador manual comença <strong>per a tot l'equip</strong>. Pots canviar la tria més endavant a l'editor del disparador.",
       "<strong>Privat</strong> — només tu veus el disparador i només tu el pots canviar. S'executa en nom teu, de manera que l'agent pot fer servir els fitxers i els comptes connectats als quals tu tens accés.",
-      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això s’aplica a les execucions automàtiques. Quan prems <strong>Executa</strong>, es fan servir els teus permisos.",
+      "<strong>Per a tot l'equip</strong> — s'executa amb l'accés propi de l'agent a l'equip, mai amb els teus fitxers personals. Això també s’aplica quan prems <strong>Executa</strong>.",
       "Els propietaris i administradors de l’organització veuen a les llistes els disparadors d’equip als quals tenen accés i els seus privats. Ningú més veu un disparador privat, ni tan sols un propietari o administrador de l'organització.",
       "Els disparadors de l'Assistent personal sempre són privats. Els disparadors de <strong>Canvi de tasca</strong> i de <strong>Canvi de document</strong> sempre són per a tot l'equip.",
       "Quan fas privat un webhook genèric, la clau d’API anterior deixa de funcionar. Per a peticions sense signar, configura la clau nova a la integració que ha d’enviar les peticions. Per a peticions signades, introdueix un secret de signatura diferent en desar i configura’l a la integració."
@@ -130,6 +130,7 @@
       "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",
       "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat. Obriu el treball per lots a l’equip on el vau crear. El catàleg de fluxos de treball compta les instal·lacions que podeu veure a l’equip seleccionat.",
       "Quan el flux de treball arriba a un pas bloquejat, s’espera. Un administrador pot obrir l’execució i desbloquejar o ometre el pas. Si es cancel·la l’execució, els passos pendents no començaran.",
+      "Si un esdeveniment inicia un flux de treball amb un pas d’agent que ha d’executar una persona, l’execució falla. Obriu-la per veure’n el motiu. Inicieu una execució nova manualment amb els vostres permisos.",
       "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
     ]
   },

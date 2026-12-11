@@ -55,7 +55,7 @@
       "Olyan ellenőrzésnél, amely általában nem talál semmit, kapcsolja be a <strong>Csendes futtatások összevonása egyetlen állapotüzenetbe</strong> lehetőséget: az újdonság nélküli futtatás az utolsó üzenetét szerkeszti, ahelyett hogy újat adna hozzá.",
       "Nyomja meg a <strong>Trigger létrehozása</strong> gombot."
     ],
-    "instructions": "Minden ébredéskor az ügynök a saját utasításai szerint dolgozik. Írja bele, mit kell tennie egy ütemezett futtatásnak, vagy kérje az ügynököt a beszélgetésben, ami a feladatot az ütemezéssel együtt menti el.",
+    "instructions": "Minden ébredéskor az ügynök a saját utasításai szerint dolgozik. Írja bele, mit kell tennie egy ütemezett futtatásnak, vagy kérje az ügynököt a beszélgetésben, ami a feladatot az ütemezéssel együtt menti el. Nyissa meg a privát heti ütemezést, és kapcsolja be a naptáresemények számlálását. A kiválasztott csatornában megjelenik, hány esemény kezdődött a személyes naptárában az előző 168 órában. Kikapcsolás után nem lesz új bejegyzés. A korábbi számok a csatornában maradnak. Válasszon védett csatornát. Ha a Nessie egy heti összesítést teljesen elmulaszt, és elérkezik a következő ütemezett időpont, kihagyja az elmaradt összesítést. A Nessie minden hét összesítését csak egyszer teszi közzé. Ha egy ügynök rögzített időpontokban fut, a Nessie kihagyja a teljesen elmaradt futást, amint elérkezik a következő időpont. A már sorba állított munka továbbra is futhat, ha a hozzáférés még érvényes. Ha kikapcsolod a heti összesítést, miközben a Nessie készíti, a Nessie kihagyja azt, ha a módosítás a közzététel előtt érvénybe lép. A naptáresemények heti számának közzétételét itt kapcsolhatja be vagy ki: Egy ügynök oldala → Triggerek.",
     "figureAlt": "Trigger létrehozása: Cron-ütemezés, amely hétköznapokon 9:00-kor ismétlődik a Europe/London időzónában",
     "figureCaption": "Egy ütemezés: mikor ismétlődik, melyik időzónában, és hogy a csendes futtatások csendesek maradnak-e."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Válassza ki a láthatóságot, ha megjelenik a <strong>Kinek szól</strong> mező. A katalógusesemények és a Sentry-webhookok láthatósága rögzített. Az új ütemezés <strong>privátként</strong> indul; a webhook, az esemény vagy a kézi trigger a <strong>csapatéként</strong>. A választást később a trigger szerkesztőjében módosíthatja.",
       "<strong>Privát</strong> — a triggert csak Ön látja, és csak Ön módosíthatja. Az Ön nevében fut, így az ügynök használhatja azokat a fájlokat és összekapcsolt fiókokat, amelyekhez Önnek van hozzáférése.",
-      "<strong>Az egész csapaté</strong> — az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez az automatikus futásokra vonatkozik. Ha a <strong>Futtatás</strong> gombra kattintasz, a saját hozzáférésed érvényes.",
+      "<strong>Az egész csapaté</strong> — az ügynök saját, csapaton belüli hozzáférésével fut, soha nem az Ön személyes fájljaival. Ez akkor is így van, ha a <strong>Futtatás</strong> gombra kattint.",
       "A szervezet tulajdonosai és adminisztrátorai a listákon az elérhető csapattriggereket és a saját privát triggereiket látják. Privát triggert senki más nem lát, a szervezet tulajdonosa vagy adminisztrátora sem.",
       "A Személyi asszisztens triggerei mindig privátak. A <strong>Jegyváltozás</strong> és a <strong>Dokumentumváltozás</strong> triggerek mindig az egész csapatéi.",
       "Ha egy általános webhookot priváttá tesz, az API-kulcsa lecserélődik. Aláírás nélküli kérésekhez állítsa be az új kulcsot a küldő integrációban. Aláírt kérésekhez mentéskor adjon meg egy másik aláírási titkot, és állítsa be a küldőnél is."
@@ -130,6 +130,7 @@
       "A beépített ügynököknek nincsenek saját triggereik; kérje ehelyett a Személyi asszisztensét vagy az egyik ügynökét.",
       "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>. Futtassa a munkafolyamatot a szerkesztőben a kiválasztott csapat lépéseihez tartozó mintakimenetek frissítéséhez. A kötegelt feladatot abban a csapatban nyissa meg, amelyben létrehozta. A munkafolyamat-katalógus a kiválasztott csapatban Ön által látható telepítéseket számolja.",
       "A munkafolyamat várakozik, ha zárolt lépéshez ér. Egy rendszergazda megnyithatja a futást, és feloldhatja vagy kihagyhatja a lépést. Ha a futást megszakítják, a várakozó lépések már nem indulnak el.",
+      "Ha egy esemény olyan munkafolyamatot indít, amelyben egy ügynöklépést személynek kell elindítania, a futás sikertelen lesz. Nyissa meg a futást az ok megtekintéséhez. Saját jogosultságai használatához indítson új futást kézzel.",
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },

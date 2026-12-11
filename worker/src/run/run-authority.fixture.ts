@@ -50,7 +50,7 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
     query: (...args: unknown[]) => {
       const sql = fixtureSql(args)
       if (sql.text.includes('AS "taskSetParentCurrent"')) {
-        const [, , runId, agentId, threadId] = sql.values
+        const [runId, agentId, threadId] = sql.values.slice(-3)
         const row = runs.get(String(runId))
         const scope = row?.scope
         if (!scope || scope.agentId !== agentId || scope.threadId !== threadId) return []
@@ -63,7 +63,8 @@ export const createRunAuthorityFixture = (organizationId: string, externalOrgId:
         return [{ allowed, taskSetParentCurrent: true }]
       }
       if (sql.text.includes('INSERT INTO independent_run_admission_receipts')) {
-        const [verified, target, runId] = sql.values
+        const [verified, target] = sql.values
+        const runId = sql.values.at(-1)
         if (!runs.has(String(runId)) || target !== 'queue') return []
         if (verified === true) verifiedRuns.add(String(runId))
         return [{ run_id: runId }]

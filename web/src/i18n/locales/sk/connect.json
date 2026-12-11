@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Ak chcete spúšťať relácie programovania z pripojenej aplikácie, otvorte Vaše nastavenia → Zabezpečenie → Nessie MCP. Vyberte aplikáciu, prostredie T3 a agenta Nessie a potvrďte povolenie. Na tej istej stránke ho môžete zrušiť.",
   "address": {
     "heading": "Adresa",
     "intro": "Pre Claude a ďalších vlastných klientov použite všeobecnú adresu MCP.",

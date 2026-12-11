@@ -1,0 +1,282 @@
+{
+  "productRevision": "306835dc1b3dde6e9c6f98a96f9c1f415e5934d4",
+  "fixtureRevision": "aff26158cff31e6d2267d25ce1ed5266044dae71",
+  "machine": "Minis",
+  "postgres": "16.16",
+  "node": "24.23.0",
+  "logSha256": "7ca92cf1eb75363acea059a8e5e150548bb4bddce571c8cfd12fe731a38905d0",
+  "seed": {
+    "selected": {
+      "organizationId": "be6991a2-2a65-48db-80fe-d25debddb7e9",
+      "projectId": "79893eb1-9c01-4393-ac29-4b9f39e23ba5",
+      "teamId": "64ec19d9-d145-4188-9c64-f5e4a6c11761"
+    },
+    "scheduleManager": "95a9343b-0965-43d7-a665-91f9edac8717",
+    "calendarId": "38318635-f2f8-41bf-9415-ee6bb472884f",
+    "channelId": "e2ff05d0-0c93-4788-a893-617c3db6a29e",
+    "threadId": "daae4239-2309-49ef-9a64-005378f22ee1",
+    "triggerId": "4a855c8e-3faf-493b-9d00-4c0108895c0e",
+    "firstAt": "2026-12-13T09:00:00.000Z",
+    "changedAt": "2026-12-13T10:00:00.000Z",
+    "followingAt": "2026-12-20T10:00:00.000Z",
+    "original": {
+      "cron": "0 9 * * 0",
+      "timezone": "Europe/London"
+    },
+    "changed": {
+      "cron": "0 10 * * 0",
+      "timezone": "Europe/London"
+    }
+  },
+  "scope": {
+    "originalProposal": "dd6a64edb75f8e572da2661b02e2a4f9fa38f442ad3b4c07fd37bf3a6c9862fd",
+    "originalAuthorized": "b17e3c990b466eff3272b274fbe9bea2cf1ccebaaf1299ed87c15058b9b265fe",
+    "editedProposal": "b7dff2fdebdf09d99de5143631f264460f8f94fb50c9db54bdc459459332d9fa",
+    "renewedAuthorized": "b0e54d4a1461a4ea0d67c9858ce2e24ffe7cbe12aa0f8046ebe162c20163a514"
+  },
+  "originalGrant": {
+    "id": "16f84c14-fff3-45fe-8f01-6ed88d78d5ed",
+    "launchRevision": "00000000000000000001",
+    "cron": "0 9 * * 0",
+    "timezone": "Europe/London",
+    "userId": "95a9343b-0965-43d7-a665-91f9edac8717"
+  },
+  "replacementGrant": {
+    "id": "456c5ec6-93c1-432a-8e7d-cf000517f8f2",
+    "launchRevision": "00000000000000000002",
+    "cron": "0 10 * * 0",
+    "timezone": "Europe/London",
+    "userId": "95a9343b-0965-43d7-a665-91f9edac8717"
+  },
+  "afterSave": [
+    {
+      "id": "16f84c14-fff3-45fe-8f01-6ed88d78d5ed",
+      "grantedAt": "2026-12-11T05:43:36.552Z",
+      "withdrawnAt": null,
+      "withdrawalCommittedAt": "2026-12-11T05:43:36.557Z"
+    }
+  ],
+  "afterRenewal": [
+    {
+      "id": "16f84c14-fff3-45fe-8f01-6ed88d78d5ed",
+      "grantedAt": "2026-12-11T05:43:36.552Z",
+      "withdrawnAt": "2026-12-11T05:43:38.263Z",
+      "withdrawalCommittedAt": "2026-12-11T05:43:38.270Z"
+    },
+    {
+      "id": "456c5ec6-93c1-432a-8e7d-cf000517f8f2",
+      "grantedAt": "2026-12-11T05:43:38.267Z",
+      "withdrawnAt": null,
+      "withdrawalCommittedAt": "2026-12-11T05:43:38.270Z"
+    }
+  ],
+  "occurrences": [
+    {
+      "at": "2026-12-13T09:00:00.000Z",
+      "observed": {
+        "reads": 1,
+        "writes": 1
+      },
+      "delivery": {
+        "id": "71fccd58-7b82-4d12-a19c-aff83349951e",
+        "status": "delivered",
+        "result": {
+          "messageId": "71fccd58-7b82-4d12-a19c-aff83349951e",
+          "projectionGrantId": "16f84c14-fff3-45fe-8f01-6ed88d78d5ed"
+        },
+        "launchRevision": "00000000000000000001"
+      }
+    },
+    {
+      "at": "2026-12-13T10:00:00.000Z",
+      "observed": {
+        "reads": 0,
+        "writes": 0
+      },
+      "delivery": {
+        "id": "23073e2c-2565-4637-bec6-7627a6241341",
+        "status": "skipped",
+        "result": {
+          "reason": "weekly_projection_not_authorized"
+        },
+        "launchRevision": "00000000000000000002"
+      }
+    },
+    {
+      "at": "2026-12-20T10:00:00.000Z",
+      "observed": {
+        "reads": 1,
+        "writes": 1
+      },
+      "delivery": {
+        "id": "0b9a8f98-e864-46d4-972c-6a0e66175193",
+        "status": "delivered",
+        "result": {
+          "messageId": "0b9a8f98-e864-46d4-972c-6a0e66175193",
+          "projectionGrantId": "456c5ec6-93c1-432a-8e7d-cf000517f8f2"
+        },
+        "launchRevision": "00000000000000000002"
+      }
+    }
+  ],
+  "retainedPost": {
+    "id": "71fccd58-7b82-4d12-a19c-aff83349951e",
+    "committedAt": "2026-12-11T05:43:36.859000Z"
+  },
+  "finalPosts": [
+    {
+      "id": "71fccd58-7b82-4d12-a19c-aff83349951e",
+      "content": "1"
+    },
+    {
+      "id": "0b9a8f98-e864-46d4-972c-6a0e66175193",
+      "content": "2"
+    }
+  ],
+  "signedRequests": [
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "21817619-48f7-42d6-9020-c16969aa7e22",
+      "status": 200,
+      "responseSha256": "0caa1e2264708468b2398d855bdfc89f570d31fbd476be1000d1375b92d984dd",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "448f4cf5-7c7e-430d-8901-36f388de375b",
+      "status": 200,
+      "responseSha256": "374ff555738655c075d10ccc424b88ad104cf76b4ac236745dcc44fd0fa0bf6c",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "874e4221-f5a3-46bf-9b8b-21e4e7d00c9e",
+      "status": 200,
+      "responseSha256": "0d9892d565c78bf4c1fe26c19769afa4392c0f0089dfa852a0112d7b2c023b84",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/daae4239-2309-49ef-9a64-005378f22ee1/messages",
+      "actionRequestId": "fe68ced5-18e0-4b1f-9311-1819bd2d810f",
+      "status": 200,
+      "responseSha256": "5de087e801fe657fc2a11a1a0571ddcca47a42b4b28a3bc74f55a22534c0a2ee",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e",
+      "actionRequestId": "05312ce2-86f1-44db-971c-ab4353c9e465",
+      "status": 200,
+      "responseSha256": "3703349dcbc28b4a8210f424f4772d10bc559a03e1a7639046aa875af0798ba4",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e",
+      "actionRequestId": "9f1b040b-c07f-48f1-a6c5-12c4d28d3a09",
+      "status": 200,
+      "responseSha256": "d04a19404cd6e4cc3b0a46b6da20f74f286c0bf8c3c9411946756cff93901633",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "09d7f9e8-bbaa-4788-b294-9a26cf08b826",
+      "status": 200,
+      "responseSha256": "aeab243319f658849da12e578e277b469d95c15c464a9b0af4607bd57f14aab2",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/daae4239-2309-49ef-9a64-005378f22ee1/messages",
+      "actionRequestId": "d8079e63-58f3-4841-b576-69cb5c736a11",
+      "status": 200,
+      "responseSha256": "5de087e801fe657fc2a11a1a0571ddcca47a42b4b28a3bc74f55a22534c0a2ee",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "847b8348-2cb8-4f85-87fa-91d8e2bbdfe8",
+      "status": 200,
+      "responseSha256": "aeab243319f658849da12e578e277b469d95c15c464a9b0af4607bd57f14aab2",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "fbbd8ab3-2d0a-46c3-95e9-dc2695be7d4d",
+      "status": 200,
+      "responseSha256": "374ff555738655c075d10ccc424b88ad104cf76b4ac236745dcc44fd0fa0bf6c",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/triggers/4a855c8e-3faf-493b-9d00-4c0108895c0e/weekly-projection",
+      "actionRequestId": "b778bd57-9bb2-47f8-91ee-5321af629aa8",
+      "status": 200,
+      "responseSha256": "b5e8814d42d0b3330b15566363a5e8f320f5f086f341c67fdb606f76094ca93d",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/daae4239-2309-49ef-9a64-005378f22ee1/messages",
+      "actionRequestId": "ae70ae1b-b36d-40bd-be39-9add9b7f1df6",
+      "status": 200,
+      "responseSha256": "def2ab0c324cc4f768027ea1cbe8dc35465186e008b02852e253464b49337733",
+      "actorId": "95a9343b-0965-43d7-a665-91f9edac8717",
+      "roles": [
+        "owner"
+      ],
+      "authenticatedWith": "session"
+    }
+  ]
+}

@@ -55,7 +55,7 @@
       "Za proveru koja obično ništa ne nađe uključite <strong>Sažmi tiha izvršavanja u jednu poruku statusa</strong>: izvršavanje bez ičega novog menja njegovu poslednju poruku umesto da doda novu.",
       "Pritisnite <strong>Napravi okidač</strong>."
     ],
-    "instructions": "Svaki put kada se probudi, agent radi prema sopstvenim uputstvima. U njima recite šta zakazano izvršavanje treba da uradi, ili zamolite agenta u razgovoru, što čuva zadatak zajedno s rasporedom.",
+    "instructions": "Svaki put kada se probudi, agent radi prema sopstvenim uputstvima. U njima recite šta zakazano izvršavanje treba da uradi, ili zamolite agenta u razgovoru, što čuva zadatak zajedno s rasporedom. Otvorite privatni nedeljni raspored i uključite brojanje da biste objavili koliko je događaja u ličnom kalendaru počelo tokom prethodnih 168 sati. Isključivanjem zaustavljate buduće objave. Raniji zbirovi ostaju u izabranom kanalu. Izaberite zaštićeni kanal. Ako Nessie u potpunosti propusti nedeljno brojanje i stigne sledeći zakazani termin, preskače propušteno brojanje. Nessie objavljuje broj za svaku nedelju samo jednom. Kada se pokretanje agenta ponavlja u određeno vreme, Nessie preskače potpuno propušteno pokretanje čim stigne sledeći termin. Posao koji je već u redu čekanja može da se izvrši ako je pristup i dalje dozvoljen. Ako isključite nedeljno brojanje dok Nessie priprema broj, Nessie ga preskače ako promena stupi na snagu pre objave. Za uključivanje ili isključivanje objave nedeljnog broja događaja u kalendaru otvorite: Stranica agenta → Okidači.",
     "figureAlt": "Pravljenje okidača: Cron raspored koji se ponavlja radnim danima u 9:00 u vremenskoj zoni Europe/London",
     "figureCaption": "Raspored: kada se ponavlja, u kojoj vremenskoj zoni i da li tiha izvršavanja ostaju tiha."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Odaberite vidljivost kad se pojavi polje <strong>Za koga je</strong>. Događaji iz kataloga i Sentry webhookovi imaju fiksnu vidljivost. Novi raspored počinje kao <strong>privatan</strong>, a webhook, događaj ili ručni okidač kao <strong>timski</strong>. Izbor možete kasnije da promenite u uređivaču okidača.",
       "<strong>Privatno</strong> — okidač vidite samo vi i samo vi možete da ga menjate. Radi u vaše ime, pa agent može da koristi datoteke i povezane naloge kojima vi imate pristup.",
-      "<strong>Za ceo tim</strong> — radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi za automatska pokretanja. Kada pritisnete <strong>Pokreni</strong>, koriste se vaše dozvole.",
+      "<strong>Za ceo tim</strong> — radi sa sopstvenim pristupom agenta u timu, nikada sa vašim ličnim datotekama. To važi i kada pritisnete <strong>Pokreni</strong>.",
       "Vlasnici i administratori organizacije u listama vide timske okidače kojima imaju pristup i svoje privatne okidače. Privatni okidač ne vidi niko drugi, čak ni vlasnik ili administrator organizacije.",
       "Okidači Ličnog asistenta uvek su privatni. Okidači <strong>Promena zadatka</strong> i <strong>Promena dokumenta</strong> uvek su za ceo tim.",
       "Kad običan webhook učinite privatnim, njegov API ključ se menja. Za nepotpisane zahteve podesite novi ključ u integraciji koja šalje zahteve. Za potpisane zahteve unesite drugu tajnu za potpisivanje pri čuvanju i podesite je i kod pošiljaoca."
@@ -130,6 +130,7 @@
       "Ugrađeni agenti nemaju sopstvene okidače; umesto toga pitajte svog Ličnog asistenta ili nekog od svojih agenata.",
       "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>. Покрените ток рада у уређивачу да бисте освежили примере резултата корака за изабрани тим. Отворите пакетни задатак у тиму у којем сте га направили. Каталог токова рада броји инсталације које можете да видите у изабраном тиму.",
       "Kada tok rada stigne do blokiranog koraka, čeka. Administrator može da otvori izvršavanje i odblokira ili preskoči taj korak. Ako se izvršavanje otkaže, koraci na čekanju se neće pokrenuti.",
+      "Ako događaj pokrene tok rada sa korakom agenta koji mora da pokrene osoba, izvršavanje neće uspeti. Otvorite izvršavanje da vidite razlog. Ručno pokrenite novo izvršavanje sa svojim ovlašćenjima.",
       "Za razgovore, odobrenja i zaustavljanje izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
     ]
   },

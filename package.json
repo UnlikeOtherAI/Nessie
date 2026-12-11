@@ -37,6 +37,7 @@
     "typecheck": "pnpm --filter @unlikeotherai/billing-statement-protocol build && pnpm prisma:generate && node scripts/with-turbo-cache.mjs run typecheck --filter=!@nessie/cli --filter=!@unlikeotherai/billing-statement-protocol && pnpm --filter @nessie/cli typecheck:prepared",
     "build": "pnpm lint && pnpm prisma:generate && node scripts/with-turbo-cache.mjs run build --filter=!@nessie/cli && pnpm --filter @nessie/cli build:prepared",
     "test": "node scripts/turbo-scoped.mjs test --continue",
+    "test:permissions": "node scripts/agent-permissions/run-suite.mjs",
     "test:changed": "node scripts/run-local-tests.mjs",
     "test:api:component": "node api/scripts/run-api-component.mjs",
     "test:worker:component": "node worker/scripts/run-worker-component.mjs",

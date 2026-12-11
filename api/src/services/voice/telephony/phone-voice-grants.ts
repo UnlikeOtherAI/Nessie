@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureHumanAuthorityReference } from '@nessie/runtime'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { BILLING_VOICE_PATHS } from '@unlikeotherai/billing-statement-protocol'
 import { lockSmsNumber, personalSmsOwnerHome, SmsDomainError, resolveSelectedTeamManagement,
@@ -9,7 +10,8 @@ import { createUoaBillingClient, createUoaBillingSubjectBody } from '../../uoa-b
 import { uoaVoiceBilling, VoiceGrantSchema } from './uoa-voice-billing.js'
 import { z } from 'zod'
 
-export const StoredVoiceGrant = z.object({ allocationId: z.string().uuid(), numberId: z.string().uuid(),
+export const StoredVoiceGrant = z.object({
+  sponsorOrigin: AuthorizedActionContextSchema.optional(), allocationId: z.string().uuid(), numberId: z.string().uuid(),
   resourceId: z.string(), agentId: z.string().uuid(), revision: z.number().int(),
   bindingRevision: z.number().int().nullable(), ownerSubject: z.string().nullable(),
   direction: z.enum(['inbound', 'outbound']), destinations: z.array(z.string()), grantId: z.string().nullable(),
@@ -38,7 +40,7 @@ export const configurePhoneVoiceGrants = async (input: {
   const { prisma, sms, actor, numberId, teamId, assuranceResolver } = input
   const machine = uoaVoiceBilling()
   const access = await resolveSelectedTeamManagement(prisma, actor, { assuranceResolver })
-  if (!access.canManageTeam || !access.isTeamMember || access.teamId !== teamId) {
+  if (actor.actor.actorType !== 'user' || !actor.actionContext.uoaIdentity || !access.canManageTeam || !access.isTeamMember || access.teamId !== teamId) {
     throw new SmsDomainError('FORBIDDEN', 403)
   }
   const allocation = await prisma.smsAllocation.findFirst({ where: { numberId, endedAt: null,
@@ -81,7 +83,8 @@ export const configurePhoneVoiceGrants = async (input: {
   const billing = await createUoaBillingClient(prisma, actor, { assuranceResolver })
   for (const direction of directions) {
     const key = grantKey(allocation.id, revision, `${direction}:${input.outboundDestination ?? ''}`)
-    const frozen = { allocationId: allocation.id, numberId, resourceId: acquired.id,
+    const frozen = { sponsorOrigin: captureHumanAuthorityReference(actor), allocationId: allocation.id,
+      numberId, resourceId: acquired.id,
       agentId, revision, bindingRevision: allocation.voiceBinding?.revision ?? null,
       ownerSubject: allocation.personalOwnerSub, direction,
       destinations: input.outboundDestination ? [input.outboundDestination] : [], grantId: null,
@@ -91,7 +94,15 @@ export const configurePhoneVoiceGrants = async (input: {
     } }, create: { organizationId: actor.tenant.organizationId, actorUserId: actor.actor.actorId,
       numberId, key, kind: 'voice_grant', state: 'pending', input: frozen }, update: {} })
     if (operation.kind !== 'voice_grant') throw new SmsDomainError('OPERATION_KEY_REUSED')
-    if (operation.state === 'active') continue
+    if (operation.state === 'active') {
+      // Reconfirm a grant created before the sponsor proof was retained.
+      if (operation.actorUserId === actor.actor.actorId && !StoredVoiceGrant.parse(operation.input).sponsorOrigin) {
+        await prisma.smsOperation.updateMany({ where: { id: operation.id, state: 'active' },
+          data: { input: { ...(operation.input as Prisma.InputJsonObject), sponsorOrigin: frozen.sponsorOrigin } } })
+      }
+      continue
+    }
+    if (operation.actorUserId !== actor.actor.actorId) throw new SmsDomainError('FORBIDDEN', 403)
     if (operation.state !== 'pending') throw new SmsDomainError('VOICE_GRANT_RETIRED')
     const grant = VoiceGrantSchema.parse(await billing.post(BILLING_VOICE_PATHS.grant, {
       ...createUoaBillingSubjectBody(billing.subject), idempotency_key: operation.id,

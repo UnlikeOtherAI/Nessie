@@ -68,7 +68,19 @@ export const createUoaWorkerAuthorityFixture = async (prisma: PrismaClient, inpu
     }
     return new Response(JSON.stringify(body), { status: 200 })
   }
-  const transport = mock.method(undici, 'fetch', (url, init) => provider(new URL(String(url)), init as RequestInit))
+  const fetchWithGuard = undici.fetch.bind(undici)
+  const transport = mock.method(undici, 'fetch', (url, init) => {
+    const destination = new URL(String(url))
+    // The combined UOA and worker fixture runs a real scripted loopback sink.
+    // Only its configured transport may bypass the authority double.
+    const model = Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly'))
+      && process.env.NESSIE_MODEL_BASE_URL
+      ? new URL(process.env.NESSIE_MODEL_BASE_URL) : null
+    if (model?.protocol === 'http:' && model.hostname === '127.0.0.1' && destination.origin === model.origin) {
+      return fetchWithGuard(url, init)
+    }
+    return provider(destination, init as RequestInit)
+  })
   const resolver = createUoaAssuranceResolver(prisma, encryption)
   const admission = createUoaHumanAdmission(prisma, { settings, assuranceResolver: resolver,
     fetchImpl: provider, resolveHost: async () => ['93.184.216.34'] }, () => Date.now() + clockOffset)

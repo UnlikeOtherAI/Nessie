@@ -21,6 +21,7 @@ import {
   getStepStatusColor,
   isActiveRun,
   isTerminalRun,
+  workflowReasonText,
 } from './presentation'
 
 /**
@@ -226,7 +227,7 @@ export const WorkflowRunDetail = ({
                       >
                         {step.errorMessage ? (
                           <div className="mt-1 text-xs text-[var(--danger-text)]">
-                            {step.errorMessage}
+                            {workflowReasonText(step.errorMessage, t)}
                           </div>
                         ) : null}
                         {step.agentRunId || step.taskId ? (

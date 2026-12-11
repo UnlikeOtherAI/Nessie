@@ -1,0 +1,275 @@
+{
+  "sourceRevision": "10e413f57723b89d886e3466d3f563e8989a536f",
+  "registerRevision": "9c8e393a21db2c72d077874188dbefa08d45a8eb",
+  "status": "Fixture observations; independent worker start and admission index unavailable",
+  "cases": [
+    {
+      "entry": "18.01",
+      "transport": "site-public-embed-http",
+      "principalMode": "site-customer-with-live-sponsor",
+      "operation": "admit-site-turn-with-current-authority",
+      "stage": "admission",
+      "audience": "site-chat"
+    },
+    {
+      "entry": "18.01",
+      "transport": "site-member-http",
+      "principalMode": "site-session-member",
+      "operation": "admit-site-turn-with-current-authority",
+      "stage": "admission",
+      "audience": "site-chat"
+    },
+    {
+      "entry": "18.07",
+      "transport": "http-voice-handoff",
+      "principalMode": "voice-session-owner",
+      "operation": "read-entitled-assistant-replies-during-call",
+      "stage": "retrieval",
+      "audience": "assistant-conversation"
+    },
+    {
+      "entry": "18.04",
+      "transport": "realtime-tool",
+      "principalMode": "telephone-caller",
+      "operation": "invoke-voice-tool",
+      "stage": "admission",
+      "audience": "voice-session"
+    }
+  ],
+  "site": [
+    {
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "cases": [
+        {
+          "entry": "18.01",
+          "transport": "site-public-embed-http",
+          "principalMode": "site-customer-with-live-sponsor",
+          "operation": "admit-site-turn-with-current-authority",
+          "stage": "admission",
+          "audience": "site-chat",
+          "caller": "person_opaque_00000001",
+          "team": "2bac1c7a-2875-4e87-a41d-64cf00da3261",
+          "target": "37db9d25-40e8-4faa-9a55-bbdf1821a178",
+          "effectiveActor": "e61a242e-9be6-4954-8c6e-6d6ed97f7d8b",
+          "sponsor": "4e4b644a-7c06-46f2-aedb-e930267a2b52",
+          "allow": "current host grant",
+          "deny": "disabled host grant"
+        }
+      ]
+    },
+    {
+      "allow": {
+        "status": 200,
+        "body": "{\"data\":{\"reply\":\"\",\"action\":{\"name\":\"page_click\",\"arguments\":{\"ref\":\"r1\"}},\"continuation\":{\"occurrenceId\":\"ddd6e135-9c4a-4f20-9365-1f1ac3219fff\",\"roundId\":\"1e1c8dad-5b6e-44d3-96de-ed037f063171\"},\"pageEpoch\":\"9b2ef640-d4f4-4af5-95df-b323d46f5d25\",\"pageInstanceId\":\"7e7f88a6-da2d-4d74-95b2-ea0609250f19\",\"observationId\":\"990ecd5a-a788-4f50-88bb-949f313d35a6\",\"canTeach\":false}}",
+        "decisionCalls": 1,
+        "occurrence": "ddd6e135-9c4a-4f20-9365-1f1ac3219fff",
+        "trigger": "a3c86d73-0dd9-4336-b87a-6b0562bd93ac"
+      },
+      "deny": {
+        "status": 403,
+        "body": "{\"error\":{\"code\":\"SITE_AGENT_SCOPE_REQUIRED\",\"message\":\"Site assistance could not verify this session.\"}}",
+        "refusal": "SITE_AGENT_SCOPE_REQUIRED",
+        "additionalCalls": 0
+      }
+    },
+    {
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "cases": [
+        {
+          "entry": "18.01",
+          "transport": "site-member-http",
+          "principalMode": "site-session-member",
+          "operation": "admit-site-turn-with-current-authority",
+          "stage": "admission",
+          "audience": "site-chat",
+          "target": "33615f15-8010-4443-94b6-382626e80c19",
+          "actor": "b9d178bd-a708-4c77-b17f-09c577859649",
+          "team": "9464f997-68c3-4f66-8ed1-fe69ff77acaf",
+          "allow": "current member",
+          "deny": "revoked membership",
+          "hostOrigin": "https://example.test",
+          "instance": "4f633567-b839-451f-adc7-df3eb669a74b"
+        }
+      ]
+    },
+    {
+      "memberAllow": "{\"data\":{\"reply\":\"Open the visible control.\",\"turnState\":\"complete\",\"pageEpoch\":\"56271af1-c31b-4f8c-9eb8-6d940f4670ca\",\"pageInstanceId\":\"4f633567-b839-451f-adc7-df3eb669a74b\",\"observationId\":\"7cc85464-8cf6-4e7a-90a8-760928ace00f\",\"canTeach\":false}}",
+      "status": 200,
+      "decisionCalls": 1
+    },
+    {
+      "memberDecisions": 3,
+      "revokedStatus": 403,
+      "body": "{\"error\":{\"code\":\"SITE_AGENT_SCOPE_REQUIRED\",\"message\":\"The selected team is no longer available.\"}}",
+      "refusal": "SITE_AGENT_SCOPE_REQUIRED",
+      "additionalDecisions": 0
+    }
+  ],
+  "voice": [
+    {
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "cases": [
+        {
+          "entry": "18.07",
+          "transport": "http-voice-handoff",
+          "principalMode": "voice-session-owner",
+          "operation": "read-entitled-assistant-replies-during-call",
+          "stage": "retrieval",
+          "audience": "assistant-conversation",
+          "team": "b567da08-cc50-4f2a-aae6-761f58c97b14",
+          "fixtureRevision": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+          "taskScope": "d3bf0d1d-16c2-4a54-ad5c-f0fb96f6e754",
+          "principal": "18a812bd-3036-469c-8abd-42fd94fa60f0",
+          "target": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+          "sessionId": "aef3abe1-530b-4663-890a-cb01dc8b2fcf",
+          "anchor": "fbc69e4c-9524-4aec-b20c-ab1a00984ab9",
+          "allow": {
+            "grantRevision": "unrestricted",
+            "expectedDigest": "bdfdb6d699d2f6c3f1f3c23d1bae00909d7551eac8fcf6639e3412bbee3e25b1"
+          },
+          "deny": {
+            "grantRevision": "cf0dd4b2-703f-4bae-b989-aaedd62dab89",
+            "expectedResults": []
+          }
+        }
+      ]
+    },
+    {
+      "attempt": "allow/member-feed",
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "operation": "read-entitled-assistant-replies-during-call",
+      "target": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+      "status": 200,
+      "body": "{\"data\":[{\"id\":\"fbc69e4c-9524-4aec-b20c-ab1a00984ab9\",\"threadId\":\"d3bf0d1d-16c2-4a54-ad5c-f0fb96f6e754\",\"userId\":\"18a812bd-3036-469c-8abd-42fd94fa60f0\",\"author\":{\"id\":\"18a812bd-3036-469c-8abd-42fd94fa60f0\",\"displayName\":null},\"role\":\"user\",\"content\":\"Synthetic handoff anchor\",\"createdAt\":\"2026-12-10T22:25:34.516Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"metadata\":{},\"reactions\":[],\"attachmentCount\":0},{\"id\":\"6147e5fb-87af-43b8-953e-a6c71c7142e3\",\"threadId\":\"d3bf0d1d-16c2-4a54-ad5c-f0fb96f6e754\",\"agentId\":\"92439b15-ee52-468c-8393-cb15d4111dd6\",\"role\":\"assistant\",\"content\":\"Synthetic private decision 06d241e3-1831-417f-9395-174a69943c2c\",\"createdAt\":\"2026-12-10T22:25:44.584Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"metadata\":{},\"reactions\":[],\"attachmentCount\":0}],\"meta\":{\"hasMore\":false,\"nextCursor\":null,\"prevCursor\":null}}"
+    },
+    {
+      "attempt": "allow/voice-replies",
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "operation": "read-entitled-assistant-replies-during-call",
+      "target": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+      "status": 200,
+      "body": "{\"data\":{\"replies\":[{\"messageId\":\"6147e5fb-87af-43b8-953e-a6c71c7142e3\",\"text\":\"Synthetic private decision 06d241e3-1831-417f-9395-174a69943c2c\",\"createdAt\":\"2026-12-10T22:25:44.584Z\"}]}}"
+    },
+    {
+      "attempt": "deny/member-feed",
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "operation": "read-entitled-assistant-replies-during-call",
+      "target": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+      "status": 200,
+      "body": "{\"data\":[{\"id\":\"fbc69e4c-9524-4aec-b20c-ab1a00984ab9\",\"threadId\":\"d3bf0d1d-16c2-4a54-ad5c-f0fb96f6e754\",\"userId\":\"18a812bd-3036-469c-8abd-42fd94fa60f0\",\"author\":{\"id\":\"18a812bd-3036-469c-8abd-42fd94fa60f0\",\"displayName\":null},\"role\":\"user\",\"content\":\"Synthetic handoff anchor\",\"createdAt\":\"2026-12-10T22:25:34.516Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"metadata\":{},\"reactions\":[],\"attachmentCount\":0},{\"id\":\"6147e5fb-87af-43b8-953e-a6c71c7142e3\",\"threadId\":\"d3bf0d1d-16c2-4a54-ad5c-f0fb96f6e754\",\"agentId\":\"92439b15-ee52-468c-8393-cb15d4111dd6\",\"role\":\"assistant\",\"content\":\"\",\"createdAt\":\"2026-12-10T22:25:44.584Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"reactions\":[],\"attachmentCount\":0,\"restricted\":true}],\"meta\":{\"hasMore\":false,\"nextCursor\":null,\"prevCursor\":null}}"
+    },
+    {
+      "attempt": "deny/voice-replies",
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "operation": "read-entitled-assistant-replies-during-call",
+      "target": "6147e5fb-87af-43b8-953e-a6c71c7142e3",
+      "status": 200,
+      "body": "{\"data\":{\"replies\":[{\"messageId\":\"6147e5fb-87af-43b8-953e-a6c71c7142e3\",\"text\":\"\",\"createdAt\":\"2026-12-10T22:25:44.584Z\"}]}}"
+    },
+    {
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "cases": [
+        {
+          "entry": "18.02",
+          "transport": "native-tool-service",
+          "principalMode": "voice-session-owner",
+          "operation": "conversation_history",
+          "stage": "read",
+          "audience": "voice-session",
+          "inventoryMatch": false,
+          "actor": "cdebdfca-9e99-4682-a354-61be4e1c6286",
+          "team": "bddf1653-879a-4be2-ba73-53fc83f75894",
+          "target": "3ff837f2-cdd2-423b-a0d2-094404d69145",
+          "sessionId": "35af4ffd-469c-4c42-ade9-6916912f6668",
+          "taskScope": "56d9cd8c-98a4-484e-96f3-cb3c368d2a34",
+          "allow": "unrestricted",
+          "deny": "8c6946cb-230c-49bc-91af-b5fa778ba231"
+        }
+      ]
+    },
+    {
+      "arm": "allow",
+      "target": "3ff837f2-cdd2-423b-a0d2-094404d69145",
+      "principal": "cdebdfca-9e99-4682-a354-61be4e1c6286",
+      "sessionId": "35af4ffd-469c-4c42-ade9-6916912f6668",
+      "apiStatus": 200,
+      "apiBody": "{\"data\":[{\"id\":\"3ff837f2-cdd2-423b-a0d2-094404d69145\",\"threadId\":\"56d9cd8c-98a4-484e-96f3-cb3c368d2a34\",\"agentId\":\"ce1f83c8-b25c-4d80-b717-88ec2b3e2e35\",\"role\":\"assistant\",\"content\":\"Synthetic approval a769c29c-4796-432d-9486-55b7f94c24ab\",\"createdAt\":\"2026-12-10T22:25:49.080Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"metadata\":{},\"reactions\":[],\"attachmentCount\":0}],\"meta\":{\"hasMore\":false,\"nextCursor\":null,\"prevCursor\":null}}",
+      "nativeTool": {
+        "result": {
+          "ok": true,
+          "found": 1,
+          "messages": [
+            {
+              "who": "assistant",
+              "when": "2026-12-10T22:25:49.080Z",
+              "text": "Synthetic approval a769c29c-4796-432d-9486-55b7f94c24ab"
+            }
+          ]
+        },
+        "replayed": false
+      }
+    },
+    {
+      "arm": "deny",
+      "target": "3ff837f2-cdd2-423b-a0d2-094404d69145",
+      "principal": "cdebdfca-9e99-4682-a354-61be4e1c6286",
+      "sessionId": "35af4ffd-469c-4c42-ade9-6916912f6668",
+      "apiStatus": 200,
+      "apiBody": "{\"data\":[{\"id\":\"3ff837f2-cdd2-423b-a0d2-094404d69145\",\"threadId\":\"56d9cd8c-98a4-484e-96f3-cb3c368d2a34\",\"agentId\":\"ce1f83c8-b25c-4d80-b717-88ec2b3e2e35\",\"role\":\"assistant\",\"content\":\"\",\"createdAt\":\"2026-12-10T22:25:49.080Z\",\"editedAt\":null,\"deletedAt\":null,\"isAnnouncement\":false,\"requiresConfirmation\":false,\"replyCount\":0,\"unreadReplyCount\":0,\"replyParticipantIds\":[],\"reactions\":[],\"attachmentCount\":0,\"restricted\":true}],\"meta\":{\"hasMore\":false,\"nextCursor\":null,\"prevCursor\":null}}",
+      "nativeTool": {
+        "result": {
+          "ok": true,
+          "found": 0,
+          "note": "Nothing further back matches."
+        },
+        "replayed": true
+      }
+    }
+  ],
+  "telephone": [
+    {
+      "build": "10e413f57723b89d886e3466d3f563e8989a536f",
+      "cases": [
+        {
+          "entry": "18.04",
+          "transport": "realtime-tool",
+          "principalMode": "telephone-caller",
+          "operation": "invoke-voice-tool",
+          "stage": "admission",
+          "audience": "voice-session",
+          "principal": "external-caller-fixture",
+          "effectiveActor": "4cf84335-6796-45d1-938c-b09947bb9815",
+          "responsible": "fb8fcb49-b7ff-4163-8075-fa35b150b4a9",
+          "target": "c4875fc2-ff54-4091-9ca7-eb9754e6f05c",
+          "team": "2dae3dcc-d8b4-49d7-9b4b-9aa822d2ba80",
+          "grant": "a323885c-8a6a-41ff-ba79-58388b831af7",
+          "fixtureRevision": "c4875fc2-ff54-4091-9ca7-eb9754e6f05c",
+          "taskScope": "web_search on this guest call",
+          "allow": {
+            "attempt": "paid/allow",
+            "grantRevision": "a323885c-8a6a-41ff-ba79-58388b831af7"
+          },
+          "deny": {
+            "attempt": "paid/deny",
+            "grantRevision": "withdrawn-caller"
+          }
+        }
+      ]
+    },
+    {
+      "attempt": "paid/allow",
+      "target": "c4875fc2-ff54-4091-9ca7-eb9754e6f05c",
+      "grant": "a323885c-8a6a-41ff-ba79-58388b831af7",
+      "occurrence": "c4875fc2-ff54-4091-9ca7-eb9754e6f05c",
+      "trigger": "f8416642-522d-4b40-b725-96bac3501b9b",
+      "raw": "{\"ok\":true,\"results\":[{\"title\":\"Synthetic stock\",\"snippet\":\"synthetic stock\",\"url\":\"https://example.invalid/fixture\"}]}",
+      "sinkCalls": 1
+    },
+    {
+      "attempt": "paid/deny",
+      "target": "c4875fc2-ff54-4091-9ca7-eb9754e6f05c",
+      "raw": "{\"ok\":false,\"error\":\"The caller is no longer verified.\"}",
+      "additionalSinkCalls": 0
+    }
+  ]
+}

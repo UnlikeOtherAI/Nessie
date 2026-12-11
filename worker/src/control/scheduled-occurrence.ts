@@ -1,4 +1,4 @@
-import { isJsonRecord } from '@nessie/runtime'
+import { buildNextScheduledRunAt, isJsonRecord } from '@nessie/runtime'
 
 /** A scheduler receipt remains owed after its cadence ends. A person's pause disables the trigger. */
 export const isSettledScheduledOccurrence = (
@@ -9,3 +9,16 @@ export const isSettledScheduledOccurrence = (
   && isJsonRecord(delivery.payload) && delivery.payload.triggerId === trigger.id
   && typeof delivery.payload.scheduledFor === 'string'
   && delivery.dedupeKey === `scheduled:${trigger.id}:${delivery.payload.scheduledFor}`
+
+
+/** A fresh cron slot is elapsed once a later civil occurrence is already due. */
+export const isSupersededCronClaim = (trigger: {
+  type: string; config?: unknown; schedulerClaim?: { nextRunAt: Date; observedAt: Date }
+}): boolean => {
+  const claim = trigger.schedulerClaim
+  if (trigger.type !== 'scheduled' || !claim) return false
+  const next = buildNextScheduledRunAt({
+    config: trigger.config, from: claim.nextRunAt, now: claim.observedAt, type: trigger.type,
+  })
+  return next !== null && next <= claim.observedAt
+}

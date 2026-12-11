@@ -189,7 +189,8 @@
         "Nospiediet <strong>Gatavs</strong>. Viņi to uzreiz redz zem <strong>Kopīgots ar mani</strong>; neviens nav jāapstiprina."
       ],
       "after": [
-        "Persona, kas var rediģēt jūsu dokumentu, to joprojām nevar kopīgot, pārvietot, publicēt vai dzēst. Viņu izmaiņas tiek saglabātas kā versijas ar viņu vārdu, un jūs tās publicējat. Mapes kopīgošana attiecas arī uz vēlāk pievienoto saturu. Pārvaldiet kopīgošanu dokumenta komandā. Saņēmēji redz tikai tos dokumentus un mapju nosaukumus, kuriem viņiem ir piekļuve. Kopīgoti dokumenti neparādās otras personas meklēšanā."
+        "Persona, kas var rediģēt jūsu dokumentu, to joprojām nevar kopīgot, pārvietot, publicēt vai dzēst. Viņu izmaiņas tiek saglabātas kā versijas ar viņu vārdu, un jūs tās publicējat. Mapes kopīgošana attiecas arī uz vēlāk pievienoto saturu. Pārvaldiet kopīgošanu dokumenta komandā. Saņēmēji redz tikai tos dokumentus un mapju nosaukumus, kuriem viņiem ir piekļuve. Kopīgoti dokumenti neparādās otras personas meklēšanā.",
+        "Ja kopīgojat dokumentu tieši ar kādu personu, tās vārdā izpildīts mērķis var lasīt dokumenta tekstu, kamēr kopīgošana ir spēkā. Saņēmējs var izlasīt saglabāto atbildi mērķa sarunā, kamēr dokuments ir kopīgots un saņēmējam ir piekļuve pārējiem avotiem."
       ]
     },
     "links": {

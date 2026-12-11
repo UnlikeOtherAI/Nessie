@@ -78,6 +78,7 @@
     "items": [
       "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Osoby</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia.",
       "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Agenci</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
+      "Jeśli należysz do kanału, wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong> → <strong>Dodaj mojego asystenta</strong>, aby dodać swojego osobistego asystenta. Pozostali członkowie mogą zadawać mu pytania o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne. Wybierz <strong>Usuń z kanału</strong> obok asystenta, aby usunąć go z kanału. Jeśli potrzebuje nowej zgody, usuń go i dodaj ponownie.",
       "Aby wyciszyć aktywną rozmowę, otwórz <strong>Szczegóły</strong> → <strong>Powiadomienia</strong> i włącz opcję <strong>Wycisz tę rozmowę</strong>. Wzmianki o Tobie nadal będą pojawiać się w alertach.",
       "Aby nadać rozmowie nazwę, którą łatwo później znaleźć, wybierz w jej nagłówku opcję <strong>Zmień nazwę</strong>. Jest ona dostępna dla osoby, która rozpoczęła rozmowę, oraz dla osób mogących zarządzać jej kanałem. Aby zmienić nazwę samego kanału, otwórz <strong>Szczegóły</strong> → <strong>Ogólne</strong>."
     ]
@@ -181,7 +182,7 @@
       "W zależności od wyboru może pojawić się dodatkowe pole, na przykład na nazwę sali przy spotkaniu stacjonarnym. Jeśli zmienisz wybór i pole zniknie, wpisana w nim odpowiedź zostanie pominięta.",
       "Rozwiń szczegóły, aby obejrzeć dane na karcie bez proszenia agenta o kolejną wiadomość.",
       "Starsze wiadomości nadal można wyszukiwać po treści, nawet jeśli przyciski na ich kartach już zniknęły.",
-      "O wcześniejszą decyzję możesz zapytać w tej samej rozmowie. Agent może ponownie otworzyć szczegóły karty, do których ma dostęp.",
+      "O wcześniejszą decyzję możesz zapytać w tej samej rozmowie. Agent może ponownie otworzyć kartę z historii rozmowy tylko wtedy, gdy wiadomość z kartą nie ma dodatkowych ograniczeń dostępu.",
       "Nad polem wiadomości sekcja <strong>Czeka na Twoją odpowiedź</strong> pokazuje kartę, na którą możesz odpowiedzieć. Odpowiedz na miejscu lub przejdź do pierwotnej wiadomości.",
       "Gdy agent przygotowuje kartę, możesz zobaczyć jej tytuł i fragment. Przyciski są dostępne po publikacji. Jeśli status odsyła do zadania, w którym opublikowano kartę, wybierz go, aby zobaczyć tok rozumowania agenta w tej rozmowie.",
       "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia.",

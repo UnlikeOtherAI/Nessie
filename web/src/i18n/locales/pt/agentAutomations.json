@@ -55,7 +55,7 @@
       "Para uma verificação que normalmente não encontra nada, ative <strong>Agrupar execuções silenciosas numa única mensagem de estado</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
       "Carregue em <strong>Criar gatilho</strong>."
     ],
-    "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento.",
+    "instructions": "Sempre que acorda, o agente trabalha a partir das suas próprias instruções. Indique nelas o que deve fazer uma execução agendada, ou peça ao agente numa conversa, o que guarda a tarefa juntamente com o agendamento. Abra o seu agendamento semanal privado e ative a contagem para publicar o número de eventos do seu calendário pessoal que começaram nas 168 horas anteriores. Desativar esta opção impede novas publicações. As contagens anteriores permanecem no canal selecionado. Escolha um canal protegido. Se o Nessie falhar por completo uma contagem semanal e chegar a hora agendada seguinte, ignora a contagem em falta. O Nessie publica a contagem de cada semana apenas uma vez. Quando um agente é executado em horários fixos, o Nessie ignora uma execução que tenha sido totalmente perdida assim que chega a hora da próxima. O trabalho que já está em fila pode ser executado se o acesso continuar permitido. Se desativar a contagem semanal enquanto o Nessie a está a preparar, o Nessie ignora essa contagem se a alteração produzir efeito antes da publicação. Para ativar ou desativar a publicação da contagem semanal de eventos do calendário, abra: Página de um agente → Gatilhos.",
     "figureAlt": "A criar um gatilho: um agendamento Cron que se repete em dias úteis às 9:00, no fuso horário Europe/London",
     "figureCaption": "Um agendamento: quando se repete, em que fuso horário e se as execuções silenciosas continuam silenciosas."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Escolha a visibilidade quando aparecer o campo <strong>Para quem é</strong>. Os eventos do catálogo e os webhooks do Sentry têm visibilidade fixa. Um novo agendamento começa como <strong>privado</strong>; um webhook, um evento ou um gatilho manual começa <strong>para toda a equipa</strong>. Pode alterar a escolha mais tarde no editor do gatilho.",
       "<strong>Privado</strong> — só você vê o gatilho e só você o pode alterar. É executado em seu nome, pelo que o agente pode usar os ficheiros e as contas ligadas a que você tem acesso.",
-      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto aplica-se a execuções automáticas. Quando clica em <strong>Executar</strong>, são usadas as suas permissões.",
+      "<strong>Para toda a equipa</strong> — é executado com o acesso próprio do agente na equipa, nunca com os seus ficheiros pessoais. Isto também se aplica quando clica em <strong>Executar</strong>.",
       "Os proprietários e administradores da organização veem nas listas os gatilhos de equipa a que têm acesso e os seus próprios gatilhos privados. Mais ninguém vê um gatilho privado, nem mesmo um proprietário ou administrador da organização.",
       "Os gatilhos do Assistente Pessoal são sempre privados. Os gatilhos de <strong>Alteração de ticket</strong> e de <strong>Alteração de documento</strong> são sempre para toda a equipa.",
       "Ao tornar privado um webhook genérico, a chave de API é substituída. Para pedidos não assinados, configure a nova chave na integração que deve enviar os pedidos. Para pedidos assinados, introduza um segredo de assinatura diferente ao guardar e configure-o também no remetente."
@@ -130,6 +130,7 @@
       "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",
       "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada. Abra a tarefa em lote na equipa onde a criou. O catálogo de fluxos de trabalho conta as instalações que pode ver na equipa selecionada.",
       "Quando o fluxo de trabalho chega a um passo bloqueado, fica à espera. Um administrador pode abrir a execução e desbloquear ou ignorar esse passo. Se a execução for cancelada, os passos pendentes não arrancam.",
+      "Se um evento iniciar um fluxo de trabalho com uma etapa de agente que tem de ser iniciada por uma pessoa, a execução falha. Abra a execução para ver o motivo. Inicie uma nova execução manualmente com as suas permissões.",
       "Para conversas, aprovações e para parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
     ]
   },

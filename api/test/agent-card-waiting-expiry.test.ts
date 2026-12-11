@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { isThreadRunSlotBusy } from '@nessie/db'
 import type { WsScope } from '@nessie/schemas'
 import Fastify from 'fastify'
-import { seedConsumedChatIngress } from '../../packages/db/test/chat-launch-fixture.js'
+import { seedAdmittedChat } from '../../packages/db/test/chat-launch-fixture.js'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerRunRoutes } from '../src/routes/runs.js'
@@ -55,9 +55,9 @@ const pendBehindTheRun = (prisma: PrismaClient, seed: WaitingCardSeed) => prisma
     messageId: message.id,
     threadId: seed.thread.id,
   }
-  await seedConsumedChatIngress(tx, source)
+  const { delivery } = await seedAdmittedChat(tx, source)
   await tx.runThreadPendingMessage.create({
-    data: { ...source, actorContext: source.actorContext as never, interactive: true },
+    data: { ...source, ...delivery, actorContext: source.actorContext as never, interactive: true },
   })
   return message
 })
@@ -96,7 +96,8 @@ runDatabaseTest('an expired waiting card ends its run, frees the slot and answer
   // The slot is free, so the message that pended behind the run got a run of
   // its own: the drain claims only a slot nothing else holds.
   assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: seed.thread.id } }), 0)
-  const answering = await prisma.run.findFirstOrThrow({ where: { threadId: seed.thread.id, triggerMessageId: pended.id } })
+  const answering = await prisma.run.findFirstOrThrow({
+    where: { threadId: seed.thread.id, triggerMessageId: pended.id } })
   assert.equal(answering.status, 'pending')
   assert.equal(answering.launchParentRunId, null)
   assert.ok((await queuedKeys(prisma, seed)).includes(`run:batch:${answering.id}`))

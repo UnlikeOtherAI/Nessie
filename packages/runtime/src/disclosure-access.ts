@@ -1,5 +1,6 @@
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
+  requiresDirectKnowledgeAccess,
   viewerSatisfiesBasis,
   type BasisScopeRow,
   type DisclosureViewer,
@@ -176,12 +177,11 @@ const resolveGrantPolicies = async (
   for (const subject of subjects) {
     const sources = subject.disclosureSources ?? []
     const sourceChannelIds = new Set(sources.map((source) => source.sourceChannelId))
-    // A source record must account for every non-public channel scope. A
-    // partial legacy backfill is not consent for the private source it missed.
-    const hasUnattributedNonPublicChannel = subject.basis.some((scope) =>
-      scope.scopeType === 'channel'
-      && !sourceChannelIds.has(scope.scopeId)
-      && !publicChannelIds.has(scope.scopeId))
+    // Private spaces require direct access. A general grant also cannot cover
+    // a non-public channel missing from the message's recorded sources.
+    const requiresDirectAccess = subject.basis.some((scope) => requiresDirectKnowledgeAccess(scope)
+      || (scope.scopeType === 'channel' && !sourceChannelIds.has(scope.scopeId)
+        && !publicChannelIds.has(scope.scopeId)))
     if (sources.length > 0) {
       // A granter who can read every conversation the message came from lifts
       // it, whoever wrote there; an unknown author needs nothing more than
@@ -189,14 +189,14 @@ const resolveGrantPolicies = async (
       // leaves one stops lifting it.
       policies.set(subject.messageId, {
         lineage: disclosureLineageScopes(sources),
-        messageGrantsAllowed: !hasUnattributedNonPublicChannel,
+        messageGrantsAllowed: !requiresDirectAccess,
         scopeGrantsAllowed: false,
       })
       continue
     }
     // A legacy basis with no source author is safe to grant only when every
     // channel it names is demonstrably public. Missing/renamed rows fail closed.
-    policies.set(subject.messageId, hasUnattributedNonPublicChannel
+    policies.set(subject.messageId, requiresDirectAccess
       ? { messageGrantsAllowed: false, scopeGrantsAllowed: false }
       : { messageGrantsAllowed: true, scopeGrantsAllowed: true })
   }

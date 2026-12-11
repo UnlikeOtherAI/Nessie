@@ -1,4 +1,5 @@
 {
+  "codingLaunch": "Ühendatud rakendusest koodiseansside alustamiseks ava Sinu seaded → Turvalisus → Nessie MCP. Vali rakendus, T3 keskkond ja Nessie agent ning kinnita luba. Loa saad samal lehel tühistada.",
   "address": {
     "heading": "Aadress",
     "intro": "Claude’i ja teiste kohandatud klientide jaoks kasuta üldist MCP-aadressi.",

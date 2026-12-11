@@ -847,6 +847,20 @@
     }
   },
   "pairedAgents": {
+    "t3Launch": {
+      "title": "Start coding sessions",
+      "description": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team.",
+      "empty": "No eligible T3 environment or Nessie agent is available.",
+      "failed": "The T3 launch permission couldn’t be loaded or changed.",
+      "unavailable": "Unavailable",
+      "revoke": "Revoke",
+      "environment": "T3 environment",
+      "chooseEnvironment": "Choose an environment",
+      "sponsor": "Nessie agent",
+      "chooseSponsor": "Choose an agent",
+      "approve": "Allow starts",
+      "doorway": "To let a connected app start coding sessions here, open its settings and choose this environment and a Nessie agent."
+    },
     "allRequested": "All requested permissions",
     "chooseIndividually": "Uncheck to choose permissions individually.",
     "tickAll": "Check all",

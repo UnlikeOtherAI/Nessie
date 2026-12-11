@@ -55,7 +55,7 @@
       "Fyrir athugun sem finnur yfirleitt ekkert skaltu kveikja á <strong>Sameina rólegar keyrslur í eina stöðuskilaboð</strong>: keyrsla án nýrra upplýsinga breytir síðustu skilaboðunum í stað þess að bæta við nýjum.",
       "Ýttu á <strong>Búa til kveikju</strong>."
     ],
-    "instructions": "Í hvert skipti sem hann vaknar vinnur umboðsmaðurinn samkvæmt eigin fyrirmælum. Segðu í þeim hvað áætluð keyrsla á að gera, eða biddu umboðsmanninn í samtali, sem vistar verkefnið ásamt tímaáætluninni.",
+    "instructions": "Í hvert skipti sem hann vaknar vinnur umboðsmaðurinn samkvæmt eigin fyrirmælum. Segðu í þeim hvað áætluð keyrsla á að gera, eða biddu umboðsmanninn í samtali, sem vistar verkefnið ásamt tímaáætluninni. Opnaðu einkavikuáætlunina og kveiktu á talningu dagatalsviðburða til að birta fjölda viðburða í persónulega dagatalinu þínu sem hófust á síðustu 168 klukkustundum. Slökktu til að stöðva nýjar færslur. Eldri tölur verða áfram á valinni rás. Veldu varða rás. Ef Nessie missir alveg af vikulegri talningu og næsti áætlaði tími rennur upp sleppir Nessie talningunni sem féll niður. Nessie birtir fjöldann fyrir hverja viku aðeins einu sinni. Þegar keyrslur fulltrúa endurtaka sig á föstum tímum sleppir Nessie keyrslu sem féll alveg niður þegar næsti tími rennur upp. Verk sem þegar bíða í biðröð geta enn keyrt ef aðgangur er áfram heimill. Ef þú slekkur á vikulegu talningunni meðan Nessie undirbýr hana sleppir Nessie talningunni ef breytingin tekur gildi fyrir birtingu. Til að kveikja eða slökkva á birtingu vikulegs fjölda dagatalsviðburða skaltu opna: Síða umboðsmanns → Kveikjur.",
     "figureAlt": "Verið að búa til kveikju: Cron-áætlun sem endurtekur sig virka daga klukkan 9:00 í tímabeltinu Europe/London",
     "figureCaption": "Tímaáætlun: hvenær hún endurtekur sig, í hvaða tímabelti og hvort rólegar keyrslur haldist rólegar."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Veldu sýnileika þegar reiturinn <strong>Fyrir hvern hún er</strong> birtist. Sýnileiki atburða úr skránni og Sentry-vefkróka er fyrirfram ákveðinn. Ný tímaáætlun byrjar sem <strong>einkakveikja</strong>; vefkrókur, atburður eða handvirk kveikja byrjar sem <strong>kveikja teymisins</strong>. Þú getur breytt valinu síðar í ritli kveikjunnar.",
       "<strong>Einka</strong> — aðeins þú sérð kveikjuna og aðeins þú getur breytt henni. Hún keyrir í þínu nafni, svo umboðsmaðurinn getur notað þær skrár og tengdu reikninga sem þú hefur aðgang að.",
-      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á við um sjálfvirkar keyrslur. Þegar þú ýtir á <strong>Keyra</strong> er þinn aðgangur notaður.",
+      "<strong>Allt teymið</strong> — hún keyrir með eigin aðgangi umboðsmannsins í teyminu, aldrei með persónulegu skránum þínum. Þetta á líka við þegar þú ýtir á <strong>Keyra</strong>.",
       "Eigendur og stjórnendur fyrirtækisins sjá kveikjur teymisins sem þeir hafa aðgang að og sínar eigin einkakveikjur á listunum. Enginn annar sér einkakveikju, ekki einu sinni eigandi eða stjórnandi fyrirtækisins.",
       "Kveikjur Persónulega aðstoðarmannsins eru alltaf einkakveikjur. Kveikjurnar <strong>Breyting á verkmiða</strong> og <strong>Breyting á skjali</strong> eru alltaf fyrir allt teymið.",
       "Þegar almennur vefkrókur er gerður að einkakveikju er API-lyklinum skipt út. Fyrir óundirritaðar beiðnir stillirðu nýja lykilinn hjá þeim sem á að senda beiðnirnar. Fyrir undirritaðar beiðnir skaltu slá inn nýjan undirritunarlykil við vistun og stilla hann líka hjá sendanda."
@@ -130,6 +130,7 @@
       "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",
       "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
       "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",
+      "Ef atburður ræsir verkflæði með skrefi sem einstaklingur þarf að ræsa fyrir fulltrúa, mistekst keyrslan. Opnaðu keyrsluna til að sjá ástæðuna. Ræstu nýja keyrslu handvirkt með þínum eigin heimildum.",
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },

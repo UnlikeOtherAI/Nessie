@@ -55,7 +55,7 @@
       "För en kontroll som oftast inte hittar något slår du på <strong>Samla tysta körningar i ett statusmeddelande</strong>: en körning utan nytt uppdaterar sitt senaste meddelande i stället för att lägga till ett nytt.",
       "Tryck på <strong>Skapa utlösare</strong>."
     ],
-    "instructions": "Varje gång den väcks arbetar agenten utifrån sina egna instruktioner. Skriv i dem vad en schemalagd körning ska göra, eller be agenten i konversationen, vilket sparar uppgiften tillsammans med schemat.",
+    "instructions": "Varje gång den väcks arbetar agenten utifrån sina egna instruktioner. Skriv i dem vad en schemalagd körning ska göra, eller be agenten i konversationen, vilket sparar uppgiften tillsammans med schemat. Öppna ditt privata veckoschema och slå på kalenderräkningen för att publicera antalet händelser i din personliga kalender som började under de föregående 168 timmarna. Stäng av för att stoppa framtida inlägg. Tidigare antal finns kvar i den valda kanalen. Välj en skyddad kanal. Om Nessie missar en veckoräkning helt och nästa schemalagda tid infaller, hoppar det över den missade räkningen. Nessie publicerar varje veckas antal bara en gång. När agentkörningar upprepas på fasta tider hoppar Nessie över en helt utebliven körning när det är dags för nästa. Arbete som redan ligger i kön kan fortfarande köras om åtkomsten är tillåten. Om du stänger av den veckovisa räkningen medan Nessie förbereder den, hoppar Nessie över den om ändringen träder i kraft före publiceringen. Slå på eller av publiceringen av veckans antal kalenderhändelser här: Agentens sida → Utlösare.",
     "figureAlt": "Skapa en utlösare: ett Cron-schema som upprepas på vardagar kl. 9:00 i tidszonen Europe/London",
     "figureCaption": "Ett schema: när det upprepas, i vilken tidszon och om tysta körningar förblir tysta."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Välj synlighet när fältet <strong>Vem den är till för</strong> visas. Kataloghändelser och Sentry-webhooks har fast synlighet. Ett nytt schema börjar som <strong>privat</strong>; en webhook, en händelse eller en manuell utlösare börjar som <strong>teamets</strong>. Du kan ändra valet senare i utlösarens redigerare.",
       "<strong>Privat</strong> — bara du ser utlösaren och bara du kan ändra den. Den körs som du, så agenten kan använda de filer och anslutna konton som du har åtkomst till.",
-      "<strong>Hela teamet</strong> — den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer. Det gäller automatiska körningar. När du trycker på <strong>Kör</strong> används dina egna åtkomsträttigheter.",
+      "<strong>Hela teamet</strong> — den körs med agentens egen åtkomst i teamet, aldrig med dina personliga filer. Det gäller även när du trycker på <strong>Kör</strong>.",
       "Organisationens ägare och administratörer ser de teamutlösare som de har åtkomst till och sina egna privata utlösare i listorna. Ingen annan ser en privat utlösare, inte ens en ägare eller administratör i organisationen.",
       "En personlig assistents utlösare är alltid privata. Utlösare av typen <strong>Ärendeändring</strong> och <strong>Dokumentändring</strong> är alltid för hela teamet.",
       "När du gör en vanlig webhook privat byts API-nyckeln ut. För osignerade anrop anger du den nya nyckeln i integrationen som ska skicka anropen. För signerade anrop anger du en annan signeringshemlighet när du sparar och ställer in den hos avsändaren."
@@ -130,6 +130,7 @@
       "Inbyggda agenter har inga egna utlösare; fråga din personliga assistent eller en av dina agenter i stället.",
       "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet. Öppna batchjobbet i det team där du skapade det. Arbetsflödeskatalogen räknar de installationer som du kan se i det valda teamet.",
       "När ett arbetsflöde når ett blockerat steg väntar det. En administratör kan öppna körningen och häva blockeringen eller hoppa över steget. Om körningen avbryts startar inte de väntande stegen.",
+      "Om en händelse startar ett arbetsflöde med ett agentsteg som måste startas av en person misslyckas körningen. Öppna körningen för att se orsaken. Starta en ny körning manuellt med dina egna behörigheter.",
       "För konversationer, godkännanden och att stoppa en körning, se <conversations>arbeta med en agent</conversations>."
     ]
   },

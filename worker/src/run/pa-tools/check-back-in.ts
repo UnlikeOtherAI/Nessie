@@ -51,7 +51,7 @@ export const runCheckBackInTool = async (
       ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null),
     authorizationOrigin: actionContext.authorizerOrigin
       ? { kind: 'human', origin: actionContext.authorizerOrigin }
-      : { kind: 'machine', purpose: 'agent.reminder' },
+      : undefined,
   })
   if (!set.ok) throw new Error(set.refusal)
   const { reminder } = set
@@ -64,7 +64,7 @@ export const runCheckBackInTool = async (
     ...(set.replaced ? ['It replaces this ticket\'s earlier pending reminder.'] : []),
     workId
       ? 'It counts as one of this ticket\'s wakes when it fires. End your turn now.'
-      : 'You will wake as yourself, with nobody behind the run. End your turn now.',
+      : 'You will wake as yourself in this conversation. End your turn now.',
   ]
   return result(SUMMARY, `minutes=${minutes}`, lines.join('\n'))
 }

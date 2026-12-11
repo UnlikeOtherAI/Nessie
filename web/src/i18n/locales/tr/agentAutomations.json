@@ -55,7 +55,7 @@
       "Genellikle hiçbir şey bulmayan bir kontrol için <strong>Sessiz çalışmaları tek bir durum mesajında topla</strong> seçeneğini açın: yeni bir şey olmayan bir çalıştırma, yeni bir mesaj eklemek yerine son mesajını günceller.",
       "<strong>Tetikleyici oluştur</strong> düğmesine basın."
     ],
-    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder.",
+    "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder. Özel haftalık zamanlamanızı açın ve kişisel takviminizde önceki 168 saat içinde başlayan etkinliklerin sayısını yayımlamak için sayımı etkinleştirin. Kapatmak gelecekteki gönderileri durdurur. Önceki sayılar seçili kanalda kalır. Korumalı bir kanal seçin. Nessie haftalık bir sayımı tamamen kaçırır ve bir sonraki planlı saat gelirse kaçırılan sayımı atlar. Nessie her haftanın sayım sonucunu yalnızca bir kez yayımlar. Ajan çalıştırmaları sabit saatlerde tekrarlanıyorsa Nessie, bir sonraki zaman geldiğinde tamamen kaçırılan çalıştırmayı atlar. Kuyruğa alınmış işler, erişim izni hâlâ geçerliyse çalışabilir. Nessie haftalık sayımı hazırlarken bu özelliği kapatırsanız ve değişiklik paylaşım yapılmadan önce uygulanırsa Nessie o sayımı atlar. Takvim etkinliklerinin haftalık sayısının yayımlanmasını açmak veya kapatmak için buraya gidin: Bir ajanın sayfası → Tetikleyiciler.",
     "figureAlt": "Tetikleyici oluşturma: Europe/London saat diliminde hafta içi her gün saat 9:00’da tekrarlanan bir Cron zamanlaması",
     "figureCaption": "Bir zamanlama: ne zaman tekrarlandığı, hangi saat diliminde çalıştığı ve sessiz çalışmaların sessiz kalıp kalmayacağı."
   },
@@ -64,7 +64,7 @@
     "items": [
       "<strong>Kimin için</strong> alanı görünüyorsa görünürlüğü seçin. Katalog olaylarının ve Sentry webhook’larının görünürlüğü sabittir. Yeni bir zamanlama <strong>özel</strong> olarak başlar; webhook, olay veya elle çalıştırılan tetikleyici <strong>tüm ekip için</strong> başlar. Seçimi daha sonra tetikleyicinin düzenleyicisinde değiştirebilirsiniz.",
       "<strong>Özel</strong> — tetikleyiciyi yalnızca siz görürsünüz ve yalnızca siz değiştirebilirsiniz. Sizin adınıza çalışır; bu yüzden ajan, sizin erişebildiğiniz dosyaları ve bağlı hesapları kullanabilir.",
-      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. Bu, otomatik çalıştırmalar için geçerlidir. <strong>Çalıştır</strong>’a bastığınızda sizin erişim izinleriniz kullanılır.",
+      "<strong>Tüm ekip</strong> — ajanın ekipteki kendi erişimiyle çalışır, kişisel dosyalarınızla asla çalışmaz. <strong>Çalıştır</strong> düğmesine bastığınızda da aynı izinler kullanılır.",
       "Kuruluş sahipleri ve yöneticiler listelerde erişebildikleri ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür. Özel bir tetikleyiciyi başka hiç kimse göremez; kuruluş sahibi veya yöneticisi bile.",
       "Kişisel Asistan’ın tetikleyicileri her zaman özeldir. <strong>Görev değişikliği</strong> ve <strong>Belge değişikliği</strong> tetikleyicileri her zaman tüm ekip içindir.",
       "Genel bir webhook’u özel yaptığınızda API anahtarı değiştirilir. İmzasız istekler için yeni anahtarı istekleri gönderecek entegrasyonda ayarlayın. İmzalı istekler için kaydederken farklı bir imzalama sırrı girin ve bu sırrı gönderende de ayarlayın."
@@ -130,6 +130,7 @@
       "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",
       "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın. Toplu işi oluşturduğunuz ekipte açın. İş akışı kataloğu, seçili ekipte görebildiğiniz kurulumları sayar.",
       "İş akışı engellenmiş bir adıma ulaştığında bekler. Yönetici çalıştırma ayrıntılarını açıp adımın engelini kaldırabilir veya adımı atlayabilir. Çalıştırma iptal edildiğinde bekleyen adımlar başlamaz.",
+      "Bir olay, aracı adımını bir kişinin başlatması gereken bir iş akışı başlatırsa çalıştırma başarısız olur. Nedeni görmek için çalıştırmayı açın. Kendi izinlerinizi kullanmak için yeni bir çalıştırmayı elle başlatın.",
       "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
     ]
   },

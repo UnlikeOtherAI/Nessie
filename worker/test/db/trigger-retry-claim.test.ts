@@ -14,6 +14,7 @@ import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispat
 import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { assertGlobalQueuesQuiet } from './support.js'
+import { failFirstDispatchTransaction } from './trigger-dispatch-failure.js'
 
 // The delivery-retry poller used a plain `findMany`, so two worker replicas
 // selected the same due rows and re-attempted them concurrently. It now claims
@@ -135,25 +136,6 @@ const seedScheduledTrigger = async (
     organizationId: org.id,
     triggerId: trigger.id,
   }
-}
-
-const failFirstDispatchTransaction = (prisma: PrismaClient): PrismaClient => {
-  let shouldFail = true
-  return new Proxy(prisma, {
-    get(target, property) {
-      if (property === '$transaction') {
-        return async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> => {
-          if (shouldFail) {
-            shouldFail = false
-            throw new Error('transient dispatch failure')
-          }
-          return target.$transaction(callback as never)
-        }
-      }
-      const value = Reflect.get(target, property, target)
-      return typeof value === 'function' ? value.bind(target) : value
-    },
-  })
 }
 
 const failFirstDispatchBeforeDeliveryRecord = (prisma: PrismaClient): PrismaClient => {

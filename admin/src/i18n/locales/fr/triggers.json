@@ -1100,15 +1100,22 @@
     "private": "Privé",
     "team": "Pour toute l’équipe",
     "privateHelp": "Vous seul voyez ce déclencheur. Il s’exécute en votre nom : l’agent peut donc utiliser les fichiers et les comptes connectés auxquels vous avez accès.",
-    "teamHelp": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe. Si vous cliquez sur Exécuter, vos droits s’appliquent.",
+    "teamHelp": "Les propriétaires et administrateurs de l’organisation qui ont accès à cet agent voient ce déclencheur. Les exécutions automatiques et le bouton Exécuter utilisent les droits de l’agent dans cette équipe.",
     "privateTitle": "Vous seul voyez ce déclencheur, et il s’exécute avec votre accès",
     "privateFact": "Privé. Vous seul le voyez, et il s’exécute avec votre accès aux fichiers et aux comptes connectés.",
     "teamFact": "Pour toute l’équipe. Les exécutions automatiques utilisent les droits de l’agent dans cette équipe.",
+    "teamRunNowFact": "Pour toute l’équipe. Les exécutions automatiques et le bouton « Exécuter » utilisent les droits de l’agent dans cette équipe.",
     "sentryFact": "Pour toute l’équipe. Avant de créer des tickets Sentry, Nessie vérifie que la personne qui a autorisé le webhook a accès au projet de destination.",
     "webhookReconnect": "Ce webhook est désormais privé. Créez un secret sur sa page. L’ancienne clé ne fonctionne plus.",
     "webhookSignedReconnect": "Ce webhook est désormais privé. Mettez à jour votre intégration avec le nouveau secret de signature. L’ancien secret ne fonctionne plus.",
     "webhookSigningSecret": "Nouveau secret de signature",
     "webhookSigningSecretHelp": "Saisissez un autre secret de signature de 16 caractères minimum. Après avoir enregistré, renseignez-le dans l’intégration qui envoie les événements.",
     "webhookSigningSecretReused": "Le nouveau secret de signature doit être différent de l’ancien."
+  },
+  "weeklyProjection": {
+    "label": "Publier mon nombre de rendez-vous chaque semaine",
+    "description": "{{cron}} ({{zone}}). Publier dans le canal protégé {{channel}} uniquement le nombre d’événements de mon calendrier personnel qui ont commencé au cours des 168 heures précédentes. Cette publication remplace l’exécution prévue. La désactivation arrête les publications futures. Les précédentes restent dans le canal.",
+    "stale": "Cette autorisation ne correspond plus à la tâche. Désactivez-la avant de la renouveler.",
+    "error": "Impossible de modifier l’autorisation. Vérifiez la tâche et réessayez."
   }
 }

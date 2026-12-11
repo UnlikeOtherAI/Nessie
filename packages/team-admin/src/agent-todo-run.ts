@@ -75,7 +75,7 @@ export const startAgentTodoRun = async (
       select: { id: true },
       where: {
         channelId: input.channelId,
-        channel: { is: { organizationId: input.organizationId } },
+        channel: { is: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
         userId: input.actorContext.actor.actorId,
       },
     })
@@ -148,12 +148,10 @@ export const startAgentTodoRun = async (
         threadId,
       },
     })
-    const receipt = input.actorContext.actor.actorType === 'user'
-      ? await recordManualStartDelivery(tx, input.actorContext, { agentId: input.agentId }, {
-        kind: 'todo_run_now', subjectId: todo.id, actionKey: message.id,
-        binding: { messageId: message.id, channelId: input.channelId },
-      })
-      : undefined
+    const receipt = await recordManualStartDelivery(tx, input.actorContext, { agentId: input.agentId }, {
+      kind: 'todo_run_now', subjectId: todo.id, actionKey: message.id,
+      binding: { messageId: message.id, channelId: input.channelId },
+    })
     const claim = await queue.claimThreadRunOrPend(tx, {
       agentId: input.agentId,
       threadId,
@@ -162,7 +160,7 @@ export const startAgentTodoRun = async (
         channelId: input.channelId,
         interactive: false,
         messageId: message.id,
-        triggerDeliveryId: receipt?.triggerDeliveryId,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
     })
     if (claim !== 'claimed') {
@@ -183,7 +181,7 @@ export const startAgentTodoRun = async (
         status: 'pending',
         threadId,
         triggerMessageId: message.id,
-        triggerDeliveryId: receipt?.triggerDeliveryId,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
       select: { id: true },
     })

@@ -78,6 +78,7 @@
     "items": [
       "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Personer</strong> för att se vilka som deltar i konversationen. Om du kan hantera kanalen väljer du <strong>Lägg till personer</strong> och väljer en teammedlem. Om du vill ta bort någon använder du <strong>Ta bort från kanal</strong> bredvid personens namn.",
       "Om du vill ändra vilka agenter som kan svara öppnar en organisationsägare eller administratör <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerna i ett direktmeddelande förblir desamma. Starta en kanal om du behöver ta med fler personer i diskussionen.",
+      "Om du är medlem i kanalen öppnar du <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Lägg till min assistent</strong> för att lägga till din personliga assistent. Andra medlemmar kan ställa frågor till den om den gemensamma konversationen. Dina privata dokument förblir privata. Välj <strong>Ta bort från kanal</strong> bredvid assistenten för att ta bort den från kanalen. Om den behöver ett nytt godkännande tar du bort den och lägger till den igen.",
       "Om du vill tysta en livlig konversation öppnar du <strong>Detaljer</strong> → <strong>Aviseringar</strong> och aktiverar <strong>Stäng av ljudet för den här konversationen</strong>. Omnämnanden av dig visas fortfarande i dina aviseringar.",
       "Om du vill ge en konversation ett namn som du kan hitta senare väljer du <strong>Byt namn</strong> i dess rubrik. Det är tillgängligt för personen som startade den och för personer som kan hantera dess kanal. Om du vill byta namn på själva kanalen öppnar du <strong>Detaljer</strong> → <strong>Allmänt</strong>."
     ]
@@ -181,7 +182,7 @@
       "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
       "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
       "Du kan fortfarande söka i texten i äldre meddelanden även om knapparna på korten har försvunnit.",
-      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan öppna de kortuppgifter som den har rätt att läsa igen.",
+      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan bara öppna kortet igen från samtalshistoriken om meddelandet med kortet saknar ytterligare åtkomstbegränsningar.",
       "Ovanför meddelandefältet visar <strong>Väntar på dig</strong> ett kort som du kan besvara. Svara där eller gå till det ursprungliga meddelandet.",
       "Medan agenten förbereder kortet kan du se rubriken och ett utdrag. Använd knapparna när kortet har publicerats. Om statusen länkar till körningen som publicerade kortet kan du välja den för att se hur agenten resonerade i samtalet.",
       "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen.",

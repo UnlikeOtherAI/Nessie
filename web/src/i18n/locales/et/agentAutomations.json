@@ -55,7 +55,7 @@
       "Kontrolli, mis tavaliselt ei leia midagi, lülita sisse <strong>Koonda vaiksed käivitused üheks olekusõnumiks</strong>: käivitus ilma uue infota muudab viimast sõnumit, selle asemel et lisada uus.",
       "Vajuta <strong>Loo päästik</strong>."
     ],
-    "instructions": "Iga kord, kui ta ärkab, töötab agent oma juhiste järgi. Kirjuta need juhised sisse, mida ajastatud käivitus peab tegema, või palu agendil seda vestluses, mis salvestab ülesande koos ajastusega.",
+    "instructions": "Iga kord, kui ta ärkab, töötab agent oma juhiste järgi. Kirjuta need juhised sisse, mida ajastatud käivitus peab tegema, või palu agendil seda vestluses, mis salvestab ülesande koos ajastusega. Ava oma privaatne nädalakava ja lülita sisse kalendrisündmuste loendus, et avaldada eelneva 168 tunni jooksul isiklikus kalendris alanud sündmuste arv. Väljalülitamine peatab uued postitused. Varasemad arvud jäävad valitud kanalisse. Vali kaitstud kanal. Kui Nessiel jääb nädala loendus täielikult tegemata ja saabub järgmine ajastatud aeg, jätab Nessie vahele jäänud loenduse avaldamata. Iga nädala loendustulemus avaldatakse ainult üks kord. Kindlatel kellaaegadel korduvate agendikäivituste puhul jätab Nessie täielikult vahele jäänud käivituse tegemata, kui saabub järgmine aeg. Järjekorda lisatud töö saab käivituda, kui juurdepääs on endiselt lubatud. Kui lülitad nädalaloenduse selle ettevalmistamise ajal välja, jätab Nessie tulemuse avaldamata, kui muudatus jõustub enne avaldamist. Kalendrisündmuste nädalaarvu avaldamise saad sisse või välja lülitada siin: Agendi lehel → Päästikud.",
     "figureAlt": "Päästiku loomine: Cron-ajastus, mis kordub tööpäevadel kell 9:00 ajavööndis Europe/London",
     "figureCaption": "Ajastus: millal see kordub, mis ajavööndis ja kas vaikne käivitus jääb vaikseks."
   },
@@ -64,7 +64,7 @@
     "items": [
       "Vali nähtavus, kui kuvatakse väli <strong>Kellele see on</strong>. Kataloogi sündmustel ja Sentry veebikonksudel on kindel nähtavus. Uus ajastus algab <strong>privaatsena</strong>; veebikonks, sündmus või käsitsi päästik algab <strong>meeskonna omana</strong>. Valikut saad hiljem päästiku redaktoris muuta.",
       "<strong>Privaatne</strong> — päästikut näed ainult sina ja ainult sina saad seda muuta. See töötab sinu nimel, seega saab agent kasutada faile ja ühendatud kontosid, millele sinul on ligipääs.",
-      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib automaatsete käivituste kohta. Kui vajutad <strong>Käivita</strong>, kasutatakse sinu juurdepääsuõigusi.",
+      "<strong>Kogu meeskonnale</strong> — see töötab agendi enda ligipääsuga meeskonnas, mitte kunagi sinu isiklike failidega. See kehtib ka siis, kui vajutad <strong>Käivita</strong>.",
       "Organisatsiooni omanikud ja administraatorid näevad loendites meeskonna päästikuid, millele neil on ligipääs, ning enda privaatseid päästikuid. Privaatset päästikut ei näe keegi teine, ka mitte organisatsiooni omanik ega administraator.",
       "Isikliku assistendi päästikud on alati privaatsed. Päästikud <strong>Pileti muutus</strong> ja <strong>Dokumendi muutus</strong> on alati kogu meeskonnale.",
       "Kui muudad tavalise veebikonksu privaatseks, vahetub API-võti. Allkirjastamata päringute korral seadista uus võti integratsioonis, mis peab päringuid saatma. Allkirjastatud päringute korral sisesta salvestamisel teine allkirjastamissaladus ja määra see saatja juures."
@@ -130,6 +130,7 @@
       "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
       "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid. Ava pakktöö meeskonnas, kus selle lõid. Töövoogude kataloog loendab installid, mida valitud meeskonnas näed.",
       "Kui töövoog jõuab blokeeritud sammuni, jääb see ootele. Administraator saab avada käivituse ja sammu blokeeringu eemaldada või sammu vahele jätta. Käivituse tühistamisel ei alustata ootel samme.",
+      "Kui sündmus käivitab töövoo, mille agendisammu peab käivitama inimene, siis käitus nurjub. Põhjuse nägemiseks avage käitus. Alustage uut käitust käsitsi oma õigustega.",
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },

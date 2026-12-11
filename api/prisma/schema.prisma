@@ -1426,6 +1426,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  reviewedT3LaunchGrants T3PairedLaunchGrant[]
   mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
   emailSignatureChoices EmailSignatureChoice[]
   agentEmailSubscriptions AgentEmailSubscription[]
@@ -3180,6 +3181,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
   customDomain TeamCustomDomain?
   namedEmailSignatures NamedEmailSignature[]
@@ -4526,6 +4528,7 @@ model Favorite {
 }
 
 model Agent {
+  sponsoredT3LaunchGrants T3PairedLaunchGrant[]
   outboxMutations OutboxAgentMutation[]
   crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 AgentTelephoneVoice?
@@ -5381,6 +5384,7 @@ model AgentBinding {
   // The partial database indexes retain pair uniqueness for ordinary bindings
   // and key presences by (agent, channel, principal).
   principalUserId String?  @map("principal_user_id") @db.Uuid
+  placementAuthorizer Json? @map("placement_authorizer")
   createdAt       DateTime @default(now()) @map("created_at")
   agent           Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
   channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
@@ -6235,6 +6239,10 @@ model RunThreadPendingMessage {
 }
 
 model AgentTrigger {
+  weeklyProjectionGrants WeeklyProjectionGrant[]
+  /// Historical trigger references survive deletion of a source rule.
+  nestedParentTriggerId String? @map("nested_parent_trigger_id") @db.Uuid
+  nestedRootTriggerId String? @map("nested_root_trigger_id") @db.Uuid
   retiredAt DateTime? @map("retired_at")
   ticketEventsAfter DateTime? @map("ticket_events_after")
   /// Ordered generation of the rule that admitted work. Health telemetry and schedule leases leave it unchanged.
@@ -6344,6 +6352,12 @@ model AgentTrigger {
 }
 
 model AgentTriggerDelivery {
+  /// Scoped idempotency reservation for a keyed public event.
+  eventOccurrenceKey String? @map("event_occurrence_key")
+  /// Insert-time authenticated publisher of a public event, captured from the accepted job.
+  eventPublisher Json? @map("event_publisher")
+  /// Server-captured Run now invoker, target agent and configured team payer.
+  manualAuthority          Json?                      @map("manual_authority")
   /// Pins delivery history and retries to the original visibility authorization.
   visibilityRevision       String?                    @map("visibility_revision") @db.Uuid
   /// Captured on first admission; retries always use the original rule generation.
@@ -8529,6 +8543,7 @@ model ExecutorHostSessionShare {
 
 /// Product routing only. One original environment has exactly one executor.
 model ExecutorT3Environment {
+  pairedLaunchGrants T3PairedLaunchGrant[]
   credentialFamilies ExecutorT3CredentialFamily[]
   executorId String @map("executor_id") @db.Uuid
   environmentId String @unique @map("environment_id")
@@ -14895,6 +14910,7 @@ model AgentRefreshTokenRetirement {
 /// It is never an identity of its own: it names a human, and every tool call
 /// runs as that human against the same service functions the HTTP routes call.
 model AgentAccessCredential {
+  pairedT3LaunchGrants T3PairedLaunchGrant[]
   /// Product access records. Current UOA membership is always checked separately.
   reachedOrgIds String[] @default([]) @map("reached_org_ids") @db.Uuid
   blockedOrgIds String[] @default([]) @map("blocked_org_ids") @db.Uuid
@@ -20635,6 +20651,7 @@ model IndependentRunAdmissionFence {
 
 /// Records a server-validated admission so recovery does not depend on source retention.
 model IndependentRunAdmissionReceipt {
+  nestedLineage Json? @map("nested_lineage")
   runId       String  @id @map("run_id") @db.Uuid
   verified    Boolean @default(true)
   writePermit String? @map("write_permit")
@@ -20977,4 +20994,64 @@ model DevThreadLink {
   @@unique([environmentId, threadId])
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
+}
+
+/// Consent history. Only withdrawnAt may change after a grant is issued.
+model WeeklyProjectionGrant {
+  id String @id @default(uuid()) @db.Uuid
+  triggerId String @map("trigger_id") @db.Uuid
+  trigger AgentTrigger @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  launchRevision String @map("launch_revision")
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  subject String
+  calendarId String @map("calendar_id") @db.Uuid
+  channelId String @map("channel_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  operation String
+  cron String
+  timezone String
+  grantedAt DateTime @default(now()) @map("granted_at")
+  withdrawnAt DateTime? @map("withdrawn_at")
+  @@index([triggerId, grantedAt])
+  @@map("weekly_projection_grants")
+}
+
+model T3PairedLaunchGrant {
+  id String @id @default(uuid()) @db.Uuid
+  credentialId String @map("credential_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  agentId String @map("agent_id") @db.Uuid
+  reviewerId String @map("reviewer_id") @db.Uuid
+  reviewerSubject String? @map("reviewer_subject")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  credential AgentAccessCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  environment ExecutorT3Environment @relation(fields: [executorId, environmentId], references: [executorId, environmentId], onDelete: Cascade)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  reviewer User @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  occurrences T3PairedLaunchOccurrence[]
+
+  @@map("t3_paired_launch_grants")
+}
+
+model T3PairedLaunchOccurrence {
+  executorId String @map("executor_id") @db.Uuid
+  environmentId String @map("environment_id")
+  grantId String @map("grant_id") @db.Uuid
+  commandId String @map("command_id")
+  requestDigest String @map("request_digest")
+  triggerId String @map("trigger_id") @db.Uuid
+  deliveryId String @unique(map: "t3_paired_launch_occurrences_delivery_id_key") @map("delivery_id") @db.Uuid
+
+  grant T3PairedLaunchGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@id([grantId, commandId])
+  @@unique([executorId, environmentId, commandId], map: "t3_paired_launch_occurrences_target_command_key")
+  @@map("t3_paired_launch_occurrences")
 }

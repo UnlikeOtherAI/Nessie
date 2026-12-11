@@ -1,3 +1,4 @@
+import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
@@ -7,6 +8,7 @@ import { WebhookSecretControl } from './WebhookSecretControl'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
+  canRunTriggerNow,
   formatRelativeTime,
   formatTimestamp,
   formatTriggerTarget,
@@ -56,8 +58,9 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
   const sentry = isSentryTrigger(trigger)
+  const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
   const visibilityFact = sentry ? 'visibility.sentryFact'
-    : trigger.visibility === 'private' ? 'visibility.privateFact' : 'visibility.teamFact'
+    : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
   const agent = registry.agentsById.get(trigger.agentId ?? '')
   const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
@@ -79,6 +82,10 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       {trigger.type === 'scheduled' ? (
         <PersonalAutomationPermission agentId={trigger.agentId ?? null} key={trigger.id} triggerId={trigger.id}
           {...(agentName ? { agentName } : {})} />
+      ) : null}
+
+      {trigger.type === 'scheduled' && trigger.visibility === 'private' ? (
+        <WeeklyProjectionPermission triggerId={trigger.id} />
       ) : null}
 
       {/* Facts: one definition list, no repeated facts */}

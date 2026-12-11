@@ -1,4 +1,5 @@
-import { StaleTriggerLaunchError } from '@nessie/db'
+import { triggerDeliveryDedupeWhere, StaleTriggerLaunchError } from '@nessie/db'
+import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
 import { upsertDelivery } from './trigger-launch-delivery.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -35,6 +36,7 @@ import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 export const queueWorkflowTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    publisher?: OpenEventPublisher
     dedupeKey?: string
     /** See `TriggerFireSkipRecorder`: only the webhook dispatcher passes one. */
     onSkipped?: TriggerFireSkipRecorder
@@ -71,7 +73,7 @@ export const queueWorkflowTriggerRun = async (
   const existingDelivery = input.dedupeKey
     ? await prisma.agentTriggerDelivery.findFirst({
         where: {
-          dedupeKey: input.dedupeKey,
+          ...triggerDeliveryDedupeWhere(input.dedupeKey),
           triggerId: input.trigger.id,
         },
         include: {
@@ -112,8 +114,22 @@ export const queueWorkflowTriggerRun = async (
   try {
     // W26: the overlap decision runs under the per-installation advisory
     // lock, so two fires landing together serialize on the active-run count.
-    await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
+    const skipped = await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
+      // Dispatch may have waited behind another fire or an installation edit.
+      const [current] = await tx.$queryRaw<{ concurrency: Prisma.JsonValue }[]>`
+        SELECT concurrency FROM workflow_installations
+        WHERE id = ${installation.id}::uuid AND active AND status = 'active'
+          AND organization_id = ${installation.organizationId}::uuid
+          AND team_id IS NOT DISTINCT FROM ${installation.teamId}::uuid
+          AND project_id IS NOT DISTINCT FROM ${installation.projectId}::uuid
+          AND channel_id IS NOT DISTINCT FROM ${installation.channelId}::uuid
+        FOR SHARE
+      `
+      if (!current) return 'workflow_installation_not_ready' as const
+
+      if (!await admitOpenEventDelivery(tx, input)) return 'trigger_paused' as const
       const delivery = await upsertDelivery(tx, {
+        publisherJobId: input.publisher?.queueJobId,
         launchRevision: input.trigger.launchRevision,
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
@@ -122,12 +138,8 @@ export const queueWorkflowTriggerRun = async (
         triggerId: input.trigger.id,
       })
 
-      const installationRow = await tx.workflowInstallation.findUnique({
-        where: { id: installation.id },
-        select: { concurrency: true },
-      })
       const admission = await admitWorkflowRunUnderOverlap(tx, {
-        concurrency: parseWorkflowConcurrency(installationRow?.concurrency),
+        concurrency: parseWorkflowConcurrency(current.concurrency),
         installationId: installation.id,
       })
 
@@ -205,6 +217,7 @@ export const queueWorkflowTriggerRun = async (
         },
       })
     })
+    if (skipped) await input.onSkipped?.(skipped)
   } catch (error) {
     if (error instanceof StaleTriggerLaunchError) {
       await input.onSkipped?.('trigger_paused')
@@ -220,6 +233,7 @@ export const queueWorkflowTriggerRun = async (
     // sp-webhook: persist a retryable failed delivery (outside the rolled-back
     // tx) so the retry poller can re-attempt with backoff.
     await recordDeliveryFailure(prisma, {
+      publisherJobId: input.publisher?.queueJobId,
       launchRevision: input.trigger.launchRevision,
       dedupeKey: input.dedupeKey,
       error,

@@ -109,18 +109,16 @@ export const launchExecutorRun = async (
       threadId: thread.id,
       userId: actorContext.actor.actorId,
     })
-    const receipt = actorContext.actor.actorType === 'user'
-      ? await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
-        kind: 'computer_launch', subjectId: thread.id, actionKey: message.id,
-      })
-      : undefined
+    const receipt = await recordManualStartDelivery(tx, actorContext, { agentId: agent.id }, {
+      kind: 'computer_launch', subjectId: thread.id, actionKey: message.id,
+    })
     const run = await tx.run.create({
       data: {
         agentId: agent.id,
         status: 'pending',
         threadId: thread.id,
         triggerMessageId: message.id,
-        triggerDeliveryId: receipt?.triggerDeliveryId,
+        triggerDeliveryId: receipt.triggerDeliveryId,
       },
       select: { id: true },
     })

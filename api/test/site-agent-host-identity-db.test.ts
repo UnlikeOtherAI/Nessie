@@ -96,7 +96,7 @@ dbTest('expiry, grant rotation and sponsor revocation fence outstanding handoffs
 })
 
 
-dbTest('host HTTP routes use only one-use product admission and never fall back to a Nessie login', async () => {
+dbTest('host HTTP routes use only one-use product admission and never fall back to a Nessie login', async t => {
   const f = await setup()
   const app = Fastify()
   const frameOrigin = 'https://frame.example.test'
@@ -137,13 +137,36 @@ dbTest('host HTTP routes use only one-use product admission and never fall back 
       headers: headers(exchange.json().data.token) })
     assert.equal(replay.statusCode, 403, replay.body)
     const input = f.input(); input.page.routeTemplate = '/'
+    t.diagnostic(JSON.stringify({ build: process.env.NESSIE_PERMISSION_BUILD, cases: [{
+      entry: '18.01', transport: 'site-public-embed-http', principalMode: 'site-customer-with-live-sponsor',
+      operation: 'admit-site-turn-with-current-authority', stage: 'admission', audience: 'site-chat',
+      caller: 'person_opaque_00000001', team: f.sponsor.tenant.teamId, target: f.installation.id, effectiveActor: f.installation.agentId, sponsor: f.sponsor.actor.actorId,
+      allow: 'current host grant', deny: 'disabled host grant',
+    }] }))
+
     const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, payload: input,
       headers: headers((await f.issue()).token) })
     assert.equal(chat.statusCode, 200, chat.body)
     assert.equal(chat.json().data.canTeach, false)
+    const receipt = await f.prisma.agentTriggerDelivery.findFirstOrThrow({ where: {
+      source: 'site_host', trigger: { agentId: f.installation.agentId },
+    } })
+    assert.equal((receipt.payload as { responsibleUserId: string }).responsibleUserId, f.sponsor.actor.actorId)
+    assert.equal((receipt.payload as { effectiveActorId: string }).effectiveActorId, f.installation.agentId)
+    const starts = f.modelCalls.length
+    const missing = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: headers((await f.issue()).token),
+      payload: { ...input, continuation: { occurrenceId: randomUUID(), roundId: randomUUID() } } })
+    assert.equal(missing.statusCode, 403, missing.body)
+    assert.equal(f.modelCalls.length, starts)
     const stale = (await f.issue()).token
     await configureSiteAgentHostIdentity(f.prisma, f.admission, f.sponsor, f.installation.id,
       { publicKey: f.publicKey, externalTenantRef: f.tenant, enabled: false })
+    const withdrawn = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: headers(stale), payload: input })
+    assert.equal(withdrawn.statusCode, 403, withdrawn.body)
+    assert.equal(f.modelCalls.length, starts)
+    t.diagnostic(JSON.stringify({ allow: { status: chat.statusCode, body: chat.body, decisionCalls: starts,
+      occurrence: receipt.id, trigger: receipt.triggerId }, deny: { status: withdrawn.statusCode,
+      body: withdrawn.body, refusal: withdrawn.json().error.code, additionalCalls: f.modelCalls.length - starts } }))
     const disabled = await app.inject({ method: 'POST', url: `${prefix}/config`, payload: {}, headers: headers(stale) })
     assert.equal(disabled.statusCode, 403, disabled.body)
     const bootstrap = await app.inject({ url: `/api/site-agent/installations/${f.installation.publicId}`

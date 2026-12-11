@@ -78,7 +78,7 @@ const loadRunDocumentAttachments = async (
     if ('refused' in version) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
 
     recordKnowledgeSpaceRead(context, [opened.space])
-    recordKnowledgeVersionRead(context, version)
+    recordKnowledgeVersionRead(context, version, opened.space.id)
 
     if (opened.page.kind === 'file' && version.attachmentId) {
       const [file] = await loadEmailAttachments(
