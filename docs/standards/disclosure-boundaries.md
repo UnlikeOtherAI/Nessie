@@ -288,7 +288,7 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory recall and
+- Sink writers today ([audit](../testing/disclosure-sink-audit.md)): the transcript window (transitive), memory recall and
   `memory_search`,
   every knowledge-base read, the conversation searches, attachment
   reads, every connector's metadata and output, every

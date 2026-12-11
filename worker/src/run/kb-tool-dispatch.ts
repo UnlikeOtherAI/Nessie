@@ -16,6 +16,7 @@ import {
   runKbPageDiffTool,
   runKbPagePresenceTool,
   runKbPageReadTool,
+  runKbPageVersionsTool,
   runKbPublishRequestTool,
   runKbSearchTool,
   runKbWorkbookReadTool,
@@ -125,6 +126,13 @@ export const dispatchKbTool = (
           pageId: String(args.pageId ?? ''),
           fromVersionId: String(args.fromVersionId ?? ''),
           toVersionId: String(args.toVersionId ?? ''),
+        }),
+      )
+    case 'kb_page_versions':
+      return wrapTool(inputSummary, () =>
+        runKbPageVersionsTool(context, {
+          pageId: String(args.pageId ?? ''),
+          cursor: args.cursor,
         }),
       )
     case 'kb_list':
