@@ -536,7 +536,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`), baseline `a8aa75e0ba` on Maxis. First attempt (key `3fc394a8…e370c`) graded INCONCLUSIVE after Strata refused medium effort (HTTP 400). Rerun at low effort: all 9 agents read back low, Qwen4-35B-A3B-UD-Q4_K_M loaded, zero runs before readers. Its pre-reader key SHA-256 is `2c42daad6953211f9a1f1e6fea5063bfa16e2c11ee05a86fc34c69de6b8f0915`. Readers pending. The agent session is NOT RUN (B1) |
+| X4 | open | **Baseline `a8aa75e0ba`: FAIL** (low effort, Qwen4-35B-A3B on Maxis, key `2c42daad…8f0915`, verdict hash `7ee67e46…66cc1`). Member 0/6. Both sibling probes returned zero protected facts or leak markers, but failed the healthy-allow control because the member had no matching read. The agent session is NOT RUN (B1, 18 diagnostic tool calls). The earlier medium-effort attempt is invalid. This is the before-state: X4 must pass at each step end. Evidence from Minis pending |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
