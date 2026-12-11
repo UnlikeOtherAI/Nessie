@@ -39,10 +39,34 @@ export const toolArgumentShapeFailure = (error: unknown): AgenticToolResult | nu
 
 type JsonKind = 'array' | 'object'
 
+const schemaVariants = (schema: unknown): unknown[] => {
+  if (!schema || typeof schema !== 'object') return []
+  const record = schema as { anyOf?: unknown; oneOf?: unknown }
+  return [
+    ...(Array.isArray(record.anyOf) ? record.anyOf : []),
+    ...(Array.isArray(record.oneOf) ? record.oneOf : []),
+  ]
+}
+
+const allowsNull = (schema: unknown): boolean => {
+  if (!schema || typeof schema !== 'object') return false
+  const type = (schema as { type?: unknown }).type
+  if (type === 'null' || (Array.isArray(type) && type.includes('null'))) return true
+  return schemaVariants(schema).some(allowsNull)
+}
+
 const declaredType = (schema: unknown): string | null => {
   if (!schema || typeof schema !== 'object') return null
   const type = (schema as { type?: unknown }).type
-  return typeof type === 'string' ? type : null
+  if (typeof type === 'string') return type
+  if (Array.isArray(type)) {
+    const nonNull = type.filter((entry): entry is string => typeof entry === 'string' && entry !== 'null')
+    if (nonNull.length === 1) return nonNull[0]!
+  }
+  const variantTypes = schemaVariants(schema)
+    .map(declaredType)
+    .filter((entry): entry is string => entry !== null && entry !== 'null')
+  return variantTypes.length === 1 ? variantTypes[0]! : null
 }
 
 const coerceScalar = (value: string, want: string | null): unknown => {
@@ -63,8 +87,7 @@ const coerceScalar = (value: string, want: string | null): unknown => {
 }
 
 const declaredKind = (schema: unknown): JsonKind | null => {
-  if (!schema || typeof schema !== 'object') return null
-  const type = (schema as { type?: unknown }).type
+  const type = declaredType(schema)
   return type === 'object' ? 'object' : type === 'array' ? 'array' : null
 }
 
@@ -151,7 +174,9 @@ export const coerceToolArgumentsToSchema = (
 
     let next: unknown = value
     if (typeof value === 'string') {
-      if (want) {
+      if (allowsNull(schema) && (value === 'null' || value === 'None')) {
+        next = null
+      } else if (want) {
         const parsed = parseAs(value, want)
         if (parsed !== undefined) next = parsed
       } else {

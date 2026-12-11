@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Read matching procedures first and coerce nullable MCP tool arguments",
+  "changes": ["Agents read matching listed procedures before calling task tools, and MCP tool calls coerce stringified null values and typed scalars against their declared schema."]
+}
