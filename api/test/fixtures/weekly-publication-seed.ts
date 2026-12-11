@@ -39,7 +39,7 @@ export function assertDisposableDatabase() {
     || db.searchParams.has('host')) throw new Error('Use a disposable loopback weekly_projection_test database')
 }
 
-export async function seedWeeklyPublication(prisma: PrismaClient, options: { recipientMatrix?: boolean } = {}) {
+export async function seedWeeklyPublication(prisma: PrismaClient, options: { recipientMatrix?: 'full' | 'quotes' } = {}) {
   assertDisposableDatabase()
   return prisma.$transaction(async tx => {
     const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
@@ -130,7 +130,8 @@ export async function seedWeeklyPublication(prisma: PrismaClient, options: { rec
         return { ...target, triggerId: scheduled.id }
       }
       const restricted = await publication('weekly-review-restricted', [ada])
-      const departing = await publication('weekly-review-departing', [ada, cy])
+      const departing = options.recipientMatrix === 'full'
+        ? await publication('weekly-review-departing', [ada, cy]) : null
       const ticketSource = await channel(selected, 'Alternate ticket source', [ada], 'standard', 'weekly-ticket-restricted')
       const run = await tx.run.create({ data: { agentId: fern, threadId: ticketSource.threadId, status: 'completed' } })
       const restrictedTicket = await tx.task.create({
