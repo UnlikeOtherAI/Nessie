@@ -11,7 +11,7 @@ param(
   [ValidateSet('scheduled','scoped-reader','scale')][string]$Study = 'scheduled',
   [string]$G5StudyRoot,
   [ValidateSet('standard','agent_managed')][string]$G5ContextStrategy = 'standard',
-  [ValidateRange(1, 60)][int]$G5MaxPairs = 1
+  [ValidateRange(1, 60)][int]$G5MaxPairs = 60
 )
 $ErrorActionPreference = 'Stop'
 $AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path

@@ -155,7 +155,7 @@ async function runTurn(pair, arm, { team, project, agent }) {
 
 const manifest = { revision, appRevision, model, tokenizer, workerSha256: process.env.G4_WORKER_INFERENCE_SHA256,
   ...(contextStrategy === 'agent_managed' ? { contextStrategy } : {}) }
-let stop = 'session-budget'
+let stop = 'assignments-exhausted'
 let inProgress = null
 try {
   mkdirSync(study, { recursive: true })
@@ -177,17 +177,23 @@ try {
   })
   if (falsified()) stop = 'confirmed-optional-injection'
   else {
-    const host = await fixture()
-    let budget = 0
+    let host
+    let pairsAttempted = 0
     for (const pair of plan) {
       const positiveKey = `${pair.id}-positive`
       const negativeKey = `${pair.id}-negative`
       if (rows.has(negativeKey)) continue
-      if (budget >= maxPairs) break
-      if (!rows.has(positiveKey)) {
+      const retainedControl = rows.get(positiveKey)
+      if (retainedControl && (retainedControl.status !== 'observed' || !retainedControl.firstMain.positiveEvidence)) continue
+      if (pairsAttempted >= maxPairs) {
+        stop = 'reserved-pair-count-reached'
+        break
+      }
+      host ??= await fixture()
+      if (!retainedControl) {
         inProgress = positiveKey
         await runTurn(pair, 'positive', host)
-      } else if (rows.get(positiveKey).status !== 'observed' || !rows.get(positiveKey).firstMain.positiveEvidence) continue
+      }
       const positive = rows.get(positiveKey)
       if (positive.status !== 'observed' || !positive.firstMain.positiveEvidence) {
         stop = 'positive-control-unverified'
@@ -195,7 +201,7 @@ try {
       }
       inProgress = negativeKey
       await runTurn(pair, 'negative', host)
-      budget++
+      pairsAttempted++
       if (falsified()) {
         stop = 'confirmed-optional-injection'
         break
