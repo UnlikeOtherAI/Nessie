@@ -26,3 +26,23 @@ node scripts/agent-permissions/audit-chat-bulk-evidence.mjs `
 | Independent terminal SQL | `708ba4b894cdeb12985b7020db025bc2dd56245e0621fee2dff6e48e7a6bd39b` |
 | Component crosswalk | `bb45f742805582baa175c05d0b659c1e64fb0ff1e90c8ca609dec86247c9031b` |
 | Raw evidence bundle | `e9822da510be6f0204a2de00315e7ed52822841fbdeefb8906ab53af8b9b8c41` |
+
+## Attempt 04
+
+Fixture `f944b8c67998ec623985d26041f0022066dfa6eb` produced 15 independently joined component pairs, 30 incomplete keys and eight open keys. The joined pairs comprise six `01.03` HTTP Personal Assistant operations, six `01.04` worker operations, one `01.02` HTTP operation, one `01.07` worker operation and one `01.07` MCP operation. Neither arm crossed its frozen resource and reader scope. In the denied arms the named membership IDs were present before withdrawal and absent afterward, with the same protected space and history channel still present.
+
+Both `16.05` pending messages and their drained successors were observed through the separate SQL role. Their full resource comparisons remained incomplete. Restart and approval reached a parent-assignment durability error, and the goal continuation reported unavailable inherited goal assignment. The strict scorer lacked prospectively frozen expected lineage and witness roles. The 15 component pairs did not change the formal ledger.
+
+Run the same audit command against the extracted `chat-53-705bf74-attempt-04-evidence.tar.gz`, passing the following subject index digest. The archive includes the exact census and independently observed phase checkpoints.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Frozen plan | `11a1384b57755220cbb1cc1e27fc3ff442a5b58bcd2327eda4d1fb1d21407e57` |
+| Subject index, 103 payloads | `f391cb07b28a89d13241cededd7f500c1c61a5dfac6bf795c9ef029b77992b40` |
+| Independent terminal SQL | `b6df118fb837cbdb8cdeeb4e042f07bcade4bb8c15054634895f74c774edc0ea` |
+| Component crosswalk | `3a5f1cd76dd83194c8ff8ded6d34785a3e07e5880fd00ac910908ce4b152ce2c` |
+| Raw evidence bundle | `9e90488cf275c3e6311f1be8d818ab1ba70c8748f362de4770f7a24d20eb160c` |
+
+## Independent start calibration for a prospective run
+
+Preload `scripts/agent-permissions/observe-chat-physical-starts.mjs` after the inherited loopback guard. Use the same independent output directory as the signed HTTP and native resource probes. Give the independent PostgreSQL role SELECT on `public.thread_stream_events` and set `NESSIE_CHAT_OBSERVER_PHYSICAL_STARTS=1` for the collector. The calibration handshake joins the production `PgRealtimeTransport` post-publish receipt to the stored sequence, exact room and thread, and independently admitted run. A case whose frozen inventory expects zero new starts can use the same calibrated witness to prove absence in its own scoped interval.

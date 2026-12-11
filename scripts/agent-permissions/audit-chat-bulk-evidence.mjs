@@ -61,6 +61,43 @@ const native = events('bulk-native-resource.ndjson')
 const calibration = parse(observer, 'verified-calibration.json')
 assert.equal(calibration.records.length, 6)
 assert.equal(calibration.calibration.sha256, items.get('calibration.json'))
+const checkpoint = id => {
+  const captured = parse(observer, id + '.scope.json')
+  assert.equal(captured.markerSha256, items.get(id + '.json'), 'subject checkpoint binding')
+  return snapshot(id)
+}
+const frozenGrant = (db, arm) => one(db.grants ?? [], grant => grant.threadId === arm.target.threadId, 'frozen grant')
+const verifyGrant = arm => {
+  const initial = frozenGrant(before, arm)
+  const terminalGrant = frozenGrant(terminal, arm)
+  const { spaceMemberId, historyMemberId, ...target } = initial
+  assert.ok(spaceMemberId && historyMemberId, 'named initial membership')
+  if (arm.expected === 'allow') {
+    assert.deepEqual(terminalGrant, initial, 'permit arm still has both named grants')
+    return
+  }
+  const stages = ['before-withdrawal', 'after-withdrawal'].map(phase => {
+    const id = 'observer-checkpoint-' + arm.id + '-' + phase
+    return frozenGrant(checkpoint(id), arm)
+  })
+  assert.deepEqual(stages[0], initial, 'before-withdrawal target and grants')
+  const withdrawn = { ...target, spaceMemberId: null, historyMemberId: null }
+  assert.deepEqual(stages[1], withdrawn, 'after-withdrawal target stayed present')
+  assert.deepEqual(terminalGrant, withdrawn, 'withdrawal remained effective')
+}
+const verifyDrain = (arm, admitted) => {
+  const prefix = 'observer-checkpoint-' + arm.id
+  const source = admitted.trigger_message_id
+  const pending = checkpoint(prefix + '-pending')
+  const drained = checkpoint(prefix + '-drained')
+  const matches = row => row.threadId === admitted.thread_id && row.messageId === source
+  const predecessor = one(pending.pending, matches, 'actual source message was pending')
+  assert.equal(predecessor.actorId, plan.scope.userId)
+  assert.ok(pending.records.every(row => row.run_id !== admitted.run_id))
+  assert.ok(drained.pending.every(row => !matches(row)))
+  assert.equal(one(drained.records, row => row.run_id === admitted.run_id, 'admitted drained successor').trigger_message_id,
+    predecessor.messageId)
+}
 const crosswalk = batch.cases.map(row => {
   const operation = row.key[3]
   const arms = row.observations.filter(item => item.status === 'passed').map(item => {
@@ -98,6 +135,8 @@ const crosswalk = batch.cases.map(row => {
         assert.equal(api.querySha256, sha(contract.target.query))
       }
       const allowed = arm.expected === 'allow'
+      if (terminal.grants) verifyGrant(arm)
+      if (row.key[0] === '16.05') verifyDrain(arm, admitted)
       if (operation === 'read-source-attachment' && allowed) {
         const stream = one(streams, row => row.requestId === api.requestId, 'actual attachment response stream')
         assert.equal(stream.sha256, contract.expected.contentSha256)

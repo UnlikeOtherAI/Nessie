@@ -46,6 +46,14 @@ const owningTeam = `(CASE WHEN c.system_channel_type = 'client_channel' AND c.pr
   ELSE (SELECT COALESCE(p.team_id, (SELECT anchor.id FROM public.teams anchor
     WHERE anchor.project_id = p.id AND anchor.system_managed = false ORDER BY anchor.created_at, anchor.id LIMIT 1))
     FROM public.projects p WHERE p.id = c.project_id) END)`
+const physicalStarts = process.env.NESSIE_CHAT_OBSERVER_PHYSICAL_STARTS === '1'
+const startProjection = physicalStarts ? `
+  'physicalStarts',(SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence',e.id::text,'threadId',e.thread_id,
+      'runId',e.data->>'runId','payloadThreadId',e.data->>'threadId','storedAt',e.created_at) ORDER BY e.id),'[]')
+    FROM public.thread_stream_events e JOIN public.threads th ON th.id=e.thread_id
+    JOIN public.channels c ON c.id=th.channel_id
+    WHERE e.event_name='stream.start' AND c.id IN (${channels}) AND c.organization_id=${uuid(organizationId)}
+      AND ${owningTeam}=${uuid(teamId)}),` : ''
 const sql = `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL TIME ZONE 'UTC';
 WITH grants(thread_id,space_id,history_channel_id,user_id) AS (VALUES ${grantScopes})
@@ -53,11 +61,13 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'readOnly',current_setting('transaction_read_only'),'clock',statement_timestamp(),
   'canWrite',EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
     'independent_run_admission_receipts','tool_calls','threads','channels','queue_jobs','run_checkpoints',
-    'run_thread_pending_messages','knowledge_spaces','knowledge_space_members','channel_members','projects','teams'])
+    'run_thread_pending_messages','knowledge_spaces','knowledge_space_members','channel_members','projects','teams'
+    ${physicalStarts ? ", 'thread_stream_events'" : ''}])
     AS tables(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
   'rooms',(SELECT COALESCE(jsonb_agg(c.id),'[]') FROM public.channels c WHERE c.id IN (${channels})
     AND c.organization_id=${uuid(organizationId)} AND ${owningTeam}=${uuid(teamId)}),
+  ${startProjection}
   'grants',(SELECT COALESCE(jsonb_agg(jsonb_build_object('threadId',g.thread_id,'spaceId',s.id,
       'spaceVisibility',s.visibility,'spaceOwner',s.user_id,'spaceAgentOwner',s.owner_agent_id,
       'spaceCreator',s.created_by,'spaceDeletedAt',s.deleted_at,'historyChannelId',c.id,
@@ -119,6 +129,7 @@ assert.equal(packet.grants.length, plan.arms.length)
 if (phase === 'before-dispatch') {
   assert.equal(runs.length, 0)
   assert.equal(packet.pending.length, 0)
+  if (physicalStarts) assert.deepEqual(packet.physicalStarts, [])
   assert.ok(packet.grants.every(grant => grant.spaceMemberId && grant.historyMemberId && !grant.spaceDeletedAt))
 }
 if (checkpointArm && /-(?:before|after)-withdrawal$/.test(phase)) {
