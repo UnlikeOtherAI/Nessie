@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory)][string]$CoordinatorRoot,
   [Parameter(Mandatory)][string]$Historical,
   [Parameter(Mandatory)][string]$Output,
-  [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedRevision
+  [Parameter(Mandatory)][ValidatePattern('^[a-f0-9]{40}$')][string]$ExpectedRevision,
+  [ValidatePattern('^nessie_learning_replay_[a-z0-9_]+$')][string]$FixtureDatabase
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,7 +42,16 @@ Confirm-Revision
 & (Join-Path $controlRoot 'run-local-eval.ps1') -Coordinator Maxis -Action {
   Confirm-Revision
   New-Item -ItemType Directory -Path $receiptPath | Out-Null
-  $env:DATABASE_URL = (Get-Content -Raw -LiteralPath $databaseProfile | ConvertFrom-Json).DATABASE_URL
+  $originalDatabaseUrl = (Get-Content -Raw -LiteralPath $databaseProfile | ConvertFrom-Json).DATABASE_URL
+  $readerDatabaseUrl = $originalDatabaseUrl
+  if ($FixtureDatabase) {
+    $profile = [UriBuilder]::new($originalDatabaseUrl)
+    if ($profile.Scheme -ne 'postgresql' -or $profile.Host -ne '127.0.0.1' -or $profile.Query -or $profile.Fragment) {
+      throw 'A replay copy requires the original loopback database profile.'
+    }
+    $profile.Path = $FixtureDatabase
+    $readerDatabaseUrl = $profile.Uri.AbsoluteUri
+  }
   $env:NESSIE_RETRIEVAL_LEASE = 'held'
   $priorNodeOptions = $env:NODE_OPTIONS
   $priorProxy = @{}
@@ -50,7 +60,9 @@ Confirm-Revision
     [Environment]::SetEnvironmentVariable($key, $null, 'Process')
   }
   Push-Location (Join-Path $repo 'worker')
+  $previousDatabaseUrl = $env:DATABASE_URL
   try {
+    $env:DATABASE_URL = $readerDatabaseUrl
     $env:NODE_OPTIONS = '--require="' + $guard + '"'
     $plan = Join-Path $receiptPath 'frozen-plan.json'
     & node --import tsx test-harness/learning/freeze-retrieval-comparison.ts --historical $historyPath --output $plan
@@ -80,6 +92,7 @@ Confirm-Revision
     Confirm-Revision
   } finally {
     Pop-Location
+    $env:DATABASE_URL = $previousDatabaseUrl
     $env:NODE_OPTIONS = $priorNodeOptions
     $env:NESSIE_RETRIEVAL_LEASE = $null
     foreach ($key in $priorProxy.Keys) { [Environment]::SetEnvironmentVariable($key, $priorProxy[$key], 'Process') }

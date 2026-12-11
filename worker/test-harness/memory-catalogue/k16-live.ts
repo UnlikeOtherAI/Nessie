@@ -36,8 +36,13 @@ const CHAT = 'http://127.0.0.1:18080/v1/chat/completions'
 const base = new URL(process.env.DATABASE_URL ?? 'http://invalid')
 assert.equal(base.hostname, '127.0.0.1')
 assert.equal(base.port, '15462')
-assert.match(base.pathname, offline ? /^\/memory_baseline_[a-z0-9_]+$/ : /^\/weekly_projection_test$/)
-assert.equal(process.env.NESSIE_DB_URL, process.env.DATABASE_URL)
+if (offline) assert.match(base.pathname, /^\/memory_baseline_[a-z0-9_]+$/)
+else if (process.env.K16_SELECTED_FIXTURE) {
+  assert.match(process.env.K16_SELECTED_FIXTURE, /^memory_baseline_k16_[a-z0-9_]+$/)
+  assert.equal(base.pathname, '/' + process.env.K16_SELECTED_FIXTURE)
+  assert.equal(base.search, '')
+} else assert.equal(base.pathname, '/weekly_projection_test')
+assert.ok(process.env.NESSIE_DB_URL === process.env.DATABASE_URL, 'Both database profiles must identify the same fixture')
 assert.equal(process.env.NESSIE_MODEL_BASE_URL, CHAT.replace('/chat/completions', ''))
 assert.ok(process.env.NESSIE_MODEL_NAME && process.env.K16_LIVE_RECEIPTS && (idleCheck || offline || process.env.K16_MAXIS_LEASE === 'held'),
   'Use the coordinator’s shared Maxis slot launcher and its pinned model')

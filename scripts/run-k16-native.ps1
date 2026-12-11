@@ -7,6 +7,7 @@ param(
   [Parameter(Mandatory)][string]$ExpectedRevision,
   [string]$AppCheckout,
   [ValidatePattern('^[0-9a-f]{40}$')][string]$AppRevision,
+  [ValidatePattern('^memory_baseline_k16_[a-z0-9_]+$')][string]$FixtureDatabase,
   [switch]$Transfer,
   [switch]$MemoryOnly
 )
@@ -40,6 +41,15 @@ foreach ($name in 'memory', 'memory-lineage', 'run-setup') {
 $originalEntry = Join-Path $runtime 'start-api.ps1'
 $pidFile = Join-Path $runtime 'api.pid'
 $env:K16_TRANSFER_BANK = if ($Transfer) { '1' } else { $null }
+$env:K16_SELECTED_FIXTURE = $null
+if ($FixtureDatabase) {
+  $fixtureUri = $null
+  if (![uri]::TryCreate($env:K16_FIXTURE_DATABASE_URL, [UriKind]::Absolute, [ref]$fixtureUri) -or
+    $fixtureUri.Scheme -ne 'postgresql' -or $fixtureUri.Host -ne '127.0.0.1' -or $fixtureUri.Port -ne 15462 -or
+    $fixtureUri.AbsolutePath -cne ('/' + $FixtureDatabase) -or $fixtureUri.Query -or $fixtureUri.Fragment) {
+    throw 'The fixture profile must identify the named K16 database on the shared loopback PostgreSQL instance.'
+  }
+}
 $env:K16_MEMORY_ONLY_BANK = if ($MemoryOnly) { '1' } else { $null }
 $env:K16_LIVE_RECEIPTS = [IO.Path]::GetFullPath($Output)
 $env:K16_WIRE_PATH = Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl'
@@ -85,15 +95,26 @@ function Wait-Ready ($Process, $Label) {
   New-Item -ItemType Directory -Force $env:K16_LIVE_RECEIPTS | Out-Null
   . (Join-Path $runtime 'programme-env.ps1')
   $env:NESSIE_DB_URL = $env:DATABASE_URL
+  $baselineDatabaseUrl = $env:DATABASE_URL
   $env:K16_PREFLIGHT = $null
   $env:K16_IDLE_CHECK = '1'
   Push-Location (Join-Path $repo 'worker')
   try {
     & node --import tsx test-harness/memory-catalogue/k16-live.ts
     if ($LASTEXITCODE) { throw 'Shared database activity prevents restarting the observer' }
+    if ($FixtureDatabase) {
+      $env:K16_SELECTED_FIXTURE = $FixtureDatabase
+      $env:DATABASE_URL = $env:K16_FIXTURE_DATABASE_URL
+      $env:NESSIE_DB_URL = $env:DATABASE_URL
+      & node --import tsx test-harness/memory-catalogue/k16-live.ts
+      if ($LASTEXITCODE) { throw 'The selected fixture database is busy or unavailable' }
+    }
   } finally {
     Pop-Location
     $env:K16_IDLE_CHECK = $null
+    $env:K16_SELECTED_FIXTURE = $null
+    $env:DATABASE_URL = $baselineDatabaseUrl
+    $env:NESSIE_DB_URL = $baselineDatabaseUrl
   }
   # Resolve the active tree even when an earlier operator restart left a stale PID receipt.
   $old = $null
@@ -114,6 +135,7 @@ function Wait-Ready ($Process, $Label) {
     elseif ($Transfer) { 'k16-transfer-bank.ts' } else { 'k16-bank.ts' }
   [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = $appHead; model = $health.model;
     embeddedWorker = $workerEntry; recallModuleHashes = $recallModules;
+    database = if ($FixtureDatabase) { $FixtureDatabase } else { ([uri]$baselineDatabaseUrl).AbsolutePath.TrimStart('/') };
     restoreRevision = (git -C $baseline rev-parse HEAD).Trim();
     machine = 'Maxis'; retrieval = 'native hybrid with Jina'; effort = 'low'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
     bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo "worker/test-harness/memory-catalogue/$bankName")).Hash
@@ -123,6 +145,11 @@ function Wait-Ready ($Process, $Label) {
   if ($LASTEXITCODE) { throw 'Could not stop the idle shared API to install the observer.' }
   $observed = $null
   try {
+    if ($FixtureDatabase) {
+      $env:K16_SELECTED_FIXTURE = $FixtureDatabase
+      $env:DATABASE_URL = $env:K16_FIXTURE_DATABASE_URL
+      $env:NESSIE_DB_URL = $env:DATABASE_URL
+    }
     $observed = Start-Api (Join-Path $PSScriptRoot 'start-k16-observed-api.ps1') 'observed-api' @('-SharedRuntime', $runtime, '-AppCheckout', $appRoot)
     Wait-Ready $observed 'observed'
     $env:K16_MAXIS_LEASE = 'held'
@@ -134,6 +161,9 @@ function Wait-Ready ($Process, $Label) {
     } finally { Pop-Location }
   } finally {
     $env:K16_MAXIS_LEASE = $null
+    $env:K16_SELECTED_FIXTURE = $null
+    $env:DATABASE_URL = $baselineDatabaseUrl
+    $env:NESSIE_DB_URL = $baselineDatabaseUrl
     if ($observed -and !$observed.HasExited) { taskkill.exe /PID $observed.Id /T /F | Out-Null }
     $restored = Start-Api $originalEntry 'restored-api' @()
     $restored.Id | Set-Content -LiteralPath $pidFile
