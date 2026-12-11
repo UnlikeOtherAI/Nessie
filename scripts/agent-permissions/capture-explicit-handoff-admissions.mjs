@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const [directory, designDigest, mailboxDigest, fixtureRevision, output] = process.argv.slice(2)
+const [directory, designDigest, mailboxDigest, fixtureRevision, output, phase = 'final'] = process.argv.slice(2)
 assert.ok(directory && output, 'Expected evidence directory, two plan digests, fixture revision and new output prefix')
 assert.match(fixtureRevision, /^[a-f0-9]{40}$/)
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -18,7 +18,9 @@ assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/expl
   'Expected an explicit-resource harness overlay')
 
 const digest = data => createHash('sha256').update(data).digest('hex')
-const markerBytes = readFileSync(join(directory, 'observer-ready.json'))
+assert.match(phase, /^(calibration|final)$/)
+const markerFile = phase === 'calibration' ? 'calibration-ready.json' : 'observer-ready.json'
+const markerBytes = readFileSync(join(directory, markerFile))
 const marker = JSON.parse(markerBytes)
 const uuid = value => {
   assert.match(value, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/)
@@ -124,7 +126,7 @@ assert.equal(snapshot.readOnly, 'on')
 assert.equal(snapshot.canWrite, false)
 for (const [suffix, data] of [
   ['.json', raw], ['.sql', sql], ['.scope.json', JSON.stringify({
-    productRevision, fixtureRevision, designDigest, mailboxDigest, markerSha256: digest(markerBytes),
+    productRevision, fixtureRevision, designDigest, mailboxDigest, phase, markerSha256: digest(markerBytes),
     captureSha256: digest(raw), sqlSha256: digest(sql),
   }) + '\n'],
 ]) writeFileSync(output + suffix, data, { flag: 'wx', mode: 0o600 })
