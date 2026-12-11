@@ -1,0 +1,1495 @@
+{
+  "$schema": "The saved-argument bank of \"create a ticket\" (TK-V3). Read by task-create.test.ts.",
+  "capturedAt": "d19577363abff4b30f3eea7cc4677af81a013563",
+  "note": "`before` is what the four hand-written schemas of that commit did with each argument shape, run on the pristine sources\nbefore any of them changed: the route's CreateTaskBodySchema; the builtin's worker CreateInput and its parentTicketId mapping;\nMCP's nessie_task_create inputSchema and its hand-written mapping, which passed a due date on as the string it arrived as.\n\n`after` is what each door does with the same arguments now: its offered shape (createTicketFieldsFor), then the one schema,\nCreateTicketInputSchema. A command input has no absent keys and no due date key for none.\n\nEvery difference between a surface's `before` and `after` is explained beside the case, and task-create.test.ts fails on one that is not:\n`changed` a field whose value differs, `gained` a field the surface used to drop without a word,\n`newlyAccepted` and `newlyRefused` a verdict that turned.",
+  "cases": [
+    {
+      "name": "route: dialog, title only, priority and a cleared due date",
+      "arguments": {
+        "title": "Fix login",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "priority": "medium",
+        "dueDate": null
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Fix login",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "priority": "medium",
+            "dueDate": null
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Fix login",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "priority": "medium",
+            "dueDate": null
+          }
+        }
+      }
+    },
+    {
+      "name": "route: dialog, every field",
+      "arguments": {
+        "title": "Payments revamp",
+        "purpose": "Why",
+        "detail": "How",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+        "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+        "storyPoints": 3,
+        "priority": "high",
+        "dueDate": "2026-12-24T00:00:00.000Z",
+        "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+        "labelIds": [
+          "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+          "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+        ],
+        "attachmentIds": [
+          "5a22821a-5315-4ee2-82f4-f859450fa686",
+          "b902629d-b903-4d3b-8671-31af72a4b14a"
+        ],
+        "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+        "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Payments revamp",
+            "purpose": "Why",
+            "detail": "How",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+            "storyPoints": 3,
+            "priority": "high",
+            "dueDate": "2026-12-24T00:00:00.000Z",
+            "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+              "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+            ],
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b",
+            "attachmentIds": [
+              "5a22821a-5315-4ee2-82f4-f859450fa686",
+              "b902629d-b903-4d3b-8671-31af72a4b14a"
+            ]
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Payments revamp",
+            "purpose": "Why",
+            "detail": "How",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b",
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+              "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+            ],
+            "priority": "high",
+            "dueDate": "2026-12-24T00:00:00.000Z",
+            "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+            "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+            "storyPoints": 3,
+            "attachmentIds": [
+              "5a22821a-5315-4ee2-82f4-f859450fa686",
+              "b902629d-b903-4d3b-8671-31af72a4b14a"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "route: dialog, an agent as assignee and an owner",
+      "arguments": {
+        "title": "Nightly import",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+        "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004",
+        "storyPoints": 0,
+        "dueDate": null
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Nightly import",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "storyPoints": 0,
+            "dueDate": null,
+            "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+            "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Nightly import",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": null,
+            "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+            "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004",
+            "storyPoints": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "route: family list add",
+      "arguments": {
+        "title": "Milk",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "boardId": "489265a7-bbdd-4440-8c40-c584243a7575"
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Milk",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "489265a7-bbdd-4440-8c40-c584243a7575"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Milk",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "489265a7-bbdd-4440-8c40-c584243a7575",
+            "dueDate": null
+          }
+        }
+      }
+    },
+    {
+      "name": "route: added to the calendar",
+      "arguments": {
+        "title": "Call the bank",
+        "dueDate": "2026-12-28T09:00:00.000Z",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+        "priority": "low"
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Call the bank",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "priority": "low",
+            "dueDate": "2026-12-28T09:00:00.000Z"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Call the bank",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "priority": "low",
+            "dueDate": "2026-12-28T09:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "route: a ticket in no project",
+      "arguments": {
+        "title": "Inbox item"
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Inbox item"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Inbox item",
+            "dueDate": null
+          }
+        }
+      }
+    },
+    {
+      "name": "route: a date-only due date",
+      "arguments": {
+        "title": "Renew",
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "dueDate": "2026-12-31"
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Renew",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": "2026-12-31T00:00:00.000Z"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Renew",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": "2026-12-31T00:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "builtin: title only, in a project channel",
+      "arguments": {
+        "title": "Wire the webhook"
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Wire the webhook"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Wire the webhook",
+            "dueDate": null
+          }
+        }
+      }
+    },
+    {
+      "name": "builtin: every field it advertised",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Card form",
+        "boardId": "489265a7-bbdd-4440-8c40-c584243a7575",
+        "purpose": "Why",
+        "detail": "How",
+        "priority": "urgent",
+        "dueDate": "2026-12-24T10:00:00Z",
+        "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+        "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+        "labelIds": [
+          "66265264-2dc1-4fe8-865b-b3f1ebf33fef"
+        ],
+        "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+        "parentTicketId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "489265a7-bbdd-4440-8c40-c584243a7575",
+            "title": "Card form",
+            "purpose": "Why",
+            "detail": "How",
+            "priority": "urgent",
+            "dueDate": "2026-12-24T10:00:00.000Z",
+            "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+            "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef"
+            ],
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Card form",
+            "purpose": "Why",
+            "detail": "How",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "489265a7-bbdd-4440-8c40-c584243a7575",
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef"
+            ],
+            "priority": "urgent",
+            "dueDate": "2026-12-24T10:00:00.000Z",
+            "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+            "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+          }
+        }
+      }
+    },
+    {
+      "name": "builtin: storyPoints, which it used to drop",
+      "arguments": {
+        "title": "Big",
+        "storyPoints": 8
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Big"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Big",
+            "storyPoints": 8,
+            "dueDate": null
+          }
+        }
+      },
+      "gained": {
+        "builtin": {
+          "fields": [
+            "storyPoints"
+          ],
+          "why": "The builtin had no storyPoints field and dropped it. It is an argument everywhere now."
+        }
+      }
+    },
+    {
+      "name": "builtin: parentTaskId, which it used to drop",
+      "arguments": {
+        "title": "Child",
+        "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Child"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Child",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b",
+            "dueDate": null
+          }
+        }
+      },
+      "gained": {
+        "builtin": {
+          "fields": [
+            "parentTaskId"
+          ],
+          "why": "The builtin knew only parentTicketId and dropped the route's name. Both parse everywhere now."
+        }
+      }
+    },
+    {
+      "name": "builtin: iterationId, ownerUserId and attachmentIds, which it used to drop",
+      "arguments": {
+        "title": "Sprint work",
+        "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+        "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004",
+        "attachmentIds": [
+          "5a22821a-5315-4ee2-82f4-f859450fa686"
+        ]
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Sprint work"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Sprint work",
+            "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004",
+            "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+            "attachmentIds": [
+              "5a22821a-5315-4ee2-82f4-f859450fa686"
+            ],
+            "dueDate": null
+          }
+        }
+      },
+      "gained": {
+        "builtin": {
+          "fields": [
+            "ownerUserId",
+            "iterationId",
+            "attachmentIds"
+          ],
+          "why": "The builtin had none of these fields and dropped them. They are arguments everywhere now."
+        }
+      }
+    },
+    {
+      "name": "builtin: a cleared due date",
+      "arguments": {
+        "title": "Anytime",
+        "dueDate": null
+      },
+      "before": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Anytime",
+            "dueDate": "1970-01-01T00:00:00.000Z"
+          }
+        }
+      },
+      "after": {
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Anytime",
+            "dueDate": null
+          }
+        }
+      },
+      "changed": {
+        "builtin": {
+          "dueDate": "The builtin coerced null with new Date(null), so a ticket with no due date was due on 1970-01-01. Null is no due date now."
+        }
+      }
+    },
+    {
+      "name": "mcp: project and title",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Ship the MCP server"
+      },
+      "before": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "Ship the MCP server"
+          }
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Ship the MCP server",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": null
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp: every field it advertised",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Onboard",
+        "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+        "detail": "How",
+        "dueDate": "2026-12-24T10:00:00Z",
+        "labelIds": [
+          "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+          "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+        ],
+        "priority": "high",
+        "purpose": "Why",
+        "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+        "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+      },
+      "before": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "Onboard",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "detail": "How",
+            "dueDate": "2026-12-24T10:00:00Z",
+            "priority": "high",
+            "purpose": "Why",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+              "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+            ],
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+          }
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Onboard",
+            "purpose": "Why",
+            "detail": "How",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "boardId": "fa0bd014-8e18-4d55-803d-bf8600fa9219",
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b",
+            "typeId": "6891757e-f5bd-494f-820d-925adad4a12d",
+            "labelIds": [
+              "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+              "60ab6437-878c-40c5-8fc1-b77e4aa5461d"
+            ],
+            "priority": "high",
+            "dueDate": "2026-12-24T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "name": "mcp: parentTicketId, which it used to drop",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Child",
+        "parentTicketId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+      },
+      "before": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "Child"
+          }
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Child",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": null,
+            "parentTaskId": "2ce13979-658b-4627-8c79-4295c54dc11b"
+          }
+        }
+      },
+      "gained": {
+        "mcp": {
+          "fields": [
+            "parentTaskId"
+          ],
+          "why": "MCP knew only parentTaskId and dropped the builtin's name. Both parse everywhere now."
+        }
+      }
+    },
+    {
+      "name": "mcp: assigneeUserId and assigneeAgentId, which it used to drop",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Assigned",
+        "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+        "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964"
+      },
+      "before": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "Assigned"
+          }
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Assigned",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "assigneeUserId": "c1d9b14c-96d9-41d8-8106-350fdac8f228",
+            "assigneeAgentId": "d1e7fe7a-952b-4839-8ffe-0095454a3964",
+            "dueDate": null
+          }
+        }
+      },
+      "gained": {
+        "mcp": {
+          "fields": [
+            "assigneeUserId",
+            "assigneeAgentId"
+          ],
+          "why": "MCP could not assign a ticket as it made it and dropped both fields. They are arguments everywhere now."
+        }
+      }
+    },
+    {
+      "name": "mcp: iterationId, storyPoints and ownerUserId, which it used to drop",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Planned",
+        "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+        "storyPoints": 5,
+        "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004"
+      },
+      "before": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "Planned"
+          }
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Planned",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "ownerUserId": "66d8fcba-666d-4d97-8c67-c2d813359004",
+            "iterationId": "59f2141b-23bd-4990-816f-67f8fbb47255",
+            "storyPoints": 5,
+            "dueDate": null
+          }
+        }
+      },
+      "gained": {
+        "mcp": {
+          "fields": [
+            "ownerUserId",
+            "iterationId",
+            "storyPoints"
+          ],
+          "why": "MCP had none of these fields and dropped them. They are arguments everywhere now."
+        }
+      }
+    },
+    {
+      "name": "mcp: no project",
+      "arguments": {
+        "title": "Nowhere"
+      },
+      "before": {
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "projectId",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": false,
+          "path": "projectId"
+        }
+      }
+    },
+    {
+      "name": "mcp: a date-only due date",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Renew",
+        "dueDate": "2026-12-31"
+      },
+      "before": {
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "dueDate",
+              "code": "invalid_string"
+            }
+          ]
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Renew",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": "2026-12-31T00:00:00.000Z"
+          }
+        }
+      },
+      "newlyAccepted": {
+        "mcp": "MCP demanded a full ISO date and time. Every door now takes any date JavaScript reads, as the route did."
+      }
+    },
+    {
+      "name": "mcp: a cleared due date",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "Anytime",
+        "dueDate": null
+      },
+      "before": {
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "dueDate",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      },
+      "after": {
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "title": "Anytime",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "dueDate": null
+          }
+        }
+      },
+      "newlyAccepted": {
+        "mcp": "MCP refused null. A cleared due date is no due date on every door now."
+      }
+    },
+    {
+      "name": "refused: a blank title",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "   "
+      },
+      "before": {
+        "route": {
+          "accepted": true,
+          "commandInput": {
+            "title": "   ",
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c"
+          }
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "too_small"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "   "
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "title"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "title"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "title"
+        }
+      },
+      "newlyRefused": {
+        "route": "The route stored a blank title. Every door refuses one now, as the builtin did.",
+        "mcp": "MCP stored a blank title. Every door refuses one now, as the builtin did."
+      }
+    },
+    {
+      "name": "refused: no title",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c"
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "title"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "title"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "title"
+        }
+      }
+    },
+    {
+      "name": "refused: a project id that is not a UUID",
+      "arguments": {
+        "projectId": "main",
+        "title": "x"
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "projectId",
+              "code": "invalid_string"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "projectId",
+              "code": "invalid_string"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "projectId",
+              "code": "invalid_string"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "projectId"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "projectId"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "projectId"
+        }
+      }
+    },
+    {
+      "name": "refused: an unknown priority",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "priority": "critical"
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "priority",
+              "code": "invalid_enum_value"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "priority",
+              "code": "invalid_enum_value"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "priority",
+              "code": "invalid_enum_value"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "priority"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "priority"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "priority"
+        }
+      }
+    },
+    {
+      "name": "refused: negative story points",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "storyPoints": -1
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "storyPoints",
+              "code": "too_small"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "x"
+          }
+        },
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "x"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "storyPoints"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "storyPoints"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "storyPoints"
+        }
+      },
+      "newlyRefused": {
+        "builtin": "The builtin dropped storyPoints, so a negative value made a ticket without it. The value is checked everywhere now.",
+        "mcp": "MCP dropped storyPoints, so a negative value made a ticket without it. The value is checked everywhere now."
+      }
+    },
+    {
+      "name": "refused: fractional story points",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "storyPoints": 1.5
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "storyPoints",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "x"
+          }
+        },
+        "mcp": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "x"
+          }
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "storyPoints"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "storyPoints"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "storyPoints"
+        }
+      },
+      "newlyRefused": {
+        "builtin": "The builtin dropped storyPoints, so a fractional value made a ticket without it. The value is checked everywhere now.",
+        "mcp": "MCP dropped storyPoints, so a fractional value made a ticket without it. The value is checked everywhere now."
+      }
+    },
+    {
+      "name": "refused: too many labels",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "labelIds": [
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f",
+          "3f1e2d4c-5b6a-4c7d-8e9f-0a1b2c3d4e5f"
+        ]
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "too_big"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "too_big"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "too_big"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "labelIds"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "labelIds"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "labelIds"
+        }
+      }
+    },
+    {
+      "name": "refused: the same label twice",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "labelIds": [
+          "66265264-2dc1-4fe8-865b-b3f1ebf33fef",
+          "66265264-2dc1-4fe8-865b-b3f1ebf33fef"
+        ]
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "custom"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "custom"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds",
+              "code": "custom"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "labelIds"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "labelIds"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "labelIds"
+        }
+      }
+    },
+    {
+      "name": "refused: a label id that is not a UUID",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "labelIds": [
+          "bug"
+        ]
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds.0",
+              "code": "invalid_string"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds.0",
+              "code": "invalid_string"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "labelIds.0",
+              "code": "invalid_string"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "labelIds.0"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "labelIds.0"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "labelIds.0"
+        }
+      }
+    },
+    {
+      "name": "refused: a parent id that is not a UUID",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "parentTaskId": "EPIC-1"
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "parentTaskId",
+              "code": "invalid_string"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": true,
+          "commandInput": {
+            "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+            "title": "x"
+          }
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "parentTaskId",
+              "code": "invalid_string"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "parentTaskId"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "parentTaskId"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "parentTaskId"
+        }
+      },
+      "newlyRefused": {
+        "builtin": "The builtin knew only parentTicketId and dropped parentTaskId, so a malformed epic made a ticket in no epic. Both names are checked everywhere now."
+      }
+    },
+    {
+      "name": "refused: a due date that is not a date",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "dueDate": "soon"
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "dueDate",
+              "code": "invalid_date"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "dueDate",
+              "code": "invalid_date"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "dueDate",
+              "code": "invalid_string"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "dueDate"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "dueDate"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "dueDate"
+        }
+      }
+    },
+    {
+      "name": "refused: a title that is not a string",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": 42
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "title",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "title"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "title"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "title"
+        }
+      }
+    },
+    {
+      "name": "refused: a cleared purpose",
+      "arguments": {
+        "projectId": "ca5eb37a-6218-44a0-855e-64d45895709c",
+        "title": "x",
+        "purpose": null
+      },
+      "before": {
+        "route": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "purpose",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "builtin": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "purpose",
+              "code": "invalid_type"
+            }
+          ]
+        },
+        "mcp": {
+          "accepted": false,
+          "issues": [
+            {
+              "path": "purpose",
+              "code": "invalid_type"
+            }
+          ]
+        }
+      },
+      "after": {
+        "route": {
+          "accepted": false,
+          "path": "purpose"
+        },
+        "builtin": {
+          "accepted": false,
+          "path": "purpose"
+        },
+        "mcp": {
+          "accepted": false,
+          "path": "purpose"
+        }
+      }
+    }
+  ]
+}
