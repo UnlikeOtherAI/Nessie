@@ -17,7 +17,8 @@ const automaticSelection = process.env.NESSIE_AUTOMATIC_CONTINUATION_SELECTION
 const executedProductRevision = automaticSelection
   ? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4' : '705bf74b50026fce35a165dc81502da845190906'
 const frozenInventoryProductRevision = executedProductRevision
-const proposalProductRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
+const proposalProductRevision = automaticSelection
+  ? executedProductRevision : 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const inventorySha256 = automaticSelection
   ? 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1'
   : '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c'
@@ -101,7 +102,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   assert.ok([...requestedEntries].every(entry => proposal.some(row => row.entry === entry)))
   const cases = requestedEntries.size ? proposal.filter(row => requestedEntries.has(row.entry)) : proposal
   const provenance = { executedProductRevision, frozenInventoryProductRevision, proposalProductRevision, fixtureRevision,
-    inventorySha256, proposalSha256, repositoryProposalSha256 }
+    inventorySha256, proposalSha256, ...(!automaticSelection ? { repositoryProposalSha256 } : {}) }
   const base = parseScenario({ name: 'signed-chat-bulk', turns: [{ text: 'Synthetic comparison complete.' }] })
   const model = await startRunScopedMockProvider(t, base)
   Object.assign(process.env, { NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai',
@@ -156,7 +157,8 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       const attempts = keys.map(row => ({ key: row.key, apiAttempt: randomUUID(), workerAttempt: randomUUID() }))
       const id = lane + (allowed ? '-allow' : '-deny')
       const automatic = family === '16.02' && automaticSelection ? { createAttempt: randomUUID(),
-        fireAttempt: randomUUID(), occurrenceKey: randomUUID(), tokenBackstop: 20_000 } : undefined
+        fireAttempt: randomUUID(), occurrenceKey: randomUUID(), tokenBackstop: 20_000,
+        progressSpaceId: s.sharedPage.spaceId, progressTool: 'kb_list', predecessorStarts: 1 } : undefined
       arms.push({ id, family, transport, keys, allowed, target, views, attempts, automatic })
     }
   }
@@ -387,7 +389,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       } else if (family === '16.02' && arm.automatic) {
         const { runId: predecessorRunId, ...ingress } = await entry.startManualPredecessor(target, arm.automatic)
         const { prepareAutomaticBudgetScenario } = await import('./automatic-continuation-budget-scenario.js')
-        const budget = prepareAutomaticBudgetScenario(base, arm.automatic.tokenBackstop, s.sharedPage.spaceId)
+        const budget = prepareAutomaticBudgetScenario(base, arm.automatic.tokenBackstop, arm.automatic.progressSpaceId)
         let physical: Awaited<ReturnType<typeof runQueued>> | undefined
         const prepared = await prepareContinuationPredecessor(prisma, {
           entry: '16.02', predecessorRunId, resourceQuery: '',
@@ -397,9 +399,14 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
             return physical
           },
         })
-        await checkpoint(arm.id + '-automatic-predecessor', { predecessorRunId, ingress, prepared, physical })
+        const progress = await prisma.toolCall.findMany({ where: {
+          runId: predecessorRunId, toolName: 'kb_list', success: true,
+        }, select: { id: true, inputSummary: true, outputPreview: true } })
+        await checkpoint(arm.id + '-automatic-predecessor', { predecessorRunId, ingress, prepared, physical, progress })
         if (prepared.kind === 'open') { open.set(arm.id, prepared.reason); continue }
-        if (prepared.evidence.deferredJob) {
+        assert.equal(progress.length, 1)
+        assert.ok(progress[0]?.outputPreview?.includes(s.sharedPage.id))
+        if ('deferredJob' in prepared.evidence && prepared.evidence.deferredJob) {
           open.set(arm.id, 'Automatic continuation deferred; no immediate successor was observed')
           continue
         }
