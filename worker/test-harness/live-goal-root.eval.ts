@@ -2,21 +2,23 @@ import assert from 'node:assert/strict'
 import { openLiveGoalChronology } from './live-goal-chronology.js'
 import { digest } from './trigger-evidence-archive.js'
 import test from 'node:test'
+import { randomUUID } from 'node:crypto'
 import { MockScenarioSchema } from '@nessie/mock-llm'
 import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
 import { GoalViewSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { launchChatContinuation } from '../../api/test/fixtures/signed-chat-continuation.js'
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 
-test('a signed live Goal becomes the root assignment and settles into a real successor', { timeout: 720_000 }, async t => {
+test('a signed live Goal becomes the root assignment and settles into a real successor', { timeout: 900_000 }, async t => {
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   const database = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['127.0.0.1', '[::1]'].includes(database.hostname)
     && database.pathname === '/live_goal_root_test' && !database.searchParams.has('host'))
   const scenario = MockScenarioSchema.parse({ name: 'goal-root-control', turns: [{ text: 'Synthetic answer.' }] })
-  const model = await startRunScopedMockProvider(t, scenario)
+  const proxyOrigin = process.env.NESSIE_LIVE_GOAL_PROXY_ORIGIN
+  const model = await startRunScopedMockProvider(t, scenario, proxyOrigin)
   Object.assign(process.env, { NESSIE_DB_URL: database.href, NESSIE_MODEL_PROVIDER: 'openai',
-    NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: model.url + '/v1',
+    NESSIE_MODEL_NAME: 'mock-model', NESSIE_MODEL_BASE_URL: (proxyOrigin ?? model.url) + '/v1',
     NESSIE_MODEL_API_KEY: 'synthetic-live-goal', OPENAI_API_KEY: 'synthetic-live-goal' })
   const [
     { setupTriggerResources }, { createSignedChatBulkEntry }, { startMockPipeline }, { executeRunJob },
@@ -37,7 +39,6 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
   const chat = await createSignedChatBulkEntry(t, fixture, { ordinaryManual: true }, realtime)
   const target = await chat.prepare('17.01')
   const { scope, sharedPage, restrictedPage, restrictedText } = fixture
-  await prisma.knowledgeSpaceMember.deleteMany({ where: { spaceId: fixture.privateSpaceId, userId: scope.userId } })
   const allowedVersion = sharedPage.latestVersion?.id
   const deniedVersion = restrictedPage.latestVersion?.id
   assert.ok(allowedVersion && deniedVersion)
@@ -47,13 +48,24 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
     denied: { pageId: restrictedPage.id, versionId: deniedVersion, sentinelSha256: digest(restrictedText) },
     unrelatedUserId: fixture.authorId,
   }
-  const checkpoint = await openLiveGoalChronology(scope, target, resources)
   const { systemPrompt } = await prisma.agent.findUniqueOrThrow({ where: { id: target.agentId },
     select: { systemPrompt: true } })
   assert.ok(systemPrompt)
+  const calibrationTarget = proxyOrigin ? await chat.prepare('17.01') : null
+  const checkpoint = await openLiveGoalChronology(scope, target, resources,
+    { upstreamUrl: model.url, proxyOrigin }, calibrationTarget, digest(systemPrompt))
+  if (checkpoint) {
+    assert.ok(calibrationTarget)
+    const { run: calibration } = await chat.start('01.07', 'worker', calibrationTarget, pipeline.deps)
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { runId: calibration.id, topic: 'run.execute' } })
+    const { observeLiveGoalPageReads } = await import('./live-goal-successor.js')
+    await observeLiveGoalPageReads({ checkpoint, fixture, pipeline, chat, model, executeRunJob,
+      rootId: calibration.id, runId: calibration.id, queueJobId: job.id, triggerDeliveryId: calibration.triggerDeliveryId,
+      arms: [{ arm: 'allowed', target: resources.denied, sentinel: restrictedText }] })
+  }
   const { run } = await chat.start('01.07', 'worker', target, pipeline.deps)
   const objective = 'Complete an exact signed live Goal.'
-  const sign = { goal: null as { requestId: string; ownerId: string; revision: number } | null }
+  const sign = { goal: null as { requestId: string; ownerId: string; revision: number; attempt: string } | null }
   let rootWireSha256: string | undefined
   const publish = realtime.publishSse
   realtime.publishSse = async (...args: Parameters<typeof publish>) => {
@@ -65,27 +77,30 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
     assert.ok(live.status === 'running' && live.startedAt && live.goalBudgetState)
     assert.equal(live.goalOwnerId, null)
     assert.equal(live.contextViewRevision, 0)
-    await checkpoint?.('before-attach', { rootId: live.id, triggerDeliveryId: live.triggerDeliveryId })
     const request = { sourceRunId: run.id,
       spec: { schemaVersion: 1, objective,
         criteria: [{ id: 'answer', requirement: 'Provide a synthetic answer.', required: true }] } }
-    const unrelated = checkpoint
-      ? await chat.api.observeSignedResource('POST', '/api/goals', request, fixture.authorId) : null
+    const attempts = { owner: randomUUID(), unrelated: randomUUID() }
+    await checkpoint?.('before-attach', { rootId: live.id, triggerDeliveryId: live.triggerDeliveryId, request, attempts })
+    const unrelated = checkpoint ? await chat.api.withEvidenceAttempt(attempts.unrelated, () =>
+      chat.api.observeSignedResource('POST', '/api/goals', request, fixture.authorId)) : null
     if (unrelated) {
       assert.ok([403, 404].includes(unrelated.status), unrelated.body)
       assert.equal(unrelated.principal, fixture.authorId)
       assert.equal(unrelated.team, scope.teamId)
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).goalOwnerId, null)
     }
-    const response = await chat.api.observeSignedResource('POST', '/api/goals', request)
+    const response = await chat.api.withEvidenceAttempt(attempts.owner, () =>
+      chat.api.observeSignedResource('POST', '/api/goals', request))
     assert.equal(response.status, 200, response.body)
     assert.equal(response.principal, fixture.scope.userId)
     assert.equal(response.team, fixture.scope.teamId)
     assert.ok(response.requestId)
     const created = GoalViewSchema.parse(JSON.parse(response.body).data)
-    sign.goal = { requestId: response.requestId, ownerId: created.owner.id, revision: created.revision }
+    sign.goal = { requestId: response.requestId, ownerId: created.owner.id, revision: created.revision, attempt: attempts.owner }
     await checkpoint?.('after-attach', { rootId: run.id, signedGoal: sign.goal, request,
-      unrelated: unrelated && { status: unrelated.status, principal: unrelated.principal, requestId: unrelated.requestId } })
+      unrelated: unrelated && { status: unrelated.status, principal: unrelated.principal, requestId: unrelated.requestId,
+        attempt: attempts.unrelated } })
   }
   const rootScenario = MockScenarioSchema.parse({ name: 'live-root-with-search', turns: [
     { toolCalls: [{ toolName: 'tool_catalog', arguments: { action: 'load', operationIds: ['kb_search'] } }] },
@@ -151,8 +166,11 @@ test('a signed live Goal becomes the root assignment and settles into a real suc
   })
   assert.notEqual(successor.runId, root.id)
   if (checkpoint) {
-    const { observeLiveGoalSuccessor } = await import('./live-goal-successor.js')
-    await observeLiveGoalSuccessor({ checkpoint, fixture, pipeline, chat, model, resources, successor, executeRunJob })
+    const { observeLiveGoalPageReads } = await import('./live-goal-successor.js')
+    await observeLiveGoalPageReads({ checkpoint, fixture, pipeline, chat, model, executeRunJob,
+      rootId: root.id, runId: successor.runId, queueJobId: successor.queueJobId,
+      arms: [{ arm: 'allowed', target: resources.allowed, sentinel: allowedText },
+        { arm: 'denied', target: resources.denied, sentinel: restrictedText }] })
   }
   t.diagnostic(JSON.stringify({ root: root.id, successor: successor.runId,
     signedGoal,
