@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { agentAccessKeys } from './keys'
 
 type Choices = {
   grants: { id: string; environmentId: string; agentId: string }[]
@@ -13,7 +14,7 @@ export function useProgramT3LaunchGrants(credentialId: string, teamId: string | 
   const api = useApiClient()
   const cache = useQueryClient()
   const path = `/api/mcp/agent-access/credentials/${encodeURIComponent(credentialId)}/t3-launch-grants`
-  const queryKey = ['program-t3-launch-grants', credentialId, teamId]
+  const queryKey = agentAccessKeys.credentialT3LaunchGrants(credentialId, teamId)
   const refresh = () => cache.invalidateQueries({ queryKey })
   const choices = useQuery({ queryKey, enabled: Boolean(teamId), queryFn: () => api.get<Choices>(path) })
   const approve = useMutation({
