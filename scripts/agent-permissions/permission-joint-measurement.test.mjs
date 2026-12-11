@@ -24,16 +24,14 @@ if (result.failed) throw new Error(JSON.stringify(result))
 
 async function localEcho(t, holdTogether) {
   const intervals = []
-  const arrived = new Set()
   let release
-  const bothArrived = new Promise(resolve => { release = resolve })
+  const allArrived = new Promise(resolve => { release = resolve })
   const server = createServer(async (request, reply) => {
     const key = request.url.slice(1)
     const interval = { key, requestId: 'echo-' + key, startEpochMs: performance.timeOrigin + performance.now() }
     intervals.push(interval)
-    arrived.add(key.startsWith('first-') ? 'first' : 'second')
-    if (arrived.size === 2) release()
-    if (holdTogether) await bothArrived
+    if (intervals.length === 4) release()
+    if (holdTogether) await allArrived
     await sleep(30)
     interval.endEpochMs = performance.timeOrigin + performance.now()
     reply.end(key)
@@ -68,16 +66,17 @@ test('isolated fixture pools release together and produce real overlapping loopb
     child(t, 'second', address, directory),
     releasePermissionStart(directory, ['first', 'second'], 5000),
   ])
-  assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakDistinctCases: 4 })
+  assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakConcurrentRequests: 4, peakDistinctCases: 4 })
 })
 
 test('serial fixture pools have separate request windows and peaks are not added', { timeout: 10_000 }, async t => {
   const { intervals, address } = await localEcho(t, false)
   await child(t, 'first', address)
   await child(t, 'second', address)
-  assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakDistinctCases: 2 })
+  assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakConcurrentRequests: 2, peakDistinctCases: 2 })
   // Concurrent repeats of one case remain one live case.
-  assert.equal(summarizePermissionOverlap(intervals.map(row => ({ ...row, key: 'same-case' }))).peakDistinctCases, 1)
+  assert.deepEqual(summarizePermissionOverlap(intervals.map(row => ({ ...row, key: 'same-case' }))),
+    { requests: 4, distinctCases: 1, peakConcurrentRequests: 2, peakDistinctCases: 1 })
 })
 
 test('an unprepared fixture produces a bounded abandon without release', async t => {
