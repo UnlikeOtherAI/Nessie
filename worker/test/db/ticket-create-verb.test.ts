@@ -164,7 +164,7 @@ test('every argument of creating a ticket reaches the ticket through ticket_crea
   assert.deepEqual((await prisma.attachment.findMany({ where: { taskId: created } })).map(({ id }) => id).sort(),
     uploads.map(({ id }) => id).sort())
   assert.deepEqual((await prisma.taskEvent.findMany({ where: { taskId: created } })).map(({ eventType }) => eventType).sort(),
-    ['created', 'labels_changed'])
+    ['attachment_added', 'created', 'labels_changed'])
 
   // A new ticket reaches every open board of its team, as one made at a screen does.
   assert.deepEqual(published.map(({ event }) => event), [{ event: 'task.updated', data: { taskId: epic, status: 'inbox' } },
@@ -243,7 +243,8 @@ test('TK-V5: ticket_create settles who is asking and their project before it rea
     record.touched.length = 0
     await assert.rejects(() => runTicketCreateTool(shared, { ...target, title: 'x' }),
       { message: 'This agent may work only on the project that owns this channel. Omit projectId to use it.' })
-    assert.deepEqual([...new Set(record.touched)].sort(), ['organization.findUnique', 'organizationMember.findUnique'])
+    // Who is asking: the agent, the organisation and the person's membership of it.
+    assert.deepEqual([...new Set(record.touched)].sort(), ['agent.findUnique', 'organization.findUnique', 'organizationMember.findUnique'])
   }
 
   // The allow beside the refusals: the same call by a member of the project makes the ticket.
