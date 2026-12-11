@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { CronExpressionParser } from 'cron-parser'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 export const schedule = { cron: '0 9 * * 3', timezone: 'Europe/London' }
 const hour = 3_600_000
@@ -39,37 +39,42 @@ export function assertDisposableDatabase() {
     || db.searchParams.has('host')) throw new Error('Use a disposable loopback weekly_projection_test database')
 }
 
+export async function seedWeeklyPeople(tx: Prisma.TransactionClient) {
+  const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
+  const organizationId = org.id
+  const team = async (name: string) => {
+    const project = await tx.project.create({ data: { name, organizationId } })
+    const row = await tx.team.create({ data: { projectId: project.id, name } })
+    await tx.project.update({ where: { id: project.id }, data: { teamId: row.id } })
+    return { organizationId, projectId: project.id, teamId: row.id }
+  }
+  const selected = await team('Studio')
+  const sibling = await team('Workshop')
+  const person = async (displayName: string, scope = selected, role: 'member' | 'owner' = 'member') => {
+    const user = await tx.user.create({ data: { displayName, uoaSub: null } })
+    await tx.organizationMember.create({ data: { organizationId, userId: user.id, role } })
+    await tx.teamMember.create({ data: { teamId: scope.teamId, userId: user.id } })
+    await tx.projectMember.create({ data: { projectId: scope.projectId, userId: user.id } })
+    return user.id
+  }
+  const ada = await person('Ada')
+  const ben = await person('Ben')
+  const cy = await person('Cy')
+  const fernSponsor = await person('Fern sponsor')
+  const dev = await person('Dev', sibling)
+  const siblingOwner = await person('Rae', sibling, 'owner')
+  return { org, organizationId, selected, sibling, ada, ben, cy, fernSponsor, dev, siblingOwner }
+}
+
 export async function seedWeeklyPublication(prisma: PrismaClient,
   options: { recipientMatrix?: 'full' | 'quotes'; retirement?: boolean } = {}) {
   assertDisposableDatabase()
   return prisma.$transaction(async tx => {
-    const org = await tx.organization.create({ data: { name: 'Weekly publication ' + randomUUID() } })
+    const { org, organizationId, selected, sibling, ada, ben, cy, fernSponsor, dev, siblingOwner } = await seedWeeklyPeople(tx)
     const [{ dbNow }] = await tx.$queryRaw<{ dbNow: Date }[]>`SELECT clock_timestamp() AS "dbNow"`
     // Prisma writes @default(now()) with its native engine clock. Include it and the server clock.
     const dates = nextPublicationDates(new Date(Math.max(+dbNow, +org.createdAt, Date.now())))
     const { firstWednesday, secondWednesday } = dates
-    const organizationId = org.id
-    const team = async (name: string) => {
-      const project = await tx.project.create({ data: { name, organizationId } })
-      const row = await tx.team.create({ data: { projectId: project.id, name } })
-      await tx.project.update({ where: { id: project.id }, data: { teamId: row.id } })
-      return { organizationId, projectId: project.id, teamId: row.id }
-    }
-    const selected = await team('Studio')
-    const sibling = await team('Workshop')
-    const person = async (displayName: string, scope = selected, role: 'member' | 'owner' = 'member') => {
-      const user = await tx.user.create({ data: { displayName, uoaSub: null } })
-      await tx.organizationMember.create({ data: { organizationId, userId: user.id, role } })
-      await tx.teamMember.create({ data: { teamId: scope.teamId, userId: user.id } })
-      await tx.projectMember.create({ data: { projectId: scope.projectId, userId: user.id } })
-      return user.id
-    }
-    const ada = await person('Ada')
-    const ben = await person('Ben')
-    const cy = await person('Cy')
-    const fernSponsor = await person('Fern sponsor')
-    const dev = await person('Dev', sibling)
-    const siblingOwner = await person('Rae', sibling, 'owner')
     const channel = async (scope: typeof selected, label: string, users: string[], type: 'standard' | 'dm' = 'standard',
       slug = 'weekly-review') => {
       const row = await tx.channel.create({ data: { ...scope, label, type, ...(type === 'standard' ? { slug } : { dmKey: randomUUID() }),
