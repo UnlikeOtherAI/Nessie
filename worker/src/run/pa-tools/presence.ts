@@ -1,4 +1,5 @@
 import { addPersonalAssistantPresence } from '@nessie/team-admin'
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -30,12 +31,17 @@ export const runPersonalAssistantJoinChannelTool = async (
 
   const { channelId } = PersonalAssistantJoinChannelInputSchema.parse(input)
   const userId = requireActingUserId(context)
+  if (!context.run.interactive || context.run.originatingUserId !== userId) {
+    throw new Error('Only the owner can place their assistant during their own conversation.')
+  }
+  const admission = context.humanAuthorityAdmission ?? createUoaHumanAdmission(context.prisma,
+    { assuranceResolver: context.uoaAssuranceResolver })
   const result = await addPersonalAssistantPresence(context.prisma, {
     channelId,
     organizationId: context.channel.organizationId,
     teamId: resolveRunTeamId(context),
     userId,
-  })
+  }, { actor: context.actorContext, admission })
   if (result.kind !== 'created') {
     throw new Error('Channel not found, or you are not an active member of it.')
   }

@@ -209,7 +209,7 @@ export const runReplyRestriction = (context: ReplyDestinationContext): BasisScop
   roomShareOf(context).restriction
 
 export const runReplyIsRestricted = (context: RunContext): boolean =>
-  Boolean(context.run.delegationInvocationId || context.run.delegationAwaitingResults)
+  Boolean(context.authorizePresencePost || context.run.delegationInvocationId || context.run.delegationAwaitingResults)
   || runReplyRestriction(context).length > 0
 
 /**

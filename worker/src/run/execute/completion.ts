@@ -72,6 +72,7 @@ export const completeRunExecution = async (
     throw error
   })
   await revalidateInvestigation(deps, payload, context)
+  if (context.authorizePresencePost) await context.assertHumanAuthority?.()
   // A stream can finish after the member's space grant or the admitted version changed.
   const exactSource = context.consumedSources.list().some(scope => scope.scopeType === 'space')
     ? currentContextSourceReceipt(context) : null
@@ -90,6 +91,7 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      await context.authorizePresencePost?.(tx)
       if (exactSource) await authorizeExactSpacePublication(tx, exactSource, {
         organizationId: context.channel.organizationId,
         teamId: context.channel.owningTeamId ?? context.channel.teamId,

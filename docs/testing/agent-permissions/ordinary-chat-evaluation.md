@@ -1,5 +1,36 @@
 # Ordinary conversation resource reads
 
+## Owner-placed shared PA
+
+The cross-owner fixture starts from an authenticated **Add my assistant**
+request. For 01.06 it selects an ordinary agent and another member's PA
+together. For 01.08 it addresses the same PA alone. Each case pairs the two
+members' HTTP reads with the admitted worker's actual input and the requester's
+authenticated read of the resulting reply. The scripted loopback provider can
+return the shared marker only after receiving it. An owner-private marker in
+the same exchange must stay out of every observed request. The verifier also
+checks that the provider never receives the private page reader tool.
+
+Missing placement proof, removal followed by a new placement, and the owner's
+departure from the room must each prevent inference and publication. The
+fixture saves the six-part cases before dispatch and records the tested Git
+revision, binding, requester, owner, durable delivery and observed effects.
+The earlier page-read results below remain specific to their revisions.
+
+Run one bounded process in the coordinator's reserved slot on a clean checkout
+with current package declarations, a regenerated Prisma client and a migrated,
+disposable PostgreSQL database. Set `DATABASE_URL` and `NESSIE_DB_URL` to
+that database on `127.0.0.1`, and `NESSIE_PA_PRESENCE_EVIDENCE` to a new
+directory under an existing evidence parent.
+
+```sh
+node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/shared-pa-presence.test.ts
+```
+
+This fixture covers a local installation. Hosted UOA custody needs a separate
+paired evaluation. Existing UOA membership, session and scoped credential
+checks remain authoritative for both participants.
+
 On Minis, PostgreSQL 16 and two authenticated local members exercised the
 ordinary conversation entries on `707c5ca137913ca49a78d91f78f0a991a28a5842`.
 Each arm used its own message and paired the effective person's HTTP page read
