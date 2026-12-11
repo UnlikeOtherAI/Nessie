@@ -33,6 +33,7 @@ for (const [entry, audience, planDigest] of [
   assert.equal(digest(planBytes), planDigest)
   assert.equal(marker.plans[name], planDigest)
   const plan = JSON.parse(planBytes)
+  assert.equal(plan.productRevision, productRevision)
   assert.equal(plan.sourceRevision, fixtureRevision)
   assert.deepEqual(plan.key, { entry, transport: 'http', principalMode: 'human-invoker',
     operation: 'read-authorized-handoff-input', stage: 'read', audience })
