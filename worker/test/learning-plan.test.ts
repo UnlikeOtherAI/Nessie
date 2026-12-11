@@ -109,7 +109,8 @@ test('evaluate refuses an incomplete plan before creating output or connecting t
     const worker = fileURLToPath(new URL('..', import.meta.url))
     const result = spawnSync(process.execPath, ['--import', 'tsx', 'test-harness/learning/run.ts', '--phase=evaluate',
       '--fixture=NF-01', '--arm=B0,B5', '--repeats=2', `--plan=${planPath}`, `--output=${output}`], {
-      cwd: worker, encoding: 'utf8', timeout: 15_000,
+      // A cold source checkout can spend more than 15 seconds loading the schemas on Windows.
+      cwd: worker, encoding: 'utf8', timeout: 60_000,
       env: { ...process.env, DATABASE_URL: 'postgresql://localhost:1/learning-plan-control' },
     })
     assert.ifError(result.error)
