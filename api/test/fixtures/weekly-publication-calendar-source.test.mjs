@@ -170,6 +170,27 @@ function peakCalendarCreates(receipts, owners) {
     other.receivedAt <= receivedAt && receivedAt < other.finishedAt).length))
 }
 
+// Hold only the first signed create from each enrolled owner, after authentication
+// and before the handler opens a transaction. Later requests proceed normally.
+function synchronizeInitialCreates(app, owners) {
+  const pending = new Set(owners)
+  const gate = Promise.withResolvers()
+  let timeout
+  app.addHook('preHandler', async req => {
+    if (req.method !== 'POST' || req.url !== '/api/calendars' || pending.size === 0) return
+    assert.equal(req.authenticatedWith, 'session')
+    const actor = req.actorContext.actor
+    assert.deepEqual(actor.roles, ['member'])
+    assert.ok(pending.delete(actor.actorId), 'Expected one first create per enrolled member')
+    timeout ??= setTimeout(() => gate.reject(new Error('Initial calendar creates did not all arrive')), 10_000)
+    if (pending.size === 0) {
+      clearTimeout(timeout)
+      gate.resolve()
+    }
+    await gate.promise
+  })
+}
+
 test('member consent follows the exact personal calendar across replacement', async t => {
   const setupStarted = performance.now()
   assertDisposableDatabase()
@@ -185,17 +206,20 @@ test('member consent follows the exact personal calendar across replacement', as
   const app = Fastify()
   t.after(() => app.close())
   const client = installWeeklyRecipientClient(t, { app, server, f: batch, sessionOnly: true, enrolledSessions: true })
+  const owners = batch.cases.map(row => row.userId)
+  synchronizeInitialCreates(app, owners)
   registerTriggerRoutes(app, server)
   registerNessieCalendarRoutes(app, server)
   await client.start()
-  const owners = batch.cases.map(row => row.userId)
   // Issue the enrolled members' sessions before measuring their ordinary signed requests.
   await Promise.all(owners.map(id => client.sessionId(id)))
   const initialCreates = []
   let phaseName
   let peakIngress = 0
+  let peakAfterPrepare = 0
   let signedRequests = 0
   const measure = receipt => {
+    if (phaseName !== 'prepare') peakAfterPrepare = Math.max(peakAfterPrepare, receipt.concurrentAtIngress)
     signedRequests++
     peakIngress = Math.max(peakIngress, receipt.concurrentAtIngress)
     if (phaseName === 'prepare' && receipt.method === 'POST' && receipt.path === '/api/calendars') {
@@ -246,7 +270,7 @@ test('member consent follows the exact personal calendar across replacement', as
   assert.equal(new Set(receipts.map(r => r.userId)).size, drivers.length)
   assert.equal(new Set(receipts.map(r => r.triggerId)).size, drivers.length)
   const finished = performance.now()
-  t.diagnostic(JSON.stringify({ cases: drivers.length, replacementCount, signedRequests, peakIngress,
+  t.diagnostic(JSON.stringify({ cases: drivers.length, replacementCount, signedRequests, peakIngress, peakAfterPrepare,
     setupMs: Math.round(batchStarted - setupStarted), batchMs: Math.round(finished - batchStarted),
     fixtureMs: Math.round(finished - setupStarted), sample: receipts[0] }))
 })
