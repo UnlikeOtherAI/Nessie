@@ -64,3 +64,25 @@ node scripts/agent-permissions/score-private-trigger-bulk.mjs `
 | Three new keys score | `2388b63d8939f8334b03a275466da624b157d69fc5dea2de8ba1d9c43e665b68` |
 | Combined census accounting | `7ea964dcec4aff5f7bbfb1ab3413a8b0107bb7bea2397e0aaa2c4e58652b650c` |
 | Raw evidence bundle | `32d5dbfa095e61d022a74c6fcd046ff847fcf2a0afa942dbdb79f4b4426ebe2b` |
+
+## Pending bearer webhook recovery
+
+Fixture `f80fd940bd41f16e05148d230549ef016fa411e6` added three formal `16.06` worker pairs for private-owner conversation, exact page-version and exact attachment-version reads at `configured-destination`. The independent observer froze both empty thread baselines, captured the original webhook delivery and pending source sequence/message before drain, and found the same delivery admitted with no remaining pending row and exactly one committed physical start per arm. The signed direct readers, denied-resource control readers, native gate outputs and provider effects matched. The combined census has 65 passes and 1,227 missing keys and remains OPEN.
+
+Extract `private-trigger-pending-65-evidence.tar.gz` and run the same scorer with the included 62-result baseline and observer seal.
+
+```powershell
+$observer = '.artifacts/private-trigger-pending-65-archive-check'
+node scripts/agent-permissions/score-private-trigger-bulk.mjs `
+  "$observer/raw" $observer "$observer/census-1292.json" "$observer/earlier-62-score.json" `
+  3f6a34dfa5fb234f347a8c62cc1350bdfecbe7f38828d2eec3cd96320f6caf97 `
+  "$observer/score-reproduced" "$observer/seal.json"
+```
+
+| Pending webhook receipt | SHA-256 |
+| --- | --- |
+| Frozen plan | `c5506c6e2078edefc80bbe85f62dedf5a864c3edce273ef58b83baa40606a9f4` |
+| Independent terminal SQL | `c56c15107eee4fdf9f80b90d4a82414a0edc55bd417a019fc56061e63f406d71` |
+| Exact arm crosswalk | `27ec6a159138736ba5195535acdbaa32540c4f57b4d1fde44b395663e1267687` |
+| Combined census accounting | `6d3a9e198983e9441e02b00d154aa8b0852e2af4d39cd558ce5c71e31b5ce8bc` |
+| Raw evidence bundle | `548ba357f8b52aa94c8ed40e8123b7aeebe6889b897d442368b520938154816e` |
