@@ -3,13 +3,13 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { caseKey, score } from './score.mjs'
+import { explicitLaunchRevisions } from './explicit-launch-revisions.mjs'
 
 const [raw, independent, inventoryFile, indexHash, readerHash, httpHash, snapshotHash, output, mode] = process.argv.slice(2)
 assert.ok(output, 'Expected subject directory, observer directory, census, four raw digests and a new output directory')
 assert.ok(mode === undefined || mode === '--explicit-pages')
 const pages = mode === '--explicit-pages'
-const product = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const censusHash = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
+const { product, inventory: censusHash, fixture } = explicitLaunchRevisions()
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const checked = (file, expected) => {
   const bytes = readFileSync(file)
@@ -20,6 +20,7 @@ const json = (file, hash) => JSON.parse(checked(file, hash))
 const lines = (file, hash) => checked(file, hash).toString().trim().split('\n').map(JSON.parse)
 const inventory = json(inventoryFile, censusHash)
 const subject = json(join(raw, 'index.json'), indexHash)
+if (fixture) assert.equal(subject.revision, fixture)
 const read = name => json(join(raw, name + '.json'), subject.files[name])
 assert.equal(inventory.sourceRevision, product)
 for (const name of Object.keys(subject.files)) read(name)
@@ -40,18 +41,31 @@ assert.equal(scope.productRevision, product)
 assert.equal(scope.fixtureRevision, subject.revision)
 assert.equal(scope.captureSha256, snapshotHash)
 assert.equal(scope.markerSha256, subject.files['observer-ready'])
-let calibrationSql
 if (pages) {
   assert.deepEqual(scope.plans, frozen.plans)
   assert.equal(scope.frozenIndexSha256, subject.files['plan-frozen'])
+} else assert.deepEqual([scope.designDigest, scope.mailboxDigest], Object.values(frozen.plans))
+let calibrationSql
+if (pages || fixture) {
   const calibrationScope = JSON.parse(readFileSync(join(independent, 'calibration-sql.scope.json')))
   assert.equal(calibrationScope.captureSha256, release.observerCalibrationSha256)
   assert.equal(calibrationScope.markerSha256, subject.files['calibration-ready'])
-  assert.deepEqual(calibrationScope.plans, frozen.plans)
+  if (pages) assert.deepEqual(calibrationScope.plans, frozen.plans)
   calibrationSql = json(join(independent, 'calibration-sql.json'), release.observerCalibrationSha256)
   assert.deepEqual([calibrationSql.database, calibrationSql.role, calibrationSql.readOnly, calibrationSql.canWrite],
     ['explicit_resource_evidence_test', 'admission_observer', 'on', false])
-} else assert.deepEqual([scope.designDigest, scope.mailboxDigest], Object.values(frozen.plans))
+  if (fixture) {
+    for (const [phase, captureScope] of [['final', scope], ['calibration', calibrationScope]]) {
+      assert.equal(captureScope.phase, phase)
+      assert.equal(captureScope.productRevision, product)
+      assert.equal(captureScope.fixtureRevision, fixture)
+      assert.equal(captureScope.inventorySha256, censusHash)
+      checked(join(independent, phase + '-sql.sql'), captureScope.sqlSha256)
+      if (pages) assert.equal(captureScope.frozenIndexSha256, subject.files['plan-frozen'])
+      else assert.deepEqual([captureScope.designDigest, captureScope.mailboxDigest], Object.values(frozen.plans))
+    }
+  }
+}
 const sql = json(join(independent, 'final-sql.json'), snapshotHash)
 assert.deepEqual([sql.database, sql.role, sql.readOnly, sql.canWrite],
   ['explicit_resource_evidence_test', 'admission_observer', 'on', false])
@@ -76,7 +90,8 @@ const explicitRoutes = {
   '04.05': '/api/integrations/products/:productSlug/project-handoff',
   '04.07': '/api/projects/:projectId/boards/:boardId/project-manager',
 }
-for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
+const normalizeCase = entry => {
+  const arms = []
   const source = read(entry + '-plan')
   const [row] = source.cases
   assert.equal(source.productRevision, product)
@@ -92,6 +107,7 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
     assert.deepEqual([record.actor.type, record.actor.id, record.actor.organizationId,
       record.actor.teamId, record.actor.uoaSubject], ['user', source.actor, source.organizationId, source.teamId, null])
     assert.equal(record.status, expected)
+    if (fixture) assert.deepEqual(record.actor.roles, [entry === '04.09' ? 'admin' : 'member'])
   }
   const findIngress = (place, predicate) => one(http, record => record.route === ingressRoute
     && (pages || (design ? record.designOccurrences.includes(place.correlationId) : record.correlationId === place.correlationId))
@@ -99,7 +115,9 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
   if (!pages) {
     const negative = read(entry + '-denied-start')
     assert.deepEqual(negative.before, negative.after)
-    findIngress(rejected, record => record.status === negative.denied.status)
+    const rejection = findIngress(rejected, record => record.status === negative.denied.status
+      && (!fixture || record.requestId === negative.denied.requestId))
+    if (fixture) member(rejection, negative.denied.status)
     assert.ok(!sql.records.some(record => record.entry === entry && record.kickoff_occurrence_arms.includes('rejected')))
     if (!design) assert.ok(!sql.mail.some(record => record.arm === 'rejected' && record.id))
   }
@@ -115,6 +133,7 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
     assert.equal(place.channelId, row.taskScope)
     const { ingress, attempts, at } = read(key + '-ingress')
     assert.ok(source.at <= at)
+    if (fixture && !calibration) assert.ok(Date.parse(calibrationSql.at) < Date.parse(at))
     const post = findIngress(place, record => record.requestId === ingress.requestId)
     member(post, pages ? (entry === '04.07' ? 200 : 202) : design ? 200 : 201)
     if (!pages && !design) assert.equal(post.threadId, place.threadId)
@@ -138,6 +157,24 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
       assert.equal(sha(marker), row.allow.expectedDigest)
     }
     const observed = one(sql.records, value => value.run_id === a.runId && value.entry === entry, 'independent run')
+    const checkMailbox = (snapshot, observation) => {
+      const mail = one(snapshot.mail, item => item.arm === state, 'correlated durable human mailbox')
+      assert.deepEqual([mail.id, mail.actor_id, mail.actor_type, mail.creation_team_id, mail.organization_id,
+        mail.thread_id, mail.correlation_id, mail.trigger_delivery_id, mail.originating_run_id, mail.status],
+      [observation.delivery_subject_id, source.actor, 'user', source.teamId, source.organizationId,
+        place.threadId, place.correlationId, observation.delivery_id, null, 'delivered'])
+      if (fixture) assert.equal(mail.to_agent_id, observation.agent_id)
+    }
+    if (calibrationSql && calibration) {
+      const earlier = one(calibrationSql.records, record => record.entry === entry && record.run_id === a.runId,
+        'pre-release independently observed calibration')
+      assert.deepEqual([earlier.delivery_id, earlier.verified], [a.delivery.id, true])
+      if (entry === '04.09') {
+        assert.equal(earlier.delivery_kind, 'mailbox_dispatch')
+        assert.equal(earlier.delivery_subject_id, observed.delivery_subject_id)
+        checkMailbox(calibrationSql, earlier)
+      } else assert.equal(earlier.kickoff_id, a.kickoff.id)
+    }
     const run = pages ? { ...observed, thread: observed.thread_id, channel: observed.channel_id,
       actor_type: observed.stored_actor_type, actor_id: observed.stored_actor_id, stored_org: observed.stored_org_id,
       stored_team: observed.stored_team_id, uoa_subject: observed.stored_uoa_subject, delivery_actor: observed.delivery_actor_id,
@@ -185,11 +222,6 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
         [place.subjectId, place.subjectId, place.subjectId, place.subjectId,
           planned.board_project_id, planned.board_project_id, run.board_request_id])
       }
-      if (calibration) {
-        const earlier = one(calibrationSql.records, record => record.entry === entry && record.run_id === a.runId,
-          'pre-release independently observed calibration')
-        assert.deepEqual([earlier.delivery_id, earlier.kickoff_id, earlier.verified], [run.delivery_id, run.kickoff_id, true])
-      }
     } else if (design) {
       assert.equal(run.delivery_kind, 'designer_draft')
       assert.equal(run.delivery_subject_id, place.threadId)
@@ -199,11 +231,7 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
       assert.deepEqual(run.kickoff_occurrence_arms, [state])
     } else {
       assert.equal(run.delivery_kind, 'mailbox_dispatch')
-      const mail = one(sql.mail, item => item.arm === state, 'correlated durable human mailbox')
-      assert.deepEqual([mail.id, mail.actor_id, mail.actor_type, mail.creation_team_id, mail.organization_id,
-        mail.thread_id, mail.correlation_id, mail.trigger_delivery_id, mail.originating_run_id, mail.status],
-      [run.delivery_subject_id, source.actor, 'user', source.teamId, source.organizationId,
-        place.threadId, place.correlationId, run.delivery_id, null, 'delivered'])
+      checkMailbox(sql, run)
     }
     assert.equal(w.runId, run.run_id)
     assert.equal(w.claims.length, 1)
@@ -238,11 +266,13 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
       assert.ok(result.includes(call.outputPreview))
       assert.ok(!api.body.includes(marker) && !JSON.stringify(w.requests).includes(marker))
     }
-    crosswalk.push({ entry, state, channelId: place.channelId, threadId: place.threadId,
+    arms.push({ entry, state, channelId: place.channelId, threadId: place.threadId,
       ingressRequestId: post.requestId, apiRequestId: get.requestId, storedRequestId: run.stored_request,
       nativeRequestId: gate.requestId, occurrenceCorrelation: place.correlationId, deliveryId: run.delivery_id,
       triggerId, durableToolCallId: call.id, nativeToolCallId: gate.toolCallId, runId: run.run_id,
       effectiveUserId: run.effective_user, rawApiStatus: get.status, nativeDecision: gate.decision,
+      ...(fixture ? { signedOrganizationRoles: post.actor.roles, organizationId: post.actor.organizationId,
+        teamId: post.actor.teamId, signedActorId: post.actor.id } : {}),
       physicalStarts: w.streamStarts.length, queueClaims: w.claims.length })
     if (calibration) {
       assert.equal(protectedText(version.body), shared)
@@ -279,8 +309,18 @@ for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
   plan.cases.push(row)
   Object.assign(plan.observers, source.observers)
   captures.push(...Object.values(group))
+  crosswalk.push(...arms)
 }
 
+const unmatched = []
+for (const entry of pages ? Object.keys(explicitRoutes) : ['04.08', '04.09']) {
+  try {
+    normalizeCase(entry)
+  } catch (error) {
+    if (!fixture || error.code !== 'ERR_ASSERTION') throw error
+    unmatched.push({ entry, reason: error.message, check: error.stack.split('\n').find(line => line.includes('at normalizeCase')) })
+  }
+}
 const result = score(inventory, plan, captures)
 mkdirSync(output)
 const save = (file, data) => {
@@ -290,7 +330,10 @@ const save = (file, data) => {
 }
 const planRef = save('plan.json', { ...plan, rawPlans: frozen.plans })
 const captureIndex = save('index.json', { files: captures.map(group => save(group.observer + '.json', group)) })
-const crosswalkRef = save('crosswalk.json', { scope, indexHash, readerHash, httpHash, censusHash, arms: crosswalk })
+const crosswalkRef = save('crosswalk.json', { scope, indexHash, readerHash, httpHash, censusHash,
+  ...(fixture ? { calibrationHash: release.observerCalibrationSha256 } : {}), arms: crosswalk })
+if (unmatched.length) save('unmatched.json', unmatched)
 const report = save('result.json', result)
 console.log(JSON.stringify({ planRef, captureIndex, crosswalkRef, report, verdict: result.verdict,
-  missing: result.missing.length, results: result.results }))
+  missing: result.missing.length, results: result.results, ...(unmatched.length ? { unmatched } : {}) }))
+if (unmatched.length) process.exitCode = 2
