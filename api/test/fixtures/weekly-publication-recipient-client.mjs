@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
 import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
@@ -57,6 +59,12 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
       signal: AbortSignal.timeout(15_000),
     })
     const body = await response.text()
+    const directory = process.env.NESSIE_WEEKLY_WIRE_DIR
+    if (directory) {
+      assert.match(attempt, /^[a-zA-Z0-9:-]{1,100}$/)
+      const name = attempt.replaceAll(':', '-') + '.response'
+      await writeFile(join(directory, name), body, { flag: 'wx', mode: 0o600 })
+    }
     const auth = proofs.get(attempt)
     const wire = requests.get(attempt)
     proofs.delete(attempt)
