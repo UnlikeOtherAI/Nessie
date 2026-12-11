@@ -75,16 +75,19 @@ export type MemoryEntry = { id: string; text: string; reference?: string; score?
   /** The line is a pointer to a body read with `memory_read`, not the memory itself. */
   index?: boolean }
 
-export type MemorySectionInput = {
+type MemorySections = {
   cards: readonly MemoryEntry[]
   procedures: readonly MemoryEntry[]
   thoughts: readonly MemoryEntry[]
   learned: readonly MemoryEntry[]
+}
+
+export type MemorySectionInput = MemorySections & {
   /** Selected short facts whose complete text and citation fit both prompt formats. */
   completeThoughtIds?: readonly string[]
 }
 
-type Section = { label: MemorySectionLabel; key: keyof MemorySectionInput; heading: string; cap?: number
+type Section = { label: MemorySectionLabel; key: keyof MemorySections; heading: string; cap?: number
   line: (body: string, index: number) => string
   /** What one entry is called when it stands in a block of its own (`renderMemoryBlocks`). */
   single?: string }
@@ -162,7 +165,7 @@ export const renderMemoryBlocks = (input: MemorySectionInput): MemoryBlock[] => 
   }))
 })
 
-type Candidate = { key: keyof MemorySectionInput; entry: MemoryEntry }
+type Candidate = { key: keyof MemorySections; entry: MemoryEntry }
 
 export type PackedMemorySection = RenderedMemorySection & {
   budgetTokens: number
