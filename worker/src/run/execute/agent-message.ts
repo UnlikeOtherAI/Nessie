@@ -1,4 +1,5 @@
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
+import { projectCreatedMessageTicketLinks, replaceMessageTicketLinks } from '@nessie/db'
 import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
 import { computeReplyBasis, type BasisScope } from './disclosure-basis.js'
 import { persistablePrivateConversationSources } from './private-conversation-source-storage.js'
@@ -472,6 +473,9 @@ export const createAgentMessage = async (
       select: { id: true, createdAt: true, threadId: true, content: true, role: true },
     })
 
+    // Tickets the message presents are projected in the same transaction, so
+    // a reader can never see the message and miss where it was presented.
+    await projectCreatedMessageTicketLinks(inner, { id: message.id, metadata })
     await insertBasisScopes(inner, {
       basis,
       messageId: message.id,
@@ -538,6 +542,10 @@ export const replaceAgentMessageContent = async (
       where: { id: input.messageId },
     })
 
+    // A replaced metadata is a new version of the source: its projected rows follow it.
+    if (input.metadata !== undefined) {
+      await replaceMessageTicketLinks(inner, { id: input.messageId, metadata: input.metadata })
+    }
     await insertBasisScopes(inner, {
       basis,
       messageId: input.messageId,

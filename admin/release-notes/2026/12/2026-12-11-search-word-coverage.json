@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Find tickets, people, agents and apps even when one search word is missing",
+  "changes": [
+    "Assistant ticket_search and paired-agent nessie_task_search now match any query word and show the tickets matching the most words first, instead of returning nothing when one word is absent.",
+    "People, agent and project search in the shared search and assistant tools now rank by how many distinct query words each row matches.",
+    "App Store and Agent Store searches now match any word and rank fuller matches first, while list pickers such as the project directory and ticket pickers still narrow by every typed word."
+  ]
+}

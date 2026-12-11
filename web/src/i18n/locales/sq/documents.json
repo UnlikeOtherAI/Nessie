@@ -258,6 +258,34 @@
         "Çdo projekt ka dosjen e vet të dokumenteve, e shfaqur te projekti nën <strong>Dokumentet</strong> dhe te Dokumentet nën <strong>Projektet</strong>. Është e njëjta dosje në të dy vendet. Gjithë projekti mund të lexojë dhe shkruajë në të, dhe po kështu agjentët që punojnë në projekt. <strong>Tabelat</strong>, në krye të saj, listojnë tabelat që i përkasin projektit."
       ]
     },
+    "linkedTickets": {
+      "title": "Shihni biletat e lidhura me një dokument",
+      "text": [
+        "Një biletë mund të lidhë dokumente dhe dosje nga seksioni i saj <strong>Dokumentet</strong>; shihni <boards>Tabelat dhe detyrat</boards>. Çdo dokument i lidhur i radhit më pas ato bileta te <strong>Bileta të lidhura</strong>, poshtë tekstit të tij.",
+        "Të njëjtin lloj liste e shihni edhe në dy vende të tjera. Te një biletë, <strong>Paraqitur në</strong> rendit mesazhet ku një agjent e ka shfaqur. Në faqen e një klienti te Klientët, <strong>Bileta</strong> rendit biletat e krijuara nga bisedat e tij."
+      ],
+      "steps": [
+        "Hapni dokumentin dhe zbrisni poshtë tekstit të tij.",
+        "Zgjidhni një biletë për ta hapur në tabelën e saj. <strong>Prapa</strong> ju kthen te dokumenti."
+      ],
+      "after": [
+        "Shihni vetëm biletat që mund t'i hapni, dhe vetëm për sa kohë projekti i biletës mund ta lexojë ende dokumentin. Biletat e tjera lihen jashtë dhe nuk numërohen. <strong>Shfaq më shumë bileta</strong> ngarkon të tjerat."
+      ]
+    },
+    "activity": {
+      "title": "Shihni çfarë ka ndryshuar në një dokument",
+      "text": [
+        "Nën tekst, çdo dokument ka një grup <strong>Aktiviteti</strong>. Ai përgjigjet një pyetjeje: çfarë ka ndryshuar dhe kush e ndryshoi."
+      ],
+      "steps": [
+        "Hapni dokumentin dhe lëvizni poshtë tekstit.",
+        "Shtypni <strong>Aktiviteti</strong> për të shfaqur listën, nga më e reja: kur u krijua dokumenti, çdo version i ruajtur me autorin dhe shënimin, si dhe riemërtimet, zhvendosjet, arkivimet, rikthimet dhe publikimet.",
+        "Shtypni <strong>Shfaq më shumë</strong> për ndryshime më të vjetra."
+      ],
+      "after": [
+        "Versionet e ruajtura dhe krijimi qëndrojnë për sa kohë ekziston dokumenti. Riemërtimet, zhvendosjet, arkivimet dhe publikimet ruhen 31 ditë, dhe lista tregon nga cila datë mund të përgjigjet. Një listë e shkurtuar e thotë këtë; nuk duket kurrë e plotë."
+      ]
+    },
     "agents": {
       "title": "Agjentët dhe dokumentet",
       "text": [

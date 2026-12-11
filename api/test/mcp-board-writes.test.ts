@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { getTask } from '../src/services/tasks.js'
-import { nessieMcpTools } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 // The board writes, against a real database.
@@ -246,6 +248,42 @@ runDatabaseTest('a task from an unreachable project is not writable by id', asyn
     const stored = await prisma.task.findUnique({ where: { id: created.task.id } })
     assert.equal(stored?.title, 'Somebody else\'s')
   } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a runner call with an invalid due date is refused with its path and creates nothing; a valid date creates the ticket', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const context = contextFor(prisma, s)
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
+  const client = new Client({ name: 'board-write-input', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  await server.connect(service)
+  await client.connect(caller)
+  // MC-V3's matched pair: the same call through the write runner, with an invalid date
+  // string and with a full date-time.
+  const run = async (dueDate: string) => {
+    const result = await client.callTool({ name: 'nessie_tool_run_write', arguments: {
+      name: 'nessie_task_create', arguments: { projectId: s.projectId, title: 'Due today', dueDate } } })
+    return { isError: result.isError === true, text: (result.content as { text: string }[])[0]!.text }
+  }
+  try {
+    const refused = await run('not-a-date')
+    assert.equal(refused.isError, true, refused.text)
+    const parsed = JSON.parse(refused.text) as { code: string; issues: { path: string }[] }
+    assert.equal(parsed.code, 'MCP_TOOL_INPUT_INVALID')
+    assert.deepEqual(parsed.issues.map((issue) => issue.path), ['dueDate'])
+    assert.equal(await prisma.task.count({ where: { projectId: s.projectId } }), 0, 'a refused argument has no effect')
+
+    const allowed = await run('2026-12-10T10:00:00.000Z')
+    assert.equal(allowed.isError, false, allowed.text)
+    const stored = await prisma.task.findFirstOrThrow({ where: { projectId: s.projectId } })
+    assert.equal(stored.dueDate?.toISOString(), '2026-12-10T10:00:00.000Z')
+  } finally {
+    await client.close()
+    await server.close()
     await cleanup(prisma, s)
     await prisma.$disconnect()
   }

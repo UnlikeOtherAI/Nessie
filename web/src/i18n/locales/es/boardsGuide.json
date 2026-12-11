@@ -117,8 +117,9 @@
     "items": [
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
       "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable.",
-      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket. Elige un documento vinculado para abrirlo en Documentos, donde se puede descargar un archivo.",
-      "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero."
+      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket. Elige un documento vinculado para abrirlo en Documentos, donde se puede descargar un archivo. Cada documento vinculado muestra entonces el ticket en <strong>Tickets vinculados</strong>.",
+      "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero.",
+      "<strong>Actividad</strong>: la tercera pestaña de la tarea lista qué cambió y quién lo cambió, de lo más reciente a lo más antiguo, mientras la tarea exista. Si un cambio nombra algo que ya no puede abrir, la lista se detiene ahí y lo dice."
     ]
   },
   "checklist": {

@@ -172,7 +172,7 @@
         "family": "Eksekusi"
       },
       "search": {
-        "covers": "Pencarian pesan, untuk seluruh organisasi atau dibatasi pada satu saluran.",
+        "covers": "Satu pencarian di seluruh tim yang dipilih, yang hanya mengembalikan apa yang boleh Anda baca dan menyebutkan apa yang dicari.",
         "family": "Pencarian"
       },
       "secrets": {

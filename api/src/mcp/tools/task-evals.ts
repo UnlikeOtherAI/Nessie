@@ -48,7 +48,7 @@ export const taskEvalTools = (): McpToolDefinition[] => [
       const teamId = outcome.projectId ? await projectOwningTeamId(context.prisma, outcome.projectId) : null
       if (context.realtime && teamId) await publishTaskActivity(context.realtime, {
         organizationId: context.actorContext.tenant.organizationId, projectId: outcome.projectId!,
-        teamId, taskId: task.id,
+        teamId, taskId: task.id, changes: ['evals'],
       })
       return outcome
     },

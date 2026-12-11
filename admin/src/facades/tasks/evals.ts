@@ -25,7 +25,9 @@ export const useEditTaskEvals = () => {
       TaskEvalsRecordSchema.parse(await apiClient.patch(`/api/tasks/${taskId}/evals`, change)),
     onSuccess: (value, { taskId, projectId }) => {
       client.setQueryData(taskKeys.evals(taskId), value)
-      void client.invalidateQueries({ queryKey: taskKeys.forProject(projectId ?? undefined) })
+      void client.invalidateQueries({ queryKey: taskKeys.forProject() })
+      if (projectId) void client.invalidateQueries({ queryKey: taskKeys.forProject(projectId) })
+      void client.invalidateQueries({ queryKey: taskKeys.presented(taskId) })
       void client.invalidateQueries({ queryKey: taskKeys.epicTicketsAll })
       void client.invalidateQueries({ queryKey: taskKeys.listedAll })
     },

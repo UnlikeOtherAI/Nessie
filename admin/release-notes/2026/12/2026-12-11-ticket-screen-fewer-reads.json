@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Ticket screens read less and stay in step with a colleague's comments",
+  "changes": [
+    "The ticket dialog no longer reads the board's label list when it opens. It reads it the first time you click into the Labels field, so opening a ticket to read it makes one request fewer.",
+    "When a colleague, an agent or a sync comments on a ticket, adds or removes a file, ticks a checklist step, links a document or moves it in an epic, your open ticket refreshes only the part that changed. The project's lists refresh only for what a card shows: its comment and file counts and its place in an epic.",
+    "Checklist steps and linked documents no longer make the project's board and list re-read their tickets.",
+    "Behind the scenes, the live update for a ticket now names the parts that changed, and every kind of live update the app can receive is listed once and checked against its description. Older open tabs keep working during an update and refresh everything, as they did before."
+  ]
+}

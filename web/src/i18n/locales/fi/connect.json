@@ -44,13 +44,18 @@
   "can": {
     "heading": "Mitä se voi tehdä",
     "items": [
-      "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
+      "<strong>Tiketit:</strong> löytää projektit ja taulut, luoda, muokata ja siirtää tikettejä, kommentoida, liittää tiedostoja, linkittää dokumentteja, joita voit lukea, sekä hallita tunnisteita, tikettityyppejä ja tarkistuslistoja.",
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
       "<strong>Asiakkaat:</strong> lue sallittuja asiakaskeskusteluja ja yhteystietoja, hallitse keskusteluja ja luetteloita sekä valmistele uutiskirjeitä tai yhteydenottoa. Asiakkaiden vastaukset ja yhteydenottolähetykset tarvitsevat <strong>viestiasiakkaille</strong>. Uutiskirjeen lähettäminen jää henkilöön.",
       "<strong>Agentit:</strong> lue agentit, jotka näet, ja miten kukin on määritetty. Valinnalla <strong>Luo ja muokkaa agentteja</strong> voit myös luoda agentteja ja muokata niitä, joita saat muokata."
     ],
     "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
+  },
+  "tools": {
+    "heading": "Miten sovellus löytää työkalut",
+    "body": "Nessie jakaa työkalunsa osioihin, kuten Projektit ja tiketit, Dokumentit, Posti ja Talous. Kun sovellus muodostaa yhteyden, se saa jokaisesta osiosta yhden rivin. Se avaa osion nähdäkseen sen työkalujen nimet ja lukee vain tarvitsemiensa työkalujen syötteet. Jokainen vastaus pysyy lyhyenä, joten sovellukselle jää tilaa työllesi.",
+    "skills": "Jokaisella osiolla on lyhyt opas, jonka sovellus lukee ensin: mihin osio on tarkoitettu, mistä jokainen tarvittava tunniste saadaan ja mitkä vaiheet jäävät sinulle, kuten hyväksynnät, salasanat ja maksut. Opas ei anna mitään oikeuksia: jokainen työkalu toimii edelleen sinun käyttöoikeuksillasi ja valitsemillasi luvilla."
   },
   "agents": {
     "title": "Muokkaa agenttia yhdistetystä sovelluksesta",

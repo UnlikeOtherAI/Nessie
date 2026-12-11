@@ -117,8 +117,9 @@
     "items": [
       "<strong>Komentet</strong>: shkruani në kutinë në fund dhe zgjidhni <strong>Posto</strong>. <strong>Bashkëngjit</strong> shton një skedar, ose si dokument ose si bashkëngjitje. Komentet tuaja mund të redaktohen ose fshihen nga menuja e tyre.",
       "<strong>Bashkëngjitjet</strong>: <strong>Ngarko skedarin</strong>, ose lëshoni skedarë mbi listë. Heqja e një skedari e shënon si të hequr, me emrin tuaj dhe një arsye opsionale; ai mund të shkarkohet akoma.",
-      "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Zgjidhni një dokument të lidhur për ta hapur te Dokumentet, ku një skedar mund të shkarkohet.",
-      "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës."
+      "<strong>Dokumentet</strong>: lidhni një dokument ose dosje nga Dokumentet e projektit, ngarkoni një skedar, ose nisni një <strong>Shënim të ri</strong> ose një <strong>Spreadsheet të ri</strong> që i përket biletës. Zgjidhni një dokument të lidhur për ta hapur te Dokumentet, ku një skedar mund të shkarkohet. Çdo dokument i lidhur e radhit më pas biletën te <strong>Bileta të lidhura</strong>.",
+      "<strong>Etiketat</strong>: zgjidhni ato ekzistuese, ose shkruani një emër të ri dhe krijojeni. <strong>Menaxho etiketat…</strong> hap cilësimet e etiketave të tabelës.",
+      "<strong>Aktiviteti</strong>: skeda e tretë e kërkesës rendit çfarë ka ndryshuar dhe kush e ndryshoi, nga më e reja, për sa kohë ekziston kërkesa. Nëse një ndryshim emërton diçka që nuk mund ta hapni më, lista ndalon aty dhe e thotë këtë."
     ]
   },
   "checklist": {

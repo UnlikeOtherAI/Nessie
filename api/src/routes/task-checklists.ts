@@ -41,6 +41,7 @@ export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDep
       const teamId = outcome.projectId ? await projectOwningTeamId(deps.prisma, outcome.projectId) : null
       if (teamId) await publishTaskActivity(deps.realtimeHub, {
         organizationId: access.actor.organizationId, projectId: outcome.projectId!, teamId, taskId: params.taskId,
+        changes: ['checklist'],
       })
       return reply.code(method === 'POST' ? 201 : 200).send(
         createApiResponse(TaskChecklistRecordSchema.nullable().parse(outcome.checklist)),

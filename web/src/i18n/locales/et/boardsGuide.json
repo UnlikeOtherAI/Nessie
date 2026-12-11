@@ -117,8 +117,9 @@
     "items": [
       "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",
       "<strong>Manused</strong>: <strong>Laadi fail üles</strong> või lohista failid loendisse. Faili eemaldamine märgib selle eemaldatuks, koos sinu nime ja valikulise põhjusega; seda saab ikka alla laadida.",
-      "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile. Seotud dokumendi avamiseks vali see; see avaneb Dokumentides, kus faili saab alla laadida.",
-      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded."
+      "<strong>Dokumendid</strong>: seo dokument või kaust projekti Dokumentidest, laadi fail üles või alusta <strong>Uus märkus</strong> või <strong>Uus spreadsheet</strong>, mis kuulub piletile. Seotud dokumendi avamiseks vali see; see avaneb Dokumentides, kus faili saab alla laadida. Iga seotud dokument loetleb seejärel pileti jaotises <strong>Lingitud piletid</strong>.",
+      "<strong>Sildid</strong>: vali olemasolevad või kirjuta uus nimi ja loo see. <strong>Halda silte…</strong> avab tahvli siltide seaded.",
+      "<strong>Tegevus</strong>: pileti kolmas vaheleht loetleb uuemast vanemani, mis muutus ja kes seda muutis, seni kuni pilet on olemas. Kui muudatus nimetab midagi, mida te enam avada ei saa, loend peatub seal ja ütleb seda."
     ]
   },
   "checklist": {

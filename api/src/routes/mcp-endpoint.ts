@@ -18,6 +18,7 @@ import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import type { AgentMemoriesDeps } from '../services/agent-memories.js'
 import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
+import { SKILL_EVAL_ARM_HEADER, skillEvalArmOf, skillEvalEnabled } from '../mcp/skill-eval.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { hasAnyMailAccessScope } from '../mcp/scopes.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
@@ -104,6 +105,10 @@ export const registerMcpEndpointRoutes = (
   authority: AgentGrantDeps = agentGrantDeps(deps),
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
+  // Read once, at boot. The skill evaluation arms exist for a local evaluation
+  // stack; anywhere else the setting stops the API from starting, so no
+  // deployment lists the placebo or answers with it.
+  const skillEval = skillEvalEnabled(deps.config.mode)
   const sitePages = createSitePagesRuntime(deps)
   const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
   // The Calendar page's own functions; a provider failure is logged by its cause's name only.
@@ -123,6 +128,7 @@ export const registerMcpEndpointRoutes = (
     knowledge = {
       buildDisclosureViewer: access.buildDisclosureViewer,
       buildViewer: access.buildViewer,
+      canReadVersion: access.canReadVersion,
       filterReadablePages: access.filterReadablePages,
       provider: access.provider,
     }
@@ -226,6 +232,7 @@ export const registerMcpEndpointRoutes = (
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
+        cursorSecret: deps.authSecret,
         fileService: deps.fileService,
         clients,
         publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
@@ -305,6 +312,11 @@ export const registerMcpEndpointRoutes = (
       if (targetId && !target) {
         return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
       }
+      // Outside an evaluation stack the header is not looked at.
+      const skillEvalArm = skillEval ? skillEvalArmOf(request.headers[SKILL_EVAL_ARM_HEADER]) : undefined
+      if (skillEvalArm === 'invalid') {
+        return sendApiError(reply, 400, 'MCP_SKILL_EVAL_ARM_INVALID', `Name a1, a2 or a3 in ${SKILL_EVAL_ARM_HEADER}.`)
+      }
       const server = buildNessieMcpServer({
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
         requireTeamId: !target && credential.allTeams,
@@ -358,6 +370,8 @@ export const registerMcpEndpointRoutes = (
         teams: target ? [target] : connected,
         // A context built without the team databases (a partial test of other tools) has no Tables.
         tablesEnabled: deps.teamData?.settings.enabled === true,
+        scopes: credential.scopes,
+        ...(skillEvalArm && skillEvalArm !== 'a2' ? { skillEvalArm } : {}),
       }, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({

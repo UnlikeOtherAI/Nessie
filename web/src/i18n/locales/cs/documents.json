@@ -258,6 +258,34 @@
         "Každý projekt má vlastní složku dokumentů, zobrazenou v projektu pod <strong>Dokumenty</strong> a v Dokumentech pod <strong>Projekty</strong>. Je to tatáž složka na obou místech. Každý v projektu v ní může číst a psát a stejně tak agenti, kteří v projektu pracují. Položka <strong>Tabulky</strong> nahoře v ní ukazuje tabulky, které patří k projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobrazení úkolů propojených s dokumentem",
+      "text": [
+        "Úkol může propojit dokumenty a složky ze své sekce <strong>Dokumenty</strong>; viz <boards>Nástěnky a úkoly</boards>. Každý propojený dokument pak tyto úkoly uvádí pod <strong>Propojené úkoly</strong>, pod svým textem.",
+        "Stejný druh seznamu se objevuje ještě na dvou místech. U úkolu <strong>Zobrazeno v</strong> uvádí zprávy, ve kterých jej agent zobrazil. Na stránce zákazníka v Klientech <strong>Úkoly</strong> uvádí úkoly vytvořené z jeho konverzací."
+      ],
+      "steps": [
+        "Otevřete dokument a posuňte se pod jeho text.",
+        "Úkol otevřete na jeho nástěnce výběrem. Tlačítko <strong>Zpět</strong> vás vrátí k dokumentu."
+      ],
+      "after": [
+        "Vidíte jen úkoly, které můžete otevřít, a jen dokud projekt úkolu může dokument číst. Ostatní úkoly se vynechají a nepočítají. <strong>Zobrazit další úkoly</strong> načte další."
+      ]
+    },
+    "activity": {
+      "title": "Co se na dokumentu změnilo",
+      "text": [
+        "Pod textem má každý dokument skupinu <strong>Aktivita</strong>. Odpovídá na jednu otázku: co se změnilo a kdo to změnil."
+      ],
+      "steps": [
+        "Otevřete dokument a sjeďte pod jeho text.",
+        "Stisknutím <strong>Aktivita</strong> zobrazíte seznam od nejnovějšího: kdy dokument vznikl, každou uloženou verzi s autorem a poznámkou a přejmenování, přesuny, archivaci, obnovení a zveřejnění.",
+        "Starší změny zobrazíte tlačítkem <strong>Zobrazit více</strong>."
+      ],
+      "after": [
+        "Uložené verze a vznik dokumentu zůstávají, dokud dokument existuje. Přejmenování, přesuny, archivace a zveřejnění se uchovávají 31 dní a seznam říká, od jakého data umí odpovědět. Seznam, který byl zkrácen, to uvede; nikdy nepůsobí jako úplný."
+      ]
+    },
     "agents": {
       "title": "Agenti a dokumenty",
       "text": [

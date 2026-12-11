@@ -144,7 +144,7 @@ test('every call outside the six is refused by name on a visitor\'s wake, at the
     { deepWaterHandoffGuard: {} as never, emitAudit: async (_actor, input) => { audited.push(String(input.reason)) } },
   )
   const outside = ['web_search', 'memory_search', 'memory_save', 'clients_list', 'clients_text', 'kb_page_diff',
-    'kb_document_edit', 'mailbox_send', 'browser_open', 'delegate', 'system_tool_feedback', 'crm_delete_contact',
+    'kb_page_versions', 'kb_document_edit', 'mailbox_send', 'browser_open', 'delegate', 'system_tool_feedback', 'crm_delete_contact',
     'executor_run_command']
   for (const name of outside) {
     const decision = await decide(name)

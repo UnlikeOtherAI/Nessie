@@ -117,8 +117,9 @@
     "items": [
       "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
       "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť.",
-      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu. Vyberte prepojený dokument, aby sa otvoril v Dokumentoch, kde sa dá súbor stiahnuť.",
-      "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky."
+      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu. Vyberte prepojený dokument, aby sa otvoril v Dokumentoch, kde sa dá súbor stiahnuť. Každý prepojený dokument potom túto úlohu uvádza pod <strong>Prepojené úlohy</strong>.",
+      "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky.",
+      "<strong>Aktivita</strong>: tretia karta úlohy uvádza od najnovšieho, čo sa zmenilo a kto to zmenil, kým úloha existuje. Ak zmena uvádza niečo, čo už nemôžete otvoriť, zoznam sa tam zastaví a povie to."
     ]
   },
   "checklist": {

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import type { FusedRetrievalResult } from '@nessie/retrieval'
+import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import {
   groupFusedChunksByPage,
   searchNativePagesHybrid,
@@ -12,6 +13,7 @@ import {
 import type { SpaceViewer, SpaceViewerAgentScopes } from '../src/access.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
+const fullWidthVector = Array.from({ length: EMBEDDING_DIMENSIONS }, (_, index) => (index === 0 ? 1 : 0))
 const pageA = '00000000-0000-4000-8000-000000000010'
 const pageB = '00000000-0000-4000-8000-000000000011'
 const now = new Date('2026-05-31T10:00:00.000Z')
@@ -109,6 +111,15 @@ test('snippetAroundMatch keeps early matches on the head-truncation path', () =>
   assert.ok(!snippet.startsWith('…'))
 })
 
+test('snippetAroundMatch windows on a word in any script, not only ASCII', () => {
+  // An ASCII-only split reads no word at all in this query and shows the head.
+  const content = `${'Вступительные заметки к проекту. '.repeat(12)}Округление счетов меняется с января.`
+  const snippet = snippetAroundMatch(content, 'округление счетов', 80)
+
+  assert.ok(snippet.startsWith('…'), snippet)
+  assert.ok(snippet.includes('Округление'), snippet)
+})
+
 test('searchNativePagesHybrid issues only the lexical query when queryEmbedding is null', async () => {
   const queries: string[] = []
   const prisma = {
@@ -126,7 +137,7 @@ test('searchNativePagesHybrid issues only the lexical query when queryEmbedding 
   })
 
   assert.equal(queries.length, 1)
-  assert.match(queries[0] ?? '', /websearch_to_tsquery/)
+  assert.match(queries[0] ?? '', /to_tsquery\('english'/)
   assert.deepEqual(result, { data: [], meta: { cursor: null, hasMore: false } })
 })
 
@@ -143,13 +154,15 @@ test('searchNativePagesHybrid issues both channels when the query has embedding 
   await searchNativePagesHybrid(prisma, {
     organizationId,
     query: 'runbook',
-    queryEmbedding: [0.1, 0.2, 0.3],
+    queryEmbedding: fullWidthVector,
     embeddingModel: 'test-embedding-v1',
   })
 
   assert.equal(queries.length, 2)
-  assert.match(queries[0] ?? '', /websearch_to_tsquery/)
+  assert.match(queries[0] ?? '', /to_tsquery\('english'/)
   assert.match(queries[1] ?? '', /embedding <=>/)
+  assert.match(queries[1] ?? '', /WITH admitted AS MATERIALIZED/)
+  assert.match(queries[1] ?? '', /FROM admitted[\s\S]*ORDER BY distance ASC, id ASC\s+LIMIT/)
   assert.match(queries[1] ?? '', /c\.embedding_model =/)
 })
 
@@ -166,11 +179,11 @@ test('searchNativePagesHybrid keeps only lexical retrieval when a vector has no 
   await searchNativePagesHybrid(prisma, {
     organizationId,
     query: 'runbook',
-    queryEmbedding: [0.1, 0.2, 0.3],
+    queryEmbedding: fullWidthVector,
   })
 
   assert.equal(queries.length, 1)
-  assert.match(queries[0] ?? '', /websearch_to_tsquery/)
+  assert.match(queries[0] ?? '', /to_tsquery\('english'/)
 })
 
 test('searchNativePagesHybrid filters chunks to a ticket when taskId is supplied', async () => {
@@ -333,4 +346,26 @@ test('hybrid passages from different immutable versions of one page never form o
   assert.deepEqual(grouped.map(row => row.passages.map(passage => passage.content)),
     [['private old publication'], ['current published decision']])
   assert.notEqual(grouped[0]?.versionId, grouped[1]?.versionId)
+})
+
+// docs/plans/2026-12-09-nessie-ontology/step2-search-sweep.md §5: the card
+// read says whether every version is readable, so a hit hydrates only its
+// latest and published versions, never its whole history.
+test('searchNativePagesHybrid hydrates only the latest and published versions of its hits', async () => {
+  const includes: unknown[] = []
+  const prisma = {
+    $queryRaw: async (query: { sql: string }) => query.sql.includes('"visibleVersionId"')
+      ? [{ id: pageA, fullAccess: true, visibleVersionId: `${pageA}-version`, spaceName: 'Docs', restricted: false }]
+      : [{ id: 'chunk-1', pageId: pageA, versionId: `${pageA}-version`, content: 'runbook', startOffset: 0,
+        endOffset: 7, updatedAt: now }],
+    knowledgePage: {
+      findMany: async (args: { include: unknown }) => {
+        includes.push(args.include)
+        return []
+      },
+    },
+  } as unknown as PrismaClient
+  await searchNativePagesHybrid(prisma, { organizationId, query: 'runbook', queryEmbedding: null })
+  assert.equal(includes.length, 1)
+  assert.equal((includes[0] as { versions: { take?: number } }).versions.take, 1)
 })

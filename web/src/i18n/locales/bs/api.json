@@ -172,7 +172,7 @@
         "family": "Pokretanja"
       },
       "search": {
-        "covers": "Pretraga poruka, za cijelu organizaciju ili ograničena na jedan kanal.",
+        "covers": "Jedna pretraga u odabranom timu koja vraća samo ono što smijete čitati i navodi šta je pretražila.",
         "family": "Pretraga"
       },
       "secrets": {

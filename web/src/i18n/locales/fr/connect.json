@@ -44,13 +44,18 @@
   "can": {
     "heading": "Ce qu’elle peut faire",
     "items": [
-      "<strong>Tickets :</strong> trouver des projets et des tableaux, créer, modifier et déplacer des tickets, commenter, joindre des fichiers, et gérer les libellés, les types de tickets et les listes de contrôle.",
+      "<strong>Tickets :</strong> trouver des projets et des tableaux, créer, modifier et déplacer des tickets, commenter, joindre des fichiers, lier des documents que vous pouvez lire, et gérer les libellés, les types de tickets et les listes de contrôle.",
       "<strong>Documents :</strong> lire vos espaces de connaissances, rédiger et modifier des documents et des spreadsheets, et vous demander d’en publier un.",
       "<strong>Clients :</strong> lire les conversations et contacts clients autorisés, gérer les conversations et les listes, et préparer des newsletters ou des sollicitations. Les réponses clients et les sollicitations envoyées exigent <strong>Message customers</strong>. L’envoi de newsletters reste humain.",
       "<strong>Agents :</strong> consultez les agents que vous voyez et la façon dont chacun est configuré. Avec <strong>Créer et modifier des agents</strong>, vous pouvez aussi créer des agents et modifier ceux que vous êtes autorisé à éditer."
     ],
     "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
     "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
+  },
+  "tools": {
+    "heading": "Comment une application trouve les outils",
+    "body": "Nessie regroupe ses outils en sections, comme Projets et tickets, Documents, Messagerie et Finances. Quand une application se connecte, elle reçoit une ligne pour chaque section. Elle ouvre une section pour voir le nom de ses outils, puis ne lit que les paramètres des outils dont elle a besoin. Chaque réponse reste courte, ce qui laisse à l’application de la place pour votre travail.",
+    "skills": "Chaque section est accompagnée d’un court guide que l’application lit d’abord : à quoi sert la section, d’où vient chaque identifiant dont elle a besoin et quelles étapes vous reviennent, comme les approbations, les mots de passe et les paiements. Un guide n’accorde rien : chaque outil fonctionne toujours avec votre accès et les autorisations que vous avez cochées."
   },
   "agents": {
     "title": "Modifier un agent depuis une application connectée",

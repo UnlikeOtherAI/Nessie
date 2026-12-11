@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "A connected AI app finds a board's tickets with the ticket search, no longer in the board's answer",
+  "changes": [
+    "nessie_board_get now returns a board's columns, ticket types and epics with their progress, and no tickets. On a board of 400 tickets the answer went from about 1,307,000 characters to about 3,300, so an AI app can read it in one piece.",
+    "The same tickets come from nessie_task_search with the board's id, 25 at a time and up to 50. The board's answer says so in its tickets field. A script that read every ticket from nessie_board_get must switch to the search."
+  ]
+}

@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { TaskIdSchema } from '@nessie/executor-protocol/ids'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { z } from 'zod'
+
 import { BoardSourceFieldTargetSchema } from '../board-sources.js'
-import { WsEventNameSchema, WsEventSchema } from '../realtime-ws.js'
+import { TaskActivityChangeSchema, WsEventNameSchema, WsEventSchema } from '../realtime-ws.js'
 import {
   COMMENT_REMOVAL_REASON,
   INLINE_ATTACHMENT_PATH,
@@ -176,17 +180,42 @@ test('native:labels is a board-source field target', () => {
   assert.equal(BoardSourceFieldTargetSchema.safeParse('native:labels').success, true)
 })
 
+const activityFrame = (data: Record<string, unknown>) => ({
+  type: 'event',
+  event: 'task.activity',
+  data,
+  ts: '2026-09-21T12:00:00.000Z',
+})
+
 test('task.activity rides the unchanged event envelope, content-free', () => {
   assert.equal(WsEventNameSchema.safeParse('task.activity').success, true)
-  const message = {
-    type: 'event',
-    event: 'task.activity',
-    data: { taskId: A, projectId: B },
-    ts: '2026-09-21T12:00:00.000Z',
-  }
+  const message = activityFrame({ taskId: A, projectId: B })
   assert.deepEqual(WsEventSchema.parse(message), message)
-  assert.equal(
-    WsEventSchema.safeParse({ ...message, data: { taskId: A } }).success,
-    false,
-  )
+  assert.equal(WsEventSchema.safeParse(activityFrame({ taskId: A })).success, false)
+})
+
+test('task.activity names the parts of the ticket that changed, and never what was written', () => {
+  const message = activityFrame({ taskId: A, projectId: B, changes: ['comments', 'files'] })
+  assert.deepEqual(WsEventSchema.parse(message), message)
+
+  assert.equal(WsEventSchema.safeParse(activityFrame({ taskId: A, projectId: B, changes: [] })).success, false)
+  assert.equal(WsEventSchema.safeParse(activityFrame({ taskId: A, projectId: B, changes: ['title'] })).success, false)
+  assert.deepEqual(TaskActivityChangeSchema.options, ['comments', 'files', 'checklist', 'evals', 'documents', 'grouping'])
+})
+
+test('a reader or writer on the previous build still takes a task.activity frame', () => {
+  const withChanges = activityFrame({ taskId: A, projectId: B, changes: ['comments'] })
+  // The previous build's envelope: it has no `changes`, so it drops the key and keeps the frame —
+  // and so refreshes everything, as it did before the key existed. This is what makes the new key
+  // inert for a blue-green swap (docs/standards/horizontal-scaling/overview.md).
+  const previousBuildReader = z.object({
+    type: z.literal('event'),
+    event: z.literal('task.activity'),
+    data: z.object({ taskId: TaskIdSchema, projectId: z.string().uuid() }),
+    ts: TimestampSchema,
+  })
+  const read = previousBuildReader.parse(withChanges)
+  assert.deepEqual(read.data, { taskId: A, projectId: B })
+  // A writer on the previous build publishes no key; the current reader takes that too.
+  assert.deepEqual(WsEventSchema.parse(activityFrame({ taskId: A, projectId: B })).data, { taskId: A, projectId: B })
 })

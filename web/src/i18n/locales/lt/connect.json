@@ -44,13 +44,18 @@
   "can": {
     "heading": "Ką ji gali daryti",
     "items": [
-      "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
+      "<strong>Užduotys:</strong> rasti projektus ir lentas, kurti, redaguoti ir perkelti užduotis, komentuoti, pridėti failus, susieti dokumentus, kuriuos galite skaityti, tvarkyti žymas, užduočių tipus ir kontrolinius sąrašus.",
       "<strong>Dokumentai:</strong> skaityti jūsų žinių erdves, rengti ir redaguoti dokumentus bei spreadsheets, prašyti jūsų paskelbti vieną iš jų.",
       "<strong>Klientai:</strong> skaitykite leidžiamus klientų pokalbius ir kontaktus, tvarkykite pokalbius bei sąrašus ir ruoškite naujienlaiškius ar išsiuntimus. Klientų atsakymams ir išsiuntimams reikia <strong>Rašyti klientams</strong>. Naujienlaiškius visada siunčia žmogus.",
       "<strong>Agentai:</strong> skaitykite jums matomus agentus ir kaip kiekvienas nustatytas. Su <strong>Kurti ir keisti agentus</strong> galite taip pat kurti agentus ir keisti tuos, kuriuos galite redaguoti."
     ],
     "phoneVerification": "Norėdami patvirtinti telefono numerį, atidarykite programos pateiktą nuorodą ir įveskite SMS kodą „Nessie“.",
     "start": "Pradėkite pokalbį maždaug taip: „išvardink mano Nessie projektus“."
+  },
+  "tools": {
+    "heading": "Kaip programa randa įrankius",
+    "body": "Nessie savo įrankius suskirsto į skyrius, pavyzdžiui, Projektai ir užduotys, Dokumentai, Paštas ir Finansai. Kai programa prisijungia, ji gauna po vieną eilutę apie kiekvieną skyrių. Tada ji atidaro skyrių, kad pamatytų jo įrankių pavadinimus, ir skaito tik tų įrankių, kurių jai reikia, įvesties duomenis. Kiekvienas atsakymas lieka trumpas, todėl programai lieka vietos jūsų darbui.",
+    "skills": "Kiekvienas skyrius turi trumpą vadovą, kurį programa perskaito pirmiausia: kam skirtas skyrius, iš kur gaunamas kiekvienas reikalingas ID ir kurie veiksmai lieka jums, pavyzdžiui, patvirtinimai, slaptažodžiai ir mokėjimai. Vadovas nesuteikia jokių teisių: kiekvienas įrankis ir toliau veikia su jūsų prieiga ir jūsų pažymėtais leidimais."
   },
   "agents": {
     "title": "Pakeiskite agentą iš prijungtos programos",

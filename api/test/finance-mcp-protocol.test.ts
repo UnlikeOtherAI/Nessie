@@ -114,7 +114,8 @@ test('paired payable proposals recover and record six approvals through signed F
   const run = (effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
     call(`nessie_tool_run_${effect}`, { name, arguments: args })
   const section = await call('nessie_tool_section_get', { section: 'finance' })
-  const descriptor = section.tools.find((tool: { name: string }) => tool.name === proposer)
+  assert.equal(section.tools.find((tool: { name: string }) => tool.name === proposer)?.effect, 'write')
+  const [descriptor] = (await call('nessie_tool_section_get', { tools: [proposer] })).tools
   assert.equal(descriptor?.effect, 'write')
   for (const action of ['bill', 'payment', 'credit', 'reversal', 'reverseCredit', 'voidBill'])
     assert.ok(JSON.stringify(descriptor.inputSchema).includes(`"${action}"`), action)
@@ -336,11 +337,16 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   const sections = await call(writer, 'nessie_tool_section_list')
   assert.equal(sections.isError, false)
   assert.ok(sections.data.sections.some((entry: { id: string }) => entry.id === section))
-  const descriptors = await call(writer, 'nessie_tool_section_get', { section })
-  assert.equal(descriptors.isError, false)
+  const index = await call(writer, 'nessie_tool_section_get', { section })
+  assert.equal(index.isError, false)
   const expected = { [tools.save]: 'write', [tools.changes]: 'read', [tools.receipt]: 'read',
     [tools.list]: 'read', [tools.original]: 'read', [tools.handoff]: 'read',
     [tools.proposal]: 'read', [tools.cancel]: 'write', [tools.category]: 'read', [tools.suggest]: 'write' }
+  for (const [name, effect] of Object.entries(expected)) {
+    assert.equal(index.data.tools.find((entry: { name: string }) => entry.name === name)?.effect, effect, name)
+  }
+  const descriptors = await call(writer, 'nessie_tool_section_get', { tools: Object.keys(expected) })
+  assert.equal(descriptors.isError, false)
   for (const [name, effect] of Object.entries(expected)) {
     const descriptor = descriptors.data.tools.find((entry: { name: string }) => entry.name === name)
     assert.ok(descriptor, name)
