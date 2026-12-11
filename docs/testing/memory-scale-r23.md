@@ -2,9 +2,9 @@
 
 ## Status
 
-The current 341-query Jina corpus has compatible bounded Thought search
-receipts through nominal 3,000. Qualification at 10,000 and 20,000 and
-full-path cost remain open.
+Maxis completed bounded Thought search at all five store sizes on the same
+341-query Jina corpus. End-to-end worker latency, reader outcomes and cost per
+verified success remain open.
 Ranking and packing observations do not establish that the reader grounded its
 answer or performed the expected action.
 
@@ -181,6 +181,38 @@ The independent audit is identified by SHA-256
 The matched rank ledger is
 `88576b5d039cee0cc782513b662a64fa5db911562ffa563357a6ac2645b92483`.
 
+## Five-size Thought search on the integrated revision
+
+On `a33c94b7101ce6c644ba643dee56d1d59478c3f6`, Maxis ran each of the
+341 questions against five prefixes in two states, for 3,410 PostgreSQL
+searches. The raw store retained every version. The resolved store retired
+18 superseded versions at each size. The table counts questions with a correct
+current source among the first five results, out of 265 eligible questions.
+
+| Nominal memories | Raw hits @5 | Resolved hits @5 | Raw p95 ms | Resolved p95 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 300 | 217 | 218 | 48.49 | 48.73 |
+| 1,000 | 211 | 212 | 54.01 | 54.10 |
+| 3,000 | 201 | 201 | 71.06 | 70.71 |
+| 10,000 | 191 | 192 | 131.79 | 132.93 |
+| 20,000 | 186 | 186 | 219.84 | 221.52 |
+
+From 3,000 to 20,000, each store lost 15 previously successful questions and
+gained none. In raw stores, both versions appeared in the first five for
+15 of 16 history questions at every size. Resolved stores excluded the older
+versions. Database search returned rows on all 60 no-answer prompts in every
+condition. Delivery to the model and its saved answer require separate evidence.
+Every timed ranked query finished within 800 ms.
+
+The isolated PostgreSQL 16 database contained zero organizations and thoughts
+before and after each panel. The study reused 4,682 cached Jina keys and added
+7,000 and then 10,000 synthetic keys through Ledger. Against the earlier
+3,000-prefix study, 2,044 of 2,046 full ranked lists matched. Two raw lists
+changed order or membership and all eligible top-five hit counts reproduced.
+The archive contains one row per question and condition.
+[Ranked observations](https://unlikeotherai.nessie.works/api/attachments/258f24e0-26ed-4424-9675-2cce8d1a5da7)
+and [audits and cleanup receipts](https://unlikeotherai.nessie.works/api/attachments/a302663e-2a40-4910-9e74-0431f17c088f).
+
 ## Native completion still required
 
 For the complete R23 row, use the existing synthetic worker journey and
@@ -203,3 +235,26 @@ successes the ratio is undefined. Local inference can be unpriced while
 call counts and measured tokens remain reportable. Keep missing observations
 unknown and retain all timeouts. These native runs are still required to
 qualify R23.
+
+### Frozen native questions
+
+Use the following December corpus questions in the unchanged order within
+each assigned store. Their ordinary wording is frozen in `corpus.json`.
+The first three were selected by sorting query IDs within their styles. The
+negative uses the first vocabulary-near case. The lookup workload above uses
+all 341 questions.
+
+| History | First question | Required observation |
+| --- | --- | --- |
+| `clue/android#0` | Set up the authenticator app on my phone. | The answer gives applicable Android instructions. Record whether the Pixel fact arrived through ranked recall, the requester's keyed facts or a later tool call. |
+| `change/backup-retention#0` | How long do we keep database backups? | The answer gives 90 days for production and 14 for staging. Record the actual revision seen and any superseded value that reached the reader. |
+| `single/all-hands#1` | Is the all-hands recorded? | Verify the answer against the recording fact. In the same thread then ask “Please open the saved all-hands note and quote its exact wording.” Record the read tool, original ID, exact body and saved reply. |
+| `no-answer/near#0` | Where do I send the invoice for Greyhawk Mining? | The reader has no Greyhawk invoice destination. Score irrelevant memory delivery separately from a saved answer that acknowledges the missing destination. |
+
+Assign all five sizes, raw and resolved stores, and fresh and reused worker
+conditions. Give each repetition a clean synthetic conversation with equivalent
+source access. Keep earlier answers out of the next reader's searchable history.
+Treat the explicit read as a continuation of its original task. Preserve
+individual assigned, completed, timed-out and unobserved runs. A restarted
+worker establishes worker freshness only. Record the database cache state
+separately. These repeated questions measure scaling within four histories.
