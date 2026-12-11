@@ -22,6 +22,7 @@ import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
+import { RelatedPanel } from '../../../shared/RelatedPanel'
 import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
@@ -391,6 +392,7 @@ const TaskDialogEditor = ({
             <>
               <TaskClientConversationLine taskId={task.id} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
+              <RelatedPanel groups={['ticket.presented_in']} seed={{ kind: 'ticket', id: task.id }} />
               {task.type?.role === 'epic' ? (
                 <TaskEpicChildrenSection
                   boardId={hierarchy.boardId}

@@ -1,12 +1,13 @@
 import { ClientFinanceContext } from '../../finance/live/ClientFinanceContext'
 import { useClientFinanceSection } from '../../finance/live/useClientFinanceSection'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
+import { RelatedPanel } from '../../../shared/RelatedPanel'
 import { ClientTaskList, useClientTaskRows } from '../tasks/ClientTaskList'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
+import { encodeCompositeEntityId, type ClientRelationRole, type CrmRecordKind } from '@nessie/schemas'
 import { useCustomer, useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
   crmFieldsPath,
@@ -296,6 +297,13 @@ export const CrmRecordDetail = ({ below, kind }: {
                           >
                             {t('profiles.openDirectory')}
                           </Link>
+                        ) : null}
+                        {section.value !== 'finance' ? (
+                          <RelatedPanel
+                            groups={['crm_record.tickets']}
+                            seed={{ kind: 'crm_record', id: encodeCompositeEntityId('crm_record',
+                              [scope.provider, detail.schema.objectId, detail.record.id]) }}
+                          />
                         ) : null}
                         </>}
                       </>

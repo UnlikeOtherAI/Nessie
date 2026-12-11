@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { presentedTicketIdsOf } from '@nessie/schemas'
+import { MESSAGE_PRESENTS_LINK, presentedTicketIdsOf } from '@nessie/schemas'
 
 /**
  * The projection of a message's ticket references into `entity_links`
@@ -13,7 +13,7 @@ import { presentedTicketIdsOf } from '@nessie/schemas'
  */
 
 /** The one content link written today: a message presenting a ticket. */
-export const MESSAGE_PRESENTS_LINK_TYPE = 'message.presents'
+export const MESSAGE_PRESENTS_LINK_TYPE: string = MESSAGE_PRESENTS_LINK.id
 
 /** The rows follow the metadata this call read; a write that changed it projects its own. */
 const fenceOf = (message: { id: string; metadata: unknown }) => Prisma.sql`

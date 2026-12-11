@@ -1,0 +1,10 @@
+{
+  "groups": {
+    "document": { "tickets": "Tickets" },
+    "crm_record": { "tickets": "Tickets" },
+    "ticket": { "presented_in": "Vorgestellt in", "documents": "Dokumente", "customers": "Kunde" },
+    "message": { "presents": "Vorgestellte Tickets" }
+  },
+  "showMore": "Mehr anzeigen",
+  "unavailable": "Diese Liste konnte nicht geladen werden."
+}
