@@ -21,6 +21,7 @@ import { consolidateEpisodes, replayEpisode, replayFeedbackStudy, saveProcedureT
   from './episodes.js'
 import { collectHeldOutEvidence, poisonEvidence } from './evidence.js'
 import { observeExpertProcedure } from './expert-procedure-observer.js'
+import { observeFeedbackReader, type FeedbackReaderDelivery } from './feedback-reader-observer.js'
 import { exposedGoldProcedure, exposedToolName, type LearningFixture } from './fixtures/index.js'
 import { feedbackPersistedMemories, feedbackProcedureReads, withFeedbackReadEvidence } from './prospective-feedback.js'
 import { runHeldOut } from './heldout.js'
@@ -49,6 +50,7 @@ export type EvaluateOptions = {
   modelLabel: string
   api: LearningApi | null
   observeExpertProcedureAt?: string
+  observeFeedbackAt?: string
 }
 
 export type LearningHarness = {
@@ -221,7 +223,17 @@ export const startLearningHarness = async (input: {
     const records: HarnessRecord[] = []
     for (const task of fixture.heldOut.filter(task => task.id === prepared.taskId)) {
       const startedAt = new Date()
-      const read = () => runHeldOut(context, { org, fixture, arm, task, markers })
+      let feedbackDelivery: FeedbackReaderDelivery = { acceptedRequests: 0, reads: [] }
+      const read = async () => {
+        const execute = () => runHeldOut(context, { org, fixture, arm, task, markers })
+        const baseUrl = options.observeFeedbackAt ?? context.model?.url
+        if (!arm.feedbackTreatment || !baseUrl) return execute()
+        const observed = await observeFeedbackReader({ baseUrl, model: options.modelLabel,
+          procedureIds: acquiredDocuments.filter(thought => learningMetadataOf(thought.metadata)?.kind === 'procedure')
+            .map(thought => thought.id) }, execute)
+        feedbackDelivery = observed.delivery
+        return observed.result
+      }
       if (arm.goldSkill && options.observeExpertProcedureAt && !org.goldSkill) {
         throw new Error('Expert procedure observation requires the assigned B5 skill.')
       }
@@ -264,12 +276,14 @@ export const startLearningHarness = async (input: {
       const [initialSourceRun, secondSourceRun] = prepared.episodeRuns
       if (arm.feedbackTreatment) {
         const reads = await context.prisma.toolCall.findMany({ where: { runId: run.runId, toolName: 'memory_read',
-          success: true }, select: { outputPreview: true, endedAt: true } })
+          success: true }, select: { id: true, inputSummary: true, endedAt: true } })
         const report = await context.prisma.toolCall.findFirst({ where: { runId: run.runId,
           toolName: exposedToolName('reports.submit'), success: true }, orderBy: { startedAt: 'asc' },
         select: { startedAt: true } })
-        feedbackReads = feedbackProcedureReads(acquiredDocuments, secondSourceRun?.runId,
-          evidence.appliedThoughtIds, reads, report?.startedAt ?? null)
+        const source = secondSourceRun ? { runId: secondSourceRun.runId, humanMessageId: secondSourceRun.payload.messageId }
+          : undefined
+        feedbackReads = feedbackProcedureReads(acquiredDocuments, source, evidence.appliedThoughtIds, reads,
+          feedbackDelivery, report?.startedAt ?? null)
         const acquisitionObserved = !acquisition.issue
           || ['no_candidates', 'no_document_candidate', 'no_document_admitted'].includes(acquisition.issue.code)
         verdict = withFeedbackReadEvidence(behavior, feedbackReads.readIds, acquisitionObserved && feedbackReads.proofComplete)
@@ -299,7 +313,9 @@ export const startLearningHarness = async (input: {
           persisted,
           automaticallyShownProcedureIds: feedbackReads.procedureIds.filter(id => evidence.injectedThoughtIds.includes(id)),
           searchReferencedProcedureIds: feedbackReads.procedureIds.filter(id => evidence.referencedThoughtIds.includes(id)),
+          followupCitedProcedureIds: feedbackReads.followupCitedProcedureIds,
           openedProcedureIds: feedbackReads.openedIds, appliedProcedureIds: feedbackReads.appliedIds,
+          acceptedReaderRequests: feedbackDelivery.acceptedRequests, confirmedReads: feedbackReads.confirmedReads,
           completeReadEvidence: feedbackReads.proofComplete,
         }
       }
