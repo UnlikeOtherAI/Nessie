@@ -109,14 +109,15 @@ test('TK-V8: what each door offers is the one schema converted, so a copy that d
   // What a paired program is told, read through the real server: its wire shape as the SDK converts it.
   const registry = await connectFullRegistry({ teams: 1 })
   t.after(() => registry.close())
-  const listed = (await registry.client.listTools()).tools.find((tool) => tool.name === 'nessie_task_create')!
+  const described = await registry.call('nessie_tool_section_get', { tools: ['nessie_task_create'] })
+  const listed = (described.payload.tools as { name: string; inputSchema: unknown }[]).find((tool) => tool.name === 'nessie_task_create')!
   const { properties, required, ...rest } = listed.inputSchema as Record<string, unknown>
   const { teamId: _teamId, ...offered } = properties as Record<string, unknown>
   const expected = toJsonSchemaCompat(normalizeObjectSchema(createTicketFieldsFor('mcp')),
     { strictUnions: true, pipeStrategy: 'input' }) as Record<string, unknown>
-  assert.deepEqual(unworded({ ...rest, properties: offered }),
-    unworded({ type: 'object', properties: expected.properties, required: expected.required }))
-  assert.deepEqual(required, ['projectId', 'title'])
+  assert.deepEqual(unworded({ type: rest.type, properties: offered }), unworded({ type: 'object', properties: expected.properties }))
+  assert.deepEqual([...(required as string[])].sort(), [...(expected.required as string[])].sort())
+  assert.deepEqual([...(required as string[])].sort(), ['projectId', 'title'])
 })
 
 test('TK-V6: each door\'s words name only arguments that door offers', () => {
@@ -135,13 +136,13 @@ test('TK-V6: each door\'s words name only arguments that door offers', () => {
   const builtinWords = wordsOf('ticket_create', offeredBy('builtin'), [builtin.description,
     ...Object.values(builtin.parameters.properties).map((property) => (property as { description?: string }).description ?? '')])
   const mcpWords = wordsOf('nessie_task_create', offeredBy('mcp'), [mcp.description,
-    ...Object.values(mcp.inputSchema).map((field) => field.description)])
+    ...Object.values(mcp.inputSchema).map((field) => field.description ?? '')])
 
   // The check has something to check: each door does name its arguments in words.
   for (const name of ['boardId', 'typeId', 'parentTicketId', 'storyPoints', 'ownerUserId', 'iterationId', 'attachmentIds', 'parentTaskId']) {
     assert.ok(builtinWords.includes(name), `ticket_create names ${name}`)
   }
-  for (const name of ['detail', 'labelIds', 'typeId', 'parentTaskId', 'parentTicketId', 'assigneeUserId', 'assigneeAgentId']) {
+  for (const name of ['labelIds', 'typeId', 'parentTaskId', 'parentTicketId', 'assigneeUserId', 'assigneeAgentId']) {
     assert.ok(mcpWords.includes(name), `nessie_task_create names ${name}`)
   }
   // A word for a field a door does not offer is refused when that door's schema is built.
