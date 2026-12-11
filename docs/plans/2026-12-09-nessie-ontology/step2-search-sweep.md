@@ -218,9 +218,16 @@ What `searchEntities` does, in order (`packages/retrieval/src/entity-search.ts`)
    `to_tsquery('simple', …)`. Each words arm orders by the number of distinct
    query words matched, then by its own rank, then by id, so a result with
    every word leads one with some (the X4 baseline lost a recovery to an
-   all-words match). The structural ticket list (`listTicketTextMatches`) has no
-   rank and keeps every word required. A one-word query is unchanged. A hit has
-   no place to say it matched only some words.
+   all-words match). **Mode rule:** agent- and program-facing text searches
+   (`ticket_search`, `nessie_task_search`, the people/agent/project name
+   matcher, and the App Store and Agent Store searches) use `'any'` with
+   distinct-word coverage leading; a picker the person types into to narrow a
+   list (`GET /api/tasks/search`, `GET /api/projects/search`) passes `'all'`
+   explicitly and keeps every word required. `ticket_search` and
+   `nessie_task_search` lead their keyset page with coverage and bind the
+   coverage anchor and mode into the sealed cursor. The caller-by-caller table
+   lives in [search.md](../../../standards/search.md). A one-word query is
+   unchanged. A hit has no place to say it matched only some words.
 2. Fetches **one** query vector, outside any transaction, only in `hybrid`
    mode and only when an offered generator uses one. The caller's `embedQuery`
    is the shared coalescing cache, which never throws.

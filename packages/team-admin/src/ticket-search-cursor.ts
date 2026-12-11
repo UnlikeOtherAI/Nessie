@@ -90,7 +90,7 @@ export const encodeSearchAnchor = (anchor: SearchAnchor, parentOrder: boolean, c
 
 export const decodeSearchAnchor = (cursor: string | undefined): SearchAnchor | null => {
   if (!cursor?.startsWith('epic-order:') && !cursor?.startsWith('coverage-order:')) return decodeKeysetCursor(cursor)
-  const prefixLength = cursor.startsWith('epic-order:') ? 11 : 16
+  const prefixLength = cursor.indexOf(':') + 1
   try {
     const value: unknown = JSON.parse(Buffer.from(cursor.slice(prefixLength), 'base64url').toString())
     if (!value || typeof value !== 'object') return null
