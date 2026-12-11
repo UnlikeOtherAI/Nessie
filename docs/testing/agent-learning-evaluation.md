@@ -332,6 +332,17 @@ Hybrid full reads fell from three to two. These are repeat observations on
 the same two tasks and four histories. The evaluation receipt SHA-256 is
 `973dc44748bcf152d155a175bcdcbe2c3e1acca09a78ea72002ea6ab8fc55ab0`.
 
+Maxis repeated the same eight readers at `4f15102a74` after updating
+`buildMemoryToolsBlock` to read matching listed procedures before task tools
+and wiring schema-driven nullable argument coercion (`"None"`/`"null"` to
+`null` on nullable parameters) into MCP tool dispatch. All four hybrid readers
+opened and applied their saved follow-up procedure before submission and passed
+every strict criterion (**4/4 strict passes**: 5 world calls on both 677 arms,
+6 world calls on both 859 arms, zero failures). Lexical readers opened zero
+procedures (**0/4**; 859 corrective made zero world calls). The evaluation
+receipt SHA-256 is
+`341686e2f740f5d9be9ce636a72d1fa85f35dd4a34462968f40a2441fc41c12f`.
+
 Before either lane runs, freeze the four original variant and feedback
 assignments, their saved versions, their actual held-out questions and each
 recorded deliberate search. Run
