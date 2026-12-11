@@ -7,7 +7,9 @@ import { Pool } from 'pg'
 import { listLocalMemories } from '../../../api/src/services/agent-local-memories.js'
 import { cleanLocalMemory, seedLocalMemory } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
-import { packMemorySection, renderMemorySection } from '../../src/run/execute/memory-budget.js'
+import { estimateTokens } from '../../src/run/context-management.js'
+import { MEMORY_ENTRY_CHARS, memorySectionBudgetTokens, packMemorySection, renderMemoryBlocks,
+  renderMemorySection } from '../../src/run/execute/memory-budget.js'
 import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import { runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
@@ -17,7 +19,6 @@ import { runDatabaseTest } from './support.js'
 
 const qualifier = 'Výjimka: only with signed consent, −125,50 Kč on 2026-12-01T09:30:00+05:45.'
 type Page = { id: string; content: string; nextOffset: number | null }
-const compactCaps = { K02: 220, K04: 200 }
 const cases = ['K02', 'K04'] as const
 
 const validScalars = (text: string) => {
@@ -65,9 +66,7 @@ for (const kind of cases) {
       assert.match(preview, /\.\.\.$/)
       assert.match(preview, /view=preview/)
 
-      const cap = compactCaps[kind]
       const reference = '[memory ' + id + ']'
-      const budget = cap - reference.length - 1
       const entries = (text: string) => {
         const entry = { id, reference, text }
         return { cards: [], learned: [],
@@ -80,17 +79,51 @@ for (const kind of cases) {
         assert.ok(line.endsWith(reference))
         return line
       }
-      assert.equal(render('é'.repeat(budget - 1)).length, cap - 1)
-      assert.equal(render('é'.repeat(budget)).length, cap)
-      assert.equal(render('é'.repeat(budget + 1)).length, cap)
-      const split = render('é'.repeat(budget - 4) + '🧭' + 'é'.repeat(4))
-      assert.equal(split.length, cap - 1)
-      assert.ok(split.endsWith('... ' + reference))
+      if (kind === 'K02') {
+        const available = MEMORY_ENTRY_CHARS - reference.length - 1
+        assert.equal(render('é'.repeat(available - 1)).length, MEMORY_ENTRY_CHARS - 1)
+        assert.equal(render('é'.repeat(available)).length, MEMORY_ENTRY_CHARS)
+        assert.equal(render('é'.repeat(available + 1)).length, MEMORY_ENTRY_CHARS)
+        const split = render('é'.repeat(available - 4) + '🧭' + 'é'.repeat(4))
+        assert.equal(split.length, MEMORY_ENTRY_CHARS - 1)
+        assert.ok(split.endsWith('... ' + reference))
+      } else {
+        const windows = [32767, 32768, 32769, 98303, 98304, 98305]
+        const limits = windows.map(memorySectionBudgetTokens)
+        assert.deepEqual(limits, [240, 240, 480, 480, 480, 900])
+        for (const budgetTokens of new Set(limits)) {
+          const suffix = ' 🧭 ' + qualifier
+          const overhead = renderMemorySection(entries(suffix.trimStart())).text!.length
+          for (const delta of [-1, 0, 1]) {
+            const text = 'é'.repeat(4 * budgetTokens - overhead - 1 + delta) + suffix
+            const input = entries(text)
+            const full = renderMemorySection(input).text!
+            assert.equal(full.length, 4 * budgetTokens + delta)
+            const packed = packMemorySection({ ...input, budgetTokens })
+            const blocks = renderMemoryBlocks(packed.selected)
+            if (delta > 0) {
+              assert.equal(packed.text, null)
+              assert.deepEqual(blocks, [])
+              assert.deepEqual(packed.omitted, [{ id, section: 'memory_procedures', reason: 'budget' }])
+            } else {
+              assert.equal(packed.text, full)
+              assert.equal(blocks.length, 1)
+              assert.ok(blocks[0]!.text.endsWith(suffix + ' ' + reference))
+              assert.ok(estimateTokens(blocks[0]!.text) <= budgetTokens)
+            }
+          }
+        }
+        t.diagnostic('catalogue ' + JSON.stringify({ pair: 'K04/R08', observations: {
+          windows, limits, entryOffsetsInCodeUnits: [-1, 0, 1], id, qualifier,
+          completeOrOmittedInBothFormats: true,
+        } }))
+      }
       const empty = packMemorySection({ ...entries(qualifier), budgetTokens: 1 })
       assert.equal(empty.text, null)
       assert.deepEqual(empty.omitted.map(item => item.reason), ['budget'])
       t.diagnostic('catalogue ' + JSON.stringify({ pair: kind + '/R18', observations: {
-        id, bodySizes: sizes, compactCap: cap, splitOffsetDenied: 4000, continuationOffset: first.nextOffset,
+        id, bodySizes: sizes, compactCap: kind === 'K02' ? MEMORY_ENTRY_CHARS : null,
+        splitOffsetDenied: 4000, continuationOffset: first.nextOffset,
         qualifier, exactUtf8: true, previewScalarIntegrity: true, completeEntryOmissionReason: 'budget', bytesPreservedWithoutHardWrapping: true,
       } }))
     })
