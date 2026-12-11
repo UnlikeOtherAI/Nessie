@@ -536,7 +536,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | the local fixture and grader are ready (`handoffs/x4/`, `0e05b054b6`), with 11/11 grader controls and cleanup verified. The model sessions are waiting on the Maxis slot. The agent session is NOT RUN at baseline: B1, a project agent can't reach tickets |
+| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`). Baseline run on Maxis: Nessie `a8aa75e0ba`, fresh database, seed and guard passed. Sealed key SHA-256 `3fc394a80c8a8534d85d753861ec0c4d41208b6c09204889bd78b3e4ce3e370c` was received before any reader ran. Reader sessions are pending. The agent session is unscored at baseline (B1) |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
