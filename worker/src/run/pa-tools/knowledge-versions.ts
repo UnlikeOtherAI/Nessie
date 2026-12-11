@@ -1,5 +1,4 @@
 import {
-  canReadKnowledgePageVersion,
   createNativeKnowledgeProvider,
   readableKnowledgePageVersions,
   type KnowledgePageVersionRecord,

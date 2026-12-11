@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
@@ -105,7 +104,9 @@ const seedWorld = async (prisma: PrismaClient): Promise<World> => {
   }
 }
 
-const seedPages = async (prisma: PrismaClient, provider: Provider, world: World): Promise<Record<PageKey, KnowledgePageRecord>> => {
+const seedPages = async (
+  prisma: PrismaClient, provider: Provider, world: World,
+): Promise<Record<PageKey, KnowledgePageRecord>> => {
   world.spaceA = (await provider.createSpace({ organizationId: world.organization, projectId: world.projectA,
     teamId: world.teamA, name: 'Harbour documents', visibility: 'project', createdBy: world.people.ben })).id
   world.spaceB = (await provider.createSpace({ organizationId: world.organization, projectId: world.projectB,
@@ -151,13 +152,16 @@ const routeVersions = async (
   prisma: PrismaClient, provider: Provider, world: World, person: Person, side: Side, pageId: string,
 ): Promise<string[] | { status: number }> => {
   const teamId = side === 'a' ? world.teamA : world.teamB
-  const prepared = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma, { uoaConfigured: false } as never), {
+  const admission = createUoaHumanAdmission(prisma, { uoaConfigured: false } as never)
+  const prepared = await prepareActorHumanAuthority(admission, {
     actionContext: { requestId: randomUUID(), teamId },
     actor: { actorId: world.people[person], actorType: 'user', roles: [person === 'owen' ? 'owner' : 'member'] },
     tenant: { organizationId: world.organization, teamId },
   } as AuthorizedActionContext)
   assert.equal(prepared.decision.status, 'allowed', `${person}:${side}`)
-  const deps = { prisma, knowledgeProvider: provider, requireActorContext: () => prepared.actorContext } as unknown as KnowledgeRouteDeps
+  const deps = {
+    prisma, knowledgeProvider: provider, requireActorContext: () => prepared.actorContext,
+  } as unknown as KnowledgeRouteDeps
   const app = Fastify({ logger: false })
   try {
     registerKnowledgePageReadRoutes(app, deps, createKnowledgeAccess(deps))
