@@ -22,7 +22,7 @@ export const ANSWER_CONTRACT = [
 export const BUDGET = Object.freeze({
   maxModelRequests: Number(env('MCP_P6_MAX_MODEL_REQUESTS', '24')),
   maxToolCalls: Number(env('MCP_P6_MAX_TOOL_CALLS', '40')),
-  maxOutputTokens: Number(env('MCP_P6_MAX_OUTPUT_TOKENS', '1024')),
+  maxOutputTokens: Number(env('MCP_P6_MAX_OUTPUT_TOKENS', '2048')),
   maxWallMs: Number(env('MCP_P6_MAX_WALL_MS', '300000')),
   requestTimeoutMs: Number(env('MCP_P6_REQUEST_TIMEOUT_MS', '180000')),
 })

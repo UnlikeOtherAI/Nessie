@@ -1,5 +1,5 @@
 import { userDisplayLabel } from '../../../../lib/user-display-label'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faCircleInfo } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -88,14 +88,22 @@ export const TaskDialogMeta = ({
   const { t } = useTranslation('projects')
   const openRoute = useOpenRoute()
   const teamInterface = useTeamInterface()
-  const { data: assignees = [] } = useTaskAssignees()
-  const { data: agents = [] } = useAgents()
+  const [assigneeOpened, setAssigneeOpened] = useState(false)
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
+  // Assignable people load when the Assignee picker opens or a user custom field needs them.
+  const needsPeople = assigneeOpened || fieldDefinitions.some((field) => field.type === 'user')
+  const { data: assignees = [] } = useTaskAssignees({ enabled: needsPeople })
+  const { data: agents = [] } = useAgents()
   // The project's boards answer which board a ticket's labels live on.
   const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
     ? { name: task.assigneeName } : null
+  const restingAssigneeLabel = delegatedOwner
+    ? delegatedTicketName(delegatedOwner)
+    : assignee?.kind === 'user' && assignee.id === task?.assigneeUserId && task.assigneeName
+      ? userDisplayLabel(task.assigneeName)
+      : undefined
   // A type's role decides the tree: an epic is in no epic (H3).
   const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
   const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'
@@ -222,8 +230,9 @@ export const TaskDialogMeta = ({
           <AssigneePicker
             id="task-assignee"
             onChange={changeAssignee}
+            onOpen={() => setAssigneeOpened(true)}
             options={assigneeOptions}
-            selectedLabel={delegatedOwner ? delegatedTicketName(delegatedOwner) : undefined}
+            selectedLabel={restingAssigneeLabel}
             value={assignee}
           />
           {delegatedOwner ? <DelegatedTicketIdentity owner={delegatedOwner}>
