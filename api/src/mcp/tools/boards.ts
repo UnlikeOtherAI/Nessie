@@ -363,7 +363,7 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'nessie_label_list, and typeId is a type of the board the task lands '
       + 'on (nessie_task_type_list); omit it for no type. parentTaskId puts it in '
       + 'an open epic of that board (an epic-role type); an epic is in no epic. '
-      + 'To assign it as it is made, name a person or an agent from '
+      + 'To assign it as it is made, give assigneeUserId (a person) or assigneeAgentId (an agent) from '
       + 'nessie_task_assignee_list, one or the other. '
       + MARKDOWN_NOTE,
     // The one input schema of the verb, generated: packages/schemas/src/task-create.ts.
