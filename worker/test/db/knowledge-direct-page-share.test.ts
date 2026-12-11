@@ -14,7 +14,7 @@ import { runDatabaseTest } from './support.js'
 import { setupTriggerResources } from './trigger-resource-fixture.js'
 
 runDatabaseTest('direct page receipt is specific to the grant, reader, version and placement', async t => {
-  const { prisma, scope, authorId } = await setupTriggerResources(t)
+  const { prisma, scope, authorId, fire, queuedPayload } = await setupTriggerResources(t)
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
   const { payload, runId } = await seedRun(prisma, scope, 'Read this shared document.', 'member')
@@ -55,10 +55,14 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
   assert.equal(blocksExactSpaceEgress({ context, isExternal: true, toolName: 'web_fetch' }), true)
   assert.equal(viewerSatisfiesBasis([direct], { kind: 'user', userId, scopes: [] },
     new Set(['knowledge_page_share:' + share.id])), false)
-  const machine = { ...payload.actorContext, actor: { ...payload.actorContext.actor,
-    actorType: 'agent' as const, actorId: agentId } }
-  assert.equal((await runKbPageReadTool({ ...tool, actorContext: machine }, { pageId: page.id })).outputPreview,
-    ACCESS_DENIED_MESSAGE)
+  const machineThread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const delivery = await fire(machineThread.id, 'webhook', 'team')
+  assert.ok(delivery.runId)
+  const machine = await queuedPayload(delivery.runId)
+  assert.equal(machine.actorContext.actor.actorType, 'agent')
+  assert.equal((await runKbPageReadTool({ ...tool, actorContext: machine.actorContext,
+    run: { ...tool.run, id: machine.runId, threadId: machine.threadId } }, { pageId: page.id })).outputPreview,
+  ACCESS_DENIED_MESSAGE)
   await removePageShare(prisma, { organizationId, pageId: page.id, granteeUserId: userId, actorUserId: authorId })
   assert.equal(await read(page.id), ACCESS_DENIED_MESSAGE)
   await assert.rejects(recheck(), /document version was revoked/)
