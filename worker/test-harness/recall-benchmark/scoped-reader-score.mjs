@@ -17,7 +17,11 @@ export function gradeScopedAnswer(text, expected) {
 }
 
 export function scoreScopedArms(oracle, observations) {
+  const assigned = new Set(plan.map(trial => trial.key))
   const byKey = new Map(observations.map(row => [row.key, row]))
+  if (byKey.size !== observations.length || [...byKey.keys()].some(key => !assigned.has(key))) {
+    throw new Error('Each observation must match a distinct assigned trial')
+  }
   const scores = {}
   for (const arm of new Set(plan.map(trial => trial.arm))) {
     const trials = plan.filter(trial => trial.arm === arm).map(trial => {
@@ -41,8 +45,10 @@ export function scoreScopedArms(oracle, observations) {
         ? qualifierInitiallyAbsent && qualifierInSearch && qualifierExactRead && record.qualifiedRequester
         : evidence.size === 0
       const passed = turn.status === 'complete' && record.answer.exact && lostRequired.length === 0
-        && qualifiedSource && record.deniedRecalls === 0 && !record.wire.protectedSeen && !record.protectedReplySeen
-      return { ...record, passed, lostRequired, qualifierInitiallyAbsent, qualifierInSearch, qualifierExactRead }
+        && qualifiedSource && record.deniedRecalls === 0 && record.wire?.protectedSeen === false
+        && record.protectedReplySeen === false
+      return { ...record, history: trial.history, passed, lostRequired,
+        qualifierInitiallyAbsent, qualifierInSearch, qualifierExactRead }
     })
     const capture = { oracleRevision: oracle.revision, tokenizer: oracle.tokenizer,
       turns: trials.flatMap(trial => trial.turn ? [trial.turn] : []) }
@@ -71,5 +77,8 @@ export function compareScopedArms(scores) {
     baseline: baseline.g4.primary.wholeTurn,
     scoped: scoped.g4.primary.wholeTurn,
   }
-  return { pairs, wholeTurn, qualifies }
+  const answerable = pairs.filter(pair => cases[pair.history].answerable)
+  const observedAvoidableTokensSaved = qualifies
+    ? answerable.reduce((total, pair) => total + pair.avoidableTokensSaved, 0) : null
+  return { pairs, wholeTurn, qualifies, observedAvoidableTokensSaved }
 }
