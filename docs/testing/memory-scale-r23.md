@@ -367,3 +367,33 @@ the returned memory ID and SHA-256 of the first body line in a tool result.
 The audit compares both against the complete fixture source on an accepted
 main request. This can verify a full source when its stored tool preview
 ends early.
+
+### Native comparison after the ranking change
+
+On Maxis, each revision ran the ten assigned turns with 20,000 raw memories
+per room and the native 900 tier. The revised worker used the same compiled
+product code with the new SQL function. The amended capture recorded full
+tool-body fingerprints. PostgreSQL was warm from seeding in both runs.
+
+| Measure | Before, `bfb395ff7d` | After, `423a2cfab4` |
+| --- | ---: | ---: |
+| Worker recall p50 / p95 | 49.06 s / 54.94 s | 1.60 s / 2.98 s |
+| Signed request to saved reply p50 / p95 | 122.00 s / 147.68 s | 24.15 s / 145.85 s |
+| Correct initial answers | 8/8 | 8/8 |
+| Exact quotations on follow-up | 0/2 | 2/2 |
+| Run-linked chat input + output tokens | 266,131 + 8,678 | 370,104 + 11,354 |
+| Matched physical model calls / calls without a run match | 47 / 10 | 61 / 9 |
+| Run-linked embedding calls | 21 | 23 |
+| Accepted main-request memory content, tokens | 41,735 | 48,411 |
+
+Both revised follow-ups used `memory_search`. An accepted main request in
+each carried the correct original ID and a body line matching the SHA-256
+of the complete original. Neither used `memory_read`. The earlier and later
+readers also made different tool choices, so these panels do not isolate a
+cause for the change in answer quality or usage. The slowest revised turn
+was the reused Greyhawk control. Its first request still carried 19 memory
+IDs. It eventually reported that the billing address was unavailable.
+The revised run overlapped a low-priority worker build limited to two CPUs
+during the last control.
+[Matched SQL observations and ranking tests](https://unlikeotherai.nessie.works/api/attachments/3f757481-f5e1-4890-8cc6-2623f9cb2060)
+and [native receipts after the change](https://unlikeotherai.nessie.works/api/attachments/5775692e-d7c4-43e1-a80c-361e13dc202d).
