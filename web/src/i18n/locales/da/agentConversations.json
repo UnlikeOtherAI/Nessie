@@ -182,7 +182,7 @@
       "Dit valg kan få et nyt felt til at dukke op, f.eks. et lokale til et fysisk møde. Hvis du ændrer dit valg, og feltet forsvinder, ses der bort fra dit svar i det felt.",
       "Fold detaljerne ud for at se kortets data uden at bede agenten om en ny besked.",
       "Du kan stadig søge i teksten i ældre beskeder, selv om knapperne på kortene er væk.",
-      "Du kan spørge om en tidligere beslutning i samme samtale. Agenten kan genåbne de kortoplysninger, den har adgang til.",
+      "Du kan spørge om en tidligere beslutning i samme samtale. Agenten kan kun genåbne kortet fra samtalehistorikken, hvis beskeden med kortet ikke har yderligere adgangsbegrænsninger.",
       "<strong>Venter på dig</strong> over beskedfeltet viser et kort, du kan besvare. Svar dér, eller gå til den oprindelige besked.",
       "Mens agenten gør kortet klar, kan du se titel og uddrag. Brug knapperne efter udgivelsen. Hvis status linker til den kørsel, der udgav kortet, kan du vælge den for at se agentens tankegang i samtalen.",
       "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen.",

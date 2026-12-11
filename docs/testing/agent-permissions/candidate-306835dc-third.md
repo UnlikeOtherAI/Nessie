@@ -35,6 +35,8 @@ The component fixture on product `306835dc1b` passed 9/9 for the 01.06 structure
 
 **Native History is limited to unrestricted messages.** This rule applies in the original thread when the live requester can read every source. The signed member may read a restricted reply directly. The native History comparison that expects the same reply is unsupported by this product decision and contributes zero passes. The original frozen key and its observations are retained. The separate assigned Knowledge page read remains eligible. [Disclosure standard](../../standards/disclosure-boundaries.md)
 
+On successor `8c6f1e6564`, the native tool reopened an unrestricted settled card and returned its continuation. Once the card's message carried its requester's own disclosure scope, the chronological page omitted it and both card references became unavailable. The unrestricted reply in the same thread remained readable. All 13 focused checks passed on Minis. This verifies the product decision at the tool boundary. [Recorded test output](native-history-8c6f1e65.zip) · [Settled-card contract](../../standards/agent-cards.md)
+
 A fresh 50-member batch calibrated all six observers before measurement and qualified the source-read key. [Qualified comparison and replay](306835dc-member-page.md)
 
 In the historical batch, 50 consenting members' signed and worker reads agreed on the assigned page version and space. All 50 denied reads also agreed, and the second member retained access in every fixture. The focused scorer accepted the comparison. Its calibration control ran after both measured groups, so that batch added zero cases to the programme total. [Member page receipts and observation times](306835dc-member-page.md)

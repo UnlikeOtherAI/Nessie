@@ -182,7 +182,7 @@
       "Votre choix peut faire apparaître un champ, par exemple la salle pour une réunion en présentiel. Si vous changez de choix et que le champ disparaît, la valeur que vous y avez saisie est ignorée.",
       "Dépliez les détails pour consulter les données de la carte sans demander un autre message à l’agent.",
       "Vous pouvez toujours retrouver les anciens messages en recherchant leur texte, même si les boutons de leurs cartes ont disparu.",
-      "Vous pouvez poser une question sur une décision antérieure dans la même conversation. L’agent peut rouvrir les détails de la carte qu’il est autorisé à lire.",
+      "Vous pouvez poser une question sur une décision antérieure dans la même conversation. L’agent peut rouvrir une carte depuis l’historique uniquement si le message qui la contient ne fait l’objet d’aucune restriction d’accès supplémentaire.",
       "Au-dessus de la zone de saisie, <strong>À vous de répondre</strong> affiche une carte à laquelle vous pouvez répondre. Choisissez Répondre ici ou Aller au message pour relire l’échange d’origine.",
       "Pendant que l’agent prépare une carte, son titre et un extrait peuvent s’afficher. Les commandes sont disponibles après publication. Si le statut renvoie à l’exécution qui a publié la carte, sélectionnez-le pour lire le raisonnement de l’agent dans la conversation.",
       "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",

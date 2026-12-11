@@ -182,7 +182,7 @@
       "Valget ditt kan få frem et nytt felt, for eksempel for rommet hvis møtet skal holdes fysisk. Hvis du endrer valget og feltet forsvinner, blir svaret i det feltet ignorert.",
       "Åpne detaljene for å se nærmere på dataene på kortet uten å be agenten om en ny melding.",
       "Du kan fortsatt søke i teksten i eldre meldinger, selv om knappene på kortene er borte.",
-      "Du kan spørre om en tidligere beslutning i samme samtale. Agenten kan åpne kortdetaljene den har lesetilgang til på nytt.",
+      "Du kan spørre om en tidligere beslutning i samme samtale. Agenten kan bare åpne kortet på nytt fra samtalehistorikken hvis meldingen med kortet ikke har ytterligere tilgangsbegrensninger.",
       "Over meldingsfeltet viser <strong>Venter på deg</strong> et kort du kan svare på. Svar der, eller gå til den opprinnelige meldingen.",
       "Mens agenten forbereder kortet, kan du se en tittel og et utdrag. Bruk knappene etter at kortet er publisert. Hvis statusen lenker til kjøringen som publiserte kortet, kan du velge den for å se agentens tankegang i samtalen.",
       "Når en nettside eller en tjeneste trenger et passord eller en kode, legger agenten ut et kort for sikker inntasting. Det du skriver, går rett dit det trengs; agenten ser det aldri, og det vises aldri i samtalen.",

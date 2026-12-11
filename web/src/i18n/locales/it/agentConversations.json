@@ -182,7 +182,7 @@
       "In base alla scelta può comparire un altro campo, ad esempio quello della sala per una riunione in presenza. Se cambi opzione e il campo scompare, il suo contenuto viene ignorato.",
       "Espandi i dettagli per consultare i dati della scheda senza chiedere un altro messaggio all’agente.",
       "Puoi ancora cercare il testo dei messaggi precedenti, anche se i pulsanti delle relative schede non sono più disponibili.",
-      "Puoi chiedere informazioni su una decisione precedente nella stessa conversazione. L’agente può riaprire i dettagli della scheda che è autorizzato a leggere.",
+      "Puoi chiedere informazioni su una decisione precedente nella stessa conversazione. L’agente può riaprire una scheda dalla cronologia solo se il messaggio che la contiene non ha ulteriori restrizioni di accesso.",
       "Sopra la casella del messaggio, <strong>In attesa della tua risposta</strong> mostra una scheda a cui puoi rispondere. Scegli Rispondi qui oppure Vai al messaggio per rileggere lo scambio originale.",
       "Mentre l’agente prepara una scheda, potresti vederne il titolo e un estratto. Usa i controlli dopo la pubblicazione. Se lo stato rimanda all’esecuzione che ha pubblicato la scheda, selezionalo per leggere il ragionamento dell’agente nella conversazione.",
       "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione.",

@@ -182,7 +182,7 @@
       "Afhankelijk van je keuze kan er een extra veld verschijnen, bijvoorbeeld voor de ruimte bij een bijeenkomst op locatie. Als je een andere optie kiest en het veld verdwijnt, telt je invoer in dat veld niet mee.",
       "Klap de details uit om de gegevens op de kaart te bekijken zonder de agent om een nieuw bericht te vragen.",
       "Je kunt de tekst van oudere berichten nog steeds doorzoeken, ook als de knoppen op de kaarten verdwenen zijn.",
-      "Je kunt in hetzelfde gesprek vragen naar een eerdere beslissing. De agent kan de kaartgegevens waarvoor hij leesrechten heeft opnieuw openen.",
+      "Je kunt in hetzelfde gesprek vragen naar een eerdere beslissing. De agent kan een kaart alleen vanuit de gespreksgeschiedenis heropenen als er geen extra toegangsbeperkingen gelden voor het bericht met de kaart.",
       "Boven het berichtveld toont <strong>Wacht op jouw antwoord</strong> een kaart waarop je kunt antwoorden. Antwoord daar of ga naar het oorspronkelijke bericht.",
       "Terwijl de agent een kaart voorbereidt, zie je soms alvast de titel en een fragment. Na plaatsing kun je de knoppen gebruiken. Als de status verwijst naar de taak die de kaart plaatste, kun je die selecteren om de gedachtegang van de agent in dit gesprek te bekijken.",
       "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
