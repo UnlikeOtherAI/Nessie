@@ -55,7 +55,7 @@ for (const planned of plan.calibration.operations) {
   const gate = one(nativeEvents, row => row.runId === admitted.run_id && row.toolCallId === planned.operation,
     'actual native calibration gate')
   assert.deepEqual([gate.returned, gate.threadId, gate.deliveryId, gate.reader.userId, gate.reader.teamId],
-    [true, admitted.thread_id, admitted.delivery_id, plan.scope.userId, plan.scope.teamId])
+    [true, admitted.thread_id, admitted.trigger_delivery_id, plan.scope.userId, plan.scope.teamId])
   assert.equal(gate.target.pageId ?? gate.target.spaceId ?? gate.target.historyThreadId, expectedTarget)
   if (planned.target.versionId) assert.equal(gate.target.versionId, planned.target.versionId)
   if (planned.target.query) {
