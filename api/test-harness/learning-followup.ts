@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import { localFixtureAdmission, prepareLocalFixtureActor } from '../../worker/test-harness/local-human-authority.js'
@@ -21,7 +22,7 @@ export const postLearningFollowup = async (prisma: PrismaClient, scope: SeedScop
     registerCreateThreadMessageRoute(app, {
       prisma, requireActorContext: () => actor, humanAuthority: localFixtureAdmission(prisma),
       messageMemoryCaptureConfig: null, realtimeHub: { publishWs: async () => undefined },
-      buildChannelRealtimeScopes: () => [],
+      buildChannelRealtimeScopes: () => [], personDisplays: createLivePersonDisplayResolver(),
     } as unknown as RouteDeps)
     const response = await app.inject({ method: 'POST', url: `/api/threads/${threadId}/messages`,
       payload: { content, agentMentions: [{ agentId: scope.agentId, type: 'agent' }] } })

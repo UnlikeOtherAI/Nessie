@@ -109,7 +109,8 @@ export const replayFeedbackStudy = async (context: HarnessContext, org: ArmOrgan
   const payload = RunExecuteJobPayloadSchema.parse(job.payload)
   const world = acquisitionFixture(593)
   context.worlds.activate(org.scope.organizationId, openWorld(world, episode.snapshot, 'learning'))
-  model.setPhase({ kind: 'episode', scenario: episodeScenario(world, episode.id, episode.calls, episode.reply) })
+  // The scripted model indexes by all assistant messages, including the first run's committed reply.
+  model.setPhase({ kind: 'episode', scenario: episodeScenario(world, episode.id, episode.calls, episode.reply, 1) })
   try {
     if (await runToCompletion(context, payload) !== 'completed') throw new Error('The follow-up run did not complete.')
     const names = episode.calls.map(call => exposedToolName(call.tool))
