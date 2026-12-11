@@ -10,15 +10,17 @@ The destination and both control channels are protected standard channels. Each 
 
 The runner starts an empty loopback database, applies the product migrations, then copies the empty database once per scenario. Each real scheduler sees only its own due trigger. The runner builds API dependencies and runs the selected scenarios. It stops its container at exit.
 
-Pass `--order-only` to run the three transaction-order cases without the reuse scenarios. Each case records the synthetic Ada, Cy, Ben and Fern identities, grant scope and launch revision, database and Node versions, occurrence dates and expected effects before the first sweep. PostgreSQL 16 comes from the digest pinned in the runner. The source is Ada’s Studio calendar and the destination is the bound protected Studio thread.
+Pass `--order-only` to run the five transaction-order cases. Each case records the synthetic Ada, Cy, Ben and Fern identities, grant scope and launch revision, database and Node versions, occurrence dates and expected effects before the first sweep. PostgreSQL 16 comes from the digest pinned in the runner. The source is Ada’s Studio calendar and the destination is the bound protected Studio thread.
 
 | Case | First fire event reads / inserts | Expected commit order |
 | --- | --- | --- |
 | Withdrawal before first read | 0 / 0 | Withdrawal, then skipped occurrence |
+| Withdrawal after aggregate read | 1 / 0 | Withdrawal commits before publication locks the grant. The current occurrence skips. |
+| Withdrawal after aggregate read with regrant | 1 / 0 | A replacement grant authorizes the next occurrence. The original occurrence stays skipped. |
 | Withdrawal waiting on publication | 1 / 1 | Publication, then withdrawal |
 | Publication without contention | 1 / 1 | Publication, then withdrawal |
 
-The contended case takes a SQL table lock in the disposable database to pause the message insert. The observer checks both links in the blocking chain using `pg_blocking_pids`. While blocked, it expects a completed aggregate read, no visible message and the original committed grant. The next fire must skip in every case with zero reads and inserts. After withdrawal, Ada still sees her source, Cy sees only the retained destination count if one was published, and Ben receives 404 for the destination.
+The withdrawal-waiting-on-publication case takes a SQL table lock in the disposable database to pause the message insert. The observer checks both links in the blocking chain using `pg_blocking_pids`. While blocked, it expects a completed aggregate read, zero visible posts and the original committed grant. With consent still withdrawn, the next fire skips with zero reads and inserts. In the regrant case it produces one read and one post under the replacement grant. After withdrawal, Ada still sees her source, Cy sees the retained destination count if one was published, and Ben receives 404 for the destination.
 
 Minis ran all three order cases against product `bff1fa9e81414dd5dbcb53242abcad8604abacb7` with fixture `d54da886fbd081615ac38c76dc9e04f9cd5e6113` on PostgreSQL 16.16. An early withdrawal prevented the source read and the post. When withdrawal arrived after the read, the observer saw the insert waiting on the test lock and withdrawal waiting on the publishing transaction. The message committed at 01:21:30.294729 UTC on December 11, 2026. Withdrawal committed at 01:21:30.375549 UTC. Cy could still read the posted count of 17. Ben received 404. The uncontended case produced the same count. Every next occurrence skipped with zero calendar reads and zero posts.
 

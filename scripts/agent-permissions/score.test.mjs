@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { score, scoreFiles } from './score.mjs';
+import { scoreBatches } from './score-batches.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 
@@ -147,4 +148,45 @@ test('requires expected digests of the frozen plan, census, manifest and raw cap
   assert.equal(scoreFiles(...inputs).verdict, 'PASS');
   write('0.json', { ...captures[0], records: [] });
   assert.throws(() => scoreFiles(...inputs), /hash mismatch/);
+});
+
+test('replays parallel batches with independent observers and counts a repeated case once', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'nessie-score-batches-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const write = (file, value) => {
+    const bytes = JSON.stringify(value);
+    writeFileSync(join(dir, file), bytes);
+    return { file, sha256: hash(bytes) };
+  };
+  const first = control();
+  const second = control();
+  second.inventory.cases[0].entry = second.plan.cases[0].entry = '05.02';
+  for (const start of second.captures.find(c => c.observer === 'start-probe').records) start.entry = '05.02';
+  const inventory = write('census.json', { ...first.inventory, cases: [...first.inventory.cases, ...second.inventory.cases] });
+  const seal = (name, packet) => {
+    const files = packet.captures.map((capture, i) => write(name + i + '.json', capture));
+    return { name, plan: write(name + '-plan.json', packet.plan), index: write(name + '-index.json', { files }) };
+  };
+  const replay = batches => {
+    const manifest = write('manifest.json', { inventory, batches });
+    return scoreBatches(join(dir, manifest.file), manifest.sha256);
+  };
+  const a = seal('first', first);
+  const b = seal('second', second);
+  assert.equal(replay([a]).unmeasured, 1);
+  assert.equal(replay([a]).verdict, 'OPEN');
+  const full = replay([a, b]);
+  assert.equal(full.qualified, 2);
+  assert.equal(full.verdict, 'PASS');
+  assert.equal(replay([a, b, { ...a, name: 'repeated' }]).qualified, 2);
+  probe(first, 'apiDecision', 'allow').decision = 'deny';
+  const failed = replay([a, b, seal('regression', first)]);
+  assert.equal(failed.verdict, 'FAIL');
+  assert.equal(failed.failed, 1);
+  assert.equal(failed.qualified, 1);
+  assert.deepEqual(failed.cases[0].attempts.map(r => r.verdict), ['PASS', 'FAIL']);
+  second.plan.build = 'b'.repeat(40);
+  assert.throws(() => replay([a, seal('different-product', second)]), /revisions differ/);
+  write('first0.json', {});
+  assert.throws(() => replay([a]), /hash mismatch/);
 });
