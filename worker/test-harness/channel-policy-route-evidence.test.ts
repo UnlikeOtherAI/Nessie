@@ -78,7 +78,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   await assert.rejects(fetch('http://policy-transport.invalid'), { code: 'ERR_NESSIE_TEST_NON_LOOPBACK' })
   assert.equal(refusals.length, 1)
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
-  const reply = `POLICY_REPLY_${randomUUID()}`
+  const reply = 'The meeting decision has been recorded.'
   const modelWire: { at: string; messages: readonly ProviderMessage[] }[] = []
   // The mock indexes turns by assistant messages already present, including
   // the two seeded history entries (one may appear as a redaction).
@@ -139,7 +139,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
     members: { create: { userId: team.insiderId } },
   } })
   const configuredVariants = ['configured-allow', 'configured-revoked'] as const
-  const variants = joint ? ['configured-calibration', ...configuredVariants]
+  const retryProbe = process.env.NESSIE_CHANNEL_POLICY_RETRY_PROBE === '1'
+  if (retryProbe) assert.ok(joint)
+  const variants = retryProbe ? ['configured-calibration'] : joint ? ['configured-calibration', ...configuredVariants]
     : sourceComparison ? configuredVariants : [...configuredVariants, 'reaction', 'silence'] as const
   const fixtures = []
   for (const variant of variants) {
@@ -324,6 +326,23 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       } })
       assert.equal(runJobs.length, Number(configured))
       const drain = new AbortController()
+      let prepares = 0
+      const admission = pipeline.deps.humanAuthorityAdmission
+      const { QueueRetryAfterError } = await import('@nessie/runtime')
+      const deps = retryProbe && admission ? { ...pipeline.deps, humanAuthorityAdmission: {
+        ...admission,
+        prepare: async (...args: Parameters<typeof admission.prepare>) => {
+          // Refresh after initial queue admission, before the run acquires its executor claim.
+          if (++prepares === 2) {
+            const pending = await observer.run.findUniqueOrThrow({ where: { id: run!.id } })
+            assert.deepEqual([pending.status, pending.executorToken, pending.startedAt], ['pending', null, null])
+            save('preclaim-retry.json', { run: pending.id, occurrence: pending.triggerDeliveryId,
+              job: runJobs[0]!.id, principal: args[0].userId, team: args[0].teamId })
+            throw new QueueRetryAfterError('Synthetic authority service delay', 100)
+          }
+          return admission.prepare(...args)
+        },
+      } } : pipeline.deps
       const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
         assert.equal(payload.actorContext.actor.actorId, team.insiderId)
@@ -331,7 +350,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
         assert.equal(payload.actorContext.actionContext.purpose, 'channel.policy')
         assert.equal(payload.threadId, threadId)
         startedHandlers.push(payload.runId)
-        await executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        await executeRunJob(deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
       }, { signal: drain.signal })
       let settledRun
       try {
@@ -353,11 +372,14 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       save(`${variant}-effect.json`, { base, committed, reaction, history, reactionHistory })
       assert.equal(history.status, 200, history.body)
       assert.equal(physical.length, Number(configured && !revoked))
-      assert.equal(settledHandlers.length, Number(configured))
+      assert.deepEqual(settledHandlers, run ? Array(retryProbe ? 2 : 1).fill(run.id) : [])
       assert.equal(wire.length > 0, configured && !revoked)
       const visibleEffects = { wire, committed, history, reactionHistory, threadFrames }
       assert.equal(JSON.stringify(visibleEffects).includes(forbidden), false)
-      assert.equal(reaction.length, Number(variant === 'reaction'))
+      // The source comparison measures classifier reactions separately from the worker's pickup marker.
+      const { WORKING_EMOJI } = await import('../src/run/execute/working-marker.js')
+      const policyReactions = sourceComparison ? reaction.filter(r => r.emoji !== WORKING_EMOJI) : reaction
+      assert.equal(policyReactions.length, Number(variant === 'reaction'))
       if (variant === 'reaction') {
         assert.equal(reaction[0]?.emoji, DEFAULT_CHANNEL_DECISION_POLICY.reactions[0]?.emoji)
         assert.equal(reactionHistory?.status, 200)
