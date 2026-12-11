@@ -66,6 +66,7 @@ const queries = {
   messages: ['SELECT id, root_message_id, user_id, agent_id, content FROM messages WHERE thread_id=$1 ORDER BY id', [allowed.threadId]],
   membership: ['SELECT user_id, role FROM channel_members WHERE channel_id=$1 AND user_id=ANY($2::uuid[]) ORDER BY user_id', [allowed.channelId, allowed.userIds]],
   grants: ['SELECT id, granted_at, withdrawn_at FROM weekly_projection_grants WHERE trigger_id=$1 ORDER BY id', [allowed.triggerId]],
+  deliveries: ["SELECT id, dedupe_key, status, source, delivered_at, result->>'reason' AS reason FROM agent_trigger_deliveries WHERE trigger_id=$1 ORDER BY id", [allowed.triggerId]],
   credentials: ['SELECT id, user_id, scopes, revoked_at FROM agent_access_credentials WHERE id=ANY($1::uuid[]) AND user_id=ANY($2::uuid[]) ORDER BY id', [allowed.credentialIds, allowed.userIds]],
   task: ['SELECT id, project_id, board_id, organization_id, team_id FROM tasks WHERE id=$1', [allowed.ticketId]],
   projectMembership: ['SELECT m.user_id, m.role FROM project_members m JOIN tasks t ON t.project_id=m.project_id WHERE t.id=$1 AND m.user_id=ANY($2::uuid[]) ORDER BY m.user_id', [allowed.ticketId, allowed.userIds]],
