@@ -345,6 +345,23 @@ five scopes and vector. The old search took 1,556.52 ms and the candidate
 took 10.31 ms. All 15 rows, their scores and their order matched. These
 two timings are one diagnostic pair.
 
+On the completed 20,000-row raw panel at `bfb395ff7d`, median recall was
+49.06 s and p95 was 54.94 s. Median request-to-reply time was 122.00 s.
+All eight initial answers were correct. Both follow-ups had the original
+on their first main request, searched the document library, then reported
+they could not find the note. Both original records were still live. The
+ten turns used 266,131 model input and 8,678 output tokens. Each Greyhawk
+control got 19 memory IDs on its first main request.
+[Native turns, evidence and restoration](https://unlikeotherai.nessie.works/api/attachments/e8bf5ddd-522f-408b-9f87-c7365fdd4972).
+
+After the shared app was restored, the same five-scope SQL probe ran on
+its 160,000-row database in one repeatable-read transaction. The old
+function took 47,626.45 ms and the candidate took 603.45 ms. The 15 rows,
+scores and ordering matched (ordered result digest
+`5c9e0feaee9b27b366320bdf420a798f`). PostgreSQL applied the candidate
+migration on an empty clone. All 12 ranking and outcome tests passed
+against a database cloned from that migrated template.
+
 For the single-line frozen sources, later native wire receipts also retain
 the returned memory ID and SHA-256 of the first body line in a tool result.
 The audit compares both against the complete fixture source on an accepted
