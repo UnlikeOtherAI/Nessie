@@ -6,12 +6,14 @@ import { selectedTeamIdOf } from '@nessie/db'
 import {
   BOARD_TASK_LIMIT,
   CreateTicketInputSchema,
+  UpdateTicketFieldsInputSchema,
   createTicketFieldsFor,
+  updateTicketFieldsFor,
   isAdminActor,
   isTaskHierarchyErrorCode,
-  TaskLabelIdsSchema,
   taskHierarchyRefusalSentence,
   type CreateTicketWireField,
+  type UpdateTicketWireField,
   type TaskStatus,
 } from '@nessie/schemas'
 import {
@@ -434,15 +436,16 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'epic type while it holds tasks, and a task that becomes an epic leaves its '
       + `epic and its sprint. \`detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: {
-      detail: z.string().optional(),
-      dueDate: z.string().datetime().nullable().optional(),
-      labelIds: TaskLabelIdsSchema.optional(),
-      priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
-      purpose: z.string().optional(),
       taskId: z.string().uuid(),
-      title: z.string().min(1).optional(),
-      typeId: z.string().uuid().nullable().optional(),
-      parentTaskId: z.string().uuid().nullable().optional(),
+      ...updateTicketFieldsFor('mcp', {
+        dueDate: 'ISO date or timestamp, or null to clear.',
+        labelIds: 'Replace-set of label UUIDs from nessie_label_list; empty list clears.',
+        typeId: 'A type UUID of the task’s board (nessie_task_type_list), or null to clear.',
+        parentTaskId: 'An open epic UUID of the task’s board, or null to leave its epic.',
+        parentTicketId: 'Alias for parentTaskId. Send one of the two.',
+        storyPoints: 'Size in whole story points (0+), or null to clear.',
+        fieldValues: 'Custom field values keyed by field UUID; null clears a field.',
+      } satisfies Partial<Record<UpdateTicketWireField, string>>),
     },
     effect: 'write',
     requiredScope: 'boards_write',
@@ -456,16 +459,15 @@ export const boardTools = (): McpToolDefinition[] => [
         return { error: TASK_NOT_REACHABLE }
       }
 
-      const fields = {
-        ...(input.title !== undefined ? { title: input.title } : {}),
-        ...(input.purpose !== undefined ? { purpose: input.purpose } : {}),
-        ...(input.detail !== undefined ? { detail: input.detail } : {}),
-        ...(input.priority !== undefined ? { priority: input.priority } : {}),
-        ...(input.dueDate !== undefined ? { dueDate: input.dueDate } : {}),
-        ...(input.labelIds !== undefined ? { labelIds: input.labelIds } : {}),
-        ...(input.typeId !== undefined ? { typeId: input.typeId } : {}),
-        ...(input.parentTaskId !== undefined ? { parentTaskId: input.parentTaskId } : {}),
+      const rawFields = { ...input }
+      delete rawFields.taskId
+      const parsed = UpdateTicketFieldsInputSchema.safeParse(rawFields)
+      if (!parsed.success) {
+        return { error: parsed.error.issues[0]?.message ?? 'Invalid ticket update fields.' }
       }
+      const fields = Object.fromEntries(
+        Object.entries(parsed.data).filter(([, value]) => value !== undefined),
+      )
       if (Object.keys(fields).length === 0) {
         return { error: 'No updatable fields were provided.' }
       }

@@ -5,7 +5,15 @@ import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@
 import { McpServer, type RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
-import { ListToolsRequestSchema, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
+import {
+  ErrorCode,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  McpError,
+  ReadResourceRequestSchema,
+  type CallToolResult,
+  type Tool,
+} from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import {
@@ -20,7 +28,7 @@ import {
 } from './discovery.js'
 import { McpScopeError, requireScope } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
-import { renderSkill } from './skills/render.js'
+import { renderSkill, renderSkillResource } from './skills/render.js'
 import type { SectionId } from './skills/skill.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
@@ -340,13 +348,45 @@ export const buildNessieMcpServer = (
     })
   }
 
-  // Keep the SDK's tools/call handler and all registrations. Only replace its list handler.
-  server.server.registerCapabilities({ tools: { listChanged: false } })
+  // Keep the SDK's tools/call handler and all registrations. Only replace its list handler
+  // and expose admitted section/workflow skills as `skill://` MCP resources (SEP-2640 / P9).
+  const allSkills = sections.flatMap((section) => [section.skill, ...(section.workflows ?? [])])
+  server.server.registerCapabilities({
+    tools: { listChanged: false },
+    resources: { listChanged: false },
+  })
   server.server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: listed.map(({ name, registered }) => ({
       name, title: registered.title, description: registered.description,
       annotations: registered.annotations, execution: registered.execution, inputSchema: inputJsonSchema(registered),
     })),
   }))
+  server.server.setRequestHandler(ListResourcesRequestSchema, () => ({
+    resources: allSkills.map((skill) => ({
+      uri: `skill://${skill.id}`,
+      name: skill.id,
+      title: skill.title,
+      description: skill.when,
+      mimeType: 'text/markdown',
+    })),
+  }))
+  server.server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
+    const uri = params.uri
+    if (!uri.startsWith('skill://')) {
+      throw new McpError(ErrorCode.InvalidParams, `Unsupported resource URI: ${uri}`)
+    }
+    const skillId = uri.slice('skill://'.length)
+    const skill = findSkill(sections, skillId)
+    if (!skill) {
+      throw new McpError(ErrorCode.InvalidParams, skillNotFound(skillId).error)
+    }
+    return {
+      contents: [{
+        uri,
+        mimeType: 'text/markdown',
+        text: renderSkillResource(skill, sections),
+      }],
+    }
+  })
   return server
 }

@@ -1,4 +1,4 @@
-import { TICKET_DOCUMENT_LINK } from '@nessie/schemas'
+import { PROJECTS_SHARED_RULES, TICKET_DOCUMENT_LINK } from '@nessie/schemas'
 
 import type { SectionSkill } from './skill.js'
 
@@ -6,7 +6,7 @@ export const projectsSkill: SectionSkill = {
   id: 'projects',
   section: 'projects',
   title: 'Projects and tickets',
-  when: 'Find projects, boards and tickets; read and change tickets, comments, files, checklists, labels and types.',
+  when: 'Find projects, boards and tickets; read and change tickets, comments, files, checklists, evals, labels and types.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
     { kind: 'project', text: '`projectId` ← nessie_project_list' },
@@ -17,6 +17,7 @@ export const projectsSkill: SectionSkill = {
     'ticket type `typeId` ← nessie_task_type_list · label `labelIds` ← nessie_label_list',
     'comment `commentId` ← nessie_task_comment_list · file `attachmentId` ← nessie_task_attachment_list',
     'assignee `assignee` ← nessie_task_assignee_list',
+    'eval `evalId` ← nessie_task_evals_read; add, edit, tick, reorder or remove with nessie_task_evals_write',
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [
@@ -25,10 +26,7 @@ export const projectsSkill: SectionSkill = {
   rules: [
     'nessie_board_get lists a board’s columns, types and epics and no tickets: find tickets with nessie_task_search. '
     + 'Its cursor works only for this connection.',
-    'Mirrored tickets (Linear, Jira, GitHub, Trello): nessie_task_update and nessie_task_move push the change there '
-      + 'or are refused; a ticket nessie_task_create makes on a mirrored board exists in Nessie only.',
-    'Labels and ticket types belong to one board: use the ticket’s board’s ids. nessie_task_update `labelIds` '
-      + 'replaces the whole set.',
+    ...PROJECTS_SHARED_RULES,
     'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the '
       + 'document, nothing is linked and the person makes a copy from the ticket in Nessie.',
     'Removals use the delete runner. nessie_task_delete deletes a native ticket and its comments for good; a '
