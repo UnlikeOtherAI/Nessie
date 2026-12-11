@@ -38,8 +38,6 @@ export type EntityLinkBackfillStep = {
   rested: boolean
 }
 
-type WindowRow = { next: string | null; examined: number; candidate_ids: string[]; candidate_metadata: unknown[] }
-
 /** One step of the walk, committed with its progress. */
 export const backfillMessageTicketLinks = async (
   prisma: PrismaClient,
@@ -49,31 +47,24 @@ export const backfillMessageTicketLinks = async (
     const state = await tx.entityLinkBackfillState.findUnique({ where: { id: MESSAGE_PRESENTS_LINK_TYPE } })
     if ((state?.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) return { examined: 0, projected: 0, passComplete: false, rested: true }
     const cursor = state?.cursor ?? null
-    // The window is decided first and its edge read once: the rows walked past
-    // are counted, and the live messages in them that name a ticket and have no
-    // row yet are the step's work.
-    const [edge] = await tx.$queryRaw<WindowRow[]>(Prisma.sql`
-      WITH walked AS (
-        SELECT id FROM messages
-        WHERE (${cursor}::uuid IS NULL OR id > ${cursor}::uuid)
-        ORDER BY id LIMIT ${window}
-      ), bounds AS (
-        SELECT (SELECT id FROM walked ORDER BY id DESC LIMIT 1)::text AS next,
-               (SELECT count(*) FROM walked)::int AS examined
-      )
-      SELECT bounds.next, bounds.examined,
-        COALESCE(array_agg(m.id::text ORDER BY m.id) FILTER (WHERE m.id IS NOT NULL), '{}') AS candidate_ids,
-        COALESCE(jsonb_agg(m.metadata ORDER BY m.id) FILTER (WHERE m.id IS NOT NULL), '[]') AS candidate_metadata
-      FROM bounds
-      LEFT JOIN messages m
-        ON (${cursor}::uuid IS NULL OR m.id > ${cursor}::uuid) AND m.id <= bounds.next::uuid
-          AND m.deleted_at IS NULL
-          AND m.metadata ?| ${[...MESSAGE_PRESENTATION_KEYS]}::text[]
-          AND NOT EXISTS (SELECT 1 FROM entity_links l WHERE l.source_kind = 'message' AND l.source_id = m.id)`)
-    const bound = edge ?? { next: null, examined: 0, candidate_ids: [], candidate_metadata: [] }
+    // The window is decided first, in id order after the recorded cursor; the live
+    // messages in it that present a ticket and have no row yet are the step's work.
+    const walked = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+      SELECT id::text AS id FROM messages
+      WHERE (${cursor}::uuid IS NULL OR id > ${cursor}::uuid)
+      ORDER BY id LIMIT ${window}`)
+    const walkedIds = walked.map((row) => row.id)
+    const candidates = walkedIds.length === 0 ? [] : await tx.$queryRaw<{ id: string; metadata: unknown }[]>(Prisma.sql`
+      SELECT m.id::text AS id, m.metadata FROM messages m
+      WHERE m.id = ANY(${walkedIds}::uuid[])
+        AND m.deleted_at IS NULL
+        AND m.metadata ?| ${[...MESSAGE_PRESENTATION_KEYS]}::text[]
+        AND NOT EXISTS (SELECT 1 FROM entity_links l WHERE l.source_kind = 'message' AND l.source_id = m.id)
+      ORDER BY m.id`)
+    const bound = { next: walkedIds.at(-1) ?? null, examined: walkedIds.length }
     let projected = 0
-    for (const [index, id] of bound.candidate_ids.entries()) {
-      await projectCreatedMessageTicketLinks(tx, { id, metadata: bound.candidate_metadata[index] })
+    for (const candidate of candidates) {
+      await projectCreatedMessageTicketLinks(tx, candidate)
       projected += 1
     }
     // A short window is the end of the table: the pass is complete and the next starts over.
