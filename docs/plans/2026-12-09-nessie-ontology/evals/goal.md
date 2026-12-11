@@ -536,7 +536,7 @@ A final `pass` is recorded on the integrated candidate. A branch receipt alone i
 | X-L3 | open | |
 | X-L4 | open | |
 | X-L5 | open | |
-| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`). Baseline run on Maxis: Nessie `a8aa75e0ba`, fresh database, seed and guard passed. Sealed key SHA-256 `3fc394a80c8a8534d85d753861ec0c4d41208b6c09204889bd78b3e4ce3e370c` was received before any reader ran. Reader sessions are pending. The agent session is unscored at baseline (B1) |
+| X4 | open | Local fixture and grader at `handoffs/x4/` (`0e05b054b6`). First baseline attempt on Maxis (`a8aa75e0ba`, key `3fc394a8…e370c`) is invalid: Strata refused the fixture's default medium effort with HTTP 400. A fresh fixture rerun at low effort, with a new pre-reader key hash, is pending. The agent session is unscored at baseline (B1) |
 
 ### [MCP sections and skills](../../2026-12-10-mcp-sections-and-skills/evals.md) (64)
 
