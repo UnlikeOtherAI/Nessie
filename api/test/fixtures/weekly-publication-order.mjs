@@ -21,10 +21,17 @@ export async function checkPublicationOrder({
   const [before] = await observer.grantCommit(grant.id)
   assert.ok(before.committedAt)
   assert.equal(before.withdrawnAt, null)
+  const scope = await db.weeklyProjectionGrant.findUniqueOrThrow({ where: { id: grant.id } })
+  const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: f.triggerId } })
+  assert.deepEqual(
+    [scope.organizationId, scope.teamId, scope.userId, scope.calendarId, scope.channelId, scope.threadId,
+      scope.launchRevision, scope.cron, scope.timezone, trigger.agentId],
+    [f.selected.organizationId, f.selected.teamId, f.ada, f.calendarId, destination.channelId, destination.threadId,
+      trigger.launchRevision, f.schedule.cron, f.schedule.timezone, f.publisher],
+  )
   t.diagnostic(JSON.stringify({ variant, expected, nextFire: { reads: 0, writes: 0 }, node: process.version,
-    database: await db.$queryRaw`SELECT version()`,
-    grant: await db.weeklyProjectionGrant.findUniqueOrThrow({ where: { id: grant.id } }),
-    proposal, selected: f.selected, ada: f.ada, cy: f.cy, ben: f.ben, fern: f.fern,
+    database: await db.$queryRaw`SELECT version()`, grant: scope,
+    proposal, selected: f.selected, ada: f.ada, cy: f.cy, ben: f.ben, publisher: f.publisher,
     firstWednesday, secondWednesday, before }))
   let result
   if (variant === 'withdrawal before first read') {
