@@ -25,3 +25,14 @@ The Minis collector archive at `.artifacts/private-manual-joint` contains the fi
 | Normalized plan | `2f5ad88a7303b3d28ff06f11358186af8c50c0907326bedbc0565f5dfaa134e3` |
 | Normalized capture index | `f2dbfd1b836460b50edc81fc222abb500ade50af77e3fd9043c0b191dab4dce0` |
 | Focused scorer report | `6febf84a3953b4decc0f459052aa04847b45b027fc7e3f70dac78dacf071d288` |
+
+## Reproduce the score
+
+Use the sealed archive and its verified correlation report. From the collector checkout, run the same normalizer and pinned scorer.
+
+```sh
+node scripts/agent-permissions/normalize-private-manual-score.mjs RAW_DIR 3490e865c9d718cff945e3bea16fbc4907bdbd5f5037974699508728a418a05b NEW_OUTPUT_DIR
+node /path/to/score-44a3f4355a.mjs INVENTORY 6fafe9cfcf5ae4609e0f1c84b6282838def55f4f716e2df1a9b1d447e4f1c8f4 NEW_OUTPUT_DIR/plan.json 2f5ad88a7303b3d28ff06f11358186af8c50c0907326bedbc0565f5dfaa134e3 NEW_OUTPUT_DIR/index.json f2dbfd1b836460b50edc81fc222abb500ade50af77e3fd9043c0b191dab4dce0
+```
+
+Exit 2 reports the remaining open inventory. The one submitted page-read key has a separate PASS verdict in the result.
