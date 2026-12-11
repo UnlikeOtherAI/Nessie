@@ -398,16 +398,7 @@ export * from './run-trigger-lineage.js'
 
 export * from './board-source-remove.js'
 export * from './ticket-comment-display.js'
-
-export * from './ticket-publication-content.js'
-export * from './ticket-publication-authority.js'
-export * from './ticket-publication-files.js'
-export * from './ticket-publication-stage.js'
-export * from './ticket-publication-cleanup.js'
-
-export * from './ticket-publication-approval.js'
-
-export * from './ticket-publication-route-fence.js'
+export * from './ticket-publication.js'
 
 export * from './linear-board-configuration.js'
 export * from './linear-source-authority.js'
@@ -415,9 +406,6 @@ export * from './linear-source-schema.js'
 export * from './linear-board-projection.js'
 export * from './linear-board-reader.js'
 export * from './linear-source-records.js'
-export * from './ticket-publication-receipt.js'
-export * from './ticket-publication-effects.js'
-export * from './ticket-publication-publish.js'
 
 export { LinearSourceContentionError } from './linear-source-retry.js'
 export * from './sms-provider-request.js'
@@ -488,7 +476,6 @@ export { authorizeMailEvents } from './mail-event-authority.js'
 
 export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 
-
 export * from './personal-inference.js'
 
 export { mailAutomationSettings } from './mail-automation-settings.js'
@@ -530,7 +517,6 @@ export * from './private-sms-dispatch.js'
 export * from './personal-sms-scope.js'
 
 export * from './telephone-sms-admission.js'
-
 
 export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wireframe-designer.js'
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
