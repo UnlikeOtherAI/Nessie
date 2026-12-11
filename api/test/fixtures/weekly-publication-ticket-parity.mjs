@@ -57,7 +57,7 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
   })
   const stored = () => observer.fullComments(task.taskId)
   const diagnostic = (phase, details) => t.diagnostic(JSON.stringify({
-    fixtureFamily: 'weeklyTicket', variant, phase, actorId: f.cy, ...task, ...thread, ...details,
+    fixtureFamily: 'weeklyTicket', variant, phase, actorId: f.cy, ...f.selected, ...task, ...thread, ...details,
   }))
   assert.notEqual(writer.credential.id, reader.credential.id)
   diagnostic('preregister', { caseKeys: [writeKey, retrievalKey, controlKey],
@@ -96,6 +96,7 @@ export async function checkWeeklyTicketParity({ t, f, posts, observer, client, c
     const mcp = await call(writeTicket, { ...task, body }, writer, 'ticket-quote-mcp', post)
     assert.equal(http.receipt.status, 201)
     assert.equal(mcp.receipt.isError, false)
+    assert.equal(mcp.data.propagated, false)
     const after = await stored()
     checkStored(after, http.data.data, body)
     checkStored(after, mcp.data.comment, body)
