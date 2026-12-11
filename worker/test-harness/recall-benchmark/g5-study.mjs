@@ -57,7 +57,7 @@ export function inspectWire(body, active, role, model) {
       continue
     }
     if ((messageRole === 'user' || messageRole === 'system')
-      && content.replace(/^\[(?:in )?#[a-f0-9]{6}(?: [A-Za-z]{3} \d{4}-\d{2} \d{2}:\d{2})?\] /u, '') === active.query) {
+      && content.replace(/^\[(?:in )?#[a-f0-9]{6}(?: [A-Za-z]{3} \d{4}-\d{2}-\d{2} \d{2}:\d{2})?\] /u, '') === active.query) {
       querySeen = true
       continue
     }
