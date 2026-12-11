@@ -327,6 +327,34 @@ complete body, applied recall and report order before counting transfer.
 Report any reader-chosen query separately from the fixed historical query
 replay. Missing proof at any stage remains visible even if a report succeeds.
 
+After the focused learning checks pass on Maxis, run the entire comparison
+under one lease. Load the existing authorized synthetic Jina credential into
+the environment before invoking the launcher.
+
+```powershell
+./scripts/run-learning-retrieval-replay.ps1 -CoordinatorRoot <programme> `
+  -Historical <retained-higher-cap-evidence> -Output <new-receipt-directory> `
+  -ExpectedRevision <verified-head>
+```
+
+The launcher runs the read-only freeze, the scripted fixed-query probes, and
+the live held-out readers in sequence. The probes exercise the real worker's
+index packing, memory tools and Forget route on isolated copies. If all
+controls pass and hybrid exposes at least one registered procedure, the
+launcher runs both lanes for all four held-out cases. The reader phase uses
+separate untouched copies and serves the frozen Jina vectors from the private
+bank. A new reader-chosen query that has no registered vector remains local
+and records an inconclusive transfer result. The fixed-query comparison
+remains available.
+
+`probe-receipt.json` contains rank and index delivery, deliberate search,
+positive body delivery, denied read and unrelated no-answer controls, and
+the ordered missing-input embedding dispatches with local ledger costs.
+`evaluate-receipt.json` records strict outcomes and effects separately from
+the source-linked applied-read proof and report order. The source plans and
+original saved rows are read only. Keep the synthetic vector bank and fixture
+receipts off the repository.
+
 ## What it writes
 
 Under `--output`:

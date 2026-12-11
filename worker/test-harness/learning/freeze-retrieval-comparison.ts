@@ -33,7 +33,11 @@ const historicalRow = z.object({
     }),
   }),
 })
-const receiptSchema = z.object({ expected: z.literal(HISTORICAL_REVISION), physicalAlignmentMatches: z.literal(1) })
+const receiptSchema = z.object({ expected: z.literal(HISTORICAL_REVISION), physicalAlignmentMatches: z.literal(1),
+  pairs: z.array(z.object({ variant: z.number(), planSha256: z.string().length(64), rows: z.array(z.object({
+    arm: z.enum(armIds), stages: z.object({ secondRunId: uuid, secondHumanMessageId: uuid,
+      persisted: z.array(z.object({ id: uuid, kind: z.string().nullable(), citesSecondHumanTurn: z.boolean() })) }),
+  })) })).length(2) })
 const previousPreparation = z.object({ source: z.literal(HISTORICAL_REVISION), planSha256: z.string().length(64) })
 const durableSearchArguments = z.object({ query: z.string().refine(value => value.trim().length > 0),
   limit: z.number().optional(), history: z.boolean().optional() }).strict()
@@ -51,9 +55,10 @@ if (!['127.0.0.1', 'localhost', '[::1]'].includes(dbUrl.hostname) || !/learning/
 }
 const evidencePath = join(values.historical, 'independent-paired-receipt.json')
 if (digest(file(evidencePath)) !== HISTORICAL_RECEIPT) throw new Error('Historical receipt checksum differs.')
-receiptSchema.parse(json(evidencePath))
+const originalReceipt = receiptSchema.parse(json(evidencePath))
 
 type SavedThought = { id: string; content: string; metadata: unknown; content_hash: string;
+  audienceType: string | null; audienceId: string | null;
   embedding_model: string | null; dims: number | null; vector_hash_input: string | null }
 const client = new Client({ connectionString: dbUrl.href, connectionTimeoutMillis: 5_000 })
 const cases = []
@@ -66,7 +71,10 @@ try {
     const fixture = feedbackStudyFixture(confirmationFixture(fixtureById('NF-02'), variant))
     const path = join(directory, 'plan.json')
     const prepared = previousPreparation.parse(json(join(directory, 'prepared-receipt.json')))
-    if (prepared.planSha256 !== digest(file(path))) throw new Error('The historical prepared plan changed.')
+    const anchored = originalReceipt.pairs.find(pair => pair.variant === variant)
+    if (!anchored || anchored.planSha256 !== prepared.planSha256 || prepared.planSha256 !== digest(file(path))) {
+      throw new Error('The historical prepared plan changed.')
+    }
     const historical = readPreparedPlan(json(path), learningAssignments([fixture], arms, 1))
     if (historical.plan?.feedbackWriterRevision !== HISTORICAL_REVISION || historical.plan.variant !== variant
       || historical.plan.reader.model !== MODEL || historical.plan.reader.effort !== 'low') {
@@ -83,7 +91,12 @@ try {
       }
       const second = assignment.episodeRuns[1]
       const evidence = row.nessie.acquisition.feedbackStages
-      if (!second || second.runId !== evidence.secondRunId || second.payload.messageId !== evidence.secondHumanMessageId) {
+      const proof = anchored.rows.find(item => item.arm === arm.id)?.stages
+      if (!second || !proof || second.runId !== evidence.secondRunId || second.runId !== proof.secondRunId
+        || second.payload.messageId !== evidence.secondHumanMessageId
+        || second.payload.messageId !== proof.secondHumanMessageId
+        || !proof.persisted.some(memory => memory.kind === 'procedure' && memory.citesSecondHumanTurn
+          && memory.id === row.nessie.acquisition.documents[0]?.id)) {
         throw new Error('The retained procedure lacks its registered second human turn.')
       }
       const held = (await client.query<{ id: string; question: string; created_at: Date }>(
@@ -95,11 +108,13 @@ try {
       )).rows[0]
       if (!held || held.question !== fixture.heldOut[0]?.prompt) throw new Error('The retained held-out question changed.')
       const thoughts = (await client.query<SavedThought>(
-        `SELECT id,content,metadata,content_hash,embedding_model,dims,embedding::text AS vector_hash_input
+        `SELECT id,content,metadata,content_hash,audience_type AS "audienceType",audience_id AS "audienceId",
+                embedding_model,dims,embedding::text AS vector_hash_input
          FROM thoughts WHERE organization_id=$1::uuid AND deleted_at IS NULL AND created_at <= $2
          ORDER BY id ASC`, [row.nessie.costScopeId, held.created_at],
       )).rows
-      const snapshot = digest(JSON.stringify(thoughts.map(({ id, content, metadata }) => ({ id, content, metadata }))))
+      const snapshot = digest(JSON.stringify(thoughts.map(({ id, content, metadata, audienceType, audienceId }) =>
+        ({ id, content, metadata, audienceType, audienceId }))))
       if (snapshot !== row.record.memorySnapshotHash) throw new Error('Cannot establish the original pre-read memory snapshot.')
       const target = thoughts.find(item => item.id === row.nessie.acquisition.documents[0]?.id)
       if (!target) throw new Error('The historical procedure is missing from the retained snapshot.')
