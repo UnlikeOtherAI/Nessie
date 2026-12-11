@@ -76,7 +76,12 @@ export type EngineRun = {
   engine: 'thoughts' | 'remember' | 'remember-text'
   /** `raw`: every version of a changed memory is live. `resolved`: only the newest is. */
   store: 'raw' | 'resolved'
+  /** Nominal prefix size before superseded versions are kept out of reads. */
   size: number
+  /** Counted live within the seeded organization; unavailable in historical runs. */
+  liveSize?: number
+  /** Whether the harness also issued a separate exact nearest-neighbor probe after each search. */
+  searchProbe?: 'with-exact-nearest' | 'without-exact-nearest'
   embeddingProfile: string
   results: EngineResult[]
   /** The keyed read of the asking person's standing facts at this size: how many it found, and how long it took. */

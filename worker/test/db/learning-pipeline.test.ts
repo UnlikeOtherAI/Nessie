@@ -39,6 +39,39 @@ const use = async (): Promise<Started> => {
 
 const OPTIONS = { experimentId: 'learning-pipeline-test', modelLabel: 'mock-model', api: null }
 
+runDatabaseTest('the ordinary second-turn route produces a consolidation job with the feedback in its source', async () => {
+  const s = await use()
+  const { confirmationFixture } = await import('../../test-harness/learning/confirmation.js')
+  const { feedbackStudyFixture } = await import('../../test-harness/learning/prospective-feedback.js')
+  const { consolidateEpisodes } = await import('../../test-harness/learning/episodes.js')
+  const fixture = feedbackStudyFixture(confirmationFixture(s.fixtures.fixtureById('NF-02'), 677))
+  const prepared = await s.harness.prepare(fixture, s.arms.armSpec('L3-corrective'), 1)
+  try {
+    const [first, second] = prepared.episodeRuns
+    assert.ok(first && second)
+    assert.equal(second.threadId, first.threadId)
+    assert.notEqual(second.runId, first.runId)
+    const stages: string[] = []
+    const sources = new Set<string | undefined>()
+    const cache = new Map()
+    let citedSecondTurn = false
+    await consolidateEpisodes(s.harness.context, fixture, prepared.episodeRuns, { cache, key: 'feedback' },
+      step => {
+        stages.push(step.code)
+        sources.add(step.sourceRunId)
+        if (step.code === 'proposal_sources') {
+          citedSecondTurn = step.candidates.some(item => item.kind === 'procedure' && item.citesSecondHumanTurn)
+        }
+      }, 'corrective')
+    assert.deepEqual([...sources], [second.runId])
+    assert.ok(stages.includes('feedback_cutoff'))
+    assert.ok(stages.includes('followup_received'))
+    assert.ok(stages.includes('complete'))
+    assert.equal(citedSecondTurn, true)
+    assert.equal(cache.size, 0)
+  } finally { await s.harness.cleanup(prepared) }
+})
+
 /** VAL-01: nothing the organisation holds before the held-out run carries an answer string. */
 const assertNoLeak = async (s: Started, organizationId: string, answers: readonly string[]): Promise<void> => {
   if (answers.length === 0) return
@@ -297,7 +330,7 @@ runDatabaseTest('a stateless success with empty acquisition cannot masquerade as
       const [entry] = await s.harness.evaluate(fixture, arm, prepared, OPTIONS)
       assert.equal(entry?.record.executionStatus, 'Inconclusive', armId)
       assert.deepEqual(entry?.nessie.acquisition?.documents, [])
-      assert.match(entry?.nessie.acquisition?.failure ?? '', /No learned document/u)
+      assert.deepEqual(entry?.nessie.acquisition?.issue, { stage: 'extraction', code: 'no_candidates' })
       assert.ok(entry?.record.verdicts.filter(item => item.type !== 'nessie_acquisition')
         .every(item => item.verdict === 'PASS'), 'raw task success is still visible')
     } finally { await s.harness.cleanup(prepared) }
@@ -329,7 +362,7 @@ runDatabaseTest('a real consolidated template is a valid treatment and can be re
         captureConfig: { modelClient: s.harness.context.deps.modelClient, pool: s.harness.context.pool } },
       buildRunMemoryConsolidationJobPayload(run.payload))
     } finally { s.model.setUtilityAnswer(null) }
-    const [entry] = await s.harness.evaluate(fixture, arm, { ...prepared, episodeRuns: [] }, OPTIONS)
+    const [entry] = await s.harness.evaluate(fixture, arm, prepared, { ...OPTIONS, replaySavedMemories: true })
     assert.ok(entry)
     assert.equal(entry.nessie.acquisition?.failure, null)
     assert.equal(entry.nessie.acquisition?.documents.length, 1)

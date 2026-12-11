@@ -62,6 +62,7 @@ type ReasoningRow = {
 
 export type SearchResult = {
   relevanceSimilarity?: number | null
+  lexicalMatch?: boolean
   id: string
   content: string
   /** Stored type when the scoped projection carries it; never inferred from the text. */
@@ -142,7 +143,8 @@ const mapThoughtRows = (
     importance: thought.importance,
     metadata: thought.metadata,
     similarity: thought.similarity,
-      ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
+    ...(thought.relevance_similarity === undefined ? {} : { relevanceSimilarity: thought.relevance_similarity }),
+    ...(thought.lexical_match === undefined ? {} : { lexicalMatch: thought.lexical_match }),
     createdAt: String(thought.created_at),
     rankPosition: index + 1,
     retrievalMode: mode,
@@ -323,6 +325,7 @@ export type SearchThoughtsInScopesInput = {
   // Null for autonomous runs with no requesting user.
   userId: string | null
   runningAgentId: string
+  selectedTeamId: string | null
   audienceTypes: string[]
   audienceIds: string[]
   threshold?: number
@@ -412,6 +415,7 @@ const rankThoughtsInScopes = async (
       query: input.query,
       queryEmbedding,
       runningAgentId: input.runningAgentId,
+      teamId: input.selectedTeamId,
       threshold: input.threshold,
     },
     config.pool,

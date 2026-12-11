@@ -74,6 +74,9 @@ export const createRememberStandIn = (options: {
    */
   failAdmit?: () => boolean | 'not_paired' | 'refused'
   leak?: boolean
+  /** Exercise the real client's unchanged-card branch and a scoped transport refusal. */
+  revalidateCards?: boolean
+  unavailableTo?: (subject: unknown) => boolean
 } = {}) => {
   const memories: StandInMemory[] = []
   const requests: StandInRequest[] = []
@@ -113,6 +116,9 @@ export const createRememberStandIn = (options: {
       return envelope(403, { error: { code: 'learning_authority_denied' }, status: 'forbidden' })
     }
     requests.push({ binding, body, endpoint })
+    if ((endpoint === 'card' || endpoint === 'discover') && options.unavailableTo?.(binding.subject)) {
+      return envelope(503, { error: { code: 'unavailable' }, status: 'error' })
+    }
     const places = ((body.filters as { scopeKeys?: string[] } | undefined)?.scopeKeys) ?? []
     const inTeam = (memory: StandInMemory) => options.leak
       || (memory.cohort.organizationId === binding.organizationId && memory.cohort.teamId === binding.teamId
@@ -130,12 +136,16 @@ export const createRememberStandIn = (options: {
           })),
           text: memory.markdown,
         })
+        const revision = sha256(mine.map((memory) => memory.revisionId).join(','))
+        if (options.revalidateCards && body.revision === revision) {
+          return envelope(200, { data: { status: 'unchanged', revision }, status: 'success' })
+        }
         return envelope(200, {
           data: {
             entries: mine.filter((memory) => !memory.cardSlot && (options.leak || readableIn(memory, places)))
               .map(entry),
             omitted: 0,
-            revision: sha256(mine.map((memory) => memory.revisionId).join(',')),
+            revision,
             slots: mine.filter((memory) => memory.cardSlot).map(entry),
             status: 'current',
           },

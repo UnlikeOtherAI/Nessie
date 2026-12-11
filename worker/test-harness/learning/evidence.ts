@@ -30,6 +30,7 @@ export type HeldOutEvidence = {
   retrievalLatencyMs: number | null
   /** Thoughts whose recall rows this run injected, by id. */
   injectedThoughtIds: string[]
+  referencedThoughtIds: string[]
   costs: RunCosts
 }
 
@@ -85,8 +86,8 @@ export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOr
       select: { toolName: true } }),
     context.prisma.taskEvent.findFirst({ where: { taskId: run.taskRowId, eventType: 'run.stages' },
       select: { payload: true } }),
-    context.pool.query<{ thought_id: string; was_injected: boolean; applied_at: Date | null }>(
-      `SELECT r.thought_id, r.was_injected, r.applied_at FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
+    context.pool.query<{ thought_id: string; was_injected: boolean; was_referenced: boolean; applied_at: Date | null }>(
+      `SELECT r.thought_id, r.was_injected, r.was_referenced, r.applied_at FROM thought_recalls r JOIN thoughts t ON t.id = r.thought_id
         WHERE t.organization_id = $1::uuid AND r.run_id = $2::uuid`,
       [org.scope.organizationId, run.runId]),
     organizationCosts(context, org.scope.organizationId, [run.runId]),
@@ -99,6 +100,7 @@ export const collectHeldOutEvidence = async (context: HarnessContext, org: ArmOr
     retrievalLatencyMs: (stages?.payload as { memoryRecallLatencyMs?: number } | null)?.memoryRecallLatencyMs ?? null,
     memoryChannelTokens: stages ? memoryChannelTokensOf(stages.payload) : null,
     injectedThoughtIds: recalls.rows.filter(row => row.was_injected).map((row) => row.thought_id),
+    referencedThoughtIds: recalls.rows.filter(row => row.was_referenced).map((row) => row.thought_id),
     costs,
   }
 }

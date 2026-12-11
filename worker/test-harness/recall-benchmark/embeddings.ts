@@ -29,15 +29,19 @@ export type EmbeddingSource = {
 
 const post = async (url: string, body: unknown, headers: Record<string, string> = {}): Promise<unknown> => {
   for (let attempt = 1; ; attempt += 1) {
+    let response: Response | undefined
     try {
-      const response = await fetch(url, { method: 'POST', body: JSON.stringify(body),
+      response = await fetch(url, { method: 'POST', redirect: 'error', body: JSON.stringify(body),
         headers: { 'content-type': 'application/json', ...headers }, signal: AbortSignal.timeout(180_000) })
-      if (response.ok) return await response.json()
-      if (attempt >= 5 || (response.status < 500 && response.status !== 429)) {
-        throw new Error(`Embedding request failed with ${response.status}: ${(await response.text()).slice(0, 200)}`)
-      }
     } catch (error) {
       if (attempt >= 5) throw error
+    }
+    if (response) {
+      if (response.ok) return response.json()
+      await response.body?.cancel()
+      if (attempt >= 5 || (response.status < 500 && response.status !== 429)) {
+        throw new Error(`Embedding request failed with HTTP ${response.status}`)
+      }
     }
     await new Promise(done => setTimeout(done, attempt * 2000))
   }
@@ -53,12 +57,17 @@ export const ollamaSource = (baseUrl: string, model: string): EmbeddingSource =>
 })
 
 /** Jina, as production calls it: no task from Nessie, a retrieval task from the memory service. */
-export const jinaSource = (apiKey: string): EmbeddingSource => ({
+export const jinaSource = (apiKey: string, gateway: 'jina' | 'ledger' = 'jina'): EmbeddingSource => ({
   model: 'jina-embeddings-v3', asymmetric: true,
   embed: async (texts, tag) => {
-    const body = await post('https://api.jina.ai/v1/embeddings', { model: 'jina-embeddings-v3', input: texts,
+    const url = gateway === 'ledger' ? 'https://ledger.unlikeotherai.com/v1/jina/embeddings' : 'https://api.jina.ai/v1/embeddings'
+    const body = await post(url, { model: 'jina-embeddings-v3', input: texts,
       dimensions: EMBEDDING_DIMENSIONS, ...(tag === 'none' ? {} : { task: tag }) }, { authorization: `Bearer ${apiKey}` })
-    return (body as { data: Array<{ embedding: number[] }> }).data.map(item => item.embedding)
+    const rows = (body as { data: Array<{ index: number; embedding: number[] }> }).data
+    if (!Array.isArray(rows) || rows.length !== texts.length) throw new Error('Incomplete Jina embedding batch.')
+    const ordered = rows.sort((a, b) => a.index - b.index)
+    if (ordered.some((row, index) => row.index !== index)) throw new Error('Invalid Jina embedding indexes.')
+    return ordered.map(row => row.embedding)
   },
 })
 
@@ -97,16 +106,21 @@ export class EmbeddingCache {
     return vector
   }
 
+  missing(tag: EmbeddingTag, texts: readonly string[]): string[] {
+    return [...new Set(texts)].filter(text => !this.vectors.has(embeddingKey(tag, text)))
+  }
+
   /** Embeds what is missing, in batches, appending as it goes so an interrupted run resumes. */
   async ensure(tag: EmbeddingTag, texts: readonly string[], batchSize = 64,
     progress: (done: number, total: number) => void = () => undefined): Promise<void> {
-    const missing = [...new Set(texts)].filter(text => !this.vectors.has(embeddingKey(tag, text)))
+    const missing = this.missing(tag, texts)
     if (missing.length === 0) return
     if (!this.source) throw new Error(`${missing.length} ${tag} embeddings are missing and no model is configured.`)
     for (let start = 0; start < missing.length; start += batchSize) {
       const batch = missing.slice(start, start + batchSize)
       const vectors = await this.source.embed(batch, tag)
-      if (vectors.length !== batch.length || vectors.some(vector => vector.length !== EMBEDDING_DIMENSIONS)) {
+      if (vectors.length !== batch.length || vectors.some(vector =>
+        vector.length !== EMBEDDING_DIMENSIONS || !vector.every(Number.isFinite))) {
         throw new Error(`The embedding model returned ${vectors.length} vectors of width ${vectors[0]?.length}.`)
       }
       const lines = batch.map((text, index) => {

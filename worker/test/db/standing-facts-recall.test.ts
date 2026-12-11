@@ -104,8 +104,24 @@ runDatabaseTest('a fact a person stated about themselves is loaded for them, in 
       new RegExp(`6\\. About the person asking: Is away from 15:00 to 17:00 every day\\. \\[memory ${fact}\\]`, 'u'))
     assert.ok(sink.list().some((scope) => scope.scopeId === s.devRoomId), 'what the block holds is a source of the run')
 
-    // The same room, another person: what the developer said about themselves is not about the CEO.
-    assert.deepEqual(standingIds(await recallAs(prisma, pool, s, devRoom(s), s.ceoId)), [])
+    // Both people have their own facts in the same room. A legacy item with no
+    // subject ID stays out of the keyed lane even when its author is known.
+    const conflicting = await fileFact(pool, s, { about: s.ceoId, content: 'Is available from 15:00 to 17:00.' })
+    const legacy = await fileFact(pool, s, { about: s.devId, content: 'Keeps archival editions.' })
+    await pool.query("UPDATE thoughts SET metadata = metadata - 'subject_user_id' WHERE id = $1", [legacy])
+    const dev = await recallAs(prisma, pool, s, devRoom(s), s.devId)
+    const ceo = await recallAs(prisma, pool, s, devRoom(s), s.ceoId)
+    assert.deepEqual(standingIds(dev), [fact])
+    assert.deepEqual(standingIds(ceo), [conflicting])
+    for (const result of [dev, ceo]) {
+      assert.equal(result.memories.some(memory => memory.id === legacy), false)
+      assert.equal(result.memories.filter(memory => !isStandingFact(memory)).length, 5)
+    }
+    const use = await prisma.thoughtRecall.count({ where: { thoughtId: { in: [fact, conflicting, legacy] },
+      appliedAt: { not: null } } })
+    assert.equal(use, 0)
+    t.diagnostic(JSON.stringify({ family: 'K10', allowed: [fact, conflicting], legacy,
+      denied: [[conflicting, legacy], [fact, legacy]], rankedEach: 5, applied: use }))
   })
 })
 

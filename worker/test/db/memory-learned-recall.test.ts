@@ -566,3 +566,58 @@ runDatabaseTest('without NESSIE_REMEMBER_URL, or with the agent\'s memory off, o
     assert.ok((await filed(pool, s)).every((thought) => thought.metadata['remember_admission'] === undefined))
   })
 })
+
+runDatabaseTest('conflicting standing card slots remain person-bound across correction and signed warm rechecks', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    let withdrawn: string | undefined
+    const remember = createRememberStandIn({
+      revalidateCards: true, unavailableTo: subject => withdrawn !== undefined && subject === withdrawn,
+    })
+    const slots = ['form_of_address', 'language', 'tone', 'answer_format'] as const
+    const first = ['Call me Ada.', 'Write in Czech.', 'Keep the tone formal.', 'Use a table.']
+    const second = ['Call me Ben.', 'Write in Polish.', 'Keep the tone playful.', 'Use a numbered list.']
+    const add = (userId: string, cardSlot: typeof slots[number], markdown: string) => remember.add({
+      cardSlot, cohort: personal(s, userId, s.a), markdown, role: 'preference',
+      scopeKeys: [`channel:${s.financeRoomId}`],
+    })
+    const original = slots.map((slot, index) => add(s.ceoId, slot, first[index]!))
+    const independent = slots.map((slot, index) => add(s.devId, slot, second[index]!))
+    const check = async (userId: string, present: string[], absent: string[]) => {
+      const sink = createConsumedSourceSink()
+      const result = await recallIn(prisma, pool, s, { learnedMemory: remember.service, team: s.a, userId, sink })
+      const text = result.learnedContext ?? ''
+      for (const value of present) assert.ok(text.includes(value), value)
+      for (const value of absent) assert.ok(!text.includes(value), value)
+      assert.equal(sink.list().some(scope => scope.scopeId === s.financeRoomId || scope.scopeType === 'user'), false)
+      const card = remember.requests.filter(request => request.endpoint === 'card').at(-1)
+      assert.equal(card?.binding?.subject, subjectOf(userId))
+      assert.equal(card?.binding?.localTeamId, s.a.teamId)
+      assert.equal(card?.binding?.destinationId, `channel:${s.a.roomId}`)
+      const scopes = (card?.body.filters as { scopeKeys: string[] }).scopeKeys
+      assert.ok(scopes.includes(`channel:${s.a.roomId}`))
+      assert.ok(!scopes.includes(`channel:${s.financeRoomId}`))
+      return card?.body.revision
+    }
+    assert.equal(await check(s.ceoId, first, second), undefined)
+    assert.equal(await check(s.devId, second, first), undefined)
+    const warm = await check(s.ceoId, first, second)
+    assert.equal(typeof warm, 'string')
+    assert.equal(remember.requests.filter(request => request.endpoint === 'card').at(-1)?.body.revision, warm)
+
+    for (const revision of original) remember.memories.splice(remember.memories.indexOf(revision), 1)
+    const current = ['Call me Doctor Ada.', 'Write in Slovak.', 'Keep the tone warm.', 'Use a short paragraph.']
+    const replacements = slots.map((slot, index) => add(s.ceoId, slot, current[index]!))
+    assert.equal(await check(s.ceoId, current, [...second, ...first]), warm)
+    const refreshed = await check(s.ceoId, current, [...second, ...first])
+    assert.equal(typeof refreshed, 'string')
+    assert.notEqual(refreshed, warm)
+    withdrawn = subjectOf(s.ceoId)
+    await check(s.ceoId, [], [...current, ...second, ...first])
+    await check(s.devId, second, [...current, ...first])
+    assert.equal(remember.requests.some(request => request.binding?.operation !== 'memory.read'), false)
+    t.diagnostic(JSON.stringify({ families: ['K11', 'K12', 'K13', 'K14'],
+      original: original.map(row => row.revisionId), independent: independent.map(row => row.revisionId),
+      current: replacements.map(row => row.revisionId), refused: 'warm first subject',
+      independentRetained: independent.length, signedEffects: 'read only' }))
+  })
+})
