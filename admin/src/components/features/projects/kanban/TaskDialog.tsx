@@ -79,7 +79,7 @@ const TaskDialogEditor = ({
   source,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
-  const { data: projects = [] } = useProjects()
+  const { data: projects = [] } = useProjects(open)
   const isEdit = Boolean(task)
   const location = useLocation()
   const pickDestination = !task && !projectId
@@ -97,7 +97,7 @@ const TaskDialogEditor = ({
   // ticket's own (null is the default board, as on the server), else the board
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
-  const { data: homeBoards = [] } = useProjectBoards(fieldsProjectId ?? undefined)
+  const { data: homeBoards = [] } = useProjectBoards(open ? fieldsProjectId ?? undefined : undefined)
   const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
 
   const titleRef = useRef<HTMLInputElement>(null)
@@ -196,6 +196,7 @@ const TaskDialogEditor = ({
     resetAutosave(openedRef.current.baseline, openedRef.current.taskColumnId ?? null)
   }, [open, resetAutosave, setDraft, task?.id])
   const hierarchy = useTaskDialogHierarchy({
+    enabled: open,
     projectId: fieldsProjectId,
     homeBoardId,
     waitingForBoard: pickDestination && !destination.boardId,

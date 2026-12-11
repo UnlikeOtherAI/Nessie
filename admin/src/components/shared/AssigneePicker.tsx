@@ -19,6 +19,7 @@ type AssigneePickerProps = {
   options: AssigneeOption[]
   value: AssigneeValue
   onChange: (value: AssigneeValue) => void
+  onOpen?: () => void
   id?: string
   placeholder?: string
   /** Resting attribution only; never changes an option's identity or selection. */
@@ -29,7 +30,15 @@ const sameValue = (a: AssigneeValue, b: AssigneeOption) => a?.id === b.id && a?.
 
 // A searchable assignee combobox: type to filter people and agents, arrow keys
 // to move, Enter to pick, Escape to close. Selecting "Unassigned" clears it.
-export const AssigneePicker = ({ options, value, onChange, id, placeholder, selectedLabel }: AssigneePickerProps) => {
+export const AssigneePicker = ({
+  options,
+  value,
+  onChange,
+  onOpen,
+  id,
+  placeholder,
+  selectedLabel,
+}: AssigneePickerProps) => {
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -85,12 +94,16 @@ export const AssigneePicker = ({ options, value, onChange, id, placeholder, sele
         aria-haspopup="listbox"
         className="admin-input flex items-center justify-between gap-2 text-left"
         id={id}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen((current) => {
+          const next = !current
+          if (next) onOpen?.()
+          return next
+        })}
         ref={triggerRef}
         type="button"
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
-          <span className={selected ? 'truncate text-[color:var(--tx)]' : 'truncate text-[color:var(--tx3)]'}>
+          <span className={selected || selectedLabel ? 'truncate text-[color:var(--tx)]' : 'truncate text-[color:var(--tx3)]'}>
             {selectedLabel ?? (selected ? selected.name : placeholder ?? t('assignee.unassigned'))}
           </span>
           {selected?.kind === 'agent' && selected.agentVisibility ? (
