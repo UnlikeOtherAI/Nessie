@@ -28,7 +28,7 @@ import { websiteChatSpaceRefusal } from './knowledge-website-chat-scope.js'
 /**
  * The gates every tool that hands a page's text to a model passes, in one
  * place: `kb_page_read` and `kb_page_diff` alike. The page and its space must
- * exist in this organisation; the caller must read the space; an agent never
+ * exist in this organisation; the caller must hold space access or the enabled page grant; an agent never
  * reads a page that is restricted or private to another agent, even inside a
  * space it may read; and each version read must pass its own disclosure basis
  * for this viewer. Only after all of that is anything recorded in the run's

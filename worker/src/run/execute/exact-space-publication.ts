@@ -38,6 +38,7 @@ export const authorizeExactSpacePublication = async (
   // instead of requiring every version to belong to the exact private space.
   const sharedSources = sources.filter(source => source.knowledgePageShare)
   if (directShareIds.length) {
+    if (!sharedSources.length) throw new Error('An admitted document share has no version receipt')
     const grants = await tx.$queryRaw<{ id: string; versionId: string }[]>(Prisma.sql`
       SELECT g.id, v.id AS "versionId" FROM knowledge_page_shares g
       JOIN knowledge_pages p ON p.id = g.page_id AND p.space_id = g.space_id AND p.kind = 'document'
@@ -61,9 +62,9 @@ export const authorizeExactSpacePublication = async (
       throw new Error('An admitted document share left its selected team')
     }
   }
+  if (!exactSpaceIds.size) return
   const ordinaryHomes = sources.filter(source => !source.knowledgePageShare).map(source => current.get(source.id)!.spaceId)
   const scopeIds = [...new Set([...exactSpaceIds, ...ordinaryHomes])]
-  if (!scopeIds.length) return
   await tx.$queryRaw(Prisma.sql`
     SELECT s.id FROM knowledge_spaces s JOIN projects p ON p.id = s.project_id
     WHERE s.id IN (${uuidParameters(scopeIds)}) AND s.organization_id = ${organizationId}::uuid

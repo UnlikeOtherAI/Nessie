@@ -1,6 +1,6 @@
-import { requiresDirectKnowledgeAccess } from './disclosure-predicate.js'
 import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
+  requiresDirectKnowledgeAccess,
   viewerSatisfiesBasis,
   type BasisScopeRow,
   type DisclosureViewer,
