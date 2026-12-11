@@ -1,4 +1,4 @@
-// Two fixture-only writer calls over one admitted second-turn input.
+// Observe an ordinary writer call over one admitted second-turn input.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -23,7 +23,6 @@ const agentModel = { provider: 'openai', model: modelName }
 const baseUrl = 'http://127.0.0.1:18080/v1'
 const reader = { model: modelName, effort: 'low' as const }
 const controlFact = 'I work at the Violet Relay every Tuesday at 14:00 UTC.'
-const caps = [1_600, 3_200]
 const variant = 677
 const routeConfig = output + '.config.json'
 writeFileSync(routeConfig, '{}', { flag: 'wx' })
@@ -81,7 +80,7 @@ const evaluate = async (prepared: NonNullable<typeof plan>['prepared'][number]) 
   }
   const { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } =
     await import('../../src/run/memory-consolidation.js')
-  const { createMemoryCandidateExtractor, parseMemoryExtractionJson, MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS } =
+  const { createMemoryCandidateExtractor, parseMemoryExtractionJson } =
     await import('../../src/run/memory-candidate-extraction.js')
   const { runInferenceGraph } = await import('../../src/run/inference.js')
   const { MemoryConsolidationExtractionSchema } = await import('@nessie/schemas')
@@ -90,9 +89,8 @@ const evaluate = async (prepared: NonNullable<typeof plan>['prepared'][number]) 
   const { canonicalLearningMarkdown } = await import('../../../packages/memory/src/learning-markdown.js')
   const { origin } = buildRunMemoryConsolidationJobPayload(source.payload)
   const stopBeforeWrite = new Error('Writer capacity diagnostic reached its output boundary.')
-  let firstRequestHash: string | undefined
   let sourceHash: string | undefined
-  const cells: unknown[] = []
+  let measurement: Record<string, unknown> | undefined
   const requiredTools = ['shipments.list', 'reports.submit'].map(exposedToolName)
   const knownProviderCodes = new Set(['structured_output_failed', 'openai_stream_provider_error',
     'openai_protocol_invalid_chunk', 'inference_empty_output'])
@@ -123,42 +121,39 @@ const evaluate = async (prepared: NonNullable<typeof plan>['prepared'][number]) 
       captureConfig: { pool, lexicalOnly: true, modelClient: deps.modelClient },
       candidateExtractor: async (input) => {
         if (!input.messages.some(message => message.role === 'user' && message.id === source.payload.messageId
-          && message.content.includes(controlFact)) || caps[0] !== MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS) {
-          throw new Error('Admitted input or current writer cap differs from the registered probe.')
+          && message.content.includes(controlFact))) {
+          throw new Error('Admitted input differs from the registered probe.')
         }
         sourceHash = digest(JSON.stringify(input))
-        for (const cap of caps) {
-          let formatValid = false
-          let quality: ReturnType<typeof candidateQuality> | null = null
-          let visibleBytes: number | null = null
-          const extract = createMemoryCandidateExtractor({ prisma, ledgerIdentity: deps.ledgerIdentity,
-            runInference: async (database, request) => {
-              const result = await runInferenceGraph(database, { ...request, maxOutputTokensOverride: cap,
-                signal: AbortSignal.timeout(60_000) })
-              if (typeof result.finalAnswer === 'string') {
-                visibleBytes = Buffer.byteLength(result.finalAnswer)
-                try {
-                  const parsed = MemoryConsolidationExtractionSchema.safeParse(parseMemoryExtractionJson(result.finalAnswer))
-                  formatValid = parsed.success
-                  if (parsed.success) quality = candidateQuality(parsed.data, input)
-                } catch {
-                  // The normal extractor also rejects malformed JSON.
-                }
+        let formatValid = false
+        let quality: ReturnType<typeof candidateQuality> | null = null
+        let visibleBytes: number | null = null
+        const extract = createMemoryCandidateExtractor({ prisma, ledgerIdentity: deps.ledgerIdentity,
+          runInference: async (database, request) => {
+            const result = await runInferenceGraph(database, { ...request,
+              signal: AbortSignal.timeout(60_000) })
+            if (typeof result.finalAnswer === 'string') {
+              visibleBytes = Buffer.byteLength(result.finalAnswer)
+              try {
+                const parsed = MemoryConsolidationExtractionSchema.safeParse(parseMemoryExtractionJson(result.finalAnswer))
+                formatValid = parsed.success
+                if (parsed.success) quality = candidateQuality(parsed.data, input)
+              } catch {
+                // The normal extractor also rejects malformed JSON.
               }
-              return result
-            },
-          }, { origin, sourceRunId: source.runId })
-          const cell = await observeWriterWire({ model: modelName, cap, expectedPromptHash: firstRequestHash }, async () => {
-            try { await extract(input); return { completed: true } }
-            catch (error) {
-              const providerCode = providerFailureDetails(error)?.providerCode
-              return { completed: false, providerCode: providerCode && knownProviderCodes.has(providerCode)
-                ? providerCode : null }
             }
-          })
-          firstRequestHash ??= cell.requestHashWithoutCap
-          cells.push({ cap, ...cell, formatValid, visibleBytes, quality })
-        }
+            return result
+          },
+        }, { origin, sourceRunId: source.runId })
+        const call = await observeWriterWire(modelName, async () => {
+          try { await extract(input); return { completed: true } }
+          catch (error) {
+            const providerCode = providerFailureDetails(error)?.providerCode
+            return { completed: false, providerCode: providerCode && knownProviderCodes.has(providerCode)
+              ? providerCode : null }
+          }
+        })
+        measurement = { ...call, formatValid, visibleBytes, quality }
         throw stopBeforeWrite
       },
     }, job.payload)
@@ -167,9 +162,9 @@ const evaluate = async (prepared: NonNullable<typeof plan>['prepared'][number]) 
   }
   const stored = await prisma.thought.count({ where: { organizationId: prepared.org.scope.organizationId,
     metadata: { path: ['memory_origin'], equals: 'post_run_consolidation' } } })
-  if (cells.length !== caps.length || !sourceHash || stored !== 0) throw new Error('Incomplete writer diagnostic.')
+  if (!measurement || !sourceHash || stored !== 0) throw new Error('Incomplete writer diagnostic.')
   return { revision, planSha256, sourceRunId: source.runId, posted: feedback.createdAt, cutoff: run.finishedAt,
-    sourceHash, endpoint: writerEndpoint, nonLoopbackGuard: true, model: modelName, effort: 'low', stored, cells }
+    sourceHash, endpoint: writerEndpoint, nonLoopbackGuard: true, model: modelName, effort: 'low', stored, measurement }
 }
 
 try {
@@ -177,7 +172,7 @@ try {
     const prepared = await harness.prepare(fixture, arm, 1, assignments[0]!.taskId)
     const json = JSON.stringify({ version: 1, mode: 'live', variant, reader, prepared: [prepared] })
     writeFileSync(planPath, json, { flag: 'wx' })
-    writeFileSync(output, JSON.stringify({ revision, planSha256: digest(json), caps, reader }), { flag: 'wx' })
+    writeFileSync(output, JSON.stringify({ revision, planSha256: digest(json), reader }), { flag: 'wx' })
   } else {
     const receipt = await evaluate(plan.prepared[0]!)
     writeFileSync(output, JSON.stringify(receipt, null, 2), { flag: 'wx' })

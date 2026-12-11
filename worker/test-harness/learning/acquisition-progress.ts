@@ -2,15 +2,12 @@ import type { ConsolidationProgress } from '@nessie/memory'
 import type { MemoryKind } from '@nessie/schemas'
 import { providerFailureDetails } from '@nessie/runtime'
 import type { ArmId } from './arms.js'
-import type { WriterResponseShape } from './writer-cap-wire.js'
 
 export type AcquisitionProgress = ConsolidationProgress
   | { stage: 'episode'; code: 'missing_episode' | 'episode_order_mismatch'; episodeId: string }
   | { stage: 'source'; code: 'feedback_cutoff' | 'feedback_outside_cutoff'; postedAt: string; cutoff: string }
   | { stage: 'extraction'; code: 'followup_received' | 'followup_missing'; messageCount: number }
   | { stage: 'extraction'; code: 'provider_request_ready' | 'causal_history_mismatch' | 'frozen_failure' }
-  | { stage: 'extraction'; code: 'writer_wire'; maxCompletionTokens: number; endpoint: string; model: string;
-    reasoningEffort: 'low'; requestHashWithoutCap: string; response: WriterResponseShape }
   | { stage: 'extraction'; code: 'proposal_sources'; candidates: Array<{ kind: MemoryKind | null;
     citesInitialRun: boolean; citesSecondRun: boolean; citesSecondHumanTurn: boolean }> }
 

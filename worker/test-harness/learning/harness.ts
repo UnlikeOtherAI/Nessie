@@ -97,7 +97,6 @@ export const startLearningHarness = async (input: {
   model: MockModel | null
   agentModel?: AgentModel
   agentEffort?: AgentEffort
-  writerMaxCompletionTokens?: number
 }): Promise<LearningHarness> => {
   const pipeline = await startMockPipeline({ workers: 0, systemComponent: 'learning-eval-harness',
     useConfiguredEmbedding: input.mode === 'live', recordModelUsage: input.mode === 'live' })
@@ -106,7 +105,6 @@ export const startLearningHarness = async (input: {
   const consolidationTraces: AcquisitionTrace[] = []
   const context: HarnessContext = {
     ...(input.contextWindowTokens ? { contextWindowTokens: input.contextWindowTokens } : {}),
-    writerMaxCompletionTokens: input.writerMaxCompletionTokens,
     lexicalOnly: input.lexicalOnly ?? false,
     mode: input.mode,
     prisma: pipeline.prisma,
@@ -336,6 +334,5 @@ export const startLearningHarness = async (input: {
 
   return { context, prepare, evaluate, cleanup, stop: pipeline.stop,
     acquisitionEvidence: () => structuredClone({ snapshots: [...extractionCache],
-      writerMaxCompletionTokens: context.writerMaxCompletionTokens,
       calls: context.acquisitionTraces, consolidation: consolidationTraces, retention: context.retentionTraces }) }
 }

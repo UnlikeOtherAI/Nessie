@@ -9,7 +9,6 @@ import { MemoryConsolidationInferenceOriginSchema, MemoryConsolidationExtraction
 import {
   createMemoryCandidateExtractor,
   parseMemoryExtractionJson,
-  MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
 } from './memory-candidate-extraction.js'
 import type { runInferenceGraph } from './inference.js'
 import type { resolveUtilityModel } from './execute/utility-model.js'
@@ -111,7 +110,7 @@ test('utility extraction is bounded, attributed, and metered before JSON is pars
   const raw = await extractor(extractionInput)
   assert.deepEqual(order, ['infer', 'meter'])
   assert.equal(signed, true)
-  assert.equal(inferenceInput?.maxOutputTokensOverride, MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS)
+  assert.equal(inferenceInput?.maxOutputTokensOverride, undefined)
   assert.equal(inferenceInput?.reasoningEffort, 'low')
   assert.deepEqual(inferenceInput?.responseFormat, { type: 'json_object' })
   assert.equal(inferenceInput?.tools, undefined)
