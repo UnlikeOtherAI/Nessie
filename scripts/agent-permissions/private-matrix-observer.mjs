@@ -68,6 +68,7 @@ registerHooks({
         paths.set('POST /mcp', 'chat-mcp')
         paths.set('POST /api/mcp', 'chat-mcp')
       }
+      if (process.env.NESSIE_GOAL_OBSERVER_HTTP === '1') paths.set('POST /api/goals', 'goal-attach')
       export function fastify(...args) {
         const app = actual(...args)
         if (process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1') {
@@ -121,7 +122,7 @@ registerHooks({
             ? JSON.parse(payload).data : undefined
           const bulk = process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1'
           const jsonResponse = bulk && typeof payload === 'string' &&
-            ['page-read', 'list-space', 'search-pages', 'thread-history'].includes(operation) ? JSON.parse(payload) : null
+            ['page-read', 'list-space', 'search-pages', 'thread-history', 'goal-attach'].includes(operation) ? JSON.parse(payload) : null
           const rows = Array.isArray(jsonResponse?.data) ? jsonResponse.data.map(row => ({
             id: row.page?.id ?? row.id,
             textSha256: typeof row.snippet === 'string' ? sha(row.snippet)
@@ -141,6 +142,11 @@ registerHooks({
               querySha256: typeof request.body?.query === 'string' ? sha(request.body.query) : undefined,
               bodySha256: typeof payload === 'string' ? sha(payload) : undefined,
               returnedVersionId: jsonResponse?.data?.latestVersion?.id, rows } : {}),
+            ...(operation === 'goal-attach' ? {
+              sourceRunId: request.body?.sourceRunId,
+              objectiveSha256: typeof request.body?.spec?.objective === 'string' ? sha(request.body.spec.objective) : undefined,
+              goalOwnerId: jsonResponse?.data?.owner?.id, goalRevision: jsonResponse?.data?.revision,
+            } : {}),
             triggerId: request.params?.triggerId ?? response?.triggerId,
             ...(process.env.NESSIE_CHAT_BULK_OBSERVER === '1' ? {
               agentId: request.params?.agentId, runId: request.params?.runId, approvalId: request.params?.approvalId,
