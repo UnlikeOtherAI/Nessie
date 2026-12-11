@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { subscribe } from 'node:diagnostics_channel'
 import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -37,9 +37,17 @@ subscribe('undici:request:bodySent', ({ request }) => {
     const body = JSON.parse(Buffer.concat(packet.chunks).toString('utf8'))
     const memories = body.messages.filter(m => m.role === 'user' && typeof m.content === 'string' && memoryHeading.test(m.content))
       .map(m => m.content)
-    const toolIds = body.messages.filter(m => m.role === 'tool' && typeof m.content === 'string')
-      .flatMap(m => Array.from(m.content.matchAll(/(?:\[memoryId=|"id":")([a-f\d-]{36})/gu), hit => hit[1]))
-    write({ ...packet.row, phase: 'body', model: body.model, memories, toolIds })
+    const tools = body.messages.filter(m => m.role === 'tool' && typeof m.content === 'string')
+    const toolIds = tools.flatMap(m => Array.from(m.content.matchAll(/(?:\[memoryId=|"id":")([a-f\d-]{36})/gu), hit => hit[1]))
+    const searchBodyLines = []
+    for (const tool of tools) {
+      const lines = tool.content.split('\n')
+      for (let i = 0; i < lines.length - 1; i++) {
+        const entry = /^\d+\. \[memoryId=([\da-f-]{36}); [^\]]*; view=body(?:; [^\]]+)?\]$/u.exec(lines[i])
+        if (entry) searchBodyLines.push({ id: entry[1], sha256: createHash('sha256').update(lines[i + 1]).digest('hex') })
+      }
+    }
+    write({ ...packet.row, phase: 'body', model: body.model, memories, toolIds, searchBodyLines })
   } catch { write({ ...packet.row, phase: 'unreadable' }) }
   finally { packet.chunks = [] }
 })

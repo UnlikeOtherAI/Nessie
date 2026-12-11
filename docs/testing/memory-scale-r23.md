@@ -344,3 +344,9 @@ set. Both functions ran in one repeatable-read transaction with the same
 five scopes and vector. The old search took 1,556.52 ms and the candidate
 took 10.31 ms. All 15 rows, their scores and their order matched. These
 two timings are one diagnostic pair.
+
+For the single-line frozen sources, later native wire receipts also retain
+the returned memory ID and SHA-256 of the first body line in a tool result.
+The audit compares both against the complete fixture source on an accepted
+main request. This can verify a full source when its stored tool preview
+ends early.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { createStrataTokenOffsets } from './strata-token-offsets.mjs'
@@ -57,6 +58,10 @@ for (const assignment of plan.cases) {
       return lines.some((line, i) => /^\d+\. \[memoryId=/u.test(line) && line.includes('[memoryId=' + source.id + ';')
         && /; view=body(?:; [^\]]+)?\]$/u.test(line) && lines[i + 1] === source.body)
     })).map(source => source.id)
+    const wireSearchBodies = main.every(call => Array.isArray(call.searchBodyLines))
+      ? assignment.relevant.filter(source => !source.body.includes('\n') && main.some(call => call.searchBodyLines.some(
+        row => row.id === source.id && row.sha256 === createHash('sha256').update(source.body).digest('hex')))).map(source => source.id)
+      : null
     cases.push({ key, pass: assignment.pass, queryId: assignment.id, runId: row.run.id, replyId: row.reply?.id ?? null,
       status: row.run.status, reply: row.reply?.content ?? null, requestToReplyMs: row.requestToReplyMs,
       recallMs: row.stages?.memoryRecallLatencyMs ?? null, tier: attemptLedger?.[0]?.memoryBudgetTokens ?? null,
@@ -66,7 +71,7 @@ for (const assignment of plan.cases) {
       acceptedMainMemoryTokens: wireComplete ? main.reduce((n, call) => n + call.memories.reduce((v, text) => v + contentTokens(text), 0), 0) : null,
       firstSourceCount: ids?.length ?? null, firstRequired: ids?.filter(id => row.bases.relevant.includes(id)) ?? null,
       firstHarmful: ids?.filter(id => row.bases.harmful.includes(id)) ?? null,
-      tools: row.tools.map(tool => tool.toolName), requiredBodyRead, searchBodySources,
+      tools: row.tools.map(tool => tool.toolName), requiredBodyRead, searchBodySources, wireSearchBodies,
       quotedFullSource: assignment.relevant.some(source => row.reply?.content?.includes(source.body)) })
   }
 }
