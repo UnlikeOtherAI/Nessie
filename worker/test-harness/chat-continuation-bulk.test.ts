@@ -7,6 +7,7 @@ import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseScenario, type MockScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
+import { createPermissionRequestTimings, jointMeasurementEnabled, joinPermissionStart } from '../../scripts/agent-permissions/permission-joint-measurement.mjs'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
 import { buildChatStrictPlan, validateChatStrictPlan } from '../../scripts/agent-permissions/chat-strict-plan.mjs'
 import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
@@ -108,12 +109,15 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   await prisma.projectMember.create({ data: { projectId: scope.projectId, userId: s.authorId, role: 'member' } })
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
-  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true },
+  const jointTimings = jointMeasurementEnabled() ? createPermissionRequestTimings() : undefined
+  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true,
+    observeMeasuredRequest: jointTimings?.observe },
     pipeline.deps.realtimeTransport)
   const { api } = entry
   const requireObserver = process.env.NESSIE_CHAT_CONTINUATION_REQUIRE_OBSERVER !== '0'
   const observerDir = process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DIR
   if (requireObserver) assert.ok(observerDir)
+  if (jointTimings) assert.ok(requireObserver, 'Joint measurement requires the independent chat observer')
   const waitIndependent = async (filename: string, expected?: string) => {
     if (requireObserver) await waitForTriggerEvidenceObserver(observerDir!, filename, expected, 240_000)
   }
@@ -288,6 +292,8 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     ...calRun.evidence, results: calibrationResults })
   save('calibration-ready.json', { provenance, plan, calibration: calibrated })
   await waitIndependent('calibration-ack', calibrated.sha256)
+  const release = await joinPermissionStart('chat', plan.sha256, calibrated.sha256)
+  const intervals = []
 
   const results = new Map<string, unknown[]>()
   const open = new Map<string, string>()
@@ -405,6 +411,10 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
           assert.ok(probe)
           const signed = await api.withEvidenceAttempt(item.apiAttempt, probe.api)
           const effect = validateTool(probe, probes, worker)
+          if (jointTimings) {
+            assert.ok(signed && typeof signed === 'object' && 'requestId' in signed && typeof signed.requestId === 'string')
+            intervals.push(jointTimings.validated(JSON.stringify(item.key), item.apiAttempt, signed.requestId))
+          }
           save(item.apiAttempt + '.json', { plan, id: arm.id, runId, ...item, signed, effect })
           return { armId: arm.id, runId, apiAttempt: item.apiAttempt, workerAttempt: item.workerAttempt }
         },
@@ -427,8 +437,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       missing: independent.has(row.entry) ? ['Owner-specific scoped fixture'] : arms.filter(arm =>
         arm.keys.includes(row) && open.has(arm.id)).map(arm => open.get(arm.id)) }
   })
+  const jointRequests = release ? save('joint-requests.json', { fixture: 'chat', release, plan, calibration: calibrated, intervals }) : null
   const batch = save('batch-results.json', { provenance, plan, cases: outcomes, formallyQualified: 0 })
-  save('observer-ready.json', { provenance, plan, batch, windowEnd: new Date().toISOString() })
+  save('observer-ready.json', { provenance, plan, batch, ...(jointRequests ? { jointRequests } : {}), windowEnd: new Date().toISOString() })
   await waitIndependent('observer-ack')
   t.diagnostic(JSON.stringify({ observed: outcomes.filter(row => row.status === 'observed').length,
     incomplete: outcomes.filter(row => row.status === 'incomplete').length, selected: outcomes.length, formallyQualified: 0 }))
