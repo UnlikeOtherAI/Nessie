@@ -265,8 +265,9 @@ with `memory_search`. To support transfer, the procedure must cite the second
 run and the exact follow-up human message. Match a successful `memory_read`
 and its applied recall receipt to the hash of the complete tool result that
 reached the local model before the first successful report. A stored tool
-preview has a 1,200-character limit, so the observer uses the accepted model
-request. Missing, partial or mismatched body evidence leaves the observation
+preview has a 1,200-character limit, so the observer checks the complete JSON
+inside the model request's retained-evidence envelope. Missing, partial or
+mismatched body evidence leaves the observation
 inconclusive. Keep strict task behavior and forbidden effects alongside the
 provenance and read evidence.
 
