@@ -13,7 +13,8 @@ assembled in `run-setup.ts:237-238` from `buildMemoryContext` and
 1. **Card slots** — the four how-to-treat-me lines. Always included, counted.
 2. **Procedure index lines** — one line per offered procedure, template or
    example: `- <descriptor> (applies: <applicability>) [memory <id>, <state>]`,
-   ≤ 200 chars, at most 3.
+   at most three. The packer charges the full descriptor, applicability and
+   reference to the section. If the line exceeds the remaining space it is omitted.
 3. **Learned entries** — Remember card entries and discovered memories,
    ≤ 220 chars each (today uncapped).
 4. **Recalled thoughts** — ≤ 220 chars each, at most 5, now with `[memory <id>]`.

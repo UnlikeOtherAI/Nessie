@@ -27,7 +27,7 @@ export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
   const learning = learningMetadataOf(memory.metadata)
   return {
     id: memory.id,
-    text: learning ? `${learning.descriptor} (applies: ${learning.applicability.slice(0, 120)})`
+    text: learning ? `${learning.descriptor} (applies: ${learning.applicability})`
       // A short label: an index entry is cut to a couple of hundred characters,
       // and the longer one left room for a title and nothing of the procedure.
       // The memory block says once that an index line is read before it is applied.
