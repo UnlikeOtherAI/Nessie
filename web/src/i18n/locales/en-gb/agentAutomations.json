@@ -55,7 +55,7 @@
       "For a check that usually finds nothing, switch on <strong>Roll quiet runs into one status message</strong>: a run with nothing new edits its last message instead of adding one.",
       "Press <strong>Create trigger</strong>."
     ],
-    "instructions": "Each time it wakes, the agent works from its own instructions. Say in them what a scheduled run should do, or ask the agent in conversation, which saves the task together with the schedule. Open your private weekly schedule and turn on the calendar count to post the number of events that started on your personal calendar in the preceding 168 hours. Turning it off stops future posts. Earlier totals stay in the selected channel. Choose a protected channel.",
+    "instructions": "Each time it wakes, the agent works from its own instructions. Say in them what a scheduled run should do, or ask the agent in conversation, which saves the task together with the schedule. Open your private weekly schedule and turn on the calendar count to post the number of events that started on your personal calendar in the preceding 168 hours. Turning it off stops future posts. Earlier totals stay in the selected channel. Choose a protected channel. If Nessie misses a weekly count entirely and the next scheduled time arrives, it skips that count. Nessie posts each week’s count only once.",
     "figureAlt": "Creating a trigger: a Cron schedule repeating on weekdays at 9:00 in the Europe/London timezone",
     "figureCaption": "A schedule: when it repeats, in which timezone, and whether quiet runs stay quiet."
   },
