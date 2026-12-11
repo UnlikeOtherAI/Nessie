@@ -144,7 +144,8 @@ shows optional injection on the first wire or the initial main wire. That
 falsifies a claim of complete abstention for the observed path. It does not
 estimate the population rate. Also stop a session if the next control fails
 or a negative wire is missing, so uncertain observations do not consume the
-rest of the slot. By default, a session attempts one pair.
+rest of the slot. A full reservation covers all 60 pairs in one session
+until a stop condition occurs. Set `-G5MaxPairs` for a shorter reservation.
 
 ## Family denominators
 
@@ -171,9 +172,9 @@ independence before it can qualify.
 
 Use the existing disposable native operator checkout, protected environment,
 loopback egress guard and Maxis lease. Create an owner-private study directory
-once and an unused evidence directory for each authorized session. The first
-session should use the one-pair default, which requires at most two reader
-turns and up to six fixture saves. The configured embedding route also needs
+once and an unused evidence directory for each authorized session. The
+example below reserves one pair, which requires at most two reader turns
+and up to six fixture saves. The configured embedding route also needs
 to be local or explicitly approved by the operator; a missing seed vector
 prevents the arm from running. The stock launcher validates and restores
 the existing app and model state around the measured session.

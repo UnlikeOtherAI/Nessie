@@ -184,7 +184,7 @@ Their run IDs were `851cd817-267c-4d69-9d3e-0a789c5826bc` and
 at `a8aa75e0ba` with the same model process and tokenizer.
 
 The shorter standalone heading belongs to Agent-managed context. To observe
-that path, run a fresh one-pair study with `-G5ContextStrategy agent_managed`.
+that path, run a fresh study with `-G5ContextStrategy agent_managed -G5MaxPairs 1`.
 Keep the stored run strategy, first accepted heading and saved answers with
 that study. The standard run measures the grouped path.
 
