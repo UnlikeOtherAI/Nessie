@@ -47,9 +47,9 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     assert.equal(signed.team, teamId)
     return { signed, data: JSON.parse(signed.body).data }
   }
-  const conversation = (channelId: string, message?: string) =>
+  const conversation = (channelId: string, message?: string, openerId?: string) =>
     post('/api/agents/' + scope.agentId + '/conversations', {
-      channelId, ...(message ? { message, clientMessageId: randomUUID() } : {}),
+      channelId, ...(message ? { message, clientMessageId: openerId ?? randomUUID() } : {}),
     }, [200, 201])
   const direct = async () => {
     const agentId = await ensurePersonalAssistantAgent(prisma, organizationId)
@@ -65,7 +65,8 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     } })
     await prisma.agentBinding.create({ data: { agentId: scope.agentId, channelId: channel.id } })
     const opened = await conversation(channel.id)
-    return { threadId: opened.data.conversation.id as string, channelId: channel.id, agentId: scope.agentId }
+    return { threadId: opened.data.conversation.id as string, channelId: channel.id, agentId: scope.agentId,
+      openerId: randomUUID() }
   }
   const prepare = async (entry: string) => {
     if (entry === '01.03') return direct()
@@ -109,7 +110,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     let { threadId } = target
     let message
     if (entry === '01.04') {
-      const opened = await conversation(channelId, content)
+      const opened = await conversation(channelId, content, 'openerId' in target ? target.openerId : undefined)
       threadId = opened.data.conversation.id as string
       const created = await prisma.thread.findUniqueOrThrow({ where: { id: threadId } })
       assert.equal(created.channelId, channelId)
