@@ -15,7 +15,8 @@ export type Seed = {
 // additionally a member of the private channel a restricted reply is derived
 // from; `outsider` is not. Both can see the thread the reply lands in — that is
 // the whole point: thread visibility is not entitlement to the content.
-export const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> => {
+export const seed = async (prisma: PrismaClient, suffix: string,
+  ids?: Pick<Seed, 'teamId' | 'insiderId' | 'outsiderId'>): Promise<Seed> => {
   const organization = await prisma.organization.create({
     data: { name: `disclosure-org-${suffix}` },
   })
@@ -23,7 +24,7 @@ export const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> 
     data: { name: `p-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({
-    data: { name: `t-${suffix}`, projectId: project.id },
+    data: { id: ids?.teamId, name: `t-${suffix}`, projectId: project.id },
   })
   const channel = await prisma.channel.create({
     data: {
@@ -49,9 +50,9 @@ export const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> 
     },
   })
 
-  const makeUser = async (role: string) => {
+  const makeUser = async (role: string, id?: string) => {
     const user = await prisma.user.create({
-      data: { email: `${role}-${suffix}@example.com`, displayName: role },
+      data: { id, email: `${role}-${suffix}@example.com`, displayName: role },
     })
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, userId: user.id, role: 'member' },
@@ -64,9 +65,9 @@ export const seed = async (prisma: PrismaClient, suffix: string): Promise<Seed> 
   return {
     agentId: agent.id,
     channelId: channel.id,
-    insiderId: await makeUser('insider'),
+    insiderId: await makeUser('insider', ids?.insiderId),
     organizationId: organization.id,
-    outsiderId: await makeUser('outsider'),
+    outsiderId: await makeUser('outsider', ids?.outsiderId),
     projectId: project.id,
     teamId: team.id,
     threadId: thread.id,
