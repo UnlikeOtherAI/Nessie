@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Oglejte si naloge, povezane z dokumentom",
       "text": [
-        "Naloga lahko poveže dokumente in mape iz svojega razdelka <strong>Dokumenti</strong>; glejte <boards>Table in naloge</boards>. Vsak povezani dokument nato te naloge navaja pod <strong>Povezane naloge</strong>, pod svojim besedilom."
+        "Naloga lahko poveže dokumente in mape iz svojega razdelka <strong>Dokumenti</strong>; glejte <boards>Table in naloge</boards>. Vsak povezani dokument nato te naloge navaja pod <strong>Povezane naloge</strong>, pod svojim besedilom.",
+        "Enak seznam se pojavi še na dveh mestih. Pri nalogi <strong>Predstavljeno v</strong> našteje sporočila, v katerih jo je agent prikazal. Na strani stranke v Strankah <strong>Naloge</strong> našteje naloge, ustvarjene iz njenih pogovorov."
       ],
       "steps": [
         "Odprite dokument in se pomaknite pod njegovo besedilo.",
-        "Pritisnite <strong>Povezane naloge</strong>, da se prikaže seznam. Število ob njem šteje prikazane naloge, znak + pa pomeni, da jih je več.",
         "Izberite nalogo, da jo odprete na njeni tabli. <strong>Nazaj</strong> vas vrne k dokumentu."
       ],
       "after": [

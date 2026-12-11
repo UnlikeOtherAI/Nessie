@@ -6,7 +6,7 @@ import { projectCreatedMessageTicketLinks } from '@nessie/db'
 import { EntityRelatedResponseSchema } from '@nessie/schemas'
 
 import { ticketPresentedInReader } from '../src/services/entity-related-readers.js'
-import { actorOf, servicesFor, walkGroup, type WalkedPage } from './related-entities-support.js'
+import { servicesFor, walkGroup, type WalkedPage } from './related-entities-support.js'
 import {
   createTicket, seedLinkedTicketsWorld, teardownLinkedTicketsWorld, type LinkedTicketsWorld, type Person,
 } from './task-document-links-tickets-support.js'
@@ -145,7 +145,7 @@ dbTest('the stored edge is an index: a message whose live metadata dropped the t
     const { projects, teams } = world
     const ticket = await createTicket(world, projects.launch, 'Ship the plan')
     const room = await makeRoom(world, projects.launch, teams.a, 'general', { visibility: 'public' })
-    const kept = await present(world, room, 'Kept', [ticket], 1)
+    await present(world, room, 'Kept', [ticket], 1)
     const edited = await present(world, room, 'Edited away', [ticket], 2)
     // The row is still there; the message no longer names the ticket.
     await world.prisma.message.update({ where: { id: edited }, data: { metadata: { other: true } } })
@@ -155,7 +155,6 @@ dbTest('the stored edge is an index: a message whose live metadata dropped the t
     const other = await createTicket(world, projects.launch, 'Second')
     await present(world, room, 'Both', [ticket, other], 3)
     assert.deepEqual(shape(await walkPresented(world, 'ada', 'a', other)), [[['Both'], false]])
-    assert.equal(kept.length > 0, true)
   } finally { await teardownLinkedTicketsWorld(world) }
 })
 
@@ -181,6 +180,5 @@ dbTest('a continuation is bound to the person it was issued to', async () => {
     await assert.rejects(relatedEntities({ viewer: relatedViewer(asOwen.actor), seed: { kind: 'ticket', id: ticket },
       links: ['ticket.presented_in'], limit: 2, cursor: group.next, seeds: personRelatedSeeds(asOwen), readers, continuation: codec }),
     RelatedEntityCursorError)
-    assert.equal(actorOf(world, 'ada', 'a').actor.actorId, world.users.ada)
   } finally { await teardownLinkedTicketsWorld(world) }
 })

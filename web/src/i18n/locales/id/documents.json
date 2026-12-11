@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Lihat tiket yang terkait dengan dokumen",
       "text": [
-        "Tiket dapat menautkan dokumen dan folder dari bagian <strong>Dokumen</strong>-nya; lihat <boards>Papan dan tiket</boards>. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>, di bawah teksnya."
+        "Tiket dapat menautkan dokumen dan folder dari bagian <strong>Dokumen</strong>-nya; lihat <boards>Papan dan tiket</boards>. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>, di bawah teksnya.",
+        "Daftar serupa muncul di dua tempat lain. Pada sebuah tiket, <strong>Ditampilkan di</strong> mencantumkan pesan tempat agen menampilkannya. Di halaman pelanggan di Klien, <strong>Tiket</strong> mencantumkan tiket yang dibuat dari percakapan mereka."
       ],
       "steps": [
         "Buka dokumen lalu gulir ke bawah teksnya.",
-        "Tekan <strong>Tiket terkait</strong> untuk menampilkan daftar. Angka di sebelahnya menghitung tiket yang ditampilkan, dan tanda + berarti masih ada lagi.",
         "Pilih tiket untuk membukanya di papannya. <strong>Kembali</strong> membawa Anda kembali ke dokumen."
       ],
       "after": [

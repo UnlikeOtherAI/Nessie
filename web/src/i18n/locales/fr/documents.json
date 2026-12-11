@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Voir les tickets liés à un document",
       "text": [
-        "Un ticket peut lier des documents et des dossiers depuis sa section <strong>Documents</strong> ; voir <boards>Tableaux et tickets</boards>. Chaque document lié affiche ensuite ces tickets sous <strong>Tickets liés</strong>, sous son texte."
+        "Un ticket peut lier des documents et des dossiers depuis sa section <strong>Documents</strong> ; voir <boards>Tableaux et tickets</boards>. Chaque document lié affiche ensuite ces tickets sous <strong>Tickets liés</strong>, sous son texte.",
+        "Le même type de liste apparaît à deux autres endroits. Sur un ticket, <strong>Présenté dans</strong> liste les messages où un agent l’a présenté. Sur la page d’un client, dans Clients, <strong>Tickets</strong> liste les tickets créés à partir de ses conversations."
       ],
       "steps": [
         "Ouvrez le document et faites défiler sous son texte.",
-        "Appuyez sur <strong>Tickets liés</strong> pour afficher la liste. Le nombre à côté compte les tickets affichés, et un + signifie qu'il y en a d'autres.",
         "Choisissez un ticket pour l'ouvrir sur son tableau. <strong>Retour</strong> vous ramène au document."
       ],
       "after": [

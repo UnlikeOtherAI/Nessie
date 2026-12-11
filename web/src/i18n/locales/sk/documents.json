@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Zobrazenie úloh prepojených s dokumentom",
       "text": [
-        "Úloha môže prepojiť dokumenty a priečinky zo svojej sekcie <strong>Dokumenty</strong>; pozrite <boards>Nástenky a úlohy</boards>. Každý prepojený dokument potom tieto úlohy uvádza pod <strong>Prepojené úlohy</strong>, pod svojím textom."
+        "Úloha môže prepojiť dokumenty a priečinky zo svojej sekcie <strong>Dokumenty</strong>; pozrite <boards>Nástenky a úlohy</boards>. Každý prepojený dokument potom tieto úlohy uvádza pod <strong>Prepojené úlohy</strong>, pod svojím textom.",
+        "Rovnaký druh zoznamu sa zobrazuje ešte na dvoch miestach. Pri úlohe <strong>Zobrazené v</strong> uvádza správy, v ktorých ju agent zobrazil. Na stránke zákazníka v Klientoch <strong>Úlohy</strong> uvádza úlohy vytvorené z jeho konverzácií."
       ],
       "steps": [
         "Otvorte dokument a posuňte sa pod jeho text.",
-        "Stlačením <strong>Prepojené úlohy</strong> zobrazíte zoznam. Číslo vedľa neho udáva počet zobrazených úloh a znamienko + znamená, že ich je viac.",
         "Vyberte úlohu, aby sa otvorila na svojej nástenke. <strong>Späť</strong> vás vráti k dokumentu."
       ],
       "after": [

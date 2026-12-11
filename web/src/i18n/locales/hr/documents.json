@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Pogledajte zadatke povezane s dokumentom",
       "text": [
-        "Zadatak može povezati dokumente i mape iz svojeg odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svojeg teksta."
+        "Zadatak može povezati dokumente i mape iz svojeg odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te zadatke pod <strong>Povezani zadaci</strong>, ispod svojeg teksta.",
+        "Isti takav popis pojavljuje se na još dva mjesta. Na zadatku <strong>Prikazano u</strong> navodi poruke u kojima ga je agent prikazao. Na stranici klijenta u Klijentima <strong>Zadaci</strong> navodi zadatke koji su nastali iz njegovih razgovora."
       ],
       "steps": [
         "Otvorite dokument i pomaknite se ispod njegova teksta.",
-        "Pritisnite <strong>Povezani zadaci</strong> da se prikaže popis. Broj pokraj njega broji prikazane zadatke, a znak + znači da ih ima još.",
         "Odaberite zadatak da ga otvorite na njegovoj ploči. <strong>Natrag</strong> vas vraća na dokument."
       ],
       "after": [
