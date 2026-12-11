@@ -14,6 +14,7 @@ export type AcquisitionIssue = {
 }
 
 const SAFE_PROVIDER_CODES = new Set(['inference_empty_output', 'openai_transport_interrupted',
+  'structured_output_failed', 'openai_stream_provider_error',
   'openai_protocol_incomplete_stream', 'openai_protocol_invalid_chunk', 'openai_protocol_malformed_frame',
   'openai_protocol_invalid_tool_call', 'openai_protocol_incomplete_tool_call', 'openai_protocol_invalid_usage'])
 const SAFE_FINISH_REASONS = new Set(['stop', 'length', 'tool-call', 'content-filter', 'error', 'other'])
