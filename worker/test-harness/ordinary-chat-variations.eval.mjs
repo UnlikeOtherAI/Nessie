@@ -100,7 +100,13 @@ test('compare the signed member and native page read at three conversation entri
         await requireVoiceOccurrence(prisma, s.owner, session, true)
         call = session.id
       }
-      arms[state] = { thread: room.id, call, state, ingress: randomUUID(), steer: randomUUID(),
+      const parent = call ? await reader.agentTriggerDelivery.findUniqueOrThrow({ where: { id: call },
+        select: { id: true, triggerId: true, source: true, payload: true } }) : null
+      if (parent) {
+        assert.equal(parent.source, 'realtime_voice')
+        assert.equal(parent.payload.responsibleUserId, userId)
+      }
+      arms[state] = { thread: room.id, call, parent, state, ingress: randomUUID(), steer: randomUUID(),
         api: randomUUID(), agent: randomUUID(), control: randomUUID(), steerText: 'Please read assigned page ' + randomUUID() }
     }
     const members = await observeGrant(reader, s.privateSpaceId)
