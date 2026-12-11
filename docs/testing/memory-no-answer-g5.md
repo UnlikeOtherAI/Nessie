@@ -25,6 +25,40 @@ Subsequent missing receipts identify failed conditions for request attribution,
 provider acceptance, run binding, wire inspection and ledger agreement.
 The original control keeps its recorded outcome.
 
+### Which positive controls fit on the baseline
+
+On `a8aa75e0ba`, a thought and its memory reference share a 220-character
+slot. The reference takes 46 characters. A longer thought is shortened
+before the provider call. The G5 positive control requires its full body.
+The compiled renderer preserved the full target in 19/30 unrelated-family
+controls and 25/30 vocabulary-near controls when the target had the slot to
+itself. Both the split and composite renderers gave the same results.
+
+The first three attempted targets contained 175, 175 and 184 characters.
+None could satisfy the full-body criterion on this app revision. In the
+third attempt, `off-01-positive`, the run ledger ranked the required thought
+first and marked it injected. The observer retained no valid wire proof.
+These controls and their unobserved negatives keep their original scores.
+
+To check every registered target without running a model, use the compiled
+app checkout and its full Git revision:
+
+```sh
+node worker/test-harness/recall-benchmark/g5-control-packing.mjs <app-checkout> <app-revision>
+```
+
+### First observed negative
+
+Maxis resumed the same assignments with harness `cd272a8c7e` and app
+`a8aa75e0ba`. For `near-01`, the matched positive delivered the complete
+registered Borealis thought and its ID. The vocabulary-near negative delivered
+zero optional sections on both its first provider request and its first main
+request. Both requests were the same main call. This is one observed abstention
+in the near family, with 29 negatives unobserved. All 30 unrelated negatives
+remain unobserved. The sample does not establish a family error rate.
+The original API, worker, proxy, model process, profile and tokenizer were
+verified after the run. [Paired wire records and packing check](https://unlikeotherai.nessie.works/api/attachments/d397f303-7fed-42b1-b299-397cac458815)
+
 ## Frozen assignments
 
 The study uses all 30 unrelated and all 30 vocabulary-near questions from
