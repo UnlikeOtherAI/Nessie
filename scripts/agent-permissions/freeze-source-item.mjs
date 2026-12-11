@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const [inventoryFile, output, fixtureRevision] = process.argv.slice(2)
+const [inventoryFile, output, fixtureRevision, mode] = process.argv.slice(2)
 const sha = value => createHash('sha256').update(value).digest('hex')
 const product = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
 const inventory = readFileSync(inventoryFile)
@@ -17,6 +17,7 @@ const axes = ['entry','transport','principalMode','operation','stage','audience'
 const roles = ['apiDecision','apiEffect','agentDecision','agentEffect','start','admission']
 const groups = {}
 for (const [name, tuple, repeats] of specs) {
+  if (mode === 'processor-entry' && name !== 'item') continue
   const [key, ...extra] = keys.filter(row => axes.every((axis,i) => row[axis] === tuple[i]))
   assert.ok(key && !extra.length)
   const identity = Object.fromEntries(['teamId','insiderId','outsiderId'].map(k => [k, randomUUID()]))
@@ -42,4 +43,11 @@ for (const [name, tuple, repeats] of specs) {
   }
   groups[name] = { key: Object.fromEntries(axes.map(axis => [axis,key[axis]])), identity, drivers }
 }
-writeFileSync(output, JSON.stringify({ product, fixtureRevision, groups }, null, 2) + '\n', { flag: 'wx' })
+const observer = mode === 'processor-entry' ? {
+  start: 'V8 Debugger.setBreakpointOnFunctionCall at processTaskSetItem in /src/worker/src/task-sets/processor.ts',
+  processorBlob: '3b37532076c3d25e3ab0ad41e65852562d6fc975',
+  collectorSha256: sha(readFileSync(new URL('./observe-assigned-processor.mjs', import.meta.url))),
+  admission: 'resource_reader repeatable-read snapshot before measured admissions and after settlement',
+  calibration: groups.item.drivers[0].target,
+} : undefined
+writeFileSync(output, JSON.stringify({ product, fixtureRevision, groups, observer }, null, 2) + '\n', { flag: 'wx' })
