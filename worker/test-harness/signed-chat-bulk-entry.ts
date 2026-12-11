@@ -68,11 +68,24 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     return { threadId: opened.data.conversation.id as string, channelId: channel.id, agentId: scope.agentId,
       openerId: randomUUID() }
   }
-  const prepare = async (entry: string) => {
+  const prepareThread = async (entry: string) => {
     if (entry === '01.03') return direct()
     if (entry === '01.04') return bound()
     const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
     return { threadId: thread.id, channelId: thread.channelId, agentId: scope.agentId }
+  }
+  const pairedTokens = new Map<string, string>()
+  const prepare = async (entry: string, transport?: string) => {
+    const thread = await prepareThread(entry)
+    if (transport !== 'mcp') return { ...thread, paired: null }
+    const { token, credential } = await mintAgentAccessCredential(prisma, {
+      organizationId, projectId, teamId, userId, label: 'Synthetic signed chat batch', scopes: ['channels_write'],
+    })
+    pairedTokens.set(credential.id, token)
+    assert.deepEqual(credential.scopes, ['channels_write'])
+    return { ...thread, paired: { credentialId: credential.id, organizationId: credential.organizationId,
+      projectId: credential.projectId, teamId: credential.teamId, userId: credential.userId,
+      scopes: credential.scopes, ingressAttempt: randomUUID() } }
   }
   const postMessage = async (threadId: string, agentId?: string, rootMessageId?: string) => {
     const result = await post('/api/threads/' + threadId + '/messages', { content,
@@ -81,14 +94,16 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     })
     return { messageId: result.data.message.id as string, ingress: result.signed }
   }
-  const sendPaired = async (threadId: string) => {
-    const { token, credential } = await mintAgentAccessCredential(prisma, {
-      organizationId, projectId, teamId, userId, label: 'Synthetic signed chat batch', scopes: ['channels_write'],
-    })
-    const result = await api.callTool(token, 'nessie_channels_message_send', { threadId, content })
+  const sendPaired = async (target: Awaited<ReturnType<typeof prepare>>) => {
+    const { paired, threadId } = target
+    assert.ok(paired)
+    const token = pairedTokens.get(paired.credentialId)
+    assert.ok(token)
+    const result = await api.withEvidenceAttempt(paired.ingressAttempt, () =>
+      api.callTool(token, 'nessie_channels_message_send', { threadId, content }))
     assert.ok(typeof result.messageId === 'string')
-    return { messageId: result.messageId, ingress: { tool: 'nessie_channels_message_send', userId,
-      organizationId, teamId, credentialId: credential.id, messageId: result.messageId } }
+    return { messageId: result.messageId, ingress: { tool: 'nessie_channels_message_send',
+      ...paired, messageId: result.messageId } }
   }
   const dispatch = async (messageId: string, agentId: string, deps: OrchestrateDecideDeps) => {
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: 'orchestrate:' + messageId } })
@@ -117,7 +132,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
       assert.equal(created.startedByUserId, userId)
       assert.equal(created.agentId, agentId)
       message = { messageId: opened.data.message.id as string, ingress: opened.signed }
-    } else if (transport === 'mcp') message = await sendPaired(threadId)
+    } else if (transport === 'mcp') message = await sendPaired(target)
     else {
       const root = entry === '01.02' ? await postMessage(threadId) : undefined
       message = await postMessage(threadId, entry === '01.07' || entry === '01.03' ? undefined : agentId,
