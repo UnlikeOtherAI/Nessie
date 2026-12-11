@@ -491,5 +491,93 @@
   },
   "setupDoorway": {
     "action": "Configura in {{place}}"
+  },
+  "activity": {
+    "title": "Attività",
+    "thing": {
+      "document": "documento",
+      "ticket": "ticket"
+    },
+    "loading": "Caricamento dell’attività…",
+    "loadError": "Impossibile caricare l’attività.",
+    "empty": "Ancora nessuna modifica.",
+    "showMore": "Mostra altre modifiche",
+    "someone": "Qualcuno",
+    "source": "Una bacheca collegata",
+    "system": "Nessie",
+    "untitled": "Senza titolo",
+    "end": {
+      "ticket": "Questa è tutta la cronologia. Viene conservata finché esiste il ticket.",
+      "document": "Queste sono tutte le modifiche registrate."
+    },
+    "retentionSince": "Rinomine, spostamenti, archiviazioni, ripristini e pubblicazioni vengono conservati per {{days}} giorni, quindi quelle precedenti al {{date}} non sono elencate. Le versioni salvate non vengono mai rimosse.",
+    "stopped": "L’attività precedente non è disponibile: una modifica più vecchia fa riferimento a qualcosa che non puoi più aprire o che non esiste più.",
+    "change": {
+      "created": "ha creato il {{thing}}",
+      "moved": {
+        "fromTo": "l’ha spostato da {{from}} a {{to}}",
+        "to": "l’ha spostato in {{to}}",
+        "from": "l’ha spostato da {{from}}",
+        "none": "l’ha spostato"
+      },
+      "status": {
+        "fromTo": "ha cambiato lo stato da {{from}} a {{to}}",
+        "to": "ha impostato lo stato su {{to}}",
+        "from": "ha cambiato lo stato",
+        "none": "ha cambiato lo stato"
+      },
+      "priority": {
+        "fromTo": "ha cambiato la priorità da {{from}} a {{to}}",
+        "to": "ha impostato la priorità su {{to}}",
+        "from": "ha cambiato la priorità",
+        "none": "ha cambiato la priorità"
+      },
+      "type": {
+        "fromTo": "ha cambiato il tipo da {{from}} a {{to}}",
+        "to": "ha impostato il tipo su {{to}}",
+        "from": "ha rimosso il tipo",
+        "none": "ha cambiato il tipo"
+      },
+      "epic": {
+        "fromTo": "l’ha spostato dall’epic {{from}} all’epic {{to}}",
+        "to": "l’ha aggiunto all’epic {{to}}",
+        "from": "l’ha rimosso dall’epic {{from}}",
+        "none": "ha cambiato l’epic"
+      },
+      "assigned": {
+        "to": "l’ha assegnato a {{to}}",
+        "none": "ha cambiato l’assegnazione"
+      },
+      "unassigned": {
+        "from": "ha rimosso l’assegnazione a {{from}}"
+      },
+      "labels": {
+        "added": "ha aggiunto etichette: {{added}}",
+        "removed": "ha rimosso etichette: {{removed}}",
+        "none": "ha cambiato le etichette"
+      },
+      "description_edited": "ha modificato la descrizione",
+      "comment_added": "ha aggiunto un commento",
+      "comment_edited": "ha modificato un commento",
+      "comment_deleted": "ha eliminato un commento",
+      "file": {
+        "added": "ha aggiunto file: {{files}}",
+        "addedNone": "ha aggiunto un file",
+        "removed": "ha rimosso file: {{files}}",
+        "removedNone": "ha rimosso un file"
+      },
+      "checklist_updated": "ha aggiornato la lista di controllo",
+      "schedule": {
+        "fromTo": "ha cambiato la scadenza dal {{from}} al {{to}}",
+        "to": "ha impostato la scadenza al {{to}}",
+        "from": "ha rimosso la scadenza",
+        "none": "ha cambiato la pianificazione"
+      },
+      "version_saved": "ha salvato la versione {{version}}",
+      "renamed": "l’ha rinominato",
+      "archived": "l’ha archiviato",
+      "restored": "l’ha ripristinato",
+      "published": "l’ha pubblicato"
+    }
   }
 }

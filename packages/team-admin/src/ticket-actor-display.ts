@@ -1,6 +1,6 @@
 import { agentWorkingInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { parseUserId, type DelegatedTicketOwner } from '@nessie/schemas'
+import { parseAgentId, parseUserId, type ActivityActor, type DelegatedTicketOwner } from '@nessie/schemas'
 import type { ProjectTaskRecord } from './project-task-records.js'
 
 /** Supplied by the relying party's canonical people reader; never a durable profile mirror. */
@@ -69,4 +69,23 @@ export const projectTicketActors = async <T extends ProjectTaskRecord>(
       } : {}),
     }
   })
+}
+
+/**
+ * How one reader is shown the agents a history page names as authors
+ * (`@nessie/knowledge` `page-history.ts`): by name, as their owner when they
+ * are somebody's private agent, or as nobody when this reader may not see
+ * them. A document's history has no agent links, only authors, so nothing
+ * ends here; an author is never withheld for the reader's sake.
+ */
+export const activityAgentPresenter = (
+  prisma: PrismaClient,
+  input: { organizationId: string; teamId: string; viewerUserId: string | null; personNames: TicketPersonNames },
+) => async (agentIds: readonly string[]): Promise<ReadonlyMap<string, ActivityActor>> => {
+  const displays = await readTicketActorDisplay(prisma, { ...input, agentIds })
+  return new Map(agentIds.map((id) => {
+    const display = displays.get(id)
+    return [id, display?.kind === 'agent' ? { kind: 'agent', agentId: parseAgentId(display.id) }
+      : display?.kind === 'delegated' ? { kind: 'delegated', owner: display.owner } : { kind: 'unavailable' }]
+  }))
 }

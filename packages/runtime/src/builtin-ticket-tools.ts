@@ -212,6 +212,12 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Archive completed tickets in one explicit project, optionally only tickets untouched for the given days.',
     parameters: { type: 'object', properties: { projectId: UUID, olderThanDays: { type: 'integer', minimum: 1 } }, required: ['projectId'] },
   },
+  {
+    id: 'ticket_activity', category: 'projects', label: 'Read Ticket Activity', personalAssistantOnly: true,
+    summary: 'Read what changed on a ticket and who changed it.', safe: true,
+    description: `List a ticket’s own changes, newest first, each with who made it and when: moves, status, priority, type, epic, assignee, labels, description, comments, files, checklist and due date. It has no comment text (read that with ticket_comment_list) and no agent work (that is shown on the ticket itself). The last line matters: when older changes are not shown because one of them names something you can no longer read, say that the history stops there, and never that nothing happened before it. Pass its before back for older changes. ${MARKDOWN}`,
+    parameters: { type: 'object', properties: { ticketId: UUID, before: { type: 'string', description: 'The before value the last page ended with' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }, required: ['ticketId'] },
+  },
 ]
 
 export const TICKET_BOARD_CREATE_TOOL_DEFINITION: BuiltinToolDefinition = {

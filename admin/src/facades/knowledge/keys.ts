@@ -44,6 +44,9 @@ export const knowledgeKeys = {
   // The tickets that link a page: the other end of a ticket's Documents links.
   linkedTickets: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'linked-tickets'] as const,
+  // What changed on a page, so it refreshes with the page like its backlinks.
+  history: (pageId?: string) =>
+    ['knowledge-page', pageId ?? 'none', 'history'] as const,
   bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
   projectDocuments: (projectId?: string) =>

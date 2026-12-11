@@ -12,6 +12,7 @@ import { AgentDraftBadge } from './AgentDraftBadge'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
 import { BacklinksPanel } from './backlinks/BacklinksPanel'
+import { DocumentActivity } from './DocumentActivity'
 import { CommentsSection } from './comments/CommentsSection'
 import { KnowledgePane } from './KnowledgePane'
 import { DocxImportNotice } from './DocxImportNotice'
@@ -233,6 +234,7 @@ export const PagePreview = ({
         </div>
 
         {!page.publishedReadOnly ? <>
+        <DocumentActivity pageId={page.id} />
         <BacklinksPanel pageId={page.id} />
         <AttachmentsDrawer
           canWrite={canWrite}
