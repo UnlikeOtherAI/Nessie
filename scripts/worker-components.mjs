@@ -115,6 +115,13 @@ const EXACT_DB_TEST_OWNER = {
   'personal-assistant-board-create': 'db-boards',
   'private-ticket-work': 'db-boards',
 
+  // db-workflows
+  'event-producer-resource-pairs': 'db-workflows',
+  'nested-event-publisher': 'db-workflows',
+  'nested-workflow-event': 'db-workflows',
+  'open-event-publisher': 'db-workflows',
+  'public-event-occurrence': 'db-workflows',
+
   // db-sessions
   'personal-message-embedding-source': 'db-sessions',
   'run-executor-fencing': 'db-sessions',
