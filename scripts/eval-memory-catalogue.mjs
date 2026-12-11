@@ -45,6 +45,11 @@ const assigned = new Map([
   ['K18/R06', ['component-only', 'complete search body and application receipt, independent effect pending']],
   ['K18/R07', ['component-only', 'local immutable correction and source revocation; history-chain breadth is covered separately']],
   ['K18/R28', ['component-only', 'local Forget removes list and exact reads; repeat denies resurrection; destination-copy control pending']],
+  ['K20/R05', ['component-only', 'installed procedure selected automatically and read deliberately; natural answers, extra calls, timing and tokens pending']],
+  ['K20/R13', ['component-only', 'real installs, same-owner team switch, room and background reads; private human and project/org/citation variants pending']],
+  ['K20/R14', ['component-only', 'local copies, exact install-derived artifact proposal and selected-team gate; paired Remember cohort, linked read, switch and outage pending']],
+  ['K20/R17', ['component-only', 'pending, unverified index and exact precondition; official approval, remaining remote states and action applicability pending']],
+  ['K20/R28', ['component-only', 'withdrawal, local cohort retirement, retry and retained installed copy read; confirmed human Forget, correction and separate publication pending']],
   ['K23/R02', ['pass', 'independent inventory distinguishes deliberately absent, stored but hidden, and stored readable legacy evidence']],
   ['K23/R03', ['component-only', 'exact paged local legacy matrix, newer control, retired history and equivalent denials; linked arms need official Remember for positive body reads']],
   ['K23/R04', ['component-only', 'default hybrid recovers rows without vectors, explicit lexical uses no embeddings; semantic/paraphrase and language quality remain pending']],
@@ -58,7 +63,6 @@ function dependency(k, r) {
   if (r === 'R09' || r === 'R13') return 'Mac owns team-scoped SQL evidence'
   if (r === 'R20') return 'Model-grounded answer or independently verified action required'
   if (k === 'K19') return 'Official paired Remember source required'
-  if (k === 'K20') return 'Authorized installed Agent Store fixture needed'
   if (k === 'K21' || r === 'R24') return 'Publication and independent destination fixture needed'
   if (r === 'R21') return 'Human/published app doorway check required'
   return 'No exact-history fixture assigned in this revision'
@@ -85,7 +89,8 @@ assert.equal(diff.status, 0)
 const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-timeout=180000',
   '--import', 'tsx', 'test/db/memory-catalogue.test.ts', 'test/db/memory-catalogue-source-lifecycle.test.ts',
   'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts',
-  'test/db/memory-catalogue-legacy.test.ts', 'test/db/memory-catalogue-summary.test.ts', 'test/db/working-context-lifecycle.test.ts']
+  'test/db/memory-catalogue-legacy.test.ts', 'test/db/memory-catalogue-summary.test.ts', 'test/db/working-context-lifecycle.test.ts',
+  'test/db/memory-catalogue-agent-store.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 mkdirSync(outputPath, { recursive: true })
