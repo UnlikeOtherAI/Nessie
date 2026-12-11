@@ -11,13 +11,15 @@ import type { SearchPassage } from '@nessie/schemas'
  * viewer may not see is never read here, so it cannot change which rows come
  * back, their order, or whether there are more.
  *
- * Every word of the query must start a word of the row, compared without case
- * or diacritics in any script: "jiri" finds "Jiří", "анна" finds "Анна". Only
- * when no row matches that way do near words count, so a misspelt or shortened
- * name ("Lovelce", "Ondra") still finds its row but never reorders real word
- * matches. Exact references (`person:<id>`, a bare id) lead. Nothing here reads
- * what a word means; a nickname or another script's spelling is the asker's to
- * resolve.
+ * Each word of the query must start a word of the row, compared without case
+ * or diacritics in any script: "jiri" finds "Jiří", "анна" finds "Анна". An
+ * agent or shared-search caller (`'any'`, the default) keeps a row that matches
+ * at least one word and ranks a row matching more distinct words first; a
+ * picker (`'all'`) keeps every word required. Only when no row matches by its
+ * words do near words count, so a misspelt or shortened name ("Lovelce",
+ * "Ondra") still finds its row but never reorders real word matches. Exact
+ * references (`person:<id>`, a bare id) lead. Nothing here reads what a word
+ * means; a nickname or another script's spelling is the asker's to resolve.
  */
 
 export type NameField = {
@@ -98,7 +100,11 @@ const strength = (term: string, words: readonly string[], near: boolean): number
   return best
 }
 
-type Scored<T> = { row: T; id: string; exact: boolean; score: number; sortName: string; field: NameField | null }
+export type NameSearchMode = 'any' | 'all'
+
+type Scored<T> = {
+  row: T; id: string; exact: boolean; coverage: number; score: number; sortName: string; field: NameField | null
+}
 
 /** The field's text where the first matched word is, cut short around it when long. */
 const passageOf = (field: NameField | null, terms: readonly string[]): SearchPassage | null => {
@@ -114,11 +120,12 @@ const passageOf = (field: NameField | null, terms: readonly string[]): SearchPas
 }
 
 const score = <T>(
-  row: T, named: NamedRow, terms: readonly string[], exact: boolean, near: boolean,
+  row: T, named: NamedRow, terms: readonly string[], exact: boolean, near: boolean, mode: NameSearchMode,
 ): Scored<T> | null => {
   const fields = named.fields.map((field) => ({ field, words: field.text ? foldedWords(field.text) : [] }))
   const byField = new Array<number>(fields.length).fill(0)
   let total = 0
+  let matchedTerms = 0
   for (const term of terms) {
     let best = 0
     fields.forEach(({ words }, index) => {
@@ -127,38 +134,46 @@ const score = <T>(
       byField[index] = (byField[index] ?? 0) + value
       best = Math.max(best, value)
     })
-    if (best === 0 && !exact) return null
+    if (best === 0 && !exact) {
+      if (mode === 'all') return null
+    } else {
+      matchedTerms += 1
+    }
     total += best
   }
   if (terms.length === 0 && !exact) return null
+  if (mode === 'any' && matchedTerms === 0 && !exact) return null
   const top = byField.reduce((winner, value, index) => value > byField[winner]! ? index : winner, 0)
   return {
-    row, id: named.id, exact, score: total, sortName: foldName(named.fields[0]?.text ?? ''),
+    row, id: named.id, exact, coverage: exact ? terms.length + 1 : matchedTerms, score: total,
+    sortName: foldName(named.fields[0]?.text ?? ''),
     field: byField[top]! > 0 ? named.fields[top] ?? null : null,
   }
 }
 
 const compare = <T>(a: Scored<T>, b: Scored<T>): number =>
-  Number(b.exact) - Number(a.exact) || b.score - a.score
+  Number(b.exact) - Number(a.exact) || b.coverage - a.coverage || b.score - a.score
   || (a.sortName < b.sortName ? -1 : a.sortName > b.sortName ? 1 : 0)
   || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
 /**
  * The admitted rows that match, best first, ties by name and then id, at most
- * `take`. Words first; near words only when no row matched by its words.
+ * `take`. Distinct-word coverage leads, then the field-weighted score. Words
+ * first; near words only when no row matched by its words.
  */
 export const matchNamedRows = <T>(
   rows: readonly T[],
   query: Pick<GeneratorQuery, 'text' | 'exactIds'>,
   describe: (row: T) => NamedRow,
   take: number,
+  mode: NameSearchMode = 'any',
 ): NameMatch<T>[] => {
   const terms = nameQueryTerms(query.text)
   const exactIds = new Set(query.exactIds.map((id) => id.toLowerCase()))
   if (terms.length === 0 && exactIds.size === 0) return []
   const run = (near: boolean) => rows.flatMap((row) => {
     const named = describe(row)
-    const scored = score(row, named, terms, exactIds.has(named.id.toLowerCase()), near)
+    const scored = score(row, named, terms, exactIds.has(named.id.toLowerCase()), near, mode)
     return scored ? [scored] : []
   })
   let matched = run(false)

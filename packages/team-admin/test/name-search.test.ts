@@ -28,8 +28,8 @@ const describe = (row: Row) => ({
   id: row.id,
   fields: [{ field: 'name' as const, text: row.name }, { field: 'email' as const, text: row.email ?? null }],
 })
-const find = (text: string, exactIds: string[] = [], take = 10) =>
-  matchNamedRows(ROWS, { text, exactIds }, describe, take)
+const find = (text: string, exactIds: string[] = [], take = 10, mode: 'any' | 'all' = 'any') =>
+  matchNamedRows(ROWS, { text, exactIds }, describe, take, mode)
 const ids = (text: string, exactIds: string[] = []) => find(text, exactIds).map((match) => match.row.id)
 
 test('folding drops case and diacritics in any script and keeps the script', () => {
@@ -48,15 +48,38 @@ test('Czech, Cyrillic, German and Polish names are found with and without their 
   assert.deepEqual(ids('gross'), ['e5'])
   assert.deepEqual(ids('lukasz'), ['f6'])
   assert.deepEqual(ids('pia'), ['g7'])
-  // Another script's spelling is not a string match: that is the asker's to resolve.
-  assert.deepEqual(ids('anna petrova'), [])
+  // The Cyrillic spelling is not a string match; the Latin email "anna" still matches her in any-word mode.
+  assert.deepEqual(ids('anna petrova'), ['c3'])
+  assert.deepEqual(find('anna petrova', [], 10, 'all').map((match) => match.row.id), [])
 })
 
-test('every word must start a word of the name or the email', () => {
+test('every word starts a word of the name or the email in all-words mode', () => {
   assert.deepEqual(ids('ada love'), ['a1'])
-  assert.deepEqual(ids('ada@acme'), ['a1'])
-  assert.deepEqual(ids('lovelace jiri'), [])
+  assert.deepEqual(find('ada love', [], 10, 'all').map((match) => match.row.id), ['a1'])
+  // "acme" matches every email; "ada" gives Ada the fuller coverage in any-word mode.
+  assert.deepEqual(ids('ada@acme')[0], 'a1')
+  assert.deepEqual(find('ada@acme', [], 10, 'all').map((match) => match.row.id), ['a1'])
+  assert.deepEqual(ids('lovelace jiri'), ['a1', 'b2'])
+  assert.deepEqual(find('lovelace jiri', [], 10, 'all'), [])
   assert.deepEqual(ids('velace'), [])
+})
+
+test('a row matching more distinct words leads, and a row matching none is out', () => {
+  const projects = [
+    { id: 'harbor', name: 'Harbor', description: null },
+    { id: 'full', name: 'Harbor Lantern', description: 'Launch plan' },
+    { id: 'lantern', name: 'Lantern', description: null },
+    { id: 'other', name: 'Quarterly invoices', description: null },
+  ]
+  const describeProject = (row: (typeof projects)[number]) => ({
+    id: row.id, fields: [{ field: 'name' as const, text: row.name }, { field: 'description' as const, text: row.description }],
+  })
+  const ranked = matchNamedRows(projects, { text: 'Harbor Lantern readiness', exactIds: [] }, describeProject, 10)
+  assert.deepEqual(ranked.map((match) => match.row.id), ['full', 'harbor', 'lantern'])
+  const all = matchNamedRows(projects, { text: 'Harbor Lantern readiness', exactIds: [] }, describeProject, 10, 'all')
+  assert.deepEqual(all, [])
+  const twoWords = matchNamedRows(projects, { text: 'Harbor Lantern', exactIds: [] }, describeProject, 10, 'all')
+  assert.deepEqual(twoWords.map((match) => match.row.id), ['full'])
 })
 
 test('a misspelt or shortened name is found only when nothing matched by its words', () => {
