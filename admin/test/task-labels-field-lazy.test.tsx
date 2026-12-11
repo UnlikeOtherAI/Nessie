@@ -23,7 +23,9 @@ test('the board\'s label list is read when the Labels field is entered, not when
   Object.defineProperty(globalThis, 'React', { value: React, configurable: true })
   const host = dom.window.document.querySelector('main')!
   const root = createRoot(host)
-  const cache = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } } })
+  const cache = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+  })
   t.after(async () => {
     await act(() => root.unmount())
     cache.clear()
