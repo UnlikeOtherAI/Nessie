@@ -97,6 +97,22 @@ the total block barely changes.
 
 ### Reproduction
 
+The paired native and Remember rankings also allow the 265 current-answer
+questions to be traced from retrieval into the packed block. In the
+1,000-record resolved store at 480 tokens, 205 required records arrived
+through ranked search and another 17 through keyed standing facts alone.
+Of the 43 misses, nine were in the ranked input, 23 were available only as
+standing facts and 11 were absent from both inputs. At 900 tokens those
+counts were nine, two and 11. This replay measures whether the required
+record was present. Answer correctness and the usefulness of its rendered
+excerpt need separate observations.
+
+    pnpm --filter @nessie/worker exec tsx test-harness/recall-benchmark/run-source-coverage.ts <frozen-benchmark-directory>
+
+The command verifies the replay against the original packed results for all
+three budgets, both store sizes and both correction states. Its output names
+the query and required record for each miss.
+
 From the repository root with the benchmark dependencies installed:
 
     pnpm --filter @nessie/worker exec tsx test-harness/recall-benchmark/run-packing-ablation.ts <frozen-benchmark-directory>
