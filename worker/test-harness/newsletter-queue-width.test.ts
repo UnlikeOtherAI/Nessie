@@ -177,7 +177,8 @@ test('concurrent public signups each receive their own confirmation', { timeout:
     const slotMs = spans.reduce((sum, s) => sum + s.end - s.start, 0)
     t.diagnostic(JSON.stringify({ workers: width, cases: caseCount, passed: batch.passed, failures: batch.failed,
       skips: 0, retries: 0, driverPeak: batch.peakInFlight, httpPeak, workerPeak: peak, driverMs: batch.elapsedMs,
-      elapsedMs, workerMs, slotMs, casesPerSecond: caseCount * 1000 / elapsedMs, nodeCpuMs: (cpu.user + cpu.system) / 1000 }))
+      elapsedMs, workerMs, slotMs, casesPerSecond: caseCount * 1000 / elapsedMs,
+      nodeCpuMs: (cpu.user + cpu.system) / 1000 }))
   } finally {
     subscription.stop()
     await subscription.done
