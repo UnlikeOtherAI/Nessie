@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { searchTerms } from '@nessie/retrieval'
 import type { AppCategory } from '@nessie/schemas'
 
 /**
@@ -177,18 +178,14 @@ export const compileCatalogWhere = (where: Prisma.McpCatalogEntryWhereInput): Pr
  * ahead of a prefix hit.
  *
  * The term is the only tsquery text this module assembles by hand, so it is
- * whitelisted rather than escaped: anything outside ASCII word characters and
- * the hyphen is dropped, and a term with nothing left (or nothing after
- * trimming trailing hyphens, which tsquery rejects) contributes no prefix.
- * The bound parameter remains the raw user text; the `:*` suffix is the one
- * interpolated piece and it is a literal. Quotes, tsquery operators, and
- * backslashes can therefore neither break nor inject into the SQL.
+ * built from the shared search's words (`searchTerms`): letters, marks and
+ * digits in any script, never an operator, quote or backslash, so it needs no
+ * escaping. The ASCII whitelist it replaces dropped every other letter, so
+ * "př" found nothing and a Cyrillic name could not be typed at all. A query
+ * with no word contributes no prefix. The bound parameter remains the raw user
+ * text; the `:*` suffix is the one interpolated piece and it is a literal.
  */
-const prefixLexeme = (query: string): string | null => {
-  const lastWord = query.split(/\s+/).pop() ?? ''
-  const safe = lastWord.toLowerCase().replace(/[^a-z0-9-]+/g, '').replace(/-+$/g, '')
-  return safe.length > 0 ? safe : null
-}
+const prefixLexeme = (query: string): string | null => searchTerms(query.split(/\s+/).pop() ?? '').at(-1) ?? null
 
 const prefixTerm = (query: string): Prisma.Sql => {
   const lexeme = prefixLexeme(query)

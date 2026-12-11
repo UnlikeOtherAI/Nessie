@@ -125,6 +125,7 @@ const EXACT_TEST_OWNER = {
   'canonical-share-audience-postgres': 'knowledge',
   'entity-search-route-db': 'knowledge',
   'entity-search-mail-route-db': 'knowledge',
+  'entity-search-people-route-db': 'knowledge',
   'librarian': 'knowledge',
   'local-core-publication-db': 'knowledge',
   'private-reference-access': 'knowledge',

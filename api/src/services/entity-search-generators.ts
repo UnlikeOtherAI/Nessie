@@ -1,10 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import { canUseTeamSection, selectedTeamIdOf } from '@nessie/db'
-import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import { createAppSearchGenerator, createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { SearchGeneratorSet } from '@nessie/retrieval'
 import { createAgentMailSearchGenerator, listReadableAgentMailboxIds } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { createConnectedMailSearchGenerator, createTicketSearchGenerator } from '@nessie/team-admin'
+import {
+  createAgentSearchGenerator, createConnectedMailSearchGenerator, createPersonSearchGenerator,
+  createProjectSearchGenerator, createTicketSearchGenerator, readTeamRoster,
+} from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
 import { createChannelSearchGenerator } from './channel-search.js'
@@ -37,20 +40,31 @@ export const personSearchGenerators = async (
 ): Promise<SearchGeneratorSet> => {
   const outside = { notOffered: 'outside_search' } as const
   const mail = await canUseTeamSection(prisma, actor, 'comms')
+  const projects = await canUseTeamSection(prisma, actor, 'projects')
   const teamId = selectedTeamIdOf(actor.tenant)
   const reader = { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
     uoaIdentity: actor.actionContext.uoaIdentity }
   return {
-    ticket: await canUseTeamSection(prisma, actor, 'projects')
+    ticket: projects
       ? createTicketSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
       : { notOffered: 'section_disabled' },
     message: createPersonMessageSearchGenerator(prisma, actor, deps.personDisplays),
     document: await personDocumentSearchGenerator(deps, actor),
     channel: createChannelSearchGenerator(prisma),
-    project: outside,
-    person: outside,
-    agent: outside,
-    app: outside,
+    project: projects
+      ? createProjectSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
+      : { notOffered: 'section_disabled' },
+    // The selected team's roster from its authority, through the directory's bounded cache of the same read.
+    person: createPersonSearchGenerator(prisma, { roster: (viewer) => readTeamRoster(prisma, viewer, {
+      uoaIdentity: actor.actionContext.uoaIdentity,
+      listUoaMembers: (team, identity) => deps.uoaIdentityDirectory.list({ ...team, identity,
+        assuranceResolver: deps.uoaAssuranceResolver }),
+    }) }),
+    agent: createAgentSearchGenerator(prisma, { includeUnbound: isAdminActor(actor), includeSystemManaged: true,
+      sourceActor: actor }),
+    // The App Store is the Admin section's; the search box no longer decides that on its own.
+    app: await canUseTeamSection(prisma, actor, 'admin') ? createAppSearchGenerator(prisma, actor)
+      : { notOffered: 'section_disabled' },
     memory: personMemorySearchGenerator(deps.thoughtService, actor),
     mail_message: mail ? createAgentMailSearchGenerator(prisma, { readableMailboxIds: () =>
       listReadableAgentMailboxIds(prisma, reader, { actorContext: actor,

@@ -89,14 +89,23 @@ test('a hostile query cannot break or inject into the SQL', async () => {
   const slice = captured.find((entry) => entry.sql.includes('ts_rank_cd'))
   assert.ok(slice)
   assert.ok(slice.values.includes(hostile))
-  // …and the assembled prefix term is rebuilt from whitelisted characters:
+  // …and the assembled prefix term is rebuilt from the shared search's words:
   // operators, quotes, and backslashes are gone before ':*' is appended.
   const prefix = slice.values.find(
     (value): value is string =>
       typeof value === 'string' && value !== hostile && value.endsWith(':*'),
   )
   assert.ok(prefix, 'no prefix term was bound')
-  assert.match(prefix, /^[a-z0-9-]+:\*$/)
+  assert.equal(prefix, 'fi:*')
+})
+
+test('a prefix in any script is a prefix: Czech and Cyrillic letters are not dropped', async () => {
+  for (const [query, term] of [['Fakturace př', 'př:*'], ['Сбер', 'сбер:*'], ['google-dr', 'dr:*']]) {
+    const slice = (await captureSearch(query)).find((entry) => entry.sql.includes('ts_rank_cd'))
+    assert.ok(slice)
+    assert.ok(slice.values.includes(term), `${query} → ${String(slice.values)}`)
+    assert.match(term, /^[\p{L}\p{M}\p{N}]+:\*$/u)
+  }
 })
 
 test('a query with no safe lexeme assembles no prefix term', async () => {
