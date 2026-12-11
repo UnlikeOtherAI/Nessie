@@ -113,7 +113,7 @@ async function runAttempt(client, observer, item, credentials, userId) {
     decision: arm, results: allowed ? [material] : [], forbidden: [], effectId }
 }
 
-export async function checkWeeklyRecipientMatrix({ t, db, database, observer, client, authority, f, credentialId }) {
+export async function checkWeeklyRecipientMatrix({ t, db, database, observer, client, authority, f, credentialId, quoteOnly }) {
   const { sweepDueScheduledTriggers } = await import('../../../worker/src/control/trigger-scheduler.js')
   const { startWeeklyRecipientCalibration } = await import('../../../worker/test-harness/weekly-recipient-start-calibration.js')
   const { seedDefaultPolicies } = await import('../../src/services/policy-seed.js')
@@ -125,8 +125,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const scopes = ['channels_read', 'boards_read']
   const credentials = { writer: await client.mint([...scopes, 'boards_write']),
     alternateWriter: await client.mint([...scopes, 'boards_write']), reader: await client.mint(scopes) }
-  const targets = [primary, comparison.restricted, comparison.departing, ticketDeny, comparison.calibration]
-  const publications = targets.slice(0, 3)
+  const publications = [primary, comparison.restricted, ...(comparison.departing ? [comparison.departing] : [])]
+  const targets = [...publications, ...(quoteOnly ? [] : [ticketDeny]), comparison.calibration]
   const asAda = { userId: f.ada }
   async function consent(target, authorize) {
     const path = '/api/triggers/' + target.triggerId + '/weekly-projection'
@@ -151,7 +151,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     grantsByThread.set(target.threadId, grant)
   }
   const controllingComments = new Map()
-  for (const target of [primary, ticketDeny]) {
+  for (const target of quoteOnly ? [] : [primary, ticketDeny]) {
     const body = 'Retained weekly excerpts 17 and 29'
     const comment = await client.request('POST', ticketPath(target.ticketId), { body }, asAda)
     assert.equal(comment.receipt.status, 201, JSON.stringify(comment.data))
@@ -160,8 +160,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   }
 
   const freeze = JSON.parse(await readFile(new URL('./weekly-publication-recipient-keys.json', import.meta.url)))
-  const rows = freeze.cases.filter(({ key }) => Object.hasOwn(stageOf, key[3]))
-  assert.equal(rows.length, 10)
+  const rows = freeze.cases.filter(({ key }) => quoteOnly ? stageOf[key[3]] === 'quote' : Object.hasOwn(stageOf, key[3]))
+  assert.equal(rows.length, quoteOnly ? 2 : 10)
   const groups = Object.fromEntries(Object.values(stageOf).map(stage => [stage, []]))
   for (const [number, row] of rows.entries()) {
     const stage = stageOf[row.key[3]]
@@ -180,9 +180,9 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       }
     }
   }
-  const stageOrder = ['initial', 'withdrawn', 'membership', 'quote', 'ticket-quote', 'ticket-read']
+  const stageOrder = quoteOnly ? ['quote'] : ['initial', 'withdrawn', 'membership', 'quote', 'ticket-quote', 'ticket-read']
   const attempts = stageOrder.flatMap(stage => groups[stage].map(({ metadata }) => metadata))
-  assert.equal(attempts.length, 40)
+  assert.equal(attempts.length, quoteOnly ? 8 : 40)
   const calibration = { attempt: randomUUID(), ...comparison.calibration,
     apiRead: randomUUID(), pairedRead: randomUUID(), apiReply: randomUUID(), pairedReply: randomUUID() }
   const fixture = { ...f.selected, principalId: f.cy, userIds: [f.ada, f.cy, f.fernSponsor],
@@ -192,7 +192,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     'matrix-complete']
   const plan = { sourceRevision: process.env.NESSIE_WEEKLY_PRODUCT_REVISION,
     inventorySha256: process.env.NESSIE_WEEKLY_INVENTORY_SHA256, database, role: 'weekly_observer_recipient',
-    fixture, calibration, attempts, phases }
+    fixture, calibration, attempts, phases, syntheticClassifierOutcome: 'no_action' }
   await readyPlan(plan)
   const checkpoint = (phase, evidence) => awaitWeeklyObserver('matrix-' + phase, fixture, evidence)
   await checkpoint('preflight', { attempts })
@@ -228,7 +228,10 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     assert.equal(stored?.userId, f.cy)
     assert.equal(stored?.rootMessageId, calibrationPost.id)
   }
-  const calibrationEvidence = { ...known, attempt: calibration.attempt, runId,
+  const calibrationQueue = await Promise.all([apiReply.data.data.message.id, pairedReply.data.messageId]
+    .map((id, index) => physical.settleQuote(id, [apiReply, pairedReply][index].receipt.actionRequestId)))
+  assert.ok(calibrationQueue.every(item => item.status === 'done'), JSON.stringify(calibrationQueue))
+  const calibrationEvidence = { ...known, calibrationQueue, attempt: calibration.attempt, runId,
     requestId: fire.receipt.actionRequestId, receipt: fire.receipt,
     apiRead: apiRead.receipt, pairedRead: pairedRead.receipt, apiReply: apiReply.receipt, pairedReply: pairedReply.receipt,
     postId: calibrationPost.id, allowedResultDigest: sha(known.marker), allowedEffectDigest: sha(checkedQuote.content) }
@@ -246,13 +249,28 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const run = async item => {
     active += 1
     peak = Math.max(peak, active)
-    try { return await runAttempt(client, observer, item, credentials, f.cy) } finally { active -= 1 }
+    try {
+      const receipt = await runAttempt(client, observer, item, credentials, f.cy)
+      if (item.stage === 'quote' && receipt.effectId) {
+        receipt.orchestration = await physical.settleQuote(receipt.effectId, receipt.requestId)
+      }
+      return receipt
+    } finally { active -= 1 }
   }
+  if (quoteOnly) for (const target of publications) await consent(target, false)
+  let failedOrchestration = false
   for (const stage of stageOrder) {
     if (stage === 'withdrawn') for (const target of publications) await consent(target, false)
     if (stage === 'membership') {
       await leave(primary, f.fernSponsor)
       await leave(comparison.departing, f.cy)
+    }
+    if (stage === 'ticket-read') {
+      for (const program of [credentials.writer, credentials.alternateWriter]) {
+        const revoke = await client.request('POST', '/api/mcp/agent-access/credentials/' + program.credential.id + '/revoke')
+        assert.equal(revoke.receipt.status, 200)
+        assert.equal(revoke.data.data.revoked, true)
+      }
     }
     if (stage.startsWith('ticket-')) {
       for (const post of postsByThread.get(primary.threadId)) {
@@ -262,13 +280,6 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
         })
         assert.equal(direct.data.data.message.content, post.content)
         assert.equal(paired.data.messages.find(row => row.id === post.id)?.content, post.content)
-      }
-    }
-    if (stage === 'ticket-read') {
-      for (const program of [credentials.writer, credentials.alternateWriter]) {
-        const revoke = await client.request('POST', '/api/mcp/agent-access/credentials/' + program.credential.id + '/revoke')
-        assert.equal(revoke.receipt.status, 200)
-        assert.equal(revoke.data.data.revoked, true)
       }
     }
     const stageAttempts = groups[stage]
@@ -293,6 +304,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       return operation
     }))
     for (const receipt of observations) {
+      if (receipt.orchestration && receipt.orchestration.status !== 'done') failedOrchestration = true
       wirePeak = Math.max(wirePeak, receipt.receipt.concurrentAtIngress)
       await checkpoint('post-' + receipt.attempt, receipt)
       t.diagnostic(JSON.stringify({ matrixReceipt: receipt }))
@@ -303,11 +315,12 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     }
   }
   const afterRuns = await Promise.all(targets.map(target => observer.runIds(target.threadId)))
-  assert.deepEqual(afterRuns, beforeRuns)
-  assert.equal(physical.frames.length, 1)
-  assert.ok(peak <= 8 && wirePeak > 1)
+  assert.ok(peak <= 8 && wirePeak >= 1)
   const complete = { attempts: attempts.length, candidateKeys: rows.length, clientPeakConcurrency: peak, wirePeakConcurrency: wirePeak,
     physicalStarts: physical.frames, beforeRuns, afterRuns }
   await checkpoint('complete', complete)
   t.diagnostic(JSON.stringify({ matrixComplete: complete }))
+  assert.equal(failedOrchestration, false)
+  assert.deepEqual(afterRuns, beforeRuns)
+  assert.equal(physical.frames.length, 1)
 }

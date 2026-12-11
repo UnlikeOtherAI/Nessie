@@ -5,7 +5,8 @@ import { weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecip
 
 const orderOnly = process.argv.includes('--order-only')
 const recipientOnly = process.argv.includes('--recipient-only')
-const matrixOnly = process.argv.includes('--matrix-only')
+const quoteOnly = process.argv.includes('--matrix-quote-only')
+const matrixOnly = quoteOnly || process.argv.includes('--matrix-only')
 if ([orderOnly, recipientOnly, matrixOnly].filter(Boolean).length > 1) throw new Error('Choose one weekly fixture selection')
 const cases = orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
   : matrixOnly ? [weeklyMatrixCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
@@ -44,7 +45,7 @@ try {
     exec('docker', ['exec', container, 'createdb', '-U', 'postgres', '-T', dbName, database])
   }
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
-  if (matrixOnly) process.env.NESSIE_WEEKLY_MATRIX = '1'
+  if (matrixOnly) process.env.NESSIE_WEEKLY_MATRIX = quoteOnly ? 'quotes' : '1'
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node',
     ...(matrixOnly ? ['--require', '../scripts/agent-permissions/loopback-only.cjs'] : []), '--import', 'tsx', '--test',
     ...(testPattern ? ['--test-name-pattern', testPattern] : []),
