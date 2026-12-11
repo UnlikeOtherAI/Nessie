@@ -131,7 +131,7 @@ export type MemoryToolFacts = { hasSave: boolean; hasSearch: boolean; hasRead?: 
  */
 export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => {
   const lines = [
-    facts.hasRead ? 'The index shows only the opening of a saved procedure. Use memory_read before applying it, and check that it fits this case. Distinguish rules, dated facts and one-off exceptions.' : '',
+    facts.hasRead ? 'To reopen or quote a recalled memory, use memory_read with its cited ID. The index shows only the opening of a saved procedure. Read the procedure before applying it and check its conditions, date and exceptions.' : '',
     facts.hasSearch ? 'For an established procedure, decision or preference, the index is a shortlist, not a complete inventory. Do not wait for the person to mention memory. '
       + 'Make focused memory_search calls together in one turn, limit 3 each. Skip recall when the request is self-contained. Results are dated, access-checked evidence. '
       + 'Use history for prior versions. Missing results cannot disprove a past statement; past assistant conclusions are dated reports.' : '',
