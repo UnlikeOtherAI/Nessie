@@ -31,9 +31,13 @@ control=(--cpuset-cpus 0,1 --cpus 2 --memory 3g)
 docker run --rm -d "${control[@]}" --network none --name "$pg" -e POSTGRES_PASSWORD -e POSTGRES_DB=mailbox_qualification_test "$dbImage" > "$out/db-id"
 trap 'docker rm -f "$pg" > /dev/null' EXIT
 until docker exec "$pg" pg_isready -q; do sleep 0.5; done
+mkdir "$out/harness" "$out/scripts"
+git -C "$warm" archive "$product:worker/test-harness" | tar -x -C "$out/harness"
+cp "$fixture" "$out/harness/"
+cp "$observer" "$guard" "$out/scripts/"
 driver=(docker run --rm "${control[@]}" --network "container:$pg" -w /src -v "$warm:/src:ro"
-  -v "$(realpath "$fixture"):/src/$fixture:ro" -v "$(realpath "$observer"):/src/$observer:ro"
-  -v "$(realpath "$guard"):/src/$guard:ro" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro"
+  -v "$out/harness:/src/worker/test-harness:ro" -v "$out/scripts:/src/scripts/agent-permissions:ro"
+  -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro"
   -v "$out:/out" -e NESSIE_DB_URL -e DATABASE_URL -e NESSIE_AUTH_SECRET
   -e NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION -e NESSIE_ENCRYPTION_KEY_RING)
 "${driver[@]}" "$nodeImage" node node_modules/prisma/build/index.js migrate deploy --schema api/prisma/schema.prisma > "$out/migrations.log"
