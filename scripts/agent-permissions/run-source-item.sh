@@ -22,7 +22,7 @@ export POSTGRES_PASSWORD=$(openssl rand -hex 24)
 export NESSIE_AUTH_SECRET=$(openssl rand -hex 32)
 export NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION=fixture
 export NESSIE_ENCRYPTION_KEY_RING="{\"fixture\":\"$(openssl rand -hex 32)\"}"
-control=(--cpuset-cpus 0,1 --cpus 2 --memory 3g)
+control=(--cpuset-cpus "${NESSIE_ITEM_CPUS:-0,1}" --cpus 2 --memory 3g)
 overlays=(api/test/disclosure-read-fixtures.ts api/test/fixtures/channel-policy-signed-api.ts
   worker/test-harness/channel-policy-route-evidence.test.ts worker/test-harness/frozen-assigned-item.test.mjs)
 mkdir "$out/harness"
