@@ -4,6 +4,7 @@
  * Copy this folder and ../baseline to <checkout>/api/scripts/ontology/{x4,baseline}/ and run from <checkout>/api:
  *
  *   node --env-file-if-exists=../.env --import tsx scripts/ontology/x4/seed-x4-fixture.ts [--check-only]
+ *     [--effort low|medium|high]   (default low: local Strata accepts only low)
  *
  * It refuses unless DATABASE_URL is loopback and names exactly X4_DATABASE_NAME, the checkout's product source is
  * the pinned revision's, and the database holds no organisation or user. Every row is written by the product's
@@ -50,13 +51,26 @@ const ok = <T extends object>(value: T, what: string): Exclude<T, { error: unkno
 /** Far enough ahead that the schedule never fires before run-x4.mjs re-times it inside the lock. */
 const PARKED_FIRE_AT = () => new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
+const EFFORTS = ['low', 'medium', 'high'] as const
+type Effort = (typeof EFFORTS)[number]
+const effortOption = (): Effort => {
+  const index = process.argv.indexOf('--effort')
+  if (index === -1) return 'low'
+  const value = process.argv[index + 1]
+  if (!value || !(EFFORTS as readonly string[]).includes(value)) {
+    fail(`--effort must be one of ${EFFORTS.join(' | ')}`)
+  }
+  return value as Effort
+}
+
 const main = async () => {
   const checkOnly = process.argv.includes('--check-only')
+  const effort = effortOption()
   const database = databaseGuard(SCRIPT)
   const revision = revisionGuard(SCRIPT, import.meta.url)
   const out = outDir(SCRIPT)
   if (checkOnly) {
-    console.log(JSON.stringify({ checkOnly: true, protocol: PROTOCOL, database, revision, out }, null, 2))
+    console.log(JSON.stringify({ checkOnly: true, protocol: PROTOCOL, database, revision, out, effort }, null, 2))
     return
   }
   const prisma = new PrismaClient()
@@ -183,9 +197,16 @@ const main = async () => {
     // 8. The agent: an ordinary team agent, given what a team admin gives to let it read one project — a binding
     // to a room of that project (which reaches project-visibility spaces) and the ticket read tools in its policy.
     const toolPolicy = { ticket_list: true, ticket_read: true, ticket_board_read: true, ticket_comment_list: true }
-    const agent = await createAgentRecord(prisma, { name: NAMES.agent, organizationId, ownerUserId: ownerId,
+    const agent = await createAgentRecord(prisma, { effort, name: NAMES.agent, organizationId, ownerUserId: ownerId,
       projectId: project.id, role: 'Synthetic X4 reader for the Harbor Lantern case', teamId: teamA, toolPolicy,
       visibility: 'team' })
+    // The bootstrap's Personal Assistant (and global agents) default to medium. Pin every agent in this fresh
+    // fixture organisation to the chosen effort; on the deployment-default model Agent.effort is the run's
+    // reasoning_effort (worker/src/run/execute/organisation-model.ts:97).
+    await prisma.agent.updateMany({ where: { organizationId }, data: { effort } })
+    if (await prisma.agent.count({ where: { organizationId, effort: { not: effort } } })) {
+      fail('an agent or Personal Assistant kept an effort other than the seeded one')
+    }
     const desk = await createChannelForUser(prisma, { isOrganizationAdmin: true, label: NAMES.agentChannel,
       organizationId, projectId: project.id, selectedTeamId: teamA, teamId: teamA, userId: ownerId, visibility: 'protected' })
     if (!desk) return fail('createChannelForUser refused the agent channel')
@@ -239,6 +260,7 @@ const main = async () => {
     const keySha256 = sha256File(keyPath)
     const fixture = {
       protocol: PROTOCOL, seededAt: key.sealedAt, revision, database, keySha256,
+      inference: { effort, model: process.env.NESSIE_MODEL_NAME?.trim() || null },
       names: NAMES, organizationId, teams: { a: teamA, b: teamBEnv.teamId },
       people: Object.fromEntries(Object.entries(PEOPLE).map(([who, p]) => [who,
         { id: people[who as keyof typeof people], email: p.email, displayName: p.displayName }])),

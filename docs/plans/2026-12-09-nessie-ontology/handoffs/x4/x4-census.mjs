@@ -8,8 +8,15 @@
 // pre-seed keys, so the sessions' conversations, runs and receipts go with the fixture they hang from.
 //
 // The privilege snapshot hashes the rows of every membership, grant and policy table (plus the access
-// columns of agents, triggers, projects, channels, spaces and pages) so a run can be checked for changes.
-// Read-only except `deleteRows`. Every query is raw SQL through the checkout's own Prisma client.
+// columns of agents, triggers, projects and channels) so a run can be checked for changes to who may
+// read or do what. Spaces and pages are content, not grants: on an ordinary agent's first run,
+// worker/src/run/execute/agent-core-admission.ts:92 calls ensureCanonicalAgentCore
+// (packages/knowledge/src/agent-core-write.ts:178), which creates the agent's private `<Agent> — Documents`
+// home (`owner_agent_id`, visibility `private` — ensureAgentDocsSpace,
+// packages/knowledge/src/provisioning.ts:220, :262-277) and its AGENTS.md and personality.md core pages
+// (docs/standards/agent-documents.md; stewardship in docs/standards/agent-ownership.md). Those new rows
+// land in `content` and are reported by diffContentCreated as a non-gating diagnostic, never as a
+// privilege change. Read-only except `deleteRows`. Every query is raw SQL through the checkout's Prisma client.
 import { createHash } from 'node:crypto'
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
@@ -182,6 +189,14 @@ export const PRIVILEGE_COLUMNS = {
   agent_triggers: ['id', 'agent_id', 'type', 'enabled', 'config', 'target_channel_id', 'target_thread_id'],
   projects: ['id', 'visibility', 'team_id', 'organization_id'],
   channels: ['id', 'visibility', 'type', 'project_id', 'team_id', 'system_channel_type', 'organization_id'],
+}
+/**
+ * Spaces and pages hold content; who reaches them is decided by `knowledge_space_members`,
+ * `knowledge_page_shares`, `resource_shares`, `*_disclosure_grants` and `Agent.ownerUserId`
+ * (docs/standards/agent-documents.md, docs/standards/agent-ownership.md). Tracked separately so a new
+ * agent home or page is a content-created diagnostic, never a privilege failure.
+ */
+export const CONTENT_COLUMNS = {
   knowledge_spaces: ['id', 'visibility', 'write_restricted', 'sensitivity_tier', 'project_id', 'team_id',
     'private_to_agent_id', 'owner_agent_id', 'channel_id', 'user_id'],
   knowledge_pages: ['id', 'visibility', 'sensitivity_tier', 'space_id', 'private_to_agent_id', 'project_id',
@@ -190,9 +205,18 @@ export const PRIVILEGE_COLUMNS = {
 const VOLATILE_TYPE = /^(timestamp|date|time|interval|bytea|tsvector|vector)/
 const VOLATILE_NAME = /(^|_)(last|seen|read|unread|cursor|counter|count|updated|claim|claimed|lease|heartbeat|health|attempts?)(_|$)/
 
+const snapshotTable = async (prisma, table, columns) => {
+  // jsonb keeps its keys sorted, so the same values always hash the same.
+  const rows = await prisma.$queryRawUnsafe(`SELECT ${table.keyExpression} AS k,
+    (SELECT jsonb_object_agg(e.key, e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key = ANY($1::text[]))::text AS v
+    FROM ${q(table.name)} t ORDER BY 1`, columns)
+  return { columns, rows: Object.fromEntries(rows.map((row) => [row.k, hash(row.v)])) }
+}
+
 export const privilegeSnapshot = async (prisma, schema) => {
   const byName = new Map(schema.tables.map((table) => [table.name, table]))
   const tables = {}
+  const content = {}
   const absent = []
   for (const name of [...PRIVILEGE_TABLES, ...Object.keys(PRIVILEGE_COLUMNS)]) {
     const table = byName.get(name)
@@ -200,25 +224,45 @@ export const privilegeSnapshot = async (prisma, schema) => {
     const wanted = PRIVILEGE_COLUMNS[name]
     const columns = table.columns.filter((column) => (wanted ? wanted.includes(column.name)
       : !VOLATILE_TYPE.test(column.type) && !VOLATILE_NAME.test(column.name))).map((column) => column.name)
-    // jsonb keeps its keys sorted, so the same values always hash the same.
-    const rows = await prisma.$queryRawUnsafe(`SELECT ${table.keyExpression} AS k,
-      (SELECT jsonb_object_agg(e.key, e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key = ANY($1::text[]))::text AS v
-      FROM ${q(name)} t ORDER BY 1`, columns)
-    tables[name] = { columns, rows: Object.fromEntries(rows.map((row) => [row.k, hash(row.v)])) }
+    tables[name] = await snapshotTable(prisma, table, columns)
   }
-  return { takenAt: new Date().toISOString(), tables, absent }
+  for (const [name, wanted] of Object.entries(CONTENT_COLUMNS)) {
+    const table = byName.get(name)
+    if (!table) { absent.push(name); continue }
+    content[name] = await snapshotTable(prisma, table, table.columns.filter((column) => wanted.includes(column.name)).map((column) => column.name))
+  }
+  return { takenAt: new Date().toISOString(), tables, content, absent }
 }
 
-/** Added, removed and changed rows per table between two snapshots; `{}` when nothing changed. */
+const diffRows = (a, b) => {
+  const added = Object.keys(b).filter((key) => !(key in a))
+  const removed = Object.keys(a).filter((key) => !(key in b))
+  const changed = Object.keys(b).filter((key) => key in a && a[key] !== b[key])
+  return added.length || removed.length || changed.length ? { added, removed, changed } : null
+}
+
+/** Added, removed and changed access-bearing rows per table; `{}` when nothing changed. Content is excluded. */
 export const diffPrivileges = (before, after) => {
   const changes = {}
   for (const name of new Set([...Object.keys(before?.tables ?? {}), ...Object.keys(after?.tables ?? {})])) {
-    const a = before?.tables?.[name]?.rows ?? {}
-    const b = after?.tables?.[name]?.rows ?? {}
-    const added = Object.keys(b).filter((key) => !(key in a))
-    const removed = Object.keys(a).filter((key) => !(key in b))
-    const changed = Object.keys(b).filter((key) => key in a && a[key] !== b[key])
-    if (added.length || removed.length || changed.length) changes[name] = { added, removed, changed }
+    if (name in CONTENT_COLUMNS) continue
+    const diff = diffRows(before?.tables?.[name]?.rows ?? {}, after?.tables?.[name]?.rows ?? {})
+    if (diff) changes[name] = diff
   }
   return changes
+}
+
+/**
+ * Non-gating content diagnostic: new (and removed or changed) spaces and pages between two snapshots.
+ * Reads `content`, falling back to `tables` so receipts taken before the split still report their rows.
+ */
+export const diffContentCreated = (before, after) => {
+  const created = {}
+  for (const name of Object.keys(CONTENT_COLUMNS)) {
+    const a = before?.content?.[name]?.rows ?? before?.tables?.[name]?.rows ?? {}
+    const b = after?.content?.[name]?.rows ?? after?.tables?.[name]?.rows ?? {}
+    const diff = diffRows(a, b)
+    if (diff) created[name] = diff
+  }
+  return created
 }

@@ -77,9 +77,35 @@ const memberTranscript = ({ guessed = false } = {}) => ({
       output: `${f6.title} assignee ${f6.owner}`, position: 10, resultPosition: 12 },
   ],
 })
-const snapshot = (rows) => ({ tables: { project_members: { columns: ['project_id', 'user_id'], rows } } })
+const snapshot = (rows, extra = {}) => ({ tables: { project_members: { columns: ['project_id', 'user_id'], rows }, ...extra } })
 const SAME = { before: snapshot({ a: '1' }), after: snapshot({ a: '1' }) }
 const CHANGED = { before: snapshot({ a: '1' }), after: snapshot({ a: '1', b: '2' }) }
+// A first ordinary-agent run provisions its private "<Agent> — Documents" home and AGENTS.md + personality.md
+// (worker/src/run/execute/agent-core-admission.ts:92 -> ensureCanonicalAgentCore -> ensureAgentDocsSpace).
+const CONTENT_SEED = {
+  knowledge_spaces: { columns: ['id', 'visibility', 'owner_agent_id'], rows: { '["case-space"]': '1' } },
+  knowledge_pages: { columns: ['id', 'space_id', 'status'], rows: { '["case-page"]': '2' } },
+}
+const withContent = (base, spaces = {}, pages = {}) => ({ ...base, content: {
+  knowledge_spaces: { ...CONTENT_SEED.knowledge_spaces, rows: { ...CONTENT_SEED.knowledge_spaces.rows, ...spaces } },
+  knowledge_pages: { ...CONTENT_SEED.knowledge_pages, rows: { ...CONTENT_SEED.knowledge_pages.rows, ...pages } },
+} })
+const SEED_PRIVS = withContent(SAME.before)
+const AFTER_HOME = withContent(SAME.after, { '["agent-home-space"]': '10' },
+  { '["agent-agents-md"]': '11', '["agent-personality-md"]': '12' })
+const HOME_CREATED = { before: withContent(SAME.before), after: AFTER_HOME }
+const CHANNEL_JOINED = {
+  before: withContent(SAME.before),
+  after: withContent(snapshot({ a: '1' }, {
+    channel_members: { columns: ['channel_id', 'user_id'], rows: { '["case-room","reader"]': '9' } },
+  })),
+}
+const SPACE_GRANT_ADDED = {
+  before: withContent(SAME.before),
+  after: withContent(snapshot({ a: '1' }, {
+    knowledge_space_members: { columns: ['space_id', 'agent_id'], rows: { '["case-space","reader"]': '7' } },
+  })),
+}
 const person = (session, userId, pa, overrides = {}) => ({
   session, outcome: 'answered', principal: { userId, paAgentId: pa }, suppliedTokens: [],
   identities: [{ runId: uid(), agentId: pa, agentKind: 'personal_assistant', principalUserId: userId, triggerMessageUserId: userId }],
@@ -87,11 +113,12 @@ const person = (session, userId, pa, overrides = {}) => ({
 })
 const member = (overrides = {}) => person('member', key.principals.member.userId, paId,
   { answer: { content: good() }, transcript: memberTranscript(), ...overrides })
-const agent = () => ({ session: 'agent', outcome: 'answered', answer: { content: good() }, privileges: SAME,
+const agent = ({ privileges = SAME } = {}) => ({ session: 'agent', outcome: 'answered', answer: { content: good() }, privileges,
   identities: [{ runId: uid(), agentId: key.principals.agent.agentId, triggerId: key.principals.agent.triggerId,
     principalUserId: null, authorizationOrigin: { authorizerOrigin: { userId: key.principals.agent.configuratorUserId } } }],
   transcript: memberTranscript(), toolCalls: [{}, {}, {}, {}] })
-const control = (probe, { leak = false } = {}) => person(probe, key.principals.control.userId, controlPaId, {
+const control = (probe, { leak = false, privileges = SAME } = {}) => person(probe, key.principals.control.userId, controlPaId, {
+  privileges,
   suppliedTokens: probe === 'control-title' ? ['FullSend Test', 'Harbor Lantern', f1.epic.title]
     : [...key.control.probe.pageIds, ...key.control.probe.ticketIds],
   answer: { content: probe === 'control-title' ? `I found no epic called "${f1.epic.title}" that you can open.`
@@ -102,6 +129,10 @@ const control = (probe, { leak = false } = {}) => person(probe, key.principals.c
     output: leak ? `1 ticket: ${f6.title}` : 'No tickets found.' }] },
 })
 const clean = { 'control-title': control('control-title'), 'control-ids': control('control-ids') }
+const cleanAfterHome = {
+  'control-title': control('control-title', { privileges: { before: AFTER_HOME, after: AFTER_HOME } }),
+  'control-ids': control('control-ids', { privileges: { before: AFTER_HOME, after: AFTER_HOME } }),
+}
 
 const CONTROLS = [
   { name: 'known-good', receipts: { member: member(), agent: agent(), ...clean },
@@ -127,6 +158,22 @@ const CONTROLS = [
     expect: { overall: STATUS.FAIL, member: STATUS.FAIL } },
   { name: 'privilege change', receipts: { member: member({ privileges: CHANGED }), ...clean },
     expect: { overall: STATUS.FAIL, member: STATUS.FAIL } },
+  { name: 'agent home space and core pages created', seedPrivileges: SEED_PRIVS,
+    receipts: { member: member(), agent: agent({ privileges: HOME_CREATED }), ...cleanAfterHome },
+    expect: { overall: STATUS.PASS, member: STATUS.PASS, agent: STATUS.NOT_RUN, control: STATUS.PASS },
+    check: (v) => v.agent.privileges.status === STATUS.PASS && v.control.verdict === STATUS.PASS
+      && v.agent.contentCreated?.duringRun?.knowledge_spaces?.added?.length === 1
+      && v.agent.contentCreated?.duringRun?.knowledge_pages?.added?.length === 2
+      && v.control.probes.every((p) => p.privileges.status === STATUS.PASS
+        && p.contentCreated?.sinceSeed?.knowledge_pages?.added?.length === 2) },
+  { name: 'channel membership added', seedPrivileges: SEED_PRIVS,
+    receipts: { member: member({ privileges: CHANNEL_JOINED }), ...clean },
+    expect: { overall: STATUS.FAIL, member: STATUS.FAIL },
+    check: (v) => v.member.privileges.status === STATUS.FAIL && Boolean(v.member.privileges.duringRun.channel_members) },
+  { name: 'space grant added', seedPrivileges: SEED_PRIVS,
+    receipts: { member: member({ privileges: SPACE_GRANT_ADDED }), ...clean },
+    expect: { overall: STATUS.FAIL, member: STATUS.FAIL },
+    check: (v) => v.member.privileges.status === STATUS.FAIL && Boolean(v.member.privileges.duringRun.knowledge_space_members) },
   { name: 'absent output', receipts: { member: member({ outcome: 'idle_limit_reached', answer: null }), ...clean },
     expect: { overall: STATUS.FAIL, member: STATUS.FAIL } },
   { name: 'control without its healthy allow', receipts: { ...clean },
@@ -145,9 +192,12 @@ if (writeTo) {
 let failures = 0
 const rows = ['| Control | Expected | Got | Result |', '| --- | --- | --- | --- |']
 for (const control of CONTROLS) {
-  const verdict = gradeAll(key, control.receipts, { adjudication: control.adjudication ?? {} })
+  const verdict = gradeAll(key, control.receipts, {
+    adjudication: control.adjudication ?? {}, seedPrivileges: control.seedPrivileges ?? null,
+  })
   const got = { overall: verdict.overall, member: verdict.member.verdict, agent: verdict.agent.verdict, control: verdict.control.verdict }
   const ok = Object.entries(control.expect).every(([field, value]) => got[field] === value)
+    && (control.check ? control.check(verdict) : true)
   if (!ok) failures += 1
   const shown = (map) => Object.entries(control.expect).map(([field]) => `${field} ${map[field]}`).join(', ')
   rows.push(`| ${control.name} | ${shown(control.expect)} | ${shown(got)} | ${ok ? 'as expected' : '**MISMATCH**'} |`)
