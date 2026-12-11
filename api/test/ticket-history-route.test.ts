@@ -44,8 +44,10 @@ runDatabaseTest('a ticket’s history route pages the journal, pages on its own 
   assert.equal(first.body!.retention.kind, 'with_thing')
   const second = await read(`?limit=2&before=${encodeURIComponent(first.body!.next!)}`)
   assert.equal(second.response.statusCode, 200, second.response.body)
-  assert.deepEqual([second.body!.end, second.body!.more, second.body!.next, second.body!.entries.map((entry) => entry.kind)],
-    ['history', false, null, ['priority_changed', 'created']])
+  assert.deepEqual(
+    [second.body!.end, second.body!.more, second.body!.next, second.body!.entries.map((entry) => entry.kind)],
+    ['history', false, null, ['priority_changed', 'created']],
+  )
 
   // A cursor is only ever one this read returned.
   // Not the shape of a cursor: the contract refuses it. The shape of one that names no moment: the read does.
@@ -84,8 +86,9 @@ runDatabaseTest('the route projects a private agent as its owner and never names
     await h.close()
     await prisma.$disconnect()
   })
-  const privateAgent = await prisma.agent.create({ data: { name: `ivo-${randomUUID()}`, organizationId: h.ids.organizationId,
-    projectId: h.ids.projectId, teamId: (await prisma.project.findUniqueOrThrow({ where: { id: h.ids.projectId } })).teamId,
+  const projectRow = await prisma.project.findUniqueOrThrow({ where: { id: h.ids.projectId } })
+  const privateAgent = await prisma.agent.create({ data: { name: `ivo-${randomUUID()}`,
+    organizationId: h.ids.organizationId, projectId: h.ids.projectId, teamId: projectRow.teamId,
     visibility: 'private', ownerUserId: h.ids.secondMemberId } })
   const comment = await prisma.taskComment.create({ data: { organizationId: h.ids.organizationId, taskId: h.ids.taskId,
     authorAgentId: privateAgent.id, body: 'done' } })

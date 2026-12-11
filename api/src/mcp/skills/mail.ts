@@ -11,12 +11,12 @@ export const mailSkill: SectionSkill = {
   },
   things: [
     'mailbox `mailboxId` ← nessie_mail_accounts_list',
-    'conversation `threadId` ← nessie_mail_search · folder `folder` ← nessie_mail_folders_list',
+    { kind: 'mail_thread', text: '`threadId` ← nessie_mail_search · folder `folder` ← nessie_mail_folders_list' },
     'attachment `attachmentRef` ← nessie_mail_thread_get',
     'draft `draftId` ← nessie_mail_draft_create, nessie_mail_draft_list',
     'staged file `attachmentIds` ← nessie_mail_file_upload',
     'held send `actionId` ← nessie_mail_send',
-    'space `spaceId` ← nessie_space_list · project `projectId` ← nessie_project_list',
+    { kind: 'space', text: '`spaceId` ← nessie_space_list · project `projectId` ← nessie_project_list' },
   ],
   rules: [
     'Only the Gmail, Microsoft 365 and IMAP mailboxes the person selected for this program in this team are '

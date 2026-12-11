@@ -31,7 +31,7 @@ const targets: { [K in ObjectKind]: KindPathTargets[K] } = {
   mail_message: { id: 'em1', agentId: 'a1', conversationId: 'ec1' },
   mail_thread: { source: 'gmail', accountId: 'ada@example.com', threadId: 'thr/1' },
   memory: null,
-  message: { id: 'msg1', channelId: 'c1', threadId: 'th1', rootMessageId: 'root1' },
+  message: { id: 'msg1', channelId: 'c1', threadId: 'th1', rootMessageId: 'msg1' },
   person: { id: 'u1', directChannelId: 'dm1' },
   project: { id: 'p1' },
   space: { id: 'sp1' },
@@ -59,6 +59,12 @@ describe('the kind record', () => {
       assert.ok(path)
       for (const value of [path, `https://acme.nessie.works${path}`]) {
         const parsed = parseEntityPath(value)
+        if (kind === 'person') {
+          // A person has no page of their own; their card opens their direct channel.
+          assert.equal(parsed?.kind, 'channel', value)
+          assert.deepEqual(parsed?.target, { id: 'dm1' }, value)
+          continue
+        }
         assert.equal(parsed?.kind, kind, value)
         assert.deepEqual(parsed?.target, target, value)
         assert.deepEqual(parsed && buildEntityPath(parsed.kind, parsed.target), path, value)
@@ -67,7 +73,10 @@ describe('the kind record', () => {
     assert.equal(parseEntityPath('https://user:pw@acme.nessie.works/projects/p1'), null)
     assert.equal(parseEntityPath('/projects/%E0%A4%A'), null)
     assert.equal(parseEntityPath('javascript:alert(1)'), null)
-    assert.equal(parseEntityPath('/knowledge-base/spaces/sp1'), parseEntityPath('http://localhost:5455/knowledge-base/spaces/sp1/'))
+    assert.deepEqual(
+      parseEntityPath('/knowledge-base/spaces/sp1'),
+      parseEntityPath('http://localhost:5455/knowledge-base/spaces/sp1/'),
+    )
   })
 
   it('parses older message and document search spellings and legacy connection addresses', () => {

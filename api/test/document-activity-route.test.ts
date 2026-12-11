@@ -127,11 +127,15 @@ runDatabaseTest('a document’s history route pages on its own cursor and refuse
   const [ada, pia] = await Promise.all(['ada', 'pia'].map((name) => prisma.user.create({
     data: { displayName: name, email: `${name}-${suffix}@document-activity.test` },
   })))
-  await prisma.organizationMember.createMany({ data: [ada, pia].map((member) => ({ organizationId, userId: member.id })) })
+  await prisma.organizationMember.createMany({
+    data: [ada, pia].map((member) => ({ organizationId, userId: member.id })),
+  })
   const launch = await prisma.project.create({ data: { name: `Launch-${suffix}`, organizationId } })
   const team = await prisma.team.create({ data: { projectId: launch.id, name: `A-${suffix}` } })
   await prisma.project.update({ where: { id: launch.id }, data: { teamId: team.id } })
-  await prisma.projectMember.createMany({ data: [ada, pia].map((member) => ({ projectId: launch.id, userId: member.id })) })
+  await prisma.projectMember.createMany({
+    data: [ada, pia].map((member) => ({ projectId: launch.id, userId: member.id })),
+  })
   await seedDefaultPolicies(prisma, organizationId, ada.id)
   const provider = createNativeKnowledgeProvider(prisma)
   const spaceId = (await prisma.knowledgeSpace.create({ data: { organizationId, projectId: launch.id, teamId: team.id,

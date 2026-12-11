@@ -209,7 +209,7 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
     for (const limit of [201, 0, 1.5]) {
       const refused = await call('ben:a', 'nessie_doc_list', { spaceId: lockers.spaceId, limit })
       assert.equal(refused.isError, true, String(limit))
-      assert.match(refused.text, /Invalid arguments for tool nessie_doc_list/u)
+      assert.match(refused.text, /"code":"MCP_TOOL_INPUT_INVALID".*"path":"limit"/u)
     }
   })
 

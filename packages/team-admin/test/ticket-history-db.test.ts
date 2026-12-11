@@ -95,7 +95,9 @@ const viewerFor = (world: World, person: Person, team: 'a' | 'b'): ProjectViewer
 })
 
 /** A stored change at a fixed time, so order is decided by the fixture and not by the clock. */
-const change = async (world: World, taskId: string, eventType: string, payload: Prisma.InputJsonObject, minute: number) => {
+const change = async (
+  world: World, taskId: string, eventType: string, payload: Prisma.InputJsonObject, minute: number,
+) => {
   const id = randomUUID()
   await world.prisma.taskEvent.create({ data: { id, taskId, eventType, payload, createdAt: at(minute) } })
   return id
@@ -348,14 +350,19 @@ runDatabaseTest('a cursor this read did not return is refused, and a walk over e
   // Two changes in one stored instant, so order among equals is by id and must be kept across pages.
   const stored: Array<{ at: Date; id: string }> = []
   for (const minute of [0, 0, 1, 1, 2, 2, 3, 3, 4]) stored.push({ at: at(minute), id: await change(world, launch, 'detail_edited', ada, minute) })
-  const newestFirst = stored.slice(0).sort((left, right) => right.at.getTime() - left.at.getTime() || (left.id < right.id ? 1 : -1))
+  const newestFirst = stored.slice(0).sort(
+    (left, right) => right.at.getTime() - left.at.getTime() || (left.id < right.id ? 1 : -1),
+  )
   const pages = await walk(world, world.ada, launch, 2)
   assert.ok(Array.isArray(pages))
   assert.deepEqual(pages.map((entry) => entry.end), ['page', 'page', 'page', 'page', 'history'])
-  assert.deepEqual(pages.flatMap((entry) => entry.entries.map((change) => change.id)), newestFirst.map((change) => change.id),
-    'every change once, newest first, in one order')
-  assert.equal((await readTicketActivity(world.prisma, world.ada, launch, { limit: Number.MAX_SAFE_INTEGER })).entries.length, 9,
-    'a limit beyond the maximum is capped, not refused')
+  assert.deepEqual(
+    pages.flatMap((entry) => entry.entries.map((entryItem) => entryItem.id)),
+    newestFirst.map((entryItem) => entryItem.id),
+    'every change once, newest first, in one order',
+  )
+  const capped = await readTicketActivity(world.prisma, world.ada, launch, { limit: Number.MAX_SAFE_INTEGER })
+  assert.equal(capped.entries.length, 9, 'a limit beyond the maximum is capped, not refused')
 
   for (const before of ['garbage', `${at(1).toISOString()}_not-an-id`, `${at(1).toISOString()}_${randomUUID()}`.replace('T', ' '), '']) {
     await assert.rejects(readTicketActivity(world.prisma, world.ada, launch, { before }),

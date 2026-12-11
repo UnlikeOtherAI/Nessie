@@ -229,6 +229,12 @@ export type McpToolDefinition = {
   /** Classify the actual effect of validated arguments for a mixed-effect legacy tool. */
   effectForInput?: (input: Record<string, unknown>) => McpToolEffect
   /**
+   * Scope enforced by the MCP runner before `run` executes, so no lookup runs
+   * for an unentitled credential (Step 5 / P8c). Added area by area with each
+   * verb sweep; tools without it still check scopes inside `run`.
+   */
+  requiredScope?: AgentAccessScope
+  /**
    * What a person sees for this tool in a client's tool list and approval
    * prompt — a short sentence-case phrase, never the snake_case name. Claude's
    * connector directory requires one on every tool.

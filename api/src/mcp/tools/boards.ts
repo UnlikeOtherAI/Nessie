@@ -258,6 +258,7 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'Nessie and boards mirrored from Linear, Jira, GitHub or Trello alike.',
     inputSchema: { projectId: z.string().uuid() },
     effect: 'read',
+    requiredScope: 'boards_read',
     title: 'List boards',
     name: 'nessie_board_list',
     run: async (context, input) => {
@@ -281,6 +282,7 @@ export const boardTools = (): McpToolDefinition[] => [
       projectId: z.string().uuid(),
     },
     effect: 'read',
+    requiredScope: 'boards_read',
     title: 'Read a board',
     name: 'nessie_board_get',
     run: async (context, input) => {
@@ -318,6 +320,7 @@ export const boardTools = (): McpToolDefinition[] => [
       + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: { taskId: z.string().uuid(), includeWork: z.boolean().optional() },
     effect: 'read',
+    requiredScope: 'boards_read',
     title: 'Read a ticket',
     name: 'nessie_task_get',
     run: async (context, input) => {
@@ -374,6 +377,7 @@ export const boardTools = (): McpToolDefinition[] => [
     // The one input schema of the verb, generated: packages/schemas/src/task-create.ts.
     inputSchema: createTicketFields,
     effect: 'write',
+    requiredScope: 'boards_write',
     title: 'Create a ticket',
     name: 'nessie_task_create',
     run: async (context, input) => {
@@ -441,6 +445,7 @@ export const boardTools = (): McpToolDefinition[] => [
       parentTaskId: z.string().uuid().nullable().optional(),
     },
     effect: 'write',
+    requiredScope: 'boards_write',
     title: 'Update a ticket',
     name: 'nessie_task_update',
     run: async (context, input) => {
@@ -504,6 +509,7 @@ export const boardTools = (): McpToolDefinition[] => [
       taskId: z.string().uuid(),
     },
     effect: 'write',
+    requiredScope: 'boards_write',
     title: 'Move a ticket',
     name: 'nessie_task_move',
     run: async (context, input) => {

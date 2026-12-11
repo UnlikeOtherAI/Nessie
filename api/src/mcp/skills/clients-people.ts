@@ -1,3 +1,5 @@
+import { CUSTOMER_TICKET_LINK } from '@nessie/schemas'
+
 import type { SectionSkill } from './skill.js'
 
 export const clientsPeopleSkill: SectionSkill = {
@@ -10,11 +12,14 @@ export const clientsPeopleSkill: SectionSkill = {
     'contact `contactId` ← nessie_clients_contact_list',
     'contact list `listId` ← nessie_clients_contactlists_list, nessie_clients_contactlist_create',
     'CRM object `objectId` ← nessie_clients_crm_catalog_get',
-    'CRM record `recordId` ← nessie_clients_crm_record_list, nessie_clients_crm_record_create',
+    { kind: 'crm_record', text: '`recordId` ← nessie_clients_crm_record_list, nessie_clients_crm_record_create' },
     'contact import `importId` ← nessie_clients_import_create',
     'follow-up `taskId` ← nessie_clients_task_list, nessie_clients_task_create',
     'suggestion `suggestionId` ← nessie_clients_contact_suggestion_list, nessie_clients_crm_suggestion_list',
     'CRM decision `decisionId` ← nessie_clients_crm_decision_list',
+  ],
+  links: [
+    { link: CUSTOMER_TICKET_LINK, via: 'nessie_clients_conversation_tickets_list' },
   ],
   rules: [
     'Read nessie_clients_crm_catalog_get and the object’s nessie_clients_crm_schema_get before writing a record or '

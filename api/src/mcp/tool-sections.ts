@@ -31,6 +31,7 @@ import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { calendarTools } from './tools/calendar.js'
+import { channelSearchTools } from './tools/channel-search.js'
 import { channelsInboxTools } from './tools/channels-inbox.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
@@ -213,7 +214,7 @@ export const nessieMcpToolSections = (
     id: 'channels-inbox', access: null,
     title: 'Channels · Inbox',
     skill: channelsInboxSkill, workflows: [],
-    tools: channelsInboxTools(),
+    tools: [...channelsInboxTools(), ...channelSearchTools()],
   },
   {
     id: 'clients-inbox', access: 'comms',

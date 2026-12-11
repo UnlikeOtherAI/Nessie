@@ -131,9 +131,10 @@ runDatabaseTest('the agent searches messages through the shared search and stamp
 
   await t.test('a misspelling or slang is carried by the meaning arm when the run has a model', async () => {
     const modelClient = { embeddingModel: MODEL, embed: async () => unit([0, 1], [1, 0.25]) }
-    const words = await runMessageSearchTool(await contextFor(), { query: 'totls of by a sent' })
+    // No word in the query overlaps the message literally (under any-word matching, shared stopwords would match).
+    const words = await runMessageSearchTool(await contextFor(), { query: 'totls miscalc penies' })
     assert.ok(!words.outputPreview?.includes(meaning))
-    const both = await runMessageSearchTool(await contextFor({ modelClient } as never), { query: 'totls of by a sent' })
+    const both = await runMessageSearchTool(await contextFor({ modelClient } as never), { query: 'totls miscalc penies' })
     assert.ok(both.outputPreview?.includes(meaning), both.outputPreview)
   })
 

@@ -189,7 +189,8 @@ dbTest('people, agents, projects and apps are admitted inside every candidate qu
       [w.pia.email!, w.pia.id],
     ] as const) {
       const result = await search(jiri(), { query, kinds: 'person' })
-      assert.deepEqual(ids(result), [expected], query)
+      // Under any-word coverage, the person matching the most query tokens ranks first.
+      assert.equal(ids(result)[0], expected, query)
     }
     const [card] = (await search(jiri(), { query: 'ada lovelace', kinds: 'person' })).hits
     assert.deepEqual(card?.card, {
@@ -207,7 +208,8 @@ dbTest('people, agents, projects and apps are admitted inside every candidate qu
       const owenA = await search(w.actor(w.owen.id, w.teamA.id, true), { query: 'ada', kinds: 'person', limit: '50' })
       assert.deepEqual(ids(owenA), [w.ada.id])
       const owenB = await search(w.actor(w.owen.id, w.teamB.id, true), { query: 'ada lovelock', kinds: 'person' })
-      assert.deepEqual(ids(owenB), [w.dev.id])
+      assert.equal(ids(owenB)[0], w.dev.id)
+      assert.ok(!ids(owenB).includes(w.ada.id))
       const crossing = await search(w.actor(w.owen.id, w.teamB.id, true), { query: 'jiri', kinds: 'person' })
       assert.deepEqual(ids(crossing), [])
       const dev = await search(w.actor(w.dev.id, w.teamB.id), { query: 'Lovelace', kinds: 'person', limit: '50' })
@@ -227,10 +229,12 @@ dbTest('people, agents, projects and apps are admitted inside every candidate qu
 
   await t.test('a private agent is its owner\'s alone; another team\'s and a deleted agent are nobody\'s',
     async () => {
-      const ben = await search(jiri(), { query: `ivo ${w.tag}`, kinds: 'agent' })
+      const ben = await search(jiri(), { query: 'ivo', kinds: 'agent' })
       assert.deepEqual(ids(ben), [])
+      const benTagged = await search(jiri(), { query: `ivo ${w.tag}`, kinds: 'agent' })
+      assert.ok(!ids(benTagged).includes(w.ivo.id))
       const owner = await search(ada(), { query: `ivo ${w.tag}`, kinds: 'agent' })
-      assert.deepEqual(ids(owner), [w.ivo.id])
+      assert.equal(ids(owner)[0], w.ivo.id)
       const admin = await search(w.actor(w.owen.id, w.teamA.id, true), { query: `reed ${w.tag}`, kinds: 'agent',
         limit: '50' })
       assert.ok(!ids(admin).includes(w.reedB.id) && !ids(admin).includes(w.retired.id))
@@ -263,7 +267,7 @@ dbTest('people, agents, projects and apps are admitted inside every candidate qu
     assert.deepEqual(new Set(ids(forAda)), new Set([w.fakturoid.id, w.draft.id]))
     await prisma.teamSectionRule.create({ data: { teamId: w.teamA.id, subject: '', section: 'admin', allowed: false } })
     try {
-      const closed = await search(jiri(), { query: `fakturoid ${w.tag}`, kinds: 'app,agent' })
+      const closed = await search(jiri(), { query: 'fakturoid', kinds: 'app,agent' })
       assert.deepEqual(coverage(closed, 'app'), { kind: 'app', state: 'not_offered', reason: 'section_disabled' })
       assert.deepEqual(closed.hits, [])
     } finally {

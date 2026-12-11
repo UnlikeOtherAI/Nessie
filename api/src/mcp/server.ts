@@ -18,7 +18,7 @@ import {
   discoveryInstructions, findSkill, sectionAnswer, sectionCatalogue, sectionNotFound, skillNotFound, skillToolNames,
   toolIndex,
 } from './discovery.js'
-import { McpScopeError } from './scopes.js'
+import { McpScopeError, requireScope } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { renderSkill } from './skills/render.js'
 import type { SectionId } from './skills/skill.js'
@@ -104,6 +104,7 @@ const runAdmittedTool = async (
   }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
+    if (tool.requiredScope) requireScope(resolved.context.scopes, tool.requiredScope)
     const payload = await tool.run(resolved.context, toolInput)
     if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
     if (payload instanceof McpImageResult) {

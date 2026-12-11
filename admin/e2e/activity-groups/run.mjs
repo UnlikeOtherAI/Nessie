@@ -43,8 +43,9 @@ const minute = (n) => new Date(BASE + n * 60_000)
 const cleanup = async (prisma, organizationId) => {
   const project = await prisma.project.findFirst({ where: { organizationId, name: PROJECT }, select: { id: true } })
   if (!project) return
-  const spaces = (await prisma.knowledgeSpace.findMany({ where: { organizationId, projectId: project.id }, select: { id: true } }))
-    .map((space) => space.id)
+  const spaces = (await prisma.knowledgeSpace.findMany({
+    where: { organizationId, projectId: project.id }, select: { id: true },
+  })).map((space) => space.id)
   await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId, spaceId: { in: spaces } } })
   await prisma.knowledgeSpace.deleteMany({ where: { id: { in: spaces } } })
   await prisma.task.deleteMany({ where: { projectId: project.id } })
@@ -81,7 +82,9 @@ const seed = async (prisma, { organizationId, teamId, userId }) => {
     body: '<p>first</p>', authorId: userId, authorType: 'user', createdBy: userId })
   // A document older than the journal's window: its creation and versions are kept; its old rename is not.
   await prisma.knowledgePage.update({ where: { id: page.id }, data: { createdAt: new Date(Date.now() - 90 * DAY) } })
-  await prisma.knowledgePageVersion.updateMany({ where: { pageId: page.id }, data: { createdAt: new Date(Date.now() - 90 * DAY) } })
+  await prisma.knowledgePageVersion.updateMany({
+    where: { pageId: page.id }, data: { createdAt: new Date(Date.now() - 90 * DAY) },
+  })
   await prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2, body: '<p>second</p>',
     authorType: 'user', authorId: userId, createdAt: new Date(Date.now() - 60 * DAY), changeComment: 'Quarterly prices' } })
   const journal = async (kind, createdAt) => {

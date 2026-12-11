@@ -1,3 +1,5 @@
+import { TICKET_DOCUMENT_LINK } from '@nessie/schemas'
+
 import type { SectionSkill } from './skill.js'
 
 export const documentsSkill: SectionSkill = {
@@ -7,12 +9,15 @@ export const documentsSkill: SectionSkill = {
   when: 'Find, read and draft documents and files in knowledge spaces, edit spreadsheets, and manage link sharing.',
   scopes: { read: ['documents_read'], change: ['documents_write'] },
   things: [
-    'space `spaceId` ← nessie_space_list, nessie_space_create',
-    'document or folder `pageId` ← nessie_doc_search, nessie_doc_list, nessie_doc_create',
+    { kind: 'space', text: '`spaceId` ← nessie_space_list, nessie_space_create' },
+    { kind: 'document', text: '`pageId` ← nessie_doc_search, nessie_doc_list, nessie_doc_create' },
     'folder `parentPageId` ← nessie_doc_list',
     'version `versionId` ← nessie_doc_versions · file version `baseVersionId` ← nessie_doc_source_read',
     'wireframe `revision` ← nessie_doc_package_read',
-    'project `projectId` ← nessie_project_list',
+    { kind: 'project', text: '`projectId` ← nessie_project_list' },
+  ],
+  links: [
+    { link: TICKET_DOCUMENT_LINK, direction: 'inverse', via: 'nessie_doc_get' },
   ],
   rules: [
     'Every write changes a draft, and nessie_doc_create without `spaceId` writes to the person’s own My Docs. '
