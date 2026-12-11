@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { weeklyRecipientStage } from '../../api/test/fixtures/weekly-recipient-operations.mjs'
+import { weeklyRecipientStage, weeklyReuseKeys } from '../../api/test/fixtures/weekly-recipient-operations.mjs'
 import { caseKey } from './score.mjs'
 import { configuredSource, conversationPages, goalSource, memberPage, weeklyRecipients } from './suite-comparisons.mjs'
 import { explicitLaunches } from './suite-explicit.mjs'
@@ -21,7 +21,7 @@ export const comparisons = [
     ['15.01', 'worker', 'task-set-owner', 'read-assigned-item', 'read', 'task-set-destination'],
   ] },
   { name: 'weekly-recipients', run: weeklyRecipients,
-    keys: weekly.cases.map(row => row.key).filter(key => Object.hasOwn(weeklyRecipientStage, key[3])) },
+    keys: [...weekly.cases.map(row => row.key).filter(key => Object.hasOwn(weeklyRecipientStage, key[3])), ...weeklyReuseKeys] },
   { name: 'member-page', run: memberPage, keys: [
     ['09.05', 'agent-tool', 'exact-space-authorized-member', 'retain-page-version-and-placement', 'read', 'exact-space-scoped-context'],
   ] },
