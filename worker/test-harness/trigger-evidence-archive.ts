@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { TestContext } from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 
 export const digest = (bytes: string) => createHash('sha256').update(bytes).digest('hex')
+
+export async function waitForTriggerEvidenceObserver(dir: string, filename: string, expected?: string) {
+  const path = join(dir, filename)
+  const deadline = Date.now() + 120_000
+  while (!existsSync(path) && Date.now() < deadline) await sleep(250)
+  assert.ok(existsSync(path), 'Independent observer did not acknowledge ' + filename)
+  if (expected) assert.equal(readFileSync(path, 'utf8').trim(), expected)
+}
 
 export const openTriggerEvidenceArchive = (t: TestContext) => {
   const databaseUrl = process.env.DATABASE_URL
@@ -32,5 +41,5 @@ export const openTriggerEvidenceArchive = (t: TestContext) => {
     return receipt
   }
   t.after(() => t.diagnostic(JSON.stringify({ dir, index: save('index.json', { sourceRevision, files }) })))
-  return { sourceRevision, databaseUrl, save }
+  return { sourceRevision, databaseUrl, save, dir }
 }
