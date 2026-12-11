@@ -130,6 +130,7 @@
       "Inbyggda agenter har inga egna utlösare; fråga din personliga assistent eller en av dina agenter i stället.",
       "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet. Öppna batchjobbet i det team där du skapade det. Arbetsflödeskatalogen räknar de installationer som du kan se i det valda teamet.",
       "När ett arbetsflöde når ett blockerat steg väntar det. En administratör kan öppna körningen och häva blockeringen eller hoppa över steget. Om körningen avbryts startar inte de väntande stegen.",
+      "Om en händelse startar ett arbetsflöde med ett agentsteg som måste startas av en person misslyckas körningen. Öppna körningen för att se orsaken. Starta en ny körning manuellt med dina egna behörigheter.",
       "För konversationer, godkännanden och att stoppa en körning, se <conversations>arbeta med en agent</conversations>."
     ]
   },

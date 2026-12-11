@@ -99,6 +99,12 @@ The deferred service step and its workflow remain running while the mailbox retr
 
 All three focused cases passed on Minis against product revision `bff1fa9e81414dd5dbcb53242abcad8604abacb7` with the updated fixture. Both signed publications were accepted before withdrawal. After demotion, a new publication returned 403. The current and withdrawn arms each deferred one mailbox claim, with zero child admission receipts and zero child runs. The human-controller case recorded child admission and claimed execution. After the recorded Builderella timeout, the local run used Node 24.23.0, two logical CPUs, synthetic fixture dependencies and a fresh PostgreSQL 16 database bound to loopback. The TCP and TLS guard rejected a non-loopback target and allowed the local database probe.
 
+### Recovery on mailbox dispatch
+
+Minis reproduced both deferrals at `7363b9fc5fd86b874050d416e5f7049e66fcbfc0`. The workflow step had a suspension deadline (24 hours by default). Its reaper could fail the run at expiry, but did not settle the mailbox. Waiting for the deadline also hid the reason that this step could never start.
+
+The mailbox now dead-letters the installation service's denied agent step and commits the normal workflow failure in the same transaction. The signed run-details response reports the completed local transform, the failed agent step with its reason, and the skipped following step. Both publisher cases exercise duplicate dispatch, mailbox reclaim and step reaping, with one failure event and zero child runs or admissions. Human reauthorization and temporary outages still defer the original mail. These are recovery regressions and add no formal permission pairs.
+
 ## Verification receipts
 
 The local evidence directory is `.artifacts/trigger-parity/` in the Minis evaluation checkout. Counts below describe test invocations. Several invocations repeat cases. The signed API fixture, its local admission helper and the per-invocation scripts are retained with the logs.

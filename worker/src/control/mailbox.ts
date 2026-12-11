@@ -30,6 +30,7 @@ import {
 } from '../run/execute/disclosure-basis.js'
 import { persistablePrivateConversationSources } from '../run/execute/private-conversation-source-storage.js'
 import { authorizeTaskSetMailbox } from './task-set-mailbox.js'
+import { settleUnsupportedWorkflowMail } from './workflow-mailbox-failure.js'
 
 /** The room, the agent, and the room's team (never the whole organisation). */
 const buildScopes = (input: {
@@ -176,6 +177,7 @@ export const dispatchNextMailboxMessage = async (
 
   } catch (error) {
     if (!(error instanceof HumanAuthorityDeferredError)) throw error
+    if (error.authorityStatus === 'denied' && await settleUnsupportedWorkflowMail(prisma, message)) return true
     await prisma.agentMailboxMessage.updateMany({ where: { id: message.id, status: 'processing' }, data: {
       status: 'queued', claimedAt: null, attempts: { decrement: 1 }, visibleAt: new Date(Date.now() + error.delayMs),
     } })
