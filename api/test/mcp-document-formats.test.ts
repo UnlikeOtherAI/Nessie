@@ -429,7 +429,8 @@ test('document list and read carry the selected team proof and enforce the same 
   const pages = [page, sheet, hidden]
   const context = {
     actorContext: { actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
-      actionContext: { uoaIdentity: identity } },
+      actionContext: { uoaIdentity: identity, agentCredentialId: 'credential-1' } },
+    cursorSecret: 'document-formats-cursor-secret',
     humanAuthority: authority, scopes: ['documents_read'],
     // No page here is an agent's instructions.
     prisma: { agentCoreDocument: { findUnique: async () => null } },

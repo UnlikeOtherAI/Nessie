@@ -189,9 +189,10 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal((await read('viewer', `pages/${document.id}`)).statusCode, 404)
   const listDocuments = documentTools().find(tool => tool.name === 'nessie_doc_list')!
   const list = (userId: string, selectedTeamId = team.id) => listDocuments.run({
-    prisma, scopes: ['documents_read'], knowledge: access,
+    prisma, scopes: ['documents_read'], knowledge: access, cursorSecret: 'knowledge-directory-cursor-secret',
     checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
-    actorContext: preparedActors.get(`${userId}:${selectedTeamId}`)!,
+    actorContext: { ...preparedActors.get(`${userId}:${selectedTeamId}`)!,
+      actionContext: { agentCredentialId: 'directory-test-credential' } },
   } as McpToolContext, { spaceId: space.id })
   const listedIds = async (userId: string) => {
     const result = await list(userId) as { pages: Array<{ id: string }> }

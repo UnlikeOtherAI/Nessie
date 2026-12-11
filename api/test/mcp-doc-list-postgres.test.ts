@@ -10,6 +10,8 @@ import { z } from 'zod'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { openDocListCursor } from '../src/mcp/tools/document-cursor.js'
+import { DOC_LIST_DEFAULT_LIMIT } from '../src/mcp/tools/documents.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgePageReadRoutes } from '../src/routes/knowledge-page-reads.js'
@@ -48,7 +50,8 @@ test('nessie_doc_list is a Documents read that says what it returns and that it 
   assert.match(definition.description, /nextCursor/u)
   const schema = z.object(definition.inputSchema)
   assert.deepEqual(Object.keys(schema.shape).sort(), ['cursor', 'limit', 'spaceId'])
-  assert.equal(schema.shape.cursor.unwrap().safeParse('not-an-id').success, false, 'a cursor is an id')
+  assert.equal(schema.shape.cursor.unwrap().safeParse('').success, false)
+  assert.equal(schema.shape.cursor.unwrap().safeParse('x'.repeat(4001)).success, false)
 })
 
 type Summary = {
@@ -94,8 +97,10 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
   })
 
   /** As a connected program calls it: the real server, runner and JSON. */
-  const call = async (seat: Seat, name: string, args: Record<string, unknown>): Promise<Answer> => {
-    current = world.contextFor(seat)
+  const call = async (
+    seat: Seat, name: string, args: Record<string, unknown>, overrides: Partial<McpToolContext> = {},
+  ): Promise<Answer> => {
+    current = world.contextFor(seat, overrides)
     const result = await client.callTool({ name: 'nessie_tool_run_read', arguments: { name, arguments: args } })
     const text = (result.content as { text: string }[])[0]!.text
     // A refused input is the protocol's own error text, not a tool's JSON.
@@ -122,8 +127,15 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
   /** Every page to the end. No space here needs more than ten. */
   const pageAll = (seat: Seat, spaceId: string, args: Record<string, unknown> = {}) =>
     pagesFrom(seat, spaceId, 11, args)
-  const texts = async (seat: Seat, spaceId: string, count: number, args: Record<string, unknown> = {}) =>
-    (await pagesFrom(seat, spaceId, count, args)).map(({ text }) => text)
+  // A sealed cursor carries a fresh IV on every call, so stability is checked on the
+  // rows and the page the cursor opens at, not on the ciphertext bytes.
+  const targetOf = (seat: Seat, spaceId: string, limit: number, cursor: string | null) =>
+    cursor === null ? null : openDocListCursor(world.contextFor(seat), spaceId, limit, cursor)?.lastPageId
+  const stable = (seat: Seat, spaceId: string, limit: number | undefined, { page }: { page: ListPage }) => ({
+    pages: page.pages, next: targetOf(seat, spaceId, limit ?? DOC_LIST_DEFAULT_LIMIT, page.nextCursor),
+  })
+  const stablePages = async (seat: Seat, spaceId: string, count: number, args: { limit?: number } = {}) =>
+    (await pagesFrom(seat, spaceId, count, args)).map((entry) => stable(seat, spaceId, args.limit, entry))
   const idsOf = (pages: { page: ListPage }[]) => pages.flatMap(({ page }) => page.pages.map(row => row.id))
 
   /** The route's rows, in the tool's summary shape. */
@@ -132,7 +144,8 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
       headers: { 'x-doc-list-seat': seat } })
     assert.equal(response.statusCode, 200, response.body)
     return (response.json().data as Record<string, unknown>[]).map((page) => ({
-      id: page.id as string, title: page.title as string, kind: page.kind as string, updatedAt: page.updatedAt as string,
+      id: page.id as string, title: page.title as string, kind: page.kind as string,
+      updatedAt: page.updatedAt as string,
       ...(page.parentPageId ? { parentPageId: page.parentPageId as string } : {}),
       ...((page.childPageIds as string[]).length ? { childPageIds: page.childPageIds as string[] } : {}),
     }))
@@ -141,12 +154,13 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
   // Before the hidden pages exist: the whole of the big space, and each
   // answer that will be compared with the same one after they exist.
   const benLedger = await pageAll('ben:a', ledger.spaceId)
-  const teamAAnswers = async (seat: Seat) => [(await list(seat, { spaceId: ledger.spaceId, limit: 200 })).text,
-    (await list(seat, { spaceId: lockers.spaceId })).text]
+  const teamAAnswers = async (seat: Seat) => [stable(seat, ledger.spaceId, 200,
+    await list(seat, { spaceId: ledger.spaceId, limit: 200 })),
+  stable(seat, lockers.spaceId, undefined, await list(seat, { spaceId: lockers.spaceId }))]
   const before = {
     'ben:a': await teamAAnswers('ben:a'), 'owen:a': await teamAAnswers('owen:a'),
-    'dev:b': await texts('dev:b', sister.spaceId, 1, { limit: 200 }),
-    'owen:b': await texts('owen:b', sister.spaceId, 1, { limit: 200 }),
+    'dev:b': await stablePages('dev:b', sister.spaceId, 1, { limit: 200 }),
+    'owen:b': await stablePages('owen:b', sister.spaceId, 1, { limit: 200 }),
   }
   let hidden: Awaited<ReturnType<typeof world.addHiddenPages>> | null = null
 
@@ -173,20 +187,23 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
 
   await t.test('MC-J2, MC-S3: the 1,000-page space pages to the end with every page once, 100 at a time by default', async () => {
     assert.deepEqual(benLedger.map(({ page }) => page.pages.length), Array(10).fill(100))
-    assert.deepEqual(benLedger.map(({ page }) => page.nextCursor),
+    assert.deepEqual(benLedger.map(({ page }) => targetOf('ben:a', ledger.spaceId, DOC_LIST_DEFAULT_LIMIT, page.nextCursor)),
       [...benLedger.slice(0, -1).map(({ page }) => page.pages.at(-1)!.id), null])
     const ids = idsOf(benLedger)
     assert.equal(new Set(ids).size, LEDGER_PAGES, 'no page twice')
     assert.deepEqual(new Set(ids), new Set(ledger.pages.map(page => page.id)), 'every page, and only these')
-    // The same pages asked for again are byte-identical.
-    assert.deepEqual(await texts('ben:a', ledger.spaceId, 2), benLedger.slice(0, 2).map(({ text }) => text))
+    // The same pages asked for again carry the same rows and the same cursor target.
+    assert.deepEqual(await stablePages('ben:a', ledger.spaceId, 2), benLedger.slice(0, 2)
+      .map((entry) => stable('ben:a', ledger.spaceId, undefined, entry)))
     const wide = await pagesFrom('ben:a', ledger.spaceId, 2, { limit: 200 })
     assert.deepEqual(wide.map(({ page }) => page.pages.length), [200, 200])
     assert.deepEqual(idsOf(wide), idsOf(benLedger.slice(0, 4)), 'a wider page carries the same rows in the same order')
-    assert.equal(wide[1]!.page.nextCursor, benLedger[3]!.page.nextCursor, 'and continues where the narrow ones do')
+    assert.equal(targetOf('ben:a', ledger.spaceId, 200, wide[1]!.page.nextCursor),
+      targetOf('ben:a', ledger.spaceId, DOC_LIST_DEFAULT_LIMIT, benLedger[3]!.page.nextCursor),
+      'and continues where the narrow ones do')
     const narrow = await pagesFrom('ben:a', lockers.spaceId, 4, { limit: 30 })
     assert.deepEqual(narrow.map(({ page }) => page.pages.length), [30, 30, 20])
-    assert.deepEqual(narrow.map(({ page }) => page.nextCursor),
+    assert.deepEqual(narrow.map(({ page }) => targetOf('ben:a', lockers.spaceId, 30, page.nextCursor)),
       [narrow[0]!.page.pages.at(-1)!.id, narrow[1]!.page.pages.at(-1)!.id, null])
     // Above the ceiling, or not a whole number, is an input error refused before any read.
     for (const limit of [201, 0, 1.5]) {
@@ -194,6 +211,33 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
       assert.equal(refused.isError, true, String(limit))
       assert.match(refused.text, /Invalid arguments for tool nessie_doc_list/u)
     }
+  })
+
+  await t.test('a list cursor is sealed to the credential, the space and the limit that issued it', async () => {
+    const first = await list('dev:b', { spaceId: sister.spaceId, limit: 200 })
+    assert.match(first.page.nextCursor!, /^dlc1\./u)
+    const asOtherCredential = (credentialId: string) => ({
+      actorContext: { ...world.contextFor('dev:b').actorContext,
+        actionContext: { ...world.contextFor('dev:b').actorContext.actionContext, agentCredentialId: credentialId } },
+    })
+    const [, secondPage] = await pageAll('dev:b', sister.spaceId, { limit: 200 })
+    for (const overrides of [
+      asOtherCredential(randomUUID()),
+      { cursorSecret: 'another-deployment-secret' },
+      { actorContext: { ...world.contextFor('dev:b').actorContext,
+        actionContext: { ...world.contextFor('dev:b').actorContext.actionContext, agentCredentialId: undefined } } },
+    ]) {
+      const refused = await call('dev:b', 'nessie_doc_list',
+        { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor }, overrides)
+      assert.deepEqual(refused.payload, CURSOR_INVALID)
+    }
+    // Another space of the same team, and another limit on the same space, are refused.
+    assert.deepEqual((await call('dev:b', 'nessie_doc_list',
+      { spaceId: sister.spaceId, limit: 50, cursor: first.page.nextCursor })).payload, CURSOR_INVALID)
+    // Matched allow: the same credential, space and limit continues the list.
+    const next = await call('dev:b', 'nessie_doc_list',
+      { spaceId: sister.spaceId, limit: 200, cursor: first.page.nextCursor })
+    assert.deepEqual(next.page, secondPage!.page)
   })
 
   await t.test('size: one answer for the 80-page space stays under 20,000 characters', async () => {
@@ -229,10 +273,11 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
     for (const seat of ['ben:a', 'owen:a'] as const) assert.deepEqual(await teamAAnswers(seat), before[seat], seat)
   })
 
-  await t.test('MC-H1: the first half of the big space is byte for byte what it was without the hidden pages', async () => {
+  await t.test('MC-H1: the first half of the big space matches what it was without the hidden pages', async () => {
     assert.ok(hidden)
     const pages = await pagesFrom('ben:a', ledger.spaceId, 5)
-    assert.deepEqual(pages.map(({ text }) => text), benLedger.slice(0, 5).map(({ text }) => text))
+    assert.deepEqual(pages.map((entry) => stable('ben:a', ledger.spaceId, undefined, entry)),
+      benLedger.slice(0, 5).map((entry) => stable('ben:a', ledger.spaceId, undefined, entry)))
   })
 
   await t.test('MC-H1: the second half too, to the end, with every visible page once and no hidden one', async () => {
@@ -245,7 +290,8 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
       rest.push({ page, text })
       next = page.nextCursor
     }
-    assert.deepEqual(rest.map(({ text }) => text), benLedger.slice(5).map(({ text }) => text))
+    assert.deepEqual(rest.map((entry) => stable('ben:a', ledger.spaceId, undefined, entry)),
+      benLedger.slice(5).map((entry) => stable('ben:a', ledger.spaceId, undefined, entry)))
     const ids = [...idsOf(benLedger.slice(0, 5)), ...idsOf(rest)]
     assert.equal(new Set(ids).size, LEDGER_PAGES, 'no page twice')
     assert.deepEqual(new Set(ids), new Set(ledger.pages.map(page => page.id)), 'every visible page, and no hidden one')
@@ -263,7 +309,7 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
   await t.test('MC-H1, MC-H3: with team B selected, team A’s pages are not listed and its hidden ones change nothing', async () => {
     assert.ok(hidden)
     for (const seat of ['dev:b', 'owen:b'] as const) {
-      assert.deepEqual(await texts(seat, sister.spaceId, 1, { limit: 200 }), before[seat], seat)
+      assert.deepEqual(await stablePages(seat, sister.spaceId, 1, { limit: 200 }), before[seat], seat)
     }
     const ids = idsOf(await pageAll('dev:b', sister.spaceId))
     assert.deepEqual(new Set(ids), new Set(sister.pages.map(page => page.id)))
@@ -296,20 +342,23 @@ dbTest('nessie_doc_list answers as the person and the selected team allow', asyn
   await t.test('MC-U3: a partial list says so, and a cursor that is not one this list returned is refused', async () => {
     const [first, second] = await pageAll('dev:b', sister.spaceId, { limit: 200 })
     assert.equal(first!.page.pages.length, 200)
-    assert.equal(first!.page.nextCursor, first!.page.pages.at(-1)!.id, 'a next cursor says the list is partial')
+    assert.equal(targetOf('dev:b', sister.spaceId, 200, first!.page.nextCursor), first!.page.pages.at(-1)!.id,
+      'a next cursor says the list is partial')
     assert.equal(second!.page.pages.length, SISTER_PAGES - 200)
     assert.equal(second!.page.nextCursor, null, 'the end says so')
     assert.equal('total' in first!.page, false, 'nothing in an answer counts pages this reader cannot see')
-    for (const cursor of [randomUUID(), hidden!.inSister[0], ledger.pages[0]!.id]) {
+    for (const cursor of ['not-an-id', randomUUID(), hidden!.inSister[0], ledger.pages[0]!.id]) {
       assert.deepEqual((await call('dev:b', 'nessie_doc_list', { spaceId: sister.spaceId, cursor })).payload, CURSOR_INVALID)
     }
-    // Matched allow: the cursor continues the list exactly, whatever page size follows.
+    // Matched allow: the cursor continues the list with the same space and limit.
     const next = await list('dev:b', { spaceId: sister.spaceId, cursor: first!.page.nextCursor, limit: 200 })
     assert.deepEqual(next.page, second!.page)
-    const shorter = await list('dev:b', { spaceId: sister.spaceId, cursor: first!.page.nextCursor, limit: 50 })
-    assert.deepEqual(shorter.page, { pages: second!.page.pages.slice(0, 50),
-      nextCursor: second!.page.pages[49]!.id })
-    const end = await list('dev:b', { spaceId: sister.spaceId, cursor: second!.page.pages.at(-1)!.id })
+    // Without a sealed cursor, an arbitrary page id is refused rather than naming an offset.
+    assert.deepEqual((await call('dev:b', 'nessie_doc_list',
+      { spaceId: sister.spaceId, cursor: second!.page.pages.at(-1)!.id })).payload, CURSOR_INVALID)
+    const exact = await pagesFrom('dev:b', sister.spaceId, 3, { limit: 150 })
+    assert.equal(targetOf('dev:b', sister.spaceId, 150, exact[1]!.page.nextCursor), exact[1]!.page.pages.at(-1)!.id)
+    const end = await list('dev:b', { spaceId: sister.spaceId, cursor: exact[1]!.page.nextCursor, limit: 150 })
     assert.deepEqual(end.page, { pages: [], nextCursor: null }, 'a cursor past the last page ends the list')
   })
 
