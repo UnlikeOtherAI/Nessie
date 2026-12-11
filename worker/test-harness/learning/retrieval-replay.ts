@@ -52,9 +52,9 @@ Object.assign(process.env, { NESSIE_CONFIG_PATH: config, NESSIE_MODE: 'local',
   NESSIE_MODEL_BASE_URL: REPLAY_CHAT_BASE, NESSIE_MODEL_NAME: REPLAY_CHAT_MODEL, NESSIE_MODEL_PROVIDER: 'openai',
   NESSIE_MODEL_API_KEY: 'local-eval-only', OPENAI_API_KEY: 'local-eval-only', NESSIE_MODEL_BACKENDS: '',
   NESSIE_EMBEDDING_BASE_URL: REPLAY_EMBEDDING_BASE, NESSIE_EMBEDDING_MODEL: REPLAY_EMBEDDING_MODEL,
-  NESSIE_EMBEDDING_PROVIDER: 'openai', NESSIE_DB_URL: process.env.DATABASE_URL })
+  NESSIE_EMBEDDING_PROVIDER: 'openai', NESSIE_EMBEDDING_SERVICE_ID: 'jina', NESSIE_DB_URL: process.env.DATABASE_URL })
 for (const key of ['ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'OPENROUTER_API_KEY',
-  'NESSIE_MODEL_SERVICE_ID', 'NESSIE_EMBEDDING_SERVICE_ID']) delete process.env[key]
+  'NESSIE_MODEL_SERVICE_ID']) delete process.env[key]
 if (phase === 'evaluate') process.env.NESSIE_EMBEDDING_API_KEY = 'cached-synthetic-vectors-only'
 
 const { startMockModel } = await import('./mock-model.js')
