@@ -272,6 +272,20 @@
         "You only see tickets you can open, and only while the ticket's project can still read the document. Other tickets are left out and not counted. <strong>Show more tickets</strong> loads the next ones."
       ]
     },
+    "activity": {
+      "title": "See what changed on a document",
+      "text": [
+        "Under its text, every document has an <strong>Activity</strong> group. It answers one question: what changed, and who changed it."
+      ],
+      "steps": [
+        "Open the document and scroll below its text.",
+        "Press <strong>Activity</strong> to show the list, newest first: when the document was created, each saved version with its author and note, and renames, moves, archiving, restoring and publishing.",
+        "Press <strong>Show more changes</strong> for older changes."
+      ],
+      "after": [
+        "Saved versions and the creation stay as long as the document does. Renames, moves, archiving and publishing are kept for 31 days, and the list says from which date it can answer. A list that was cut says so; it never reads as complete."
+      ]
+    },
     "agents": {
       "title": "Agents and documents",
       "text": [

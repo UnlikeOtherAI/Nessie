@@ -448,6 +448,29 @@ export const KB_PUBLISH_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const KB_PAGE_ACTIVITY_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'kb_page_activity',
+  category: 'knowledge',
+  summary: 'Read what changed on a knowledge page and who changed it.',
+  label: 'KB Page Activity',
+  description:
+    'List a document’s changes, newest first, each with who made it and when: every saved version (with its number '
+    + 'and what its author called the save), and its renames, moves, archiving, restoring and publishing. It holds no '
+    + 'document text: read a version with kb_page_read. Saved versions stay for as long as the document exists; the '
+    + 'other changes are kept for a limited time, and the last line says from which date on it can answer. Pass its '
+    + 'before back for older changes.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pageId: { type: 'string', description: 'Knowledge-base page id' },
+      before: { type: 'string', description: 'The before value the last page ended with' },
+      limit: { type: 'integer', description: 'Changes to return (1-50, default 20)', minimum: 1, maximum: 50 },
+    },
+    required: ['pageId'],
+  },
+  safe: true,
+}
+
 export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...WIREFRAME_TOOL_DEFINITIONS,
   KB_SEARCH_TOOL_DEFINITION,
@@ -456,6 +479,7 @@ export const KB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   KB_WORKBOOK_READ_TOOL_DEFINITION,
   KB_PAGE_DIFF_TOOL_DEFINITION,
   KB_PAGE_VERSIONS_TOOL_DEFINITION,
+  KB_PAGE_ACTIVITY_TOOL_DEFINITION,
   KB_LIST_TOOL_DEFINITION,
   KB_DRAFT_WRITE_TOOL_DEFINITION,
   KB_DOCUMENT_COMPOSE_TOOL_DEFINITION,

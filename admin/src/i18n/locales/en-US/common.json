@@ -491,5 +491,93 @@
   },
   "setupDoorway": {
     "action": "Set up in {{place}}"
+  },
+  "activity": {
+    "title": "Activity",
+    "thing": {
+      "document": "document",
+      "ticket": "ticket"
+    },
+    "loading": "Loading activity…",
+    "loadError": "Couldn't load activity.",
+    "empty": "Nothing has changed yet.",
+    "showMore": "Show more changes",
+    "someone": "Someone",
+    "source": "A connected board",
+    "system": "Nessie",
+    "untitled": "Untitled",
+    "end": {
+      "ticket": "That's the whole history. It is kept for as long as the ticket exists.",
+      "document": "That's every change on record."
+    },
+    "retentionSince": "Renames, moves, archiving, restoring and publishing are kept for {{days}} days, so none before {{date}} are listed. Saved versions are never removed.",
+    "stopped": "Earlier activity isn't available: an older change refers to something you can no longer open or that no longer exists.",
+    "change": {
+      "created": "created the {{thing}}",
+      "moved": {
+        "fromTo": "moved it from {{from}} to {{to}}",
+        "to": "moved it to {{to}}",
+        "from": "moved it out of {{from}}",
+        "none": "moved it"
+      },
+      "status": {
+        "fromTo": "changed the status from {{from}} to {{to}}",
+        "to": "set the status to {{to}}",
+        "from": "changed the status",
+        "none": "changed the status"
+      },
+      "priority": {
+        "fromTo": "changed the priority from {{from}} to {{to}}",
+        "to": "set the priority to {{to}}",
+        "from": "changed the priority",
+        "none": "changed the priority"
+      },
+      "type": {
+        "fromTo": "changed the type from {{from}} to {{to}}",
+        "to": "set the type to {{to}}",
+        "from": "removed the type",
+        "none": "changed the type"
+      },
+      "epic": {
+        "fromTo": "moved it from the epic {{from}} to the epic {{to}}",
+        "to": "moved it into the epic {{to}}",
+        "from": "removed it from the epic {{from}}",
+        "none": "changed the epic"
+      },
+      "assigned": {
+        "to": "assigned it to {{to}}",
+        "none": "changed the assignment"
+      },
+      "unassigned": {
+        "from": "unassigned {{from}}"
+      },
+      "labels": {
+        "added": "added labels: {{added}}",
+        "removed": "removed labels: {{removed}}",
+        "none": "changed the labels"
+      },
+      "description_edited": "edited the description",
+      "comment_added": "added a comment",
+      "comment_edited": "edited a comment",
+      "comment_deleted": "deleted a comment",
+      "file": {
+        "added": "added files: {{files}}",
+        "addedNone": "added a file",
+        "removed": "removed files: {{files}}",
+        "removedNone": "removed a file"
+      },
+      "checklist_updated": "updated the checklist",
+      "schedule": {
+        "fromTo": "changed the due date from {{from}} to {{to}}",
+        "to": "set the due date to {{to}}",
+        "from": "removed the due date",
+        "none": "changed the schedule"
+      },
+      "version_saved": "saved version {{version}}",
+      "renamed": "renamed it",
+      "archived": "archived it",
+      "restored": "restored it",
+      "published": "published it"
+    }
   }
 }

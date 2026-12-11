@@ -272,6 +272,20 @@
         "Du ser kun tickets, du kan åbne, og kun så længe ticketets projekt stadig kan læse dokumentet. Andre tickets udelades og tælles ikke med. <strong>Vis flere tickets</strong> henter de næste."
       ]
     },
+    "activity": {
+      "title": "Se hvad der er ændret i et dokument",
+      "text": [
+        "Under teksten har hvert dokument en gruppe <strong>Aktivitet</strong>. Den svarer på ét spørgsmål: hvad er ændret, og hvem ændrede det."
+      ],
+      "steps": [
+        "Åbn dokumentet og rul ned under teksten.",
+        "Tryk på <strong>Aktivitet</strong> for at vise listen, nyeste først: hvornår dokumentet blev oprettet, hver gemt version med forfatter og note samt omdøbning, flytning, arkivering, gendannelse og udgivelse.",
+        "Tryk på <strong>Vis mere</strong> for ældre ændringer."
+      ],
+      "after": [
+        "Gemte versioner og oprettelsen bevares, så længe dokumentet findes. Omdøbning, flytning, arkivering og udgivelse gemmes i 31 dage, og listen siger fra hvilken dato den kan svare. En afkortet liste siger det; den ser aldrig komplet ud."
+      ]
+    },
     "agents": {
       "title": "Agenter og dokumenter",
       "text": [

@@ -117,7 +117,8 @@
       "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",
       "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden.",
       "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder ein <strong>Neues Spreadsheet</strong>, das zum Ticket gehört. Jedes verknüpfte Dokument listet das Ticket dann unter <strong>Verknüpfte Tickets</strong> auf.",
-      "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards."
+      "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards.",
+      "<strong>Aktivität</strong>: Der dritte Tab des Tickets listet auf, was sich daran geändert hat und wer es geändert hat, die neueste Änderung zuerst, solange das Ticket besteht. Nennt eine Änderung etwas, das Sie nicht mehr öffnen können, endet die Liste dort und sagt das."
     ]
   },
   "checklist": {

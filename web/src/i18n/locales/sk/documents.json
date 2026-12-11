@@ -272,6 +272,20 @@
         "Vidíte len úlohy, ktoré môžete otvoriť, a len dovtedy, kým projekt úlohy môže dokument čítať. Ostatné úlohy sa vynechajú a nepočítajú sa. <strong>Zobraziť ďalšie úlohy</strong> načíta ďalšie."
       ]
     },
+    "activity": {
+      "title": "Pozrite si, čo sa v dokumente zmenilo",
+      "text": [
+        "Pod textom má každý dokument skupinu <strong>Aktivita</strong>. Odpovedá na jednu otázku: čo sa zmenilo a kto to zmenil."
+      ],
+      "steps": [
+        "Otvorte dokument a posuňte sa pod jeho text.",
+        "Stlačením <strong>Aktivita</strong> zobrazíte zoznam od najnovšieho: kedy dokument vznikol, každú uloženú verziu s autorom a poznámkou a premenovania, presuny, archiváciu, obnovenie a zverejnenie.",
+        "Staršie zmeny zobrazíte tlačidlom <strong>Zobraziť viac</strong>."
+      ],
+      "after": [
+        "Uložené verzie a vznik zostávajú, kým dokument existuje. Premenovania, presuny, archivácia a zverejnenie sa uchovávajú 31 dní a zoznam hovorí, od akého dátumu vie odpovedať. Skrátený zoznam to uvedie; nikdy nepôsobí ako úplný."
+      ]
+    },
     "agents": {
       "title": "Agenti a dokumenty",
       "text": [

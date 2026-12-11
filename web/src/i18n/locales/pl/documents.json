@@ -272,6 +272,20 @@
         "Widzisz tylko zgłoszenia, które możesz otworzyć, i tylko dopóki projekt zgłoszenia może jeszcze czytać dokument. Pozostałe zgłoszenia są pomijane i nie są liczone. <strong>Pokaż więcej zgłoszeń</strong> wczytuje kolejne."
       ]
     },
+    "activity": {
+      "title": "Zobacz, co zmieniło się w dokumencie",
+      "text": [
+        "Pod tekstem każdy dokument ma grupę <strong>Aktywność</strong>. Odpowiada na jedno pytanie: co się zmieniło i kto to zmienił."
+      ],
+      "steps": [
+        "Otwórz dokument i przewiń poniżej tekstu.",
+        "Naciśnij <strong>Aktywność</strong>, aby zobaczyć listę od najnowszej zmiany: kiedy dokument powstał, każdą zapisaną wersję z autorem i notatką oraz zmiany nazwy, przeniesienia, archiwizację, przywrócenie i publikację.",
+        "Naciśnij <strong>Pokaż więcej</strong>, aby zobaczyć starsze zmiany."
+      ],
+      "after": [
+        "Zapisane wersje i utworzenie pozostają, dopóki istnieje dokument. Zmiany nazwy, przeniesienia, archiwizacja i publikacja są przechowywane przez 31 dni, a lista podaje, od jakiej daty może odpowiedzieć. Skrócona lista to mówi; nigdy nie wygląda na pełną."
+      ]
+    },
     "agents": {
       "title": "Agenci i dokumenty",
       "text": [

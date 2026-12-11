@@ -1,8 +1,15 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { KnowledgePageSummarySchema } from '@nessie/schemas';
-import { buildNativeSourceRef, wireframeRouteIndex } from '@nessie/knowledge';
+import { selectedTeamIdOf } from '@nessie/db';
+import { buildNativeSourceRef, readPageHistory, PageHistoryError, wireframeRouteIndex } from '@nessie/knowledge';
+import {
+  DocumentActivityPageSchema,
+  DocumentActivityQuerySchema,
+  KnowledgePageSummarySchema,
+} from '@nessie/schemas';
+import { activityAgentPresenter, isUuid } from '@nessie/team-admin';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
+import { organizationPersonNames } from '../services/organization-person-names.js';
 import { searchKnowledgePages } from '../services/knowledge-page-search.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { readableKnowledgePageVersions } from './knowledge-base-file-access.js';
@@ -140,6 +147,50 @@ export const registerKnowledgePageReadRoutes = (
       sourceRef: buildNativeSourceRef(pageId, version.id),
       visibilityReason: `version history visible, ${decision.reasonCode}`,
     })))
+  })
+
+  // The document's history (docs/standards/history-reads.md): the versions
+  // above with who saved them, and the change journal's renames, moves,
+  // archive, restore and publish rows. It passes the version list's own gate,
+  // and a page that has since been deleted answers as a missing one.
+  app.get('/api/knowledge-base/pages/:pageId/activity', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const query = parseInput(DocumentActivityQuerySchema, request.query ?? {}, reply, 'query')
+    if (!query) return reply
+    const { pageId } = request.params as { pageId: string }
+    if (!isUuid(pageId)) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
+    if (!decision) return reply
+    const organizationId = actorContext.tenant.organizationId
+    const page = await provider.getPage(organizationId, pageId)
+    if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+    const viewer = await buildViewer(actorContext)
+    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply))) return reply
+    try {
+      const history = await readPageHistory(deps.prisma, {
+        page,
+        query,
+        disclosureViewer: buildDisclosureViewer(viewer),
+        presentAgents: activityAgentPresenter(deps.prisma, {
+          organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          viewerUserId: actorContext.actor.actorId,
+          personNames: organizationPersonNames(deps.prisma, {
+            organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+            uoaIdentity: actorContext.actionContext.uoaIdentity,
+          }, deps.personDisplays),
+        }),
+      })
+      if (!history) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+      return reply.header('Cache-Control', 'private, no-store').send(createApiResponse(
+        DocumentActivityPageSchema.parse(history)))
+    } catch (error) {
+      if (error instanceof PageHistoryError && error.code === 'CURSOR_INVALID') {
+        return sendApiError(reply, 400, 'CURSOR_INVALID', 'Invalid activity cursor')
+      }
+      throw error
+    }
   })
 
 }

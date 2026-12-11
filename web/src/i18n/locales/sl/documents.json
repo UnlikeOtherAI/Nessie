@@ -272,6 +272,20 @@
         "Vidite samo naloge, ki jih lahko odprete, in samo dokler lahko projekt naloge še bere dokument. Druge naloge so izpuščene in se ne štejejo. <strong>Pokaži več nalog</strong> naloži naslednje."
       ]
     },
+    "activity": {
+      "title": "Oglejte si, kaj se je v dokumentu spremenilo",
+      "text": [
+        "Pod besedilom ima vsak dokument skupino <strong>Dejavnost</strong>. Odgovarja na eno vprašanje: kaj se je spremenilo in kdo je to spremenil."
+      ],
+      "steps": [
+        "Odprite dokument in se pomaknite pod besedilo.",
+        "Pritisnite <strong>Dejavnost</strong> za seznam od najnovejšega: kdaj je bil dokument ustvarjen, vsaka shranjena različica z avtorjem in opombo ter preimenovanja, premiki, arhiviranje, obnovitve in objave.",
+        "Pritisnite <strong>Prikaži več</strong> za starejše spremembe."
+      ],
+      "after": [
+        "Shranjene različice in ustvarjanje ostanejo, dokler dokument obstaja. Preimenovanja, premiki, arhiviranje in objave se hranijo 31 dni, seznam pa pove, od katerega datuma lahko odgovarja. Skrajšan seznam to pove; nikoli ne deluje popoln."
+      ]
+    },
     "agents": {
       "title": "Agenti in dokumenti",
       "text": [

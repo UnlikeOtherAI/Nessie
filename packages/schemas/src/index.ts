@@ -385,6 +385,7 @@ export * from './site-agent-host-resource.js'
 
 export { starterWireframe } from './wireframe-starter.js'
 export * from './task-document-links.js'
+export * from './activity-reads.js'
 
 export * from '@nessie/executor-protocol'
 export * from './executor-session-catalog.js'
