@@ -1,3 +1,4 @@
+import { isSupersededCronClaim } from './scheduled-occurrence.js'
 import { deliverWeeklyProjection } from './weekly-projection.js'
 import { triggerDeliveryDedupeWhere, StaleTriggerLaunchError } from '@nessie/db'
 import { admitOpenEventDelivery, type OpenEventPublisher } from './open-event-publisher.js'
@@ -361,6 +362,13 @@ export const queueTriggerRun = async (
       if (await deliverWeeklyProjection(tx, { trigger: input.trigger, admission,
         deliveryId: delivery.id,
         payload: input.payload, source: input.source, dedupeKey: input.dedupeKey })) return
+      // Existing receipts are handled before this transaction. A fresh elapsed
+      // slot settles without creating a kickoff, run, or pending start.
+      if (!savedMessage && input.source === 'scheduler' && !input.retry && isSupersededCronClaim(input.trigger)) {
+        await tx.agentTriggerDelivery.update({ where: { id: delivery.id },
+          data: { status: 'skipped', result: { reason: 'scheduled_occurrence_missed' } } })
+        return
+      }
       if (savedMessage) {
         await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })
