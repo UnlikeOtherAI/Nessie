@@ -407,3 +407,56 @@ queue snapshots cannot establish that all later writer work finished.
 The revised runner waits for each completed measured run's own completion
 follow-up and the consolidation it scheduled, and records both statuses.
 Fixture jobs belonging to other runs are outside that check.
+
+### Ten native scale conditions at `423a2cfab4`
+
+Maxis completed all 100 assigned reader turns on this product. Each condition
+used eight isolated histories with one follow-up in each all-hands room. For
+the resolved stores, each room had 18 retired versions. Each row links the
+saved answers, provider evidence, source lifecycle and app restoration.
+
+| Seeded rows per room | Store | Initial answers meeting the task / 8 | Exact follow-up quotes / 2 | Full original in follow-up search result on wire / 2 | Worker recall p50 / p95, s | Saved reply p50 / p95, s | Run-linked chat tokens |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 300 | [raw](https://unlikeotherai.nessie.works/api/attachments/1c6dca5d-bed4-4c44-a988-d0a02794f6f1) | 8 | 2 | 2 | 0.79 / 1.17 | 23.12 / 47.98 | 268,474 |
+| 300 | [resolved](https://unlikeotherai.nessie.works/api/attachments/eaaceccd-d22d-4b3c-add0-bcbdd5aaa248) | 7 | 2 | 2 | 0.83 / 2.27 | 31.30 / 76.90 | 358,237 |
+| 1,000 | [raw](https://unlikeotherai.nessie.works/api/attachments/50e81e9e-3153-451c-bc10-16fc122c4cd3) | 8 | 2 | 2 | 1.42 / 1.96 | 18.11 / 83.94 | 284,912 |
+| 1,000 | [resolved](https://unlikeotherai.nessie.works/api/attachments/c68920a9-d7c4-49f8-9b58-cb05211a32f6) | 8 | 2 | 2 | 1.09 / 2.17 | 24.57 / 42.27 | 231,110 |
+| 3,000 | [raw](https://unlikeotherai.nessie.works/api/attachments/fd9b848c-c8ef-4058-bfad-d2c5fe07013c) | 8 | 2 | 2 | 0.92 / 1.52 | 22.68 / 197.32 | 493,958 |
+| 3,000 | [resolved](https://unlikeotherai.nessie.works/api/attachments/1cb7aff1-62b5-40e1-9974-534b9445916e) | 8 | 2 | 2 | 0.88 / 1.13 | 27.92 / 75.73 | 359,997 |
+| 10,000 | [raw](https://unlikeotherai.nessie.works/api/attachments/aeeeb719-a4cd-4a32-83f1-052fd973270b) | 7 | 2 | 2 | 1.19 / 1.46 | 21.64 / 61.04 | 314,319 |
+| 10,000 | [resolved](https://unlikeotherai.nessie.works/api/attachments/d58f7ea4-65f5-4d2c-88a4-6e8db0b02906) | 8 | 0 | 1 | 1.18 / 2.20 | 27.61 / 89.07 | 380,472 |
+| 20,000 | [raw](https://unlikeotherai.nessie.works/api/attachments/5775692e-d7c4-43e1-a80c-361e13dc202d) | 8 | 2 | 2 | 1.59 / 2.98 | 24.15 / 145.85 | 381,458 |
+| 20,000 | [resolved](https://unlikeotherai.nessie.works/api/attachments/ee818cd7-d19a-4914-864b-c5057a5396ba) | 7 | 2 | 2 | 1.94 / 3.23 | 29.04 / 52.67 | 274,695 |
+
+Across the same four repeated questions, 77/80 initial saved answers met
+the assigned task. Three Android replies asked for a service name without
+giving setup steps. The readers got both retention periods right in 20/20
+answers, reported the recording and its location in 20/20, and left the
+unknown billing address unknown in 20/20. Some otherwise responsive
+answers volunteered unrelated clients, projects or standing facts.
+
+The follow-ups saved 18/20 exact quotations. One of the two misses on the
+10,000-row resolved store received the original in a memory-search tool
+result and still refused to open the note. The other searched Documents.
+Across all conditions, 19/20 follow-ups put the original ID and complete
+body on an accepted main request through search; none used a by-ID read.
+All 20 billing controls received 16 or 19 memory IDs on their first main
+request. Answer abstention and retrieval abstention differ on these cases.
+
+The ten panels used 3,347,632 run-linked chat tokens, 552 matched physical
+model calls and 444,091 tokens of grouped memory content in accepted main
+requests. That is 35,238 chat tokens per turn meeting the primary answer
+criterion (95/100). Each panel's p95 is its slowest observation with ten
+turns. The four histories recur at each size; these counts measure repeated
+behavior and cost rather than independent question coverage.
+
+The last seven panels used the run-specific settlement check from
+`0ea9d67c8f` with the same served product. All 70 measured follow-ups and
+their 70 consolidation jobs reached `done`. Each of the first three
+optimized panels had nine of ten assigned writer jobs done at the later
+database check. Their final Greyhawk writes were still processing on
+restoration. Separately, all eleven jobs in the 300-row writer-correction
+comparison and all ten in the earlier 20,000-row raw comparison were done.
+This data covers a warm database, the worker's 900 tier and unbound synthetic
+members. Cold-database latency, the historical 480-tier comparison and
+Remember's identity-bound service timing remain unmeasured here.
