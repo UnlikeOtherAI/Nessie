@@ -14,7 +14,8 @@ import {
 import type { PrismaClient } from '@prisma/client'
 
 import { customerIsReachable, readCustomerTicketRows } from './comms/customer-tickets.js'
-import { personAuthorNames, personMessageReach } from './message-search.js'
+import { personMessageBasisAdmission } from './message-search-basis.js'
+import { personAuthorNames, personMessageThreads } from './message-search.js'
 import { taskActorFromContext } from './task-labels.js'
 
 /**
@@ -106,8 +107,10 @@ export const ticketPresentedInReader = (
   link: MESSAGE_PRESENTS_LINK, direction: 'inverse',
   read: async ({ viewer, seed, take, after }) => {
     const reach = { ...viewer, sourceActor: actor }
+    const threads = await personMessageThreads(prisma, reach)
     return readMessagesPresentingTicket(sqlReaderOf(prisma), viewer, {
-      channelIds: await personMessageReach(prisma, reach),
+      threads,
+      basis: await personMessageBasisAdmission(prisma, reach, threads),
       authorNames: personAuthorNames(prisma, reach, personDisplays),
     }, { ticketId: seed.id, take, after })
   },
