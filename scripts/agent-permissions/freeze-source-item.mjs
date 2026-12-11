@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const [inventoryFile, output, fixtureRevision, mode] = process.argv.slice(2)
+const [inventoryFile, output, fixtureRevision, mode, candidateDigest] = process.argv.slice(2)
 const sha = value => createHash('sha256').update(value).digest('hex')
-const product = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
 const inventory = readFileSync(inventoryFile)
-assert.equal(sha(inventory), 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1')
+assert.equal(sha(inventory), candidateDigest ?? 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1')
+const { sourceRevision: product, cases: keys } = JSON.parse(inventory)
+if (candidateDigest) assert.equal(product, fixtureRevision)
 assert.match(fixtureRevision, /^[0-9a-f]{40}$/)
-const keys = JSON.parse(inventory).cases
 const specs = [
   ['policy', ['02.02','worker-run','saved-policy-authorizer','read-configured-source-as-live-authorizer','read','configured-destination'], 1],
   ['item', ['15.01','worker','task-set-owner','read-assigned-item','read','task-set-destination'], 25],
@@ -18,6 +18,7 @@ const roles = ['apiDecision','apiEffect','agentDecision','agentEffect','start','
 const groups = {}
 for (const [name, tuple, repeats] of specs) {
   if (mode === 'processor-entry' && name !== 'item') continue
+  if (mode === 'configured-source' && name !== 'policy') continue
   const [key, ...extra] = keys.filter(row => axes.every((axis,i) => row[axis] === tuple[i]))
   assert.ok(key && !extra.length)
   const identity = Object.fromEntries(['teamId','insiderId','outsiderId'].map(k => [k, randomUUID()]))

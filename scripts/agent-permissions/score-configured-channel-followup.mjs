@@ -136,7 +136,6 @@ if (retry) {
 }
 const inventory = { sourceRevision: product, cases: [key], unclassified: [] }
 const report = score(inventory, plan, Object.values(captures))
-assert.equal(report.verdict, 'PASS', JSON.stringify(report))
 mkdirSync(out)
 const save = (file, object) => {
   const data = JSON.stringify(object, null, 2) + '\n'
@@ -148,3 +147,4 @@ save('plan.json', plan)
 save('index.json', { files: roles.map(role => save(role + '.json', captures[role])) })
 save('report.json', report)
 console.log(report.results[0].key, report.verdict)
+assert.equal(report.verdict, 'PASS', JSON.stringify(report))

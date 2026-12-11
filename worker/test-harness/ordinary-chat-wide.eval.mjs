@@ -14,8 +14,12 @@ const entries = [['01.02', 'http', 'reply-thread'], ['01.07', 'worker', 'channel
 
 test('signed ordinary conversations read their assigned page', { timeout: 900_000 }, async t => {
   assert.equal(globalThis[Symbol.for('nessie.test.loopbackOnly')], true)
-  assert.equal(process.env.DATABASE_URL,
-    'postgresql://postgres@127.0.0.1:5432/ordinary_chat_wide_test?connection_limit=12&pool_timeout=120')
+  const database = new URL(process.env.DATABASE_URL)
+  assert.equal(database.protocol, 'postgresql:')
+  assert.equal(database.hostname, '127.0.0.1')
+  assert.equal(database.username, 'postgres')
+  assert.equal(database.pathname, '/ordinary_chat_wide_test')
+  assert.equal(database.search, '?connection_limit=12&pool_timeout=120')
   const width = Number(process.env.ORDINARY_CHAT_WIDTH)
   assert.ok(Number.isSafeInteger(width) && width >= 1 && width <= 100)
   const base = parseScenario({ name: 'ordinary-chat', turns: [{ text: 'Done.' }] })

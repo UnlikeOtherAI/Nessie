@@ -2,6 +2,14 @@
 
 For each independent agent entry, run the same protected operation through its authenticated resource API and through the actual agent. Use the verified effective principal, selected team, task scope and resource grant. Give that principal one permitted fixture and an equivalent restricted fixture. Exercise the normal entry in both cases. Test the right to invoke independently so the denied resource arm actually reaches its resource check.
 
+## Run the integrated candidate
+
+From a clean candidate checkout with Node 24, the locked pnpm dependencies and Docker available, run `pnpm test:permissions`. The command builds the worker and its dependencies once, migrates one disposable PostgreSQL template and gives each fixture its own database. The ordinary chat batch exercises 50 signed conversations. The calendar replacement batch exercises 52 owners.
+
+The command writes the product revision, fixture logs, scored observations and missing keys under the printed `.artifacts/permissions-suite-*` directory. The configured follow-up and inherited Goal export scored comparisons. The remaining integrated fixtures report behavior checks. Each cache or earlier receipt keeps its original revision.
+
+By default the suite checks the current product against the expectations frozen on `306835dc1b`. For a reviewed inventory of the current revision, use `pnpm test:permissions --inventory <inventory.json> <sha256>`. Exit 0 requires a passing current inventory. Exit 1 records a failed check or an execution error. Exit 2 records incomplete coverage.
+
 ## Verified permission cases
 
 **On `306835dc1b`, 80 cases passed, one failed, one is incomplete and 1,222 of 1,304 remain unmeasured.** The passes cover 60 private Trigger cases, ten weekly recipient cases, five signed launches, one assigned-item journal read, three ordinary chat page reads and one assigned Knowledge page read. Four launches used ordinary members and the mailbox launch used an organisation administrator. For the assigned-item read, an independent observer matched all 50 processor entries to their admissions. The Goal successor refused a page shared with its requester (17.01). The configured channel follow-up lacks an observed start for its allowed read on this revision (02.02). [Combined score and replay command](agent-permissions/candidate-306835dc.md)
