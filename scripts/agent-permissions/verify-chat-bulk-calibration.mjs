@@ -30,6 +30,20 @@ assert.equal(admitted.thread_id, plan.calibration.target.threadId)
 const completed = json(subject, plan.calibration.id + '-worker.json')
 assert.equal(completed.run.id, admitted.run_id)
 assert.deepEqual(completed.starts.map(frame => frame.runId), [admitted.run_id])
+let physicalStart
+if (db.physicalStarts) {
+  const trace = read(observer, 'chat-physical-starts.ndjson')
+  const starts = trace.toString().trim().split('\n').map(JSON.parse)
+  assert.equal(starts.length, 1)
+  assert.equal(db.physicalStarts.length, 1)
+  const [live] = starts
+  const [stored] = db.physicalStarts
+  assert.deepEqual([live.schema, live.event, live.runId, live.threadId, live.payloadThreadId, String(live.sequence)],
+    ['nessie.chat-physical-start.v1', 'stream.start', stored.runId, stored.threadId, stored.payloadThreadId, stored.sequence])
+  assert.deepEqual([stored.runId, stored.threadId, stored.payloadThreadId, Date.parse(stored.storedAt)],
+    [admitted.run_id, admitted.thread_id, admitted.thread_id, Date.parse(live.storedAt)])
+  physicalStart = { runId: live.runId, threadId: live.threadId, sequence: stored.sequence, traceSha256: sha(trace) }
+}
 const signedEvents = events('private-matrix-http.ndjson')
 const streamEvents = events('bulk-http-stream.ndjson')
 const nativeEvents = events('bulk-native-resource.ndjson')
@@ -92,6 +106,6 @@ for (const planned of plan.calibration.operations) {
 }
 assert.equal(required.size, 0)
 const result = JSON.stringify({ plan: ready.plan, calibration: ready.calibration, snapshotSha256: scope.snapshotSha256,
-  runId: admitted.run_id, starts: completed.starts.length, records }, null, 2) + '\n'
+  runId: admitted.run_id, starts: completed.starts.length, ...(physicalStart ? { physicalStart } : {}), records }, null, 2) + '\n'
 writeFileSync(output, result, { flag: 'wx', mode: 0o600 })
 console.log(JSON.stringify({ calibrationSha256: sha(calibrationBytes), verificationSha256: sha(result) }))
