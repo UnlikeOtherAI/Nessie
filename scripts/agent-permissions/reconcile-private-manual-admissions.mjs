@@ -80,11 +80,13 @@ const results = plan.rows.map(row => {
     'Missing independent run for the frozen thread')
   assert.equal(stored.deliveryId, fire.delivery.id)
   assert.equal(stored.triggerId, caller.triggerId)
+  assert.equal(JSON.parse(fire.request.body).data.runId, stored.runId)
   assert.equal(stored.dedupeKey, fire.delivery.dedupeKey)
   assert.ok(stored.dedupeKey.endsWith(':' + caller.dedupeKey))
   assert.equal(stored.admissionVerified, true)
   assert.equal(stored.source, 'manual')
-  assert.equal(stored.triggerType, 'manual')
+  // Run now fires the fixture’s private scheduled Trigger through a manual delivery.
+  assert.equal(stored.triggerType, 'scheduled')
   assert.equal(stored.privateTriggerOwnerId, row.owner)
   assert.equal(stored.manualInvokerId, caller.actor.userId)
   assert.equal(stored.manualInvokerTeamId, caller.actor.teamId)
@@ -104,8 +106,19 @@ const results = plan.rows.map(row => {
   const call = only(tools.tools, tool => tool.toolName === 'kb_page_read' &&
     JSON.parse(tool.inputSummary).pageId === row.target, 'Missing native ToolCall')
   const live = only(gate, item => item.kind === 'worker-native-page-gate.v1' && item.runId === stored.runId &&
-    item.threadId === row.threadId && item.pageId === row.target && item.toolCallId === call.id,
+    item.threadId === row.threadId && item.pageId === row.target && item.toolCallId === 'private-page',
   'Missing unique native page-gate observation')
+  const observedAt = Date.parse(live.observedAt)
+  assert.ok(Date.parse(call.startedAt) <= observedAt && observedAt <= Date.parse(call.endedAt),
+    'The native gate observation did not occur inside the matched durable ToolCall')
+  const effect = load('worker-effect')
+  assert.equal(effect.runId, stored.runId)
+  const providerResults = effect.wire.flatMap(frame => frame.messages)
+    .filter(message => message.role === 'tool' && message.toolCallId === live.toolCallId)
+  if (row.state === 'revoke-after-read') {
+    assert.equal(effect.withdrawal.toolCallId, call.id)
+    assert.equal(providerResults.length, 0)
+  } else assert.equal(providerResults.length, 1)
   assert.equal(live.organizationId, reader.actor.organizationId)
   assert.equal(live.selectedTeamId, reader.actor.teamId)
   if (live.deliveryId !== null) assert.equal(live.deliveryId, stored.deliveryId)
@@ -122,7 +135,8 @@ const results = plan.rows.map(row => {
   if (row.state === 'revoke-after-read') {
     authorityGaps.push('The page GET does not compare provider reuse after the read')
   }
-  return { state: row.state, attempts: row.attempts, pageId: row.target, fire: caller, reader, stored, live, authorityGaps }
+  return { state: row.state, attempts: row.attempts, pageId: row.target, fire: caller, reader, stored, live,
+    durableToolCallId: call.id, providerResults: providerResults.length, authorityGaps }
 })
 
 writeFileSync(output, JSON.stringify({ scope, manifestSha256, results }, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
