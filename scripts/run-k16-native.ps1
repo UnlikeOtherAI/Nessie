@@ -4,7 +4,8 @@ param(
   [Parameter(Mandatory)][string]$SharedRuntime,
   [Parameter(Mandatory)][string]$ExpectedModel,
   [Parameter(Mandatory)][string]$Output,
-  [Parameter(Mandatory)][string]$ExpectedRevision
+  [Parameter(Mandatory)][string]$ExpectedRevision,
+  [switch]$Transfer
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -16,6 +17,7 @@ $runtime = (Resolve-Path -LiteralPath $SharedRuntime).Path
 $baseline = (Resolve-Path -LiteralPath (Join-Path $runtime '../..')).Path
 $originalEntry = Join-Path $runtime 'start-api.ps1'
 $pidFile = Join-Path $runtime 'api.pid'
+$env:K16_TRANSFER_BANK = if ($Transfer) { '1' } else { $null }
 $env:K16_LIVE_RECEIPTS = [IO.Path]::GetFullPath($Output)
 $env:K16_WIRE_PATH = Join-Path $env:K16_LIVE_RECEIPTS 'provider.jsonl'
 $env:K16_OBSERVER = Join-Path $repo 'worker/test-harness/memory-catalogue/k16-observe-provider.mjs'
@@ -80,7 +82,8 @@ function Wait-Ready ($Process, $Label) {
     $listener = (Get-CimInstance Win32_Process -Filter "ProcessId=$listener").ParentProcessId
   }
   if ($listener -ne $old) { throw 'The listener is outside the shared API process tree.' }
-  [ordered]@{ runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
+  $bankName = if ($Transfer) { 'k16-transfer-bank.ts' } else { 'k16-bank.ts' }
+  [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
     machine = 'Maxis'; retrieval = 'native hybrid with Jina'; effort = 'low'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
     bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo 'worker/test-harness/memory-catalogue/k16-bank.ts')).Hash
   } | ConvertTo-Json | Set-Content -LiteralPath $receipt

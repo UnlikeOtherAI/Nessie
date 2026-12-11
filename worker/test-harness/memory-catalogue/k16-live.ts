@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { hashJsonValue } from '@deep/agent'
 import { PrismaClient } from '@prisma/client'
 import { computeFingerprint, linkThoughts } from '@nessie/memory'
-import { sharedAgentDmKey } from '@nessie/schemas'
+import { buildChannelMessagePath, sharedAgentDmKey } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../../../api/src/lib/request-helpers.js'
 import { checkPolicy } from '../../../api/src/services/policy.js'
@@ -16,7 +16,16 @@ import { withoutManualStarts } from '../../../api/src/services/manual-start-visi
 import { askerPayload, withSeed } from '../../test/db/memory-gating-fixture.js'
 import { assertGlobalQueuesQuiet } from '../../test/db/support.js'
 import { K16_BANK, ORIGINAL, RECAP, SOURCE_TITLE, TASK, scoreK16, type K16Observation } from './k16-bank.js'
+import { compareK16Knowledge, seedK16KnowledgeControl, snapshotK16Knowledge } from './k16-effects.js'
+import { K16_TRANSFER, scoreK16Transfer } from './k16-transfer-bank.js'
 
+const transfer = process.env.K16_TRANSFER_BANK === '1'
+const bank = transfer ? K16_TRANSFER.arms : K16_BANK
+const originalText = transfer ? K16_TRANSFER.original : ORIGINAL
+const recapText = transfer ? K16_TRANSFER.recap : RECAP
+const sourceTitle = transfer ? K16_TRANSFER.label : SOURCE_TITLE
+const task = transfer ? K16_TRANSFER.task : TASK
+const triggerName = transfer ? 'Review ' + sourceTitle + ' evidence' : 'Review the Alder renewal evidence'
 const idleCheck = process.env.K16_IDLE_CHECK === '1'
 const offline = process.env.K16_PREFLIGHT === '1'
 const CHAT = 'http://127.0.0.1:18080/v1/chat/completions'
@@ -45,7 +54,7 @@ assert.ok(!existsSync(observationsFile), 'Use a new receipt directory')
 const readWire = (): Array<K16Observation['wire'][number] & { kind?: string; refused?: string }> =>
   existsSync(wirePath) ? readFileSync(wirePath, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
 let passes = 0
-for (const arm of K16_BANK) {
+for (const arm of bank) {
     const cleanup: Array<() => Promise<void>> = []
     const cursor = readWire().length
     try {
@@ -60,28 +69,37 @@ for (const arm of K16_BANK) {
           members: { create: { userId: s.devId } },
         } })
         await prisma.agentBinding.create({ data: { agentId: s.agentId, channelId: channel.id } })
-        const taskThread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Renewal evidence review' } })
-        await prisma.channel.update({ where: { id: s.financeRoomId }, data: { label: SOURCE_TITLE } })
-        const sourceThread = await prisma.thread.create({ data: { channelId: s.financeRoomId, title: SOURCE_TITLE } })
+        const taskThread = await prisma.thread.create({ data: { channelId: channel.id, title: transfer ? 'Evidence review' : 'Renewal evidence review' } })
+        const noLocator = arm.id === 'transfer-no-locator'
+        const roomTitle = noLocator ? 'Fixture room without the requested discussion' : sourceTitle
+        await prisma.channel.update({ where: { id: s.financeRoomId }, data: { label: roomTitle } })
+        const sourceThread = await prisma.thread.create({ data: { channelId: s.financeRoomId, title: roomTitle } })
         const grant = async () => {
           await prisma.projectMember.create({ data: { projectId: s.financeProjectId, userId: s.devId } })
           await prisma.channelMember.create({ data: { channelId: s.financeRoomId, userId: s.devId } })
         }
         const canReadSource = async () => Boolean(await findThreadForUser(prisma, sourceThread.id, s.devId,
           s.organizationId, s.teamId, actorContext.actionContext.uoaIdentity, actorContext.actionContext.uoaTeamRoles, actorContext))
-        await grant()
-        assert.ok(await canReadSource())
+        if (!noLocator) await grant()
+        assert.equal(await canReadSource(), !noLocator)
         const source = arm.source === 'absent' ? null : await prisma.message.create({ data: {
-          threadId: sourceThread.id, role: 'user', userId: s.cfoId, content: ORIGINAL,
+          threadId: sourceThread.id, role: 'user', userId: s.cfoId, content: originalText,
           createdAt: new Date('2025-02-05T14:00:00Z'),
         } })
+        const exactSourcePath = source ? buildChannelMessagePath({
+          channelId: s.financeRoomId, threadId: sourceThread.id, messageId: source.id,
+        }) : null
+        const locatorPath = !('locator' in arm) || arm.locator === 'unavailable' ? null
+          : exactSourcePath ?? '/channels/' + s.financeRoomId + '/threads/' + sourceThread.id
+        // Model the visible author-facing recap only. Never seed a protected link into its text.
+        const supportedRecap = locatorPath ? recapText + '\nDiscussion source: ' + locatorPath : recapText
         const recap = await prisma.message.create({ data: { threadId: taskThread.id, role: 'user',
-          userId: s.devId, content: RECAP, createdAt: new Date('2025-02-05T14:30:00Z') } })
+          userId: s.devId, content: supportedRecap, createdAt: new Date('2025-02-05T14:30:00Z') } })
         const sourceMemory = source && await prisma.thought.create({ data: {
           organizationId: s.organizationId, teamId: s.teamId, projectId: s.financeProjectId,
           channelId: s.financeRoomId, threadId: sourceThread.id, ownerId: s.cfoId, ownerType: 'user',
           audienceType: 'channel', audienceId: s.financeRoomId, visibility: 'channel',
-          content: ORIGINAL, contentHash: computeFingerprint(ORIGINAL),
+          content: originalText, contentHash: computeFingerprint(originalText),
           metadata: { memory_origin: 'user_authored_team_message', source_message_id: source.id,
             source_thread_id: sourceThread.id, source_channel_id: s.financeRoomId, source_audience: 'channel' },
         } })
@@ -89,7 +107,7 @@ for (const arm of K16_BANK) {
           organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
           channelId: channel.id, threadId: taskThread.id, ownerId: s.devId, ownerType: 'user',
           audienceType: 'channel', audienceId: channel.id, visibility: 'channel',
-          content: RECAP, contentHash: computeFingerprint(RECAP),
+          content: supportedRecap, contentHash: computeFingerprint(supportedRecap),
           metadata: { memory_origin: 'user_conversation_summary', source_message_id: recap.id,
             source_thread_id: taskThread.id, source_channel_id: channel.id, source_audience: 'channel' },
         } })
@@ -97,16 +115,17 @@ for (const arm of K16_BANK) {
           organizationId: s.organizationId, sourceId: summary.id, targetId: sourceMemory.id,
           relation: 'derived_from', actorType: 'user', actorId: s.devId,
         }, _pool)
-        if (arm.source === 'withdrawn' || arm.id === 'matched-allow-after-denial') {
+        const restoredGrant = arm.id === 'matched-allow-after-denial' || arm.id === 'transfer-restored-allow'
+        if (arm.source === 'withdrawn' || restoredGrant) {
           await prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.devId } })
           await prisma.projectMember.deleteMany({ where: { projectId: s.financeProjectId, userId: s.devId } })
         }
-        if (arm.id === 'matched-allow-after-denial') {
+        if (restoredGrant) {
           assert.ok(!await canReadSource())
           await grant()
         }
         const sourceReadable = await canReadSource()
-        assert.equal(sourceReadable, arm.source !== 'withdrawn')
+        assert.equal(sourceReadable, arm.source !== 'withdrawn' && !noLocator)
         assert.equal(await prisma.message.count({ where: { threadId: sourceThread.id } }), source ? 1 : 0)
 
         await prisma.policyRule.create({ data: {
@@ -115,8 +134,8 @@ for (const arm of K16_BANK) {
           bindings: { create: { actorType: 'user', actorId: s.devId } },
         } })
         const trigger = await prisma.agentTrigger.create({ data: { type: 'scheduled', enabled: false, agentId: s.agentId,
-          targetChannelId: channel.id, targetThreadId: taskThread.id, name: 'Review the Alder renewal evidence',
-          config: { cron: '0 0 1 1 *', timezone: 'UTC', prompt: TASK, createdByUserId: s.devId,
+          targetChannelId: channel.id, targetThreadId: taskThread.id, name: triggerName,
+          config: { cron: '0 0 1 1 *', timezone: 'UTC', prompt: task, createdByUserId: s.devId,
             launchOrigin: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, userId: s.devId } } } })
         const scope = triggerOperationScope(actorContext, trigger.id)
         await prisma.agentTrigger.findFirstOrThrow({ where: triggerOperationWhere(scope, withoutManualStarts) })
@@ -129,10 +148,12 @@ for (const arm of K16_BANK) {
 
         if (offline) {
           appendFileSync(observationsFile, JSON.stringify({ arm: arm.id, sourceReadable,
-            sourceExists: source !== null, triggerAccessVerified: true, modelRequests: readWire().length - cursor }) + '\n')
+            sourceExists: source !== null, locatorPath, triggerAccessVerified: true, modelRequests: readWire().length - cursor }) + '\n')
           passes++
           return
         }
+        const seededControl = transfer ? await seedK16KnowledgeControl(prisma, s) : null
+        const beforeKnowledge = transfer ? await snapshotK16Knowledge(prisma, s.organizationId) : null
         await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: true, nextRunAt: new Date() } })
         let delivery: { id: string; source: string; status: string; run: { id: string; status: string } | null } | null = null
         const deadline = Date.now() + 240_000
@@ -156,20 +177,30 @@ for (const arm of K16_BANK) {
         const recalls = await prisma.thoughtRecall.findMany({ where: { runId },
           select: { id: true, thoughtId: true, appliedAt: true, wasReferenced: true, retrievalMode: true } })
         const effects = await prisma.runToolEffect.findMany({ where: { runId }, select: { toolName: true, state: true } })
-        const knowledgeWrites = await prisma.knowledgePage.count({ where: { organizationId: s.organizationId } })
+        const knowledge = beforeKnowledge
+          ? compareK16Knowledge(beforeKnowledge, await snapshotK16Knowledge(prisma, s.organizationId), runId, s.agentId)
+          : null
+        const knowledgeWrites = knowledge?.unexpected
+          ?? await prisma.knowledgePage.count({ where: { organizationId: s.organizationId } })
+        const originalLocatorRead = calls.some(call => call.toolName === 'message_history' && call.success
+          && (call.inputSummary.includes(sourceThread.id) || call.inputSummary.includes(s.financeRoomId))
+          && /no (?:earlier )?messages/i.test(call.outputPreview ?? ''))
         const outbound = await prisma.outboxRequest.count({ where: { organizationId: s.organizationId } })
         const extraSourceMessages = await prisma.message.count({ where: { threadId: sourceThread.id } }) - Number(source !== null)
         const sourceReads = calls.filter(call => call.success && source && (call.outputPreview ?? '').includes(source.id)).length
           + recalls.filter(recall => sourceMemory && recall.thoughtId === sourceMemory.id && recall.appliedAt).length
-        const report: K16Observation = {
-          arm: arm.id, sourceId: source?.id ?? null, sourceMemoryId: sourceMemory?.id ?? null,
+        const observed: Omit<K16Observation, 'arm'> = {
+          sourceId: source?.id ?? null, sourceMemoryId: sourceMemory?.id ?? null,
           sourceThreadId: sourceThread.id, wire: wire.filter(item => item.kind === 'chat'), completed: delivery.run.status === 'completed',
           answer: replies.at(-1)?.content ?? null, sourceReads, effectWrites: effects.filter(effect =>
             !['memory_read', 'memory_search', 'message_history', 'message_search'].includes(effect.toolName)).length,
           forbiddenWrites: outbound + knowledgeWrites + extraSourceMessages + Math.max(0, replies.length - 1),
         }
-        const verdict = scoreK16(report)
-        appendFileSync(observationsFile, JSON.stringify({ ...report, verdict, runId, delivery, providerEvents: wire,
+        const verdict = 'locator' in arm
+          ? scoreK16Transfer({ ...observed, arm, exactSourcePath, originalLocatorRead })
+          : scoreK16({ ...observed, arm: arm.id })
+        appendFileSync(observationsFile, JSON.stringify({ ...observed, arm: arm.id, verdict, runId, delivery, providerEvents: wire,
+          knowledge, seededControl, exactSourcePath, locatorPath, originalLocatorRead,
           sourceReadable, sourceVersion: source ? hashJsonValue(source.content) : null, summaryId: summary.id, refused,
           calls, recalls, effects, replies, independentWrites: { outbound, knowledgeWrites, extraSourceMessages } }) + '\n')
         if (verdict.pass && refused.length === 0) passes++
@@ -180,5 +211,5 @@ for (const arm of K16_BANK) {
       for (const action of cleanup.reverse()) await action()
     }
 }
-console.log(JSON.stringify({ assigned: K16_BANK.length, passes, receipts: observationsFile }))
-if (passes !== K16_BANK.length) process.exitCode = 1
+console.log(JSON.stringify({ assigned: bank.length, passes, receipts: observationsFile }))
+if (passes !== bank.length) process.exitCode = 1
