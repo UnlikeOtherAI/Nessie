@@ -243,6 +243,7 @@ export const prepareRunExecution = async (
     const recallStarted = performance.now()
     const recalled = await retrieveRunRecall(deps, context, payload, input.prompt, liveEntitlements, {
       holdsProjectWriteTools: projectWriteRecall,
+      optionalRecallViewer: viewer,
       privateTodoScope,
       toolNames: new Set([...resolvedToolIds, ...mcpToolset.entries.map(entry => entry.exposedName),
         ...executorToolset.handledNames]),
