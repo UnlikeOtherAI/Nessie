@@ -95,7 +95,7 @@ const seedWorld = async (prisma: PrismaClient): Promise<World> => {
   } })).id
   const room = async (side: Side) => (await prisma.channel.create({ data: {
     label: `assistant-${side}`, slug: `kb-versions-${side}-${suffix}`, organizationId: organization.id,
-    teamId: side === 'a' ? a.teamId : b.teamId,
+    teamId: side === 'a' ? a.teamId : b.teamId, projectId: side === 'a' ? a.projectId : b.projectId,
   } })).id
   return {
     organization: organization.id, people,
@@ -285,7 +285,7 @@ runDatabaseTest('kb_page_versions pages a long history newest first, and the pag
     assert.match(tool.outputs[1]!, /Showing 51-54 nextCursor=none/u)
     // Each line carries what an answer about the change needs: which version, when, who, and its marks.
     assert.match(tool.outputs[0]!, new RegExp(
-      `^1\\. versionId=${route[0]} versionNumber=54 saved \\d{4}-\\S+ by a person \\(userId=${world.people.ben}\\) \\[latest\\]$`, 'u'))
+      `^1\\. versionId=${route[0]} versionNumber=54 saved \\d{4}-\\S+ by a person \\(userId=${world.people.owen}\\) \\[latest\\]$`, 'mu'))
     assert.match(tool.outputs[0]!, /^2\. versionId=\S+ versionNumber=53 saved \S+ by a person \(userId=\S+\)$/mu)
   })
 })
