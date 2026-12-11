@@ -129,7 +129,10 @@ export function createPermissionRequestTimings() {
   }
 }
 
-export function summarizePermissionOverlap(intervals) {
+export function summarizePermissionOverlap(intervals, minimumCases) {
+  if (minimumCases !== undefined && (!Number.isSafeInteger(minimumCases) || minimumCases < 1)) {
+    throw new RangeError('Expected a positive integer for the minimum concurrent cases')
+  }
   const requests = new Set()
   const events = intervals.flatMap(({ key, requestId, startEpochMs, endEpochMs }) => {
     if (!key || !requestId || requests.has(requestId) ||
@@ -143,7 +146,13 @@ export function summarizePermissionOverlap(intervals) {
   let activeRequests = 0
   let peakConcurrentRequests = 0
   let peakDistinctCases = 0
-  for (const [, delta, key] of events) {
+  let previousTime
+  let millisecondsAtMinimum = 0
+  for (const [time, delta, key] of events) {
+    if (previousTime !== undefined && minimumCases !== undefined && active.size >= minimumCases) {
+      millisecondsAtMinimum += time - previousTime
+    }
+    previousTime = time
     activeRequests += delta
     peakConcurrentRequests = Math.max(peakConcurrentRequests, activeRequests)
     const count = (active.get(key) ?? 0) + delta
@@ -151,5 +160,9 @@ export function summarizePermissionOverlap(intervals) {
     else active.delete(key)
     peakDistinctCases = Math.max(peakDistinctCases, active.size)
   }
-  return { requests: requests.size, distinctCases: new Set(intervals.map(row => row.key)).size, peakConcurrentRequests, peakDistinctCases }
+  const summary = {
+    requests: requests.size, distinctCases: new Set(intervals.map(row => row.key)).size, peakConcurrentRequests, peakDistinctCases,
+  }
+  if (minimumCases === undefined) return summary
+  return { ...summary, minimumCases, millisecondsAtMinimum, reachedMinimum: millisecondsAtMinimum > 0 }
 }
