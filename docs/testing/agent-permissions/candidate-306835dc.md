@@ -2,9 +2,11 @@
 
 Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42ceebf34f015627808bbbba74` have 1,304 frozen case keys. The raw scorer inventory SHA-256 is `b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1`. The earlier 70d4 census retains its 1,294 keys and original digest. The current census retains 45 unclassified and 11 unsupported dispositions.
 
-**78 of the 1,304 cases have evidence in the scorer. 76 passed, one failed, one is incomplete and 1,226 remain unmeasured.** The independent debugger observed the assigned-item processor enter all 50 measured attempts. All 25 pairs passed for 15.01. The configured follow-up (02.02) remains incomplete and the inherited Goal page read (17.01) failed. [Assigned-item evidence and replay](assigned-processor-start.md)
+**79 of the 1,304 cases have evidence in the scorer. 77 passed, one failed, one is incomplete and 1,225 remain unmeasured.** The 50 member Knowledge comparisons qualify one 09.05 source-read key. Run `python docs/testing/agent-permissions/replay-calibrated-member-page.py` to reproduce the combined report, SHA-256 `4e9eac2befdca0f27eff088a2c44a26a527e6bf159bc1cb78aadf8fdd86134a4`. [Member page evidence](306835dc-member-page.md)
 
-Run `python docs/testing/agent-permissions/replay-processor-entry.py` to reproduce the combined report with SHA-256 `7296fdcca8c5c8a071f2715bd566b77743ee858416a25bcf8c83bc4f00a91390`. The earlier comparison retained 25 incomplete assigned-item pairs. Its aggregate with the Goal case remains reproducible with `python docs/testing/agent-permissions/replay-source-item.py --include-goal` and SHA-256 `827d95a687efa9343482ee3d56af50deecb5bc66f51d44a543ff343e53395f51`. [Original partial packet](configured-source-and-assigned-item.md)
+The preceding aggregate covered 78 cases, with 76 passes, one failure and one incomplete. The independent debugger observed the assigned-item processor enter all 50 measured attempts. All 25 pairs passed for 15.01. The configured follow-up (02.02) remains incomplete and the inherited Goal page read (17.01) failed. [Assigned-item evidence and replay](assigned-processor-start.md)
+
+Run `python docs/testing/agent-permissions/replay-processor-entry.py` to reproduce the preceding 78-case report with SHA-256 `7296fdcca8c5c8a071f2715bd566b77743ee858416a25bcf8c83bc4f00a91390`. The earlier comparison retained 25 incomplete assigned-item pairs. Its aggregate with the Goal case remains reproducible with `python docs/testing/agent-permissions/replay-source-item.py --include-goal` and SHA-256 `827d95a687efa9343482ee3d56af50deecb5bc66f51d44a543ff343e53395f51`. [Original partial packet](configured-source-and-assigned-item.md)
 
 ## Five-group result with the Goal successor
 
