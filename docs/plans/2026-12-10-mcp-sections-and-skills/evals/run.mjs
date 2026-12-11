@@ -11,15 +11,16 @@
 // per task, arm and condition, and `score.mjs` grades them. Receipts go to MCP_P6_OUT_DIR, outside
 // every checkout. A receipt that exists is not made again, so an interrupted run continues.
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
-  ARMS, ARM_HEADER, LANES, LOCK, PILOT_SKILL, PROTOCOL, SAMPLE_PER_LANE, apiUrl, env, fail, loadBank, loadCredentials,
-  loadFixture, mcpClient, outDir, pair, revoke, runHeader, sha256, writeJson,
+  ARMS, ARM_HEADER, LANES, LOCK, PILOT_SKILL, PROTOCOL, SAMPLE_PER_LANE, apiUrl, env, fail, loadCredentials,
+  loadFixture, mcpClient, outDir, pair, readJson, revoke, runHeader, sha256, writeJson,
 } from './lib.mjs'
-import { BUDGET, laneConfig, runSession, toChatTools } from './loop.mjs'
+import { loadBank } from './key.mjs'
+import { BUDGET, laneConfig, runSession, toChatTools, verifyModelEndpoint } from './loop.mjs'
 import { scriptedSession } from './scripted.mjs'
 import { wireChecks } from './wire.mjs'
 
@@ -191,7 +192,8 @@ let config = null
 if (!scripted) {
   config = laneConfig(SCRIPT, lane)
   Object.assign(header, {
-    lane, model: { baseUrl: config.baseUrl, model: config.model, window: config.window, fillTarget: config.fillTarget },
+    lane, model: { baseUrl: config.baseUrl, model: config.model, reasoningEffort: config.reasoningEffort,
+      window: config.window, fillTarget: config.fillTarget },
     arms: (value('--arms') ?? ARMS.join(',')).split(','),
     smallReaderQualified: lane === 'paid' ? null : env('MCP_P6_SMALL_READER_QUALIFIED') === '1',
     smallReader: env('MCP_P6_SMALL_READER', null), budget: BUDGET, wrongSkill: env('MCP_P6_WRONG_SKILL', 'documents'),
@@ -200,6 +202,7 @@ if (!scripted) {
   if (lane === 'small' && !header.smallReaderQualified) {
     console.error(`${SCRIPT}: warning: the small reader is not recorded as qualified; the scorer will BLOCK this lane`)
   }
+  await verifyModelEndpoint(SCRIPT, config)
 }
 const tokens = await pairAll(people, [...new Set(items.map(item => item.credential))], runId)
 try {
@@ -211,13 +214,19 @@ try {
   Object.assign(header, { toolSections: await toolSections(first), listedTools: chatTools.map(tool => tool.function.name),
     pilot: { listed: pilot.isError !== true, chars: pilot.payload?.skill?.length ?? 0,
       sha256: pilot.payload?.skill ? sha256(pilot.payload.skill) : null } })
-  if (!existsSync(join(runDir, 'run.json'))) {
-    writeJson(join(runDir, 'run.json'), { ...header, protocol: PROTOCOL, armsOrder: 'drawn per task' })
+  // The order of tasks and of arms comes from the run's seed, recorded in the header, and is never one fixed order.
+  // Resuming the same runId reuses run.json's seed so the remaining items are drawn from the same permutation.
+  const runFile = join(runDir, 'run.json')
+  const previousSeed = existsSync(runFile) ? readJson(runFile).seed : undefined
+  const seed = Number(env('MCP_P6_RUN_SEED', String(previousSeed ?? (Date.now() % 2147483647)))) >>> 0 || 1
+  Object.assign(header, { seed })
+  mkdirSync(join(runDir, 'receipts'), { recursive: true })
+  if (!existsSync(runFile)) {
+    writeJson(runFile, { ...header, protocol: PROTOCOL, armsOrder: 'drawn per task' })
   }
   writeJson(join(runDir, `${mode}-${condition}${lane ? `-${lane}` : ''}.json`), header)
 
-  // The order of tasks and of arms comes from the run's seed, recorded in the header, and is never one fixed order.
-  let state = (Number(env('MCP_P6_RUN_SEED', String(Date.now() % 2147483647))) >>> 0) || 1
+  let state = seed
   const draw = () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
     return state / 2 ** 32

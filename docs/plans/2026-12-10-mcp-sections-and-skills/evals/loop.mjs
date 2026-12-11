@@ -27,7 +27,10 @@ export const BUDGET = Object.freeze({
   requestTimeoutMs: Number(env('MCP_P6_REQUEST_TIMEOUT_MS', '180000')),
 })
 
-/** The model endpoint of a lane: MCP_P6_LANE_<PAID|SMALL>_BASE_URL, _MODEL, _API_KEY and _WINDOW (tokens, small lane). */
+/**
+ * The model endpoint of a lane: MCP_P6_LANE_<PAID|SMALL>_BASE_URL, _MODEL, _API_KEY, _WINDOW (tokens, small lane)
+ * and _REASONING_EFFORT (sent explicitly on every request, `low` by default: Maxis's Strata rejects `medium`).
+ */
 export const laneConfig = (script, lane) => {
   const prefix = `MCP_P6_LANE_${lane.toUpperCase()}_`
   const baseUrl = env(`${prefix}BASE_URL`)
@@ -44,7 +47,8 @@ export const laneConfig = (script, lane) => {
   const target = window ? Math.max(Math.min(0.90 * window, window - 1_200), 0.85 * window) : null
   return {
     lane, baseUrl: baseUrl.replace(/\/+$/, ''), model, apiKey: env(`${prefix}API_KEY`, 'local'),
-    temperature: Number(env(`${prefix}TEMPERATURE`, '0')), window: window || null,
+    temperature: Number(env(`${prefix}TEMPERATURE`, '0')), reasoningEffort: env(`${prefix}REASONING_EFFORT`, 'low'),
+    window: window || null,
     fillTarget: target === null ? null : Math.round(target),
   }
 }
@@ -73,6 +77,26 @@ const usageOf = (json) => {
     promptTokens: usage.prompt_tokens ?? usage.input_tokens ?? null,
     completionTokens: usage.completion_tokens ?? usage.output_tokens ?? null,
   }
+}
+
+/**
+ * Before any task runs, prove the endpoint accepts this exact model and reasoning effort (one 1-token request).
+ * Strata answers HTTP 400 to `medium`; failing here stops a misconfigured run before it records 585 blocked tasks.
+ * Called only in model mode, inside the inference lock.
+ */
+export const verifyModelEndpoint = async (script, config) => {
+  let reply
+  try {
+    reply = await post(config, { model: config.model, reasoning_effort: config.reasoningEffort,
+      max_tokens: 1, messages: [{ role: 'user', content: 'Reply with ok.' }] }, 30_000)
+  } catch (error) {
+    fail(script, `model endpoint ${config.baseUrl} did not answer: ${error instanceof Error ? error.message : error}`, 4)
+  }
+  if (reply.status !== 200 || !reply.json?.choices?.length) {
+    fail(script, `model endpoint ${config.baseUrl} refused model "${config.model}" with reasoning_effort `
+      + `"${config.reasoningEffort}" (HTTP ${reply.status}: ${reply.excerpt}). Nothing else was sent.`, 4)
+  }
+  return { model: config.model, reasoningEffort: config.reasoningEffort, ok: true }
 }
 
 /** Inert text of about `tokens` tokens, to fill a small model's window to the protocol's condition. */
@@ -121,7 +145,8 @@ export const runSession = async ({ config, mcp, instructions, chatTools, item, a
     }
     let reply
     try {
-      reply = await post(config, { model: config.model, messages, tools: chatTools, tool_choice: 'auto',
+      reply = await post(config, { model: config.model, reasoning_effort: config.reasoningEffort,
+        messages, tools: chatTools, tool_choice: 'auto',
         temperature: config.temperature, max_tokens: BUDGET.maxOutputTokens }, BUDGET.requestTimeoutMs)
     } catch (error) {
       requests.push({ ms: Date.now() - startedAt, error: error instanceof Error ? error.message : String(error) })
@@ -129,7 +154,8 @@ export const runSession = async ({ config, mcp, instructions, chatTools, item, a
       break
     }
     const message = reply.json?.choices?.[0]?.message
-    requests.push({ ...usageOf(reply.json), ms: reply.ms, finishReason: reply.json?.choices?.[0]?.finish_reason ?? null,
+    requests.push({ ...usageOf(reply.json), ms: reply.ms, reasoningEffort: config.reasoningEffort,
+      finishReason: reply.json?.choices?.[0]?.finish_reason ?? null,
       ...(reply.status === 200 ? {} : { httpStatus: reply.status, error: reply.excerpt }),
       ...(fillerTokens ? { fillerTokens } : {}) })
     if (reply.status !== 200 || !message) {
@@ -174,7 +200,7 @@ export const runSession = async ({ config, mcp, instructions, chatTools, item, a
   return {
     answer: { text: answer ?? '' },
     outcome,
-    model: { baseUrl: config.baseUrl, model: config.model, requests },
+    model: { baseUrl: config.baseUrl, model: config.model, reasoningEffort: config.reasoningEffort, requests },
     turns,
     ...(condition === 'high-fill' ? { fill: { window: config.window, target: config.fillTarget,
       promptTokens: requests.map(request => request.promptTokens).filter(value => value !== null),

@@ -14,7 +14,7 @@ import { join } from 'node:path'
 
 import { generateBank } from './bank.mjs'
 import { COMMITMENT_FILE, seal } from './key.mjs'
-import { PROTOCOL, SAMPLE_PER_LANE, assertOutsideCheckout, env, fail, readJson, runHeader, sha256 } from './lib.mjs'
+import { PROTOCOL, SAMPLE_PER_LANE, assertOutsideCheckout, env, fail, outDir, readJson, runHeader, sha256 } from './lib.mjs'
 
 const SCRIPT = 'freeze-bank'
 const args = process.argv.slice(2)
@@ -30,7 +30,8 @@ if (!Number.isInteger(seed) || seed < 1) fail(SCRIPT, 'pass --seed <integer>: th
 if (!out) fail(SCRIPT, 'pass --out <folder>: an absolute folder outside every git checkout')
 
 const folder = assertOutsideCheckout(SCRIPT, '--out', out)
-const fixturePath = env('MCP_P6_FIXTURE_FILE', join(folder, 'fixture.json'))
+const fixturePath = env('MCP_P6_FIXTURE_FILE', existsSync(join(folder, 'fixture.json'))
+  ? join(folder, 'fixture.json') : join(outDir(SCRIPT), 'fixture.json'))
 if (!existsSync(fixturePath)) fail(SCRIPT, `fixture file not found: ${fixturePath} (run seed-fixture.ts first)`)
 const fixture = readJson(fixturePath)
 if (fixture.protocol !== PROTOCOL) fail(SCRIPT, `the fixture file is not one the seed wrote: ${fixturePath}`)

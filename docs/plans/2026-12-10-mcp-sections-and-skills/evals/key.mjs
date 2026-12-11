@@ -52,8 +52,10 @@ export const loadBank = (script, { unsealKey = true } = {}) => {
   if (bank.fingerprint !== commitment.fingerprint) problems.push('the bank names another fixture than the commitment')
   let key = null
   if (unsealKey) {
-    const file = readJson(join(dir, keyFile(bank)))
-    const plaintext = bank.development ? JSON.stringify(file) : unseal(file.sealed, passphrase(script))
+    const path = join(dir, keyFile(bank))
+    const plaintext = bank.development
+      ? readFileSync(path, 'utf8')
+      : unseal(readJson(path).sealed, passphrase(script))
     if (sha256(plaintext) !== commitment.key) problems.push('the key does not hash to the committed value')
     key = JSON.parse(plaintext)
     if (key.fingerprint !== bank.fingerprint) problems.push('the key names another fixture than the bank')

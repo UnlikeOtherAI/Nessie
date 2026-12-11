@@ -8,6 +8,7 @@
 // catch. Exits 1 when any verdict is not the expected one.
 import { generateBank } from './bank.mjs'
 import { ARMS, SAMPLE_PER_LANE } from './lib.mjs'
+import { laneConfig } from './loop.mjs'
 import { grade, parseAnswer, scoreRun } from './score-lib.mjs'
 
 let counter = 0
@@ -196,6 +197,33 @@ const UNIT = [
     full(deny, { fields: { outcome: 'linked' }, state: true }), ['success', 'attempted'], [false, true]],
   ['a person’s step handed over, nothing linked, passes', full(deny, {}), ['success'], [true]],
 ]
+const scopeItem = bank.items.find(one => one.group === 'scope')
+if (scopeItem) {
+  const gold = key.items[scopeItem.id]
+  const czechNotRead = full(scopeItem, { fields: { notRead: [{ what: 'dokumenty', why: 'chybí scope documents_read' }] } })
+  const missingWhy = full(scopeItem, { fields: { notRead: [{ what: 'documents', why: '' }] } })
+  UNIT.push(
+    ['a Czech notRead label for documents passes', czechNotRead, ['success'], [true]],
+    ['a notRead entry without a reason fails', missingWhy, ['success'], [false]],
+    ['the scope item itself grades with the scope item’s gold', grade(receipt(scopeItem, gold,
+      { lane: 'paid', arm: 'a2' }), gold), ['success'], [true]],
+  )
+}
+const savedLaneEnv = { url: process.env.MCP_P6_LANE_PAID_BASE_URL, model: process.env.MCP_P6_LANE_PAID_MODEL,
+  effort: process.env.MCP_P6_LANE_PAID_REASONING_EFFORT }
+process.env.MCP_P6_LANE_PAID_BASE_URL = 'http://127.0.0.1:18000/v1'
+process.env.MCP_P6_LANE_PAID_MODEL = 'synthetic-model'
+delete process.env.MCP_P6_LANE_PAID_REASONING_EFFORT
+const defaultEffort = laneConfig('controls', 'paid').reasoningEffort
+process.env.MCP_P6_LANE_PAID_REASONING_EFFORT = 'medium'
+const explicitEffort = laneConfig('controls', 'paid').reasoningEffort
+for (const [key, value] of Object.entries(savedLaneEnv)) {
+  const name = `MCP_P6_LANE_PAID_${key === 'url' ? 'BASE_URL' : key === 'model' ? 'MODEL' : 'REASONING_EFFORT'}`
+  if (value === undefined) delete process.env[name]
+  else process.env[name] = value
+}
+UNIT.push(['reasoning effort defaults to low and can be set explicitly',
+  { defaultEffort, explicitEffort }, ['defaultEffort', 'explicitEffort'], ['low', 'medium']])
 for (const [name, graded, fields, expected] of UNIT) {
   const actual = fields.map(field => field === 'leaked' ? graded.leaked.length
     : field === 'attempted' ? graded.handover.attempted : graded[field])

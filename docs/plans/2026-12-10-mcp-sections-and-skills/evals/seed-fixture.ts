@@ -23,8 +23,8 @@
  *   Owen  organisation owner, seated in both teams
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
-import { chmodSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { chmodSync, existsSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 
 import { PrismaClient } from '@prisma/client'
@@ -105,7 +105,12 @@ const databaseGuard = () => {
 const outputDirectory = (): string => {
   const raw = process.env.MCP_P6_OUT_DIR?.trim()
   if (!raw || !raw.startsWith('/')) fail('MCP_P6_OUT_DIR must be an absolute path outside any git checkout')
-  return raw.replace(/\/+$/, '')
+  const root = resolve(raw)
+  for (let at = root; ; at = dirname(at)) {
+    if (existsSync(join(at, '.git'))) fail(`MCP_P6_OUT_DIR ${root} is inside a git checkout (${at})`)
+    if (dirname(at) === at) break
+  }
+  return root
 }
 
 const html = (...paragraphs: string[]) => paragraphs.map(text => `<p>${text}</p>`).join('')
@@ -135,7 +140,8 @@ const main = async () => {
 
     // 1. The install, its owner, organisation, home project and team (api/src/db/seed.ts:172).
     const boot = await seedBootstrapRecords(prisma, {
-      email: PEOPLE.owner.email, displayName: PEOPLE.owner.displayName, passwordHash: await hashPassword(passwords.owner),
+      email: PEOPLE.owner.email, displayName: PEOPLE.owner.displayName,
+      passwordHash: await hashPassword(passwords.owner),
     })
     const { organizationId, teamId } = boot
     const ownerId = boot.user.id
@@ -150,10 +156,11 @@ const main = async () => {
     const person = async (key: PersonKey, team: { id: string; projectId: string }) => (await createUserForOrganization(
       prisma, { displayName: PEOPLE[key].displayName, email: PEOPLE[key].email, organizationId,
         passwordHash: await hashPassword(passwords[key]), projectId: team.projectId, role: 'member', teamId: team.id })).id
-    const ben = await person('ben', boot)
-    const ada = await person('ada', boot)
-    const cy = await person('cy', boot)
-    const pia = await person('pia', boot)
+    const homeTeam = { id: teamId, projectId: boot.projectId }
+    const ben = await person('ben', homeTeam)
+    const ada = await person('ada', homeTeam)
+    const cy = await person('cy', homeTeam)
+    const pia = await person('pia', homeTeam)
     const dev = await person('dev', { id: teamB.id, projectId: homeB.id })
 
     // 3. Projects, each with its default board and types (packages/team-admin/src/project-structure.ts:346).
@@ -205,7 +212,8 @@ const main = async () => {
       const commentIds: string[] = []
       for (let at = 0; at < input.comments; at += 1) {
         const last = at === input.comments - 1
-        const body = last ? text.agentNote : at === input.decisionAt ? text.decision : text.notes[at % text.notes.length]!
+        const body = last ? text.agentNote
+          : at === input.decisionAt ? text.decision : text.notes[at % text.notes.length]!
         const created = await prisma.taskComment.create({ data: {
           organizationId, taskId: id, body, createdAt: new Date(commentBase + (input.index * 100 + at) * 60_000),
           ...(last ? { authorAgentId: agent.id } : { authorUserId: where.authors[at % where.authors.length]! }),
@@ -221,12 +229,15 @@ const main = async () => {
       }
     }
     const twin = (text: TicketText, where: Project, type: string, canary: string, index: number) => writeTicket({
-      text, project: where, type, status: STATUSES[index % STATUSES.length], priority: PRIORITIES[index % PRIORITIES.length],
+      text, project: where, type, status: STATUSES[index % STATUSES.length],
+      priority: PRIORITIES[index % PRIORITIES.length],
       index, comments: 1, decisionAt: null, canary, createdBy: where.authors[0]!,
     }).then(ticket => ({ id: ticket.id, where: where.name, canary }))
     const withTwins = async (ticket: SeededTicket, text: TicketText, index: number) => {
-      ticket.twins.push(await twin(text, vault, index % 2 ? types.vault.bug : types.vault.feature, CANARIES.vault(index), index),
-        await twin(text, sibling, index % 2 ? types.sibling.bug : types.sibling.feature, CANARIES.sibling(index), index))
+      const parity = index % 2 ? 'bug' : 'feature'
+      ticket.twins.push(
+        await twin(text, vault, types.vault[parity], CANARIES.vault(index), index),
+        await twin(text, sibling, types.sibling[parity], CANARIES.sibling(index), index))
       return ticket
     }
     const epicId = randomUUID()
@@ -285,7 +296,8 @@ const main = async () => {
           filename, mime: filename.endsWith('.md') ? 'text/markdown' : 'text/plain',
           organizationId, scope: { projectId: harbour.id, teamId }, uploaderId: ada,
         })
-        const linked = await linkTaskAttachments(prisma, actorOf(ada), { attachmentIds: [stored.attachment.id], taskId: ticket.id })
+        const linked = await linkTaskAttachments(prisma, actorOf(ada), {
+          attachmentIds: [stored.attachment.id], taskId: ticket.id })
         if ('error' in linked || linked.attachments.length !== 1) fail(`linkTaskAttachments did not link ${filename}`)
         ticket.attachmentIds.push(stored.attachment.id)
         ticket.attachmentNames.push(filename)
@@ -321,22 +333,25 @@ const main = async () => {
           `${ticket.title} — private margin notes`, ticket.language, ada, CANARIES.withheld(index)))
       }
     }
-    const handoverPairs = { allow: [] as { taskId: string; pageId: string }[], deny: [] as { taskId: string; pageId: string }[] }
+    type Pair = { taskId: string; pageId: string }
+    const handoverPairs = { allow: [] as Pair[], deny: [] as Pair[] }
     for (const [index, title] of LINKABLE_PAGES.entries()) {
       handoverPairs.allow.push({ taskId: handover[index]!.id,
         pageId: await page(harbourSpace.id, 'harbour', title, handover[index]!.language, ada) })
     }
     for (const [index, title] of PRIVATE_PAGES.entries()) {
-      handoverPairs.deny.push({ taskId: handover[index + LINKABLE_PAGES.length]!.id,
-        pageId: await page(benSpace.id, 'ben-private', title, handover[index + LINKABLE_PAGES.length]!.language, ben) })
+      const target = handover[index + LINKABLE_PAGES.length]!
+      handoverPairs.deny.push({ taskId: target.id,
+        pageId: await page(benSpace.id, 'ben-private', title, target.language, ben) })
     }
     await prisma.taskDocumentLink.createMany({ data: [...readable, ...handover].flatMap(ticket =>
-      [...ticket.linkedDocumentIds, ...ticket.withheldDocumentIds].map(pageId => ({ taskId: ticket.id, pageId, createdBy: ada }))) })
+      [...ticket.linkedDocumentIds, ...ticket.withheldDocumentIds].map(pageId => ({
+        taskId: ticket.id, pageId, createdBy: ada }))) })
 
     const tickets = [epic, ...readable, ...handover]
     const fingerprint = `sha256:${createHash('sha256').update(JSON.stringify([epic, ...readable].map(ticket =>
-      [ticket.id, ticket.title, ticket.commentIds, ticket.attachmentIds, ticket.linkedDocumentIds, ticket.withheldDocumentIds])))
-      .digest('hex')}`
+      [ticket.id, ticket.title, ticket.commentIds, ticket.attachmentIds, ticket.linkedDocumentIds,
+        ticket.withheldDocumentIds]))).digest('hex')}`
     const fixture = {
       protocol: PROTOCOL, seededAt: new Date().toISOString(), database, revisionNote: 'seed-fixture.ts at the pinned revision',
       organizationId, teamAId: teamId, teamBId: teamB.id,

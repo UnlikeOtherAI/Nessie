@@ -727,10 +727,11 @@ The title, the team section line and the scope line are generated.
 A skill grants nothing. Reading one needs no scope and reads no team data;
 every tool it names still checks its scope, the team and the section.
 
-Section skills ship in their minimum form: `when`, `things`, `rules` and
-`elsewhere`. Connections, steps and workflow skills are added only after a
-measured workflow pilot shows they help an agent more than text of the same
-length. Backticks are reserved for scopes and input parameters; tool names are bare.
+Section skills ship in their minimum form (`when`, `things`, `rules`,
+`elsewhere`); workflow skills follow a measured pilot. The pilot,
+`projects.ticket-context`, and its placebo (`NESSIE_MCP_SKILL_EVAL=1` on a
+local stack only) are gated by [the P6 runbook](../plans/2026-12-10-mcp-sections-and-skills/evals/README.md).
+Backticks are reserved for scopes and input parameters; tool names are bare.
 A skill never counts tools, speaks about the viewer or carries an address.
 
 `api/test/mcp-skills.test.ts` holds the drift checks D1 to D11: every named
