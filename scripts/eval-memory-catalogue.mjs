@@ -17,6 +17,7 @@ assert.match(database.pathname, /^\/memory_baseline_[a-z0-9_]+$/, 'Use a dedicat
 
 const assigned = new Map([
   ['K02/R03', ['pass', 'exact current body, trailing qualifier, equivalent denials and no denied receipt']],
+  ['K02/R08', ['component-only', 'both prompt formats, exact reference or lexical recovery and verified trailing exception; direct and paraphrased model answers pending']],
   ['K02/R18', ['pass', 'compact entry, exact Unicode body and local list caps; live grant denied held continuation']],
   ['K04/R06', ['component-only', 'procedure index, authorized trailing precondition and denied twin; actual tool outcome pending']],
   ['K04/R08', ['component-only', 'verified window switches and complete or omitted procedure conditions in both formats; unfamiliar-target action and changed precondition need a reader']],
@@ -92,7 +93,7 @@ const args = ['--test', '--test-reporter=tap', '--test-concurrency=1', '--test-t
   '--import', 'tsx', 'test/db/memory-catalogue.test.ts', 'test/db/memory-catalogue-source-lifecycle.test.ts',
   'test/db/memory-catalogue-provenance.test.ts', 'test/db/memory-catalogue-accessibility.test.ts',
   'test/db/memory-catalogue-legacy.test.ts', 'test/db/memory-catalogue-summary.test.ts', 'test/db/working-context-lifecycle.test.ts',
-  'test/db/memory-catalogue-agent-store.test.ts']
+  'test/db/memory-catalogue-agent-store.test.ts', 'test/db/memory-catalogue-knowledge-packing.test.ts']
 const run = spawnSync(process.execPath, args, { cwd: resolve(root, 'worker'), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
 const tap = run.stdout ?? ''
 mkdirSync(outputPath, { recursive: true })
