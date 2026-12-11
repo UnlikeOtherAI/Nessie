@@ -33,32 +33,11 @@ export {
   type TaskRecord,
 }
 
-export const CreateTaskBodySchema = z.object({
-  title: NonEmptyStringSchema,
-  purpose: z.string().optional(),
-  detail: z.string().optional(),
-  projectId: ProjectIdSchema.optional(),
-  // The board the card lands on. Absent means the project's default board,
-  // which is what every caller that has no board on screen wants.
-  boardId: z.string().uuid().optional(),
-  iterationId: z.string().uuid().optional(),
-  storyPoints: z.number().int().min(0).optional(),
-  priority: TaskPrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  assigneeUserId: UserIdSchema.optional(),
-  assigneeAgentId: AgentIdSchema.optional(),
-  ownerUserId: UserIdSchema.optional(),
-  // The ticket's labels (replace-set) and uploads the caller made that the
-  // description references, linked on create.
-  labelIds: TaskLabelIdsSchema.optional(),
-  attachmentIds: TaskAttachmentIdsSchema.optional(),
-  // A type of the board the ticket lands on (`TYPE_NOT_ON_BOARD` otherwise).
-  // Absent is "No type".
-  typeId: z.string().uuid().optional(),
-  // An open epic of the board the ticket lands on; the new ticket is one of
-  // its tickets. Absent is "in no epic".
-  parentTaskId: z.string().uuid().optional(),
-})
+// Creating a ticket takes the one input schema of the verb
+// (`task-create.ts` in `@nessie/schemas`), which the Personal Assistant's
+// `ticket_create` and the paired `nessie_task_create` parse too. Re-exported
+// so a route module keeps one contract import.
+export { CreateTicketInputSchema } from '@nessie/schemas'
 
 export const SetTaskPriorityBodySchema = z.object({
   expectedRevision: z.string().datetime(),

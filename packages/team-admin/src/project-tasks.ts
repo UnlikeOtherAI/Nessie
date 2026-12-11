@@ -1,9 +1,10 @@
 import { enqueueClientTaskReminder } from './client-task-reminders.js'
 import type { ClientTaskReference } from '@nessie/schemas'
-import type { Prisma, PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
+import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import { claimTaskEmbeddingInTransaction } from '@nessie/db'
 import {
   type AuthorizedActionContext,
+  type CreateTicketInput,
   type TaskEmbedOrigin,
   type TaskEventOrigin,
   parseLinearBoardConfig, statusToCategory,
@@ -126,45 +127,32 @@ export const getProjectTask = async (
   return task ? mapProjectTaskWithCount(prisma, task) : null
 }
 
-export type CreateProjectTaskInput = {
+/**
+ * What the caller chose about a new ticket: the output of the one input schema,
+ * `CreateTicketInputSchema` in `@nessie/schemas`, which every door that takes
+ * these arguments parses. There is deliberately no list of them here.
+ */
+export type CreateProjectTaskArguments = CreateTicketInput
+
+/** The command's input: the caller's arguments, and what the door and the command's own collaborators supply. */
+export type CreateProjectTaskInput = CreateProjectTaskArguments & {
   id?: string
   actorContext: AuthorizedActionContext
   organizationId: string
   createdByUserId: string
-  title: string
-  purpose?: string
-  detail?: string
-  projectId?: string
   /**
    * The team a projectless ticket is recorded in; absent ⇒ the creator's
    * selected team (`actorContext.tenant.teamId`). Ignored with a project.
    */
   teamId?: string
-  /** The board the task is created on; absent ⇒ the project's default board. */
-  boardId?: string
-  iterationId?: string
-  storyPoints?: number
-  priority?: TaskPriority
   clientReference?: ClientTaskReference
   remindAt?: Date | null
   /** Current selected-team people, resolved by the authenticated caller. */
   rosterDeps?: UoaRosterDeps
   assignmentMember?: (userId: string) => Promise<boolean>
-  dueDate?: Date | null
-  assigneeUserId?: string
-  assigneeAgentId?: string
-  ownerUserId?: string
   assignmentAttention?: ProjectTaskAssignmentAttention
-  /** The project's labels to put on the new ticket. */
-  labelIds?: readonly string[]
-  /** A type of the board the ticket lands on; absent is "No type". */
-  typeId?: string
-  /** An open epic of the board the ticket lands on; absent is "in no epic". */
-  parentTaskId?: string
   /** The door's own read gate, asked of the epic named: one the caller cannot read is not found. */
   parentReadable?: ParentReadable
-  /** The creator's own unlinked uploads (description images) to link to it. */
-  attachmentIds?: readonly string[]
   /** Semantic projection claimed while the originating session still exists. */
   embedding?: { model: string; origin?: TaskEmbedOrigin }
   /** Set when an agent creates the ticket; see `TaskActor`. */
