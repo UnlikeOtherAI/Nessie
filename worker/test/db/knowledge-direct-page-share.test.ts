@@ -24,7 +24,12 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
   const create = (title: string, restricted = false) => documents.createPage({ organizationId, projectId, spaceId,
     authorId, authorType: 'user', createdBy: authorId, title, body: '<p>Page comparison sample</p>',
     ...(restricted ? { basisScopes: [{ scopeType: 'user', scopeId: authorId }] } : {}) })
-  const page = await create('Allowed')
+  const original = await prisma.attachment.create({ data: { organizationId, uploaderId: authorId,
+    filename: 'source.docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    sizeBytes: 128n, kind: 'file', storageKey: 'fixture/' + runId } })
+  const page = await documents.createPage({ organizationId, projectId, spaceId, authorId,
+    authorType: 'user', createdBy: authorId, title: 'Imported sample', body: '<p>Page comparison sample</p>',
+    attachmentId: original.id })
   const sibling = await create('Sibling')
   const restricted = await create('Restricted version', true)
   const grant = (pageId: string) => upsertPageShare(prisma, { organizationId, pageId, spaceId,
@@ -42,6 +47,9 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
   assert.match((await runKbListTool(tool, { spaceId })).outputPreview, /do not have access/)
   assert.deepEqual(consumedSources.list(), [])
   assert.match(await read(page.id), /Page comparison sample/)
+  await assert.rejects(runKbPageReadTool(tool, { pageId: page.id, action: 'search', query: 'sample' }),
+    /Section controls apply to uploaded files/)
+  assert.equal(await prisma.documentExtraction.count({ where: { attachmentId: original.id } }), 0)
   const receipt = currentContextSourceReceipt(context)
   const direct = { scopeType: 'knowledge_page_share', scopeId: share.id }
   assert.deepEqual(receipt.basis, [direct])
