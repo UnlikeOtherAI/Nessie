@@ -32,7 +32,7 @@ export async function createSignedDirectAgentFixture(
   await app.ready()
   return {
     scope,
-    async prepare(threadId?: string, occurrenceKey = randomUUID()) {
+    async prepare(threadId?: string, occurrenceKey: string = randomUUID()) {
       const target = threadId
         ? await prisma.thread.findFirstOrThrow({ where: { id: threadId, channelId: scope.channelId } })
         : await prisma.thread.create({ data: { channelId: scope.channelId } })
