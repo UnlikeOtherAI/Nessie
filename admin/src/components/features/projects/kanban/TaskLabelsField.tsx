@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TaskLabelSummary } from '@nessie/schemas'
@@ -61,7 +61,11 @@ export const TaskLabelsField = ({
   value,
 }: TaskLabelsFieldProps) => {
   const { t } = useTranslation('projects')
-  const labelsQuery = useBoardLabels(projectId, boardId)
+  // The board's list is read when the field is first entered, not when the
+  // dialog opens: a ticket's own pills are named by `taskLabels`, so a dialog
+  // that is only read never asks for it. A list already cached still shows.
+  const [entered, setEntered] = useState(false)
+  const labelsQuery = useBoardLabels(projectId, boardId, { enabled: entered })
   const createLabel = useCreateBoardLabel(projectId, boardId ?? '')
   const labels = useMemo(() => labelsQuery.data ?? [], [labelsQuery.data])
 
@@ -86,17 +90,19 @@ export const TaskLabelsField = ({
     title: locked(label) ? lockedTitle : undefined,
   }))
 
-  // No board yet reads as loading: the list it would show is not known.
-  const loading = !boardId || labelsQuery.isLoading
+  // No board yet reads as loading: the list it would show is not known. Once
+  // entered, the field stays enabled while the list loads, so focus is kept.
+  const waiting = !boardId
+  const loading = waiting || (entered && labelsQuery.isLoading)
   const inputId = `task-labels-${projectId}`
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid gap-1.5" onFocusCapture={() => setEntered(true)}>
       <FieldLabel htmlFor={inputId}>{t('taskLabels.title')}</FieldLabel>
       <TokenInput
         ariaLabel={t('taskLabels.title')}
         createLabel={(text) => t('taskLabels.create', { name: text })}
-        disabled={disabled || loading}
+        disabled={disabled || waiting}
         footer={boardId
           ? <Link onClick={onLeave} to={`/projects/${projectId}/boards/${boardId}/settings?tab=labels`}>{t('taskLabels.manage')}</Link>
           : undefined}
@@ -139,7 +145,7 @@ export const TaskLabelsField = ({
         }}
         tokens={tokens}
       />
-      {labelsQuery.isError ? (
+      {entered && labelsQuery.isError ? (
         <Notice size="sm" tone="danger">
           {t('taskLabels.loadError')}{' '}
           <button className="underline" onClick={() => void labelsQuery.refetch()} type="button">
