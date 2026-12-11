@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 
-import { cases, makeOracle, MAX_READ_REPEATS, sources } from './k08-evidence-fixture.mjs'
+import { k08Fixture, makeFixtureOracle, MAX_READ_REPEATS } from './k08-evidence-fixture.mjs'
 import { isMemoryTool, packedAnnotations, readAnnotations, syntheticId } from './k08-evidence-payloads.mjs'
 
 const digest = (text) => createHash('sha256').update(text, 'utf8').digest('hex')
@@ -35,15 +35,16 @@ const missing = (history, reason) => ({ history, query: 'route', status: 'missin
 
 const threadLabel = /^\[(?:in )?#[a-f0-9]{6}(?: [A-Za-z]{3} \d{4}-\d{2}-\d{2} \d{2}:\d{2})?\] /u
 
-export function hasK08Query(body, history) {
-  const query = cases[history]?.query
+export function hasK08Query(body, history, fixture = k08Fixture) {
+  const query = fixture.cases[history]?.query
   return typeof query === 'string' && Array.isArray(body?.messages) && body.messages.some(message =>
     (message?.role === 'user' || message?.role === 'system') && typeof message.content === 'string'
     && message.content.replace(threadLabel, '') === query)
 }
 
 /** Wrap the dedicated synthetic journey's exact OpenAI chat request boundary. No raw text is returned. */
-export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
+export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids, fixture = k08Fixture }) {
+  const { cases, sources, independentExact } = fixture
   if (!model || !tokenizer || typeof tokenize !== 'function' || Object.keys(ids).length !== Object.keys(sources).length) {
     throw new Error('Invalid synthetic capture setup')
   }
@@ -56,7 +57,7 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
   }
   const turns = new Map()
   const started = new Set()
-  const oracle = makeOracle(tokenizer)
+  const oracle = makeFixtureOracle(fixture, tokenizer)
 
   function start(history) {
     if (!Object.hasOwn(cases, history) || started.has(history)) throw new Error('Invalid or duplicate synthetic case')
@@ -66,6 +67,8 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
     const originalPacked = new Set()
     const seen = new Set()
     const repeats = new Map()
+    const deliveries = []
+    let verifiedQualifier = false
     const calls = new Map()
     const delivered = new Map()
     const counts = { memory_search: 0, memory_read: 0 }
@@ -74,7 +77,11 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
     let invalid
     let finished = false
 
-    function placement(channel, span) {
+    function placement(channel, span, tool) {
+      if (tool === 'memory_read' && span === independentExact && cases[history].answerable && !verifiedQualifier) {
+        verifiedQualifier = true
+        if (seen.has(span)) return `read:verify:${span}`
+      }
       if (!seen.has(span)) {
         seen.add(span)
         return channel === 'packed' ? `packed:${span}` : `read:first:${span}`
@@ -85,15 +92,15 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
       return `read:repeat:${index}:${span}`
     }
 
-    function add(channel, payloads, content, annotations) {
+    function add(channel, payloads, content, annotations, tool) {
       payloads.push(measuredPayload(`${channel}:${payloads.length + 1}`, content,
-        annotations.map(item => ({ ...item, placement: placement(channel, item.span) })), tokenize))
+        annotations.map(item => ({ ...item, placement: placement(channel, item.span, tool) })), tokenize))
     }
 
     function observe(body) {
       if (finished) throw new Error('Synthetic capture already closed')
       if (invalid) return
-      if (body?.model !== model || !hasK08Query(body, history)) {
+      if (body?.model !== model || !hasK08Query(body, history, fixture)) {
         invalid = 'Provider wire missing the frozen synthetic request or model binding'
         return
       }
@@ -135,7 +142,8 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
           } else {
             delivered.set(message.tool_call_id, fingerprint)
             counts[name]++
-            add('read', reads, message.content, annotations)
+            add('read', reads, message.content, annotations, name)
+            if (independentExact) deliveries.push({ tool: name, spans: annotations.map(item => item.span) })
           }
         }
       } catch {
@@ -155,7 +163,8 @@ export function createK08EvidenceCapture({ model, tokenizer, tokenize, ids }) {
           invalid = 'Observed memory tool results did not match the worker receipts'
         }
       }
-      turns.set(history, invalid ? missing(history, invalid) : { history, query: 'route', status: 'complete', packed, reads })
+      turns.set(history, invalid ? missing(history, invalid) : { history, query: 'route', status: 'complete', packed, reads,
+        ...(independentExact ? { deliveries } : {}) })
     }
     return { observe, finish }
   }
