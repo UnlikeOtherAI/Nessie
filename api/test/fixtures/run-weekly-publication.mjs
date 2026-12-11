@@ -13,11 +13,12 @@ const matrixOnly = quoteOnly || process.argv.includes('--matrix-only')
 const signOutOnly = process.argv.includes('--signout-only')
 const cadenceOnly = process.argv.includes('--cadence-only')
 const destinationOnly = process.argv.includes('--destination-only')
+const calendarSourceOnly = process.argv.includes('--calendar-source-only')
 const retirementOnly = process.argv.includes('--retirement-only')
-if ([orderOnly, recipientOnly, matrixOnly, signOutOnly, retirementOnly, cadenceOnly, destinationOnly].filter(Boolean).length > 1) {
+if ([calendarSourceOnly, orderOnly, recipientOnly, matrixOnly, signOutOnly, retirementOnly, cadenceOnly, destinationOnly].filter(Boolean).length > 1) {
   throw new Error('Choose one weekly fixture selection')
 }
-const cases = destinationOnly ? [weeklyDestinationCase] : orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
+const cases = calendarSourceOnly ? [] : destinationOnly ? [weeklyDestinationCase] : orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
   : matrixOnly ? [weeklyMatrixCase] : signOutOnly ? [weeklySignOutCase]
     : retirementOnly ? [weeklyRetirementCase] : cadenceOnly ? weeklyCadenceCases : [...weeklyPublicationCases, ...weeklyOrderCases]
 const testPattern = destinationOnly ? weeklyDestinationCase.variant : orderOnly ? 'withdrawal|without contention'
@@ -59,12 +60,12 @@ try {
   exec('pnpm', ['exec', 'turbo', 'run', 'build', '--filter=@nessie/api...', '--filter=!@nessie/api', '--concurrency=1'])
   if (matrixOnly) process.env.NESSIE_WEEKLY_MATRIX = quoteOnly ? 'quotes' : '1'
   if (destinationOnly) process.env.NESSIE_WEEKLY_DESTINATION = '1'
-  if (destinationOnly) exec('node', ['--require', './scripts/agent-permissions/loopback-only.cjs',
+  if (destinationOnly || calendarSourceOnly) exec('node', ['--require', './scripts/agent-permissions/loopback-only.cjs',
     '--test', 'scripts/agent-permissions/loopback-only.test.mjs'])
   exec('pnpm', ['--filter', '@nessie/api', 'exec', 'node',
-    ...(matrixOnly || destinationOnly ? ['--require', '../scripts/agent-permissions/loopback-only.cjs'] : []), '--import', 'tsx', '--test',
+    ...(matrixOnly || destinationOnly || calendarSourceOnly ? ['--require', '../scripts/agent-permissions/loopback-only.cjs'] : []), '--import', 'tsx', '--test',
     ...(testPattern ? ['--test-name-pattern', testPattern] : []),
-    'test/fixtures/weekly-publication.product.test.mjs'])
+    calendarSourceOnly ? 'test/fixtures/weekly-publication-calendar-source.test.mjs' : 'test/fixtures/weekly-publication.product.test.mjs'])
 } finally {
   exec('docker', ['stop', container])
 }
