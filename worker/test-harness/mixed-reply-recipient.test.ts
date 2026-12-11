@@ -286,9 +286,13 @@ test('ordinary HTTP recipient and worker history require direct access for mixed
       const grant = await tx.disclosureGrant.findUniqueOrThrow({ where: { id: legacyGrant.id },
         select: { messageId: true, audienceId: true, revokedAt: true } })
       const page = await tx.knowledgePage.findUniqueOrThrow({ where: { id: s.restrictedPage.id },
-        select: { spaceId: true, latestVersion: { select: { id: true, body: true } } } })
-      return { page: { spaceId: page.spaceId, versionId: page.latestVersion?.id,
-        bodySha256: digest(page.latestVersion?.body ?? '') }, exactSpaceMembership: Boolean(exact), storageSha256: digest(stored.content), grant }
+        select: { spaceId: true, versions: {
+          orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true, body: true },
+        } } })
+      const latest = page.versions[0]
+      assert.ok(latest)
+      return { page: { spaceId: page.spaceId, versionId: latest.id, bodySha256: digest(latest.body) },
+        exactSpaceMembership: Boolean(exact), storageSha256: digest(stored.content), grant }
     })
     save(phase.name + '-sql.json', { phase, storage })
     const observed = { messageId: reply.id, ...storage, observerSha256: digest(JSON.stringify(storage)),
