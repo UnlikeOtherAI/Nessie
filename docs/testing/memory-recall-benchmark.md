@@ -117,6 +117,9 @@ evidence and the reduction in irrelevant entries.
 [G4 evidence token accounting](memory-evidence-token-accounting.md) uses a
 pinned tokenizer and whole-turn observations for avoidable evidence costs.
 
+[The G5 no-answer study](memory-no-answer-g5.md) follows the first native
+provider request separately from search and packing.
+
 ### Evidence and noise by query family
 
 The report also shows counts by family for each engine's top five and for the
