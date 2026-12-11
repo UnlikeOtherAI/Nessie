@@ -80,3 +80,11 @@ docker run "${args[@]}" -w /app/worker -e GOAL_PRODUCT="$product" -e GOAL_FIXTUR
   node --import "$p/private-matrix-observer.mjs" --import tsx --import "$p/observe-worker-page-reader.mjs" \
     --test --test-concurrency=1 test-harness/goal-page-comparison.eval.ts >/out/subject.log 2>&1
   wait "$observer"'
+if [[ "${GOAL_CHECK_RECEIPT:-0}" == 1 ]]; then
+  # Mount the complete fixture test directory so the new entry also works with a read-only warm tree.
+  "$gitcmd" archive "$fixture" worker/test/db | tar -x -C "$out/overlay"
+  docker run "${args[@]}" -v "$out/overlay/worker/test/db:/app/worker/test/db:ro" -w /app/worker \
+    -e NESSIE_MODEL_PROVIDER=openai -e NESSIE_MODEL_API_KEY=synthetic -e OPENAI_API_KEY=synthetic \
+    -e NESSIE_MODEL_BASE_URL=http://127.0.0.1:9/v1 "$node_image" node --import tsx --test \
+    test/db/knowledge-direct-page-share.test.ts > "$out/receipt-check.log" 2>&1
+fi
