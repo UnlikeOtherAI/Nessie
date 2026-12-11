@@ -74,6 +74,16 @@ abstention at injection on this build. The 23 remaining negatives in each
 family were unobserved. Maxis restored the original worker, API, proxy and
 model profile. [All 28 arm proofs and restore checks](https://unlikeotherai.nessie.works/api/attachments/dfa413f5-ac5c-4b3c-bef5-f9e9a7313281)
 
+The two injected facts had Jina cosines of 0.6547 and 0.6155 against the
+recorded question vector. Every required positive target in these 14 pairs
+scored at least 0.6761. A 0.66 cutoff would separate this observed subset.
+On the frozen 3,000-row raw store, however, replaying the 480-token packer
+with that cutoff reduced current questions with a ranked correct fact from
+194 to 171 and complete history questions from 14 to nine. Twenty-one of
+30 near negatives still received a ranked fact. With keyed standing facts
+enabled, all 60 negatives still received some memory at either cutoff.
+The production Jina floor remains 0.60.
+
 ### First observed negative
 
 Maxis resumed the same assignments with harness `cd272a8c7e` and app
