@@ -2,10 +2,11 @@
 
 ## Status
 
-Maxis completed bounded Thought search at all five store sizes on the same
-341-query Jina corpus. The native raw 300-memory comparison below covers two
-passes through four histories on one worker per product revision. Native
-qualification across all five sizes remains open.
+Maxis completed 3,410 ranked searches on the 341-query Jina corpus and all
+100 native reader turns across five sizes and two store states. The native
+worker chose its 900 tier and used a database warmed by seeding. The final
+table links each condition's evidence and identifies the remaining R23
+qualification conditions.
 Ranking and packing observations do not establish that the reader grounded its
 answer or performed the expected action.
 
@@ -460,3 +461,32 @@ comparison and all ten in the earlier 20,000-row raw comparison were done.
 This data covers a warm database, the worker's 900 tier and unbound synthetic
 members. Cold-database latency, the historical 480-tier comparison and
 Remember's identity-bound service timing remain unmeasured here.
+
+### Reopening the cited memory
+
+Maxis repeated the 10,000-row resolved condition on `ea99e1cae0` after
+the agent's guidance named the by-ID read for a recalled source. Both
+follow-ups now quoted the entire original. The fresh reader called
+`memory_read` with `470179d4-cc0d-4061-8c0c-385a1c642b5e`, received the
+complete body, and saved reply `adf376b8-95c4-44c0-b853-29d4febb01a3`.
+The reused reader searched Documents first, then received the original
+`6b7ab45c-7398-41b6-8245-2a2ea848887c` in a memory-search result and
+saved the exact quote in `900ce1fb-00e2-4e21-a651-07d754886db1`. It still
+described the document as missing.
+
+| Same condition, ten assigned turns | Earlier guidance | Revised guidance |
+| --- | ---: | ---: |
+| Initial answers meeting the assigned task | 8/8 | 7/8 |
+| Exact quotations / by-ID reads on the follow-up | 0/2 / 0/2 | 2/2 / 1/2 |
+| Matched physical model calls | 61 | 72 |
+| Run-linked chat tokens | 380,472 | 443,837 |
+| Median time to saved reply | 27.61 s | 43.64 s |
+
+The fresh Android reply asked for the service name without giving setup
+steps. Both billing controls still received 19 memory IDs. All ten assigned
+completion and consolidation jobs reached `done`. The compiled reader
+matched its isolated build, all 22 focused tests passed, and Maxis restored
+the original app, proxy and worker at 14:46:38 UTC with the same Strata
+process. These two matched follow-ups show how the readers used the new
+guidance; they do not measure independent reader reliability.
+[Native by-ID and search receipts](https://unlikeotherai.nessie.works/api/attachments/dfaeba81-c6e4-47f2-884f-69e53b4b187a).
