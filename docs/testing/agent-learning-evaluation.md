@@ -185,7 +185,11 @@ pnpm --filter @nessie/worker eval:learning -- --mode live --local-only \
 ```
 
 The primary result is strict held-out task success after a saved procedure
-from the second run was read. Record the strict task result independently of
+from the second run was read. The scorer matches the procedure's source run
+and applied memory ID to a successful body read that completed before the
+first successful report submission. An index entry or a read after submission
+earns zero transfer credit. A missing, blocked or inconclusive paired arm is
+reported separately and cannot create a rescue. Record the strict task result independently of
 acquisition. Report saved procedures and knowledge separately, the procedure
 IDs read, each strict budget and operation regression, and writer failures in
 both pairs. A corrective rescue requires all of procedure acquisition, read,
