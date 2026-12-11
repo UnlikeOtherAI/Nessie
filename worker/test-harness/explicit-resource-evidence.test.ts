@@ -132,7 +132,8 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
         ...(pageEntries ? { resourceRoute: '/api/knowledge-base/pages/:pageId',
           operationInput: entry === '04.01' ? 'todo-step-page-reference' : 'ordinary-page-read-after-launch' } : {}),
         ...(prospective ? { productRevision, sourceRevision: revision, organizationId: scope.organizationId,
-          teamId: scope.teamId, observerScopes: Object.entries(placements).map(([state, placement]) => ({ state, ...placement })) }
+          teamId: scope.teamId,
+          observerScopes: Object.entries(placements).map(([state, placement]) => ({ state, ...placement })) }
           : {}) })
       return { s, plan, frozen, restrictedVersion, sharedVersion, computer, membership, shared, placements }
   }
