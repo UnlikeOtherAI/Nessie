@@ -180,3 +180,15 @@ test('connect posts only a scoped doorway card, never connection secrets', async
   const own = await runEmailAccountConnectTool(context, {})
   assert.match(own.outputPreview, /Presented the secure connection form.*stored password and asks for none/)
 })
+
+test('listing accounts records the person as a consumed source, empty inventory included', async () => {
+  const { createConsumedSourceSink } = await import('../src/run/execute/disclosure-basis.js')
+  for (const prisma of [buildPrisma(), buildPrisma({
+    commsConnection: { findFirst: async () => null, findMany: async () => [] },
+    mailboxConnection: { findMany: async () => [] },
+  })]) {
+    const sink = createConsumedSourceSink()
+    await runEmailAccountListTool({ ...buildContext(prisma), consumedSources: sink })
+    assert.deepEqual(sink.list(), [{ scopeId: ids.user, scopeType: 'user' }])
+  }
+})

@@ -889,6 +889,9 @@ tools:
   unreadable, but also when the **page itself** is `sensitivityTier =
   restricted` or `privateToAgentId` names a different agent — a page can be
   more restrictive than its space.
+- `kb_page_versions` — a page's saved versions newest first (versionId,
+  number, time, author, change name), fifty a call with a version-number
+  cursor; the version list route's reader, recorded as read.
 - `kb_page_diff` — what changed in one page between two of its versions, as
   unified line-diff hunks capped at 12,000 characters; `kb_page_read`'s gates
   for the page and for each version, both recorded as read
