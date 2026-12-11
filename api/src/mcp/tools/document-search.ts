@@ -6,6 +6,8 @@ import { searchKnowledgePages } from '../../services/knowledge-page-search.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { admitMcpDocument, documentViewer, NOT_AVAILABLE } from './document-access.js'
+import { DOCUMENT_CURSOR_INVALID, hasDocumentCursorAuthority, openDocVersionsCursor, sealDocVersionsCursor,
+} from './document-cursor.js'
 
 /**
  * Finding documents and reading their history.
@@ -105,29 +107,37 @@ export const documentSearchTools = (): McpToolDefinition[] => [
     description: 'List the saved versions of one document, newest first, 50 per call. Use it to see when and by '
       + 'whom a document changed, or to find an earlier version. Each has id, versionNumber, createdAt, author, '
       + 'changeComment and whether it is the latest or the published one. Pass nextCursor as cursor for older '
-      + 'versions. Read one in full with nessie_doc_get and its versionId.',
+      + 'versions; a cursor works only for this connection and page, for ten minutes. '
+      + 'Read one in full with nessie_doc_get and its versionId.',
     inputSchema: {
       pageId: z.string().uuid(),
-      cursor: z.string().regex(/^[1-9]\d{0,9}$/u).optional().describe('nextCursor from the previous call.'),
+      cursor: z.string().min(1).max(4000).optional().describe('nextCursor from the previous call for this page.'),
     },
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
       const access = context.knowledge
       if (!access) return NOT_AVAILABLE
+      if (!hasDocumentCursorAuthority(context)) return { error: 'Version history is unavailable on this connection.' }
       const admitted = await admitMcpDocument(context, input.pageId as string, 'read')
       if ('error' in admitted) return admitted
       const { page, viewer } = admitted
+      const pageId = input.pageId as string
+      const cursor = typeof input.cursor === 'string'
+        ? openDocVersionsCursor(context, pageId, input.cursor) : undefined
+      if (cursor === null) return DOCUMENT_CURSOR_INVALID
       const readable = await readableKnowledgePageVersions(
         access, context.actorContext.tenant.organizationId, viewer, page.id)
       // Keyset on the version number of the last version returned, so the
       // pages follow the readable list alone.
-      const before = typeof input.cursor === 'string' ? Number(input.cursor) : Number.POSITIVE_INFINITY
+      const before = cursor?.beforeVersion ?? Number.POSITIVE_INFINITY
       const older = readable.filter((version) => version.versionNumber < before)
       const versions = older.slice(0, VERSION_PAGE_SIZE)
       const last = versions.at(-1)
       return {
         versions: versions.map((version) => versionSummary(page, version)),
-        nextCursor: older.length > VERSION_PAGE_SIZE && last ? String(last.versionNumber) : null,
+        nextCursor: older.length > VERSION_PAGE_SIZE && last
+          ? sealDocVersionsCursor(context, pageId, last.versionNumber)
+          : null,
       }
     },
   },

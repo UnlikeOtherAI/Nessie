@@ -36,12 +36,24 @@ export const documentViewer = async (context: McpToolContext, access: KnowledgeA
 
 /** Document kinds share the same selected-team, source-disclosure and page-share admission. */
 export const openMcpDocument = async (
-  context: McpToolContext, pageId: string, mode: 'read' | 'write',
+  context: McpToolContext, pageId: string, mode: 'read' | 'write', publishedProjection = false,
 ): Promise<{ page: KnowledgePageRecord } | { error: string }> => {
   requireScope(context.scopes, mode === 'read' ? 'documents_read' : 'documents_write')
-  const admitted = await admitMcpDocument(context, pageId, mode)
+  const admitted = await admitMcpDocument(context, pageId, mode, publishedProjection)
   return 'error' in admitted ? admitted : { page: admitted.page }
 }
+
+/**
+ * The page read, as `GET /api/knowledge-base/pages/:pageId` makes it, and the
+ * one document read that serves a reader of the published version only. The
+ * route asks its space admission for the published projection and then reads
+ * the page through `readablePage`; this is that reader. What comes back is
+ * marked `publishedReadOnly`: the published words, and no newer title, parent,
+ * label or history. The history, source and package reads and every write keep
+ * the whole-history admission, as their routes do.
+ */
+export const openMcpPage = (context: McpToolContext, pageId: string) =>
+  openMcpDocument(context, pageId, 'read', true)
 
 /** Resolve the persisted document role before choosing a write scope. */
 export const openMcpEditableDocument = async (context: McpToolContext, pageId: string) => {
@@ -62,9 +74,15 @@ export const openMcpEditableDocument = async (context: McpToolContext, pageId: s
   return { ...admitted, core }
 }
 
-/** The document authorization after the calling tool checks its scope. */
+/**
+ * The document authorization after the calling tool checks its scope. A page
+ * whose whole history this viewer may read is admitted as it is. With
+ * `publishedProjection`, a reader of the published version only is admitted to
+ * that projection, as the page route admits them; without it they are refused,
+ * as the history, file, package and write routes refuse them.
+ */
 export const admitMcpDocument = async (
-  context: McpToolContext, pageId: string, mode: 'read' | 'write',
+  context: McpToolContext, pageId: string, mode: 'read' | 'write', publishedProjection = false,
 ): Promise<{ page: KnowledgePageRecord; space: KnowledgeSpaceRecord; viewer: SpaceViewer } | { error: string }> => {
   const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page',
     mode === 'read' ? 'read' : 'edit')
@@ -83,7 +101,7 @@ export const admitMcpDocument = async (
     organizationId, actorType: context.actorContext.actor.actorType, page, viewer,
     minimum: mode === 'read' ? 'view' : 'edit',
   })) return PAGE_UNREACHABLE
-  const readable = (await access.filterReadablePages(viewer, [page]))[0]
+  const readable = (await access.filterReadablePages(viewer, [page], publishedProjection))[0]
   if (!readable || mode === 'write' && readable.publishedReadOnly) return PAGE_UNREACHABLE
   return { page: readable, space, viewer }
 }
