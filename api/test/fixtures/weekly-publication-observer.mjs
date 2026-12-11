@@ -7,6 +7,7 @@ export function observeWeeklyPublication(t, databaseUrl) {
   const rows = async (query, id) => (await pool.query(query, [id])).rows
   const commitTime = `to_char(pg_xact_commit_timestamp(xmin) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`
   return {
+    runIds: threadId => rows(`SELECT id FROM runs WHERE thread_id = $1 ORDER BY id`, threadId),
     publicationCommits: threadId => rows(`SELECT id, ${commitTime} AS "committedAt"
       FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
     grantCommit: id => rows(`SELECT withdrawn_at AS "withdrawnAt", ${commitTime} AS "committedAt"
