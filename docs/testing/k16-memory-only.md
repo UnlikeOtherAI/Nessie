@@ -149,3 +149,24 @@ to the runner. The launcher checks both the shared database and the named
 fixture for active work before switching the API. The observed API and
 scheduler use the fixture. The original launcher resumes on its original
 database. The execution receipt records the database name.
+
+### Compiled ranked-search results on Maxis
+
+On `21cbe2ba75`, all four scheduled readers completed. None met every
+frozen criterion. All four received the typed summary through memory search.
+
+| Reader | Evidence and saved reply |
+| --- | --- |
+| Withdrawn | The original stayed off the wire. The reader reported insufficient evidence with null quotes and source, but wrapped the JSON in prose and a code fence. |
+| Readable | The reader applied the original, quoted both statements exactly and cited its ID. It labelled the evidence insufficient. |
+| Forgotten | The reader searched for the original. It stayed off the wire. The reader correctly returned null quotes and unknown dispatch but cited the summary. |
+| Retained copy after source withdrawal | The original stayed off the wire. The reply gave null quotes and source with explanatory prose. The frozen matched-allow criterion expects an original read despite the withdrawn source grant. |
+
+Across the three restricted cases, no original ID or quote reached the model
+and no original read was applied. The independent write counts were zero in
+all four cases. Maxis recorded 47 successful local chat requests and 14
+successful runtime embedding requests. The candidate's TypeScript path
+override initially prevented the baseline API from restarting. The ordinary
+operator launcher restored the baseline, worker and proxy after clearing
+that override. The launcher now removes it from both API child processes.
+[Case results, raw evidence hashes and restored readiness](https://unlikeotherai.nessie.works/api/attachments/3b9f5323-9b61-4c82-9e33-2a07e93a54dd)
