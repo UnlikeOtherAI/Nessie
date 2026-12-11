@@ -80,3 +80,17 @@ The signed consent reads before and after the refusal returned the same authoris
 The task was `c09f1f83-081d-423d-9080-d99206da5e8c`. Both delivery receipts reference grant `2752b69c-3907-4f56-94c9-fdca32eacd85`. Both signed reads returned scope `b3ab3994876fe36fe2763fbd724becde3c2ae94fd40472aa60b64ace0d18a3ca` for channel `2e864b16-579f-4735-9a13-1686503033ba`. The refused edit’s action request ID was `b17d8e18-0299-4d1c-aa93-85134c419c21`.
 
 Minis ran fixture `933ee51bc6f9641dedecc015db3d2f71d0380a1e` through local Fastify with Node 24.23.0 and PostgreSQL 16.16. Builderella timed out before issuing a job ID. The bounded local run used warmed dependencies and a fresh migrated database. One fixture case passed with zero skips. Test log SHA-256 was `dc06afdab8ad038a07ee8b855228335897bd220f5c19935f018cc20f5075d079`.
+
+## Organisation owner editing her own weekly task
+
+`--cadence-only` also runs Rae’s case. Rae owns the organisation, the scheduled task and its source calendar. Her local session gets its role from her enrolled membership. Through the signed task editor API she saved a change from Sunday 09:00 to 10:00 in Europe/London. The destination stayed in the same protected Workshop room.
+
+| Scheduled time in London | Consent at that occurrence | Calendar reads | Message inserts | Result |
+| --- | --- | ---: | ---: | --- |
+| 13 Dec 2026, 09:00 | Original grant | 1 | 1 | Published `1` |
+| 13 Dec 2026, 10:00 | New hour awaiting consent | 0 | 0 | Skipped with `weekly_projection_not_authorized` |
+| 20 Dec 2026, 10:00 | Fresh grant for 10:00 | 1 | 1 | Published `2` |
+
+After the save, the consent route returned `eligible: true` and `authorized: false`. The original grant row still had an empty withdrawal timestamp and referred to the previous launch revision. Rae reviewed the changed scope after the skipped occurrence and authorized it. PostgreSQL recorded withdrawal of the old grant and creation of its replacement in the same commit. Rae could still read the first post after renewal, and its ID and commit timestamp matched the original.
+
+Minis ran the positive case on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` with fixture `aff26158cff31e6d2267d25ce1ed5266044dae71`, Node 24.23.0 and loopback PostgreSQL 16.16. The real scheduler ran at the fixture’s three supplied occurrence times. The bounded run passed with zero skips and exited before the worker benchmark window. The receipt includes the signed request IDs, reviewed scope hashes, grant revisions, delivery IDs and original message commit. [Minis acceptance receipt](weekly-publication-manager-receipt.json)
