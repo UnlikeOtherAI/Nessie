@@ -2,7 +2,7 @@
 param([Parameter(Mandatory)][string]$SharedRuntime, [Parameter(Mandatory)][string]$AppCheckout)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $SharedRuntime 'programme-env.ps1')
-Set-Location -LiteralPath $AppCheckout
+Set-Location -LiteralPath (Join-Path $AppCheckout 'api')
 $observer = ([uri]$env:K16_OBSERVER).AbsoluteUri
-pnpm --filter @nessie/api exec tsx --import $observer --import ./src/instrument.ts src/index.ts
+node --import $observer --import ./dist/instrument.js ./dist/index.js
 exit $LASTEXITCODE

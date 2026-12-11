@@ -135,9 +135,9 @@ Forget. It also checks a healthy original, a readable summary, an independent
 destination copy and deliberate owner-orphan results. This follow-up has no live
 score yet. The compiled candidate's results remain pinned above.
 
-[Exact launcher patch](k16-runner-recovery.patch) reproduces the two
-runner-only changes from the Maxis execution. Apply it to the pinned
-`94c103f391ada71a54ccea6438d6c90075104e79` launcher. The patch was
-reverse-checked against the actual `d42de8b68cf9f3223ef7dcc7d419d605f184e214`
-runner tree. Its SHA-256 is
+The [Maxis runner](../../scripts/run-k16-native.ps1) identifies the original
+operator launcher through the listening process before reserving the API.
+The [observed launcher](../../scripts/start-k16-observed-api.ps1) starts the
+compiled API from the chosen checkout. The historical patch in the evidence
+directory has SHA-256
 `8EF2E8981704FC6F4D930AB9E5CDF1D953FDD29735553E26D64EDAA37B104D30`.
