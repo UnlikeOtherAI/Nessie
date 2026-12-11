@@ -198,12 +198,22 @@ export const startRoomHarness = async (options: {
     }
   }
 
-  const dispatch = async (runId: string) => {
+  const dispatch = async (runId: string, options: {
+    reply?: string
+    humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  } = {}) => {
+    if (options.reply !== undefined) {
+      reply = options.reply
+      toolCallTurns = []
+    }
     const job = await prisma.queueJob.findFirstOrThrow({
       where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
     })
     const before = proxy.requestCount()
-    await executeRunJob(pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+    const authority = options.humanAuthorityAdmission
+    const deps = authority ? { ...pipeline.deps, humanAuthorityAdmission: authority,
+      uoaAssuranceResolver: authority.assuranceResolver } : pipeline.deps
+    await executeRunJob(deps, RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
     return { run, sinkCalls: proxy.requestCount() - before }
   }

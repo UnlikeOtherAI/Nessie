@@ -1,19 +1,22 @@
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
+import type { PrismaClient } from '@prisma/client'
 
 /** Initialize the scripted sink before importing the API, worker, or Low-tier model resolver. */
-export const startManualTriggerWorkerFixture = async (t: TestContext) => {
-  if (process.env.NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE !== '1') return undefined
+export const startIsolatedWorkerFixture = async (t: TestContext, options: {
+  onStreamStart?: (runId: string, prisma: PrismaClient) => Promise<void>
+} = {}) => {
   assert.ok(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')) === true,
-    'The manual worker fixture requires the calibrated loopback-only preloader')
+    'The isolated worker fixture requires the calibrated loopback-only preloader')
   const database = new URL(process.env.DATABASE_URL ?? '')
   assert.ok(['127.0.0.1', '[::1]'].includes(database.hostname)
     && !database.searchParams.has('host') && !database.searchParams.has('hostaddr'),
-    'The manual worker fixture requires a loopback synthetic database')
+    'The isolated worker fixture requires a loopback synthetic database')
   process.env.NESSIE_DB_URL = database.href
   const { loadConfig } = await import('@nessie/config')
   const { startRoomHarness } = await import('../../../worker/test/db/room-run-harness.js')
   const worker = await startRoomHarness({
+    ...options,
     configureSink: baseUrl => {
       assert.equal(new URL(baseUrl).hostname, '127.0.0.1')
       Object.assign(process.env, {
@@ -31,3 +34,6 @@ export const startManualTriggerWorkerFixture = async (t: TestContext) => {
   t.after(() => worker.close())
   return worker
 }
+
+export const startManualTriggerWorkerFixture = async (t: TestContext) =>
+  process.env.NESSIE_MANUAL_TRIGGER_WORKER_FIXTURE === '1' ? startIsolatedWorkerFixture(t) : undefined
