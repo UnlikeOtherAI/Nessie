@@ -211,7 +211,7 @@ const result = rows.map(row => {
       assert.equal(run.manual_configurator, run.author_id)
     }
     if (entry === '06.01') {
-      const bearer = one(http, item => item.operation === 'webhook-bearer' && item.dedupeKey === run.dedupe_key
+      const bearer = one(http, item => item.operation === 'webhook-bearer' && 'webhook:' + item.dedupeKey === run.dedupe_key
         && item.triggerId === run.delivery_trigger_id, 'Bearer occurrence ack')
       assert.equal(bearer.status, 202)
       assert.equal(bearer.accepted, true)
@@ -249,7 +249,23 @@ const result = rows.map(row => {
     }
     return { entry, state, open, runId: run.run_id, threadId: row.threadId, deliveryId: run.delivery_id,
       triggerType: run.trigger_type, deliverySource: run.source, effectiveUserId: run.effective_user_id,
-      apiRequestId: signed.requestId, apiStatus: signed.status, workerDecision: targetGate.decision,
+      observations: {
+        dimensions: { entry, transport: row.transport, principalMode: row.principalMode,
+          operation: row.operation, stage: row.stage, audience: row.audience },
+        principal, team: plan.teamId, taskScope: row.threadId, fixtureRevision: row.fixtureRevision,
+        target: row.target, attempts: row.attempts,
+        signedApi: { requestId: signed.requestId, decision: signed.status === 200 ? 'allow' : 'deny',
+          status: signed.status, effectSha256: signed.status === 200 ? hash(protectedBytes) : null },
+        worker: { requestId: targetGate.requestId, decision: targetGate.decision,
+          resultSha256: state === 'allow' ? hash(protectedBytes) : null },
+        occurrence: { id: run.delivery_id, key: run.dedupe_key, triggerId: run.delivery_trigger_id,
+          parentRunId: run.launch_parent_run_id, parentTriggerId: run.nested_parent_trigger_id,
+          rootTriggerId: run.nested_root_trigger_id ?? run.delivery_trigger_id,
+          admittedRevision: run.admitted_revision, observedRuleRevision: run.current_revision,
+          configuredBy: run.author_id, invokedBy: run.manual_invoker ?? eventPublisher?.publisher ?? null },
+        raw: { api: refs.get(label + '-api.json'), decision: refs.get(label + '-worker-decision.json'),
+          effect: refs.get(label + '-worker-effect.json'), start: refs.get(label + '-starts.json') },
+      },
       nativeToolCallId: targetGate.toolCallId, durableToolCallId: tool.id, eventPublisher, physicalStarts: start.starts.length }
   } catch (error) {
     return { entry, state, open: [error.message.split('\n')[0]] }
