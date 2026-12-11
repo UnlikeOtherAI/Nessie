@@ -20,3 +20,14 @@ node docs/testing/agent-permissions/select-306835dc-third.mjs inventory-306835dc
 ```
 
 The raw machine-readable selection includes every exact key, registered comparator, worker anchor, fixture and required observation. This is a source plan without runtime outcomes.
+
+## Member read qualification
+
+The two 09.05 rows use the same synthetic normal member before and after withdrawal of direct space membership. A second member retains the same source and destination access. A third member has a legacy grant on the committed message and no direct space membership.
+
+| Selection operation | Comparison | Boundary |
+| --- | --- | --- |
+| Retain page version and placement | Signed Knowledge page GET and native `kb_page_read` pinned to the same version ID. A separate read-only database client records the latest stored version, containing space and member grant. | Covers the current latest version and its placement. The native tool is invoked at its read boundary. Historical versions, moving a page, and provider delivery are outside this comparison. |
+| Retain direct source requirement for mixed space and conversation lineage | Signed exact-message GET and the worker conversation reader, with ordinary `message_history` as a separate control. | Chronological History excludes basis-carrying rows for every reader. Exact History reopening requires a settled agent card. The committed mixed-lineage reply is plain text, so the native History positive arm remains open. A passing fixture cannot qualify the full selected pair. |
+
+The route observations use Fastify injection with synthetic signed sessions. The SQL snapshots use a separate client and read-only transactions. Only the existing producer and source-denial calibration use a loopback model. The previous completion-writer publication tests remain separate.
