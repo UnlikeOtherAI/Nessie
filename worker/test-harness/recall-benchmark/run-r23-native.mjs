@@ -93,7 +93,24 @@ try {
       await turn(phase, actor, query, continuation)
     }
   }
-  write('r23-terminal.json', { completed: true, turns: 10, size, store })
+  if (process.env.R23_CHECK_CORRECTION === '1') {
+    const { actor, query } = tasks.find(task => task.key === 'reused-2')
+    const originalId = actor.idOf(query.relevant[0])
+    phase = 'correction'
+    const result = await turn(phase, actor, query,
+      'Our all-hands recording policy changed today. We now post the recording in #staff-updates after two days. Please remember the new policy.')
+    write('correction-source-before-settlement.json', { originalId, runId: result.run.id })
+  }
+  phase = 'background-settlement'
+  const settled = await until(async () => {
+    const pending = await pool.query(`SELECT count(*)::int AS count FROM queue_jobs WHERE topic='memory.run.consolidate'
+      AND status::text IN ('pending', 'processing', 'running')`)
+    return pending.rows[0].count === 0
+  }, 180_000)
+  const jobs = await pool.query(`SELECT status::text, count(*)::int AS count FROM queue_jobs
+    WHERE topic='memory.run.consolidate' GROUP BY status ORDER BY status`)
+  write('r23-terminal.json', { completed: true, turns: 10, size, store, consolidationSettled: Boolean(settled),
+    consolidationJobs: jobs.rows })
 } catch (error) {
   write('r23-stopped.json', { phase, error: error instanceof Error ? error.message.replace(/postgres(?:ql)?:\/\/\S+/gu, '[database]') : 'Unknown error' })
   process.exitCode = 1

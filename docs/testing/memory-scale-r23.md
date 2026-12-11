@@ -269,3 +269,19 @@ The first four histories start on a fresh worker and the second four reuse
 it. Only the first question in the first pass is the first model turn on
 that worker. Record the actual memory tier emitted by the worker in each
 attempt. The original 480-token study condition requires an observed match.
+
+At `66ce1abfde`, both 300-row raw passes answered all four initial questions
+correctly at the worker's native 900 tier. Both requests to reopen the
+all-hands note failed before a main inference. In each room, the consolidation
+job for the preceding answer replaced the original with a paraphrase even
+though the only human input was “Is the all-hands recorded?” The retained
+source check then rejected that original during the follow-up. The two
+originals were `18ee2314-8632-427a-8dc9-e9e16cf65e13` and
+`cc5be46a-6563-4187-8058-b2a93cc200b9`.
+
+The consolidation writer now distinguishes a read-back from new durable
+evidence. A person reporting a change or an independently observed changed
+outcome can support a replacement. Set `R23_CHECK_CORRECTION=1` on a
+300-row comparison to add a separate human policy correction after both
+measured passes. Inspect the original, successor and saved evidence after
+the background jobs settle.
