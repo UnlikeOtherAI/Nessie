@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID, createHash } from 'node:crypto'
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 
@@ -51,10 +51,11 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     labelIds: ['INBOX'], snippet: c.threadMarker, payload: { mimeType: 'multipart/mixed',
       headers: [{ name: 'From', value: 'sender@example.test' }, { name: 'Subject', value: 'Synthetic mail' }],
       parts: [{ mimeType: 'text/plain', body: { data: Buffer.from(c.threadMarker).toString('base64url') } },
-        { filename: 'fixture.txt', mimeType: 'text/plain', body: { attachmentId: ids.attachment, size: c.fileMarker.length } }] } })
+        { filename: c.filename, mimeType: 'text/plain', body: { attachmentId: ids.attachment, size: c.fileMarker.length } }] } })
   function mailFetch(side, url, init) {
     const address = new URL(url)
-    assert.equal(address.host, 'gmail.googleapis.com')
+    assert.equal(address.origin, 'https://gmail.googleapis.com')
+    assert.equal(init.method ?? 'GET', 'GET')
     const c = byToken.get(new Headers(init.headers).get('authorization'))
     assert.ok(c, 'unknown fixture mailbox credential')
     const path = address.pathname
@@ -96,13 +97,21 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     const agent = await prisma.agent.create({ data: { name: 'Mail assistant', organizationId: org.id,
       agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
     const c = { owner: person.id, team: team.id, org: org.id, project: project.id, agent: agent.id, email,
-      arm: 'allow', threadMarker: randomUUID(), fileMarker: randomUUID(), token: randomUUID(), code: randomUUID() }
+      filename: 'fixture-' + i + '.txt', arm: 'allow', threadMarker: randomUUID(), fileMarker: randomUUID(), token: randomUUID(), code: randomUUID() }
     cases.push(c)
     byOwner.set(c.owner, c)
     byToken.set('Bearer ' + c.token, c)
     c.api = await triggerResourceApi(t, { organizationId: c.org, projectId: c.project, teamId: c.team, userId: c.owner },
       c.owner, { server, mailFetch: (url, init) => mailFetch('api', url, init), register(app, deps) {
         app.addHook('onRequest', async req => event('ingress', { owner: c.owner, id: req.id, method: req.method, route: req.routeOptions.url }))
+        app.addHook('onSend', async (req, reply, payload) => {
+          if (req.routeOptions.url.endsWith('/attachments/:attachmentIndex') && reply.statusCode === 200) {
+            assert.ok(Buffer.isBuffer(payload))
+            event('attachment-response', { owner: c.owner, requestId: req.actorContext.actionContext.requestId,
+              digest: sha(payload), mime: reply.getHeader('content-type'), disposition: reply.getHeader('content-disposition') })
+          }
+          return payload
+        })
         app.addHook('onResponse', async (req, reply) => event('http', { owner: c.owner, id: req.id,
           route: req.routeOptions.url, method: req.method, status: reply.statusCode, principal: req.actorContext?.actor.actorId,
           roles: req.actorContext?.actor.roles, team: req.actorContext?.tenant.teamId, auth: req.authenticatedWith,
@@ -110,9 +119,9 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
         registerCommsConnectionRoutes(app, deps)
       } })
   }
-  writeFileSync('/out/plan.json', JSON.stringify({ keys, cases: cases.map(c => ({
+  writeFileSync('/out/plan.json', JSON.stringify({ version: 2, keys, cases: cases.map(c => ({
     owner: c.owner, team: c.team, project: c.project, agent: c.agent, org: c.org,
-    threadDigest: sha(c.threadMarker), attachmentDigest: sha(c.fileMarker),
+    filename: c.filename, mime: 'text/plain', threadDigest: sha(c.threadMarker), attachmentDigest: sha(c.fileMarker),
   })), arms: ['connected', 'owner-disconnected'], ids }))
   async function phase(name, selected, operation) {
     const results = await Promise.allSettled(selected.map(async c => {
@@ -147,16 +156,18 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
   const connected = cases.filter(c => c.account)
   const poll = async c => executeCommsIncrementalSyncJob({ prisma, encryptionSecret: server.encryptionKeyRing,
     humanAuthorityAdmission: server.humanAuthority }, { connectionId: c.account })
-  async function reads(c) {
-    for (const [resource, suffix, marker] of [['thread', '', c.threadMarker], ['attachment', '/messages/arrival/attachments/0', c.fileMarker]]) {
+  async function reads(phaseName, selected) {
+    for (const resource of ['thread', 'attachment']) await phase(phaseName + '-' + resource, selected, async c => {
+      const suffix = resource === 'thread' ? '' : '/messages/arrival/attachments/0'
+      const marker = resource === 'thread' ? c.threadMarker : c.fileMarker
       const path = '/api/mail/accounts/gmail/' + c.account + '/threads/' + ids.thread + suffix
       const result = await c.api.request('GET', path)
       const markers = cases.flatMap(other => [other.threadMarker, other.fileMarker]).filter(m => result.body.includes(m))
       event('resource', { owner: c.owner, account: c.account, arm: c.arm, resource, requestId: result.requestId,
         status: result.status, bodyHash: sha(result.body), observed: markers.map(sha), expected: sha(marker) })
-    }
+    })
   }
-  await phase('allow-read', connected, reads)
+  await reads('allow-read', connected)
   await phase('allow-poll', connected, async c => {
     await poll(c)
     const jobs = await prisma.queueJob.findMany({ where: { topic: 'trigger.event.dispatch',
@@ -179,13 +190,20 @@ test('ordinary connected mailbox lifecycle', { timeout: 900_000 }, async t => {
     finally { ac.abort(); await Promise.allSettled(subs.map(sub => sub.done)) }
     event('drain', { planned: runs.length, settled })
   }
+  // Hold all owners connected while the runner's read-only observer takes its snapshot.
+  writeFileSync('/out/connected.ready', '')
+  const deadline = Date.now() + 60_000
+  while (!existsSync('/out/connected.observed')) {
+    assert.ok(Date.now() < deadline, 'missing read-only connected checkpoint')
+    await new Promise(resolve => setTimeout(resolve, 200))
+  }
   await phase('disconnect', connected, async c => {
     const result = await c.api.request('DELETE', '/api/comms/connections/' + c.account)
     event('disconnect', { owner: c.owner, account: c.account, status: result.status, requestId: result.requestId })
     if (result.status === 204) c.arm = 'deny'
   })
   const disconnected = connected.filter(c => c.arm === 'deny')
-  await phase('deny-read', disconnected, reads)
+  await reads('deny-read', disconnected)
   await phase('deny-poll', disconnected, async c => {
     await poll(c)
     const jobs = await prisma.queueJob.findMany({ where: { topic: 'trigger.event.dispatch',
