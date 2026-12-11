@@ -98,6 +98,9 @@ test('every statement carries the viewer admission before its order and limit, i
   assert.match(statements[1]!.sql, /to_tsquery\('simple', \$\d+\)/)
   assert.ok(statements[1]!.params.includes('zaokrouhlování:*'))
   assert.match(statements[2]!.sql, /message_embeddings/)
+  assert.match(statements[2]!.sql, /WITH admitted AS MATERIALIZED/)
+  assert.match(statements[2]!.sql,
+    /FROM admitted\s+WHERE 1 - distance >= \$\d+\s+ORDER BY distance, created_at DESC, id/)
   // A malformed exact id never reaches SQL; the well-formed one goes through the admitted query.
   assert.match(statements[0]!.sql, /m\.id = ANY\(\$\d+::uuid\[\]\)/)
   assert.ok(statements[0]!.params.some((param) => Array.isArray(param) && param.length === 1 && param[0] === first))

@@ -140,20 +140,26 @@ const searchAgentMailForViewer = async (
     WHERE ${where} AND ${mailDocument} @@ q
     ORDER BY ts_rank_cd(${mailDocument}, q) DESC, m.occurred_at DESC, m.id
     LIMIT ${armLimit}`) : []
-  // A message is as near as its nearest chunk of the current extraction.
+  // A message is as near as its nearest chunk of the current extraction, over
+  // the admitted set materialised before the distance order and limit.
   const semanticRows = vector ? await prisma.$queryRaw<ArmRow[]>(Prisma.sql`
-    SELECT m.id, m.occurred_at,
-           row_number() OVER (ORDER BY best.distance, m.occurred_at DESC, m.id)::int AS rank
-    FROM email_messages m
-    JOIN email_message_processing p ON p.message_id = m.id
+    WITH admitted AS MATERIALIZED (
+      SELECT m.id, m.occurred_at, m.processing_version
+      FROM email_messages m
+      WHERE ${where}
+    )
+    SELECT a.id, a.occurred_at,
+           row_number() OVER (ORDER BY best.distance, a.occurred_at DESC, a.id)::int AS rank
+    FROM admitted a
+    JOIN email_message_processing p ON p.message_id = a.id
     JOIN LATERAL (
       SELECT min(c.embedding <=> ${vector}::vector) AS distance
       FROM email_message_chunks c
-      WHERE c.message_id = m.id AND c.version = m.processing_version AND c.source_hash = p.source_hash
+      WHERE c.message_id = a.id AND c.version = a.processing_version AND c.source_hash = p.source_hash
         AND c.embedding_model = ${query.embeddingModel}
     ) best ON best.distance IS NOT NULL
-    WHERE ${where} AND 1 - best.distance >= ${SEMANTIC_FLOOR}
-    ORDER BY best.distance, m.occurred_at DESC, m.id
+    WHERE 1 - best.distance >= ${SEMANTIC_FLOOR}
+    ORDER BY best.distance, a.occurred_at DESC, a.id
     LIMIT ${armLimit}`) : []
 
   const exactSet = new Set(exactRows.map((row) => row.id))

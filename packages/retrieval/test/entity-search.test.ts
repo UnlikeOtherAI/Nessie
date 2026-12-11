@@ -194,3 +194,29 @@ test('a caller that searches one kind says every other kind is outside its searc
   assert.deepEqual(result.coverage.find((entry) => entry.kind === 'message'),
     { kind: 'message', state: 'not_offered', reason: 'outside_search' })
 })
+
+test('a throwing local generator leaves its kind unavailable with a safe reason while the other kinds return', async () => {
+  const secretFault = new Error('column reference "organization_id" is ambiguous in /internal/query.sql')
+  const failing: EntitySearchGenerator = {
+    kind: 'memory', authority: 'local', usesQueryVector: false,
+    search: async () => { throw secretFault },
+  }
+  const logged: { error: unknown; kind: SearchKind; authority: string }[] = []
+  const result = await run({
+    ticket: listed('ticket', ['t1']),
+    memory: failing,
+    message: listed('message', ['m1']),
+  }, {}, {
+    onError: (error, context) => logged.push({ error, ...context }),
+  })
+
+  assert.deepEqual(new Set(result.hits.map((hit) => hit.card.ref.id)), new Set(['t1', 'm1']))
+  const by = new Map(result.coverage.map((entry) => [entry.kind, entry]))
+  assert.deepEqual(by.get('memory'), { kind: 'memory', state: 'unavailable', reason: 'search_failed' })
+  assert.equal(by.get('ticket')?.state, 'searched')
+  assert.equal(by.get('message')?.state, 'searched')
+  assert.equal(logged.length, 1)
+  assert.equal(logged[0]?.error, secretFault)
+  assert.equal(logged[0]?.kind, 'memory')
+  assert.equal(JSON.stringify(result).includes(secretFault.message), false, 'fault details never reach the client')
+})

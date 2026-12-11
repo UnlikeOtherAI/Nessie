@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
+import { searchSafeRunSql } from '@nessie/runtime'
 
 /**
  * What a ticket's text is, and who may match it: the one text matcher behind
@@ -16,6 +17,8 @@ import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '
 /** Admission for one ticket row `t`; the caller has decided `projectIds` for this viewer and team. */
 export type TicketAdmission = {
   organizationId: string
+  /** The selected team: a run-derived ticket's room must be a live ordinary public room of this team. */
+  teamId: string
   projectIds: readonly string[]
   /** Archived tickets only for a list that asks for them; the shared search never does. */
   includeArchived: boolean
@@ -27,11 +30,12 @@ export const uuidList = (ids: readonly string[]): Prisma.Sql =>
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
- * The viewer's projects, a live project with a board doorway, and — for a
- * ticket a run derived — the search-safe rule of `runIsSearchSafe` and
- * `canUserReadRunDerivedRecord` written as SQL: a public room in the same
- * organisation, no agent mailbox behind it, and no basis on the run or its
- * trigger. A hidden ticket never takes a place in any arm.
+ * The viewer's projects in the selected team, a live project with a board
+ * doorway, and — for a ticket a run derived — `searchSafeRunSql`: a live,
+ * standard, non-system public room of the same team (never a DM, a system
+ * room or a sibling team's room, whatever its stored visibility), no agent
+ * mailbox behind it, and no basis on the run or its trigger. A hidden ticket
+ * never takes a place in any arm.
  */
 export const admittedTicket = (admission: TicketAdmission): Prisma.Sql => Prisma.sql`
   t.organization_id = ${admission.organizationId}::uuid
@@ -46,14 +50,12 @@ export const admittedTicket = (admission: TicketAdmission): Prisma.Sql => Prisma
     JOIN threads th ON th.id = r.thread_id
     JOIN channels ch ON ch.id = th.channel_id
     WHERE r.id = t.run_id
-      AND ch.organization_id = t.organization_id
-      AND ch.visibility = 'public'
-      AND NOT EXISTS (SELECT 1 FROM agent_mailboxes am WHERE am.channel_id = ch.id)
-      AND NOT EXISTS (SELECT 1 FROM run_basis_scopes rbs WHERE rbs.run_id = r.id)
-      AND (r.trigger_message_id IS NULL OR (
-        NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = r.trigger_message_id)
-        AND NOT EXISTS (SELECT 1 FROM message_disclosure_sources mds WHERE mds.message_id = r.trigger_message_id)
-      ))
+      AND ${searchSafeRunSql({
+        run: Prisma.sql`r`,
+        channel: Prisma.sql`ch`,
+        organizationId: Prisma.sql`t.organization_id`,
+        teamId: admission.teamId,
+      })}
   ))`
 
 /**

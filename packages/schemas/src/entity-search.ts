@@ -117,7 +117,12 @@ export const SearchCoverageEntrySchema = z.discriminatedUnion('state', [
     reason: z.enum(['remote_admission', 'some_sources']), sources,
   }).strict(),
   z.object({ kind: ObjectKindSchema, state: z.literal('timed_out'), sources }).strict(),
-  z.object({ kind: ObjectKindSchema, state: z.literal('unavailable'), sources }).strict(),
+  z.object({
+    kind: ObjectKindSchema, state: z.literal('unavailable'),
+    /** A local generator fault, reported without its internal error details. */
+    reason: z.literal('search_failed').optional(),
+    sources,
+  }).strict(),
   z.object({ kind: ObjectKindSchema, state: z.literal('not_connected') }).strict(),
   z.object({ kind: ObjectKindSchema, state: z.literal('not_offered'), reason: z.enum(SEARCH_NOT_OFFERED_REASONS) }).strict(),
 ])

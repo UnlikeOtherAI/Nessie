@@ -59,7 +59,7 @@ const seed = async (prisma: PrismaClient) => {
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
   }
-  return { org, work, other, ids, cleanup }
+  return { org, team, work, other, ids, cleanup }
 }
 
 runDatabaseTest('the matcher admits inside its own query, in every place a ticket has words', async (t) => {
@@ -69,7 +69,7 @@ runDatabaseTest('the matcher admits inside its own query, in every place a ticke
     await s.cleanup()
     await prisma.$disconnect()
   })
-  const admission = { organizationId: s.org.id, projectIds: [s.work], includeArchived: false }
+  const admission = { organizationId: s.org.id, teamId: s.team.id, projectIds: [s.work], includeArchived: false }
   const match = async (text: string, over: Partial<typeof admission> = {}) =>
     (await listTicketTextMatches(prisma, { ...admission, ...over }, text)).sort()
   const sorted = (...list: string[]) => [...list].sort()
