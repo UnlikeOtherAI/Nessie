@@ -6,7 +6,7 @@ The existing coding session action route takes a session ID and advertises manag
 
 04.04 starts a Computer job from the ordinary Computer form or a selected Computer in an existing conversation. Its start-intent replay and prepared worker command remain separate cases. 16.02 resumes a stopped Nessie Run from its one-use checkpoint and preserves its original occurrence. None of these keys collapse into 17.04. The older generic start keys have no proved exact equivalence to the named specialized keys and stay in the frozen set.
 
-In the coordinated Maxis slot, use the existing isolated migrated PostgreSQL setup and `DATABASE_URL`:
+Run these deterministic comparisons against an isolated migrated PostgreSQL fixture with `DATABASE_URL` set.
 
 ```sh
 pnpm --filter @nessie/api exec node --import tsx --test test/executor-original-custody-routes-postgres.test.ts test/executor-session-starts-postgres.test.ts test/executor-session-start-replay-postgres.test.ts test/run-continuation-parity.test.ts
