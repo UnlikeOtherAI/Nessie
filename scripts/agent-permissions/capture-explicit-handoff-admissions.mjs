@@ -12,8 +12,9 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 assert.equal(git('rev-parse', 'HEAD'), fixtureRevision)
 assert.equal(git('merge-base', productRevision, fixtureRevision), productRevision)
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
+const isObserver = file => file === 'scripts/agent-permissions/observe-worker-page-reader.mjs'
 const changed = git('diff', '--name-only', productRevision, fixtureRevision).split('\n').filter(Boolean)
-assert.ok(changed.every(file => /^worker\/test-harness\/explicit-resource-[a-z-]+\.ts$/.test(file)),
+assert.ok(changed.every(file => isObserver(file) || /^worker\/test-harness\/explicit-resource-[a-z-]+\.ts$/.test(file)),
   'Expected an explicit-resource harness overlay')
 
 const digest = data => createHash('sha256').update(data).digest('hex')
@@ -41,7 +42,7 @@ for (const [entry, audience, planDigest] of [
     ['allow', 'calibration', 'deny'])
   for (const row of plan.observerScopes) {
     assert.match(row.state, /^(allow|calibration|deny|rejected)$/)
-    if (entry === '04.09') uuid(row.correlationId)
+    uuid(row.correlationId)
     scopes.push(`('${entry}', '${row.state}', ${uuid(plan.organizationId)}, ${uuid(plan.teamId)},
       ${uuid(row.channelId)}, ${uuid(row.threadId)}, ${row.correlationId ? uuid(row.correlationId) : 'NULL'})`)
   }
@@ -74,6 +75,11 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
     d.payload->>'organizationId' AS delivery_org, d.payload->>'teamId' AS delivery_team,
     d.payload->>'uoaSubject' AS delivery_subject, d.payload->>'messageId' AS delivery_message,
     d.payload->>'channelId' AS delivery_channel, d.payload->>'subjectId' AS delivery_subject_id,
+    kickoff.id AS kickoff_id, kickoff.user_id AS kickoff_user_id,
+    kickoff.metadata #>> '{globalAgentDraft,requestedByUserId}' AS draft_requested_by,
+    COALESCE((SELECT jsonb_agg(candidate.arm ORDER BY candidate.arm)
+      FROM planned candidate WHERE candidate.entry = s.entry AND candidate.thread = s.thread
+      AND strpos(kickoff.content, candidate.correlation::text) > 0), '[]') AS kickoff_occurrence_arms,
     COALESCE((SELECT jsonb_agg(jsonb_build_object(
       'id', tc.id, 'toolName', tc.tool_name, 'success', tc.success,
       'startedAt', tc.started_at, 'endedAt', tc.ended_at) ORDER BY tc.started_at, tc.id)
@@ -83,6 +89,7 @@ WITH planned(entry, arm, org, team, channel, thread, correlation) AS (
   LEFT JOIN public.channels c ON c.id = th.channel_id AND c.organization_id = s.org
   LEFT JOIN public.runs r ON r.thread_id = th.id AND c.id IS NOT NULL
   LEFT JOIN public.agent_trigger_deliveries d ON d.id = r.trigger_delivery_id
+  LEFT JOIN public.messages kickoff ON kickoff.id::text = d.payload->>'messageId' AND kickoff.thread_id = th.id
   LEFT JOIN public.agent_triggers t ON t.id = r.trigger_id
   LEFT JOIN public.independent_run_admission_receipts p ON p.run_id = r.id
 ), mail AS (
@@ -99,7 +106,7 @@ SELECT jsonb_build_object(
   'at', statement_timestamp(), 'database', current_database(), 'role', current_user,
   'readOnly', current_setting('transaction_read_only'),
   'canWrite', EXISTS(SELECT 1 FROM unnest(ARRAY['threads','channels','runs','agent_trigger_deliveries',
-    'agent_triggers','independent_run_admission_receipts','agent_mailbox_messages','tool_calls']) AS names(name)
+    'agent_triggers','messages','independent_run_admission_receipts','agent_mailbox_messages','tool_calls']) AS names(name)
     WHERE has_table_privilege(current_user, 'public.' || name, 'INSERT, UPDATE, DELETE, TRUNCATE')),
   'records', COALESCE((SELECT jsonb_agg(observed ORDER BY entry, thread, run_id) FROM observed), '[]'),
   'mail', COALESCE((SELECT jsonb_agg(mail ORDER BY arm, id) FROM mail), '[]')
