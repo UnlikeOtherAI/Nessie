@@ -26,6 +26,13 @@ import { freezeChatResourcePlan } from './run-chat-resource-plan.js'
 import { scriptedPageRead } from './run-chat-resource-sink.js'
 
 export const setupChatResources = async (t: TestContext) => {
+  const exact = process.env.NESSIE_CHAT_ENTRY_THIRD === '1'
+  if (exact) {
+    assert.ok(process.env.DATABASE_URL, 'the exact comparison requires a disposable database')
+    const database = new URL(process.env.DATABASE_URL)
+    assert.ok(['127.0.0.1', '[::1]', 'localhost'].includes(database.hostname),
+      'the exact comparison requires loopback Postgres')
+  }
   const s = await setupTriggerResources(t)
   const { prisma, scope, authorId } = s
   const { organizationId, projectId, teamId, channelId, userId } = scope
@@ -53,7 +60,7 @@ export const setupChatResources = async (t: TestContext) => {
   const otherSpace = await createNativeKnowledgeProvider(prisma).createSpace({ ...tenant, createdBy: authorId,
     name: 'PA member fixture space', visibility: 'private', memberUserIds: [presence.id] })
   const pages = [await makePage(s.privateSpaceId), await makePage(otherSpace.id)] as const
-  const plan = freezeChatResourcePlan(t, scope, { userId: presence.id, agentId: assistantId }, pages)
+  const plan = freezeChatResourcePlan(t, scope, { userId: presence.id, agentId: assistantId }, pages, exact)
   const senderApi = await triggerResourceApi(t, scope, authorId, { register(app, base) {
     const deps = { ...base, sharedModelClient: null, messageMemoryCaptureConfig: null,
       personDisplays: createLivePersonDisplayResolver(), uoaIdentityDirectory: createUoaIdentityDirectory() }
@@ -78,7 +85,7 @@ export const setupChatResources = async (t: TestContext) => {
   const personal: Recipient = { agentId: assistantId, principalUserId: presence.id }
   const ownPersonal: Recipient = { agentId: assistantId, principalUserId: userId }
   const send = async (threadId: string, recipients: Recipient[], rootMessageId?: string): Promise<string> => {
-    const data = await post(`/api/threads/${threadId}/messages`, { content: 'PodÃ­vej se prosÃ­m na obÄ› strÃ¡nky.',
+    const data = await post(`/api/threads/${threadId}/messages`, { content: 'PodÃƒÂ­vej se prosÃƒÂ­m na obÃ„â€º strÃƒÂ¡nky.',
       agentMentions: recipients.map(recipient => ({ type: 'agent', ...recipient })), rootMessageId })
     return data.message.id
   }
@@ -143,22 +150,26 @@ export const setupChatResources = async (t: TestContext) => {
       run: { id: runId, threadId: row.threadId, messageId: payload.messageId, interactive: payload.interactive },
       realtimeTransport: { publishDocumentEphemeral: async () => {} } } as unknown as BuiltinToolRuntimeContext
     for (const [index, page] of pages.entries()) {
-      const arm = plan.rows.find(row => row.label === label && row.target === page.id)!
-      if (arm.arm !== requestedArm) continue
+      const arm = plan.rows.find(row => row.label === label && row.target === page.id && row.arm === requestedArm)
+      if (!arm) continue
+      const grants = await prisma.knowledgeSpaceMember.findMany({ where: { spaceId: page.spaceId },
+        orderBy: { userId: 'asc' }, select: { userId: true } })
+      assert.equal(JSON.stringify([page.spaceId, grants.map(grant => grant.userId)]), arm.grantRevision)
       assert.equal(arm.recipient, row.agentId)
       plan.save(arm.attempts.worker + '-admission', { arm, runId, occurrence, verifiedReceipt: proof,
         actor: payload.actorContext.actor, tenant: payload.actorContext.tenant,
         effectiveUserId: payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId,
         deliveries: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, source: d.source, payload: d.payload })) })
       const sender = await senderApi.observeRead(page.id)
-      assert.equal(sender.status, index === 0 ? 200 : 403, sender.body)
+      assert.equal(sender.status, index === 0 && (!exact || requestedArm === 'allow') ? 200 : 403, sender.body)
       const api = effective === presence.id ? await presenceApi.observeRead(page.id) : sender
       plan.save(arm.attempts.api + '-decision', { arm, requestId: api.requestId, status: api.status,
-        senderRequestId: sender.requestId, senderStatus: sender.status })
+        senderRequestId: sender.requestId, senderStatus: sender.status, principal: api.principal, team: api.team })
       plan.save(arm.attempts.api + '-effect', { arm, requestId: api.requestId,
         body: api.body, senderBody: sender.body })
       assert.equal(api.status, arm.arm === 'allow' ? 200 : 403, api.body)
       assert.equal(api.body.includes(page.marker), arm.arm === 'allow')
+      if (exact && api.status === 200) assert.equal(JSON.parse(api.body).data.latestVersion.id, page.versionId)
       if (effective !== userId) {
         await assert.rejects(authorize(), (error: unknown) =>
           error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied')
@@ -181,12 +192,15 @@ export const setupChatResources = async (t: TestContext) => {
       plan.save(arm.attempts.worker + '-decision', { arm, runId, occurrence,
         grantDecision: 'refused' in gate ? gate.refused : 'allow',
         triggerIds: receipts.map(d => ({ id: d.id, triggerId: d.triggerId, payload: d.payload })) })
-      const sink = await scriptedPageRead(context, page.id, arm.attempts.worker)
+      const sink = await scriptedPageRead(context, page.id, arm.attempts.worker, exact ? page.versionId : undefined)
       plan.save(arm.attempts.worker + '-effect', { arm, runId, occurrence, ...sink })
       const [output] = sink.effects
       assert.ok(output)
       assert.equal('refused' in gate, arm.arm === 'deny')
-      if (api.status === 200) assert.ok(output.includes(page.marker), `${label}: ${output}`)
+      if (api.status === 200) {
+        assert.ok(output.includes(page.marker), `${label}: ${output}`)
+        if (exact) assert.ok(output.includes(`versionId=${page.versionId}`))
+      }
       else { assert.equal(output, ACCESS_DENIED_MESSAGE); assert.ok(!output.includes(page.marker)) }
       t.diagnostic(JSON.stringify({ label, runId, occurrence, agentId: row.agentId, issuer: userId,
         principal: row.principalUserId, pageId: page.id, sender: sender.status, effective: api.status,
@@ -197,5 +211,18 @@ export const setupChatResources = async (t: TestContext) => {
   const findRun = (messageId: string, agentId = scope.agentId) => prisma.run.findFirstOrThrow({
     where: { triggerMessageId: messageId, agentId } })
   const finish = (id: string) => prisma.run.update({ where: { id }, data: { status: 'completed' } })
-  return { ...s, post, send, mcpSend, dispatch, ordinary, personal, ownPersonal, observe, findRun, finish }
+  const revokePageGrant = async () => {
+    const { count } = await prisma.knowledgeSpaceMember.deleteMany({
+      where: { spaceId: pages[0].spaceId, userId },
+    })
+    assert.equal(count, 1)
+    plan.save('revoked-page-grant', { pageId: pages[0].id, versionId: pages[0].versionId,
+      spaceId: pages[0].spaceId, userId, deletedGrants: count })
+  }
+  const claimForSteer = async (runId: string) => {
+    const claim = await claimRunForExecution(prisma, runId, { steeringRequesterUserId: userId })
+    if (claim.claimed) t.after(() => releaseExecutorFence(runId))
+    return claim
+  }
+  return { ...s, exact, revokePageGrant, claimForSteer, post, send, mcpSend, dispatch, ordinary, personal, ownPersonal, observe, findRun, finish }
 }

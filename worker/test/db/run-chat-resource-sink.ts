@@ -5,10 +5,11 @@ import { runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 /** The real loop delivers the native tool result to a deterministic, in-process consumer. */
-export const scriptedPageRead = async (context: BuiltinToolRuntimeContext, pageId: string, attempt: string) => {
+export const scriptedPageRead = async (context: BuiltinToolRuntimeContext, pageId: string, attempt: string, versionId?: string) => {
+  const args = versionId ? { pageId, versionId } : { pageId }
   const toolName = 'kb_page_read'
   const script = createMockRunInference(parseScenario({ name: 'conversation-page-read', turns: [
-    { toolCalls: [{ toolName, toolCallId: attempt, arguments: { pageId } }] }, { text: 'Finished.' },
+    { toolCalls: [{ toolName, toolCallId: attempt, arguments: args }] }, { text: 'Finished.' },
   ] }))
   const requests: { tool: string; input: unknown }[] = []
   const effects: string[] = []
@@ -21,8 +22,8 @@ export const scriptedPageRead = async (context: BuiltinToolRuntimeContext, pageI
     executeTool: async (tool, input) => {
       requests.push({ tool, input })
       assert.equal(tool, toolName)
-      assert.deepEqual(input, { pageId })
-      const read = await runKbPageReadTool(context, { pageId })
+      assert.deepEqual(input, args)
+      const read = await runKbPageReadTool(context, args)
       return { success: true, inputSummary: read.inputSummary, output: read.outputPreview }
     },
     runInference: async messages => {

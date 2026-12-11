@@ -21,10 +21,18 @@ const entries = [
   ['voice', '18.02', 'http-voice-handoff', 'voice-session-owner', 'origin-conversation'],
 ] as const
 
+const thirdTrancheEntries = entries.filter(([label]) =>
+  label === 'multiple-shared' || label === 'steer' || label === 'voice')
+
 export const freezeChatResourcePlan = (t: TestContext, scope: { userId: string; teamId: string; agentId: string },
   presence: { userId: string; agentId: string },
-  pages: readonly { id: string; marker: string; versionId: string; spaceId: string; members: string[] }[]) => {
+  pages: readonly { id: string; marker: string; versionId: string; spaceId: string; members: string[] }[], exact: boolean) => {
   const build = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  const productRevision = exact ? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4' : build
+  if (exact) {
+    execFileSync('git', ['diff', '--quiet', productRevision, '--',
+      'worker/src', 'api/src', 'api/prisma', 'packages', 'pnpm-lock.yaml'])
+  }
   const output = process.env.NESSIE_CHAT_ENTRY_EVIDENCE
   if (output) {
     assert.equal(execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).trim(), '')
@@ -38,14 +46,15 @@ export const freezeChatResourcePlan = (t: TestContext, scope: { userId: string; 
     files.push(receipt)
     t.diagnostic(JSON.stringify(receipt))
   }
-  const rows = entries.flatMap(([label, entry, transport, principalMode, audience]) => {
+  const rows = (exact ? thirdTrancheEntries : entries).flatMap(([label, entry, transport, principalMode, audience]) => {
     const asPresence = label === 'other-presence' || label === 'multiple-personal'
-    return pages.map((page, index) => {
+    return (exact ? [pages[0]!, pages[0]!] : pages).map((page, index) => {
       const allow = index === (asPresence ? 1 : 0)
       const attempts = { api: randomUUID(), worker: randomUUID() }
       return { label, entry, transport, principalMode, audience,
       operation: 'read-source-page', stage: 'read', build, team: scope.teamId, target: page.id,
-      fixtureRevision: page.versionId, grantRevision: JSON.stringify([page.spaceId, page.members]),
+      fixtureRevision: page.versionId, grantRevision: JSON.stringify([page.spaceId, exact && !allow
+        ? page.members.filter(member => member !== scope.userId) : page.members]),
       expectedDigest: createHash('sha256').update(page.marker).digest('hex'),
       invokedBy: scope.userId, principal: asPresence ? presence.userId : scope.userId,
       recipient: asPresence || label === 'dm' || label === 'presence' ? presence.agentId : scope.agentId,
@@ -54,7 +63,7 @@ export const freezeChatResourcePlan = (t: TestContext, scope: { userId: string; 
       attempts }
     })
   })
-  save('plan', { sourceRevision: build, rows })
-  t.after(() => save('index', { sourceRevision: build, files }))
+  save('plan', { sourceRevision: build, productRevision, rows })
+  t.after(() => save('index', { sourceRevision: build, productRevision, files }))
   return { rows, save }
 }
