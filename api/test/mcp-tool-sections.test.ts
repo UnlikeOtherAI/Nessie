@@ -47,7 +47,9 @@ test('MC-V4: no two tools of a section share a description', () => {
   // The whole registry a deployment can hold, the generated coding-session descriptions included.
   const duplicates = (sections: ReturnType<typeof fullRegistrySections>) => sections.flatMap(({ id, tools }) => {
     const byDescription = new Map<string, string[]>()
-    for (const tool of tools) byDescription.set(tool.description, [...(byDescription.get(tool.description) ?? []), tool.name])
+    for (const tool of tools) {
+      byDescription.set(tool.description, [...(byDescription.get(tool.description) ?? []), tool.name])
+    }
     return [...byDescription].filter(([, names]) => names.length > 1).map(([description, names]) =>
       `${id}: ${names.join(' and ')} share "${description.slice(0, 60)}"`)
   })
@@ -59,6 +61,6 @@ test('MC-V4: no two tools of a section share a description', () => {
     tools: section.tools.map(tool => tool.name === 'nessie_clients_crm_field_update'
       ? { ...tool, description: section.tools.find(other => other.name === 'nessie_clients_crm_field_define')!.description }
       : tool) } : section)
-  assert.match(duplicates(shared).join('\n'),
-    /^clients-people: nessie_clients_crm_field_define and nessie_clients_crm_field_update share "Define a new native typed field/)
+  assert.match(duplicates(shared).join('\n'), new RegExp('^clients-people: nessie_clients_crm_field_define and '
+    + 'nessie_clients_crm_field_update share "Define a new native typed field'))
 })
