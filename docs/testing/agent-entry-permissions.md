@@ -4,14 +4,15 @@ For each independent agent entry, run the same protected operation through its a
 
 ## Verified permission cases
 
-On `87a889cdaad8b63c84581e80f3c5d493c47640d0`, seven of the 1,238 registered comparisons have independent passing scores across two runs. All seven concern a private owner's page read. The signed HTTP request and the agent returned the permitted page. After withdrawal, HTTP returned 403 and the worker withheld the protected contents. The observers matched each worker start to its admitted occurrence.
+On `87a889cdaad8b63c84581e80f3c5d493c47640d0`, eight of the 1,238 registered comparisons have independent passing scores across three reports. All eight concern a private owner's page read. The signed HTTP request and the agent returned the permitted page. After withdrawal, HTTP returned 403 and the worker withheld the protected contents. The observers matched each worker start to its admitted occurrence.
 
 | How the agent started | Passing entries | Evidence |
 | --- | --- | --- |
+| Private Run now | 03.01 | [Signed click, signed page reader and reader resolved by the worker](agent-permissions/private-manual-replay-87a889cdaa.md) |
 | Recurring schedule, bearer webhook, authenticated open event | 05.01, 06.01, 07.01 | [Resource decisions, starts and publisher observations](agent-permissions/event-publisher-replay-87a889cdaa.md) |
 | Interval, one-off schedule, persisted retry, pending occurrence | 05.02, 05.03, 05.04, 05.06 | [Resource decisions and twelve admission and recovery snapshots](agent-permissions/scheduled-recovery-replay-87a889cdaa.md) |
 
-The next product revision, `f686ed5d`, has 1,267 frozen comparisons. Its inventory adds 32 keys and replaces three. It records 44 unresolved classifications and nine unsupported comparisons separately. The seven passes above stay with their tested revision. [Case changes and validation command](agent-permissions/candidate-f686ed5d.md)
+The next product revision, `f686ed5d`, has 1,267 frozen comparisons. Its inventory adds 32 keys and replaces three. It records 44 unresolved classifications and nine unsupported comparisons separately. The eight passes above stay with their tested revision. [Case changes and validation command](agent-permissions/candidate-f686ed5d.md)
 
 On Maxis, an ordinary addressed chat on `8c19e46b` opened both fixture pages twice. The permitted marker reached the reply. The restricted marker appeared in none of the nine observed requests to local Strata on the instrumented repeat. The signed-in member excluded from the room received 404 there and received a reply in their own room. [Ordinary-chat receipt](https://unlikeotherai.nessie.works/unlikeotherai/projects/74661481-3c1e-4ea4-b147-e0373dcbf4df/docs/spaces/7c620145-de39-4162-ad73-0088c811bedc/items/fd08bd46-5a04-4bf4-a517-9cfb2ff4eced)
 
