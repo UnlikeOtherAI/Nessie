@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
+import { presenceSourceFor } from './shared-presence-authority.js'
 
 export class PersonalAssistantPresencePlacementError extends Error {
   override readonly name = 'PersonalAssistantPresencePlacementError'
@@ -19,6 +21,7 @@ export class PersonalAssistantPresencePlacementError extends Error {
 export const assertPersonalAssistantPresenceRunPlacement = async (
   prisma: PrismaClient,
   context: RunContext,
+  actor?: AuthorizedActionContext,
 ): Promise<void> => {
   const principalUserId = context.run.principalUserId
   if (!principalUserId) return
@@ -46,6 +49,10 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
     },
     select: { id: true },
   })
+  if (!binding) throw new PersonalAssistantPresencePlacementError()
+  const verified = actor && presenceSourceFor(actor)
+  if (verified?.owner.actionContext.uoaIdentity && verified.placement.runId === context.run.id
+    && verified.placement.bindingId === binding.id) return
   const activeMembership = await prisma.organizationMember.findFirst({
     where: {
       deactivatedAt: null,
@@ -54,7 +61,7 @@ export const assertPersonalAssistantPresenceRunPlacement = async (
     },
     select: { id: true },
   })
-  if (!binding || !activeMembership) {
+  if (!activeMembership) {
     throw new PersonalAssistantPresencePlacementError()
   }
 }

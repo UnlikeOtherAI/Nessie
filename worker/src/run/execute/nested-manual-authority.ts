@@ -5,6 +5,7 @@ import { assertConversationVoiceAuthority } from './conversation-voice-authority
 import { assertNestedSponsoredAuthority } from './nested-sponsored-authority.js'
 
 import { prepareNestedEventPublishers } from './nested-event-publishers.js'
+import { admitSharedPresence, clearPresenceSource } from './shared-presence-authority.js'
 
 export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
   const publishers = await prepareNestedEventPublishers(deps, runId)
@@ -54,5 +55,22 @@ export const createNestedRunAuthority = (
   return async () => {
     await assertContributingRunAuthority(deps, runId)
     return assertActor()
+  }
+}
+
+/** An owner's room placement authorizes an ordinary chat reply only. */
+export const createConversationRunAuthority = (
+  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string,
+) => {
+  if (actor.actor.actorType !== 'user' || !actor.actionContext.effectiveUserId
+    || actor.actionContext.effectiveUserId === actor.actor.actorId) return createNestedRunAuthority(deps, actor, runId)
+  return async () => {
+    try {
+      await assertContributingRunAuthority(deps, runId)
+      return await admitSharedPresence(deps, actor, runId)
+    } catch (error) {
+      clearPresenceSource(actor)
+      throw error
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { hasInvestigation } from './investigation-receipts.js'
 import { resolveDisclosureViewer } from '@nessie/runtime'
+import { resolveDisclosureViewer as resolveRunViewer } from './disclosure-viewer.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
@@ -52,6 +53,10 @@ export const createRunRecorders = (
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null)
   let documentDisclosureViewer: ReturnType<typeof resolveDisclosureViewer> | null = null
   const resolveDocumentDisclosureViewer = () => {
+    if (actorContext.actor.actorType === 'user' && effectiveUserId !== actorContext.actor.actorId) {
+      return resolveRunViewer(deps.prisma, { actorContext }, organizationId,
+        resolveRunTeamId({ actorContext, channel: context.channel }))
+    }
     if (documentDisclosureViewer) return documentDisclosureViewer
     documentDisclosureViewer = (async () => {
       const liveEntitlements = effectiveUserId

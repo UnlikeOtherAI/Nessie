@@ -220,7 +220,7 @@ export const createMockLlmServer = async (input: {
   host?: string
   /** Lets a fixture select a complete scripted conversation by explicit test state. */
   mainScenarioResolver?: (request: {
-    messages: readonly ProviderMessage[]; isMain: boolean
+    messages: readonly ProviderMessage[]; isMain: boolean; tools: readonly unknown[]
   }) => MockScenario | undefined
   port?: number
   scenario: MockScenario
@@ -264,7 +264,7 @@ export const createMockLlmServer = async (input: {
     const overrideText = !Array.isArray(body.tools) || body.tools.length === 0
       ? input.utilityResponder?.(messages.map((message) => message.content ?? '').join('\n'))
       : undefined
-    const mainScenario = input.mainScenarioResolver?.({ messages,
+    const mainScenario = input.mainScenarioResolver?.({ messages, tools: body.tools ?? [],
       isMain: Array.isArray(body.tools) && body.tools.length > 0 }) ?? input.scenario
     const mainEngine = mainScenario === input.scenario ? engine : new MockLlmEngine(mainScenario)
     const outcome = Array.isArray(body.tools) && body.tools.length > 0
