@@ -74,10 +74,14 @@ for (const { variant, database, expected } of testCases) {
     const sql = []
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
+    if ([weeklyRetirementCase.variant, weeklySignOutCase.variant].includes(variant)) {
+      const { checkWeeklyPublicationLifecycle } = await import('./weekly-publication-lifecycle.mjs')
+      await checkWeeklyPublicationLifecycle({ t, db, observer, sql, variant })
+      return
+    }
     const matrix = variant === weeklyMatrixCase.variant
     const quoteOnly = matrixSelection === 'quotes'
-    const retirement = variant === weeklyRetirementCase.variant
-    const f = await seedWeeklyPublication(db, { retirement,
+    const f = await seedWeeklyPublication(db, {
       recipientMatrix: matrix ? (quoteOnly ? 'quotes' : 'full') : undefined })
     const { firstWednesday, secondWednesday, additionalStart } = f
     const app = Fastify()
@@ -90,16 +94,15 @@ for (const { variant, database, expected } of testCases) {
     })
     const recipientParity = matrix || variant === 'same recipient over signed HTTP and paired MCP'
     const signedOrder = Boolean(expected)
-    const signOut = variant === weeklySignOutCase.variant
     let client
     let server
     let recipient
-    if (recipientParity || signedOrder || signOut || retirement) {
+    if (recipientParity || signedOrder) {
       const { createServerContext } = await import('../../src/lib/server-context.js')
       const { installWeeklyRecipientClient } = await import('./weekly-publication-recipient-client.mjs')
       server = createServerContext()
       t.after(() => server.disconnectPrismaClient())
-      client = installWeeklyRecipientClient(t, { app, server, f, sessionOnly: signedOrder || signOut || retirement })
+      client = installWeeklyRecipientClient(t, { app, server, f, sessionOnly: signedOrder })
     } else {
       app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
     }
@@ -112,19 +115,12 @@ for (const { variant, database, expected } of testCases) {
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, userId: actor.actor.actorId }),
       realtimeHub: { publishWs: async () => {} }, buildChannelRealtimeScopes, messageMemoryCaptureConfig: null }
     registerTriggerRoutes(app, deps)
-    if (retirement) {
-      const { registerChannelRoutes } = await import('../../src/routes/channels.js')
-      registerChannelRoutes(app, deps)
-    } else registerChannelMemberRoutes(app, deps)
+    registerChannelMemberRoutes(app, deps)
     registerThreadRoutes(app, deps)
     registerSearchRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
-    if (signOut) {
-      const { registerAuthLogoutRoute } = await import('../../src/routes/auth-logout.js')
-      registerAuthLogoutRoute(app, server)
-    }
-    if (signedOrder || signOut || retirement) await client.start()
+    if (signedOrder) await client.start()
     if (recipientParity) {
       const { registerMcpAgentAuthRoutes } = await import('../../src/routes/mcp-agent-auth.js')
       const { registerTaskCommentRoutes } = await import('../../src/routes/task-comments.js')
@@ -171,9 +167,8 @@ for (const { variant, database, expected } of testCases) {
         const res = await client.request(method, url, payload, { userId: signedIn })
         if (Array.isArray(status)) assert.ok(status.includes(res.receipt.status), JSON.stringify(res.data))
         else assert.equal(res.receipt.status, status, method + ' ' + url + ' ' + JSON.stringify(res.data))
-        if ((signedOrder || signOut) && url.endsWith('/weekly-projection')) {
-          const session = signOut ? { sessionId: await client.sessionId(signedIn) } : {}
-          t.diagnostic(JSON.stringify({ variant, signedTaskRequest: { ...res.receipt, ...session } }))
+        if (signedOrder && url.endsWith('/weekly-projection')) {
+          t.diagnostic(JSON.stringify({ variant, signedTaskRequest: res.receipt }))
         }
         return Array.isArray(status) ? res.receipt.status : res.data?.data
       }
@@ -183,23 +178,21 @@ for (const { variant, database, expected } of testCases) {
     }
     const expectedOperation = 'personal-calendar.startsAt.count.previous-168-hours.protected-channel.v1'
     const endpoint = '/api/triggers/' + f.triggerId + '/weekly-projection'
-    const consent = async (authorize, path = endpoint) => {
+    const consent = async authorize => {
       signedIn = f.ada
-      const proposal = await request('GET', path)
+      const proposal = await request('GET', endpoint)
       assert.equal(proposal.eligible, true)
       assert.equal(proposal.calendarId, f.calendarId)
       assert.equal(proposal.operation, expectedOperation)
-      await request('POST', path, { authorize, expectedScope: proposal.expectedScope })
-      assert.equal((await request('GET', path)).authorized, authorize)
+      await request('POST', endpoint, { authorize, expectedScope: proposal.expectedScope })
+      assert.equal((await request('GET', endpoint)).authorized, authorize)
     }
     assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
       c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
-    const adaProposal = retirement ? undefined : await request('GET', endpoint)
-    if (!retirement) {
-      signedIn = f.ben
-      assert.equal((await request('GET', endpoint)).eligible, false)
-      await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
-    }
+    const adaProposal = await request('GET', endpoint)
+    signedIn = f.ben
+    assert.equal((await request('GET', endpoint)).eligible, false)
+    await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
     await consent(true)
     const [grant] = await db.$queryRaw`
       SELECT id, operation, granted_at AS "grantedAt", pg_xact_commit_timestamp(xmin) AS "committedAt"
@@ -212,7 +205,7 @@ for (const { variant, database, expected } of testCases) {
     }
     t.diagnostic('Consent committed ' + grant.committedAt.toISOString() + ', scheduled fires '
       + firstWednesday.toISOString() + ' and ' + secondWednesday.toISOString())
-    if (!expected && !signOut && !retirement && variant !== 'original') {
+    if (!expected && variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
       for (const event of events) {
         await request('PUT', '/api/calendars/events/' + event.id, { start: event.startsAt.toISOString(),
@@ -227,99 +220,6 @@ for (const { variant, database, expected } of testCases) {
     const fire = async (at, runner = db) => {
       await assertDue(db, f.triggerId, at)
       return sweep(at, runner)
-    }
-    if (retirement) {
-      const active = f.activeRoom
-      await consent(true, `/api/triggers/${active.triggerId}/weekly-projection`)
-      const delivery = (triggerId, at) => db.agentTriggerDelivery.findUnique({
-        where: { triggerId_dedupeKey: { triggerId, dedupeKey: `scheduled:${triggerId}:${at.toISOString()}` } },
-        select: { id: true, dedupeKey: true, status: true, result: true },
-      })
-      const room = id => db.channel.findUniqueOrThrow({ where: { id },
-        select: { id: true, deletedAt: true, archivedAt: true } })
-      const firstEffects = await fire(firstWednesday)
-      assert.deepEqual(firstEffects, { reads: 1, writes: 1 })
-      const first = await delivery(f.triggerId, firstWednesday)
-      const retained = await observer.messages(f.destination.threadId)
-      const [publication] = await observer.publicationCommits(f.destination.threadId)
-      assert.equal(first.status, 'delivered')
-      assert.deepEqual(first.result, { messageId: publication.id, projectionGrantId: grant.id })
-      assert.deepEqual(retained.map(({ id, content }) => ({ id, content })), [{ id: publication.id, content: '17' }])
-      assert.equal((await room(f.destination.channelId)).deletedAt, null)
-      const { receipt: deletion } = await client.request('DELETE', `/api/channels/${f.destination.channelId}`,
-        undefined, { userId: f.ada })
-      assert.equal(deletion.status, 204)
-      const retired = await room(f.destination.channelId)
-      assert.ok(retired.deletedAt instanceof Date && retired.deletedAt >= new Date(publication.committedAt))
-      assert.deepEqual(retired.archivedAt, retired.deletedAt)
-      const outcomes = new Map()
-      for (let index = 0; index < 2; index++) {
-        const observed = await sweep(secondWednesday)
-        const candidates = await Promise.all([f.triggerId, active.triggerId].map(id => delivery(id, secondWednesday)))
-        const added = candidates.filter(row => row && !outcomes.has(row.id))
-        assert.equal(added.length, 1)
-        outcomes.set(added[0].id, observed)
-      }
-      const refused = await delivery(f.triggerId, secondWednesday)
-      const continued = await delivery(active.triggerId, secondWednesday)
-      assert.notEqual(refused.status, 'delivered')
-      assert.deepEqual(outcomes.get(refused.id), { reads: 0, writes: 0 })
-      assert.deepEqual(await observer.messages(f.destination.threadId), retained)
-      assert.deepEqual(await observer.publicationCommits(f.destination.threadId), [publication])
-      assert.equal(continued.status, 'delivered')
-      assert.deepEqual(outcomes.get(continued.id), { reads: 1, writes: 1 })
-      const activeState = await room(active.channelId)
-      assert.deepEqual(activeState, { id: active.channelId, deletedAt: null, archivedAt: null })
-      const activeMessages = await request('GET', `/api/threads/${active.threadId}/messages`)
-      assert.deepEqual(activeMessages.map(({ id, content }) => ({ id, content })),
-        [{ id: continued.result.messageId, content: '29' }])
-      t.diagnostic(JSON.stringify({ variant, grantId: grant.id, first, firstEffects, publication, deletion, retired,
-        retained, refused, retiredEffects: outcomes.get(refused.id), activeState, continued,
-        activeEffects: outcomes.get(continued.id), activeMessages: activeMessages.map(({ id, content }) => ({ id, content })) }))
-      return
-    }
-    if (signOut) {
-      const sessionId = await client.sessionId(f.ada)
-      const logout = await client.signOut(f.ada, endpoint)
-      const { revokedAt, userId } = await db.authSession.findUniqueOrThrow({ where: { id: sessionId } })
-      assert.equal(userId, f.ada)
-      assert.ok(revokedAt > grant.committedAt)
-      assert.deepEqual(await observer.messages(f.destination.threadId), [])
-      const firstEffects = await fire(firstWednesday)
-      assert.deepEqual(firstEffects, { reads: 1, writes: 1 })
-      const where = { triggerId: f.triggerId }
-      const deliveries = () => db.agentTriggerDelivery.findMany({ where, orderBy: { dedupeKey: 'asc' },
-        select: { id: true, dedupeKey: true, status: true, result: true } })
-      const [delivered] = await deliveries()
-      const messages = await observer.messages(f.destination.threadId)
-      assert.equal(delivered.dedupeKey, `scheduled:${f.triggerId}:${firstWednesday.toISOString()}`)
-      assert.equal(delivered.status, 'delivered')
-      assert.deepEqual(delivered.result, { messageId: messages[0]?.id, projectionGrantId: grant.id })
-      assert.deepEqual(messages.map(({ content, rootMessageId }) => ({ content, rootMessageId })),
-        [{ content: '17', rootMessageId: null }])
-      const [publication] = await observer.publicationCommits(f.destination.threadId)
-      assert.equal(publication.id, delivered.result.messageId)
-      assert.ok(new Date(publication.committedAt) >= revokedAt)
-      const secondSessionId = await client.sessionId(f.ada)
-      assert.notEqual(secondSessionId, sessionId)
-      assert.equal((await request('GET', endpoint)).authorized, true)
-      await consent(false)
-      const [withdrawn] = await observer.grants(f.triggerId)
-      assert.equal(withdrawn.id, grant.id)
-      assert.ok(withdrawn.withdrawalCommittedAt instanceof Date)
-      assert.ok(withdrawn.withdrawalCommittedAt >= new Date(publication.committedAt))
-      const secondEffects = await fire(secondWednesday)
-      assert.deepEqual(secondEffects, { reads: 0, writes: 0 })
-      const results = await deliveries()
-      assert.equal(results.length, 2)
-      const [, skipped] = results
-      assert.equal(skipped.dedupeKey, `scheduled:${f.triggerId}:${secondWednesday.toISOString()}`)
-      assert.equal(skipped.status, 'skipped')
-      assert.deepEqual(skipped.result, { reason: 'weekly_projection_not_authorized' })
-      assert.deepEqual(await observer.messages(f.destination.threadId), messages)
-      t.diagnostic(JSON.stringify({ variant, userId, sessionId, revokedAt, logout, secondSessionId,
-        grant, withdrawn, delivered, firstEffects, publication, messages, skipped, secondEffects }))
-      return
     }
     if (recipient) {
       const { checkpoint, credentials, checkWeeklyTicketParity } = recipient
