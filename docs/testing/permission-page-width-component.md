@@ -35,3 +35,32 @@ node scripts/agent-permissions/verify-resource-width.mjs `
 | Frozen plan | `4ac74b73307ce3c8f56c067e53a24086cabba3f1674a1843ec16a8296f281a51` |
 | Fixture summary | `59c84087c0bd780f5142fa6475abd426f7a6be77a82c2c39f3016c9ff82a71a0` |
 | Independent component receipt | `5e9f1a744c3f6ae0ae39bb9851de0de4a3ac711c5a3212d61609a74a58d642b4` |
+
+
+
+## Ninety-case cohort
+
+Fixture `763528390e827be2cf98732bb313f4653d583dbc` changes only the test fixture from the first replay. It used the same batch runner and native observer, with 15 humans holding distinct two-of-six grants across six pages. Thirty separate signed warm-up reads ran before measurement. The 90 distinct measured cases each ran at widths 1 and 90, with the same 30 allows and 60 denials at both widths. The independent observer matched all 180 measured attempts. No delay or padding was added to the product path.
+
+| Measurement | Width 1 | Width 90 |
+| --- | ---: | ---: |
+| Client peak | 1 | 90 |
+| Loopback arrivals awaiting response | 1 | 69 |
+| Actual page-handler peak | 1 | 57 |
+| Driver time | 10.280 s | 6.528 s |
+| Requests per second | 8.75 | 13.79 |
+| Median arrival-to-handler time | 31 ms | 1,067 ms |
+| Median handler time | 75 ms | 3,455 ms |
+| Median handler-to-response time | 0.16 ms | 0.16 ms |
+
+The wider run reached the target of at least 50 simultaneous product handlers and completed the same cohort at 1.57 times the serial throughput. Handler concurrency counts overlapping real requests, including asynchronous waits. The aggregate timing locates the added latency before and inside the route. The formal evaluator remains outside this component result.
+
+Use the same replay command with `../minis-private-resource-eval/.artifacts/evidence-permission-page-batch-3` and `.artifacts/resource-width-observer-3`. The index SHA, observer SHA and fixture revision arguments are the values below. The prior 50-case receipt still reproduces byte-for-byte.
+
+| Receipt | SHA-256 |
+| --- | --- |
+| Frozen plan | `5a00ac286e82262a5670d9f3b71e062d8192126afa6142e706f1f9f16e084be6` |
+| Subject index | `7792b87238608d54b64a5d408754a02b65a953e63735835c89f53708c491c62c` |
+| Independent HTTP trace | `d28e72324cdf9a006dd0ff58a300bf9dbff54cb0e71443ca2f8908e2515953ce` |
+| Fixture summary | `03b35ae8202541a52bde2536c631658eb5bd97816df47c03ff89196c880a1c63` |
+| Independent component receipt | `83eb15f08ce406d66a3a38f8529718b52679a65182dc88997615ee464c3fe0f6` |
