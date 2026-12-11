@@ -51,9 +51,29 @@ before their recovery. All 54 pairs matched again. The timed batch took 144.73 s
 SHA-256 `3b3a8295022ab42945340f2d6f6f33e01a93cced000f5644731e9923e6e6d4cf`.
 The component run ends after the independent terminal observation.
 
-## Formal coverage
+## Independently scored coverage
 
-| Pending subgroup | Keys | Matched source boundaries |
+All 54 selected cases passed on product `bff1fa9e81414dd5dbcb53242abcad8604abacb7`.
+Sixteen already had qualifying observations. The calibrated run added 38. With the five
+separately verified human launches, the frozen inventory now has **59 passes out of 1,292**,
+1,233 missing cases, zero extra keys and 45 unresolved classifications.
+
+Each of the 38 new cases matched a signed API read and an admitted worker read in both
+permission states. The observer checked the actual resource and version within each arm.
+The two arms may use equivalent resources with different IDs. Withdrawal after an already
+successful read is covered only where a separate receipt records that transition.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| Frozen runtime plan | `d8cf976402474033ca50f2f12d3fb95581cc3e64582d59cbd96f35ea8b66282c` |
+| Receipt crosswalk for the 38 additional cases | `285e2fa89649186609849433f724686a23370eecd8d69ec563c7595c488aa42a` |
+| Scorer input index with 228 capture files | `bc1beb6969a555806180ce08463068f9931e63554730a62aa35b0cb10b7b48c6` |
+| Score for the 38 additional cases | `cd09dad60b51765ad21d38cc355b1020f4577eeeefcda3128105510699617124` |
+| Combined result for 59 distinct cases | `2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3` |
+
+## Scope of the calibrated run
+
+| Newly qualified subgroup | Keys | Matched source boundaries |
 | --- | ---: | --- |
 | Knowledge discovery | 24 | Space pages GET and native `kb_list` compare exact document IDs. Knowledge search POST and native `kb_search` compare matching IDs and, as a separate effect, only the bounded snippet marker. Use the same query and selected space. |
 | Shared conversation history | 8 | Thread messages GET and `message_history` with an explicit thread ID. Compare plain messages in an entitled room and a restricted room. Do not use restricted derived content, cards or channel-wide paging. The worker history query filters restricted basis independently of the API. |
@@ -63,6 +83,6 @@ The component run ends after the independent terminal observation.
 
 The page harnesses cover signed private Run now, calendar, interval, one-off, failed delivery retry, pending recovery, bearer webhook, and published event. The three calendar/bearer/event attachment keys use the separate versioned attachment packet. Fixture-only overlay `0ad475af43f9b2166a4168c04727c4e5a1589077`, integrated on the PR branch, recorded the manual attachment through `trigger-resource-evidence.test.ts` and the interval, one-off, failed retry and pending recovery attachments through `scheduled-trigger-resource-evidence.test.ts`. Attachment mode uses `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1`. The scheduled harness additionally uses `NESSIE_PRIVATE_MATRIX=1` and the independent checkpoint observer. [Attachment fixture modes](private-owner-attachment-plan.md)
 
-The **38 pending keys** can reuse one isolated migrated stack, signed private-owner sessions, a versioned document and searchable synthetic targets. Seed shared history in separate readable and withheld threads. Preserve distinct attempt IDs and freeze both arms before dispatch. Sequence normal ingress and recovery in separate windows within that stack so the scheduler cannot claim another lane's due work. Different search effects may share one request when each declared result is observed independently.
+The 38 additional cases reused one isolated migrated stack, signed private-owner sessions, versioned documents and searchable synthetic targets. Readable and withheld threads supplied the history comparisons. Each arm had a distinct attempt ID frozen before dispatch. Normal ingress and recovery used separate windows within the stack so the scheduler claimed only the intended lane's due work. The search ID and preview checks shared a request with independently observed effects.
 
 The scorer cannot count the autonomous team-agent lane through a human REST identity. Provider input, publication and derived recipient retrieval remain separate observations. Parity's HTTP-only microbatch and the already sealed explicit handoffs remain outside this selection.
