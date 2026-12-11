@@ -64,7 +64,7 @@ to stop the engagement decision. The fix checks the selected team membership
 for a local speaker alongside their organization membership. Hosted speakers
 continue to require UOA entitlements. The final control also injects an
 unavailable authority and checks for zero calls before restoring membership.
-The coordinated Maxis slot must rerun it. An earlier 44-test unit run found
+The corrected fixture needs a rerun. An earlier 44-test unit run found
 one stale fixture that described a structured selection but supplied only text;
 the fixture now supplies the selected agent ID.
 

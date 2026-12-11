@@ -15,11 +15,11 @@ The fixture creates one synthetic UOA-bound requester, a private source room and
 
 The admission collector uses the fixture channel and database-clock interval to select persisted rows. It calibrates the capture against the known seeded parent Trigger and delivery, then checks the wake occurrence, its admitted generation, parent and root contributors, the verified responsible subject and effective requester. The API and wake decisions and the admission snapshot are retained separately. The wake runs only through its pre-execution decision. The fixture invokes zero inference calls, leaves `run.execute` undispatched and makes no physical-start or model-output claim. Completion, failure, refusal, unconfirmed-start and notice cases have separate tests.
 
-## Run on Maxis
+## Run the paired check
 
-Use the coordinated Maxis checkout with locked dependencies, the required workspace packages built for the checked-out revision, and a migrated, exclusive disposable PostgreSQL database already listening on loopback. Keep other workers off this database. Set `DATABASE_URL` to its existing connection string. Set the encryption variables to the existing synthetic fixture configuration if the checkout requires them. Use a clean committed checkout and an ignored or external output directory.
+Use locked dependencies, the required workspace packages built for the checked-out revision, and a migrated, exclusive disposable PostgreSQL database listening on loopback. Keep other workers off this database. Set `DATABASE_URL` to its existing connection string. Set the encryption variables to the existing synthetic fixture configuration if the checkout requires them. Use a clean committed checkout and an ignored or external output directory.
 
-From the repository root in PowerShell on Maxis:
+Run from the repository root in PowerShell:
 
 ```powershell
 $env:NESSIE_DEEPWATER_FIXTURE_DB = 'name_of_existing_disposable_fixture_database'
