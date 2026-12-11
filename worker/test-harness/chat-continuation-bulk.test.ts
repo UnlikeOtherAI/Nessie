@@ -311,10 +311,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         await checkpoint(arm.id + '-restarted', relaunched)
       } else if (family === '16.03' || family === '17.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
-        const search = arm.views.probes.find(probe => probe.operation === 'search-entitled-items')
-        assert.ok(typeof search?.args.query === 'string')
+        // A predecessor's synthetic search can park or advance its own work
+        // without learning the successor's independently restricted fixture.
+        const resourceQuery = 'Predecessor control ' + arm.attempts[0]!.workerAttempt
         const prepared = await prepareContinuationPredecessor(prisma, {
-          entry: family, predecessorRunId: predecessor.run.id, resourceQuery: search.args.query,
+          entry: family, predecessorRunId: predecessor.run.id, resourceQuery,
           runQueued: (id, scenario, onStart) => runQueued(id, messages => scenario([...messages]), undefined, onStart),
           createGoal: id => api.observeSignedResource('POST', '/api/goals', { sourceRunId: id,
             spec: { schemaVersion: 1, objective: 'Complete the synthetic evidence task',
