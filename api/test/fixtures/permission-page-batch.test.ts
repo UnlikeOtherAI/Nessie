@@ -128,7 +128,8 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     const allowed = grants.includes(slot)
     return { key: JSON.stringify([userId, teamId, 'read-source-page', pageId, versionId]),
       userId, pageId, spaceId, versionId, expectedStatus: allowed ? 200 : 403,
-      expectedDigest: allowed ? digest(body) : null, attempts: Object.fromEntries(widths.map(width => [width, randomUUID()])) }
+      expectedDigest: allowed ? digest(body) : null,
+      attempts: Object.fromEntries(widths.map(width => [width, randomUUID()])) }
   }))
   assert.equal(cases.length, requestedWidth)
   assert.equal(cases.filter(row => row.expectedStatus === 200).length, people.length * 2)
@@ -210,13 +211,14 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
   const summaries = []
   const results = []
   for (const width of widths) {
-    const result = await runPermissionBatch(cases, { concurrency: width, execute: async (item: typeof cases[number]) => {
+    const execute = async (item: typeof cases[number]) => {
       const attempt = item.attempts[width]
       const observation = await read(item, attempt)
       assert.ok(observation.requestId)
       check(item, observation)
       return { attempt, ...observation }
-    } })
+    }
+    const result = await runPermissionBatch(cases, { concurrency: width, execute })
     const calls = cases.map(item => active.get(item.attempts[width])).filter(call => call !== undefined)
     save('driver-' + width, { planSha256, ...result })
     save('server-' + width, { planSha256, calls })
