@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 const manifest = JSON.parse(readFileSync(new URL('./weekly-publication-recipient-keys.json', import.meta.url), 'utf8'))
 
-export async function checkWeeklyChannelParity({ t, client, f, db, observer, grant, fire, consent }) {
+export async function checkWeeklyChannelParity({ t, client, f, db, observer, grant, fire, consent, beforeDeparture }) {
   const { firstWednesday, secondWednesday } = f
   const { threadId, channelId } = f.destination
   const path = '/api/threads/' + threadId + '/messages'
@@ -16,7 +16,7 @@ export async function checkWeeklyChannelParity({ t, client, f, db, observer, gra
   }
   const posts = await observer.messages(threadId)
   assert.deepEqual(posts.map(row => row.content).sort(), ['17', '29'])
-  assert.ok(posts.every(row => row.agentId === f.fern && row.rootMessageId === null))
+  assert.ok(posts.every(row => row.agentId === f.publisher && row.rootMessageId === null))
   const cases = manifest.cases.filter(row => row.group === 'weeklyCopy')
   assert.equal(cases.length, 10)
   const passed = new Set()
@@ -88,10 +88,12 @@ export async function checkWeeklyChannelParity({ t, client, f, db, observer, gra
     await quote(post, 'http-thread-reply', true)
     await quote(post, 'mcp-channel-send', true)
   }
+  const checkCurrentTicketAcl = await beforeDeparture?.(posts, manifest.cases)
   const left = await client.request('DELETE', '/api/channels/' + channelId + '/members/' + f.cy)
   assert.equal(left.receipt.status, 204)
   t.diagnostic(JSON.stringify({ control: 'recipient-left-destination', ...left.receipt, channelId }))
   await reads('read-copy-after-membership-change', false)
+  await checkCurrentTicketAcl?.()
   for (const post of posts) {
     const retained = await client.request('GET', path + '/' + post.id, undefined, { userId: f.ada })
     assert.equal(retained.receipt.status, 200)
