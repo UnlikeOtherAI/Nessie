@@ -191,7 +191,12 @@ test('explicit launch resource API and admitted worker evidence', { timeout: 1_2
             if (entry === '04.05') assert.equal(JSON.parse(ingress.body).data.message.id, kickoff.id)
             if (entry === '04.07') assert.ok(kickoff.content.includes(placement.subjectId!))
           }
-          if (row.state === 'deny') {
+          if (prospective && !calibrating) {
+            const change = await s.api.observeSignedResource('PATCH', '/api/knowledge-base/spaces/' + s.privateSpaceId,
+              { memberUserIds: allowed ? [membership.userId] : [] }, s.authorId)
+            save(key + '-permission-change', change)
+            assert.equal(change.status, 200, change.body)
+          } else if (row.state === 'deny') {
             await prisma.knowledgeSpaceMember.delete({ where: { spaceId_userId: membership } })
             if (computer) await prisma.executorAgentOperationGrant.updateMany({ where: { executorId: s.executorId },
               data: { state: 'denied' } })
