@@ -37,7 +37,7 @@ async function readyPlan(plan) {
   }
 }
 
-function describeAttempt({ row, number, stage, arm, side, target, posts, grant, control, witness }) {
+function describeAttempt({ row, number, stage, arm, side, target, posts, grant, control, witness, credentialId }) {
   const read = ['initial', 'withdrawn', 'membership', 'ticket-read'].includes(stage)
   const ticket = stage.startsWith('ticket-')
   const value = ticket
@@ -49,7 +49,8 @@ function describeAttempt({ row, number, stage, arm, side, target, posts, grant, 
     ...Object.fromEntries(axes.map((axis, index) => [axis, row.key[index]])), principal: witness,
     channelId: target.channelId, threadId: target.threadId, taskScope: target.threadId,
     targetId: ticket ? target.ticketId : posts[0].id,
-    grantRevision: grant.id + ':' + (stage === 'initial' ? 'active' : 'withdrawn') + ':' + stage + ':' + arm,
+    grantRevision: grant.id + ':' + (stage === 'initial' ? 'active' : 'withdrawn') + ':' + credentialId + ':' + stage + ':' + arm,
+    sourceGrantId: grant.id, credentialId,
     signal, starts: 0, ...(arm === 'allow' ? { expectedDigest: sha(value) } : {}) }
   return { metadata, stage, value, ticket, read, target, posts, control }
 }
@@ -168,11 +169,14 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       const alternate = stage.startsWith('ticket-') ? ticketDeny
         : stage === 'membership' ? comparison.departing : comparison.restricted
       const target = arm === 'allow' ? primary : alternate
-      const posts = postsByThread.get(target.threadId) ?? postsByThread.get(primary.threadId)
+      const published = postsByThread.get(target.threadId) ?? postsByThread.get(primary.threadId)
+      const posts = stage.startsWith('ticket-') ? published : [published[number % published.length]]
+      const activeCredential = stage === 'ticket-quote' ? credentials.writer.credential.id
+        : stage === 'ticket-read' ? credentials.reader.credential.id : credentialId
       const grant = grantsByThread.get(target.threadId) ?? grantsByThread.get(primary.threadId)
       for (const side of ['api', 'agent']) {
         groups[stage].push(describeAttempt({ row, number, stage, arm, side, target, posts, grant,
-          control: controllingComments.get(target.ticketId), witness: f.cy }))
+          control: controllingComments.get(target.ticketId), witness: f.cy, credentialId: activeCredential }))
       }
     }
   }
@@ -195,7 +199,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const physical = await startWeeklyRecipientCalibration(t, calibration.threadId)
   const fire = await client.request('POST', '/api/triggers/' + calibration.triggerId + '/fire',
     { dedupeKey: calibration.attempt, prompt: 'Run the synthetic weekly observer calibration.' },
-    { ...asAda, attempt: calibration.attempt })
+    { attempt: calibration.attempt })
   assert.equal(fire.receipt.status, 202, JSON.stringify(fire.data))
   const { runId } = fire.data.data
   assert.ok(runId)
@@ -243,11 +247,13 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
     const stageAttempts = groups[stage]
     for (const item of stageAttempts) {
       const { metadata } = item
-      if (metadata.arm === 'deny' && item.read) {
+      if (metadata.arm === 'deny') {
         const path = item.ticket ? ticketPath(item.target.ticketId)
           : threadPath(item.target.threadId) + '/' + item.posts[0].id
         const existence = await client.request('GET', path, undefined, asAda)
         assert.equal(existence.receipt.status, 200)
+        if (item.ticket) assert.ok(existence.data.data.comments.some(comment => comment.id === item.control.id))
+        else assert.equal(existence.data.data.message.content, item.posts[0].content)
       }
       await checkpoint('pre-' + metadata.attempt, { attempt: metadata.attempt })
     }
