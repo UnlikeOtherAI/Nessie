@@ -47,6 +47,7 @@ const owningTeam = `(CASE WHEN c.system_channel_type = 'client_channel' AND c.pr
     WHERE anchor.project_id = p.id AND anchor.system_managed = false ORDER BY anchor.created_at, anchor.id LIMIT 1))
     FROM public.projects p WHERE p.id = c.project_id) END)`
 const physicalStarts = process.env.NESSIE_CHAT_OBSERVER_PHYSICAL_STARTS === '1'
+const openerEvidence = Boolean(plan.strict) && phase === 'after-execution'
 const startProjection = physicalStarts ? `
   'physicalStarts',(SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence',e.id::text,'threadId',e.thread_id,
       'runId',e.data->>'runId','payloadThreadId',e.data->>'threadId','storedAt',e.created_at) ORDER BY e.id),'[]')
@@ -62,7 +63,7 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'canWrite',EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
     'independent_run_admission_receipts','tool_calls','threads','channels','queue_jobs','run_checkpoints',
     'run_thread_pending_messages','knowledge_spaces','knowledge_space_members','channel_members','projects','teams'
-    ${physicalStarts ? ", 'thread_stream_events'" : ''}])
+    ${physicalStarts ? ", 'thread_stream_events'" : ''}${openerEvidence ? ", 'messages'" : ''}])
     AS tables(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
   'rooms',(SELECT COALESCE(jsonb_agg(c.id),'[]') FROM public.channels c WHERE c.id IN (${channels})
@@ -93,6 +94,8 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'records',(SELECT COALESCE(jsonb_agg(observed ORDER BY thread_id,run_id),'[]') FROM (
     SELECT th.id thread_id,th.channel_id,r.id run_id,r.status,r.created_at,r.started_at,r.finished_at,
       r.trigger_id,r.trigger_delivery_id,r.trigger_message_id,r.launch_parent_run_id,r.continuation_of_run_id,r.restart_of_run_id,
+      ${openerEvidence ? `m.client_message_id,m.user_id trigger_message_user_id,m.root_message_id,
+      th.started_by_user_id,th.agent_id thread_agent_id,` : ''}
       r.context_view_revision,r.context_view->>'version' context_view_version,
       r.context_view #>> '{manifest,revision}' context_manifest_revision,
       r.context_view #>> '{manifest,scope,team}' context_manifest_team,
@@ -114,6 +117,7 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
        FROM public.queue_jobs q WHERE q.run_id=r.id) queue_jobs
     FROM public.threads th JOIN public.channels c ON c.id=th.channel_id
     LEFT JOIN public.runs r ON r.thread_id=th.id
+    ${openerEvidence ? 'LEFT JOIN public.messages m ON m.id=r.trigger_message_id AND m.thread_id=th.id' : ''}
     LEFT JOIN public.agent_trigger_deliveries d ON d.id=r.trigger_delivery_id
     LEFT JOIN public.agent_triggers t ON t.id=COALESCE(r.trigger_id,d.trigger_id)
     LEFT JOIN public.independent_run_admission_receipts p ON p.run_id=r.id
