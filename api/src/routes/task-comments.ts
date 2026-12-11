@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import {
   CreateTaskCommentBodySchema,
+  type TaskActivityChanges,
   TaskCommentListSchema,
   TaskCommentRecordSchema,
   UpdateTaskCommentBodySchema,
@@ -38,9 +39,11 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     ticketDisplayViewer(prisma, access.actorContext, deps.personDisplays)
 
   // The ticket's own team: the gate admitted it inside the caller's team.
-  const publish = async (organizationId: string, taskId: string, projectId: string | null) => {
+  const publish = async (
+    organizationId: string, taskId: string, projectId: string | null, changes: TaskActivityChanges,
+  ) => {
     const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
-    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId })
+    if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId, changes })
   }
 
   app.get('/api/tasks/:taskId/comments', async (request, reply) => {
@@ -72,7 +75,9 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendTaskActivityError(reply, result)
       return reply
     }
-    await publish(access.actor.organizationId, taskId, result.projectId)
+    // Files linked with the comment are counted on the card too.
+    await publish(access.actor.organizationId, taskId, result.projectId,
+      body.attachmentIds?.length ? ['comments', 'files'] : ['comments'])
     return reply.code(201).send(createApiResponse(TaskCommentRecordSchema.parse(
       (await projectTicketComments(prisma, [result.comment], display(access)))[0])))
   })
@@ -90,7 +95,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendTaskActivityError(reply, result)
       return reply
     }
-    await publish(access.actor.organizationId, taskId, result.projectId)
+    await publish(access.actor.organizationId, taskId, result.projectId, ['comments'])
     return createApiResponse(TaskCommentRecordSchema.parse(
       (await projectTicketComments(prisma, [result.comment], display(access)))[0]))
   })
@@ -106,7 +111,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendTaskActivityError(reply, result)
       return reply
     }
-    await publish(access.actor.organizationId, taskId, result.projectId)
+    // A removed comment marks its files too, which the card counts.
+    await publish(access.actor.organizationId, taskId, result.projectId, ['comments', 'files'])
     return reply.code(204).send()
   })
 }

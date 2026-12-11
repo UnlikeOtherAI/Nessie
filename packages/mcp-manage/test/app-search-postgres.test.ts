@@ -460,3 +460,52 @@ runIfDatabase('a mistyped query falls through to the trigram lane, still inside 
     await fixture.cleanup()
   }
 })
+
+runIfDatabase('any-word coverage ranks X4-shaped queries while hidden rows never displace or leak', async (t) => {
+  const fixture = await openFixture()
+  const { prisma, orgId, otherOrgId, adaId } = fixture
+  t.after(fixture.cleanup)
+  const search = (query: string) => searchStoreApps(prisma, {
+    where: storeCatalogWhere(actorIn(orgId, adaId)), query, connectedIds: [], limit: 100,
+  })
+
+  const full = await seedEntry(prisma, orgId, {
+    label: 'Harbor Lantern', moderationState: 'approved', description: 'Readiness recovery brief',
+  })
+  // Rank bait: repeating two words scores higher on ts_rank_cd alone, but covers fewer words.
+  const bait = await seedEntry(prisma, orgId, {
+    label: 'Harbor Lantern',
+    moderationState: 'approved',
+    description: 'harbor lantern harbor lantern harbor lantern harbor lantern',
+  })
+  const partial = await seedEntry(prisma, orgId, {
+    label: 'Harbor Lantern readiness', moderationState: 'approved',
+  })
+  const odd = await seedEntry(prisma, orgId, { label: 'Quarterly invoice run', moderationState: 'approved' })
+  const czech = await seedEntry(prisma, orgId, {
+    label: 'Přístav Lucerna připravenost obnova', moderationState: 'approved',
+  })
+  await seedEntry(prisma, otherOrgId, {
+    label: 'Harbor Lantern readiness recovery brief', moderationState: 'approved',
+  })
+  await seedEntry(prisma, orgId, {
+    label: 'Harbor Lantern readiness recovery brief', moderationState: 'hidden', status: 'draft',
+  })
+
+  await t.test('X4: the four-word row leads the two- and three-word rows', async () => {
+    const found = await search('Harbor Lantern readiness recovery brief')
+    assert.deepEqual(found.ids, [full, partial, bait])
+    assert.ok(!found.ids.includes(odd))
+    assert.equal(found.countsByCategory.get('development'), 3)
+  })
+
+  await t.test('a one-word query is unchanged', async () => {
+    assert.deepEqual((await search('invoice')).ids, [odd])
+  })
+
+  await t.test('Czech, misspelt and slang queries answer on the words they match', async () => {
+    assert.deepEqual((await search('přístav obnova nonsenseword')).ids, [czech])
+    assert.ok((await search('Harbor Lanturn readyness')).ids.length > 0)
+    assert.equal((await search('yo pls find the harbor brief thing lol')).ids[0], full)
+  })
+})

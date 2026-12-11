@@ -13,10 +13,13 @@
       "steps": [
         "Buka <strong>Cari</strong>. Di komputer, gunakan bilah atas atau tekan <strong>Ctrl+K</strong> (<strong>⌘K</strong> di Mac) saat bidang pencarian terlihat. Di browser ponsel, gunakan <strong>Cari</strong> di navigasi bawah.",
         "Masukkan sedikitnya dua karakter. Gunakan <strong>Teks lengkap</strong> jika Anda mengetahui kata yang dicari. Pilih <strong>Semantik</strong> untuk mempertahankan kecocokan tersebut dan juga menemukan pesan, tiket, dokumen, dan memori berdasarkan makna jika tersedia.",
-        "Pilih hasil untuk membukanya. Dari hasil bilah atas, pilih <strong>Lihat semua hasil</strong> untuk membuka halaman pencarian lengkap."
+        "Pilih hasil untuk membukanya. Dari hasil bilah atas, pilih <strong>Lihat semua hasil</strong> untuk membuka halaman pencarian lengkap.",
+        "Pencarian di bilah atas memeriksa konten lokal tim Anda saat Anda mengetik. Di halaman pencarian penuh, <strong>Lainnya</strong> di bawah grup memuat halaman berikutnya dari jenis itu, dan kotak surat yang terhubung juga dicari.",
+        "Untuk membuka satu item secara tepat, tempel tautan Nessie atau ketik referensinya, seperti <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Pencarian berjalan di tim yang dipilih. Jika mencari sesuatu di tim lain, beralihlah ke tim tersebut lalu cari lagi."
+        "Pencarian berjalan di tim yang dipilih. Jika mencari sesuatu di tim lain, beralihlah ke tim tersebut lalu cari lagi.",
+        "Jika kotak surat yang terhubung belum ditautkan, dimatikan, atau terlalu lama merespons, baris di bawah kolom pencarian akan memberitahukannya."
       ]
     },
     "alerts": {

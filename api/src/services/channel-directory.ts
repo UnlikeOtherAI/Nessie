@@ -4,7 +4,9 @@ import { pendingRequestWhere } from './channel-access-requests.js'
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { channelInTeamWhere } from '@nessie/db'
+import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { searchAdmittedChannels } from './channel-search.js'
 import {
   parseChannelId,
   parseUserId,
@@ -335,46 +337,77 @@ export const readChannelForViewer = async (
 }
 
 /**
- * Autocomplete over channel names and descriptions. Standard protected rooms
- * may return only their limited directory card; direct/system conversations
- * enter the candidate set only when the caller participates in them.
+ * `GET /api/channels/search`: the rooms `searchAdmittedChannels` admits, in the
+ * directory's own shapes. Admission is inside that statement, before its limit;
+ * this only draws each admitted room once. A protected room the viewer is not
+ * in keeps the limited card; any other is its channel record.
  */
 export const searchChannelsForViewer = async (
   prisma: PrismaClient,
   viewer: ChannelDirectoryViewer,
   input: { limit?: number; query: string },
 ): Promise<ChannelDirectoryEntry[]> => {
-  const query = input.query.trim()
-  if (query.length < 2) return []
-  const channels = await prisma.channel.findMany({
-    where: {
-      archivedAt: null,
-      dashboardId: null,
-      deletedAt: null,
-      organizationId: viewer.organizationId,
-      AND: [
-        channelInTeamWhere(viewer.teamId),
-        { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
-        {
-          OR: [
-            { label: { contains: query, mode: 'insensitive' } },
-            { description: { contains: query, mode: 'insensitive' } },
-          ],
-        },
-        {
-          OR: [
-            { type: 'standard', systemChannelType: null },
-            { members: { some: { userId: viewer.userId } } },
-          ],
-        },
-      ],
-    },
-    orderBy: [{ label: 'asc' }, { id: 'asc' }],
-    select: { id: true },
-    take: Math.min(input.limit ?? 20, 50),
-  })
-  const entries = await Promise.all(
-    channels.map((channel) => readChannelForViewer(prisma, viewer, channel.id)),
-  )
+  const text = normalizeSearchText(input.query)
+  if (text.length < 2) return []
+  const exact = parseExactReferences(text)
+  const rows = await searchAdmittedChannels(prisma, viewer, {
+    text,
+    lexical: buildLexicalTsQuery(exact.remainder),
+    exactIds: [...exact.anyKind, ...(exact.byKind.channel ?? [])],
+  }, Math.min(input.limit ?? 20, 50))
+  if (rows.length === 0) return []
+
+  // Every room is in the selected team: its label is read once, not per row.
+  const teamLabels = new Map<string, Promise<string | null>>()
+  const teamLabel = (teamId: string): Promise<string | null> => {
+    const label = teamLabels.get(teamId) ?? prisma.team.findUniqueOrThrow({
+      where: { id: teamId }, select: { name: true, externalTeamId: true },
+    }).then((team) => readTeamLabel(prisma, viewer, team))
+    teamLabels.set(teamId, label)
+    return label
+  }
+  const fullIds = rows.filter((row) => row.access === 'full').map((row) => row.id)
+  const limitedIds = rows.filter((row) => row.access === 'limited').map((row) => row.id)
+  const [channels, pending] = await Promise.all([
+    fullIds.length > 0
+      ? prisma.channel.findMany({
+          where: { id: { in: fullIds } }, include: { ...channelTeamInclude, members: rosterInclude },
+        })
+      : [],
+    limitedIds.length > 0
+      ? prisma.message.findMany({
+          where: { OR: limitedIds.map((id) => pendingRequestWhere(id, viewer.userId)) },
+          select: { thread: { select: { channelId: true } } },
+        })
+      : [],
+  ])
+  const channelById = new Map(channels.map((channel) => [channel.id, channel]))
+  const pendingIds = new Set(pending.map((message) => message.thread.channelId))
+  const entries = await Promise.all(rows.map(async (row): Promise<ChannelDirectoryEntry | null> => {
+    if (row.access === 'limited') {
+      return {
+        access: 'limited',
+        accessRequestState: pendingIds.has(row.id) ? 'pending' : 'available',
+        description: null,
+        id: parseChannelId(row.id),
+        label: row.label,
+        members: [],
+        projectName: row.project_name,
+        teamName: await teamLabel(row.team_id),
+        visibility: 'protected',
+      }
+    }
+    const channel = channelById.get(row.id)
+    if (!channel) return null
+    return {
+      access: 'full',
+      channel: await mapChannelRecord(prisma, channel, viewer.userId, {
+        isOrganizationAdmin: viewer.isOrganizationAdmin,
+        actorContext: viewer.actorContext,
+        teamName: await teamLabel(channel.teamId),
+      }),
+      viewerIsMember: channel.members.some((member) => member.userId === viewer.userId),
+    }
+  }))
   return entries.filter((entry): entry is ChannelDirectoryEntry => entry !== null)
 }

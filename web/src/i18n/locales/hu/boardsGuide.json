@@ -116,8 +116,9 @@
     "items": [
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
       "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető.",
-      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik.",
-      "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait."
+      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik. Minden kapcsolt dokumentum ezután a <strong>Kapcsolt jegyek</strong> alatt listázza a jegyet.",
+      "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait.",
+      "<strong>Tevékenység</strong>: a jegy harmadik lapja felsorolja, mi változott rajta és ki változtatta, legújabbal kezdve, amíg a jegy létezik. Ha egy módosítás olyasmit nevez meg, amit már nem nyithat meg, a lista ott véget ér, és ezt kimondja."
     ]
   },
   "checklist": {

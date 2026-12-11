@@ -28,7 +28,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
     await publishTaskActivity(deps.realtimeHub, {
-      organizationId: actor.organizationId, projectId: result.projectId, taskId, teamId: actor.teamId,
+      organizationId: actor.organizationId, projectId: result.projectId, taskId, teamId: actor.teamId, changes: ['grouping'],
     })
     return createApiResponse(ReorderEpicColumnResultSchema.parse(result))
   })
@@ -60,6 +60,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     for (const id of new Set([result.taskId, result.parentTaskId, result.previousParentTaskId].filter(Boolean))) {
       await publishTaskActivity(deps.realtimeHub, {
         organizationId: actor.organizationId, projectId: result.projectId, taskId: id as string, teamId: actor.teamId,
+        changes: ['grouping'],
       })
     }
     return createApiResponse(GroupTaskResultSchema.parse(result))

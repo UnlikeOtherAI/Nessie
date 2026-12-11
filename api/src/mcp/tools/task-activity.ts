@@ -14,6 +14,7 @@ import {
   inlineAttachmentPath,
   TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS,
   TASK_COMMENT_MAX_CHARS,
+  type TaskActivityChanges,
   type TaskAttachmentRecord,
 } from '@nessie/schemas'
 import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
@@ -78,10 +79,16 @@ const reachableTask = async (
   taskId: string,
 ): Promise<TaskWithOrigin | null> => context.getTask(taskId)
 
-const announce = async (
+/**
+ * The content-free `task.activity` event the ticket routes publish after a
+ * comment, file or document link change, so an open ticket dialog refreshes.
+ * `changes` names the parts, as the routes name them.
+ */
+export const announceTaskActivity = async (
   context: McpToolContext,
   taskId: string,
   projectId: string | null,
+  changes: TaskActivityChanges,
 ): Promise<void> => {
   if (!context.realtime || !projectId) return
   // The ticket's project's team, never the caller's.
@@ -92,6 +99,7 @@ const announce = async (
     taskId,
     projectId,
     teamId,
+    changes,
   })
 }
 
@@ -176,7 +184,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments'])
       const note = propagationNote(task, result.propagated)
       return {
         comment: result.comment,
@@ -210,7 +218,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments'])
       return { comment: result.comment }
     },
   },
@@ -236,7 +244,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['comments', 'files'])
       return { deleted: true }
     },
   },
@@ -341,7 +349,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
           undefined, { onlyUnreferenced: true })
         return { error: TASK_NOT_REACHABLE }
       }
-      await announce(context, task.id, 'error' in linked ? null : linked.projectId)
+      await announceTaskActivity(context, task.id, 'error' in linked ? null : linked.projectId, ['files'])
       const alt = attachment.filename.replace(/[[\]]/g, '')
       return { attachment, markdown: `![${alt}](${inlineAttachmentPath(attachment.id)})` }
     },
@@ -426,7 +434,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         },
       )
       if ('error' in result) return describeWriteFailure(result)
-      await announce(context, task.id, result.projectId)
+      await announceTaskActivity(context, task.id, result.projectId, ['files'])
       return { removed: true, attachment: result.attachment }
     },
   },

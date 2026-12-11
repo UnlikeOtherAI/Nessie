@@ -13,10 +13,13 @@
       "steps": [
         "Avaa <strong>Haku</strong>. Käytä tietokoneessa yläpalkkia tai paina <strong>Ctrl+K</strong> (Macissa <strong>⌘K</strong>), kun hakukenttä on näkyvissä. Käytä puhelimen selaimessa alaosan navigointipalkin <strong>Hakua</strong>.",
         "Kirjoita vähintään kaksi merkkiä. Käytä <strong>koko tekstiä</strong>, kun tiedät etsittävät sanat. Valitse <strong>Semanttinen</strong>, jos haluat säilyttää kyseiset osumat ja etsiä myös viestejä, lippuja, asiakirjoja ja muistoja merkityksen mukaan, jos mahdollista.",
-        "Valitse tulos avataksesi sen. Avaa koko hakusivu valitsemalla yläpalkin tuloksista <strong>Näytä kaikki tulokset</strong>."
+        "Valitse tulos avataksesi sen. Avaa koko hakusivu valitsemalla yläpalkin tuloksista <strong>Näytä kaikki tulokset</strong>.",
+        "Yläpalkin haku tarkistaa tiimisi paikallisen sisällön kirjoittaessasi. Koko hakusivulla <strong>Lisää</strong> ryhmän alla lataa kyseisen tyypin seuraavan sivun, ja myös yhdistetyt postilaatikot haetaan.",
+        "Avataksesi tietyn kohteen liitä Nessie-linkki tai kirjoita sen viittaus, esimerkiksi <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Haku suoritetaan valitussa joukkueessa. Jos etsit jotain toisesta joukkueesta, vaihda kyseiseen tiimiin ja hae uudelleen."
+        "Haku suoritetaan valitussa joukkueessa. Jos etsit jotain toisesta joukkueesta, vaihda kyseiseen tiimiin ja hae uudelleen.",
+        "Jos yhdistetty postilaatikko ei ole vielä yhdistetty, on pois käytöstä tai vastaa liian hitaasti, hakukentän alla oleva rivi kertoo siitä."
       ]
     },
     "alerts": {

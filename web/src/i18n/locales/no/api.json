@@ -172,7 +172,7 @@
         "family": "Kjøringer"
       },
       "search": {
-        "covers": "Søk i meldinger, for hele organisasjonen eller avgrenset til én kanal.",
+        "covers": "Ett søk i det valgte teamet, som bare returnerer det du har lov til å lese, og forteller hva det søkte i.",
         "family": "Søk"
       },
       "secrets": {

@@ -164,6 +164,9 @@ const seedOrganization = async () => {
       await prisma.$executeRaw(Prisma.sql`
         DELETE FROM queue_jobs WHERE payload->>'organizationId' = ${organization.id}
       `)
+      // A relationship's evidence triggers update it while the organisation's cascade is
+      // already removing its contact, which the contact foreign key refuses.
+      await prisma.salesRelationship.deleteMany({ where: { team: { project: { organizationId: organization.id } } } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.delete({ where: { id: user.id } })
     },

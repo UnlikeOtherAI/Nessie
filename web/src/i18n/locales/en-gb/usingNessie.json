@@ -13,10 +13,13 @@
       "steps": [
         "Open <strong>Search</strong>. On a computer, use the top bar or press <strong>Ctrl+K</strong> (<strong>⌘K</strong> on a Mac) when the search field is visible. In a phone browser, use <strong>Search</strong> in the bottom navigation.",
         "Enter at least two characters. Use <strong>Full text</strong> when you know the words to look for. Choose <strong>Semantic</strong> to keep those matches and also find messages, tickets, documents and memories by meaning where available.",
-        "Select a result to open it. From the top-bar results, choose <strong>See all results</strong> to open the full search page."
+        "Select a result to open it. From the top-bar results, choose <strong>See all results</strong> to open the full search page.",
+        "The top-bar search checks your local team content as you type. On the full search page, <strong>More</strong> under a group loads the next page of that kind, and any connected mailboxes are searched too.",
+        "To open one exact thing, paste a Nessie link or type its reference, such as <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Search runs in the selected team. If you’re looking for something in another team, switch to that team and search again."
+        "Search runs in the selected team. If you’re looking for something in another team, switch to that team and search again.",
+        "If a connected mailbox is not linked yet, is turned off, or takes too long to answer, a line under the search field says so rather than leaving you to guess whether it was searched."
       ]
     },
     "alerts": {

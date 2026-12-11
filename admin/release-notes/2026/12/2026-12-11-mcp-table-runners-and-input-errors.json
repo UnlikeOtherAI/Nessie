@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps change table rows without a delete confirmation and are told which argument was wrong",
+  "changes": [
+    "Inserting, updating, upserting and restoring table rows, and adding, changing and restoring columns, now go through the write runner. Only removing rows, columns or tables, and a type change that empties values, goes through the delete runner. Before, every change to table rows or columns used the delete runner, so a client asked before an insert. A script that sent an insert to the delete runner gets an answer that names the write runner.",
+    "When a tool call has an argument that does not fit, the answer names the tool, each parameter at fault and the section to read it in, as a tool result. Before, the runner threw a protocol error and the app saw one line such as \"Invalid datetime\" with no parameter. The refused call changes nothing.",
+    "The CRM tools for defining a field and for editing one, and for reading a record's timeline and for reading the records it is linked to, each have their own description, so an app can tell which to call."
+  ]
+}

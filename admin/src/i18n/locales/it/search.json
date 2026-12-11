@@ -12,18 +12,38 @@
   "searching": "Ricerca in corso…",
   "noResults": "Nessun risultato",
   "searchFailed": "Impossibile completare la ricerca. Riprova.",
-  "expired": "Questa pagina dei risultati della ricerca ticket è scaduta.",
-  "restartTicketSearch": "Riavvia la ricerca dei ticket",
-  "ticketNoResults": "Nessun risultato per i ticket in questa pagina.",
-  "sections": {
-    "channels": "Canali", "projects": "Progetti", "tickets": "Ticket", "messages": "Messaggi",
-    "knowledge": "Conoscenza", "people": "Persone", "agents": "Agenti", "apps": "App", "memory": "Memoria"
+  "expired": "Questi risultati aggiuntivi sono scaduti.",
+  "restartSearch": "Ricomincia",
+  "moreKind": "Altri: {{kind}}",
+  "kinds": {
+    "agent": "Agenti",
+    "app": "App",
+    "board": "Lavagne",
+    "channel": "Canali",
+    "computer": "Computer",
+    "connection": "Account collegati",
+    "conversation": "Conversazioni",
+    "crm_record": "Record dei clienti",
+    "dashboard": "Dashboard",
+    "document": "Documenti",
+    "mail_message": "Email degli agenti",
+    "mail_thread": "Email collegate",
+    "memory": "Memoria",
+    "message": "Messaggi",
+    "person": "Persone",
+    "project": "Progetti",
+    "space": "Spazi dei documenti",
+    "task_set": "Processi batch",
+    "terminal": "Sessioni del computer",
+    "ticket": "Ticket",
+    "trigger": "Attivatori"
   },
-  "alias": "Alias: {{value}}",
-  "tag": "Tag: {{value}}",
-  "protected": "Protetto",
-  "protectedAskMember": "Protetto · Chiedi a un membro di aggiungerti",
-  "untitledTicket": "Ticket senza titolo",
-  "memoryHybridMatch": "Memoria · Corrispondenza ibrida",
-  "memoryFullTextMatch": "Memoria · Corrispondenza nel testo completo"
+  "coverage": {
+    "partial": "Risultati parziali da {{kind}}: alcune corrispondenze non hanno potuto essere verificate.",
+    "partialSources": "Risultati parziali da {{kind}}: {{sources}} non ha risposto.",
+    "timedOut": "{{kind}} ha impiegato troppo tempo a rispondere ed è stato escluso.",
+    "unavailable": "{{kind}} non è raggiungibile.",
+    "notConnected": "{{kind}} non è ancora collegato.",
+    "sectionDisabled": "{{kind}} non viene cercato perché questa sezione è disattivata per te."
+  }
 }

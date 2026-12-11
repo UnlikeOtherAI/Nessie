@@ -78,3 +78,37 @@ export const readTaskListPresentation = (metadata: unknown): TaskListPresentatio
   const parsed = TaskListPresentationSchema.safeParse(candidate)
   return parsed.success ? parsed.data : null
 }
+
+/**
+ * The one-ticket `taskPresentation` pointer: `{schemaVersion: 1, taskId}`, and
+ * `changes` on the pointer a status change wrote. It is only read here, for
+ * the messages that already carry it; nothing writes it now.
+ */
+export const TaskPresentationSchema = z
+  .object({ schemaVersion: z.literal(1), taskId: z.string().uuid() })
+  .passthrough()
+
+export const readTaskPresentation = (metadata: unknown): { taskId: string } | null => {
+  if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null
+  const candidate = (metadata as { taskPresentation?: unknown }).taskPresentation
+  if (candidate === undefined) return null
+  const parsed = TaskPresentationSchema.safeParse(candidate)
+  return parsed.success ? { taskId: parsed.data.taskId } : null
+}
+
+/**
+ * Every ticket a message presents: the list a tool posted
+ * (`taskListPresentation.taskIds`) and the one-ticket pointer
+ * (`taskPresentation.taskId`), each once, in the order first named; null for a
+ * message that presents none. The one place that says which metadata keys mean
+ * "this message presents a ticket": the projection into `entity_links`, its
+ * backfill and the reader's live check all go through it.
+ */
+export const presentedTicketIdsOf = (metadata: unknown): string[] | null => {
+  const pointer = readTaskPresentation(metadata)
+  const ids = [...(readTaskListPresentation(metadata)?.taskIds ?? []), ...(pointer ? [pointer.taskId] : [])]
+  return ids.length === 0 ? null : [...new Set(ids)]
+}
+
+/** The metadata keys `presentedTicketIdsOf` reads, for a query that asks whether a message presents anything. */
+export const MESSAGE_PRESENTATION_KEYS = ['taskListPresentation', 'taskPresentation'] as const

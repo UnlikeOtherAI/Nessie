@@ -3,8 +3,11 @@ import test from 'node:test'
 import { parseOrganizationId, parseUserId, globalAgentHomeKey } from '@nessie/schemas'
 import { AGENT_DESIGNER_SLUG } from '@nessie/team-admin'
 
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import {
   runExecutorDescriptorReviewPrepareTool,
+  runExecutorInspectTool,
+  runExecutorListTool,
   runExecutorPairTool,
   runExecutorWorkspacePromotionPrepareTool,
 } from './executors.js'
@@ -206,4 +209,18 @@ test('workspace-promotion preparation is limited to an exact reviewed command an
     }), { reviewCommandId: 'not-a-uuid' }),
     /reviewCommandId must be a UUID/,
   )
+})
+
+test('the executor inventory reads record the person before anything is read', async () => {
+  // The database is unreachable here: each read throws, and the run still
+  // knows it consumed this person's reach.
+  const prisma = new Proxy({}, { get: () => { throw new Error('database unreachable') } }) as never
+  for (const read of [
+    (context: BuiltinToolRuntimeContext) => runExecutorListTool(context),
+    (context: BuiltinToolRuntimeContext) => runExecutorInspectTool(context, { executorId: USER_ID }),
+  ]) {
+    const sink = createConsumedSourceSink()
+    await assert.rejects(read(makeContext({ consumedSources: sink, prisma })), /database unreachable/)
+    assert.deepEqual(sink.list(), [{ scopeId: USER_ID, scopeType: 'user' }])
+  }
 })

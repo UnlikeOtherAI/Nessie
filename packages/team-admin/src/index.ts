@@ -137,6 +137,7 @@ export * from './board-watchers.js'
 export * from './agent-conversation.js'
 export * from './agent-conversations.js'
 export * from './agent-communications.js'
+export * from './message-thread-rule.js'
 export * from './agent-home-suggestions.js'
 export * from './conversation-title.js'
 export * from './conversation-start.js'
@@ -181,7 +182,9 @@ export * from './project-task-records.js'
 export * from './project-task-status.js'
 export * from './board-source-search.js'
 export * from './project-task-search.js'
-export * from './project-task-hybrid-search.js'
+export { listTicketTextMatches } from './ticket-search-match.js'
+export * from './ticket-search-generator.js'
+export * from './ticket-card.js'
 export * from './project-tasks.js'
 export * from './task-triage.js'
 export * from './sentry-webhook-payload.js'
@@ -219,6 +222,7 @@ export * from './personal-assistant-home.js'
 export * from './personal-assistant-triggers.js'
 export * from './roster-local-identity.js'
 export * from './live-team-people.js'
+export * from './team-people-search.js'
 export * from './automatic-membership-dns.js'
 export * from './automatic-membership-grant.js'
 export * from './automatic-membership-rules.js'
@@ -394,16 +398,7 @@ export * from './run-trigger-lineage.js'
 
 export * from './board-source-remove.js'
 export * from './ticket-comment-display.js'
-
-export * from './ticket-publication-content.js'
-export * from './ticket-publication-authority.js'
-export * from './ticket-publication-files.js'
-export * from './ticket-publication-stage.js'
-export * from './ticket-publication-cleanup.js'
-
-export * from './ticket-publication-approval.js'
-
-export * from './ticket-publication-route-fence.js'
+export * from './ticket-publication.js'
 
 export * from './linear-board-configuration.js'
 export * from './linear-source-authority.js'
@@ -411,9 +406,6 @@ export * from './linear-source-schema.js'
 export * from './linear-board-projection.js'
 export * from './linear-board-reader.js'
 export * from './linear-source-records.js'
-export * from './ticket-publication-receipt.js'
-export * from './ticket-publication-effects.js'
-export * from './ticket-publication-publish.js'
 
 export { LinearSourceContentionError } from './linear-source-retry.js'
 export * from './sms-provider-request.js'
@@ -484,7 +476,6 @@ export { authorizeMailEvents } from './mail-event-authority.js'
 
 export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 
-
 export * from './personal-inference.js'
 
 export { mailAutomationSettings } from './mail-automation-settings.js'
@@ -527,11 +518,11 @@ export * from './personal-sms-scope.js'
 
 export * from './telephone-sms-admission.js'
 
-
 export { WIREFRAME_DESIGNER_BLUEPRINT, WIREFRAME_DESIGNER_SLUG } from './wireframe-designer.js'
 export { ensureWireframeConversation, isWireframeConversation } from './wireframe-conversation.js'
 
 export * from './task-document-links.js'
+export * from './ticket-history.js'
 export { lockClientsEmailTakeover } from './inbound-email-send-claim.js'
 
 export { providerInputSourceReceiptsAreAuthorized } from './provider-input-source-authority.js'

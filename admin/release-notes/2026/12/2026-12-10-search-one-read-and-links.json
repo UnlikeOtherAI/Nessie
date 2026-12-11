@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "One search read per query, honest coverage and pasted Nessie links",
+  "changes": [
+    "Search now makes one request per settled query instead of up to nine: the top bar checks local kinds as you type, and the full results page checks every offered kind with a More button per kind.",
+    "Results render from the shared kind record, and search says plainly when a kind was only partly searched, timed out, is not connected or is turned off.",
+    "Pasted Nessie links are treated as exact references, and nessie_link generates its kind list from the same record."
+  ]
+}

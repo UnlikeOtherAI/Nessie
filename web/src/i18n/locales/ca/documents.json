@@ -258,6 +258,34 @@
         "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte. <strong>Taules</strong>, a dalt, enumera les taules que pertanyen al projecte."
       ]
     },
+    "linkedTickets": {
+      "title": "Consulta els tiquets enllaçats a un document",
+      "text": [
+        "Un tiquet pot enllaçar documents i carpetes des de la seva secció <strong>Documents</strong>; consulta <boards>Taulers i tiquets</boards>. Cada document enllaçat llista després aquests tiquets a <strong>Tiquets enllaçats</strong>, sota el seu text.",
+        "La mateixa mena de llista apareix en dos llocs més. En un tiquet, <strong>Presentat a</strong> mostra els missatges en què un agent l’ha presentat. A la pàgina d’un client, a Clients, <strong>Tiquets</strong> mostra els tiquets creats a partir de les seves converses."
+      ],
+      "steps": [
+        "Obre el document i desplaça't per sota del seu text.",
+        "Tria un tiquet per obrir-lo al seu tauler. <strong>Enrere</strong> et torna al document."
+      ],
+      "after": [
+        "Només veus els tiquets que pots obrir, i només mentre el projecte del tiquet encara pugui llegir el document. Els altres tiquets s'ometen i no es compten. <strong>Mostra més tiquets</strong> carrega els següents."
+      ]
+    },
+    "activity": {
+      "title": "Veure què ha canviat en un document",
+      "text": [
+        "Sota el text, cada document té un grup <strong>Activitat</strong>. Respon una sola pregunta: què ha canviat i qui ho ha canviat."
+      ],
+      "steps": [
+        "Obriu el document i baixeu per sota del text.",
+        "Premeu <strong>Activitat</strong> per mostrar la llista, de més recent a més antic: quan es va crear el document, cada versió desada amb autor i nota, i els canvis de nom, moviments, arxivaments, restauracions i publicacions.",
+        "Premeu <strong>Mostra'n més</strong> per veure canvis més antics."
+      ],
+      "after": [
+        "Les versions desades i la creació romanen mentre el document existeixi. Els canvis de nom, moviments, arxivaments i publicacions es conserven 31 dies, i la llista indica des de quina data pot respondre. Una llista retallada ho diu; mai no sembla completa."
+      ]
+    },
     "agents": {
       "title": "Agents i documents",
       "text": [

@@ -43,8 +43,12 @@ runDatabaseTest('the real conversation runner supplies concepts and conversation
     assert.equal(saved.status, 'completed')
     assert.ok(captured.length > 0, 'the actual main inference must carry product context')
     for (const messages of captured) {
-      assert.match(String(messages.at(-1)?.content), /agent=team \(shared agent\); conversation=private DM/)
-      assert.match(String(messages.at(-1)?.content), /apps use=no/)
+      // The notification-summary instruction rides after the context, so the
+      // context is found by what it says, not by its position.
+      const context = messages.filter(message => String(message.content).includes('Current context:'))
+      assert.equal(context.length, 1)
+      assert.match(String(context[0]?.content), /agent=team \(shared agent\); conversation=private DM/)
+      assert.match(String(context[0]?.content), /apps use=no/)
       assert.ok(messages.some(message => message.role === 'user' && String(message.content).includes('Co je projekt?')))
       assert.equal(messages.filter(message => String(message.content).includes('Nessie basics:')).length, 1)
     }

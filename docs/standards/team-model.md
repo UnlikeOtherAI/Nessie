@@ -253,8 +253,9 @@ Agents, knowledge, disclosure and memory compose the same fragments:
   union of every team a person is in. Every memory write stamps the team it
   was made in — a person's message, an explicit capture, a run's
   consolidation (the team of the room's project, a home's included) — and a
-  thought is the team it was stamped with, exactly
-  (`thoughtInTeamSql`): recall, search, single-thought reads and the
+  thought is the team it was stamped with, exactly (`thoughtInTeamSql`):
+  recall, search (inside its ranking query, so no other team's memory takes
+  a place, an access update or a recall row), single-thought reads and the
   experience stats all apply it, so a memory made in one team is never
   another's, whatever its audience or room. A thought stamped with a home's
   hidden system team (a run woken there with no team) is no real team's. The

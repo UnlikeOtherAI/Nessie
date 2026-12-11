@@ -158,7 +158,8 @@ const boardSourceDeps = {
     if (!realtimeTransport) return
     const teamId = await projectOwningTeamId(prisma, input.projectId)
     if (!teamId) return
-    await publishTaskActivity(realtimeTransport, { ...input, teamId }).catch(() => undefined)
+    // A sync's job brings comments and the files hanging off them.
+    await publishTaskActivity(realtimeTransport, { ...input, teamId, changes: ['comments', 'files'] }).catch(() => undefined)
   },
 }
 

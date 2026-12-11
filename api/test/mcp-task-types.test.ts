@@ -147,10 +147,11 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
     assert.equal((cleared.task as { type: unknown }).type, null)
     await run('nessie_task_update', { taskId: task.id, typeId: bug.id })
 
-    // The board read carries the board's types beside its tasks.
+    // The board read carries the board's types and no tickets; a ticket's type is read on the ticket.
     const board = await run('nessie_board_get', { projectId: s.projectId, boardId: s.boardId })
     assert.deepEqual((board.types as TypeResult[]).map((type) => type.name), ['Maintenance', 'Bug', 'Feature', 'Epic'])
-    assert.equal((board.tasks as { id: string; type: TypeResult }[]).find((entry) => entry.id === task.id)?.type.name, 'Bug')
+    assert.equal('tasks' in board, false, 'the board answer lists no tickets')
+    assert.equal(((await run('nessie_task_get', { taskId: task.id })).task as { type: TypeResult }).type.name, 'Bug')
 
     // Delete names its replacement: required, and of the same board.
     assert.deepEqual(

@@ -169,6 +169,12 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     },
     $queryRaw: async (query: { sql: string }) => {
       options.onQueryRaw?.(query)
+      // The search's card read admits the fixture page as fully readable, at its latest version.
+      if (query.sql.includes('"visibleVersionId"')) {
+        return options.page && options.searchRows?.length ? [{ id: options.page.id, fullAccess: true,
+          visibleVersionId: options.page.versions[0]!.id, spaceName: options.space?.name ?? 'Space',
+          restricted: false }] : []
+      }
       return query.sql.includes('FROM knowledge_page_chunks c') ? options.searchRows ?? [] : []
     },
   }

@@ -116,8 +116,9 @@
     "items": [
       "<strong>Comentaris</strong>: escriu a la caixa de sota i tria <strong>Publica</strong>. <strong>Adjunta</strong> afegeix un fitxer, com a document o com a adjunt. Els teus propis comentaris es poden editar o suprimir des del seu menú.",
       "<strong>Adjunts</strong>: <strong>Puja un fitxer</strong>, o arrossega fitxers a la llista. Eliminar un fitxer el marca com a eliminat, amb el teu nom i un motiu opcional; encara es pot descarregar.",
-      "<strong>Documents</strong>: enllaça un document o una carpeta des de Docs del projecte, puja un fitxer, o inicia una <strong>Nota nova</strong> o un <strong>Spreadsheet nou</strong> que pertanyi al tiquet.",
-      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler."
+      "<strong>Documents</strong>: enllaça un document o una carpeta des de Docs del projecte, puja un fitxer, o inicia una <strong>Nota nova</strong> o un <strong>Spreadsheet nou</strong> que pertanyi al tiquet. Cada document enllaçat llista després el tiquet a <strong>Tiquets enllaçats</strong>.",
+      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler.",
+      "<strong>Activitat</strong>: la tercera pestanya del tiquet llista què ha canviat i qui ho ha canviat, de més recent a més antic, mentre el tiquet existeixi. Si un canvi anomena alguna cosa que ja no podeu obrir, la llista s'atura allà i ho diu."
     ]
   },
   "checklist": {

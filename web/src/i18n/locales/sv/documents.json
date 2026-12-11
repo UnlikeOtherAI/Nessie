@@ -258,6 +258,34 @@
         "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Dokument</strong> och i Dokument under <strong>Projekt</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och så kan agenterna som arbetar i projektet. Överst i den visar <strong>Tabeller</strong> de tabeller som hör till projektet."
       ]
     },
+    "linkedTickets": {
+      "title": "Se ärenden som är länkade till ett dokument",
+      "text": [
+        "Ett ärende kan länka dokument och mappar från sin sektion <strong>Dokument</strong>; se <boards>Tavlor och ärenden</boards>. Varje länkat dokument visar sedan de ärendena under <strong>Länkade ärenden</strong>, under sin text.",
+        "Samma sorts lista visas på ytterligare två ställen. På ett ärende visar <strong>Presenterat i</strong> de meddelanden där en agent visade det. På en kunds sida i Kunder visar <strong>Ärenden</strong> de ärenden som skapats från kundens konversationer."
+      ],
+      "steps": [
+        "Öppna dokumentet och scrolla ner under texten.",
+        "Välj ett ärende för att öppna det på dess tavla. <strong>Tillbaka</strong> tar dig tillbaka till dokumentet."
+      ],
+      "after": [
+        "Du ser bara ärenden som du kan öppna, och bara så länge ärendets projekt fortfarande kan läsa dokumentet. Andra ärenden utelämnas och räknas inte. <strong>Visa fler ärenden</strong> läser in nästa."
+      ]
+    },
+    "activity": {
+      "title": "Se vad som ändrats i ett dokument",
+      "text": [
+        "Under texten har varje dokument en grupp <strong>Aktivitet</strong>. Den svarar på en fråga: vad har ändrats och vem ändrade det."
+      ],
+      "steps": [
+        "Öppna dokumentet och scrolla ner under texten.",
+        "Tryck på <strong>Aktivitet</strong> för att visa listan, nyast först: när dokumentet skapades, varje sparad version med författare och anteckning samt namnbyten, flyttar, arkiveringar, återställningar och publiceringar.",
+        "Tryck på <strong>Visa mer</strong> för äldre ändringar."
+      ],
+      "after": [
+        "Sparade versioner och skapandet finns kvar så länge dokumentet finns. Namnbyten, flyttar, arkivering och publicering sparas i 31 dagar, och listan säger från vilket datum den kan svara. En avkortad lista säger det; den ser aldrig komplett ut."
+      ]
+    },
     "agents": {
       "title": "Agenter och dokument",
       "text": [

@@ -128,6 +128,7 @@ export const runTicketAttachmentAddTool = async (
     organizationId: member.organizationId,
     taskId: ticket.id,
     projectId: linked.projectId,
+    changes: ['files'],
   })
   return result(
     'ticket_attachment_add',
@@ -160,6 +161,7 @@ export const runTicketAttachmentRemoveTool = async (
     organizationId: member.organizationId,
     taskId: ticket.id,
     projectId: removed.projectId,
+    changes: ['files'],
   })
   return result(
     'ticket_attachment_remove',

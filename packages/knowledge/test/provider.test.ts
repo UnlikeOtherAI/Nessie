@@ -231,10 +231,11 @@ test('native provider rejects a file version whose downloaded base is stale', as
 test('native search re-fetch remains scoped to active pages in the caller organization', async () => {
   const findManyCalls: QueryArgs[] = []
   const prisma = {
+    // The query says whether every version is readable (no viewer: all are).
     $queryRaw: async () => [
-      { id: pageId, snippet: 'visible', updatedAt: now },
-      { id: parentPageId, snippet: 'archived', updatedAt: now },
-      { id: '00000000-0000-4000-8000-000000000007', snippet: 'foreign', updatedAt: now },
+      { id: pageId, snippet: 'visible', updatedAt: now, fullAccess: true },
+      { id: parentPageId, snippet: 'archived', updatedAt: now, fullAccess: true },
+      { id: '00000000-0000-4000-8000-000000000007', snippet: 'foreign', updatedAt: now, fullAccess: true },
     ],
     knowledgePage: {
       findMany: async (args: QueryArgs) => {

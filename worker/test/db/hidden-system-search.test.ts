@@ -31,6 +31,17 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
     visibility: 'protected', members: { create: { userId } },
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  // The reader's Personal Assistant and her home with it: the run reads a
+  // room's own threads through the agent running it.
+  const assistant = await prisma.agent.create({ data: {
+    name: 'Assistant', organizationId, systemManaged: true, agentKind: 'personal_assistant',
+    surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user',
+  } })
+  const home = await prisma.channel.create({ data: {
+    organizationId, projectId: project.id, teamId: team.id, label: 'Assistant', slug: 'assistant',
+    type: 'dm', visibility: 'private', dmKey: randomUUID(), members: { create: { userId } },
+  } })
+  await prisma.agentBinding.create({ data: { agentId: assistant.id, channelId: home.id, principalUserId: userId } })
   const visible = await prisma.message.create({ data: {
     threadId: thread.id, role: 'user', userId, content: 'reportneedle visible conversation',
   } })
@@ -44,7 +55,7 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
       actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
     }),
-    agentKind: 'personal_assistant', agentId: randomUUID(),
+    agentKind: 'personal_assistant', agentId: assistant.id,
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool },
     personDisplays: createLivePersonDisplayResolver(), prisma,
   } as unknown as BuiltinToolRuntimeContext

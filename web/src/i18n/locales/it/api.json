@@ -172,7 +172,7 @@
         "family": "Esecuzioni"
       },
       "search": {
-        "covers": "Ricerca nei messaggi, su tutta l’organizzazione o limitata a un canale.",
+        "covers": "Un’unica ricerca nel team selezionato, che restituisce solo ciò che puoi leggere e indica dove ha cercato.",
         "family": "Ricerca"
       },
       "secrets": {

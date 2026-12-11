@@ -3,6 +3,7 @@ import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
 import type {
   KnowledgePageRecord,
+  KnowledgePageVersionRecord,
   KnowledgeProvider,
   SpaceViewer,
   SpreadsheetServiceDeps,
@@ -74,6 +75,11 @@ export type McpToolContext = {
   /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput
+  /**
+   * The secret the ticket Search route seals its cursors with. Optional for
+   * partial test contexts; absent, `nessie_task_search` is unavailable.
+   */
+  cursorSecret?: string
   /**
    * What the Clients tools are built with (`McpClientsRuntime`). Optional for
    * partial test contexts; absent, those tools say Clients is unavailable.
@@ -180,6 +186,11 @@ export type TaskWithOrigin = {
 export type KnowledgeAccess = {
   buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
   buildViewer: (actorContext: AuthorizedActionContext, prepared?: LiveEntitlements) => Promise<SpaceViewer>
+  /** One version's source boundary, asked after the page itself is admitted. */
+  canReadVersion: (
+    viewer: SpaceViewer,
+    version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
+  ) => boolean
   filterReadablePages: (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],
@@ -217,6 +228,12 @@ export type McpToolDefinition = {
   effect: McpToolEffect
   /** Classify the actual effect of validated arguments for a mixed-effect legacy tool. */
   effectForInput?: (input: Record<string, unknown>) => McpToolEffect
+  /**
+   * Scope enforced by the MCP runner before `run` executes, so no lookup runs
+   * for an unentitled credential (Step 5 / P8c). Added area by area with each
+   * verb sweep; tools without it still check scopes inside `run`.
+   */
+  requiredScope?: AgentAccessScope
   /**
    * What a person sees for this tool in a client's tool list and approval
    * prompt — a short sentence-case phrase, never the snake_case name. Claude's
