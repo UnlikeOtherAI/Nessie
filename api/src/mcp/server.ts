@@ -3,9 +3,9 @@ import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { McpServer, type RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { getParseErrorMessage, normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
+import { normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
-import { ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
+import { ListToolsRequestSchema, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import {
@@ -21,6 +21,7 @@ import {
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { renderSkill } from './skills/render.js'
+import type { SectionId } from './skills/skill.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
 
@@ -86,8 +87,14 @@ const runAdmittedTool = async (
 ): Promise<CallToolResult> => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
-  const selected = selectConnectionTeam(connection.teams, teamId)
+  // A fixed team URL (`/mcp/teams/<id>`) reaches that team only: another team's id is refused, none means that team.
+  const fixed = connection.pathTeamId
+  const selected = selectConnectionTeam(connection.teams, teamId ?? fixed)
   if ('error' in selected) return toolResult(selected, true)
+  if (fixed && selected.team && selected.team.publicId !== fixed && selected.team.teamId !== fixed) {
+    return toolResult({ code: 'TEAM_NOT_CONNECTED',
+      error: 'This endpoint reaches one team only. Use the team’s own endpoint for another.' }, true)
+  }
   let resolved
   try { resolved = await connection.contextIn(selected.team, section) }
   catch (error) {
@@ -128,6 +135,32 @@ const unknownTool = (name: string) => toolResult({
     + 'then with tools set to its name for its effect and input schema.',
 }, true)
 
+/** One parse issue as it is read: a parameter's path, such as `rows[2].values.mista`, and why it was refused. */
+const inputIssues = (error: unknown): { path: string; message: string }[] => {
+  const issues = typeof error === 'object' && error !== null && 'issues' in error ? error.issues : undefined
+  if (!Array.isArray(issues)) return [{ path: 'arguments', message: 'Invalid arguments.' }]
+  return issues.flatMap((issue: { path?: readonly (string | number)[]; message?: unknown }) => {
+    // An issue with no path is about the arguments as a whole.
+    const path = (issue.path ?? []).reduce<string>((text, segment) => typeof segment === 'number'
+      ? `${text}[${segment}]` : text ? `${text}.${segment}` : String(segment), '')
+    return [{ path: path || 'arguments', message: typeof issue.message === 'string' ? issue.message : 'Invalid input' }]
+  })
+}
+
+/**
+ * A runner call whose arguments a tool's schema refuses. Like every tool refusal
+ * it is a structured result the model can act on: which parameter, and the
+ * section to read it in. A thrown protocol error reached the model as one line.
+ */
+const inputInvalid = (name: string, section: SectionId, error: unknown): CallToolResult => toolResult({
+  code: 'MCP_TOOL_INPUT_INVALID',
+  name,
+  section,
+  issues: inputIssues(error),
+  error: `The arguments do not fit ${name}. Each issue names a parameter; read the tool’s inputs with `
+    + 'nessie_tool_section_get and tools set to its name.',
+}, true)
+
 const registerTool = (
   server: McpServer, tool: Omit<McpToolDefinition, 'run'>,
   run: (input: Record<string, unknown>) => Promise<CallToolResult>,
@@ -160,18 +193,21 @@ export const buildNessieMcpServer = (
     },
   )
 
-  const teamInput = connection.pathTeamId
-    ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
+  // One generic schema for every connection: a fixed team URL must not change what tools/list says.
+  // The fixed target is enforced where a call is admitted, in `runAdmittedTool`.
+  const teamInput = teamIdInput()
   const sectionTools = new Map<string, {
     access: ConfigurableTeamSection | null
+    /** The tool section a tool belongs to, which an input error names as where to read about it. */
+    section: SectionId
     tool: McpToolDefinition
     registered: RegisteredTool
   }>()
-  for (const { access, tools } of sections) {
+  for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
         input => runTool(access, connection, tool, input))
-      sectionTools.set(tool.name, { access, tool, registered })
+      sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
     }
   }
 
@@ -277,7 +313,7 @@ export const buildNessieMcpServer = (
       const name = input.name as string
       const entry = sectionTools.get(name)
       if (!entry) return unknownTool(name)
-      const { tool, registered } = entry
+      const { tool, section, registered } = entry
       const wrongRunner = (requiredEffect: McpToolEffect) => {
         const runner = runnerName(requiredEffect)
         return toolResult({ code: 'MCP_TOOL_EFFECT_MISMATCH', name, effect: requiredEffect, runner,
@@ -290,11 +326,9 @@ export const buildNessieMcpServer = (
         return toolResult({ code: 'TEAM_TARGET_CONFLICT', error: 'Pass the intended teamId beside name and arguments.' }, true)
       }
       if (input.teamId !== undefined) args.teamId = input.teamId
+      // Nothing has run yet: a refused argument has no effect, and the answer names the parameter.
       const parsed = await safeParseAsync(normalizeObjectSchema(registered.inputSchema)!, args)
-      if (!parsed.success) {
-        throw new McpError(ErrorCode.InvalidParams,
-          `Input validation error: Invalid arguments for tool ${name}: ${getParseErrorMessage(parsed.error)}`)
-      }
+      if (!parsed.success) return inputInvalid(name, section, parsed.error)
       const toolInput = parsed.data as Record<string, unknown>
       const requiredEffect = tool.effectForInput?.(toolInput) ?? tool.effect
       if (requiredEffect !== effect) return wrongRunner(requiredEffect)
