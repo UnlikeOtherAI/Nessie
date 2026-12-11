@@ -13,6 +13,8 @@ The fixture creates one synthetic UOA-bound requester, a private source room and
 | Current | HTTP 200 with the synthetic research marker | `admitted` |
 | Revoked | HTTP 404 without the marker. An independent query confirms the research still exists. | `cancelled` |
 
+On Minis, the packaged fixture passed 1/1 on product `f686ed5ddea0d02221f4595f5551c07ff3d58832` with fixture revision `f903b0384dd7b35e9099729c5a5d3474b94ea776`. The observer found the seeded parent and one admitted wake, with its delivery, generation, lineage and responsible subject. Removing the room grant denied access to the research and cancelled the queued wake. The fixture made zero inference calls. Physical starts and model effects remain unverified for this case. The TAP receipt has SHA-256 `27c68ae69efd457b1afe6f1d1860c0b7e0d0de8cdc6b5815f86b335ce9bcafda`, and the admission capture has SHA-256 `025189062b728396cc88ab43da8190acd8a383fb21505bcf6fdb9a1259985b8b`.
+
 The admission collector uses the fixture channel and database-clock interval to select persisted rows. It calibrates the capture against the known seeded parent Trigger and delivery, then checks the wake occurrence, its admitted generation, parent and root contributors, the verified responsible subject and effective requester. The API and wake decisions and the admission snapshot are retained separately. The wake runs only through its pre-execution decision. The fixture invokes zero inference calls, leaves `run.execute` undispatched and makes no physical-start or model-output claim. Completion, failure, refusal, unconfirmed-start and notice cases have separate tests.
 
 ## Run the paired check
