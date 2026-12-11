@@ -29,7 +29,8 @@ const SCOPES = new Set<string>(Object.values(AgentAccessScope))
 const TOOL_NAME = /nessie_[A-Za-z0-9_]*[A-Za-z0-9]/g
 const BACKTICKED = /`([^`]+)`/g
 
-export const skillFile = (skill: SectionSkill) => `api/src/mcp/skills/${skill.id.replace('.', '-')}.ts`
+export const skillFile = (skill: SectionSkill) => 'api/src/mcp/skills/'
+  + `${skill.standsInFor ? `${skill.id.replace('.', '-')}-placebo` : skill.id.replace('.', '-')}.ts`
 
 export const allSkills = (registry: Registry) => registry.flatMap(section => [section.skill, ...section.workflows])
 
@@ -181,6 +182,25 @@ export const probeSectionScopes = async (section: ToolSection): Promise<ProbedSc
   return { read: [...read].sort(), change: [...change].sort() }
 }
 
+/**
+ * D5, for a workflow skill: what the tools it names ask for, wherever they are
+ * registered, each probed as a section's tools are.
+ */
+export const probeWorkflowScopes = async (skill: SectionSkill, registry: Registry): Promise<ProbedScopes> => {
+  const tools = toolsOf(registry)
+  const named = [...new Set(textLines(skill.standsInFor ?? skill).flatMap(({ text }) => namedTools(text)))]
+  const read = new Set<AgentAccessScope>()
+  const change = new Set<AgentAccessScope>()
+  await Promise.all(named.flatMap(name => {
+    const tool = tools.get(name)?.tool
+    if (!tool) return []
+    return [probeToolScopes(tool).then((asked) => {
+      for (const scope of asked) (tool.effect === 'read' ? read : change).add(scope)
+    })]
+  }))
+  return { read: [...read].sort(), change: [...change].sort() }
+}
+
 /** D5: the skill's scope line equals what its section's tools ask for. */
 export const checkScopes = (skill: SectionSkill, probed: ProbedScopes): string[] => {
   const declared = { read: [...skill.scopes.read].sort(), change: [...skill.scopes.change].sort() }
@@ -253,7 +273,7 @@ export const toolSetHash = (skill: SectionSkill, registry: Registry): string => 
   const tools = toolsOf(registry)
   const described = skill.id === skill.section
     ? (section?.tools ?? []).map(tool => tool.name)
-    : [...new Set(textLines(skill).flatMap(({ text }) => namedTools(text)))].flatMap(name => {
+    : [...new Set(textLines(skill.standsInFor ?? skill).flatMap(({ text }) => namedTools(text)))].flatMap(name => {
       const tool = tools.get(name)?.tool
       return tool ? [`${name} ${tool.effect} ${[...parameterNames(tool)].sort().join(',')}`] : []
     })

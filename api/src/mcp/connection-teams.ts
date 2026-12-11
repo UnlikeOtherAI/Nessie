@@ -3,6 +3,7 @@ import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { z, type ZodTypeAny } from 'zod'
 
 import type { AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
+import type { SkillEvalArm } from './skill-eval.js'
 import type { McpToolContext } from './tool-context.js'
 
 /**
@@ -35,6 +36,8 @@ export type McpConnection = {
    * section needs and this connection lacks. Every tool still checks its own.
    */
   scopes: readonly AgentAccessScope[]
+  /** An evaluation arm, on a local evaluation stack only (`./skill-eval.ts`). Absent on every other connection. */
+  skillEvalArm?: SkillEvalArm
 }
 
 export type McpRefusal = { code: string; error: string; teams?: TeamSummary[] }
