@@ -13,6 +13,12 @@ const candidate = {
 
 export function explicitLaunchRevisions() {
   const selected = process.env.NESSIE_EXPLICIT_PRODUCT_REVISION ?? legacy.product
+  const inventory = process.env.NESSIE_EXPLICIT_CANDIDATE_INVENTORY_SHA256
+  if (inventory) {
+    assert.match(selected, /^[0-9a-f]{40}$/)
+    assert.match(inventory, /^[0-9a-f]{64}$/)
+    return { product: selected, fixture: selected, inventory }
+  }
   assert.ok(selected === legacy.product || selected === candidate.product, 'Unregistered explicit launch product')
   return selected === legacy.product ? legacy : candidate
 }

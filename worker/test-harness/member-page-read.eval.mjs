@@ -11,7 +11,8 @@ import { verifyLiveCalibration } from '../../scripts/agent-permissions/member-pa
 const output = process.env.MEMBER_PAGE_OUTPUT
 const save = (name, data) => writeFileSync(join(output, name + '.json'), JSON.stringify(data) + '\n', { flag: 'wx' })
 const sha = text => createHash('sha256').update(text).digest('hex')
-const product = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
+const product = process.env.MEMBER_PAGE_PRODUCT ?? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
+assert.match(product, /^[0-9a-f]{40}$/)
 const key = { entry: '09.05', transport: 'agent-tool', principalMode: 'exact-space-authorized-member',
   operation: 'retain-page-version-and-placement', stage: 'read', audience: 'exact-space-scoped-context' }
 const arms = ['calibration', 'allow', 'deny', 'control']

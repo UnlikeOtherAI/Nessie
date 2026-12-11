@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { explicitLaunchRevisions, verifyCandidateFixture } from './explicit-launch-revisions.mjs'
+import { captureExplicitSql } from './explicit-observer-sql.mjs'
 
 const pins = explicitLaunchRevisions()
 const { product: productRevision, inventory: inventorySha256 } = pins
@@ -118,10 +119,7 @@ SELECT jsonb_build_object('at', statement_timestamp(), 'database', current_datab
   'subjects', COALESCE((SELECT jsonb_agg(subjects ORDER BY entry, arm) FROM subjects), '[]'));
 COMMIT;
 `
-const raw = execFileSync(process.env.NESSIE_EXPLICIT_OBSERVER_PSQL || 'psql', [
-  '-X', '-qAt', '-w', '-h', '127.0.0.1', '-p', port, '-U', 'admission_observer',
-  '-d', 'explicit_resource_evidence_test', '-v', 'ON_ERROR_STOP=1',
-], { input: sql, timeout: 25000 })
+const raw = captureExplicitSql(port, sql)
 const snapshot = JSON.parse(raw)
 assert.deepEqual([snapshot.database, snapshot.role, snapshot.readOnly, snapshot.canWrite],
   ['explicit_resource_evidence_test', 'admission_observer', 'on', false])

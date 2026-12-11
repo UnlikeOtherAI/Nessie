@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { registerGlobalAuthHook } from '../../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../../src/routes/mcp-endpoint.js'
 import { mintAgentAccessCredential } from '../../src/services/mcp-agent/agent-credential.js'
@@ -12,6 +14,7 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
   const requests = new Map()
   const proofs = new Map()
   const sessions = new Map()
+  let recordedAttempts
   let inFlight = 0
   app.addHook('onRequest', async (req, reply) => {
     const attempt = req.headers['x-permissions-attempt']
@@ -59,13 +62,17 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
       body: payload === undefined ? undefined : JSON.stringify(payload),
       signal: AbortSignal.timeout(15_000),
     })
-    const body = await response.text()
+    const bytes = Buffer.from(await response.arrayBuffer())
+    const body = bytes.toString('utf8')
+    if (recordedAttempts?.has(attempt)) {
+      await writeFile(join(process.env.NESSIE_WEEKLY_WIRE_DIR, attempt + '.response'), bytes, { flag: 'wx', mode: 0o600 })
+    }
     const auth = proofs.get(attempt)
     const wire = requests.get(attempt)
     proofs.delete(attempt)
     requests.delete(attempt)
     assert.ok(wire?.requestId && wire.finishedAt)
-    const receipt = { attempt, method, path, ...wire, status: response.status, responseSha256: hash(body) }
+    const receipt = { attempt, method, path, ...wire, status: response.status, responseSha256: hash(bytes) }
     if (expectUnauthorized) {
       assert.equal(response.status, 401, body)
       assert.equal(auth, undefined)
@@ -78,6 +85,12 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
     return { body, receipt: { ...receipt, ...auth } }
   }
   return {
+    retainResponses: attempts => {
+      if (!process.env.NESSIE_WEEKLY_WIRE_DIR) return
+      assert.ok(!recordedAttempts && attempts.every(id => /^[a-f0-9-]{36}$/.test(id)))
+      recordedAttempts = new Set(attempts)
+      assert.equal(recordedAttempts.size, attempts.length)
+    },
     start: async () => {
       address = await app.listen({ host: '127.0.0.1', port: 0 })
       if (sessionOnly) return { address }

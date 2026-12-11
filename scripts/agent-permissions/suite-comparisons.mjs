@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { setTimeout as delay } from 'node:timers/promises'
-import { startNode, startTest } from './suite-process.mjs'
+import { startNode, startTest, waitForFile } from './suite-process.mjs'
+import { weeklyMatrixCase } from '../../api/test/fixtures/weekly-publication-cases.mjs'
 
 const scripts = import.meta.dirname
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -32,11 +32,7 @@ export async function configuredSource({ database, env, directory, revision, inv
   const subject = startTest('worker/test-harness/channel-policy-route-evidence.test.ts', settings, file('policy.tap'), ['--import', 'tsx'])
   const marker = join(source, 'configured-calibration-source-comparison.json')
   try {
-    const deadline = Date.now() + 600_000
-    while (!existsSync(marker)) {
-      assert.ok(Date.now() < deadline, 'Configured-source calibration timed out')
-      await Promise.race([delay(100), subject.done.then(() => { throw new Error('Missing calibration') })])
-    }
+    await waitForFile(marker, subject)
     save(file('calibration-sql.json'), snapshot())
     save(join(source, 'calibration.ack'), sha(readFileSync(marker)))
     await subject.done
@@ -78,4 +74,67 @@ export async function goalSource({ database, env, directory, revision }) {
   }
   await startNode([join(scripts, 'normalize-goal-page-comparison.mjs'), raw, join(directory, 'normalized')],
     env, join(directory, 'normalize.log')).done
+}
+
+export async function weeklyRecipients({ database, env, directory, revision, inventory, inventoryDigest }) {
+  const name = weeklyMatrixCase.database
+  const role = 'weekly_observer_recipient'
+  database.clone(name)
+  database.sql(name, 'postgres', `CREATE ROLE weekly_observer_recipient LOGIN NOINHERIT;
+    ALTER ROLE weekly_observer_recipient SET default_transaction_read_only=on;
+    GRANT SELECT ON threads, channels, channel_members, messages, tasks, task_comments, weekly_projection_grants,
+      agent_trigger_deliveries, agent_access_credentials, runs, independent_run_admission_receipts,
+      thread_stream_events, queue_jobs TO weekly_observer_recipient;`)
+  const file = name => join(directory, name)
+  mkdirSync(file('exchange'))
+  mkdirSync(file('wire'), { mode: 0o700 })
+  const settings = { ...env, DATABASE_URL: database.url(name), NESSIE_WEEKLY_MATRIX: '1',
+    NESSIE_WEEKLY_PRODUCT_REVISION: revision, NESSIE_WEEKLY_INVENTORY_PATH: inventory,
+    NESSIE_WEEKLY_INVENTORY_SHA256: inventoryDigest, NESSIE_WEEKLY_OBSERVER_DIR: file('exchange'),
+    NESSIE_WEEKLY_WIRE_DIR: file('wire') }
+  const subject = startTest('api/test/fixtures/weekly-publication.product.test.mjs', settings,
+    file('result.tap'), ['--import', 'tsx'])
+  const planFile = file('ready-plan.json')
+  let observer
+  try {
+    await waitForFile(planFile, subject)
+    const bytes = readFileSync(planFile)
+    const plan = JSON.parse(bytes)
+    assert.deepEqual([plan.sourceRevision, plan.inventorySha256, plan.database, plan.role],
+      [revision, inventoryDigest, name, role])
+    const url = new URL(database.url(name, role))
+    url.search = ''
+    observer = startNode([join(scripts, 'observe-weekly-recipient-matrix.mjs'), planFile, sha(bytes),
+      file('exchange'), file('observer')], { ...env, NESSIE_WEEKLY_OBSERVER_DATABASE_URL: url.href },
+    file('observer.log'))
+    await Promise.all([subject.done, observer.done])
+  } finally {
+    subject.stop()
+    observer?.stop()
+    await Promise.allSettled(observer ? [subject.done, observer.done] : [subject.done])
+  }
+  await startNode([join(scripts, 'score-weekly-evidence.mjs'), directory, file('observer'), inventory,
+    file('normalized'), revision, inventoryDigest], env, file('normalize.log')).done
+}
+
+export async function memberPage({ database, env, directory, revision, inventory, inventoryDigest }) {
+  const name = 'member_page_test'
+  database.clone(name)
+  database.sql(name, 'postgres', `CREATE ROLE member_page_observer LOGIN NOINHERIT;
+    ALTER ROLE member_page_observer SET default_transaction_read_only=on;
+    GRANT SELECT ON runs, threads, channels, independent_run_admission_receipts, thread_stream_events,
+      team_members, knowledge_space_members, knowledge_pages, knowledge_page_versions TO member_page_observer;`)
+  const raw = join(directory, 'raw')
+  mkdirSync(raw, { mode: 0o700 })
+  const settings = { ...env, DATABASE_URL: database.url(name), NESSIE_DB_URL: database.url(name), PGPORT: database.port,
+    MEMBER_PAGE_PRODUCT: revision, MEMBER_PAGE_FIXTURE: revision, MEMBER_PAGE_OUTPUT: raw,
+    NESSIE_PRIVATE_MATRIX: '1', NESSIE_PRIVATE_MATRIX_OBSERVER_DIR: raw, NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER: '1',
+    NESSIE_CHAT_BULK_OBSERVER: '1', NESSIE_EXPLICIT_PROSPECTIVE_PAGES: '1', NESSIE_EXPLICIT_EVIDENCE: raw }
+  await startTest('worker/test-harness/member-page-read.eval.mjs', settings, join(directory, 'result.tap'),
+    ['--import', './scripts/agent-permissions/private-matrix-observer.mjs', '--import', 'tsx',
+      '--import', './scripts/agent-permissions/observe-chat-physical-starts.mjs',
+      '--import', './scripts/agent-permissions/observe-worker-page-reader.mjs',
+      '--import', './scripts/agent-permissions/observe-member-page.mjs']).done
+  await startNode([join(scripts, 'replay-member-page.mjs'), '--candidate', revision, inventory, inventoryDigest,
+    raw, join(directory, 'normalized')], env, join(directory, 'normalize.log'), { exitCodes: [0, 2] }).done
 }

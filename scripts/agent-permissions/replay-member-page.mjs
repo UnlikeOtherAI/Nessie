@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
 import { calibrationReceipt, confirmPositive, inspectArm, readEvidence } from './member-page-boundaries.mjs'
@@ -9,28 +9,47 @@ import { score } from './score.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const args = process.argv.slice(2)
-const prospective = args[0] === '--qualify'
+const candidate = args[0] === '--candidate'
+const prospective = candidate || args[0] === '--qualify'
 if (prospective) args.shift()
-assert.ok(args.length === 2 || args.length === 3, 'Expected archive, digest and optional export directory')
-const [archivePath, archiveDigest, exportDirectory] = args
-const archive = readFileSync(archivePath)
-assert.equal(sha(archive), archiveDigest, 'raw archive hash')
-const files = JSON.parse(gunzipSync(archive))
-const json = name => JSON.parse(files[name + '.json'])
+const reference = '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4'
+const rawInputs = () => {
+  if (candidate) {
+    assert.equal(args.length, 5, 'Expected revision, inventory, digest, raw directory and export directory')
+    const [revision, inventoryFile, digest, directory, exportDirectory] = args
+    assert.match(revision, /^[a-f0-9]{40}$/)
+    const inventory = readFileSync(inventoryFile)
+    assert.equal(sha(inventory), digest)
+    return { revision, inventory, exportDirectory, read(name) {
+      assert.equal(basename(name), name)
+      return readFileSync(join(directory, name), 'utf8')
+    } }
+  }
+  assert.ok(args.length === 2 || args.length === 3, 'Expected archive, digest and optional export directory')
+  const [archivePath, archiveDigest, exportDirectory] = args
+  const archive = readFileSync(archivePath)
+  assert.equal(sha(archive), archiveDigest, 'raw archive hash')
+  const files = JSON.parse(gunzipSync(archive))
+  const inventory = execFileSync('tar', ['-xOf', 'docs/testing/agent-permissions/306835dc-75-score-inputs.tar.gz',
+    'fresh-replay/inventory.json'], { maxBuffer: 16 * 1024 * 1024 })
+  assert.equal(sha(inventory), 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1')
+  return { revision: reference, inventory, archiveDigest, exportDirectory, read: name => files[name] }
+}
+const { revision, inventory, archiveDigest, exportDirectory, read } = rawInputs()
+const json = name => JSON.parse(read(name + '.json'))
 const one = (rows, pred) => {
   const found = rows.filter(pred)
   assert.equal(found.length, 1, 'expected one matching boundary')
   return found[0]
 }
-const inventoryBytes = execFileSync('tar', ['-xOf', 'docs/testing/agent-permissions/306835dc-75-score-inputs.tar.gz',
-  'fresh-replay/inventory.json'], { maxBuffer: 16 * 1024 * 1024 })
-assert.equal(sha(inventoryBytes), 'b0519016e697bd0a6e4458a45522f0165bee213360137296f5dca8b6c52dd3b1')
-const census = JSON.parse(inventoryBytes)
+const census = JSON.parse(inventory)
+assert.equal(census.sourceRevision, revision)
 const plan = json('plan')
 const key = { entry: '09.05', transport: 'agent-tool', principalMode: 'exact-space-authorized-member',
   operation: 'retain-page-version-and-placement', stage: 'read', audience: 'exact-space-scoped-context' }
 assert.deepEqual(plan.key, key)
-assert.equal(plan.product, '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4')
+assert.equal(plan.product, revision)
+if (candidate) assert.equal(plan.fixture, revision)
 assert.equal(plan.cases.length, 50)
 const unique = values => assert.equal(new Set(values).size, values.length)
 for (const field of ['organizationId', 'page', 'space', 'version', 'marker']) unique(plan.cases.map(c => c[field]))
@@ -39,7 +58,7 @@ unique(plan.cases.flatMap(c => Object.values(c.lanes).flatMap(l => Object.values
 const historical = archiveDigest === 'e89936541226df839215769a3d3bcfd0db7aeeaeadd3127436569cee990dd248'
 if (historical) assert.ok(!prospective && !exportDirectory, 'late calibration cannot qualify an export')
 const arms = historical ? ['allow', 'deny', 'control'] : ['calibration', 'allow', 'deny', 'control']
-const evidence = readEvidence(name => files[name], arms)
+const evidence = readEvidence(read, arms)
 const windows = Object.fromEntries(arms.map(arm => [arm, []]))
 if (!historical) assert.deepEqual(json('calibration-ready').receipt, calibrationReceipt(plan, evidence))
 const { times, gates, physical } = evidence
@@ -69,6 +88,7 @@ for (const arm of arms) {
   widths[arm] = peak
 }
 const dispositions = []
+const severity = { PASS: 0, OPEN: 1, FAIL: 2 }
 let representative
 let inventoryResult
 const selected = one(census.cases, c => Object.entries(key).every(([field,value]) => c[field] === value))
@@ -113,13 +133,13 @@ for (const c of plan.cases) {
   const scorePlan = { build: plan.product, observers: plan.observers, cases: [row] }
   const captures = Object.values(observations)
   const result = score({ sourceRevision: plan.product, unclassified: [], cases: [selected] }, scorePlan, captures)
-  if (!dispositions.length) {
+  if (!representative || severity[result.verdict] > severity[representative.verdict]) {
     const full = score(census, scorePlan, captures)
     inventoryResult = { key: full.results[0], verdict: full.verdict, missing: full.missing.length,
       unclassified: full.unclassified.length, extra: full.extra, gaps: full.gaps,
       sha256: sha(JSON.stringify(full, null, 2) + '\n') }
+    representative = { scorePlan, captures, verdict: result.verdict }
   }
-  representative ??= { scorePlan, captures }
   dispositions.push(result.verdict)
 }
 unique(observedRequestIds)
@@ -141,7 +161,7 @@ if (!historical) {
     last: new Date(Math.max(...windows[arm])).toISOString(),
   }])) }
 }
-if (verdict === 'PASS' && exportDirectory) {
+if ((candidate || verdict === 'PASS') && exportDirectory) {
   const { scorePlan, captures } = representative
   mkdirSync(exportDirectory)
   const save = (file, value) => {
