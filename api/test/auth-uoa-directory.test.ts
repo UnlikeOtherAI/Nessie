@@ -33,7 +33,7 @@ const settings = {authBaseUrl:'https://uoa.test',clientSecret:'test-secret',sour
 const payload = {ok:true,self_identity:{subject:identity.subject,display_name:'Current person',
   email:'current@example.com',avatar_image_url:'https://uoa.test/avatar'},org:{org_id:identity.organizationId,
   org_role:'member',teams:[identity.teamId],team_directory:[{orgId:identity.organizationId,
-    teamId:identity.teamId,name:'Current team',orgName:'Current org'}],pending_invites:[]}}
+    teamId:identity.teamId,name:'Current team',orgName:'Current org',role:'admin'}],pending_invites:[]}}
 let authority: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
 before(async () => {
   if (!process.env.DATABASE_URL) return
@@ -54,6 +54,7 @@ databaseTest('signed-in profile and hierarchy come from current UOA, without rea
   assert.equal(me.user.avatarUrl,'https://uoa.test/avatar')
   assert.equal(me.user.avatarAttachmentId,undefined)
   assert.equal(me.user.pronouns,undefined)
+  assert.equal(me.uoaTeams?.[0]?.role, 'admin')
   assert.equal(me.uoaTeams?.[0]?.label,'Current team')
   assert.deepEqual(me.memberships,[])
   assert.deepEqual(me.user.roleIds,['member'])

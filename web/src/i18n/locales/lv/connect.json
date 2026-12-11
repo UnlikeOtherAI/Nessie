@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adrese",
-    "intro": "Katra MI lietotne savienojas ar Nessie vienā adresē:",
+    "intro": "Claude un citiem pielāgotajiem klientiem izmantojiet vispārējo MCP adresi.",
     "summary": "AI lietotnei, kas atbalsta attālo MCP ar OAuth, nokopējiet šo adresi. Nessie atver pieteikšanās un apstiprināšanas ekrānu, kurā redzama lietotne un vieta, uz kuru atgriezīsieties.",
     "apiAddress": "Varat izmantot arī <code>{{apiEndpoint}}</code>. Uzņēmuma izvietošanai nokopējiet servera adresi sadaļā <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Pierakstieties ar savu ierasto Nessie kontu, izvēlieties komandu un pārskatiet ChatGPT piešķirtās atļaujas. Izvēlētajā komandā varat lūgt atrast projektu, atjaunināt pieteikumu, parādīt dokumentu sarakstu un lasīt dokumentus, izveidot vai rediģēt dokumenta melnrakstu, rediģēt izklājlapu, atrast klienta ierakstu, izlasīt ienākošos klientu ziņojumus vai sagatavot jaunumu vēstules melnrakstu. Varat arī sagatavot turpmāku ziņojumu izsūtnē vai sameklēt kanālu vai tālruņa numuru, ko komanda jau izmanto.",
+    "dev": "Ja piešķirsiet ChatGPT lasīšanas tiesības sadaļā Dev, varēsiet pārbaudīt programmēšanas sesijas statusu vai jautāt: „Kurš dators strādā ar kuru pieteikumu?” Lai sāktu vai mainītu sesiju, atveriet Nessie.",
+    "limits": "ChatGPT lietotne nevar sūtīt ziņas potenciālajiem klientiem, iegādāties tālruņa numurus, veikt maksājumus vai palaist programmēšanas sesijas vai aģentus. Lai to pievienotu pats, pievienojiet ChatGPT jaunu pielāgotu serveri.",
     "steps": [
       "Atveriet <plugins>ChatGPT Plugins</plugins>, izvēlieties plusa pogu un pēc tam <strong>Add custom MCP server</strong>.",
       "Nosauciet to par <strong>Nessie</strong> un sadaļā <strong>Savienojums</strong> ievadiet <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Ko jūs izlemjat, savienojot",
-    "intro": "Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
+    "intro": "Pārlūkā atlasiet komandu pēc organizācijas nosaukuma un komandas attēla vai iniciāļiem. Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
     "items": [
       "<strong>Ko tā drīkst darīt.</strong> Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
       "<strong>Which teams.</strong> Savienojumiem, kas piedāvā izvēli, sāciet ar pašreizējo komandu vai izvēlieties <strong>All my teams</strong>. Tas ietver komandas, kurām pievienosieties vēlāk. Lietotne vienlaikus darbojas vienā komandā, un tiek piemēroti katras komandas noteikumi."

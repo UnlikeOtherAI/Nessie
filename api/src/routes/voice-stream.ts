@@ -341,6 +341,9 @@ export const registerVoiceStreamRoute = (
           }
 
           case 'usage.report': {
+            if (session.model === 'live-3') {
+              throw new VoiceSessionError('VOICE_USAGE_UNSUPPORTED', 'Fish calls do not report model tokens.', 409)
+            }
             const reportLedgerSessionId = resolveVoiceUsageGeneration(session, frame.ledgerSessionId)
             if (isOpenAiVoiceModel(session.model)) {
               const relayed = await relayOpenAiLiveUsage({

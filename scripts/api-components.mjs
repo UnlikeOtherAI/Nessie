@@ -791,6 +791,7 @@ export const API_COMPONENTS = [
     ownedPaths: [
       'api/src/contracts/tools.ts',
       'api/src/mcp/agents-runtime.ts',
+      'api/src/mcp/chatgpt-*.ts',
       'api/src/mcp/connection-teams.ts',
       'api/src/mcp/discovery.ts',
       'api/src/mcp/mail-*.ts',
@@ -843,6 +844,7 @@ export const API_COMPONENTS = [
       'api/test/fixtures/mcp-*.schema.json',
       'api/test/helpers/deepsignal-webhook-fake.ts',
       'api/test/mcp-publish-approval-fixture.ts',
+      'api/test/mcp-oauth-teams-fixture.ts',
     ],
     sharedTriggerPaths: [
       'admin/src/facades/deep-water/keys.js',

@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adresa",
-    "intro": "Svaka AI aplikacija povezuje se s Nessiejem na jednoj adresi:",
+    "intro": "Za Claude i druge prilagođene klijente koristite opću MCP adresu.",
     "summary": "Za AI aplikaciju koja podržava udaljeni MCP s OAuthom kopirajte ovu adresu. Nessie otvara zaslon za prijavu i odobrenje koji prikazuje aplikaciju i mjesto povratka.",
     "apiAddress": "Možete upotrijebiti i <code>{{apiEndpoint}}</code>. Za poslovnu implementaciju kopirajte adresu poslužitelja u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Prijavite se svojim uobičajenim računom za Nessie, odaberite tim i pregledajte dopuštenja koja dajete ChatGPT-u. U tom timu možete zatražiti da pronađe projekt, ažurira tiket, prikaže popis dokumenata i pročita ih, izradi ili uredi nacrt dokumenta, uredi proračunsku tablicu, pronađe zapis o klijentu, pročita dolazne poruke klijenata ili pripremi nacrt biltena. Možete pripremiti i naknadnu poruku u izlaznoj pošti ili pronaći kanal ili postojeći telefonski broj tima.",
+    "dev": "Ako aplikaciji ChatGPT dopustite čitanje u odjeljku Dev, možete provjeriti status sesije programiranja ili pitati „Koje računalo radi na kojem tiketu?” Za pokretanje ili izmjenu sesije otvorite Nessie.",
+    "limits": "Aplikacija za ChatGPT ne može slati poruke potencijalnim klijentima, kupovati telefonske brojeve, izvršavati plaćanja ni pokretati sesije programiranja ili agente. Da biste je sami povezali, dodajte novi prilagođeni poslužitelj u ChatGPT.",
     "steps": [
       "Otvorite <plugins>ChatGPT Plugins</plugins>, odaberite gumb plus, zatim <strong>Dodaj prilagođeni MCP poslužitelj</strong>.",
       "Nazovite ga <strong>Nessie</strong> i pod <strong>Veza</strong> unesite <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Što odlučujete pri povezivanju",
-    "intro": "Na zaslonu <strong>Poveži program</strong> provjerite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
+    "intro": "U pregledniku odaberite tim prema nazivu organizacije i slici ili inicijalima tima. Na zaslonu <strong>Poveži program</strong> provjerite račun, tim i adresu za povratak. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
       "<strong>Što smije raditi.</strong> U početku su odabrana sva zatražena dopuštenja. Uklonite kvačicu da biste ih odabrali pojedinačno ili odaberite sva pa uklonite ona koja ne želite dati. Objava dokumenta nikad nije dopuštenje: aplikacija može samo pitati, a vi odobravate svaki.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutačnim timom ili odaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se pridružite kasnije. Aplikacija radi u jednom timu odjednom i primjenjuju se pravila svakog tima."

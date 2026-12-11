@@ -69,6 +69,7 @@ export type McpToolContext = {
   uoaAssuranceResolver?: import('@nessie/runtime').UoaOrgRequestDeps['assuranceResolver']
   uoaIdentityDirectory?: import('../services/uoa-identity-directory.js').UoaIdentityDirectory
   buildChannelRealtimeScopes?: import('../routes/types.js').RouteDeps['buildChannelRealtimeScopes']
+  taskVisibilityFor?: import('../routes/types.js').RouteDeps['taskVisibilityFor']
   messageMemoryCaptureConfig?: import('../routes/types.js').RouteDeps['messageMemoryCaptureConfig']
   sharedModelClient?: import('../routes/types.js').RouteDeps['sharedModelClient']
   auditRequest?: { ipAddress: string; userAgent?: string | undefined }

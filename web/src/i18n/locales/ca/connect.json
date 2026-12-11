@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "L'adreça",
-    "intro": "Cada aplicació d'IA es connecta a Nessie a una sola adreça:",
+    "intro": "Per a Claude i altres clients personalitzats, feu servir l’adreça MCP general.",
     "summary": "Per a una aplicació d'IA que admeti MCP remot amb OAuth, copia aquesta adreça. Nessie obre una pantalla d'inici de sessió i aprovació que mostra l'aplicació i on tornaràs.",
     "apiAddress": "També pots fer servir <code>{{apiEndpoint}}</code>. En un desplegament empresarial, copia l'adreça del servidor a <strong>La teva configuració › Seguretat › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Inicieu la sessió amb el vostre compte habitual de Nessie, trieu un equip i reviseu els permisos que concediu a ChatGPT. Dins d’aquest equip podeu demanar-li que trobi un projecte, actualitzi un tiquet, mostri la llista de documents i els llegeixi, creï o editi un esborrany de document, editi un full de càlcul, consulti la fitxa d’un client, llegeixi la bústia d’entrada de clients o prepari un esborrany de butlletí. També podeu preparar un missatge de seguiment a la safata de sortida o cercar un canal o un número de telèfon que l’equip ja utilitza.",
+    "dev": "Si concediu a ChatGPT permís de lectura a Dev, hi podeu consultar l’estat d’una sessió de programació o preguntar «Quina màquina treballa en cada tiquet?». Per iniciar o modificar una sessió, obriu Nessie.",
+    "limits": "L’aplicació de ChatGPT no pot enviar missatges de prospecció, comprar números de telèfon, fer pagaments ni executar sessions de programació o agents. Per connectar-la pel vostre compte, afegiu un servidor personalitzat nou a ChatGPT.",
     "steps": [
       "Obre <plugins>Connectors de ChatGPT</plugins>, selecciona el botó més i després <strong>Afegeix un servidor MCP personalitzat</strong>.",
       "Posa-li el nom <strong>Nessie</strong> i, a <strong>Connexió</strong>, escriu <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Què decideixes en connectar",
-    "intro": "A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
+    "intro": "Al navegador, trieu l’equip pel nom de l’organització i la imatge o les inicials de l’equip. A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
     "items": [
       "<strong>Què pot fer.</strong> Tots els permisos sol·licitats estan seleccionats. Desmarca la casella per triar-los un per un, o marca’ls tots i treu els que no vulguis concedir. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
       "<strong>Quins equips.</strong> Per a les connexions que ofereixen una opció, comença pel teu equip actual o selecciona <strong>Tots els meus equips</strong>. Això inclou els equips als quals t'incorporis més endavant. L'aplicació funciona en un equip cada vegada i s'apliquen les regles de cada equip."

@@ -99,7 +99,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       // screen the program could not simply claim, so it is what they check.
       redirectHost: new URL(pending.redirectUri).host,
       requestedScopes: pending.requestedScopes,
-      teamAvatarConsent: !progress && selectedResource
+      teamAvatarConsent: !pending.chatgpt && !progress && selectedResource
         ? offerTeamAvatarConsent(deps, actorContext, pending.id) : undefined,
     })
   })
@@ -133,7 +133,7 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       return sendApiError(reply, 409, 'OAUTH_TEAM_REQUIRED', 'Switch to the team named by the program and approve again.')
     }
     if (!verifyTeamAvatarConsent(deps, actorContext, { approve: body.approve, refreshable: true,
-      singleTeam: !body.allTeams && body.additionalTeams.length === 0, requestId: pending.id,
+      singleTeam: !pending.chatgpt && !body.allTeams && body.additionalTeams.length === 0, requestId: pending.id,
       proof: body.teamAvatarConsent }, reply)) return reply
     const mailboxes = await resolveMailboxSelections(deps, actorContext, {
       approve: body.approve, approvedScopes: body.scopes, requestedScopes: pending.requestedScopes,

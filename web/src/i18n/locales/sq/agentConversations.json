@@ -246,14 +246,14 @@
   },
   "voiceCalls": {
     "title": "Thirrjet zanore me një agjent",
-    "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
+    "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
       "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
-      "Zgjidhni një zë nga OpenAI (gpt-live-1.1) ose Google (gemini-4-live) te cilësimet e agjentit për të ndërruar ofruesin.",
+      "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
     ],
     "notes": [
-      "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
+      "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te Fish Audio, OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
       "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
       "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
       "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan."

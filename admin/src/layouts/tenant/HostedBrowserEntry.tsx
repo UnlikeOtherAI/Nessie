@@ -7,10 +7,11 @@ import { createApiClient } from '../../lib/api-client'
 import { isNativeShell } from '../../lib/tenant-navigation'
 import { readTenantReturn } from '../../lib/tenant-return'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
-import { teamsFromMe } from '../../lib/teams'
+import { teamsFromMe, type Team } from '../../lib/teams'
 import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { EntryCard, EntryCardActions, EntryRefusal } from '../../components/primitives/EntryCard'
+import { EntryCard, EntryRefusal } from '../../components/primitives/EntryCard'
+import { ProgramTeamList } from './ProgramTeamList'
 import { openingTeamIdentity } from '../../lib/opening-team'
 import { selectedTeamInterface } from '../../facades/team/interface'
 import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
@@ -26,7 +27,7 @@ import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider
  */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const { data: host } = useTenantHost()
-  const { me, token } = useAuthSession()
+  const { me, token, readCurrentUserId, readCurrentAccountSlot } = useAuthSession()
   const location = useLocation()
   const navigate = useOpenRoute()
   const { t } = useTranslation('shell')
@@ -43,7 +44,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const route = `${location.pathname}${location.search}${location.hash}`
   const request = location.pathname === '/settings/security' && new URLSearchParams(location.search).get('authorize')
   const chooseTeam = shared && Boolean(request)
-  const [choosing, setChoosing] = useState(false)
+  const [choosing, setChoosing] = useState<Team | null>(null)
   const returnPending = Boolean(readTenantReturn())
   useEffect(() => {
     if (!shared || chooseTeam || !teamId || !token || returnPending) return
@@ -69,32 +70,36 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   }, [depart, shared, chooseTeam, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
   if (chooseTeam && request) {
-    const choose = async (id: string) => {
-      setChoosing(true)
+    const choose = async (team: Team) => {
+      const slot = readCurrentAccountSlot()
+      setChoosing(team)
       setFailed(false)
       try {
-        const address = await fetchTeamHostUrl(createApiClient(token), id, { throwOnError: true })
+        const address = await fetchTeamHostUrl(createApiClient(token), team.teamId, { throwOnError: true })
+        if (slot !== readCurrentAccountSlot() || me?.user.id !== readCurrentUserId()) {
+          setChoosing(null)
+          return
+        }
         if (!address) throw new Error('Team address unavailable')
         const target = new URL(address)
         target.pathname = teamAddressPath(target, '/settings/security')
-        target.search = new URLSearchParams({ authorize: request }).toString()
+        target.search = new URLSearchParams({ authorize: request, approvalOrg: team.organizationId,
+          approvalTeam: team.teamId }).toString()
         // TenantReturnHandoff verifies membership and carries this request through sign-in.
         const login = new URL('/login', window.location.origin)
         login.searchParams.set('return', target.href)
         await navigate(login.pathname + login.search)
       } catch {
         setFailed(true)
-        setChoosing(false)
+        setChoosing(null)
       }
     }
+    if (choosing) return <EntryHold identity={{ name: choosing.label, imageUrl: choosing.avatarImageUrl ?? null }} />
     const teams = teamsFromMe(me, 'work')
     return <EntryCard>
-      <h1 className="team-opening__name">{tSettings('pairedAgents.chooseTeam')}</h1>
+      <h1 className="text-balance text-lg font-semibold text-[var(--tx)]">{tSettings('pairedAgents.chooseTeam')}</h1>
       {(failed || teams.length === 0) && <p role="alert">{t('tenantPortal.addressUnavailable')}</p>}
-      <EntryCardActions>{teams.map((team) => <button key={team.teamId} className="admin-button"
-        disabled={choosing} type="button" onClick={() => void choose(team.teamId)}>
-        {[team.orgName, team.label].filter(Boolean).join(' · ')}
-      </button>)}</EntryCardActions>
+      <ProgramTeamList teams={teams} onChoose={choose} />
     </EntryCard>
   }
   if (!failed && teamId) return <EntryHold identity={opening} />

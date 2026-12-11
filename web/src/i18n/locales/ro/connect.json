@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Adresa",
-    "intro": "Fiecare aplicație AI se conectează la Nessie la o singură adresă:",
+    "intro": "Pentru Claude și alți clienți personalizați, folosiți adresa MCP generală.",
     "summary": "Pentru o aplicație AI care acceptă MCP la distanță cu OAuth, copiați această adresă. Nessie deschide un ecran de conectare și aprobare care arată aplicația și unde veți reveni.",
     "apiAddress": "De asemenea, puteți utiliza <code>{{apiEndpoint}}</code>. Pentru o implementare de companie, copiați adresa serverului în <strong>Setările dvs. › Securitate › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Conectați-vă cu contul Nessie obișnuit, alegeți o echipă și verificați permisiunile acordate aplicației ChatGPT. În acea echipă îi puteți cere să găsească un proiect, să actualizeze un tichet, să afișeze lista documentelor și să le citească, să creeze sau să editeze o ciornă de document, să editeze o foaie de calcul, să caute fișa unui client, să citească mesajele primite de la clienți sau să pregătească o ciornă de buletin informativ. Puteți și să pregătiți un mesaj de revenire în căsuța de ieșire sau să căutați un canal ori un număr de telefon pe care echipa îl folosește deja.",
+    "dev": "Dacă acordați aplicației ChatGPT acces de citire în secțiunea Dev, puteți verifica starea unei sesiuni de programare sau întreba „Ce calculator lucrează la fiecare tichet?”. Pentru a începe sau modifica o sesiune, deschideți Nessie.",
+    "limits": "Aplicația pentru ChatGPT nu poate trimite mesaje de prospectare, cumpăra numere de telefon, efectua plăți sau porni sesiuni de programare ori agenți. Pentru a o conecta pe cont propriu, adăugați un server personalizat nou în ChatGPT.",
     "steps": [
       "Deschideți <plugins>ChatGPT Plugins</plugins>, selectați butonul plus, apoi <strong>Adăugați un server MCP personalizat</strong>.",
       "Numiți-l <strong>Nessie</strong> și, sub <strong>Conexiune</strong>, introduceți <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Ce decideți când vă conectați",
-    "intro": "Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
+    "intro": "În browser, alege echipa după numele organizației și după imaginea sau inițialele echipei. Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
       "<strong>Ce poate face.</strong> Inițial sunt selectate toate permisiunile solicitate. Debifați opțiunea pentru a le alege individual sau bifați-le pe toate și eliminați-le pe cele pe care nu doriți să le acordați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."

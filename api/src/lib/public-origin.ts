@@ -1,4 +1,5 @@
 import type { FastifyRequest } from 'fastify'
+import { CHATGPT_MCP_PATH, matchesMcpAudience } from '../services/mcp-agent/resource.js'
 
 import type { AppConfig } from './server-context.js'
 
@@ -114,4 +115,17 @@ export const resolveMcpResourceOrigin = (
   const reached = toPublicOrigin(`${request.protocol}://${request.host}`)
   if (reached && config.api.mcpAliasOrigins?.includes(reached)) return reached
   return resolvePublicOrigin(request, config)
+}
+
+export const credentialMatchesMcpRoute = (
+  request: FastifyRequest,
+  config: Pick<AppConfig, 'mode' | 'api'>,
+  credential: { resourceOrigin: string | null; resourceTeamId: string | null },
+): boolean => {
+  const chatgpt = request.routeOptions.url === CHATGPT_MCP_PATH
+  const teamId = (request.params as { teamId?: string })?.teamId
+  if (credential.resourceTeamId && teamId !== credential.resourceTeamId) return false
+  if (!credential.resourceOrigin) return !chatgpt
+  const origin = resolveMcpResourceOrigin(request, config)
+  return matchesMcpAudience(credential.resourceOrigin, chatgpt ? origin + CHATGPT_MCP_PATH : origin)
 }

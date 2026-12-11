@@ -4,7 +4,10 @@ import test from 'node:test'
 import {
   AGENT_SPEAKING_STYLE_MAX_CHARS,
   AGENT_SPEAKING_STYLE_PRESETS,
+  FISH_LIVE_VOICES,
   GEMINI_LIVE_VOICES,
+  VOICE_NAMES,
+  VoiceNameSchema,
 } from '@nessie/schemas'
 
 import {
@@ -58,4 +61,12 @@ test('the curated voice list has no duplicates and every entry is described', ()
   for (const voice of GEMINI_LIVE_VOICES) {
     assert.ok(voice.description.length > 0, `${voice.name} has no description`)
   }
+})
+
+test('every selectable voice can be saved and every Fish preset identifies a distinct library voice', () => {
+  assert.equal(new Set(VOICE_NAMES).size, VOICE_NAMES.length)
+  for (const name of VOICE_NAMES) assert.equal(VoiceNameSchema.parse(name), name)
+  const ids = FISH_LIVE_VOICES.map(voice => voice.referenceId)
+  assert.equal(new Set(ids).size, ids.length)
+  for (const id of ids) assert.match(id, /^[0-9a-f]{32}$/)
 })

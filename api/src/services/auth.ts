@@ -16,6 +16,7 @@ import {
   DEFAULT_TEAM_INTERFACE,
 } from '@nessie/schemas'
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
+import type { UoaTeamDirectoryEntry } from './uoa-team-directory.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
@@ -206,32 +207,15 @@ const uoaTeamAvatarImageUrl = (teamId: string, value: unknown): string | undefin
 }
 
 const uoaTeamDirectoryFromEntries = (
-  entries: readonly unknown[],
+  entries: readonly UoaTeamDirectoryEntry[],
   activeTeamId: string | undefined,
 ): MeResponse['uoaTeams'] => {
-  const teams = entries.flatMap((entry) => {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return []
-    const values = entry as Record<string, unknown>
-    const organizationId = typeof values.organizationId === 'string' ? values.organizationId.trim() : ''
-    const teamId = typeof values.teamId === 'string' ? values.teamId.trim() : ''
-    const label = typeof values.label === 'string' ? values.label.trim() : ''
-    const orgName = typeof values.orgName === 'string' ? values.orgName.trim() : ''
-    const teamSlug = typeof values.teamSlug === 'string' ? values.teamSlug.trim() : ''
-    const orgSlug = typeof values.orgSlug === 'string' ? values.orgSlug.trim() : ''
-    if (!organizationId || !teamId || !label) return []
-    const avatarImageUrl = uoaTeamAvatarImageUrl(teamId, values.avatarImageUrl)
-    return [{
-      organizationId,
-      teamId,
-      ...(avatarImageUrl ? { avatarImageUrl } : {}),
-      label,
-      ...(orgName ? { orgName } : {}),
-      ...(teamSlug ? { teamSlug } : {}),
-      ...(orgSlug ? { orgSlug } : {}),
-      interface: DEFAULT_TEAM_INTERFACE,
-      active: teamId === activeTeamId,
-    }]
-  })
+  const teams = entries.map((entry) => ({
+    ...entry,
+    avatarImageUrl: uoaTeamAvatarImageUrl(entry.teamId, entry.avatarImageUrl),
+    interface: DEFAULT_TEAM_INTERFACE,
+    active: entry.teamId === activeTeamId,
+  }))
   return teams.length > 0 ? teams : undefined
 }
 

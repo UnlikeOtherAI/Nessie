@@ -6,6 +6,7 @@ import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 import { runTeamSwitchFlow, TEAM_SWITCH_SCENARIOS } from './team-switch-flow.mjs'
+import { runProgramApprovalFlow } from './program-approval-flow.mjs'
 import { createAdminProxy } from './admin-proxy.mjs'
 import { DIRECT_HANDOFF_SCENARIOS, runDirectHandoffFlow } from './direct-handoff-flow.mjs'
 import { TEAM_ARRIVAL_SCENARIOS, runTeamArrivalFlow } from './team-arrival-flow.mjs'
@@ -470,12 +471,13 @@ const browser = await launchBrowser()
 try {
   const scenarios = process.env.NESSIE_TENANT_HANDOFF_SCENARIOS?.split(',')
     ?? ['switch', 'return', 'invalid', 'throttled', 'reauthorize', 'cancel', 'stale', 'shared-entry', 'return-validation',
-      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', ...TEAM_SWITCH_SCENARIOS,
+      'renewal-proof', 'renewal-team', 'entry-stalled', 'entry-throttled', 'organisation-root', 'program-approval', ...TEAM_SWITCH_SCENARIOS,
       ...DIRECT_HANDOFF_SCENARIOS, ...TEAM_ARRIVAL_SCENARIOS]
   const widths = process.env.NESSIE_TENANT_HANDOFF_WIDTHS?.split(',').map(Number) ?? [1280, 390]
   assert.ok(widths.length > 0 && widths.every((width) => [1280, 390].includes(width)), 'choose desktop or phone widths')
   for (const width of widths) for (const scenario of scenarios) {
-    if (TEAM_SWITCH_SCENARIOS.includes(scenario)) await runTeamSwitchFlow(browser, scenario, width, SHOTS)
+    if (scenario === 'program-approval') await runProgramApprovalFlow(browser, width, SHOTS)
+    else if (TEAM_SWITCH_SCENARIOS.includes(scenario)) await runTeamSwitchFlow(browser, scenario, width, SHOTS)
     else if (DIRECT_HANDOFF_SCENARIOS.includes(scenario)) await runDirectHandoffFlow(browser, scenario, width, SHOTS)
     else if (TEAM_ARRIVAL_SCENARIOS.includes(scenario)) await runTeamArrivalFlow(browser, scenario, width, SHOTS)
     else await run(browser, scenario, width)

@@ -3,6 +3,7 @@ import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncry
 
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
 import { hashAgentCredential, type MintedAgentCredential } from './agent-credential.js'
+import { matchesMcpAudience } from './resource.js'
 
 /**
  * Chain-wide refresh-token replay detection (RFC 9700 §4.14.2).
@@ -52,7 +53,7 @@ export const answerRetiredRefreshToken = async (
     include: { credential: true } })
   if (!retired || retired.credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
   const credential = retired.credential
-  if (credential.resourceOrigin && resourceOrigin && credential.resourceOrigin !== resourceOrigin) {
+  if (resourceOrigin && !matchesMcpAudience(credential.resourceOrigin, resourceOrigin)) {
     return { kind: 'invalid_grant' }
   }
   if (resourceTeamId !== undefined && (credential.resourceTeamId ?? null) !== resourceTeamId) return { kind: 'invalid_grant' }

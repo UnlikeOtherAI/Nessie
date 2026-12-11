@@ -16,6 +16,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
+import { chatgptTools } from './chatgpt-catalogue.js'
 import {
   selectConnectionTeam,
   teamIdInput,
@@ -184,7 +185,7 @@ const registerTool = (
 /** Build a fresh server per request. The credential and selected team belong to the call. */
 export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
-  catalogServices?: T3CatalogToolServices,
+  catalogServices?: T3CatalogToolServices, surface?: 'chatgpt',
 ): McpServer => {
   const multiTeam = connection.requireTeamId === true || connection.teams.length > 1
   const sections = nessieMcpToolSections(codingSessions, catalogServices,
@@ -199,13 +200,43 @@ export const buildNessieMcpServer = (
     },
     {
       maxToolInputElements: 10_000,
-      instructions: discoveryInstructions(sections, multiTeam),
+      instructions: surface === 'chatgpt'
+        ? 'Use the listed tools for work in a connected Nessie team. Get team IDs with nessie_team_list. '
+          + 'Choose a team when several are connected. Customer replies and newsletters are prepared as drafts.'
+        : discoveryInstructions(sections, multiTeam),
     },
   )
 
   // One generic schema for every connection: a fixed team URL must not change what tools/list says.
   // The fixed target is enforced where a call is admitted, in `runAdmittedTool`.
   const teamInput = teamIdInput()
+  const visibleTeams = async () => {
+    const teams = await connection.listTeams?.() ?? connection.teams
+    return connection.pathTeamId
+      ? teams.map(team => ({ ...team, publicId: connection.pathTeamId }))
+      : teams
+  }
+  if (surface === 'chatgpt') {
+    const teamList = teamListTool(connection.teams)
+    server.registerTool(teamList.name, {
+      title: teamList.title, description: teamList.description, inputSchema: z.object({}).strict(),
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    }, async () => {
+      try { return toolResult(teamListTool(await visibleTeams()).run()) }
+      catch (error) {
+        console.error('[mcp] connected teams could not be read', error)
+        return toolResult({ code: 'TEAM_UNAVAILABLE', error: 'Team access could not be verified. Retry the call.' }, true)
+      }
+    })
+    for (const { access, definition, annotations } of chatgptTools(sections)) {
+      server.registerTool(definition.name, {
+        title: definition.title, description: definition.description, annotations,
+        inputSchema: z.object({ ...definition.inputSchema, ...teamInput }).strict(),
+        ...(definition.outputSchema ? { outputSchema: definition.outputSchema } : {}),
+      }, input => runTool(access, connection, definition, input))
+    }
+    return server
+  }
   const sectionTools = new Map<string, {
     access: ConfigurableTeamSection | null
     /** The tool section a tool belongs to, which an input error names as where to read about it. */
@@ -226,13 +257,6 @@ export const buildNessieMcpServer = (
     tool: Omit<McpToolDefinition, 'run'>, run: (input: Record<string, unknown>) => Promise<CallToolResult>,
   ) => {
     listed.push({ name: tool.name, registered: registerTool(server, tool, run) })
-  }
-
-  const visibleTeams = async () => {
-    const teams = await connection.listTeams?.() ?? connection.teams
-    return connection.pathTeamId
-      ? teams.map(team => ({ ...team, publicId: connection.pathTeamId }))
-      : teams
   }
 
   listTool({

@@ -1,11 +1,14 @@
 {
   "address": {
     "heading": "Vistfangið",
-    "intro": "Sérhvert gervigreindarforrit tengist Nessie á einu vistfangi:",
+    "intro": "Notaðu almenna MCP-vistfangið fyrir Claude og aðra sérsniðna biðlara.",
     "summary": "Fyrir gervigreindarforrit sem styður fjartengt MCP með OAuth skaltu afrita þetta vistfang. Nessie opnar innskráningar- og samþykkisskjá sem sýnir forritið og hvert þú ferð aftur.",
     "apiAddress": "Þú getur einnig notað <code>{{apiEndpoint}}</code>. Fyrir fyrirtækisuppsetningu skaltu afrita netþjónsvistfangið í <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
+    "scope": "Skráðu þig inn með venjulega Nessie-reikningnum þínum, veldu teymi og farðu yfir heimildirnar sem þú veitir ChatGPT. Í því teymi geturðu beðið það um að finna verkefni, uppfæra verkbeiðni, birta lista yfir skjöl og lesa þau, búa til eða breyta skjaladrögum, breyta töflureikni, fletta upp viðskiptavini, lesa innhólf viðskiptavina eða semja drög að fréttabréfi. Þú getur líka undirbúið eftirfylgniskilaboð í úthólfinu eða flett upp rás eða símanúmeri sem teymið notar nú þegar.",
+    "dev": "Ef þú veitir ChatGPT lesaðgang að Dev geturðu skoðað stöðu forritunarlotu eða spurt: „Hvaða tölva vinnur að hvaða verkbeiðni?“ Opnaðu Nessie til að hefja lotu eða breyta henni.",
+    "limits": "ChatGPT-forritið getur ekki sent söluskilaboð, keypt símanúmer, innt af hendi greiðslur eða ræst forritunarlotur eða fulltrúa. Til að tengja það sjálf skaltu bæta við nýjum sérsniðnum þjóni í ChatGPT.",
     "steps": [
       "Opnaðu <plugins>ChatGPT Plugins</plugins>, veldu plús-hnappinn og síðan <strong>Add custom MCP server</strong>.",
       "Gefðu honum heitið <strong>Nessie</strong>, og undir <strong>Connection</strong> skrifarðu <code>{{endpoint}}</code>.",
@@ -34,7 +37,7 @@
   },
   "decide": {
     "heading": "Það sem þú ákveður þegar þú tengir",
-    "intro": "Á <strong>Connect a program</strong> skaltu athuga reikninginn, teymið og skilavistfangið. Haltu aðeins áfram ef þú byrjaðir tenginguna rétt í þessu í því forriti.",
+    "intro": "Veldu teymið þitt í vafranum út frá heiti stofnunarinnar og mynd eða upphafsstöfum teymisins. Á <strong>Connect a program</strong> skaltu athuga reikninginn, teymið og skilavistfangið. Haltu aðeins áfram ef þú byrjaðir tenginguna rétt í þessu í því forriti.",
     "items": [
       "<strong>Hvað það má gera.</strong> Allar umbeðnar heimildir eru valdar í upphafi. Taktu hakið úr til að velja þær hverja fyrir sig eða veldu allar og fjarlægðu þær sem þú vilt ekki veita. Birting skjals er aldrei heimild: forritið getur aðeins beðið um það, og þú samþykkir hvert og eitt.",
       "<strong>Hvaða teymi.</strong> Fyrir tengingar sem bjóða val skaltu byrja á núverandi teymi eða velja <strong>All my teams</strong>. Það nær einnig yfir teymi sem þú gengur í síðar. Forritið vinnur í einu teymi í einu og reglur hvers teymis gilda."

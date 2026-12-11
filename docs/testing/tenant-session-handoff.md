@@ -307,3 +307,17 @@ then let the person select the team again. The retry reaches the exact target
 with the original principal and slot, without adopting the canonical account.
 The launch unit fixture also removes the source credential during address lookup
 and verifies that no unbound canonical navigation or handoff request follows.
+
+### Browser program approval
+
+The `program-approval` scenario in `admin/e2e/tenant-handoff` starts on the shared
+browser picker with KiloMayo active. Choose UnlikeOtherAI, complete the fixture
+provider's sign-in, review Authenticator's request and allow it. The fixture
+holds the membership lookup, callback exchange, proof redemption and request
+read independently. It observes workspace mounts and requests across documents
+and records the bearer used to read and decide the pending request. Only membership,
+session and address calls may use the previous team’s bearer. The destination
+can read its appearance after admission. The callback must spend its code once
+even when applying the exchanged session updates the navigation providers. Callback
+tests also cover another team's path on the same host and a missing prepared
+handoff. The API still verifies membership and owns the decision.
