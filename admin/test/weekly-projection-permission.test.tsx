@@ -35,7 +35,9 @@ test('a member can review, grant, reopen and withdraw weekly consent from the ag
   const api = {
     get: async (path: string) => {
       if (path === '/api/agents/reporter/managed-run-sources') return []
-      if (path === '/api/agents/reporter/weekly-projections') return [{ id: 'rule', taskName: 'Weekly review', ...view }]
+      if (path === '/api/agents/reporter/weekly-projections') {
+        return view.eligible || view.canWithdraw ? [{ id: 'rule', taskName: 'Weekly review', ...view }] : []
+      }
       assert.equal(path, url)
       return { ...view }
     },
@@ -84,6 +86,20 @@ test('a member can review, grant, reopen and withdraw weekly consent from the ag
     await mount('withdrawn')
     await settle()
     assert.equal(button()?.getAttribute('aria-checked'), 'false')
+    view = { ...view, eligible: false, expectedScope: 'removed-from-agent-tab' }
+    await submit()
+    await release()
+    await settle()
+    assert.equal(button(), null)
+    assert.ok(!host.textContent?.includes('Weekly review'))
+    assert.equal(host.querySelector('[role="alert"]')?.textContent, copy.weeklyProjection.error)
+    await React.act(async () => { retireTeamContent() })
+    assert.equal(host.querySelector('[role="alert"]'), null)
+    view = { ...view, eligible: true, expectedScope: 'review-detail' }
+    await React.act(async () => {
+      activateTeamContent({ apiOrigin: 'https://fixture.test', organizationId: 'org',
+        teamId: 'team', userId: 'task-owner' })
+    })
     await mount('detail', false)
     await settle()
     view = { ...view, expectedScope: 'changed', eligible: false }
@@ -94,7 +110,7 @@ test('a member can review, grant, reopen and withdraw weekly consent from the ag
     assert.equal(host.querySelector('[role="alert"]')?.textContent, copy.weeklyProjection.error)
     await React.act(async () => { retireTeamContent() })
     assert.equal(host.textContent, '')
-    assert.equal(submitted.length, 3)
+    assert.equal(submitted.length, 4)
   } finally {
     await React.act(async () => { root.unmount() })
     cache.clear()

@@ -31,7 +31,9 @@ export function useWeeklyProjection(triggerId: string) {
     queryFn: () => runInAdmittedTeamContent(context, () => api.get<Projection>(url)) })
 }
 
-export function useChangeWeeklyProjection(triggerId: string, agentId?: string) {
+export function useChangeWeeklyProjection(
+  triggerId: string, agentId?: string, onResult?: (wasRejected: boolean) => void,
+) {
   const api = useApiClient()
   const queries = useQueryClient()
   const context = useTeamContentContext()
@@ -40,7 +42,8 @@ export function useChangeWeeklyProjection(triggerId: string, agentId?: string) {
   return useMutation({
     mutationKey: key,
     mutationFn: (input: { authorize: boolean; expectedScope: string }) => api.post(url, input),
-    onSettled: async () => {
+    onSettled: async (_data, error) => {
+      onResult?.(error !== null)
       await queries.invalidateQueries({ queryKey: key })
       if (agentId) await queries.invalidateQueries({ queryKey: triggerKeys.weeklyTasks(agentId, context.generation) })
     },
