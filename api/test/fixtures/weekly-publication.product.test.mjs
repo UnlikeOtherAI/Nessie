@@ -15,7 +15,7 @@ import { withNativeFern } from './weekly-publication-agent.mjs'
 import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-observer.mjs'
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
 import {
-  weeklyCadenceCases, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRetirementCase, weeklySignOutCase,
+  weeklyCadenceCases, weeklyDestinationCase, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRetirementCase, weeklySignOutCase,
 } from './weekly-publication-cases.mjs'
 import { checkPublicationOrder } from './weekly-publication-order.mjs'
 import { checkWeeklyChannelParity, prepareWeeklyChannelObserver } from './weekly-publication-channel-parity.mjs'
@@ -62,7 +62,8 @@ test('the autumn schedule selects a future pair at 09:00 in London', () => {
 
 const templateUrl = process.env.DATABASE_URL
 const matrixSelection = process.env.NESSIE_WEEKLY_MATRIX
-const testCases = ['1', 'quotes'].includes(matrixSelection) ? [weeklyMatrixCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
+const testCases = process.env.NESSIE_WEEKLY_DESTINATION === '1' ? [weeklyDestinationCase]
+  : ['1', 'quotes'].includes(matrixSelection) ? [weeklyMatrixCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
 for (const { variant, database, expected } of testCases) {
   test('weekly publication: ' + variant, async t => {
     assertDisposableDatabase()
@@ -74,7 +75,7 @@ for (const { variant, database, expected } of testCases) {
     const sql = []
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
-    if ([...weeklyCadenceCases, weeklyRetirementCase, weeklySignOutCase].some(entry => entry.variant === variant)) {
+    if ([...weeklyCadenceCases, weeklyDestinationCase, weeklyRetirementCase, weeklySignOutCase].some(entry => entry.variant === variant)) {
       const { checkWeeklyPublicationLifecycle } = await import('./weekly-publication-lifecycle.mjs')
       await checkWeeklyPublicationLifecycle({ t, db, observer, sql, variant })
       return
