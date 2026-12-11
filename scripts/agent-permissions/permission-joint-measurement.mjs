@@ -132,12 +132,16 @@ export function summarizePermissionOverlap(intervals) {
     return [[startEpochMs, 1, key], [endEpochMs, -1, key]]
   }).sort(([at, delta], [bt, other]) => at - bt || delta - other)
   const active = new Map()
+  let activeRequests = 0
+  let peakConcurrentRequests = 0
   let peakDistinctCases = 0
   for (const [, delta, key] of events) {
+    activeRequests += delta
+    peakConcurrentRequests = Math.max(peakConcurrentRequests, activeRequests)
     const count = (active.get(key) ?? 0) + delta
     if (count) active.set(key, count)
     else active.delete(key)
     peakDistinctCases = Math.max(peakDistinctCases, active.size)
   }
-  return { requests: requests.size, distinctCases: new Set(intervals.map(row => row.key)).size, peakDistinctCases }
+  return { requests: requests.size, distinctCases: new Set(intervals.map(row => row.key)).size, peakConcurrentRequests, peakDistinctCases }
 }
