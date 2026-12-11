@@ -14,7 +14,7 @@ import type { BenchMemory, BenchQuery, EngineResult } from './types.js'
  * Nessie's own thought store, searched the way automatic recall searches it:
  * the real `match_thoughts_in_scopes` function through `@nessie/retrieval`, at
  * the depth `recallMemories` asks for. The store is one room of one
- * organisation, so access never decides a result here — only ranking does.
+ * organisation, so access never decides a result here â€” only ranking does.
  */
 
 /** `recallMemories` keeps this many and searches three times deeper (`CONTAINED_RECALL_DEPTH`). */
@@ -123,7 +123,7 @@ export class ThoughtsEngine {
     return (result.rows[0] as { n: number }).n
   }
 
-  async search(query: BenchQuery): Promise<EngineResult> {
+  async search(query: BenchQuery, options: { nearest?: boolean } = {}): Promise<EngineResult> {
     const vector = Array.from(this.cache.get(this.cache.tagFor('thoughts', 'query'), query.text))
     const started = performance.now()
     const rows = await searchThoughtCandidatesInScopes({
@@ -137,9 +137,20 @@ export class ThoughtsEngine {
       `SELECT id FROM thoughts WHERE id = ANY($1::uuid[]) AND numnode(websearch_to_tsquery('english', $2)) > 0
          AND search_vector @@ websearch_to_tsquery('english', $2)`, [ids, query.text])
     const matched = new Set((lexical.rows as Array<{ id: string }>).map(row => row.id))
+    const nearest = options.nearest === false ? [] : await this.nearest(vector)
+    return {
+      queryId: query.id,
+      ranked: ids.map(id => this.byUuid.get(id) ?? id),
+      cosine: rows.map(row => typeof row.relevance_similarity === 'number' ? row.relevance_similarity
+        : row.relevance_similarity == null ? null : Number(row.relevance_similarity)),
+      lexical: ids.map(id => matched.has(id)),
+      nearest, elapsedMs,
+    }
+  }
+
+  private async nearest(vector: number[]): Promise<EngineResult['nearest']> {
     // The exact nearest neighbours, past any index, for measuring floors the search does not apply.
     const client = await this.pool.connect()
-    let nearest: Array<{ id: string; cosine: number }>
     try {
       await client.query('BEGIN')
       await client.query('SET LOCAL enable_indexscan = off')
@@ -149,18 +160,13 @@ export class ThoughtsEngine {
          WHERE organization_id = $2::uuid AND deleted_at IS NULL AND embedding IS NOT NULL
          ORDER BY embedding <=> $1::vector LIMIT ${NEAREST_DEPTH}`, [vectorLiteral(vector), this.organizationId])
       await client.query('COMMIT')
-      nearest = (found.rows as Array<{ id: string; cosine: number }>)
+      return (found.rows as Array<{ id: string; cosine: number }>)
         .map(row => ({ id: this.byUuid.get(row.id) ?? row.id, cosine: Number(row.cosine) }))
+    } catch (error) {
+      await client.query('ROLLBACK')
+      throw error
     } finally {
       client.release()
-    }
-    return {
-      queryId: query.id,
-      ranked: ids.map(id => this.byUuid.get(id) ?? id),
-      cosine: rows.map(row => typeof row.relevance_similarity === 'number' ? row.relevance_similarity
-        : row.relevance_similarity == null ? null : Number(row.relevance_similarity)),
-      lexical: ids.map(id => matched.has(id)),
-      nearest, elapsedMs,
     }
   }
 }

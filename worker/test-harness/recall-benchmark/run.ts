@@ -1,10 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import pg from 'pg'
 
 import { buildCorpus, storeAt } from './corpus.js'
-import { EmbeddingCache, jinaSource, ollamaSource, type EmbeddingSource } from './embeddings.js'
+import { EmbeddingCache, jinaSource, ollamaSource, type EmbeddingSource, type EmbeddingTag } from './embeddings.js'
 import { ThoughtsEngine } from './thoughts-engine.js'
 import { CLUE_TEXTS, type BenchCorpus, type BenchMemory, type ClueText, type EngineResult, type EngineRun } from './types.js'
 
@@ -31,6 +31,9 @@ const required = (name: string): string => {
 }
 const out = resolve(required('out'))
 const sizes = (option('sizes') ?? '300,1000,3000,10000').split(',').map(Number).sort((a, b) => a - b)
+if (new Set(sizes).size !== sizes.length || sizes.some(size => !Number.isSafeInteger(size) || size < 1)) {
+  throw new Error('--sizes requires distinct positive integers.')
+}
 
 type EmbeddingManifest = { model: string; asymmetric: boolean; file: string }
 const manifestPath = resolve(out, 'embedding.json')
@@ -61,10 +64,17 @@ const embed = async (): Promise<void> => {
     : ollamaSource(required('ollama-url'), required('ollama-model'))
   const manifest: EmbeddingManifest = { model: source.model, asymmetric: source.asymmetric,
     file: `embeddings-${source.model.replace(/[^a-z0-9.-]+/giu, '_')}.jsonl` }
-  writeFileSync(manifestPath, JSON.stringify(manifest))
+  if (existsSync(manifestPath)) {
+    const existing = JSON.parse(readFileSync(manifestPath, 'utf8')) as EmbeddingManifest
+    if (existing.model !== manifest.model || existing.asymmetric !== manifest.asymmetric || existing.file !== manifest.file) {
+      throw new Error('Existing embedding manifest differs from the requested source.')
+    }
+  } else writeFileSync(manifestPath, JSON.stringify(manifest))
   const cache = loadCache(source)
   const corpus = loadCorpus()
-  const store = storeAt(corpus, sizes.at(-1)!)
+  const largest = sizes.at(-1)!
+  const store = storeAt(corpus, largest)
+  if (store.length !== largest) throw new Error(`The corpus contains ${store.length} memories for requested ${largest}.`)
   const queries = corpus.queries.map(query => query.text)
   const started = Date.now()
   const progress = (label: string) => (done: number, total: number): void => {
@@ -72,12 +82,29 @@ const embed = async (): Promise<void> => {
       console.log(`  ${label}: ${done}/${total} after ${Math.round((Date.now() - started) / 1000)}s`)
     }
   }
-  for (const engine of ['thoughts', 'remember'] as const) {
-    await cache.ensure(cache.tagFor(engine, 'query'), queries, 64, progress(`${engine} questions`))
-    await cache.ensure(cache.tagFor(engine, 'passage'),
-      store.map(memory => engine === 'thoughts' ? memory.text : rememberPassage(memory)), 64,
-      progress(`${engine} memories`))
+  const engine = option('embedding-engine') ?? 'both'
+  if (engine !== 'thoughts' && engine !== 'remember' && engine !== 'both') {
+    throw new Error('--embedding-engine must be thoughts, remember, or both.')
   }
+  const groups = new Map<EmbeddingTag, string[]>()
+  const add = (tag: EmbeddingTag, texts: string[]): void => {
+    groups.set(tag, [...groups.get(tag) ?? [], ...texts])
+  }
+  if (engine !== 'remember') {
+    add(cache.tagFor('thoughts', 'query'), queries)
+    add(cache.tagFor('thoughts', 'passage'), store.map(memory => memory.text))
+  }
+  if (engine !== 'thoughts') {
+    add(cache.tagFor('remember', 'query'), queries)
+    add(cache.tagFor('remember', 'passage'), store.map(rememberPassage))
+  }
+  const pending = [...groups].reduce((sum, [tag, texts]) => sum + cache.missing(tag, texts).length, 0)
+  const maxNew = Number(option('max-new-vectors') ?? Number.MAX_SAFE_INTEGER)
+  if (!Number.isSafeInteger(maxNew) || maxNew < 0 || pending > maxNew) {
+    throw new Error(`${pending} missing vectors exceed --max-new-vectors ${maxNew}.`)
+  }
+  console.log(`${pending} new unique embedding keys across ${groups.size} cache tags`)
+  for (const [tag, texts] of groups) await cache.ensure(tag, texts, 64, progress(tag))
   console.log(`embedded with ${source.model} in ${Math.round((Date.now() - started) / 1000)}s`)
 }
 
@@ -86,7 +113,12 @@ const thoughts = async (): Promise<void> => {
   if (!databaseUrl) throw new Error('Export DATABASE_URL for a dedicated, migrated benchmark database.')
   const corpus = loadCorpus()
   const cache = loadCache()
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 4 })
+  if (sizes.some(size => storeAt(corpus, size).length !== size)) {
+    throw new Error('The corpus cannot fill every requested size.')
+  }
+  const bounded = rest.includes('--bounded-scale')
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: bounded ? 1 : 4,
+    ...(bounded ? { statement_timeout: 10_000, connectionTimeoutMillis: 5_000 } : {}) })
   const engine = new ThoughtsEngine(pool, cache)
   const olderVersions = corpus.core.filter(memory => memory.supersededBy !== null).map(memory => memory.id)
   mkdirSync(resolve(out, 'runs'), { recursive: true })
@@ -99,18 +131,25 @@ const thoughts = async (): Promise<void> => {
       await engine.seed(store.slice(seeded).map(memory => rest.includes('--same-age') ? { ...memory, ageDays: 30 } : memory))
       seeded = store.length
       // The keyed read must find exactly the facts the corpus marks: the report packs those.
-      const standing = await engine.standing()
-      const expected = store.filter(memory => memory.standing).map(memory => memory.id)
-      if ([...standing.ids].sort().join() !== [...expected].sort().join()) {
-        throw new Error(`The keyed read returned ${standing.ids.length} standing facts, not the corpus's ${expected.length}.`)
-      }
       for (const state of ['raw', 'resolved'] as const) {
         if (state === 'resolved') await engine.setRetired(olderVersions, true)
+        const liveSize = await engine.count()
+        const expectedLive = state === 'raw' ? size : size - olderVersions.length
+        if (liveSize !== expectedLive) {
+          throw new Error(`Requested ${size} ${state}: found ${liveSize} live rows, expected ${expectedLive}.`)
+        }
+        const standing = await engine.standing()
+        const expected = store.filter(memory => memory.standing && (state === 'raw' || memory.supersededBy === null))
+          .map(memory => memory.id)
+        if ([...standing.ids].sort().join() !== expected.sort().join()) {
+          throw new Error(`The keyed read returned unexpected standing facts at ${size} ${state}.`)
+        }
         const started = Date.now()
         const results: EngineResult[] = []
-        for (const query of corpus.queries) results.push(await engine.search(query))
+        for (const query of corpus.queries) results.push(await engine.search(query, { nearest: !bounded }))
         if (state === 'resolved') await engine.setRetired(olderVersions, false)
-        const run: EngineRun = { engine: 'thoughts', store: state, size: seeded, results,
+        const run: EngineRun = { engine: 'thoughts', store: state, size: seeded, liveSize, results,
+          searchProbe: bounded ? 'without-exact-nearest' : 'with-exact-nearest',
           embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric',
           standing: { count: standing.ids.length, elapsedMs: standing.elapsedMs } }
         writeFileSync(resolve(out, 'runs', `thoughts-${state}-${size}.json`), JSON.stringify(run))
