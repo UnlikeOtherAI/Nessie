@@ -11,7 +11,8 @@ import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerTriggerRoutes } from '../../src/routes/triggers.js'
 import { buildChannelRealtimeScopes } from '../../src/services/realtime-events.js'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
-import { weeklyCadenceCase, weeklyRetirementCase, weeklySignOutCase } from './weekly-publication-cases.mjs'
+import { weeklyCadenceCase, weeklyManagerCase, weeklyRetirementCase, weeklySignOutCase } from './weekly-publication-cases.mjs'
+import { checkManagerCadence, seedManagerCadence } from './weekly-publication-manager-cadence.mjs'
 import { checkOwnerCadenceEdit } from './weekly-publication-cadence.mjs'
 import { installWeeklyRecipientClient } from './weekly-publication-recipient-client.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
@@ -19,7 +20,8 @@ import { canary, seedWeeklyPublication } from './weekly-publication-seed.js'
 
 export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, variant }) {
   const retirement = variant === weeklyRetirementCase.variant
-  const f = await seedWeeklyPublication(db, { retirement })
+  const managerCadence = variant === weeklyManagerCase.variant
+  const f = managerCadence ? await seedManagerCadence(db) : await seedWeeklyPublication(db, { retirement })
   const { firstWednesday, secondWednesday } = f
   const app = Fastify()
   t.after(() => app.close())
@@ -27,6 +29,13 @@ export async function checkWeeklyPublicationLifecycle({ t, db, observer, sql, va
   t.after(() => server.disconnectPrismaClient())
   const authority = createLocalHumanAuthorityFixture(db)
   const client = installWeeklyRecipientClient(t, { app, server, f, sessionOnly: true })
+  if (managerCadence) {
+    registerTriggerRoutes(app, server)
+    registerThreadRoutes(app, server)
+    await client.start()
+    await checkManagerCadence({ t, db, f, observer, sql, client, humanAuthority: server.humanAuthority })
+    return
+  }
   const deps = { ...server, prisma: db, ...authority,
     requireUserActor: actor => actor.actor.actorType === 'user',
     isTriggerAccessibleToActor: (actor, trigger) => isAgentTriggerAccessibleToActor(db, actor, trigger),
