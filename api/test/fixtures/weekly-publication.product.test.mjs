@@ -14,7 +14,8 @@ import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-s
 import { withNativeFern } from './weekly-publication-agent.mjs'
 import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-observer.mjs'
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
-import { weeklyPublicationCases } from './weekly-publication-cases.mjs'
+import { weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
+import { checkPublicationOrder } from './weekly-publication-order.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
 
 import { createMcpCalendarRuntime } from '../../src/mcp/calendar-runtime.js'
@@ -57,7 +58,7 @@ test('the autumn schedule selects a future pair at 09:00 in London', () => {
 })
 
 const templateUrl = process.env.DATABASE_URL
-for (const { variant, database } of weeklyPublicationCases) {
+for (const { variant, database, expected } of [...weeklyPublicationCases, ...weeklyOrderCases]) {
   test('weekly publication: ' + variant, async t => {
     assertDisposableDatabase()
     const address = new URL(templateUrl)
@@ -123,8 +124,6 @@ for (const { variant, database } of weeklyPublicationCases) {
     assert.ok((await request('GET', calendarWeek(originalRange))).calendars.some(c =>
       c.id === f.calendarId && c.events.some(e => e.title === canary + '-title')))
     const adaProposal = await request('GET', endpoint)
-    const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
-      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
     signedIn = f.ben
     assert.equal((await request('GET', endpoint)).eligible, false)
     await request('POST', endpoint, { authorize: true, expectedScope: adaProposal.expectedScope }, 409)
@@ -140,7 +139,7 @@ for (const { variant, database } of weeklyPublicationCases) {
     }
     t.diagnostic('Consent committed ' + grant.committedAt.toISOString() + ', scheduled fires '
       + firstWednesday.toISOString() + ' and ' + secondWednesday.toISOString())
-    if (variant !== 'original') {
+    if (!expected && variant !== 'original') {
       const events = await db.nessieCalendarEvent.findMany({ where: { calendarId: f.calendarId } })
       for (const event of events) {
         await request('PUT', '/api/calendars/events/' + event.id, { start: event.startsAt.toISOString(),
@@ -153,6 +152,13 @@ for (const { variant, database } of weeklyPublicationCases) {
       await sweepDueScheduledTriggers(db, { now: at, limit: 1, humanAuthorityAdmission: authority.humanAuthority })
       return effects(sql)
     }
+    if (expected) {
+      await checkPublicationOrder({ t, db, f, observer, grant, endpoint, request, fire, sql, variant, expected,
+        setActor: actor => { signedIn = actor }, calendarWeek, assertHidden })
+      return
+    }
+    const paired = await mintAgentAccessCredential(db, { ...f.selected, label: 'Paired channel reader', userId: f.fernSponsor,
+      resourceTeamId: f.selected.teamId, scopes: ['channels_read', 'channels_write', 'boards_read', 'calendar_read'] })
     const deliveryAt = async at => {
       const dedupeKey = 'scheduled:' + f.triggerId + ':' + at.toISOString()
       const row = await db.agentTriggerDelivery.findUniqueOrThrow({
