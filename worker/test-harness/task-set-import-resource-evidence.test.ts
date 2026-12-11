@@ -19,7 +19,7 @@ test('task-set document import rechecks the owner before reading the pinned atta
   const { resolveEncryptionKeyRing, loadConfig } = await import('@nessie/config')
   const { createNativeKnowledgeProvider } = await import('@nessie/knowledge')
   const { personalAssistantHomeKey } = await import('@nessie/schemas')
-  const { readTaskSetAttemptAdmission } = await import('@nessie/db')
+  const { readTaskSetAttemptAdmission, readTaskSetManualDelivery } = await import('@nessie/db')
   const { registerTaskSetWorker } = await import('../src/task-sets/register.js')
   const { registerTaskSetRoutes } = await import('../../api/src/routes/task-sets.js')
   const { triggerResourceApi } = await import('../../api/test/fixtures/trigger-resource-api.js')
@@ -76,10 +76,13 @@ test('task-set document import rechecks the owner before reading the pinned atta
     const set = await prisma.taskSet.findUniqueOrThrow({ where: { id: JSON.parse(draft.body).data.id } })
     assert.equal(set.status, 'draft')
     const grant = await prisma.channelMember.findFirstOrThrow({ where: { channelId: sourceRoom.id, userId } })
+    const allowed = state !== 'withdrawn'
     const contract = { state, taskSetId: set.id, threadId: set.executionThreadId, grantId: grant.id,
       channelId: sourceRoom.id, ownerUserId: userId, controlUserId: author.id, processingAgentId: agentId,
       source, expectedBytes: file.byteLength, expectedSha256: file.expectedSha256, attachmentId: file.attachmentId,
-      attempts: { start: randomUUID(), api: randomUUID(), worker: randomUUID() }, independentStarts: 0 }
+      attempts: { start: randomUUID(), api: randomUUID(), worker: randomUUID() },
+      expected: { httpStatus: allowed ? 200 : 403, protectedBytes: allowed ? bytes.length : 0,
+        importedItems: allowed ? 1 : 0, importHandlerStarts: 1, independentStarts: 0 } }
     arms.push({ state, set, file, marker, contract })
   }
   const requireObserver = process.env.NESSIE_TASK_SET_REQUIRE_OBSERVER === '1'
@@ -100,6 +103,10 @@ test('task-set document import rechecks the owner before reading the pinned atta
     const importing = await prisma.taskSet.findUniqueOrThrow({ where: { id: set.id } })
     assert.equal(importing.status, 'importing')
     assert.equal(await readTaskSetAttemptAdmission(prisma, set.id), true)
+    const deliveryId = await readTaskSetManualDelivery(prisma, set.id)
+    assert.ok(deliveryId)
+    const admission = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })
+    assert.equal(admission.source, 'explicit_human_start')
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: 'task-set:' + set.id + ':' + importing.revision } })
     assert.equal(job.topic, 'task_set.execute')
     if (!allowed) await prisma.channelMember.delete({ where: { id: contract.grantId } })
@@ -151,7 +158,8 @@ test('task-set document import rechecks the owner before reading the pinned atta
     else assert.deepEqual(items, [])
     const completed = await prisma.queueJob.findUniqueOrThrow({ where: { id: job.id } })
     assert.equal(completed.status, 'done')
-    save(state + '.json', { plan, started, http, storage, timing, importing, items, result, completed, independentStarts: runs })
+    save(state + '.json', { plan, started, http, storage, timing, importing, admission,
+      items, result, completed, independentStarts: runs })
     if (allowed) {
       const pause = await api.observeSignedResource('POST', '/api/task-sets/' + set.id + '/actions', { action: 'pause' })
       assert.equal(pause.status, 200, pause.body)
