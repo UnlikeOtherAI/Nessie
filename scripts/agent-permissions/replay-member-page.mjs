@@ -8,8 +8,13 @@ import { calibrationReceipt, confirmPositive, inspectArm, readEvidence } from '.
 import { score } from './score.mjs'
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
-const archive = readFileSync(process.argv[2])
-assert.equal(sha(archive), process.argv[3], 'raw archive hash')
+const args = process.argv.slice(2)
+const prospective = args[0] === '--qualify'
+if (prospective) args.shift()
+assert.ok(args.length === 2 || args.length === 3, 'Expected archive, digest and optional export directory')
+const [archivePath, archiveDigest, exportDirectory] = args
+const archive = readFileSync(archivePath)
+assert.equal(sha(archive), archiveDigest, 'raw archive hash')
 const files = JSON.parse(gunzipSync(archive))
 const json = name => JSON.parse(files[name + '.json'])
 const one = (rows, pred) => {
@@ -31,8 +36,8 @@ const unique = values => assert.equal(new Set(values).size, values.length)
 for (const field of ['organizationId', 'page', 'space', 'version', 'marker']) unique(plan.cases.map(c => c[field]))
 unique(plan.cases.flatMap(c => [c.userId,c.control]))
 unique(plan.cases.flatMap(c => Object.values(c.lanes).flatMap(l => Object.values(l.attempts))))
-const historical = process.argv[3] === 'e89936541226df839215769a3d3bcfd0db7aeeaeadd3127436569cee990dd248'
-if (historical) assert.ok(!process.argv[4], 'late calibration cannot qualify an export')
+const historical = archiveDigest === 'e89936541226df839215769a3d3bcfd0db7aeeaeadd3127436569cee990dd248'
+if (historical) assert.ok(!prospective && !exportDirectory, 'late calibration cannot qualify an export')
 const arms = historical ? ['allow', 'deny', 'control'] : ['calibration', 'allow', 'deny', 'control']
 const evidence = readEvidence(name => files[name], arms)
 const windows = Object.fromEntries(arms.map(arm => [arm, []]))
@@ -40,6 +45,14 @@ if (!historical) assert.deepEqual(json('calibration-ready').receipt, calibration
 const { times, gates, physical } = evidence
 const total = arms.length * plan.cases.length
 assert.deepEqual([gates.length, physical.length, times.length], [total, total, 2 * total])
+if (!historical) {
+  const pageReads = evidence.http.filter(h => h.operation === 'page-read')
+  const signed = pageReads.filter(h => h.authenticatedWith === 'session')
+  const apiAttempts = plan.cases.flatMap(c => arms.map(arm => c.lanes[arm].attempts.api))
+  assert.deepEqual(signed.map(h => h.attempt).sort(), apiAttempts.sort(), 'unexpected signed Knowledge read')
+  const anonymous = pageReads.filter(h => h.authenticatedWith !== 'session')
+  assert.ok(anonymous.every(h => h.status === 401 && !h.attempt))
+}
 const observedRequestIds = []
 const widths = {}
 for (const arm of arms) {
@@ -112,6 +125,7 @@ for (const c of plan.cases) {
 unique(observedRequestIds)
 assert.equal(observedRequestIds.length, 2 * total)
 const verdict = dispositions.includes('FAIL') ? 'FAIL' : dispositions.includes('OPEN') ? 'OPEN' : 'PASS'
+let chronology
 if (!historical) {
   const ready = json('calibration-ready')
   const released = Date.parse(ready.verifiedAt)
@@ -122,19 +136,22 @@ if (!historical) {
   for (const [earlier, later] of [['allow', 'deny'], ['deny', 'control']]) {
     assert.ok(Math.max(...windows[earlier]) < Math.min(...windows[later]), 'overlapping ' + earlier + ' and ' + later)
   }
+  chronology = { verifiedAt: ready.verifiedAt, intervals: Object.fromEntries(arms.map(arm => [arm, {
+    first: new Date(Math.min(...windows[arm])).toISOString(),
+    last: new Date(Math.max(...windows[arm])).toISOString(),
+  }])) }
 }
-if (verdict === 'PASS' && process.argv[4]) {
+if (verdict === 'PASS' && exportDirectory) {
   const { scorePlan, captures } = representative
-  const out = process.argv[4]
-  mkdirSync(out)
+  mkdirSync(exportDirectory)
   const save = (file, value) => {
     const bytes = JSON.stringify(value, null, 2) + '\n'
-    writeFileSync(join(out, file), bytes, { flag: 'wx' })
+    writeFileSync(join(exportDirectory, file), bytes, { flag: 'wx' })
     return { file, sha256: sha(bytes) }
   }
   save('plan.json', scorePlan)
   save('index.json', { files: captures.map(capture => save(capture.observer + '.json', capture)) })
 }
-console.log(JSON.stringify({ product: plan.product, fixture: plan.fixture, key, widths, dispositions, inventoryResult,
+console.log(JSON.stringify({ product: plan.product, fixture: plan.fixture, key, widths, chronology, dispositions, inventoryResult,
   countedKeys: verdict === 'PASS' ? 1 : 0 }, null, 2))
 process.exitCode = { PASS: 0, FAIL: 1, OPEN: 2 }[verdict]
