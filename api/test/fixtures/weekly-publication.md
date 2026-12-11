@@ -132,7 +132,7 @@ Run `node api/test/fixtures/run-weekly-publication.mjs --calendar-source-only`. 
 
 After the first count, 50 members delete and recreate their calendars. A second signed request using the old consent scope must fail. Two members keep the original calendar. One also tries to rename it, which the personal calendar API rejects. At the next occurrence, only those two calendars may be counted. After fresh consent, all 52 tasks must publish exactly once. Repeating that sweep must preserve every original post and commit timestamp. The fixture reports observed HTTP concurrency separately from the number of owner/task cases. It adds no formal permission inventory keys.
 
-Minis passed the batch on fixture revision `1f4b451cd8c4aea185a364611890594f02b7ed67` and product base `a27234baa7`, using Node 24.23.0 and PostgreSQL 16.16 with commit timestamps enabled. Peak signed HTTP concurrency at the server was four. The scheduler processed each phase in one sweep.
+Minis passed the four-driver baseline on fixture revision `1f4b451cd8c4aea185a364611890594f02b7ed67` and product base `a27234baa7`, using Node 24.23.0 and PostgreSQL 16.16 with commit timestamps enabled. Peak signed HTTP concurrency at the server was four. The scheduler processed each phase in one sweep.
 
 | Wednesday at 09:00 in London | Calendar count queries | Message inserts |
 | --- | ---: | ---: |
@@ -144,3 +144,23 @@ Minis passed the batch on fixture revision `1f4b451cd8c4aea185a364611890594f02b7
 Across 50 replacement tasks, PostgreSQL recorded two distinct source IDs and two distinct grant IDs per task. All other scope fields matched within each pair. The 50 denied deliveries and 106 committed publications produced zero agent runs. For example, the first count of `1` in task `e2c177ee-4fbb-4996-9a52-f733394299e7` kept message ID `fd8b81bc-d780-4370-b2e4-9eb42e322ce4` and commit time `2026-12-11T06:44:37.826811Z` through renewal and repeat. The later count of `2` had message ID `ab819f21-3f83-4b33-8ed0-3ae3bdb25a0c`.
 
 Builderella timed out before accepting the submission. The local run used read-only warmed dependencies and the worker built on the product base, two CPU cores and a 3 GiB process-group memory limit. Both the loopback guard and batch passed with zero test skips. The batch log SHA-256 is `b9d08159feebc814916c75faba9310d1bcaa58fb1d67d53a376f5871bac2ace5`.
+
+### Concurrent signed calendar operations
+
+The same command now starts all 52 member drivers together in each phase. The fixture issues their enrolled sessions during setup. For each owner's first signed `POST /api/calendars`, a test hook waits after authentication until all 52 requests have arrived, then releases them to the ordinary handler. The check matches distinct authenticated owners, request IDs and attempt IDs, and requires at least 50 overlapping server arrival-to-response intervals. Later signed requests run freely. Each member's own operations remain sequential, and every scheduler sweep waits for the preceding phase to finish.
+
+Minis ran fixture `b1018d824bfec62c82bb980893a5091a5c3406fe` on integration base `4064a1f9cd`. All five driver phases, including final verification before and after repeat, reached 52 active drivers. All 52 initial signed creates overlapped at ingress. After preparation, the server also observed 52 simultaneous requests without the hook. The run completed 769 signed requests across 52 distinct owner/task cases. It added zero formal permission keys. A preliminary run without the hook reached 52 active drivers but only 10 overlapping initial creates and failed the ingress assertion.
+
+| Elapsed time on Minis | Four-driver baseline | 52 drivers |
+| --- | ---: | ---: |
+| Setup, including session issuance in the 52-driver run | Unrecorded | 2.268 s |
+| Lifecycle batch, from preparation through final repeat verification | Unrecorded | 49.278 s |
+| Node test case, including setup and teardown | 56.236 s | 51.562 s |
+| Node test invocation, including module loading | 109.544 s | 85.729 s |
+| Container start through migration, guard and test exit | Unrecorded | 100.041 s |
+
+The same 52 cases took 4.674 seconds less within the test case in this pair of runs. Startup also varied. The four-driver baseline recorded neither a separate setup time nor a separate batch time.
+
+The four sweeps again recorded 52, 2, 52 and 0 calendar reads and the same numbers of message inserts. PostgreSQL confirmed 106 delivered occurrences, 50 skipped occurrences and zero agent runs. All 50 replacement tasks had two distinct sources and grants with matching remaining scope fields. The two controls retained one grant each. Every original message ID, content and commit timestamp survived the repeat.
+
+Builderella timed out before issuing a job ID. The guarded Minis fallback reused the same read-only dependencies and worker build. The test process group had two CPU cores and a 3 GiB memory limit. PostgreSQL had one CPU and 512 MiB. Connection limits remained 10 for the API, 6 for the scheduler client and 1 for the read-only observer. Batch and guard each passed once with zero test skips. The batch log SHA-256 is `1639bf4cd9182b11fd9584c36d954b1548a4871c8db24d6f07443f3d9eda1790`.
