@@ -55,7 +55,8 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
     for (const candidate of candidates) {
       if (!weeklyProjectionCadence(candidate.config) && !candidate.weeklyProjectionGrants.length) continue
       const result = await weeklyProjection(deps, authority.actorContext, candidate.id, null, params.agentId)
-      if (result && 'taskName' in result && (result.eligible || result.canWithdraw)) {
+      if (!result || !('taskName' in result)) continue
+      if (('eligible' in result && result.eligible) || ('canWithdraw' in result && result.canWithdraw)) {
         tasks.push({ id: candidate.id, ...result })
       }
     }
