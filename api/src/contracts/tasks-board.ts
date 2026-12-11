@@ -1,15 +1,13 @@
 import {
   AgentIdSchema,
   ProjectIdSchema,
-  TaskAttachmentIdsSchema,
-  TaskFieldValuesPatchSchema,
-  TaskLabelIdsSchema,
   TaskDetailRecordSchema,
   TaskPrioritySchema,
   PaginationParamsSchema,
   PersonColourSchema,
   TaskRecordSchema,
   TaskStatusSchema,
+  UpdateTicketFieldsInputSchema,
   UserIdSchema,
   type TaskDetailRecord,
   type TaskPriority,
@@ -45,27 +43,7 @@ export const SetTaskPriorityBodySchema = z.object({
   priority: TaskPrioritySchema,
 }).strict()
 
-export const UpdateTaskBodySchema = z.object({
-  title: NonEmptyStringSchema.optional(),
-  purpose: z.string().nullable().optional(),
-  detail: z.string().nullable().optional(),
-  priority: TaskPrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  archivedAt: z.coerce.date().nullable().optional(),
-  storyPoints: z.number().int().min(0).nullable().optional(),
-  // A partial merge of custom field values; a key set to `null` clears it.
-  fieldValues: TaskFieldValuesPatchSchema.optional(),
-  // Replace-set of the ticket's labels; absent leaves them alone.
-  labelIds: TaskLabelIdsSchema.optional(),
-  // Uploads the caller made to link to the ticket (an edited description's
-  // new inline images).
-  attachmentIds: TaskAttachmentIdsSchema.optional(),
-  // A type of the ticket's home board; absent leaves it alone, `null` clears it.
-  typeId: z.string().uuid().nullable().optional(),
-  // An epic of the ticket's home board; absent leaves it alone, `null` takes
-  // the ticket out of its epic.
-  parentTaskId: z.string().uuid().nullable().optional(),
-})
+export const UpdateTaskBodySchema = UpdateTicketFieldsInputSchema
 
 // Archive completed work from one explicit project, and — when the caller is a
 // board's own Done column — one explicit board. A board action must never

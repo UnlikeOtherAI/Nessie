@@ -166,6 +166,9 @@ The CI install action shares installed workspace packages through GitHub Actions
 
 The shared `prepare-api-tests` job checks out the tested revision and its pinned submodules once, seeded from a weekly Git bundle from main. Preparation generates Prisma, builds API prerequisites, runs `pnpm --filter @nessie/api prisma:migrate:deploy` once against Postgres and dumps `.turbo/nessie-migrated-schema.sql`, then uploads the workspace source, built outputs, and pre-migrated schema snapshot as a single Actions artifact. Every `api-shards` runner unpacks that artifact with no extra checkout, install, or build, disables PostgreSQL JIT, restores the pre-migrated schema snapshot (falling back to `prisma:migrate:deploy` if restore fails), and runs `VACUUM ANALYZE` before running its assigned test files. The two `worker-unit` shards and the `admin-unit` leg run with `DATABASE_URL` unset and skip database migrations. The T3 source tests prepare pinned source and provider inputs before they run, including when Turbo restored the compiled package from cache.
 
+The executor leg also runs `prepare:engine` before its tests. The co-build identity
+test reads the pinned `source.tar` outside `dist`, even on a Turbo cache hit.
+
 Linux test legs install tmux before running the executor's interactive tests,
 from the package lists the runner image already has. The lists are refreshed
 only when that install fails, and a refresh that fails or runs out of time does

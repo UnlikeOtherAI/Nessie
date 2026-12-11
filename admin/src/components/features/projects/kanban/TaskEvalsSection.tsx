@@ -94,7 +94,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const newTitle = creation.draft.title ?? ''
   const add = (title: string) => act(`add:${title}`, async () => {
     await edit({ action: 'add', title })
-    creation.setDraft((draft) => draft.title === title ? {} : draft)
+    creation.setDraft((draft) => draft.title?.trim() === title ? {} : draft)
   })
   const check = (evalId: string, checked: boolean) => {
     setTicks((current) => ({ ...current, [evalId]: checked }))
