@@ -50,10 +50,11 @@ test('no copy of the browser merge, client filters or per-family keys returns', 
 
   const sources = ['admin/src', 'packages/schemas/src', 'packages/runtime/src', 'worker/src', 'api/src']
     .flatMap(filesUnder)
-  assert.deepEqual(off(
-    /\b(?:useGlobalSearch|GlobalSearchResults|SearchMarkerSubject|TYPE_GLYPH|SEARCH_SECTION_ORDER|buildNessieResourcePath)\b/,
-    sources,
-  ), [])
+  const retired = [
+    'useGlobalSearch', 'GlobalSearchResults', 'SearchMarkerSubject',
+    'TYPE_GLYPH', 'SEARCH_SECTION_ORDER', 'buildNessieResourcePath',
+  ].join('|')
+  assert.deepEqual(off(new RegExp(`\\b(?:${retired})\\b`), sources), [])
 })
 
 test('the per-family section catalog and kind switches stay deleted', () => {
