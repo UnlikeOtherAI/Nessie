@@ -49,8 +49,10 @@ assert.equal(calibrated.calibration.sha256, refs.get('calibration.json'))
 const http = events('private-matrix-http.ndjson')
 const native = events('bulk-native-resource.ndjson')
 const physical = events('chat-physical-starts.ndjson')
+const paired = calibrated.pairedIngress ? events('chat-paired-mcp-ingress.ndjson') : null
 const sourceDigests = Object.fromEntries(['private-matrix-http.ndjson', 'bulk-native-resource.ndjson',
-  'chat-physical-starts.ndjson', 'bulk-http-stream.ndjson', 'after-execution.json'].map(name => [name, sha(read(observer, name))]))
+  'chat-physical-starts.ndjson', 'bulk-http-stream.ndjson', 'after-execution.json',
+  ...(paired ? ['chat-paired-mcp-ingress.ndjson'] : [])].map(name => [name, sha(read(observer, name))]))
 const checkpoint = name => {
   const packet = json(observer, name + '.scope.json')
   const bytes = read(observer, name + '.json')
@@ -66,7 +68,24 @@ const actorFor = (requestId, operation, label) => {
   return witness
 }
 const bindIngress = (row, arm, admitted) => {
-  if (row.transport === 'mcp') throw new Error('Independent paired MCP ingress actor and scope are missing')
+  if (row.transport === 'mcp') {
+    assert.ok(paired, 'Independent paired MCP ingress actor and scope are missing')
+    const contract = arm.target.paired
+    const witness = one(paired, value => value.attempt === contract.ingressAttempt, 'exact paired MCP transport frame')
+    assert.deepEqual([witness.rpcId, witness.transportStatus, witness.rpcAccepted, witness.requestedThreadId,
+      witness.returnedMessageId, witness.sponsor.kind, witness.sponsor.userId, witness.sponsor.teamId,
+      witness.sponsor.organizationId, witness.credential.id, witness.credential.userId,
+      witness.credential.scopes, witness.credential.allTeams, admitted.trigger_message_user_id,
+      admitted.ingress_actor_id, admitted.ingress_team_id, admitted.ingress_request_id],
+    [witness.responseRpcId, 200, true, admitted.thread_id, admitted.trigger_message_id, 'user', contract.userId,
+      contract.teamId, contract.organizationId, contract.credentialId, contract.userId, contract.scopes,
+      false, contract.userId, contract.userId, contract.teamId, witness.requestId])
+    const credential = one(terminal.pairedCredentials, value => value.id === contract.credentialId, 'separate durable credential')
+    assert.ok(!credential.revokedAt && Date.parse(credential.expiresAt) > Date.parse(admitted.started_at))
+    assert.deepEqual([credential.userId, credential.organizationId, credential.teamId, credential.projectId, credential.scopes],
+      [contract.userId, contract.organizationId, contract.teamId, contract.projectId, contract.scopes])
+    return { parentTriggerId: null, requestId: witness.requestId }
+  }
   if (row.entry === '16.01') {
     const prefix = 'observer-checkpoint-' + arm.id + '-initialized-restart'
     const stage = take(prefix + '.json').state
@@ -77,9 +96,9 @@ const bindIngress = (row, arm, admitted) => {
     assert.ok(predecessor.context_view_revision > 0 && predecessor.status === 'cancelled' && !successor.started_at)
     assert.equal(admitted.nested_lineage.parentTriggerId, predecessor.delivery_trigger_id)
     const cancel = actorFor(stage.cancelled.requestId, 'chat-cancel', 'authenticated predecessor cancel')
-    const restart = actorFor(stage.relaunched.api?.requestId ?? stage.relaunched.evidence?.requestId, 'chat-restart',
-      'authenticated restart')
-    assert.deepEqual([cancel.runId, restart.runId], [predecessor.run_id, predecessor.run_id])
+    const restart = actorFor(stage.relaunched.evidence.signed.requestId, 'chat-restart', 'authenticated restart')
+    assert.deepEqual([cancel.runId, cancel.status, restart.runId, restart.status, stage.relaunched.evidence.signed.successorId],
+      [predecessor.run_id, 202, predecessor.run_id, 201, admitted.run_id])
     return { parentTriggerId: predecessor.delivery_trigger_id, requestId: restart.requestId }
   }
   if (row.entry === '16.05') {

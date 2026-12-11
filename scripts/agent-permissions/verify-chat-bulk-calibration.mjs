@@ -52,6 +52,24 @@ const one = (list, test, label) => {
   assert.equal(matches.length, 1, label)
   return matches[0]
 }
+let pairedIngress
+if (plan.calibration.transport === 'mcp') {
+  const contract = plan.calibration.target.paired
+  const trace = read(observer, 'chat-paired-mcp-ingress.ndjson')
+  const witness = one(trace.toString().trim().split('\n').map(JSON.parse), row => row.attempt === contract.ingressAttempt,
+    'actual paired positive control')
+  assert.equal(witness.rpcId, witness.responseRpcId)
+  assert.deepEqual([witness.transportStatus, witness.rpcAccepted, witness.requestedThreadId, witness.returnedMessageId,
+    witness.sponsor.kind, witness.sponsor.userId, witness.sponsor.organizationId, witness.sponsor.teamId],
+    [200, true, admitted.thread_id, admitted.trigger_message_id, 'user', contract.userId, contract.organizationId, contract.teamId])
+  const credential = one(db.pairedCredentials, row => row.id === contract.credentialId, 'exact credential SQL')
+  assert.deepEqual([witness.credential.id, witness.credential.userId, witness.credential.scopes, witness.credential.allTeams,
+    admitted.trigger_message_user_id, admitted.ingress_actor_id, admitted.ingress_team_id, admitted.ingress_request_id],
+  [contract.credentialId, contract.userId, contract.scopes, false, contract.userId, contract.userId, contract.teamId, witness.requestId])
+  assert.ok(!credential.revokedAt && Date.parse(credential.expiresAt) > Date.parse(admitted.started_at))
+  pairedIngress = { credentialId: credential.id, userId: credential.userId, teamId: credential.teamId,
+    requestId: witness.requestId, messageId: admitted.trigger_message_id, traceSha256: sha(trace) }
+}
 const records = []
 const required = new Set(['read-source-page', 'read-source-attachment', 'list-entitled-items', 'search-entitled-items',
   'read-preview', 'read-conversation'])
@@ -106,6 +124,7 @@ for (const planned of plan.calibration.operations) {
 }
 assert.equal(required.size, 0)
 const result = JSON.stringify({ plan: ready.plan, calibration: ready.calibration, snapshotSha256: scope.snapshotSha256,
-  runId: admitted.run_id, starts: completed.starts.length, ...(physicalStart ? { physicalStart } : {}), records }, null, 2) + '\n'
+  runId: admitted.run_id, starts: completed.starts.length, ...(physicalStart ? { physicalStart } : {}),
+  ...(pairedIngress ? { pairedIngress } : {}), records }, null, 2) + '\n'
 writeFileSync(output, result, { flag: 'wx', mode: 0o600 })
 console.log(JSON.stringify({ calibrationSha256: sha(calibrationBytes), verificationSha256: sha(result) }))
