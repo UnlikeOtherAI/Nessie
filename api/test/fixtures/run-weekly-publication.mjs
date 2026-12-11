@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
 import {
-  weeklyCadenceCase, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases, weeklyRetirementCase,
+  weeklyCadenceCases, weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases, weeklyRecipientCases, weeklyRetirementCase,
   weeklySignOutCase,
 } from './weekly-publication-cases.mjs'
 
@@ -18,10 +18,11 @@ if ([orderOnly, recipientOnly, matrixOnly, signOutOnly, retirementOnly, cadenceO
 }
 const cases = orderOnly ? weeklyOrderCases : recipientOnly ? weeklyRecipientCases
   : matrixOnly ? [weeklyMatrixCase] : signOutOnly ? [weeklySignOutCase]
-    : retirementOnly ? [weeklyRetirementCase] : cadenceOnly ? [weeklyCadenceCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
+    : retirementOnly ? [weeklyRetirementCase] : cadenceOnly ? weeklyCadenceCases : [...weeklyPublicationCases, ...weeklyOrderCases]
 const testPattern = orderOnly ? 'withdrawal|without contention'
   : recipientOnly ? weeklyRecipientCases.map(({ variant }) => variant).join('|')
-    : signOutOnly ? weeklySignOutCase.variant : retirementOnly ? weeklyRetirementCase.variant : cadenceOnly ? weeklyCadenceCase.variant : null
+    : signOutOnly ? weeklySignOutCase.variant : retirementOnly ? weeklyRetirementCase.variant
+      : cadenceOnly ? weeklyCadenceCases.map(({ variant }) => variant).join('|') : null
 
 const container = 'weekly-projection-' + randomUUID()
 const dbName = 'weekly_projection_test'

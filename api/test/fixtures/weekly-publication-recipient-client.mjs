@@ -32,6 +32,7 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
     proofs.set(attempt, { requestId: req.id, actionRequestId: actionContext.requestId,
       authenticatedWith: req.authenticatedWith, actorId: actor.actorId,
       organizationId: tenant.organizationId, teamId: tenant.teamId,
+      ...(actor.actorId === f.scheduleManager ? { roles: actor.roles } : {}),
       ...(credential ? { credentialId: credential.id, scopes: credential.scopes } : {}) })
   })
   if (!sessionOnly) registerMcpEndpointRoutes(app, server)
@@ -42,7 +43,9 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
   const session = async userId => {
     if (!sessions.has(userId)) {
       const input = { ...f.selected, userId, providerId: 'local', providerType: 'local-bootstrap' }
-      const issued = await server.buildSessionForUser({ ...input, roles: ['member'] })
+      const issued = userId === f.scheduleManager
+        ? await server.buildLocalSession(userId, [], { providerId: input.providerId, providerType: input.providerType })
+        : await server.buildSessionForUser({ ...input, roles: ['member'] })
       await issueRefreshToken(server.prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
       sessions.set(userId, issued)
     }
