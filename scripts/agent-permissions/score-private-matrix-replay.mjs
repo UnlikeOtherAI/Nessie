@@ -5,7 +5,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const [subjectRoot, observerRoot, censusFile, explicitDir, output, extension, laterExplicitDir] = process.argv.slice(2)
+const [subjectRoot, observerRoot, censusFile, explicitDir, output, extension, laterExplicitDir,
+  nextSubjectRoot, nextObserverRoot, nextManualIndex, nextScheduledIndex] = process.argv.slice(2)
 assert.ok(output, 'Expected subject root, observer root, census, separately scored explicit directory, new output')
 const productRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
 const censusSha256 = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
@@ -17,6 +18,13 @@ const scopes = {
 assert.ok(extension === undefined || extension === '--include-attachments')
 if (laterExplicitDir) assert.equal(extension, '--include-attachments')
 if (extension) scopes['attachment-1'] = 'dddc20018625b774e55f686cf5e51106c81919167bcaf83d5ab3704bccb3d865'
+const next = nextSubjectRoot ? {
+  'manual-attachment-1': nextManualIndex, 'scheduled-attachment-1': nextScheduledIndex,
+} : {}
+if (nextSubjectRoot) {
+  assert.ok(nextObserverRoot && laterExplicitDir)
+  for (const digest of Object.values(next)) assert.match(digest, /^[0-9a-f]{64}$/)
+}
 const hash = data => createHash('sha256').update(data).digest('hex')
 const pinned = (file, expected) => {
   const bytes = readFileSync(file)
@@ -30,6 +38,7 @@ assert.equal(inventory.sourceRevision, productRevision)
 const plan = { build: productRevision, cases: [], observers: {} }
 const captures = []
 const frozen = []
+const additionalCases = []
 const outputProofs = []
 const roles = ['apiDecision', 'apiEffect', 'agentDecision', 'agentEffect', 'start', 'admission']
 const paragraph = body => /^<p>([^<>]+)<\/p>$/.exec(body)?.[1]
@@ -40,9 +49,9 @@ const save = (dir, file, data) => {
 }
 
 mkdirSync(output)
-for (const [scope, indexSha] of Object.entries(scopes)) {
-  const subject = join(subjectRoot, scope)
-  const observer = join(observerRoot, scope)
+for (const [scope, indexSha] of Object.entries({ ...scopes, ...next })) {
+  const subject = join(Object.hasOwn(next, scope) ? nextSubjectRoot : subjectRoot, scope)
+  const observer = join(Object.hasOwn(next, scope) ? nextObserverRoot : observerRoot, scope)
   const verifiedFile = join(output, scope + '-observed.json')
   execFileSync(process.execPath, [fileURLToPath(new URL('./verify-private-matrix-observations.mjs', import.meta.url)),
     subject, observer, indexSha, verifiedFile])
@@ -134,6 +143,7 @@ for (const [scope, indexSha] of Object.entries(scopes)) {
       }] }, [verified.snapshots['after-execution']])
     }
     plan.cases.push(row)
+    if (Object.hasOwn(next, scope)) additionalCases.push(row)
     for (const role of roles) {
       const witness = observations[role]
       if (witness.calibration === undefined) continue
@@ -142,11 +152,20 @@ for (const [scope, indexSha] of Object.entries(scopes)) {
     }
   }
 }
-assert.equal(plan.cases.length, extension ? 11 : 8)
+assert.equal(plan.cases.length, nextSubjectRoot ? 16 : extension ? 11 : 8)
 const planRef = save(output, 'plan.json', plan)
 const indexRef = save(output, 'capture-index.json', { files: captures.map(capture => save(output, capture.observer + '.json', capture)) })
 const result = score(inventory, plan, captures)
 const privateRef = save(output, 'score.json', result)
+let additionalRef
+if (nextSubjectRoot) {
+  assert.equal(additionalCases.length, 5)
+  const names = new Set(additionalCases.flatMap(row => Object.values(row.observers)))
+  const additionalPlan = { build: productRevision, cases: additionalCases,
+    observers: Object.fromEntries(Object.entries(plan.observers).filter(([name]) => names.has(name))) }
+  const additional = score(inventory, additionalPlan, captures.filter(capture => names.has(capture.observer)))
+  additionalRef = save(output, 'additional-attachments-score.json', additional)
+}
 
 const explicitPlanSha256 = 'befe917dd9c30f694960df28fe5e093f4ae20f3f8f4c13c76a27ae422be6c8b8'
 const explicitIndexSha256 = '1cd74f94b20b56bcfcc0c45a765f0f30fdaa641515c0453bf87f4243e540c58a'
@@ -177,5 +196,5 @@ if (laterExplicitDir) {
 const combined = score(inventory, combinedPlan, combinedCaptures)
 const combinedRef = save(output, 'combined-with-explicit-score.json', combined)
 const record = save(output, 'custody.json', { productRevision, censusSha256, scorerSha256: hash(sourceScore),
-  frozen, outputProofs, planRef, indexRef, privateRef, explicitPlanSha256, explicitIndexSha256, laterExplicit, combinedRef })
-console.log(JSON.stringify({ privateRef, combinedRef, record, privateResults: result.results, combinedMissing: combined.missing.length }))
+  frozen, outputProofs, planRef, indexRef, privateRef, additionalRef, explicitPlanSha256, explicitIndexSha256, laterExplicit, combinedRef })
+console.log(JSON.stringify({ privateRef, additionalRef, combinedRef, record, privateResults: result.results, combinedMissing: combined.missing.length }))

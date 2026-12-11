@@ -229,17 +229,23 @@ const result = rows.map(row => {
         const snapshot = JSON.parse(bytes)
         assert.deepEqual([snapshot.role, snapshot.readonly, snapshot.canWrite, snapshot.threadId],
           ['admission_observer', 'on', false, row.threadId])
+        if (row.attachmentId) assert.deepEqual(snapshot.version, {
+          id: row.fixtureRevision, pageId: row.target, attachmentId: row.attachmentId,
+        })
         return snapshot
       }
       const admitted = checkpoint('admission')
       const staged = one(admitted.runs, item => item.id === run.run_id, 'Scheduled admission')
       assert.deepEqual([staged.startedAt, staged.deliveryId, staged.verified], [null, run.delivery_id, true])
       assert.equal(Boolean(admitted.spaceGrant), state === 'allow')
+      const stagedDelivery = one(admitted.deliveries, item => item.id === run.delivery_id, 'Scheduled delivery')
+      assert.equal(stagedDelivery.revision, run.admitted_revision)
       if (entry === '05.04') {
         const before = checkpoint('retry-before')
         assert.equal(before.runs.length, 0)
         assert.equal(before.deliveries.length, 1)
-        assert.deepEqual([before.deliveries[0].id, before.deliveries[0].status], [run.delivery_id, 'failed'])
+        assert.deepEqual([before.deliveries[0].id, before.deliveries[0].status, before.deliveries[0].revision],
+          [run.delivery_id, 'failed', run.admitted_revision])
       } else {
         assert.equal(run.source, 'scheduler')
         assert.equal(run.dedupe_key, 'scheduled:' + run.delivery_trigger_id + ':' + row.occurrenceKey)
@@ -253,6 +259,8 @@ const result = rows.map(row => {
         } else if (entry === '05.06') {
           const before = checkpoint('recovery-before')
           assert.deepEqual(before.pending, [{ deliveryId: run.delivery_id }])
+          const pendingDelivery = one(before.deliveries, item => item.id === run.delivery_id, 'Pending recovery delivery')
+          assert.equal(pendingDelivery.revision, run.admitted_revision)
           assert.equal(before.runs.length, 1)
           assert.deepEqual([before.runs[0].status, before.runs[0].deliveryId], ['running', null])
           const blocker = one(after.records, item => item.run_id === before.runs[0].id, 'Completed blocker')
