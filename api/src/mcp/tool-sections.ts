@@ -110,6 +110,7 @@ export type ToolSection = {
 
 export type McpFeatures = {
   tables: boolean
+  includeBoardTasks?: boolean
   /** An evaluation arm of the `projects.ticket-context` pilot; absent in every deployment (`./skill-eval.ts`). */
   skillEvalArm?: SkillEvalArm
 }
@@ -134,7 +135,7 @@ export const nessieMcpToolSections = (
     skill: projectsSkill, workflows: pilotWorkflows(features.skillEvalArm),
     tools: [
       ...projectTools(),
-      ...boardTools(),
+      ...boardTools(features.includeBoardTasks),
       ...taskSearchTools(),
       deleteTicketTool,
       ...taskAssignmentTools(),

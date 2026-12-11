@@ -91,15 +91,20 @@ databaseTest('failure keys retain their structure through authorized previews, h
   assert.equal(conversation?.lastMessagePreview, null)
   assert.equal(conversation?.lastMessageNotice, undefined)
   assert.ok(!(await history()).data.items.some(row => row.messageId === restricted.id))
-  const keyedSearch = await searchMessages(prisma, { ...visibility, query: 'provider_rejected' })
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: fixture.outsiderId, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId },
+    actionContext: { requestId: randomUUID() },
+  }
+  const keyedSearch = await searchMessages(prisma, { ...visibility, sourceActor: actor, query: 'provider_rejected' })
   assert.equal(keyedSearch.find(row => row.id === message.id)?.snippet, '')
   assert.deepEqual(keyedSearch.find(row => row.id === message.id)?.notice, notice)
   assert.equal(keyedSearch.find(row => row.id === human.id)?.snippet, human.content)
   assert.equal(keyedSearch.find(row => row.id === human.id)?.notice, undefined)
-  const partialSearch = await searchMessages(prisma, { ...visibility, query: 'tento' })
+  const partialSearch = await searchMessages(prisma, { ...visibility, sourceActor: actor, query: 'tento' })
   assert.equal(partialSearch.find(row => row.id === partial.id)?.snippet, partial.content)
   assert.deepEqual(partialSearch.find(row => row.id === partial.id)?.notice, runNotice)
-  const restrictedSearch = await searchMessages(prisma, { ...visibility, query: 'local_receipt_missing' })
+  const restrictedSearch = await searchMessages(prisma, { ...visibility, sourceActor: actor, query: 'local_receipt_missing' })
   assert.ok(!restrictedSearch.some(row => row.id === restricted.id))
   const otherTeam = await loadAgentMessages(prisma, fixture.agentId, {
     cursorSecret: 'notice-history-test', limit: 25, visibility: { ...visibility, teamId: randomUUID() },
@@ -121,11 +126,6 @@ databaseTest('failure keys retain their structure through authorized previews, h
     agentId: fixture.agentId, threadId: fixture.threadId, role: 'assistant', content: notice.key,
     metadata: { agentFailureNotice: notice }, clientMessageId: `run-reply:${run.id}`,
   } })
-  const actor: AuthorizedActionContext = {
-    actor: { actorId: fixture.outsiderId, actorType: 'user', roles: ['owner'] },
-    tenant: { organizationId: fixture.organizationId, teamId: fixture.teamId },
-    actionContext: { requestId: randomUUID() },
-  }
   const exchange = await getAgentCommunication(prisma, actor, fixture.agentId, `mailbox:${mailbox.id}`)
   assert.equal(exchange?.lastMessagePreview, '')
   assert.deepEqual(exchange?.lastMessageNotice, notice)

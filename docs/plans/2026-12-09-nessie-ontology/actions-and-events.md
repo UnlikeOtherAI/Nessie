@@ -1,4 +1,4 @@
-# Actions and events: one declaration per verb, one per fact
+# Verbs and history
 
 Part of [the ontology proposal](overview.md). Evidence for "today" is
 [research report E](research/e-actions-tools-events.md).
@@ -7,8 +7,9 @@ Part of [the ontology proposal](overview.md). Evidence for "today" is
 
 ### Today
 
-- About 433 builtin tools (`BuiltinToolDefinition`) and about 567 MCP tools
-  (`McpToolDefinition`); 51 share a name.
+- Roughly 430 builtin tools (`BuiltinToolDefinition`; 407–433 depending on how
+  factory-made tools are counted) and over 500 MCP tools (`McpToolDefinition`;
+  497 literal names plus templated ones); about 51 share a name.
 - The shared function underneath is real for tickets, triggers and agents, but
   nothing checks it: no field on a tool names the function or the route it
   mirrors.
@@ -21,270 +22,135 @@ Part of [the ontology proposal](overview.md). Evidence for "today" is
   (`STRUCTURALLY_APPROVAL_GATED_TOOL_IDS`), and in policy data.
 - MCP scope is 166 `requireScope` calls inside `run` bodies.
 - Parity gaps run both ways: Finance has 78 MCP tools and no builtin; board
-  columns have a builtin and no MCP tool.
+  columns have a builtin and no MCP tool; within Clients, CRM, outreach and
+  templates have builtins while channels, outbox, import and SMS are MCP-only.
 
-### One declaration
+### One input schema per verb
 
 ```ts
-// packages/ontology/src/actions/ticket-create.ts
-export const ticketCreate = defineAction({
-  id: 'ticket.create',
-  titleKey: 'ontology.actions.ticket.create',
-  summary: 'Create a ticket on a board.',
-  target: 'ticket',                         // the object type it produces or changes
-  input: z.object({
-    project: ref('project'),
-    board: ref('board').optional(),
-    parent: ref('ticket').optional(),       // one name, on every surface
-    title: z.string().min(1).max(300),
-    assignee: ref(['person', 'agent']).optional(),
-  }),
-  output: z.object({ ticket: ref('ticket') }),
-  effect: 'write',                          // read | write | delete
-  reach: 'internal',                        // internal | external
-  approval: 'none',                         // none | person | { policy: '…' }
-  idempotency: 'key',                       // key | natural | none
-  holders: { sharedAgent: true, personalAssistant: true, customerWake: false },
-  mcp: { name: 'nessie_task_create', scope: 'projects' },
-  category: 'tickets',                      // the picker's index, nothing more
-  emits: ['ticket.created'],
+// packages/team-admin/src/ticket-create-input.ts
+export const ticketCreateInput = z.object({
+  project: ref('project'),
+  board: ref('board').optional(),
+  parent: ref('ticket').optional(),
+  title: z.string().min(1).max(300),
+  assignee: ref(['person', 'agent']).optional(),
 })
+// intentional wire differences, tested:
+export const ticketCreateAliases = {
+  builtin: { parent: 'parentTicketId' },
+  mcp: { parent: 'parentTaskId' },
+}
 ```
 
-The handler is bound in the owning package, exactly once:
+- **One schema and one command.** The API reaches `createProjectTask` through
+  `createHumanTask` (`api/src/services/tasks.ts`), which applies the caller's
+  authority; the worker's builtin calls it from its own handler
+  (`worker/src/run/pa-tools/tickets.ts`). The sweep first makes those one
+  adapter in a package both import.
+- **Each surface's argument schema is generated** from the shared input plus
+  its alias table. A parity fixture fails when a field exists on one surface
+  only. Old saved arguments keep parsing.
+- **Descriptions, names, approval policy, result shape and retry behaviour stay
+  per surface.** They are a public contract: saved clients, saved grants and
+  configured policies depend on them
+  ([S4](reviews/astra-adversarial-review.md)). A test checks that a
+  description names only parameters that exist.
 
-```ts
-// packages/team-admin/src/ontology/ticket-actions.ts
-bindAction(ticketCreate, (ctx, input) => createProjectTask(ctx.viewer, toCreateTaskInput(input)))
-```
+The honest count afterwards is one schema, one command and a description per
+surface. `RETAINED_IMPORT_TOOL_OPERATIONS` already works this way, and the
+`table_*` tools share one parser and command (`runTableTool`) while each
+surface keeps its own declaration.
 
-### What is derived
-
-| Derived artefact | Today | From the declaration |
-| --- | --- | --- |
-| Builtin tool definition and JSON parameters | Hand-written | Generated from `input`; references render as one `ref` shape |
-| MCP tool definition, title, effect, output schema | Hand-written, separate vocabulary | Generated; `mcp.name` keeps the existing public name |
-| MCP scope check | A call inside each `run` | Applied by the generated wrapper from `mcp.scope` |
-| Catalog entry and its search text | Built from the builtin | Built from the action; searchable by `target` kind |
-| Approval gate membership | A union of 13 arrays | `approval !== 'none'` |
-| Effect ledger membership | Category membership | `effect` and `reach` |
-| Which run may hold it | Five booleans plus event `toolCategories` | `holders`, plus an event's allowed action ids |
-| Route input validation | Its own contract | The same `input` schema, imported |
-| The standards' tables of tools | Written by hand, already stale (116 against 433) | Generated into the doc by a script the lint checks |
-| Realtime, audit and activity rows | Written by each handler | Emitted by the wrapper from `emits` (see below) |
-
-`RETAINED_IMPORT_TOOL_OPERATIONS` and the `table_*` tools already work this
-way; this generalises them.
+Out of scope: API-app operations (manifests), connector-projected tools such
+as DeepCRM's (discovered, per-person authority) and retained import (a
+separately pinned package).
 
 ### What the wrapper enforces, every time
 
-In order, on every surface:
+In order, on every surface. Nothing that depends on whether a thing exists
+happens before the caller is known to be allowed to use the operation
+([B5](reviews/astra-adversarial-review.md)):
 
-1. Parse `input`. A reference field must name a registered kind.
-2. Resolve every reference in the input under the caller's authority. One that
-   does not resolve is refused with a typed error that names the field — the
-   model gets "`parent` does not name a ticket you can read", not a 404.
-3. Check the caller may hold the action (`holders`, the run's confinement, the
-   MCP scope).
-4. Check approval; open the card in the conversation the request came from
-   ([approval gating](../../approval-gating-spec.md)).
-5. Apply idempotency: with `key`, a repeated key returns the first outcome.
-6. Call the bound handler, which runs the same access and business rules the
-   route runs.
-7. Emit the declared events inside the handler's transaction.
-8. Return `output`, with references.
+1. Parse `input` for shape only.
+2. **Gate the caller**: may this run or connection hold the action (`holders`,
+   the run's confinement), is the connection bound to a team, does it hold the
+   section and the scopes this input needs. Scopes can depend on the input: a
+   table import needs write scope and, when it reads a document, document read
+   scope too. A refusal here does no lookup and names no field.
+3. Hand over to the owner's command, which admits each target under the
+   caller's authority, exactly as the route does. A reference that is not
+   admitted is refused with the owner's own answer for "missing".
+4. Check approval; open the card in the conversation the request came from,
+   with its recipient and expiry
+   ([approval gating](../../approval-gating-spec.md)). Sealed continuations
+   and the original approver's semantics are unchanged.
+5. Apply idempotency: the key is bound to principal, team, action and an input
+   digest; releasing a saved output re-checks authority.
+6. Run the command in its own transaction, which emits its events.
+7. Return the output with references, projected for this caller.
 
-Steps 1–2 are the "compile the ontology into tools" and "validate before
-execution, allow unknown" results from the literature
-([C §4.5](research/c-literature-graph-retrieval-memory.md),
-[overview](overview.md#what-the-literature-supports)). Authorization stays in
-step 6: the declaration describes; the handler decides.
+Steps 1 and 3 follow two results from the literature: compiling type
+declarations into tools so constraints hold at call time
+([Zhou et al. 2026](https://arxiv.org/abs/2602.03439)), and validating a
+model-proposed plan deterministically with an explicit "unknown" outcome
+([C §4.5](research/c-literature-graph-retrieval-memory.md)). The declaration
+describes; the owner decides.
 
-### What category stops doing
+### Order
 
-Category does four jobs today: picker index, effect-ledger membership, catalog
-capability and an event's unit of tool admission
-([E §2.6](research/e-actions-tools-events.md)). After migration it does one:
-it is where a person looks in the tool picker. Effect comes from `effect` and
-`reach`, admission from action ids, and catalog grouping from `target`.
+Tickets, boards, labels and comments first: four schemas already disagree, and
+the area has the most surfaces. Each further area — documents and
+spreadsheets, calendar (one verb name with two backings), agents and triggers,
+Clients, Finance — is a separate decision taken after looking at what the
+ticket sweep actually removed. An area whose surfaces genuinely differ is
+written down as out of scope before work starts.
 
-### Discovery by object
+Not in this plan: a generated tool definition beyond its arguments, category
+losing its other jobs, discovery of actions by object, and an `act` runner.
+Reasons are in [phases.md](phases.md#what-is-cut-and-what-would-bring-it-back).
 
-The catalog gains an object dimension. `open(ref, describe: true)` lists the
-actions available on that thing for this caller. A model that has a ticket in
-hand finds "assign", "move" and "comment" without a text search, which removes
-the open-list-open-search walks the discovery plans recorded
-([E §4](research/e-actions-tools-events.md)).
+## Events: not in this plan
 
-### Keeping the cache warm on writes
+Three vocabularies describe what happened: 3 typed internal events, 44
+realtime events (the enum lists 45) and 313 audit actions, 319 with the
+imported folder-sync ones ([E §1.3](research/e-actions-tools-events.md)). The
+first draft proposed a `defineEvent` over all three, a shared `entity_events`
+log, decision records and a single watch shape. All are cut:
 
-Each catalog load voids the provider's cached prefix. Two options, decided by
-measurement in Phase 3:
+- A declaration beside three vocabularies that stay is a fourth vocabulary.
+  The internal-event catalogue shows the pattern: it works for the three
+  events that opted in and never absorbed the others, because nothing made it.
+- An event's occurrence, timing and roles can disclose a private relationship
+  ([B4](reviews/astra-adversarial-review.md)), so a shared log needs a policy
+  per event family before a row is written, and an erasure contract for an
+  append-only table with actor ids. Neither exists.
+- Realtime stays content-free and subject-id only
+  ([ticket activity](../../standards/ticket-activity.md#realtime-is-content-free)).
 
-| Option | Shape | Risk |
-| --- | --- | --- |
-| A. Load as today | The action's schema becomes a declared tool | A model request and a cache miss per load |
-| B. `act` runner | One always-loaded tool: `act({ action, input })`; the schema is read as text through `open(describe)` | No provider-side schema constraint, so small models may malform arguments; the wrapper's typed errors and one repair round are the mitigation |
+What does ship is one fix and two reads: the realtime enum and typed map are
+made to agree; and the history reads below.
 
-Nessie's own MCP server already uses shape B for outside agents: about 567
-tools behind 7 gateway tools. Default: keep A until B holds accuracy on 4–8B
-models.
+## History reads
 
-### Migration order
+- An Activity group on a ticket and on a document, read from the owner's
+  existing journal through its existing read contract: `TaskEvent`, and the
+  knowledge change journal with the page's version list.
+- The same two reads for agents, each taking the run's sink.
+- Each states what it can answer and for how long. "Older than retention" is a
+  distinct answer from "nothing happened", given only where saying so
+  discloses nothing.
+- Where a domain already answers its own history (Clients Tasks, call history)
+  that reader stays the one used.
 
-| Order | Area | Why first |
-| --- | --- | --- |
-| 1 | Tickets, boards, labels, comments | Four schemas already disagree; the area has the most surfaces |
-| 2 | Documents and spreadsheets | Twelve `sheet_*` tools already mirror one to one |
-| 3 | Tables, retained import | Already table-driven; a mechanical move |
-| 4 | Calendar | Same verb name with two backings (Nessie calendars over MCP, Google in the builtin) needs one action with a `calendar` reference |
-| 5 | Agents, triggers | Shared function already exists |
-| 6 | Clients | Largest MCP-only family; person-only steps stay person-only ([paired agents](../../standards/paired-agents.md)) |
-| 7 | Finance | A program prepares, the person posts; whether agents get builtins at all is the Finance owner's call |
-
-Each area ends with its hand-written definitions deleted. A lint counts
-remaining hand-written `BuiltinToolDefinition` and `McpToolDefinition`
-literals; the count only goes down.
-
-Saved grants and policies name builtin ids. Where an id changes, the same PR
-migrates the rows and keeps the old id as an alias until the next release,
-because an older replica still reads it during a blue-green swap.
-
-## Events
-
-### Today
-
-Three vocabularies describe what happened, with no mapping between them
-([E §1.3](research/e-actions-tools-events.md)):
-
-| Vocabulary | Count | Consumer |
-| --- | --- | --- |
-| Internal events (`INTERNAL_EVENTS`) | 3 shipped | Agent triggers |
-| Realtime events (`WsEventMap`) | 44 (the enum says 45) | Screens |
-| Audit actions (`AuditActionSchema`) | 313 | The audit chain |
-
-Screens answer realtime events with 561 invalidations against 69 patches,
-spread over 24 admin files, because an event says "something changed here"
-rather than "this thing changed"
-([F §4.3](research/f-extensibility-links-search-ui.md)).
-
-### One declaration
-
-`defineEvent` generalises `defineInternalEvent`. It keeps every rule the
-catalogue already enforces and adds references and derivations.
-
-```ts
-export const ticketAssigned = defineEvent({
-  name: 'ticket.assigned',
-  refs: {                               // qualified, OCEL-style: an event touches several things
-    subject: 'ticket',
-    assignee: ['person', 'agent'],
-    container: 'project',
-  },
-  summarySchema: z.object({ previousAssignee: ref(['person', 'agent']).nullable() }),  // metadata only
-  realtime: { scope: 'project', patch: ['ticket'] },   // which cards a client may patch
-  audit: { action: 'task.assigned' },                  // the existing audit action it replaces
-  activity: true,                                      // written to entity_events
-  trigger: null,                                       // or the internal-event fields: scope, trust, wake limits, tool admission
-})
-```
-
-| Derivation | Rule |
-| --- | --- |
-| Realtime | The payload carries `refs`. The client patches the cards it holds and invalidates detail reads by reference ([surfaces](surfaces.md#the-admin-data-layer)). The scope stays a fan-out address; content admission still follows the viewer |
-| Audit | One row with the registry's kind ids in `resourceType`. The hash chain is unchanged |
-| Activity | One row in `entity_events` plus its reference rows |
-| Trigger | Opt-in. An event becomes installable on an agent only when it declares the catalogue's fields: scope, trust, wake limits, tool admission ([internal events](../../standards/internal-events.md)). Nothing about that standard loosens |
-
-`emit(tx, event)` is called by the action wrapper inside the transaction that
-made the fact durable — the contract `fireInternalEvent(tx, …)` already has.
-A new realtime kind must be inert to an older listener: ship readers first
-([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
-
-The event set grows as actions migrate; nothing is back-filled by guesswork.
-Existing realtime events and audit actions are mapped to event types in the
-PR that migrates their action.
-
-### Activity
-
-```
-entity_events        id bigserial, organization_id, team_id, event_type,
-                     occurred_at, recorded_at, actor_kind, actor_id,
-                     run_id?, action_id?, summary jsonb
-entity_event_refs    event_id, role, kind, id
-                     index (team_id, kind, id, occurred_at desc)
-```
-
-- **Metadata only.** The summary obeys the internal-event rule: no field that
-  can carry free text. Content is read through `open`, under current access.
-- **Not event sourcing.** State is not rebuilt from it. It answers "what
-  happened around this, and when", which no agent tool can answer today
-  ([B §3](research/b-retrieval-and-context.md)).
-- **Read through `entityHistory(viewer, ref, window)`**: an event is returned
-  only if the viewer can read its subject, and each referenced thing is
-  resolved under the viewer's access, so an event never reveals a name the
-  viewer could not otherwise see.
-- **Retention is stated per event type**, and "the window is older than
-  retention" is a distinct answer from "nothing happened".
-- `TaskEvent`, the knowledge change journal and the CRM journal stay the
-  authorities for their own histories; `entityHistory` reads them through each
-  kind's registered history reader where one exists, and from `entity_events`
-  otherwise.
-
-Surfaces: an Activity group in the Related panel; `related(ref, history: true)`
-for agents; the `changes` purpose of a context pack.
-
-### Watches
-
-A person or an agent watching a thing today uses a different mechanism per
-kind: CRM record watches, document triggers, ticket-changed triggers, rolling
-watches. With events carrying references, a watch is one shape: "wake me on
-these event types where this reference appears, optionally one hop out". The
-existing mechanisms become presets over it, keeping their own quiet-window and
-wake-limit rules.
-
-## Decision records
-
-The gap the context-graph discussion names is real: when an agent acts, the
-evidence it used, the rule it followed, who approved and what came of it are
-recorded in different places and not linked
-([D §2](research/d-literature-operational-ontologies.md)). Nessie already
-holds most of it:
-
-| Part | Already recorded in |
-| --- | --- |
-| What the run read | `ConsumedSourceSink` receipts, `RunBasisScope`, `run_context_evidence` |
-| What it did | `ToolCall`, the effect ledger |
-| Who approved | `ApprovalRequest`, the card answer |
-| What came of it | The run's outcome, task events |
-
-The action wrapper adds the links: each agent-executed write records
-`run_id`, action id, input hash, the references it changed and the approval
-id, as an `entity_events` row. That makes two things reachable:
-
-- On a ticket, customer or document: **Agent work** — which runs touched it,
-  what they did, on whose approval.
-- For an agent: **precedent** — "the last three times this kind of request
-  came in for this customer, this was done and approved by X", as a keyed read
-  over references rather than a similarity search.
-
-No model reasoning is stored, only inspectable inputs, the decision and the
-outcome. No separate store.
+Nothing here reconstructs who needed to know at the time, or links an agent's
+run to the things it changed as a view on those things.
 
 ## Time
 
-Validity is not added schema-wide. [A §5](research/a-domain-model.md) found
-one model with an explicit validity pair and one subsystem (Finance native
-events) with effective and known time; the rest answer different historical
-questions from different journals.
-
-| Where | What is added |
-| --- | --- |
-| `entity_links` | `valid_from`, `valid_to`, `recorded_at`, `invalidated_at`, `state` |
-| Memory facts | The same two timelines and three states |
-| `entity_events` | `occurred_at` and `recorded_at` |
-| Role links (assignee, owner, customer) | Validity where the source records it; otherwise the event log answers "who was it then" |
-| Everything else | Unchanged. A date in a result is labelled as recorded, effective or observed time, whichever it is |
-
-An "as of" answer is given only inside a history and retention guarantee. The
-tool says which.
+No validity model is added. [A §5](research/a-domain-model.md) found one model
+with an `effectiveFrom`/`effectiveTo` pair, three finance and payroll models
+with effective and recorded or superseded dates, and Finance native events
+with effective and known time; the rest answer different historical questions
+from different journals. A date in a result is labelled as recorded, effective
+or observed time, whichever it is.

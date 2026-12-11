@@ -1,5 +1,7 @@
 # Graph- and ontology-grounded retrieval, and agent memory (2024–2026)
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 Research completed 9 December 2026. This section covers public literature, not the Nessie codebase. It builds on, rather than repeats, Nessie's earlier work on hybrid ranking, reranking and learned-memory budgets.
 
 ## Scope, verification and the central distinction
@@ -479,3 +481,14 @@ Nessie already has the second kind: typed rows, foreign keys, actions, events, v
 - Which 2026 results—especially ReFind, RAGSearch, BM25 scaling and pivot defenses—will be independently reproduced on enterprise data?
 - Does a curated semantic layer retain its large advantage over text-to-SQL with current models, and can typed action templates capture the same gain more safely?
 - What evaluation best separates graph retrieval quality from the reader's parametric knowledge and from LLM-judge preference for longer answers?
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. All 40 works exist with the stated titles, first authors and dates. About 150 quoted numbers checked against the sources: about 144 confirmed, 4 differ, 1 not found.
+
+- §1.5 HippoRAG: the cost advantage over IRCoT is 10–30× in the paper body and on the arXiv abstract page; 10–20× appears only in the PDF abstract.
+- §1.8 PathRAG: the "40 seed nodes and 15 paths" defaults were not found in the paper text.
+- §1.13 KAG: the two arXiv versions swap which dataset gets 19.6% and which 33.5%; the WWW 2025 Companion venue is unconfirmed.
+- §1.15 AutoSchemaKG: semantic alignment with human schemas is 92% on the arXiv page and in the body; 95% appears only in the PDF abstract.
+- §3.6 LoCoMo: the paper describes 50 dialogues averaging 300 turns and 9K tokens over up to 35 sessions. Ten is the size of the commonly used public subset.
+- Venues not checked against a primary source: RAPTOR, LoCoMo, StructRAG, OBQC and LLMaEL.

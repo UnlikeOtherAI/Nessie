@@ -9,7 +9,7 @@ import test from 'node:test'
 
 import Fastify, { type FastifyInstance } from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, GEMINI_DEFAULT_MODEL, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
 import { loadVoiceSeedTurns } from '../src/services/voice/voice-context.js'
@@ -197,7 +197,7 @@ dbTest('a voice call opens and rotates on one occurrence, then refuses dispatch 
       fetchImpl: async () => {
         starts += 1
         const expiresAt = new Date(Date.now() + 60_000).toISOString()
-        return Response.json({ sessionId: `local-${starts}`, model: 'gemini-live', accessToken: 'fixture',
+        return Response.json({ sessionId: `local-${starts}`, model: GEMINI_DEFAULT_MODEL, accessToken: `auth_tokens/voice-fixture-${starts}`,
           expiresAt, newSessionExpiresAt: expiresAt })
       } }
     const { session } = await startVoiceSession(prisma, { ...request, installation,

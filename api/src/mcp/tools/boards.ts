@@ -253,7 +253,7 @@ const describeFailure = (
   }
 }
 
-export const boardTools = (): McpToolDefinition[] => [
+export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
   {
     description:
       'List the boards in a project. Covers boards whose tasks originate in '
@@ -296,16 +296,15 @@ export const boardTools = (): McpToolDefinition[] => [
       const board = await findBoard(context.prisma, project.id, input.boardId as string)
       if (!board) return { error: 'Board not found.' }
 
-      // Epics are read over the same viewer-scoped board task list the board route reads.
-      // The tickets themselves are `nessie_task_search`'s to list, one way to enumerate them.
-      const { epics } = await listBoardTasksForUser(context.prisma, board, {
+      // Both catalogues use the same viewer-scoped list as the board route.
+      const { tasks, truncated, epics } = await listBoardTasksForUser(context.prisma, board, {
         limit: BOARD_TASK_LIMIT,
       }, taskViewerOf(context.actorContext, context.personDisplays))
       return {
         board,
         types: await listBoardTaskTypes(context.prisma, board.id),
         epics,
-        tickets: TICKETS_BY_SEARCH,
+        ...(includeBoardTasks ? { tasks, truncated } : { tickets: TICKETS_BY_SEARCH }),
       }
     },
   },

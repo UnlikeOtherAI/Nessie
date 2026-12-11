@@ -11,266 +11,79 @@ when they point at a name, and links that open the right place.
 
 ## Rule zero, applied
 
-Each capability below names its home and its doorways, is scoped by entitlement
-inside the selected team, and is one component reused across kinds.
-
-| Capability | Home | Doorways |
+| Capability | Home | Doorway |
 | --- | --- | --- |
-| Related things | The **Related** panel on a thing's own page | Ticket dialog, document side panel, customer page, person page, file viewer, conversation details |
-| Preview | The peek | Any pill, mention, search result, alert row, link in a message |
-| Open by reference | The thing's own page | Every pill, every card in a message, every alert, a pasted link |
-| Search across kinds | `/search` | The search field in the shell, every picker, the agent's `find` |
-| A person's work | `/people/:userId` | Any `IdentityTile`, a mention, an assignee chip |
-| Activity around a thing | The Activity group in Related | A "what changed" line on a document or ticket header |
-| Agent work on a thing | The Agent work group in Related | The run's own activity row |
+| A document's tickets | The document's page | The Related panel beside the document |
+| A customer's tickets | The customer's page | The Related panel on `CrmRecordDetail` |
+| Where a ticket is presented | The ticket dialog | The Related panel in the dialog |
+| Search across kinds | `/search` | The search field in the shell; the agent's search tools |
+| What changed on a ticket or a document | That thing's page | An Activity group |
 
-## Three primitives
+## Two components
 
-They join `TabBar` and `IdentityTile` in `admin/src/components/primitives/`.
+**`EntityPill`** is a primitive in `admin/src/components/primitives/`. It
+draws a card it is given: icon by kind, title, state. It fetches nothing —
+the admin layer rule keeps product data out of primitives. A thing the viewer
+cannot read is simply not in the data it is given.
 
-### `EntityPill`
+**`RelatedPanel`** is a shared component in `admin/src/components/shared/`.
+Its data comes from a facade hook over `relatedEntities`. It renders the
+groups it is asked for, each as a page of pills with "Show more" when a
+further admitted row exists. **No counts**: an exact count costs a second
+query per group and is the easiest place for a hidden row to show
+([retrieval](retrieval.md#related)). No empty groups, no scores.
 
-One inline token for any reference: icon by kind, title, state where the kind
-has one. It takes a reference and nothing else. Its data is the card from
-`POST /api/entities/resolve`, read through the shared card cache, so a message
-with twelve references makes one request.
+It replaces `BacklinksPanel` and the per-kind chips at the three placements in
+the same change. A fourth placement waits on the rule in
+[phases](phases.md#3--related-sweep-m).
 
-It replaces the 33 chat surface components' own link rendering and the
-per-kind chips, one area at a time. A reference the viewer cannot read renders
-as plain "unavailable" text with no kind and no title: an unreadable thing and
-a missing one look the same.
-
-### `EntityPeek`
-
-Pointing at or pressing a pill opens a small preview: the card, up to three of
-its most relevant related groups as counts, and Open. No hover preview exists
-for any kind today. On a phone it is a sheet through the one overlay framework
-([navigation](../../navigation/overview.md)).
-
-### `RelatedPanel`
-
-One component, parameterised by a reference. It renders the groups
-`relatedEntities` returns, each collapsed to a count and three rows, each with
-"Show all" that pages inside the panel. Group names come from link type labels
-in the registry, translated in every admin locale.
-
-Every element names a decision: a row is something to open; a count is whether
-to look. No telemetry, no scores, no empty groups.
-
-First placements, each closing a gap F lists:
-
-| Placement | Groups that are new to a person |
-| --- | --- |
-| Ticket dialog | Customer conversations and customer; presented in (messages); mentioned in; agent work |
-| Document side panel | Tickets that link it; mentioned in; table rows that reference it |
-| Customer page | Tickets from their conversations; mail threads; documents; table rows |
-| Person page | Open tickets across boards; conversations they handle; documents they own or last edited |
-| File viewer | Where this file is used |
-| Calendar event | The project, conversation or document it is about, once events can carry a reference |
-
-## Open by reference
-
-`useOpenRoute` takes a router destination, so all 398 call sites already know
-the path. Add one function beside it in the navigation framework:
-
-```ts
-const openEntity = useOpenEntity()
-openEntity({ kind: 'ticket', id })     // resolves the path, then calls the existing route opener
-```
-
-The path comes from the card (`path` is part of every card), so the client
-does not rebuild addresses. This is not a second routing system: it resolves a
-reference to a destination and hands it to the one framework. It replaces
-`getAlertLink`'s 170-line per-kind table and, over time, the 181 exported path
-builders.
-
-A pasted `ticket:<id>` or `nessie://ticket/<id>` opens the same way.
-
-### The admin architecture sentence
-
-`docs/standards/admin/architecture.md:17` says not to add "an entity context,
-generic base page, new service locator or second routing system merely to make
-folders look uniform". None of those is proposed: there is no context
-provider, no base page that kinds inherit from, no locator and no second
-router. There are three shared primitives and one resolver. Phase 1 amends
-that paragraph to say what is allowed — shared primitives keyed by a
-reference — so the next reader does not have to infer it.
-
-## A person has a page
-
-Today a person has no page by id, no `GET /api/users/:userId`, and
-`IdentityTile` opens nothing. `/people/:userId` becomes the home for what a
-person is working on **in the selected team**, built from the `assignable`
-interface and the Related panel. It shows what the viewer may already read,
-nothing more: a ticket on a board the viewer cannot see is not listed and not
-counted. Profile data stays UOA's and is read live
-([team model](../../standards/team-model.md)). Supervision rules are
-unchanged ([member supervision](../../standards/member-supervision.md)).
+Not built: a hover peek, a person's page, open-by-reference in place of the
+navigation framework's path builders. The admin architecture standard's
+sentence against "an entity context, generic base page, new service locator or
+second routing system" (`docs/standards/admin/architecture.md:17`) needs no
+amendment, because none of those is proposed.
 
 ## One search
 
-`/search` and the shell's field call `GET /api/search` once. The server ranks
-across kinds ([retrieval](retrieval.md#search)).
+`/search` and the shell's field call `GET /api/search` once per submitted
+query. The server ranks across kinds ([retrieval](retrieval.md#search)).
 
 - People and agents are searched on the server, not filtered client-side from
   whole lists.
-- One mode parameter, spelled one way.
-- Result rows are `EntityPill`-shaped cards with one matched passage.
-- Kind filters are chips built from the registry; a team's tables appear as
-  kinds.
-- Pickers (mention, link, assignee, record) call the same endpoint with a kind
-  filter, so a picker and the search page never disagree.
-
-## Mention and link anything
-
-The mention picker offers two kinds today. With the registry, any kind
-declared `mentionable` can be referenced from a message, a comment, a document
-or a ticket description, stored as a structured reference beside the text.
-
-- A structured reference is a structural fact, so code may act on it; the
-  meaning of the surrounding sentence stays the model's to judge
-  ([AGENTS.md](../../../AGENTS.md)).
-- The write projects the reference into `entity_links`, in the same
-  transaction, which is what makes "Mentioned in" and "Presented in" exist.
-- Mentioning a person or an agent keeps its alert and wake behaviour.
-  Mentioning a thing alerts nobody.
-- Starred accepts any `starrable` kind, not three.
+- Result rows are cards, with one matched passage.
+- Kind filters are chips built from the exhaustive kind record.
+- Coverage per kind is published on the docs page, and each response names
+  the kinds it searched and left out, so "not found" can be told from "not
+  searched".
 
 ## The admin data layer
 
-### Today
+Today: 92 key modules and 111 key families; 852 invalidations against 169
+patches; a comment on one ticket refetches the project's task list; a ticket
+dialog opens with at least 12 reads
+([F §4](research/f-extensibility-links-search-ui.md)).
 
-- 92 key modules, 111 key families; keys name reads, not things.
-- One ticket occupies six cache entries, one agent five.
-- 561 invalidations against 69 patches; a comment on one ticket refetches the
-  project's task list.
-- Event handling is spread over 24 files; the central handler lives in the
-  agents facade and runs twice per tab.
-- A ticket dialog opens with 12 reads; a channel with at least 10.
+The first draft proposed a card cache keyed by reference and one realtime
+subscriber. Both are cut: a subject-only event cannot say which open lists
+should gain a row, so correctness would need the same list refreshes as today
+plus a re-resolve on top. What ships is two targeted fixes, each measured:
 
-### Proposed
-
-**One card cache.** `entityKeys.card(kind, id)` holds the small card for a
-thing. Any response that contains cards primes it — search results, related
-groups, list rows that embed them — so a pill on a second screen renders
-without a request. Cards are metadata the viewer was just authorized to see;
-the cache is per session and per selected team, and switching team drops it.
-
-**Detail reads keyed by reference.** `entityKeys.detail(kind, id)` becomes the
-one root per kind for full reads. Existing facades keep their hooks and move
-their keys under it one area at a time, so a ticket has one detail entry
-instead of six.
-
-**Realtime patches by reference.** Events carry `refs` and, where the event
-declares it, the changed card fields
-([events](actions-and-events.md#one-declaration)). One subscriber in the shell:
-
-1. patches the card cache for each referenced thing it holds;
-2. invalidates `detail` only for the referenced things, not their container's
-   list;
-3. inserts or removes a row in a list the event names, where the list is
-   loaded.
-
-The per-file event branches migrate to it and are deleted. The server's own
-event-to-section table goes with them.
-
-**Fewer requests to open a screen.** A detail read may return the cards of the
-things it references (assignee, project, board, type), which removes the
-directory reads a dialog makes only to draw names. Target for a ticket dialog:
-at most five reads — the ticket with its embedded cards, its Related groups,
-its comments, its field definitions, its files.
-
-**Native shells.** The native admin cache and the read cache key by the same
-reference, so a cached card on a phone is the same object as in the browser
-([native admin cache](../../standards/native-admin-cache.md)). Client-side
-snapshots stay non-authoritative.
-
-**First load.** The registry's client half is labels, icons and link names:
-small and static. It loads with the shell. Feature code still loads on demand
-([admin first load](../../standards/admin/first-load.md)), and
-`pnpm lint:admin-first-load` gates it.
+- The ticket dialog loads its option lists when a picker opens.
+- A comment refreshes that ticket's activity; the project list refreshes only
+  on events that change membership or counts.
 
 ## Team-defined structure
 
-### Today
-
-"A team adds a field" is built six ways with five type vocabularies; only
-DeepCRM's can point at a record; ticket field values are not searchable;
-Tables live in a per-team database nothing else can join; the Personal
-Assistant can set a field that an MCP client cannot read
-([F §1](research/f-extensibility-links-search-ui.md)).
-
-### One property vocabulary
-
-```ts
-// packages/ontology/src/property-types.ts
-type PropertyType =
-  | 'text' | 'long_text' | 'number' | 'boolean' | 'date' | 'datetime'
-  | 'select' | 'multi_select' | 'url' | 'email' | 'phone'
-  | { reference: ObjectKind[] }          // the missing type
-```
-
-Each existing mechanism keeps its storage and gains an adapter that presents
-its definitions in this vocabulary:
-
-| Mechanism | Storage stays | Adapter presents |
-| --- | --- | --- |
-| Ticket custom fields | `TaskFieldDefinition`, values in `Task.fieldValues` JSONB | Extension properties on `ticket`, scoped to their project |
-| Table columns | The team's own database | Properties of a team object type, one per table |
-| CRM fields | DeepCRM | Properties of `crm_record` per object, read from DeepCRM's own metadata |
-| Form fields | The form row | Properties of a form's submission |
-| Dashboard columns | `outputColumns` on the source | Properties of a dataset row |
-
-No storage is merged, no EAV is introduced, and no field moves without a
-measured reason ([D §7](research/d-literature-operational-ontologies.md)).
-Definitions carry a stable id and a version; a rename changes a label, never
-an id.
-
-### References in fields
-
-Add the `reference` type to ticket custom fields and Table columns. A value is
-an entity reference; the cell renders an `EntityPill`.
-
-- **Ticket fields**: the value is written into `fieldValues` as today, and the
-  same transaction projects it into `entity_links` with `source: 'field'`.
-- **Table columns**: Tables live in the team's own database, so the projection
-  cannot share a transaction with the row write. The Tables service writes an
-  outbox row beside the cell; a worker claims it and upserts the edge with an
-  idempotency key, and a reconcile sweep under `withSweepLock` catches what a
-  crash dropped ([horizontal scaling](../../standards/horizontal-scaling/overview.md)).
-  The main database still holds no copy of table content — an edge is two ids.
-
-That makes a table row traversable: a row in a "Renewals" table that points at
-a customer and a ticket appears in both of their Related panels, and an agent
-reaches it with `related`.
-
-### A table is a kind
-
-Each table registers as a team object type through the data adapter:
-`table_row` cards show the table's chosen title column; rows are searchable
-through the Tables service; "New … from this ticket" can create a row with the
-reference filled in. Access stays `tableAccess` in `@nessie/team-data`
-([team tables](../../standards/team-tables.md)).
-
-### Agents and definitions
-
-`open(describe: true)` on a kind returns core and team-defined properties,
-links and actions in one shape ([kernel](kernel.md#what-describekind-returns)),
-on every surface. Defining a field stays what it is today per mechanism — a
-person's act for ticket fields, an approved act for CRM fields — until the
-owner of that mechanism decides otherwise.
-
-### Search over custom values
-
-A kind's search generator includes its team-defined text and select values.
-The ticket search document grows from `title ‖ purpose ‖ detail` to include
-field values; the embedding source text for tickets stays as the embeddings
-standard defines it unless a measured recall gain justifies re-embedding.
+Unchanged, with one addition: ticket custom field values join the ticket
+search document, so a value a team entered can be found. The six mechanisms
+by which a team adds a field
+([F §1](research/f-extensibility-links-search-ui.md)) keep their own
+vocabularies; an adapter over them would be a seventh.
 
 ## Translations and documentation
 
 Every kind label, link label, group name and action title is a translation key
 in all admin locales; `pnpm lint:translations` gates it. Each phase that ships
 a visible surface ships its nessie.works/docs section in the same PR
-([product docs skill](../../../skills/product-docs/SKILL.md)): Related, Search,
-a person's page, references in fields.
+([product docs skill](../../../skills/product-docs/SKILL.md)): Related, Search
+and Activity.

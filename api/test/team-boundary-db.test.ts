@@ -128,7 +128,7 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
     }), null)
     assert.equal(await findThreadForUser(prisma, s.threadAId, reader.userId, s.organizationId, s.teamBId), null)
     assert.deepEqual(await searchMessages(prisma, {
-      organizationId: s.organizationId, query: s.canary, teamId: s.teamBId, userId: reader.userId,
+      organizationId: s.organizationId, query: s.canary, teamId: s.teamBId, userId: reader.userId, sourceActor: reader.actor,
     }), [])
     assert.equal(await getTask(
       prisma, s.taskAId, s.organizationId, await helpers.taskVisibilityFor(reader.actor), reader.userId, undefined,
@@ -155,7 +155,7 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
     assert.ok((await searchChannelsForViewer(prisma, directoryViewer, { query: 'a-room' })).length > 0)
     assert.ok(await findThreadForUser(prisma, s.threadAId, reader.userId, s.organizationId, s.teamAId))
     const found = await searchMessages(prisma, {
-      organizationId: s.organizationId, query: s.canary, teamId: s.teamAId, userId: reader.userId,
+      organizationId: s.organizationId, query: s.canary, teamId: s.teamAId, userId: reader.userId, sourceActor: reader.actor,
     })
     assert.ok(found.some((row) => row.channelId === s.channelAId))
     assert.ok(await getTask(

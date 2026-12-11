@@ -189,7 +189,8 @@ export const buildNessieMcpServer = (
 ): McpServer => {
   const multiTeam = connection.requireTeamId === true || connection.teams.length > 1
   const sections = nessieMcpToolSections(codingSessions, catalogServices,
-    { tables: connection.tablesEnabled === true, skillEvalArm: connection.skillEvalArm })
+    { tables: connection.tablesEnabled === true, skillEvalArm: connection.skillEvalArm,
+      includeBoardTasks: surface === 'chatgpt' })
   const server = new McpServer(
     {
       icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
