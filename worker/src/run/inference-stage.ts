@@ -355,7 +355,9 @@ export const executeStage = async (
     }
 
     if (!input.allowEmptySuccess && !outputText.trim() && toolCalls.length === 0) {
-      throw new Error(`Stage ${input.stage.id} produced no content`)
+      throw Object.assign(new Error(`Stage ${input.stage.id} produced no content`), {
+        invocation, providerCode: 'inference_empty_output',
+      })
     }
     if (!invocation) {
       throw new Error(`Stage ${input.stage.id} produced no invocation record`)

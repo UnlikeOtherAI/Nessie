@@ -24,7 +24,7 @@ import type { RouteDeps } from '../src/routes/types.js'
  * it. `as` switches the person a request stands as.
  */
 
-export type StorePerson = 'owner' | 'admin' | 'sibling' | 'stranger' | 'reviewer'
+export type StorePerson = 'owner' | 'admin' | 'orgOwner' | 'sibling' | 'stranger' | 'reviewer'
 
 const SNAPSHOT = {
   apps: [], avatarBackgroundColor: null, effort: 'medium', grants: [],
@@ -42,7 +42,11 @@ const createTeam = async (prisma: PrismaClient, organizationId: string, name: st
   return team
 }
 
-export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
+export const createAgentStoreRouteHarness = async (prisma: PrismaClient, options: {
+  prepareActor?: (actor: AuthorizedActionContext) => Promise<AuthorizedActionContext>
+  preparedText?: string
+  thoughtService?: RouteDeps['thoughtService']
+} = {}) => {
   const suffix = randomUUID()
   const organization = await prisma.organization.create({ data: { name: `store-routes-${suffix}` } })
   const otherOrganization = await prisma.organization.create({ data: { name: `store-routes-other-${suffix}` } })
@@ -60,6 +64,7 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
   const people: Record<StorePerson, Awaited<ReturnType<typeof seat>>> = {
     admin: await seat('admin', organization.id, 'admin', [teamB.id, teamA.id]),
     owner: await seat('owner', organization.id, 'member', [teamA.id]),
+    orgOwner: await seat('orgOwner', organization.id, 'owner', [teamB.id, teamA.id]),
     reviewer: await seat('reviewer', otherOrganization.id, 'member', [otherTeam.id]),
     sibling: await seat('sibling', organization.id, 'member', [teamB.id]),
     stranger: await seat('stranger', otherOrganization.id, 'owner', [otherTeam.id]),
@@ -84,7 +89,7 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
       },
     })
     const itemId = randomUUID()
-    const text = 'Ask the account manager before refunding.'
+    const text = options.preparedText ?? 'Ask the account manager before refunding.'
     const digest = preparedTextDigest(text)
     const findingId = agentStoreFindingId({ detector: 'intent.override', end: 3, itemId, preparedDigest: digest, start: 0 })
     // A published item that still holds an original and a source reference: no read may return either.
@@ -111,12 +116,13 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
   }
 
   let current: StorePerson = 'owner'
+  let selectedTeamId: string | undefined
   const actor = (): AuthorizedActionContext => {
     const person = people[current]
     return AuthorizedActionContextSchema.parse({
-      actionContext: { requestId: randomUUID() },
+      actionContext: { effectiveUserId: person.id, requestId: randomUUID() },
       actor: { actorId: person.id, actorType: 'user', roles: [person.role] },
-      tenant: { organizationId: person.organizationId, teamId: person.teamId },
+      tenant: { organizationId: person.organizationId, teamId: selectedTeamId ?? person.teamId },
     })
   }
   const storagePath = path.join(tmpdir(), `nessie-store-routes-${suffix}`)
@@ -126,7 +132,9 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
   const deps = {
     fileService,
     prisma,
-    requireActorContext: () => actor(),
+    requireActorContext: (request: { actorContext?: AuthorizedActionContext }) =>
+      options.prepareActor ? request.actorContext ?? null : actor(),
+    thoughtService: options.thoughtService,
     // The server context's own guard: the flag on the person, read live.
     requireSuperAdmin: async (context: AuthorizedActionContext, reply: FastifyReply) => {
       const user = await prisma.user.findUnique({ select: { superAdmin: true }, where: { id: context.actor.actorId } })
@@ -155,14 +163,22 @@ export const createAgentStoreRouteHarness = async (prisma: PrismaClient) => {
     })),
   }
   const app: FastifyInstance = Fastify()
+  if (options.prepareActor) {
+    const prepareActor = options.prepareActor
+    app.addHook('preHandler', async request => { request.actorContext = await prepareActor(actor()) })
+  }
   registerAgentStoreRoutes(app, deps, store)
   registerAgentStorePublishRoutes(app, deps, store)
   registerAgentStoreReviewRoutes(app, deps, store)
   await app.ready()
 
   return {
+    actor,
     app,
-    as: (person: StorePerson) => { current = person },
+    as: (person: StorePerson, teamId?: string) => {
+      current = person
+      selectedTeamId = teamId
+    },
     close: async () => {
       await app.close()
       await prisma.agentListingInstall.deleteMany({ where: { organizationId: { in: [organization.id, otherOrganization.id] } } })

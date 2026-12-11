@@ -44,7 +44,7 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
     const startedAt = new Date().toISOString()
     const result = await runInferenceGraph(harness.prisma, { actorContext: payload.actorContext,
       agent: { id: org.scope.agentId, model: agent.model, provider: agent.provider, routingProfileId: null },
-      baseMessages: messages, maxOutputTokensOverride: 1200, modelConfig: loadConfig().model,
+      baseMessages: messages, modelConfig: loadConfig().model,
       organizationId: org.scope.organizationId, reasoningEffort: 'low',
       requestHeadersForProvider: createProviderRequestHeadersResolver({ attribution,
         ledgerIdentity: harness.deps.ledgerIdentity }) })
@@ -58,8 +58,8 @@ export const exerciseLiveRetention = async (harness: HarnessContext, org: ArmOrg
     }
     const outputs = result.invocations.filter(call => ['chat', 'completion'].includes(call.operationType))
       .map(call => call.usage.outputTokens)
-    if (!outputs.length || outputs.some(tokens => tokens == null || !Number.isFinite(tokens) || tokens > 1200)) {
-      throw new LiveRetentionFailure(`Live retention ${kind} output budget was unmeasured or exceeded 1200 tokens.`)
+    if (!outputs.length || outputs.some(tokens => tokens == null || !Number.isSafeInteger(tokens) || tokens < 0)) {
+      throw new LiveRetentionFailure(`Live retention ${kind} output usage was unavailable or invalid.`)
     }
     return result.finalAnswer
   }

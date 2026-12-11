@@ -8,7 +8,7 @@ import {
   resolveAgentSkillPolicy, saveAgentSkillPolicy,
 } from '@nessie/knowledge'
 import { catalogContentDigest } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AgentEffort, AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import type { ArmSpec } from './arms.js'
@@ -68,6 +68,7 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
   arm: ArmSpec
   repeat: number
   agentModel?: AgentModel
+  agentEffort?: AgentEffort
 }): Promise<ArmOrganization> => {
   const scope = await seedScope(prisma, 'learning-eval')
   // The arm's policy first: the connector grant below adds its own entries to it.
@@ -78,6 +79,7 @@ export const seedArmOrganization = async (prisma: PrismaClient, input: {
     toolPolicy: input.arm.toolPolicy,
     systemPrompt: 'You are a team agent. Use the tools you have to do what the person asks.',
     ...(input.agentModel ? { provider: input.agentModel.provider, model: input.agentModel.model } : {}),
+    ...(input.agentEffort !== undefined ? { effort: input.agentEffort } : {}),
   } })
   // B5 publishes platform-wide releases. Every other arm must be unable to discover them.
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: scope.userId, roles: ['owner'] },

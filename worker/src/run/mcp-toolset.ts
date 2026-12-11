@@ -43,6 +43,7 @@ import { recordMcpConnectorUsage } from './mcp-usage.js'
 import { recordMcpSourceScope } from './mcp-disclosure.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { dispatchTool } from './tool-dispatch.js'
+import { coerceToolArgumentsToSchema, toolArgumentShapeFailure } from './tool-argument-coercion.js'
 import { dispatchAuthorizedMcpTransport } from './mcp-transport-dispatch.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
@@ -184,6 +185,7 @@ export const buildMcpToolset = async (
     deepCrmTeamId: string | null
     /** A first-party connector's row: its calls run that provider's handler in-process. */
     firstParty: FirstPartySource | null
+    inputSchema: Record<string, unknown>
     originalToolName: string
     instanceId: string
     scopeType?: string
@@ -244,8 +246,8 @@ export const buildMcpToolset = async (
       })
       transportByExposedName.set(exposedName, { registryEntryId: row.id,
         fingerprint: descriptorFingerprint(row, originalToolName), deepWater: false,
-        deepCrmTeamId: row.mcpInstance.scopeId, firstParty: null, originalToolName, instanceId: row.mcpInstanceId,
-        userCredentialScopeId: null })
+        deepCrmTeamId: row.mcpInstance.scopeId, firstParty: null, inputSchema: stringRecord(row.inputSchema),
+        originalToolName, instanceId: row.mcpInstanceId, userCredentialScopeId: null })
       continue
     }
 
@@ -322,6 +324,7 @@ export const buildMcpToolset = async (
       deepWater,
       deepCrmTeamId: null,
       firstParty: admission.kind === 'first_party' ? admission.source : null,
+      inputSchema: stringRecord(row.inputSchema),
       originalToolName,
       instanceId: row.mcpInstanceId,
       scopeType: row.mcpInstance.scopeType,
@@ -356,16 +359,23 @@ export const buildMcpToolset = async (
     }
   }
 
-  const dispatch: McpToolset['dispatch'] = async (exposedName, args, toolCallId, signal) => {
+  const dispatch: McpToolset['dispatch'] = async (exposedName, rawArgs, toolCallId, signal) => {
     signal?.throwIfAborted()
-    const inputSummary = summarizeToolInput(args)
-    const own = await dispatchDeepCrm(inputSummary,
-      () => deepCrm.dispatchOwn(exposedName, args, toolCallId, deepCrmFreshness))
+    const ownSummary = summarizeToolInput(rawArgs)
+    const own = await dispatchDeepCrm(ownSummary,
+      () => deepCrm.dispatchOwn(exposedName, rawArgs, toolCallId, deepCrmFreshness))
     if (own) return own
     const target = transportByExposedName.get(exposedName)
     if (!target) {
-      return { inputSummary, output: `Unknown MCP tool: ${exposedName}`, success: false }
+      return { inputSummary: ownSummary, output: `Unknown MCP tool: ${exposedName}`, success: false }
     }
+    let args: Record<string, unknown>
+    try { args = coerceToolArgumentsToSchema(target.inputSchema, rawArgs) } catch (error) {
+      const failure = toolArgumentShapeFailure(error)
+      if (failure) return failure
+      throw error
+    }
+    const inputSummary = summarizeToolInput(args)
     const deepCrmTeamId = target.deepCrmTeamId
     if (deepCrmTeamId) {
       const answer = await dispatchDeepCrm(inputSummary, () => deepCrm.dispatchRow({

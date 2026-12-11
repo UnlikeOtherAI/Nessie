@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { memoryIndexEntry, memoryIndexParts } from './memory-index.js'
-import { packMemorySection } from './memory-budget.js'
+import { matchesRankedProcedureQuery, memoryIndexEntry, memoryIndexParts } from './memory-index.js'
+import { packMemorySection, PROCEDURE_INDEX_FLOOR, renderMemoryBlocks } from './memory-budget.js'
 
 const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) => ({
   id: '00000000-0000-4000-8000-000000000001', content: 'Full procedure body must be read separately.',
@@ -10,6 +10,15 @@ const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) =
     descriptor: 'Export an existing document', applicability: 'A readable document has been selected.',
     toolNames: ['document_export'], evidence: { runIds: ['run'], toolCallIds: ['call'] }, supersedes: [],
     uncertainty: 0.5, provenance: 'observed' } },
+})
+
+test('ranked procedure search admits lexical hits and relevant vectors independently', () => {
+  const weak = memory('candidate', 0.3601)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: false }), false)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: true }), true)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, lexicalMatch: true, relevanceSimilarity: null }), true)
+  assert.equal(matchesRankedProcedureQuery(memory('candidate', PROCEDURE_INDEX_FLOOR)), true)
+  assert.equal(matchesRankedProcedureQuery({ ...weak, metadata: {} }), true)
 })
 
 test('procedure relevance uses cosine, separately from its small fused ranking score', () => {
@@ -22,6 +31,21 @@ test('procedure relevance uses cosine, separately from its small fused ranking s
     cards: [], learned: [], budgetTokens: 240 })
   assert.equal(weak.selected.procedures.length, 0)
   assert.equal(weak.omitted[0]?.reason, 'floor')
+})
+
+test('both prompt formats preserve the full procedure condition or omit the entry', () => {
+  const source = memory()
+  source.metadata.learning.applicability = 'Use for a selected document with a verified owner and an approved export destination. '
+    + 'Confirm the requested revision is still current. Except when the owner has withdrawn approval.'
+  const input = { ...memoryIndexParts([source]), cards: [], learned: [] }
+  const packed = packMemorySection({ ...input, budgetTokens: 240 })
+  const expected = `${source.metadata.learning.applicability}) [memory ${source.id}, candidate]`
+  assert.ok(packed.text?.includes(expected))
+  assert.ok(renderMemoryBlocks(packed.selected)[0]?.text.includes(expected))
+  const tooSmall = packMemorySection({ ...input, budgetTokens: packed.tokens - 1 })
+  assert.equal(tooSmall.text, null)
+  assert.deepEqual(renderMemoryBlocks(tooSmall.selected), [])
+  assert.deepEqual(tooSmall.omitted, [{ id: source.id, reason: 'budget', section: 'memory_procedures' }])
 })
 
 test('a recalled thought carries its cosine for a floor, never its fused rank score', () => {

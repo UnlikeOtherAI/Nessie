@@ -188,6 +188,7 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'When does the beta ship?',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     {
@@ -232,7 +233,8 @@ test('searchAndLogThoughtsInScopes queries the multi-scope function and logs sco
         && (query.params?.[4] as string[])[1] === '88888888-8888-8888-8888-888888888888'
         && query.params?.[5] === 'channel'
         && query.params?.[6] === '66666666-6666-6666-6666-666666666666'
-        && query.params?.[7] === '99999999-9999-9999-9999-999999999999',
+        && query.params?.[7] === '99999999-9999-9999-9999-999999999999'
+        && query.params?.[10] === '33333333-3333-4333-8333-333333333335',
     ),
   )
 
@@ -293,6 +295,7 @@ test('searchAndLogThoughtsInScopes marks accessed and logs only what retain keep
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'webhook',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
     },
     { modelClient: { embed: async () => [0.1] }, pool },
@@ -328,6 +331,7 @@ test('searchAndLogThoughtsInScopes returns nothing when no scopes are accessible
       organizationId: '33333333-3333-3333-3333-333333333333',
       query: 'anything',
       runningAgentId: '99999999-9999-9999-9999-999999999999',
+      selectedTeamId: '33333333-3333-4333-8333-333333333335',
       userId: null,
     },
     { modelClient: { embed: async () => [0.1] }, pool },

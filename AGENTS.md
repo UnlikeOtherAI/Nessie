@@ -892,7 +892,7 @@ with exported `DATABASE_URL` and the hosted test ring. Runs recall from it throu
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read
 [`docs/standards/agent-memories.md`](docs/standards/agent-memories.md) before
-writing code here.
+writing code here (Windows pairing uses the [pipe relay](docs/standards/agent-memories.md#same-machine-development-pairing)).
 
 ## Cloud browsers — a second transport, not a second browser surface
 

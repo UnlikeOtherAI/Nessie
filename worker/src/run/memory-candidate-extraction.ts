@@ -3,6 +3,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   ConsolidationCandidateExtractor,
   ConsolidationExtractionInput,
+  ObserveConsolidation,
 } from '@nessie/memory'
 import {
   recordInferenceUsage,
@@ -28,7 +29,6 @@ import { createProviderRequestHeadersResolver } from './inference-identity.js'
 import { resolveUtilityModel } from './execute/utility-model.js'
 
 const modelConfig = loadConfig().model
-export const MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS = 1_600
 
 type ExtractionDeps = {
   ledgerIdentity?: LedgerIdentityService | null
@@ -70,7 +70,8 @@ const BASE_INSTRUCTION = [
   'Extract durable knowledge, experiences, decisions, procedures, templates, examples and preferences worth remembering.',
   'Judge meaning in the language used. Do not translate or romanize content.',
   'Every candidate must cite only message ids from the supplied messages.',
-  'Return no candidate when the conversation contains nothing durable.',
+  'Return no candidate for a question answered by reading or restating an existing fact. Keep its original wording and date.',
+  'The assistant repeating a fact is not independent confirmation. Extract only new durable evidence from the conversation.',
   'A failed or missing retrieval is a run-specific observation, not evidence that information never existed.',
   'Do not turn an assistant\'s inability to recall something into durable knowledge that it was never shared or saved.',
   'about names who or what the memory is about in a few words.',
@@ -82,7 +83,7 @@ const BASE_INSTRUCTION = [
   'provenance (observed, explicitly-confirmed or inferred), and procedure.toolNames.',
   'For other kinds omit descriptor, applicability, procedure, uncertainty and provenance.',
   'existing holds memories the agent already has. For any kind, supersedes lists the ids in existing that this',
-  'candidate replaces because the conversation says they changed or no longer hold: a new value, a changed process.',
+  'candidate replaces because a person reports a change or an observed outcome establishes that the old value or process no longer holds.',
   'Never list one that this candidate only adds to, makes an exception to, or is not about.',
   'Use only exact tool names in tools; do not invent a tool or infer success from the agent claiming it.',
   'Write content as Markdown with exact ## headings: Applicability, Inputs, Preconditions, Steps,',
@@ -164,25 +165,37 @@ const extractionMessages = (input: ConsolidationExtractionInput) => [
 
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps,
-  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string },
+  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string; observe?: ObserveConsolidation },
 ): ConsolidationCandidateExtractor => async (extraction) => {
+  input.observe?.({ stage: 'extraction', code: 'checking_source' })
   const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: input.origin.threadId,
     thread: { channel: { organizationId: input.origin.organizationId } },
     personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
-  if (capturedPersonalHistory) return { candidates: [] }
+  if (capturedPersonalHistory) {
+    input.observe?.({ stage: 'source', code: 'personal_history' })
+    return { candidates: [] }
+  }
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: input.sourceRunId,
     thread: { channel: { organizationId: input.origin.organizationId } } },
     select: { personalInferenceSnapshot: true } })
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
-  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) return { candidates: [] }
+  if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
+    input.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
+    return { candidates: [] }
+  }
   const context = actorContextFor(input.origin)
   // Memory work is the organisation's spend, including memory derived from a
   // run on a person's own model: the source team's Low tier, never the source
   // run's pin. A residency with no model extracts nothing.
+  input.observe?.({ stage: 'extraction', code: 'resolving_model' })
   const target = await (deps.resolveUtility ?? resolveUtilityModel)(deps.prisma, {
     organizationId: input.origin.organizationId, teamId: input.origin.teamId ?? null,
   }, 'low')
-  if (!target) return { candidates: [] }
+  if (!target) {
+    input.observe?.({ stage: 'extraction', code: 'no_utility_model' })
+    return { candidates: [] }
+  }
+  input.observe?.({ stage: 'extraction', code: 'provider_call' })
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {
     actorContext: context,
     agent: {
@@ -192,7 +205,6 @@ export const createMemoryCandidateExtractor = (
       routingProfileId: null,
     },
     baseMessages: extractionMessages(extraction),
-    maxOutputTokensOverride: MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS,
     modelConfig,
     organizationId: input.origin.organizationId,
     reasoningEffort: reasoningEffortForAgentEffort(target.effort),
@@ -205,21 +217,25 @@ export const createMemoryCandidateExtractor = (
 
   // Meter even a refused result. Retrying transport failures is useful;
   // repeating the same completed, invalid proposal is not a recovery strategy.
+  input.observe?.({ stage: 'extraction', code: 'metering' })
   await (deps.recordUsage ?? recordInferenceUsage)(deps.prisma, {
     attribution: input.origin,
     invocations: result.invocations,
   })
   if (result.status !== 'completed' || typeof result.finalAnswer !== 'string') {
+    input.observe?.({ stage: 'extraction', code: 'incomplete_response' })
     throw new Error('Memory extraction inference did not complete')
   }
   let parsed: unknown
   try { parsed = parseMemoryExtractionJson(result.finalAnswer) } catch (error) {
     if (!(error instanceof SyntaxError)) throw error
+    input.observe?.({ stage: 'extraction', code: 'invalid_json' })
     console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
     return { candidates: [] }
   }
   const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
   if (!validated.success) {
+    input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
     console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
       issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
     return { candidates: [] }

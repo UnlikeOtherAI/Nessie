@@ -296,6 +296,7 @@ test('memory guidance names only the memory tools the run holds', () => {
   const both = buildMemoryToolsBlock({ hasSave: true, hasSearch: true }) ?? ''
   assert.match(both, /memory_search/)
   assert.match(both, /memory_save/)
+  assert.doesNotMatch(both, /memory_read/)
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: false, hasSearch: true }) ?? '', /memory_save/)
   assert.doesNotMatch(buildMemoryToolsBlock({ hasSave: true, hasSearch: false }) ?? '', /memory_search/)
 })
@@ -309,7 +310,8 @@ test('recall guidance covers missing index matches and lets self-contained reque
   assert.match(guidance, /limit 3 each/u)
   assert.match(guidance, /Skip recall when the request is self-contained/u)
   assert.match(guidance, /shows only the opening of a saved procedure/u)
-  assert.match(guidance, /memory_read before applying it, and check that it fits this case/u)
+  assert.match(guidance, /memory_read with its cited ID/u)
+  assert.match(guidance, /Read the procedure before applying it/u)
   assert.doesNotMatch(guidance, /memory_save/u)
 })
 
@@ -333,6 +335,27 @@ test('recalled thoughts render capped at 220 characters and measure per section'
   assert.equal(lines[2], '2. Short and whole. [memory thought-2]')
   assert.deepEqual(Object.keys(rendered.sections), ['memory_thoughts'])
   assert.equal(buildMemoryContext({ memories: [] }).text, null)
+})
+
+test('a citation can use spare section space to preserve a short fact in either prompt format', () => {
+  const id = 'fd39bd7d-6859-4a77-b9b1-14891654e021'
+  const reference = `[memory ${id}]`
+  const text = 'a'.repeat(175) + ' until Friday'
+  const memories = [{ id, content: text, similarity: 1 }]
+  const input = { cards: [], learned: [], procedures: [], thoughts: [{ id, reference, text }] }
+  const compact = buildMemoryContext({ memories })
+  const originalTokens = compact.sections.memory_thoughts!
+  const tight = packMemorySection({ ...input, budgetTokens: originalTokens })
+  assert.equal(tight.text, compact.text)
+  const roomy = packMemorySection({ ...input, budgetTokens: 240 })
+  const rendered = buildMemoryContext({ memories, selected: roomy.selected })
+  assert.ok(rendered.text?.includes(text + ' ' + reference))
+  assert.ok(rendered.blocks[0]?.text.includes(text + ' ' + reference))
+  assert.equal(rendered.text, roomy.text)
+  assert.ok(roomy.tokens > originalTokens)
+  assert.equal(packMemorySection({ ...roomy.selected, budgetTokens: originalTokens }).text, tight.text)
+  const index = packMemorySection({ ...input, thoughts: [{ ...input.thoughts[0]!, index: true }], budgetTokens: 240 })
+  assert.equal(index.text, compact.text)
 })
 
 test('the packer fills cards, then procedures, then thoughts and learned entries by alternating rank', () => {

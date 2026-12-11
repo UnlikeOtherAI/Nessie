@@ -28,6 +28,21 @@ export class OpenAiStreamTransportError extends Error {
   }
 }
 
+/** A provider can refuse a request after sending the stream's HTTP headers. */
+export class OpenAiStreamProviderError extends Error {
+  readonly usage: InvocationUsage
+
+  constructor(
+    readonly providerCode: 'structured_output_failed' | 'openai_stream_provider_error',
+    usage: InvocationUsage,
+    readonly finishReason: NormalizedFinishReason | undefined,
+  ) {
+    super('Provider returned an error in the chat stream')
+    this.name = 'OpenAiStreamProviderError'
+    this.usage = { ...usage }
+  }
+}
+
 export const isProtocolObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
