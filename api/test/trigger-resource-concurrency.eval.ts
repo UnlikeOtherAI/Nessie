@@ -36,6 +36,7 @@ test('overlapping signed resource reads retain their own identity and attempt', 
       app.addHook('onResponse', async request => { active.delete(request.id) })
     },
   })
+  await api.prepareEvidenceActors([s.authorId])
   const privateUrl = '/api/knowledge-base/pages/' + s.restrictedPage.id
   const [shared, withdrawn, control, collection] = await Promise.all([
     api.withEvidenceAttempt('owner-shared', () => api.observeRead(s.sharedPage.id)),
