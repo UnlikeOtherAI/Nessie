@@ -290,6 +290,11 @@ function observeArm(arm, operation, entry, observed) {
       const grant = take(arm.id + '-admission.json').ownerlessGrant
       assert.deepEqual([grant.space, grant.pageId, grant.versionId, grant.namedMember, grant.grantBefore, grant.grantAtProtectedRead],
         [shape, arm.target.pageId, arm.target.versionId, arm.principal, initialId, finalId])
+    } else if (integrated && arm.grant === 'withdrawn') {
+      const { owner_space_member: initialGrant, owner_space_membership_id: initialId, ...version } = first
+      assert.ok(initialGrant && initialId, 'exact reader held the protected version space grant before dispatch')
+      assert.deepEqual(last, { ...version, owner_space_member: false, owner_space_membership_id: null },
+        'same version remains after only the exact reader membership is removed')
     } else assert.deepEqual(first, last)
   }
   if (arm.target.query) assert.equal(gate.target.querySha256, sha(arm.target.query))
