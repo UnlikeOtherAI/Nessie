@@ -6,9 +6,9 @@ param(
   [Parameter(Mandatory)][string]$EgressGuard,
   [Parameter(Mandatory)][string]$ReceiptRoot,
   [string]$SharedRuntime,
-  [ValidatePattern('^weekly_projection_test_g5_[a-z0-9_]+$')][string]$FixtureDatabase,
+  [ValidatePattern('^weekly_projection_test_(g5|r23)_[a-z0-9_]+$')][string]$FixtureDatabase,
   [string]$PreviousActiveReceipt,
-  [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled',
+  [ValidateSet('scheduled','scoped-reader','scale')][string]$Study = 'scheduled',
   [string]$G5StudyRoot,
   [ValidateSet('standard','agent_managed')][string]$G5ContextStrategy = 'standard',
   [ValidateRange(1, 60)][int]$G5MaxPairs = 1
@@ -21,7 +21,14 @@ $runtime = if ($SharedRuntime) { (Resolve-Path -LiteralPath $SharedRuntime).Path
 $baseline = (Resolve-Path -LiteralPath (Join-Path $runtime '../..')).Path
 $baselineRevision = (git -C $baseline rev-parse HEAD).Trim()
 $env:G5_FIXTURE_DATABASE = $FixtureDatabase
-if ($FixtureDatabase -and !$G5StudyRoot) { throw 'The disposable G5 database requires a G5 study.' }
+if ($Study -eq 'scale') {
+  if ($FixtureDatabase -cnotmatch '^weekly_projection_test_r23_(300|1000|3000|10000|20000)_(raw|resolved)_[a-z0-9]+$' -or
+    $G5StudyRoot -or $PreviousActiveReceipt -or !$env:R23_PREFIX_ROOT) { throw 'Scale requires a fresh isolated R23 database and its frozen corpus.' }
+  $env:R23_SIZE = $Matches[1]
+  $env:R23_STORE = $Matches[2]
+} elseif ($FixtureDatabase -and (!$G5StudyRoot -or $FixtureDatabase -cnotmatch '^weekly_projection_test_g5_')) {
+  throw 'The disposable G5 database requires a G5 study.'
+}
 $env:G4_PROGRAMME_ENV = Join-Path $runtime 'programme-env.ps1'
 $launcher = Join-Path $runtime 'start-api.ps1'
 if ((git -C $AppCheckout rev-parse HEAD) -ne $AppRevision) { throw 'App revision mismatch' }
@@ -118,6 +125,13 @@ function Get-ModelBinding {
   $binding = Get-ModelBinding
   $env:G4_TOKENIZER_PIN = $binding.fingerprint.tokenizer
   Write-Receipt 'strata-before' $binding
+  if ($Study -eq 'scale') {
+    Push-Location (Join-Path $AppCheckout 'worker')
+    try {
+      node --import tsx (Join-Path $harness 'r23-native-fixture.mjs') --bootstrap
+      if ($LASTEXITCODE -ne 0) { throw 'R23 fixture initialization failed' }
+    } finally { Pop-Location }
+  }
   $old = Find-AppLauncher
   taskkill.exe /PID $old /T /F | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'Known app process tree could not be stopped' }
@@ -131,7 +145,10 @@ function Get-ModelBinding {
     $journey = if ($G5StudyRoot) { 'run-g5-native-journeys.mjs' }
       elseif ($Study -eq 'scoped-reader') { 'run-scoped-reader-native.mjs' }
       else { 'run-k08-native-journeys.mjs' }
-    node (Join-Path $harness $journey)
+    if ($Study -eq 'scale') {
+      Push-Location (Join-Path $AppCheckout 'worker')
+      try { node --import tsx (Join-Path $harness 'run-r23-native.mjs') } finally { Pop-Location }
+    } else { node (Join-Path $harness $journey) }
     if ($LASTEXITCODE -ne 0) { throw 'The scheduled memory evaluation needs receipt reconciliation' }
   } finally {
     if ($replacement -and !$replacement.HasExited) {
