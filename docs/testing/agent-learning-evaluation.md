@@ -22,6 +22,8 @@ Timing section, not through the harness.
 | Deterministic and scripted | `DATABASE_URL=… pnpm exec turbo run test:learning --filter=@nessie/worker --concurrency=1` | Locally; the same files run in CI's worker unit and database legs |
 | Live model | `pnpm --filter @nessie/worker eval:learning -- --mode live …` | Request-only, never CI |
 
+At `71413fa5ee`, all 56 scripted tests passed on Minis with PostgreSQL 16.16 and locked source dependencies. They covered the ordinary second human turn, an empty extraction, Forget of a saved template, and refusal of an incomplete plan before creating output. In a separate failure control, the fixture lacked permission to insert a project member. The test reported the seed error and exited in 25.3 seconds. The declaration typecheck and the live retrieval comparison require separate receipts. [Test output and environment](https://unlikeotherai.nessie.works/api/attachments/eec3764b-bbbf-48f9-a10c-522883355cb6)
+
 `test:learning` needs a dedicated, migrated database: it seeds an
 organisation per arm and drives the real queue tables. Turbo builds the
 workspace declarations before the harness typecheck.
