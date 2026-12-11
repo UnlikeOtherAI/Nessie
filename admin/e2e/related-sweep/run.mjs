@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
-import { isAbsolute, relative, resolve } from 'node:path'
+import { isAbsolute, relative } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, REPO_ROOT, VIEWPORTS, databaseUrl } from '../navigation/lib/config.mjs'

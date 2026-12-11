@@ -57,6 +57,6 @@ CREATE TABLE public.entity_link_backfill_states (
     examined integer DEFAULT 0 NOT NULL,
     projected integer DEFAULT 0 NOT NULL,
     passes integer DEFAULT 0 NOT NULL,
-    updated_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(3) without time zone NOT NULL,
     CONSTRAINT entity_link_backfill_states_pkey PRIMARY KEY (id)
 );
