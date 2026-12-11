@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
+import { parseScenario } from '@nessie/mock-llm'
+import { startRunScopedMockProvider } from './run-scoped-mock-provider.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
 import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
@@ -46,16 +47,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
   assert.equal(entries.length, 9)
   for (const entry of entries) assert.equal(new Set(cases.filter(item => item.key[0] === entry).map(item => item.key[3])).size, 6)
   const base = parseScenario({ name: 'private-trigger-bulk', turns: [{ text: 'Synthetic permission check complete.' }] })
-  let scenario = base
-  let wire: ProviderMessage[][] | undefined
-  const model = await createMockLlmServer({
-    scenario: base,
-    mainScenarioResolver: ({ messages, isMain }) => {
-      if (isMain && wire) wire.push([...messages])
-      return scenario
-    },
-  })
-  t.after(() => model.close())
+  const model = await startRunScopedMockProvider(t, base)
   Object.assign(process.env, {
     NESSIE_DB_URL: databaseUrl, NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_NAME: 'mock-model',
     NESSIE_MODEL_BASE_URL: model.url + '/v1', NESSIE_MODEL_API_KEY: 'mock-token', OPENAI_API_KEY: 'mock-token',
@@ -93,7 +85,9 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
     },
   })
   const httpMeter = meter(60)
-  const workerMeter = meter(1)
+  const workerConcurrency = Number(process.env.NESSIE_TRIGGER_BULK_WORKER_CONCURRENCY ?? '1')
+  assert.ok(Number.isInteger(workerConcurrency) && workerConcurrency >= 1 && workerConcurrency <= 8)
+  const workerMeter = meter(workerConcurrency)
   const activeHttp = new Set<string>()
   let peakHttpRequests = 0
   let measureHttp = false
@@ -265,6 +259,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
     }
   }
 
+  const timings: { runId: string; jobId: string; queueAttempt: number; startMs: number; endMs?: number }[] = []
   const abort = new AbortController()
   const subscriber = pipeline.queueProvider.subscribe('run.execute', (job, { signal }) => workerMeter.run(async () => {
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
@@ -276,15 +271,20 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
       const request = (toolCallId: string, toolName: string, args: Record<string, unknown>) => ({
         toolCalls: [{ toolCallId, toolName, arguments: args }],
       })
-      scenario = parseScenario({ ...base, turns: [
+      const scenario = parseScenario({ ...base, turns: [
         request('catalog', 'tool_catalog', { action: 'load', operationIds: tools }),
         ...arm.probes.map(probe => request(probe.operation, probe.toolName, probe.args)),
         { text: 'Synthetic permission check complete.' },
       ] })
-      wire = []
       const storage = arm.file.sample('worker-version-read', payload.runId)
-      await arm.file.observe(storage, () => executeRunJob(pipeline.deps, payload,
-        { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal }))
+      const timing: typeof timings[number] = { runId: payload.runId, jobId: job.id,
+        queueAttempt: job.attempt, startMs: performance.now() }
+      timings.push(timing)
+      const { wire } = await model.withRun(payload.runId, scenario, () =>
+        arm.file.observe(storage, () => executeRunJob(pipeline.deps, payload,
+          { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal }))).finally(() => {
+        timing.endMs = performance.now()
+      })
       const run = await prisma.run.findUniqueOrThrow({ where: { id: payload.runId } })
       const actual = await prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { startedAt: 'asc' } })
       const frames = framesByThread.get(arm.threadId) ?? []
@@ -296,10 +296,8 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
     } catch (error) {
       ready.reject(error)
       throw error
-    } finally {
-      wire = undefined
     }
-  }), { signal: abort.signal })
+  }), { signal: abort.signal, concurrency: workerConcurrency })
   const deadline = setTimeout(() => {
     for (const value of launched.values()) value.ready.reject(new Error('Worker receipt timed out'))
     abort.abort()
@@ -337,7 +335,13 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, 
     }))
     const fullyObserved = dispositions.filter(row => row.status === 'observed').length
     const failed = dispositions.filter(row => row.status === 'failed').length
-    const productOverlap = { peakHttpRequests, peakHttpCases: httpMeter.peak, peakWorkerHandlers: workerMeter.peak }
+    const finished = timings.filter(timing => timing.endMs !== undefined)
+    const workerTiming = { concurrency: workerConcurrency, calls: timings, completedIntervals: finished.length,
+      elapsedMs: finished.length ? Math.max(...finished.map(timing => timing.endMs!))
+        - Math.min(...finished.map(timing => timing.startMs)) : null }
+    save('worker-timing.json', workerTiming)
+    const productOverlap = { peakHttpRequests, peakHttpCases: httpMeter.peak, peakWorkerHandlers: workerMeter.peak,
+      workerElapsedMs: workerTiming.elapsedMs }
     const batch = save('batch-results.json', {
       sourceRevision, plan, fullyObserved, failed, open: dispositions.length - fullyObserved - failed, formalQualified: 0,
       distinctLaunches: launched.size, productOverlap, cases: dispositions, elapsedMs: result.elapsedMs,
