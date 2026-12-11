@@ -21,6 +21,10 @@ node docs/testing/agent-permissions/select-306835dc-third.mjs inventory-306835dc
 
 The raw machine-readable selection includes every exact key, registered comparator, worker anchor, fixture and required observation. This is a source plan without runtime outcomes.
 
+## Personal mailbox follow-up
+
+On this product, signed requests from 52 ordinary mailbox owners overlapped before and after they disconnected their accounts. While connected, the API and the admitted worker returned each owner's expected thread. The worker also read each attachment. The signed attachment GET returned 502 because its route used the default provider transport and the fixture intercepted only the thread request. After disconnect, both signed reads returned 404 and the poller stopped before provider access or worker execution. These observations leave both 11.03 resource comparisons open. [Mailbox evidence and replay](ordinary-mailbox-306835dc.md)
+
 ## Member read qualification
 
 The two 09.05 rows use the same synthetic normal member before and after withdrawal of direct space membership. A second member retains the same source and destination access. A third member has a legacy grant on the committed message and no direct space membership.
