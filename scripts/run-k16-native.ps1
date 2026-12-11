@@ -85,7 +85,7 @@ function Wait-Ready ($Process, $Label) {
   $bankName = if ($Transfer) { 'k16-transfer-bank.ts' } else { 'k16-bank.ts' }
   [ordered]@{ bank = $bankName; runnerRevision = $revision; runtimeRevision = (git -C $baseline rev-parse HEAD).Trim(); model = $health.model;
     machine = 'Maxis'; retrieval = 'native hybrid with Jina'; effort = 'low'; startedAt = [DateTimeOffset]::UtcNow.ToString('o');
-    bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo 'worker/test-harness/memory-catalogue/k16-bank.ts')).Hash
+    bankSha256 = (Get-FileHash -LiteralPath (Join-Path $repo "worker/test-harness/memory-catalogue/$bankName")).Hash
   } | ConvertTo-Json | Set-Content -LiteralPath $receipt
 
   taskkill.exe /PID $old /T /F | Out-Null
