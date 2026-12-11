@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Pogledajte tikete povezane s dokumentom",
       "text": [
-        "Tiket može povezati dokumente i fascikle iz svog odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te tikete pod <strong>Povezani tiketi</strong>, ispod svog teksta."
+        "Tiket može povezati dokumente i fascikle iz svog odjeljka <strong>Dokumenti</strong>; pogledajte <boards>Ploče i zadaci</boards>. Svaki povezani dokument zatim navodi te tikete pod <strong>Povezani tiketi</strong>, ispod svog teksta.",
+        "Isti takav popis pojavljuje se na još dva mjesta. Na tiketu <strong>Prikazano u</strong> navodi poruke u kojima ga je agent prikazao. Na stranici klijenta u Klijentima <strong>Tiketi</strong> navodi tikete nastale iz njegovih razgovora."
       ],
       "steps": [
         "Otvorite dokument i pomaknite se ispod njegovog teksta.",
-        "Pritisnite <strong>Povezani tiketi</strong> da prikažete popis. Broj pored toga prebrojava prikazane tikete, a znak + znači da ih ima još.",
         "Odaberite tiket da ga otvorite na njegovoj ploči. <strong>Nazad</strong> vas vraća na dokument."
       ],
       "after": [

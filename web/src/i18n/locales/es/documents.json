@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Ver los tickets vinculados a un documento",
       "text": [
-        "Un ticket puede vincular documentos y carpetas desde su sección <strong>Documentos</strong>; consulta <boards>Tableros y tickets</boards>. Cada documento vinculado muestra entonces esos tickets en <strong>Tickets vinculados</strong>, debajo de su texto."
+        "Un ticket puede vincular documentos y carpetas desde su sección <strong>Documentos</strong>; consulta <boards>Tableros y tickets</boards>. Cada documento vinculado muestra entonces esos tickets en <strong>Tickets vinculados</strong>, debajo de su texto.",
+        "El mismo tipo de lista aparece en otros dos sitios. En un ticket, <strong>Presentado en</strong> muestra los mensajes en los que un agente lo presentó. En la página de un cliente, en Clientes, <strong>Tickets</strong> muestra los tickets creados a partir de sus conversaciones."
       ],
       "steps": [
         "Abre el documento y desplázate por debajo de su texto.",
-        "Pulsa <strong>Tickets vinculados</strong> para mostrar la lista. El número que aparece al lado cuenta los tickets mostrados, y un + significa que hay más.",
         "Elige un ticket para abrirlo en su tablero. <strong>Atrás</strong> te devuelve al documento."
       ],
       "after": [

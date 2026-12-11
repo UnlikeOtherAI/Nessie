@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Se ärenden som är länkade till ett dokument",
       "text": [
-        "Ett ärende kan länka dokument och mappar från sin sektion <strong>Dokument</strong>; se <boards>Tavlor och ärenden</boards>. Varje länkat dokument visar sedan de ärendena under <strong>Länkade ärenden</strong>, under sin text."
+        "Ett ärende kan länka dokument och mappar från sin sektion <strong>Dokument</strong>; se <boards>Tavlor och ärenden</boards>. Varje länkat dokument visar sedan de ärendena under <strong>Länkade ärenden</strong>, under sin text.",
+        "Samma sorts lista visas på ytterligare två ställen. På ett ärende visar <strong>Presenterat i</strong> de meddelanden där en agent visade det. På en kunds sida i Kunder visar <strong>Ärenden</strong> de ärenden som skapats från kundens konversationer."
       ],
       "steps": [
         "Öppna dokumentet och scrolla ner under texten.",
-        "Tryck på <strong>Länkade ärenden</strong> för att visa listan. Siffran bredvid räknar de ärenden som visas, och ett + betyder att det finns fler.",
         "Välj ett ärende för att öppna det på dess tavla. <strong>Tillbaka</strong> tar dig tillbaka till dokumentet."
       ],
       "after": [

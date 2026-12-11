@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Tickets sehen, die mit einem Dokument verknüpft sind",
       "text": [
-        "Ein Ticket kann in seinem Bereich <strong>Dokumente</strong> Dokumente und Ordner verknüpfen; siehe <boards>Boards und Tickets</boards>. Jedes verknüpfte Dokument listet diese Tickets dann unter <strong>Verknüpfte Tickets</strong> unterhalb seines Texts auf."
+        "Ein Ticket kann in seinem Bereich <strong>Dokumente</strong> Dokumente und Ordner verknüpfen; siehe <boards>Boards und Tickets</boards>. Jedes verknüpfte Dokument listet diese Tickets dann unter <strong>Verknüpfte Tickets</strong> unterhalb seines Texts auf.",
+        "Dieselbe Art Liste erscheint an zwei weiteren Stellen. An einem Ticket zeigt <strong>Vorgestellt in</strong> die Nachrichten, in denen ein Agent es gezeigt hat. Auf der Seite eines Kunden unter Kunden zeigt <strong>Tickets</strong> die Tickets, die aus dessen Konversationen entstanden sind."
       ],
       "steps": [
         "Öffnen Sie das Dokument und scrollen Sie unter den Text.",
-        "Tippen Sie auf <strong>Verknüpfte Tickets</strong>, um die Liste anzuzeigen. Die Zahl daneben zählt die angezeigten Tickets, ein + bedeutet, dass es weitere gibt.",
         "Wählen Sie ein Ticket, um es auf seinem Board zu öffnen. <strong>Zurück</strong> bringt Sie zum Dokument zurück."
       ],
       "after": [

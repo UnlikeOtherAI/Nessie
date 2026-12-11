@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
-import { DocumentLinkedTicketsQuerySchema, DocumentLinkedTicketsSchema } from '@nessie/schemas'
+import { EntityRelatedQuerySchema, EntityRelatedResponseSchema } from '@nessie/schemas'
+import { registerRelatedRoutes } from '../src/routes/related.js'
 import { registerTaskDocumentLinkRoutes } from '../src/routes/task-document-links.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { createRouteHarness } from './task-activity-route-harness.js'
@@ -18,17 +19,27 @@ const share = (world: LinkedTicketsWorld, pageId: string, spaceId: string, perso
   world.prisma.knowledgePageShare.create({ data: { organizationId: world.organizationId, spaceId, pageId,
     granteeUserId: world.users[person], grantedByUserId: world.users.ada, access: 'view' } })
 
-test('the page query takes a bounded size and only a position the read itself hands out', () => {
-  assert.deepEqual(DocumentLinkedTicketsQuerySchema.parse({}), { limit: 20 })
-  assert.equal(DocumentLinkedTicketsQuerySchema.parse({ limit: '50' }).limit, 50)
-  for (const limit of ['0', '51', 'two']) assert.equal(DocumentLinkedTicketsQuerySchema.safeParse({ limit }).success, false)
-  const after = `2026-10-21T09:10:00.000Z_${randomUUID()}`
-  assert.equal(DocumentLinkedTicketsQuerySchema.parse({ after }).after, after)
-  for (const bad of ['2026-10-21_x', `${randomUUID()}`, `2026-10-21T09:10:00Z_${randomUUID()}`]) {
-    assert.equal(DocumentLinkedTicketsQuerySchema.safeParse({ after: bad }).success, false)
+test('the related query takes a bounded size, named groups and only a cursor for one group', () => {
+  assert.deepEqual(EntityRelatedQuerySchema.parse({ kind: 'document', id: 'x' }), { kind: 'document', id: 'x' })
+  assert.equal(EntityRelatedQuerySchema.parse({ kind: 'document', id: 'x', limit: '25' }).limit, 25)
+  for (const limit of ['0', '26', 'two']) {
+    assert.equal(EntityRelatedQuerySchema.safeParse({ kind: 'document', id: 'x', limit }).success, false)
   }
-  assert.equal(DocumentLinkedTicketsSchema.safeParse({ tickets: [{ taskId: randomUUID(), projectId: randomUUID(),
-    title: null, status: 'shipped' }], more: false, next: null }).success, false)
+  assert.deepEqual(EntityRelatedQuerySchema.parse({ kind: 'document', id: 'x', links: 'document.tickets' }).links,
+    ['document.tickets'])
+  for (const links of ['', 'tickets', 'document.Tickets', 'a.b,c']) {
+    assert.equal(EntityRelatedQuerySchema.safeParse({ kind: 'document', id: 'x', links }).success, false, links)
+  }
+  const cursor = { kind: 'document', id: 'x', cursor: 'opaque' }
+  assert.equal(EntityRelatedQuerySchema.safeParse(cursor).success, false, 'a cursor needs its one group')
+  assert.equal(EntityRelatedQuerySchema.safeParse({ ...cursor, links: 'document.tickets,ticket.documents' }).success, false)
+  assert.equal(EntityRelatedQuerySchema.safeParse({ ...cursor, links: 'document.tickets' }).success, true)
+  // There is no count anywhere in the answer, and a count a service added would not parse.
+  const found = { group: 'document.tickets', state: 'found', labelKey: 'groups.document.tickets', cards: [],
+    more: false, next: null }
+  assert.equal(EntityRelatedResponseSchema.safeParse({ seed: { kind: 'document', id: 'x' }, groups: [found] }).success, true)
+  assert.equal(EntityRelatedResponseSchema.safeParse({ seed: { kind: 'document', id: 'x' },
+    groups: [{ ...found, total: 3 }] }).success, false)
 })
 
 dbTest('a member, a published-only reader and a share-only reader see exactly the tickets they may open', async () => {
@@ -181,12 +192,15 @@ dbTest('tickets a reader cannot open change nothing: results, order, more and co
   } finally { await teardownLinkedTicketsWorld(world) }
 })
 
-dbTest('the document route asks the knowledge policy first and refuses missing, private and sibling-team pages alike',
+dbTest('the related route refuses missing, private, sibling-team and policy-denied documents alike',
   async () => {
     const prisma = new PrismaClient()
     const provider = createNativeKnowledgeProvider(prisma)
-    const h = await createRouteHarness(prisma, [(app, deps) =>
-      registerTaskDocumentLinkRoutes(app, { ...deps, knowledgeProvider: provider })])
+    const h = await createRouteHarness(prisma, [(app, deps) => {
+      const withProvider = { ...deps, authSecret: 'related-route-test-secret-0123456789abcdef', knowledgeProvider: provider }
+      registerTaskDocumentLinkRoutes(app, withProvider)
+      registerRelatedRoutes(app, withProvider)
+    }])
     const { organizationId, projectId, memberId, outsiderId, secondMemberId, taskId } = h.ids
     const otherProject = await prisma.project.create({ data: { organizationId, name: `bravo-${randomUUID()}` } })
     try {
@@ -199,19 +213,24 @@ dbTest('the document route asks the knowledge policy first and refuses missing, 
       const linked = await h.app.inject({ method: 'POST', url: `/api/knowledge-base/tasks/${taskId}/links`,
         payload: { pageId: guide.id } })
       assert.equal(linked.statusCode, 200, linked.body)
-      const read = (pageId: string, query = '') =>
-        h.app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}/tickets${query}` })
+      const read = (pageId: string, query = '') => h.app.inject({ method: 'GET',
+        url: `/api/related?kind=document&id=${pageId}&links=document.tickets${query}` })
 
       const listed = await read(guide.id)
       assert.equal(listed.statusCode, 200, listed.body)
-      assert.deepEqual(listed.json().data, {
-        tickets: [{ taskId, projectId, title: 'Ticket', status: 'inbox' }], more: false, next: null,
-      })
+      const [group] = EntityRelatedResponseSchema.parse(listed.json().data).groups
+      assert.equal(group?.state, 'found')
+      assert.ok(group?.state === 'found')
+      assert.deepEqual(group.cards.map((card) => [card.ref.kind, card.ref.id, card.title, card.state]),
+        [['ticket', taskId, 'Ticket', 'inbox']])
+      assert.ok(group.cards[0]?.destination?.startsWith(`/projects/${projectId}`))
+      assert.deepEqual([group.more, group.next], [false, null])
       // A team member outside the project reads the page but not the ticket: no row, no count, no "more".
       h.as(outsiderId)
       const outside = await read(guide.id)
       assert.equal(outside.statusCode, 200, outside.body)
-      assert.deepEqual(outside.json().data, { tickets: [], more: false, next: null })
+      assert.deepEqual(outside.json().data.groups, [{ group: 'document.tickets', state: 'empty',
+        labelKey: 'groups.document.tickets' }])
 
       const notes = await page((await space({ projectId, visibility: 'private' })).id, 'Private notes')
       const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Bravo' } })
@@ -231,19 +250,23 @@ dbTest('the document route asks the knowledge policy first and refuses missing, 
       h.as(memberId)
       assert.equal((await read(notes.id)).statusCode, 200, 'the private page is readable to its creator')
 
-      // The policy decides before the page is looked up, for a real page and a missing one alike.
+      // The knowledge policy decides before the page is looked up, for a real page and a missing one alike.
       await prisma.policyRule.create({ data: { organizationId, scope: 'organization', scopeId: organizationId,
         resourceType: 'knowledge_page', action: 'view', effect: 'deny', priority: 100, createdBy: memberId,
         bindings: { create: { actorType: 'user', actorId: outsiderId } } } })
       h.as(outsiderId)
       const denied = await read(guide.id)
-      assert.equal(denied.statusCode, 403)
+      assert.equal(denied.statusCode, 404)
       assert.equal((await read(randomUUID())).body, denied.body)
       h.as(secondMemberId)
-      assert.equal((await read(guide.id)).json().data.tickets.length, 1)
-      for (const query of ['?limit=0', '?limit=51', '?after=yesterday']) {
+      const allowed = EntityRelatedResponseSchema.parse((await read(guide.id)).json().data).groups[0]
+      assert.ok(allowed?.state === 'found' && allowed.cards.length === 1)
+      for (const query of ['&limit=0', '&limit=26', '&cursor=yesterday']) {
         assert.equal((await read(guide.id, query)).statusCode, 400, query)
       }
+      const unknownGroup = await h.app.inject({ method: 'GET',
+        url: `/api/related?kind=document&id=${guide.id}&links=document.nothing` })
+      assert.equal(unknownGroup.statusCode, 400)
     } finally {
       await h.close()
       await prisma.project.deleteMany({ where: { id: otherProject.id } })

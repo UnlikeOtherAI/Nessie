@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Se de tickets, der er knyttet til et dokument",
       "text": [
-        "Et ticket kan knytte dokumenter og mapper fra sin sektion <strong>Dokumenter</strong>; se <boards>Tavler og opgaver</boards>. Hvert tilknyttet dokument viser derefter disse tickets under <strong>Tilknyttede tickets</strong>, under sin tekst."
+        "Et ticket kan knytte dokumenter og mapper fra sin sektion <strong>Dokumenter</strong>; se <boards>Tavler og opgaver</boards>. Hvert tilknyttet dokument viser derefter disse tickets under <strong>Tilknyttede tickets</strong>, under sin tekst.",
+        "Den samme slags liste vises to steder mere. På en ticket viser <strong>Vist i</strong> de beskeder, hvor en agent viste den. På en kundes side i Kunder viser <strong>Tickets</strong> de tickets, der er oprettet ud fra kundens samtaler."
       ],
       "steps": [
         "Åbn dokumentet, og rul ned under teksten.",
-        "Tryk på <strong>Tilknyttede tickets</strong> for at vise listen. Tallet ved siden af tæller de viste tickets, og et + betyder, at der er flere.",
         "Vælg et ticket for at åbne det på dets tavle. <strong>Tilbage</strong> fører dig tilbage til dokumentet."
       ],
       "after": [

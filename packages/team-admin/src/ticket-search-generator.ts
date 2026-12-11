@@ -8,14 +8,9 @@ import {
   type SearchHit,
   type SearchViewer,
 } from '@nessie/retrieval'
-import {
-  buildEntityPath,
-  EMBEDDING_DIMENSIONS,
-  TaskTypeSummarySchema,
-  type SearchPassage,
-} from '@nessie/schemas'
+import { EMBEDDING_DIMENSIONS, type SearchPassage } from '@nessie/schemas'
 
-import { providerName } from './board-source-assignee-writeback.js'
+import { ticketCardOf, ticketCardRows, type TicketCardRow } from './ticket-card.js'
 import { listAccessibleProjectIds } from './project-structure.js'
 import {
   admittedTicket,
@@ -43,34 +38,12 @@ import {
 const ARM_LIMIT_MAX = 400
 const SEMANTIC_FLOOR = 0.3
 const PASSAGE_LENGTH = 180
-const TITLE_MAX = 300
 const LABEL_MAX = 120
 /** Field types whose stored value is what a person reads; choices are matched by their labels. */
 const READABLE_FIELD_TYPES = new Set(['text', 'number', 'url', 'date'])
 
 type ArmRow = { id: string; created_at: Date; updated_at: Date; rank: number }
 type WordRow = ArmRow & { source: TicketMatchSource; source_id: string | null }
-type CardRow = {
-  id: string
-  title: string | null
-  purpose: string | null
-  detail: string | null
-  status: string
-  updated_at: Date
-  project_id: string
-  project_name: string
-  board_name: string | null
-  board_is_default: boolean | null
-  type_id: string | null
-  type_name: string | null
-  type_system_name_key: string | null
-  type_role: string | null
-  type_color: string | null
-  type_icon: string | null
-  external_key: string | null
-  provider: string | null
-  field_values: unknown
-}
 type FieldDefinitionRow = { id: string; project_id: string; name: string; type: string; options: unknown }
 type CommentRow = { id: string; body: string }
 /** Where the words matched, read back for the passage. */
@@ -109,7 +82,7 @@ const quoted = (value: string | null, terms: readonly string[]): { text: string;
 }
 
 /** The first of the ticket's own fields whose words start with a query word. */
-const ticketPassage = (row: CardRow, terms: readonly string[]): SearchPassage | null => {
+const ticketPassage = (row: TicketCardRow, terms: readonly string[]): SearchPassage | null => {
   const fields: [SearchPassage['field'], string | null][] = [
     ['title', row.title], ['body', row.purpose], ['body', row.detail], ['external_key', row.external_key],
   ]
@@ -133,7 +106,7 @@ const optionLabels = (options: unknown, chosen: unknown): string[] => {
 
 /** The custom field whose value or chosen option the words matched in, named by the field. */
 const fieldPassage = (
-  row: CardRow,
+  row: TicketCardRow,
   definitions: readonly FieldDefinitionRow[],
   terms: readonly string[],
 ): SearchPassage | null => {
@@ -160,7 +133,7 @@ const fieldPassage = (
  * start with a query word, else nothing.
  */
 const passageFor = (
-  row: CardRow,
+  row: TicketCardRow,
   matched: MatchedIn | undefined,
   context: { terms: readonly string[]; keyMatch: boolean; comments: Map<string, CommentRow>
     definitions: readonly FieldDefinitionRow[] },
@@ -177,29 +150,12 @@ const passageFor = (
   return ticketPassage(row, context.terms)
 }
 
-const cardFor = (row: CardRow, exact: boolean, passage: SearchPassage | null): SearchHit<'ticket'> => {
-  const taskType = row.type_id ? TaskTypeSummarySchema.safeParse({
-    id: row.type_id, name: row.type_name, systemNameKey: row.type_system_name_key, role: row.type_role,
-    color: row.type_color, icon: row.type_icon,
-  }) : null
-  const board = row.board_name && row.board_is_default === false ? ` · ${row.board_name}` : ''
-  // A mirrored ticket says where it comes from, as its card on the board does.
-  const source = row.external_key && row.provider ? ` · ${providerName(row.provider)} ${row.external_key}` : ''
-  return {
-    card: {
-      ref: { kind: 'ticket', id: row.id },
-      title: (row.title ?? '').slice(0, TITLE_MAX),
-      context: `${row.project_name}${board}${source}`.slice(0, TITLE_MAX),
-      state: row.status,
-      updatedAt: row.updated_at.toISOString(),
-      destination: buildEntityPath('ticket', { id: row.id, projectId: row.project_id }),
-      visual: taskType?.success ? { type: 'ticket_type', taskType: taskType.data } : null,
-    },
-    passage,
-    exact,
-    basis: { projectId: row.project_id },
-  }
-}
+const cardFor = (row: TicketCardRow, exact: boolean, passage: SearchPassage | null): SearchHit<'ticket'> => ({
+  card: ticketCardOf(row),
+  passage,
+  exact,
+  basis: { projectId: row.project_id },
+})
 
 /**
  * The ticket generator for one viewer. `isOrganizationAdmin` is resolved by
@@ -219,19 +175,7 @@ export const createTicketSearchGenerator = (
 const materialise = async (prisma: PrismaClient, admission: TicketAdmission, order: readonly string[],
   commentIds: readonly string[]) => {
   const where = admittedTicket(admission)
-  const rows = await prisma.$queryRaw<CardRow[]>(Prisma.sql`
-    SELECT t.id, t.title, t.purpose, t.detail, t.status::text AS status, t.updated_at, t.project_id,
-           p.name AS project_name, b.name AS board_name, b.is_default AS board_is_default,
-           tt.id AS type_id, tt.name AS type_name, tt.system_name_key::text AS type_system_name_key,
-           tt.role::text AS type_role, tt.color AS type_color, tt.icon AS type_icon, tel.external_key,
-           bs.provider::text AS provider, t.field_values
-    FROM tasks t
-    JOIN projects p ON p.id = t.project_id
-    LEFT JOIN boards b ON b.id = t.board_id
-    LEFT JOIN task_types tt ON tt.id = t.type_id
-    LEFT JOIN task_external_links tel ON tel.task_id = t.id
-    LEFT JOIN board_sources bs ON bs.id = tel.source_id
-    WHERE t.id IN (${uuidList(order)}) AND ${where}`)
+  const rows = await ticketCardRows(prisma, Prisma.sql`t.id IN (${uuidList(order)}) AND ${where}`)
   const projectIds = [...new Set(rows.map((row) => row.project_id))]
   const [comments, definitions] = await Promise.all([
     commentIds.length > 0 && rows.length > 0 ? prisma.$queryRaw<CommentRow[]>(Prisma.sql`

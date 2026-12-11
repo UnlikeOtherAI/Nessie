@@ -7,9 +7,9 @@ import {
 } from '@nessie/knowledge'
 import { canModifyProject } from './resource-authority.js'
 import { findAccessibleTask, isUuid, personReadableTaskWhere, type PersonTaskActor } from './task-access.js'
-import type {
-  AddTaskDocumentLinkResult, AuthorizedActionContext, DocumentLinkedTickets, DocumentLinkedTicketsQuery,
-  TaskLinkedDocument,
+import {
+  DocumentLinkedTicketsCursorSchema,
+  type AddTaskDocumentLinkResult, type AuthorizedActionContext, type TaskLinkedDocument,
 } from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 
@@ -102,30 +102,36 @@ export const listTaskDocumentLinks = async (
 
 const ticketsCursor = (row: { createdAt: Date; taskId: string }) => `${row.createdAt.toISOString()}_${row.taskId}`
 
-const afterCursor = (after: string | undefined): Prisma.TaskDocumentLinkWhereInput => {
+const afterCursor = (after: string | null | undefined): Prisma.TaskDocumentLinkWhereInput => {
   if (!after) return {}
   const at = new Date(after.slice(0, 24))
   const taskId = after.slice(25)
   return { OR: [{ createdAt: { lt: at } }, { createdAt: at, taskId: { lt: taskId } }] }
 }
 
+/** One admitted linking ticket and the position the page after it starts from. */
+export type DocumentLinkedTicketRow = { taskId: string; position: string }
+
 /**
  * The tickets that link a page, newest link first, for a person reading the
- * page. The ticket side's rules hold in this direction: the person reads the
- * page as `listTaskDocumentLinks` requires, reads the ticket through
+ * page: at most `take` of them, after a position this read handed out. The
+ * ticket side's rules hold in this direction: the person reads the page as
+ * `listTaskDocumentLinks` requires, reads the ticket through
  * `findAccessibleTask`'s predicate inside the selected team, and the ticket's
- * board audience reads the page and its current folder descendants. Every
- * rule is decided before ordering and the limit, so a ticket the person may
- * not open is neither shown nor counted, and `more` needs another readable one.
+ * board audience reads the page and its current folder descendants. Every rule
+ * is decided before ordering and the limit, so a ticket the person may not open
+ * is neither shown nor counted, and a caller that asks for one more than it
+ * shows learns of more only from another readable one.
  */
-export const listDocumentLinkedTickets = async (
-  context: TaskDocumentLinkContext, pageId: string, query: DocumentLinkedTicketsQuery,
-): Promise<DocumentLinkedTickets> => {
+export const readDocumentLinkedTicketRows = async (
+  context: TaskDocumentLinkContext, pageId: string, query: { take: number; after: string | null },
+): Promise<DocumentLinkedTicketRow[]> => {
   const { prisma, actor, viewer } = context
   // Missing, unreadable and another team's pages answer alike.
   if (!viewer.baseEntitled || !viewer.team || !isUuid(pageId)) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
   const source = await readablePage(context, pageId)
   if (!source) throw new TaskDocumentLinkError('DOCUMENT_NOT_FOUND')
+  if (query.after !== null && !DocumentLinkedTicketsCursorSchema.safeParse(query.after).success) return []
   const readable: Prisma.TaskWhereInput = { AND: [
     await personReadableTaskWhere(prisma, actor),
     { projectId: { in: [...viewer.team.projectIds] } },
@@ -142,24 +148,19 @@ export const listDocumentLinkedTickets = async (
       admitted.push(projectId)
     }
   }
-  if (admitted.length === 0) return { tickets: [], more: false, next: null }
+  if (admitted.length === 0) return []
   const rows = await prisma.taskDocumentLink.findMany({
     where: { AND: [{ pageId, task: { AND: [readable, { projectId: { in: admitted } }] } }, afterCursor(query.after)] },
     orderBy: [{ createdAt: 'desc' }, { taskId: 'desc' }],
-    take: query.limit + 1,
-    select: { createdAt: true, taskId: true, task: { select: { projectId: true, title: true, status: true } } },
+    take: query.take,
+    select: { createdAt: true, taskId: true },
   })
-  const shown = rows.slice(0, query.limit)
-  const more = rows.length > query.limit
-  const last = shown.at(-1)
-  return {
-    tickets: shown.map((row) => ({
-      taskId: row.taskId, projectId: row.task.projectId as string, title: row.task.title, status: row.task.status,
-    })),
-    more,
-    next: more && last ? ticketsCursor(last) : null,
-  }
+  return rows.map((row) => ({ taskId: row.taskId, position: ticketsCursor(row) }))
 }
+
+/** The page itself, for the related read's seed: the same read that gates the rows above. */
+export const documentIsReadable = async (context: TaskDocumentLinkContext, pageId: string): Promise<boolean> =>
+  Boolean(context.viewer.baseEntitled && context.viewer.team && isUuid(pageId) && await readablePage(context, pageId))
 
 export const addTaskDocumentLink = async (
   context: TaskDocumentLinkContext, taskId: string, pageId: string,

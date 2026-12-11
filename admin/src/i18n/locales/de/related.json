@@ -1,0 +1,30 @@
+{
+  "groups": {
+    "document": {
+      "tickets": "Verknüpfte Tickets"
+    },
+    "crm_record": {
+      "tickets": "Tickets"
+    },
+    "ticket": {
+      "presented_in": "Vorgestellt in",
+      "documents": "Dokumente",
+      "customers": "Kunde"
+    },
+    "message": {
+      "presents": "Vorgestellte Tickets"
+    }
+  },
+  "more": {
+    "document": {
+      "tickets": "Weitere Tickets anzeigen"
+    },
+    "crm_record": {
+      "tickets": "Weitere Tickets anzeigen"
+    },
+    "ticket": {
+      "presented_in": "Weitere Nachrichten anzeigen"
+    }
+  },
+  "unavailable": "Diese Liste konnte nicht geladen werden."
+}
