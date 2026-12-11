@@ -287,10 +287,22 @@ In the normal scoped hybrid path, the worker embeds the question, ranks it
 against stored vectors and lexical results, then applies the existing
 procedure index floor. The [Jina benchmark](memory-recall-benchmark.md#results-with-jina-embeddings-v3-10-november-2026)
 demonstrated that hybrid thought retrieval can find known targets. The four
-NF-02 procedures have yet to go through that path. The lexical writer did
+NF-02 procedures went through that path on Maxis at `1aedcb2f48`. The lexical writer did
 not store a vector and lexical query retrieval provides no cosine. Replaying
 a duplicate through the ordinary capture path returns its existing row and
 does not fill an absent vector.
+
+The first fixed-query replay put the saved procedure in the automatic index
+in 4/4 hybrid cases and 0/4 lexical cases. The three original deliberate
+searches returned it in 3/3 hybrid and 0/3 lexical cases. The authorized
+control passed. An unrelated explicit search also returned the procedure at
+rank 2 (cosine 0.3601), without opening or applying it. The runner stopped
+there, before the retirement control or any of the eight live readers.
+The [Maxis receipt](https://unlikeotherai.nessie.works/api/attachments/bf894ce7-9734-4a2a-adef-8fd67e636588)
+contains the frozen plan and probes.
+
+Ranked procedure searches now accept either a full-text match or the existing
+0.45 procedure cosine threshold. Exact-ID lookup uses its ordinary read path.
 
 Before either lane runs, freeze the four original variant and feedback
 assignments, their saved versions, their actual held-out questions and each

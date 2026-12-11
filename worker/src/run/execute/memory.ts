@@ -42,7 +42,8 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
-import { isInstalledProcedure, isSavedProcedure, memoryIndexEntry, memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { isInstalledProcedure, isSavedProcedure, matchesRankedProcedureQuery, memoryIndexEntry,
+  memoryIndexParts, type RecalledThought } from './memory-index.js'
 import { recallStandingFacts, type StandingFacts } from './standing-fact-recall.js'
 
 const MAX_MEMORY_RESULTS = 5
@@ -356,6 +357,7 @@ export const recallMemories = async (
       || !found.some(result => learningMetadataOf(result.metadata))
       || await agentMemoryEnabled(deps.prisma, context.agent.id)
     const retained = found.filter((result) => inTeam.has(result.id)
+      && (!options.rankedDiscovery || matchesRankedProcedureQuery(result))
       && !isCurrentRequestCopy(result.metadata, currentMessageId)
       && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata)
       && (allowDocuments || !learningMetadataOf(result.metadata)))
