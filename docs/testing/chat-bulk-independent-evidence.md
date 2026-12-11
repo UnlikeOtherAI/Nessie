@@ -95,3 +95,21 @@ node scripts/agent-permissions/combine-chat-bulk-scores.mjs `
 | Exact six-row result | `ce8626aa5c7c0b790e22ccbbad266377e6d448879034f6273ad8de337c4f30a0` |
 | Combined exact 705 ledger | `36cc18fb16a2cc296507f31bf84f773ac42ead838f7ec2d0a0d2a57e65008c73` |
 | Raw evidence bundle | `ab3b97ca90a279a9200a39b53c4187df4dd3471b088a4ec173244347bf3e3df6` |
+
+## Targeted paired MCP
+
+The same exact fixture revision `a172641de8b618764bab2199dae73af0e847b726` ran a new seven-key prospective selection in a fresh database. The independent raw-finish hook recorded credential ID, human sponsor and verified scopes after the ordinary MCP route took over its reply socket. The separate SQL role matched the approved credential, exact returned message, original orchestrate request, independently admitted Run and one committed physical start. Credential or token bytes were excluded. One real paired calibration and six protected-operation controls gated both measured arms.
+
+Six `01.03` MCP operations and the `01.07` MCP page read formally passed. The combined exact 705 ledger has 33 passes and 1,260 open keys. Extract `chat-mcp-705bf74-targeted-33-evidence.tar.gz` and run the same component and strict commands using the index and audit below. To reproduce the combined ledger, pass `prior-20-score`, `prior-6-restart-score` and `strict-score` from the extract to `combine-chat-bulk-scores.mjs` after the census and fresh output path.
+
+| Paired MCP receipt | SHA-256 |
+| --- | --- |
+| Subject index | `bd5be973e1a1f2ba5f00cbbe083f889910b0c93f93c00453b98d5264a7e31dbc` |
+| Frozen plan | `ab9afbb2481e270e3f1c1b6ec1c70873feabf3aaf759a48a4604752574f252b5` |
+| Frozen strict plan | `ec4bd9ab4a9784b8af364a0bd5c27fb47941288191241992ace5cfb30277d2ae` |
+| Independent MCP calibration | `8f5fca6b22bf22cd62f8aaeb4aa056cb157d5c7f5cde0ba3260bd0e2ea17e068` |
+| Independent terminal SQL | `cd82ba4465ea3abdbba274a837e2eb7877f72a36453839c6c4f013a65d7974da` |
+| Component crosswalk | `215f076f6ddb98f0cec96ff27735eb775eebbd0bb5918e6af331c203c5a32fa4` |
+| Exact seven-row result | `3fb0261a440f7b859e2cc5f923f4757d783004e20a3bfc2450b2099a2916e935` |
+| Combined exact 705 ledger | `8588f2302f562e73f63a896086c13ddbb173da3641e83e54e60386c2cb2260e3` |
+| Raw evidence bundle | `4a09f4cd9c91b0dee47d9af3469b99024f91dc54354b97821f5273907e8f11c4` |
