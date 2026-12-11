@@ -4,13 +4,21 @@ Product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and tree `d066bc1dc3322b42cee
 
 **75 of the 1,304 cases passed independent scoring.** Four groups contribute 60 private Trigger cases, ten weekly recipient cases, three signed launch page reads and two signed handoff reads. Four of the five new launches used ordinary members. The mailbox launch used an organization administrator. All 15 calibration and comparison arms matched the signed actor and database admission. [Launch evidence and role assignments](306835dc-explicit-launch-independent.md)
 
-To replay the four groups, place the two normalized directories from the explicit-launch archive alongside the original captures. Run from the repository root.
+To reproduce this score from a clean checkout, run the following command with Python 3.12 or later and Node on the path. It verifies the archive, unpacks it in a fresh temporary directory, and runs the repository scorer. The replay checks the digest of the complete report. It needs no database, model, or original worktree.
+
+```sh
+python docs/testing/agent-permissions/replay-306835dc-score.py
+```
+
+The [405 scorer inputs](306835dc-75-score-inputs.tar.gz) contain the frozen inventory, four plans, four capture indexes and all 396 indexed observer files. The archive is 139,608 bytes, SHA-256 `0ed068920b8f2a0eec1833b81965b1a25fec78ae56c87662fa8e90f7440a853e`. These are the normalized inputs supplied to the scorer. Each originating fixture retains its raw execution evidence.
+
+To print the full JSON report, unpack the archive into a fresh directory and pass that directory as the last argument.
 
 ```sh
 node scripts/agent-permissions/score-batches.mjs \
   docs/testing/agent-permissions/scored-306835dc-75-batches.json \
   5dd973733f57a80ed5d4efd8b50ba5282df55f6ee84c9c4688aa8af89fb0a37a \
-  .artifacts/permissions-integrated/306-acceptance
+  path/to/unpacked-inputs
 ```
 
 The replay returned 75 distinct passes, zero measured failures and 1,229 unmeasured cases. The complete report SHA-256 is `8490bc1020f1363f4147915ff7a7f04c1b3e3e530eb53f0ef2d500ca67f3067c`. The original two-group replay is preserved below.
