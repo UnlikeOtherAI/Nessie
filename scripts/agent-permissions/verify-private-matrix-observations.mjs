@@ -172,6 +172,11 @@ const result = rows.map(row => {
     let entitledRetrieval
     let storageWitness
     if (exactAsset) {
+      assert.ok(start.claims.length >= 1)
+      if (state !== 'revoke-after-read') assert.equal(start.claims.length, 1)
+      assert.ok(start.claims.every(claim => (claim.queueJobId ?? claim.jobId) === start.queueJob.id))
+      assert.equal(start.queueJob.status, 'done')
+      assert.equal(start.status, run.run_status)
       const openings = (boundary, allowed) => assert.deepEqual(
         boundary.reads.map(read => [read.key, read.opened, read.bytesRead]),
         allowed ? [[exactAsset.storage_key, true, row.sourceByteLength]] : [])
