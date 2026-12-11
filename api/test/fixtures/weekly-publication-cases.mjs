@@ -1,4 +1,5 @@
 export const weeklyPublicationCases = [
+  { variant: 'same recipient over signed HTTP and paired MCP', database: 'weekly_projection_test_recipient' },
   { variant: 'wholly missed occurrence', database: 'weekly_projection_test_missed' },
   { variant: 'original', database: 'weekly_projection_test_original' },
   { variant: 'changed metadata', database: 'weekly_projection_test_metadata' },
