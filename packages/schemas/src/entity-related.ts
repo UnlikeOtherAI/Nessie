@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { EntityCardSchema, EntityRefSchema, ObjectKindSchema } from './entity-ref.js'
+import { defineLinkType, EntityCardSchema, EntityRefSchema, ObjectKindSchema } from './entity-ref.js'
 
 /**
  * The wire contract of `relatedEntities`: "what is connected to this thing"
@@ -78,3 +78,28 @@ export const EntityRelatedResponseSchema = z.object({
   groups: z.array(RelatedGroupSchema),
 }).strict()
 export type EntityRelatedResponse = z.infer<typeof EntityRelatedResponseSchema>
+
+/**
+ * The links this surface offers, each declared once and read from each end by
+ * its owner's reader. The keys belong to the admin's `related` namespace. A
+ * link that is neither local nor ticket-centred must fit this same shape
+ * before the surface grows: see docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md.
+ */
+
+/** A ticket's linked Documents, read from the document end. Owner: the ticket–document link. */
+export const TICKET_DOCUMENT_LINK = defineLinkType({
+  id: 'ticket.documents', labelKey: 'groups.ticket.documents', source: 'join', from: 'ticket', to: 'document',
+  inverse: { id: 'document.tickets', labelKey: 'groups.document.tickets' },
+})
+
+/** A customer's tickets, through the Clients conversations of the contacts linked to the record. Owner: Clients. */
+export const CUSTOMER_TICKET_LINK = defineLinkType({
+  id: 'crm_record.tickets', labelKey: 'groups.crm_record.tickets', source: 'join', from: 'crm_record', to: 'ticket',
+  inverse: { id: 'ticket.customers', labelKey: 'groups.ticket.customers' },
+})
+
+/** A message that presents a ticket, projected in the message's own write. Owner: messages. */
+export const MESSAGE_PRESENTS_LINK = defineLinkType({
+  id: 'message.presents', labelKey: 'groups.message.presents', source: 'content', from: 'message', to: 'ticket',
+  inverse: { id: 'ticket.presented_in', labelKey: 'groups.ticket.presented_in' },
+})

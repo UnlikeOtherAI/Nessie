@@ -1,0 +1,10 @@
+{
+  "groups": {
+    "document": { "tickets": "Úkoly" },
+    "crm_record": { "tickets": "Úkoly" },
+    "ticket": { "presented_in": "Zobrazeno v", "documents": "Dokumenty", "customers": "Zákazník" },
+    "message": { "presents": "Zobrazené úkoly" }
+  },
+  "showMore": "Zobrazit další",
+  "unavailable": "Tento seznam se nepodařilo načíst."
+}

@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { MESSAGE_PRESENTS_LINK_TYPE, projectCreatedMessageTicketLinks, withSweepLock, type SweepLockPool } from '@nessie/db'
-import { MESSAGE_TICKET_REFERENCE_KEY_LIST } from '@nessie/schemas'
+import { MESSAGE_PRESENTATION_KEYS } from '@nessie/schemas'
 
 /**
  * The backfill of existing presentations into `entity_links`
@@ -12,8 +12,9 @@ import { MESSAGE_TICKET_REFERENCE_KEY_LIST } from '@nessie/schemas'
  * messages after the recorded cursor, in id order, up to the window. The step
  * and the progress it records commit together, so a worker that stops midway
  * resumes from what is recorded, and a step that is replayed writes nothing
- * twice. When a pass reaches the end of the table the cursor returns to the
- * start, so a later message is found without anyone resetting the walk.
+ * twice. A first full pass covers every earlier message; a second catches what
+ * a replica that had not yet deployed wrote meanwhile. After that the walk
+ * rests: the writers keep the rows true from then on.
  *
  * Under `withSweepLock` one replica walks at a time; the lock alone neither
  * claims the work nor records the progress.
@@ -23,6 +24,8 @@ export const ENTITY_LINK_BACKFILL_LOCK_NAME = 'entity-link-backfill'
 /** Messages examined per step. A step is cheap and bounded whatever the table's size. */
 export const ENTITY_LINK_BACKFILL_WINDOW = 2_000
 export const ENTITY_LINK_BACKFILL_INTERVAL_MS = 15_000
+/** Full passes over the table before the walk rests. */
+export const ENTITY_LINK_BACKFILL_PASSES = 2
 
 export type EntityLinkBackfillStep = {
   /** Messages the step walked past. */
@@ -31,6 +34,8 @@ export type EntityLinkBackfillStep = {
   projected: number
   /** True when the step reached the end of the table and a pass is complete. */
   passComplete: boolean
+  /** True when the walk has finished its passes and this step did nothing. */
+  rested: boolean
 }
 
 type WindowRow = { next: string | null; examined: number; candidate_ids: string[]; candidate_metadata: unknown[] }
@@ -42,6 +47,7 @@ export const backfillMessageTicketLinks = async (
 ): Promise<EntityLinkBackfillStep> =>
   prisma.$transaction(async (tx) => {
     const state = await tx.entityLinkBackfillState.findUnique({ where: { id: MESSAGE_PRESENTS_LINK_TYPE } })
+    if ((state?.passes ?? 0) >= ENTITY_LINK_BACKFILL_PASSES) return { examined: 0, projected: 0, passComplete: false, rested: true }
     const cursor = state?.cursor ?? null
     // The window is decided first and its edge read once: the rows walked past
     // are counted, and the live messages in them that name a ticket and have no
@@ -52,7 +58,8 @@ export const backfillMessageTicketLinks = async (
         WHERE (${cursor}::uuid IS NULL OR id > ${cursor}::uuid)
         ORDER BY id LIMIT ${window}
       ), bounds AS (
-        SELECT (SELECT max(id) FROM walked)::text AS next, (SELECT count(*) FROM walked)::int AS examined
+        SELECT (SELECT id FROM walked ORDER BY id DESC LIMIT 1)::text AS next,
+               (SELECT count(*) FROM walked)::int AS examined
       )
       SELECT bounds.next, bounds.examined,
         COALESCE(array_agg(m.id::text ORDER BY m.id) FILTER (WHERE m.id IS NOT NULL), '{}') AS candidate_ids,
@@ -61,7 +68,7 @@ export const backfillMessageTicketLinks = async (
       LEFT JOIN messages m
         ON (${cursor}::uuid IS NULL OR m.id > ${cursor}::uuid) AND m.id <= bounds.next::uuid
           AND m.deleted_at IS NULL
-          AND m.metadata ?| ${MESSAGE_TICKET_REFERENCE_KEY_LIST}::text[]
+          AND m.metadata ?| ${[...MESSAGE_PRESENTATION_KEYS]}::text[]
           AND NOT EXISTS (SELECT 1 FROM entity_links l WHERE l.source_kind = 'message' AND l.source_id = m.id)`)
     const bound = edge ?? { next: null, examined: 0, candidate_ids: [], candidate_metadata: [] }
     let projected = 0
@@ -88,7 +95,7 @@ export const backfillMessageTicketLinks = async (
         passes: { increment: passComplete ? 1 : 0 },
       },
     })
-    return { examined: bound.examined, projected, passComplete }
+    return { examined: bound.examined, projected, passComplete, rested: false }
   })
 
 /** Every tick, one replica at a time. A failed step changes no progress and runs again. */

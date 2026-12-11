@@ -78,6 +78,7 @@ export {
   type RelatedSeedReader,
 } from './entity-related.js'
 export { runUnderDeadline } from './remote-deadline.js'
+export { readMessagesPresentingTicket, type PresentingMessageRow } from './message-related.js'
 export type {
   EntitySearchGenerator,
   GeneratorOutcome,

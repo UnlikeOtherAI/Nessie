@@ -90,7 +90,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const WORD = /[\p{L}\p{M}\p{N}]+/gu
 
 type ArmRow = { id: string; created_at: Date | string; rank: number }
-type CardRow = {
+export type MessageCardRow = {
   id: string
   thread_id: string
   root_message_id: string | null
@@ -109,7 +109,7 @@ type CardRow = {
 }
 
 /** Positional parameters for one statement. */
-class Params {
+export class Params {
   readonly values: unknown[] = []
 
   add(value: unknown): string {
@@ -122,7 +122,7 @@ class Params {
  * Admission for one message row `m`, its thread `t` and room `c`, before any
  * ranking or limit. Every statement below carries it.
  */
-const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScope): string => {
+export const admitted = (params: Params, viewer: SearchViewer, scope: MessageSearchScope): string => {
   const team = params.add(viewer.teamId)
   const clauses = [
     `c.organization_id = ${params.add(viewer.organizationId)}::uuid`,
@@ -153,6 +153,17 @@ const FROM = `messages m
       JOIN threads t ON t.id = m.thread_id
       JOIN channels c ON c.id = t.channel_id`
 
+/** The columns a message card is drawn from, and the joins that carry them. */
+export const MESSAGE_CARD_SELECT = `m.id, m.thread_id, m.root_message_id, m.content, m.role::text AS role,
+           m.metadata, m.agent_id, a.name AS agent_name, m.user_id, m.on_behalf_of_user_id, m.created_at,
+           c.id AS channel_id, c.label AS channel_label, c.visibility::text AS channel_visibility,
+           (SELECT json_agg(json_build_object(
+              'sourceAuthorUserId', mds.source_author_user_id, 'sourceChannelId', mds.source_channel_id
+            ) ORDER BY mds.source_channel_id, mds.source_author_user_id)
+            FROM message_disclosure_sources mds WHERE mds.message_id = m.id) AS disclosure_sources`
+export const MESSAGE_CARD_FROM = `${FROM}
+    LEFT JOIN agents a ON a.id = m.agent_id`
+
 /** The words document; the expression is the one `messages_content_simple_fts_idx` indexes. */
 const DOCUMENT = `to_tsvector('simple', m.content)`
 
@@ -164,7 +175,7 @@ const usableVector = (query: GeneratorQuery): string | null =>
     ? toVectorLiteral(query.embedding)
     : null
 
-const toDate = (value: Date | string): Date => value instanceof Date ? value : new Date(value)
+export const toDate = (value: Date | string): Date => value instanceof Date ? value : new Date(value)
 
 const excerpt = (text: string, at: number): string => {
   if (text.length <= PASSAGE_LENGTH) return text
@@ -189,8 +200,8 @@ const titleOf = (content: string): string => {
   return line.length <= TITLE_MAX ? line : `${line.slice(0, TITLE_MAX - 1)}…`
 }
 
-const cardFor = (
-  row: CardRow,
+export const cardFor = (
+  row: MessageCardRow,
   exact: boolean,
   terms: readonly string[],
   authors: ReadonlyMap<string, string | null>,
@@ -311,17 +322,10 @@ const searchMessagesForViewer = async (
   // since the candidate read is simply absent.
   const params = new Params()
   const where = admitted(params, viewer, scope)
-  const { rows } = await db.query(`SELECT m.id, m.thread_id, m.root_message_id, m.content, m.role::text AS role,
-           m.metadata, m.agent_id, a.name AS agent_name, m.user_id, m.on_behalf_of_user_id, m.created_at,
-           c.id AS channel_id, c.label AS channel_label, c.visibility::text AS channel_visibility,
-           (SELECT json_agg(json_build_object(
-              'sourceAuthorUserId', mds.source_author_user_id, 'sourceChannelId', mds.source_channel_id
-            ) ORDER BY mds.source_channel_id, mds.source_author_user_id)
-            FROM message_disclosure_sources mds WHERE mds.message_id = m.id) AS disclosure_sources
-    FROM ${FROM}
-    LEFT JOIN agents a ON a.id = m.agent_id
+  const { rows } = await db.query(`SELECT ${MESSAGE_CARD_SELECT}
+    FROM ${MESSAGE_CARD_FROM}
     WHERE m.id = ANY(${params.add(order)}::uuid[]) AND ${where}`, params.values)
-  const byId = new Map((rows as CardRow[]).map((row) => [row.id, row]))
+  const byId = new Map((rows as MessageCardRow[]).map((row) => [row.id, row]))
   const authorIds = [...new Set([...byId.values()].flatMap((row) => row.user_id ? [row.user_id] : []))]
   const authors = authorIds.length > 0 && scope.authorNames ? await scope.authorNames(authorIds) : new Map()
   const terms = searchTerms(query.text)
