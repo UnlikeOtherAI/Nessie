@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
 import { releasePermissionStart, summarizePermissionOverlap } from './permission-joint-measurement.mjs'
 
 const drive = `
@@ -63,7 +64,7 @@ test('isolated fixture pools release together and produce real overlapping loopb
   const directory = await mkdtemp(join(tmpdir(), 'permission-joint-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const { intervals, address } = await localEcho(t, 2 * width)
-  await Promise.all([
+  const [, , release] = await Promise.all([
     child(t, 'first', address, directory, width),
     child(t, 'second', address, directory, width),
     releasePermissionStart(directory, ['first', 'second'], 5000),
@@ -73,6 +74,31 @@ test('isolated fixture pools release together and produce real overlapping loopb
     Math.min(...intervals.map(row => row.startEpochMs))
   t.diagnostic(JSON.stringify({ ...stats, elapsedRequestWindowMs, elapsedEndToEndMs: performance.now() - launched }))
   assert.deepEqual(stats, { requests: 50, distinctCases: 50, peakConcurrentRequests: 50, peakDistinctCases: 50 })
+  const archives = await Promise.all(release.fixtures.map(async ({ fixture }) => {
+    const path = join(directory, fixture + '-requests.json')
+    const selected = intervals.filter(row => row.key.startsWith(fixture + '-'))
+    await writeFile(path, JSON.stringify({ release, fixture, intervals: selected }))
+    return path
+  }))
+  const cli = fileURLToPath(new URL('./permission-joint.mjs', import.meta.url))
+  for (const minimum of [50, 51]) {
+    const run = spawnSync(process.execPath, [cli, 'overlap', '--min-cases', String(minimum), ...archives], { encoding: 'utf8' })
+    assert.equal(run.status, minimum === 50 ? 0 : 1, run.stderr)
+    const report = JSON.parse(run.stdout)
+    assert.deepEqual(report, summarizePermissionOverlap(intervals, minimum))
+    assert.equal(report.reachedMinimum, minimum === 50)
+    assert.equal(report.millisecondsAtMinimum > 0, minimum === 50)
+    t.diagnostic(JSON.stringify(report))
+  }
+})
+
+test('time at the requested width counts distinct simultaneous cases across disjoint windows', () => {
+  const intervals = [
+    ['a', 1, 5], ['a', 2, 4], ['b', 3, 6], ['a', 7, 11], ['b', 9, 12], ['c', 12, 13],
+  ].map(([key, startEpochMs, endEpochMs], i) => ({ key, requestId: 'r' + i, startEpochMs, endEpochMs }))
+  assert.equal(summarizePermissionOverlap(intervals, 2).millisecondsAtMinimum, 4)
+  assert.equal(summarizePermissionOverlap(intervals, 3).reachedMinimum, false)
+  assert.throws(() => summarizePermissionOverlap(intervals, 0), /positive integer/)
 })
 
 test('serial fixture pools have separate request windows and peaks are not added', { timeout: 10_000 }, async t => {

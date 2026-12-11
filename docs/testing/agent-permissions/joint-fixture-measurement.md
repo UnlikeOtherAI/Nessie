@@ -24,12 +24,14 @@ NESSIE_PERMISSION_JOINT_DIR="$JOINT" DATABASE_URL="$PAGE_DB" \
   node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx \
        --test api/test/fixtures/permission-page-batch.test.ts
 
-node scripts/agent-permissions/permission-joint.mjs overlap \
+node scripts/agent-permissions/permission-joint.mjs overlap --min-cases 50 \
   "$CHAT_OUT/joint-requests.json" "$PAGE_OUT/joint-requests.json"
 ```
 
 Use the same absolute `JOINT` path in all shells. Set `NESSIE_PERMISSION_JOINT_TIMEOUT_MS` in all three to change the default 90-second readiness bound, up to 120 seconds. If a participant fails before readiness, the coordinator writes an abandonment receipt and the other fixture stops waiting. Use a new directory for retries.
 
 The combined peak uses completed server request intervals correlated to each validated case and request ID. It excludes setup, calibration, independent control reads, and cases blocked before the protected request. A case counts once even when several of its requests are live. The report shows the peak for requests and the peak for distinct cases separately. The barrier permits overlap, and the combined request archives show whether it occurred.
+
+For a 50-case batch, `--min-cases 50` reports the total milliseconds during which at least 50 distinct cases had a request in flight. The command exits with status 1 if it measures zero time at that width. Omit the option for a report without a target. Smaller focused checks can use their own width. This timing report is independent of the permission verdicts.
 
 The localhost regression uses two Node fixture processes and an echo service. Two pools of 25 cases produced 50 overlapping requests after a joint release. A separate serial check ran two pools of two cases and observed a combined peak of two. A missing fixture yielded a timeout and abandonment with no release. These are scheduling measurements, separate from scored product permissions.
