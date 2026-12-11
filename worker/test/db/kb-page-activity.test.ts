@@ -52,7 +52,8 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
           organizationId: scope.organizationId, scopeId: basisChannelId, scopeType: 'channel' } } } : {}),
       } })
     const hiddenRoom = randomUUID()
-    await version(2, 5)
+    // A listed version made from a room the run is in: its basis is part of what the run now holds.
+    await version(2, 5, scope.channelId)
     await version(3, 4, hiddenRoom)
     await version(4, 3)
     await recordKnowledgeChange(pipeline.prisma as unknown as Prisma.TransactionClient, {
@@ -82,6 +83,7 @@ runDatabaseTest('kb_page_activity admits the page, leaves out an unreadable vers
     assert.ok(!out.includes(hiddenRoom))
     const stamps = consumedSources.list().map((entry) => `${entry.scopeType}:${entry.scopeId}`)
     assert.ok(stamps.includes(`agent:${scope.agentId}`), 'the document’s space is stamped after the gate')
+    assert.ok(stamps.includes(`channel:${scope.channelId}`), 'the basis of a listed version is stamped')
     assert.ok(!stamps.includes(`channel:${hiddenRoom}`), 'the basis of a version that is not listed is never stamped')
     assert.equal(consumedSources.admittedVersions?.().length ?? 0, 0, 'no body was read, so no body receipt is recorded')
 

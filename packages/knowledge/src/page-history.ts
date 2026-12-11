@@ -20,7 +20,6 @@ import {
   type KnowledgePageChangesPosition,
 } from './change-journal.js'
 import type { KnowledgePageRecord } from './types.js'
-import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 import { readableKnowledgeVersionWhere } from './version-disclosure-where.js'
 
 /**
@@ -36,8 +35,9 @@ import { readableKnowledgeVersionWhere } from './version-disclosure-where.js'
  *
  * The caller admits the page first (`page` is the record it admitted); a page
  * that has since been deleted answers as missing here, whatever its journal
- * rows still say. A version the viewer may not read is left out in the query,
- * before the limit, as the version list leaves it out.
+ * rows still say. A version the viewer may not read is left out in the query
+ * (`readableKnowledgeVersionWhere`, the version list's own gate asked of one
+ * version), before the limit, so it takes no slot and moves no cursor.
  */
 export class PageHistoryError extends Error {
   constructor(readonly code: 'CURSOR_INVALID') {
@@ -52,10 +52,8 @@ const NOTE_MAX = 200
 const VERSION_SELECT = {
   authorId: true,
   authorType: true,
-  basisScopes: { select: { scopeId: true, scopeType: true } },
   changeComment: true,
   createdAt: true,
-  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
   id: true,
   versionNumber: true,
 } satisfies Prisma.KnowledgePageVersionSelect
@@ -152,8 +150,6 @@ export const readPageHistory = async (
   })
 
   const versionEntries: Candidate[] = versions
-    // The query already asked; the predicate stays what a read answers.
-    .filter((version) => input.disclosureViewer === null || canReadKnowledgePageVersion(version, input.disclosureViewer))
     .map((version): Candidate => ({
       at: version.createdAt,
       seq: BigInt(version.versionNumber),
