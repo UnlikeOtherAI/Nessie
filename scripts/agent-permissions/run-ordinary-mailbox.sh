@@ -82,4 +82,9 @@ fi
 wait "$driverPid" || status=$?
 snapshot final
 echo "$status" > "$out/batch.exit"
-exit "$status"
+if [[ "$status" != 0 ]]; then exit "$status"; fi
+reconciled=0
+node scripts/agent-permissions/reconcile-ordinary-mailbox.mjs "$out" > "$out/report.json" || reconciled=$?
+echo "$reconciled" > "$out/normalize.exit"
+# A valid positive control still has no denied worker comparison. Its verdict is OPEN (2).
+test "$reconciled" = 2
