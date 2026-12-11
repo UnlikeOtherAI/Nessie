@@ -837,10 +837,10 @@ Facts not restated there:
   That holds on every read that returns the row, list or single: the task list,
   the task detail, the board task list (`listBoardTasksForUser`,
   `api/src/services/tasks.ts`, used by `GET
-  /api/projects/:projectId/boards/:boardId/tasks` and the MCP
-  `nessie_board_get`) all leave an unreadable row out. `listBoardTasks`
-  (`@nessie/team-admin`) is unscoped placement and must not be returned to a
-  viewer directly.
+  /api/projects/:projectId/boards/:boardId/tasks`) and the MCP ticket search
+  (`nessie_task_search`; `nessie_board_get` lists no tickets) all leave an
+  unreadable row out. `listBoardTasks` (`@nessie/team-admin`) is unscoped
+  placement and must not be returned to a viewer directly.
 - Message search reach is the same for every role — organisation and team
   owners and admins included — and follows Slack/Teams: public standard
   channels plus the conversations the searcher is a member of. A direct message

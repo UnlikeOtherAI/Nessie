@@ -387,12 +387,16 @@ dbSuite('paired-agent document search and history', () => {
       assert.deepEqual(older.page, { id: pages.rota.id, spaceId: ids.spaceA, title: 'Keeper rota', kind: 'document',
         latestVersionId: rotaVersions.draft, publishedVersionId: rotaVersions.published })
       assert.equal((older.version as { body: string }).body, '<p>Lighthouse keeper rota for the winter.</p>')
-      // A malformed cursor is an input error, answered before any read.
+      // A malformed cursor is an input error: a structured result naming the parameter, answered before any read.
       const malformed = await client.callTool({ name: 'nessie_tool_run_read', arguments: {
         name: 'nessie_doc_versions', arguments: { pageId: hit.id, cursor: 'abc' } } })
       assert.equal(malformed.isError, true)
-      assert.match((malformed.content as Array<{ text: string }>)[0]!.text,
-        /Invalid arguments for tool nessie_doc_versions/u)
+      assert.deepEqual(JSON.parse((malformed.content as Array<{ text: string }>)[0]!.text), {
+        code: 'MCP_TOOL_INPUT_INVALID', name: 'nessie_doc_versions', section: 'documents',
+        issues: [{ path: 'cursor', message: 'Invalid' }],
+        error: 'The arguments do not fit nessie_doc_versions. Each issue names a parameter; read the tool’s inputs with '
+          + 'nessie_tool_section_get and tools set to its name.',
+      })
     } finally {
       await Promise.allSettled([client.close(), server.close()])
     }
