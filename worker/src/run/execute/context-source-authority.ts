@@ -1,3 +1,4 @@
+import { currentDirectPageShare } from '../pa-tools/knowledge-direct-page-share.js'
 import { authorizeNativeFinanceSource } from './finance-native-source.js'
 import { authorizeMemorySource } from './memory-source-authority.js'
 import { authorizeEmailSourceReceipt } from './email-source-receipt.js'
@@ -69,10 +70,14 @@ export const authorizeContextSources = async (
       throw new Error('A retained conversation share was revoked')
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+    const pageShareIds = new Set(receipt.versions.flatMap(source =>
+      source.kind === 'knowledge_version' && source.knowledgePageShare ? [source.knowledgePageShare.id] : []))
+    // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
+    const ordinaryBasis = basis.filter(scope => scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
     // Unknown authors constrain disclosure; reading still requires current access to every source channel.
     if (receipt.source.version !== '1'
       || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
-      || !viewerSatisfiesBasis(basis, viewer, shared.length ? impliedByShares : new Set())
+      || !viewerSatisfiesBasis(ordinaryBasis, viewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source =>
         !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
       throw new Error('A retained context source was revoked or cannot be traced')
@@ -133,7 +138,15 @@ export const authorizeContextSources = async (
         if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
         releasedBody = true
       }
-      if (!row || !space || row.page.deletedAt || !canReadSpace(space, spaceViewer)
+      const share = source.knowledgePageShare
+      const liveShare = share && row && space && !row.page.deletedAt && viewer.kind === 'user'
+        ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space, { ...row.page, deletedAt: null })
+        : null
+      const homeReadable = share ? liveShare?.id === share.id && liveShare.teamId === share.teamId
+        && source.knowledgeSpaceId === space?.id
+        && basis.some(scope => scope.scopeType === 'knowledge_page_share' && scope.scopeId === share.id)
+        : space && canReadSpace(space, spaceViewer)
+      if (!row || !space || row.page.deletedAt || !homeReadable
         || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
         || String(row.versionNumber) !== source.version
         || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash

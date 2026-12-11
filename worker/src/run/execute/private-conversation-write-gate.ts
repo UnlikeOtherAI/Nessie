@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   BROWSER_ACT_TOOL_ID,
@@ -188,7 +189,7 @@ export const blocksExactSpaceEgress = (input: {
   operatorVerb?: boolean
   toolName: string
   args?: Record<string, unknown>
-}): boolean => input.context.consumedSources.list().some(scope => scope.scopeType === 'space') && (
+}): boolean => input.context.consumedSources.list().some(scope => requiresDirectKnowledgeAccess(scope)) && (
   input.isExternal
   || isBrowserWriteTool(input.toolName, input.args)
   || PUBLIC_NETWORK_TOOL_IDS.has(input.toolName)

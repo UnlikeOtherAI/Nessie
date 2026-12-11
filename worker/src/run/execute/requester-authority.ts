@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis,
@@ -99,7 +100,7 @@ export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<Wri
   const scopes = [...beyond.blocking, ...(input.releasesPrivateConversations ? beyond.privateConversation : [])]
   if (scopes.length === 0) return { kind: 'team_common' }
   const requester = liveRequesterOf(input.sources, input.actorContext)
-  if (scopes.some(scope => scope.scopeType === 'space')) {
+  if (scopes.some(scope => requiresDirectKnowledgeAccess(scope))) {
     return { kind: 'refused', reason: 'exact_space_restricted', scopes, requesterUserId: requester?.userId ?? null }
   }
   if (!requester) return { kind: 'refused', reason: 'no_live_requester', scopes, requesterUserId: null }

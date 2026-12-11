@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from './disclosure-predicate.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { captureSavedActorAuthority } from './saved-actor-authority.js'
@@ -56,7 +57,7 @@ export const canGrantDisclosure = async (
 ): Promise<boolean> => {
   if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
     || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
-  if (input.basis.length === 0 || input.basis.some(scope => scope.scopeType === 'space')) {
+  if (input.basis.length === 0 || input.basis.some(scope => requiresDirectKnowledgeAccess(scope))) {
     return false
   }
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
@@ -90,7 +91,7 @@ export type GrantDuration = (typeof ALLOWED_GRANT_DURATIONS)[number]
 export const allowedDurationsForBasis = (
   basis: readonly { scopeType: string }[],
 ): GrantDuration[] =>
-  basis.some((scope) => scope.scopeType === 'user' || scope.scopeType === 'space')
+  basis.some((scope) => scope.scopeType === 'user' || requiresDirectKnowledgeAccess(scope))
     ? []
     : [...ALLOWED_GRANT_DURATIONS]
 

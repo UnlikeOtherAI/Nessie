@@ -66,7 +66,7 @@ test('same member reads one explicitly shared page through two inherited Goals',
   const attempts = { allow: { api: randomUUID(), agent: randomUUID() }, deny: { api: randomUUID(), agent: randomUUID() } }
   const calibration = await chat.prepare('17.01')
   const controlAttempts = { api: randomUUID(), agent: randomUUID() }
-  await phase('plan', { product: '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4', fixture: process.env.GOAL_FIXTURE,
+  await phase('plan', { product: process.env.GOAL_PRODUCT ?? '306835dc1b3dde6e9c6f98a96f9c1f415e5934d4', fixture: process.env.GOAL_FIXTURE,
     key: ['17.01', 'worker', 'inherited-run', 'read-source-page', 'read', 'origin-conversation'],
     scope, authorId, pageId: page.id, versionId: page.latestVersion.id, marker, attempts, threads,
     calibration, controlAttempts, controlPage: { id: fixture.sharedPage.id, version: fixture.sharedPage.latestVersion!.id }, provider: model.url, startsPerArm: 1, admission: 'signed member, explicit human start inherited from its own Goal root',

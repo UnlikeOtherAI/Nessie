@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { MessageRole, Prisma, PrismaClient } from '@prisma/client'
 import { POSTED_BY_RUN_METADATA_KEY } from '@nessie/schemas'
 import { computeReplyBasis, type BasisScope } from './disclosure-basis.js'
@@ -184,7 +185,7 @@ export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
   if (basis.length === 0) return { requestedBy: null, restriction: [], sharedBy: null }
   // Exact space membership remains a reader check, including in the source room.
-  if (basis.some(scope => scope.scopeType === 'space')) {
+  if (basis.some(scope => requiresDirectKnowledgeAccess(scope))) {
     return { requestedBy: null, restriction: basis, sharedBy: null }
   }
   const requestedBy = requestedShareOf(context, basis)
