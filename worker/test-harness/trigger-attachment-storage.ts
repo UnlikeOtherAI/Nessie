@@ -7,7 +7,7 @@ import { loadConfig } from '@nessie/config'
 import { getStorage, type Storage } from '@nessie/runtime'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
 
-type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
+type Fixture = Pick<Awaited<ReturnType<typeof setupTriggerResources>>, 'prisma' | 'attachment' | 'bytes' | 'privatePage'>
 type ReadObservation = { observedAt: string; key: string; opened: boolean; bytesRead: number | null }
 type Boundary = { label: string; runId: string | null; reads: ReadObservation[] }
 
