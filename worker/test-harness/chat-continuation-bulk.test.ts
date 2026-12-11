@@ -101,10 +101,11 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
   await assertGlobalQueuesQuiet(prisma)
   assert.equal(await prisma.organization.count(), 1)
   await prisma.projectMember.create({ data: { projectId: scope.projectId, userId: s.authorId, role: 'member' } })
-  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true })
-  const { api } = entry
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
+  const entry = await createSignedChatBulkEntry(t, s, { versionDownload: true, ordinaryManual: true },
+    pipeline.deps.realtimeTransport)
+  const { api } = entry
   const requireObserver = process.env.NESSIE_CHAT_CONTINUATION_REQUIRE_OBSERVER !== '0'
   const observerDir = process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DIR
   if (requireObserver) assert.ok(observerDir)
@@ -179,8 +180,22 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     const subscription = pipeline.queueProvider.subscribe('run.execute', async (job, { signal }) => {
       try {
         const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-        assert.equal(payload.runId, runId)
         const execute = () => executeRunJob(pipeline.deps, payload, { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal })
+        if (payload.runId !== runId) {
+          // One real queue serves all fixture arms. Settle an earlier room job
+          // through its own handler and authority without measuring or scripting
+          // this arm's protected operation on that other execution.
+          const other = await prisma.thread.findUniqueOrThrow({ where: { id: payload.threadId }, select: { channelId: true } })
+          assert.ok(channelIds.includes(other.channelId))
+          assert.equal(payload.actorContext.tenant.organizationId, scope.organizationId)
+          assert.equal(payload.actorContext.tenant.teamId, scope.teamId)
+          assert.equal(resolveEffectiveUserId({ actorContext: payload.actorContext }), scope.userId)
+          const receipt = await model.withRun(payload.runId, toolScenario(base, []), execute)
+          save('unmeasured-queue-' + job.id + '-' + job.attempt + '.json', {
+            runId: payload.runId, waitingForRunId: runId, jobId: job.id, wire: receipt.wire,
+          })
+          return
+        }
         const { wire } = await model.withRun(runId, scenario, () => observe ? observe(execute) : execute())
         outcome.resolve({ wire, jobId: job.id })
       } catch (error) {
@@ -277,6 +292,9 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
         const launched = await entry.start(family, arm.transport, target, pipeline.deps)
         runId = launched.run.id
         save(arm.id + '-ingress.json', { plan, ...launched })
+        if (family === '01.04') await checkpoint(arm.id + '-bound-thread', {
+          roomId: target.channelId, issuedThreadId: launched.run.threadId, ingress: launched.evidence.ingress,
+        })
       } else if (family === '16.01') {
         const predecessor = await entry.start('01.07', 'worker', target, pipeline.deps)
         const cancelled = await api.observeSignedResource('POST', '/api/runs/' + predecessor.run.id + '/cancel')
@@ -343,6 +361,8 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
       })
       for (const row of byKey.cases) results.set(row.key, [...(results.get(row.key) ?? []), row])
     } catch (error) {
+      save(arm.id + '-incomplete.json', { plan, armId: arm.id,
+        error: error instanceof Error ? error.stack ?? error.message : String(error) })
       for (const row of arm.keys) {
         const key = JSON.stringify(row.key)
         results.set(key, [...(results.get(key) ?? []), { status: 'failed', armId: arm.id, error: String(error) }])

@@ -15,19 +15,22 @@ import { ensurePersonalAssistantAgent } from '../../api/src/services/personal-as
 import { mintAgentAccessCredential } from '../../api/src/services/mcp-agent/agent-credential.js'
 import { executeOrchestrateDecideJob, type OrchestrateDecideDeps } from '../src/run/orchestrate.js'
 import type { setupTriggerResources } from '../test/db/trigger-resource-fixture.js'
+import type { RouteDeps } from '../../api/src/routes/types.js'
 
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
 type Options = NonNullable<Parameters<typeof triggerResourceApi>[3]>
 const content = 'Podívej se prosím na podklady v zadání.'
 
-export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture, options: Options) {
+export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture, options: Options,
+  realtime: OrchestrateDecideDeps['realtimeTransport']) {
   const { prisma, scope } = fixture
   const { organizationId, teamId, projectId, userId } = scope
   const api = await triggerResourceApi(t, scope, fixture.authorId, {
     ...options, ordinaryThreadHistory: true, ticketSteer: false,
     register(app, base) {
       const deps = { ...base, sharedModelClient: null, messageMemoryCaptureConfig: null,
-        personDisplays: createLivePersonDisplayResolver(), uoaIdentityDirectory: createUoaIdentityDirectory() }
+        personDisplays: createLivePersonDisplayResolver(), uoaIdentityDirectory: createUoaIdentityDirectory(),
+        realtimeHub: realtime as unknown as RouteDeps['realtimeHub'] }
       registerAgentConversationRoutes(app, deps)
       registerMcpEndpointRoutes(app, deps)
       registerRunRoutes(app, deps)
@@ -102,11 +105,16 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
   }
   const start = async (entry: string, transport: string, target: Awaited<ReturnType<typeof prepare>>,
     deps: OrchestrateDecideDeps) => {
-    const { agentId, threadId, channelId } = target
+    const { agentId, channelId } = target
+    let { threadId } = target
     let message
     if (entry === '01.04') {
       const opened = await conversation(channelId, content)
-      assert.equal(opened.data.conversation.id, threadId)
+      threadId = opened.data.conversation.id as string
+      const created = await prisma.thread.findUniqueOrThrow({ where: { id: threadId } })
+      assert.equal(created.channelId, channelId)
+      assert.equal(created.startedByUserId, userId)
+      assert.equal(created.agentId, agentId)
       message = { messageId: opened.data.message.id as string, ingress: opened.signed }
     } else if (transport === 'mcp') message = await sendPaired(threadId)
     else {
