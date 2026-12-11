@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import Fastify, { type FastifyInstance } from 'fastify'
@@ -45,45 +46,23 @@ export async function triggerResourceApi(
   t.after(() => app.close())
   registerGlobalAuthHook(app, server)
   const requestIds = new Set<string>()
-  let ingressRequestId: string | undefined
-  let signedEvidence: { userId: string; teamId?: string; auth?: string } | undefined
-  let observedActor: { requestId: string; principal: string; team: string | undefined } | undefined
-  let admittedRequestId: string | undefined
+  const evidenceAttempt = new AsyncLocalStorage<string>()
   app.addHook('preHandler', async (request, reply) => {
-    ingressRequestId = request.actorContext?.actionContext.requestId
     const actor = request.actorContext
-    signedEvidence = actor?.actor.actorType === 'user' ? {
-      userId: actor.actor.actorId, teamId: actor.tenant.teamId, auth: request.authenticatedWith,
-    } : undefined
-    if (['/api/knowledge-base/spaces/:spaceId/pages', '/api/knowledge-base/search',
-      '/api/threads/:threadId/messages'].includes(request.routeOptions.url ?? '') && signedEvidence?.auth === 'session') {
-      reply.header('x-fixture-resource-user', signedEvidence.userId)
-      reply.header('x-fixture-resource-team', signedEvidence.teamId)
-      reply.header('x-fixture-resource-request', ingressRequestId)
+    if (!actor) return
+    reply.header('x-fixture-request-id', actor.actionContext.requestId)
+    if (actor.tenant.teamId) reply.header('x-fixture-team-id', actor.tenant.teamId)
+    if (actor.tenant.projectId) reply.header('x-fixture-project-id', actor.tenant.projectId)
+    reply.header('x-fixture-actor-id', actor.actor.actorId)
+    if (actor.actor.actorType === 'user') {
+      if (actor.actor.roles) reply.header('x-fixture-actor-roles', JSON.stringify(actor.actor.roles))
+      if (request.authenticatedWith) reply.header('x-fixture-auth', request.authenticatedWith)
     }
     if (request.routeOptions.url === '/api/events') {
-      const actor = request.actorContext!
-      reply.header('x-fixture-request-id', actor.actionContext.requestId)
-      reply.header('x-fixture-actor-id', actor.actor.actorId)
-      reply.header('x-fixture-team-id', actor.tenant.teamId)
       const body = request.body as { eventType: string; dedupeKey?: string }
       if (body.dedupeKey) reply.header('x-fixture-occurrence-key',
         publicEventOccurrenceKey(actor, body.eventType, body.dedupeKey))
-      return
     }
-    if (!['/api/knowledge-base/pages/:pageId', '/api/mail/accounts/:source/:accountId/threads/:threadId',
-      '/api/task-sets/:id/items/:itemId', '/api/runs/:runId/restart', '/api/approvals/:approvalId/resolve']
-      .includes(request.routeOptions.url ?? '')) return
-    const context = request.actorContext
-    assert.ok(context)
-    assert.equal(context.actor.actorType, 'user')
-    assert.equal(context.actor.actorId, scope.userId)
-    assert.deepEqual(context.actor.roles, [options.role ?? 'member'])
-    admittedRequestId = context.actionContext.requestId
-    observedActor = { requestId: admittedRequestId, principal: context.actor.actorId, team: context.tenant.teamId }
-    reply.header('x-fixture-request-id', admittedRequestId)
-    assert.equal(context.tenant.teamId, scope.teamId)
-    assert.equal(context.tenant.projectId, scope.projectId)
   })
   const deps = server as RouteDeps
   const knowledge = createKnowledgeAccess(deps)
@@ -143,54 +122,69 @@ export async function triggerResourceApi(
     method: 'POST', url: '/api/events', headers: await session(publisher, 'admin'), payload: { eventType, dedupeKey },
   })
   const member = await session(scope.userId, options.role ?? 'member')
+  const evidenceActors = new Map([[scope.userId, member]])
+  const signedActor = (userId: string) => evidenceActors.get(userId) ?? session(userId, 'member')
+  const signedHeaders = (headers: { authorization: string }) => {
+    const attempt = evidenceAttempt.getStore()
+    return attempt ? { ...headers, 'x-permissions-attempt': attempt } : headers
+  }
+  const observeSigned = (headers: Record<string, unknown>, userId: string) => {
+    const requestId = headers['x-fixture-request-id']
+    assert.ok(typeof requestId === 'string' && requestId)
+    const signedEvidence = { userId: headers['x-fixture-actor-id'], teamId: headers['x-fixture-team-id'],
+      auth: headers['x-fixture-auth'] }
+    assert.deepEqual(signedEvidence, { userId, teamId: scope.teamId, auth: 'session' })
+    assert.ok(!requestIds.has(requestId), 'each signed fixture call has its own request ID')
+    requestIds.add(requestId)
+    return { requestId, signedEvidence: { userId, teamId: scope.teamId, auth: 'session' } }
+  }
   const authenticated = async (method: 'GET' | 'POST', url: string, payload?: Record<string, string>) => {
     const anonymous = await app.inject({ method, url, payload })
     assert.equal(anonymous.statusCode, 401, anonymous.body)
-    admittedRequestId = undefined
-    const response = await app.inject({ method, url, headers: member, payload })
-    assert.ok(admittedRequestId && !requestIds.has(admittedRequestId))
-    assert.ok(observedActor)
-    assert.equal(observedActor.requestId, admittedRequestId)
-    requestIds.add(admittedRequestId)
-    return { status: response.statusCode, body: response.body, ...observedActor }
+    const response = await app.inject({ method, url, headers: signedHeaders(member), payload })
+    const { requestId } = observeSigned(response.headers, scope.userId)
+    assert.equal(response.headers['x-fixture-actor-roles'], JSON.stringify([options.role ?? 'member']))
+    assert.equal(response.headers['x-fixture-project-id'], scope.projectId)
+    return { status: response.statusCode, body: response.body, requestId, principal: scope.userId, team: scope.teamId }
   }
   return {
+    withEvidenceAttempt<T>(attempt: string, invoke: () => Promise<T>): Promise<T> {
+      return evidenceAttempt.run(attempt, invoke)
+    },
+    async prepareEvidenceActors(userIds: readonly string[]): Promise<void> {
+      for (const userId of userIds) {
+        if (!evidenceActors.has(userId)) evidenceActors.set(userId, await session(userId, 'member'))
+      }
+    },
     async observeSignedResource(method: 'GET' | 'POST', url: string,
       payload?: Record<string, unknown>, userId = scope.userId) {
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
-      const response = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
-      const requestId = response.headers['x-fixture-resource-request']
-      assert.equal(response.headers['x-fixture-resource-user'], userId)
-      assert.equal(response.headers['x-fixture-resource-team'], scope.teamId)
-      assert.ok(typeof requestId === 'string' && requestId)
+      const headers = await signedActor(userId)
+      const response = await app.inject({ method, url, headers: signedHeaders(headers), ...(payload ? { payload } : {}) })
+      const { requestId } = observeSigned(response.headers, userId)
       return { status: response.statusCode, body: response.body, requestId, principal: userId, team: scope.teamId }
     },
     async observeVersionDownload(pageId: string, versionId: string, userId = scope.userId) {
       const path = `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
-      ingressRequestId = undefined
-      const response = await app.inject({ method: 'GET', url: path, headers })
-      assert.ok(ingressRequestId)
-      assert.deepEqual(signedEvidence, { userId, teamId: scope.teamId, auth: 'session' })
+      const headers = await signedActor(userId)
+      const response = await app.inject({ method: 'GET', url: path, headers: signedHeaders(headers) })
+      const { requestId, signedEvidence } = observeSigned(response.headers, userId)
       return { status: response.statusCode, body: response.body, raw: response.rawPayload,
-        contentType: response.headers['content-type'], requestId: ingressRequestId, signedEvidence, pageId, versionId }
+        contentType: response.headers['content-type'], requestId, signedEvidence, pageId, versionId }
     },
     async manual(triggerId: string, dedupeKey: string) {
       assert.ok(options.ordinaryManual)
-      const response = await this.request('POST', `/api/triggers/${triggerId}/fire`, { dedupeKey })
-      assert.equal(response.status, 202, response.body)
-      assert.ok(response.requestId)
-      assert.deepEqual(signedEvidence, { userId: scope.userId, teamId: scope.teamId, auth: 'session' })
-      return { ...response, signedEvidence }
+      const response = await app.inject({ method: 'POST', url: `/api/triggers/${triggerId}/fire`,
+        headers: signedHeaders(member), payload: { dedupeKey } })
+      assert.equal(response.statusCode, 202, response.body)
+      const proof = observeSigned(response.headers, scope.userId)
+      return { status: response.statusCode, body: response.body, ...proof }
     },
     async observeRecipient(url: string, userId: string) {
       assert.ok(options.ordinaryManual)
-      ingressRequestId = undefined
-      const headers = userId === scope.userId ? member : await session(userId, 'member')
-      const response = await app.inject({ method: 'GET', url, headers })
-      assert.ok(ingressRequestId)
-      assert.deepEqual(signedEvidence, { userId, teamId: scope.teamId, auth: 'session' })
-      return { url, status: response.statusCode, body: response.body, requestId: ingressRequestId, signedEvidence }
+      const headers = await signedActor(userId)
+      const response = await app.inject({ method: 'GET', url, headers: signedHeaders(headers) })
+      const proof = observeSigned(response.headers, userId)
+      return { url, status: response.statusCode, body: response.body, ...proof }
     },
     async callTool(token: string, name: string, args: Record<string, unknown>) {
       const response = await app.inject({ method: 'POST', url: '/mcp', headers: {
@@ -222,9 +216,10 @@ export async function triggerResourceApi(
       return { body: response.body, status: response.statusCode, space }
     },
     async request(method: 'GET' | 'POST' | 'DELETE', url: string, payload?: Record<string, unknown>) {
-      ingressRequestId = undefined
-      const response = await app.inject({ method, url, headers: member, ...(payload ? { payload } : {}) })
-      return { status: response.statusCode, body: response.body, requestId: ingressRequestId }
+      const response = await app.inject({ method, url, headers: signedHeaders(member), ...(payload ? { payload } : {}) })
+      const requestId = response.headers['x-fixture-request-id']
+      return { status: response.statusCode, body: response.body, requestId: typeof requestId === 'string'
+        ? requestId : undefined }
     },
     async readMailThread(accountId: string, threadId: string) {
       assert.ok(options.mailFetch, 'A synthetic provider is required for mailbox evidence')
