@@ -57,8 +57,8 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
     new Set(['knowledge_page_share:' + share.id])), false)
   const machineThread = await prisma.thread.create({ data: { channelId: channel.id } })
   const delivery = await fire(machineThread.id, 'webhook', 'team')
-  assert.ok(delivery.runId)
-  const machine = await queuedPayload(delivery.runId)
+  const machineRun = await prisma.run.findFirstOrThrow({ where: { triggerDeliveryId: delivery.id } })
+  const machine = await queuedPayload(machineRun.id)
   assert.equal(machine.actorContext.actor.actorType, 'agent')
   assert.equal((await runKbPageReadTool({ ...tool, actorContext: machine.actorContext,
     run: { ...tool.run, id: machine.runId, threadId: machine.threadId } }, { pageId: page.id })).outputPreview,
