@@ -25,9 +25,12 @@ const marker = markerName ? readFileSync(join(dirname(path), markerName)) : null
 if (marker) assert.deepEqual(JSON.parse(marker).plan, { file: 'plan.json', sha256: expect })
 const arms = plan.cases.flatMap(row => row.arms)
 const ownerless = plan.cases.some(row => row.key[3] === 'read-ownerless-page-under-exact-private-space-membership')
+const pendingReplay = plan.cases.filter(row => row.key[0] === '16.06')
+const pendingThreadIds = new Set(pendingReplay.flatMap(row => row.arms.map(arm => arm.threadId)))
+if (pendingReplay.length) assert.equal(pendingThreadIds.size, 2)
 const calibration = plan.calibration
 const ids = [...new Set([...arms.map(arm => arm.threadId), ...(calibration ? [calibration.threadId] : [])])]
-assert.equal(ids.length, calibration ? 19 : 18)
+assert.equal(ids.length, 18 + Number(Boolean(calibration)) + pendingThreadIds.size)
 const uuid = id => {
   assert.match(id, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/)
   return "'" + id + "'::uuid"
@@ -43,12 +46,22 @@ assert.ok(resources)
 const port = process.env.NESSIE_PRIVATE_MATRIX_OBSERVER_DB_PORT
 assert.match(port, /^\d{4,5}$/)
 assert.ok(Number(port) > 1024 && Number(port) <= 65535)
+const pendingThreads = [...pendingThreadIds].map(uuid).join(',')
 const sql = 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\nSET LOCAL TIME ZONE \'UTC\';\n' +
 `SELECT jsonb_build_object('database', current_database(),'role',current_user,
   'readOnly',current_setting('transaction_read_only'), 'at', statement_timestamp(),
   'canWrite', EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
-    'independent_run_admission_receipts','tool_calls','threads','channels','knowledge_pages','knowledge_page_versions','attachments','queue_jobs'${ownerless ? ",'knowledge_spaces','knowledge_space_members'" : ''}]) AS table_names(name)
+    'independent_run_admission_receipts','tool_calls','threads','channels','knowledge_pages','knowledge_page_versions','attachments','queue_jobs'${ownerless ? ",'knowledge_spaces','knowledge_space_members'" : ''}
+    ${pendingThreads ? ",'run_thread_pending_messages','thread_stream_events'" : ''}]) AS table_names(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
+  ${pendingThreads ? `'pendingReplay',(SELECT COALESCE(jsonb_agg(jsonb_build_object('threadId', th.id,
+      'pending', (SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence', p.seq::text, 'messageId', p.message_id,
+        'deliveryId', p.trigger_delivery_id) ORDER BY p.seq),'[]') FROM public.run_thread_pending_messages p WHERE p.thread_id=th.id),
+      'starts', (SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence', e.id::text, 'runId', e.data->>'runId',
+        'storedAt', e.created_at, 'payloadThreadId', e.data->>'threadId') ORDER BY e.id),'[]')
+        FROM public.thread_stream_events e WHERE e.thread_id=th.id AND e.event_name='stream.start')
+      ) ORDER BY th.id),'[]') FROM public.threads th JOIN public.channels c ON c.id=th.channel_id
+      WHERE th.id IN (${pendingThreads}) AND c.id IN (${channels}) AND c.organization_id=${uuid(plan.organizationId)}),` : ''}
   'targets', (SELECT COALESCE(jsonb_agg(target ORDER BY page_id, version_id),'[]') FROM (
     SELECT p.id page_id, v.id version_id, a.id attachment_id, a.storage_key, a.size_bytes${ownerless ? `,
       s.id space_id, s.visibility space_visibility, s.user_id space_owner_user_id,
@@ -105,6 +118,10 @@ writeFileSync(out+'.scope.json',JSON.stringify({planSha256:expect,sourceRevision
   productRevision, phase, sqlSha256:sha(sql), markerSha256:marker && sha(marker)})+'\n',{flag:'wx',mode:0o600})
 assert.deepEqual([...new Set(result.records.map(row => row.thread_id))].sort(), ids.sort())
 if (phase === 'before-dispatch') assert.ok(result.records.every(row => row.run_id === null))
+if (pendingReplay.length) {
+  assert.deepEqual(result.pendingReplay.map(row => row.threadId).sort(), [...pendingThreadIds].sort())
+  if (phase !== 'after-execution') assert.ok(result.pendingReplay.every(row => !row.pending.length && !row.starts.length))
+}
 if (phase === 'after-calibration') {
   const [calibrationRun] = result.records.filter(row => row.run_id)
   assert.equal(result.records.filter(row => row.run_id).length, 1)

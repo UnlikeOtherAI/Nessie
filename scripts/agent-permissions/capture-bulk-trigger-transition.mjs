@@ -13,14 +13,17 @@ assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).tr
 const markerBytes = readFileSync(markerFile)
 const marker = JSON.parse(markerBytes)
 assert.deepEqual(marker.plan, { file: 'plan.json', sha256: planSha256 })
-const match = /^observer-checkpoint-(05\.04|05\.06)-(allow|deny)-(retry-before|recovery-before)\.json$/.exec(basename(markerFile))
+const match = /^observer-checkpoint-(05\.04|05\.06|16\.06)-(allow|deny)-(retry-before|recovery-before)\.json$/.exec(basename(markerFile))
 assert.ok(match)
 const [, entry, state, stage] = match
 const retry = entry === '05.04'
+const webhookPending = entry === '16.06'
 assert.equal(stage, retry ? 'retry-before' : 'recovery-before')
 assert.equal(marker.expectedState, retry ? 'failed' : 'pending')
 const cases = plan.cases.filter(row => row.key[0] === entry)
 assert.ok(cases.length && cases.every(row => row.arms.find(arm => arm.id === entry + '-' + state)?.threadId === marker.threadId))
+if (webhookPending) assert.ok(cases.every(row => row.arms.some(arm => arm.id === entry + '-' + state &&
+  arm.ingress === 'webhook' && arm.expectedPendingDrains === 1 && arm.expectedStarts === 1)))
 const uuid = value => {
   assert.match(value, /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/)
   return "'" + value + "'::uuid"
@@ -38,7 +41,11 @@ SELECT jsonb_build_object('database', current_database(), 'role', current_user,
     WHERE d.id = ${uuid(marker.deliveryId)} AND t.id = ${uuid(marker.triggerId)} AND t.target_thread_id = th.id),
   'runs', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', r.id, 'status', r.status,
     'deliveryId', r.trigger_delivery_id)), '[]') FROM public.runs r WHERE r.thread_id = th.id),
-  'pending', (SELECT COALESCE(jsonb_agg(jsonb_build_object('deliveryId', p.trigger_delivery_id)), '[]')
+  'pending', (SELECT COALESCE(jsonb_agg(jsonb_build_object('deliveryId', p.trigger_delivery_id${webhookPending ? `,
+    'sequence', p.seq::text, 'triggerId', p.trigger_id, 'messageId', p.message_id, 'agentId', p.agent_id,
+    'actorId', p.actor_context #>> '{actor,actorId}',
+    'effectiveUserId', p.actor_context #>> '{actionContext,effectiveUserId}',
+    'teamId', p.actor_context #>> '{tenant,teamId}', 'organizationId', p.actor_context #>> '{tenant,organizationId}'` : ''})), '[]')
     FROM public.run_thread_pending_messages p WHERE p.thread_id = th.id),
   'queue', (SELECT jsonb_build_object('id', q.id, 'topic', q.topic, 'triggerId', q.payload->>'triggerId')
     FROM public.queue_jobs q WHERE q.id = ${retry ? uuid(marker.queueJobId) : 'NULL::uuid'}),
@@ -65,8 +72,15 @@ if (retry) {
   assert.deepEqual(snapshot.pending, [])
 } else {
   assert.equal(snapshot.delivery.status, marker.deliveryStatus)
-  assert.equal(snapshot.delivery.source, 'scheduler')
-  assert.deepEqual(snapshot.pending, [{ deliveryId: marker.deliveryId }])
+  assert.equal(snapshot.delivery.source, webhookPending ? 'webhook' : 'scheduler')
+  if (webhookPending) {
+    assert.equal(snapshot.pending.length, 1)
+    const [pending] = snapshot.pending
+    assert.deepEqual([pending.deliveryId, pending.triggerId, pending.sequence, pending.messageId, pending.agentId],
+      [marker.deliveryId, marker.triggerId, String(marker.pending.seq), marker.pending.messageId, marker.pending.agentId])
+    assert.deepEqual([pending.effectiveUserId ?? pending.actorId, pending.teamId, pending.organizationId],
+      [plan.ownerUserId, plan.teamId, plan.organizationId])
+  } else assert.deepEqual(snapshot.pending, [{ deliveryId: marker.deliveryId }])
   assert.deepEqual(snapshot.runs, [{ id: marker.blockerRunId, status: 'running', deliveryId: null }])
 }
 const scope = { revision, stage, planSha256, checkpointSha256: sha(markerBytes),
