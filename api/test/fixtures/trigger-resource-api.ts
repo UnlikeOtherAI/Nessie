@@ -159,7 +159,9 @@ export async function triggerResourceApi(
     async observeSignedResource(method: 'GET' | 'POST', url: string,
       payload?: Record<string, unknown>, userId = scope.userId) {
       const headers = await signedActor(userId)
-      const response = await app.inject({ method, url, headers: signedHeaders(headers), ...(payload ? { payload } : {}) })
+      const response = await app.inject({
+        method, url, headers: signedHeaders(headers), ...(payload ? { payload } : {}),
+      })
       const { requestId } = observeSigned(response.headers, userId)
       return { status: response.statusCode, body: response.body, requestId, principal: userId, team: scope.teamId }
     },
@@ -216,7 +218,9 @@ export async function triggerResourceApi(
       return { body: response.body, status: response.statusCode, space }
     },
     async request(method: 'GET' | 'POST' | 'DELETE', url: string, payload?: Record<string, unknown>) {
-      const response = await app.inject({ method, url, headers: signedHeaders(member), ...(payload ? { payload } : {}) })
+      const response = await app.inject({
+        method, url, headers: signedHeaders(member), ...(payload ? { payload } : {}),
+      })
       const requestId = response.headers['x-fixture-request-id']
       return { status: response.statusCode, body: response.body, requestId: typeof requestId === 'string'
         ? requestId : undefined }
