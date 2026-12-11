@@ -230,7 +230,9 @@ export const runKbPageReadTool = async (
   const refused = (outputPreview: string): ToolExecutionResult =>
     ({ inputSummary: `pageId=${pageId}`, outputPreview, toolName: 'kb_page_read' })
 
-  const readable = await openReadablePage(context, pageId)
+  const readable = await openReadablePage(context, pageId, undefined, {
+    directDocumentShare: Boolean(context.consumedSources?.recordAdmittedVersion),
+  })
   if ('refused' in readable) return refused(readable.refused)
   const { page: originalPage, space } = readable
   const publishedOnly = publishedOnlyKnowledgeRead(context, input.publishedOnly)
@@ -244,7 +246,7 @@ export const runKbPageReadTool = async (
   }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)
-  const holdsMetadata = !publishedOnly && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
+  const holdsMetadata = !readable.directShare && !publishedOnly && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
   const page = holdsMetadata ? originalPage : { ...originalPage,
     title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
   }
@@ -257,9 +259,11 @@ export const runKbPageReadTool = async (
 
   // Past every gate: stamp this exact source before any bytes or extracted
   // text enter the model. Older versions are neither authorized nor recorded.
-  recordKnowledgeSpaceRead(context, [space])
+  if (readable.directShare) {
+    context.consumedSources!.add({ scopeType: 'knowledge_page_share', scopeId: readable.directShare.id })
+  } else recordKnowledgeSpaceRead(context, [space])
   if (holdsMetadata) await recordPageVersionRead(context, originalPage)
-  recordKnowledgeVersionRead(context, version, space.id)
+  recordKnowledgeVersionRead(context, version, space.id, readable.directShare)
   // In the room, reading the whole page — only now that every gate passed.
   await announcePageRead(context, originalPage)
 

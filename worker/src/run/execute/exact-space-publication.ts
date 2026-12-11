@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { visibleKnowledgeSpaceWhere } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, visibleKnowledgeSpaceWhere } from '@nessie/db'
 import { hashJsonValue } from '@deep/agent'
 import type { ContextSourceReceipt } from './context-state-store.js'
 
@@ -13,7 +13,8 @@ export const authorizeExactSpacePublication = async (
   viewer: { organizationId: string; teamId: string | null; userId: string | null; organizationRole: string | null },
 ): Promise<void> => {
   const exactSpaceIds = new Set(receipt.basis.filter(scope => scope.scopeType === 'space').map(scope => scope.scopeId))
-  if (!exactSpaceIds.size) return
+  const directShareIds = receipt.basis.filter(scope => scope.scopeType === 'knowledge_page_share').map(scope => scope.scopeId)
+  if (!exactSpaceIds.size && !directShareIds.length) return
   const { organizationId, teamId, userId, organizationRole } = viewer
   if (!teamId || !userId) throw new Error('An admitted document space is no longer readable')
 
@@ -35,7 +36,34 @@ export const authorizeExactSpacePublication = async (
 
   // Mixed reads can include other authorized spaces. Check each actual placement
   // instead of requiring every version to belong to the exact private space.
-  const scopeIds = [...new Set([...exactSpaceIds, ...versions.map(version => version.spaceId)])]
+  const sharedSources = sources.filter(source => source.knowledgePageShare)
+  if (directShareIds.length) {
+    const grants = await tx.$queryRaw<{ id: string; versionId: string }[]>(Prisma.sql`
+      SELECT g.id, v.id AS "versionId" FROM knowledge_page_shares g
+      JOIN knowledge_pages p ON p.id = g.page_id AND p.space_id = g.space_id AND p.kind = 'document'
+      JOIN knowledge_page_versions v ON v.page_id = p.id
+      JOIN knowledge_spaces s ON s.id = p.space_id AND s.user_id = g.granted_by_user_id
+      JOIN projects project ON project.id = s.project_id AND project.id = p.project_id
+      WHERE g.id IN (${uuidParameters(directShareIds)}) AND g.grantee_user_id = ${userId}::uuid
+        AND g.organization_id = ${organizationId}::uuid AND p.organization_id = g.organization_id
+        AND s.organization_id = g.organization_id AND s.visibility = 'private' AND s.owner_agent_id IS NULL
+        AND s.deleted_at IS NULL AND p.status <> 'archived' AND p.deleted_at IS NULL
+        AND v.id IN (${uuidParameters(sources.map(source => source.id))})
+      ORDER BY g.id, v.id FOR SHARE OF g, p, s, project, v
+    `)
+    if (directShareIds.some(id => !sharedSources.some(source => source.knowledgePageShare?.id === id))
+      || sharedSources.some(source => source.knowledgePageShare?.teamId !== teamId
+        || !grants.some(grant => grant.id === source.knowledgePageShare?.id && grant.versionId === source.id))) {
+      throw new Error('An admitted document share was revoked before publication')
+    }
+    const homes = [...new Set(sharedSources.map(source => current.get(source.id)!.spaceId))]
+    if (await tx.knowledgeSpace.count({ where: { id: { in: homes }, ...knowledgeSpaceInTeamWhere(teamId) } }) !== homes.length) {
+      throw new Error('An admitted document share left its selected team')
+    }
+  }
+  const ordinaryHomes = sources.filter(source => !source.knowledgePageShare).map(source => current.get(source.id)!.spaceId)
+  const scopeIds = [...new Set([...exactSpaceIds, ...ordinaryHomes])]
+  if (!scopeIds.length) return
   await tx.$queryRaw(Prisma.sql`
     SELECT s.id FROM knowledge_spaces s JOIN projects p ON p.id = s.project_id
     WHERE s.id IN (${uuidParameters(scopeIds)}) AND s.organization_id = ${organizationId}::uuid

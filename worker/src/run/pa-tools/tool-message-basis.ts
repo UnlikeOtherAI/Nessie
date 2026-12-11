@@ -1,3 +1,4 @@
+import { requiresDirectKnowledgeAccess } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   disclosureDestinationOf,
@@ -118,7 +119,7 @@ export const computeDelegatedPostBasis = (input: {
 }): BasisScope[] =>
   subtractImpliedScopes(
     computeReplyBasis(input.consumed, input.destination, input.targetAgentIds),
-    input.requesterScopes.filter(scope => scope.scopeType !== 'space'),
+    input.requesterScopes.filter(scope => !requiresDirectKnowledgeAccess(scope)),
   )
 
 export { insertMessageBasis }

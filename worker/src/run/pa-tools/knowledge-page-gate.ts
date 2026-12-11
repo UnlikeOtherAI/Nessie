@@ -13,6 +13,7 @@ import {
 import type { KnowledgePageVersionRecord } from '@nessie/knowledge'
 import type { DisclosureViewer } from '@nessie/runtime'
 
+import { currentDirectPageShare } from './knowledge-direct-page-share.js'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { buildSpaceViewerPrincipal } from './access.js'
@@ -38,6 +39,7 @@ export const ACCESS_DENIED_MESSAGE = 'You do not have access to this knowledge p
 
 export type ReadablePage = {
   page: KnowledgePageRecord
+  directShare?: { id: string; teamId: string }
   space: KnowledgeSpaceRecord
   disclosureViewer: DisclosureViewer
   reviewedInstructionAgentIds: ReadonlySet<string>
@@ -49,7 +51,7 @@ export const openReadablePage = async (
   context: KnowledgeReadContext,
   pageId: string,
   access?: KnowledgeAccessViewers,
-  options: { allowPersonPageShare?: boolean } = {},
+  options: { allowPersonPageShare?: boolean; directDocumentShare?: boolean } = {},
 ): Promise<ReadablePage | PageGateRefusal> => {
   const organizationId = String(context.channel.organizationId)
   const provider = createNativeKnowledgeProvider(context.prisma)
@@ -64,10 +66,13 @@ export const openReadablePage = async (
   const principal = buildSpaceViewerPrincipal(context)
   const { disclosureViewer, viewer, reviewedInstructionAgentIds } =
     access ?? await resolveKnowledgeAccessViewers(context)
+  const spaceReadable = canReadSpace(space, viewer)
+  const directShare = !spaceReadable && options.directDocumentShare
+    ? await currentDirectPageShare(context.prisma, context.actorContext, viewer, space, page) : null
   const sharedPage = options.allowPersonPageShare === true && await viewerHoldsPageShare(context.prisma, {
     organizationId, actorType: principal.actorType, page, viewer, minimum: 'view',
   })
-  if (!emailReplyKnowledgeSpaceAllowed(context, space) || (!canReadSpace(space, viewer) && !sharedPage)) {
+  if (!emailReplyKnowledgeSpaceAllowed(context, space) || (!spaceReadable && !sharedPage && !directShare)) {
     return { refused: ACCESS_DENIED_MESSAGE }
   }
   // Page-level privacy beyond the space: an agent viewer never sees a page
@@ -78,7 +83,7 @@ export const openReadablePage = async (
     const deniedByPrivacy = page.privateToAgentId !== null && page.privateToAgentId !== principal.actorId
     if (deniedByTier || deniedByPrivacy) return { refused: ACCESS_DENIED_MESSAGE }
   }
-  return { page, space, disclosureViewer, reviewedInstructionAgentIds }
+  return { page, space, disclosureViewer, reviewedInstructionAgentIds, ...(directShare ? { directShare } : {}) }
 }
 
 const VERSION_SELECT = {
