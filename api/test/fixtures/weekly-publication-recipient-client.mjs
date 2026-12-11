@@ -12,9 +12,15 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
   const requests = new Map()
   const proofs = new Map()
   const sessions = new Map()
-  app.addHook('onRequest', async req => {
+  let inFlight = 0
+  app.addHook('onRequest', async (req, reply) => {
     const attempt = req.headers['x-permissions-attempt']
-    if (attempt) requests.set(attempt, req.id)
+    if (!attempt) return
+    inFlight += 1
+    const wire = { requestId: req.id, receivedAt: performance.now(), concurrentAtIngress: inFlight }
+    requests.set(attempt, wire)
+    reply.raw.once('close', () => { inFlight -= 1 })
+    reply.raw.once('finish', () => { wire.finishedAt = performance.now() })
   })
   registerGlobalAuthHook(app, server)
   app.addHook('preHandler', async req => {
@@ -52,11 +58,11 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
     })
     const body = await response.text()
     const auth = proofs.get(attempt)
-    const requestId = requests.get(attempt)
+    const wire = requests.get(attempt)
     proofs.delete(attempt)
     requests.delete(attempt)
-    assert.ok(requestId)
-    const receipt = { attempt, method, path, requestId, status: response.status, responseSha256: hash(body) }
+    assert.ok(wire?.requestId && wire.finishedAt)
+    const receipt = { attempt, method, path, ...wire, status: response.status, responseSha256: hash(body) }
     if (expectUnauthorized) {
       assert.equal(response.status, 401, body)
       assert.equal(auth, undefined)

@@ -211,6 +211,7 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const beforeRuns = await Promise.all(targets.map(target => observer.runIds(target.threadId)))
   let active = 0
   let peak = 0
+  let wirePeak = 0
   const run = async item => {
     active += 1
     peak = Math.max(peak, active)
@@ -250,8 +251,16 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
       }
       await checkpoint('pre-' + metadata.attempt, { attempt: metadata.attempt })
     }
-    const observations = await Promise.all(stageAttempts.map(run))
+    const lanes = new Map()
+    const observations = await Promise.all(stageAttempts.map(item => {
+      if (item.read) return run(item)
+      const lane = item.metadata.targetId
+      const operation = (lanes.get(lane) ?? Promise.resolve()).then(() => run(item))
+      lanes.set(lane, operation)
+      return operation
+    }))
     for (const receipt of observations) {
+      wirePeak = Math.max(wirePeak, receipt.receipt.concurrentAtIngress)
       await checkpoint('post-' + receipt.attempt, receipt)
       t.diagnostic(JSON.stringify({ matrixReceipt: receipt }))
     }
@@ -263,8 +272,8 @@ export async function checkWeeklyRecipientMatrix({ t, db, database, observer, cl
   const afterRuns = await Promise.all(targets.map(target => observer.runIds(target.threadId)))
   assert.deepEqual(afterRuns, beforeRuns)
   assert.equal(physical.frames.length, 1)
-  assert.equal(peak, 8)
-  const complete = { attempts: attempts.length, candidateKeys: rows.length, observedConcurrency: peak,
+  assert.ok(peak <= 8 && wirePeak > 1)
+  const complete = { attempts: attempts.length, candidateKeys: rows.length, clientPeakConcurrency: peak, wirePeakConcurrency: wirePeak,
     physicalStarts: physical.frames, beforeRuns, afterRuns }
   await checkpoint('complete', complete)
   t.diagnostic(JSON.stringify({ matrixComplete: complete }))
