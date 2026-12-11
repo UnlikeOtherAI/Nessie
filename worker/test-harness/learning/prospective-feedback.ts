@@ -3,48 +3,60 @@ import { learningMetadataOf } from '@nessie/memory'
 import type { TaskVerdict } from './verify.js'
 import { confirmationFixture } from './confirmation.js'
 import { fixtureById, type LearningFixture } from './fixtures/index.js'
+import { readTargetId, type DeliveredMemoryRead, type FeedbackReaderDelivery } from './feedback-reader-observer.js'
+import { digest } from './writer-cap-wire.js'
 
 export const FEEDBACK_HELD_OUT_SEEDS = [677, 859] as const
 
 type StoredMemory = { id: string; content: string; metadata: unknown }
 
-const bodyFromPreview = (preview: string | null): { id: string; content: string } | null => {
-  if (!preview) return null
-  try {
-    const value: unknown = JSON.parse(preview)
-    return value !== null && typeof value === 'object' && 'id' in value && typeof value.id === 'string'
-      && 'content' in value && typeof value.content === 'string'
-      && 'nextOffset' in value && value.nextOffset === null ? { id: value.id, content: value.content } : null
-  } catch { return null }
+type SuccessfulRead = { id: string; inputSummary: string; endedAt: Date | null }
+export type ConfirmedMemoryRead = DeliveredMemoryRead & { toolCallRecordId: string; endedAtMs: number }
+const citationIds = (metadata: unknown): unknown[] => {
+  const sources = (metadata as { source_message_ids?: unknown } | null)?.source_message_ids
+  return Array.isArray(sources) ? sources : []
 }
 
-/** Only a body from the second training run, opened before the held-out report, supports transfer. */
+/** The exact follow-up must ground the body the model received before its report. */
 export const feedbackProcedureReads = (documents: readonly StoredMemory[],
-  sourceRunId: string | undefined, appliedIds: readonly string[],
-  successfulReads: readonly { outputPreview: string | null; endedAt: Date | null }[],
-  reportStartedAt: Date | null) => {
+  source: { runId: string; humanMessageId: string } | undefined, appliedIds: readonly string[],
+  successfulReads: readonly SuccessfulRead[], delivery: FeedbackReaderDelivery, reportStartedAt: Date | null) => {
   const procedures = documents.filter(document => {
     const learning = learningMetadataOf(document.metadata)
-    return sourceRunId !== undefined && learning?.kind === 'procedure' && learning.evidence.runIds.includes(sourceRunId)
+    return source !== undefined && learning?.kind === 'procedure' && learning.evidence.runIds.includes(source.runId)
   })
-  const bodyReceipts = successfulReads.map(call => ({ body: bodyFromPreview(call.outputPreview), endedAt: call.endedAt }))
-  const matchesFor = (document: StoredMemory) => bodyReceipts.filter(call =>
-    call.body?.id === document.id && call.body.content === document.content)
-  const openedIds = procedures.filter(document => matchesFor(document).length > 0).map(document => document.id)
-  const appliedProcedures = procedures.filter(item => appliedIds.includes(item.id))
+  const eligible = procedures.filter(document => source && citationIds(document.metadata).includes(source.humanMessageId))
+  const hashes = new Map(procedures.map(document => [document.id, digest(document.content)]))
+  const readRows = successfulReads.map(read => ({ ...read, target: readTargetId(read.inputSummary) }))
+  const confirmedReads: ConfirmedMemoryRead[] = []
+  for (const observed of delivery.reads) {
+    if (hashes.get(observed.memoryId) !== observed.bodyHash) continue
+    const matches = readRows.filter(read => read.target === observed.memoryId && read.endedAt
+      && read.endedAt.getTime() <= observed.sentAtMs)
+    const [matched] = matches
+    if (matches.length === 1 && matched?.endedAt) {
+      confirmedReads.push({ ...observed, toolCallRecordId: matched.id, endedAtMs: matched.endedAt.getTime() })
+    }
+  }
+  const openedIds = [...new Set(confirmedReads.map(read => read.memoryId))]
   const readIds: string[] = []
-  let proofComplete = sourceRunId !== undefined
-  for (const document of appliedProcedures) {
-    const matches = matchesFor(document)
-    if (matches.some(call => call.endedAt && reportStartedAt && call.endedAt < reportStartedAt)) {
+  let proofComplete = source !== undefined && (eligible.length === 0 || delivery.acceptedRequests > 0)
+  for (const document of eligible) {
+    const applied = appliedIds.includes(document.id)
+    const readAttempted = readRows.some(row => row.target === document.id)
+    if (!applied && !readAttempted) continue
+    const matches = confirmedReads.filter(call => call.memoryId === document.id)
+    if (applied && reportStartedAt && matches.some(call => call.sentAtMs < reportStartedAt.getTime())) {
       readIds.push(document.id)
-    } else if (!reportStartedAt || !matches.length
-      || matches.some(call => !call.endedAt || call.endedAt.getTime() === reportStartedAt.getTime())) {
+    } else if (!applied || !reportStartedAt || !matches.length
+      || matches.some(call => call.sentAtMs === reportStartedAt.getTime())) {
       proofComplete = false
     }
   }
   return { procedures: procedures.length, procedureIds: procedures.map(document => document.id),
-    openedIds, appliedIds: appliedProcedures.map(document => document.id), readIds,
+    followupCitedProcedureIds: eligible.map(document => document.id),
+    openedIds, appliedIds: procedures.filter(document => appliedIds.includes(document.id)).map(document => document.id),
+    confirmedReads, readIds,
     proofComplete: readIds.length > 0 || proofComplete }
 }
 
@@ -63,8 +75,8 @@ export const feedbackPersistedMemories = (memories: readonly StoredMemory[],
   const initialIds = new Set(initial.messageIds)
   const secondIds = new Set(second.messageIds.filter(id => !initialIds.has(id)))
   return memories.map(({ id, metadata }) => {
-    const value = metadata as { kind?: unknown; source_run_id?: unknown; source_message_ids?: unknown } | null
-    const citations = Array.isArray(value?.source_message_ids) ? value.source_message_ids as unknown[] : []
+    const value = metadata as { kind?: unknown; source_run_id?: unknown } | null
+    const citations = citationIds(metadata)
     return { id, kind: typeof value?.kind === 'string' ? value.kind : null,
       sourceRunMatches: value?.source_run_id === second.runId,
       citesInitialRun: citations.some(cite => typeof cite === 'string' && initialIds.has(cite)),

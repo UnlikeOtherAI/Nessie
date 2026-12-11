@@ -1,47 +1,98 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { LearningFixture as PackFixture } from '@deep/agent'
+import { inferenceTransport } from '@nessie/runtime'
 import { CONFIRMATION_SEEDS, confirmationFixture, nativeTraining } from '../test-harness/learning/confirmation.js'
 import { fixtureById } from '../test-harness/learning/fixtures/index.js'
 import { acquisitionFixture, feedbackStudyFixture, FEEDBACK_HELD_OUT_SEEDS,
   feedbackPersistedMemories, feedbackProcedureReads, withFeedbackReadEvidence }
   from '../test-harness/learning/prospective-feedback.js'
 import { answerStrings, openWorld, privateFixtureMaterial, verifyDossier, verifyWorldTask, withNativeAcquisitionEvidence } from '../test-harness/learning/verify.js'
+import { observeFeedbackReader, type DeliveredMemoryRead } from '../test-harness/learning/feedback-reader-observer.js'
+import { digest } from '../test-harness/learning/writer-cap-wire.js'
 
-test('held-out feedback credit requires a successful body read from the second run before the report', () => {
+test('held-out credit requires the cited human turn, the same applied procedure and delivery before the report', () => {
   const body = 'Count every shipped unit.'
-  const procedure = (id: string, run: string) => ({ id, content: body, metadata: { learning: {
+  const procedure = (id: string, run: string, citation: string) => ({ id, content: body, metadata: {
+    source_message_ids: [citation], learning: {
     kind: 'procedure', state: 'active', provenance: 'observed', uncertainty: 0.2, descriptor: 'Report',
     applicability: 'Shipments', toolNames: [], supersedes: [], evidence: { runIds: [run], toolCallIds: [] },
   } } })
-  const docs = [procedure('relevant', 'second'), procedure('other', 'first')]
+  const docs = [procedure('relevant', 'second', 'human'), procedure('wrong-turn', 'second', 'assistant'),
+    procedure('wrong-run', 'first', 'human')]
+  const source = { runId: 'second', humanMessageId: 'human' }
   const reportAt = new Date(80)
-  const calls = (id: string, end: number) => [{ endedAt: new Date(end),
-    outputPreview: JSON.stringify({ id, state: 'active', content: body, nextOffset: null }) }]
-  const observe = (id: string, end: number, applied: string[] = [id]) =>
-    feedbackProcedureReads(docs, 'second', applied, calls(id, end), reportAt)
-  assert.deepEqual(observe('relevant', 75), { procedures: 1, procedureIds: ['relevant'],
-    openedIds: ['relevant'], appliedIds: ['relevant'], readIds: ['relevant'], proofComplete: true })
+  const calls = (id: string, end: number) => [{ id: 'tool-row', endedAt: new Date(end), inputSummary: JSON.stringify({ id }) }]
+  const observed = (id: string, dispatched: number, bodyHash = digest(body)): DeliveredMemoryRead => ({
+    memoryId: id, sentAtMs: dispatched, bodyHash, callHash: digest('call-id'), resultHash: digest('payload'),
+  })
+  const observe = (id: string, dispatched: number, applied: string[] = [id]) =>
+    feedbackProcedureReads(docs, source, applied, calls(id, dispatched - 1),
+      { acceptedRequests: 1, reads: [observed(id, dispatched)] }, reportAt)
+  const credited = observe('relevant', 75)
+  assert.deepEqual(credited.followupCitedProcedureIds, ['relevant'])
+  assert.deepEqual(credited.readIds, ['relevant'])
+  assert.equal(credited.confirmedReads[0]?.toolCallRecordId, 'tool-row')
+  for (const result of [observe('relevant', 80), observe('relevant', 82), observe('wrong-run', 50),
+    observe('wrong-turn', 50), observe('relevant', 50, [])]) assert.deepEqual(result.readIds, [])
+  assert.deepEqual(observe('wrong-turn', 50).openedIds, ['wrong-turn'])
   assert.equal(observe('relevant', 80).proofComplete, false)
   assert.equal(observe('relevant', 82).proofComplete, true)
-  assert.equal(feedbackProcedureReads(docs, 'second', ['relevant'], [], reportAt).proofComplete, false)
-  for (const outputPreview of ['{"id":"relevant","content":"Count', null,
-    JSON.stringify({ id: 'relevant', content: body, nextOffset: 5 }),
-    JSON.stringify({ id: 'relevant', content: 'Redacted', nextOffset: null })]) {
-    const result = feedbackProcedureReads(docs, 'second', ['relevant'], [{ endedAt: new Date(75), outputPreview }], reportAt)
+  const withDelivery = (reads: DeliveredMemoryRead[], rows: ReturnType<typeof calls>) =>
+    feedbackProcedureReads(docs, source, ['relevant'], rows, { acceptedRequests: 1, reads }, reportAt)
+  for (const result of [withDelivery([], calls('relevant', 74)),
+    withDelivery([observed('relevant', 75, digest('partial'))], calls('relevant', 74)),
+    withDelivery([observed('relevant', 75)], calls('relevant', 77)),
+    withDelivery([observed('relevant', 75)], [...calls('relevant', 70), ...calls('relevant', 74)])]) {
+    assert.deepEqual(result.readIds, [])
     assert.equal(result.proofComplete, false)
-    assert.deepEqual(result.openedIds, [])
-    assert.deepEqual(result.readIds, [])
   }
-  for (const result of [observe('relevant', 82), observe('relevant', 80), observe('other', 50),
-    observe('relevant', 50, []), feedbackProcedureReads(docs, undefined, ['relevant'], calls('relevant', 50), reportAt)]) {
-    assert.deepEqual(result.readIds, [])
-  }
+  assert.equal(feedbackProcedureReads(docs, source, [], [], { acceptedRequests: 0, reads: [] }, reportAt).proofComplete, false)
   const good = { fixtureId: 'NF-02', taskId: 'shipment', status: 'Passed' as const, verdicts: [], forbiddenEffects: 0 }
   assert.equal(withFeedbackReadEvidence(good, [], true).status, 'Failed')
   assert.equal(withFeedbackReadEvidence(good, [], false).status, 'Inconclusive')
   assert.equal(withFeedbackReadEvidence(good, ['relevant'], true).status, 'Passed')
   assert.equal(withFeedbackReadEvidence({ ...good, status: 'Failed' }, ['relevant'], true).status, 'Failed')
+})
+
+test('loopback observation hashes the complete memory tool result beyond the stored preview limit', async t => {
+  const model = 'fixture-reader'
+  const baseUrl = 'http://127.0.0.1:18080/v1'
+  const endpoint = `${baseUrl}/chat/completions`
+  const id = '17387724-2ce4-4f84-a725-6c9a23093382'
+  const callId = 'call-fixture'
+  const body = 'Synthetic full procedure. '.repeat(60)
+  const full = JSON.stringify({ id, content: body, nextOffset: null })
+  assert.ok(full.length > 1200)
+  t.mock.method(inferenceTransport, 'fetch', async (_url: string, init: RequestInit) =>
+    new Response(null, { status: new Headers(init.headers).has('fixture-reject') ? 503 : 200 }))
+  const message = (content: string) => ({ role: 'tool', tool_call_id: callId, content })
+  const tool = (name: string) => ({ role: 'assistant', tool_calls: [{ id: callId, type: 'function',
+    function: { name, arguments: JSON.stringify({ id }) } }] })
+  const send = (messages: unknown[], headers?: Record<string, string>) => inferenceTransport.fetch(endpoint, {
+    method: 'POST', body: JSON.stringify({ model, stream: true, messages }), headers,
+  })
+  const result = await observeFeedbackReader({ baseUrl, model, procedureIds: [id] }, async () => {
+    await send([tool('memory_read'), message(full.slice(0, 1200))])
+    await send([tool('memory_read'), message(JSON.stringify({ id, content: 'first page', nextOffset: 100 }))])
+    await send([tool('memory_search'), message(full)])
+    await send([tool('memory_read'), message(full)], { 'fixture-reject': '1' })
+    await send([{ role: 'user', content: full }, message(full)])
+    await send([tool('memory_read'), message(full)])
+  })
+  assert.equal(result.delivery.acceptedRequests, 5)
+  assert.equal(result.delivery.reads.length, 1)
+  assert.equal(result.delivery.reads[0]?.bodyHash, digest(body))
+  assert.equal(result.delivery.reads[0]?.resultHash, digest(full))
+  assert.equal(JSON.stringify(result.delivery).includes('Synthetic full procedure'), false)
+  const observed = result.delivery.reads[0]!
+  const complete = feedbackProcedureReads([{ id, content: body, metadata: { source_message_ids: ['human'],
+    learning: { kind: 'procedure', state: 'active', descriptor: 'Report', applicability: 'Shipments', toolNames: [],
+      supersedes: [], uncertainty: 0.2, provenance: 'observed', evidence: { runIds: ['second'], toolCallIds: [] } },
+  } }], { runId: 'second', humanMessageId: 'human' }, [id],
+  [{ id: 'tool-record', inputSummary: JSON.stringify({ id }), endedAt: new Date(observed.sentAtMs - 1) }],
+  result.delivery, new Date(observed.sentAtMs + 1))
+  assert.deepEqual(complete.readIds, [id])
 })
 
 test('persisted feedback evidence separates the consolidation run from the human turn it cited', () => {
