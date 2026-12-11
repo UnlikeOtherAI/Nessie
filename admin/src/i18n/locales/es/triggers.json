@@ -1104,6 +1104,7 @@
     "privateTitle": "Solo tú ves este activador, y se ejecuta con tu acceso",
     "privateFact": "Privado. Solo tú lo ves, y se ejecuta con tu acceso a archivos y cuentas conectadas.",
     "teamFact": "Para todo el equipo. Las ejecuciones automáticas usan los permisos del agente en este equipo.",
+    "teamRunNowFact": "Para todo el equipo. Tanto las ejecuciones automáticas como «Ejecutar ahora» usan los permisos del agente en este equipo.",
     "sentryFact": "Para todo el equipo. Antes de registrar incidencias de Sentry, Nessie comprueba el acceso al proyecto de destino de quien autorizó el webhook.",
     "webhookReconnect": "Este webhook ya es privado. Crea un secreto en su página. La clave anterior ya no funciona.",
     "webhookSignedReconnect": "Este webhook ya es privado. Actualiza tu integración con el nuevo secreto de firma. El secreto anterior ya no funciona.",

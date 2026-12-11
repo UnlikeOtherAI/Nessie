@@ -1104,6 +1104,7 @@
     "privateTitle": "Nur Sie sehen diesen Auslöser, und er läuft mit Ihrem Zugriff",
     "privateFact": "Privat. Nur Sie sehen ihn, und er läuft mit Ihrem Zugriff auf Dateien und verbundene Konten.",
     "teamFact": "Teamweit. Automatische Ausführungen nutzen die Rechte des Agenten in diesem Team.",
+    "teamRunNowFact": "Teamweit. Automatische Ausführungen und „Jetzt starten“ verwenden die Rechte des Agenten in diesem Team.",
     "sentryFact": "Teamweit. Bevor Nessie Sentry-Tickets anlegt, prüft es den Zugriff der Person, die den Webhook autorisiert hat, auf das Zielprojekt.",
     "webhookReconnect": "Dieser Webhook ist jetzt privat. Erstellen Sie auf seiner Seite ein Geheimnis. Der bisherige Schlüssel funktioniert nicht mehr.",
     "webhookSignedReconnect": "Dieser Webhook ist jetzt privat. Hinterlegen Sie das neue Signaturgeheimnis in Ihrer Integration. Das bisherige Geheimnis funktioniert nicht mehr.",
