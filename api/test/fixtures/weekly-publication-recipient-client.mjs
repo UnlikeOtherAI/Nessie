@@ -72,8 +72,9 @@ export function installWeeklyRecipientClient(t, { app, server, f }) {
     start: async () => {
       address = await app.listen({ host: '127.0.0.1', port: 0 })
       native = await mint(['channels_read', 'channels_write'])
-      t.diagnostic(JSON.stringify({ calibration: 'weekly-recipient', address, userId: f.cy, ...f.selected,
-        credentialId: native.credential.id }))
+      const connection = { address, credentialId: native.credential.id }
+      t.diagnostic(JSON.stringify({ phase: 'weekly-recipient-configured', ...connection, userId: f.cy, ...f.selected }))
+      return connection
     },
     mint,
     request: async (method, path, payload, { userId = f.cy, attempt = randomUUID() } = {}) => {

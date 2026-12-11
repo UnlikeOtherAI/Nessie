@@ -1,20 +1,49 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { link, unlink, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { awaitWeeklyObserver } from './weekly-publication-observer-gate.mjs'
 
 const manifest = JSON.parse(readFileSync(new URL('./weekly-publication-recipient-keys.json', import.meta.url), 'utf8'))
 
-export async function checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent, beforeDeparture }) {
+export async function prepareWeeklyChannelObserver({ database, fixture, ticketPhases, calibration }) {
+  const directory = process.env.NESSIE_WEEKLY_OBSERVER_DIR
+  const checkpoint = (phase, evidence) => awaitWeeklyObserver('channel-' + phase, fixture, evidence)
+  if (!directory) return checkpoint
+
+  const sourceRevision = process.env.NESSIE_WEEKLY_PRODUCT_REVISION
+  assert.match(sourceRevision ?? '', /^[0-9a-f]{40}$/)
+  const phases = ['channel-preflight', 'channel-auth-calibrated', 'channel-granted', 'channel-first-post',
+    'channel-second-post', 'channel-pre-attempts', 'channel-first-read', 'channel-grant-withdrawn',
+    'channel-retained-read', 'channel-allowed-quotes', ...ticketPhases.beforeDeparture,
+    'channel-member-withdrawn', 'channel-denied-reads', ...ticketPhases.afterDeparture, 'channel-denied-quotes']
+  const plan = { sourceRevision, inventorySha256: manifest.inventorySha256, database,
+    role: 'weekly_observer_recipient', fixture, phases }
+  const at = dirname(directory)
+  const temporary = join(at, '.ready-plan-' + randomUUID())
+  await writeFile(temporary, JSON.stringify(plan) + '\n', { flag: 'wx' })
+  try {
+    await link(temporary, join(at, 'ready-plan.json'))
+  } finally {
+    await unlink(temporary)
+  }
+  await checkpoint('preflight', { caseKeys: manifest.cases.map(row => row.key), calibration })
+  return checkpoint
+}
+
+export async function checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent, checkpoint, beforeDeparture }) {
   const { firstWednesday, secondWednesday } = f
   const { threadId, channelId } = f.destination
   const path = '/api/threads/' + threadId + '/messages'
   const readTool = 'nessie_channels_messages_read'
   const writeTool = 'nessie_channels_message_send'
   const initialRuns = await observer.runIds(threadId)
-  for (const at of [firstWednesday, secondWednesday]) {
-    assert.deepEqual(await fire(at), { reads: 1, writes: 1 })
-  }
+  assert.deepEqual(await fire(firstWednesday), { reads: 1, writes: 1 })
+  await checkpoint('first-post', { scheduledFor: firstWednesday, posts: await observer.messages(threadId) })
+  assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
   const posts = await observer.messages(threadId)
+  await checkpoint('second-post', { scheduledFor: secondWednesday, posts })
   assert.deepEqual(posts.map(row => row.content).sort(), ['17', '29'])
   assert.ok(posts.every(row => row.agentId === f.publisher && row.rootMessageId === null))
   const cases = manifest.cases.filter(row => row.group === 'weeklyCopy')
@@ -24,20 +53,28 @@ export async function checkWeeklyChannelParity({ t, client, f, observer, grant, 
   })))
   t.diagnostic(JSON.stringify({ fixtureFamily: 'weeklyCopy', phase: 'freeze', attempts,
     actorId: f.cy, ...f.selected, channelId, threadId, triggerId: f.triggerId, grantId: grant.id }))
+  await checkpoint('pre-attempts', { attempts, posts, channelId, threadId, expectedIndependentStarts: 0 })
   const attemptFor = (surface, operation, postId) => {
     const occurrence = attempts.find(item => item.key[1] === surface && item.key[3] === operation && item.postId === postId)
     assert.ok(occurrence)
     return { attempt: occurrence.attempt }
   }
   const passed = new Set()
+  let observations = []
+  const observed = async phase => {
+    await checkpoint(phase, { observations })
+    observations = []
+  }
   const receipt = (surface, operation, post, response, effect) => {
     assert.equal(response.receipt.attempt, attemptFor(surface, operation, post.id).attempt)
     const index = cases.findIndex(({ key }) => key[1] === surface && key[3] === operation)
     assert.ok(index >= 0)
     const row = cases[index]
     passed.add(JSON.stringify(row.key))
-    t.diagnostic(JSON.stringify({ ...row, grantId: grant.id, channelId, threadId,
-      sourcePostId: post.id, sourceValue: post.content, ...response.receipt, effect }))
+    const measurement = { ...row, grantId: grant.id, channelId, threadId,
+      sourcePostId: post.id, sourceValue: post.content, ...response.receipt, effect }
+    observations.push(measurement)
+    t.diagnostic(JSON.stringify(measurement))
   }
   const reads = async (operation, allowed) => {
     for (const post of posts) {
@@ -66,11 +103,14 @@ export async function checkWeeklyChannelParity({ t, client, f, observer, grant, 
   }
 
   await reads('read-released-integer', true)
+  await observed('first-read')
   await consent(false)
   const [withdrawn] = await observer.grants(f.triggerId)
   assert.equal(withdrawn.id, grant.id)
   assert.ok(withdrawn.withdrawnAt instanceof Date)
+  await checkpoint('grant-withdrawn', { grant: withdrawn })
   await reads('read-released-copy-after-grant-withdrawal', true)
+  await observed('retained-read')
 
   const quote = async (post, surface, allowed) => {
     const content = surface + ' quoted count ' + post.content
@@ -106,11 +146,14 @@ export async function checkWeeklyChannelParity({ t, client, f, observer, grant, 
     await quote(post, 'http-thread-reply', true)
     await quote(post, 'mcp-channel-send', true)
   }
+  await observed('allowed-quotes')
   const checkCurrentTicketAcl = await beforeDeparture?.(posts, manifest.cases)
   const left = await client.request('DELETE', '/api/channels/' + channelId + '/members/' + f.cy)
   assert.equal(left.receipt.status, 204)
   t.diagnostic(JSON.stringify({ control: 'recipient-left-destination', ...left.receipt, channelId }))
+  await checkpoint('member-withdrawn', { request: left.receipt })
   await reads('read-copy-after-membership-change', false)
+  await observed('denied-reads')
   await checkCurrentTicketAcl?.()
   for (const post of posts) {
     const retained = await client.request('GET', path + '/' + post.id, undefined, { userId: f.ada })
@@ -123,6 +166,7 @@ export async function checkWeeklyChannelParity({ t, client, f, observer, grant, 
   assert.equal(passed.size, cases.length)
   const finalRuns = await observer.runIds(threadId)
   assert.deepEqual(finalRuns, initialRuns)
+  await checkpoint('denied-quotes', { observations, initialRuns, finalRuns })
   t.diagnostic(JSON.stringify({ fixtureFamily: 'weeklyCopy', phase: 'complete', uniqueKeys: passed.size,
     threadId, initialRuns, finalRuns }))
 }

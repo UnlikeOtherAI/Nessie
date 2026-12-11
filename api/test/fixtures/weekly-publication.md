@@ -42,6 +42,8 @@ The HTTP fixture supplies synthetic local session identities to the real local a
 
 ## Missed weeks and signed recipients
 
+Pass `--recipient-only` to run the missed-week case and the signed HTTP/MCP recipient cases. Run the default selection to include the already-committed recovery scenario.
+
 The missed-week case resumes at 09:01:01 London time the week after a wholly missed 09:00 occurrence. The grant remains active, and the read-only observer starts with zero destination posts. The first sweep records a missed receipt and no calendar read or message insert. Two sweeps contend for the next, eligible civil occurrence, yielding one aggregate read and one stored count of 29. Replaying both after the commits adds nothing. The original crash scenario retains the already committed receipt when its claim is recovered at the next civil occurrence.
 
 The signed recipient case uses a normal bearer session and paired MCP credential for the same enrolled local person. It uses real loopback HTTP on the fixture's existing Fastify instance, normal resource routes and MCP Streamable HTTP. It checks both original post IDs and counts before and after source withdrawal, verifies quotes on their exact roots and then removes the recipient's destination membership through the ordinary route. Both clients must lose read and write access while an independent signed member can still read the snapshots. The [frozen keys](weekly-publication-recipient-keys.json) distinguish this destination membership control from ticket scope withdrawal. No model is required for the signed recipient or missed-week scenarios.
