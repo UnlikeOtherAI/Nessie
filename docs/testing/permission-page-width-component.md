@@ -66,3 +66,16 @@ Use the same replay command with `../minis-private-resource-eval/.artifacts/evid
 | Independent HTTP trace | `d28e72324cdf9a006dd0ff58a300bf9dbff54cb0e71443ca2f8908e2515953ce` |
 | Fixture summary | `03b35ae8202541a52bde2536c631658eb5bd97816df47c03ff89196c880a1c63` |
 | Independent component receipt | `83eb15f08ce406d66a3a38f8529718b52679a65182dc88997615ee464c3fe0f6` |
+
+## Where the 60-case end-to-end batch spent its time
+
+On product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4`, the 60 private Trigger cases shared 20 measured runs. The case driver took 204.98 seconds. The interval from the first measured worker claim to the last completion covered 203.10 seconds. The three queue consumers together spent 591.71 seconds handling those claims, or 97.1% of their available time. The longest claim took 53.52 seconds. A separate calibration claim preceded the measured 20.
+
+The full command took 319.80 seconds, including 47.04 seconds from invocation to the frozen plan. Raising the signed HTTP width alone leaves the occupied worker slots in place. To measure a further speedup, compare worker pool sizes on the same frozen cases and retain both the full command time and the worker intervals. Slot occupancy includes time awaiting database and provider responses. CPU utilization requires its own measurement.
+
+To reproduce the calculation, select the distinct run IDs in `batch-results.json` from the per-case observations. Match those IDs to the completed calls in `worker-timing.json`. Divide the sum of their durations by three times the interval from earliest start to latest finish. Both files are under `raw/` in `private-trigger-306835-60-evidence.tar.gz` in the Minis acceptance directory. The independent scorer records the corresponding case outcomes. [Candidate score](agent-permissions/candidate-306835dc.md)
+
+| Input | SHA-256 |
+| --- | --- |
+| `batch-results.json` | `3cad54ab7f860e1a3fb3c5521caad95de29aff7975d095840ebdc7aa5f39d3ae` |
+| `worker-timing.json` | `082c8d4a07e4d4bb2f12403fa02b10c09c591a590d0b6b8033233c65390e5919` |
