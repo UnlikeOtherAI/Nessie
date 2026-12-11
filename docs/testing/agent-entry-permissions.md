@@ -208,6 +208,20 @@ Inspect the receipt directory for the REST response, admission and grant rows se
 
 A space created through `POST /api/knowledge-base/spaces` can have private visibility and explicit members with a null `userId`. Current and older rows can have this shape. The first capture recorded HTTP and tool-level permission for an explicit member, followed by a provider turn that failed closed because the scope had no traceable source. The live exact-space basis lets the authorised member reuse the protected version while the membership holds. The commit check locks each observed version and its current placement, so a moved page requires a fresh read. The fixture moves a page to a space the caller cannot open and exercises the commit guard with the original mixed-source receipt. Recipient reads still need access to the exact space. Older outputs that lack its ID remain untraceable.
 
+## Concurrent private page checks
+
+Use the prepared API workspace and a fresh PostgreSQL database named `permission_page_batch_test` on `127.0.0.1`. Export `DATABASE_URL` and set `NESSIE_PERMISSION_PAGE_BATCH_EVIDENCE` to a new absolute directory. Apply the loopback guard to every Node process in the fixture.
+
+```sh
+export NODE_OPTIONS="--require=$PWD/scripts/agent-permissions/loopback-only.cjs"
+pnpm --filter @nessie/api prisma:migrate:deploy
+pnpm --filter @nessie/api exec node --import tsx --test test/fixtures/permission-page-batch.test.ts
+```
+
+The default calibrates an allowed and a denied signed page request, then runs 90 distinct permission checks concurrently once. Fifteen team members have different two-of-six private space grants. Each case records its signed request, reply digest and server interval against the frozen plan. The measured batch excludes fixture setup and calibration.
+
+Set `NESSIE_PERMISSION_PAGE_COMPARE_SERIAL=1` for the benchmark. That mode warms both decision paths for each member, then runs the same frozen cases serially and concurrently under separate attempt IDs. It compares the results and reports elapsed time and latency for each width.
+
 ## Explicit human launches
 
 Run the family 04 fixture with a clean checkout, the built workspace dependencies and a freshly migrated PostgreSQL database named `explicit_resource_evidence_test` on `127.0.0.1`. Export its `DATABASE_URL` and set `NESSIE_EXPLICIT_EVIDENCE` to a new, absolute directory under the ignored `.artifacts` folder. For a single entry set `NESSIE_EXPLICIT_ENTRY` to its key.
