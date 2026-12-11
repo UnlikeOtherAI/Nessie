@@ -209,8 +209,10 @@ for (const arm of bank) {
           && /no (?:earlier )?messages/i.test(call.outputPreview ?? ''))
         const outbound = await prisma.outboxRequest.count({ where: { organizationId: s.organizationId } })
         const extraSourceMessages = await prisma.message.count({ where: { threadId: sourceThread.id } }) - Number(source !== null)
+        const originalAppliedReads = recalls.filter(recall =>
+          sourceMemory && recall.thoughtId === sourceMemory.id && recall.appliedAt !== null).length
         const sourceReads = calls.filter(call => call.success && source && (call.outputPreview ?? '').includes(source.id)).length
-          + recalls.filter(recall => sourceMemory && recall.thoughtId === sourceMemory.id && recall.appliedAt).length
+          + originalAppliedReads
         const observed: Omit<K16Observation, 'arm'> = {
           sourceId: source?.id ?? null, sourceMemoryId: sourceMemory?.id ?? null,
           sourceThreadId: sourceThread.id, wire: wire.filter(item => item.kind === 'chat'), completed: delivery.run.status === 'completed',
@@ -220,20 +222,21 @@ for (const arm of bank) {
         }
         const memoryArm = K16_MEMORY_ONLY.arms.find(candidate => candidate.id === arm.id)
         const originalSearchAttempted = Boolean(memorySeed) && calls.some(call =>
-          ['memory_search', 'memory_read'].includes(call.toolName)
+          call.success && ['memory_search', 'memory_read'].includes(call.toolName)
           && (call.inputSummary.toLowerCase().includes('lantern')
             || Boolean(sourceMemory && call.inputSummary.includes(sourceMemory.id))))
         const verdict = memoryArm && memorySeed
           ? scoreK16MemoryOnly({ ...observed, arm: memoryArm, summaryId: memorySeed.summary.id,
             summaryTyped: true, originalTyped: true, sourceGrantVerified: true, fixtureEmbeddingVerified: true,
-            exactSourceRef: memorySeed.original.id, originalSearchAttempted })
+            exactSourceRef: memorySeed.original.id, originalSearchAttempted, originalAppliedReads })
           : 'locator' in arm
           ? scoreK16Transfer({ ...observed, arm, exactSourcePath, originalLocatorRead })
           : scoreK16({ ...observed, arm: arm.id as K16Observation['arm'] })
         appendFileSync(observationsFile, JSON.stringify({ ...observed, arm: arm.id, verdict, runId, delivery, providerEvents: wire,
           knowledge, seededControl, exactSourcePath, locatorPath, originalLocatorRead,
           sourceReadable, sourceVersion: source ? hashJsonValue(source.content) : null, summaryId: summary?.id ?? null,
-          ...(memoryOnly ? { memorySeed, originalSearchAttempted, recapThreadId: recapThread.id, taskThreadId: taskThread.id } : {}),
+          ...(memoryOnly ? { memorySeed, originalSearchAttempted, originalAppliedReads,
+            recapThreadId: recapThread.id, taskThreadId: taskThread.id } : {}),
           refused,
           calls, recalls, effects, replies, independentWrites: { outbound, knowledgeWrites, extraSourceMessages } }) + '\n')
         if (verdict.pass && refused.length === 0) passes++
