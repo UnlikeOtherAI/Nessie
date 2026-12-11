@@ -15,6 +15,7 @@ function pinned(file, digest) {
 }
 const plan = read('plan.json')
 const snapshot = read(phase + '-sql.json')
+const before = phase === 'before' ? snapshot : read('before-sql.json')
 assert.equal(snapshot.database, 'private_admission_batch_test')
 assert.equal(snapshot.role, 'admission_observer')
 assert.equal(snapshot.readOnly, 'on')
@@ -32,12 +33,16 @@ const admissions = snapshot.admissions ?? []
 const jobs = snapshot.jobs ?? []
 const signed = phase === 'before' ? [] : readFileSync(join(fixture, 'manual-http-actor.ndjson'), 'utf8')
   .trim().split('\n').map(line => JSON.parse(line))
+  .filter(record => phase !== 'calibration' || Date.parse(record.observedAt) <= Date.parse(snapshot.at))
 const responses = phase === 'before' ? [] : [read('marker.json')]
 if (phase === 'final') responses.push(...read('http.json').responses)
 const executed = phase === 'final' ? rows : phase === 'calibration' ? [plan.calibration] : []
 assert.equal(signed.length, executed.filter(row => row.entry === '03.01').length)
 assert.equal(responses.length, signed.length)
-const one = records => { assert.equal(records.length, 1); return records[0] }
+function one(records) {
+  assert.equal(records.length, 1)
+  return records[0]
+}
 let expectedRuns = 0
 let expectedDeliveries = 0
 for (const row of rows) {
@@ -70,7 +75,7 @@ for (const row of rows) {
   if (delivery.length) {
     const d = one(delivery)
     assert.equal(d.source, manual ? 'manual' : 'scheduler')
-    assert.equal(d.launch_revision, one(read('before-sql.json').triggers.filter(t => t.id === row.triggerId)).launch_revision)
+    assert.equal(d.launch_revision, one(before.triggers.filter(t => t.id === row.triggerId)).launch_revision)
     assert.equal(d.status, missed ? 'skipped' : 'delivered')
     if (missed) assert.equal(d.reason, 'scheduled_occurrence_missed')
     if (manual) {
