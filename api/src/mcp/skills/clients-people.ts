@@ -17,8 +17,8 @@ export const clientsPeopleSkill: SectionSkill = {
     'CRM decision `decisionId` ← nessie_clients_crm_decision_list',
   ],
   rules: [
-    'Read nessie_clients_crm_catalog_get and the object’s nessie_clients_crm_schema_get before writing a record. '
-      + 'CRM values stay in DeepCRM.',
+    'Read nessie_clients_crm_catalog_get and the object’s nessie_clients_crm_schema_get before writing a record or '
+      + 'a field. CRM values stay in DeepCRM.',
     'When a CRM write asks for confirmation, show it to the person before the matching confirm tool. A native '
       + 'approval is answered with nessie_clients_crm_decision_answer.',
     'After a lost answer, repeat a CRM write with the same idempotency key and body, never a second key.',

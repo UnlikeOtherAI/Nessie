@@ -151,7 +151,9 @@ Scripts can also call a tool by its own name. See
   `nextCursor` back to read the next page. A cursor works only for the
   connection that received it.
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
-  `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
+  `nessie_board_get` for a board's columns, ticket types and epics. It lists
+  no tickets; `nessie_task_search` finds them, by board or by words. Then
+  `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
 - **Documents on a ticket:** `nessie_task_document_link_add` links a document
   or folder you can read to a ticket you can change. It needs both the
@@ -179,6 +181,11 @@ Scripts can also call a tool by its own name. See
   for the organisation or team policy. Create a link from the document's
   **Share** dialog or by sending a prepared email in **Clients › Outbox**.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
+- **Tables:** `nessie_table_list` → `nessie_table_describe`, then
+  `nessie_table_query` to read rows. A program adds, changes and restores rows
+  and columns through `nessie_tool_run_write`, and removes them through
+  `nessie_tool_run_delete`. A call on the wrong one is refused with the name of
+  the right one, and changes nothing.
 - **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
   then notes, claiming, assigning and closing conversations; contacts and
   contact lists and contact form submissions. **Message customers** — replying, or a
@@ -370,6 +377,11 @@ Scripts can also call a tool by its own name. See
   not tick when you allowed it. Revoke it under Programs and connect again,
   ticking that permission. A program connected before Clients was available
   has no Clients permissions; connect it again to add them.
+- **A tool answers that an argument does not fit.** The answer
+  (`MCP_TOOL_INPUT_INVALID`) names the tool and each parameter at fault, such
+  as a date where a date and time is required, and says which section to read
+  it in. The program reads the tool's inputs with `nessie_tool_section_get` and
+  tries again; the refused call changed nothing.
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.

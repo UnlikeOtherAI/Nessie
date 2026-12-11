@@ -59,8 +59,8 @@
             {
               "description": "Move a ticket to another column",
               "prompt": "Move \"Contact form sends no confirmation\" to In progress.",
-              "tools_triggered": "nessie_board_get, nessie_task_move",
-              "expected_behavior": "Finds the ticket on its board and moves it to the In progress column, then says where it now is."
+              "tools_triggered": "nessie_task_search, nessie_board_get, nessie_task_move",
+              "expected_behavior": "Finds the ticket with a search and the column on its board, moves it to In progress, then says where it now is."
             },
             {
               "description": "Write a document as a draft",

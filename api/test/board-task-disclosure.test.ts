@@ -3,11 +3,13 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { boardTools } from '../src/mcp/tools/boards.js'
+import { taskSearchTools } from '../src/mcp/tools/task-search.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { registerBoardRoutes } from '../src/routes/boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -18,7 +20,8 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 // so its reader must satisfy the run's disclosure basis — which the single-task
 // read and the task list already enforce. The board task list and the MCP board
 // read returned `listBoardTasks` verbatim, so the same private ticket that 404s
-// on its own page was listed on the board.
+// on its own page was listed on the board. The MCP's ticket list is now
+// `nessie_task_search` (`nessie_board_get` lists none), held to the same rule.
 
 type Seed = {
   boardId: string
@@ -193,7 +196,7 @@ runDatabaseTest('a team member opens public board tickets without joining the pr
   assert.equal((await app.inject({ url })).statusCode, 404)
 })
 
-runDatabaseTest('the MCP board read withholds the same run-derived task', async (t) => {
+runDatabaseTest('the MCP ticket search withholds the same run-derived task', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => {
@@ -202,18 +205,27 @@ runDatabaseTest('the MCP board read withholds the same run-derived task', async 
     await prisma.$disconnect()
   })
 
-  const tool = boardTools().find((candidate) => candidate.name === 'nessie_board_get')
-  assert.ok(tool)
-  const result = await tool.run(
-    {
-      actorContext: actorContextFor(s),
-      isProjectAccessibleToActor: async () => true,
-      prisma,
-      scopes: ['boards_read'],
-    } as unknown as McpToolContext,
-    { boardId: s.boardId, projectId: s.projectId },
-  ) as { tasks: { title: string }[] }
+  const context = {
+    actorContext: actorContextFor(s),
+    isProjectAccessibleToActor: async () => true,
+    prisma,
+    scopes: ['boards_read'],
+  } as unknown as McpToolContext
+  // The board read lists no tickets any more.
+  const boardRead = await boardTools().find((candidate) => candidate.name === 'nessie_board_get')!
+    .run(context, { boardId: s.boardId, projectId: s.projectId }) as Record<string, unknown>
+  assert.equal('tasks' in boardRead, false)
 
-  assert.ok(!JSON.stringify(result).includes('PRIVATE-BOARD-CANARY'), 'the private run prompt reached the MCP read')
+  // The search reaches the selected team's projects only, so the board's project is the team's.
+  await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+  const search = taskSearchTools()[0]
+  const actorContext = AuthorizedActionContextSchema.parse({
+    ...context.actorContext,
+    actionContext: { requestId: randomUUID(), agentCredentialId: randomUUID() },
+  })
+  const result = await search.run({ ...context, actorContext, cursorSecret: 'board-disclosure-cursor-secret' },
+    { boardId: s.boardId }) as { tasks: { title: string }[] }
+
+  assert.ok(!JSON.stringify(result).includes('PRIVATE-BOARD-CANARY'), 'the private run prompt reached the MCP search')
   assert.deepEqual(result.tasks.map((task) => task.title).sort(), ['Human board ticket', 'Public board ticket'])
 })
