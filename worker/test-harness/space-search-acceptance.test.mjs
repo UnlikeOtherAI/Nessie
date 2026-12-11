@@ -42,7 +42,7 @@ test('signed Run now owner finds the published exact-space reply', { timeout: 90
   let phase
   const peaks = {}
   for (let i = 0; i < count; i++) {
-    const marker = 'Spacequote' + randomUUID().replaceAll('-', '')
+    const marker = 'Synthetic orchard entry number ' + (1001 + i)
     const s = await setupTriggerResources(t, { prisma, restrictedText: marker })
     const { userId, teamId, channelId } = s.scope
     const api = await triggerResourceApi(t, s.scope, s.authorId, { server, ordinaryManual: true,
@@ -56,7 +56,7 @@ test('signed Run now owner finds the published exact-space reply', { timeout: 90
       } })
     const thread = await prisma.thread.create({ data: { channelId } })
     const control = await prisma.message.create({ data: { role: 'user', threadId: thread.id, userId,
-      content: 'Plaincontrol' + randomUUID().replaceAll('-', '') }, select: { id: true, content: true } })
+      content: 'Plain searchable parcel number ' + (2001 + i) }, select: { id: true, content: true } })
     const { trigger } = await s.createTrigger(thread.id, 'scheduled', 'private')
     arms.push({ api, row: { userId, teamId, channelId, thread: thread.id, agent: s.scope.agentId,
       space: s.privateSpaceId, page: s.restrictedPage.id, marker, control, trigger: trigger.id, reads: {} } })
@@ -108,8 +108,9 @@ test('signed Run now owner finds the published exact-space reply', { timeout: 90
         received ||= quoted
         return parseScenario({ name: 'quote-space', turns: [...turns, { text: quoted ? row.marker : 'No quote' }] })
       }
-      await provider.withRun(row.runId, scenario, () => executeRunJob(pipeline.deps, payload,
+      const { wire } = await provider.withRun(row.runId, scenario, () => executeRunJob(pipeline.deps, payload,
         { attempt: job.attempt, maxAttempts: job.maxAttempts }, { signal }))
+      if (!received) save('unquoted-' + row.runId + '.json', wire.flatMap(turn => turn.filter(m => m.role === 'tool')))
       assert.ok(received, 'Provider must receive the private page before quoting it')
       row.workerEnd = now()
       active--
