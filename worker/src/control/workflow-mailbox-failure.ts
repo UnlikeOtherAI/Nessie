@@ -18,7 +18,9 @@ export const settleUnsupportedWorkflowMail = async (prisma: PrismaClient, messag
       select: { workflowRun: { select: {
         id: true, organizationId: true, originChannelId: true, originThreadId: true, replyRootMessageId: true,
         startedByActorId: true, startedByActorType: true,
-        installation: { select: { id: true, channelId: true, projectId: true, teamId: true, workflowTemplateId: true } },
+        installation: { select: {
+          id: true, channelId: true, projectId: true, teamId: true, workflowTemplateId: true,
+        } },
       } } },
     })
     if (!step) return false
