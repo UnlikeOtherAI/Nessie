@@ -103,6 +103,28 @@ test('MC-S2: tools/list and the instructions are byte-identical across credentia
   assert.notEqual(twoTeams.instructions, reader.instructions)
 })
 
+test('MC-S2: a fixed team URL lists the same tools and refuses another team only when a call is made', async () => {
+  const open = await connectFullRegistry({ scopes: ['boards_read'], teams: 2 })
+  const fixed = await connectFullRegistry({ scopes: ['boards_read'], teams: 2, pathTeamId: 'team-a' })
+  try {
+    assert.equal(JSON.stringify(await fixed.client.listTools()), JSON.stringify(await open.client.listTools()),
+      'the fixed URL changes no tool schema')
+    // The call adapter holds the target: the same team, or none, runs; another team is refused.
+    // The fixture's context has no database, so a call that is admitted fails inside the tool, with no team code.
+    const run = (teamId?: string) => fixed.call('nessie_tool_run_read', {
+      name: 'nessie_project_list', arguments: {}, ...(teamId ? { teamId } : {}) })
+    assert.equal((await run()).payload.code, undefined, 'no teamId reaches the fixed team')
+    assert.equal((await run('team-a')).payload.code, undefined, 'the fixed team’s own id is admitted')
+    const direct = await fixed.call('nessie_project_list', { teamId: 'team-b' })
+    assert.equal(direct.payload.code, 'TEAM_NOT_CONNECTED', 'a direct call for another team')
+    const viaRunner = await fixed.call('nessie_tool_run_read', { name: 'nessie_project_list', arguments: {}, teamId: 'team-b' })
+    assert.equal(viaRunner.payload.code, 'TEAM_NOT_CONNECTED', 'a runner call for another team')
+  } finally {
+    await open.close()
+    await fixed.close()
+  }
+})
+
 test('results are compact JSON', async () => {
   const mcp = await connectFullRegistry()
   try {

@@ -87,8 +87,14 @@ const runAdmittedTool = async (
 ): Promise<CallToolResult> => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
-  const selected = selectConnectionTeam(connection.teams, teamId)
+  // A fixed team URL (`/mcp/teams/<id>`) reaches that team only: another team's id is refused, none means that team.
+  const fixed = connection.pathTeamId
+  const selected = selectConnectionTeam(connection.teams, teamId ?? fixed)
   if ('error' in selected) return toolResult(selected, true)
+  if (fixed && selected.team && selected.team.publicId !== fixed && selected.team.teamId !== fixed) {
+    return toolResult({ code: 'TEAM_NOT_CONNECTED',
+      error: 'This endpoint reaches one team only. Use the team’s own endpoint for another.' }, true)
+  }
   let resolved
   try { resolved = await connection.contextIn(selected.team, section) }
   catch (error) {
@@ -187,8 +193,9 @@ export const buildNessieMcpServer = (
     },
   )
 
-  const teamInput = connection.pathTeamId
-    ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
+  // One generic schema for every connection: a fixed team URL must not change what tools/list says.
+  // The fixed target is enforced where a call is admitted, in `runAdmittedTool`.
+  const teamInput = teamIdInput()
   const sectionTools = new Map<string, {
     access: ConfigurableTeamSection | null
     /** The tool section a tool belongs to, which an input error names as where to read about it. */
