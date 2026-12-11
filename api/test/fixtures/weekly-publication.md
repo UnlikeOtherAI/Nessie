@@ -94,3 +94,13 @@ Minis ran fixture `933ee51bc6f9641dedecc015db3d2f71d0380a1e` through local Fasti
 After the save, the consent route returned `eligible: true` and `authorized: false`. The original grant row still had an empty withdrawal timestamp and referred to the previous launch revision. Rae reviewed the changed scope after the skipped occurrence and authorized it. PostgreSQL recorded withdrawal of the old grant and creation of its replacement in the same commit. Rae could still read the first post after renewal, and its ID and commit timestamp matched the original.
 
 Minis ran the positive case on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` with fixture `aff26158cff31e6d2267d25ce1ed5266044dae71`, Node 24.23.0 and loopback PostgreSQL 16.16. The real scheduler ran at the fixture’s three supplied occurrence times. The bounded run passed with zero skips and exited before the worker benchmark window. The receipt includes the signed request IDs, reviewed scope hashes, grant revisions, delivery IDs and original message commit. [Minis acceptance receipt](weekly-publication-manager-receipt.json)
+
+## Member calendar-count consent
+
+In the Studio team, open the Weekly reporter agent and choose **Triggers**. Ada is an enrolled organisation member and owns the existing weekly task and calendar. Review the Wednesday 09:00 Europe/London count for Weekly review, enable it, leave and reopen Triggers, then turn it off. Reopen Triggers again to check that the switch is off.
+
+Run the signed route regression against a migrated, disposable loopback `weekly_projection_test` database with the guard enabled, from `api/`:
+
+```sh
+node --require ../scripts/agent-permissions/loopback-only.cjs --import tsx --test test/fixtures/weekly-member-consent.test.mjs
+```

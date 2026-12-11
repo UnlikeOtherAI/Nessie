@@ -5,23 +5,43 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { triggerKeys } from './keys'
 
-type Projection = {
+export type Projection = {
+  taskName?: string | null
   eligible: boolean; authorized: boolean; canWithdraw: boolean; expectedScope: string | null
   channel?: string; cadence?: { cron: string; timezone: string } | null
 }
 
+export function useOwnedWeeklyTasks(agentId: string) {
+  const api = useApiClient()
+  const context = useTeamContentContext()
+  return useQuery({
+    queryKey: triggerKeys.weeklyTasks(agentId, context.generation),
+    enabled: context.key !== null, placeholderData: () => undefined,
+    queryFn: () => runInAdmittedTeamContent(context, () =>
+      api.get<(Projection & { id: string })[]>(`/api/agents/${agentId}/weekly-projections`)),
+  })
+}
+
 export function useWeeklyProjection(triggerId: string) {
   const api = useApiClient()
-  const queries = useQueryClient()
   const context = useTeamContentContext()
   const url = `/api/triggers/${triggerId}/weekly-projection`
   const key = triggerKeys.weeklyProjection(triggerId, context.generation)
-  const query = useQuery({ queryKey: key, enabled: context.key !== null, placeholderData: () => undefined,
+  return useQuery({ queryKey: key, enabled: context.key !== null, placeholderData: () => undefined,
     queryFn: () => runInAdmittedTeamContent(context, () => api.get<Projection>(url)) })
-  const change = useMutation({
+}
+
+export function useChangeWeeklyProjection(triggerId: string, agentId?: string) {
+  const api = useApiClient()
+  const queries = useQueryClient()
+  const context = useTeamContentContext()
+  const key = triggerKeys.weeklyProjection(triggerId, context.generation)
+  const url = `/api/triggers/${triggerId}/weekly-projection`
+  return useMutation({
     mutationKey: key,
     mutationFn: (input: { authorize: boolean; expectedScope: string }) => api.post(url, input),
-    onSettled: () => queries.invalidateQueries({ queryKey: key }),
+    onSettled: () => Promise.all([queries.invalidateQueries({ queryKey: key }),
+      ...(agentId ? [queries.invalidateQueries({ queryKey: triggerKeys.weeklyTasks(agentId, context.generation) })] : []),
+    ]),
   })
-  return { query, change }
 }

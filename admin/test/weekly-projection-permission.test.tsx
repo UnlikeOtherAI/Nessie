@@ -14,7 +14,7 @@ test('weekly permission shows its scope, waits for submission and explains a sta
   Object.assign(globalThis, globals)
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { ApiClientProvider } = await import('@nessie/client-core')
-  const { WeeklyProjectionPermission } = await import('../src/components/features/triggers/WeeklyProjectionPermission.js')
+  const { OwnedWeeklyTaskPermissions, WeeklyProjectionPermission } = await import('../src/components/features/triggers/WeeklyProjectionPermission.js')
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   const host = dom.window.document.querySelector('main')!
   const root = createRoot(host)
@@ -25,7 +25,11 @@ test('weekly permission shows its scope, waits for submission and explains a sta
   const submitted: unknown[] = []
   let finish: (() => void) | undefined
   const api = {
-    get: async (path: string) => { assert.equal(path, url); return { ...view } },
+    get: async (path: string) => {
+      if (path === '/api/agents/reporter/weekly-projections') return [{ id: 'rule', taskName: 'Weekly review', ...view }]
+      assert.equal(path, url)
+      return { ...view }
+    },
     post: async (path: string, value: { authorize: boolean; expectedScope: string }) => {
       assert.equal(path, url)
       submitted.push(value)
@@ -36,9 +40,10 @@ test('weekly permission shows its scope, waits for submission and explains a sta
     },
   } as unknown as import('@nessie/client-core').ApiClient
   const settle = () => React.act(async () => { await delay(30) })
-  const mount = (key: string) => React.act(async () => {
+  const mount = (key: string, memberTab = true) => React.act(async () => {
     root.render(<QueryClientProvider client={cache}><ApiClientProvider client={api}>
-      <WeeklyProjectionPermission key={key} triggerId="rule" />
+      {memberTab ? <OwnedWeeklyTaskPermissions key={key} agentId="reporter" empty={null} />
+        : <WeeklyProjectionPermission key={key} triggerId="rule" />}
     </ApiClientProvider></QueryClientProvider>)
   })
   const submit = () => React.act(async () => { button()!.click(); await delay(30) })
@@ -48,7 +53,7 @@ test('weekly permission shows its scope, waits for submission and explains a sta
     await mount('first')
     await settle()
     assert.equal(button()?.getAttribute('aria-checked'), 'false')
-    for (const scope of ['Wednesday', '09:00', 'Europe/London', '168 hours', 'protected channel Planning']) {
+    for (const scope of ['Weekly review', 'Wednesday', '09:00', 'Europe/London', '168 hours', 'protected channel Planning']) {
       assert.ok(host.textContent?.includes(scope), scope)
     }
     await submit()
@@ -64,6 +69,8 @@ test('weekly permission shows its scope, waits for submission and explains a sta
     await mount('withdrawn')
     await settle()
     assert.equal(button()?.getAttribute('aria-checked'), 'false')
+    await mount('detail', false)
+    await settle()
     view = { ...view, expectedScope: 'changed', eligible: false }
     await submit()
     await release()

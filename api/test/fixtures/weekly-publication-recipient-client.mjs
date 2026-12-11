@@ -7,7 +7,7 @@ import { issueRefreshToken } from '../../src/services/refresh-token-issuance.js'
 
 const hash = body => createHash('sha256').update(body).digest('hex')
 
-export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = false }) {
+export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = false, enrolledSessions = false }) {
   assert.equal(server.config.mode, 'local')
   const requests = new Map()
   const proofs = new Map()
@@ -32,7 +32,7 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
     proofs.set(attempt, { requestId: req.id, actionRequestId: actionContext.requestId,
       authenticatedWith: req.authenticatedWith, actorId: actor.actorId,
       organizationId: tenant.organizationId, teamId: tenant.teamId,
-      ...(actor.actorId === f.scheduleManager ? { roles: actor.roles } : {}),
+      ...(enrolledSessions || actor.actorId === f.scheduleManager ? { roles: actor.roles } : {}),
       ...(credential ? { credentialId: credential.id, scopes: credential.scopes } : {}) })
   })
   if (!sessionOnly) registerMcpEndpointRoutes(app, server)
@@ -43,7 +43,7 @@ export function installWeeklyRecipientClient(t, { app, server, f, sessionOnly = 
   const session = async userId => {
     if (!sessions.has(userId)) {
       const input = { ...f.selected, userId, providerId: 'local', providerType: 'local-bootstrap' }
-      const issued = userId === f.scheduleManager
+      const issued = enrolledSessions || userId === f.scheduleManager
         ? await server.buildLocalSession(userId, [], { providerId: input.providerId, providerType: input.providerType })
         : await server.buildSessionForUser({ ...input, roles: ['member'] })
       await issueRefreshToken(server.prisma, { ...input, sessionId: issued.sessionId, ttlSeconds: 3600 })
