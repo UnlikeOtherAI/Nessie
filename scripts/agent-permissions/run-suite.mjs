@@ -72,7 +72,9 @@ async function run(database) {
   const dbEnv = { ...localEnvironment, DATABASE_URL: database.url(template), NESSIE_DB_URL: database.url(template) }
   pnpm(['--filter', '@nessie/api', 'prisma:generate'], dbEnv)
   pnpm(['--filter', '@nessie/api', 'prisma:migrate:deploy'], dbEnv)
-  pnpm(['exec', 'turbo', 'run', 'build', '--filter=@nessie/api^...', '--filter=@nessie/worker...', '--concurrency=1'], dbEnv)
+  execFileSync(process.execPath, ['scripts/with-turbo-cache.mjs', 'run', 'build',
+    '--filter=@nessie/api^...', '--filter=@nessie/worker...', '--concurrency=1'],
+  { env: { ...dbEnv, TURBO_SCOPE: '', TURBO_CONCURRENCY: '1' }, stdio: 'inherit' })
   clean()
   await startTest('scripts/agent-permissions/loopback-only.test.mjs', env, join(output, 'guard.tap')).done
   async function check(name, work, expectedKeys) {
@@ -140,6 +142,9 @@ async function run(database) {
   await fixture('shared-assistant', 'shared_assistant_test', 'worker/test-harness/shared-pa-presence.test.ts')
   await fixture('workflow-recovery', 'workflow_recovery_test', 'worker/test/db/nested-workflow-event.test.ts')
   await fixture('native-history', 'message_history_test', 'worker/test/db/message-history.test.ts')
+  await fixture('settled-card-history', 'settled_card_history_test', 'worker/test/db/prepared-card-call.test.ts')
+  await fixture('direct-page-share', 'direct_page_share_test', 'worker/test/db/knowledge-direct-page-share.test.ts')
+  await fixture('weekly-member-consent', 'weekly_projection_test_member', 'api/test/fixtures/weekly-member-consent.test.mjs')
   const weekly = 'api/test/fixtures/weekly-publication.product.test.mjs'
   await fixture('weekly-publication', 'weekly_projection_test', weekly, {},
     [...weeklyPublicationCases, ...weeklyOrderCases].map(row => row.database))

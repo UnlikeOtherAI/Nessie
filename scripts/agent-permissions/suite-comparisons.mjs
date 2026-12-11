@@ -57,10 +57,10 @@ export async function conversationPages({ database, env, directory, revision, in
 
 export async function configuredSource({ database, env, directory, revision, inventory, inventoryDigest }) {
   database.clone(policyDatabase)
+  const readGrant = `GRANT SELECT ON agent_triggers,agent_trigger_deliveries,runs,independent_run_admission_receipts,
+    thread_stream_events,queue_jobs,run_thread_pending_messages,messages,message_reactions TO resource_reader;`
   database.sql(policyDatabase, 'postgres', `CREATE ROLE resource_reader LOGIN NOINHERIT;
-    ALTER ROLE resource_reader SET default_transaction_read_only=on;
-    GRANT SELECT ON agent_triggers,agent_trigger_deliveries,runs,independent_run_admission_receipts,
-      thread_stream_events,queue_jobs,run_thread_pending_messages,messages,message_reactions TO resource_reader;`)
+    ALTER ROLE resource_reader SET default_transaction_read_only=on; ${readGrant}`)
   const file = name => join(directory, name)
   const plan = file('plan.json')
   await startNode([join(scripts, 'freeze-source-item.mjs'), inventory, plan, revision, 'configured-source', inventoryDigest],
@@ -74,7 +74,8 @@ export async function configuredSource({ database, env, directory, revision, inv
     NESSIE_SOURCE_ITEM_HTTP_LOG: file('policy-http.jsonl'), NESSIE_CHANNEL_POLICY_EVIDENCE: source }
   const census = readFileSync(join(scripts, 'private-admission-snapshot.sql'), 'utf8')
   const snapshot = () => database.sql(policyDatabase, 'resource_reader', census)
-  const subject = startTest('worker/test-harness/channel-policy-route-evidence.test.ts', settings, file('policy.tap'), ['--import', 'tsx'])
+  const entry = 'worker/test-harness/channel-policy-route-evidence.test.ts'
+  const subject = startTest(entry, settings, file('policy.tap'), ['--import', 'tsx'])
   const marker = join(source, 'configured-calibration-source-comparison.json')
   try {
     await waitForFile(marker, subject)
@@ -85,7 +86,18 @@ export async function configuredSource({ database, env, directory, revision, inv
     save(file('policy-sql.json'), snapshot())
     save(file('policy-runs.json'), database.sql(policyDatabase, 'resource_reader',
       "SELECT jsonb_agg(jsonb_build_object('run',id,'started',started_at,'thread',thread_id,'origin',authorization_origin) ORDER BY id) FROM runs"))
-    await startNode([join(scripts, 'score-configured-channel-followup.mjs'), directory, file('normalized')],
+    const retry = file('retry')
+    const db = 'nessie_channel_policy_retry_test'
+    mkdirSync(retry)
+    database.clone(db)
+    database.sql(db, 'postgres', readGrant)
+    await startTest(entry, { ...settings, DATABASE_URL: database.url(db), NESSIE_DB_URL: database.url(db),
+      ADMISSION_OBSERVER_DATABASE_URL: database.url(db, 'resource_reader'),
+      NESSIE_CHANNEL_POLICY_EVIDENCE: join(retry, 'policy'), NESSIE_SOURCE_ITEM_HTTP_LOG: join(retry, 'policy-http.jsonl'),
+      NESSIE_POLICY_CALIBRATION_GATE: '0', NESSIE_CHANNEL_POLICY_RETRY_PROBE: '1' },
+    join(retry, 'policy.tap'), ['--import', 'tsx']).done
+    save(join(retry, 'policy-sql.json'), database.sql(db, 'resource_reader', census))
+    await startNode([join(scripts, 'score-configured-channel-followup.mjs'), directory, file('normalized'), retry],
       env, file('normalize.log')).done
   } finally {
     subject.stop()
