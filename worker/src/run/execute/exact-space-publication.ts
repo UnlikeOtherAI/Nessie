@@ -13,7 +13,8 @@ export const authorizeExactSpacePublication = async (
   viewer: { organizationId: string; teamId: string | null; userId: string | null; organizationRole: string | null },
 ): Promise<void> => {
   const exactSpaceIds = new Set(receipt.basis.filter(scope => scope.scopeType === 'space').map(scope => scope.scopeId))
-  const directShareIds = receipt.basis.filter(scope => scope.scopeType === 'knowledge_page_share').map(scope => scope.scopeId)
+  const directShareIds = receipt.basis.filter(scope => scope.scopeType === 'knowledge_page_share')
+    .map(scope => scope.scopeId)
   if (!exactSpaceIds.size && !directShareIds.length) return
   const { organizationId, teamId, userId, organizationRole } = viewer
   if (!teamId || !userId) throw new Error('An admitted document space is no longer readable')
@@ -58,12 +59,14 @@ export const authorizeExactSpacePublication = async (
       throw new Error('An admitted document share was revoked before publication')
     }
     const homes = [...new Set(sharedSources.map(source => current.get(source.id)!.spaceId))]
-    if (await tx.knowledgeSpace.count({ where: { id: { in: homes }, ...knowledgeSpaceInTeamWhere(teamId) } }) !== homes.length) {
+    const inTeam = await tx.knowledgeSpace.count({ where: { id: { in: homes }, ...knowledgeSpaceInTeamWhere(teamId) } })
+    if (inTeam !== homes.length) {
       throw new Error('An admitted document share left its selected team')
     }
   }
   if (!exactSpaceIds.size) return
-  const ordinaryHomes = sources.filter(source => !source.knowledgePageShare).map(source => current.get(source.id)!.spaceId)
+  const ordinaryHomes = sources.filter(source => !source.knowledgePageShare)
+    .map(source => current.get(source.id)!.spaceId)
   const scopeIds = [...new Set([...exactSpaceIds, ...ordinaryHomes])]
   await tx.$queryRaw(Prisma.sql`
     SELECT s.id FROM knowledge_spaces s JOIN projects p ON p.id = s.project_id

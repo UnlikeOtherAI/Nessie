@@ -73,7 +73,8 @@ export const authorizeContextSources = async (
     const pageShareIds = new Set(receipt.versions.flatMap(source =>
       source.kind === 'knowledge_version' && source.knowledgePageShare ? [source.knowledgePageShare.id] : []))
     // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
-    const ordinaryBasis = basis.filter(scope => scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
+    const ordinaryBasis = basis.filter(scope =>
+      scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
     // Unknown authors constrain disclosure; reading still requires current access to every source channel.
     if (receipt.source.version !== '1'
       || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
@@ -140,7 +141,8 @@ export const authorizeContextSources = async (
       }
       const share = source.knowledgePageShare
       const liveShare = share && row && space && !row.page.deletedAt && viewer.kind === 'user'
-        ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space, { ...row.page, deletedAt: null })
+        ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space,
+          { ...row.page, deletedAt: null })
         : null
       const homeReadable = share ? liveShare?.id === share.id && liveShare.teamId === share.teamId
         && source.knowledgeSpaceId === space?.id

@@ -10,7 +10,8 @@ export const currentDirectPageShare = async (
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId || actor.actionContext.agentCredentialId
     || !viewer.team || viewer.team.teamId !== actor.tenant.teamId
-    || actor.tenant.organizationId !== space.organizationId || page.kind !== 'document' || space.deletedAt || space.ownerAgentId || !space.userId
+    || actor.tenant.organizationId !== space.organizationId || page.kind !== 'document'
+    || space.deletedAt || space.ownerAgentId || !space.userId
     || space.visibility !== 'private' || space.projectId !== page.projectId) return null
   if (!await viewerHoldsPageShare(prisma, { organizationId: space.organizationId, actorType: 'user',
     page, viewer, minimum: 'view' })) return null

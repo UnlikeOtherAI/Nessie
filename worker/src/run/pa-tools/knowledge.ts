@@ -291,7 +291,8 @@ export const runKbPageReadTool = async (
       + 'question, researchId and retry. Then follow the returned nextOffset.')
   }
 
-  const plain = readable.directShare ? htmlToPlainText(version.body ?? '') : await versionPlainText(context, version, dependencies)
+  const plain = readable.directShare
+    ? htmlToPlainText(version.body ?? '') : await versionPlainText(context, version, dependencies)
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [
