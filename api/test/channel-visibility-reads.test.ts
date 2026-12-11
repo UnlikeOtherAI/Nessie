@@ -304,21 +304,21 @@ dbTest('channel autocomplete discovers protected rooms but never private convers
     const protectedHits = await searchChannelsForViewer(
       prisma,
       viewer(outsiderUserId),
-      { query: `prot-${suite}` },
+      { query: 'prot' },
     )
     assert.equal(protectedHits.length, 1)
     assert.equal(protectedHits[0]?.access, 'limited')
     assert.equal(protectedHits[0]?.access === 'limited' && protectedHits[0].id, protectedChannelId)
 
     assert.deepEqual(
-      await searchChannelsForViewer(prisma, viewer(outsiderUserId), { query: `dm-${suite}` }),
+      await searchChannelsForViewer(prisma, viewer(outsiderUserId), { query: 'dm' }),
       [],
       'another person\'s direct message must not be discoverable',
     )
     const participantHits = await searchChannelsForViewer(
       prisma,
       viewer(memberUserId),
-      { query: `dm-${suite}` },
+      { query: 'dm' },
     )
     assert.equal(participantHits[0]?.access, 'full')
     assert.equal(
@@ -330,7 +330,7 @@ dbTest('channel autocomplete discovers protected rooms but never private convers
       await searchChannelsForViewer(
         prisma,
         { isOrganizationAdmin: true, organizationId: projectId, teamId, userId: adminUserId },
-        { query: `prot-${suite}` },
+        { query: 'prot' },
       ),
       [],
       'search never crosses the organisation boundary',

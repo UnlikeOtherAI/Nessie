@@ -48,9 +48,15 @@ databaseTest('internal system messages stay out of search, paginated agent histo
   }
   await prisma.run.create({ data: { agentId: s.agentId, threadId: s.threadId, status: 'completed' } })
 
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: s.outsiderId, roles: ['member'] },
+    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
+    actionContext: { requestId: randomUUID() },
+  })
+
   await t.test('search returns only visible messages with matching text', async () => {
     const results = await searchMessages(prisma, {
-      organizationId: s.organizationId, teamId: s.teamId, userId: s.outsiderId, query: 'reportneedle',
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.outsiderId, sourceActor: actorContext, query: 'reportneedle',
     })
     assert.deepEqual(new Set(results.map((row) => row.id)), new Set([visibleHuman.id, visibleAgent.id]))
     assert.ok(!JSON.stringify(results).includes('internal instructions'))
@@ -74,11 +80,6 @@ databaseTest('internal system messages stay out of search, paginated agent histo
     assert.deepEqual(previous.data.items.map((row) => row.messageId), [visibleAgent.id])
   })
 
-  const actorContext = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: s.outsiderId, roles: ['member'] },
-    tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    actionContext: { requestId: randomUUID() },
-  })
   registerThreadReplyRoutes(app, {
     prisma, requireActorContext: () => actorContext, personDisplays: createLivePersonDisplayResolver(),
   } as unknown as Parameters<typeof registerThreadReplyRoutes>[1])

@@ -1,6 +1,9 @@
 # D — Operational ontologies, semantic layers and ontology engineering for agent systems
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 **Coverage:** public material available through 9 December 2026.
+
 **Method:** primary vendor documentation and standards where possible; peer-reviewed work and preprints are labelled separately from vendor engineering claims and opinion. Product documentation establishes what a product exposes, not that it improves agent accuracy. Numerical results below are reported by the cited study, not independently reproduced here. No unverified source is used.
 
 ## Executive assessment
@@ -446,3 +449,17 @@ The kernel should have eight primitives and two cross-cutting envelopes. Everyth
 10. **Action uncertainty:** how are idempotency keys, approval expiry, external timeouts and unknown outcomes represented so retries never repeat a side effect?
 11. **Interfaces versus roles:** which shared behaviours genuinely need interfaces, and where would role classification or a single action target union be simpler?
 12. **Interchange scope:** which exports have real consumers — Ossie for metrics, OCEL for process analysis, JSON-LD/PROV-O for linked data — and should be built only after that demand is demonstrated?
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. All 27 entries exist. About 95 specific claims checked: about 80 confirmed, 4 wrong, about 11 not established, mostly because a page refused automated fetching.
+
+- Entry 6, Glean: the cited pages do not say "more than 100 connectors, machine-learned entity inference, related signals, hybrid search". The Enterprise Graph page says 275+ connectors and names none of those mechanisms.
+- Entry 8, context graphs: the follow-up is a podcast episode dated 16 January 2026 hosted by Ashu Garg, not a 4 March 2026 essay. The main essay's 22 December 2025 date rests on secondary sources.
+- Entry 9, systematic review: the paper covers "41 studies from 30 papers", not 41 tasks, and is a Semantic Web journal submission under minor revision, not a preprint.
+- Entry 15, Agent-OM: published in PVLDB 18(3) in 2024, not 2025. The competency-question survey's 1 May 2025 is a submission date; a university listing gives acceptance on 27 August 2026.
+- Entry 1, Palantir: the Ontology MCP page says access follows the user's permissions and application restrictions; it does not say the application selects resources.
+- Entry 3, Snowflake: the overview page links to privilege topics without describing them; "17 partners" comes from one press outlet.
+- Entry 22, MCP: the specification says clients must treat tool annotations as untrusted "unless they come from trusted servers".
+- Entry 25, Attio: the page says user-created attributes can be defined in the UI or over the API; it does not say system objects are exposed.
+- Not fetched directly (confirmed through search only): ISO 21838-2, the UFO paper, the Snowflake press release, the Salesforce CustomField and Agentforce pages, the Springer Ontogenia chapter, the SPIRES article page, and the Postman-hosted Jira reference.

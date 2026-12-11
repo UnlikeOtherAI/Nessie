@@ -1,317 +1,241 @@
-# Phases, gates, measurements and risks
+# The work: sweeps, checks, cuts
 
-Part of [the ontology proposal](overview.md). Eight phases. Each ships
-something a person or an agent can reach, deletes what it replaces, and has a
-gate. Sizes are relative (S, M, L, XL), not dates.
+Part of [the ontology proposal](overview.md). Rewritten 2026-12-10 after three
+further reviews asked what would stay broken in a different way
+([response](review-response.md#second-round-what-stays-broken)). This file is
+the authority on scope. Sizes are relative (S, M, L), not dates.
 
-## Order and dependencies
+## The rule this plan now follows
+
+The reviews checked this repository's own record. A consolidation **finished**
+when it replaced every call site in one change and made a new copy fail the
+build: `TabBar`, `IdentityTile`, a required `category` on every tool, the
+navigation composition gate. A consolidation **stalled** when old and new
+lived side by side behind a list that "only shrinks", or waited on an owner:
+the internal-event catalogue (three entries, open events still fire), the
+scaling allowlist's last four files, the identity-authority debt plan, 181
+path builders after one navigation framework.
+
+So every step below is one of two things:
+
+- **A doorway**: one additive read on the screen where the question arises.
+- **A sweep**: a complete replacement, with the old path deleted in the same
+  change and a check that fails if a copy returns.
+
+Anything that could only be done as "new beside old, migrate over time" is
+cut, and listed under [What is cut](#what-is-cut-and-what-would-bring-it-back).
+
+There are no owners to hand decisions to. This repository has one principal
+author and no `CODEOWNERS` file; "the kind's owner" in the other files means
+the package that already holds the reader, and every decision is Ondrej's.
+A decision with no default below is a cut.
+
+## Order
 
 ```
-P0 kernel + references ──► P1 links + Related ──► P2 one search ──► P3 context packs + generic reads
-                                   │                                        │
-                                   └──► P5 events + activity ◄── P4 actions ┘
-                                                  │
-                          P6 team-defined structure        P7 alerts, favourites, attachments on references
+0 baseline ─► 1 linked tickets ─► 2 search sweep ─► 3 related sweep ─► 4 agent reads
+                                        │
+                                        ├─► 5 verb sweep (ticket create first)
+                                        └─► 6 screen fixes      7 history reads
 ```
 
-P0 is the only hard prerequisite for everything. P4 can start after P0 if
-developer fan-out matters more than the visible surfaces (owner decision 2 in
-the [overview](overview.md#decisions-taken-here-and-the-ones-that-are-the-owners)).
+Step 2 comes before step 3 on purpose: the shared card contract is extracted
+where the kinds are most different — local tickets and messages, remote mail
+with per-account timeouts, person-attributed CRM records — not from three
+slices that all touch a ticket.
 
-## Phase 0 — Kernel and references (M)
+## 0 — Baseline (S)
 
-**Ships:** nothing visible. A deliberate machine-only step: the registry, the
-reference and `resolve`, with no behaviour change.
+Record, on real runs, what the later steps claim to improve: network reads to
+open the five screens F counted; reads per search query; tool calls, model
+requests, tokens and time to a usable answer for the three questions in
+[retrieval](retrieval.md#the-three-questions-before-and-after), from a cold
+catalog. Evaluations in this repository are run on request, never as a release
+checklist ([AGENTS.md](../../../AGENTS.md)); this is one such request, and its
+numbers go in the PR that uses them.
 
-| Work | Where |
-| --- | --- |
-| `EntityRef`, kind ids, card shape | `packages/schemas/src/entity-ref.ts` |
-| `defineObjectType`, `defineLinkType`, registry, rules | `packages/ontology/` (new), modelled on `packages/schemas/src/internal-event-definition.ts` and `internal-event-rules.ts` |
-| Readers for the first twelve kinds, each wrapping the existing predicate | `packages/team-admin/src/ontology/`, `packages/knowledge/src/ontology/`, `packages/db/src/team-scope.ts` stays the team filter |
-| `resolveEntities` | `packages/ontology-read/` (new) |
-| `POST /api/entities/resolve` | `api/src/routes/entities.ts` |
-| `buildNessieResourcePath` derives from registry `path`; callers pass a reference | `packages/schemas/src/resource-links.ts` and its 7 call sites |
-| Kind-literal ratchet with today's offenders allowlisted | root `eslint.config.js` |
-| The three missing reverse indexes | one migration: `TaskBoardPlacement(boardId)`, `BoardSharedResource(pageId)`, `User(avatarAttachmentId)` |
-
-**Deletes:** the parent-id arguments of `buildNessieResourcePath`.
-
-**Gate:** the rules test; a property test over every registered kind — a
-sibling-team reference resolves as missing, an unreadable one resolves as
-missing, and the registry's `readable` and the kind's HTTP route agree on a
-matrix of viewers; `pnpm lint`.
-
-## Phase 1 — Links and the Related surface (L)
-
-**Ships:** the Related panel on tickets, documents and customers; pills and
-peeks; "Mentioned in" and "Presented in"; a document's tickets; a customer's
-tickets. Agents get `related`; MCP gets `nessie_related` and resource reads.
+## 1 — Linked tickets on a document (S, a doorway)
 
 | Work | Where |
 | --- | --- |
-| Link types for the edges A lists (40 foreign keys, the link tables) | `packages/ontology/src/links/` |
-| `entity_links` table and writer | migration; `packages/ontology-read/src/links-store.ts` |
-| Projectors, in the source's own write: message metadata references and mentions; wikilinks stay in `knowledge_page_links` and register as a `join` | the message write chokepoint (`agent-message.ts` and the human message service); `packages/knowledge/src/native-links.ts` |
-| Backfill of existing message references as a claimed, resumable job | worker sweep with `withSweepLock` |
-| `relatedEntities` and `GET /api/entities/:kind/:id/related` | `packages/ontology-read/`, `api/src/routes/entities.ts` |
-| `EntityPill`, `EntityPeek`, `RelatedPanel`, `useOpenEntity` | `admin/src/components/primitives/`, `admin/src/navigation/` |
-| Placements | ticket dialog, knowledge side panel (beside `BacklinksPanel`, which it absorbs), `CrmRecordDetail` |
-| Amend the admin architecture sentence | `docs/standards/admin/architecture.md` |
-| New standard | `docs/standards/entity-references.md`, routed from `AGENTS.md` in one sentence |
+| The reverse read, inside the ticket–document owner so its task, page, board-audience and current-folder rules apply in this direction | `packages/team-admin/src/task-document-links.ts`; the page-leading index already exists |
+| The result as an ordinary union of the two kinds | `packages/schemas/src/task-document-links.ts` |
+| The doorway in the existing Docs backlinks surface | `admin/src/components/features/knowledge/backlinks/BacklinksPanel.tsx` |
 
-**Deletes:** `BacklinksPanel` as a separate implementation; per-kind chips in
-the placements touched.
+No new package, type or index. **Check:** fixtures that differ only in hidden
+rows give identical results, order and "more"; published-only and share-only
+readers; Playwright before and after; translations; the docs section.
 
-**Gate:** per-hop authorization tests (an edge whose source is unreadable is
-not shown; no traversal through an unreadable node); the edge sweep under two
-workers; translations in every admin locale; Playwright screenshots of each
-placement, before and after; nessie.works/docs section for Related.
+## 2 — Search sweep (L)
 
-## Phase 2 — One search (L)
-
-**Ships:** global search as one request with one ranking; comments, custom
-field values, files, calendar events and table rows become findable; agents'
-`find` uses the same service people do.
+**Replaces, in one change:** the browser's merge of up to nine result
+families, client-side filtering of whole people and agent lists, the agent's
+English full-text message search and substring ticket search, and the
+duplicate rank formulas.
 
 | Work | Where |
 | --- | --- |
-| `searchEntities`, one fusion | `packages/ontology-read/`, `packages/retrieval/src/fusion.ts` |
-| Candidate generators per kind, moved from their current homes | `api/src/services/message-search.ts`, `packages/team-admin/src/project-task-hybrid-search.ts`, `packages/knowledge/src/native-search-hybrid.ts`, the mail search service |
-| New generators | ticket comments, ticket field values, attachments by name and extracted text, `NessieCalendarEvent`, Tables (through `@nessie/team-data`), DeepCRM search |
-| `GET /api/search` (single) and the admin's `useGlobalSearch` reduced to one read | `api/src/routes/search.ts`, `admin/src/facades/search/hooks.ts` |
-| Agent `find`; `message_search` and `ticket_search` call the shared service | `worker/src/run/pa-tools/` |
-| Fix: embed outside the transaction in automatic recall; bound version hydration in knowledge search; one `getSpace` per distinct space | `worker/src/run/execute/memory.ts`, `packages/knowledge/src/native-search-hybrid.ts`, the `kb_search` wrapper |
-| Lexical configuration experiment (`simple` plus always-fused vector arm) | measured on fixtures in several languages |
+| One server search with admission inside every candidate query | `packages/retrieval/` (the service), `api/src/routes/search.ts` |
+| Generators stay with their owners and are called by the service | `api/src/services/message-search.ts`, `packages/team-admin/src/project-task-hybrid-search.ts`, `packages/knowledge/src/native-search-hybrid.ts`, `packages/runtime/src/agent-mail-search.ts`, `packages/team-admin/src/connected-mail-unified.ts` |
+| The agent's `message_search` and `ticket_search` call the same service, keeping their own filters, presentation and confinement | `worker/src/run/pa-tools/agent-messages.ts`, `ticket-search.ts` |
+| Ticket comments and custom field values join the ticket search document | `packages/team-admin/src/project-task-search.ts` |
+| One closed kind vocabulary and one card shape, used by every hit | `packages/schemas/src/entity-ref.ts`: `ObjectKind`, `EntityRef`, `EntityCard`, and an exhaustive `Record<ObjectKind, …>` of label key, icon and path formatter |
+| That record replaces the search result kinds and the kind switch in the link formatter | `admin/src/components/features/search/`, `packages/schemas/src/resource-links.ts` |
+| Fixes found on the way: embed outside the transaction in recall; bound version hydration; one `getSpace` per space; the two disclosure readers that stamp before selecting | `packages/memory/src/search.ts`, `packages/knowledge/src/native-search-hybrid.ts`, `worker/src/run/pa-tools/attachments.ts`, `worker/src/run/execute/memory.ts` |
 
-**Deletes:** three of the four fusion implementations; the client-side merge
-of nine lists; client-side filtering of whole people and agent lists.
+**Why the kernel starts here.** A search hit must be a card for a local row, a
+remote mail thread that can time out per account, and a CRM record that is a
+person-attributed remote projection. If one card contract survives those, it
+is a contract. TypeScript exhaustiveness over `ObjectKind` is the totality
+check: a kind added to search, to a presentation or to the formatter does not
+compile until the record has it. There is no opt-in registry to skip.
 
-**Gate:** search quality fixtures with non-English, slang and misspelled
-queries; restricted content never appears as a snippet (fail closed); p95
-latency no worse than today's slowest single bucket; one request in the
-network trace.
+**Check that fails if a copy returns:** the old per-family search hooks and
+the English query are deleted; a test asserts one network read per submitted
+query; the kind unions they used no longer exist. **Also:** fixtures with
+non-English, slang and misspelled queries; restricted content never appears as
+a snippet; an exact id gets the same admission as any hit; coverage per kind
+is published, and each response names the kinds it searched and left out.
 
-## Phase 3 — Context packs, generic reads, the harness (XL)
+**Stop:** if tail latency, remote work or coverage regresses against step 0,
+ship the server merge of today's families and the agent fix without new
+generators.
 
-**Ships:** agents answer relational questions in fewer round trips; subject
-wakes start with a pack; memories are about things.
+## 3 — Related sweep (M)
+
+**Replaces, in one change:** `BacklinksPanel` and the per-kind chips at three
+placements — a document (its tickets), a customer (tickets from their linked
+conversations), a ticket ("Presented in").
 
 | Work | Where |
 | --- | --- |
-| `contextPack` (baseline ranking) | `packages/ontology-read/src/context-pack.ts` |
-| Pack at wake for ticket work, document triggers, internal events, structured references in a message | `worker/src/run/execute/run-setup.ts`, `prompt.ts` (volatile tail) |
-| `find`, `open`, `related` always loaded | `packages/runtime/src/tool-catalog.ts` (the start set), `worker/src/run/pa-tools/` |
-| Sink stamping after selection | `packages/runtime/src/consumed-source-sink.ts` callers; fix `attachment_list` and thought recall while there |
-| Memory `about` references and the "in play" recall arm | `packages/memory/src/consolidation-writes.ts`, `worker/src/run/execute/memory.ts`; a remember.ninja tranche |
-| The evaluation harness | beside the agent-learning harness ([evals](../2026-11-03-agent-learning/evals.md)) |
-| Experiments: personalised PageRank; the `act` runner | behind flags, in the harness only |
+| Customer → tickets through the Clients owner of `comms_conversation_tickets` | `packages/team-admin` Clients readers, `CrmRecordDetail` |
+| Ticket → messages that present it: `entity_links` for content references, written in the message write, with source-version replacement and a uniqueness key | migration; `worker/src/run/execute/agent-message.ts` and the human message service |
+| A resumable backfill of existing presentations that records its progress | a worker job |
+| `relatedEntities`: one admitted query per requested group, page size plus one, no counts | `packages/retrieval/` |
+| `EntityPill` as a primitive that draws a card it is given; `RelatedPanel` as a shared component whose data comes from a facade hook | `admin/src/components/primitives/`, `admin/src/components/shared/` (the admin layer lint keeps product data out of primitives) |
 
-**Deletes:** ad hoc preloads the pack replaces; per-kind read tools from the
-start set (they stay in the catalog until the gate says otherwise).
+**Check that fails if a copy returns:** `BacklinksPanel` is deleted and the
+three placements import `RelatedPanel`; no placement formats its own card or
+does its own parent lookup.
 
-**Gate:** the ship gate under [Measurements](#measurements). A real
-conversation with each affected agent, recorded in the PR
+**The fourth caller decides whether this grows.** Before any further
+placement, one group that is neither local nor ticket-centred — a customer's
+mail threads through connected mail, or a row in a team table — must fit
+`relatedEntities` without a new kind switch or a new `source` value. If it
+does not, the function is the wrong one: keep the three placements and stop.
+
+## 4 — Agent reads: replace or do not add (L)
+
+Two search implementations drifted apart because both were allowed to stay.
+The same would happen to `find`, `open` and `related` beside the per-kind read
+tools, so the rule is: **a generic read ships only in the change that deletes
+the named reads it replaces.**
+
+| Work | Where |
+| --- | --- |
+| Measure first, on a branch: `related` for a ticket against `ticket_comment_list` + `ticket_attachment_list` + `kb_list(taskId)`; `open` against `ticket_read` and `kb_page_read`; from a cold catalog, with a nearly full 8,192-token window and a continuation | the evaluation protocol in [tool-routing evaluation](../2026-11-24-tool-routing-evaluation.md) |
+| If equal or better on a frontier and a 4–8B model: ship that generic read and delete the named ones from the catalog, family by family | `packages/runtime/src/builtin-*-tools.ts`, `worker/src/run/pa-tools/` |
+| If worse: do not ship it | — |
+| A version list for a page as an agent read, whatever the outcome above (the route exists) | `api/src/routes/knowledge-page-reads.ts`, a `kb_page_versions` read |
+| Every run-facing read takes the sink | `packages/runtime/src/consumed-source-sink.ts` |
+
+Nothing is always loaded and nothing is added to the prompt prefix unless it
+replaces something there. No automatic context pack. A real conversation with
+each affected agent is recorded in the PR
 ([agent conversation verification](../../standards/testing.md#agent-conversation-verification)).
 
-## Phase 4 — The action registry (XL, by area)
+## 5 — Verb sweep, ticket create first (L per area)
 
-**Ships:** one declaration per verb; the same argument names on every surface;
-actions discoverable from a thing; parity gaps closed or written down as
-deliberate.
+**Replaces:** four hand-written argument schemas for one verb.
 
 | Work | Where |
 | --- | --- |
-| `defineAction`, `bindAction`, the wrapper | `packages/ontology/src/actions/`, `packages/ontology-read/src/act.ts` |
-| Generators: builtin definition, MCP definition, catalog entry, approval membership, scope check | `packages/runtime/src/builtin-tools.ts`, `api/src/mcp/server.ts`, `worker/src/run/tool-catalog-adapter.ts`, `packages/runtime/src/builtin-approval-gates.ts` |
-| Area migrations in the order in [actions](actions-and-events.md#migration-order) | `packages/runtime/src/builtin-*-tools.ts`, `api/src/mcp/tools/*.ts`, `worker/src/run/pa-tools/*.ts` |
-| Routes import the action's input schema | `api/src/contracts/` |
-| Grant and policy row migration where an id changes | one migration per area |
-| Generated tool tables in the standards | a script checked by `pnpm lint` |
+| One input schema and one owning command | `packages/team-admin/src/project-tasks.ts`, `api/src/services/tasks.ts` |
+| The builtin's and the MCP tool's argument schemas generated from it, with an explicit alias table for intentional wire differences (`parentTicketId` and `parentTaskId` both parse) | `packages/runtime/src/builtin-ticket-tools.ts`, `api/src/mcp/tools/boards.ts`, `worker/src/run/pa-tools/tickets.ts` |
+| Descriptions stay hand-written per surface, and a test checks each names only parameters that exist | the same files |
+| The caller is gated — holder, team binding, section, input-dependent scopes — before any lookup | the MCP and builtin dispatchers |
 
-**Deletes:** hand-written `BuiltinToolDefinition` and `McpToolDefinition`
-literals for each migrated area; `STRUCTURALLY_APPROVAL_GATED_TOOL_IDS`'s
-hand-kept arrays; `requireScope` calls in migrated tools.
+**Honest count afterwards:** one schema, one command, and a description per
+surface. Not "one declaration".
 
-**Gate:** the tool-routing evaluation
-([plan](../2026-11-24-tool-routing-evaluation.md)) shows no regression per
-area on a frontier and a 4–8B model; a conversation check per area; the
-literal count only falls.
+**Check that fails if a copy returns:** a parity fixture fails when a field
+exists on one surface only; old saved arguments still parse. An area whose
+surfaces genuinely differ is written down as out of scope before work starts.
+API-app operations, connector-projected tools and retained import are not in
+scope at all.
 
-## Phase 5 — Events, activity and decision records (L)
+## 6 — Screen fixes (M)
 
-**Ships:** an Activity group and an Agent work group in Related; agents can
-answer "what changed"; screens patch instead of refetch.
+Targeted, each measured against step 0, none of them a new layer.
+
+| Fix | Where |
+| --- | --- |
+| The ticket dialog loads its option lists when a picker opens, not on mount | `admin/src/components/features/projects/kanban/TaskDialogMeta.tsx` |
+| A comment on a ticket refreshes that ticket's activity; the project list refreshes only on events that change list membership or counts | the task realtime handler in `admin/src/facades/` |
+| The realtime event enum and typed map agree (45 against 44 today) | `packages/schemas/src/realtime-ws.ts`, `realtime-ws-event-map.ts` |
+
+**Check:** request counts per screen and per event fall on a recorded run, and
+two sessions still converge on moves, new tickets and counts.
+
+## 7 — History reads (M, doorways)
 
 | Work | Where |
 | --- | --- |
-| `defineEvent`, `emit(tx)` | `packages/ontology/src/events/`, generalising `packages/schemas/src/internal-event-definition.ts` |
-| `entity_events`, `entity_event_refs` | migration; retention per event type |
-| Realtime payloads carry references; one shell subscriber | `packages/schemas/src/realtime-ws-event-map.ts`, `packages/runtime/src/realtime-durable-publish.ts`, `admin/src/facades/` (the 24 files) |
-| `entityHistory` and `related(history)` | `packages/ontology-read/` |
-| Decision record on agent-executed writes | the action wrapper |
-| Watches as one shape; existing triggers as presets | `packages/team-admin/src/trigger-create.ts` and the trigger standards |
+| An Activity group on a ticket and on a document, read from the owner's journal through its own read contract | `TaskEvent`, `packages/knowledge/src/change-journal.ts` |
+| The same two reads for agents | `worker/src/run/pa-tools/` |
 
-**Deletes:** per-file realtime branches as each area migrates; the server's
-event-to-section table; `agent.iteration`, which is published and consumed
-nowhere.
+Each states what it can answer and for how long. No shared event log.
 
-**Gate:** multi-instance smoke (no duplicate activity rows, publish order is
-commit order); readers ship one release before writers; an event never names a
-thing its viewer cannot read; invalidation count in the admin falls and the
-patch count rises, both reported in the PR.
+## What is cut, and what would bring it back
 
-## Phase 6 — Team-defined structure (L)
-
-**Ships:** reference fields on tickets and in Tables; a table is a kind with
-cards, search and Related; agents read every definition through one
-`describe`.
-
-| Work | Where |
-| --- | --- |
-| Property vocabulary and adapters | `packages/ontology/src/property-types.ts`; adapters in `packages/team-admin`, `packages/team-data`, the DeepCRM connector |
-| Reference type for ticket fields and its projection | `TaskFieldDefinition` type enum (readers first), `packages/team-admin` field writer |
-| Reference column kind, outbox and projector for Tables | `packages/team-data/src/catalog/`, worker |
-| Tables as team object types | `packages/team-data/src/ontology/` |
-| Field values in ticket search | the ticket candidate generator |
-
-**Gate:** a table reference edge survives a worker crash (outbox and sweep);
-definition version pinning in a run; search finds a custom value;
-nessie.works/docs sections for references in fields.
-
-## Phase 7 — Alerts, favourites and attachments on references (M)
-
-**Ships:** star anything; alerts open by reference; "where is this file used".
-
-| Work | Where |
-| --- | --- |
-| `UserAlert`: generated `subject_kind`/`subject_id` columns computed from the 30 nullable columns, which keep their foreign keys | one migration; `packages/db/src/user-alerts.ts`, `user-alert-team.ts` |
-| `getAlertLink` replaced by `openEntity` | `admin/src/facades/alerts/hooks.ts` |
-| `Favorite.targetType` widened to registry kinds (readers first) | Prisma enum to text with a registry check in the writer |
-| Attachment owner arms generated from the registry; a "used in" group | `packages/db/src/attachment-ownership.ts`, the attachment access service |
-
-**Deletes:** `getAlertLink`'s per-kind table; the favourite target mapping.
-
-**Gate:** alert delivery and team resolution unchanged on the existing suite;
-no foreign key dropped.
-
-## Measurements
-
-### The harness
-
-Built in Phase 3, reused by every later phase. It runs real agent
-conversations on a seeded fixture team against the mock and real model lanes.
-
-**Suites**, each including non-English, slang and misspelled inputs:
-
-| Suite | Asks |
-| --- | --- |
-| Direct lookup | One thing by name or id |
-| Related expansion | "Everything about this ticket / customer / document" |
-| Cross-kind paths | Deal → conversation → promise; document → ticket → assignee |
-| Change over time | "What changed since Monday", superseded facts, a plan that never happened |
-| Private and restricted | The answer exists only in content the asker cannot read |
-| Team isolation | The answer exists only in a sibling team |
-| Unanswerable | Nothing supports an answer; the right reply says so |
-| Revocation | Access removed between indexing and the question, and between two retrieval rounds |
-
-**Arms**, all under the same grants and model:
-
-1. Today's tools.
-2. Hybrid search only.
-3. Agent-driven lexical search over raw history (the ReFind shape).
-4. `related` and packs with the baseline ranking.
-5. The same with personalised PageRank.
-6. Arm 4 with the `act` runner.
-
-**Recorded per run:** correct and source-backed (deterministic check where one
-exists, order-balanced judging otherwise), tool calls, all model requests
-including helpers, input, cached and output tokens, SQL and remote call
-counts, time to first visible reply, unauthorized items (must be zero).
-
-**Models:** a frontier model and a 4–8B local model. A win on only one does
-not pass.
-
-### The ship gate
-
-A pack or graph feature ships when arm 4 (or 5) beats arms 1, 2 and 3 on
-correct, source-backed answers for the related, cross-kind and change suites,
-is no worse on direct lookup and unanswerable, returns zero unauthorized
-items, and does so at no more input tokens and no slower median visible reply
-than arm 1. A win bought with a larger prompt or a larger reader does not
-count.
-
-### Standing numbers
-
-Reported in each phase's PR against the baselines in the
-[overview](overview.md#measurements-the-work-is-held-to): requests to open the
-five screens F counted; global search request count; cache invalidations and
-patches in the admin; hand-written tool literals remaining; kinds on the
-ratchet allowlist; files touched by the phase's own "add a kind" or "add a
-verb" exercise.
+| Cut | Why | What would bring it back |
+| --- | --- | --- |
+| `packages/ontology` and `packages/ontology-read`; an eight-primitive registry with a rules test and a lint ratchet | An opt-in registry is skipped by not registering; the rules test only sees entries that exist. The closed union and exhaustive record in `packages/schemas` give totality without it | A consumer that cannot be expressed as an exhaustive record |
+| Interfaces and roles (`assignable`, `discussable`…) | `assignable` has two local kinds, not three: a checklist step has no assignee and a follow-up is remote | Three shipped kinds using one |
+| `defineEvent`, a shared `entity_events` log, decision records, watches as one shape | A fourth vocabulary beside three that stay; nothing forces existing names to map to it | A lint that fails a new realtime or audit name without a declaration, plus a question only the mapping can answer |
+| A general realtime subscriber and a reference-keyed card cache | A subject-only event cannot say which lists gain a row; re-resolving held cards on every event may raise traffic | A measured fall in requests with list membership still correct |
+| `defineAction` beyond schema generation; the `act` runner | Names, descriptions, policies and results are public per surface; a runner gives up schema-constrained arguments | A measured gain on a 4–8B model |
+| A property-type vocabulary over the six field stores; scoped `describe` for team-defined fields | A seventh vocabulary that flattens integer and decimal, currency, hours and location | A client that edits through it without reading the original schema |
+| Reference fields; a table as a kind; cross-database table edges | No ordering, tombstone or restore contract across two databases | That contract, written and tested |
+| Asserted links; identity edges | No owning writer or retraction; identity already has one | A writer, an audience, a lifecycle and a surface |
+| Open-by-reference replacing path builders; alerts, favourites and attachments on references | An alert opens an action, not a thing; the builders are the navigation framework's layering | An alert kind whose only action is "open this thing" |
+| A person's page | The work it would list is tickets only | A second and third assignable kind |
+| Typed memory anchors | The memory service cannot return them yet, and ordinary prose yields no structured reference | remember.ninja returning anchors; measured anchor coverage |
+| Automatic context packs; an always-loaded registry map | A preload bypasses dispatch; about 18% of a small window | A wake family whose own read admits every item, measured on that lane |
+| A generated description of a team's tables (synonyms, joins confirmed against the data, saved calculations), as NVIDIA's Auto Ontology drafts for a warehouse ([G](research/g-nvidia-auto-ontology.md)) | No recorded failure of the plain-language table question caused by missing meaning; the method stores sampled values and runs SQL a model wrote, and Tables allows neither | A recorded run where that question fails for lack of meaning; the join check run as the asking person, with no value stored |
+| A file-count target for "adding a kind" | Tables' cost was mostly database wiring, credential rotation and worker lifecycle, which no declaration removes | — |
 
 ## Risks
 
 | Risk | Mitigation |
 | --- | --- |
-| The registry becomes a second enforcement layer | It holds a reference to the existing predicate, never a restatement. A test asserts the route and the registry reach the same function. Lint forbids `packages/ontology-read` from querying a registered model except through its reader |
-| Graph expansion leaks | Team filter in SQL, `readable` per hop, no traversal through unreadable nodes, re-check at materialisation, counts only of readable things, a zero-tolerance property test |
-| Disclosure narrows replies needlessly | Stamp after selection; automatic packs use the room's audience, so they cannot be narrower than the room |
-| `entity_links` drifts from its sources | Same-transaction projection, source-hash fence, sweep, and it is never read as an authority |
-| Virtual edges are slow | Indexed far columns, fan-out caps, concurrent per-link queries, a 200-node candidate cap; measure before materialising anything |
-| The abstraction outgrows its use | Each phase has a delete list and a fan-out measurement. A primitive with fewer than three users is removed. The kernel is eight primitives and stays eight |
-| A registry file grows past 500 lines | One declaration per file, as internal events do |
-| Small models do worse with generic tools | Per-kind tools stay in the catalog until the gate passes on a 4–8B model; shorter descriptors and one hop for small windows |
-| Extra always-loaded tools cost tokens on every request | About 650 tokens for three; the 8,192-token profile can keep `find` only |
-| Blue-green overlap | New kinds, link types, enum members and realtime shapes ship readers one release before writers |
-| DeepCRM or UOA is slow or down | External resolvers have their own timeout; a group reads "unavailable", never empty; no durable copy is kept |
-| Identity links merge the wrong people | They merge nothing. Pending until confirmed, never cross-team, never a grant |
-| Translations lag | Labels are keys from day one; `pnpm lint:translations` blocks |
-| Outside MCP clients break | Existing tool names stay as aliases of action ids |
-| The work is large | P0–P2 stand on their own: references, Related and one search are worth having even if P3–P7 never ship |
-
-## Other repositories
-
-| Repository | Needed for | What |
-| --- | --- | --- |
-| remember.ninja | Phase 3 | Accept and index `about` references and fact state on a record; rank by anchor |
-| DeepCRM | Phases 1, 2, 6 | Nothing new is required: relations, search and field metadata are already on its MCP surface. A batch "resolve records by id" read would cut round trips |
-| `executor/` submodule | Phase 4 | `RETAINED_IMPORT_TOOL_OPERATIONS` moves under `defineAction` or stays as the one external table the generators also accept |
-| UOA | none | Identity and org structure stay where they are |
+| A sweep is too large to land at once | Split by family behind the same failing check, never by leaving both paths; the search sweep can ship as server merge plus agent fix first |
+| Hidden rows change a visible answer | Admission inside every candidate query; no counts; hidden-row fixtures |
+| The card contract bends for a later kind | The fourth-caller rule in step 3 |
+| A public tool contract breaks | Old arguments keep parsing; names and descriptions stay |
+| A stored edge outlives its source | Same-transaction write, source-version replacement, uniqueness, deletion with the source |
+| Blue-green overlap | Readers one release before writers |
+| DeepCRM or mail is slow or down | Per-authority timeouts; a family is omitted, never dependent on a hidden match |
+| Translations and docs | Every visible string in all admin locales; affected public docs in all website languages; a release note per PR |
 
 ## What not to build
 
-From the two literature reports
+From the literature reports
 ([C §8](research/c-literature-graph-retrieval-memory.md),
-[D](research/d-literature-operational-ontologies.md#what-not-to-build)):
+[D](research/d-literature-operational-ontologies.md#what-not-to-build)) and the
+reviews: a graph database or triple store; OWL reasoning; an LLM pipeline that
+extracts entities or relations from Nessie's own content; model-suggested
+links; model-guided traversal; a context-graph or decision store; a second
+stored answer to "which person is this"; per-user graph snapshots; universal
+EAV; free-form SQL written by a model; full event sourcing; permissions
+inferred from types or annotations.
 
-- A graph database, triple store or RDF master copy.
-- OWL reasoning or an upper ontology in the request path.
-- An LLM pipeline that extracts entities, relations or community summaries
-  from Nessie's own content.
-- Model-guided beam search at every hop.
-- A separate context-graph or decision store; stored chain-of-thought.
-- Self-rewriting memory graphs.
-- Per-user graph snapshots or entitlement snapshots.
-- Unbounded traversal; triples without source evidence.
-- Universal EAV, or per-team DDL for routine fields.
-- Free-form SQL or graph queries written by a model.
-- Autonomous schema changes or entity merges.
-- Full event sourcing.
-- Permissions inferred from types, links or MCP annotations.
-- A learned retrieval policy before the deterministic baselines are exhausted.
+## Open questions
 
-## Open questions the plan does not settle
-
-1. **Edge weights.** One set of link weights across tickets, mail, CRM and
-   finance, or per-purpose sets? Start with per-purpose tables in code and tune
-   on the harness.
-2. **Descriptor rendering for small models.** Rows, short sentences or
-   key-value lines? Measured in Phase 3.
-3. **Activity retention.** Per event type, to be set with the audit and
-   privacy owners before Phase 5 writes anything.
-4. **When a pending identity link may expand.** Default never; confirmed only.
-5. **Whether community-style rollups are ever worth it** for a project or a
-   customer with long history. Not before a measured query volume justifies
-   the freshness cost.
-6. **Finance.** Whether agents get action builtins at all is the Finance
-   owner's decision; today the surface is MCP-only and a person posts.
+1. Whether DeepCRM can admit inside its own queries. If not, its search and
+   related results are partial by contract.
+2. Timing equivalence of missing, sibling-team and revoked ids: unproven until
+   measured.
+3. Whether the lexical arm should move from the English configuration to
+   `simple` with the vector arm always fused: measured in step 2.

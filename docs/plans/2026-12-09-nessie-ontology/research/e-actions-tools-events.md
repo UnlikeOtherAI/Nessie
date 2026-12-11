@@ -1,5 +1,7 @@
 # E — the verbs: tools, actions, events, triggers and cards
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 Research for the Nessie ontology proposal, section E. Read at revision `ba3d2a2240`
 on 2026-12-09. This maps how Nessie works today; it does not design the ontology.
 
@@ -611,3 +613,23 @@ repository's log.
 - The internals of watches, email triggers, document triggers and ticket triggers.
 - Argument-schema comparison for the capabilities marked "not compared" in section 3.
 - Runtime values: nothing was executed, so every count is from source text.
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. About 85 claims checked: 52 confirmed, 8 wrong, 17 imprecise, 8 not reproducible. Of 227 citations, one is out of range. The commit statistics, the event, audit and trigger counts, the 13 approval arrays, the 166 `requireScope` calls and the `buildNessieResourcePath` figures are confirmed.
+
+- Lines 17, 35: a recount gives 407 literal builtin definitions, about 430 with factory-made tools, at or just outside the stated tolerance for "about 433".
+- Line 60 and the section table: 497 literal MCP names and the 78 Finance tools reproduce. The 567 total and the People, Campaigns and Phone section counts depend on templated names and were not reproduced.
+- Lines 101–102: wrong. `clients_crm` has builtins (`clients_crm_read`, `clients_crm_record_write`, `clients_crm_schema_write`, `clients_crm_watch` and others in `packages/runtime/src/builtin-clients-management-tools.ts:24-137`), as do Clients outreach, templates and email accounts.
+- Line 158: in `McpToolDefinition` the description is at line 216, the title at 225 and the name at 230; the table also omits `effectForInput` (line 219).
+- Line 280: wrong. The agent-create route calls `createAgentForPerson` at `api/src/routes/agent-creation-routes.ts:66`; `runtime.create` is the MCP path.
+- Lines 298–301: wrong in part. The MCP ticket-create tool does take `boardId`. It lacks only `assigneeUserId` and `assigneeAgentId`, and names the parent `parentTaskId` (`api/src/mcp/tools/boards.ts:334-346`).
+- Lines 313, 325: the 24 category briefs total 3,967 characters (not 4,283) and the guides 17,675 (not 18,317).
+- Line 323: a selection larger than the schema room is partly left out with `schema_too_large`, and pinned operations are never released, so "nothing is refused" is too strong.
+- Lines 338–342: the character totals were not reproduced; plain arithmetic gives about 84,000 tokens rather than 86,000.
+- Lines 367–368: wrong. The helper delivered after 87 seconds; the parent kept searching past the 150-second deadline (`docs/plans/2026-11-25-tool-discovery-recovery.md:49`).
+- Lines 379–387: `ticketId` 17, `taskId` 7, `id` 6 and `channelId` 18 reproduce. The `pageId`, `threadId` and `accountId` counts and the 474 and 126 totals did not (108–135 id-like names depending on method).
+- Lines 407–408: `TASK_NOT_REACHABLE` is defined at `api/src/mcp/tools/boards.ts:56`.
+- Line 485: `BOARD_RESEARCH_BUILTIN_TOOL_IDS` lists 29 ids, not 25.
+- Line 489: `authorizeToolExecution` is about 405 lines inside a 473-line file.
+- Section 1.3: counting the six imported folder-sync actions, there are 319 distinct audit action names.

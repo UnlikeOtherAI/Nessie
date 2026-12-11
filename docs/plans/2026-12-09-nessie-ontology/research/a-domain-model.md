@@ -1,5 +1,7 @@
 # Nessie ontology research A — domain objects and links
 
+> Checked independently on 2026-12-10. Corrections are listed under [Verification](#verification-2026-12-10) at the end of this file and override the text they name.
+
 Source snapshot: `ba3d2a2240d22e63424d3671ce04cfced1ad4cf0`. Static source and Git history only. A relation declared in Prisma, an SQL invariant present in the baseline, and an access rule visible in source are distinct claims.
 
 ## 1. Object-type inventory
@@ -455,3 +457,11 @@ The scan below includes a model when it has a field ending in `Type`, `Kind`, `S
 - `FinanceCashReceiptChange`: `kind` → `actorId` (`api/prisma/schema.prisma:19710-19715`) · `FinanceNativeDocument`: `kind` → `sourceDraftId` (`api/prisma/schema.prisma:20075-20079`)
 - `FinanceNativeEvent`: `kind` → `entityId` (`api/prisma/schema.prisma:20244-20245`) · `FinanceNativeLegalRecord`: `source` → `sourceAttachmentId` (`api/prisma/schema.prisma:20352-20353`)
 - `PayrollCountryFact`: `source` → `actorId` (`api/prisma/schema.prisma:20748-20749`) · `PayrollTimeDay`: `source` → `actorId` (`api/prisma/schema.prisma:20776-20777`)
+
+## Verification (2026-12-10)
+
+An independent pass re-read this report against the code, the standards and the cited sources. About 135 claims checked: 133 confirmed, none wrong, 2 imprecise. All 1,042 cited line ranges resolve; every count in sections 1–3 was recounted and matches.
+
+- Line 54: "Forty ordinary foreign keys" is a selection. The schema declares 1,342 relation fields.
+- Line 123: the Finance draft field source has three values, `entered`, `crm` and `file` (`packages/schemas/src/finance-drafts.ts:13-26`), not two.
+- Line 140: `packages/db/src/attachment-ownership.ts:3-28` lists six owner pointers; the seventh, `knowledgePageId`, is only in the schema block also cited.

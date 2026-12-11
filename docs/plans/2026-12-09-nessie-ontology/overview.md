@@ -1,37 +1,43 @@
 # A Nessie ontology: one typed layer for things, links, actions and events
 
-Written 2026-12-09 against Nessie `ba3d2a2240`. This is a proposal. Nothing in
-it is built. Every "today" claim is cited in the six research reports under
-[research/](research/); every design choice names the evidence it rests on.
+Written 2026-12-09 against Nessie `ba3d2a2240`; revised 2026-12-10 after
+independent claim verification and an adversarial review
+([what changed](review-response.md)). The proposal describes that revision.
+Later implementation notes are linked below. Research reports under
+[research/](research/) support the design choices and claims about that revision.
 
 ## The proposal in one paragraph
 
 Nessie already has an ontology. It is implicit, and every subsystem keeps its
-own partial copy: 635 Prisma models, at least 13 unrelated ways to name a thing
-by kind and id, about 433 agent tools and about 567 MCP tools declared
-separately, three event vocabularies, and nine search requests merged in the
-browser. We propose to make it explicit as **a registry declared in code** —
-object types, link types, action types and event types, the way
-`INTERNAL_EVENTS` already declares events — plus **one entity reference** and
-**one access-checked read path** that resolves a reference into a card, its
-related things, or a bounded context pack. Search, mentions, links, alerts,
-realtime, navigation, disclosure, agent tools and MCP tools are then derived
-from the registry instead of each being taught about every kind by hand. No
-second store, no extracted knowledge graph, no new permission model: the graph
-is the foreign keys and link tables Nessie already has, read through the access
-predicates Nessie already has.
+own partial copy: 635 Prisma models, at least 13 unrelated ways to name a
+thing by kind and id, roughly 430 agent tools and over 500 MCP tools declared
+separately, three event vocabularies, and up to nine search result families
+merged in the browser. The first draft proposed a registry layer over all of
+it. Four adversarial reviews showed that most of that layer would sit beside
+what it meant to replace. What survives is narrower and finishes: **one kind
+vocabulary and one card shape**, shared by search hits, links between things,
+message presentations and pills; **one search** that people and agents both
+use; **reverse reads** on the screens where the question arises; **one input
+schema per verb**; and a rule that each step either adds one doorway or
+replaces something completely in a single change. No second store, no
+extracted knowledge graph, no new permission model.
 
 ## Table of contents
 
 | File | Purpose |
 | --- | --- |
-| [overview.md](overview.md) | This file: diagnosis, what the literature supports, the target shape, what changes, decisions |
-| [kernel.md](kernel.md) | The registry: object, link, action and event types, the entity reference, code versus data, the lint gates |
-| [retrieval.md](retrieval.md) | How things are found, fetched and used: resolve, related, search, context packs, memory, disclosure, prompt cost |
-| [actions-and-events.md](actions-and-events.md) | One action declaration per verb, one event declaration per fact, activity and decision records, time |
-| [surfaces.md](surfaces.md) | Screens and the admin data layer: pill, peek, Related, open-by-reference, one search, cache by reference, team-defined structure |
-| [phases.md](phases.md) | Eight phases with file-level pointers, deletions, gates, measurements, risks and what not to build |
-| [research/](research/) | Six evidence reports: A domain model, B retrieval and context, C retrieval and memory literature, D operational ontology literature, E actions and events, F extensibility, links, search and UI |
+| [overview.md](overview.md) | This file: diagnosis, what the literature supports, what is built, the honest end state, decisions |
+| [kernel.md](kernel.md) | The kind vocabulary, the entity reference, the owner reader contract, stored content references |
+| [retrieval.md](retrieval.md) | How things are found and fetched: resolve, related, search, admission, agent reads, disclosure |
+| [actions-and-events.md](actions-and-events.md) | One input schema per verb; why events are not in the plan; history reads |
+| [surfaces.md](surfaces.md) | What people see: the Related panel, one search, two screen fixes |
+| [phases.md](phases.md) | **The authority on scope.** Seven steps, each a doorway or a complete replacement; what is cut and what would bring it back |
+| [review-response.md](review-response.md) | What claim verification and four adversarial reviews found, and what changed |
+| [reviews/](reviews/) | The four reviews: one on whether the contracts are safe, three on what would stay broken |
+| [research/](research/) | Seven evidence reports: A domain model, B retrieval and context, C retrieval and memory literature, D operational ontology literature, E actions and events, F extensibility, links, search and UI, G NVIDIA Auto Ontology |
+| [Step 2](step2-search-sweep.md) | Search implementation and verification |
+| [Step 3](step3-related-sweep.md) | Related records implementation and verification |
+| [Step 5](step5-verb-ticket-create.md) | Shared ticket creation schema |
 
 ## What is wrong today, with numbers
 
@@ -41,15 +47,15 @@ predicates Nessie already has.
 | An id does not address a thing | `buildNessieResourcePath` knows 16 kinds; 7 need a parent id (a ticket needs `projectId`). The admin has 181 path builders and spells `/admin/agents/${` 61 times | [E §5](research/e-actions-tools-events.md), [F §0](research/f-extensibility-links-search-ui.md) |
 | Links go one way | Ticket→document is read by ticket only. Message mentions and message→ticket refs sit in JSON with no reverse index. A customer page shows no tickets although the link table exists. A file cannot say where it is used | [A §2](research/a-domain-model.md), [F §6](research/f-extensibility-links-search-ui.md) |
 | Agents search worse than people | People get hybrid search over messages and tickets; the agent's `message_search` is English full-text and `ticket_search` is substring. Four separate fusion implementations | [B §2](research/b-retrieval-and-context.md) |
-| Related things cost round trips | "State of the Acme deal and what we promised last week": 5 tool calls over 4 model requests. "Everything about ticket X": 4–6 calls over 2–3 requests. "What changed around document Y and who needs to know": not answerable | [B §3](research/b-retrieval-and-context.md) |
-| Memory is not about anything | A memory records its speaker and source run; it has no typed subject for a deal, ticket or document. A keyed read recovered facts ranked search put zero of in the prompt | [B §4, §6](research/b-retrieval-and-context.md) |
-| Loading a tool is expensive | About 8 tools sit in the prompt; about 86,000 tokens of tool text sit behind `tool_catalog` in a 16,000-token room. Each load costs a model request and voids the provider cache | [E §4](research/e-actions-tools-events.md) |
-| Smaller prompts did not make replies faster | 25 November benchmark: opening input 8,769 → 4,956 tokens, 21/21 correct both ways, median visible latency 12.26 → 14.74 s. Round trips, not prompt size, are what is left to cut | [B §6](research/b-retrieval-and-context.md) |
+| Related things cost round trips | Traced from code, not measured: "State of the Acme deal and what we promised last week" takes 5 tool calls over 4 model requests. "Everything about ticket X" takes 4–6 calls over 2–3 requests. "What changed around document Y and who needs to know" gets a partial answer in 3 calls and 3 requests: no tool lists a page's versions or its audience | [B §3](research/b-retrieval-and-context.md) |
+| Memory is not about anything | A memory records its speaker, its source run and a free-text `about`; it has no typed reference to a deal, ticket or document. In the recall benchmark's two buried-clue samples a keyed read recovered facts that ranked search put none of in the prompt | [B §4, §6](research/b-retrieval-and-context.md) |
+| Loading a tool is expensive | About 8 tools sit in the prompt; roughly 85,000 tokens of tool text (an estimate at 4 characters per token) sit behind `tool_catalog` in a 16,000-token room. Each load costs a model request and voids the provider cache | [E §4](research/e-actions-tools-events.md) |
+| A smaller prompt alone did not make replies faster | 25 November benchmark, one model on a warm host with concurrent compilation: opening input 8,769 → 4,956 tokens, 21/21 correct both ways, median visible latency 12.26 → 14.74 s. That run does not show prompt size buying speed, which points at round trips as the thing to cut | [B §6](research/b-retrieval-and-context.md) |
 | One verb, several declarations | Ticket create has four argument schemas that already disagree (`parentTicketId` vs `parentTaskId`). Effect has five vocabularies; approval is declared in three places; MCP scope is 166 calls inside function bodies | [E §2, §3](research/e-actions-tools-events.md) |
-| Three event vocabularies | 3 typed internal events, 44 realtime events, 313 audit actions, no mapping between them | [E §1.3](research/e-actions-tools-events.md) |
-| Screens refetch instead of patch | 561 cache invalidations against 69 patches. One ticket occupies six cache entries. A comment on one ticket refetches the project's task list. A ticket dialog opens with 12 reads | [F §4](research/f-extensibility-links-search-ui.md) |
+| Three event vocabularies | 3 typed internal events, 44 realtime events (the enum lists 45 names), 313 audit actions, no mapping between them | [E §1.3](research/e-actions-tools-events.md) |
+| Screens refetch instead of patch | 852 cache invalidations against 169 patches. One ticket occupies six cache entries. A comment on one ticket refetches the project's task list. A ticket dialog opens with at least 12 reads | [F §4](research/f-extensibility-links-search-ui.md) |
 | "A team adds a field" is built six ways | Five separate type vocabularies. Only DeepCRM's has a reference type. Custom field values are invisible to search | [F §1](research/f-extensibility-links-search-ui.md) |
-| Adding a kind is expensive and incomplete | Tables touched about 47 cross-cutting files and still never reached global search, links, alerts or favourites. One new event touched 74 files; its definition is 50 lines | [F §7](research/f-extensibility-links-search-ui.md), [E §8](research/e-actions-tools-events.md) |
+| Adding a kind is expensive and incomplete | Tables touched at least 47 cross-cutting files (a lower bound) and still never reached global search, the link builder or alerts. The commit that added one event touched 74 files, about 61 of them for the event; its definition is 50 lines | [F §7](research/f-extensibility-links-search-ui.md), [E §8](research/e-actions-tools-events.md) |
 | Disclosure is stamped too early in places | Attachment listing stamps up to 200 candidate messages before selecting files; thought recall stamps lineage before packing | [B §7](research/b-retrieval-and-context.md) |
 
 Two places already do it right and are the pattern to copy:
@@ -75,32 +81,41 @@ conclusions this proposal relies on:
    calls rebuilding entities and relations from text, and extraction recovers
    only about two-thirds of answer entities (Han et al. 2025). Nessie's graph is
    typed rows and foreign keys. Microsoft's Fabric IQ ontology binds to source
-   data and makes graph materialisation optional; LazyGraphRAG defers all model
-   work to query time.
+   data and makes graph materialisation optional; LazyGraphRAG drops
+   index-time summarisation and pays at query time instead, which this
+   proposal does not need to do either, because nothing has to be summarised
+   to find a neighbour.
 2. **Graph retrieval is not a default win.** Three 2025–2026 evaluations
    (Han et al.; GraphRAG-Bench, ICLR 2026; Zeng et al.) find it often trails
    plain retrieval on simple lookups and that earlier gains were inflated by
-   judge bias. It wins on multi-hop questions: +27 points in RAGSearch (2026).
+   judge bias. It wins on multi-hop questions: single-shot graph retrieval
+   gained 27 points on multi-hop QA and 0.5 on general QA in RAGSearch (2026).
    So: bounded typed expansion on top of hybrid search, gated by measurement.
-3. **Lexical search stays first-stage.** "BM25 Wins at Scale" (2026) has it
-   overtaking agent exploration and dense retrieval as the corpus grows; graph
-   and agent reasoning work best after ranked discovery.
+3. **Lexical search stays first-stage.** "BM25 Wins at Scale" (2026, a
+   preprint on one benchmark family) has it overtaking file-system agent
+   exploration at about 10M corpus tokens and leading dense retrieval beyond
+   that; graph and agent reasoning work best after ranked discovery. Nessie's
+   teams are smaller, so the crossover is something to measure, not assume.
 4. **The expansion methods that fit an explicit graph** are personalised
    PageRank over entities plus passages (HippoRAG 2, ICML 2025) and short typed
    paths (PathRAG, AAAI 2026). Neither needs a model call at read time.
 5. **Authorize every hop.** "Retrieval Pivot Attacks" (2026) shows seed-only
-   filtering leaks through graph expansion in up to 95% of benign queries;
-   per-hop checks removed all measured leakage.
+   filtering leaks through graph expansion — in 95% of benign queries on its
+   synthetic corpus; per-hop checks removed all measured leakage.
 6. **Raw-history search is the baseline to beat.** ReFind (2026) beat
-   HippoRAG 2 on about 2,800 memory questions with no index at all. A graph
+   HippoRAG 2 on about 2,800 memory questions with plain BM25 and no
+   model-built index. A graph
    feature that cannot beat hybrid search and agent-driven lexical search does
    not ship.
 7. **Operational ontologies are objects, links and actions under one
-   permission system.** Palantir's Ontology and its MCP server expose each
-   object type as a query tool and each action type as its own tool, with
-   server-side validation. MCP annotations are hints, not authority.
+   permission system.** Palantir's Ontology MCP server exposes each object
+   type through a query tool and each action type as its own tool, under the
+   caller's permissions
+   ([Palantir docs](https://www.palantir.com/docs/foundry/ontology-mcp/overview/)).
+   MCP annotations are hints, not authority.
 8. **Compile the ontology into tools so constraints hold at call time**
-   (Zhou et al. 2026), and validate model-proposed plans deterministically with
+   ([Zhou et al. 2026](https://arxiv.org/abs/2602.03439), checked directly;
+   it is not in reports C or D), and validate model-proposed plans deterministically with
    an explicit "unknown" outcome (Allemang and Sequeda, ISWC 2024).
 9. **Facts need two timelines and a lifecycle.** Zep/Graphiti's bi-temporal
    model (when it held, when we learned it); AgentMemGate (2026) found Mem0 and
@@ -120,69 +135,75 @@ conclusions this proposal relies on:
 13. **Return compact descriptors first, full content on a follow-up read.**
     Larger subgraphs add noise (GraphRAG-Bench); provider guidance on context
     engineering says the same.
+14. **A generated ontology is a first draft.** NVIDIA's Auto Ontology (2026)
+    infers terms and joins from a database nobody described, keeps an
+    inferred join only when the data confirms it, and leaves certification to
+    people. AutoOntologyBench (2026) measured ontologies built by agents at
+    6.1 points over retrieval and 13.0 below one built by experts. Nessie's
+    structure is declared in code, so the method has one possible use here,
+    a team's own tables, and the plan does not take it
+    ([G](research/g-nvidia-auto-ontology.md)).
 
-## The target shape
+## What is built
 
-```
-            ┌──────────────────────── @nessie/ontology (code) ───────────────────────┐
-            │ object types   link types   action types   event types   interfaces    │
-            │ each: id, storage mapping, team scope, access fn, disclosure fn, card  │
-            └───────┬───────────────┬──────────────┬───────────────┬────────────────-┘
-     team-defined   │               │              │               │
-     types (data) ──┤               │              │               │
-                    ▼               ▼              ▼               ▼
-   EntityRef {kind,id}      virtual edges     defineAction     defineEvent
-   resolve → card + path    (FK, link table)  → builtin tool   → realtime payload
-   related → grouped refs   + entity_links    → MCP tool       → audit row
-   search  → one ranking    (content,         → catalog entry  → activity row
-   contextPack → bounded,   asserted,         → approval gate  → trigger (opt-in)
-   stamped evidence         identity)         → MCP scope
-                    │               │              │               │
-                    └───────────────┴──────┬───────┴───────────────┘
-                                           ▼
-        existing canonical stores: Postgres rows, DeepCRM, UOA, remember.ninja,
-        per-team Tables databases — read through the existing access predicates
-```
+Scope and order are in [phases.md](phases.md). In brief:
 
-Five parts, each detailed in its own file:
-
-1. **Registry** ([kernel.md](kernel.md)). `packages/ontology`, one file per
-   type, a rules test that refuses an entry without team scope, access,
-   disclosure, card, path, home and doorway. Core kinds in code; a team's own
-   tables and fields join through a data adapter.
-2. **Entity reference** ([kernel.md](kernel.md#the-entity-reference)).
-   `{ kind, id }`, written `ticket:<uuid>`; never carries a team (the selected
-   team is the session's); parents are resolved by the server, not supplied by
-   the caller. The same reference is used by links, mentions, search results,
-   tool arguments and results, realtime payloads, alerts, favourites,
-   disclosure receipts and MCP resource URIs.
-3. **Read path** ([retrieval.md](retrieval.md)). Four functions — `resolve`,
-   `related`, `search`, `contextPack` — in one package, called alike by the
-   route, the MCP tool and the agent builtin. Team check first, then the kind's
-   existing predicate, at every seed and every hop. It is the only way entity
-   content enters a run, so the disclosure sink is fed by construction.
-4. **Actions and events** ([actions-and-events.md](actions-and-events.md)).
-   One `defineAction` per verb, from which the builtin tool, the MCP tool, the
-   catalog entry, the approval rule and the scope check are derived. One
-   `defineEvent` per fact, from which the realtime payload, the audit row, the
-   activity row and (opt-in) the trigger are derived.
-5. **Surfaces** ([surfaces.md](surfaces.md)). One pill, one peek, one Related
-   panel, one search, open-by-reference in the one navigation framework, and a
-   client cache keyed by reference that realtime patches.
-
-## What changes for whom
-
-| For | Today | After |
+| Step | What it is | What it replaces |
 | --- | --- | --- |
-| A person on a ticket | Sees its documents and files | Also: conversations that present it, the customer it came from, agent work on it, what it is mentioned in |
-| A person on a customer | Conversations, notes, follow-ups | Also: tickets, mail threads, documents, table rows that reference them |
-| A person searching | Nine requests, per-kind lists, no ranking across kinds; comments, custom fields, files, calendar and table rows not searchable | One request, one ranking, every registered kind |
-| An agent asked about ticket X | 4–6 tool calls, 2–3 model requests | One `related` call returning cards, dated evidence and continuation handles: 2 model requests (design target, to be measured) |
-| An agent asked what changed around a document | Cannot answer | `history` + `related` over versions, linked tickets and their people |
-| An agent choosing a tool | Search catalog → load → call; each load costs a request and the cache | Three generic reads always loaded; writes found by object type |
-| A team adding a field | Six mechanisms, five type vocabularies, no references, not searchable | One property vocabulary with a reference type; agents read definitions through one `describe`; values searchable |
-| A developer adding a kind | About 47 cross-cutting files and still missing from search, links, alerts, favourites | One registry entry and its reader; the rules test fails until search, card, path, disclosure and doorway exist |
-| A developer adding a verb | Up to four hand-written schemas across builtin, MCP, route and catalog | One `defineAction` |
+| 0 Baseline | Recorded request counts, tool calls and timings on real runs | — |
+| 1 Linked tickets on a document | One reverse read through the ticket–document owner | Nothing; it is a new doorway |
+| 2 Search sweep | One server search for people and agents; one kind vocabulary and card shape | The browser merge, the agent's weaker searches, duplicate rank formulas, two kind switches |
+| 3 Related sweep | A customer's tickets; "Presented in" on a ticket; one panel | `BacklinksPanel` and per-kind chips at three placements |
+| 4 Agent reads | A generic read only where it deletes the named reads it replaces; a version list for a page | The named reads, or nothing |
+| 5 Verb sweep | One input schema and command per verb; generated argument schemas with tested aliases | Four hand-written schemas for ticket create, then area by area |
+| 6 Screen fixes | Lazy option lists in the ticket dialog; narrower refresh on a comment | The reads and refetches themselves |
+| 7 History reads | Activity on a ticket and a document from the owner's journal | Nothing; new doorways |
+
+The contracts each step relies on are in [kernel.md](kernel.md) (the kind
+vocabulary, the reference, the owner reader, stored content references),
+[retrieval.md](retrieval.md) (resolve, related, search, admission, disclosure)
+and [actions-and-events.md](actions-and-events.md) (verbs, history).
+
+## What each problem looks like afterwards
+
+Three reviewers judged every row of the table above against the plan
+([Astra](reviews/astra-what-stays-broken.md),
+[Grok](reviews/grok-what-stays-broken.md),
+[Carbon](reviews/carbon-what-stays-broken.md)). This is the honest end state
+of the plan as it now stands.
+
+| Problem | Afterwards |
+| --- | --- |
+| No shared way to name a thing | **Reduced.** Search hits, message presentations, the link formatter, pills and migrated tool arguments share one kind vocabulary. Version receipts, realtime scopes, attachment owner arms and alert destinations are not pointers and stay as they are. The end state is one shared vocabulary for interchange, not one scheme |
+| An id does not address a thing | **Fixed** where a card is returned: the owner resolves the destination for this viewer |
+| Links go one way | **Reduced.** Three reverse reads ship. A file's uses, a table row's references and every other direction are not addressed |
+| Agents search worse than people | **Fixed.** Both call the same search |
+| Related things cost round trips | **Reduced only if step 4 passes its measurement.** Otherwise unchanged, and no generic tool is added |
+| Memory is not about anything | **Not addressed.** It needs the memory service to return anchors first |
+| Loading a tool is expensive | **Unchanged.** Nothing is added to the prompt; the catalog works as today |
+| One verb, several declarations | **Reduced.** One schema and one command per migrated verb; a description per surface remains, by design |
+| Three event vocabularies | **Unchanged**, apart from fixing the 45-against-44 mismatch |
+| Screens refetch instead of patch | **Reduced** by two targeted fixes; the general pattern is unchanged |
+| "A team adds a field" is built six ways | **Unchanged.** Ticket field values become searchable |
+| Adding a kind is expensive and incomplete | **Reduced.** A search hit, a link and a pill come from one exhaustive record that will not compile without the new kind. Routes, tools, worker lifecycle and flags cost what they cost today |
+| Disclosure is stamped too early in places | **Fixed** for the two readers named |
+
+## Promises this plan does not keep
+
+The first draft implied these. No step delivers them, and saying so is better
+than leaving them in a table of benefits.
+
+- **Everything about a customer.** A customer's tickets from linked
+  conversations, yes. Their mail, documents and table rows have no link to
+  follow; a deal is not a conversation; an assignment can be absent or revoked.
+- **What changed around this, and who needed to know.** A page's versions and
+  a ticket's journal, yes. A cross-kind neighbourhood and a historical
+  audience, no.
+- **A person's open work.** Only tickets have an assignee.
+- **Where a file is used.** Saving a file to Docs makes a new file with a new
+  id; one attachment has one owner.
+- **What an agent did and on whose approval**, as a view on a ticket. It needs
+  a shared event log, which is cut.
 
 ## What this is not
 
@@ -193,74 +214,54 @@ Five parts, each detailed in its own file:
   holds edges stores references only, as a projection, under the same rule as
   `message_embeddings` ("projections, never an authority",
   [embeddings](../../standards/embeddings.md)).
-- Not a second permission model. The registry points at the existing
-  predicates; it does not restate them
+- Not a second permission model. Each kind's reader is its existing read;
+  nothing restates a rule
   ([team model](../../standards/team-model.md#the-team-is-the-data-boundary)).
 - Not a second identity authority. UOA owns people and org structure, DeepCRM
-  owns CRM records; identity links between representations are evidence, never
-  merged rows and never access.
+  owns CRM records; links between representations of one person are read from
+  the assignment tables that own them, never merged rows and never access.
 - Not a word a person ever sees. The interface says "Related", "Linked" and
   "Search".
 
-## Measurements the work is held to
+## How each step is checked
 
-Baselines are from the research reports; targets are design targets until the
-Phase 3 harness measures them ([phases.md](phases.md#measurements)).
+Evaluations in this repository are run on request, never as a release
+checklist, and browser suites do not run in CI ([AGENTS.md](../../../AGENTS.md)).
+So a step's check is one of three honest kinds, and each step says which:
 
-| Measure | Baseline | Target |
-| --- | --- | --- |
-| Model requests for the three representative questions | 4, 2–3, unanswerable | 2–3, 2, 2–3 |
-| Tool calls for the same | 5, 4–6, — | 2, 1, 2 |
-| Requests to open a ticket dialog | 12 | ≤ 5 |
-| Global search requests | 9 | 1 |
-| Cross-cutting files to add a first-class kind | about 47 (Tables) | ≤ 10, with search, links and alerts included |
-| Files to add a verb on both surfaces | up to 4 schemas by hand | 1 declaration + handler + tests + docs |
-| Reference schemes | 13+ | 1 |
-| Unauthorized items returned by any read arm | not measured | 0, enforced by a property test over the registry |
-| Catalog loads per run for read-only tasks | not measured (each costs a request) | 0 |
+| Kind | Examples |
+| --- | --- |
+| A test or type error that fails if the old path returns | Deleted hooks and unions; a parity fixture for a verb's surfaces; one network read per search query |
+| A fixture that proves a hidden row changes nothing | Results, order and "more" identical with and without private rows |
+| A recorded run compared with step 0 | Requests per screen and per event; tool calls and time to a usable answer from a cold catalog; a real agent conversation. The comparison lists what the change fixed and what it broke, and gives no headline when more than 5% of runs produced no output ([G](research/g-nvidia-auto-ontology.md#evidence)) |
 
-## Decisions taken here, and the ones that are the owner's
+There is no file-count target and no "13 schemes to 1".
 
-Taken, with the default written into the plan:
+## Decisions
 
-1. **Edges are virtual first.** Foreign-key and link-table edges are resolved
-   at read time from the registry. Only edges with no relational home (content
-   references, asserted links, identity links) are stored, in `entity_links`.
-   Materialise more only when a measured workload needs it.
-2. **Personalised PageRank ships only if it beats a bounded weight-sorted
-   neighbour baseline** on the in-house suite at the same token and latency
-   budget.
-3. **Reads go generic, writes stay specific.** Agents get `find`, `open` and
-   `related` always loaded; each write remains its own typed action.
-4. **Existing MCP tool names stay** as stable aliases of action ids, because
-   paired outside clients depend on them. Builtin ids may be renamed with a
-   grant-row migration.
-5. **Time is local, not schema-wide.** Validity intervals and
-   pending/confirmed/invalidated states go on stored edges and memory facts
-   only.
-6. **No generative model call to read.** Resolve, related, search and context
-   packs are indexed queries plus at most one shared query embedding, matching
-   the budget in [disclosure boundaries](../../standards/disclosure-boundaries.md).
+Taken, and written into the plan:
 
-The owner's, each with the default the plan assumes:
+1. **Doorway or sweep.** Nothing ships as new-beside-old with a list that
+   shrinks.
+2. **The kernel is a closed union and an exhaustive record in
+   `packages/schemas`**, extracted in the search sweep where kinds differ
+   most. No registry package.
+3. **A generic agent read ships only in the change that deletes the named
+   reads it replaces.**
+4. **Edges are virtual.** Only content references are stored.
+5. **No generative model call to read.**
 
-1. **Is a person a page?** Default yes: `/people/:userId` inside the selected
-   team, as the home for "their open work". Today a person has no page and
-   `IdentityTile` opens nothing ([F §5](research/f-extensibility-links-search-ui.md)).
-2. **Order.** Default: the Related surface and one search (Phases 1–2) before
-   the action registry (Phase 4), because they are visible to people and feed
-   the context pack. The reverse order cuts developer fan-out sooner.
-3. **A cache-stable `act` runner for writes** (the shape Nessie's own MCP
-   server already uses: 7 gateway tools). Default: experiment in Phase 3, adopt
-   only if 4–8B models hold accuracy.
-4. **Amend the admin architecture standard.** It says not to add "an entity
-   context, generic base page, new service locator or second routing system
-   merely to make folders look uniform"
-   (`docs/standards/admin/architecture.md:17`). The proposal adds none of
-   those: it adds shared primitives and one resolver inside the existing
-   navigation framework. Default: amend the sentence to say so in Phase 1.
-5. **remember.ninja anchors.** Default: memories gain `about` references in
-   Phase 3, which needs a matching tranche in the memory service.
+Ondrej's, each with the default the plan assumes:
+
+1. **Is this the right cut?** Four reviews pushed the plan from a layer to
+   seven steps. Default: yes. The cut list in [phases.md](phases.md#what-is-cut-and-what-would-bring-it-back)
+   says what evidence would reopen each item, so nothing is closed for good.
+2. **Order of steps 5 and 6.** Default as listed. Step 6 is the cheapest
+   visible win and can go first.
+3. **How far the verb sweep goes.** Default: tickets, then stop and look. Each
+   further area is a separate decision.
+4. **DeepCRM in search and related.** Default: include it only if it can admit
+   inside its own queries; otherwise its results are partial and labelled so.
 
 ## Sources
 
@@ -273,7 +274,7 @@ reports C and D.
 | Chen et al., *PathRAG* | AAAI 2026, [arXiv:2502.14902](https://arxiv.org/abs/2502.14902) | Bounded typed paths |
 | Sharma, Kumar and Li, *OG-RAG* | EMNLP 2025, [arXiv:2412.15235](https://arxiv.org/abs/2412.15235) | Ontology-grounded minimal context cover |
 | Edge et al., *LazyGraphRAG* | [Microsoft Research](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) | Deferring model work to query time |
-| Han et al., *RAG vs. GraphRAG* | [arXiv:2502.11371](https://arxiv.org/abs/2502.11371) | When graphs help; extraction coverage |
+| Han et al., *RAG vs. GraphRAG* | KDD 2026, [arXiv:2502.11371](https://arxiv.org/abs/2502.11371) | When graphs help; extraction coverage |
 | Xiang et al., *When to use Graphs in RAG* (GraphRAG-Bench) | ICLR 2026, [arXiv:2506.05690](https://arxiv.org/abs/2506.05690) | Task taxonomy; context caps |
 | Zeng et al., *How Significant Are the Real Performance Gains?* | [arXiv:2506.06331](https://arxiv.org/abs/2506.06331) | Judge-bias controls |
 | Fan et al., *Do We Still Need GraphRAG?* (RAGSearch) | [arXiv:2604.09666](https://arxiv.org/abs/2604.09666) | Agentic search versus graph structure |
@@ -289,4 +290,6 @@ reports C and D.
 | Guizzardi et al., *UFO* | *Applied Ontology* 17(1), 2022 | Kinds, roles, phases, relators |
 | Berti et al., *OCEL 2.0* | [arXiv:2403.01975](https://arxiv.org/abs/2403.01975) | Events that reference several objects |
 | Gupta and Garg, *Context graphs* | [Foundation Capital, 2025](https://foundationcapital.com/ideas/context-graphs-ais-trillion-dollar-opportunity) | Decision records (thesis, not evidence) |
+| NVIDIA, *Auto Ontology* | [repository](https://github.com/NVIDIA/auto-ontology), read 2026-12-10 | Generated semantic layers; answerability; a curated tool list |
+| Shao et al., *AutoOntologyBench* | [arXiv:2611.27734](https://arxiv.org/abs/2611.27734) (abstract only) | How far agent-built ontologies trail expert ones |
 | Gan and Sun, *RAG-MCP* | [arXiv:2505.03275](https://arxiv.org/abs/2505.03275) | Tool retrieval limits |

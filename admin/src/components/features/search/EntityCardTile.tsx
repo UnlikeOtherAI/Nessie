@@ -69,6 +69,7 @@ export const EntityCardTile = ({
         displayName={title}
         size={size}
         token={token}
+        userId={id}
       />
     )
   }
