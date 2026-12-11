@@ -130,6 +130,7 @@
       "Įmontuoti agentai savo paleidiklių neturi; vietoj to paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",
       "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",
+      "Jei įvykis paleidžia darbo eigą su agento veiksmu, kurį turi pradėti žmogus, vykdymas nepavyksta. Atverkite vykdymo informaciją ir peržiūrėkite priežastį. Naują vykdymą pradėkite rankiniu būdu su savo teisėmis.",
       "Apie pokalbius, patvirtinimus ir paleidimo sustabdymą žr. <conversations>darbas su agentu</conversations>."
     ]
   },

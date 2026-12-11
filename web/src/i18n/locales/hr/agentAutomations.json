@@ -130,6 +130,7 @@
       "Ugrađeni agenti nemaju vlastite okidače; umjesto toga pitajte svog Personal Assistanta ili jednog od svojih agenata.",
       "Tijekovi rada i skupni poslovi nalaze se uz okidače pod <strong>Administracija</strong> → <strong>Automatizacije</strong>. Pokrenite tijek rada u uređivaču kako biste osvježili primjere rezultata koraka za odabrani tim. Otvorite paketni zadatak u timu u kojem ste ga izradili. Katalog radnih tijekova broji instalacije koje možete vidjeti u odabranom timu.",
       "Tijek rada čeka kada dođe do blokiranog koraka. Administrator može otvoriti izvršavanje i odblokirati ili preskočiti taj korak. Otkazivanjem izvršavanja sprječava se pokretanje koraka na čekanju.",
+      "Ako događaj pokrene tijek rada s korakom agenta koji mora pokrenuti osoba, izvršavanje ne uspijeva. Otvorite izvršavanje da biste vidjeli razlog. Ručno pokrenite novo izvršavanje s vlastitim ovlastima.",
       "O razgovorima, odobrenjima i zaustavljanju pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]
   },

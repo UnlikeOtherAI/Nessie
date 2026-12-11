@@ -130,6 +130,7 @@
       "L-aġenti integrati ma għandhom l-ebda trigger tagħhom stess; staqsi lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek minflok.",
       "Workflows u xogħlijiet fuq batch jinsabu flimkien mat-triggers f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>. Ħaddem il-fluss tax-xogħol fl-editur biex taġġorna l-eżempji tar-riżultati tal-passi għat-tim magħżul. Iftaħ ix-xogħol tal-batch fit-tim fejn ħloqtu. Il-katalgu tal-flussi tax-xogħol jgħodd l-installazzjonijiet li tista’ tara fit-tim magħżul.",
       "Meta l-fluss tax-xogħol jasal għal pass imblukkat, jistenna. Amministratur jista’ jiftaħ l-eżekuzzjoni u jneħħi l-blokk jew jaqbeż il-pass. Jekk l-eżekuzzjoni tiġi kkanċellata, il-passi pendenti ma jibdewx.",
+      "Jekk avveniment jibda fluss tax-xogħol b’pass tal-aġent li trid tibdieh persuna, l-eżekuzzjoni tfalli. Iftaħ l-eżekuzzjoni biex tara r-raġuni. Ibda eżekuzzjoni ġdida manwalment bil-permessi tiegħek.",
       "Għal konversazzjonijiet, approvazzjonijiet u biex twaqqaf tmexxija, ara <conversations>taħdem ma’ aġent</conversations>."
     ]
   },
