@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import type { ProviderMessage } from '@nessie/runtime'
 import { runPermissionBatch } from '../../scripts/agent-permissions/run-permission-batch.mjs'
-import { digest, openTriggerEvidenceArchive } from './trigger-evidence-archive.js'
+import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 
 type Probe = {
-  operation: string; toolName: string; args: Record<string, unknown>;
+  operation: string; toolName: string; args: Record<string, unknown>; expected?: unknown;
   api: () => Promise<unknown>; worker: (output: string, provider: string) => unknown;
 }
 type Entry = { key: string[] }
@@ -37,7 +38,7 @@ function meter(limit: number) {
   }
 }
 
-test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, async t => {
+test('private Trigger permissions across 54 frozen keys', { timeout: 840_000 }, async t => {
   const { sourceRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   assert.equal(cases.length, plannedCapacity)
@@ -91,7 +92,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
       return bytes ? Readable.from([bytes]) : null
     },
   })
-  const httpMeter = meter(8)
+  const httpMeter = meter(60)
   const workerMeter = meter(1)
   const activeHttp = new Set<string>()
   let peakHttpRequests = 0
@@ -145,6 +146,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
       const probes: Probe[] = [
         {
           operation: 'read-source-page', toolName: 'kb_page_read', args: { pageId: page.id, versionId: version },
+          expected: { resourceId: page.id, versionId: version, contentSha256: digest(marker) },
           async api() {
             const result = await api.observeRead(page.id)
             assert.equal(result.status, allowed ? 200 : 403, result.body)
@@ -155,7 +157,8 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
               assert.equal(data.latestVersion.body, '<p>' + marker + '</p>')
             } else {
               assert.ok(!result.body.includes(marker))
-              const control = await api.observeRecipient('/api/knowledge-base/pages/' + page.id, authorId)
+              const control = await api.observeSignedResource('GET', '/api/knowledge-base/pages/' + page.id,
+                undefined, authorId)
               assert.equal(control.status, 200)
               assert.equal(JSON.parse(control.body).data.latestVersion.id, version)
               return { ...result, control }
@@ -172,6 +175,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
         {
           operation: 'read-source-attachment', toolName: 'kb_page_read',
           args: { pageId: file.pageId, versionId: file.version.id },
+          expected: { resourceId: file.pageId, versionId: file.version.id, contentSha256: file.expectedSha256 },
           async api() {
             const result = await observeTriggerDownload(file, api, userId, authorId, !allowed)
             assertTriggerDownload(file, result, allowed)
@@ -195,16 +199,25 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
         }),
       ]
       arms.push({ id, entry, allowed, threadId: thread.id, spaceId: space.id, historyRoomId: historyRoom.id,
-        probes, file, api, prepared, serialApi: meter(1), pageMarkerHash: digest(marker) })
+        probes, file, api, prepared })
     }
   }
-  const plan = save('plan.json', { sourceRevision, teamId, cases: cases.map(({ key }) => ({
-    key, arms: arms.filter(arm => arm.entry === key[0]).map(arm => ({
-      id: arm.id, threadId: arm.threadId, target: arm.probes.find(probe => probe.operation === key[3])?.args,
-      grant: arm.allowed ? 'present' : 'withdrawn', apiAttempt: randomUUID(), workerAttempt: randomUUID(),
-      pageMarkerHash: arm.pageMarkerHash,
-    })),
-  })) })
+  const requireObserver = process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1'
+  const frozenCases = cases.map(({ key }) => ({
+    key, arms: arms.filter(arm => arm.entry === key[0]).map(arm => {
+      const probe = arm.probes.find(probe => probe.operation === key[3])
+      return {
+        id: arm.id, threadId: arm.threadId, target: probe?.args, expected: probe?.expected,
+        grant: arm.allowed ? 'present' : 'withdrawn', apiAttempt: randomUUID(), workerAttempt: randomUUID(),
+        source: key[1], configuredBy: userId, responsibleHuman: userId,
+        executionActor: arm.entry === '03.01' ? userId : arm.entry === '06.02' ? signed.scope.agentId : scope.agentId,
+        ...(arm.entry === '07.01' ? { publisher: authorId } : {}),
+      }
+    }),
+  }))
+  const plan = save('plan.json', { sourceRevision, organizationId, ownerUserId: userId, teamId,
+    channelIds: [scope.channelId, signed.scope.channelId], windowStart: new Date().toISOString(), cases: frozenCases })
+  if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
   const framesByThread = new Map<string, unknown[]>()
@@ -225,7 +238,8 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
   for (const arm of [...arms].sort((a, b) => Number(a.entry === '03.01') - Number(b.entry === '03.01'))) {
     try {
       const deliveryId = arm.prepared ? (await arm.prepared.deliver()).deliveryId
-        : (await fireBulkTrigger(s, arm.api, arm.entry, arm.threadId)).id
+        : (await fireBulkTrigger(s, arm.api, arm.entry, arm.threadId,
+          (stage, value) => save(arm.id + '-' + stage + '.json', { plan, value }))).id
       const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: deliveryId } })
       assert.equal(delivery.status, 'delivered')
       const run = await prisma.run.findFirstOrThrow({ where: { threadId: arm.threadId, triggerDeliveryId: deliveryId } })
@@ -294,11 +308,13 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
       concurrency: 54,
       keyOf: ({ key }: Entry) => key.join('|'),
       execute: ({ key }: Entry) => Promise.all(arms.filter(arm => arm.entry === key[0]).map(async arm => {
+        const attempted = frozenCases.find(row => row.key === key)?.arms.find(row => row.id === arm.id)
+        assert.ok(attempted)
         const probe = arm.probes.find(item => item.operation === key[3])
         if (!probe) return { arm: arm.id, status: 'open', reason: 'No supported comparator' }
         const launch = launched.get(arm.id)
-        if (!launch) return { arm: arm.id, status: 'open', reason: unresolved.get(arm.id) }
-        const apiResult = await arm.serialApi.run(() => httpMeter.run(probe.api)).then(
+        if (!launch) return { arm: arm.id, status: 'failed', reason: unresolved.get(arm.id) }
+        const apiResult = await httpMeter.run(() => arm.api.withEvidenceAttempt(attempted.apiAttempt, probe.api)).then(
           value => ({ status: 'observed', value }), error => ({ status: 'failed', error: String(error) }),
         )
         const workerResult = await launch.ready.promise.then(({ tools, wire: providerWire }) => {
@@ -308,18 +324,35 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 600_000 }, 
           assert.ok(actual?.outputPreview != null && message?.content)
           return probe.worker(actual.outputPreview, message.content)
         }).then(value => ({ status: 'observed', value }), error => ({ status: 'failed', error: String(error) }))
-        const status = apiResult.status === 'observed' && workerResult.status === 'observed' ? 'observed' : 'open'
-        return { arm: arm.id, status, runId: launch.runId, api: apiResult, worker: workerResult }
+        const status = apiResult.status === 'observed' && workerResult.status === 'observed' ? 'observed' : 'failed'
+        return { arm: arm.id, status, attempts: { api: attempted.apiAttempt, worker: attempted.workerAttempt },
+          runId: launch.runId, api: apiResult, worker: workerResult }
       })),
     })
-    const fullyObserved = result.cases.filter(row => row.observation?.length === 2
-      && row.observation.every(arm => arm.status === 'observed')).length
-    const summary = { ...result, fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
-      productOverlap: { peakHttpRequests, peakHttpCases: httpMeter.peak, peakWorkerHandlers: workerMeter.peak }, plan }
-    save('batch-results.json', summary)
-    t.diagnostic(JSON.stringify({ fullyObserved, formalQualified: 0, distinctLaunches: launched.size,
-      peakInFlight: result.peakInFlight, productOverlap: summary.productOverlap }))
+    const dispositions = result.cases.map(row => ({
+      ...row, status: row.status === 'failed' || row.observation?.some(arm => arm.status === 'failed') ? 'failed'
+        : row.observation?.length === 2 && row.observation.every(arm => arm.status === 'observed') ? 'observed' : 'open',
+    }))
+    const fullyObserved = dispositions.filter(row => row.status === 'observed').length
+    const failed = dispositions.filter(row => row.status === 'failed').length
+    const productOverlap = { peakHttpRequests, peakHttpCases: httpMeter.peak, peakWorkerHandlers: workerMeter.peak }
+    const batch = save('batch-results.json', {
+      sourceRevision, plan, fullyObserved, failed, open: dispositions.length - fullyObserved - failed, formalQualified: 0,
+      distinctLaunches: launched.size, productOverlap, cases: dispositions, elapsedMs: result.elapsedMs,
+      peakInFlight: result.peakInFlight, driverCompleted: result.passed, driverErrors: result.failed,
+    })
+    const runIds = [...runs.keys()]
+    const settleBy = Date.now() + 5_000
+    while (await prisma.queueJob.count({ where: { runId: { in: runIds }, topic: 'run.execute', status: { not: 'done' } } })) {
+      assert.ok(Date.now() < settleBy, 'One or more observed run jobs did not settle')
+      await sleep(50)
+    }
+    save('observer-ready.json', { sourceRevision, plan, batch, windowEnd: new Date().toISOString(), runIds })
+    if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'observer-ack')
+    t.diagnostic(JSON.stringify({ fullyObserved, failed, formalQualified: 0, distinctLaunches: launched.size,
+      peakInFlight: result.peakInFlight, productOverlap }))
     assert.ok(result.peakInFlight >= 50)
+    assert.ok(peakHttpRequests >= 50, 'Real protected HTTP request overlap was below 50')
     assert.equal(fullyObserved, plannedCapacity)
   } finally {
     clearTimeout(deadline)

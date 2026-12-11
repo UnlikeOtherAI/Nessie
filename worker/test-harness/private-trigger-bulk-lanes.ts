@@ -13,7 +13,10 @@ import { sweepPendingThreadMessages } from '../src/run/thread-serialization.js'
 export type TriggerFixture = Awaited<ReturnType<typeof setupTriggerResources>>
 export type TriggerApi = Awaited<ReturnType<typeof triggerResourceApi>>
 
-export async function fireBulkTrigger(s: TriggerFixture, api: TriggerApi, entry: string, threadId: string) {
+export async function fireBulkTrigger(
+  s: TriggerFixture, api: TriggerApi, entry: string, threadId: string,
+  observeStage: (stage: string, value: unknown) => void,
+) {
   const { prisma, admission } = s
   if (entry === '05.01' || entry === '06.01' || entry === '07.01') {
     return s.fireIngress(api, threadId, entry === '05.01' ? 'scheduled' : entry === '06.01' ? 'webhook' : 'event', 'private')
@@ -35,6 +38,7 @@ export async function fireBulkTrigger(s: TriggerFixture, api: TriggerApi, entry:
       /transient dispatch failure/)
     const failed = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: trigger.id } })
     assert.equal(failed.status, 'failed')
+    observeStage('failed-before-retry', { trigger, jobId: job.id, failed })
     await prisma.agentTriggerDelivery.update({ where: { id: failed.id }, data: { nextRetryAt: new Date(0) } })
     await retryFailedTriggerDeliveries(prisma, (db, input) => reattemptTriggerDelivery(db, input, admission))
     return prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: failed.id } })
@@ -46,6 +50,7 @@ export async function fireBulkTrigger(s: TriggerFixture, api: TriggerApi, entry:
     await sweepDueScheduledTriggers(prisma, tick)
     const pending = await prisma.runThreadPendingMessage.findFirstOrThrow({ where: { threadId } })
     assert.ok(pending.triggerDeliveryId)
+    observeStage('pending-before-recovery', { trigger, blocker, pending })
     await prisma.run.update({ where: { id: blocker.id }, data: { status: 'completed' } })
     assert.equal(await sweepPendingThreadMessages(prisma), 1)
     return prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: pending.triggerDeliveryId } })
