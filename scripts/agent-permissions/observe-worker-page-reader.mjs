@@ -5,7 +5,8 @@ import { join } from 'node:path'
 
 // Load after tsx and before the fixture. Only the manual synthetic replay may
 // record this probe, and the direct tool calibration has no live run context.
-const directory = process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
+const directory = process.env.NESSIE_EXPLICIT_HANDOFF === '1' ? process.env.NESSIE_EXPLICIT_EVIDENCE
+  : process.env.NESSIE_TRIGGER_RESOURCE_EVIDENCE
 const frames = new AsyncLocalStorage()
 
 export function recordResolvedReader({ viewer, disclosureViewer }, context) {
@@ -50,7 +51,8 @@ export async function observeOpen(original, context, pageId, access, options) {
   return result
 }
 
-if (process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1' || process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1') {
+if (process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1' || process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1'
+  || process.env.NESSIE_EXPLICIT_HANDOFF === '1') {
   if (!directory || globalThis[Symbol.for('nessie.test.loopbackOnly')] !== true) {
     throw new Error('The fixture page reader preload requires a fresh evidence directory and the loopback-only guard.')
   }
