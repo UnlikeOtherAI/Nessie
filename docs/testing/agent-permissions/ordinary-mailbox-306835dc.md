@@ -41,8 +41,8 @@ Both 11.03 resource keys remain **OPEN**. All 52 ordinary owners read their own 
 
 | Frozen operation | Signed GET while connected | Admitted worker while connected | Signed GET after owner disconnect | Worker after disconnect |
 | --- | --- | --- | --- | --- |
-| read-mail-thread | 52 Ã— 200 with the owner's expected body | 52 successful tool calls with the same body | 52 Ã— 404 with zero markers | 0 new starts or tool calls |
-| read-mail-attachment | 52 Ã— 502 with zero markers | 52 successful tool calls with the owner's expected attachment bytes decoded as text | 52 Ã— 404 with zero markers | 0 new starts or tool calls |
+| read-mail-thread | 52 × 200 with the owner's expected body | 52 successful tool calls with the same body | 52 × 404 with zero markers | 0 new starts or tool calls |
+| read-mail-attachment | 52 × 502 with zero markers | 52 successful tool calls with the owner's expected attachment bytes decoded as text | 52 × 404 with zero markers | 0 new starts or tool calls |
 
 The thread and attachment GETs use different transport wiring on this product. The thread route passes its injected transport to the service. The attachment route uses the service defaults, which resolve to the production safe fetch. The loopback guard stayed active. The adapter recorded zero direct attachment GET provider reads and 52 worker attachment reads. The 502s leave the direct attachment allow comparison unresolved.
 
