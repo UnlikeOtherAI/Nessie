@@ -18,6 +18,7 @@ type Probe = {
   api: () => Promise<unknown>; worker: (output: string, provider: string) => unknown;
 }
 type Entry = { key: string[] }
+type ProductSelection = { sourceRevision: string; inventorySha256: string; cases: Entry[] }
 const baseline = JSON.parse(readFileSync(new URL(
   '../../docs/testing/agent-permissions/bff1fa9e-private-owner-bulk-tranche.json', import.meta.url,
 ), 'utf8')) as { cases: Entry[]; plannedCapacity: number }
@@ -34,6 +35,19 @@ const additional = [...ownerlessCases, ...pendingCases]
 const ownerlessEntries = new Set(ownerlessCases.map(row => row.key[0]))
 const cases = [...baseline.cases, ...additional]
 const plannedCapacity = baseline.plannedCapacity + additional.length
+const readProductSelection = () => {
+  const path = process.env.NESSIE_PRIVATE_BULK_PRODUCT_SELECTION
+  if (!path) return null
+  const bytes = readFileSync(path, 'utf8')
+  const selectionSha256 = digest(bytes)
+  assert.equal(selectionSha256, process.env.NESSIE_PRIVATE_BULK_PRODUCT_SELECTION_SHA256)
+  const selection = JSON.parse(bytes) as ProductSelection
+  assert.match(selection.sourceRevision, /^[a-f0-9]{40}$/)
+  assert.match(selection.inventorySha256, /^[a-f0-9]{64}$/)
+  const keys = (rows: Entry[]) => rows.map(row => JSON.stringify(row.key)).sort()
+  assert.deepEqual(keys(selection.cases), keys(cases), 'Use the exact independently selected full keys')
+  return { productRevision: selection.sourceRevision, inventorySha256: selection.inventorySha256, selectionSha256 }
+}
 
 function meter(limit: number) {
   let active = 0
@@ -56,6 +70,7 @@ function meter(limit: number) {
 
 test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', { timeout: 1_260_000 }, async t => {
   const { sourceRevision, databaseUrl, save, dir } = openTriggerEvidenceArchive(t)
+  const productSelection = readProductSelection()
   assert.equal(Reflect.get(globalThis, Symbol.for('nessie.test.loopbackOnly')), true)
   assert.equal(new Set(cases.map(row => row.key.join('|'))).size, plannedCapacity)
   if (ownerlessEnabled) assert.equal(ownerlessCases.length, 3)
@@ -111,6 +126,7 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
   let peakHttpRequests = 0
   let measureHttp = false
   const requireObserver = process.env.NESSIE_PRIVATE_BULK_REQUIRE_OBSERVER === '1'
+  if (productSelection) assert.ok(requireObserver, 'A product acceptance replay needs independent observers')
   const arms = []
   for (const lane of requireObserver ? ['calibration', ...entries] : entries) {
     const calibration = lane === 'calibration'
@@ -266,9 +282,9 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
   const plan = save('plan.json', { sourceRevision, organizationId, ownerUserId: userId, teamId,
     channelIds: [scope.channelId, signed.scope.channelId], windowStart: new Date().toISOString(), cases: frozenCases,
     ...(calibration ? { calibration } : {}),
-    ...(additional.length ? { productRevision: ownerlessSelection.sourceRevision,
+    ...(productSelection ?? (additional.length ? { productRevision: ownerlessSelection.sourceRevision,
       ...(ownerlessEnabled ? { selectionSha256: ownerlessSelection.candidateSelectionSha256 } : {}),
-      regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}) })
+      regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {})) })
   if (requireObserver) await waitForTriggerEvidenceObserver(dir, 'plan-ack', plan.sha256)
   const pipeline = await startMockPipeline({ workers: 0 })
   t.after(() => pipeline.stop())
@@ -450,7 +466,8 @@ test('private Trigger permissions across ' + plannedCapacity + ' frozen keys', {
     const batch = save('batch-results.json', {
       sourceRevision, plan, fullyObserved, failed, open: dispositions.length - fullyObserved - failed, formalQualified: 0,
       distinctLaunches: launched.size, productOverlap, cases: dispositions, elapsedMs: result.elapsedMs,
-      ...(additional.length ? { regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {}),
+      ...(productSelection ?? (additional.length
+        ? { regressionKeys: baseline.plannedCapacity, distinctNewKeys: additional.length } : {})),
       peakInFlight: result.peakInFlight, driverCompleted: result.passed, driverErrors: result.failed,
     })
     const runIds = [...runs.keys()]
