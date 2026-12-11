@@ -86,7 +86,7 @@ test('private Trigger permissions across 54 frozen keys', { timeout: 1_260_000 }
     },
   })
   const httpMeter = meter(60)
-  const workerConcurrency = Number(process.env.NESSIE_TRIGGER_BULK_WORKER_CONCURRENCY ?? '1')
+  const workerConcurrency = Number(process.env.NESSIE_TRIGGER_BULK_WORKER_CONCURRENCY ?? '3')
   assert.ok(Number.isInteger(workerConcurrency) && workerConcurrency >= 1 && workerConcurrency <= 8)
   const workerMeter = meter(workerConcurrency)
   const activeHttp = new Set<string>()

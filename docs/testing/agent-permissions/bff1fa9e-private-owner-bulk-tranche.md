@@ -25,6 +25,25 @@ and ordinary synthetic preview text. The 21-key formal score retains its existin
 | Independent terminal database observation | `a7f1ed3f523cfe32fadab199def8bdc6951fd1d716f35e68691d218ae17bfe69` |
 | Independent component audit | `b80a6395f4b3f53589e0eebd5251f42815a74202ab41990702fb118dd8307966` |
 
+## Three queue consumers
+
+The routine batch uses three queue consumers. Set `NESSIE_TRIGGER_BULK_WORKER_CONCURRENCY=1`
+for a serial worker comparison. Each consumer routes scripted inference and attachment observations
+by the actual queue run ID. The 54 cases share one local database and test provider.
+
+On Minis, both widths at `2d198189460e5c36e187c78049741b91af1fb858` ran the same 54 case keys
+and both permission states on fresh databases. All 18 runs completed at each width, with identical
+decisions for every case. The peak was 60 concurrent HTTP requests in both runs.
+
+| Measured on two CPU cores | One queue consumer | Three queue consumers |
+| --- | ---: | ---: |
+| Worker time | 248.62 s | 156.67 s |
+| Time for 54 paired cases after setup | 249.57 s | 157.75 s |
+| Test body including setup | 274.76 s | 190.10 s |
+
+The 54-case batch was 1.58 times faster with three consumers. Each width used its own disposable
+database. The accompanying comparison receipt has SHA-256 `4864fcbaafc632e02556ae096f015e3a810d89ba07a15704e65a900a66a5dbc9`.
+
 ## Formal coverage
 
 | Pending subgroup | Keys | Matched source boundaries |
