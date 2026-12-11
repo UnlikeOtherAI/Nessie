@@ -43,8 +43,10 @@ const minute = (n) => new Date(BASE + n * 60_000)
 const cleanup = async (prisma, organizationId) => {
   const project = await prisma.project.findFirst({ where: { organizationId, name: PROJECT }, select: { id: true } })
   if (!project) return
-  await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId, space: { projectId: project.id } } })
-  await prisma.knowledgeSpace.deleteMany({ where: { organizationId, projectId: project.id } })
+  const spaces = (await prisma.knowledgeSpace.findMany({ where: { organizationId, projectId: project.id }, select: { id: true } }))
+    .map((space) => space.id)
+  await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId, spaceId: { in: spaces } } })
+  await prisma.knowledgeSpace.deleteMany({ where: { id: { in: spaces } } })
   await prisma.task.deleteMany({ where: { projectId: project.id } })
   await prisma.project.delete({ where: { id: project.id } })
 }
@@ -156,7 +158,7 @@ try {
     await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${world.space.id}/items/${world.page.id}`, { waitUntil: 'domcontentloaded' })
     const section = page.getByTestId('document-activity')
     await section.waitFor()
-    await section.getByRole('button', { name: /Activity/ }).click()
+    await section.locator('summary').click()
     await entries.first().waitFor()
     const text = await group.innerText()
     assert.match(text, /moved it/)
