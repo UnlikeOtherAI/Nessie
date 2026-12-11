@@ -19,10 +19,10 @@ import type { RouteDeps } from '../../api/src/routes/types.js'
 
 type Fixture = Awaited<ReturnType<typeof setupTriggerResources>>
 type Options = NonNullable<Parameters<typeof triggerResourceApi>[3]>
-const content = 'Podívej se prosím na podklady v zadání.'
+const defaultContent = 'Podívej se prosím na podklady v zadání.'
 
 export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture, options: Options,
-  realtime: OrchestrateDecideDeps['realtimeTransport']) {
+  realtime: OrchestrateDecideDeps['realtimeTransport'], content = defaultContent) {
   const { prisma, scope } = fixture
   const { organizationId, teamId, projectId, userId } = scope
   const api = await triggerResourceApi(t, scope, fixture.authorId, {
@@ -83,7 +83,9 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     })
     pairedTokens.set(credential.id, token)
     assert.deepEqual(credential.scopes, ['channels_write'])
-    return { ...thread, paired: { credentialId: credential.id, organizationId: credential.organizationId,
+    const initializeAttempt = randomUUID()
+    const negotiation = await api.withEvidenceAttempt(initializeAttempt, () => api.initializePairedChat(token))
+    return { ...thread, paired: { initializeAttempt, ...negotiation, credentialId: credential.id, organizationId: credential.organizationId,
       projectId: credential.projectId, teamId: credential.teamId, userId: credential.userId,
       scopes: credential.scopes, ingressAttempt: randomUUID() } }
   }
@@ -100,7 +102,7 @@ export async function createSignedChatBulkEntry(t: TestContext, fixture: Fixture
     const token = pairedTokens.get(paired.credentialId)
     assert.ok(token)
     const result = await api.withEvidenceAttempt(paired.ingressAttempt, () =>
-      api.callTool(token, 'nessie_channels_message_send', { threadId, content }))
+      api.callTool(token, 'nessie_channels_message_send', { threadId, content }, paired.protocolVersion))
     assert.ok(typeof result.messageId === 'string')
     return { messageId: result.messageId, ingress: { tool: 'nessie_channels_message_send',
       ...paired, messageId: result.messageId } }
