@@ -32,7 +32,7 @@ export function startProcess(executable, args, env, log, { cwd = process.cwd(), 
   })
   // A sibling observer can fail while the parent is waiting for a checkpoint.
   done.catch(() => {})
-  return { done, stop: () => child.kill('SIGKILL') }
+  return { done, pid: child.pid, stop: () => child.kill('SIGKILL') }
 }
 
 export function startNode(args, env, log, options) {

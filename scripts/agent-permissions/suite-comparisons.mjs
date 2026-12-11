@@ -61,8 +61,7 @@ export async function configuredSource({ database, env, directory, revision, inv
   database.clone(policyDatabase)
   const readGrant = `GRANT SELECT ON agent_triggers,agent_trigger_deliveries,runs,independent_run_admission_receipts,
     thread_stream_events,queue_jobs,run_thread_pending_messages,messages,message_reactions TO resource_reader;`
-  database.sql(policyDatabase, 'postgres', `CREATE ROLE resource_reader LOGIN NOINHERIT;
-    ALTER ROLE resource_reader SET default_transaction_read_only=on; ${readGrant}`)
+  database.sql(policyDatabase, 'postgres', readGrant)
   const file = name => join(directory, name)
   const plan = file('plan.json')
   await startNode([join(scripts, 'freeze-source-item.mjs'), inventory, plan, revision, 'configured-source', inventoryDigest],

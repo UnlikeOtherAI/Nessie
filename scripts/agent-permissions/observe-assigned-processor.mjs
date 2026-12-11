@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const plan = JSON.parse(readFileSync('/driver/plan.json'))
+const driver = process.env.NESSIE_ITEM_OUTPUT ?? '/driver'
+const observed = process.env.NESSIE_ITEM_OBSERVATIONS ?? '/observed'
+const releases = process.env.NESSIE_ITEM_RELEASE ?? '/release'
+const planPath = join(driver, 'plan.json')
+const plan = JSON.parse(readFileSync(planPath))
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 assert.equal(sha(readFileSync(new URL(import.meta.url))), plan.observer.collectorSha256)
 const deadline = Date.now() + 300_000
@@ -14,13 +19,23 @@ async function wait(path) {
   }
 }
 const entries = []
-const record = (event, fields) => appendFileSync('/observed/debug.jsonl',
+const record = (event, fields) => appendFileSync(join(observed, 'debug.jsonl'),
   JSON.stringify({ event, timestamp: new Date().toISOString(), ...fields }) + '\n')
-const release = name => writeFileSync('/release/' + name, '', { flag: 'wx' })
-await wait('/driver/armed.ready')
-const targets = await (await fetch('http://127.0.0.1:9229/json/list')).json()
-assert.equal(targets.length, 1)
-const ws = new WebSocket(targets[0].webSocketDebuggerUrl)
+const release = name => writeFileSync(join(releases, name), '', { flag: 'wx' })
+await wait(join(driver, 'armed.ready'))
+let address
+if (process.env.NESSIE_ITEM_SUBJECT_PID) {
+  const subject = JSON.parse(readFileSync(join(driver, 'inspector.json')))
+  assert.equal(subject.pid, Number(process.env.NESSIE_ITEM_SUBJECT_PID))
+  address = new URL(subject.address)
+  assert.equal(address.protocol, 'ws:')
+  assert.equal(address.hostname, '127.0.0.1')
+} else {
+  const targets = await (await fetch('http://127.0.0.1:9229/json/list')).json()
+  assert.equal(targets.length, 1)
+  address = targets[0].webSocketDebuggerUrl
+}
+const ws = new WebSocket(address)
 await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject })
 const requests = new Map(), scripts = new Map()
 let seq = 0, breakpoint
@@ -35,7 +50,7 @@ async function capture(pause) {
   assert.deepEqual(pause.hitBreakpoints, [breakpoint])
   const frame = pause.callFrames[0]
   const url = scripts.get(frame.location.scriptId)
-  assert.equal(url.split('?')[0], 'file:///src/worker/src/task-sets/processor.ts')
+  assert.equal(url.split('?')[0], plan.observer.processorUrl ?? 'file:///src/worker/src/task-sets/processor.ts')
   assert.equal(frame.functionName, 'processTaskSetItem')
   const { result, exceptionDetails } = await send('Debugger.evaluateOnCallFrame', {
     callFrameId: frame.callFrameId, returnByValue: true, throwOnSideEffect: true,
@@ -65,17 +80,18 @@ await send('Debugger.enable')
 const fn = await send('Runtime.evaluate', { expression:'globalThis.__assignedProcessor' })
 assert.equal(fn.result.type, 'function')
 ;({ breakpointId: breakpoint } = await send('Debugger.setBreakpointOnFunctionCall', { objectId:fn.result.objectId }))
-record('armed', { breakpoint, planSha256:sha(readFileSync('/driver/plan.json')) })
+record('armed', { breakpoint, planSha256:sha(readFileSync(planPath)) })
 release('armed')
-await wait('/driver/calibrated.ready')
+await wait(join(driver, 'calibrated.ready'))
 assert.deepEqual(entries.map(x=>x.item), [plan.observer.calibration])
-await wait('/observed/item-first-start-sql.json')
-const sql = JSON.parse(readFileSync('/observed/item-first-start-sql.json'))
+const calibration = join(observed, 'item-first-start-sql.json')
+await wait(calibration)
+const sql = JSON.parse(readFileSync(calibration))
 assert.deepEqual([sql.role,sql.readOnly,sql.canWrite], ['resource_reader','on',false])
 assert.deepEqual(sql.admissions.map(a=>[a.run,a.verified]), [[entries[0].run,true]])
-record('calibrated', { run:entries[0].run, snapshotSha256:sha(readFileSync('/observed/item-first-start-sql.json')) })
+record('calibrated', { run:entries[0].run, snapshotSha256:sha(readFileSync(calibration)) })
 release('calibrated')
-await wait('/driver/settled.ready')
+await wait(join(driver, 'settled.ready'))
 record('settled', { count:entries.length })
 await send('Debugger.disable')
 ws.close()
