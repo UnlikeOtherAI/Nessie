@@ -37,9 +37,9 @@ type TriggerIntake = Pick<
 
 export const setupTriggerResources = async (
   t: TestContext,
-  options: { traceableRestrictedSpace?: boolean } = {},
+  options: { traceableRestrictedSpace?: boolean; prisma?: PrismaClient; restrictedText?: string } = {},
 ) => {
-  const prisma = new PrismaClient()
+  const prisma = options.prisma ?? new PrismaClient()
   const scope = await seedScope(prisma, 'trigger-resources', 'member')
   const author = await prisma.user.create({ data: { displayName: 'Fixture document author' } })
   const ingressKeys: string[] = []
@@ -53,7 +53,7 @@ export const setupTriggerResources = async (
       await prisma.organization.delete({ where: { id: scope.organizationId } })
       await prisma.user.deleteMany({ where: { id: { in: [scope.userId, author.id, ...extraUserIds] } } })
     } finally {
-      await prisma.$disconnect()
+      if (!options.prisma) await prisma.$disconnect()
     }
   })
   await prisma.project.update({ where: { id: scope.projectId }, data: { teamId: scope.teamId } })
@@ -103,7 +103,7 @@ export const setupTriggerResources = async (
     ...tenant, authorId: author.id, authorType: 'user', body: `<p>${SHARED_TEXT}</p>`, createdBy: author.id,
     spaceId: sharedSpace.id, title: 'Shared fixture page',
   })
-  const restrictedText = 'Restricted ordinary-page fixture'
+  const restrictedText = options.restrictedText ?? 'Restricted ordinary-page fixture'
   const restrictedPage = await documents.createPage({
     ...tenant, authorId: author.id, authorType: 'user', createdBy: author.id,
     spaceId: privateSpace.id, body: `<p>${restrictedText}</p>`, title: 'Restricted page',
