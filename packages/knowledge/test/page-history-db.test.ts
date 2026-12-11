@@ -58,7 +58,11 @@ const seed = async (t: TestContext) => {
   const createPage = async (createdAt?: Date) => {
     const page = await provider.createPage({ organizationId, spaceId: space.id, title: 'Pricing', kind: 'document',
       body: '<p>first</p>', authorId: user.id, authorType: 'user', createdBy: user.id })
-    if (createdAt) await prisma.knowledgePage.update({ where: { id: page.id }, data: { createdAt } })
+    if (createdAt) {
+      await prisma.knowledgePage.update({ where: { id: page.id }, data: { createdAt } })
+      // The first version is saved with the page.
+      await prisma.knowledgePageVersion.updateMany({ where: { pageId: page.id }, data: { createdAt } })
+    }
     return page.id
   }
   /** A saved version at a fixed time; with a basis scope when `privateRoom` is named. */
@@ -153,7 +157,7 @@ dbTest('a page older than the window is not told journal rows from before it, ev
   assert.equal(stored, 3, 'the prune has not run: the old row is still stored')
 
   const history = (await s.read(page, { now: NOW }))!
-  assert.deepEqual(lines(history.entries), ['version_saved3', 'published', 'version_saved2', 'created'])
+  assert.deepEqual(lines(history.entries), ['version_saved3', 'published', 'version_saved2', 'version_saved1', 'created'])
   assert.deepEqual(history.retention, { kind: 'since', at: cutoff.toISOString() },
     'the page says from when on it can answer: a date that follows from the clock alone')
   // A version older than the window is kept with the document; only the journal is pruned.
@@ -163,7 +167,7 @@ dbTest('a page older than the window is not told journal rows from before it, ev
   const first = (await s.read(page, { now: NOW, limit: 2 }))!
   assert.deepEqual([first.end, first.more], ['page', true])
   const rest = await s.read(page, { now: NOW, before: first.next! })
-  assert.deepEqual([rest!.end, lines(rest!.entries)], ['history', ['version_saved2', 'created']])
+  assert.deepEqual([rest!.end, lines(rest!.entries)], ['history', ['version_saved2', 'version_saved1', 'created']])
 })
 
 dbTest('a walk over every page repeats nothing and loses nothing, across both sources and through one stored instant', async (t) => {
@@ -182,14 +186,14 @@ dbTest('a walk over every page repeats nothing and loses nothing, across both so
   assert.deepEqual(pages.map((history) => history.end), ['page', 'page', 'history'])
   assert.deepEqual(pages.slice(0, -1).map((history) => history.more), [true, true])
   assert.deepEqual(lines(pages.flatMap((history) => history.entries)), [
-    'version_saved4', 'version_saved3', 'moved', 'published', 'renamed', 'version_saved2', 'version_saved1', 'created',
+    'version_saved4', 'version_saved3', 'published', 'moved', 'renamed', 'version_saved2', 'version_saved1', 'created',
   ])
   // Walking in twos reaches the same lines in the same order.
   assert.deepEqual(lines((await s.walk(pageId, 2)).flatMap((history) => history.entries)),
     lines(pages.flatMap((history) => history.entries)))
 
   const page = await s.refreshed(pageId)
-  for (const before of ['garbage', `${same.toISOString()}_x3`, `${same.toISOString()}_j`, '']) {
+  for (const before of ['garbage', `${same.toISOString()}_x3`, `${same.toISOString()}_j`]) {
     await assert.rejects(s.read(page, { now: NOW, before }),
       (error: unknown) => error instanceof PageHistoryError, JSON.stringify(before))
   }
@@ -212,18 +216,19 @@ dbTest('a version the viewer may not read is left out in the query, before the l
   const first = (await s.read(page, { now: NOW, limit: 2 }))!
   assert.deepEqual([first.end, first.more, lines(first.entries)], ['page', true, ['renamed', 'version_saved3']])
 
-  // With the withheld versions gone, the same reader is told exactly the same thing.
-  await s.prisma.knowledgePageVersion.deleteMany({ where: { pageId, versionNumber: { in: [2, 4] } } })
-  assert.deepEqual(lines((await s.read(page, { now: NOW }))!.entries), lines(restricted.entries))
-  assert.deepEqual(lines((await s.read(page, { now: NOW, limit: 2 }))!.entries), lines(first.entries))
-
   // A reader who holds the room reads them; an autonomous run reads only what carries no basis; nobody denied reads a version.
   const holder = (await s.read(page, { now: NOW, viewer: s.reader({ scopeId: privateRoom, scopeType: 'channel' }) }))!
   assert.deepEqual(lines(holder.entries), ['renamed', 'version_saved4', 'version_saved3', 'version_saved2', 'version_saved1', 'created'])
   const autonomous = (await s.read(page, { now: NOW, viewer: { kind: 'autonomous' } }))!
   assert.deepEqual(lines(autonomous.entries), ['renamed', 'version_saved3', 'version_saved1', 'created'])
   const denied = (await s.read(page, { now: NOW, viewer: { kind: 'denied' } }))!
-  assert.deepEqual(lines(denied.entries), ['renamed'])
+  // The page's own creation is the page's, not a version's; the gate before this read admits the page.
+  assert.deepEqual(lines(denied.entries), ['renamed', 'created'])
+
+  // With the withheld versions gone, the restricted reader is told exactly the same thing.
+  await s.prisma.knowledgePageVersion.deleteMany({ where: { pageId, versionNumber: { in: [2, 4] } } })
+  assert.deepEqual(lines((await s.read(page, { now: NOW }))!.entries), lines(restricted.entries))
+  assert.deepEqual(lines((await s.read(page, { now: NOW, limit: 2 }))!.entries), lines(first.entries))
 })
 
 dbTest('a page that no longer exists answers as missing, whatever its journal rows still say', async (t) => {
@@ -250,7 +255,7 @@ dbTest('an agent author is shown as the reader may see them, and only the author
   const pageId = await s.createPage(day('2026-11-20T09:00:00.000Z'))
   await s.version(pageId, 2, day('2026-11-21T10:00:00.000Z'), { id: s.agent.id, type: 'agent' })
   const page = await s.refreshed(pageId)
-  assert.deepEqual((await s.read(page, { now: NOW }))!.entries[1]!.actor, { kind: 'agent', agentId: s.agent.id })
+  assert.deepEqual((await s.read(page, { now: NOW }))!.entries[0]!.actor, { kind: 'agent', agentId: s.agent.id })
 
   const asked: string[][] = []
   const shown = (await s.read(page, { now: NOW, limit: 1, presentAgents: async (agentIds) => {

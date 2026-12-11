@@ -48,9 +48,13 @@ test("a run's own lifecycle, agent work, research, coding sessions and a move's 
   }
 })
 
-test('every event a ticket trigger can act on is listed, so a new one cannot arrive unconsidered', () => {
+test('every event a ticket trigger can act on is decided here, so a new one cannot arrive unconsidered', () => {
+  // Work and research wake an agent; they are the ticket's work, which its own reader shows.
+  const WORK = ['research_ready', 'work_start_requested']
   for (const eventType of TICKET_TRIGGER_EVENT_TYPES) {
-    assert.ok(TICKET_HISTORY_EVENT_TYPES.includes(eventType), `${eventType} is history`)
+    assert.ok(WORK.includes(eventType) || TICKET_HISTORY_EVENT_TYPES.includes(eventType),
+      `${eventType} is neither history nor work`)
+    assert.equal(WORK.includes(eventType), ticketHistoryDraft(eventType, {}) === null, eventType)
   }
 })
 
@@ -116,7 +120,7 @@ test('values the row recorded are carried as they are, or left out when they are
 })
 
 test('by names a person, an agent run, a board sync, or nobody', () => {
-  const by = (payload: Record<string, unknown>) => draftOf('description_edited', payload).by
+  const by = (payload: Record<string, unknown>) => draftOf('detail_edited', payload).by
   assert.equal(by({ by: ADA, origin: SESSION }), ADA)
   assert.equal(by({ by: `agent:${AGENT}`, origin: { kind: 'agent', agentId: AGENT, runId: OTHER } }), `agent:${AGENT}`)
   assert.equal(by({ by: `source:${OTHER}`, origin: { kind: 'source', boardSourceId: OTHER } }), `source:${OTHER}`)
@@ -127,6 +131,6 @@ test('by names a person, an agent run, a board sync, or nobody', () => {
 
 test('a payload that is not an object is an empty one, and a listed type with no side still lists', () => {
   for (const payload of [null, 'moved', 7, ['x']]) {
-    assert.doesNotThrow(() => ticketHistoryDraft('description_edited', payload))
+    assert.doesNotThrow(() => ticketHistoryDraft('detail_edited', payload))
   }
 })

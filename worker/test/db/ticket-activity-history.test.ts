@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
@@ -13,7 +14,7 @@ import { runTicketActivityTool } from '../../src/run/pa-tools/ticket-activity.js
 import { dispatchTicketTool } from '../../src/run/ticket-tool-dispatch.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
-import { newTask, seedTicketWork, SESSION, type TicketWorkSeed } from './ticket-work-fixture.js'
+import { newTask as newTicketWorkTask, seedTicketWork, SESSION, type TicketWorkSeed } from './ticket-work-fixture.js'
 
 /**
  * `ticket_activity` for an agent (docs/standards/history-reads.md): the same
@@ -55,7 +56,7 @@ const change = (prisma: PrismaClient, s: TicketWorkSeed, taskId: string, eventTy
 
 /** Another project with one column and one ticket; the given people are its members. */
 const sideProject = async (prisma: PrismaClient, s: TicketWorkSeed, name: string, members: string[]) => {
-  const project = await prisma.project.create({ data: { name, organizationId: s.organizationId } })
+  const project = await prisma.project.create({ data: { name, organizationId: s.organizationId, teamId: s.teamId } })
   const board = await prisma.board.create({ data: { projectId: project.id, organizationId: s.organizationId,
     name, isDefault: true, position: 0 } })
   const column = await prisma.boardColumn.create({ data: { boardId: board.id, organizationId: s.organizationId,
@@ -63,6 +64,14 @@ const sideProject = async (prisma: PrismaClient, s: TicketWorkSeed, name: string
   if (members.length) await prisma.projectMember.createMany({ data: members.map((userId) => ({ projectId: project.id, userId })) })
   const ticket = await prisma.task.create({ data: { organizationId: s.organizationId, projectId: project.id, title: `${name} ticket` } })
   return { projectId: project.id, columnId: column.id, ticketId: ticket.id }
+}
+
+/** A ticket whose creation is the oldest change, as the fixed times of the changes below assume. */
+const newTask = async (...args: Parameters<typeof newTicketWorkTask>) => {
+  const task = await newTicketWorkTask(...args)
+  await args[0].taskEvent.updateMany({ where: { taskId: task.id, eventType: 'created' },
+    data: { createdAt: new Date(Date.UTC(2026, 11, 1, 8)) } })
+  return task
 }
 
 const NOT_FOUND = /Ticket not found\. Resolve it with ticket_list first\./
@@ -90,8 +99,8 @@ runDatabaseTest('a hidden change ends the answer with the line the model must no
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const ticketId = (await newTask(prisma, s)).id
   const vault = await sideProject(prisma, s, 'Vault', [])
-  await change(prisma, s, ticketId, 'priority_changed', 1, { from: 'low', to: 'high' })
-  await change(prisma, s, ticketId, 'column_entered', 2, { fromColumnId: vault.columnId, toColumnId: s.columns.inProgress })
+  await change(prisma, s, ticketId, 'column_entered', 1, { fromColumnId: vault.columnId, toColumnId: s.columns.inProgress })
+  await change(prisma, s, ticketId, 'priority_changed', 2, { from: 'low', to: 'high' })
   const run = assistant(prisma, s, s.editorId, { id: s.channelId, projectId: s.projectId, teamId: s.teamId })
 
   const result = await runTicketActivityTool(run.context, { ticketId })
@@ -125,7 +134,7 @@ runDatabaseTest('only the projects of returned changes are stamped, and a page n
 
   const older = assistant(prisma, s, s.editorId, room)
   const rest = await runTicketActivityTool(older.context, { ticketId, limit: 1, before: next })
-  assert.match(rest.outputPreview, /moved it from "Ops column" to "In progress"/)
+  assert.match(rest.outputPreview, /moved the ticket from "Ops column" to "In progress"/)
   assert.deepEqual(older.stamps(), [`project:${ops.projectId}`, `project:${s.projectId}`])
   assert.deepEqual(first.stamps(), [`project:${s.projectId}`], 'one run’s sink is never another’s')
 })
@@ -182,6 +191,7 @@ runDatabaseTest('the team boundary holds in both directions, for the organisatio
   const inA = (await newTask(prisma, s)).id
   const bravo = await sideProject(prisma, s, 'Bravo', [dev])
   const teamB = await prisma.team.create({ data: { name: `Bravo ${randomUUID()}`, projectId: bravo.projectId } })
+  await prisma.project.update({ where: { id: bravo.projectId }, data: { teamId: teamB.id } })
   const roomB = await prisma.channel.create({ data: { label: 'bravo', slug: `bravo-${randomUUID()}`,
     organization: { connect: { id: s.organizationId } }, project: { connect: { id: bravo.projectId } },
     team: { connect: { id: teamB.id } } } })

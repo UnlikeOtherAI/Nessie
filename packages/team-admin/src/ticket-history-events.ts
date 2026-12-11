@@ -123,7 +123,7 @@ const listOf =
 
 const sidesOf = (type: string, payload: Payload): Sides => {
   switch (type) {
-    case 'moved':
+    case 'column_entered':
       return { ...NO_SIDES, from: link('column', payload.fromColumnId), to: link('column', payload.toColumnId) }
     case 'status_changed':
       return { ...NO_SIDES, from: status(payload.from), to: status(payload.to) }

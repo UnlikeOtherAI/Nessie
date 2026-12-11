@@ -48,9 +48,14 @@ runDatabaseTest('a ticket’s history route pages the journal, pages on its own 
     ['history', false, null, ['priority_changed', 'created']])
 
   // A cursor is only ever one this read returned.
+  // Not the shape of a cursor: the contract refuses it. The shape of one that names no moment: the read does.
   const badCursor = await h.app.inject({ method: 'GET', url: `${url}?before=garbage` })
   assert.equal(badCursor.statusCode, 400)
-  assert.equal(badCursor.json().error.code, 'CURSOR_INVALID')
+  assert.equal(badCursor.json().error.code, 'VALIDATION_ERROR')
+  const impossible = await h.app.inject({ method: 'GET',
+    url: `${url}?before=2026-13-45T25:61:61.000Z_00000000-0000-4000-8000-000000000000` })
+  assert.equal(impossible.statusCode, 400)
+  assert.equal(impossible.json().error.code, 'CURSOR_INVALID')
   // A limit outside the contract is a client error too, before anything is read.
   assert.equal((await h.app.inject({ method: 'GET', url: `${url}?limit=0` })).statusCode, 400)
   assert.equal((await h.app.inject({ method: 'GET', url: `${url}?limit=51` })).statusCode, 400)
@@ -80,7 +85,8 @@ runDatabaseTest('the route projects a private agent as its owner and never names
     await prisma.$disconnect()
   })
   const privateAgent = await prisma.agent.create({ data: { name: `ivo-${randomUUID()}`, organizationId: h.ids.organizationId,
-    projectId: h.ids.projectId, visibility: 'private', ownerUserId: h.ids.secondMemberId } })
+    projectId: h.ids.projectId, teamId: (await prisma.project.findUniqueOrThrow({ where: { id: h.ids.projectId } })).teamId,
+    visibility: 'private', ownerUserId: h.ids.secondMemberId } })
   const comment = await prisma.taskComment.create({ data: { organizationId: h.ids.organizationId, taskId: h.ids.taskId,
     authorAgentId: privateAgent.id, body: 'done' } })
   await prisma.taskEvent.create({ data: { taskId: h.ids.taskId, eventType: 'comment_added',
