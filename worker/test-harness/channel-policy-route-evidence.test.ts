@@ -229,7 +229,9 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
       const managerHistory = await api('manager', 'GET', route)
       assert.equal(speakerHistory.status, 200)
       assert.equal(managerHistory.status, 200)
-      const speakerRows = JSON.parse(speakerHistory.body).data as { id: string; content: string; restricted?: boolean }[]
+      const speakerRows = JSON.parse(speakerHistory.body).data as {
+        id: string; content: string; restricted?: boolean
+      }[]
       assert.equal(speakerRows.find(item => item.id === row.visibleId)?.content, allowed)
       const denied = speakerRows.find(item => item.id === row.withheldId)
       assert.equal(denied?.restricted, true)
