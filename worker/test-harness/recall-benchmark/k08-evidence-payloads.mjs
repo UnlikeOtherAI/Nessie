@@ -3,8 +3,9 @@ import { Buffer } from 'node:buffer'
 const uuid = '[\\da-f]{8}(?:-[\\da-f]{4}){3}-[\\da-f]{12}'
 export const syntheticId = new RegExp(`^${uuid}$`, 'u')
 const packedHeading = 'Relevant long-term memories:\n'
-const blockHeading = 'Relevant long-term memory: '
-const memoryHeading = /^(?:Relevant long-term memor(?:y|ies):|How the person asking wants to be treated:|Procedures? that may apply:|Learned memor(?:y|ies):)/u
+const blockHeadings = ['Memory: ', 'Relevant long-term memory: ']
+export const thoughtHeading = /^(?:Memory|Relevant long-term memor(?:y|ies)):/u
+const otherMemoryHeading = /^(?:How the person asking wants to be treated:|Procedures? that may apply:|Learned memor(?:y|ies):)/u
 const packedLine = new RegExp(`^(.+) \\[memory (${uuid})\\]$`, 'u')
 
 const searchScopes = ['as the person asking', 'within what this conversation may read']
@@ -22,10 +23,10 @@ const annotation = (before, text, span) => ({ from: byteLength(before), to: byte
 
 // Parse the whole recognised wire content. A new format, unregistered body or truncated row is unknown.
 export function packedAnnotations(content, byId) {
-  if (typeof content !== 'string' || !memoryHeading.test(content)) return undefined
+  if (typeof content !== 'string' || !(thoughtHeading.test(content) || otherMemoryHeading.test(content))) return undefined
   const grouped = content.startsWith(packedHeading)
-  const heading = grouped ? packedHeading : blockHeading
-  if (!content.startsWith(heading)) return null
+  const heading = grouped ? packedHeading : blockHeadings.find(prefix => content.startsWith(prefix))
+  if (!heading) return null
   let before = heading
   const annotations = []
   const lines = content.slice(heading.length).split('\n')

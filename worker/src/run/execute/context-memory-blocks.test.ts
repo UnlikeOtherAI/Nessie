@@ -49,7 +49,7 @@ test('every memory is a block of its own; the card slots stay together', () => {
   ])
   assert.equal(blocks[0]!.text, 'How the person asking wants to be treated:\n- tone: stručně, bez omáčky\n- language: česky')
   assert.equal(blocks[2]!.text,
-    `Relevant long-term memory: faktury pro Acme jdou na ucetni@acme.example [memory ${THOUGHT}]`)
+    `Memory: faktury pro Acme jdou na ucetni@acme.example [memory ${THOUGHT}]`)
   assert.equal(blocks[4]!.text, 'Learned memory: Faktury chodí v pondělí [memory rev-7]')
   // Each entry says what the one block says about it: same body, same reference.
   const whole = renderMemorySection(section()).text!
