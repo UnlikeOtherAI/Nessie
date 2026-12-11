@@ -160,17 +160,21 @@ Scripts can also call a tool by its own name. See
   open the ticket, choose **Link document or folder** under Documents and choose
   **Make a copy**, because everyone in the project can read a copy. Remove a
   link from the ticket in Nessie.
-- **Documents:** `nessie_space_list` → `nessie_doc_list`, then
-  `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
-  `nessie_doc_publish`, which asks you to approve publishing. Use
-  `nessie_doc_file_create` to upload a file to a Documents space. Its
-  `archiveMode` can keep a ZIP, unpack it into a sibling folder, or import a
-  `.wf.zip` as an editable wireframe. A document created without naming a
-  space goes to your own My Docs. See [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
+- **Documents:** `nessie_space_list` → `nessie_doc_list` (short page summaries,
+  100 per page and up to 200; pass `nextCursor` back with the same `spaceId`
+  and `limit`), then `nessie_doc_get`, `nessie_doc_create`,
+  `nessie_doc_update` (drafts), and `nessie_doc_publish`, which asks you to
+  approve publishing. Use `nessie_doc_file_create` to upload a file to a
+  Documents space. Its `archiveMode` can keep a ZIP, unpack it into a sibling
+  folder, or import a `.wf.zip` as an editable wireframe. A document created
+  without naming a space goes to your own My Docs. See
+  [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
 - **Finding documents:** `nessie_doc_search` finds documents you can read by
   what they say, in every space or one. `nessie_doc_versions` lists a
-  document's versions, newest first, and `nessie_doc_get` with a `versionId`
-  reads an earlier one. See [document search and history](standards/document-search-and-history.md).
+  document's versions, newest first, 50 per page, and `nessie_doc_get` with a
+  `versionId` reads an earlier one. List and version cursors work only for the
+  connection that received them, for ten minutes. See
+  [document search and history](standards/document-search-and-history.md).
 - **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
   state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
   you have permission. Organisation owners and admins can use

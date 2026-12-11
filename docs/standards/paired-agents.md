@@ -787,10 +787,17 @@ stream or session, which is the Streamable HTTP specification's answer to both.
 
 ### Finding documents and reading their history
 
-`nessie_doc_search`, `nessie_doc_versions` and `nessie_doc_get` with a
-`versionId` use `documents_read` and the same search, page admission and
-version check as the Documents routes; see
-[document search and history](document-search-and-history.md).
+`nessie_doc_search`, `nessie_doc_list`, `nessie_doc_versions` and
+`nessie_doc_get` (with or without a `versionId`) use `documents_read` and the
+same search, summary projection, page admission and version check as the
+Documents routes. `nessie_doc_list` returns short page summaries, 100 per
+page and up to 200; `nessie_doc_versions` returns 50 versions per page, newest
+first. Both cursors are sealed to the agent credential, the space or page and
+the page size, and expire after ten minutes; a cursor replayed by another
+credential or against another space, page or limit answers `CURSOR_INVALID`.
+A reader of a page's published version only gets that projection from
+`nessie_doc_get`, with no history or editing tools, as the page route serves
+them; see [document search and history](document-search-and-history.md).
 
 ### Document sharing
 

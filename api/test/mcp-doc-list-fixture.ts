@@ -178,7 +178,7 @@ export const seedDocumentListWorld = async () => {
     for (const side of person === 'owen' ? ['a', 'b'] as const : person === 'dev' ? ['b'] as const : ['a'] as const) {
       const selected = side === 'a' ? a : b
       const prepared = await prepareActorHumanAuthority(admission, {
-        actionContext: { requestId: randomUUID(), teamId: selected.teamId },
+        actionContext: { requestId: randomUUID(), teamId: selected.teamId, agentCredentialId: randomUUID() },
         actor: { actorId: userId, actorType: 'user', roles: [person === 'owen' ? 'owner' : 'member'] },
         tenant: { organizationId: org.id, projectId: side === 'a' ? projectA : projectB, teamId: selected.teamId },
       } as AuthorizedActionContext)
@@ -199,6 +199,7 @@ export const seedDocumentListWorld = async () => {
   const contextFor = (seat: Seat, overrides: Partial<McpToolContext> = {}): McpToolContext => ({
     actorContext: actors.get(seat)!,
     checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
+    cursorSecret: 'mcp-doc-list-cursor-secret',
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-doc-list-encryption-root' } },
     getTask: async () => null,
     isProjectAccessibleToActor: async () => true,

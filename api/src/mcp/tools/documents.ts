@@ -7,9 +7,10 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { describeWriteFailure } from './boards.js'
 import { documentViewer, NOT_AVAILABLE, openMcpEditableDocument, openMcpPage, PAGE_UNREACHABLE,
 } from './document-access.js'
+import { DOCUMENT_CURSOR_INVALID, hasDocumentCursorAuthority, openDocListCursor, sealDocListCursor,
+} from './document-cursor.js'
 import { readDocumentVersion } from './document-search.js'
 import { spaceCreateTool } from './document-spaces.js'
 
@@ -176,10 +177,11 @@ export const documentTools = (): McpToolDefinition[] => [
       + 'own listing uses. Each has id, title, kind and updatedAt, its parentPageId unless it is at the root of the '
       + 'space, and childPageIds unless it has none. The list carries no body and no version: read one with '
       + 'nessie_doc_get. To find a document by what it says, use nessie_doc_search. It returns up to limit pages. '
-      + 'When nextCursor is not null the list is partial: pass it back as cursor for the next page.',
+      + 'When nextCursor is not null the list is partial: pass it back as cursor with the same spaceId and limit '
+      + 'for the next page. A cursor works only for this connection, for ten minutes.',
     inputSchema: {
       spaceId: z.string().uuid(),
-      cursor: z.string().uuid().optional().describe('nextCursor from the previous call, for the pages after it.'),
+      cursor: z.string().min(1).max(4000).optional().describe('nextCursor from the previous call, with the same spaceId and limit.'),
       limit: z.number().int().min(1).max(DOC_LIST_MAX_LIMIT).optional()
         .describe(`Pages per call; ${DOC_LIST_DEFAULT_LIMIT} by default, at most ${DOC_LIST_MAX_LIMIT}.`),
     },
@@ -190,16 +192,21 @@ export const documentTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'documents_read')
       const access = context.knowledge
       if (!access) return NOT_AVAILABLE
+      if (!hasDocumentCursorAuthority(context)) return { error: 'Document listing is unavailable on this connection.' }
 
       // The page-summaries route's admission, in its order.
       const organizationId = context.actorContext.tenant.organizationId
       const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page', 'view')
       if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
       const spaceId = input.spaceId as string
+      const limit = (input.limit as number | undefined) ?? DOC_LIST_DEFAULT_LIMIT
       const space = await access.provider.getSpace(organizationId, spaceId)
       const { viewer, error } = await documentViewer(context, access)
       if (!viewer) return { error }
       if (!space || !canReadSpace(space, viewer)) return SPACE_UNREACHABLE
+      const cursor = typeof input.cursor === 'string'
+        ? openDocListCursor(context, spaceId, limit, input.cursor) : undefined
+      if (cursor === null) return DOCUMENT_CURSOR_INVALID
 
       // The route's own rows. Every page this viewer cannot read is gone before
       // the list is cut into pages, so no page, cursor or gap shows one exists.
@@ -209,10 +216,16 @@ export const documentTools = (): McpToolDefinition[] => [
         spaceId,
         includeRowFacts: false,
       })
-      const after = typeof input.cursor === 'string' ? all.findIndex((page) => page.id === input.cursor) : -1
-      if (input.cursor !== undefined && after === -1) return describeWriteFailure({ error: 'CURSOR_INVALID' })
-      const pages = all.slice(after + 1, after + 1 + (input.limit ?? DOC_LIST_DEFAULT_LIMIT)).map(pageSummary)
-      return { pages, nextCursor: after + 1 + pages.length < all.length ? pages.at(-1)!.id : null }
+      const after = cursor ? all.findIndex((page) => page.id === cursor.lastPageId) : -1
+      if (cursor && after === -1) return DOCUMENT_CURSOR_INVALID
+      const pages = all.slice(after + 1, after + 1 + limit).map(pageSummary)
+      const last = pages.at(-1)
+      return {
+        pages,
+        nextCursor: last && after + 1 + pages.length < all.length
+          ? sealDocListCursor(context, spaceId, limit, last.id)
+          : null,
+      }
     },
   },
   {

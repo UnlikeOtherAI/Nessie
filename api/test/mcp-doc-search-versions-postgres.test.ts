@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { KnowledgeAccess, McpToolContext } from '../src/mcp/tool-context.js'
+import { openDocVersionsCursor } from '../src/mcp/tools/document-cursor.js'
 import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgePageReadRoutes } from '../src/routes/knowledge-page-reads.js'
@@ -103,6 +104,7 @@ dbSuite('paired-agent document search and history', () => {
   const contextFor = (seat: Seat, overrides: Partial<McpToolContext> = {}): McpToolContext => ({
     actorContext: actors.get(seat)!,
     checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
+    cursorSecret: 'mcp-doc-search-cursor-secret',
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'mcp-doc-search-encryption-root' } },
     getTask: async () => null,
     isProjectAccessibleToActor: async () => true,
@@ -159,7 +161,7 @@ dbSuite('paired-agent document search and history', () => {
   const routePage = async (seat: Seat, pageId: string) => {
     const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,
       headers: headers(seat) })
-    if (response.statusCode !== 200) return { status: response.statusCode }
+    if (response.statusCode !== 200) return { httpStatus: response.statusCode }
     return Object.fromEntries(Object.entries(response.json().data as Record<string, unknown>)
       .filter(([key]) => !PAGE_ENVELOPE.includes(key)))
   }
@@ -171,8 +173,8 @@ dbSuite('paired-agent document search and history', () => {
   const pageParity = async (seat: Seat, pageId: string): Promise<Record<string, unknown> | null> => {
     const route = await routePage(seat, pageId)
     const mcp = await run('nessie_doc_get', seat, { pageId })
-    if ('status' in route) {
-      assert.deepEqual(mcp, UNREACHABLE, `${seat} is refused the page by the route (${route.status})`)
+    if ('httpStatus' in route) {
+      assert.deepEqual(mcp, UNREACHABLE, `${seat} is refused the page by the route (${route.httpStatus})`)
       return null
     }
     assert.ok('page' in mcp, `${seat} reads the page through the route: ${JSON.stringify(mcp)}`)
@@ -257,7 +259,7 @@ dbSuite('paired-agent document search and history', () => {
       const [person, side] = seat.split(':') as [Person, 'a' | 'b']
       const selected = side === 'a' ? a : b
       const prepared = await prepareActorHumanAuthority(admission, {
-        actionContext: { requestId: randomUUID(), teamId: selected.teamId },
+        actionContext: { requestId: randomUUID(), teamId: selected.teamId, agentCredentialId: randomUUID() },
         actor: { actorId: ids[person], actorType: 'user', roles: [person === 'owen' ? 'owner' : 'member'] },
         tenant: { organizationId: organization.id, projectId: selected.projectId, teamId: selected.teamId },
       } as AuthorizedActionContext)
@@ -365,7 +367,7 @@ dbSuite('paired-agent document search and history', () => {
     assert.deepEqual(history.ids, await routeVersions('ben:a', pages.history.id))
     const first = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id })
     assert.equal((first.versions as unknown[]).length, 50)
-    assert.equal(first.nextCursor, '4')
+    assert.match(first.nextCursor as string, /^dvc1\./u)
 
     // An older version, read under the same admission.
     const older = await run('nessie_doc_get', 'ben:a', { pageId: pages.rota.id, versionId: rotaVersions.published })
@@ -437,28 +439,68 @@ dbSuite('paired-agent document search and history', () => {
       assert.deepEqual(older.page, { id: pages.rota.id, spaceId: ids.spaceA, title: 'Keeper rota', kind: 'document',
         latestVersionId: rotaVersions.draft, publishedVersionId: rotaVersions.published })
       assert.equal((older.version as { body: string }).body, '<p>Lighthouse keeper rota for the winter.</p>')
-      // A malformed cursor is an input error, answered before any read.
+      // A cursor this page did not issue is refused as CURSOR_INVALID.
       const malformed = await client.callTool({ name: 'nessie_tool_run_read', arguments: {
         name: 'nessie_doc_versions', arguments: { pageId: hit.id, cursor: 'abc' } } })
       assert.equal(malformed.isError, true)
-      assert.match((malformed.content as Array<{ text: string }>)[0]!.text,
-        /Invalid arguments for tool nessie_doc_versions/u)
+      assert.equal(JSON.parse((malformed.content as Array<{ text: string }>)[0]!.text).code, 'CURSOR_INVALID')
     } finally {
       await Promise.allSettled([client.close(), server.close()])
     }
   })
 
-  // A hybrid score carries a recency term computed at request time, so it is
-  // removed as a timing is; everything else must be byte-identical.
+  test('a versions cursor is sealed to the credential and page that issued it', async () => {
+    const first = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id })
+    const cursor = first.nextCursor as string
+    assert.ok(cursor)
+    const second = await run('nessie_doc_versions', 'ben:a', { pageId: pages.history.id, cursor })
+    assert.deepEqual((second.versions as Array<{ versionNumber: number }>).map((version) => version.versionNumber),
+      [3, 2, 1])
+
+    const base = contextFor('ben:a')
+    const replay = async (overrides: Partial<McpToolContext>, pageId = pages.history.id) =>
+      tool('nessie_doc_versions').run({ ...base, ...overrides }, { pageId, cursor })
+    const otherCredential = { ...base.actorContext,
+      actionContext: { ...base.actorContext.actionContext, agentCredentialId: randomUUID() } }
+    for (const [who, overrides] of [
+      ['another credential of Ben', { actorContext: otherCredential }],
+      ['another server secret', { cursorSecret: 'another-deployment-secret' }],
+      ['no credential', { actorContext: { ...base.actorContext,
+        actionContext: { ...base.actorContext.actionContext, agentCredentialId: undefined } } }],
+    ] as const) {
+      assert.deepEqual(await replay(overrides), { code: 'CURSOR_INVALID',
+        error: 'That cursor is not one this list returned.', retryable: false }, who)
+    }
+    assert.deepEqual(await replay({}, pages.rota.id), { code: 'CURSOR_INVALID',
+      error: 'That cursor is not one this list returned.', retryable: false }, 'another page')
+    // Without the deployment secret or an agent credential, the tool refuses before reading.
+    for (const overrides of [{ cursorSecret: undefined }, { actorContext: { ...base.actorContext,
+      actionContext: { ...base.actorContext.actionContext, agentCredentialId: undefined } } }]) {
+      assert.deepEqual(await tool('nessie_doc_versions').run({ ...base, ...overrides } as McpToolContext,
+        { pageId: pages.history.id }), { error: 'Version history is unavailable on this connection.' })
+    }
+  })
+
+  // A hybrid score carries a recency term computed at request time, and a sealed
+  // cursor a fresh IV, so both are reduced to their facts; everything else must
+  // be byte-identical.
   const withoutTimings = (key: string, value: unknown) => key === 'score' ? undefined : value
+  const historyAt = async (seat: Seat) => {
+    const first = await run('nessie_doc_versions', seat, { pageId: pages.history.id })
+    const cursor = first.nextCursor as string
+    return [
+      first.versions,
+      openDocVersionsCursor(contextFor(seat), pages.history.id, cursor),
+      await run('nessie_doc_versions', seat, { pageId: pages.history.id, cursor }),
+    ]
+  }
   const snapshot = async (seats: readonly Seat[]) => JSON.parse(JSON.stringify(await Promise.all(seats.map(
     async (seat) => [
       await routeSearch(seat, { query: 'lighthouse' }),
       await routeSearch(seat, { query: 'lighthouse', limit: 2 }),
       await mcpSearch(seat, { query: 'lighthouse' }),
       await mcpSearch(seat, { query: 'lighthouse', limit: 2 }),
-      await run('nessie_doc_versions', seat, { pageId: pages.history.id }),
-      await run('nessie_doc_versions', seat, { pageId: pages.history.id, cursor: '4' }),
+      await historyAt(seat),
     ])), withoutTimings))
   /** Six twins (three times the small page) that outscore every admitted hit. */
   const twins = async (spaceId: string, projectId: string, author: string, restrictTo?: string) => {
