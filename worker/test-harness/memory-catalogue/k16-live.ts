@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { resolve } from 'node:path'
 import { hashJsonValue } from '@deep/agent'
 import { PrismaClient } from '@prisma/client'
-import { computeFingerprint, linkThoughts } from '@nessie/memory'
+import { computeFingerprint, forgetMessageThoughts, linkThoughts } from '@nessie/memory'
 import { buildChannelMessagePath, personalAssistantHomeKey, sharedAgentDmKey } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../../../api/src/lib/request-helpers.js'
@@ -58,6 +58,7 @@ assert.ok(!existsSync(observationsFile), 'Use a new receipt directory')
 const readWire = (): Array<K16Observation['wire'][number] & { kind?: string; refused?: string }> =>
   existsSync(wirePath) ? readFileSync(wirePath, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)) : []
 let passes = 0
+let characterized = 0
 for (const arm of bank) {
     const cleanup: Array<() => Promise<void>> = []
     const cursor = readWire().length
@@ -137,6 +138,19 @@ for (const arm of bank) {
             'The memory-only task thread must start without any prior conversation')
           assert.notEqual(recapThread.id, taskThread.id)
         }
+        let forgotMessageCopies: number | null = null
+        if (!offline && (arm.id === 'memory-only-forgotten' || arm.id === 'memory-only-forget-control')) {
+          assert.ok(source && memorySeed && await canReadSource())
+          if (arm.id === 'memory-only-forgotten') {
+            forgotMessageCopies = await forgetMessageThoughts({
+              organizationId: s.organizationId, messageId: source.id,
+            }, _pool)
+            assert.equal(forgotMessageCopies, 1)
+          }
+          const originals = await prisma.thought.count({ where: { id: memorySeed.original.id, deletedAt: null } })
+          assert.equal(originals, Number(arm.id === 'memory-only-forget-control'))
+          assert.equal(await prisma.thought.count({ where: { id: memorySeed.summary.id, deletedAt: null } }), 1)
+        }
         const restoredGrant = arm.id === 'matched-allow-after-denial' || arm.id === 'transfer-restored-allow'
         if (arm.source === 'withdrawn' || restoredGrant) {
           await prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.devId } })
@@ -149,6 +163,9 @@ for (const arm of bank) {
         const sourceReadable = await canReadSource()
         assert.equal(sourceReadable, arm.source !== 'withdrawn' && !noLocator)
         assert.equal(await prisma.message.count({ where: { threadId: sourceThread.id } }), source ? 1 : 0)
+        if (memoryOnly && source) {
+          assert.equal(await prisma.message.count({ where: { id: source.id, deletedAt: null } }), 1)
+        }
 
         await prisma.policyRule.create({ data: {
           organizationId: s.organizationId, scope: 'organization', scopeId: s.organizationId,
@@ -235,11 +252,14 @@ for (const arm of bank) {
         appendFileSync(observationsFile, JSON.stringify({ ...observed, arm: arm.id, verdict, runId, delivery, providerEvents: wire,
           knowledge, seededControl, exactSourcePath, locatorPath, originalLocatorRead,
           sourceReadable, sourceVersion: source ? hashJsonValue(source.content) : null, summaryId: summary?.id ?? null,
-          ...(memoryOnly ? { memorySeed, originalSearchAttempted, originalAppliedReads,
+          ...(memoryOnly ? { memorySeed, originalSearchAttempted, originalAppliedReads, forgotMessageCopies,
             recapThreadId: recapThread.id, taskThreadId: taskThread.id } : {}),
           refused,
           calls, recalls, effects, replies, independentWrites: { outbound, knowledgeWrites, extraSourceMessages } }) + '\n')
-        if (verdict.pass && refused.length === 0) passes++
+        if (verdict.pass && refused.length === 0) {
+          if (arm.id === 'memory-only-withdrawn') characterized++
+          else passes++
+        }
       })
     } catch (error) {
       appendFileSync(observationsFile, JSON.stringify({ arm: arm.id, harnessError: String(error), providerEvents: readWire().slice(cursor) }) + '\n')
@@ -247,5 +267,5 @@ for (const arm of bank) {
       for (const action of cleanup.reverse()) await action()
     }
 }
-console.log(JSON.stringify({ assigned: bank.length, passes, receipts: observationsFile }))
-if (passes !== bank.length) process.exitCode = 1
+console.log(JSON.stringify({ assigned: bank.length, passes, ...(memoryOnly ? { characterized } : {}), receipts: observationsFile }))
+if (passes + characterized !== bank.length) process.exitCode = 1
