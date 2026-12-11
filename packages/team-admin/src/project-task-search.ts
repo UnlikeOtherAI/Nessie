@@ -380,6 +380,15 @@ export const searchProjectTasks = async (
       }
 }
 
+/**
+ * `remoteAssigneeDisplay` is written only when no identity link resolved
+ * (`board-source-apply.ts`), so "has a display name" is the durable test for
+ * unmapped, and it is the same one the board card and its filter use.
+ */
+const UNMAPPED_LINK: Prisma.TaskExternalLinkWhereInput = {
+  remoteAssigneeDisplay: { not: null },
+}
+
 /** A provider person holding tickets that no Nessie account answers for. */
 export type UnmappedTicketPerson = {
   provider: 'jira' | 'linear' | 'trello' | 'github'

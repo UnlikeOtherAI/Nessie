@@ -73,18 +73,23 @@ export const resolveLinearBoardProjection = async (
   return { boardId: board.id, sourceId: source.id, aggregate, routes, states }
 }
 
+const routeProjectMatch = (route: LinearBoardProjection['routes'][number]): Prisma.Sql => {
+  const projectMatch = route.externalProjectId
+    ? Prisma.sql`tel.remote_project_id = ${route.externalProjectId}`
+    : route.otherExternalProjectIds.length > 0
+      ? Prisma.sql`(tel.remote_project_id IS NULL OR tel.remote_project_id NOT IN (${Prisma.join(
+          route.otherExternalProjectIds,
+        )}))`
+      : Prisma.sql`TRUE`
+  return Prisma.sql`(t.project_id = ${route.projectId}::uuid AND t.board_id = ${route.boardId}::uuid
+    AND ${projectMatch})`
+}
+
 export const linearBoardProjectionSql = (projection: LinearBoardProjection): Prisma.Sql => {
   const { boardId, sourceId, routes, states } = projection
   const routeMatch = routes.length === 0
     ? Prisma.sql`FALSE`
-    : Prisma.sql`tel.remote_project_known = true AND (${Prisma.join(routes.map((route) => Prisma.sql`(
-        t.project_id = ${route.projectId}::uuid AND t.board_id = ${route.boardId}::uuid
-        AND ${route.externalProjectId
-          ? Prisma.sql`tel.remote_project_id = ${route.externalProjectId}`
-          : Prisma.sql`(tel.remote_project_id IS NULL OR tel.remote_project_id NOT IN (${Prisma.join(
-              route.otherExternalProjectIds,
-            )})})`
-      )`), Prisma.sql` OR `)})`
+    : Prisma.sql`tel.remote_project_known = true AND (${Prisma.join(routes.map(routeProjectMatch), ' OR ')})`
   const stateMatch = states.length === 0
     ? Prisma.sql`FALSE`
     : Prisma.sql`(${Prisma.join(states.map((state) => Prisma.sql`EXISTS (
@@ -92,7 +97,7 @@ export const linearBoardProjectionSql = (projection: LinearBoardProjection): Pri
         WHERE tbp.task_id = t.id AND tbp.board_id = ${boardId}::uuid
           AND tbp.column_id = ${state.columnId}::uuid AND tbp.source_id = ${sourceId}::uuid
           AND tel.remote_state_id = ${state.externalStateId}
-      )`), Prisma.sql` OR `)})`
+      )`), ' OR ')})`
   return Prisma.sql`EXISTS (
     SELECT 1 FROM task_external_links tel
     WHERE tel.task_id = t.id AND tel.source_id = ${sourceId}::uuid
