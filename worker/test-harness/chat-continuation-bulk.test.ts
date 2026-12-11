@@ -13,8 +13,9 @@ import { digest, openTriggerEvidenceArchive, waitForTriggerEvidenceObserver } fr
 import type { prepareChatBulkViews } from './chat-bulk-resource-views.js'
 
 const executedProductRevision = '705bf74b50026fce35a165dc81502da845190906'
-const frozenInventoryProductRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const inventorySha256 = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
+const frozenInventoryProductRevision = executedProductRevision
+const proposalProductRevision = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
+const inventorySha256 = '7e8deb24056c72c9505611c9bd442233d262ce058749952a53c914c8d6b01e1c'
 const proposalSha256 = '4ed6b8482cf4047249eac8c923acd88178120c802333b498ecbca3bf6b9625dd'
 const repositoryProposalSha256 = 'ec3ab6c9cdad99d8b0cd1675670bc812a5fd65bbc91c96e6c1ba725d506235df'
 const proposalPath = 'docs/testing/agent-permissions/bff1fa9e-chat-continuation-tranche.json'
@@ -74,7 +75,7 @@ test('normal signed chat and continuation resource comparisons', { timeout: 1_20
     databaseName: 'minis_chat_continuation_evidence_test', evidenceVariable: 'NESSIE_CHAT_CONTINUATION_EVIDENCE',
   })
   const cases = frozenCases(fixtureRevision)
-  const provenance = { executedProductRevision, frozenInventoryProductRevision, fixtureRevision,
+  const provenance = { executedProductRevision, frozenInventoryProductRevision, proposalProductRevision, fixtureRevision,
     inventorySha256, proposalSha256, repositoryProposalSha256 }
   const base = parseScenario({ name: 'signed-chat-bulk', turns: [{ text: 'Synthetic comparison complete.' }] })
   const model = await startRunScopedMockProvider(t, base)
