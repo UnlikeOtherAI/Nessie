@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { channel } from 'node:diagnostics_channel'
-import { existsSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -95,15 +95,6 @@ test('manual Trigger queue throughput to committed replies', { timeout: 600_000 
     } finally { claim.end = now() }
   }, { concurrency: width, signal: abort.signal })
 
-  if (process.env.WIDTH_FREEZE_PLAN === '1') {
-    writeFileSync(output + '.plan', JSON.stringify({ userId, tasks, reply }) + '\n', { flag: 'wx' })
-    writeFileSync(output + '.ready', '', { flag: 'wx' })
-    const timeout = Date.now() + 30_000
-    while (!existsSync(output + '.ack')) {
-      assert.ok(Date.now() < timeout, 'independent plan snapshot timeout')
-      await sleep(50)
-    }
-  }
   const batchStart = now()
   const submissions = await Promise.all(tasks.map(task => api.manual(task.triggerId, task.key)))
   const deadline = Date.now() + 480_000
