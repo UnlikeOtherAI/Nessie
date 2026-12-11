@@ -1,5 +1,6 @@
 import {
   canReadSpace,
+  htmlToPlainText,
   canReadKnowledgePageVersion,
   createNativeKnowledgeProvider,
   mapPage,
@@ -22,6 +23,7 @@ import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
+  ACCESS_DENIED_MESSAGE,
   loadReadableVersion,
   openReadablePage,
   resolveKnowledgeAccessViewers,
@@ -246,7 +248,10 @@ export const runKbPageReadTool = async (
   }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)
-  const holdsMetadata = !readable.directShare && !publishedOnly && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
+  // A native document may retain its imported file. A page-only read uses the admitted native body.
+  if (readable.directShare && version.attachmentId && version.body === null) return refused(ACCESS_DENIED_MESSAGE)
+  const holdsMetadata = !readable.directShare && !publishedOnly
+    && await canReadPageVersions(context, originalPage, readable.disclosureViewer)
   const page = holdsMetadata ? originalPage : { ...originalPage,
     title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
   }
@@ -267,7 +272,7 @@ export const runKbPageReadTool = async (
   // In the room, reading the whole page — only now that every gate passed.
   await announcePageRead(context, originalPage)
 
-  if (version.attachmentId) {
+  if (version.attachmentId && !readable.directShare) {
     const file = await context.prisma.attachment.findUnique({ where: { id: version.attachmentId,
       organizationId: String(context.channel.organizationId) } })
     if (file && (requestsDocumentSections(input) || file.sizeBytes > BigInt(DIRECT_DOCUMENT_READ_MAX_BYTES))) {
@@ -286,7 +291,7 @@ export const runKbPageReadTool = async (
       + 'question, researchId and retry. Then follow the returned nextOffset.')
   }
 
-  const plain = await versionPlainText(context, version, dependencies)
+  const plain = readable.directShare ? htmlToPlainText(version.body ?? '') : await versionPlainText(context, version, dependencies)
   const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [
