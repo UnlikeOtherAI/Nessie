@@ -106,7 +106,13 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     registerSearchRoutes(app, deps)
     registerNessieCalendarRoutes(app, deps)
     registerTeamCalendarRoutes(app, deps)
-    if (client) await client.start()
+    if (client) {
+      const { registerMcpAgentAuthRoutes } = await import('../../src/routes/mcp-agent-auth.js')
+      const { registerTaskCommentRoutes } = await import('../../src/routes/task-comments.js')
+      registerMcpAgentAuthRoutes(app, deps)
+      registerTaskCommentRoutes(app, deps)
+      await client.start()
+    }
     const windowMs = 168 * 3_600_000
     const firstRange = { from: new Date(+firstWednesday - windowMs).toISOString(), to: firstWednesday.toISOString() }
     const originalRange = { from: new Date(+secondWednesday - windowMs).toISOString(), to: secondWednesday.toISOString() }
@@ -172,7 +178,9 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       return effects(sql)
     }
     if (client) {
-      await checkWeeklyChannelParity({ t, client, f, db, observer, grant, fire, consent })
+      const { checkWeeklyTicketParity } = await import('./weekly-publication-ticket-parity.mjs')
+      await checkWeeklyChannelParity({ t, client, f, observer, grant, fire, consent,
+        beforeDeparture: (posts, cases) => checkWeeklyTicketParity({ t, f, posts, observer, client, cases, variant }) })
       return
     }
     if (variant === 'wholly missed occurrence') {
@@ -262,7 +270,11 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     const third = computeNextCronRunAt({ config: schedule, currentDate: secondWednesday })
     if (variant === 'original') {
       // Recover the expired claim before any recipient reads either post.
-      assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
+      const recoveredEffects = await fire(third)
+      assert.deepEqual(recoveredEffects, { reads: 0, writes: 0 })
+      assert.deepEqual(await deliveryAt(secondWednesday), secondDelivery)
+      t.diagnostic(JSON.stringify({ control: 'already-committed-occurrence-recovery',
+        recoveredAt: third, delivery: secondDelivery, observed: recoveredEffects }))
     }
     assert.deepEqual(await fire(third), { reads: 0, writes: 0 })
     const results = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId }, orderBy: { dedupeKey: 'asc' } })

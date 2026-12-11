@@ -7,6 +7,7 @@ export function observeWeeklyPublication(t, databaseUrl) {
   const rows = async (query, id) => (await pool.query(query, [id])).rows
   const commitTime = `to_char(pg_xact_commit_timestamp(xmin) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`
   return {
+    runIds: threadId => rows(`SELECT id FROM runs WHERE thread_id = $1 ORDER BY id`, threadId),
     publicationCommits: threadId => rows(`SELECT id, ${commitTime} AS "committedAt"
       FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
     grantCommit: id => rows(`SELECT withdrawn_at AS "withdrawnAt", ${commitTime} AS "committedAt"
@@ -18,6 +19,8 @@ export function observeWeeklyPublication(t, databaseUrl) {
       agent_id AS "agentId", content FROM messages WHERE thread_id = $1 ORDER BY id`, threadId),
     comments: taskId => rows(`SELECT id, author_user_id AS "userId", author_agent_id AS "agentId", body
       FROM task_comments WHERE task_id = $1 ORDER BY id`, taskId),
+    fullComments: taskId => rows('SELECT * FROM task_comments WHERE task_id = $1 ORDER BY id', taskId),
+    programCredential: async id => (await rows('SELECT id, user_id, scopes, revoked_at FROM agent_access_credentials WHERE id = $1', id))[0],
     grants: triggerId => rows(`SELECT id, granted_at AT TIME ZONE 'UTC' AS "grantedAt", withdrawn_at AT TIME ZONE 'UTC' AS "withdrawnAt",
       pg_xact_commit_timestamp(xmin) AS "withdrawalCommittedAt" FROM weekly_projection_grants WHERE trigger_id = $1`, triggerId),
   }
