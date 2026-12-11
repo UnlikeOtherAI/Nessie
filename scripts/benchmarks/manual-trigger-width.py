@@ -36,9 +36,10 @@ def summarize(root, name):
     receipts = trial["receipts"]
     assert len(db) == len(receipts) == count
     plan_path = root / f"{name}.plan"
-    if (root / "pins").exists():
+    before_path = root / f"{name}.before"
+    if plan_path.exists() or before_path.exists() or (root / "pins").exists():
         plan = json.loads(plan_path.read_text())
-        before = [json.loads(line) for line in (root / f"{name}.before").read_text().splitlines()]
+        before = [json.loads(line) for line in before_path.read_text().splitlines()]
         assert len(before) == len(plan["tasks"]) == count == 60
         assert sorted(before) == sorted([r["triggerId"], r["threadId"], plan["userId"]] for r in receipts)
         for planned, row in zip(plan["tasks"], receipts, strict=True):
