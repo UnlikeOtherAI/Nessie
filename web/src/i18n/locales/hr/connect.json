@@ -45,13 +45,18 @@
   "can": {
     "heading": "Što može raditi",
     "items": [
-      "<strong>Zadaci:</strong> pronaći projekte i ploče, stvarati, uređivati i premještati zadatke, komentirati, prilagati datoteke te upravljati oznakama, vrstama zadataka i popisima provjere.",
+      "<strong>Zadaci:</strong> pronaći projekte i ploče, stvarati, uređivati i premještati zadatke, komentirati, prilagati datoteke, povezivati dokumente koje možete čitati te upravljati oznakama, vrstama zadataka i popisima provjere.",
       "<strong>Dokumenti:</strong> čitati vaše prostore znanja, izrađivati i uređivati dokumente i spreadsheeti te tražiti od vas da objavite jedan.",
       "<strong>Klijenti:</strong> čitajte dopuštene razgovore s klijentima i kontakte, upravljajte razgovorima i popisima te pripremajte biltene ili kampanje. Odgovori klijenata i slanje kampanja zahtijevaju <strong>Pošalji poruku klijentima</strong>. Slanje biltena ostaje na osobi.",
       "<strong>Agenti:</strong> čitajte agente koje vidite i kako su postavljeni. S <strong>Stvaranje i izmjena agenata</strong> možete i stvarati agente i mijenjati one koje smijete uređivati."
     ],
     "phoneVerification": "Za potvrdu telefonskog broja otvorite poveznicu iz aplikacije i unesite SMS kôd u Nessie.",
     "start": "Započnite razgovor s nečim poput „popiši moje Nessie projekte”."
+  },
+  "tools": {
+    "heading": "Kako aplikacija pronalazi alate",
+    "body": "Nessie svoje alate grupira u odjeljke, primjerice Projekti i zadaci, Dokumenti, Pošta i Financije. Kad se aplikacija poveže, dobije po jedan redak o svakom odjeljku. Zatim otvori odjeljak kako bi vidjela nazive njegovih alata i čita ulazne podatke samo onih alata koji su joj potrebni. Svaki odgovor ostaje kratak, pa aplikaciji ostaje prostora za vaš rad.",
+    "skills": "Svaki odjeljak dolazi s kratkim vodičem koji aplikacija najprije pročita: čemu odjeljak služi, odakle dolazi svaki ID koji joj treba i koji koraci ostaju vama, primjerice odobrenja, lozinke i plaćanje. Vodič ne daje nikakva prava: svaki alat i dalje radi s vašim pristupom i dopuštenjima koja ste označili."
   },
   "agents": {
     "title": "Izmjena agenta iz povezane aplikacije",

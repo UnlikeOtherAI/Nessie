@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { AgentAccessScope } from '@prisma/client'
 
 import {
@@ -130,6 +132,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   // A table query only reads: it runs in a read-only transaction.
   // Outbox summary counts drafts. The media check reports eligibility without sharing documents.
   // Contact counts and signup form properties only read what the People list and form editor show.
+  // Document search and the version list read what the Documents search box and page history show.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties', 'nessie_clients_conversation_proposal_review',
@@ -142,7 +145,8 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_finance_association_review', 'nessie_finance_credit_review', 'nessie_finance_invoice_review',
     'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
     'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
-    'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread',
+    'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread', 'nessie_channels_search',
+    'nessie_task_search', 'nessie_doc_search', 'nessie_doc_versions',
   ])
   for (const tool of nessieMcpTools()) {
     if (tool.name === 'nessie_finance_report_export' || tool.name === 'nessie_channels_mark_read') {
@@ -165,5 +169,30 @@ test('every MCP tool has a title a person can read', async () => {
     assert.match(tool.title, /^[A-Z][^_]{2,59}$/, `${tool.name} has the title "${tool.title}"`)
     assert.ok(!titles.has(tool.title), `"${tool.title}" names two tools`)
     titles.add(tool.title)
+  }
+})
+
+test('the listed tools, the skill reader among them, have short unique titles', async () => {
+  // The eight tools every client shows. nessie_skill_get is a doorway only if a client lists it.
+  const { buildNessieMcpServer, nessieMcpTools } = await import('../src/mcp/server.js')
+  const server = buildNessieMcpServer({ teams: [], scopes: [],
+    contextIn: async () => { throw new Error('listing tools enters no team') } })
+  const client = new Client({ name: 'listed-titles', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  await server.connect(service)
+  await client.connect(caller)
+  try {
+    const { tools } = await client.listTools()
+    assert.deepEqual(tools.map(tool => tool.name), [
+      'nessie_team_target', 'nessie_team_list', 'nessie_tool_section_list', 'nessie_tool_section_get',
+      'nessie_skill_get', 'nessie_tool_run_read', 'nessie_tool_run_write', 'nessie_tool_run_delete',
+    ])
+    const titles = [...tools.map(tool => tool.title ?? ''), ...nessieMcpTools().map(tool => tool.title)]
+    for (const title of titles) assert.match(title, /^[A-Z][^_]{2,59}$/)
+    assert.equal(new Set(titles).size, titles.length, 'no two tools share a title')
+    assert.equal(tools.find(tool => tool.name === 'nessie_skill_get')?.annotations?.readOnlyHint, true)
+  } finally {
+    await client.close()
+    await server.close()
   }
 })

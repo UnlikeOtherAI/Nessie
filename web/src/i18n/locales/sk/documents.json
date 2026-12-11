@@ -259,6 +259,34 @@
         "Každý projekt má vlastný priečinok dokumentov, zobrazený v projekte pod <strong>Dokumenty</strong> a v Dokumentoch pod <strong>Projekty</strong>. Je to ten istý priečinok na oboch miestach. Každý v projekte v ňom môže čítať a zapisovať, rovnako ako agenti pracujúci v projekte. Navrchu <strong>Tabuľky</strong> zobrazujú tabuľky, ktoré patria projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Zobrazenie úloh prepojených s dokumentom",
+      "text": [
+        "Úloha môže prepojiť dokumenty a priečinky zo svojej sekcie <strong>Dokumenty</strong>; pozrite <boards>Nástenky a úlohy</boards>. Každý prepojený dokument potom tieto úlohy uvádza pod <strong>Prepojené úlohy</strong>, pod svojím textom.",
+        "Rovnaký druh zoznamu sa zobrazuje ešte na dvoch miestach. Pri úlohe <strong>Zobrazené v</strong> uvádza správy, v ktorých ju agent zobrazil. Na stránke zákazníka v Klientoch <strong>Úlohy</strong> uvádza úlohy vytvorené z jeho konverzácií."
+      ],
+      "steps": [
+        "Otvorte dokument a posuňte sa pod jeho text.",
+        "Vyberte úlohu, aby sa otvorila na svojej nástenke. <strong>Späť</strong> vás vráti k dokumentu."
+      ],
+      "after": [
+        "Vidíte len úlohy, ktoré môžete otvoriť, a len dovtedy, kým projekt úlohy môže dokument čítať. Ostatné úlohy sa vynechajú a nepočítajú sa. <strong>Zobraziť ďalšie úlohy</strong> načíta ďalšie."
+      ]
+    },
+    "activity": {
+      "title": "Pozrite si, čo sa v dokumente zmenilo",
+      "text": [
+        "Pod textom má každý dokument skupinu <strong>Aktivita</strong>. Odpovedá na jednu otázku: čo sa zmenilo a kto to zmenil."
+      ],
+      "steps": [
+        "Otvorte dokument a posuňte sa pod jeho text.",
+        "Stlačením <strong>Aktivita</strong> zobrazíte zoznam od najnovšieho: kedy dokument vznikol, každú uloženú verziu s autorom a poznámkou a premenovania, presuny, archiváciu, obnovenie a zverejnenie.",
+        "Staršie zmeny zobrazíte tlačidlom <strong>Zobraziť viac</strong>."
+      ],
+      "after": [
+        "Uložené verzie a vznik zostávajú, kým dokument existuje. Premenovania, presuny, archivácia a zverejnenie sa uchovávajú 31 dní a zoznam hovorí, od akého dátumu vie odpovedať. Skrátený zoznam to uvedie; nikdy nepôsobí ako úplný."
+      ]
+    },
     "agents": {
       "title": "Agenti a dokumenty",
       "text": [

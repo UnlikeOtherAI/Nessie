@@ -9,7 +9,7 @@ import {
   spaceInclude, type KnowledgePageRecord, type NativeKnowledgeProviderOptions, type SpaceViewer,
 } from '@nessie/knowledge'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
-import { buildNessieResourcePath, isAdminActor, type AuthorizedActionContext,
+import { buildEntityPath, isAdminActor, type AuthorizedActionContext,
   type SaveChatAttachmentToDocsBody, type SavedChatAttachmentDocument } from '@nessie/schemas'
 import { emitAuditEvent } from './audit.js'
 import { readStreamCapped } from '../lib/markdown.js'
@@ -89,8 +89,10 @@ export const saveChatAttachmentToDocs = async (
       throw new KnowledgeAttachmentSaveError('SAVED_DOCUMENT_GONE', 'The saved document is no longer available')
     }
     await requireDestination(prisma, page.spaceId)
-    return { pageId: page.id, spaceId: page.spaceId,
-      path: buildNessieResourcePath({ kind: 'document', id: page.id, spaceId: page.spaceId }) }
+    const path = buildEntityPath('document', { id: page.id, spaceId: page.spaceId })
+    // A document kind always has a screen; null would mean the kind table lost it.
+    if (path === null) throw new Error('document kind has no path')
+    return { pageId: page.id, spaceId: page.spaceId, path }
   }
   const provider = createNativeKnowledgeProvider(prisma, deps.providerOptions)
   const existing = await findKnowledgeCreationReceipt(prisma, actor, target.spaceId, target.key)

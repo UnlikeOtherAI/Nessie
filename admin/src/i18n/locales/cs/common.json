@@ -494,5 +494,94 @@
   },
   "setupDoorway": {
     "action": "Nastavit v části {{place}}"
+  },
+  "activity": {
+    "title": "Aktivita",
+    "thing": {
+      "document": "dokumentu",
+      "ticket": "úkolu"
+    },
+    "loading": "Načítá se aktivita…",
+    "loadError": "Aktivitu se nepodařilo načíst.",
+    "empty": "Zatím žádné změny.",
+    "showMore": "Zobrazit další změny",
+    "someone": "Někdo",
+    "source": "Propojená nástěnka",
+    "system": "Nessie",
+    "untitled": "Bez názvu",
+    "end": {
+      "ticket": "To je celá historie. Uchovává se, dokud úkol existuje.",
+      "document": "To jsou všechny zaznamenané změny."
+    },
+    "retentionSince": "Přejmenování, přesuny, archivace, obnovení a zveřejnění se uchovávají {{days}} dní, takže změny před {{date}} nejsou uvedeny. Uložené verze se nikdy neodstraňují.",
+    "stopped": "Starší aktivita není k dispozici: dřívější změna odkazuje na něco, co už nelze otevřít nebo už neexistuje.",
+    "change": {
+      "created": "vytvoření {{thing}}",
+      "moved": {
+        "fromTo": "přesun z „{{from}}“ do „{{to}}“",
+        "to": "přesun do „{{to}}“",
+        "from": "přesun z „{{from}}“",
+        "none": "přesun"
+      },
+      "status": {
+        "fromTo": "změna stavu z „{{from}}“ na „{{to}}“",
+        "to": "nastavení stavu na „{{to}}“",
+        "from": "změna stavu",
+        "none": "změna stavu"
+      },
+      "priority": {
+        "fromTo": "změna priority z „{{from}}“ na „{{to}}“",
+        "to": "nastavení priority na „{{to}}“",
+        "from": "změna priority",
+        "none": "změna priority"
+      },
+      "type": {
+        "fromTo": "změna typu z „{{from}}“ na „{{to}}“",
+        "to": "nastavení typu na „{{to}}“",
+        "from": "odebrání typu",
+        "none": "změna typu"
+      },
+      "epic": {
+        "fromTo": "přesun z epiku „{{from}}“ do epiku „{{to}}“",
+        "to": "zařazení do epiku „{{to}}“",
+        "from": "odebrání z epiku „{{from}}“",
+        "none": "změna epiku"
+      },
+      "assigned": {
+        "to": "přiřazení: {{to}}",
+        "none": "změna přiřazení"
+      },
+      "unassigned": {
+        "from": "zrušení přiřazení: {{from}}"
+      },
+      "labels": {
+        "added": "přidány štítky: {{added}}",
+        "removed": "odebrány štítky: {{removed}}",
+        "none": "změna štítků"
+      },
+      "description_edited": "úprava popisu",
+      "comment_added": "přidán komentář",
+      "comment_edited": "úprava komentáře",
+      "comment_deleted": "smazání komentáře",
+      "file": {
+        "added": "přidány soubory: {{files}}",
+        "addedNone": "přidán soubor",
+        "removed": "odebrány soubory: {{files}}",
+        "removedNone": "odebrán soubor"
+      },
+      "checklist_updated": "aktualizace kontrolního seznamu",
+      "evals_updated": "aktualizace ověření",
+      "schedule": {
+        "fromTo": "změna termínu z {{from}} na {{to}}",
+        "to": "nastavení termínu na {{to}}",
+        "from": "odebrání termínu",
+        "none": "změna plánu"
+      },
+      "version_saved": "uložena verze {{version}}",
+      "renamed": "přejmenování",
+      "archived": "archivace",
+      "restored": "obnovení",
+      "published": "zveřejnění"
+    }
   }
 }

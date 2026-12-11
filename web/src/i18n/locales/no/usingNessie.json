@@ -13,10 +13,13 @@
       "steps": [
         "Åpne <strong>Søk</strong>. På en datamaskin bruker du topplinjen eller trykker på <strong>Ctrl+K</strong> (<strong>⌘K</strong> på Mac) når søkefeltet er synlig. I en telefonnettleser bruker du <strong>Søk</strong> i navigasjonen nederst.",
         "Skriv inn minst to tegn. Bruk <strong>Full tekst</strong> når du vet hvilke ord du skal lete etter. Velg <strong>Semantisk</strong> for å beholde disse treffene og også finne meldinger, saker, dokumenter og minner etter betydning når det er tilgjengelig.",
-        "Velg et resultat for å åpne det. Fra resultatene i topplinjen velger du <strong>Se alle resultater</strong> for å åpne hele søkesiden."
+        "Velg et resultat for å åpne det. Fra resultatene i topplinjen velger du <strong>Se alle resultater</strong> for å åpne hele søkesiden.",
+        "Søket i toppbjelken sjekker teamets lokale innhold mens du skriver. På hele søkesiden laster <strong>Mer</strong> under en gruppe inn neste side av den typen, og tilkoblede postkasser søkes også.",
+        "For å åpne en bestemt ting, lim inn en Nessie-lenke eller skriv referansen, for eksempel <code>ticket:6a1f</code>."
       ],
       "after": [
-        "Søket kjører i det valgte teamet. Hvis du leter etter noe i et annet team, bytter du til det teamet og søker på nytt."
+        "Søket kjører i det valgte teamet. Hvis du leter etter noe i et annet team, bytter du til det teamet og søker på nytt.",
+        "Hvis en tilkoblet postkasse ikke er koblet til ennå, er slått av eller svarer for sakte, sier en linje under søkefeltet fra."
       ]
     },
     "alerts": {

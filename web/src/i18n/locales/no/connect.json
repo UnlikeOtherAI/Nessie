@@ -45,13 +45,18 @@
   "can": {
     "heading": "Hva den kan gjøre",
     "items": [
-      "<strong>Saker:</strong> finne prosjekter og tavler, opprette, redigere og flytte saker, kommentere, legge ved filer, og administrere etiketter, sakstyper og sjekklister.",
+      "<strong>Saker:</strong> finne prosjekter og tavler, opprette, redigere og flytte saker, kommentere, legge ved filer, koble til dokumenter du kan lese, og administrere etiketter, sakstyper og sjekklister.",
       "<strong>Dokumenter:</strong> lese kunnskapsområdene dine, utarbeide og redigere dokumenter og spreadsheets, og be deg publisere ett.",
       "<strong>Clients:</strong> les tillatte kundesamtaler og kontakter, administrer samtaler og lister, og klargjør nyhetsbrev eller utsendinger. Kundesvar og utsendinger trenger <strong>Meldinger til kunder</strong>. Nyhetsbrev må fortsatt sendes av en person.",
       "<strong>Agenter:</strong> les agentene du kan se, og hvordan hver er satt opp. Med <strong>Opprett og endre agenter</strong> kan du også opprette agenter og endre dem du har lov til å redigere."
     ],
     "phoneVerification": "Bekreft telefonnummeret ditt ved å åpne lenken fra appen og skrive inn SMS-koden i Nessie.",
     "start": "Start en samtale med noe som «list mine Nessie-prosjekter»."
+  },
+  "tools": {
+    "heading": "Slik finner en app verktøyene",
+    "body": "Nessie samler verktøyene sine i seksjoner, som Prosjekter og saker, Dokumenter, E-post og Økonomi. Når en app kobler til, får den én linje om hver seksjon. Den åpner en seksjon for å se navnene på verktøyene og leser bare inndataene til verktøyene den trenger. Hvert svar holdes kort, så appen har plass til arbeidet ditt.",
+    "skills": "Hver seksjon har en kort veiledning som appen leser først: hva seksjonen er til, hvor hver ID den trenger kommer fra, og hvilke trinn som er dine, for eksempel godkjenninger, passord og betaling. En veiledning gir ingen tilgang: hvert verktøy kjører fortsatt med din tilgang og tillatelsene du krysset av for."
   },
   "agents": {
     "title": "Endre en agent fra en tilkoblet app",

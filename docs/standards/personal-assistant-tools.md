@@ -36,6 +36,22 @@ file is the rule**.
   card. Rejected credentials also produce server-authored recovery
   cards for ordinary agents and their saved routines. See
   [the Apps standard](app-store.md).
+- **A verb's arguments are one input schema, parsed by every door that takes
+  them.** `ticket_create` is the first: `CreateTicketInputSchema` in
+  `@nessie/schemas` (`task-create.ts`) is what `POST /api/tasks`, the builtin's
+  handler and `nessie_task_create` parse; the builtin's `parameters` and the
+  MCP tool's input schema are generated from it (`createTicketFieldsFor`) with
+  each door's own words, and `createProjectTask` takes the schema's output as
+  its arguments. A door may differ only where `CREATE_TICKET_SURFACE_DIFFERENCES`
+  says why, and a name a caller may use for a field is declared in
+  `CREATE_TICKET_ALIASES`. Four hand-written schemas for this verb dropped a
+  field a door had not spelled without a word, so an agent's epic, points or
+  assignee made a ticket without them. A test fails on a field that is on one
+  door only, on a description naming an argument that door does not offer, and
+  when a hand-written schema returns. Read
+  [the ticket create sweep](../plans/2026-12-09-nessie-ontology/step5-verb-ticket-create.md)
+  before adding a field to a ticket verb; the other ticket verbs still spell
+  their arguments per door.
 - **A personal-assistant tool that does what a person does by clicking calls
   the same function that person's button calls, and mirrors that route's
   authorization exactly — no weaker, no stronger.** The provisioning builtins in

@@ -491,5 +491,94 @@
   },
   "setupDoorway": {
     "action": "Configurar en {{place}}"
+  },
+  "activity": {
+    "title": "Actividad",
+    "thing": {
+      "document": "documento",
+      "ticket": "ticket"
+    },
+    "loading": "Cargando actividad…",
+    "loadError": "No se pudo cargar la actividad.",
+    "empty": "Aún no hay cambios.",
+    "showMore": "Mostrar más cambios",
+    "someone": "Alguien",
+    "source": "Un tablero conectado",
+    "system": "Nessie",
+    "untitled": "Sin título",
+    "end": {
+      "ticket": "Este es todo el historial. Se conserva mientras el ticket exista.",
+      "document": "Estos son todos los cambios registrados."
+    },
+    "retentionSince": "Los cambios de nombre, los movimientos, el archivado, la restauración y la publicación se conservan {{days}} días, así que no se muestran los anteriores al {{date}}. Las versiones guardadas nunca se eliminan.",
+    "stopped": "La actividad anterior no está disponible: un cambio más antiguo hace referencia a algo que ya no se puede abrir o que ya no existe.",
+    "change": {
+      "created": "creó el {{thing}}",
+      "moved": {
+        "fromTo": "lo movió de {{from}} a {{to}}",
+        "to": "lo movió a {{to}}",
+        "from": "lo sacó de {{from}}",
+        "none": "lo movió"
+      },
+      "status": {
+        "fromTo": "cambió el estado de {{from}} a {{to}}",
+        "to": "estableció el estado en {{to}}",
+        "from": "cambió el estado",
+        "none": "cambió el estado"
+      },
+      "priority": {
+        "fromTo": "cambió la prioridad de {{from}} a {{to}}",
+        "to": "estableció la prioridad en {{to}}",
+        "from": "cambió la prioridad",
+        "none": "cambió la prioridad"
+      },
+      "type": {
+        "fromTo": "cambió el tipo de {{from}} a {{to}}",
+        "to": "estableció el tipo en {{to}}",
+        "from": "quitó el tipo",
+        "none": "cambió el tipo"
+      },
+      "epic": {
+        "fromTo": "lo movió de la épica {{from}} a la épica {{to}}",
+        "to": "lo añadió a la épica {{to}}",
+        "from": "lo quitó de la épica {{from}}",
+        "none": "cambió la épica"
+      },
+      "assigned": {
+        "to": "se lo asignó a {{to}}",
+        "none": "cambió la asignación"
+      },
+      "unassigned": {
+        "from": "quitó la asignación a {{from}}"
+      },
+      "labels": {
+        "added": "añadió etiquetas: {{added}}",
+        "removed": "quitó etiquetas: {{removed}}",
+        "none": "cambió las etiquetas"
+      },
+      "description_edited": "editó la descripción",
+      "comment_added": "añadió un comentario",
+      "comment_edited": "editó un comentario",
+      "comment_deleted": "eliminó un comentario",
+      "file": {
+        "added": "añadió archivos: {{files}}",
+        "addedNone": "añadió un archivo",
+        "removed": "quitó archivos: {{files}}",
+        "removedNone": "quitó un archivo"
+      },
+      "checklist_updated": "actualizó la lista de comprobación",
+      "evals_updated": "actualizó las comprobaciones",
+      "schedule": {
+        "fromTo": "cambió la fecha de vencimiento de {{from}} a {{to}}",
+        "to": "estableció la fecha de vencimiento en {{to}}",
+        "from": "quitó la fecha de vencimiento",
+        "none": "cambió la planificación"
+      },
+      "version_saved": "guardó la versión {{version}}",
+      "renamed": "lo renombró",
+      "archived": "lo archivó",
+      "restored": "lo restauró",
+      "published": "lo publicó"
+    }
   }
 }

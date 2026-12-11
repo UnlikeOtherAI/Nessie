@@ -45,13 +45,18 @@
   "can": {
     "heading": "Wat het kan doen",
     "items": [
-      "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, en labels, tickettypen en checklists beheren.",
+      "<strong>Tickets:</strong> projecten en borden vinden, tickets aanmaken, bewerken en verplaatsen, opmerkingen plaatsen, bestanden bijvoegen, documenten koppelen die je kunt lezen, en labels, tickettypen en checklists beheren.",
       "<strong>Documenten:</strong> je kennisruimten lezen, documenten en spreadsheets opstellen en bewerken, en vragen er een te publiceren.",
       "<strong>Clients:</strong> lees toegestane klantgesprekken en contacten, beheer gesprekken en lijsten en bereid nieuwsbrieven of outreach voor. Voor klantreacties en outreach-verzendingen is <strong>Klanten berichten</strong> nodig. Nieuwsbrieven verstuurt altijd een persoon.",
       "<strong>Agents:</strong> lees de agents die je ziet en hoe elk is ingesteld. Met <strong>Agents maken en wijzigen</strong> kun je ook agents maken en de agents wijzigen die je mag bewerken."
     ],
     "phoneVerification": "Open de link van je gekoppelde app en voer de sms-code in Nessie in om je telefoonnummer te verifiëren.",
     "start": "Begin een gesprek met zoiets als „toon mijn Nessie-projecten”."
+  },
+  "tools": {
+    "heading": "Hoe een app de tools vindt",
+    "body": "Nessie deelt zijn tools in secties in, zoals Projecten en tickets, Documenten, Mail en Financiën. Als een app verbinding maakt, krijgt die één regel per sectie. De app opent een sectie om de namen van de tools te zien en leest alleen de invoer van de tools die hij nodig heeft. Elk antwoord blijft kort, zodat de app ruimte overhoudt voor jouw werk.",
+    "skills": "Elke sectie heeft een korte handleiding die de app eerst leest: waarvoor de sectie is, waar elke id vandaan komt die de app nodig heeft en welke stappen bij jou blijven, zoals goedkeuringen, wachtwoorden en betalingen. Een handleiding geeft niets extra: elke tool werkt nog steeds met jouw toegang en de rechten die je hebt aangevinkt."
   },
   "agents": {
     "title": "Een agent wijzigen vanuit een verbonden app",

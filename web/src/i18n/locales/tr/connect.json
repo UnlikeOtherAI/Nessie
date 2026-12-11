@@ -45,13 +45,18 @@
   "can": {
     "heading": "Neler yapabilir",
     "items": [
-      "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
+      "<strong>Görevler:</strong> projeleri ve panoları bulmak, görev oluşturmak, düzenlemek ve taşımak, yorum yazmak, dosya eklemek, okuyabildiğiniz belgeleri bağlamak ve etiketleri, görev türlerini ve kontrol listelerini yönetmek.",
       "<strong>Belgeler:</strong> bilgi alanlarınızı okumak, belge ve spreadsheet’leri taslak olarak yazıp düzenlemek ve birini yayınlamanızı istemek.",
       "<strong>Clients:</strong> read permitted customer konuşmalar ve contacts, yönet konuşmalar ve lists, ve prepare newsletters veya outreach. Customer replies ve outreach sends need <strong>mesaj customers</strong>. Newsletter sending stays ile bir person.",
       "<strong>Ajanlar:</strong> görebildiğiniz ajanları ve her birinin nasıl kurulduğunu okuyun. <strong>Ajan oluşturma ve değiştirme</strong> izniyle ajan oluşturabilir ve düzenleyebileceğiniz ajanları değiştirebilirsiniz."
     ],
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
     "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
+  },
+  "tools": {
+    "heading": "Bir uygulama araçları nasıl bulur",
+    "body": "Nessie araçlarını Projeler ve talepler, Belgeler, E-posta ve Finans gibi bölümlerde toplar. Bir uygulama bağlandığında her bölüm hakkında bir satır alır. Ardından araçlarının adlarını görmek için bir bölümü açar ve yalnızca ihtiyaç duyduğu araçların girdilerini okur. Her yanıt kısa kalır, böylece uygulamada sizin işiniz için yer kalır.",
+    "skills": "Her bölüm, uygulamanın önce okuduğu kısa bir kılavuzla gelir: bölümün ne işe yaradığı, ihtiyaç duyduğu her kimliğin nereden geldiği ve onaylar, parolalar ve ödeme gibi hangi adımların size kaldığı. Bir kılavuz hiçbir yetki vermez: her araç yine sizin erişiminizle ve işaretlediğiniz izinlerle çalışır."
   },
   "agents": {
     "title": "Bağlı bir uygulamadan bir ajanı değiştirin",

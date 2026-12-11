@@ -259,6 +259,34 @@
         "Vsak projekt ima svojo mapo dokumentov, prikazano v projektu pod <strong>Dokumenti</strong> in v Dokumentih pod <strong>Projekti</strong>. Na obeh mestih je ista mapa. Vsi v projektu lahko berejo in pišejo vanjo, prav tako agenti, ki delajo v projektu. <strong>Tabele</strong>, na vrhu, prikazujejo tabele, ki pripadajo projektu."
       ]
     },
+    "linkedTickets": {
+      "title": "Oglejte si naloge, povezane z dokumentom",
+      "text": [
+        "Naloga lahko poveže dokumente in mape iz svojega razdelka <strong>Dokumenti</strong>; glejte <boards>Table in naloge</boards>. Vsak povezani dokument nato te naloge navaja pod <strong>Povezane naloge</strong>, pod svojim besedilom.",
+        "Enak seznam se pojavi še na dveh mestih. Pri nalogi <strong>Predstavljeno v</strong> našteje sporočila, v katerih jo je agent prikazal. Na strani stranke v Strankah <strong>Naloge</strong> našteje naloge, ustvarjene iz njenih pogovorov."
+      ],
+      "steps": [
+        "Odprite dokument in se pomaknite pod njegovo besedilo.",
+        "Izberite nalogo, da jo odprete na njeni tabli. <strong>Nazaj</strong> vas vrne k dokumentu."
+      ],
+      "after": [
+        "Vidite samo naloge, ki jih lahko odprete, in samo dokler lahko projekt naloge še bere dokument. Druge naloge so izpuščene in se ne štejejo. <strong>Pokaži več nalog</strong> naloži naslednje."
+      ]
+    },
+    "activity": {
+      "title": "Oglejte si, kaj se je v dokumentu spremenilo",
+      "text": [
+        "Pod besedilom ima vsak dokument skupino <strong>Dejavnost</strong>. Odgovarja na eno vprašanje: kaj se je spremenilo in kdo je to spremenil."
+      ],
+      "steps": [
+        "Odprite dokument in se pomaknite pod besedilo.",
+        "Pritisnite <strong>Dejavnost</strong> za seznam od najnovejšega: kdaj je bil dokument ustvarjen, vsaka shranjena različica z avtorjem in opombo ter preimenovanja, premiki, arhiviranje, obnovitve in objave.",
+        "Pritisnite <strong>Prikaži več</strong> za starejše spremembe."
+      ],
+      "after": [
+        "Shranjene različice in ustvarjanje ostanejo, dokler dokument obstaja. Preimenovanja, premiki, arhiviranje in objave se hranijo 31 dni, seznam pa pove, od katerega datuma lahko odgovarja. Skrajšan seznam to pove; nikoli ne deluje popoln."
+      ]
+    },
     "agents": {
       "title": "Agenti in dokumenti",
       "text": [

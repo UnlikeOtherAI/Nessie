@@ -56,7 +56,7 @@ Four checks, applied to every change that adds or alters a capability:
    across twelve radii, which is also what had the Personal Assistant rendering
    as a portrait in the sidebar and a lightning bolt in the thread panel). The
    collapse histories live in
-   [docs/standards/design-system.md](docs/standards/design-system.md).
+   [docs/standards/design-system.md](docs/standards/design-system.md). Related groups on a thing (a document's tickets, a customer's tickets, a ticket's "Presented in") are the one `RelatedPanel`; `pnpm lint:related-surfaces` and [the Related sweep](docs/plans/2026-12-09-nessie-ontology/step3-related-sweep.md) say how.
 
 A new server capability ships with its surface in the same change, or with a
 deliberate, written decision that it is machine-only. "The API exists" is not a
@@ -100,6 +100,8 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task or changing a browser-only shared schema does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
 - **Verify agent changes in a real conversation before claiming success or marking a PR ready.** For any change to what an agent does, says, or displays, message the affected agent in Nessie and verify its actual reply, card, or action. Record the result in the PR as described in [agent conversation verification](docs/standards/testing.md#agent-conversation-verification).
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope). Run the Windows executor service tests serially as described in [build and release](docs/standards/build-and-release.md).
+- Keep `builderella.toml` in Builderella captures so component submissions can verify their recipes.
+- Both the executor and T3 source CI legs run `prepare:engine` after prerequisite builds, including cache hits.
 - Linux CI uses isolated worker database shards and bounded installation retries; see [CI with isolated databases](docs/standards/testing.md#ci-with-isolated-databases).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not mark a PR ready for review until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations. The raw UI copy CLI gate and its cross-platform regression follow [focused gates](docs/testing/focused-gates.md#ui-copy). Website docs and Solutions follow [website localisation](docs/standards/website-localisation.md).
@@ -140,14 +142,11 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 - Private Git dependency credentials and isolated preparation follow [private Git dependencies](docs/standards/build-and-release.md#private-git-dependencies); never widen, commit or log credentials. Lifecycle-disabled local installs use [scoped pinned-source preparation](docs/testing/private-git-preparation.md).
 - Run local changed suites via `pnpm test:changed` (Phase 1 caches `^build` in `~/.nessie/turbo-cache`; Phase 2 runs affected unit tests, scoped `@nessie/admin` `--changed-files` / `pnpm test:admin:component <id>`, `@nessie/worker` `unit-*` then `db-*` via `pnpm test:worker:component <id>` strictly before `@nessie/api`, and affected API components via `pnpm test:api:component <id>`), or full suites via `pnpm test` — always **with `DATABASE_URL` exported** when DB suites are in scope (unset, Postgres suites skip silently or `test:changed` fails fast unless `--allow-no-db` is passed; admin and worker `unit-*` edits run without it). Turbo also builds the executor bridge fixture dependency for worker-only tests.
 
-Live Finance reference, capability, money, schedule and local UI tasks follow the [Clients–Finance focused catalog](docs/testing/focused-gates/clients-finance.md). Member admission and delegated cash roles follow [Finance access](docs/standards/finance-capabilities.md#cash-book-roles).
-
-Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage). A trigger is private (its owner's alone, and its runs act as them) or team-wide (its runs act as the agent), derived from the identity it carries: read [trigger visibility](docs/standards/trigger-visibility.md) before changing who reads a trigger or who its run acts as. Every independent agent start requires an admitted Trigger, a verified responsible person, effect-time permission rechecks, a separate revocable grant for unattended personal-data publication, and paired resource-API/agent verification: follow [agent starts and permissions](docs/testing/agent-entry-permissions.md).
+Live Finance reference, capability, money, schedule and local UI tasks follow the [Clients–Finance focused catalog](docs/testing/focused-gates/clients-finance.md). Member admission and delegated cash roles follow [Finance access](docs/standards/finance-capabilities.md#cash-book-roles). Board creation, settings and `ticket_board_create` have no style option; board storage, atomic column moves and removal follow [boards](docs/standards/board-lifecycle.md). Connected GitHub issue triage and direct-chat trigger setup follow [internal events](docs/standards/internal-events.md#connected-github-issue-triage) and [their focused gate](docs/testing/focused-gates.md#conversational-github-issue-triage). A trigger is private (its owner's alone, and its runs act as them) or team-wide (its runs act as the agent), derived from the identity it carries: read [trigger visibility](docs/standards/trigger-visibility.md) before changing who reads a trigger or who its run acts as. Every independent agent start requires an admitted Trigger, a verified responsible person, effect-time permission rechecks, a separate revocable grant for unattended personal-data publication, and paired resource-API/agent verification: follow [agent starts and permissions](docs/testing/agent-entry-permissions.md).
 
 ## Ports
 
-Local API/admin defaults, worktree overrides and server ownership follow
-[local dev ports](docs/standards/dev-ports.md); read it before changing a port, resolver or dev script.
+Local API/admin defaults, worktree overrides and server ownership follow [local dev ports](docs/standards/dev-ports.md); read it before changing a port, resolver or dev script.
 
 ## Dev mode (hot reload)
 
@@ -460,7 +459,7 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`. CLI agents use the device grant.
-  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Calendar, Coding sessions, [Finance](docs/testing/finance-mcp.md) (a program prepares, the person posts), Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, Clients · Phone, and [Team](docs/standards/paired-agents.md#replace-the-selected-teams-avatar) (avatar consent, one-use proof and deployment).
+  Both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach. [Tool sections](docs/standards/paired-agents.md#tool-sections) are Projects and tickets, Documents, Tables when enabled, Agents, Calendar, Coding sessions, [Finance](docs/testing/finance-mcp.md) (a program prepares, the person posts), Website, Clients · Inbox, Clients · Outbox and email, Clients · People and CRM, Clients · Campaigns, Clients · Channels, Clients · Phone, and [Team](docs/standards/paired-agents.md#replace-the-selected-teams-avatar) (avatar consent, one-use proof and deployment); each has a typed [section skill](docs/standards/paired-agents.md#section-skills) in `api/src/mcp/skills/`.
   Every Clients action mirrors the UI except the person-only steps listed there; messaging customers, calls, purchases and batch or newsletter Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
   `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents, and `calendar_read`/`calendar_write` the [team calendar](docs/standards/team-calendar.md) and [calendars kept in Nessie](docs/standards/nessie-calendars.md), through the functions their screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
@@ -500,10 +499,10 @@ when one changes, the same turn updates it, not this section.
 - **Dashboard Designer's shared workspaces, table source links, live deltas and schedules** follow
   [dashboard authoring](docs/dashboard-designer.md), [source authority](docs/dashboard-source-authority.md), and linked capability,
   conversation-lifecycle and browser-evaluation contracts; widgets are drawn per [dashboard widgets](docs/standards/dashboard-widgets.md).
-- **Project peer collaboration and task-owned Checklist.** Explicit project tool
+- **Project peer collaboration, task-owned Checklist and evals.** Explicit project tool
   grants preserve the requesting person's access and the research disclosure
   basis; see [global agents](docs/standards/global-agents.md) and the
-  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist) and
+  [task-owned Checklist](docs/standards/ticket-activity.md#task-owned-checklist), [ticket evals](docs/standards/ticket-activity.md#ticket-evals) and
   [sales workflow verification](docs/testing/sales-agent-collaboration.md).
 - **An approval is answered in the conversation it came from, and there is no
   list of them.** Every path that opens a request writes a card into a thread;
@@ -576,7 +575,7 @@ when one changes, the same turn updates it, not this section.
   default) and follow a moved ticket by name; sync replaces only source-owned
   labels and never imports a narrower-audience comment.
   Ticket reads never create folders; the [folder audit](docs/testing/automatic-document-folders.md) records other producers. For ticket activity, internal document/folder links and explicit copies, read [`docs/standards/ticket-activity.md`](docs/standards/ticket-activity.md)
-  before writing code here.
+  before writing code here; a ticket's and a document's Activity group and their agent reads follow [history reads](docs/standards/history-reads.md).
 - **Ticket workflows.** Project Manager configures assignment and column rules
   from Configure Board Settings; one written workflow guides every ticket type,
   and existing Computers grants govern machine access. Read

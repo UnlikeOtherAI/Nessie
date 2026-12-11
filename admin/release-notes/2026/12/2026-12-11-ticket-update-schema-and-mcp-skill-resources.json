@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Unified ticket updates across web, assistants and MCP, plus skill:// MCP resources",
+  "changes": [
+    "Unified ticket updates across the web app, built-in assistants and MCP connections on one shared input schema, adding storyPoints, custom fieldValues and the parentTicketId alias to nessie_task_update.",
+    "Exposed admitted Nessie section and workflow skills as skill:// MCP resources with name and description frontmatter, and shared the Projects guide rules between built-in assistants and MCP.",
+    "Deferred loading assignable people in the ticket dialog until the Assignee picker opens (or a user custom field requires it), and stopped closed ticket dialogs from issuing background reads."
+  ]
+}

@@ -15,6 +15,6 @@ export const NESSIE_MCP_SERVER = {
   ],
   name: 'nessie',
   title: 'Nessie',
-  version: '1.4.0',
+  version: '2.0.0',
   websiteUrl: 'https://nessie.works/docs/connect',
 } as const

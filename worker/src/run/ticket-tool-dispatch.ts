@@ -8,6 +8,8 @@ import {
   runBoardResearchReadyTool,
   runTicketChecklistApplyTool,
   runTicketChecklistStepUpdateTool,
+  runTicketEvalsReadTool,
+  runTicketEvalsUpdateTool,
   runTicketBoardReadTool,
   runTicketBoardCreateTool,
   runTicketFieldsReadTool,
@@ -18,6 +20,7 @@ import {
   runTicketTransitionTool,
   runTicketIterationSetTool,
   runTicketArchiveDoneTool,
+  runTicketActivityTool,
 } from './pa-tools.js'
 import { runDevThread } from './dev-thread-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -46,6 +49,10 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
     case 'ticket_checklist_step_update':
       return wrapTool(inputSummary, () => runTicketChecklistStepUpdateTool(context, args))
+    case 'ticket_evals_read':
+      return wrapTool(inputSummary, () => runTicketEvalsReadTool(context, args))
+    case 'ticket_evals_update':
+      return wrapTool(inputSummary, () => runTicketEvalsUpdateTool(context, args))
     case 'ticket_board_read':
       return wrapTool(inputSummary, () => runTicketBoardReadTool(context, args))
     case 'ticket_board_create':
@@ -66,6 +73,8 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
     case 'ticket_archive_done':
       return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
+    case 'ticket_activity':
+      return wrapTool(inputSummary, () => runTicketActivityTool(context, args))
     default: return null
   }
 }

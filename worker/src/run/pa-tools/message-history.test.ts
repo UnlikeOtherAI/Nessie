@@ -19,6 +19,9 @@ const OTHER_CHANNEL_ID = '00000000-0000-4000-8000-000000000099'
 const AGENT_ID = '00000000-0000-4000-8000-000000000005'
 const THREAD_ID = '00000000-0000-4000-8000-000000000008'
 const AUTHOR_ID = '00000000-0000-4000-8000-000000000003'
+const RUN_ID = '00000000-0000-4000-8000-000000000007'
+/** The page read every fixture run makes: the room, as the person behind the run. */
+const PAGE = { reader: `person:${AUTHOR_ID}`, channelId: CHANNEL_ID, threadId: null, mine: false }
 
 const messageId = (index: number): string =>
   `00000000-0000-4000-8000-${String(1000 + index).padStart(12, '0')}`
@@ -48,6 +51,7 @@ const makeContext = async (rows: ReturnType<typeof row>[]) => {
   const context = {
     agentId: AGENT_ID,
     agentKind: 'shared',
+    run: { id: RUN_ID, threadId: THREAD_ID },
     actorContext: {
       actionContext: { effectiveUserId: AUTHOR_ID, requestId: 'message-history-fixture' },
       actor: { actorId: AUTHOR_ID, actorType: 'user', roles: ['member'] },
@@ -79,7 +83,14 @@ const makeContext = async (rows: ReturnType<typeof row>[]) => {
         queries.push(query)
         return rows
       },
-      agent: { findMany: async () => [] },
+      // The room's one thread, and its agent visible to the person reading.
+      agent: { count: async () => 1, findMany: async () => [] },
+      thread: {
+        findMany: async () => [{ id: THREAD_ID, channelId: CHANNEL_ID, agentId: null, agent: null }],
+        // No agent's conversation in the room, and no mailbox the person reads.
+        groupBy: async () => [],
+      },
+      agentMailbox: { findMany: async () => [] },
       channel: {
         findFirst: async () => null,
         // The team intersection over the reachable rooms: all in this run's team.
@@ -106,14 +117,27 @@ const makeContext = async (rows: ReturnType<typeof row>[]) => {
 
 test('a cursor round-trips, and anything else is refused', () => {
   const first = row(1)
-  const cursor = parseHistoryCursor(encodeHistoryCursor(first))
+  const cursor = parseHistoryCursor(RUN_ID, PAGE, encodeHistoryCursor(RUN_ID, PAGE, first))
   assert.equal(cursor.id, first.id)
   assert.equal(cursor.createdAt.getTime(), first.created_at.getTime())
 
-  for (const bad of ['', 'yesterday', '2026-09-27T12:00:00.000Z', `2026-09-27T12:00:00.000Z|not-a-uuid`,
-    `nonsense|${first.id}`, `2026-09-27T12:00:00.000Z|${first.id}|extra`]) {
-    assert.throws(() => parseHistoryCursor(bad), /nextBefore/)
+  // The old plain form, and anything else that was not sealed by this tool.
+  for (const bad of ['', 'yesterday', `2026-09-27T12:00:00.000Z|${first.id}`, 'mh1.', 'mh1.AAAA',
+    `${encodeHistoryCursor(RUN_ID, PAGE, first)}x`]) {
+    assert.throws(() => parseHistoryCursor(RUN_ID, PAGE, bad), /nextBefore/)
   }
+})
+
+test('a cursor replayed into another run, reader, room, thread or read is refused', () => {
+  const sealed = encodeHistoryCursor(RUN_ID, PAGE, row(1))
+  const replays = {
+    'another run': () => parseHistoryCursor('00000000-0000-4000-8000-000000000077', PAGE, sealed),
+    'another reader': () => parseHistoryCursor(RUN_ID, { ...PAGE, reader: `agent:${AGENT_ID}` }, sealed),
+    'another room': () => parseHistoryCursor(RUN_ID, { ...PAGE, channelId: OTHER_CHANNEL_ID }, sealed),
+    'one thread of the room': () => parseHistoryCursor(RUN_ID, { ...PAGE, threadId: THREAD_ID }, sealed),
+    'only the agent\'s own messages': () => parseHistoryCursor(RUN_ID, { ...PAGE, mine: true }, sealed),
+  }
+  for (const [label, replay] of Object.entries(replays)) assert.throws(replay, /nextBefore/, label)
 })
 
 test('with no channel named, the read is of the run\'s own conversation', async () => {
@@ -138,13 +162,13 @@ test('a full page ends with the cursor for the page before it', async () => {
 
   assert.match(result.outputPreview, /newest first \(2\)/)
   assert.doesNotMatch(result.outputPreview, /Joke number 3/)
-  const expected = encodeHistoryCursor(rows[1]!)
-  assert.ok(result.outputPreview.endsWith(`nextBefore=${expected}`))
+  const sealed = /nextBefore=(\S+)$/.exec(result.outputPreview)?.[1] ?? ''
+  assert.deepEqual(parseHistoryCursor(RUN_ID, PAGE, sealed), { createdAt: rows[1]!.created_at, id: rows[1]!.id })
 })
 
 test('the limit is clamped and `mine` and `before` reach the query', async () => {
   const { context, queries } = await makeContext([])
-  const cursor = encodeHistoryCursor(row(7))
+  const cursor = encodeHistoryCursor(RUN_ID, { ...PAGE, mine: true }, row(7))
 
   const result = await runMessageHistoryTool(context, { before: cursor, limit: 5_000, mine: true })
 

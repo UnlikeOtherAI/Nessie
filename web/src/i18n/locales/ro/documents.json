@@ -259,6 +259,34 @@
         "Fiecare proiect are propriul dosar de documente, arătat în proiect sub <strong>Documente</strong> și în Documente sub <strong>Proiecte</strong>. Este același dosar în ambele locuri. Toată lumea din proiect poate citi și scrie în el, la fel și agenții care lucrează în proiect. <strong>Tabele</strong>, din partea de sus, listează tabelele care aparțin proiectului."
       ]
     },
+    "linkedTickets": {
+      "title": "Vedeți tichetele asociate unui document",
+      "text": [
+        "Un tichet poate lega documente și dosare din secțiunea sa <strong>Documente</strong>; vedeți <boards>Tablouri și tichete</boards>. Fiecare document legat listează apoi aceste tichete la <strong>Tichete asociate</strong>, sub textul său.",
+        "Același fel de listă apare în alte două locuri. La un tichet, <strong>Prezentat în</strong> enumeră mesajele în care un agent l-a arătat. Pe pagina unui client din Clienți, <strong>Tichete</strong> enumeră tichetele create din conversațiile acestuia."
+      ],
+      "steps": [
+        "Deschideți documentul și derulați sub textul acestuia.",
+        "Alegeți un tichet pentru a-l deschide pe tabloul său. <strong>Back</strong> vă readuce la document."
+      ],
+      "after": [
+        "Vedeți doar tichetele pe care le puteți deschide și doar cât timp proiectul tichetului mai poate citi documentul. Celelalte tichete sunt omise și nu sunt numărate. <strong>Afișează mai multe tichete</strong> le încarcă pe următoarele."
+      ]
+    },
+    "activity": {
+      "title": "Vedeți ce s-a schimbat într-un document",
+      "text": [
+        "Sub text, fiecare document are un grup <strong>Activitate</strong>. Răspunde la o singură întrebare: ce s-a schimbat și cine a schimbat."
+      ],
+      "steps": [
+        "Deschideți documentul și derulați sub text.",
+        "Apăsați <strong>Activitate</strong> pentru a afișa lista, de la cel mai recent: când a fost creat documentul, fiecare versiune salvată cu autor și notă, plus redenumirile, mutările, arhivările, restaurările și publicările.",
+        "Apăsați <strong>Afișează mai multe</strong> pentru schimbări mai vechi."
+      ],
+      "after": [
+        "Versiunile salvate și crearea rămân cât există documentul. Redenumirile, mutările, arhivările și publicările se păstrează 31 de zile, iar lista spune de la ce dată poate răspunde. O listă tăiată spune asta; nu pare niciodată completă."
+      ]
+    },
     "agents": {
       "title": "Agenți și documente",
       "text": [

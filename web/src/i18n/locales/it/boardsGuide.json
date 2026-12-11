@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Commenti, file, documenti ed etichette",
     "text": [
-      "Fai clic su una scheda per aprirla. Ogni campo viene salvato appena lo modifichi."
+      "Fai clic su una scheda per aprirla. Ogni campo viene salvato appena lo modifichi.",
+      "Un ticket mostra tutta la descrizione quando lo apri; se è lunga, il ticket scorre. Scegli <strong>Modifica descrizione</strong>, o fai clic sul testo, per cambiarla."
     ],
     "items": [
       "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",
       "<strong>Allegati</strong>: <strong>Carica file</strong>, oppure trascina i file nell’elenco. Rimuovere un file lo contrassegna come rimosso, con il tuo nome e un motivo facoltativo; può comunque essere scaricato.",
-      "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo spreadsheet</strong> che appartiene al ticket.",
-      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca."
+      "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo spreadsheet</strong> che appartiene al ticket. Scegli un documento collegato per aprirlo in Documenti, dove si può scaricare un file. Ogni documento collegato elenca poi il ticket sotto <strong>Ticket collegati</strong>.",
+      "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca.",
+      "<strong>Attività</strong>: la terza scheda del ticket elenca cosa è cambiato e chi l'ha cambiato, dal più recente, finché il ticket esiste. Se una modifica nomina qualcosa che non può più aprire, l'elenco si ferma lì e lo dice."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Dai alla lista un titolo e scegli <strong>Crea lista di controllo</strong>.",
       "Scrivi ogni passaggio e scegli <strong>Aggiungi passaggio</strong>. <strong>Modifica passaggio</strong> aggiunge istruzioni; le frecce riordinano; <strong>Rimuovi</strong> elimina un passaggio.",
       "Spunta un passaggio quando è completato, e scrivi sotto l’esito."
+    ]
+  },
+  "evals": {
+    "title": "Verifiche",
+    "text": [
+      "Le verifiche dicono come saprai che un ticket è finito. Ognuna è una casella con un titolo breve e può avere una descrizione di cosa controllare e link ai documenti o alle pagine utili. Persone e agenti le spuntano man mano che il lavoro supera ogni verifica.",
+      "La parte spuntata compare come una piccola percentuale sotto le barre di priorità del ticket: sulle schede della bacheca, nella vista Elenco e nell’elenco dei ticket di un epic."
+    ],
+    "steps": [
+      "Apri il ticket. <strong>Verifiche</strong> si trova sotto la descrizione.",
+      "Scrivi in <strong>Nuova verifica</strong> come saprai che il lavoro è finito e scegli <strong>Aggiungi verifica</strong>. Aggiungi una verifica per ogni cosa da controllare.",
+      "Fai clic sul titolo di una verifica per vederne la descrizione e i link. <strong>Modifica</strong> cambia titolo e descrizione e aggiunge link: <strong>Collega un documento</strong> sceglie qualsiasi documento che puoi aprire in Documenti, e <strong>Aggiungi link</strong> accetta un indirizzo web. Le frecce riordinano le verifiche; <strong>Rimuovi</strong> ne elimina una.",
+      "Spunta una verifica quando il lavoro la supera. Tutto si salva mentre lo modifichi."
+    ],
+    "after": [
+      "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire."
     ]
   },
   "finish": {

@@ -45,6 +45,11 @@ export {
   type MessageEmbeddingClaimInput,
 } from './message-embedding-claim.js'
 export {
+  MESSAGE_PRESENTS_LINK_TYPE,
+  projectCreatedMessageTicketLinks,
+  replaceMessageTicketLinks,
+} from './entity-links.js'
+export {
   claimTaskEmbeddingInTransaction,
   taskContentHash,
   taskSearchContent,
@@ -72,6 +77,7 @@ export {
   approvalInTeamWhere,
   workflowInstallationInTeamWhere,
   channelInTeamWhere,
+  channelInTeamSql,
   channelRoomTeamId,
   isSelectedTeam,
   knowledgeSpaceInTeamWhere,

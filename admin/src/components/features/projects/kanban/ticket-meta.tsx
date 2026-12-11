@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { TaskCardDisplayRecord } from '@nessie/schemas'
+import { taskEvalPercent, type TaskCardDisplayRecord, type TaskEvalProgress } from '@nessie/schemas'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { Pill } from '../../../primitives/Pill'
 import { RemotePersonPill } from './RemotePersonPill'
@@ -13,8 +13,33 @@ import { userDisplayLabel } from '../../../../lib/user-display-label'
  * than each keeping a copy (Rule zero §4).
  */
 
-/** How urgent the ticket is: the signal glyph, coloured by priority, its name as the tooltip. */
-export const TicketPriorityGlyph = ({ priority }: { priority: TaskCardDisplayRecord['priority'] }) => {
+/**
+ * How urgent the ticket is: the signal glyph, coloured by priority, its name
+ * as the tooltip. A ticket list passes the ticket's eval progress, and the
+ * share ticked is printed under the bars in 6 pt type — small enough to leave
+ * the row's rhythm alone, large enough to read when looked for. A ticket with
+ * no evals shows the bars alone.
+ */
+export const TicketPriorityGlyph = ({ priority, evals }: {
+  priority: TaskCardDisplayRecord['priority']
+  evals?: TaskEvalProgress | null
+}) => {
+  const { t } = useTranslation('projects')
+  const glyph = <PriorityBars priority={priority} />
+  if (!evals) return glyph
+  const named = t('evals.progressNamed', { checked: evals.checked, total: evals.total })
+  return (
+    <span className="inline-flex shrink-0 flex-col items-center gap-px leading-none" data-eval-progress title={named}>
+      {glyph}
+      <span aria-hidden className="text-[6pt] font-semibold leading-none tabular-nums text-[color:var(--tx3)]">
+        {taskEvalPercent(evals)}%
+      </span>
+      <span className="sr-only">{named}</span>
+    </span>
+  )
+}
+
+const PriorityBars = ({ priority }: { priority: TaskCardDisplayRecord['priority'] }) => {
   const { t } = useTranslation('projects')
   return (
     <svg

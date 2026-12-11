@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Assistants can list a document's versions",
+  "changes": [
+    "Ask an assistant what changed in a document this month and it can now list the document's saved versions, newest first, with who saved each one and when, then compare two of them.",
+    "The list shows only the versions you could open yourself in the document's history.",
+    "Assistants that read your connected email accounts or your computers now count that as private to you when they answer in a shared room."
+  ]
+}

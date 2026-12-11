@@ -259,6 +259,34 @@
         "Setiap proyek memiliki folder dokumennya sendiri, yang ditampilkan dalam proyek di bawah <strong>Dokumen</strong> dan di Dokumen di bawah <strong>Proyek</strong>. Itu folder yang sama di kedua tempat. Setiap orang di proyek dapat membaca dan menulis di dalamnya, begitu juga agen yang bekerja dalam proyek. <strong>Tabel</strong> di bagian atasnya mencantumkan tabel yang menjadi milik proyek."
       ]
     },
+    "linkedTickets": {
+      "title": "Lihat tiket yang terkait dengan dokumen",
+      "text": [
+        "Tiket dapat menautkan dokumen dan folder dari bagian <strong>Dokumen</strong>-nya; lihat <boards>Papan dan tiket</boards>. Setiap dokumen yang tertaut lalu mencantumkan tiket tersebut di bawah <strong>Tiket terkait</strong>, di bawah teksnya.",
+        "Daftar serupa muncul di dua tempat lain. Pada sebuah tiket, <strong>Ditampilkan di</strong> mencantumkan pesan tempat agen menampilkannya. Di halaman pelanggan di Klien, <strong>Tiket</strong> mencantumkan tiket yang dibuat dari percakapan mereka."
+      ],
+      "steps": [
+        "Buka dokumen lalu gulir ke bawah teksnya.",
+        "Pilih tiket untuk membukanya di papannya. <strong>Kembali</strong> membawa Anda kembali ke dokumen."
+      ],
+      "after": [
+        "Anda hanya melihat tiket yang dapat Anda buka, dan hanya selama proyek tiket masih dapat membaca dokumen. Tiket lain dilewati dan tidak dihitung. <strong>Tampilkan tiket lainnya</strong> memuat tiket berikutnya."
+      ]
+    },
+    "activity": {
+      "title": "Lihat apa yang berubah pada dokumen",
+      "text": [
+        "Di bawah teksnya, setiap dokumen punya grup <strong>Aktivitas</strong>. Grup ini menjawab satu pertanyaan: apa yang berubah dan siapa yang mengubahnya."
+      ],
+      "steps": [
+        "Buka dokumen dan gulir ke bawah teksnya.",
+        "Tekan <strong>Aktivitas</strong> untuk menampilkan daftar, terbaru lebih dulu: kapan dokumen dibuat, setiap versi tersimpan beserta penulis dan catatannya, serta penggantian nama, pemindahan, pengarsipan, pemulihan, dan penerbitan.",
+        "Tekan <strong>Tampilkan lebih banyak</strong> untuk perubahan yang lebih lama."
+      ],
+      "after": [
+        "Versi tersimpan dan pembuatan tetap ada selama dokumen ada. Penggantian nama, pemindahan, pengarsipan, dan penerbitan disimpan 31 hari, dan daftar menyebutkan mulai tanggal berapa ia bisa menjawab. Daftar yang terpotong mengatakannya; daftar itu tidak pernah tampak lengkap."
+      ]
+    },
     "agents": {
       "title": "Agen dan dokumen",
       "text": [

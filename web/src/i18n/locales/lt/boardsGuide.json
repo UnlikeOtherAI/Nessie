@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Komentarai, failai, dokumentai ir žymos",
     "text": [
-      "Spustelėkite kortelę, kad ją atidarytumėte. Kiekvienas laukas išsaugomas, kai jį keičiate."
+      "Spustelėkite kortelę, kad ją atidarytumėte. Kiekvienas laukas išsaugomas, kai jį keičiate.",
+      "Atidarius užduotį matomas visas jos aprašymas; ilgas aprašymas priverčia užduotį slinktis. Norėdami pakeisti, pasirinkite <strong>Redaguoti aprašymą</strong> arba spustelėkite tekstą."
     ],
     "items": [
       "<strong>Komentarai</strong>: rašykite apatinėje dėžutėje ir pasirinkite <strong>Skelbti</strong>. <strong>Pridėti</strong> įdeda failą — kaip dokumentą ar kaip priedą. Savo komentarus galite redaguoti ar ištrinti iš jų meniu.",
       "<strong>Priedai</strong>: <strong>Įkelti failą</strong> arba įmeskite failus į sąrašą. Pašalinus failą, jis pažymimas kaip pašalintas su jūsų vardu ir pasirinktinai priežastimi; jį vis tiek galima atsisiųsti.",
-      "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja spreadsheet</strong>, priklausančią užduočiai.",
-      "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus."
+      "<strong>Dokumentai</strong>: susiekite dokumentą ar aplanką iš projekto dokumentų, įkelkite failą arba pradėkite <strong>Nauja pastaba</strong> ar <strong>Nauja spreadsheet</strong>, priklausančią užduočiai. Pasirinkus susietą dokumentą, jis atidaromas Dokumentuose, kur failą galima atsisiųsti. Kiekvienas susietas dokumentas po to išvardija užduotį skiltyje <strong>Susietos užduotys</strong>.",
+      "<strong>Žymos</strong>: pasirinkite esamas arba įveskite naują pavadinimą ir sukurkite jį. <strong>Tvarkyti žymas…</strong> atveria lentos žymų nustatymus.",
+      "<strong>Veikla</strong>: trečiasis užklausos skirtukas pateikia, kas pasikeitė ir kas tai pakeitė, nuo naujausio, kol užklausa egzistuoja. Jei pakeitime minima kas nors, ko nebegalite atidaryti, sąrašas ten sustoja ir tai pasako."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Suteikite kontroliniam sąrašui pavadinimą ir pasirinkite <strong>Kurti kontrolinį sąrašą</strong>.",
       "Įveskite kiekvieną žingsnį ir pasirinkite <strong>Pridėti žingsnį</strong>. <strong>Redaguoti žingsnį</strong> prideda instrukcijas; rodyklės keičia tvarką; <strong>Pašalinti</strong> ištrina žingsnį.",
       "Pažymėkite žingsnį, kai jis atliktas, ir po juo užrašykite rezultatą."
+    ]
+  },
+  "evals": {
+    "title": "Patikros",
+    "text": [
+      "Patikros parodo, iš ko sužinosite, kad užduotis atlikta. Kiekviena patikra – tai žymimasis langelis su trumpu pavadinimu; jame gali būti aprašymas, ką tikrinti, ir nuorodos į dokumentus ar puslapius, kurie padeda. Žmonės ir agentai pažymi patikras, kai darbas jas įveikia.",
+      "Pažymėtų patikrų dalis rodoma kaip mažas procentas po užduoties prioriteto juostelėmis: lentos kortelėse, sąrašo rodinyje ir epo užduočių sąraše."
+    ],
+    "steps": [
+      "Atidarykite užduotį. <strong>Patikros</strong> yra po aprašymu.",
+      "Aprašykite, iš ko sužinosite, kad darbas atliktas, lauke <strong>Nauja patikra</strong> ir pasirinkite <strong>Pridėti patikrą</strong>. Pridėkite po vieną patikrą kiekvienam dalykui, kurį reikia patikrinti.",
+      "Spustelėkite patikros pavadinimą, kad pamatytumėte aprašymą ir nuorodas. <strong>Redaguoti</strong> keičia pavadinimą ir aprašymą bei prideda nuorodas: <strong>Susieti dokumentą</strong> parenka bet kurį dokumentą, kurį galite atidaryti Dokumentuose, o <strong>Pridėti nuorodą</strong> priima interneto adresą. Rodyklės keičia patikrų tvarką; <strong>Pašalinti</strong> ištrina vieną.",
+      "Pažymėkite patikrą, kai darbas ją įveikia. Viskas išsaugoma, kai keičiate."
+    ],
+    "after": [
+      "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti."
     ]
   },
   "finish": {

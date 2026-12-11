@@ -259,6 +259,34 @@
         "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto. Em cima, as <strong>Tabelas</strong> listam as tabelas que pertencem ao projeto."
       ]
     },
+    "linkedTickets": {
+      "title": "Ver os tickets associados a um documento",
+      "text": [
+        "Um ticket pode ligar documentos e pastas a partir da sua secção <strong>Documentos</strong>; consulte <boards>Quadros e tickets</boards>. Cada documento ligado lista depois esses tickets em <strong>Tickets associados</strong>, por baixo do seu texto.",
+        "O mesmo tipo de lista aparece em mais dois lugares. Num ticket, <strong>Apresentado em</strong> lista as mensagens em que um agente o apresentou. Na página de um cliente, em Clientes, <strong>Tickets</strong> lista os tickets criados a partir das suas conversas."
+      ],
+      "steps": [
+        "Abra o documento e desloque-se para baixo do texto.",
+        "Escolha um ticket para o abrir no respetivo quadro. <strong>Voltar</strong> leva-o de volta ao documento."
+      ],
+      "after": [
+        "Só vê os tickets que pode abrir, e só enquanto o projeto do ticket ainda puder ler o documento. Os outros tickets são omitidos e não são contados. <strong>Mostrar mais tickets</strong> carrega os seguintes."
+      ]
+    },
+    "activity": {
+      "title": "Ver o que mudou num documento",
+      "text": [
+        "Sob o texto, cada documento tem um grupo <strong>Atividade</strong>. Responde a uma só pergunta: o que mudou e quem mudou."
+      ],
+      "steps": [
+        "Abra o documento e desloque-se para baixo do texto.",
+        "Prima <strong>Atividade</strong> para mostrar a lista, do mais recente para o mais antigo: quando o documento foi criado, cada versão guardada com autor e nota, e mudanças de nome, movimentações, arquivamentos, restauros e publicações.",
+        "Prima <strong>Mostrar mais</strong> para ver alterações mais antigas."
+      ],
+      "after": [
+        "As versões guardadas e a criação mantêm-se enquanto o documento existir. Mudanças de nome, movimentações, arquivamentos e publicações são mantidas durante 31 dias, e a lista diz a partir de que data consegue responder. Uma lista cortada di-lo; nunca parece completa."
+      ]
+    },
     "agents": {
       "title": "Agentes e documentos",
       "text": [

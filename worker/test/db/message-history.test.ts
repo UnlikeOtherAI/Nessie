@@ -39,7 +39,9 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
     organizationId, projectId: project.id, teamId: team.id, label: 'elsewhere', slug: 'elsewhere',
     visibility: 'private',
   } })
-  const agent = await prisma.agent.create({ data: { name: 'Joker', organizationId, role: 'comedian' } })
+  // An ordinary agent is in its team; one in no team is visible to nobody, so
+  // the person-side thread rule would hide its room's thread from them.
+  const agent = await prisma.agent.create({ data: { name: 'Joker', organizationId, role: 'comedian', teamId: team.id } })
   // A shared agent reads where it is bound and the person asking may read. It
   // is bound to both rooms; the person is in one.
   await prisma.agentBinding.createMany({ data: [
@@ -82,6 +84,8 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
     agentKind: 'shared', agentId: agent.id,
     personDisplays: createLivePersonDisplayResolver(),
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
+    // The run the cursors are sealed to.
+    run: { id: randomUUID(), threadId: thread.id },
   } as unknown as BuiltinToolRuntimeContext
 
   // Page through the whole conversation two at a time.

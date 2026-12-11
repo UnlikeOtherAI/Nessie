@@ -45,13 +45,18 @@
   "can": {
     "heading": "What it can do",
     "items": [
-      "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
+      "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, link documents you can read, and manage labels, ticket types and checklists.",
       "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
       "<strong>Clients:</strong> read permitted customer conversations and contacts, manage conversations and lists, and prepare newsletters or outreach. Customer replies and outreach sends need <strong>Message customers</strong>. Newsletter sending stays with a person.",
       "<strong>Agents:</strong> read the agents you can see and how each is set up. With <strong>Create and change agents</strong>, also create agents and change the ones you may edit."
     ],
     "phoneVerification": "To verify your phone number, open the link your connected app gives you and enter the SMS code in Nessie.",
     "start": "Start a conversation with something like “list my Nessie projects”."
+  },
+  "tools": {
+    "heading": "How an app finds the tools",
+    "body": "Nessie groups its tools into sections, such as Projects and tickets, Documents, Mail and Finance. When an app connects, it gets one line about each section. It opens a section to see its tools by name, then reads the inputs of only the tools it needs. Each answer stays small, which leaves the app room for your work.",
+    "skills": "Each section comes with a short guide the app reads first: what the section is for, where each id it needs comes from, and which steps stay with you, such as approvals, passwords and payment. A guide grants nothing: every tool still runs with your access and the permissions you ticked."
   },
   "agents": {
     "title": "Change an agent from a connected app",

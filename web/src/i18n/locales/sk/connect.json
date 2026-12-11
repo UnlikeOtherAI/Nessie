@@ -45,13 +45,18 @@
   "can": {
     "heading": "Čo dokáže",
     "items": [
-      "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory a spravovať štítky, typy tiketov a kontrolné zoznamy.",
+      "<strong>Tikety:</strong> nájsť projekty a nástenky, vytvárať, upravovať a presúvať tikety, komentovať, prikladať súbory, prepájať dokumenty, ktoré môžete čítať, a spravovať štítky, typy tiketov a kontrolné zoznamy.",
       "<strong>Dokumenty:</strong> čítať vaše znalostné priestory, pripravovať a upravovať dokumenty a spreadsheety a požiadať vás o zverejnenie jedného z nich.",
       "<strong>Klienti:</strong> čítať povolené konverzácie so zákazníkmi a kontakty, spravovať konverzácie a zoznamy a pripravovať bulletiny alebo oslovenia. Odpovede zákazníkov a odosielanie oslovení vyžadujú <strong>Spravovať správy zákazníkov</strong>. Odosielanie bulletinov zostáva na osobe.",
       "<strong>Agenti:</strong> čítajte agentov, ktorých vidíte, a ako sú nastavení. S <strong>Vytvárať a upravovať agentov</strong> môžete vytvárať agentov aj meniť tých, ktorých smiete upravovať."
     ],
     "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
     "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
+  },
+  "tools": {
+    "heading": "Ako aplikácia nájde nástroje",
+    "body": "Nessie zoskupuje svoje nástroje do sekcií, napríklad Projekty a tikety, Dokumenty, Pošta a Financie. Keď sa aplikácia pripojí, dostane o každej sekcii jeden riadok. Potom otvorí sekciu, aby videla názvy jej nástrojov, a načíta vstupy len tých nástrojov, ktoré potrebuje. Každá odpoveď zostáva krátka, takže aplikácii zostáva miesto na vašu prácu.",
+    "skills": "Každá sekcia má krátkeho sprievodcu, ktorého si aplikácia prečíta ako prvého: na čo sekcia slúži, odkiaľ pochádza každé ID, ktoré potrebuje, a ktoré kroky zostávajú na vás, napríklad schválenia, heslá a platby. Sprievodca nič neudeľuje: každý nástroj naďalej beží s vaším prístupom a povoleniami, ktoré ste zaškrtli."
   },
   "agents": {
     "title": "Zmena agenta z pripojenej aplikácie",

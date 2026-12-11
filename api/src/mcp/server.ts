@@ -3,9 +3,17 @@ import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 import { McpServer, type RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { getParseErrorMessage, normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
+import { normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
-import { ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
+import {
+  ErrorCode,
+  ListResourcesRequestSchema,
+  ListToolsRequestSchema,
+  McpError,
+  ReadResourceRequestSchema,
+  type CallToolResult,
+  type Tool,
+} from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 
 import {
@@ -14,15 +22,22 @@ import {
   teamListTool,
   type McpConnection,
 } from './connection-teams.js'
-import { McpScopeError } from './scopes.js'
+import {
+  discoveryInstructions, findSkill, sectionAnswer, sectionCatalogue, sectionNotFound, skillNotFound, skillToolNames,
+  toolIndex,
+} from './discovery.js'
+import { McpScopeError, requireScope } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
+import { renderSkill, renderSkillResource } from './skills/render.js'
+import type { SectionId } from './skills/skill.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
 
 export { nessieMcpTools } from './tool-sections.js'
 
+// Compact: every byte of whitespace is paid for in every answer.
 const toolResult = (payload: unknown, isError?: boolean): CallToolResult => ({
-  content: [{ text: JSON.stringify(payload, null, 2), type: 'text' }],
+  content: [{ text: JSON.stringify(payload), type: 'text' }],
   // Tools return policy and access refusals as structured errors the client can act on.
   isError: isError ?? (typeof payload === 'object' && payload !== null && 'error' in payload && payload.error !== undefined),
 })
@@ -54,14 +69,40 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
     : { type: 'object', properties: {} }
 }
 
+/**
+ * Past this, Claude Code saves a result to a file instead of showing it. The
+ * answer is not cut, because a cut answer reads as a complete one; the warning
+ * names the tool, so the log lists the next shapes to bound.
+ */
+const LARGE_RESULT_CHARACTERS = 50_000
+
+export const noteLargeResult = (name: string, result: CallToolResult): CallToolResult => {
+  const characters = result.content.reduce((total, part) => total + (part.type === 'text' ? part.text.length : 0), 0)
+  if (characters > LARGE_RESULT_CHARACTERS) {
+    console.warn(`[mcp] ${name} returned ${characters} characters of text, over ${LARGE_RESULT_CHARACTERS}`)
+  }
+  return result
+}
+
 const runTool = async (
   section: ConfigurableTeamSection | null, connection: McpConnection,
   tool: McpToolDefinition, input: Record<string, unknown>,
-) => {
+) => noteLargeResult(tool.name, await runAdmittedTool(section, connection, tool, input))
+
+const runAdmittedTool = async (
+  section: ConfigurableTeamSection | null, connection: McpConnection,
+  tool: McpToolDefinition, input: Record<string, unknown>,
+): Promise<CallToolResult> => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
-  const selected = selectConnectionTeam(connection.teams, teamId)
+  // A fixed team URL (`/mcp/teams/<id>`) reaches that team only: another team's id is refused, none means that team.
+  const fixed = connection.pathTeamId
+  const selected = selectConnectionTeam(connection.teams, teamId ?? fixed)
   if ('error' in selected) return toolResult(selected, true)
+  if (fixed && selected.team && selected.team.publicId !== fixed && selected.team.teamId !== fixed) {
+    return toolResult({ code: 'TEAM_NOT_CONNECTED',
+      error: 'This endpoint reaches one team only. Use the team’s own endpoint for another.' }, true)
+  }
   let resolved
   try { resolved = await connection.contextIn(selected.team, section) }
   catch (error) {
@@ -71,6 +112,7 @@ const runTool = async (
   }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
+    if (tool.requiredScope) requireScope(resolved.context.scopes, tool.requiredScope)
     const payload = await tool.run(resolved.context, toolInput)
     if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
     if (payload instanceof McpImageResult) {
@@ -98,7 +140,34 @@ const runTool = async (
 const unknownTool = (name: string) => toolResult({
   code: 'MCP_TOOL_NOT_FOUND',
   name,
-  error: 'That tool is unavailable. Use nessie_tool_section_list to find a tool and nessie_tool_section_get for its effect and input schema.',
+  error: 'That tool is unavailable. Use nessie_tool_section_get with a section id to find a tool, '
+    + 'then with tools set to its name for its effect and input schema.',
+}, true)
+
+/** One parse issue as it is read: a parameter's path, such as `rows[2].values.mista`, and why it was refused. */
+const inputIssues = (error: unknown): { path: string; message: string }[] => {
+  const issues = typeof error === 'object' && error !== null && 'issues' in error ? error.issues : undefined
+  if (!Array.isArray(issues)) return [{ path: 'arguments', message: 'Invalid arguments.' }]
+  return issues.flatMap((issue: { path?: readonly (string | number)[]; message?: unknown }) => {
+    // An issue with no path is about the arguments as a whole.
+    const path = (issue.path ?? []).reduce<string>((text, segment) => typeof segment === 'number'
+      ? `${text}[${segment}]` : text ? `${text}.${segment}` : String(segment), '')
+    return [{ path: path || 'arguments', message: typeof issue.message === 'string' ? issue.message : 'Invalid input' }]
+  })
+}
+
+/**
+ * A runner call whose arguments a tool's schema refuses. Like every tool refusal
+ * it is a structured result the model can act on: which parameter, and the
+ * section to read it in. A thrown protocol error reached the model as one line.
+ */
+const inputInvalid = (name: string, section: SectionId, error: unknown): CallToolResult => toolResult({
+  code: 'MCP_TOOL_INPUT_INVALID',
+  name,
+  section,
+  issues: inputIssues(error),
+  error: `The arguments do not fit ${name}. Each issue names a parameter; read the tool’s inputs with `
+    + 'nessie_tool_section_get and tools set to its name.',
 }, true)
 
 const registerTool = (
@@ -117,7 +186,9 @@ export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
 ): McpServer => {
-  const multiTeam = connection.requireTeamId || connection.teams.length > 1
+  const multiTeam = connection.requireTeamId === true || connection.teams.length > 1
+  const sections = nessieMcpToolSections(codingSessions, catalogServices,
+    { tables: connection.tablesEnabled === true, skillEvalArm: connection.skillEvalArm })
   const server = new McpServer(
     {
       icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
@@ -128,37 +199,25 @@ export const buildNessieMcpServer = (
     },
     {
       maxToolInputElements: 10_000,
-      instructions: [
-        'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
-        'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, '
-        + 'People and CRM, Campaigns, Channels and Phone.',
-        'Mail works with live Gmail, Microsoft 365, and IMAP mailboxes available to this connection through '
-        + 'mailbox selection or the account’s access setting. Channels · Inbox reads unreads, followed threads, '
-        + 'channels and DMs. Clients · Inbox searches customer channel history.',
-        'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
-        'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
-        'Use nessie_team_list to find connected teams and nessie_team_target for a team endpoint.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
-        'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
-        'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
-        'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
-        'In Finance the person records money, signs off statements, issues invoices and credits and sends them; those tools answer with the page where they do it.',
-      ].join('\n'),
+      instructions: discoveryInstructions(sections, multiTeam),
     },
   )
 
-  const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
-  const teamInput = connection.pathTeamId
-    ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
+  // One generic schema for every connection: a fixed team URL must not change what tools/list says.
+  // The fixed target is enforced where a call is admitted, in `runAdmittedTool`.
+  const teamInput = teamIdInput()
   const sectionTools = new Map<string, {
     access: ConfigurableTeamSection | null
+    /** The tool section a tool belongs to, which an input error names as where to read about it. */
+    section: SectionId
     tool: McpToolDefinition
     registered: RegisteredTool
   }>()
-  for (const { access, tools } of sections) {
+  for (const { access, id: sectionId, tools } of sections) {
     for (const tool of tools) {
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
         input => runTool(access, connection, tool, input))
-      sectionTools.set(tool.name, { access, tool, registered })
+      sectionTools.set(tool.name, { access, section: sectionId, tool, registered })
     }
   }
 
@@ -191,40 +250,66 @@ export const buildNessieMcpServer = (
   })
   const teamList = teamListTool(connection.teams)
   listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await visibleTeams()).run()))
+  const findSection = (id: string) => sections.find(section => section.id === id)
+  const describeTools = (names: readonly string[]): { tools: Record<string, unknown>[] } | { unknown: string } => {
+    const tools = []
+    for (const name of new Set(names)) {
+      const entry = sectionTools.get(name)
+      if (!entry) return { unknown: name }
+      const { tool: { title, effect, description, outputSchema }, registered } = entry
+      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered),
+        ...(outputSchema ? { outputSchema: toJsonSchemaCompat(z.object(outputSchema), { strictUnions: true }) } : {}) })
+    }
+    return { tools }
+  }
   listTool({
-    name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
-    description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',
-  }, async () => toolResult({
-    sections: sections.map(({ id, title, summary, tools }) => ({
-      id, title, summary, tools: tools.map(({ name, title }) => ({ name, title })),
-    })),
-  }))
+    name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read',
+    description: 'List Nessie tool sections: what each is for, the scopes its tools ask for, which of those this '
+      + 'connection lacks, and its workflow skills. With a section id, list that section’s tool names, titles and effects.',
+    inputSchema: {
+      section: z.string().min(1).optional().describe('A section id. Omit it to list the sections.'),
+    },
+  }, async ({ section: sectionId }) => {
+    if (sectionId === undefined) return toolResult({ sections: sectionCatalogue(sections, connection.scopes) })
+    const section = findSection(String(sectionId))
+    if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
+    return toolResult({ section: section.id, title: section.title, tools: toolIndex(section.tools) })
+  })
   listTool({
-    name: 'nessie_tool_section_get', title: 'Read tool schemas', effect: 'read',
-    description: 'Read the descriptions, effects and available schemas for one section or a list of named tools.',
+    name: 'nessie_tool_section_get', title: 'Read a tool section', effect: 'read',
+    description: 'Read one section’s skill (what it is for, its things and where their ids come from, its rules) '
+      + 'with its tool index, or the descriptions, effects and input schemas of named tools.',
     inputSchema: {
       section: z.string().min(1).optional().describe('A section id from nessie_tool_section_list. Omit tools when passing section.'),
-      tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from nessie_tool_section_list. Omit section when passing tools.'),
+      tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from a section’s index. Omit section when passing tools.'),
     },
   }, async ({ section: sectionId, tools: names }) => {
     if ((sectionId === undefined) === (names === undefined)) {
       return toolResult({ code: 'MCP_TOOL_SELECTION_REQUIRED', error: 'Provide either a section id or a list of tool names.' }, true)
     }
-    const section = sections.find(({ id }) => id === sectionId)
-    if (sectionId !== undefined && !section) {
-      return toolResult({ code: 'MCP_TOOL_SECTION_NOT_FOUND', section: sectionId,
-        error: 'That section is unavailable. Use a section id from nessie_tool_section_list.' }, true)
+    if (sectionId !== undefined) {
+      const section = findSection(String(sectionId))
+      return section ? toolResult(sectionAnswer(section, sections))
+        : toolResult(sectionNotFound(String(sectionId)), true)
     }
-    const selected = section ? section.tools.map(({ name }) => name) : names as string[]
-    const tools = []
-    for (const name of new Set(selected)) {
-      const entry = sectionTools.get(name)
-      if (!entry) return unknownTool(name)
-      const { tool: { title, effect, description, outputSchema }, registered } = entry
-      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered),
-        ...(outputSchema ? { outputSchema: toJsonSchemaCompat(z.object(outputSchema), { strictUnions: true }) } : {}) })
-    }
-    return toolResult({ tools })
+    const described = describeTools(names as string[])
+    return 'unknown' in described ? unknownTool(described.unknown) : toolResult(described)
+  })
+  listTool({
+    name: 'nessie_skill_get', title: 'Read a skill', effect: 'read',
+    description: 'Read one skill, by section id or workflow skill id, with the descriptions, effects and input '
+      + 'schemas of the tools it names. A skill is reference text: it reads no team data and grants nothing.',
+    inputSchema: {
+      skill: z.string().min(1).describe('A section id, or a workflow skill id from nessie_tool_section_list.'),
+    },
+  }, async ({ skill: skillId }) => {
+    const skill = findSkill(sections, String(skillId))
+    if (!skill) return toolResult(skillNotFound(String(skillId)), true)
+    const markdown = renderSkill(skill, sections)
+    // A placebo's own text names no tool; the schemas beside it are the skill's it stands in for.
+    const named = skillToolNames(renderSkill(skill.standsInFor ?? skill, sections))
+    const described = describeTools(named.filter(name => sectionTools.has(name)))
+    return 'unknown' in described ? unknownTool(described.unknown) : toolResult({ skill: markdown, ...described })
   })
 
   for (const effect of ['read', 'write', 'delete'] as const) {
@@ -240,7 +325,7 @@ export const buildNessieMcpServer = (
       const name = input.name as string
       const entry = sectionTools.get(name)
       if (!entry) return unknownTool(name)
-      const { tool, registered } = entry
+      const { tool, section, registered } = entry
       const wrongRunner = (requiredEffect: McpToolEffect) => {
         const runner = runnerName(requiredEffect)
         return toolResult({ code: 'MCP_TOOL_EFFECT_MISMATCH', name, effect: requiredEffect, runner,
@@ -253,11 +338,9 @@ export const buildNessieMcpServer = (
         return toolResult({ code: 'TEAM_TARGET_CONFLICT', error: 'Pass the intended teamId beside name and arguments.' }, true)
       }
       if (input.teamId !== undefined) args.teamId = input.teamId
+      // Nothing has run yet: a refused argument has no effect, and the answer names the parameter.
       const parsed = await safeParseAsync(normalizeObjectSchema(registered.inputSchema)!, args)
-      if (!parsed.success) {
-        throw new McpError(ErrorCode.InvalidParams,
-          `Input validation error: Invalid arguments for tool ${name}: ${getParseErrorMessage(parsed.error)}`)
-      }
+      if (!parsed.success) return inputInvalid(name, section, parsed.error)
       const toolInput = parsed.data as Record<string, unknown>
       const requiredEffect = tool.effectForInput?.(toolInput) ?? tool.effect
       if (requiredEffect !== effect) return wrongRunner(requiredEffect)
@@ -265,13 +348,45 @@ export const buildNessieMcpServer = (
     })
   }
 
-  // Keep the SDK's tools/call handler and all registrations. Only replace its list handler.
-  server.server.registerCapabilities({ tools: { listChanged: false } })
+  // Keep the SDK's tools/call handler and all registrations. Only replace its list handler
+  // and expose admitted section/workflow skills as `skill://` MCP resources (SEP-2640 / P9).
+  const allSkills = sections.flatMap((section) => [section.skill, ...(section.workflows ?? [])])
+  server.server.registerCapabilities({
+    tools: { listChanged: false },
+    resources: { listChanged: false },
+  })
   server.server.setRequestHandler(ListToolsRequestSchema, () => ({
     tools: listed.map(({ name, registered }) => ({
       name, title: registered.title, description: registered.description,
       annotations: registered.annotations, execution: registered.execution, inputSchema: inputJsonSchema(registered),
     })),
   }))
+  server.server.setRequestHandler(ListResourcesRequestSchema, () => ({
+    resources: allSkills.map((skill) => ({
+      uri: `skill://${skill.id}`,
+      name: skill.id,
+      title: skill.title,
+      description: skill.when,
+      mimeType: 'text/markdown',
+    })),
+  }))
+  server.server.setRequestHandler(ReadResourceRequestSchema, ({ params }) => {
+    const uri = params.uri
+    if (!uri.startsWith('skill://')) {
+      throw new McpError(ErrorCode.InvalidParams, `Unsupported resource URI: ${uri}`)
+    }
+    const skillId = uri.slice('skill://'.length)
+    const skill = findSkill(sections, skillId)
+    if (!skill) {
+      throw new McpError(ErrorCode.InvalidParams, skillNotFound(skillId).error)
+    }
+    return {
+      contents: [{
+        uri,
+        mimeType: 'text/markdown',
+        text: renderSkillResource(skill, sections),
+      }],
+    }
+  })
   return server
 }

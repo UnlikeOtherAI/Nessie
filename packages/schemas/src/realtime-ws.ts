@@ -27,9 +27,15 @@ import { AgentStatusEventSchema, AgentToolStartEventSchema, AgentToolEndEventSch
   BoardUpdatedEventSchema, TaskActivityEventSchema, ExecutorLeaseChangedEventSchema,
   ConversationUpdatedEventSchema, DirectoryUpdatedEventSchema } from './realtime-ws-payloads.js'
 export * from './realtime-ws-payloads.js'
-export type { WsEventMap } from './realtime-ws-event-map.js'
+export type { WsEventMap, WsEventNameDisagreement } from './realtime-ws-event-map.js'
 
+/**
+ * Every event name the wire carries, one entry per envelope in `WsEventSchema`.
+ * `realtime.test.ts` holds the three lists to the same set of names: this
+ * enum, the envelopes and the typed `WsEventMap`.
+ */
 export const WsEventNameSchema = z.enum([
+  'kelpie.presentation',
   'comms.updated',
   'comms.contacts.updated',
   'mail.changed',
@@ -76,6 +82,7 @@ export const WsEventNameSchema = z.enum([
   'integration.product.updated',
   'table.changed',
 ])
+export type WsEventName = z.infer<typeof WsEventNameSchema>
 
 export const WsScopeSchema = z.union([
   // Publish-only session routing: older replicas cannot match it to a socket.

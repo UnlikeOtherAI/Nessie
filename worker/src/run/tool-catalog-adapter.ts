@@ -1,4 +1,5 @@
 import {
+  renderCategorySkillGuide,
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
 import { zodToJsonSchema } from 'zod-to-json-schema'
@@ -268,7 +269,9 @@ export const runCatalogMembers = (input: RunCatalogInput): {
     capabilityLabel: category.label,
     capabilityBrief: category.discoveryBrief,
     entries: [{ id: `guide:${category.id}`, summary: `How to use ${category.label}`,
-      guide: category.operatingGuide.join('\n') }],
+      guide: 'skillGuide' in category
+        ? renderCategorySkillGuide(category.skillGuide)
+        : category.operatingGuide.join('\n') }],
   }))
   if (servers.length && (!input.selectedOperationIds
     || input.selectedOperationIds.has('executor_mcp_call'))) guides.push({

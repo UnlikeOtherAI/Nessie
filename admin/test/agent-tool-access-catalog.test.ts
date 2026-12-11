@@ -158,11 +158,11 @@ test('Checklist access is visible beside the ticket read/write grants it inherit
 
 
 test('Checklist inherited from ticket grants has no separate draft switch', async () => {
-  const { isChecklistIncludedWithTickets } = await import('../src/facades/designer/tool-catalog.js')
+  const { isIncludedWithTicketAccess } = await import('../src/facades/designer/tool-catalog.js')
   const checklist = { kind: 'builtin', key: 'ticket_checklist_apply', defaultEnabled: false } as DesignerToolOption
-  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_update: true }), true)
-  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_update: true, ticket_checklist_apply: true }), true)
-  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_checklist_apply: true }), false)
-  assert.equal(isChecklistIncludedWithTickets(checklist, { ticket_read: true }), false)
-  assert.equal(isChecklistIncludedWithTickets({ ...checklist, key: 'todo_start' }, { todo_start: true }), false)
+  assert.equal(isIncludedWithTicketAccess(checklist, { ticket_update: true }), true)
+  assert.equal(isIncludedWithTicketAccess(checklist, { ticket_update: true, ticket_checklist_apply: true }), true)
+  assert.equal(isIncludedWithTicketAccess(checklist, { ticket_checklist_apply: true }), false)
+  assert.equal(isIncludedWithTicketAccess(checklist, { ticket_read: true }), false)
+  assert.equal(isIncludedWithTicketAccess({ ...checklist, key: 'todo_start' }, { todo_start: true }), false)
 })

@@ -2,7 +2,26 @@ import type { ConfigurableTeamSection } from '@nessie/schemas'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
+import { pilotWorkflows, type SkillEvalArm } from './skill-eval.js'
 import type { McpToolDefinition } from './tool-context.js'
+import { agentsSkill } from './skills/agents.js'
+import { calendarSkill } from './skills/calendar.js'
+import { channelsInboxSkill } from './skills/channels-inbox.js'
+import { clientsCampaignsSkill } from './skills/clients-campaigns.js'
+import { clientsChannelsSkill } from './skills/clients-channels.js'
+import { clientsInboxSkill } from './skills/clients-inbox.js'
+import { clientsOutboxSkill } from './skills/clients-outbox.js'
+import { clientsPeopleSkill } from './skills/clients-people.js'
+import { clientsPhoneSkill } from './skills/clients-phone.js'
+import { codingSessionsSkill } from './skills/coding-sessions.js'
+import { documentsSkill } from './skills/documents.js'
+import { financeSkill } from './skills/finance.js'
+import { mailSkill } from './skills/mail.js'
+import { projectsSkill } from './skills/projects.js'
+import type { SectionId, SectionSkill } from './skills/skill.js'
+import { tablesSkill } from './skills/tables.js'
+import { teamSkill } from './skills/team.js'
+import { websiteSkill } from './skills/website.js'
 import { agentAccessTools } from './tools/agent-access.js'
 import { agentSettingsTools } from './tools/agent-settings.js'
 import { agentTelephoneVoiceTools } from './tools/agent-telephone-voice.js'
@@ -12,6 +31,7 @@ import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { calendarTools } from './tools/calendar.js'
+import { channelSearchTools } from './tools/channel-search.js'
 import { channelsInboxTools } from './tools/channels-inbox.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
@@ -48,6 +68,7 @@ import { codingSessionTools } from './tools/coding-sessions.js'
 import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
 import { documentPublishTools } from './tools/document-publish.js'
+import { documentSearchTools } from './tools/document-search.js'
 import { documentSharingTools } from './tools/document-sharing.js'
 import { documentTools } from './tools/documents.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
@@ -70,34 +91,57 @@ import { tableTools } from './tools/tables.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
+import { taskEvalTools } from './tools/task-evals.js'
+import { taskDocumentLinkTools } from './tools/task-document-links.js'
+import { taskSearchTools } from './tools/task-search.js'
 import { taskTypeTools } from './tools/task-types.js'
 import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
-type ToolSection = {
+export type ToolSection = {
   access: ConfigurableTeamSection | null
-  id: string
+  id: SectionId
   title: string
-  summary: string
+  /** Required: a section without a skill does not compile. */
+  skill: SectionSkill
+  /** Multi-step skills of this section, at most three. */
+  workflows: SectionSkill[]
   tools: McpToolDefinition[]
 }
+
+export type McpFeatures = {
+  tables: boolean
+  /** An evaluation arm of the `projects.ticket-context` pilot; absent in every deployment (`./skill-eval.ts`). */
+  skillEvalArm?: SkillEvalArm
+}
+
+/** Tables, only where the deployment enables team databases. */
+const tablesSection = (features: McpFeatures): ToolSection[] => features.tables ? [{
+  id: 'tables', access: null,
+  title: 'Tables',
+  skill: tablesSkill, workflows: [],
+  tools: tableTools(),
+}] : []
 
 /** Register each tool group in the section where a connected app will look for it. */
 export const nessieMcpToolSections = (
   codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
-  features: { tables: boolean } = { tables: true },
+  features: McpFeatures = { tables: true },
 ): ToolSection[] => [
   {
     id: 'projects', access: 'projects',
     title: 'Projects and tickets',
-    summary: 'Find projects, manage boards and tickets, and work with people and labels.',
+    skill: projectsSkill, workflows: pilotWorkflows(features.skillEvalArm),
     tools: [
       ...projectTools(),
       ...boardTools(),
+      ...taskSearchTools(),
       deleteTicketTool,
       ...taskAssignmentTools(),
       ...taskActivityTools(),
+      ...taskDocumentLinkTools(),
       ...taskChecklistTools(),
+      ...taskEvalTools(),
       ...labelTools(),
       ...taskTypeTools(),
     ],
@@ -105,9 +149,10 @@ export const nessieMcpToolSections = (
   {
     id: 'documents', access: null,
     title: 'Documents',
-    summary: 'Find and draft knowledge pages, work with files and spreadsheets, and manage sharing.',
+    skill: documentsSkill, workflows: [],
     tools: [
       ...documentTools(),
+      ...documentSearchTools(),
       ...documentSharingTools(),
       ...documentFileTools(),
       ...documentPackageTools(),
@@ -115,19 +160,11 @@ export const nessieMcpToolSections = (
       ...spreadsheetTools(),
     ],
   },
-  ...(features.tables ? [{
-    id: 'tables', access: null,
-    title: 'Tables',
-    summary: 'Inspect and query team tables, and change their rows and structure.',
-    tools: [
-      ...tableTools(),
-    ],
-  }] : []),
+  ...tablesSection(features),
   {
     id: 'agents', access: 'admin',
     title: 'Agents',
-    summary: 'Find and configure the team’s AI agents: settings, instructions, skills, memory, tools and computers, '
-      + 'conversations, triggers, templates, sub-agents and telephone voices.',
+    skill: agentsSkill, workflows: [],
     tools: [
       ...agentTools(),
       ...agentAccessTools(),
@@ -140,7 +177,7 @@ export const nessieMcpToolSections = (
   {
     id: 'calendar', access: 'comms',
     title: 'Calendar',
-    summary: 'See who in the team is busy, away or free, schedule a meeting, and keep calendars in Nessie.',
+    skill: calendarSkill, workflows: [],
     tools: [
       ...calendarTools(),
     ],
@@ -148,7 +185,7 @@ export const nessieMcpToolSections = (
   {
     id: 'coding-sessions', access: 'dev',
     title: 'Coding sessions',
-    summary: 'Find and work with coding sessions, their catalogs and retained imports.',
+    skill: codingSessionsSkill, workflows: [],
     tools: [
       ...codingSessionTools(codingSessions),
       ...t3CatalogTools(catalogServices),
@@ -158,14 +195,13 @@ export const nessieMcpToolSections = (
   {
     id: 'finance', access: 'finance',
     title: 'Finance',
-    summary: 'Read cash books, receipts, statements, reports, drafts, invoices, credits, settlements and clients, '
-      + 'and prepare the records a person can review.',
+    skill: financeSkill, workflows: [],
     tools: financeTools(),
   },
   {
     id: 'website', access: 'admin',
     title: 'Website',
-    summary: 'Find a hosted page and inspect or update its content.',
+    skill: websiteSkill, workflows: [],
     tools: [
       ...sitePageTools(),
     ],
@@ -173,22 +209,19 @@ export const nessieMcpToolSections = (
   {
     id: 'mail', access: 'comms',
     title: 'Mail',
-    summary:
-      'Search, read, organise, draft, and send across Gmail, Microsoft 365, and IMAP mailboxes, plus save '
-      + 'attachments to Documents or Finance, create project tickets, and answer calendar invites.',
+    skill: mailSkill, workflows: [],
     tools: mailTools(),
   },
   {
     id: 'channels-inbox', access: null,
     title: 'Channels · Inbox',
-    summary:
-      'Read team Channels › Inbox unreads and followed threads, read channels and DMs, mark read, and reply.',
-    tools: channelsInboxTools(),
+    skill: channelsInboxSkill, workflows: [],
+    tools: [...channelsInboxTools(), ...channelSearchTools()],
   },
   {
     id: 'clients-inbox', access: 'comms',
     title: 'Clients · Inbox',
-    summary: 'Read and manage customer conversations, replies, translations, and sales stages.',
+    skill: clientsInboxSkill, workflows: [],
     tools: [
       ...clientsConversationTools(),
       ...clientsConversationActionTools(),
@@ -203,7 +236,7 @@ export const nessieMcpToolSections = (
   {
     id: 'clients-outbox', access: 'comms',
     title: 'Clients · Outbox and email',
-    summary: 'Review prepared emails, work with email media and configure signatures.',
+    skill: clientsOutboxSkill, workflows: [],
     tools: [
       ...clientsOutboxTools(),
       ...clientsOutboxReviewTools(),
@@ -214,7 +247,7 @@ export const nessieMcpToolSections = (
   {
     id: 'clients-people', access: 'comms',
     title: 'Clients · People and CRM',
-    summary: 'Manage contacts, lists, imports, CRM records, watches and follow-up tasks.',
+    skill: clientsPeopleSkill, workflows: [],
     tools: [
       ...clientsContactTools(),
       ...clientsImportTools(),
@@ -228,7 +261,7 @@ export const nessieMcpToolSections = (
   {
     id: 'clients-campaigns', access: 'comms',
     title: 'Clients · Campaigns',
-    summary: 'Manage outreach, templates, newsletters, signup forms and contact forms.',
+    skill: clientsCampaignsSkill, workflows: [],
     tools: [
       ...clientsOutreachTools(),
       ...clientsTemplateTools(),
@@ -240,7 +273,7 @@ export const nessieMcpToolSections = (
   {
     id: 'clients-channels', access: 'comms',
     title: 'Clients · Channels',
-    summary: 'Configure channels, access, agents, mailbox and Meta connections, website chat and services.',
+    skill: clientsChannelsSkill, workflows: [],
     tools: [
       ...clientsChannelTools(),
       ...clientsChannelAccessTools(),
@@ -255,7 +288,7 @@ export const nessieMcpToolSections = (
   {
     id: 'clients-phone', access: 'comms',
     title: 'Clients · Phone',
-    summary: 'Manage phone numbers, applications, purchases, answering agents, calls and your own telephone number.',
+    skill: clientsPhoneSkill, workflows: [],
     tools: [
       ...smsNumberReadTools(),
       ...smsApplicationTools(),
@@ -269,7 +302,7 @@ export const nessieMcpToolSections = (
   {
     id: 'team', access: 'admin',
     title: 'Team',
-    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
+    skill: teamSkill, workflows: [],
     tools: [teamAvatarUploadTool],
   },
 ]
@@ -278,6 +311,6 @@ export const nessieMcpToolSections = (
 export const nessieMcpTools = (
   codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
-  features?: { tables: boolean },
+  features?: McpFeatures,
 ): McpToolDefinition[] =>
   nessieMcpToolSections(codingSessions, catalogServices, features).flatMap(section => section.tools)

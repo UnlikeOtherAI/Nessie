@@ -259,6 +259,34 @@
         "Igal projektil on oma dokumentide kaust, mida näidatakse projektis jaotises <strong>Dokumendid</strong> ja Dokumentides jaotises <strong>Projektid</strong>. Mõlemal pool on sama kaust. Kõik projektis võivad selles lugeda ja kirjutada, samuti projektis töötavad agendid. <strong>Andmetabelid</strong> selle ülaosas loetleb projekti kuuluvad andmetabelid."
       ]
     },
+    "linkedTickets": {
+      "title": "Vaata dokumendiga seotud pileteid",
+      "text": [
+        "Pilet saab oma jaotisest <strong>Dokumendid</strong> siduda dokumente ja kaustu; vt <boards>Tahvlid ja ülesanded</boards>. Iga seotud dokument loetleb need piletid seejärel pealkirja <strong>Lingitud piletid</strong> all, oma teksti all pool.",
+        "Sama liiki loend ilmub veel kahes kohas. Piletil loetleb <strong>Esitatud siin</strong> sõnumid, kus agent seda näitas. Kliendi lehel jaotises Kliendid loetleb <strong>Piletid</strong> tema vestlustest loodud piletid."
+      ],
+      "steps": [
+        "Ava dokument ja keri selle teksti alla.",
+        "Vali pilet, et see oma tahvlil avada. <strong>Back</strong> viib sind tagasi dokumendi juurde."
+      ],
+      "after": [
+        "Näed ainult neid pileteid, mida saad avada, ja ainult seni, kuni pileti projekt saab dokumenti veel lugeda. Muud piletid jäetakse välja ja neid ei loeta. <strong>Näita rohkem pileteid</strong> laadib järgmised."
+      ]
+    },
+    "activity": {
+      "title": "Vaadake, mis dokumendis muutus",
+      "text": [
+        "Teksti all on igal dokumendil rühm <strong>Tegevus</strong>. See vastab ühele küsimusele: mis muutus ja kes seda muutis."
+      ],
+      "steps": [
+        "Avage dokument ja kerige teksti alla.",
+        "Vajutage <strong>Tegevus</strong>, et näha loendit uuemast vanemani: millal dokument loodi, iga salvestatud versioon koos autori ja märkusega ning ümbernimetamised, teisaldused, arhiveerimised, taastamised ja avaldamised.",
+        "Vanemate muudatuste nägemiseks vajutage <strong>Näita rohkem</strong>."
+      ],
+      "after": [
+        "Salvestatud versioonid ja loomine säilivad seni, kuni dokument on olemas. Ümbernimetamisi, teisaldusi, arhiveerimisi ja avaldamisi säilitatakse 31 päeva ning loend ütleb, millisest kuupäevast ta vastata oskab. Lühendatud loend ütleb seda; see ei näi kunagi täielik."
+      ]
+    },
     "agents": {
       "title": "Agendid ja dokumendid",
       "text": [

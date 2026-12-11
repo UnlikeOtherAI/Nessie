@@ -4,7 +4,7 @@ import {
 } from '@nessie/runtime'
 import {
   BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
-  ticketChecklistPolicyValue, type CommsAgentMode, type InternalEventDefinition,
+  ticketInheritedToolPolicyValue, type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
 import { withheldForInternalEvent } from './internal-event-run-setup.js'
@@ -40,6 +40,7 @@ export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
   'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',
+  'ticket_evals_read', 'ticket_evals_update',
   'ticket_labels_read', 'ticket_label_create', 'ticket_comment_list', 'ticket_comment_add',
   'ticket_attachment_list', 'ticket_attachment_add',
 ])
@@ -102,7 +103,7 @@ export const resolveProjectDelegatedToolIds = (
           PEER_PROJECT_TOOL_IDS.has(tool.id)
           && (!ticketWork || TICKET_WORK_PROJECT_TOOL_IDS.has(tool.id))
           && tool.projectDelegatedOnly
-          && ticketChecklistPolicyValue(tool.id, toolPolicy) === true,
+          && ticketInheritedToolPolicyValue(tool.id, toolPolicy) === true,
       )
       .map((tool) => tool.id)
     : [],

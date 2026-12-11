@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { Prisma, PrismaClient, type Attachment } from '@prisma/client'
-import { agentMailSourceHash, searchAgentMailboxMessages } from '@nessie/runtime'
+import { agentMailSourceHash, canReadAgentMailbox, searchAgentMailboxes } from '@nessie/runtime'
 import { canAccessEmailAttachment } from '@nessie/dashboard'
 import { admitAttachmentRead, type AttachmentReadContext } from '../../src/run/pa-tools/attachment-read-access.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -18,6 +18,16 @@ import { applyMailboxMessageAction } from '../../../api/src/services/agent-mail-
 import { runDatabaseTest, assertGlobalQueuesQuiet } from './support.js'
 import { answer, barrier, cleanupProcessingSeed, jev, processingDeps, receipt,
   seedProcessingMailbox } from './agent-email-processing-fixture.js'
+
+/** One admitted mailbox through the shared search, as the mailbox page and `email_search` ask it. */
+const searchMailbox = (prisma: PrismaClient, input: { mailboxId: string; query: string;
+  viewer: { organizationId: string; teamId: string; userId: string }
+  embeddingModel?: string; queryEmbedding?: number[] }) => searchAgentMailboxes(prisma, {
+  viewer: input.viewer, query: input.query, limit: 30,
+  reach: { readableMailboxIds: async () => await canReadAgentMailbox(prisma, { ...input.viewer,
+    mailboxId: input.mailboxId }) ? [input.mailboxId] : [] },
+  embedQuery: async () => input.queryEmbedding ?? null, embeddingModel: input.embeddingModel ?? null,
+})
 
 runDatabaseTest('Spam skips provider costs; restore allows this sender and screens before indexing', async () => {
   const prisma = new PrismaClient()
@@ -373,17 +383,17 @@ runDatabaseTest('semantic mail retrieval keeps identical vectors inside the live
       await sweepEmailProcessing(deps)
     }
     const viewer = { organizationId: first.org.id, teamId: first.team.id, userId: first.user.id }
-    const result = await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer,
+    const result = await searchMailbox(prisma, { mailboxId: first.mailbox.id, viewer,
       query: 'a semantic paraphrase not present in the original', embeddingModel: 'test-mail-embedding',
       queryEmbedding: Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[] })
     assert.equal(result.length, 1)
-    const source = await prisma.emailMessage.findUniqueOrThrow({ where: { id: result[0]!.messageId } })
+    const source = await prisma.emailMessage.findUniqueOrThrow({ where: { id: result[0]!.card.ref.id } })
     assert.equal(source.mailboxId, first.mailbox.id)
-    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: second.mailbox.id, viewer,
+    assert.deepEqual(await searchMailbox(prisma, { mailboxId: second.mailbox.id, viewer,
       query: 'proposal', embeddingModel: 'test-mail-embedding',
       queryEmbedding: Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[] }), [])
     await prisma.teamMember.delete({ where: { teamId_userId: { teamId: first.team.id, userId: first.user.id } } })
-    assert.deepEqual(await searchAgentMailboxMessages(prisma, { mailboxId: first.mailbox.id, viewer,
+    assert.deepEqual(await searchMailbox(prisma, { mailboxId: first.mailbox.id, viewer,
       query: 'proposal' }), [])
   } finally {
     await cleanupProcessingSeed(prisma, first); await cleanupProcessingSeed(prisma, second); await prisma.$disconnect()
@@ -463,10 +473,10 @@ runDatabaseTest('large mail resumes bounded embedding batches and its last text 
     assert.equal(completed.indexState, 'indexed')
     assert.ok(completed.indexCursor > 8)
     assert.ok(batches.every((size) => size <= 8))
-    const matches = await searchAgentMailboxMessages(prisma, { mailboxId: seed.mailbox.id,
+    const matches = await searchMailbox(prisma, { mailboxId: seed.mailbox.id,
       viewer: { organizationId: seed.org.id, teamId: seed.team.id, userId: seed.user.id }, query: 'endmarkerzebra' })
-    assert.equal(matches[0]?.messageId, source.id)
-    assert.match(matches[0]?.snippet ?? '', /endmarkerzebra/)
+    assert.equal(matches[0]?.card.ref.id, source.id)
+    assert.match(matches[0]?.passage?.text ?? '', /endmarkerzebra/)
   } finally { await cleanupProcessingSeed(prisma, seed); await prisma.$disconnect() }
 })
 

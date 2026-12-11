@@ -6,7 +6,7 @@ import { normalizeLabels } from './native-labels.js'
 import { mapPage, pageInclude } from './native-mappers.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { readableSearchVersionJoin } from './readable-search-version.js'
-import { readableKnowledgePageFromVersions } from './readable-page.js'
+import { projectReadableKnowledgePage } from './readable-page.js'
 import type {
   KnowledgePageCursorPage,
   KnowledgeSearchHit,
@@ -17,6 +17,8 @@ type SearchRow = {
   id: string
   snippet: string | null
   updatedAt: Date
+  /** Every version readable: computed by the version join, so no page loads its whole history. */
+  fullAccess: boolean
 }
 
 export const searchNativePages = async (
@@ -33,7 +35,8 @@ export const searchNativePages = async (
     ? readableSpaceIdsSqlForViewer(input.organizationId, input.viewer)
     : null
   const rows = await prisma.$queryRaw<SearchRow[]>(Prisma.sql`
-    SELECT p.id, CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt",
+    SELECT p.id, access.full_access AS "fullAccess",
+           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt",
            CASE WHEN access.full_access THEN COALESCE(p.summary, p.title) ELSE visible_version.body END AS snippet
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
@@ -81,20 +84,22 @@ export const searchNativePages = async (
     ORDER BY "updatedAt" DESC, p.id DESC
     LIMIT ${limit + 1}
   `)
-  const pageIds = rows.map((row) => row.id)
+  const fullAccess = new Map(rows.map((row) => [row.id, row.fullAccess]))
+  // Only the latest and published versions: whether every version is readable
+  // came from the query, so a page's history is never hydrated here.
   const pages = await prisma.knowledgePage.findMany({
     where: {
-      id: { in: pageIds },
+      id: { in: [...fullAccess.keys()] },
       organizationId: input.organizationId,
       deletedAt: null,
       status: { not: 'archived' },
     },
-    include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
+    include: pageInclude,
   })
   const readable = pages.map(page => {
     const release = page.publishedVersionId ? releases.get(page.publishedVersionId) : null
-    const ordinary = readableKnowledgePageFromVersions(
-      mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
+    const ordinary = projectReadableKnowledgePage(
+      mapPage(page), fullAccess.get(page.id) === true, input.disclosureViewer ?? null, input.publishedOnly,
     )
     return release && (input.publishedOnly || !ordinary)
       ? releasedProjectBodyProjection(mapPage(page), release) : ordinary

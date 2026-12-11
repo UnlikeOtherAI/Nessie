@@ -259,6 +259,34 @@
         "Katram projektam ir sava dokumentu mape, kas projektā redzama zem <strong>Dokumenti</strong>, un Dokumentos zem <strong>Projekti</strong>. Abās vietās tā ir viena un tā pati mape. Ikviens projektā var lasīt un rakstīt tajā, un tāpat var aģenti, kas strādā projektā. Mapes augšdaļā esošās <strong>Tabulas</strong> rāda tabulas, kas pieder projektam."
       ]
     },
+    "linkedTickets": {
+      "title": "Skatiet ar dokumentu saistītos uzdevumus",
+      "text": [
+        "Uzdevums var saistīt dokumentus un mapes no savas sadaļas <strong>Dokumenti</strong>; skatiet <boards>Projektu dēļi un uzdevumi</boards>. Pēc tam katrs saistītais dokuments zem sava teksta sadaļā <strong>Saistītie uzdevumi</strong> uzskaita šos uzdevumus.",
+        "Tāds pats saraksts parādās vēl divās vietās. Pie uzdevuma <strong>Parādīts šeit</strong> uzskaita ziņojumus, kuros aģents to parādīja. Klienta lapā sadaļā Klienti <strong>Uzdevumi</strong> uzskaita uzdevumus, kas izveidoti no viņa sarunām."
+      ],
+      "steps": [
+        "Atveriet dokumentu un ritiniet zem tā teksta.",
+        "Izvēlieties uzdevumu, lai atvērtu to tā dēlī. <strong>Back</strong> atgriež jūs dokumentā."
+      ],
+      "after": [
+        "Redzat tikai uzdevumus, ko varat atvērt, un tikai tik ilgi, kamēr uzdevuma projekts joprojām var lasīt dokumentu. Pārējie uzdevumi tiek izlaisti un netiek skaitīti. <strong>Rādīt vairāk uzdevumu</strong> ielādē nākamos."
+      ]
+    },
+    "activity": {
+      "title": "Skatiet, kas dokumentā mainījies",
+      "text": [
+        "Zem teksta katram dokumentam ir grupa <strong>Darbība</strong>. Tā atbild uz vienu jautājumu: kas mainījies un kas to mainīja."
+      ],
+      "steps": [
+        "Atveriet dokumentu un ritiniet zem teksta.",
+        "Nospiediet <strong>Darbība</strong>, lai parādītu sarakstu no jaunākā: kad dokuments izveidots, katra saglabātā versija ar autoru un piezīmi, kā arī pārsaukšana, pārvietošana, arhivēšana, atjaunošana un publicēšana.",
+        "Nospiediet <strong>Rādīt vairāk</strong>, lai redzētu vecākas izmaiņas."
+      ],
+      "after": [
+        "Saglabātās versijas un izveide paliek, kamēr dokuments pastāv. Pārsaukšana, pārvietošana, arhivēšana un publicēšana tiek glabāta 31 dienu, un saraksts norāda, no kura datuma tas var atbildēt. Saīsināts saraksts to pasaka; tas nekad neizskatās pilnīgs."
+      ]
+    },
     "agents": {
       "title": "Aģenti un dokumenti",
       "text": [

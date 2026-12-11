@@ -359,6 +359,7 @@
     },
     "test:mcp-clients-stages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-mail": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:mcp-doc-search": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-sections": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:mcp-team-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:newsletter-forms-mcp": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -1099,6 +1100,17 @@
       "inputs": [
         "scripts/lint-size-boundaries.test.mjs",
         "eslint.config.js",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:related-surfaces": {
+      "inputs": [
+        "scripts/lint-related-surfaces.mjs",
+        "scripts/lint-related-surfaces.test.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "api/src/**/*.ts",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
       ],
       "outputs": []

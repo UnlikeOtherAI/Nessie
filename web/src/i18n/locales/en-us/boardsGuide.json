@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Comments, files, documents and labels",
     "text": [
-      "Click a card to open it. Every field saves as you change it."
+      "Click a card to open it. Every field saves as you change it.",
+      "A ticket shows its whole description when you open it; a long one makes the ticket scroll. Choose <strong>Edit description</strong>, or click the text, to change it."
     ],
     "items": [
       "<strong>Comments</strong>: write in the box at the bottom and choose <strong>Post</strong>. <strong>Attach</strong> adds a file, either as a document or as an attachment. Your own comments can be edited or deleted from their menu.",
       "<strong>Attachments</strong>: <strong>Upload file</strong>, or drop files onto the list. Removing a file marks it removed, with your name and an optional reason; it can still be downloaded.",
-      "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket.",
-      "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings."
+      "<strong>Documents</strong>: link a document or folder from the project's Docs, upload a file, or start a <strong>New note</strong> or <strong>New spreadsheet</strong> that belongs to the ticket. Choose a linked document to open it in Documents, where a file can be downloaded. Each linked document then lists the ticket under <strong>Linked tickets</strong>.",
+      "<strong>Labels</strong>: pick existing ones, or type a new name and create it. <strong>Manage labels…</strong> opens the board's label settings.",
+      "<strong>Activity</strong>: the third tab of the ticket lists what changed on it, newest first, and who changed it, for as long as the ticket exists. If a change names something you can no longer open, the list stops there and says so."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Give the checklist a title and choose <strong>Create checklist</strong>.",
       "Type each step and choose <strong>Add step</strong>. <strong>Edit step</strong> adds instructions; the arrows reorder; <strong>Remove</strong> deletes a step.",
       "Tick a step when it is done, and write the outcome under it."
+    ]
+  },
+  "evals": {
+    "title": "Evals",
+    "text": [
+      "Evals say how you will know a ticket is done. Each is a tick box with a short title, and it can carry a description of what to check and links to the documents or pages that help. People and agents tick them as the work passes each check.",
+      "The share ticked shows as a small percentage under the ticket's priority bars: on the board's cards, in the List view and in an epic's list of tickets."
+    ],
+    "steps": [
+      "Open the ticket. <strong>Evals</strong> is under the description.",
+      "Write how you will know the work is done in <strong>New eval</strong> and choose <strong>Add eval</strong>. Add one eval for each thing to check.",
+      "Click an eval's title to see its description and links. <strong>Edit</strong> changes its title and description and adds links: <strong>Link a document</strong> picks any document you can open in Documents, and <strong>Add link</strong> takes a web address. The arrows reorder evals; <strong>Remove</strong> deletes one.",
+      "Tick an eval when the work passes it. Everything saves as you change it."
+    ],
+    "after": [
+      "Evals never move a ticket: you can move it to Done with evals still unticked. Choosing a document link opens the document in Documents, where a file can be downloaded; a link does not give anyone access to a document they could not open before."
     ]
   },
   "finish": {

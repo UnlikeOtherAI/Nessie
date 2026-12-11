@@ -12,18 +12,38 @@
   "searching": "Searching…",
   "noResults": "No results",
   "searchFailed": "Search could not be completed. Try again.",
-  "expired": "This ticket-search page expired.",
-  "restartTicketSearch": "Restart ticket search",
-  "ticketNoResults": "No ticket results on this page.",
-  "sections": {
-    "channels": "Channels", "projects": "Projects", "tickets": "Tickets", "messages": "Messages",
-    "knowledge": "Knowledge", "people": "People", "agents": "Agents", "apps": "Apps", "memory": "Memory"
+  "expired": "These more-results have expired.",
+  "restartSearch": "Start again",
+  "moreKind": "More {{kind}}",
+  "kinds": {
+    "agent": "Agents",
+    "app": "Apps",
+    "board": "Boards",
+    "channel": "Channels",
+    "computer": "Computers",
+    "connection": "Connected accounts",
+    "conversation": "Conversations",
+    "crm_record": "Customer records",
+    "dashboard": "Dashboards",
+    "document": "Documents",
+    "mail_message": "Agent mail",
+    "mail_thread": "Connected mail",
+    "memory": "Memory",
+    "message": "Messages",
+    "person": "People",
+    "project": "Projects",
+    "space": "Document spaces",
+    "task_set": "Batch jobs",
+    "terminal": "Computer sessions",
+    "ticket": "Tickets",
+    "trigger": "Triggers"
   },
-  "alias": "Alias: {{value}}",
-  "tag": "Tag: {{value}}",
-  "protected": "Protected",
-  "protectedAskMember": "Protected · Ask a member to add you",
-  "untitledTicket": "Untitled ticket",
-  "memoryHybridMatch": "Memory · Hybrid match",
-  "memoryFullTextMatch": "Memory · Full text match"
+  "coverage": {
+    "partial": "Showing partial results from {{kind}}: some matches could not be checked.",
+    "partialSources": "Showing partial results from {{kind}}: {{sources}} did not answer.",
+    "timedOut": "{{kind}} took too long to answer and was left out.",
+    "unavailable": "{{kind}} could not be reached.",
+    "notConnected": "{{kind}} is not connected yet.",
+    "sectionDisabled": "{{kind}} is not searched because its section is turned off for you."
+  }
 }

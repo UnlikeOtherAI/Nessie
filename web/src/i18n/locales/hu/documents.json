@@ -259,6 +259,34 @@
         "Minden projektnek saját dokumentummappája van, amely a projektben a <strong>Dokumentumok</strong> alatt, a Dokumentumokban pedig a <strong>Projektek</strong> alatt látszik. Mindkét helyen ugyanaz a mappa. A projekt minden tagja olvashat és írhat bele, és a projektben dolgozó ügynökök is. Az <strong>Adattáblák</strong> a mappa tetején felsorolja a projekthez tartozó táblákat."
       ]
     },
+    "linkedTickets": {
+      "title": "A dokumentumhoz kapcsolt jegyek megtekintése",
+      "text": [
+        "Egy jegy a saját <strong>Dokumentumok</strong> szakaszából kapcsolhat dokumentumokat és mappákat; lásd: <boards>Táblák és feladatok</boards>. Minden kapcsolt dokumentum ezután a szövege alatt, a <strong>Kapcsolt jegyek</strong> alatt listázza ezeket a jegyeket.",
+        "Ugyanilyen lista még két helyen jelenik meg. Egy jegynél a <strong>Bemutatva itt</strong> felsorolja azokat az üzeneteket, amelyekben egy ügynök megmutatta. Egy ügyfél oldalán az Ügyfelek között a <strong>Jegyek</strong> felsorolja a beszélgetéseiből létrehozott jegyeket."
+      ],
+      "steps": [
+        "Nyissa meg a dokumentumot, és görgessen a szövege alá.",
+        "Válasszon egy jegyet, hogy megnyissa a táblájában. A <strong>Vissza</strong> visszavisz a dokumentumhoz."
+      ],
+      "after": [
+        "Csak azokat a jegyeket látja, amelyeket megnyithat, és csak amíg a jegy projektje még olvashatja a dokumentumot. A többi jegy kimarad, és nem számít bele. A <strong>További jegyek megjelenítése</strong> betölti a következőket."
+      ]
+    },
+    "activity": {
+      "title": "Nézze meg, mi változott egy dokumentumban",
+      "text": [
+        "A szöveg alatt minden dokumentumnak van egy <strong>Tevékenység</strong> csoportja. Egy kérdésre válaszol: mi változott, és ki változtatta."
+      ],
+      "steps": [
+        "Nyissa meg a dokumentumot, és görgessen a szöveg alá.",
+        "Nyomja meg a <strong>Tevékenység</strong> gombot a lista megjelenítéséhez, legújabbal kezdve: mikor jött létre a dokumentum, minden mentett verzió szerzővel és megjegyzéssel, valamint az átnevezések, áthelyezések, archiválások, visszaállítások és közzétételek.",
+        "A régebbi módosításokhoz nyomja meg a <strong>Továbbiak megjelenítése</strong> gombot."
+      ],
+      "after": [
+        "A mentett verziók és a létrehozás addig maradnak, amíg a dokumentum létezik. Az átnevezéseket, áthelyezéseket, archiválásokat és közzétételeket 31 napig őrizzük, és a lista megmondja, mely dátumtól tud válaszolni. A megrövidített lista ezt kimondja; sosem tűnik teljesnek."
+      ]
+    },
     "agents": {
       "title": "Ügynökök és dokumentumok",
       "text": [

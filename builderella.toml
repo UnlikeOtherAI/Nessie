@@ -3,7 +3,6 @@ name = "nessie"
 
 [capture]
 exclude = [
-  "builderella.toml",
   ".artifacts/",
   ".turbo/",
   "node_modules/",

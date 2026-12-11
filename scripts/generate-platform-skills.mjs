@@ -28,7 +28,9 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'design-your-team': 'Product guidance',
   // Where a document belongs and how an agent finds it again: its own documents and their map,
   // a project's documents, a team space, a ticket.
-  'organise-documents': 'Product guidance' }
+  'organise-documents': 'Product guidance',
+  // How an agent runs work on a board: tickets that say what done means, evals, checklists, honest moves.
+  'project-management': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 
@@ -78,6 +80,7 @@ for (const [slug, category] of Object.entries(groups)) {
   }
   corpus.push({ slug, name, description, category, documents,
     ...(slug === 'wireframe-authoring' || slug === 'design-your-team' || slug === 'organise-documents'
+      || slug === 'project-management'
       || slug.startsWith('app-release-') || slug.startsWith('finance-')
       ? { defaultLoadMode: 'available' } : {}) })
 }

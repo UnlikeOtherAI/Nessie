@@ -1,8 +1,9 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
-import { attributionFromActorContext } from '@nessie/runtime'
+import {
+  type AuthorizedActionContext, isAdminActor, ProjectIdSchema, type TaskStatus, TaskStatusSchema,
+} from '@nessie/schemas'
 import {
   type UoaRosterDeps,
   type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards,
@@ -12,9 +13,8 @@ import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
   AssignTaskBodySchema,
-  CreateTaskBodySchema,
+  CreateTicketInputSchema,
   MoveTaskBodySchema,
-  SEARCH_TASKS_FILTERS,
   SearchTasksQuerySchema,
   ticketSearchFiltersOf,
   SetTaskIterationBodySchema,
@@ -45,7 +45,6 @@ import {
 import { sendTaskActivityError } from './task-activity-gate.js'
 import { withClientConversation } from '../services/comms/conversation-tickets.js'
 import { sendWriteBackError } from './task-write-back-error.js'
-import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import { registerTaskPriorityRoute, triageViewer } from './task-priority.js'
 import type { RouteDeps } from './types.js'
 
@@ -188,9 +187,10 @@ export const registerTaskRoutes = (
       users.map((user) => ({ ...user, colour: colours.get(user.id) ?? null }))))
   })
 
-  // Search is deliberately its own human doorway over the same bounded,
-  // visibility-aware query the assistant uses. It is not narrowed by the
-  // project selected in the current session.
+  // The person's ticket list with filters, over the same bounded,
+  // visibility-aware query the assistant uses; text is the shared ticket
+  // matcher's. Ranked search across kinds is `GET /api/search`. It is not
+  // narrowed by the project selected in the current session.
   app.get('/api/tasks/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -198,40 +198,24 @@ export const registerTaskRoutes = (
 
     const query = parseInput(SearchTasksQuerySchema, request.query ?? {}, reply)
     if (!query) return reply
-    const mode = query.mode ?? 'fulltext'
-    const filters = ticketSearchFiltersOf(query)
-    // Semantic search takes no filters; answering one unfiltered would be a lie.
-    if (mode === 'semantic' && SEARCH_TASKS_FILTERS.some((key) => query[key] !== undefined)) {
-      sendApiError(reply, 400, 'SEARCH_FILTERS_FULLTEXT_ONLY', 'Filters apply to full-text search only', 'query')
-      return reply
-    }
 
     let tasks
     try {
-      const queryEmbedding = mode === 'semantic'
-        ? await getQueryEmbedding(
-            deps.sharedModelClient,
-            filters.text ?? '',
-            attributionFromActorContext(actorContext, {
-              systemComponent: 'global-search',
-            }),
-          )
-        : null
       tasks = await searchTasksForUser(
         prisma,
         actorContext.tenant.organizationId,
-        filters,
-        await listAccessibleProjectIds(actorContext),
+        ticketSearchFiltersOf(query),
+        {
+          accessibleProjectIds: await listAccessibleProjectIds(actorContext),
+          isOrganizationAdmin: isAdminActor(actorContext),
+        },
         deps.authSecret,
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
         selectedTeamIdOf(actorContext.tenant),
         deps.personDisplays,
-        {
-          embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
-          mode,
-          queryEmbedding,
-        },
+        undefined,
+        'all',
       )
     } catch (error) {
       if (error instanceof TicketSearchCursorError) {
@@ -280,11 +264,14 @@ export const registerTaskRoutes = (
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const body = parseInput(CreateTaskBodySchema, request.body, reply)
-    if (!body) return reply
+    // The one input schema of the verb: `ticket_create` and
+    // `nessie_task_create` parse the same arguments.
+    const args = parseInput(CreateTicketInputSchema, request.body, reply)
+    if (!args) return reply
     // A project id is not an organisation-wide capability: creation is
-    // limited to the caller's current project entitlement.
-    if (body.projectId && !(await canAccessProject(actorContext, body.projectId))) {
+    // limited to the caller's current project entitlement, decided before the
+    // ticket's board, iteration, labels, type or epic is read.
+    if (args.projectId && !(await canAccessProject(actorContext, args.projectId))) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
@@ -294,23 +281,8 @@ export const registerTaskRoutes = (
       actorContext,
       organizationId: actorContext.tenant.organizationId,
       createdByUserId: actorContext.actor.actorId,
-      title: body.title,
-      purpose: body.purpose,
-      detail: body.detail,
-      projectId: body.projectId,
-      boardId: body.boardId,
-      iterationId: body.iterationId,
-      storyPoints: body.storyPoints,
-      priority: body.priority,
-      dueDate: body.dueDate,
-      assigneeUserId: body.assigneeUserId,
-      assigneeAgentId: body.assigneeAgentId,
-      ownerUserId: body.ownerUserId,
-      labelIds: body.labelIds,
-      typeId: body.typeId,
-      parentTaskId: body.parentTaskId,
+      ...args,
       parentReadable: canReadTask(actorContext),
-      attachmentIds: body.attachmentIds,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
     })

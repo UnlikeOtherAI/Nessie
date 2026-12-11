@@ -6,6 +6,7 @@ import { TaskDescriptionField } from '../../../components/features/projects/kanb
 import { TaskCommentsSection } from '../../../components/features/projects/kanban/TaskCommentsSection'
 import { TaskAttachmentsSection } from '../../../components/features/projects/kanban/TaskAttachmentsSection'
 import { TaskChecklistTab } from '../../../components/features/projects/kanban/TaskChecklistTab'
+import { TaskEvalsSection } from '../../../components/features/projects/kanban/TaskEvalsSection'
 import { Dialog } from '../../../components/shared/Dialog'
 import { QueryState } from '../../../components/shared/QueryState'
 import { useBoardTasks, type BoardRecord, type BoardTaskRecord } from '../../../facades/boards/hooks'
@@ -48,6 +49,7 @@ export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
         {selected ? <div className="grid gap-5">
           {selected.purpose ? <p className="whitespace-pre-wrap text-sm">{selected.purpose}</p> : null}
           <TaskDescriptionField canEdit={false} createMode={false} onChange={() => undefined} taskId={selected.id} value={selected.detail ?? ''} />
+          <TaskEvalsSection canEdit={false} projectId={projectId} taskId={selected.id} />
           <TaskChecklistTab readOnly taskId={selected.id} />
           <TaskAttachmentsSection canEdit={false} taskId={selected.id} />
           <TaskCommentsSection

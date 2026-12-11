@@ -135,7 +135,7 @@ test('a ticket.work run is lent only its agent-capable ticket tools, and only th
   }
   // The agent's policy still decides each one.
   assert.deepEqual([...resolveProjectDelegatedToolIds(true, { ticket_read: true }, true)].sort(),
-    ['ticket_checklist_read', 'ticket_read'])
+    ['ticket_checklist_read', 'ticket_evals_read', 'ticket_read'])
 })
 
 test('a ticket.work run withholds and refuses the tools that act for a person', () => {
@@ -251,7 +251,8 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
     assert.equal(payload.agentId, agentId)
     assert.equal(payload.commentId, comment.id)
     assert.ok(
-      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id),
+      published.some((entry) => entry.event === 'task.activity' && entry.data.taskId === ticket.id
+        && (entry.data.changes as string[] | undefined)?.join() === 'comments'),
       'an open ticket dialog must hear about the agent\'s comment',
     )
 

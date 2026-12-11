@@ -172,7 +172,7 @@
         "family": "Çalıştırmalar"
       },
       "search": {
-        "covers": "İleti araması; kuruluş genelinde ya da tek bir kanala göre sınırlı.",
+        "covers": "Seçili ekipte tek bir arama; yalnızca okuyabildiklerinizi döndürür ve nerede aradığını belirtir.",
         "family": "Arama"
       },
       "secrets": {

@@ -194,6 +194,18 @@ export const resolveChannelOwningTeamId = async (
     ? channel.teamId : channel.projectId ? projectOwningTeamId(prisma, channel.projectId) : null
 }
 
+/** SQL companion to `channelInTeamWhere` for a trusted room alias inside a raw query. */
+export const channelInTeamSql = (channel: Prisma.Sql, teamId: string | null | undefined): Prisma.Sql => {
+  const id = teamId || NO_SELECTED_TEAM_ID
+  return Prisma.sql`EXISTS (
+    SELECT 1 FROM projects cp
+    WHERE cp.id = ${channel}.project_id
+      AND (cp.team_id = ${id}::uuid OR (cp.team_id IS NULL AND EXISTS (
+        SELECT 1 FROM teams tm WHERE tm.project_id = cp.id AND tm.id = ${id}::uuid
+      )))
+  )`
+}
+
 /** SQL companion to the owning-team resolver, for guards inside a protected write.
  * The channel is a trusted SQL alias, never a caller-provided identifier.
  */

@@ -147,3 +147,24 @@ test('hybrid fusion uses created_at descending as the stable SQL tie-breaker', (
     ['newer', 'older'],
   )
 })
+
+test('hybrid fusion breaks equal-score, equal-timestamp ties by id ascending regardless of arm order', () => {
+  const now = '2026-04-10T00:00:00.000Z'
+  const at = '2026-04-08T00:00:00.000Z'
+  const lexical = [
+    { candidate: { createdAt: at, id: 'b-id' }, rank: 1 },
+    { candidate: { createdAt: at, id: 'a-id' }, rank: 2 },
+  ]
+  const semantic = [
+    { candidate: { createdAt: at, id: 'c-id' }, rank: 1 },
+    { candidate: { createdAt: at, id: 'a-id' }, rank: 1 },
+  ]
+  const forward = fuseHybridCandidates({ lexicalCandidates: lexical, semanticCandidates: semantic, now })
+  const reversed = fuseHybridCandidates({
+    lexicalCandidates: [...lexical].reverse(),
+    semanticCandidates: [...semantic].reverse(),
+    now,
+  })
+  assert.deepEqual(forward.map((entry) => entry.candidate.id), ['a-id', 'b-id', 'c-id'])
+  assert.deepEqual(reversed.map((entry) => entry.candidate.id), ['a-id', 'b-id', 'c-id'])
+})

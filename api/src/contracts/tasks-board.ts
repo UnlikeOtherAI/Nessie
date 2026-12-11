@@ -1,15 +1,13 @@
 import {
   AgentIdSchema,
   ProjectIdSchema,
-  TaskAttachmentIdsSchema,
-  TaskFieldValuesPatchSchema,
-  TaskLabelIdsSchema,
   TaskDetailRecordSchema,
   TaskPrioritySchema,
   PaginationParamsSchema,
   PersonColourSchema,
   TaskRecordSchema,
   TaskStatusSchema,
+  UpdateTicketFieldsInputSchema,
   UserIdSchema,
   type TaskDetailRecord,
   type TaskPriority,
@@ -33,32 +31,11 @@ export {
   type TaskRecord,
 }
 
-export const CreateTaskBodySchema = z.object({
-  title: NonEmptyStringSchema,
-  purpose: z.string().optional(),
-  detail: z.string().optional(),
-  projectId: ProjectIdSchema.optional(),
-  // The board the card lands on. Absent means the project's default board,
-  // which is what every caller that has no board on screen wants.
-  boardId: z.string().uuid().optional(),
-  iterationId: z.string().uuid().optional(),
-  storyPoints: z.number().int().min(0).optional(),
-  priority: TaskPrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  assigneeUserId: UserIdSchema.optional(),
-  assigneeAgentId: AgentIdSchema.optional(),
-  ownerUserId: UserIdSchema.optional(),
-  // The ticket's labels (replace-set) and uploads the caller made that the
-  // description references, linked on create.
-  labelIds: TaskLabelIdsSchema.optional(),
-  attachmentIds: TaskAttachmentIdsSchema.optional(),
-  // A type of the board the ticket lands on (`TYPE_NOT_ON_BOARD` otherwise).
-  // Absent is "No type".
-  typeId: z.string().uuid().optional(),
-  // An open epic of the board the ticket lands on; the new ticket is one of
-  // its tickets. Absent is "in no epic".
-  parentTaskId: z.string().uuid().optional(),
-})
+// Creating a ticket takes the one input schema of the verb
+// (`task-create.ts` in `@nessie/schemas`), which the Personal Assistant's
+// `ticket_create` and the paired `nessie_task_create` parse too. Re-exported
+// so a route module keeps one contract import.
+export { CreateTicketInputSchema } from '@nessie/schemas'
 
 export const SetTaskPriorityBodySchema = z.object({
   expectedRevision: z.string().datetime(),
@@ -66,27 +43,7 @@ export const SetTaskPriorityBodySchema = z.object({
   priority: TaskPrioritySchema,
 }).strict()
 
-export const UpdateTaskBodySchema = z.object({
-  title: NonEmptyStringSchema.optional(),
-  purpose: z.string().nullable().optional(),
-  detail: z.string().nullable().optional(),
-  priority: TaskPrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  archivedAt: z.coerce.date().nullable().optional(),
-  storyPoints: z.number().int().min(0).nullable().optional(),
-  // A partial merge of custom field values; a key set to `null` clears it.
-  fieldValues: TaskFieldValuesPatchSchema.optional(),
-  // Replace-set of the ticket's labels; absent leaves them alone.
-  labelIds: TaskLabelIdsSchema.optional(),
-  // Uploads the caller made to link to the ticket (an edited description's
-  // new inline images).
-  attachmentIds: TaskAttachmentIdsSchema.optional(),
-  // A type of the ticket's home board; absent leaves it alone, `null` clears it.
-  typeId: z.string().uuid().nullable().optional(),
-  // An epic of the ticket's home board; absent leaves it alone, `null` takes
-  // the ticket out of its epic.
-  parentTaskId: z.string().uuid().nullable().optional(),
-})
+export const UpdateTaskBodySchema = UpdateTicketFieldsInputSchema
 
 // Archive completed work from one explicit project, and — when the caller is a
 // board's own Done column — one explicit board. A board action must never
@@ -115,8 +72,6 @@ const QueryFlagSchema = z.enum(['true', 'false'])
 
 /** The filters that narrow a search, so a request may name one instead of text. */
 export const SEARCH_TASKS_NARROWING_FILTERS = ['boardId', 'typeId', 'isEpic', 'parentTaskId'] as const
-/** Every filter: full-text only, so a semantic request naming one is refused. */
-export const SEARCH_TASKS_FILTERS = [...SEARCH_TASKS_NARROWING_FILTERS, 'includeArchived'] as const
 
 /**
  * A human's ticket lookup. Access is decided at the route, not by a UI scope.
@@ -124,11 +79,11 @@ export const SEARCH_TASKS_FILTERS = [...SEARCH_TASKS_NARROWING_FILTERS, 'include
  * dialog's epic pickers send filters, with or without text — an epic's
  * tickets are `parentTaskId=<epic>&includeArchived=true`, the epic picker
  * `boardId=&isEpic=true`, *Add existing* `boardId=&isEpic=false&parentTaskId=none`.
+ * Text and filters always combine; ranked search with meaning is `GET /api/search`.
  * A request that names neither text nor a filter is refused.
  */
 export const SearchTasksQuerySchema = z.object({
   query: z.string().trim().min(2).max(200).optional(),
-  mode: z.enum(['fulltext', 'semantic']).optional(),
   boardId: z.string().uuid().optional(),
   typeId: IdOrNoneSchema.optional(),
   isEpic: QueryFlagSchema.optional(),

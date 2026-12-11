@@ -13,10 +13,13 @@
       "steps": [
         "Ouvrez <strong>Recherche</strong>. Sur un ordinateur, utilisez la barre supérieure ou appuyez sur <strong>Ctrl+K</strong> (<strong>⌘K</strong> sur un Mac) lorsque le champ de recherche est visible. Dans un navigateur de téléphone, utilisez <strong>Recherche</strong> dans la navigation inférieure.",
         "Saisissez au moins deux caractères. Utilisez <strong>Texte intégral</strong> lorsque vous connaissez les mots à rechercher. Choisissez <strong>Sémantique</strong> pour conserver ces correspondances et trouver aussi des messages, des tickets, des documents et des souvenirs par sens, là où c’est disponible.",
-        "Sélectionnez un résultat pour l’ouvrir. Depuis les résultats de la barre supérieure, choisissez <strong>Voir tous les résultats</strong> pour ouvrir la page de recherche complète."
+        "Sélectionnez un résultat pour l’ouvrir. Depuis les résultats de la barre supérieure, choisissez <strong>Voir tous les résultats</strong> pour ouvrir la page de recherche complète.",
+        "La recherche de la barre supérieure consulte le contenu local de votre équipe pendant la saisie. Sur la page de recherche complète, <strong>Plus</strong> sous un groupe charge la page suivante de ce type, et les boîtes aux lettres connectées sont également recherchées.",
+        "Pour ouvrir un élément précis, collez un lien Nessie ou saisissez sa référence, par exemple <code>ticket:6a1f</code>."
       ],
       "after": [
-        "La recherche s’exécute dans l’équipe sélectionnée. Si vous cherchez quelque chose dans une autre équipe, passez à cette équipe et recherchez à nouveau."
+        "La recherche s’exécute dans l’équipe sélectionnée. Si vous cherchez quelque chose dans une autre équipe, passez à cette équipe et recherchez à nouveau.",
+        "Si une boîte aux lettres connectée n’est pas encore liée, est désactivée ou met trop de temps à répondre, une ligne sous le champ de recherche vous en informe."
       ]
     },
     "alerts": {

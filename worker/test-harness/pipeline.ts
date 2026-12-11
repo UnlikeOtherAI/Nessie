@@ -6,6 +6,7 @@
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueRunExecution, getPrismaClient } from '@nessie/db'
 import {
   createLocalInferenceFrameRelay,
@@ -171,6 +172,8 @@ export const startMockPipeline = async (
     humanAuthorityAdmission: localFixtureAdmission(prisma),
     localInferenceFrames: createLocalInferenceFrameRelay(),
     modelClient,
+    // The worker always injects its roster reader; message results name their authors through it.
+    personDisplays: createLivePersonDisplayResolver(),
     pgListener,
     prisma,
     queueProvider,

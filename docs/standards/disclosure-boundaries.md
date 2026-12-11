@@ -122,8 +122,8 @@ read, and rule 4 never applies to it or, through
   organisation-wide material, apart from the basis, rather than as nothing,
   because an email recipient is outside the organisation and the external send
   gates see only the sink (see "Organisation-wide reads"); and make
-  search **fail closed**
-  (exclude anything carrying a basis) rather than withhold, because a snippet
+  search **fail closed** (a person finds a message with a basis only when the read
+  predicate shows it to them in full; a run finds none) rather than withhold, because a snippet
   list has nowhere to render a placeholder. On the read side every path asks the
   one predicate — list, single message, and the durable thought log alike, since
   reasoning inherits the provenance of what the reply was built from. The live
@@ -288,7 +288,7 @@ Facts not restated there:
   `api/test/users-channel-placement-postgres.test.ts` and, end to end
   through the run executor with a Gmail read, by
   `worker/test/db/personal-assistant-own-mail-disclosure.test.ts`.
-- Sink writers today: the transcript window (transitive), memory recall and
+- Sink writers today ([audit](../testing/disclosure-sink-audit.md)): the transcript window (transitive), memory recall and
   `memory_search`,
   every knowledge-base read, the conversation searches, attachment
   reads, every connector's metadata and output, every
@@ -660,11 +660,11 @@ Facts not restated there:
   own, and a `history_lookup` sub-agent is bound to one conversation: the
   runner sets `channelId` on each of its reads, whatever the model wrote. Both
   return only what `message_search` may return and stamp the run the same way
-  (`worker/src/run/pa-tools/message-history.ts`,
-  `worker/src/run/history-lookup.ts`). Native History returns a message (pages
-  and settled-card references) only when it has no disclosure-basis scopes; a
-  live requester who holds every source reads restricted replies in their signed
-  Nessie thread, with no History exception even in the original thread.
+  (`worker/src/run/pa-tools/message-history.ts`, `worker/src/run/history-lookup.ts`).
+  A page and an exact `threadId` admit the same threads, filtered before the limit
+  ([agent communications](agent-communications.md#what-agents-can-do)). Native History
+  returns messages (pages and settled-card references) only without disclosure-basis
+  scopes; a live requester reads restricted replies in their signed Nessie thread.
   Historical repair requires reviewing the exact output, its attachments,
   metadata and source authors; back up the affected rows outside the checkout
   and use an explicit message allowlist with exact-content and source guards.
@@ -839,20 +839,27 @@ Facts not restated there:
   That holds on every read that returns the row, list or single: the task list,
   the task detail, the board task list (`listBoardTasksForUser`,
   `api/src/services/tasks.ts`, used by `GET
-  /api/projects/:projectId/boards/:boardId/tasks` and the MCP
-  `nessie_board_get`) all leave an unreadable row out. `listBoardTasks`
-  (`@nessie/team-admin`) is unscoped placement and must not be returned to a
-  viewer directly.
+  /api/projects/:projectId/boards/:boardId/tasks`) and the MCP ticket search
+  (`nessie_task_search`; `nessie_board_get` lists no tickets) all leave an
+  unreadable row out. `listBoardTasks` (`@nessie/team-admin`) is unscoped
+  placement and must not be returned to a viewer directly.
 - Message search reach is the same for every role — organisation and team
   owners and admins included — and follows Slack/Teams: public standard
   channels plus the conversations the searcher is a member of. A direct message
   or a system room (`systemChannelType` set: Personal Assistant, agent mailbox,
   external agent) is participant-only even when its visibility says public
-  (`searchMessages`, `api/src/services/message-search.ts`). The channel read
+  (`personMessageThreads`, `api/src/services/message-search.ts`). The channel read
   predicate (`getVisibleChannel`, `api/src/lib/request-helpers.ts`) must stay
   aligned with this rule. Both leave out a soft-deleted channel
   (`Channel.deletedAt`, stamped by a channel delete and by its project's
-  delete) for every searcher, members of it included.
+  delete) for every searcher, members of it included. People and agents search
+  through one generator (`createMessageSearchGenerator`,
+  `packages/retrieval/src/messages.ts`) over the threads the message thread rule
+  admits in its reach ([agent communications](agent-communications.md#what-agents-can-do)),
+  with the organisation, team, live non-system messages and the basis rule (`personMessageBasisAdmission`
+  for a person, no basis for a run) in every candidate query, before its limit. An agent's search stamps the run from the basis of exactly the
+  messages it returns (`stampReturnedMessages`,
+  `worker/src/run/pa-tools/message-search-run.ts`).
 - `buildVisibleChannelWhere` (`worker/src/run/pa-tools/access.ts`) returns a
   top-level `OR`. Combine it with other predicates through `AND: [...]`, never by
   spreading it beside a second `OR`: the later key replaces the visibility rule
@@ -966,23 +973,9 @@ Folder sync copies a person's documents onto their own computer, where no access
 
 ## Agent queue history
 
-The legacy `/api/mailbox` operator read and its claim/deliver actions use the original thread's live conversation audience, selected team and both agents' current visibility before returning a body. Organisation administration does not grant private-conversation access. Persisted mailbox `basis` and `disclosureSources` are checked by the same disclosure predicate as replies; malformed provenance and records without an original readable thread are withheld. Queue delivery state is never a permission to read its contents.
-
-Agent Store memory seeds are published text filed under the installing agent,
-with no private conversation sources. A seeded experience may use its new
-shared agent's team audience because it is a publication being copied, rather
-than private learning being widened. Private installs retain their home
-conversation audience. Their recall and memory-service admission still cross
-the ordinary selected-team and source-scope gates.
-
-Autonomous project disclosure revalidation uses the same live bound-project
-predicate as ticket access (`@nessie/db.agentBoundProjectWhere`). A configured
-agent project is not a project-read grant. Only a binding to a current channel
-in the selected team's undeleted project admits that project's context;
-removing, archiving or deleting the binding channel revokes it on the next read.
-
-Private source-room scopes require current membership or agent binding in a nondeleted room.
-Retained membership/binding rows after soft deletion never admit historical document bytes.
+Agent queue reads, Agent Store memory seeds, autonomous project revalidation
+and private source-room scopes follow
+[agent queues, store seeds and bound projects](disclosure-boundaries/agent-queues-and-seeds.md).
 
 ### Exact search and owner-memory source proofs
 

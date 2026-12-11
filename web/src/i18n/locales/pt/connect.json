@@ -45,13 +45,18 @@
   "can": {
     "heading": "O que pode fazer",
     "items": [
-      "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros e gerir etiquetas, tipos de ticket e listas de verificação.",
+      "<strong>Tickets:</strong> encontrar projetos e quadros, criar, editar e mover tickets, comentar, anexar ficheiros, ligar documentos que pode ler e gerir etiquetas, tipos de ticket e listas de verificação.",
       "<strong>Documentos:</strong> ler os seus espaços de conhecimento, redigir e editar documentos e spreadsheets, e pedir-lhe que publique um.",
       "<strong>Clientes:</strong> leia conversas e contatos de clientes permitidos, gerencie conversas e listas e prepare newsletters ou contatos de prospecção. Respostas de clientes e envios de prospecção precisam de <strong>Enviar mensagens aos clientes</strong>. O envio de newsletters continua sendo feito por uma pessoa.",
       "<strong>Agentes:</strong> consulte os agentes que pode ver e a forma como cada um está configurado. Com <strong>Criar e alterar agentes</strong>, também pode criar agentes e alterar os que tem permissão para editar."
     ],
     "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
     "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
+  },
+  "tools": {
+    "heading": "Como uma aplicação encontra as ferramentas",
+    "body": "O Nessie agrupa as suas ferramentas em secções, como Projetos e pedidos, Documentos, Correio e Finanças. Quando uma aplicação se liga, recebe uma linha sobre cada secção. Depois abre uma secção para ver os nomes das suas ferramentas e lê apenas as entradas das ferramentas de que precisa. Cada resposta mantém-se curta, para que a aplicação tenha espaço para o seu trabalho.",
+    "skills": "Cada secção traz um guia curto que a aplicação lê primeiro: para que serve a secção, de onde vem cada ID de que precisa e que passos ficam consigo, como aprovações, palavras-passe e pagamentos. Um guia não concede nada: cada ferramenta continua a funcionar com o seu acesso e as permissões que assinalou."
   },
   "agents": {
     "title": "Alterar um agente a partir de uma aplicação ligada",

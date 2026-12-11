@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Athugasemdir, skrár, skjöl og merkimiðar",
     "text": [
-      "Smelltu á spjald til að opna það. Hver reitur vistast um leið og þú breytir honum."
+      "Smelltu á spjald til að opna það. Hver reitur vistast um leið og þú breytir honum.",
+      "Verkmiðinn sýnir alla lýsinguna þegar þú opnar hann; löng lýsing gerir að verkmiðinn skrollast. Veldu <strong>Breyta lýsingu</strong>, eða smelltu á textann, til að breyta henni."
     ],
     "items": [
       "<strong>Athugasemdir</strong>: skrifaðu í reitinn neðst og veldu <strong>Birta</strong>. <strong>Hengja við</strong> bætir við skrá, annaðhvort sem skjali eða viðhengi. Þínar eigin athugasemdir er hægt að breyta eða eyða úr valmyndinni.",
       "<strong>Viðhengi</strong>: <strong>Hlaða upp skrá</strong>, eða dragðu skrár inn á listann. Þegar skrá er fjarlægð er hún merkt fjarlægð, með nafninu þínu og valfrjálsri ástæðu; hana er samt hægt að sækja.",
-      "<strong>Skjöl</strong>: tengdu skjal eða möppu úr Skjölum verkefnisins, hlaðið upp skrá, eða byrjaðu <strong>Nýja minnisblað</strong> eða <strong>Nýtt spreadsheet</strong> sem tilheyrir verkmiðanum.",
-      "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins."
+      "<strong>Skjöl</strong>: tengdu skjal eða möppu úr Skjölum verkefnisins, hlaðið upp skrá, eða byrjaðu <strong>Nýja minnisblað</strong> eða <strong>Nýtt spreadsheet</strong> sem tilheyrir verkmiðanum. Veldu tengt skjal til að opna það í Skjölum, þar sem hægt er að sækja skrána. Hvert tengt skjal sýnir síðan verkbeiðnina undir <strong>Tengdar verkbeiðnir</strong>.",
+      "<strong>Merkimiðar</strong>: veldu þá sem fyrir eru, eða skrifaðu nýtt heiti og búðu það til. <strong>Stjórna merkimiðum…</strong> opnar stillingar merkimiða borðsins.",
+      "<strong>Virkni</strong>: þriðji flipi beiðninnar sýnir hvað breyttist og hver breytti því, nýjast fyrst, svo lengi sem beiðnin er til. Nefni breyting eitthvað sem þú getur ekki lengur opnað stöðvast listinn þar og segir það."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Gefðu gátlistanum titil og veldu <strong>Búa til gátlista</strong>.",
       "Skrifaðu hvert skref og veldu <strong>Bæta við skrefi</strong>. <strong>Breyta skrefi</strong> bætir við leiðbeiningum; örvarnar raða; <strong>Fjarlægja</strong> eyðir skrefi.",
       "Hakaðu við skref þegar það er búið, og skrifaðu niðurstöðuna undir því."
+    ]
+  },
+  "evals": {
+    "title": "Staðfestingar",
+    "text": [
+      "Staðfestingar segja til um hvernig þú veist að verkmiði er lokinn. Hver staðfesting er gátreitur með stuttum titli og getur haft lýsingu á því sem á að athuga, auk tengla á skjöl eða síður sem hjálpa. Manneskjur og umboðsmenn haka við þær þegar verkið stenst hverja athugun.",
+      "Hlutfall hakaðra staðfestinga birtist sem lítil prósenta undir forgangsstikunum á verkmiðanum: á spjöldum borðsins, í Listasýn og á lista verkmiða í yfirflokki."
+    ],
+    "steps": [
+      "Opnaðu verkmiðann. <strong>Staðfestingar</strong> eru undir lýsingunni.",
+      "Skrifaðu hvernig þú veist að verkinu er lokið í <strong>Ný staðfesting</strong> og veldu <strong>Bæta við staðfestingu</strong>. Bættu við einni staðfestingu fyrir hvert atriði sem á að athuga.",
+      "Smelltu á titil staðfestingar til að sjá lýsingu hennar og tengla. <strong>Breyta</strong> breytir titli hennar og lýsingu og bætir við tenglum: <strong>Tengja skjal</strong> velur hvaða skjal sem þú getur opnað í Skjölum, og <strong>Bæta við tengli</strong> tekur við vefslóð. Örvarnar raða staðfestingum upp á nýtt; <strong>Fjarlægja</strong> eyðir einni.",
+      "Hakaðu við staðfestinguna þegar verkið stenst hana. Allt vistast um leið og þú breytir því."
+    ],
+    "after": [
+      "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður."
     ]
   },
   "finish": {

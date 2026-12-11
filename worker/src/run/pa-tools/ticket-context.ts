@@ -3,6 +3,8 @@ import { readPublicationTeamAudience, publicationAudienceCanReadAgent, publicati
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
+import { Prisma } from '@prisma/client'
+import { channelInTeamSql } from '@nessie/db'
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
   getProjectTask, isProjectAccessibleToUser } from '@nessie/team-admin'
@@ -132,6 +134,36 @@ export const canTicketMemberReadRunDerived = async (
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     })
+
+/**
+ * The SQL half of `canTicketMemberReadRunDerived` for the keyset query behind
+ * `ticketEpicLines`: a person reaches a run in a public room or one they belong
+ * to (including a private or system room), while a memberless ticket-work run
+ * reaches any basis-free run. Basis-bearing rows of a person's rooms still pass
+ * the canonical check in `canTicketMemberReadRunDerived` at materialisation.
+ */
+export const ticketRunAdmissionSql = (
+  member: TicketMember,
+): ((task: Prisma.Sql) => Prisma.Sql) => (task) => member.userId === null
+  ? Prisma.sql`EXISTS (
+      SELECT 1 FROM runs r WHERE r.id = ${task}.run_id
+        AND NOT EXISTS (SELECT 1 FROM run_basis_scopes rbs WHERE rbs.run_id = r.id)
+        AND (r.trigger_message_id IS NULL OR (
+          NOT EXISTS (SELECT 1 FROM message_basis_scopes mbs WHERE mbs.message_id = r.trigger_message_id)
+          AND NOT EXISTS (SELECT 1 FROM message_disclosure_sources mds WHERE mds.message_id = r.trigger_message_id)
+        )))`
+  : Prisma.sql`EXISTS (
+      SELECT 1 FROM runs r
+      JOIN threads th ON th.id = r.thread_id
+      JOIN channels ch ON ch.id = th.channel_id
+      WHERE r.id = ${task}.run_id
+        AND ch.organization_id = ${member.organizationId}::uuid
+        AND ch.deleted_at IS NULL
+        AND ${channelInTeamSql(Prisma.sql`ch`, member.teamId)}
+        AND (ch.visibility = 'public'
+          OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = ch.id AND cm.user_id = ${member.userId}::uuid)
+          OR ch.system_channel_type = 'agent_email')
+    )`
 
 export const projectTicketFor = async (
   context: BuiltinToolRuntimeContext,
@@ -320,7 +352,8 @@ export const assertProjectWriteDestination = async (
 export const ticketLine = (ticket: ProjectTaskRecord): string =>
   [
     `- ${ticket.type ? `[${ticket.type.name}] ` : ''}${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}`,
-    `  status=${ticket.status} priority=${ticket.priority}`,
+    `  status=${ticket.status} priority=${ticket.priority}${ticket.evalProgress
+      ? ` evals=${ticket.evalProgress.checked}/${ticket.evalProgress.total}` : ''}`,
     `  assignee=${ticket.assigneeName ?? 'unassigned'} due=${ticket.dueDate ?? 'none'}`,
   ].join('\n')
 

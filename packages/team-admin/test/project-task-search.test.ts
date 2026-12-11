@@ -118,12 +118,17 @@ runDatabaseTest('text matches a ticket by the provider key a person says out lou
       item({ externalKey: 'ENG-999', title: 'Something else' }),
     )
 
-    const byKey = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'eng-214' }, allowAll)).data
+    const entitled = { ...allowAll, projectIds: [seeded.projectId] }
+    const byKey = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'eng-214' }, entitled)).data
     assert.deepEqual(byKey.map((ticket) => ticket.externalLink?.externalKey), ['ENG-214'])
 
-    const byTitle = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, allowAll)).data
+    const byTitle = (await searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, entitled)).data
     assert.equal(byTitle.length, 1)
     assert.equal(byTitle[0]?.title, 'Ship the mirror')
+
+    // A text search names the projects it may read; it never means every project of the organisation.
+    await assert.rejects(searchProjectTasks(prisma, seeded.organizationId, { text: 'mirror' }, allowAll),
+      /needs the projects it may read/)
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()
@@ -312,6 +317,74 @@ runDatabaseTest('search pages only readable entitled project tickets', async () 
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('O-H: 200 newer hidden run-derived rows never spend the scan budget or move the cursor', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  try {
+    const home = await prisma.project.create({
+      data: { name: `home-${randomUUID()}`, organizationId: seeded.organizationId },
+    })
+    const team = await prisma.team.create({ data: { name: `team-${randomUUID()}`, projectId: home.id } })
+    await prisma.project.update({ where: { id: seeded.projectId }, data: { teamId: team.id } })
+    const agent = await prisma.agent.create({ data: { name: 'Runner', organizationId: seeded.organizationId, teamId: team.id } })
+    const dm = await prisma.channel.create({
+      data: { organizationId: seeded.organizationId, teamId: team.id, projectId: home.id,
+        label: 'Public-stored DM', type: 'dm', visibility: 'public', dmKey: `dm-${randomUUID()}` },
+    })
+    const room = await prisma.channel.create({
+      data: { organizationId: seeded.organizationId, teamId: team.id, projectId: home.id,
+        label: 'Ordinary', slug: `ordinary-${randomUUID()}`, type: 'standard', visibility: 'public' },
+    })
+    const dmRun = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: (await prisma.thread.create({ data: { channelId: dm.id } })).id, status: 'running' } })
+    const publicRun = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: (await prisma.thread.create({ data: { channelId: room.id } })).id, status: 'running' } })
+
+    const base = Date.parse('2026-01-02T00:00:00.000Z')
+    const newest = await prisma.task.create({
+      data: { organizationId: seeded.organizationId, projectId: seeded.projectId, status: 'inbox',
+        title: 'Newest readable', runId: publicRun.id, updatedAt: new Date(base + 201_000) },
+    })
+    const older = await prisma.task.create({
+      data: { organizationId: seeded.organizationId, projectId: seeded.projectId, status: 'inbox',
+        title: 'Older readable', runId: publicRun.id, updatedAt: new Date(base) },
+    })
+    await prisma.task.createMany({
+      data: Array.from({ length: 200 }, (_, index) => ({
+        organizationId: seeded.organizationId,
+        projectId: seeded.projectId,
+        status: 'inbox' as const,
+        title: `Hidden DM canary ${index}`,
+        runId: dmRun.id,
+        updatedAt: new Date(base + (index + 1) * 1_000),
+      })),
+    })
+
+    const asked: string[] = []
+    const options = {
+      teamId: team.id,
+      projectIds: [seeded.projectId],
+      isReadable: async (task: { id: string }) => { asked.push(task.id); return true },
+    }
+    const first = await searchProjectTasks(prisma, seeded.organizationId, { limit: 1 }, options)
+    assert.deepEqual(first.data.map((task) => task.id), [newest.id])
+    assert.equal(first.meta.hasMore, true)
+    const second = await searchProjectTasks(
+      prisma,
+      seeded.organizationId,
+      { limit: 1, cursor: first.meta.nextCursor ?? undefined },
+      options,
+    )
+    assert.deepEqual(second.data.map((task) => task.id), [older.id])
+    assert.equal(second.meta.hasMore, false)
+    assert.equal(second.meta.nextCursor, null)
+    assert.deepEqual([...new Set(asked)].sort(), [newest.id, older.id].sort(),
+      'hidden run-derived rows never reach the per-row check')
+  } finally {
+    await cleanup(prisma, seeded)
   }
 })
 

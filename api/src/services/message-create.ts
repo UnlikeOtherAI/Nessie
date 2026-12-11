@@ -8,7 +8,7 @@ import {
   followReplyThread,
   notificationPreview,
 } from '@nessie/runtime'
-import { selectedTeamIdOf } from '@nessie/db'
+import { projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -319,6 +319,7 @@ export const createThreadMessage = async (
         : undefined
       const linkedAttachmentCount = await linkMessageAttachments(tx, { attachmentIds: input.attachmentIds,
         organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
+      await projectCreatedMessageTicketLinks(tx, { id: created.id, metadata: messageMetadata })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
       await recordThoughtSteerChatSend(tx, created)
@@ -423,6 +424,7 @@ export const createThreadMessage = async (
       })
       const linkedAttachmentCount = await linkMessageAttachments(tx, { attachmentIds: input.attachmentIds,
         organizationId: thread.channel.organizationId, uploaderId: input.userId, messageId: created.id })
+      await projectCreatedMessageTicketLinks(tx, { id: created.id, metadata: messageMetadata })
       await claimSentMessageEmbedding(tx, input.embedding, created, thread.channel.organizationId)
       await enqueueSteer(tx, created.id)
       await recordThoughtSteerChatSend(tx, created)

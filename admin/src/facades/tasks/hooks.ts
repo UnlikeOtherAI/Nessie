@@ -42,11 +42,12 @@ export const useTasks = (projectId?: string) => {
   })
 }
 
-export const useTaskAssignees = () => {
+export const useTaskAssignees = (options?: { enabled?: boolean }) => {
   const apiClient = useApiClient()
   return useQuery<AssignableUser[]>({
     queryKey: taskKeys.assignees,
     queryFn: () => apiClient.get('/api/tasks/assignees'),
+    enabled: options?.enabled ?? true,
   })
 }
 

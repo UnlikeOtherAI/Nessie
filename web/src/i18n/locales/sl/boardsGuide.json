@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Komentarji, datoteke, dokumenti in oznake",
     "text": [
-      "Kliknite kartico, da jo odprete. Vsako polje se shrani, takoj ko ga spremenite."
+      "Kliknite kartico, da jo odprete. Vsako polje se shrani, takoj ko ga spremenite.",
+      "Naloga ob odprtju prikaže ves opis; dolg opis povzroči, da se naloga pomika. Izberite <strong>Uredi opis</strong> ali kliknite besedilo, če ga želite spremeniti."
     ],
     "items": [
       "<strong>Komentarji</strong>: pišite v polje na dnu in izberite <strong>Objavi</strong>. <strong>Priloži</strong> doda datoteko, bodisi kot dokument bodisi kot priponko. Svoje komentarje lahko uredite ali izbrišete iz njihovega menija.",
       "<strong>Priponke</strong>: <strong>Naloži datoteko</strong> ali spustite datoteke na seznam. Odstranjena datoteka se označi kot odstranjena z vašim imenom in neobveznim razlogom; še vedno jo je mogoče prenesti.",
-      "<strong>Dokumenti</strong>: povežite dokument ali mapo iz projektnih Dokumentov, naložite datoteko ali začnite <strong>Nova beležka</strong> ali <strong>Nov spreadsheet</strong>, ki pripada nalogi.",
-      "<strong>Oznake</strong>: izberite obstoječe ali vnesite novo ime in jo ustvarite. <strong>Upravljaj oznake…</strong> odpre nastavitve oznak table."
+      "<strong>Dokumenti</strong>: povežite dokument ali mapo iz projektnih Dokumentov, naložite datoteko ali začnite <strong>Nova beležka</strong> ali <strong>Nov spreadsheet</strong>, ki pripada nalogi. Izberite povezan dokument, da ga odprete v Dokumentih, kjer je datoteko mogoče prenesti. Vsak povezani dokument nato to nalogo navaja pod <strong>Povezane naloge</strong>.",
+      "<strong>Oznake</strong>: izberite obstoječe ali vnesite novo ime in jo ustvarite. <strong>Upravljaj oznake…</strong> odpre nastavitve oznak table.",
+      "<strong>Dejavnost</strong>: tretji zavihek zahtevka našteva od najnovejšega, kaj se je spremenilo in kdo je to spremenil, dokler zahtevek obstaja. Če sprememba imenuje nekaj, česar ne morete več odpreti, se seznam tam ustavi in to pove."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Kontrolnemu seznamu dajte naslov in izberite <strong>Ustvari kontrolni seznam</strong>.",
       "Vnesite vsak korak in izberite <strong>Dodaj korak</strong>. <strong>Uredi korak</strong> doda navodila; puščice spremenijo vrstni red; <strong>Odstrani</strong> izbriše korak.",
       "Označite korak, ko je opravljen, pod njim pa zapišite rezultat."
+    ]
+  },
+  "evals": {
+    "title": "Preverjanja",
+    "text": [
+      "Preverjanja povedo, kako boste vedeli, da je naloga opravljena. Vsako je potrditveno polje s kratkim naslovom, lahko ima opis, kaj preveriti, in povezave do dokumentov ali strani, ki pomagajo. Ljudje in agenti jih označujejo, ko delo prehaja vsako preverjanje.",
+      "Delež označenih se prikaže kot majhen odstotek pod prednostnimi vrsticami naloge: na karticah table, v pogledu Seznam in na seznamu nalog epika."
+    ],
+    "steps": [
+      "Odprite nalogo. <strong>Preverjanja</strong> so pod opisom.",
+      "Zapišite, kako boste vedeli, da je delo opravljeno, v <strong>Novo preverjanje</strong> in izberite <strong>Dodaj preverjanje</strong>. Dodajte eno preverjanje za vsako stvar, ki jo je treba preveriti.",
+      "Kliknite naslov preverjanja, če želite videti njegov opis in povezave. <strong>Uredi</strong> spremeni njegov naslov in opis ter doda povezave: <strong>Poveži dokument</strong> izbere katerikoli dokument, ki ga lahko odprete v Dokumentih, <strong>Dodaj povezavo</strong> pa sprejme spletni naslov. Puščice spremenijo vrstni red preverjanj; <strong>Odstrani</strong> izbriše eno.",
+      "Označite preverjanje, ko ga delo prestane. Vse se shrani, ko spreminjate."
+    ],
+    "after": [
+      "Preverjanja nikoli ne premaknejo naloge: lahko jo premaknete v Opravljeno tudi z neoznačenimi preverjanji. Izbira povezave do dokumenta ga odpre v Dokumentih, kjer je datoteko mogoče prenesti; povezava nikomur ne da dostopa do dokumenta, ki ga prej ni mogel odpreti."
     ]
   },
   "finish": {

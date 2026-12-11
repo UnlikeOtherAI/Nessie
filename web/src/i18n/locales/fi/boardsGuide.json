@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Kommentit, tiedostot, dokumentit ja tunnisteet",
     "text": [
-      "Napsauta korttia avataksesi sen. Jokainen kenttä tallentuu heti, kun muutat sitä."
+      "Napsauta korttia avataksesi sen. Jokainen kenttä tallentuu heti, kun muutat sitä.",
+      "Tiketti näyttää koko kuvauksensa, kun avaat sen; pitkä kuvaus tekee tiketistä vieritettävän. Muuta sitä valitsemalla <strong>Muokkaa kuvausta</strong> tai napsauttamalla tekstiä."
     ],
     "items": [
       "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",
       "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata.",
-      "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi spreadsheet</strong>, joka kuuluu tikettiin.",
-      "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset."
+      "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi spreadsheet</strong>, joka kuuluu tikettiin. Valitse linkitetty dokumentti avataksesi sen Dokumentit-osiossa, josta tiedoston voi ladata. Jokainen linkitetty dokumentti listaa tämän jälkeen tiketin kohdassa <strong>Linkitetyt tiketit</strong>.",
+      "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset.",
+      "<strong>Toiminta</strong>: tiketin kolmas välilehti listaa, mitä siinä on muuttunut ja kuka muutti, uusin ensin, niin kauan kuin tiketti on olemassa. Jos muutos mainitsee jotain, mitä et enää voi avata, luettelo päättyy siihen ja sanoo sen."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Anna tarkistuslistalle otsikko ja valitse <strong>Luo tarkistuslista</strong>.",
       "Kirjoita jokainen vaihe ja valitse <strong>Lisää vaihe</strong>. <strong>Muokkaa vaihetta</strong> lisää ohjeita; nuolilla järjestät uudelleen; <strong>Poista</strong> poistaa vaiheen.",
       "Rastita vaihe, kun se on valmis, ja kirjoita sen alle tulos."
+    ]
+  },
+  "evals": {
+    "title": "Tarkistuskohdat",
+    "text": [
+      "Tarkistuskohdat kertovat, miten tiedät tiketin olevan valmis. Jokainen on rastiruutu lyhyellä otsikolla, ja siihen voi liittyä kuvaus siitä, mitä tarkistetaan, sekä linkit dokumentteihin tai sivuihin, jotka auttavat. Ihmiset ja agentit rastittavat ne, kun työ läpäisee kunkin tarkistuksen.",
+      "Rastitettujen osuus näkyy pienenä prosenttilukuna tiketin prioriteettipalkkien alla: taulun korteissa, Lista-näkymässä ja epicin tikettilistassa."
+    ],
+    "steps": [
+      "Avaa tiketti. <strong>Tarkistuskohdat</strong> ovat kuvauksen alla.",
+      "Kirjoita kenttään <strong>Uusi tarkistuskohta</strong>, miten tiedät työn olevan valmis, ja valitse <strong>Lisää tarkistuskohta</strong>. Lisää yksi tarkistuskohta jokaiselle asialle, joka pitää tarkistaa.",
+      "Napsauta tarkistuskohdan otsikkoa nähdäksesi sen kuvauksen ja linkit. <strong>Muokkaa</strong> muuttaa otsikkoa ja kuvausta sekä lisää linkkejä: <strong>Linkitä dokumentti</strong> valitsee minkä tahansa dokumentin, jonka voit avata Dokumenteissa, ja <strong>Lisää linkki</strong> hyväksyy verkko-osoitteen. Nuolilla järjestät tarkistuskohdat uudelleen; <strong>Poista</strong> poistaa yhden.",
+      "Rastita tarkistuskohta, kun työ läpäisee sen. Kaikki tallentuu heti, kun muutat sitä."
+    ],
+    "after": [
+      "Tarkistuskohdat eivät koskaan siirrä tikettiä: voit siirtää tiketin Valmis-sarakkeeseen, vaikka tarkistuskohdat ovat vielä rastittamatta. Dokumenttilinkin valitseminen avaa dokumentin Dokumenteissa, josta tiedoston voi ladata; linkki ei anna kenellekään pääsyä dokumenttiin, jota hän ei jo voinut avata."
     ]
   },
   "finish": {

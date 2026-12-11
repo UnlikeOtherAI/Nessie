@@ -111,13 +111,15 @@
   "ticketDetails": {
     "title": "Comentaris, fitxers, documents i etiquetes",
     "text": [
-      "Fes clic en una targeta per obrir-la. Cada camp es desa en canviar-lo."
+      "Fes clic en una targeta per obrir-la. Cada camp es desa en canviar-lo.",
+      "Un tiquet mostra tota la seva descripció quan l'obres; una de llarga fa que el tiquet es pugui desplaçar. Tria <strong>Edita la descripció</strong>, o fes clic al text, per canviar-la."
     ],
     "items": [
       "<strong>Comentaris</strong>: escriu a la caixa de sota i tria <strong>Publica</strong>. <strong>Adjunta</strong> afegeix un fitxer, com a document o com a adjunt. Els teus propis comentaris es poden editar o suprimir des del seu menú.",
       "<strong>Adjunts</strong>: <strong>Puja un fitxer</strong>, o arrossega fitxers a la llista. Eliminar un fitxer el marca com a eliminat, amb el teu nom i un motiu opcional; encara es pot descarregar.",
-      "<strong>Documents</strong>: enllaça un document o una carpeta des de Docs del projecte, puja un fitxer, o inicia una <strong>Nota nova</strong> o un <strong>Spreadsheet nou</strong> que pertanyi al tiquet.",
-      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler."
+      "<strong>Documents</strong>: enllaça un document o una carpeta des de Docs del projecte, puja un fitxer, o inicia una <strong>Nota nova</strong> o un <strong>Spreadsheet nou</strong> que pertanyi al tiquet. Tria un document enllaçat per obrir-lo a Documents, on es pot baixar un fitxer. Cada document enllaçat llista després el tiquet a <strong>Tiquets enllaçats</strong>.",
+      "<strong>Etiquetes</strong>: tria d'entre les que ja existeixen, o escriu un nom nou i crea'l. <strong>Gestiona les etiquetes…</strong> obre la configuració d'etiquetes del tauler.",
+      "<strong>Activitat</strong>: la tercera pestanya del tiquet llista què ha canviat i qui ho ha canviat, de més recent a més antic, mentre el tiquet existeixi. Si un canvi anomena alguna cosa que ja no podeu obrir, la llista s'atura allà i ho diu."
     ]
   },
   "checklist": {
@@ -130,6 +132,22 @@
       "Posa-li un títol a la llista i tria <strong>Crea la llista de comprovació</strong>.",
       "Escriu cada pas i tria <strong>Afegeix un pas</strong>. <strong>Edita el pas</strong> afegeix instruccions; les fletxes reordenen; <strong>Elimina</strong> suprimeix un pas.",
       "Marca un pas quan estigui fet, i escriu-ne el resultat a sota."
+    ]
+  },
+  "evals": {
+    "title": "Comprovacions",
+    "text": [
+      "Les comprovacions indiquen com sabràs que un tiquet està fet. Cadascuna és una casella de verificació amb un títol curt, i pot portar una descripció del que cal comprovar i enllaços als documents o pàgines que ajuden. Les persones i els agents marquen les comprovacions a mesura que la feina supera cada una.",
+      "La part marcada es mostra com un petit percentatge sota les barres de prioritat del tiquet: a les targetes del tauler, a la vista Llista i a la llista de tiquets d'una èpica."
+    ],
+    "steps": [
+      "Obre el tiquet. <strong>Comprovacions</strong> és sota la descripció.",
+      "Escriu com sabràs que la feina està feta a <strong>Nova comprovació</strong> i tria <strong>Afegeix una comprovació</strong>. Afegeix-ne una per cada cosa que cal verificar.",
+      "Fes clic al títol d'una comprovació per veure'n la descripció i els enllaços. <strong>Edita</strong> canvia el títol i la descripció i afegeix enllaços: <strong>Enllaça un document</strong> tria qualsevol document que puguis obrir a Documents, i <strong>Afegeix un enllaç</strong> accepta una adreça web. Les fletxes reordenen les comprovacions; <strong>Elimina</strong> n'esborra una.",
+      "Marca una comprovació quan la feina la superi. Tot es desa en canviar-ho."
+    ],
+    "after": [
+      "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans."
     ]
   },
   "finish": {
