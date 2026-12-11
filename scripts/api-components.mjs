@@ -103,6 +103,7 @@ const EXACT_TEST_OWNER = {
   'managed-run-source': 'conversations',
   'mark-read-authority-postgres': 'conversations',
   'markdown-stream': 'conversations',
+  'memory-readers-auth-postgres': 'conversations',
   'orchestrate-decide-chokepoint': 'conversations',
   'org-wide-mentions-postgres': 'conversations',
   'presence': 'conversations',
