@@ -46,3 +46,11 @@ The fixture passed 1/1 on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and
 The independent SQL reads confirmed unchanged stored reply bytes and page placement, and found direct membership only for the two allowed reads. The worker conversation reader agreed with signed message lookup. Ordinary History returned the public control in all four phases and omitted the protected reply in all four. These observations qualify the exact Knowledge read at the tool boundary and the signed reply lookup with worker conversation projection. The full native History comparison remains open.
 
 The rematerialized selection matched the published hash byte for byte. The local evidence index SHA-256 is `acf352122bb50fb657b36bb06d3cc0807bece8754bea4e12366b96c3b53f51c2` and all 17 indexed file hashes verified. The test log SHA-256 is `2b7e1c7cc486dca80ff0413df409b2e395837df8c981d93e70b7a62112f10fd7`.
+
+### Independent replay of the member reads
+
+Run `python docs/testing/agent-permissions/replay-306835dc-member-reads.py` from the repository root. The replay checks the pinned index and all 17 files, then compares the signed responses, native output and stored version in each of the four phases. It runs offline. [Archived fixture responses and SQL snapshots](306835dc-member-read-evidence.tar.gz) · [Replay script](replay-306835dc-member-reads.py)
+
+The permitted HTTP response and native Knowledge tool returned the same page text, version and space. After direct membership withdrawal the API returned 403 and the native tool admitted zero versions. The unaffected reader still received the page. The signed message read returned the saved reply to both permitted readers. Ordinary native History omitted it in all four phases.
+
+Neither key adds a formal pass. The phase files identify the planned requests, but the native observations lack an independently recorded request ID for each tool invocation. The read-only SQL observations cover the stored reply, page version, placement and membership. The producing run and overall thread run count do not establish an independent start and admission census for each retrieval attempt. The two keys remain outside the 75 qualified on this product. Archive SHA-256 `dc34b8014223e4f9365e1b0fb52054c280283d6d3e34bfebac2c6f04002daba7`.
