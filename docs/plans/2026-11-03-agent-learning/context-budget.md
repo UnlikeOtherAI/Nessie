@@ -17,7 +17,11 @@ assembled in `run-setup.ts:237-238` from `buildMemoryContext` and
    reference to the section. If the line exceeds the remaining space it is omitted.
 3. **Learned entries** — Remember card entries and discovered memories,
    ≤ 220 chars each (today uncapped).
-4. **Recalled thoughts** — ≤ 220 chars each, at most 5, now with `[memory <id>]`.
+4. **Recalled thoughts** — at most five ranked thoughts, each with its memory reference.
+   Selection first prices the compact 220-character preview and reference together.
+   After selection, a complete fact of at most 220 characters can use spare section
+   space for its reference. Both prompt formats must fit. Procedure pointers retain
+   their compact preview. Additional text never displaces an admitted memory.
 
 Not counted here, bounded elsewhere: the checkpoint note (n1 caps its
 generator at 1,500 output tokens), the skill index and always-loaded skills

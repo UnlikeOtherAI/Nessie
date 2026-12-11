@@ -69,8 +69,8 @@ export const packRuns = (corpus: BenchCorpus, thoughts: EngineRun | null, learne
         thoughts: thoughtEntries, learned: learnedEntries, standing, thoughtFloor })
       const kept = [...packed.selected.thoughts, ...packed.selected.learned]
       out.push({ queryId: query.id, budget, tokens: packed.tokens, kept: kept.map(entry => entry.id),
-        truncated: kept.filter(entry => entry.text.trim().length + (entry.reference?.length ?? 0) + 1
-          > MEMORY_ENTRY_CHARS).length })
+        truncated: kept.filter(entry => !packed.selected.completeThoughtIds?.includes(entry.id)
+          && entry.text.trim().length + (entry.reference?.length ?? 0) + 1 > MEMORY_ENTRY_CHARS).length })
     }
   }
   return out

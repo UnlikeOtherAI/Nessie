@@ -80,6 +80,8 @@ export type MemorySectionInput = {
   procedures: readonly MemoryEntry[]
   thoughts: readonly MemoryEntry[]
   learned: readonly MemoryEntry[]
+  /** Selected short facts whose complete text and citation fit both prompt formats. */
+  completeThoughtIds?: readonly string[]
 }
 
 type Section = { label: MemorySectionLabel; key: keyof MemorySectionInput; heading: string; cap?: number
@@ -98,11 +100,14 @@ const SECTIONS: readonly Section[] = [
     cap: MEMORY_ENTRY_CHARS, line: (body) => `- ${body}`, single: 'Learned memory:' },
 ]
 
-const entryBody = (entry: MemoryEntry, cap?: number): string => {
+const entryBody = (entry: MemoryEntry, section: Section, input: MemorySectionInput): string => {
   const reference = entry.reference ? ` ${entry.reference}` : ''
   const text = entry.text.trim()
   // Procedure conditions can end in an exception. The packer prices the whole index line.
-  return (cap === undefined ? text : truncateForContext(text, Math.max(4, cap - reference.length))) + reference
+  if (section.cap === undefined || (section.key === 'thoughts' && input.completeThoughtIds?.includes(entry.id))) {
+    return text + reference
+  }
+  return truncateForContext(text, Math.max(4, section.cap - reference.length)) + reference
 }
 
 export type RenderedMemorySection = {
@@ -118,7 +123,7 @@ export const renderMemorySection = (input: MemorySectionInput): RenderedMemorySe
   for (const section of SECTIONS) {
     const entries = input[section.key]
     if (entries.length === 0) continue
-    const part = [section.heading, ...entries.map((entry, index) => section.line(entryBody(entry, section.cap), index))]
+    const part = [section.heading, ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index))]
       .join('\n')
     parts.push(part)
     sections[section.label] = estimateTokens(part)
@@ -147,13 +152,13 @@ export const renderMemoryBlocks = (input: MemorySectionInput): MemoryBlock[] => 
   const single = section.single
   if (!single) {
     return [{ section: section.label, text: [section.heading,
-      ...entries.map((entry, index) => section.line(entryBody(entry, section.cap), index))].join('\n') }]
+      ...entries.map((entry, index) => section.line(entryBody(entry, section, input), index))].join('\n') }]
   }
   return entries.map((entry) => ({
     applies: section.label === 'memory_thoughts' && !entry.index,
     memoryId: entry.id,
     section: section.label,
-    text: `${single} ${entryBody(entry, section.cap)}`,
+    text: `${single} ${entryBody(entry, section, input)}`,
   }))
 })
 
@@ -230,7 +235,20 @@ export const packMemorySection = (
     budgetTokens: input.budgetTokens,
     estimate: (item, kept) => tokensOf([...kept, item]) - tokensOf(kept),
   })
-  const selected = grouped(selection.kept)
+  const completeThoughtIds: string[] = []
+  const selected = { ...grouped(selection.kept), completeThoughtIds }
+  // Give already-admitted short facts their ending when only the citation made
+  // them overflow. Never displace another selected memory to extend a preview.
+  for (const entry of selected.thoughts) {
+    const length = entry.text.trim().length
+    if (entry.index || !entry.reference || length > MEMORY_ENTRY_CHARS
+      || length + 1 + entry.reference.length <= MEMORY_ENTRY_CHARS) continue
+    completeThoughtIds.push(entry.id)
+    if (estimateTokens(renderMemorySection(selected).text!) > input.budgetTokens
+      || renderMemoryBlocks(selected).reduce((sum, block) => sum + estimateTokens(block.text), 0) > input.budgetTokens) {
+      completeThoughtIds.pop()
+    }
+  }
   const rendered = renderMemorySection(selected)
   const labelOf = (key: keyof MemorySectionInput): MemorySectionLabel =>
     SECTIONS.find((section) => section.key === key)!.label

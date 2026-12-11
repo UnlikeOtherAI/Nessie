@@ -14,14 +14,15 @@ const appRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: checkout, 
 assert.equal(appRevision, expectedRevision)
 assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: checkout, encoding: 'utf8' }).trim(), '')
 const renderer = resolve(checkout, 'worker/dist/run/execute/memory-budget.js')
-const { renderMemoryBlocks, renderMemorySection } = await import(pathToFileURL(renderer).href)
+const { packMemorySection, renderMemoryBlocks } = await import(pathToFileURL(renderer).href)
 const id = '00000000-0000-4000-8000-000000000001'
 const reference = `[memory ${id}]`
 const rows = plan.map(pair => {
   const target = pair.memories.find(memory => memory.key === pair.target)
   const input = { cards: [], learned: [], procedures: [], thoughts: [{ id, reference, text: target.text }] }
   const active = { query: pair.positive, target: target.key, memories: [{ ...target, id }] }
-  const representations = [renderMemoryBlocks(input)[0].text, renderMemorySection(input).text]
+  const packed = packMemorySection({ ...input, budgetTokens: 240 })
+  const representations = [renderMemoryBlocks(packed.selected)[0].text, packed.text]
   const outcomes = representations.map(content => {
     const messages = [
       { role: 'user', content },
