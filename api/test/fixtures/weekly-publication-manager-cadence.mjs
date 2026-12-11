@@ -35,7 +35,7 @@ export async function seedManagerCadence(db, { changeDestination = false } = {})
         startsAt: new Date(start), endsAt: new Date(start + hour) })) })
     const { id: triggerId } = await tx.agentTrigger.create({ data: { type: 'scheduled', agentId,
       name: 'Weekly count', targetChannelId: channelId, targetThreadId: threadId, nextRunAt: firstAt,
-      config: { ...original, createdByUserId: scheduleManager, launchOrigin: { ...selected, userId: scheduleManager } } } })
+      config: { ...original, ...(changeDestination ? { rollingStatus: false } : {}), createdByUserId: scheduleManager, launchOrigin: { ...selected, userId: scheduleManager } } } })
     let destination
     if (changeDestination) {
       const channel = await tx.channel.create({ data: { ...selected, slug: 'owner-weekly-counts',
@@ -76,7 +76,8 @@ export function managerWorkflow({ t, db, f, sql, client, humanAuthority }) {
   const authorize = async expectedScope => {
     assert.deepEqual(await request('POST', permission, { authorize: true, expectedScope }), { authorized: true })
     return db.weeklyProjectionGrant.findFirstOrThrow({ where: { triggerId: f.triggerId, withdrawnAt: null },
-      select: { id: true, launchRevision: true, cron: true, timezone: true, userId: true, calendarId: true, operation: true, channelId: true, threadId: true, subject: true } })
+      select: { id: true, launchRevision: true, cron: true, timezone: true, userId: true,
+        calendarId: true, operation: true, channelId: true, threadId: true, subject: true } })
   }
   const sweep = async (at, expectedEffects) => {
     await assertDue(db, f.triggerId, at)

@@ -46,6 +46,7 @@ export async function checkManagerDestination(context) {
   assert.equal(current.targetThreadId, f.threadId)
   const update = { targetChannelId: destination.channelId, name: current.name, description: current.description ?? null,
     config: { ...f.original, rollingStatus: false } }
+  for (const [key, value] of Object.entries(update.config)) assert.equal(current.config[key], value)
   const saved = await request('PUT', task, update)
   assert.equal(saved.targetChannelId, destination.channelId)
   assert.equal(saved.targetThreadId, destination.threadId)
