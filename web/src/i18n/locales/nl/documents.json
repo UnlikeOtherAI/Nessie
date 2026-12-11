@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Zie de tickets die aan een document zijn gekoppeld",
       "text": [
-        "Een ticket kan documenten en mappen koppelen vanuit zijn sectie <strong>Documenten</strong>; zie <boards>Borden en tickets</boards>. Elk gekoppeld document toont die tickets daarna onder <strong>Gekoppelde tickets</strong>, onder zijn tekst."
+        "Een ticket kan documenten en mappen koppelen vanuit zijn sectie <strong>Documenten</strong>; zie <boards>Borden en tickets</boards>. Elk gekoppeld document toont die tickets daarna onder <strong>Gekoppelde tickets</strong>, onder zijn tekst.",
+        "Hetzelfde soort lijst verschijnt op nog twee plaatsen. Op een ticket toont <strong>Getoond in</strong> de berichten waarin een agent het heeft getoond. Op de pagina van een klant in Klanten toont <strong>Tickets</strong> de tickets die uit hun gesprekken zijn gemaakt."
       ],
       "steps": [
         "Open het document en scrol onder de tekst.",
-        "Druk op <strong>Gekoppelde tickets</strong> om de lijst te tonen. Het getal ernaast telt de getoonde tickets, en een + betekent dat er meer zijn.",
         "Kies een ticket om het op zijn bord te openen. Met <strong>Terug</strong> keert u terug naar het document."
       ],
       "after": [

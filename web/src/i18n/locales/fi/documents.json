@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Katso dokumenttiin linkitetyt tiketit",
       "text": [
-        "Tiketti voi linkittää dokumentteja ja kansioita omasta <strong>Dokumentit</strong>-osiostaan; katso <boards>Taulut ja tiketit</boards>. Jokainen linkitetty dokumentti listaa nämä tiketit tämän jälkeen kohdassa <strong>Linkitetyt tiketit</strong> tekstinsä alla."
+        "Tiketti voi linkittää dokumentteja ja kansioita omasta <strong>Dokumentit</strong>-osiostaan; katso <boards>Taulut ja tiketit</boards>. Jokainen linkitetty dokumentti listaa nämä tiketit tämän jälkeen kohdassa <strong>Linkitetyt tiketit</strong> tekstinsä alla.",
+        "Samanlainen luettelo näkyy vielä kahdessa paikassa. Tiketissä <strong>Esitelty täällä</strong> listaa viestit, joissa agentti esitteli sen. Asiakkaan sivulla Asiakkaat-osiossa <strong>Tiketit</strong> listaa tiketit, jotka on tehty hänen keskusteluistaan."
       ],
       "steps": [
         "Avaa dokumentti ja vieritä sen tekstin alle.",
-        "Paina <strong>Linkitetyt tiketit</strong>, niin luettelo tulee näkyviin. Vieressä oleva luku laskee näytetyt tiketit, ja + tarkoittaa, että niitä on lisää.",
         "Valitse tiketti avataksesi sen omalla taululla. <strong>Takaisin</strong> palauttaa sinut dokumenttiin."
       ],
       "after": [

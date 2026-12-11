@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Zobacz zgłoszenia powiązane z dokumentem",
       "text": [
-        "Zgłoszenie może powiązać dokumenty i foldery ze swojej sekcji <strong>Dokumenty</strong>; zobacz <boards>Tablice i zgłoszenia</boards>. Każdy powiązany dokument wyświetla potem te zgłoszenia w sekcji <strong>Powiązane zgłoszenia</strong>, pod swoim tekstem."
+        "Zgłoszenie może powiązać dokumenty i foldery ze swojej sekcji <strong>Dokumenty</strong>; zobacz <boards>Tablice i zgłoszenia</boards>. Każdy powiązany dokument wyświetla potem te zgłoszenia w sekcji <strong>Powiązane zgłoszenia</strong>, pod swoim tekstem.",
+        "Taka sama lista pojawia się jeszcze w dwóch miejscach. Przy zgłoszeniu <strong>Przedstawiono w</strong> wymienia wiadomości, w których agent je pokazał. Na stronie klienta w Klientach <strong>Zgłoszenia</strong> wymienia zgłoszenia utworzone z jego rozmów."
       ],
       "steps": [
         "Otwórz dokument i przewiń pod jego tekst.",
-        "Naciśnij <strong>Powiązane zgłoszenia</strong>, aby pokazać listę. Liczba obok oznacza liczbę wyświetlonych zgłoszeń, a znak + oznacza, że jest ich więcej.",
         "Wybierz zgłoszenie, aby otworzyć je na jego tablicy. <strong>Wstecz</strong> wraca do dokumentu."
       ],
       "after": [

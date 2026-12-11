@@ -61,6 +61,27 @@ export {
   type SearchEntitiesResult,
 } from './entity-search.js'
 export { mergeKindPages, type KindPage, type MergedPage } from './entity-search-merge.js'
+export {
+  ENTITY_LINK_AUTHORITY,
+  RelatedEntityCursorError,
+  RelatedEntityNotFoundError,
+  RelatedGroupError,
+  relatedEntities,
+  type AnyRelatedGroupReader,
+  type AnyRelatedSeedReader,
+  type RelatedContinuation,
+  type RelatedContinuationCodec,
+  type RelatedDirection,
+  type RelatedEntitiesInput,
+  type RelatedEntitiesResult,
+  type RelatedGroupEntry,
+  type RelatedGroupReader,
+  type RelatedGroupRequest,
+  type RelatedGroupRow,
+  type RelatedSeedReader,
+} from './entity-related.js'
+export { runUnderDeadline } from './remote-deadline.js'
+export { readMessagesPresentingTicket, type PresentingMessageRow } from './message-related.js'
 export type {
   EntitySearchGenerator,
   GeneratorOutcome,

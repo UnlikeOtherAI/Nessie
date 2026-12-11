@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "See what a document, a customer or a ticket is connected to",
+  "changes": [
+    "A ticket now lists the messages where an agent presented it, under Presented in, in its dialog. Pressing a message opens it in its conversation.",
+    "A customer's page in Clients now lists the tickets made from the conversations of the people linked to that customer, under Tickets.",
+    "A document's Linked tickets list is always open under its text and no longer shows a number. Show more appears only when there are more tickets you can open.",
+    "Each list shows only what you can open: a conversation, room or ticket you cannot read is left out and never counted.",
+    "Messages that presented tickets before this release are added to Presented in in the background, a batch at a time."
+  ]
+}

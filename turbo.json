@@ -1104,6 +1104,17 @@
       ],
       "outputs": []
     },
+    "//#lint:related-surfaces": {
+      "inputs": [
+        "scripts/lint-related-surfaces.mjs",
+        "scripts/lint-related-surfaces.test.mjs",
+        "admin/src/**/*.ts",
+        "admin/src/**/*.tsx",
+        "api/src/**/*.ts",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
     "//#lint:local-state-paths": {
       "inputs": [
         "scripts/lint-local-state-paths.mjs",

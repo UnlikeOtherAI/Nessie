@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Pamatykite su dokumentu susietas užduotis",
       "text": [
-        "Užduotis gali susieti dokumentus ir aplankus iš savo skyriaus <strong>Dokumentai</strong>; žr. <boards>Lentos ir užduotys</boards>. Kiekvienas susietas dokumentas po to išvardija tas užduotis skiltyje <strong>Susietos užduotys</strong>, po savo tekstu."
+        "Užduotis gali susieti dokumentus ir aplankus iš savo skyriaus <strong>Dokumentai</strong>; žr. <boards>Lentos ir užduotys</boards>. Kiekvienas susietas dokumentas po to išvardija tas užduotis skiltyje <strong>Susietos užduotys</strong>, po savo tekstu.",
+        "Toks pat sąrašas rodomas dar dviejose vietose. Prie užduoties <strong>Pateikta</strong> išvardija žinutes, kuriose agentas ją parodė. Kliento puslapyje skiltyje Klientai <strong>Užduotys</strong> išvardija užduotis, sukurtas iš jo pokalbių."
       ],
       "steps": [
         "Atidarykite dokumentą ir slinkite žemiau jo teksto.",
-        "Paspauskite <strong>Susietos užduotys</strong>, kad būtų parodytas sąrašas. Šalia esantis skaičius rodo parodytų užduočių skaičių, o + reiškia, kad jų yra daugiau.",
         "Pasirinkite užduotį, kad atidarytumėte ją jos lentoje. <strong>Back</strong> grąžina į dokumentą."
       ],
       "after": [

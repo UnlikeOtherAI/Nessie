@@ -265,6 +265,7 @@ export * from './hubspot-sync.js'
 
 export * from './entity-ref.js'
 export * from './entity-search.js'
+export * from './entity-related.js'
 export * from './comms-crm-records.js'
 export * from './finance-clients.js'
 

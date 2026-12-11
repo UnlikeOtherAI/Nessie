@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { createNativeKnowledgeProvider, type KnowledgeProvider, type SpaceViewer } from '@nessie/knowledge'
-import type { AuthorizedActionContext, DocumentLinkedTickets } from '@nessie/schemas'
-import {
-  listDocumentLinkedTickets, TaskDocumentLinkError, type TaskDocumentLinkContext,
-} from '@nessie/team-admin'
+import { relatedEntities, RelatedEntityNotFoundError, type RelatedContinuation } from '@nessie/retrieval'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { LivePersonDisplayResolver, TaskDocumentLinkContext } from '@nessie/team-admin'
+
+import { documentTicketsReader, personRelatedSeeds } from '../src/services/entity-related-readers.js'
 
 /**
  * The world the reverse ticket–document read is checked in: one organisation
@@ -122,22 +123,45 @@ export const readerFor = async (
     actor: { organizationId, userId, teamId, isOrganizationAdmin: admin }, actorContext }
 }
 
-/** Every page of the read, as sent, or the refusal it answered with. */
+/** A page as the panel receives it: the cards' titles and whether the owner said there is more. */
+export type LinkedTicketsPage = { tickets: { title: string }[]; more: boolean }
+
+/**
+ * Every page of "document → tickets" as sent through the real related service
+ * with the route's own seed and reader, or the refusal it answered with.
+ */
 export const walk = async (
   context: TaskDocumentLinkContext, pageId: string, limit = 20,
-): Promise<DocumentLinkedTickets[] | string> => {
-  const pages: DocumentLinkedTickets[] = []
-  let after: string | undefined
-  try {
-    for (;;) {
-      const page = await listDocumentLinkedTickets(context, pageId, { limit, after })
-      pages.push(page)
-      if (!page.next) return pages
-      after = page.next
+): Promise<LinkedTicketsPage[] | string> => {
+  const services = { prisma: context.prisma, actor: context.actorContext,
+    personDisplays: { resolve: async () => [] } as unknown as LivePersonDisplayResolver,
+    mayReadDocuments: async () => true, documentContext: async () => context }
+  const store = new Map<string, RelatedContinuation>()
+  const continuation = {
+    seal: (payload: RelatedContinuation) => { store.set(`c${store.size}`, payload); return `c${store.size - 1}` },
+    open: (token: string): unknown => { const found = store.get(token); if (!found) throw new Error('no'); return found },
+  }
+  const pages: LinkedTicketsPage[] = []
+  let cursor: string | undefined
+  for (;;) {
+    try {
+      const { groups } = await relatedEntities({
+        viewer: { organizationId: context.actor.organizationId, teamId: context.actor.teamId,
+          userId: context.actor.userId },
+        seed: { kind: 'document', id: pageId }, links: ['document.tickets'], limit, ...(cursor ? { cursor } : {}),
+        seeds: personRelatedSeeds(services),
+        readers: [documentTicketsReader(context.prisma, async () => context)], continuation,
+      })
+      const [group] = groups
+      pages.push(group?.state === 'found'
+        ? { tickets: group.cards.map((card) => ({ title: card.title })), more: group.more }
+        : { tickets: [], more: false })
+      if (group?.state !== 'found' || !group.next) return pages
+      cursor = group.next
+    } catch (error) {
+      if (error instanceof RelatedEntityNotFoundError) return 'DOCUMENT_NOT_FOUND'
+      throw error
     }
-  } catch (error) {
-    if (error instanceof TaskDocumentLinkError) return error.code
-    throw error
   }
 }
 
@@ -147,5 +171,5 @@ export const titlesFor = async (
 ): Promise<string[] | string> => {
   const pages = await walk(await readerFor(world, person, team), pageId)
   if (typeof pages === 'string') return pages
-  return pages.flatMap((page) => page.tickets.map((ticket) => ticket.title ?? ''))
+  return pages.flatMap((page) => page.tickets.map((ticket) => ticket.title))
 }

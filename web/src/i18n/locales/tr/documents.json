@@ -261,11 +261,11 @@
     "linkedTickets": {
       "title": "Bir belgeye bağlı görevleri görün",
       "text": [
-        "Bir görev, kendi <strong>Belgeler</strong> bölümünden belge ve klasör bağlayabilir; bkz. <boards>Panolar ve işler</boards>. Bağlanan her belge daha sonra bu görevleri metninin altında <strong>Bağlı görevler</strong> başlığı altında listeler."
+        "Bir görev, kendi <strong>Belgeler</strong> bölümünden belge ve klasör bağlayabilir; bkz. <boards>Panolar ve işler</boards>. Bağlanan her belge daha sonra bu görevleri metninin altında <strong>Bağlı görevler</strong> başlığı altında listeler.",
+        "Aynı türde bir liste iki yerde daha görünür. Bir görevde <strong>Sunulduğu yer</strong>, bir aracının görevi gösterdiği mesajları listeler. Müşteriler bölümünde bir müşterinin sayfasında <strong>Görevler</strong>, konuşmalarından oluşturulan görevleri listeler."
       ],
       "steps": [
         "Belgeyi açın ve metninin altına kaydırın.",
-        "Listeyi göstermek için <strong>Bağlı görevler</strong> düğmesine basın. Yanındaki sayı gösterilen görevleri sayar, + işareti daha fazlası olduğunu belirtir.",
         "Bir görevi panosunda açmak için seçin. <strong>Back</strong> sizi belgeye geri götürür."
       ],
       "after": [

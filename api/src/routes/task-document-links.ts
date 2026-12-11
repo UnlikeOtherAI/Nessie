@@ -2,16 +2,14 @@ import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
-  AddTaskDocumentLinkSchema, AddTaskDocumentLinkResultSchema, DocumentLinkedTicketsParamsSchema,
-  DocumentLinkedTicketsQuerySchema, DocumentLinkedTicketsSchema, RemoveTaskDocumentLinkParamsSchema,
+  AddTaskDocumentLinkSchema, AddTaskDocumentLinkResultSchema, RemoveTaskDocumentLinkParamsSchema,
   TaskDocumentLinkParamsSchema, TaskLinkedDocumentSchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
-  addTaskDocumentLink, listDocumentLinkedTickets, listTaskDocumentLinks, removeTaskDocumentLink,
+  addTaskDocumentLink, listTaskDocumentLinks, removeTaskDocumentLink,
   TaskDocumentLinkError, type TaskDocumentLinkContext,
 } from '@nessie/team-admin'
-import { taskActorFromContext } from '../services/task-labels.js'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
@@ -66,26 +64,4 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
       },
     })
   }
-
-  // The same link, read from the document: the tickets that link it. Policy is
-  // asked before any lookup, and a page the person may not read answers as a
-  // missing one.
-  app.get('/api/knowledge-base/pages/:pageId/tickets', async (request, reply) => {
-    const actorContext = deps.requireActorContext(request, reply)
-    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
-    const params = parseInput(DocumentLinkedTicketsParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
-    const query = parseInput(DocumentLinkedTicketsQuerySchema, request.query, reply, 'query')
-    if (!query) return reply
-    if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'view'))) return reply
-    const actor = taskActorFromContext(actorContext)
-    if (actor.userId === null) return sendApiError(reply, 404, 'TASK_DOCUMENT_DOCUMENT_NOT_FOUND',
-      'The document is unavailable')
-    const context: TaskDocumentLinkContext = { prisma: deps.prisma, provider: access.provider,
-      viewer: await access.buildViewer(actorContext), actor, actorContext }
-    const result = await handle(() => listDocumentLinkedTickets(context, params.pageId, query))
-    if (result.error) return sendApiError(reply, errorStatus[result.error.code],
-      `TASK_DOCUMENT_${result.error.code}`, 'The document is unavailable')
-    return createApiResponse(DocumentLinkedTicketsSchema.parse(result.value))
-  })
 }
