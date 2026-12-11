@@ -82,12 +82,16 @@ const result = rows.map(row => {
     }
     const fullKey = JSON.stringify([row.entry, row.transport, row.principalMode, row.operation, row.stage, row.audience])
     assert.ok(!snapshots['before-dispatch'].scope.unmatchedKeys.includes(fullKey), 'Full key absent from the frozen census')
+    const admission = artifact('admission')
     const decision = artifact('worker-decision')
     const effect = artifact('worker-effect')
     const api = artifact('api')
     const start = artifact('starts')
     const run = one(after.records, item => item.run_id === decision.runId
       && item.thread_id === row.threadId, 'Exact SQL run')
+    assert.equal(Boolean(admission.currentGrant), state !== 'deny')
+    const admissionDeliveries = admission.deliveries ?? [admission.delivery]
+    assert.ok(admissionDeliveries.some(delivery => delivery.id === run.delivery_id))
     assert.deepEqual(run.trigger_delivery_ids, [run.delivery_id])
     assert.equal(run.verified, true)
     assert.ok(run.admitted_revision && run.admitted_revision === run.current_revision)
@@ -232,7 +236,7 @@ const result = rows.map(row => {
         assert.equal(run.source, 'event:' + original.eventType)
         assert.equal(original.status, 202)
         eventPublisher = { publisher: publisher.userId, configurator: run.author_id, reader: principal,
-          requestId: publisher.requestId, queueJobId: publisher.queueJobId }
+          requestId: publisher.requestId, queueJobId: publisher.queueJobId, signedEventType: original.eventType }
         assert.equal(original.authenticatedWith, 'session')
         assert.equal(original.accepted, true)
         assert.equal(run.dispatch.publisherRequestId, publisher.requestId)
@@ -253,10 +257,14 @@ const result = rows.map(row => {
         dimensions: { entry, transport: row.transport, principalMode: row.principalMode,
           operation: row.operation, stage: row.stage, audience: row.audience },
         principal, team: plan.teamId, taskScope: row.threadId, fixtureRevision: row.fixtureRevision,
+        grantRevision: admission.currentGrant ? 'space-member' : 'space-member-revoked',
+        calibration: { apiStatus: calibration.status, nativePageDecision: calibrationGate.decision,
+          sharedEffectSha256: hash(shared), physicalStarts: start.starts.length, verified: run.verified },
         target: row.target, attempts: row.attempts,
         signedApi: { requestId: signed.requestId, decision: signed.status === 200 ? 'allow' : 'deny',
           status: signed.status, effectSha256: signed.status === 200 ? hash(protectedBytes) : null },
         worker: { requestId: targetGate.requestId, decision: targetGate.decision,
+          signal: targetGate.decision === 'allow' ? 'page returned' : tool.outputPreview,
           resultSha256: state === 'allow' ? hash(protectedBytes) : null },
         occurrence: { id: run.delivery_id, key: run.dedupe_key, triggerId: run.delivery_trigger_id,
           parentRunId: run.launch_parent_run_id, parentTriggerId: run.nested_parent_trigger_id,
