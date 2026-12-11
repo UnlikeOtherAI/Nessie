@@ -12,17 +12,17 @@ import { releasePermissionStart, summarizePermissionOverlap } from './permission
 const drive = `
 import { runPermissionBatch } from ${JSON.stringify(new URL('./run-permission-batch.mjs', import.meta.url).href)}
 import { joinPermissionStart } from ${JSON.stringify(new URL('./permission-joint-measurement.mjs', import.meta.url).href)}
-const [fixture, address] = process.argv.slice(1)
-const cases = [1, 2].map(index => ({ key: fixture + '-' + index }))
+const [fixture, address, width] = process.argv.slice(1)
+const cases = Array.from({ length: Number(width) }, (_, index) => ({ key: fixture + '-' + index }))
 await joinPermissionStart(fixture, 'a'.repeat(64), 'b'.repeat(64))
-const result = await runPermissionBatch(cases, { concurrency: 2, async execute({ key }) {
+const result = await runPermissionBatch(cases, { concurrency: cases.length, async execute({ key }) {
   const response = await fetch(address + '/' + key)
   if (await response.text() !== key) throw new Error('Echo request mismatch')
 }})
 if (result.failed) throw new Error(JSON.stringify(result))
 `
 
-async function localEcho(t, holdTogether) {
+async function localEcho(t, expectedTogether = 0) {
   const intervals = []
   let release
   const allArrived = new Promise(resolve => { release = resolve })
@@ -30,8 +30,8 @@ async function localEcho(t, holdTogether) {
     const key = request.url.slice(1)
     const interval = { key, requestId: 'echo-' + key, startEpochMs: performance.timeOrigin + performance.now() }
     intervals.push(interval)
-    if (intervals.length === 4) release()
-    if (holdTogether) await allArrived
+    if (intervals.length === expectedTogether) release()
+    if (expectedTogether) await allArrived
     await sleep(30)
     interval.endEpochMs = performance.timeOrigin + performance.now()
     reply.end(key)
@@ -46,9 +46,9 @@ async function localEcho(t, holdTogether) {
   return { intervals, address: 'http://127.0.0.1:' + server.address().port }
 }
 
-function child(t, fixture, address, dir) {
+function child(t, fixture, address, dir, width = 2) {
   const environment = { ...process.env, NESSIE_PERMISSION_JOINT_DIR: dir ?? '', NESSIE_PERMISSION_JOINT_TIMEOUT_MS: '5000' }
-  const task = spawn(process.execPath, ['--input-type=module', '-e', drive, fixture, address], {
+  const task = spawn(process.execPath, ['--input-type=module', '-e', drive, fixture, address, String(width)], {
     env: environment, stdio: ['ignore', 'ignore', 'pipe'],
   })
   t.after(() => { if (task.exitCode === null) task.kill() })
@@ -58,19 +58,25 @@ function child(t, fixture, address, dir) {
 }
 
 test('isolated fixture pools release together and produce real overlapping loopback requests', { timeout: 10_000 }, async t => {
+  const launched = performance.now()
+  const width = 25
   const directory = await mkdtemp(join(tmpdir(), 'permission-joint-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
-  const { intervals, address } = await localEcho(t, true)
+  const { intervals, address } = await localEcho(t, 2 * width)
   await Promise.all([
-    child(t, 'first', address, directory),
-    child(t, 'second', address, directory),
+    child(t, 'first', address, directory, width),
+    child(t, 'second', address, directory, width),
     releasePermissionStart(directory, ['first', 'second'], 5000),
   ])
-  assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakConcurrentRequests: 4, peakDistinctCases: 4 })
+  const stats = summarizePermissionOverlap(intervals)
+  const elapsedRequestWindowMs = Math.max(...intervals.map(row => row.endEpochMs)) -
+    Math.min(...intervals.map(row => row.startEpochMs))
+  t.diagnostic(JSON.stringify({ ...stats, elapsedRequestWindowMs, elapsedEndToEndMs: performance.now() - launched }))
+  assert.deepEqual(stats, { requests: 50, distinctCases: 50, peakConcurrentRequests: 50, peakDistinctCases: 50 })
 })
 
 test('serial fixture pools have separate request windows and peaks are not added', { timeout: 10_000 }, async t => {
-  const { intervals, address } = await localEcho(t, false)
+  const { intervals, address } = await localEcho(t)
   await child(t, 'first', address)
   await child(t, 'second', address)
   assert.deepEqual(summarizePermissionOverlap(intervals), { requests: 4, distinctCases: 4, peakConcurrentRequests: 2, peakDistinctCases: 2 })

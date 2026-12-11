@@ -213,7 +213,7 @@ test('check signed document permissions in a concurrent batch', { timeout: 180_0
     assert.equal(warm.failed, 0)
   }
   const release = await joinPermissionStart('page', planSha256, calibrationSha256)
-  const intervals = []
+  const intervals: ReturnType<ReturnType<typeof createPermissionRequestTimings>['validated']>[] = []
   const summaries = []
   const results = []
   for (const width of widths) {
