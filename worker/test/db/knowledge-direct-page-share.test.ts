@@ -36,7 +36,8 @@ runDatabaseTest('direct page receipt is specific to the grant, reader, version a
     granteeUserId: userId, grantedByUserId: authorId, access: 'view' })
   const { share } = await grant(page.id)
   await grant(restricted.id)
-  const channel = { ...await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } }), owningTeamId: teamId }
+  const room = await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } })
+  const channel = { ...room, owningTeamId: teamId }
   const consumedSources = createConsumedSourceSink()
   const tool = { actorContext: payload.actorContext, agentId, agentKind: 'shared', channel, consumedSources,
     prisma, run: { id: runId } } as unknown as BuiltinToolRuntimeContext
