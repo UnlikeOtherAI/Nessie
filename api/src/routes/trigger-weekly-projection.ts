@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { privateTriggerOwnerOf, selectedTeamIdOf } from '@nessie/db'
 import { consumeActorHumanAuthority, extractTriggerLaunchOrigin, hashJsonValue,
@@ -10,6 +11,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { triggerOperationScope, triggerOperationWhere } from '../services/trigger-operation-scope.js'
 import type { RouteDeps } from './types.js'
 
+const agentPath = z.object({ agentId: z.string().uuid() })
 const pathSchema = z.object({ triggerId: z.string().uuid() })
 const changeSchema = z.object({ authorize: z.boolean(), expectedScope: z.string().min(1) }).strict()
 const route = '/api/triggers/:triggerId/weekly-projection'
@@ -30,30 +32,31 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
   app.get('/api/agents/:agentId/weekly-projections', async (request, reply) => {
     const actor = sessionOwner(request, reply)
     if (!actor) return reply
-    const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply)
+    const params = parseInput(agentPath, request.params, reply, 'params')
     if (!params) return reply
     const authority = await prepareActorHumanAuthority(deps.humanAuthority, actor, { fresh: true })
     if (authority.decision.status === 'unavailable') {
       sendApiError(reply, 503, 'AUTHORITY_UNAVAILABLE', 'Current membership could not be verified.')
       return reply
     }
+    if (!authority.actorContext) return createApiResponse([])
     const tasks = []
-    if (authority.actorContext) {
-      const userId = actor.actor.actorId
-      const teamId = selectedTeamIdOf(actor.tenant)
-      const candidates = await deps.prisma.agentTrigger.findMany({ where: {
-        agentId: params.agentId, type: 'scheduled', retiredAt: null,
-        targetChannel: { organizationId: actor.tenant.organizationId, teamId },
-        config: { path: ['createdByUserId'], equals: userId },
-      }, select: { id: true, config: true, weeklyProjectionGrants: {
-        where: { userId, teamId, withdrawnAt: null }, select: { id: true }, take: 1,
-      } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })
-      for (const candidate of candidates) {
-        if (!weeklyProjectionCadence(candidate.config) && !candidate.weeklyProjectionGrants.length) continue
-        const result = await weeklyProjection(deps, authority.actorContext, candidate.id, null, params.agentId)
-        if (result && 'taskName' in result && (result.eligible || result.canWithdraw)) {
-          tasks.push({ id: candidate.id, ...result })
-        }
+    const userId = actor.actor.actorId
+    const teamId = selectedTeamIdOf(actor.tenant)
+    const liveGrant = { userId, teamId, withdrawnAt: null }
+    const candidates = await deps.prisma.agentTrigger.findMany({ where: {
+      agentId: params.agentId, type: 'scheduled', retiredAt: null,
+      targetChannel: { organizationId: actor.tenant.organizationId, teamId },
+      config: { path: ['createdByUserId'], equals: userId },
+      OR: [{ config: { path: ['cron'], not: Prisma.AnyNull } }, { weeklyProjectionGrants: { some: liveGrant } }],
+    }, select: { id: true, config: true, weeklyProjectionGrants: {
+      where: liveGrant, select: { id: true }, take: 1,
+    } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] })
+    for (const candidate of candidates) {
+      if (!weeklyProjectionCadence(candidate.config) && !candidate.weeklyProjectionGrants.length) continue
+      const result = await weeklyProjection(deps, authority.actorContext, candidate.id, null, params.agentId)
+      if (result && 'taskName' in result && (result.eligible || result.canWithdraw)) {
+        tasks.push({ id: candidate.id, ...result })
       }
     }
     return createApiResponse(tasks)
@@ -89,12 +92,14 @@ async function weeklyProjection(deps: RouteDeps, actor: AuthorizedActionContext,
   const scope = triggerOperationScope(actor, id)
   const userId = actor.actor.actorId
   const { triggerId, organizationId, teamId } = scope
-  const candidate = await deps.prisma.agentTrigger.findFirst({ where: triggerOperationWhere(scope, agentId ? { agentId } : {}),
+  const candidate = await deps.prisma.agentTrigger.findFirst({
+    where: triggerOperationWhere(scope, agentId ? { agentId } : {}),
     select: { id: true, agentId: true, launchRevision: true } })
   const accessible = candidate?.agentId && await deps.isTriggerAccessibleToActor(actor, {
     agentId: candidate.agentId, id: candidate.id,
   })
-  return !accessible ? unavailable : await deps.prisma.$transaction(async tx => {
+  if (!accessible) return unavailable
+  return deps.prisma.$transaction(async tx => {
     if (change?.authorize) await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR NO KEY UPDATE`
     const decision = await consumeActorHumanAuthority(tx, actor)
     if (decision.status !== 'allowed') return unavailable
@@ -133,7 +138,8 @@ async function weeklyProjection(deps: RouteDeps, actor: AuthorizedActionContext,
       lastId: last?.id ?? null, activeId: grant?.id ?? null })
     const authorized = Boolean(mine && definition && grant?.launchRevision === rule.launchRevision
       && grant.calendarId === definition.calendarId && grant.operation === definition.operation)
-    const response = { taskName: rule.name, eligible: Boolean(definition), authorized, canWithdraw: Boolean(mine),
+    const response = { ...(agentId ? { taskName: rule.name } : {}),
+      eligible: Boolean(definition), authorized, canWithdraw: Boolean(mine),
       expectedScope, channel: destination?.label, cadence, calendarId: calendar?.id,
       teamId, channelId: rule.targetChannelId, audience: 'protected_channel_members',
       operation: WEEKLY_CALENDAR_COUNT }
