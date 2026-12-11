@@ -24,6 +24,7 @@ type FixtureRoutes = {
   ticketSteer?: boolean
   documentWrite?: boolean
   ordinaryManual?: boolean
+  versionDownload?: boolean
 }
 
 export async function triggerResourceApi(
@@ -79,6 +80,10 @@ export async function triggerResourceApi(
   } else {
     registerKnowledgePageReadRoutes(app, deps, knowledge)
     registerKnowledgeSpaceRoutes(app, deps, knowledge)
+    if (options.versionDownload) {
+      const { registerKnowledgeBaseFileRoutes } = await import('../../src/routes/knowledge-base-files.js')
+      registerKnowledgeBaseFileRoutes(app, deps)
+    }
   }
   if (options.ordinaryManual) {
     const { registerTriggerRoutes } = await import('../../src/routes/triggers.js')
@@ -126,6 +131,16 @@ export async function triggerResourceApi(
     return { status: response.statusCode, body: response.body, ...observedActor }
   }
   return {
+    async observeVersionDownload(pageId: string, versionId: string, userId = scope.userId) {
+      const path = `/api/knowledge-base/pages/${pageId}/versions/${versionId}/download`
+      const headers = userId === scope.userId ? member : await session(userId, 'member')
+      ingressRequestId = undefined
+      const response = await app.inject({ method: 'GET', url: path, headers })
+      assert.ok(ingressRequestId)
+      assert.deepEqual(signedEvidence, { userId, teamId: scope.teamId, auth: 'session' })
+      return { status: response.statusCode, body: response.body, raw: response.rawPayload,
+        contentType: response.headers['content-type'], requestId: ingressRequestId, signedEvidence, pageId, versionId }
+    },
     async manual(triggerId: string, dedupeKey: string) {
       assert.ok(options.ordinaryManual)
       const response = await this.request('POST', `/api/triggers/${triggerId}/fire`, { dedupeKey })
@@ -194,9 +209,11 @@ export async function triggerResourceApi(
       return app.inject({ method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
         headers: member, payload: { expectedVersionId } })
     },
-    async checkAgentCredentialScope(pageId: string) {
+    async checkAgentCredentialScope(pageId: string, versionId?: string) {
       // This route refuses the credential class before looking up any token.
-      const response = await app.inject({ method: 'GET', url: `/api/knowledge-base/pages/${pageId}`,
+      const path = `/api/knowledge-base/pages/${pageId}`
+      const url = versionId ? `${path}/versions/${versionId}/download` : path
+      const response = await app.inject({ method: 'GET', url,
         headers: { authorization: `Bearer ${AGENT_CREDENTIAL_PREFIX}${randomUUID()}` } })
       assert.equal(response.statusCode, 403, response.body)
       assert.equal(response.json().error.code, 'AGENT_CREDENTIAL_OUT_OF_SCOPE')

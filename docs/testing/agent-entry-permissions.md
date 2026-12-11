@@ -141,6 +141,15 @@ Set `NESSIE_TRIGGER_RESOURCE_MANUAL=1` to run the ordinary private-owner Run now
 
 For a separate admission capture, set `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1`. Use the thread IDs from `plan.json` and take the read-only snapshot after `observer-ready.json` appears. Create an empty `observer-ack` file next to it after the read. The fixture proceeds to cleanup after acknowledgement or two minutes.
 
+Set `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1` to run the versioned attachment read (05.01, 06.01 and 07.01) using the same prerequisites and a new evidence folder. The ordinary signed version-download route and the queued `kb_page_read` target the same page and version. Use the inherited loopback guard described above and load the page-reader observer.
+
+```sh
+pnpm --filter @nessie/worker exec node --import tsx --import ../scripts/agent-permissions/observe-worker-page-reader.mjs \
+  --test test-harness/trigger-resource-evidence.test.ts
+```
+
+The fixture seeds one Markdown file into a throwaway filesystem store under the evidence folder. It checks the signed download hash, the tool and provider result, and the storage stream. In each revoked arm, the owner receives no source bytes and the worker opens no stream for that file. The still-entitled document creator downloads the same revision under a separate signed session. Autonomous REST parity stays open because this route rejects agent credentials before lookup. Set `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1` for the separate admission capture protocol.
+
 Run the interval (05.02), one-off (05.03), delivery retry (05.04), and pending-occurrence recovery (05.06) private-owner page-read probe with the same database prerequisites and a fresh evidence folder.
 
 ```sh
