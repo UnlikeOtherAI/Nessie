@@ -16,7 +16,7 @@ import {
 // saved-argument bank (TK-V3) and what a door may differ in. The doors
 // themselves are held to the schema by api/test/ticket-create-parity.test.ts.
 
-type Outcome = { accepted: true; commandInput: Record<string, unknown> } | { accepted: false; path: string }
+type Outcome = { accepted: boolean; commandInput?: Record<string, unknown>; path?: string }
 type Saved = {
   cases: {
     name: string
@@ -93,7 +93,7 @@ test('TK-V2: an alias and its field parse to one command input', () => {
   for (const [field, aliases] of entries) {
     for (const alias of aliases) {
       // The alias is the field's own type, offered by every door.
-      assert.equal(createTicketWireFields[alias], createTicketFields[field], `${alias} has the type of ${field}`)
+      assert.equal((createTicketWireFields as Record<string, unknown>)[alias], createTicketFields[field], `${alias} has the type of ${field}`)
       assert.ok(!(alias in createTicketFields), `${alias} is not a field of its own`)
       for (const surface of SURFACES) {
         assert.ok(alias in createTicketFieldsFor(surface), `${surface} offers ${alias}`)
@@ -134,8 +134,8 @@ test('TK-V3: nothing changed from before that the fixture does not explain', () 
         continue
       }
       if (!before.accepted || !after.accepted) continue
-      const was = comparable(before.commandInput)
-      const now = comparable(after.commandInput)
+      const was = comparable(before.commandInput ?? {})
+      const now = comparable(after.commandInput ?? {})
       const changed = Object.keys(was).filter((field) => JSON.stringify(was[field]) !== JSON.stringify(now[field]))
       const gained = Object.keys(now).filter((field) => !(field in was))
       assert.deepEqual(changed.sort(), Object.keys(item.changed?.[surface] ?? {}).sort(), `${item.name}: ${surface} changed fields`)
@@ -158,7 +158,7 @@ test('TK-V3: nothing changed from before that the fixture does not explain', () 
 test('a door offers the one schema with only its declared differences', () => {
   const wire = Object.keys(createTicketWireFields)
   for (const surface of SURFACES) {
-    const { notOffered = [] } = CREATE_TICKET_SURFACE_DIFFERENCES[surface]
+    const { notOffered = [] } = CREATE_TICKET_SURFACE_DIFFERENCES[surface] as { notOffered?: readonly string[] }
     for (const name of notOffered) assert.ok(wire.includes(name), `${surface} can only leave out an argument`)
     assert.deepEqual(Object.keys(createTicketFieldsFor(surface)), wire.filter((name) => !notOffered.includes(name)), surface)
     assert.deepEqual(Object.keys(createTicketFieldsFor(surface)), Object.keys(createTicketFieldsFor(surface)), `${surface} is stable`)
