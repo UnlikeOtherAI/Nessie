@@ -1,4 +1,11 @@
-import { TICKET_PUBLICATION_FILE_MAX, createTicketFieldsFor, type CreateTicketWireField } from '@nessie/schemas'
+import {
+  TICKET_PUBLICATION_FILE_MAX,
+  createTicketFieldsFor,
+  updateTicketFieldsFor,
+  updateTicketTargetIdField,
+  type CreateTicketWireField,
+  type UpdateTicketWireField,
+} from '@nessie/schemas'
 
 import { parametersOf } from './builtin-tool-parameters.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
@@ -42,6 +49,16 @@ const TICKET_CREATE_DESCRIPTIONS = {
   storyPoints: 'The ticket’s size in story points: a whole number, 0 or more.',
   attachmentIds: 'Files this conversation uploaded with attachment_upload and has not yet sent or attached. They become the ticket’s files as the ticket is created.',
 } satisfies Partial<Record<CreateTicketWireField, string>>
+
+const TICKET_UPDATE_DESCRIPTIONS = {
+  dueDate: 'ISO date or timestamp, or null to clear.',
+  labelIds: LABEL_IDS.description,
+  typeId: `${TYPE_ID.description} Null clears it.`,
+  parentTicketId: `${PARENT_TICKET_ID.description} Null takes the ticket out of its epic.`,
+  parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
+  storyPoints: 'The ticket’s size in story points: a whole number (0 or more), or null to clear.',
+  fieldValues: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.',
+} satisfies Partial<Record<UpdateTicketWireField, string>>
 
 /**
  * Project ticket operations for a person's delegated Personal Assistant.
@@ -131,8 +148,12 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_update', category: 'projects', label: 'Update Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Edit a ticket’s fields.', safe: false,
-    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. parentTicketId puts the ticket in an epic of its board; null takes it out. An epic keeps an epic type while it holds tickets, and a ticket that becomes an epic leaves its epic and its sprint. ${MARKDOWN}`,
-    parameters: { type: 'object', properties: { ticketId: UUID, title: { type: 'string' }, purpose: { type: ['string', 'null'] }, detail: { type: ['string', 'null'] }, labelIds: LABEL_IDS, typeId: { ...TYPE_ID, type: ['string', 'null'] }, parentTicketId: { ...PARENT_TICKET_ID, type: ['string', 'null'] }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, dueDate: { type: ['string', 'null'] }, storyPoints: { type: ['integer', 'null'] }, fieldValues: { type: 'object', description: 'Custom field values keyed by the field UUID from ticket_fields_read. A value of null clears that field.', additionalProperties: true } }, required: ['ticketId'] },
+    description: `Update one or more ticket fields. Use ticket_read first when you need its current values. labelIds replaces the whole label set. typeId is a type of the ticket’s own board; null clears it. parentTicketId (also accepted as parentTaskId) puts the ticket in an epic of its board; null takes it out. An epic keeps an epic type while it holds tickets, and a ticket that becomes an epic leaves its epic and its sprint. ${MARKDOWN}`,
+    // The one input schema of the verb, generated: packages/schemas/src/task-update.ts.
+    parameters: parametersOf({
+      ticketId: updateTicketTargetIdField.describe(UUID.description),
+      ...updateTicketFieldsFor('builtin', TICKET_UPDATE_DESCRIPTIONS),
+    }),
   },
   {
     id: 'ticket_labels_read', category: 'projects', label: 'Read Ticket Labels', personalAssistantOnly: true, projectDelegatedOnly: true,

@@ -90,3 +90,19 @@ export const renderSkill = (skill: SectionSkill, registry: readonly SkillRegistr
   }))
   return lines.join('\n')
 }
+
+/**
+ * The same `renderSkill` output wrapped with minimal `name` and `description`
+ * YAML frontmatter for `skill://` MCP resources (SEP-2640 / MCP P9).
+ */
+export const renderSkillResource = (
+  skill: SectionSkill,
+  registry: readonly SkillRegistrySection[],
+): string => [
+  '---',
+  `name: ${skill.id}`,
+  `description: ${JSON.stringify(skill.when)}`,
+  '---',
+  '',
+  renderSkill(skill, registry),
+].join('\n')

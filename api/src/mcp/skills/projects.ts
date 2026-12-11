@@ -1,4 +1,4 @@
-import { TICKET_DOCUMENT_LINK } from '@nessie/schemas'
+import { PROJECTS_SHARED_RULES, TICKET_DOCUMENT_LINK } from '@nessie/schemas'
 
 import type { SectionSkill } from './skill.js'
 
@@ -25,10 +25,7 @@ export const projectsSkill: SectionSkill = {
   rules: [
     'nessie_board_get lists a board’s columns, types and epics and no tickets: find tickets with nessie_task_search. '
     + 'Its cursor works only for this connection.',
-    'Mirrored tickets (Linear, Jira, GitHub, Trello): nessie_task_update and nessie_task_move push the change there '
-      + 'or are refused; a ticket nessie_task_create makes on a mirrored board exists in Nessie only.',
-    'Labels and ticket types belong to one board: use the ticket’s board’s ids. nessie_task_update `labelIds` '
-      + 'replaces the whole set.',
+    ...PROJECTS_SHARED_RULES,
     'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the '
       + 'document, nothing is linked and the person makes a copy from the ticket in Nessie.',
     'Removals use the delete runner. nessie_task_delete deletes a native ticket and its comments for good; a '

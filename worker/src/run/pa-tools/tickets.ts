@@ -19,7 +19,7 @@ import {
   transitionProjectTask,
   updateProjectTask,
 } from '@nessie/team-admin'
-import { CreateTicketInputSchema, TaskLabelIdsSchema } from '@nessie/schemas'
+import { CreateTicketInputSchema, UpdateTicketFieldsInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -53,7 +53,6 @@ import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
   IdSchema,
-  PrioritySchema,
   TicketStatusSchema,
   projectFor,
   projectTicketFor,
@@ -249,28 +248,16 @@ export const runTicketCreateTool = async (
   )
 }
 
-const UpdateInput = z.object({
-  ticketId: IdSchema,
-  title: z.string().trim().min(1).optional(),
-  purpose: z.string().nullable().optional(),
-  detail: z.string().nullable().optional(),
-  priority: PrioritySchema.optional(),
-  dueDate: z.coerce.date().nullable().optional(),
-  storyPoints: z.number().int().min(0).nullable().optional(),
-  fieldValues: z.record(z.string(), z.unknown()).optional(),
-  labelIds: TaskLabelIdsSchema.optional(),
-  /** A type of the ticket's board; null clears it. */
-  typeId: IdSchema.nullable().optional(),
-  /** An epic of the ticket's board; null takes it out of its epic. */
-  parentTicketId: IdSchema.nullable().optional(),
-})
+const UpdateTarget = z.object({ ticketId: IdSchema })
 
 export const runTicketUpdateTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { ticketId, parentTicketId, ...rest } = UpdateInput.parse(input)
-  const fields = { ...rest, ...(parentTicketId === undefined ? {} : { parentTaskId: parentTicketId }) }
+  const { ticketId } = UpdateTarget.parse(input)
+  const rawFields = { ...input }
+  delete rawFields.ticketId
+  const fields = UpdateTicketFieldsInputSchema.parse(rawFields)
   if (Object.keys(fields).length === 0) {
     throw new Error('Provide at least one ticket field to update.')
   }
