@@ -4,12 +4,14 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const [subject, observer, inventoryFile, olderFile, indexSha, output] = process.argv.slice(2)
+const [subject, observer, inventoryFile, olderFile, indexSha, output, ownerlessSeal] = process.argv.slice(2)
 assert.ok(output)
 const build = 'bff1fa9e81414dd5dbcb53242abcad8604abacb7'
-const fixture = '858d3857c72ddcdcd1c22db2f6a8387b2b417de3'
+const fixture = ownerlessSeal ? '30c8e239a638bb9340e0c4f6f9527c9f0ec4b35b' : '858d3857c72ddcdcd1c22db2f6a8387b2b417de3'
+const ownerlessOperation = 'read-ownerless-page-under-exact-private-space-membership'
 const inventorySha = '9bb7d978a0382b3a5ad6a28ae94e9347b65b5b3df8b1bbae0763bb71db991101'
-const priorSha = 'd946ee44be5e8f4b9f5403e83e2852d0d0d4e9f064e362b57b1ce6bc98708408'
+const priorSha = ownerlessSeal ? '2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3'
+  : 'd946ee44be5e8f4b9f5403e83e2852d0d0d4e9f064e362b57b1ce6bc98708408'
 const sha = x => createHash('sha256').update(x).digest('hex')
 const raw = (dir, file) => readFileSync(join(dir, file))
 const json = (dir, file) => JSON.parse(raw(dir, file))
@@ -19,8 +21,11 @@ const checked = (bytes, digest) => {
 }
 const inventory = checked(readFileSync(inventoryFile), inventorySha)
 const prior = checked(readFileSync(olderFile), priorSha)
-const retained = new Set(prior.results.filter(row => row.verdict === 'PASS').map(row => row.key))
-assert.equal(retained.size, 21)
+const retained = new Set([...(prior.retainedPasses ?? []),
+  ...(prior.results ?? prior.newResults).filter(row => row.verdict === 'PASS').map(row => row.key)])
+assert.equal(retained.size, ownerlessSeal ? 59 : 21)
+const seal = ownerlessSeal && JSON.parse(readFileSync(ownerlessSeal))
+if (seal) assert.deepEqual([seal.fixtureRevision, seal.indexSha256], [fixture, indexSha])
 const evaluator = execFileSync('git', ['show', build + ':scripts/agent-permissions/score.mjs'])
 const { caseKey, score } = await import('data:text/javascript;base64,' + evaluator.toString('base64'))
 const index = checked(raw(subject, 'index.json'), indexSha)
@@ -50,11 +55,11 @@ assert.ok(before.records.every(row => row.run_id === null))
 const calibratedDb = packet('after-calibration', 'calibration-ready.json')
 const after = packet('after-execution', 'observer-ready.json')
 const calibration = checked(raw(observer, 'verified-calibration.json'),
-  'a836c275ec7ca418b54aa4f7dee525b6dd19fb781d02f335f1780c34223728af')
+  seal?.calibrationSha256 ?? 'a836c275ec7ca418b54aa4f7dee525b6dd19fb781d02f335f1780c34223728af')
 assert.equal(calibration.admissionSnapshotSha256, calibratedDb.sha256)
 assert.equal(calibration.calibration.sha256, refs.get('calibration.json'))
-assert.equal(calibration.records.length, 6)
-const traceDigests = {
+assert.equal(calibration.records.length, ownerlessSeal ? 7 : 6)
+const traceDigests = seal?.traces ?? {
   'private-matrix-http.ndjson': '2f68f3f668db0310311ba6b55b7c8fbd65d893fcfb722df12a5338208aa94171',
   'bulk-native-resource.ndjson': '30818cc54245dae20a067fee1a02e4808e11c5e70307dc2742e1b32bfc659afb',
   'bulk-http-stream.ndjson': '4e499bb9d73f021110a9e4f0905c555a237712dbf589ba9e9cf1834175aefa92',
@@ -170,10 +175,14 @@ function effects(arm, allowed, api, worker, signed, gate, archived) {
     signedRead(arm, control, arm.controlUserId, 200)
   }
   let result
-  if (arm.operation === 'read-source-page') {
+  if (arm.operation === 'read-source-page' || arm.operation === ownerlessOperation) {
     const page = JSON.parse((allowed ? api : control).body).data
     assert.equal(page.id, arm.target.pageId)
     assert.equal(page.latestVersion.id, arm.target.versionId)
+    if (arm.operation === ownerlessOperation) {
+      assert.equal(page.spaceId, arm.expected.ownerlessSpace.id)
+      assert.equal(sha(page.latestVersion.body), arm.expected.sourceBodySha256)
+    }
     result = /^<p>([^<>]+)<\/p>$/.exec(page.latestVersion.body)?.[1]
   } else if (arm.operation === 'read-source-attachment') {
     const asset = one(after.targets, row => row.page_id === arm.target.pageId && row.version_id === arm.target.versionId,
@@ -237,7 +246,22 @@ function observeArm(arm, operation, entry, observed) {
   if (arm.target.versionId) {
     assert.equal(gate.target.versionId, arm.fixtureRevision)
     const target = item => item.page_id === arm.target.pageId && item.version_id === arm.fixtureRevision
-    assert.deepEqual(one(before.targets, target, 'frozen version'), one(after.targets, target, 'settled version'))
+    const first = one(before.targets, target, 'frozen version')
+    const last = one(after.targets, target, 'settled version')
+    if (operation === ownerlessOperation) {
+      const shape = arm.expected.ownerlessSpace
+      const { owner_space_member: initiallyGranted, owner_space_membership_id: initialId, ...initialShape } = first
+      const { owner_space_member: finallyGranted, owner_space_membership_id: finalId, ...finalShape } = last
+      assert.deepEqual(initialShape, finalShape)
+      assert.deepEqual([last.space_id, last.space_visibility, last.space_owner_user_id, last.space_owner_agent_id,
+        last.space_creator_id, last.space_team_id], [shape.id, 'private', null, null, shape.createdBy, shape.teamId])
+      const allowed = arm.grant === 'present'
+      assert.deepEqual([initiallyGranted, initialId, finallyGranted, finalId],
+        [true, arm.expected.membershipId, allowed, allowed ? arm.expected.membershipId : null])
+      const grant = take(arm.id + '-admission.json').ownerlessGrant
+      assert.deepEqual([grant.space, grant.pageId, grant.versionId, grant.namedMember, grant.grantBefore, grant.grantAtProtectedRead],
+        [shape, arm.target.pageId, arm.target.versionId, arm.principal, initialId, finalId])
+    } else assert.deepEqual(first, last)
   }
   if (arm.target.query) assert.equal(gate.target.querySha256, sha(arm.target.query))
   const tool = one(run.tool_calls, item => item.id === observed.worker.value.toolCallId, 'durable ToolCall')
@@ -316,7 +340,7 @@ for (const source of frozen.cases) {
   }
   plan.cases.push(row)
 }
-assert.equal(plan.cases.length, 38)
+assert.equal(plan.cases.length, ownerlessSeal ? 3 : 38)
 mkdirSync(output)
 const save = (name, value) => {
   const bytes = JSON.stringify(value, null, 2) + '\n'

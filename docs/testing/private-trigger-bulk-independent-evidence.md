@@ -37,3 +37,30 @@ node scripts/agent-permissions/score-private-trigger-bulk.mjs `
 | 38 new keys score | `cd09dad60b51765ad21d38cc355b1020f4577eeeefcda3128105510699617124` |
 | Combined census accounting | `2fdb9a8d2b1d0f0360b01aa915e18137ef6140f345fc768d1e48c2f99b2e25f3` |
 | Raw evidence bundle | `f507e4c98b5b6d2d1ca5cd23ccfd10ceea5e6c961f4ba428416ac4773cebd936` |
+
+## Ownerless private pages
+
+Fixture overlay `30c8e239a638bb9340e0c4f6f9527c9f0ec4b35b` ran 57 matched component pairs on the same `bff1fa9e` product. The three new formal passes cover `read-ownerless-page-under-exact-private-space-membership` for scheduler `05.01`, bearer webhook `06.01`, and signed HTTP event `07.01`, each with a private owner as the effective reader and a configured destination. The combined census has 62 passes and 1,230 missing keys and remains OPEN.
+
+Independent SELECT-only snapshots confirmed the exact private space had null human and agent owners and held the named member's grant before dispatch. On each denied arm the exact page and version remained present after removal of that grant. The same member retained access on each permitted arm. One eligible physical start calibrated seven native and signed HTTP operations before dispatch. The signed resource response, native reader, durable tool call and provider marker matched on each measured arm, and the signed event publisher joined to separately observed current authority. The retained 59 score replays unchanged.
+
+Extract the ownerless bundle, then run the same evaluator with the retained 59 score and the ownerless observer seal.
+
+```powershell
+$observer = '.artifacts/private-trigger-ownerless-62-archive-check'
+node scripts/agent-permissions/score-private-trigger-bulk.mjs `
+  "$observer/raw" $observer "$observer/census-1292.json" "$observer/earlier-59-score.json" `
+  1efe8f7e7f4d03cd037f1da7726dcc46d5a52b5a9fa56df8bbca340b26cda6a7 `
+  "$observer/score-reproduced" "$observer/seal.json"
+```
+
+| Ownerless receipt | SHA-256 |
+| --- | --- |
+| Frozen plan | `d0c129ab6741549a69335426bd4c08d1f406f5d33706c04edd85eb7a8ad68c16` |
+| Independent seven-operation calibration | `83798f76a97cd1797de8ea28d253897823a4935e7b3672dcad6cf222174f51d0` |
+| Independent terminal SQL | `fc13194df9e19f5eccf4902534fa68dcfc39c5cdc72e85e38bd50ae37d114444` |
+| Independent observer seal | `f62b4f5d1956121907eebd61972f945beaac2c9142a0d12a344151ae45f3e1f5` |
+| Exact arm crosswalk | `ffd9298d19b4af284e2ee70217bdbaeb5e8c0da0c9be07a2879819f543d52eb7` |
+| Three new keys score | `2388b63d8939f8334b03a275466da624b157d69fc5dea2de8ba1d9c43e665b68` |
+| Combined census accounting | `7ea964dcec4aff5f7bbfb1ab3413a8b0107bb7bea2397e0aaa2c4e58652b650c` |
+| Raw evidence bundle | `32d5dbfa095e61d022a74c6fcd046ff847fcf2a0afa942dbdb79f4b4426ebe2b` |
