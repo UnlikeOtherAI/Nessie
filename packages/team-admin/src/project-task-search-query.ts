@@ -164,7 +164,7 @@ export const searchProjectTaskPage = async (
   return prisma.$queryRaw<{ id: string; updated_at: Date; parent_position: number | null }[]>(Prisma.sql`
     SELECT t.id, t.updated_at, t.parent_position
     FROM tasks t
-    WHERE ${Prisma.join(clauses, Prisma.sql`\n      AND `)}
+    WHERE ${Prisma.join(clauses, '\n      AND ')}
     ORDER BY ${orderBy}
     LIMIT ${input.take}`)
 }
