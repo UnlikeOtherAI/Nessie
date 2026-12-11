@@ -182,7 +182,7 @@
       "Según lo que elijas, puede aparecer otro campo, como la sala para una reunión presencial. Si cambias de opción y el campo desaparece, se descarta lo que hayas escrito en él.",
       "Despliega los detalles para consultar los datos de la tarjeta sin pedirle otro mensaje al agente.",
       "Puedes seguir buscando el texto de mensajes antiguos aunque los botones de sus tarjetas ya no aparezcan.",
-      "Puedes preguntar por una decisión anterior en la misma conversación. El agente puede volver a abrir los detalles de la tarjeta que tiene permiso para leer.",
+      "Puedes preguntar por una decisión anterior en la misma conversación. El agente solo puede volver a abrir una tarjeta desde el historial si el mensaje que la contiene no tiene restricciones de acceso adicionales.",
       "Encima del cuadro de mensaje, <strong>Pendiente de tu respuesta</strong> muestra una tarjeta que puedes contestar. Elige Responder aquí o usa Ir al mensaje para leer la conversación original.",
       "Mientras el agente prepara una tarjeta, puedes ver el título y un extracto. Los controles están disponibles cuando se publica. Si el estado enlaza con la ejecución que publicó la tarjeta, selecciónalo para ver el razonamiento del agente en la conversación.",
       "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación.",

@@ -81,8 +81,8 @@ const resolveLimit = (value: unknown): number => {
  * Page reads return exactly the rows `message_search` may return — accessible
  * channels, soft-deleted and basis-carrying rows excluded — and the read owes
  * the run the same provenance. What differs is only that nothing has to be
- * guessed: the page is the conversation as it happened. Exact card reads
- * also check the run's current conversation admission, including its basis.
+ * guessed: the page is the conversation as it happened. Exact card reads apply
+ * the same unrestricted-message rule and check the run's current conversation admission.
  */
 export const runMessageHistoryTool = async (
   context: BuiltinToolRuntimeContext,

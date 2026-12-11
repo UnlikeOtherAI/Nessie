@@ -273,13 +273,13 @@ runDatabaseTest('a card reference reopens only the admitted text twin in its ori
   })
   const original = renderAgentCardPlainText(card)
   const posted = await postAgentCard(tool, runContext, { card, expiresAt: null, respondentUserIds: [s.ownerId] })
+  assert.equal(posted.restricted, false)
   const answer = 'Friday.\nI need the hearing loop.'
   await personSays(prisma, s, answer, posted.messageId)
   const reader = {
     compactSettledCards: true, consumedSources: createConsumedSourceSink(), organizationId: s.organizationId,
     threadId: s.threadId, viewer: { kind: 'user' as const, userId: s.ownerId,
-      scopes: await prisma.messageBasisScope.findMany({ where: { messageId: posted.messageId },
-        select: { scopeType: true, scopeId: true } }) },
+      scopes: [{ scopeType: 'user' as const, scopeId: s.ownerId }] },
     // Read as the room. A subsequently added private source is inaccessible.
     addedRestriction: () => [],
   }
@@ -307,6 +307,18 @@ runDatabaseTest('a card reference reopens only the admitted text twin in its ori
   assert.equal(first.slice(0, next.index) + (await readPage(next[1]!)).outputPreview, original)
   assert.equal(await readSettledCard(prisma, { ...reader, threadId: randomUUID() }, posted.messageId), null)
   assert.equal(await readSettledCard(prisma, { ...reader, withholdConversation: true }, posted.messageId), null)
+  const historyPage = async () => (await runMessageHistoryTool(tool, { threadId: s.threadId })).outputPreview
+  assert.ok((await historyPage()).includes(`messageId=${posted.messageId}`))
+  await prisma.messageBasisScope.create({ data: {
+    messageId: posted.messageId, organizationId: s.organizationId, scopeId: s.ownerId, scopeType: 'user',
+  } })
+  // This requester holds the card's only scope. Both forms of History still exclude it.
+  await assert.rejects(readPage(), /unavailable/)
+  await assert.rejects(readPage(next[1]!), /unavailable/)
+  const restrictedPage = await historyPage()
+  assert.ok(!restrictedPage.includes(`messageId=${posted.messageId}`))
+  assert.ok(!restrictedPage.includes('Aquarium'))
+  assert.ok(restrictedPage.includes('Friday.'))
   await prisma.messageBasisScope.create({ data: {
     messageId: posted.messageId, organizationId: s.organizationId, scopeId: randomUUID(), scopeType: 'project',
   } })

@@ -182,7 +182,7 @@
       "Glede na izbiro se lahko prikaže dodatno polje, na primer za prostor pri srečanju v živo. Če izbiro spremenite in polje izgine, se vnos v tem polju ne upošteva.",
       "Razširite podrobnosti in si oglejte podatke na kartici, ne da bi od agenta zahtevali novo sporočilo.",
       "Po besedilu starejših sporočil lahko še vedno iščete, tudi če gumbi na njihovih karticah niso več na voljo.",
-      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko znova odpre podrobnosti kartice, za katere ima dovoljenje za branje.",
+      "O prejšnji odločitvi lahko vprašate v istem pogovoru. Agent lahko iz zgodovine pogovora znova odpre kartico le, če za sporočilo s kartico ne veljajo dodatne omejitve dostopa.",
       "Nad poljem za sporočilo <strong>Čaka na vaš odgovor</strong> prikaže kartico, na katero lahko odgovorite. Odgovorite tam ali odprite prvotno sporočilo.",
       "Med pripravo kartice se lahko prikažeta naslov in odlomek. Gumbe lahko uporabite po objavi. Če stanje vodi do opravila, ki je objavilo kartico, ga izberite za ogled razmišljanja agenta v pogovoru.",
       "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",

@@ -182,7 +182,7 @@
       "Your choice can reveal another field, such as a room for an in-person meeting. If you change your choice and the field disappears, your answer to that field is ignored.",
       "Expand the details to inspect the data on a card without requesting another message from the agent.",
       "You can still search for the text of older posts, even when their card controls are gone.",
-      "You can ask about an earlier decision in the same conversation. The agent can reopen the card details it has permission to read.",
+      "You can ask about an earlier decision in the same conversation. The agent can reopen a card from history only if the message containing it has no additional access restrictions.",
       "Above the message box, <strong>Waiting on you</strong> shows a card you can answer. Choose Answer here to fill it in, or Go to message to read the original exchange.",
       "While the agent prepares a card, you may see its title and an excerpt. Use the controls once the card is posted. When the status links to the posting run, select it to see the agent’s thought process in this conversation.",
       "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",

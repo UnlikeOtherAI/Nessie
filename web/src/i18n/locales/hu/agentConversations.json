@@ -182,7 +182,7 @@
       "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
       "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
       "A régebbi üzenetek szövege továbbra is kereshető, akkor is, ha a kártyák gombjai már nem érhetők el.",
-      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök újra megnyithatja azokat a kártyaadatokat, amelyek olvasására jogosult.",
+      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök csak akkor nyithatja meg újra a kártyát a beszélgetési előzményekből, ha a kártyát tartalmazó üzenetre nem vonatkozik további hozzáférési korlátozás.",
       "Az üzenetmező fölött a <strong>Válaszra vár</strong> jelzésnél megjelenik egy megválaszolható kártya. Válaszoljon ott, vagy nyissa meg az eredeti üzenetet.",
       "A kártya készítése közben láthatóvá válhat a címe és egy részlete. A gombokat a közzététel után használhatja. Ha az állapot a kártyát közzétevő futtatásra hivatkozik, kattintson rá az ügynök gondolatmenetének megtekintéséhez.",
       "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
