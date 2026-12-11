@@ -74,10 +74,17 @@ export const thoughtLineagePrivateSources = (
 /**
  * An optional native thought cannot introduce a private channel the current
  * viewer cannot read. Published copies with no private sources follow the
- * ordinary audience checks. Provider admission still rechecks the full basis.
+ * ordinary audience checks. A chosen owner-orphan read keeps its trusted proof
+ * and original lineage. Provider admission still rechecks the full basis.
  */
-export const canUseOptionalThoughtSources = (lineage: ThoughtDisclosureLineage, viewer?: DisclosureViewer): boolean =>
-  !viewer || lineage.sources.length === 0 || viewerSatisfiesBasis(lineage.sources.map(source =>
+export const canUseOptionalThoughtSources = (
+  lineage: ThoughtDisclosureLineage,
+  viewer?: DisclosureViewer,
+  chosenBy?: string,
+): boolean =>
+  !viewer || lineage.sources.length === 0
+  || (viewer.kind === 'user' && viewer.userId === chosenBy && isOwnedOrphanMemoryLineage(lineage, viewer.userId))
+  || viewerSatisfiesBasis(lineage.sources.map(source =>
     ({ scopeType: 'channel', scopeId: source.sourceChannelId })), viewer)
 
 /**
