@@ -14,7 +14,7 @@ import { sweepDueScheduledTriggers } from '../../../worker/src/control/trigger-s
 import { withNativeFern } from './weekly-publication-agent.mjs'
 import { observeWeeklyPublication, weeklyReuseKeys } from './weekly-publication-observer.mjs'
 import { checkPairedTicketQuote } from './weekly-publication-ticket.mjs'
-import { weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
+import { weeklyMatrixCase, weeklyOrderCases, weeklyPublicationCases } from './weekly-publication-cases.mjs'
 import { checkPublicationOrder } from './weekly-publication-order.mjs'
 import { checkWeeklyChannelParity, prepareWeeklyChannelObserver } from './weekly-publication-channel-parity.mjs'
 import { assertDue, effects } from './weekly-publication-scheduler.mjs'
@@ -59,7 +59,8 @@ test('the autumn schedule selects a future pair at 09:00 in London', () => {
 })
 
 const templateUrl = process.env.DATABASE_URL
-for (const { variant, database, expected } of [...weeklyPublicationCases, ...weeklyOrderCases]) {
+const testCases = process.env.NESSIE_WEEKLY_MATRIX === '1' ? [weeklyMatrixCase] : [...weeklyPublicationCases, ...weeklyOrderCases]
+for (const { variant, database, expected } of testCases) {
   test('weekly publication: ' + variant, async t => {
     assertDisposableDatabase()
     const address = new URL(templateUrl)
@@ -70,7 +71,8 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
     const sql = []
     db.$on('query', e => sql.push(e.query))
     t.after(() => db.$disconnect())
-    const f = await seedWeeklyPublication(db)
+    const matrix = variant === weeklyMatrixCase.variant
+    const f = await seedWeeklyPublication(db, { recipientMatrix: matrix })
     const { firstWednesday, secondWednesday, additionalStart } = f
     const app = Fastify()
     t.after(() => app.close())
@@ -80,7 +82,7 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       actor: { actorType: 'user', actorId: signedIn, roles: [signedIn === f.siblingOwner ? 'owner' : 'member'] },
       tenant: [f.dev, f.siblingOwner].includes(signedIn) ? f.sibling : f.selected, actionContext: { requestId: randomUUID() },
     })
-    const recipientParity = variant === 'same recipient over signed HTTP and paired MCP'
+    const recipientParity = matrix || variant === 'same recipient over signed HTTP and paired MCP'
     let client
     let server
     let recipient
@@ -113,6 +115,11 @@ for (const { variant, database, expected } of [...weeklyPublicationCases, ...wee
       registerMcpAgentAuthRoutes(app, deps)
       registerTaskCommentRoutes(app, deps)
       const { credentialId } = await client.start()
+      if (matrix) {
+        const { checkWeeklyRecipientMatrix } = await import('./weekly-publication-matrix.mjs')
+        await checkWeeklyRecipientMatrix({ t, db, database, observer, client, authority, f, credentialId })
+        return
+      }
       const { prepareWeeklyTicketCredentials, weeklyTicketObserverPhases, checkWeeklyTicketParity } =
         await import('./weekly-publication-ticket-parity.mjs')
       const credentials = await prepareWeeklyTicketCredentials(client)

@@ -1,3 +1,5 @@
+export const weeklyMatrixCase = { variant: 'same-key weekly recipient matrix', database: 'weekly_projection_test_matrix' }
+
 export const weeklyRecipientCases = [
   { variant: 'same recipient over signed HTTP and paired MCP', database: 'weekly_projection_test_recipient' },
   { variant: 'wholly missed occurrence', database: 'weekly_projection_test_missed' },
