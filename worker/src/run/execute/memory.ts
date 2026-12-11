@@ -115,7 +115,8 @@ export const buildMemoryContext = (input: {
   const parts = memoryIndexParts(input.memories)
   const section = { cards: input.learned?.cards ?? [], learned: input.learned?.learned ?? [], ...parts }
   return { ...renderMemorySection(section), blocks: renderMemoryBlocks(section),
-    hasProcedureIndex: parts.procedures.length > 0 || input.memories.some(memory => isSavedProcedure(memory) || isInstalledProcedure(memory)) }
+    hasProcedureIndex: parts.procedures.length > 0
+      || input.memories.some(memory => isSavedProcedure(memory) || isInstalledProcedure(memory)) }
 }
 
 /** Which memory tools a run holds, from its resolved toolset. */
@@ -385,6 +386,7 @@ export const recallMemories = async (
       query: prompt,
       runningAgentId: context.agent.id,
       sessionId: payload.actorContext.actionContext.sessionId,
+      selectedTeamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
       teamId:
         payload.actorContext.tenant.teamId
         ?? payload.actorContext.actionContext.teamId

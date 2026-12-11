@@ -47,6 +47,7 @@ const insertRow = async (pool: Pool, table: string, known: Record<string, unknow
 
 export class ThoughtsEngine {
   private readonly organizationId = randomUUID()
+  private readonly teamId = randomUUID()
   private readonly roomId = randomUUID()
   private readonly agentId = randomUUID()
   /** The person every question is asked by, and every standing fact is about. */
@@ -56,7 +57,10 @@ export class ThoughtsEngine {
   constructor(private readonly pool: Pool, private readonly cache: EmbeddingCache) {}
 
   async open(): Promise<void> {
+    const projectId = randomUUID()
     await insertRow(this.pool, 'organizations', { id: this.organizationId, name: `recall-benchmark-${Date.now()}` })
+    await insertRow(this.pool, 'projects', { id: projectId, organization_id: this.organizationId, name: 'Recall benchmark' })
+    await insertRow(this.pool, 'teams', { id: this.teamId, project_id: projectId })
   }
 
   async close(): Promise<void> {
@@ -67,8 +71,9 @@ export class ThoughtsEngine {
     const tag = this.cache.tagFor('thoughts', 'passage')
     for (let start = 0; start < memories.length; start += 200) {
       const batch = memories.slice(start, start + 200)
-      // The five values every row shares come first; each row then adds six of its own.
-      const values: unknown[] = [this.agentId, this.roomId, this.organizationId, EMBEDDING_MODEL, EMBEDDING_DIMENSIONS]
+      // The values every row shares come first; each row then adds six of its own.
+      const values: unknown[] = [this.agentId, this.roomId, this.organizationId,
+        EMBEDDING_MODEL, EMBEDDING_DIMENSIONS, this.teamId]
       const rows = batch.map((memory) => {
         const id = uuidOf(memory.id)
         this.byUuid.set(id, memory.id)
@@ -80,12 +85,12 @@ export class ThoughtsEngine {
             ...(memory.standing ? { kind: 'knowledge', subject: 'person', subject_user_id: this.askerId } : {}) }),
           memory.ageDays)
         return `($${at + 1}::uuid, $${at + 2}, $${at + 3}, $${at + 4}::vector, $1, 'agent'::"ThoughtOwnerType",
-          'channel'::"ThoughtAudienceType", $2::uuid, $3::uuid, 'channel'::"ThoughtVisibility", 'normal', 0.5,
+          'channel'::"ThoughtAudienceType", $2::uuid, $3::uuid, $6::uuid, 'channel'::"ThoughtVisibility", 'normal', 0.5,
           $${at + 5}::jsonb, $4, $5::int, now() - make_interval(days => $${at + 6}::int),
           now() - make_interval(days => $${at + 6}::int))`
       })
       await this.pool.query(`INSERT INTO thoughts (id, content, content_hash, embedding, owner_id, owner_type,
-        audience_type, audience_id, organization_id, visibility, sensitivity_tier, importance, metadata,
+        audience_type, audience_id, organization_id, team_id, visibility, sensitivity_tier, importance, metadata,
         embedding_model, dims, created_at, updated_at) VALUES ${rows.join(',\n')}`, values)
     }
     // A bulk load leaves the planner with an empty table's statistics; production grows slowly enough to keep them.
@@ -128,7 +133,7 @@ export class ThoughtsEngine {
     const started = performance.now()
     const rows = await searchThoughtCandidatesInScopes({
       audienceIds: [this.roomId], audienceTypes: ['channel'], currentAudienceId: this.roomId,
-      currentAudienceType: 'channel', limit: RECALL_SEARCHED, organizationId: this.organizationId,
+      currentAudienceType: 'channel', limit: RECALL_SEARCHED, organizationId: this.organizationId, teamId: this.teamId,
       query: query.text, queryEmbedding: vector, runningAgentId: this.agentId,
     }, this.pool)
     const elapsedMs = performance.now() - started

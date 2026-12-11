@@ -303,6 +303,7 @@ export type SearchThoughtsInScopesInput = {
   // Null for autonomous runs with no requesting user.
   userId: string | null
   runningAgentId: string
+  selectedTeamId: string | null
   audienceTypes: string[]
   audienceIds: string[]
   threshold?: number
@@ -387,6 +388,7 @@ const rankThoughtsInScopes = async (
       query: input.query,
       queryEmbedding,
       runningAgentId: input.runningAgentId,
+      teamId: input.selectedTeamId,
       threshold: input.threshold,
     },
     config.pool,
