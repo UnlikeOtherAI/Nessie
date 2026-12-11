@@ -50,9 +50,9 @@ export async function observeOpen(original, context, pageId, access, options) {
   return result
 }
 
-if (process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1') {
+if (process.env.NESSIE_TRIGGER_RESOURCE_MANUAL === '1' || process.env.NESSIE_TRIGGER_RESOURCE_ATTACHMENT === '1') {
   if (!directory || globalThis[Symbol.for('nessie.test.loopbackOnly')] !== true) {
-    throw new Error('The manual page reader preload requires a fresh evidence directory and the loopback-only guard.')
+    throw new Error('The fixture page reader preload requires a fresh evidence directory and the loopback-only guard.')
   }
   registerHooks({
     resolve(specifier, context, nextResolve) {
