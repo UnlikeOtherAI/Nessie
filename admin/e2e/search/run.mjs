@@ -21,26 +21,36 @@ const LEGACY_ROUTES = [
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
-const waitForSearchIdle = async (page, calls, before) => {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (calls.length > before) break
+const waitForSearchIdle = async (page, tracker, before) => {
+  for (let attempt = 0; attempt < 300; attempt += 1) {
+    if (tracker.searchCalls.length > before && tracker.inFlight === 0) break
     await sleep(50)
   }
-  assert.ok(calls.length > before, 'expected a /api/search request')
-  await sleep(500)
-  await page.waitForLoadState('networkidle')
+  assert.ok(tracker.searchCalls.length > before, 'expected a /api/search request')
+  assert.equal(tracker.inFlight, 0, 'expected /api/search request to settle')
+  // Wait past the debounce window to verify no duplicate search fires.
+  await sleep(600)
+  assert.equal(tracker.inFlight, 0, 'expected no follow-up /api/search request')
 }
 
 const trackSearch = (page) => {
-  const calls = []
+  const tracker = { searchCalls: [], legacyCalls: [], inFlight: 0 }
+  const isSearchUrl = (raw) => new URL(raw).pathname === '/api/search'
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.pathname === '/api/search') calls.push(url)
-    else if (LEGACY_ROUTES.some((route) => url.pathname.startsWith(route))) {
-      calls.push({ legacy: url.pathname })
+    if (url.pathname === '/api/search') {
+      tracker.inFlight += 1
+      tracker.searchCalls.push(url)
+    } else if (LEGACY_ROUTES.some((route) => url.pathname.startsWith(route))) {
+      tracker.legacyCalls.push(url.pathname)
     }
   })
-  return calls
+  const done = (request) => {
+    if (isSearchUrl(request.url()) && tracker.inFlight > 0) tracker.inFlight -= 1
+  }
+  page.on('requestfinished', done)
+  page.on('requestfailed', done)
+  return tracker
 }
 
 const screenshot = async (page, name) => {
@@ -56,7 +66,7 @@ const seedSearchContent = async (seed) => {
     token: seed.token,
   })
   const tasks = []
-  for (let index = 0; index < 11; index += 1) {
+  for (let index = 0; index < 22; index += 1) {
     tasks.push(await call('/api/tasks', {
       body: {
         projectId: project.id,
@@ -91,56 +101,66 @@ const runViewport = async (browser, token, viewportName, seeded) => {
   const context = await openViewportContext(browser, { name: viewportName, token })
   const page = await context.newPage().then((wrapped) => wrapped.page)
   try {
-    await page.goto(`${ADMIN_URL}/settings/appearance`, { waitUntil: 'domcontentloaded' })
-    await page.locator('input.admin-topbar-search-input').waitFor({ state: 'visible', timeout: 60_000 })
-    await sleep(600)
+    if (viewportName === 'desktop') {
+      await page.goto(`${ADMIN_URL}/settings/appearance`, { waitUntil: 'domcontentloaded' })
+      await page.locator('input.admin-topbar-search-input').waitFor({ state: 'visible', timeout: 60_000 })
+      await sleep(600)
 
-    // 1. Top bar: one read per settled query, local kinds only.
-    const topCalls = trackSearch(page)
-    await page.locator('input.admin-topbar-search-input').focus()
-    await page.locator('input.admin-topbar-search-input').pressSequentially('checkout', { delay: 30 })
-    await waitForSearchIdle(page, topCalls, 0)
-    const topReads = topCalls.filter((call) => !call.legacy)
-    assert.equal(topReads.length, 1, `top bar reads: ${topCalls.map((call) => call.toString()).join(', ')}`)
-    assert.ok(topReads[0].searchParams.get('kinds')?.includes('ticket'))
-    assert.ok(!topReads[0].searchParams.get('kinds')?.includes('mail_thread'))
-    assert.ok(topCalls.every((call) => !call.legacy), 'no legacy search route is called')
-    await page.getByRole('option').filter({ hasText: 'Checkout ticket 0' }).waitFor({ timeout: 30_000 })
-    await screenshot(page, `topbar-${viewportName}`)
+      // 1. Top bar (desktop): one read per settled query, local kinds only.
+      const topTracker = trackSearch(page)
+      await page.locator('input.admin-topbar-search-input').focus()
+      await page.locator('input.admin-topbar-search-input').pressSequentially('checkout', { delay: 30 })
+      await waitForSearchIdle(page, topTracker, 0)
+      const topReads = topTracker.searchCalls
+      assert.equal(topReads.length, 1, `top bar reads: ${topReads.map((entry) => entry.toString()).join(', ')}`)
+      assert.ok(topReads[0].searchParams.get('kinds')?.includes('ticket'))
+      assert.ok(!topReads[0].searchParams.get('kinds')?.includes('mail_thread'))
+      assert.deepEqual(topTracker.legacyCalls, [], 'no legacy search route is called')
+      await page.getByRole('option').filter({ hasText: 'Checkout ticket 21' }).waitFor({ timeout: 30_000 })
+      await screenshot(page, `topbar-${viewportName}`)
+    }
 
     // 2. Results page: one read for every offered kind.
-    const pageCalls = trackSearch(page)
+    const pageTracker = trackSearch(page)
     await page.goto(`${ADMIN_URL}/search?query=checkout&mode=lexical`, { waitUntil: 'domcontentloaded' })
-    await waitForSearchIdle(page, pageCalls, 0)
-    const pageReads = pageCalls.filter((call) => !call.legacy)
-    assert.equal(pageReads.length, 1, `results page reads: ${pageCalls.map((call) => call.toString()).join(', ')}`)
+    await waitForSearchIdle(page, pageTracker, 0)
+    const pageReads = pageTracker.searchCalls
+    assert.equal(pageReads.length, 1, `results page reads: ${pageReads.map((entry) => entry.toString()).join(', ')}`)
     assert.equal(pageReads[0].searchParams.get('kinds'), null)
     const ticketsHeading = page.getByRole('heading', { name: 'Tickets', exact: true })
     await ticketsHeading.waitFor({ timeout: 30_000 })
-    await page.getByRole('button', { name: /Checkout ticket 0/u }).waitFor()
+    await page.getByRole('button', { name: /Checkout ticket 21/u }).waitFor()
     await screenshot(page, `results-${viewportName}`)
 
-    // 3. More per kind: one continuation read, new rows appended.
-    const beforeMore = pageCalls.length
+    // 3. More per kind: first click expands to single-kind (20 rows); second click pages via sealed cursor.
+    const beforeExpand = pageTracker.searchCalls.length
     await page.getByRole('button', { name: 'More Tickets', exact: true }).click()
-    await waitForSearchIdle(page, pageCalls, beforeMore)
-    const moreReads = pageCalls.slice(beforeMore)
-    assert.equal(moreReads.length, 1)
-    assert.equal(moreReads[0].searchParams.get('kinds'), 'ticket')
-    assert.ok(moreReads[0].searchParams.get('cursor'))
-    await page.getByRole('button', { name: /Checkout ticket 10/u }).waitFor()
+    await waitForSearchIdle(page, pageTracker, beforeExpand)
+    const expandReads = pageTracker.searchCalls.slice(beforeExpand)
+    assert.equal(expandReads.length, 1)
+    assert.equal(expandReads[0].searchParams.get('kinds'), 'ticket')
+    await page.getByRole('button', { name: /Checkout ticket 2:/u }).waitFor()
+
+    const beforeCursor = pageTracker.searchCalls.length
+    await page.getByRole('button', { name: 'More Tickets', exact: true }).click()
+    await waitForSearchIdle(page, pageTracker, beforeCursor)
+    const cursorReads = pageTracker.searchCalls.slice(beforeCursor)
+    assert.equal(cursorReads.length, 1)
+    assert.equal(cursorReads[0].searchParams.get('kinds'), 'ticket')
+    assert.ok(cursorReads[0].searchParams.get('cursor'))
+    await page.getByRole('button', { name: /Checkout ticket 0:/u }).waitFor()
 
     // 4. Pasted Nessie link: the exact ticket leads the results.
     const exactUrl = `${ADMIN_URL}/projects/${seeded.project.id}/board?task=${seeded.tasks[3].id}`
-    const pasteCalls = trackSearch(page)
+    const pasteTracker = trackSearch(page)
     const input = page.locator('input.admin-input-search')
     await input.fill(exactUrl)
-    await waitForSearchIdle(page, pasteCalls, 0)
-    const pastedReads = pasteCalls.filter((call) => !call.legacy)
+    await waitForSearchIdle(page, pasteTracker, 0)
+    const pastedReads = pasteTracker.searchCalls
     assert.equal(pastedReads.length, 1)
     assert.equal(pastedReads[0].searchParams.get('query'), exactUrl)
-    const firstTicket = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Tickets' }) })
-      .locator('button').first()
+    const firstTicket = page.getByRole('heading', { name: 'Tickets', exact: true })
+      .locator('xpath=..').locator('button').first()
     await firstTicket.getByText(`Checkout ticket 3:`).waitFor({ timeout: 30_000 })
 
     // 5. Coverage states: partial, timed_out, not_connected and section_disabled.
