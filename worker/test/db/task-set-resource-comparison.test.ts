@@ -7,10 +7,10 @@ import { registerTaskSetRoutes } from '../../../api/src/routes/task-sets.js'
 import { triggerResourceApi } from '../../../api/test/fixtures/trigger-resource-api.js'
 import { assertNestedEvidenceDatabase, freezeNestedRead } from '../../test-harness/nested-resource-plan.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
-import type { ExecutionDependencies } from '../run/execute/types.js'
-import { claimTaskSetItem } from './admission.js'
-import { processTaskSetItem } from './processor.js'
-import { seedTaskSetRecoveryFixture } from './recovery-fixture.js'
+import type { ExecutionDependencies } from '../../src/run/execute/types.js'
+import { claimTaskSetItem } from '../../src/task-sets/admission.js'
+import { processTaskSetItem } from '../../src/task-sets/processor.js'
+import { seedTaskSetRecoveryFixture } from '../../src/task-sets/recovery-fixture.js'
 
 test('task-set processor rechecks assigned item input on journal recovery', {
   skip: !process.env.NESSIE_NESTED_RESOURCE_EVIDENCE,
