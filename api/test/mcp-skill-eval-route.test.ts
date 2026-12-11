@@ -69,7 +69,9 @@ const endpoint = async (t: { after: (fn: () => Promise<void>) => void }, mode: '
   return { call }
 }
 
-const skillOf = (answer: { status: number; text: string; body: { result?: { content?: { text: string }[] } } | null }) =>
+const skillOf = (answer: {
+  status: number; text: string; body: { result?: { content?: { text: string }[] } } | null
+}) =>
   JSON.parse(answer.body?.result?.content?.[0]?.text ?? 'null') as
     { skill?: string; code?: string; tools?: { name: string }[] } | null
 

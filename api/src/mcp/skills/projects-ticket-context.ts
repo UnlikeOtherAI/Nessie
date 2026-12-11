@@ -6,18 +6,18 @@ import type { SectionSkill } from './skill.js'
  *
  * Each step was traced in the code before it was written:
  *
- * 1. Find:   `api/src/mcp/tools/task-search.ts:39-56` (the inputs), `:116-134`
- *            (the short card), `:173-177` (`hasMore`, `nextCursor`).
- * 2. Read:   `api/src/mcp/tools/boards.ts:273-327` (`nessie_task_get`), and its
+ * 1. Find:   `api/src/mcp/tools/task-search.ts:39-56` (the inputs), `:116-136`
+ *            (the short card), `:174-178` (`hasMore`, `nextCursor`).
+ * 2. Read:   `api/src/mcp/tools/boards.ts:308-362` (`nessie_task_get`), and its
  *            documents at `api/src/mcp/tools/task-documents.ts:20-45`.
- * 3. Comments: `api/src/mcp/tools/task-activity.ts:130-158`.
- * 4. A file: `api/src/mcp/tools/task-activity.ts:353-406`; the list at `:247-271`.
- * 5. A document: `api/src/mcp/tools/documents.ts:182-212` (`nessie_doc_get`);
+ * 3. Comments: `api/src/mcp/tools/task-activity.ts:134-162`.
+ * 4. A file: `api/src/mcp/tools/task-activity.ts:357-410`; the list at `:251-271`.
+ * 5. A document: `api/src/mcp/tools/documents.ts:231-263` (`nessie_doc_get`);
  *            a withheld link at `api/src/mcp/tools/task-documents.ts:34-44`.
  * 6. Around it: `task-search.ts:52`, `api/src/mcp/tools/task-checklists.ts:15-27`,
  *            `api/src/mcp/tools/task-assignment.ts:15-25`.
- * 7. Add:   `api/src/mcp/tools/task-activity.ts:159-192` (a comment),
- *            `api/src/mcp/tools/document-search.ts:63-97` (finding a page),
+ * 7. Add:   `api/src/mcp/tools/task-activity.ts:163-195` (a comment),
+ *            `api/src/mcp/tools/document-search.ts:65-102` (finding a page),
  *            `api/src/mcp/tools/task-document-links.ts:40-86` (the link).
  * 8. Person: `api/src/mcp/tools/task-document-links.ts:22-25` and `:77-79`
  *            (`copy_required` links nothing; making the copy is the person's).
@@ -36,31 +36,30 @@ export const ticketContextSkill: SectionSkill = {
   ],
   links: [
     'ticket → comments, files and linked documents, each read with the ticket’s `taskId`.',
-    'ticket → its epic (`parentTaskId`) and the epic’s other tickets: nessie_task_search `parentTaskId`.',
-    'document → ticket: nessie_task_document_link_add. A link the person cannot read is left out of the list.',
+    'ticket → its epic (`parentTaskId`) and its siblings: nessie_task_search `parentTaskId`.',
+    'document → ticket: nessie_task_document_link_add. Unreadable links are left out of the list.',
   ],
   steps: [
-    { by: 'agent', text: 'Find it: nessie_task_search with `text` (words of its title, its id or a mirrored key), narrowed '
-      + 'by `projectId` or `boardId`. The cards are short; when hasMore is true the list is partial: pass nextCursor as '
-      + '`cursor`.' },
-    { by: 'agent', text: 'Read it: nessie_task_get `taskId` returns its fields, description, labels, files and comment '
-      + 'count, with the linked documents this person may read. documentsNotRead says why none were read.' },
-    { by: 'agent', text: 'Comments: nessie_task_comment_list `taskId`, oldest first. A long thread pages: pass nextCursor '
-      + 'as `cursor`.' },
-    { by: 'agent', text: 'A file: nessie_task_attachment_get `taskId` `attachmentId`. Images and text files come back as '
-      + 'contentBase64; other files only as details, downloadable from the ticket in Nessie.' },
-    { by: 'agent', text: 'A linked document: nessie_doc_get `pageId`. A page this person cannot read is left out of the '
+    { by: 'agent', text: 'Find it: nessie_task_search `text` (title words, id or mirrored key), with `projectId` or '
+      + '`boardId`. Short cards; while the answer has more, pass its next cursor as `cursor`.' },
+    { by: 'agent', text: 'Read it: nessie_task_get `taskId` gives fields, description, labels, files and comment count, '
+      + 'plus the linked documents this person may read. Say why if it gives no documents.' },
+    { by: 'agent', text: 'Comments: nessie_task_comment_list `taskId`, oldest first; while the answer has more, pass '
+      + 'its next cursor as `cursor`.' },
+    { by: 'agent', text: 'A file: nessie_task_attachment_get `taskId` `attachmentId`. Images and text up to 4 MiB come '
+      + 'back as contentBase64; other files only as details, downloaded in Nessie.' },
+    { by: 'agent', text: 'A linked page: nessie_doc_get `pageId`. Pages this person cannot read are left out of the '
       + 'list and not counted.' },
-    { by: 'agent', text: 'Around it: nessie_task_search `parentTaskId` for an epic’s tickets, nessie_task_checklist_read '
-      + '`taskId` for its checklist, nessie_task_assignee_list `taskId` for who can take it.' },
-    { by: 'agent', text: 'Add to it (write runner): nessie_task_comment_add `taskId` `body`. To link a page, find it with '
-      + 'nessie_doc_search `query`, then nessie_task_document_link_add `taskId` `pageId`.' },
+    { by: 'agent', text: 'Around it: nessie_task_search `parentTaskId` for an epic’s tickets, '
+      + 'nessie_task_checklist_read `taskId` for its checklist, nessie_task_assignee_list `taskId` for assignees.' },
+    { by: 'agent', text: 'Add to it (write runner): nessie_task_comment_add `taskId` `body`. To link a page, find it '
+      + 'with nessie_doc_search `query`, then nessie_task_document_link_add `taskId` `pageId`.' },
     { by: 'person', text: 'When a link answers copy_required, the person makes a copy from the ticket in Nessie. Nothing '
       + 'is linked until then.' },
   ],
   rules: [
-    'A partial list is not the whole: when hasMore is true, page to the end before answering.',
-    'documentsNotRead means documents were not read, not that the ticket has none. Say which.',
+    'A partial list is not the whole: while a search or comment answer has more, page to the end before answering.',
+    'When a ticket answer says documents were not read, that is not a ticket with none. Say which.',
     'The search lists only tickets this person may read. Do not answer from a look-alike title.',
   ],
   elsewhere: [{ section: 'documents', for: 'Reading a linked page' }],
