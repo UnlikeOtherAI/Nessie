@@ -208,6 +208,43 @@ answer tokens unresolved. The writer controls exercise a thinking-only
 `length` result, and the live receipt distinguishes its structural failure
 from interrupted transport and malformed streams.
 
+### Writer capacity diagnostic
+
+The four second-turn writer attempts on `8d71c02a90` also reached 1,600 tokens
+with a Strata `length` finish. They align uniquely with four consecutive
+writer and reader blocks in the local completion log. Each capped generation
+immediately precedes the independently metered sequence of 9, 9, 10 and 10
+reader dispatches. The writer stream bodies were not captured in that run.
+The installed Strata server validates the requested JSON object after
+generation. On a length stop, it emits a provider error envelope inside the
+HTTP 200 stream. Nessie records that structured refusal as a failed extraction
+and still rejects malformed envelopes.
+
+The writer sets the total completion allowance in
+`MEMORY_EXTRACTION_MAX_OUTPUT_TOKENS`. Its reasoning effort comes from the
+team's Low utility tier, with a deployment fallback of `low` for this helper.
+Reader `--effort` applies to the reader.
+
+Run the diagnostic through the shared Maxis lease on the dedicated fixture
+database and with the loopback guard loaded before the worker. The prepare
+phase of `worker/test-harness/learning/writer-cap-probe.ts` freezes a new
+corrective second-turn source with one separate standing fact. Run evaluate
+with the resulting `--planSha256`. Evaluate makes two sequential writer
+calls against that same admitted input, in order, with caps of 1,600 and
+3,200. The request checksums must match after removing the cap. Both calls
+use the same model, `low` effort and streamed JSON object format.
+
+The receipt records HTTP and SSE termination, frame shape and checksums,
+reported usage, answer byte count, candidate counts and validation results.
+A useful result must contain one grounded procedure that follows the cursor
+through the last page, filters to shipped units and uses both observed
+operations. It must also include a separate grounded knowledge candidate for
+the Violet Relay schedule. Record malformed outputs, absent usage, wrong
+citations, contamination and any writes. The diagnostic ends before filing
+candidate content and makes no held-out reader calls. The registered
+corrective-feedback comparison and its read-before-report requirement remain
+the promotion measure.
+
 ## What it writes
 
 Under `--output`:
