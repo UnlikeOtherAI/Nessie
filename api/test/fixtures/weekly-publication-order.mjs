@@ -13,7 +13,7 @@ async function waitForBlocker(observer, pid, statement) {
 }
 
 export async function checkPublicationOrder({
-  t, db, f, observer, grant, endpoint, request, fire, sql, variant, expected, setActor, calendarWeek, assertHidden,
+  t, db, f, observer, grant, endpoint, request, fire, sweep, sql, variant, expected, setActor, calendarWeek, assertHidden,
 }) {
   const { firstWednesday, secondWednesday, destination } = f
   const proposal = await request('GET', endpoint)
@@ -38,12 +38,80 @@ export async function checkPublicationOrder({
     await withdraw()
     assert.ok((await observer.grantCommit(grant.id))[0].withdrawnAt)
     result = await fire(firstWednesday)
+  } else if (variant.startsWith('withdrawal after aggregate read')) {
+    const counted = Promise.withResolvers()
+    const release = Promise.withResolvers()
+    const publicationClient = db.$extends({ query: { nessieCalendarEvent: {
+      async count({ args, query }) {
+        const count = await query(args)
+        if (args.where?.calendarId === f.calendarId) {
+          counted.resolve(count)
+          await release.promise
+        }
+        return count
+      },
+    } } })
+    const publication = fire(firstWednesday, publicationClient)
+    let withdrawal
+    try {
+      const read = await Promise.race([counted.promise, publication.then(() => {
+        assert.fail('Publication completed before its calendar aggregate was observed')
+      })])
+      assert.equal(read, 17)
+      assert.deepEqual(effects(sql), { reads: 1, writes: 0 })
+      assert.deepEqual(await observer.grantCommit(grant.id), [before])
+      const concurrentWithdrawal = () =>
+        request('POST', endpoint, { authorize: false, expectedScope: proposal.expectedScope }, [200, 409])
+      withdrawal = Promise.all([concurrentWithdrawal(), concurrentWithdrawal()])
+      const decisions = await Promise.race([withdrawal, setTimeout(3000).then(() => {
+        assert.fail('Owner withdrawal could not commit while publication waited after the read')
+      })])
+      assert.deepEqual(decisions.sort(), [200, 409])
+      const [withdrawn] = await observer.grantCommit(grant.id)
+      assert.ok(withdrawn.withdrawnAt && withdrawn.committedAt > before.committedAt)
+      assert.deepEqual(await observer.publicationCommits(destination.threadId), [])
+      t.diagnostic(JSON.stringify({ variant, completedRead: read, pending: effects(sql), withdrawn }))
+    } finally {
+      release.resolve()
+      await Promise.allSettled([publication, withdrawal])
+    }
+    result = await publication
+    assert.deepEqual(result, expected)
+    assert.deepEqual(await sweep(firstWednesday), { reads: 0, writes: 0 })
+    assert.deepEqual(await observer.publicationCommits(destination.threadId), [])
+    if (variant.endsWith('with regrant')) {
+      const review = await request('GET', endpoint)
+      assert.equal(review.authorized, false)
+      await request('POST', endpoint, { authorize: true, expectedScope: review.expectedScope })
+      const grants = await observer.grants(f.triggerId)
+      assert.equal(grants.length, 2)
+      const replacement = grants.find(row => row.id !== grant.id)
+      assert.ok(replacement && replacement.withdrawnAt === null)
+      await request('POST', endpoint, { authorize: false, expectedScope: proposal.expectedScope }, 409)
+      await request('POST', endpoint, { authorize: true, expectedScope: proposal.expectedScope }, 409)
+      assert.equal((await request('GET', endpoint)).authorized, true)
+      assert.deepEqual(await observer.grants(f.triggerId), grants)
+      assert.deepEqual(await sweep(firstWednesday), { reads: 0, writes: 0 })
+      assert.deepEqual(await observer.publicationCommits(destination.threadId), [])
+      assert.deepEqual(await fire(secondWednesday), { reads: 1, writes: 1 })
+      assert.deepEqual(await sweep(secondWednesday), { reads: 0, writes: 0 })
+      const deliveries = await db.agentTriggerDelivery.findMany({ where: { triggerId: f.triggerId },
+        orderBy: { dedupeKey: 'asc' }, select: { status: true, result: true } })
+      const commits = await observer.publicationCommits(destination.threadId)
+      assert.equal(commits.length, 1)
+      assert.deepEqual(deliveries, [
+        { status: 'skipped', result: { reason: 'weekly_projection_not_authorized' } },
+        { status: 'delivered', result: { messageId: commits[0].id, projectionGrantId: replacement.id } },
+      ])
+      t.diagnostic(JSON.stringify({ variant, result, replacement, deliveries, commits }))
+      return
+    }
   } else if (variant === 'withdrawal waiting on publication') {
     let publication
     let withdrawal
     try {
       // A disposable SQL connection gates the first message INSERT. The product
-      // still owns both transactions and their trigger-row locks.
+      // still owns both transactions and the final consent-row lock.
       await db.$transaction(async gate => {
         await gate.$executeRaw`LOCK TABLE messages IN SHARE MODE`
         const [{ pid }] = await gate.$queryRaw`SELECT pg_backend_pid() AS pid`
@@ -53,7 +121,7 @@ export async function checkPublicationOrder({
         assert.deepEqual(effects(sql), { reads: 1, writes: 0 })
         withdrawal = withdraw()
         withdrawal.catch(() => {})
-        const click = await waitForBlocker(observer, insert.pid, /agent_triggers.*FOR NO KEY UPDATE/i)
+        const click = await waitForBlocker(observer, insert.pid, /UPDATE.*weekly_projection_grants/i)
         assert.deepEqual(await observer.grantCommit(grant.id), [before])
         assert.deepEqual(await observer.publicationCommits(destination.threadId), [])
         t.diagnostic(JSON.stringify({ variant, gatePid: pid, insert, click, pending: effects(sql) }))

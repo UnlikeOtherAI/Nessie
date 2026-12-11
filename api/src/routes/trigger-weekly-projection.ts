@@ -44,7 +44,7 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
     }
     const currentActor = authority && authority.actorContext
     const state = !currentActor ? unavailable : await deps.prisma.$transaction(async tx => {
-      if (writing) await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR NO KEY UPDATE`
+      if (change?.authorize) await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR NO KEY UPDATE`
       const decision = await consumeActorHumanAuthority(tx, currentActor)
       if (decision.status !== 'allowed') return unavailable
       const rule = await tx.agentTrigger.findFirst({ where: triggerOperationWhere(scope) })
@@ -61,6 +61,7 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
         actor.actionContext.uoaIdentity?.subject)
       if (!subject) return unavailable
       const mine = grant?.subject === subject && grant.userId === userId
+        && grant.organizationId === organizationId && grant.teamId === teamId
       const cadence = weeklyProjectionCadence(rule.config)
       const calendar = await tx.nessieCalendar.findFirst({ where: { organizationId, teamId,
         ownerKind: 'person', ownerUserId: userId }, select: { id: true } })
@@ -87,10 +88,26 @@ export function registerWeeklyProjection(app: FastifyInstance, deps: RouteDeps) 
         operation: WEEKLY_CALENDAR_COUNT }
       if (!change) return response
       if (expectedScope !== change.expectedScope || (change.authorize ? !definition : !mine)) return null
-      if (grant && (!change.authorize || !authorized)) {
-        await tx.weeklyProjectionGrant.update({ where: { id: grant.id }, data: { withdrawnAt: new Date() } })
+      if (!change.authorize) {
+        if (!grant) return null
+        // Withdrawal only writes the exact consent shown to its owner. It can
+        // commit during a scheduler read, until the final publication locks it.
+        const withdrawn = await tx.weeklyProjectionGrant.updateMany({
+          where: { id: grant.id, triggerId, userId, subject, organizationId, teamId, withdrawnAt: null,
+            trigger: { is: triggerOperationWhere(scope, { launchRevision: rule.launchRevision }) } },
+          data: { withdrawnAt: new Date() },
+        })
+        return withdrawn.count === 1 ? { authorized: false } : null
       }
-      if (change.authorize && !authorized && definition) await tx.weeklyProjectionGrant.create({ data: definition })
+      if (!authorized && definition) {
+        if (grant) {
+          const retired = await tx.weeklyProjectionGrant.updateMany({
+            where: { id: grant.id, withdrawnAt: null }, data: { withdrawnAt: new Date() },
+          })
+          if (retired.count !== 1) return null
+        }
+        await tx.weeklyProjectionGrant.create({ data: definition })
+      }
       return { authorized: change.authorize }
     })
     if (!state || writing && 'eligible' in state) {
