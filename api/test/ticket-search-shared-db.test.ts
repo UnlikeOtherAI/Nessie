@@ -36,6 +36,7 @@ const QUERY_VECTORS: Record<string, number[]> = {
   'checkout is busted fr': unit([7, 1]),
 }
 const TWIN = 'TWINCANARY'
+const ROOM_CANARY = 'roomcanary'
 
 const seed = async (prisma: PrismaClient) => {
   const suffix = randomUUID().slice(0, 8)
@@ -102,8 +103,8 @@ const seed = async (prisma: PrismaClient) => {
   // a public-stored DM, a system room, a sibling team's room and a deleted room do not.
   const ordinary = await runInRoom({ label: 'Ordinary', slug: `ordinary-${suffix}`, type: 'standard' })
   const dm = await runInRoom({ label: 'DM', slug: null, type: 'dm', dmKey: `dm-${suffix}` }, [ben.id])
-  const systemRoom = await runInRoom({ label: 'System', slug: `system-${suffix}`, type: 'standard',
-    systemChannelType: 'external_agent' })
+  const systemRoom = await runInRoom({ label: 'System', slug: null, type: 'dm', visibility: 'private',
+    systemChannelType: 'external_agent', dmKey: `extagent:${randomUUID()}` })
   const siblingRoom = await runInRoom({ label: 'Sibling public', slug: `sibling-${suffix}`, type: 'standard',
     projectId: b.home.id, teamId: b.team.id })
   const deletedRoom = await runInRoom({ label: 'Deleted', slug: `deleted-${suffix}`, type: 'standard',
@@ -180,14 +181,13 @@ const seed = async (prisma: PrismaClient) => {
     ...await twinsIn(work.id, work.fields, { runId: run.id }),
     ...await twinsIn(work.id, work.fields, { archivedAt: new Date() }),
   ]
-  const roomCanary = 'roomcanary'
   const publicRoomTicket = await ticket(work.id, 'Ordinary room derived', { runId: ordinary.run.id },
-    [`${roomCanary} publicroom`], unit([8, 1]))
+    [`${ROOM_CANARY} publicroom`], unit([5, 1]))
   const nonPublicRoomTickets = [
-    await ticket(work.id, 'DM derived', { runId: dm.run.id }, [`${roomCanary} dmroom`], unit([8, 1])),
-    await ticket(work.id, 'System room derived', { runId: systemRoom.run.id }, [`${roomCanary} systemroom`], unit([8, 1])),
-    await ticket(work.id, 'Sibling room derived', { runId: siblingRoom.run.id }, [`${roomCanary} siblingroom`], unit([8, 1])),
-    await ticket(work.id, 'Deleted room derived', { runId: deletedRoom.run.id }, [`${roomCanary} deletedroom`], unit([8, 1])),
+    await ticket(work.id, 'DM derived', { runId: dm.run.id }, [`${ROOM_CANARY} dmroom`], unit([5, 1])),
+    await ticket(work.id, 'System room derived', { runId: systemRoom.run.id }, [`${ROOM_CANARY} systemroom`], unit([5, 1])),
+    await ticket(work.id, 'Sibling room derived', { runId: siblingRoom.run.id }, [`${ROOM_CANARY} siblingroom`], unit([5, 1])),
+    await ticket(work.id, 'Deleted room derived', { runId: deletedRoom.run.id }, [`${ROOM_CANARY} deletedroom`], unit([5, 1])),
   ]
 
   const actor = (userId: string, teamId: string, admin = false): AuthorizedActionContext => ({
@@ -341,14 +341,17 @@ dbTest('comments and custom field values are in the ticket document, admitted in
       assert.deepEqual((await search(ben(), { query, kinds: 'ticket', mode: 'hybrid' })).hits, [])
       assert.deepEqual(ids(await only(ticketId)), [], 'exact id is denied too')
     }
-    const meaning = await only(roomCanary, 'hybrid')
-    assert.deepEqual(ids(meaning), [w.publicRoomTicket], 'hidden rooms never crowd out the public room in the vector arm')
-    assert.equal(await runIsSearchSafe(prisma, { runId: w.ordinary.run.id, organizationId: w.org.id, teamId: w.teamA.id }), true)
+    const meaning = await only(ROOM_CANARY, 'hybrid')
+    assert.deepEqual(ids(meaning), [w.publicRoomTicket],
+      'hidden rooms never crowd out the public room in the vector arm')
+    const safe = (runId: string, teamId = w.teamA.id) =>
+      runIsSearchSafe(prisma, { runId, organizationId: w.org.id, teamId })
+    assert.equal(await safe(w.ordinary.run.id), true)
     for (const hidden of [w.dm, w.systemRoom, w.siblingRoom, w.deletedRoom]) {
-      assert.equal(await runIsSearchSafe(prisma, { runId: hidden.run.id, organizationId: w.org.id, teamId: w.teamA.id }), false)
+      assert.equal(await safe(hidden.run.id), false)
     }
     // Even with team B selected, a ticket of team A's project derived in team B's room stays hidden.
-    assert.equal(await runIsSearchSafe(prisma, { runId: w.siblingRoom.run.id, organizationId: w.org.id, teamId: w.teamB.id }), true)
+    assert.equal(await safe(w.siblingRoom.run.id, w.teamB.id), true)
     assert.deepEqual(ids(await search(w.actor(w.dev.id, w.teamB.id), { query: 'siblingroom', kinds: 'ticket' })), [])
   })
 
