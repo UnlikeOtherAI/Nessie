@@ -175,7 +175,7 @@ runDatabaseTest('the backfill records its progress, resumes after a failed step,
         const step = await backfillMessageTicketLinks(resumed, 4)
         steps += 1
         if (step.rested) break
-        assert.ok(steps < 100_000, 'the walk ends')
+        assert.ok(steps < 60, 'the walk ends: two passes over a dozen messages take a few steps, never dozens')
       }
       assert.deepEqual(await resumed.entityLink.findMany({ where: { sourceId: { in: ids } } })
         .then((rows) => rows.map((row) => `${row.sourceId}:${row.toId}`).sort()), expected,
