@@ -32,7 +32,14 @@ const census = readFileSync(censusFile)
 assert.equal(sha(census), plan.provenance.inventorySha256)
 const frozenKeys = new Set(JSON.parse(census).cases.map(row => JSON.stringify([row.entry, row.transport,
   row.principalMode, row.operation, row.stage, row.audience])))
-assert.equal(plan.cases.length, 53)
+if (plan.cases.length !== 53) {
+  const preflight = parse(observer, 'strict-preflight.json')
+  assert.equal(preflight.planSha256, planSha256)
+  assert.equal(preflight.strictSha256, items.get('strict-plan.json'))
+  assert.ok(['16.01@http', '01.03@mcp,01.07@mcp'].includes(preflight.prospectiveSubset))
+  assert.deepEqual([...preflight.plannedKeys, ...preflight.openKeys.map(row => JSON.stringify(row.key))].sort(),
+    plan.cases.map(row => JSON.stringify(row.key)).sort())
+}
 assert.equal(new Set(plan.cases.map(row => JSON.stringify(row.key))).size, plan.cases.length)
 assert.ok(plan.cases.every(row => frozenKeys.has(JSON.stringify(row.key))))
 const batch = get('batch-results.json')

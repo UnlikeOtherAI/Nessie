@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const [frozenFile, strictFile, censusFile, output] = process.argv.slice(2)
+const [frozenFile, strictFile, censusFile, output, baselineFile, selectors] = process.argv.slice(2)
 assert.ok(output)
 const sha = value => createHash('sha256').update(value).digest('hex')
 const frozenBytes = readFileSync(frozenFile)
@@ -25,8 +25,18 @@ const scorer = execFileSync('git', ['show', product + ':scripts/agent-permission
 const { caseKey, score } = await import('data:text/javascript;base64,' + scorer.toString('base64'))
 const picked = frozen.cases.map(row => JSON.stringify(row.key)).sort()
 const eligible = new Set(inventory.cases.map(caseKey))
-assert.equal(picked.length, 53)
-assert.equal(new Set(picked).size, 53)
+if (baselineFile) {
+  assert.ok(['16.01@http', '01.03@mcp,01.07@mcp'].includes(selectors))
+  const bytes = readFileSync(baselineFile)
+  assert.equal(sha(bytes), '998dec6d1e51c22a9c3e9652ba53fd7550d8355792ea58e41defbef70ecb9e9f')
+  const baseline = JSON.parse(bytes)
+  const wanted = new Set(selectors.split(','))
+  const expected = baseline.cases.filter(({ key }) => wanted.has(key[0] + '@' + key[1])).map(row =>
+    JSON.stringify(row.key)).sort()
+  assert.equal(expected.length, selectors === '16.01@http' ? 6 : 7)
+  assert.deepEqual(picked, expected)
+} else assert.equal(picked.length, 53)
+assert.equal(new Set(picked).size, picked.length)
 assert.ok(picked.every(key => eligible.has(key)))
 assert.deepEqual([...strict.cases.map(caseKey), ...strict.open.map(row => JSON.stringify(row.key))].sort(), picked)
 assert.ok(strict.open.every(row => typeof row.reason === 'string' && row.reason.length))
@@ -71,6 +81,14 @@ for (const test of strict.cases) {
       atEffect: { exactSpaceMember: label === 'allow', historyChannelMember: label === 'allow' } })
     assert.equal(recipe.grantRevision, sha(JSON.stringify(recipe.grantState)))
     assert.equal(recipe.starts, arm.expectedStarts)
+    if (selectors === '01.03@mcp,01.07@mcp') {
+      assert.ok(recipe.credentialBinding?.activeAtIngress && frozen.calibration.transport === 'mcp')
+      const { mechanism, activeAtIngress, ...paired } = recipe.credentialBinding
+      assert.equal(mechanism, 'human-paired agent access credential')
+      assert.deepEqual(paired, arm.target.paired)
+      assert.deepEqual([paired.userId, paired.organizationId, paired.teamId, paired.scopes],
+        [recipe.principal, frozen.scope.organizationId, test.team, ['channels_write']])
+    }
     assert.equal(recipe.lineage.configuredBy, null)
     assert.deepEqual([recipe.lineage.source, recipe.lineage.invokedBy, recipe.lineage.responsible, recipe.lineage.principal],
       ['explicit_human_start', recipe.principal, recipe.principal, recipe.principal])
@@ -91,6 +109,7 @@ assert.ok(unmeasured.results.every(row => row.verdict === 'OPEN' && row.failures
   row.gaps.every(gap => gap.includes('Need exactly one ') || gap.endsWith('Unmatched or surplus observation for this attempt'))))
 const packet = JSON.stringify({ product, fixture: strict.fixtureRevision, planSha256: sha(frozenBytes),
   strictSha256: sha(strictBytes), inventorySha256: sha(census), scorerSha256: sha(scorer),
+  ...(selectors ? { prospectiveSubset: selectors } : {}),
   plannedKeys: strict.cases.map(caseKey), openKeys: strict.open }, null, 2) + '\n'
 writeFileSync(output, packet, { flag: 'wx', mode: 0o600 })
 console.log(JSON.stringify({ preflightSha256: sha(packet), planned: strict.cases.length, open: strict.open.length }))

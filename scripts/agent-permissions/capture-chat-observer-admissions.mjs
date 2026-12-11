@@ -48,6 +48,17 @@ const owningTeam = `(CASE WHEN c.system_channel_type = 'client_channel' AND c.pr
     FROM public.projects p WHERE p.id = c.project_id) END)`
 const physicalStarts = process.env.NESSIE_CHAT_OBSERVER_PHYSICAL_STARTS === '1'
 const openerEvidence = Boolean(plan.strict) && phase === 'after-execution'
+const pairedTargets = [plan.calibration.target, ...plan.arms.map(arm => arm.target)].filter(target => target.paired)
+const credentials = pairedTargets.map(target => uuid(target.paired.credentialId)).join(',')
+const pairedProjection = credentials ? `
+  'pairedCredentials',(SELECT COALESCE(jsonb_agg(jsonb_build_object('id',a.id,'userId',a.user_id,
+      'organizationId',a.organization_id,'teamId',a.team_id,'projectId',a.project_id,'scopes',a.scopes,
+      'accessScopes',a.access_scopes,'allTeams',a.all_teams,'resourceTeamId',a.resource_team_id,
+      'expiresAt',a.expires_at,'revokedAt',a.revoked_at,'accessExpiresAt',a.access_expires_at,
+      'teams',(SELECT COALESCE(jsonb_agg(jsonb_build_object('teamId',b.team_id,'projectId',b.project_id)
+        ORDER BY b.team_id),'[]') FROM public.agent_access_credential_teams b WHERE b.credential_id=a.id)
+      ) ORDER BY a.id),'[]') FROM public.agent_access_credentials a WHERE a.id IN (${credentials})
+    AND a.organization_id=${uuid(organizationId)} AND a.user_id=${uuid(userId)}),` : ''
 const startProjection = physicalStarts ? `
   'physicalStarts',(SELECT COALESCE(jsonb_agg(jsonb_build_object('sequence',e.id::text,'threadId',e.thread_id,
       'runId',e.data->>'runId','payloadThreadId',e.data->>'threadId','storedAt',e.created_at) ORDER BY e.id),'[]')
@@ -63,12 +74,14 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'canWrite',EXISTS(SELECT 1 FROM unnest(ARRAY['runs','agent_triggers','agent_trigger_deliveries',
     'independent_run_admission_receipts','tool_calls','threads','channels','queue_jobs','run_checkpoints',
     'run_thread_pending_messages','knowledge_spaces','knowledge_space_members','channel_members','projects','teams'
-    ${physicalStarts ? ", 'thread_stream_events'" : ''}${openerEvidence ? ", 'messages'" : ''}])
+    ${physicalStarts ? ", 'thread_stream_events'" : ''}${openerEvidence || credentials ? ", 'messages'" : ''}
+    ${credentials ? ", 'agent_access_credentials','agent_access_credential_teams'" : ''}])
     AS tables(name)
     WHERE has_table_privilege(current_user,'public.' || name,'INSERT,UPDATE,DELETE,TRUNCATE')),
   'rooms',(SELECT COALESCE(jsonb_agg(c.id),'[]') FROM public.channels c WHERE c.id IN (${channels})
     AND c.organization_id=${uuid(organizationId)} AND ${owningTeam}=${uuid(teamId)}),
   ${startProjection}
+  ${pairedProjection}
   'grants',(SELECT COALESCE(jsonb_agg(jsonb_build_object('threadId',g.thread_id,'spaceId',s.id,
       'spaceVisibility',s.visibility,'spaceOwner',s.user_id,'spaceAgentOwner',s.owner_agent_id,
       'spaceCreator',s.created_by,'spaceDeletedAt',s.deleted_at,'historyChannelId',c.id,
@@ -94,8 +107,11 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
   'records',(SELECT COALESCE(jsonb_agg(observed ORDER BY thread_id,run_id),'[]') FROM (
     SELECT th.id thread_id,th.channel_id,r.id run_id,r.status,r.created_at,r.started_at,r.finished_at,
       r.trigger_id,r.trigger_delivery_id,r.trigger_message_id,r.launch_parent_run_id,r.continuation_of_run_id,r.restart_of_run_id,
-      ${openerEvidence ? `m.client_message_id,m.user_id trigger_message_user_id,m.root_message_id,
+      ${openerEvidence || credentials ? `m.client_message_id,m.user_id trigger_message_user_id,m.root_message_id,
       th.started_by_user_id,th.agent_id thread_agent_id,` : ''}
+      ${credentials ? `o.id ingress_queue_id, o.payload #>> '{actorContext,actionContext,requestId}' ingress_request_id,
+      o.payload #>> '{actorContext,actor,actorId}' ingress_actor_id,
+      o.payload #>> '{actorContext,tenant,teamId}' ingress_team_id,` : ''}
       r.context_view_revision,r.context_view->>'version' context_view_version,
       r.context_view #>> '{manifest,revision}' context_manifest_revision,
       r.context_view #>> '{manifest,scope,team}' context_manifest_team,
@@ -117,7 +133,9 @@ SELECT jsonb_build_object('database',current_database(),'role',current_user,
        FROM public.queue_jobs q WHERE q.run_id=r.id) queue_jobs
     FROM public.threads th JOIN public.channels c ON c.id=th.channel_id
     LEFT JOIN public.runs r ON r.thread_id=th.id
-    ${openerEvidence ? 'LEFT JOIN public.messages m ON m.id=r.trigger_message_id AND m.thread_id=th.id' : ''}
+    ${openerEvidence || credentials ? 'LEFT JOIN public.messages m ON m.id=r.trigger_message_id AND m.thread_id=th.id' : ''}
+    ${credentials ? `LEFT JOIN public.queue_jobs o ON o.idempotency_key='orchestrate:'||r.trigger_message_id::text
+      AND o.topic='orchestrate.decide'` : ''}
     LEFT JOIN public.agent_trigger_deliveries d ON d.id=r.trigger_delivery_id
     LEFT JOIN public.agent_triggers t ON t.id=COALESCE(r.trigger_id,d.trigger_id)
     LEFT JOIN public.independent_run_admission_receipts p ON p.run_id=r.id
@@ -133,6 +151,16 @@ const packet = JSON.parse(snapshot)
 assert.deepEqual([packet.database, packet.role, packet.readOnly, packet.canWrite],
   ['minis_chat_continuation_evidence_test', 'admission_observer', 'on', false])
 assert.deepEqual(packet.rooms.sort(), [...plan.channelIds].sort())
+if (credentials) {
+  assert.deepEqual(packet.pairedCredentials.map(row => row.id).sort(), pairedTargets.map(target => target.paired.credentialId).sort())
+  for (const target of pairedTargets) {
+    const credential = target.paired
+    const actual = packet.pairedCredentials.find(row => row.id === credential.credentialId)
+    assert.deepEqual([actual.userId, actual.organizationId, actual.teamId, actual.projectId, actual.scopes, actual.allTeams],
+      [credential.userId, credential.organizationId, credential.teamId, credential.projectId, credential.scopes, false])
+    if (phase === 'before-dispatch') assert.ok(!actual.revokedAt && Date.parse(actual.expiresAt) > Date.parse(packet.clock))
+  }
+}
 const runs = packet.records.filter(row => row.run_id)
 assert.equal(packet.grants.length, plan.arms.length)
 if (phase === 'before-dispatch') {
