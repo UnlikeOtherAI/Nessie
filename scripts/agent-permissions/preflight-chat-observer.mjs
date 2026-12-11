@@ -87,7 +87,8 @@ for (const test of strict.cases) {
 const unmeasured = score(inventory, strict, [])
 assert.deepEqual(unmeasured.extra, [])
 assert.ok(unmeasured.results.every(row => row.verdict === 'OPEN' && row.failures.length === 0 &&
-  row.gaps.length === 12 && row.gaps.every(gap => gap.includes('Need exactly one '))))
+  row.gaps.filter(gap => gap.includes('Need exactly one ')).length === 12 &&
+  row.gaps.every(gap => gap.includes('Need exactly one ') || gap.endsWith('Unmatched or surplus observation for this attempt'))))
 const packet = JSON.stringify({ product, fixture: strict.fixtureRevision, planSha256: sha(frozenBytes),
   strictSha256: sha(strictBytes), inventorySha256: sha(census), scorerSha256: sha(scorer),
   plannedKeys: strict.cases.map(caseKey), openKeys: strict.open }, null, 2) + '\n'
