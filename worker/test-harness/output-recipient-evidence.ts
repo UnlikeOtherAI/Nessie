@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { waitForTriggerEvidenceObserver } from './trigger-evidence-archive.js'
 
 type CaseKey = readonly [entry: string, transport: string, principalMode: string,
   operation: string, stage: string, audience: string]
@@ -14,8 +15,10 @@ export const createOutputEvidence = () => {
   const build = git('rev-parse', 'HEAD')
   assert.match(build, /^[a-f0-9]{40}$/u)
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '', 'Commit the evaluated candidate first')
-  const directory = join(git('rev-parse', '--show-toplevel'), '.artifacts', `output-permissions-${randomUUID()}`)
-  mkdirSync(directory, { recursive: true })
+  const observerDir = process.env.NESSIE_OUTPUT_OBSERVER_DIR
+  const directory = observerDir ? resolve(observerDir)
+    : join(git('rev-parse', '--show-toplevel'), '.artifacts', `output-permissions-${randomUUID()}`)
+  mkdirSync(directory)
   const files: { file: string; sha256: string }[] = []
   const plans: Record<string, unknown>[] = []
   const save = (file: string, payload: unknown) => {
@@ -27,6 +30,11 @@ export const createOutputEvidence = () => {
   }
   return {
     directory,
+    async checkpoint(phase: string, scope: object) {
+      const receipt = save(phase + '.json', { build, phase, scope })
+      if (observerDir) await waitForTriggerEvidenceObserver(process.env.NESSIE_OUTPUT_ACK_DIR ?? directory,
+        phase + '.ack', receipt.sha256)
+    },
     freeze(key: CaseKey, fixture: { team: string; fixtureRevision: string; taskScope: string;
       allow: Arm; deny: Arm; apiComparator: string; census: 'frozen' | 'supplemental' }) {
       const makeArm = (arm: Arm) => ({ ...arm, attempts: { api: randomUUID(), worker: randomUUID() } })
