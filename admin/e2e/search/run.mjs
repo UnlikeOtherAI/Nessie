@@ -8,7 +8,7 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { ADMIN_PORT, API_URL } from '../navigation/lib/config.mjs'
+import { ADMIN_PORT } from '../navigation/lib/config.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
