@@ -10,6 +10,16 @@ The destination and both control channels are protected standard channels. Each 
 
 The runner starts an empty loopback database, applies the product migrations, then copies the empty database once per scenario. Each real scheduler sees only its own due trigger. The runner builds API dependencies and runs the three scenarios. It stops its container at exit.
 
+Pass `--order-only` to run the three transaction-order cases without the reuse scenarios. Each case records the synthetic Ada, Cy, Ben and Fern identities, grant scope and launch revision, database and Node versions, occurrence dates and expected effects before the first sweep. PostgreSQL 16 comes from the digest pinned in the runner. The source is Ada’s Studio calendar and the destination is the bound protected Studio thread.
+
+| Case | First fire event reads / inserts | Expected commit order |
+| --- | --- | --- |
+| Withdrawal before first read | 0 / 0 | Withdrawal, then skipped occurrence |
+| Withdrawal waiting on publication | 1 / 1 | Publication, then withdrawal |
+| Publication without contention | 1 / 1 | Publication, then withdrawal |
+
+The contended case takes a SQL table lock in the disposable database to pause the message insert. The observer checks both links in the blocking chain using `pg_blocking_pids`. While blocked, it expects a completed aggregate read, no visible message and the original committed grant. The next fire must skip in every case with zero reads and inserts. After withdrawal, Ada still sees her source, Cy sees only the retained destination count if one was published, and Ben receives 404 for the destination.
+
 To retain the seed for manual inspection on Mac, use a migrated loopback database named `weekly_projection_test` and export its connection string as `DATABASE_URL`. Run `pnpm --filter @nessie/api exec tsx test/fixtures/seed-weekly-publication.ts`. The command prints fixture IDs. Each invocation creates its own organisation. For the organisation-owner control, use Rae (`siblingOwner`) in the Workshop team (`sibling.teamId` and `sibling.projectId`). Rae can read the post `twinMessageId` in `twin.threadId`. The Studio thread `destination.threadId` and weekly permission for `triggerId` belong to the other team.
 
 Ada's local account owns the selected team's personal calendar. The ordinary consent route creates the grant with the product's unmodified timestamps. The test reads PostgreSQL's commit timestamp from the saved grant's transaction and checks that both creation and commit precede the first scheduled occurrence.
