@@ -37,6 +37,8 @@ The component fixture on product `306835dc1b` passed 9/9 for the 01.06 structure
 
 On successor `8c6f1e6564`, the native tool reopened an unrestricted settled card and returned its continuation. Once the card's message carried its requester's own disclosure scope, the chronological page omitted it and both card references became unavailable. The unrestricted reply in the same thread remained readable. All 13 focused checks passed on Minis. This verifies the product decision at the tool boundary. [Recorded test output](native-history-8c6f1e65.zip) · [Settled-card contract](../../standards/agent-cards.md)
 
+The worker built on integrated revision `e3edf81c13`. On Minis, the emitted native History tool reopened an unrestricted settled card and followed the continuation at offset 4,000. The two pages reproduced all 4,814 characters. The built query included the shared unrestricted-message filter. This PostgreSQL check used the tool directly. The shared-app conversation has its own verification window. [Build outputs, query and test receipt](native-history-integrated-e3edf81c.zip)
+
 A fresh 50-member batch calibrated all six observers before measurement and qualified the source-read key. [Qualified comparison and replay](306835dc-member-page.md)
 
 In the historical batch, 50 consenting members' signed and worker reads agreed on the assigned page version and space. All 50 denied reads also agreed, and the second member retained access in every fixture. The focused scorer accepted the comparison. Its calibration control ran after both measured groups, so that batch added zero cases to the programme total. [Member page receipts and observation times](306835dc-member-page.md)
