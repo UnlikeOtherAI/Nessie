@@ -13,7 +13,7 @@ Set by Ondřej on 10 December 2026 for the ontology track and the MCP refactor, 
 
 ## Baseline-only tranche
 
-The baseline-only cases of tables, calendar, campaigns and phone, finance, computers/coding/website and parts of files, document types, clients, agents and external apps are classified and measured in [handoffs/baseline-areas](../handoffs/baseline-areas/README.md): 42 recorded (code trace, not executed), 61 model cases packaged for the Maxis slot, 16 classified but still open. Nothing in it is `pass`.
+The baseline-only cases of tables, calendar, campaigns and phone, finance, computers/coding/website and parts of files, document types, clients, agents and external apps are classified and measured in [handoffs/baseline-areas](../handoffs/baseline-areas/README.md): 54 recorded (code trace, not executed), 61 model cases packaged for the Maxis slot, 4 still open because code cannot settle them (`DT-B3`, `CL-B3`, `EX-B1`, `EX-B3`). Nothing in it is `pass`.
 
 ## Ledger (501 cases)
 

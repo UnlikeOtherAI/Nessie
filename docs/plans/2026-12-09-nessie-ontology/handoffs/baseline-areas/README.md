@@ -41,19 +41,19 @@ The plan text behind each call:
 | Campaigns and phone | 12 | 12 | 4 | 8 | 0 | 0 |
 | Finance | 12 | 12 | 5 | 7 | 0 | 0 |
 | Computers, coding, website | 10 | 10 | 5 | 5 | 0 | 0 |
-| Files and attachments | 24 | 18 | 7 | 9 | 2 | 6 |
-| Document types | 33 | 19 | 1 | 10 | 8 | 14 |
-| Clients | 35 | 6 | 2 | 0 | 4 | 29 |
+| Files and attachments | 24 | 18 | 9 | 9 | 0 | 6 |
+| Document types | 33 | 19 | 8 | 10 | 1 | 14 |
+| Clients | 35 | 6 | 5 | 0 | 1 | 29 |
 | Agents and automation | 27 | 11 | 4 | 7 | 0 | 16 |
 | External apps | 20 | 3 | 1 | 0 | 2 | 17 |
-| **Total** | **202** | **119** | **42** | **61** | **16** | **83** |
+| **Total** | **202** | **119** | **54** | **61** | **4** | **83** |
 
-"Baseline-only, still open" are classified baseline-only but not measured here:
-`FL-V2`, `FL-U2`; `DT-B3` (needs a UI run), `DT-B4`, `DT-V1`..`V4`, `DT-H4`,
-`DT-U2`; `CL-B3` (cannot be settled from this repository, see
-[measurements](measurements.md#clients-cl)), `CL-V1`, `CL-V3`, `CL-V4`;
-`EX-B1` (needs the fixture's connections), `EX-B3` (needs a running catalogue).
-Each stays `open` in the ledger with its reason.
+"Baseline-only, still open" cannot be settled by reading code: `DT-B3`
+(needs a UI run), `CL-B3` (cannot be settled from this repository, see
+[measurements](measurements.md#clients-cl)), `EX-B1` (needs the fixture's
+connections) and `EX-B3` (needs a running catalogue). Each stays `open` in the
+ledger with its reason. The twelve others first left open are traced in the
+second trace section of [measurements](measurements.md).
 
 Not examined, and not classified here: Projects, boards, tickets; Documents;
 Chat; Mail; People and teams; Cross-tests; MCP sections and skills. Those areas
