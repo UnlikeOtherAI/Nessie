@@ -397,3 +397,13 @@ The revised run overlapped a low-priority worker build limited to two CPUs
 during the last control.
 [Matched SQL observations and ranking tests](https://unlikeotherai.nessie.works/api/attachments/3f757481-f5e1-4890-8cc6-2623f9cb2060)
 and [native receipts after the change](https://unlikeotherai.nessie.works/api/attachments/5775692e-d7c4-43e1-a80c-361e13dc202d).
+
+The initial runner checked the consolidation queue before restoring the app.
+A run-completion follow-up can still enqueue another consolidation after
+that sample. On the revised 20,000-raw and both 300-row scale fixtures,
+a post-restoration check found the final Greyhawk job still processing.
+Their saved reader answers and request timings are complete. Their terminal
+queue snapshots cannot establish that all later writer work finished.
+The revised runner waits for each completed measured run's own completion
+follow-up and the consolidation it scheduled, and records both statuses.
+Fixture jobs belonging to other runs are outside that check.
