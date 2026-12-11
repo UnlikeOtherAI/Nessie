@@ -48,6 +48,7 @@ export function inspectWire(body, active, role, model) {
   const channels = { thought: 0, procedure: 0, learned: 0, treatment: 0, tool: 0, scaffolding: 0 }
   const byId = new Map(active.memories.map(({ id, text, key }) => [id, { text, span: key }]))
   const seen = new Set()
+  const thoughtHeadings = new Set()
   let querySeen = false
   for (const message of body.messages) {
     const { content, role: messageRole } = message
@@ -71,6 +72,7 @@ export function inspectWire(body, active, role, model) {
         if (kind === 'thought') {
           const spans = packedAnnotations(section, byId)
           if (!spans?.length) return { valid: false }
+          thoughtHeadings.add(section.slice(0, section.indexOf(':') + 1))
           for (const { span } of spans) seen.add(span)
         }
       }
@@ -82,7 +84,7 @@ export function inspectWire(body, active, role, model) {
   }
   if (channels.tool > 0 || (role === 'main' && !querySeen)) return { valid: false }
   return { valid: true, channels, optional: optional.some(kind => channels[kind] > 0),
-    positiveEvidence: seen.has(active.target), sourceKeys: [...seen].sort() }
+    positiveEvidence: seen.has(active.target), sourceKeys: [...seen].sort(), thoughtHeadings: [...thoughtHeadings].sort() }
 }
 
 export const matchesMainLedger = (wire, ledger) =>

@@ -35,6 +35,7 @@ test('both standalone memory headings require the registered full body and citat
     assert.equal(full.channels.thought, 1)
     assert.equal(full.optional, true)
     assert.equal(full.positiveEvidence, true)
+    assert.deepEqual(full.thoughtHeadings, [heading.trimEnd()])
     const shortened = inspect(message(heading + 'Submit... [memory ' + id + ']'), message(active.query))
     assert.equal(shortened.valid, false)
   }
