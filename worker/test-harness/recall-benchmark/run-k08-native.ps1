@@ -5,6 +5,8 @@ param(
   [Parameter(Mandatory)][string]$OperatorLauncher,
   [Parameter(Mandatory)][string]$EgressGuard,
   [Parameter(Mandatory)][string]$ReceiptRoot,
+  [string]$SharedRuntime,
+  [ValidatePattern('^weekly_projection_test_g5_[a-z0-9_]+$')][string]$FixtureDatabase,
   [string]$PreviousActiveReceipt,
   [ValidateSet('scheduled','scoped-reader')][string]$Study = 'scheduled',
   [string]$G5StudyRoot,
@@ -14,7 +16,11 @@ $ErrorActionPreference = 'Stop'
 $AppCheckout = (Resolve-Path -LiteralPath $AppCheckout).Path
 $OperatorLauncher = (Resolve-Path -LiteralPath $OperatorLauncher).Path
 $env:G4_EGRESS_GUARD = (Resolve-Path -LiteralPath $EgressGuard).Path
-$runtime = Join-Path $AppCheckout '.artifacts/shared-runtime'
+$runtime = if ($SharedRuntime) { (Resolve-Path -LiteralPath $SharedRuntime).Path } else { Join-Path $AppCheckout '.artifacts/shared-runtime' }
+$baseline = (Resolve-Path -LiteralPath (Join-Path $runtime '../..')).Path
+$baselineRevision = (git -C $baseline rev-parse HEAD).Trim()
+$env:G5_FIXTURE_DATABASE = $FixtureDatabase
+if ($FixtureDatabase -and !$G5StudyRoot) { throw 'The disposable G5 database requires a G5 study.' }
 $env:G4_PROGRAMME_ENV = Join-Path $runtime 'programme-env.ps1'
 $launcher = Join-Path $runtime 'start-api.ps1'
 if ((git -C $AppCheckout rev-parse HEAD) -ne $AppRevision) { throw 'App revision mismatch' }
@@ -38,8 +44,10 @@ $pwsh = (Get-Process -Id $PID).Path
 $harness = $PSScriptRoot
 
 function Start-App ([string]$entry, [string]$name) {
+  $working = if ($name -eq 'restored') { $baseline } else { $AppCheckout }
   $launch = @{
-    ArgumentList = @('-NoProfile', '-File', ('"' + $entry + '"')); WorkingDirectory = $AppCheckout
+    ArgumentList = @('-NoProfile', '-File', ('"' + $entry + '"')); WorkingDirectory = $working
+    Environment = @{ TSX_TSCONFIG_PATH = $null }
     WindowStyle = 'Hidden'; RedirectStandardOutput = (Join-Path $env:K08_RECEIPT_ROOT "$name.log")
     RedirectStandardError = (Join-Path $env:K08_RECEIPT_ROOT "$name.err.log"); PassThru = $true
   }
@@ -58,7 +66,7 @@ function Wait-Ready ([string]$name, $handle) {
       $proxy = (Invoke-RestMethod 'http://127.0.0.1:15455/api/health/ready' -TimeoutSec 2).data
       if ($direct.ready -and $direct.checks.worker -eq 'up' -and $proxy.ready) {
         Write-Receipt "$name-readiness" @{ ready = $true; proxy = $true; worker = $direct.checks.worker;
-          revision = $AppRevision; handle = $handle.Id; at = [DateTimeOffset]::UtcNow }
+          revision = if ($name -eq 'restored') { $baselineRevision } else { $AppRevision }; handle = $handle.Id; at = [DateTimeOffset]::UtcNow }
         return
       }
     } catch {}
@@ -104,6 +112,7 @@ function Get-ModelBinding {
 
 & $OperatorLauncher -Coordinator Maxis -Action {
   . $env:G4_PROGRAMME_ENV
+  if ($FixtureDatabase) { . (Join-Path $harness 'g5-fixture-environment.ps1') }
   $binding = Get-ModelBinding
   $env:G4_TOKENIZER_PIN = $binding.fingerprint.tokenizer
   Write-Receipt 'strata-before' $binding
