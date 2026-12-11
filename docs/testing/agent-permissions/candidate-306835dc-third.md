@@ -31,3 +31,18 @@ The two 09.05 rows use the same synthetic normal member before and after withdra
 | Retain direct source requirement for mixed space and conversation lineage | Signed exact-message GET and the worker conversation reader, with ordinary `message_history` as a separate control. | Chronological History excludes basis-carrying rows for every reader. Exact History reopening requires a settled agent card. The committed mixed-lineage reply is plain text, so the native History positive arm remains open. A passing fixture cannot qualify the full selected pair. |
 
 The route observations use Fastify injection with synthetic signed sessions. The SQL snapshots use a separate client and read-only transactions. Only the existing producer and source-denial calibration use a loopback model. The previous completion-writer publication tests remain separate.
+
+### Minis result
+
+The fixture passed 1/1 on product `306835dc1b3dde6e9c6f98a96f9c1f415e5934d4` and fixture `704fc6064664835f96196e1aa36c43d634075923`. Builderella timed out before accepting a job. The fallback used warmed exact dependencies, an isolated loopback PostgreSQL database in WSL and a two-CPU affinity limit.
+
+| Member state | Signed Knowledge | Native Knowledge version receipt | Signed exact message |
+| --- | --- | --- | --- |
+| Direct grant | 200 with the assigned version | One receipt for the assigned version and exact space | 200 with the committed reply |
+| Legacy message grant only | 403 | No version receipt | 200 with empty content |
+| Direct grant withdrawn | 403 | No version receipt | 200 with empty content |
+| Unaffected reader | 200 with the assigned version | One receipt for the assigned version and exact space | 200 with the committed reply |
+
+The independent SQL reads confirmed unchanged stored reply bytes and page placement, and found direct membership only for the two allowed reads. The worker conversation reader agreed with signed message lookup. Ordinary History returned the public control in all four phases and omitted the protected reply in all four. These observations qualify the exact Knowledge read at the tool boundary and the signed reply lookup with worker conversation projection. The full native History comparison remains open.
+
+The rematerialized selection matched the published hash byte for byte. The local evidence index SHA-256 is `acf352122bb50fb657b36bb06d3cc0807bece8754bea4e12366b96c3b53f51c2` and all 17 indexed file hashes verified. The test log SHA-256 is `2b7e1c7cc486dca80ff0413df409b2e395837df8c981d93e70b7a62112f10fd7`.
