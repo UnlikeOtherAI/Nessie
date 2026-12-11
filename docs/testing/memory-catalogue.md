@@ -26,6 +26,26 @@ The local list control revokes a source across more than one candidate batch. It
 
 The legacy fixture inventories missing kind, subject, vector, link and metadata separately. Linked controls fail closed without a paired service. The same local rows are also tested after detaching their fixture links. The summary fixture compares the rendered summary and paged captured original with the original conversation under separate caller and matched grants.
 
+### K20 installed Agent Store learning
+
+The focused K20 fixture requires the same generated Prisma and built workspace dependencies as the catalogue runner, including the API route and Team Admin Store dependencies. It uses the frozen catalogue hash checked above and an already migrated dedicated loopback database. The install, withdrawal, and reload routes run through Fastify injection with a local human context revalidated against the fixture's real memberships. The worker uses lexical recall and the test rejects provider calls. To run just K20 from the repository root during the shared database slot:
+
+```sh
+pnpm --filter @nessie/worker exec node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/memory-catalogue-agent-store.test.ts
+```
+
+An executed case must emit all five K20 observations, with both installed thought IDs and their shared version. The case requires two successful local copies, an install that opted out, scope denials with zero effects or receipts, and a separately readable authorized copy. The published artifact is the origin of the procedure. Installing it yields an unverified index. The applied receipt first appears after the exact body is opened, and the last page retains its precondition.
+
+| Pair | Deterministic component | Remaining qualification |
+| --- | --- | --- |
+| K20/R05 | Automatic index, deliberate index and exact body, with application ledger checked after each | Natural conversations and measured extra calls, time and tokens |
+| K20/R13 | Same-org owner team switch, isolated agent and room copies, and a background read with no receipt for the other agent's copy | Private human chats and channel/project/org evidence and citation matrix |
+| K20/R14 | Local-only reads, proposal for the exact receiving-agent cohort and published artifact, and wrong-team refusal | Normal signed Remember admission and linked materialisation, service and agent switches, foreign and unplaced descriptor cases |
+| K20/R17 | Pending seed remains unverified, deliberate read yields its exact precondition, and withdrawal retains the copies | The Memories approval doorway after connected admission, remote lifecycle states and an independent application after preconditions or tools change |
+| K20/R28 | Actual listing withdrawal, authorized local cohort retirement, denied wrong-cohort retirement, retry without resurrection and independently readable second install | Normal human Forget through the connected authority, ordinary correction and independently published destination snapshots |
+
+Treat the five receipts as component-only after the fixture executes successfully. The retirement operation here is the local part of the Forget flow. It uses the exact cohort and thought record, with the connected human authority still to be exercised. Run the full catalogue command with the previous register as its third argument to retain the historical dispositions.
+
 The separate K16 native pilot freezes four ordinary scheduled-trigger arms in the K16 bank. Run its scorer controls offline first. The native launcher uses the shared Maxis slot, checks for idle work and a pinned Strata model, temporarily adds a wire observer to the same API, and restores its usual launcher and readiness checks when finished. The scheduler and worker remain the product's own. Live results are kept separately from the deterministic register.
 
 The [K16 transfer preregistration](k16-native-transfer.md) freezes an unseen target, separates a readable empty locator from missing or protected evidence, and records page/version changes independently from bootstrapping.
