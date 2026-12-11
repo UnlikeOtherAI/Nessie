@@ -165,7 +165,7 @@ now, except a blank title and a value in a field that door did not check.
 | TK-V1 Field parity | **PASS** for 11 of the 13 fields named: each is on every door. `attachmentIds` is on the route and the builtin by declared difference. Custom fields and the column are on no door (§2). | parity test, first two cases |
 | TK-V2 Aliases | **PASS** | schema test; fixture |
 | TK-V3 Saved arguments | **PASS** for the 34 shapes of the bank. The evaluation's own bank was not available; these were built from the admin's three call sites and the two agent schemas. | schema test; fixture |
-| TK-V4 Same command, result, event, announcement | **PASS** for the route and MCP against one database: same row, labels, one `created` event, one `task.updated`. The builtin is checked to the same expected facts in the worker. No `AuditLog` row is written on any door; the `TaskEvent` is the record. | parity test, last case; worker test |
+| TK-V4 Same command, result, event, announcement | **PASS** for the route and MCP against one database: same row and labels, the same `TaskEvent`s apart from `attachment_added` (the route links uploads; MCP offers none) and one `task.updated` each. The builtin is checked to the same expected facts in the worker. No `AuditLog` row is written on any door; the `TaskEvent` is the record. | parity test, `TK-V4`; worker test |
 | TK-V5 Gated before lookup | **PASS** | parity test; worker test |
 | TK-V6 Descriptions | **PASS** | parity test |
 | TK-V7 Small reader | **NOT RUN.** A model run on the small-reader lane; request-only. | — |
@@ -174,7 +174,50 @@ now, except a blank title and a value in a field that door did not check.
 
 ## 7. Verification
 
-VERIFICATION_PLACEHOLDER
+Run on 2026-12-11 on dictator, branch `ontology/step5-verb-sonnet`, with a
+throwaway `pgvector/pgvector:pg16` migrated by `prisma:migrate:deploy`. A
+database-less run skips the database cases, so the counts below are the full run.
+
+| Check | Result |
+| --- | --- |
+| Typecheck: schemas, runtime, team-admin, api, worker | all exit 0 |
+| ESLint, `--max-warnings 0`, on every file this change touches | exit 0 |
+| `pnpm lint:release-notes`, `lint:migrations`, `lint:platform-skills`, `lint:test-globs`, `lint:component-partitions`, `lint:size-boundaries` | pass |
+| `pnpm lint:markdown-structure` (inside `lint-repo-gates`) | fails on `docs/standards/disclosure-boundaries.md`, 1005 lines against 1000. The file is not touched here; it came in with the integration base. |
+| `@nessie/schemas` `task-create.test.ts` | 7 of 7 |
+| `@nessie/runtime` ticket and toolset tests | 22 of 22 |
+| `@nessie/team-admin`, the seven suites that call `createProjectTask` | 38 of 38 |
+| `@nessie/worker`, `ticket-create-verb` and the five ticket tool suites | 33 of 33 |
+| `@nessie/api`, parity, the ticket MCP, route and realtime suites, `mcp-skills` D1 to D11 | 61 of 61 |
+
+The first database run failed five cases, all in the new tests and none in the
+code: a file linked at creation is an `attachment_added` event of its own; the
+agent's own row is read when settling who is asking; the harness's outsider was
+let into the project by its access answer; the MCP context had no team to read
+people from; and the route also announces the epic made first. Each was
+corrected in the test, and the guard-removal run below shows the cases fail for
+the right reason.
+
+**Guard removals.** Each guard was removed alone, its test run, and the file
+restored; every one made a test fail.
+
+| Guard removed | Fails |
+| --- | --- |
+| The alias `parentTaskId: ['parentTicketId']` | TK-V2 |
+| `null` read as no due date | TK-V3 and the due date case |
+| Title trim and blank refusal | the title case and TK-V3 |
+| A hand-written `CreateInput` back in the worker handler | TK-V8 retirement |
+| `CreateTaskBodySchema` back in the contract | TK-V8, twice |
+| MCP: the scope check ahead of the parse | TK-V5, MCP |
+| MCP: the project check ahead of the command | TK-V5, MCP |
+| Route: the project entitlement check | TK-V5, route |
+| Builtin: `projectFor` before the destination check | TK-V5, builtin |
+| A field offered by the builtin only | TK-V1 and TK-V8 |
+| A description naming a parameter that is not there | TK-V6 |
+
+**Not verified.** TK-V7 (a model on the small-reader lane) was not run. The
+admin and the native apps were not exercised: no screen or client changed. The
+hosted CI and the merge queue have not run on this branch.
 
 ## 8. Decisions, each with its reason
 

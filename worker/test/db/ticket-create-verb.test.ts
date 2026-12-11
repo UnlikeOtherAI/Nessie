@@ -67,7 +67,8 @@ type Seed = {
 }
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
-  const [organizationId, projectId, teamId, agentId, assignableAgentId, channelId, requesterId, secondMemberId, outsiderId,
+  const [organizationId, projectId, teamId, agentId, assignableAgentId, channelId, requesterId, secondMemberId,
+    outsiderId,
     otherOrganizationId, otherProjectId] = Array.from({ length: 11 }, () => randomUUID())
   await prisma.organization.createMany({ data: [{ id: organizationId, name: 'Ticket create verb' },
     { id: otherOrganizationId, name: 'Another organisation' }] })
@@ -77,7 +78,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     organizationId, role: 'member', userId })) })
   await prisma.project.createMany({ data: [{ id: projectId, name: 'Board project', organizationId },
     { id: otherProjectId, name: 'Other project', organizationId: otherOrganizationId }] })
-  await prisma.projectMember.createMany({ data: [requesterId, secondMemberId].map((userId) => ({ projectId, userId })) })
+  await prisma.projectMember.createMany({
+    data: [requesterId, secondMemberId].map((userId) => ({ projectId, userId })) })
   // The team the project is in, which the run's person has selected.
   await prisma.team.create({ data: { id: teamId, name: 'Ticket create team', projectId } })
   await prisma.project.update({ where: { id: projectId }, data: { teamId } })
@@ -86,7 +88,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     { id: agentId, name: 'CTO', organizationId },
     { id: assignableAgentId, name: 'Builder', organizationId, teamId, ownerUserId: requesterId }] })
   await prisma.channel.create({ data: { id: channelId, label: 'project room', slug: `room-${randomUUID()}`,
-    organization: { connect: { id: organizationId } }, project: { connect: { id: projectId } }, team: { connect: { id: teamId } } } })
+    organization: { connect: { id: organizationId } }, project: { connect: { id: projectId } },
+    team: { connect: { id: teamId } } } })
   await prisma.agentBinding.create({ data: { agentId, channelId } })
   const board = await prisma.board.create({
     data: { projectId, organizationId, name: 'Board', isDefault: true, position: 0 } })
@@ -99,7 +102,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     agentId, assignableAgentId, boardId: board.id, channelId,
     epicType: types.find((type) => type.systemNameKey === 'epic')!.id,
     featureType: types.find((type) => type.systemNameKey === 'feature')!.id,
-    iterationId: iteration.id, labelId: label.id, organizationId, otherOrganizationId, otherProjectId, projectId, requesterId,
+    iterationId: iteration.id, labelId: label.id, organizationId, otherOrganizationId, otherProjectId, projectId,
+    requesterId,
     secondMemberId, outsiderId, teamId,
   }
 }
@@ -160,10 +164,12 @@ test('every argument of creating a ticket reaches the ticket through ticket_crea
     assigneeAgentId: s.assignableAgentId, ownerUserId: s.secondMemberId, iterationId: s.iterationId, storyPoints: 3,
     status: 'assigned',
   })
-  assert.deepEqual((await prisma.taskLabelLink.findMany({ where: { taskId: created } })).map(({ labelId }) => labelId), [s.labelId])
+  assert.deepEqual((await prisma.taskLabelLink.findMany({ where: { taskId: created } })).map(({ labelId }) => labelId),
+    [s.labelId])
   assert.deepEqual((await prisma.attachment.findMany({ where: { taskId: created } })).map(({ id }) => id).sort(),
     uploads.map(({ id }) => id).sort())
-  assert.deepEqual((await prisma.taskEvent.findMany({ where: { taskId: created } })).map(({ eventType }) => eventType).sort(),
+  assert.deepEqual((await prisma.taskEvent.findMany({ where: { taskId: created } }))
+    .map(({ eventType }) => eventType).sort(),
     ['attachment_added', 'created', 'labels_changed'])
 
   // A new ticket reaches every open board of its team, as one made at a screen does.
@@ -184,7 +190,8 @@ test('the route\'s name for an epic, a sprint and story points are kept, and a c
     projectId: s.projectId, title: 'Child', parentTaskId: epic, iterationId: s.iterationId, storyPoints: 8, dueDate: null,
   })).outputPreview)
   const stored = await prisma.task.findUniqueOrThrow({ where: { id: created } })
-  assert.deepEqual([stored.parentTaskId, stored.iterationId, stored.storyPoints, stored.dueDate], [epic, s.iterationId, 8, null])
+  assert.deepEqual([stored.parentTaskId, stored.iterationId, stored.storyPoints, stored.dueDate],
+    [epic, s.iterationId, 8, null])
 })
 
 test('an argument the builtin used to drop is refused now when it is invalid, and makes no ticket', async (t) => {

@@ -93,7 +93,10 @@ const CREATE_TICKET_DESCRIPTIONS = {
   storyPoints: 'The ticket’s size in story points: a whole number, 0 or more.',
 } satisfies Partial<Record<CreateTicketWireField, string>>
 
-/** The one input schema's wire shape with this door's differences: a project is required and attachmentIds is not offered. */
+/**
+ * The one input schema's wire shape with this door's differences: a project is required and attachmentIds is not
+ * offered.
+ */
 const createTicketFields = createTicketFieldsFor('mcp', CREATE_TICKET_DESCRIPTIONS)
 
 export const projectAccess = async (
