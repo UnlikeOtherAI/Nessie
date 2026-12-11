@@ -28,7 +28,7 @@ paths=(worker/test-harness worker/test/db/trigger-resource-fixture.ts api/test/f
 "$gitcmd" archive "$fixture" "${paths[@]}" | tar -x -C "$out/overlay"
 pg=pgvector/pgvector@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
 node=node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f
-echo "product=$product fixture=$fixture postgres=$pg node=$node" > "$out/prerequisites.txt"
+echo "product=$product fixture=$fixture postgres=$pg node=$node cpuset=${CHAT_CPUS:-default}" > "$out/prerequisites.txt"
 (cd "$warm"; sha256sum -c - <<'PINS'
 d9f8f2e18138bfdd415266fa04bc7403c452e09c9d171e4e1396262c49f34ec0  node_modules/.pnpm/lock.yaml
 f4f6ca24cd82a161967302aa07055801da42cdee9c17f4480b834435dea65ded  node_modules/.prisma/client/index.js
@@ -42,7 +42,13 @@ if [[ -n ${CHAT_CPUS:-} ]]; then cpu=(--cpuset-cpus="$CHAT_CPUS"); fi
 db=$(docker run -d --rm --pull=never --network none "${cpu[@]}" --cpus=1 --memory=2g \
   --tmpfs /var/lib/postgresql/data:rw,size=1g -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=wide_template \
   "$pg" -c max_locks_per_transaction=256)
-trap 'docker stop "$db" >/dev/null' EXIT
+finish() {
+  result=$?
+  docker stop "$db" >/dev/null
+  (cd "$out" && find raw -type f -print0 | sort -z | xargs -0 -r sha256sum > raw.sha256)
+  echo "exit=$result" >> "$out/prerequisites.txt"
+}
+trap finish EXIT
 for i in {1..60}; do docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null && break; sleep 1; done
 args=(--rm --pull=never --network "container:$db" "${cpu[@]}" --cpus=2 --memory=5g --read-only
   --tmpfs /tmp:rw,size=512m --tmpfs /root/.nessie:rw,size=128m -v "$warm:/app:ro" -v "$out/raw:/out"
