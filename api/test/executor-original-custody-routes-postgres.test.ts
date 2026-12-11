@@ -229,8 +229,8 @@ test('with grants available, Confirm swaps the new sign-in proof for the compute
     f.as(phone)
     const path = `/api/executors/${f.executorId}/owner-confirmation`
     assert.equal((await f.app.inject({ method: 'POST', url: path })).statusCode, 200)
-    const original = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
-    const first = custodyOf(original.pairingUoaIdentity)!
+    const machine = await f.raw.executor.findUniqueOrThrow({ where: { id: f.executorId } })
+    const first = custodyOf(machine.pairingUoaIdentity)!
     const grant = await f.raw.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: first } })
     assert.equal(grant.kind, 'agent_grant', 'the computer now holds its own grant, not the sign-in')
     assert.equal(grant.subject, phone.actionContext.uoaIdentity!.subject)

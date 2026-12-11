@@ -16,7 +16,7 @@ rev=$("$gitcmd" rev-parse "$rev^{commit}")
 "$gitcmd" diff --quiet "$base" "$rev" -- api/prisma packages pnpm-lock.yaml
 "$gitcmd" diff --exit-code --diff-filter=D "$base" "$rev" -- api/src worker/src
 mapfile -t changed < <("$gitcmd" diff --name-only "$base" "$rev" -- api/src worker/src | tr -d '\r')
-fixture=worker/test-harness/channel-policy-route-evidence.test.ts
+fixture=worker/test-harness/channel-policy-route-evidence.eval.ts
 inputs=("${changed[@]}" "$fixture" api/test/disclosure-read-fixtures.ts api/test/fixtures/channel-policy-signed-api.ts)
 mkdir "$out"
 mkdir "$out/source"

@@ -35,7 +35,7 @@ cleanup() {
 }
 trap cleanup EXIT
 until docker exec "$pg" pg_isready -q; do sleep 1; done
-fixture=worker/test-harness/private-trigger-admission-batch.test.ts
+fixture=worker/test-harness/private-trigger-admission-batch.eval.ts
 mkdir "$out/harness" "$out/fixture"
 git -C "$warm" archive "$product:worker/test-harness" | tar -x -C "$out/harness"
 cp "$fixture" "$out/harness/"

@@ -58,7 +58,7 @@ test('signed channel history and actual policy worker effects', { timeout: 600_0
   const overlay = joint ? '' : git('diff', '--name-only', product, 'HEAD')
   assert.ok(!overlay || overlay.split('\n').every(file => [
     'api/test/fixtures/channel-policy-signed-api.ts',
-    'worker/test-harness/channel-policy-route-evidence.test.ts',
+    'worker/test-harness/channel-policy-route-evidence.eval.ts',
     'docs/testing/agent-permissions/channel-policy-coverage.md',
   ].includes(file)), overlay)
   if (!joint) assert.equal(git('status', '--porcelain', '--untracked-files=no'), '')

@@ -16,13 +16,13 @@ NESSIE_PERMISSION_JOINT_DIR="$JOINT" DATABASE_URL="$CHAT_DB" \
   NESSIE_CHAT_CONTINUATION_EVIDENCE="$CHAT_OUT" \
   node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx \
        --import "$CHAT_HTTP_OBSERVER" --import "$CHAT_NATIVE_OBSERVER" \
-       --import "$CHAT_START_OBSERVER" --test worker/test-harness/chat-continuation-bulk.test.ts
+       --import "$CHAT_START_OBSERVER" --test worker/test-harness/chat-continuation-bulk.eval.ts
 
 # Page shell. PAGE_DB uses permission_page_batch_test.
 NESSIE_PERMISSION_JOINT_DIR="$JOINT" DATABASE_URL="$PAGE_DB" \
   NESSIE_PERMISSION_PAGE_BATCH_EVIDENCE="$PAGE_OUT" \
   node --require ./scripts/agent-permissions/loopback-only.cjs --import tsx \
-       --test api/test/fixtures/permission-page-batch.test.ts
+       --test api/test/fixtures/permission-page-batch.eval.ts
 
 node scripts/agent-permissions/permission-joint.mjs overlap --min-cases 50 \
   "$CHAT_OUT/joint-requests.json" "$PAGE_OUT/joint-requests.json"

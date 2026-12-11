@@ -39,8 +39,11 @@ export const assertVoiceHandoffAccess = async (deps: WorkerHumanAuthorityDeps, s
   const actor = prepared.actorContext
   const liveEntitlements = prepared.decision.entitlements
   await assertChatRoomAccess(db, source, actor, liveEntitlements)
-  if (!await isAgentVisibleForConversations(db, { userId, organizationId, teamId,
-    sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements, agentId: call.agentId })) return deny()
+  const visible = await isAgentVisibleForConversations(db, {
+    userId, organizationId, teamId, sourceActor: actor,
+    uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements, agentId: call.agentId,
+  })
+  if (!visible) return deny()
 }
 
 export const assertChatRoomAccess = async (db: WorkerHumanAuthorityDeps['prisma'],

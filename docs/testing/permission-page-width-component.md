@@ -84,7 +84,7 @@ To reproduce the calculation, select the distinct run IDs in `batch-results.json
 
 Keep three consumers for the routine fixture. Across four paired trials on Minis, six consumers finished the 60-case batch faster in two pairs. Median batch time improved from 1.389 s to 1.152 s, but the full command took 12.099 s with three consumers and 11.981 s with six. The paired throughput changes with six consumers were −0.1%, +51.3%, −8.9% and +17.9%.
 
-This comparison uses a replacement corpus. The original private Trigger corpus requires restricted-resource reads. Here 60 synthetic readers submit their own addresses to six fixture-owned forms, ten distinct signups per form. Each trial uses the same titles, addresses and field values. Database-generated row IDs are fresh. The [fixture](../../worker/test-harness/newsletter-queue-width.test.ts) reuses the original case driver, the checked-in public signup fixture and the confirmation worker's in-memory mail sink. It exercises the loopback Fastify POST, PostgreSQL queue claim, confirmation handler and acknowledgement. The separately enqueued consent records are inspected without dispatching them to a CRM. The timing applies to signup confirmations. The original 20 Trigger worker claims still have only the three-consumer measurement above.
+This comparison uses a replacement corpus. The original private Trigger corpus requires restricted-resource reads. Here 60 synthetic readers submit their own addresses to six fixture-owned forms, ten distinct signups per form. Each trial uses the same titles, addresses and field values. Database-generated row IDs are fresh. The [fixture](../../worker/test-harness/newsletter-queue-width.eval.ts) reuses the original case driver, the checked-in public signup fixture and the confirmation worker's in-memory mail sink. It exercises the loopback Fastify POST, PostgreSQL queue claim, confirmation handler and acknowledgement. The separately enqueued consent records are inspected without dispatching them to a CRM. The timing applies to signup confirmations. The original 20 Trigger worker claims still have only the three-consumer measurement above.
 
 | Trial | Consumers | Batch to last acknowledgement (s) | First to last worker handler (s) | Cases/s | Full command (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -119,6 +119,6 @@ for trial in a:3 b:6 c:6 d:3 e:3 f:6 g:6 h:3; do
   name="queue_width_${trial%:*}"
   createdb --template=queue_width_template "$name"
   CASE_WORKERS="${trial#*:}" DATABASE_URL="postgresql://postgres@127.0.0.1/$name?connection_limit=12" \
-    node --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/newsletter-queue-width.test.ts
+    node --import tsx --test --test-isolation=none --test-concurrency=1 worker/test-harness/newsletter-queue-width.eval.ts
 done
 ```

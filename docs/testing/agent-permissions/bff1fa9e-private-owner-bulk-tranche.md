@@ -5,7 +5,7 @@ The [selection](bff1fa9e-private-owner-bulk-tranche.json) contains 54 distinct k
 ## Concurrent component run on Minis
 
 On fixture `8bcb9fe68c298c57e470a8413aa58b9de3223a3d`, all **54 comparisons passed in both permission states**.
-The [batch fixture](../../../worker/test-harness/private-trigger-bulk.test.ts) prepared one admitted occurrence per entry
+The [batch fixture](../../../worker/test-harness/private-trigger-bulk.eval.ts) prepared one admitted occurrence per entry
 and permission state. It ran six different resource checks per occurrence against the same disposable database.
 The timed batch took 279.94 seconds after preparation. It had 54 cases in flight, a peak of 60 signed resource
 requests inside Fastify and one worker consuming jobs. The independent terminal database read matched all 18 completed
@@ -81,7 +81,7 @@ successful read is covered only where a separate receipt records that transition
 
 **Sixteen of these keys are already independently scored** on the exact product, with eight page reads and eight versioned attachment downloads. Reuse those captures. The combined 21-key score also contains five explicit-launch comparisons that are outside this tranche. [Pinned replay and score](../private-trigger-matrix-evidence.md)
 
-The page harnesses cover signed private Run now, calendar, interval, one-off, failed delivery retry, pending recovery, bearer webhook, and published event. The three calendar/bearer/event attachment keys use the separate versioned attachment packet. Fixture-only overlay `0ad475af43f9b2166a4168c04727c4e5a1589077`, integrated on the PR branch, recorded the manual attachment through `trigger-resource-evidence.test.ts` and the interval, one-off, failed retry and pending recovery attachments through `scheduled-trigger-resource-evidence.test.ts`. Attachment mode uses `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1`. The scheduled harness additionally uses `NESSIE_PRIVATE_MATRIX=1` and the independent checkpoint observer. [Attachment fixture modes](private-owner-attachment-plan.md)
+The page harnesses cover signed private Run now, calendar, interval, one-off, failed delivery retry, pending recovery, bearer webhook, and published event. The three calendar/bearer/event attachment keys use the separate versioned attachment packet. Fixture-only overlay `0ad475af43f9b2166a4168c04727c4e5a1589077`, integrated on the PR branch, recorded the manual attachment through `trigger-resource-evidence.eval.ts` and the interval, one-off, failed retry and pending recovery attachments through `scheduled-trigger-resource-evidence.eval.ts`. Attachment mode uses `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1`. The scheduled harness additionally uses `NESSIE_PRIVATE_MATRIX=1` and the independent checkpoint observer. [Attachment fixture modes](private-owner-attachment-plan.md)
 
 The 38 additional cases reused one isolated migrated stack, signed private-owner sessions, versioned documents and searchable synthetic targets. Readable and withheld threads supplied the history comparisons. Each arm had a distinct attempt ID frozen before dispatch. Normal ingress and recovery used separate windows within the stack so the scheduler claimed only the intended lane's due work. The search ID and preview checks shared a request with independently observed effects.
 

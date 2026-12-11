@@ -16,8 +16,10 @@ export const transferClientsServiceRunBinding = async (
   const [delivery, request] = await Promise.all([
     binding ? tx.agentTriggerDelivery.findFirst({ where: { id: binding.triggerDeliveryId, triggerId: binding.triggerId,
       source: CLIENTS_SERVICE_PURPOSE, status: 'delivered' }, select: { payload: true, dedupeKey: true } }) : null,
-    tx.commsServiceRequest.findFirst({ where: { runId: input.runId, status: 'running',
-      organizationId: input.organizationId, agentId: input.agentId }, select: { id: true, endpointId: true, teamId: true } }),
+    tx.commsServiceRequest.findFirst({
+      where: { runId: input.runId, status: 'running', organizationId: input.organizationId, agentId: input.agentId },
+      select: { id: true, endpointId: true, teamId: true },
+    }),
   ])
   if (!request || !actionContext.effectiveUserId || tenant.teamId !== request.teamId
     || !delivery || !isJsonRecord(delivery.payload) || delivery.dedupeKey !== `service:${request.id}`

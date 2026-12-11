@@ -52,11 +52,11 @@ The fixtures seed the database and provide actor context at the HTTP or worker b
 
 ## CRM agent entry and notification recipient follow-up
 
-The [recipient fixture](../../../worker/test-harness/output-recipient-permissions.test.ts) uses one newly migrated loopback PostgreSQL database named `utility_outputs_test`. It sets up a synthetic CRM watch and uses a local scripted response for the admitted worker. Run it from the worker package after preparing workspace dependencies.
+The [recipient fixture](../../../worker/test-harness/output-recipient-permissions.eval.ts) uses one newly migrated loopback PostgreSQL database named `utility_outputs_test`. It sets up a synthetic CRM watch and uses a local scripted response for the admitted worker. Run it from the worker package after preparing workspace dependencies.
 
 ```sh
 NODE_OPTIONS="--require=$PWD/scripts/agent-permissions/loopback-only.cjs" \
-  pnpm --filter @nessie/worker exec node --import tsx --test test-harness/output-recipient-permissions.test.ts
+  pnpm --filter @nessie/worker exec node --import tsx --test test-harness/output-recipient-permissions.eval.ts
 ```
 
 - **19.05** uses the actual watch check, Trigger delivery and queue consumer. The queue record retains the agent, configuring human and selected team. Legacy CRM event Triggers carry a watch receipt and watch revision through the delivery ID and dedupe key. At dispatch the worker checks that receipt, the current watch and saved authority, and the configuring user's canonical agent DM. The fixture exercises one completed run, one run cancelled after archiving its DM before dispatch, and a feed read blocked after withdrawing team membership. A separate chat calibrates the `stream.start` observer. The CRM record REST route admits people and uses their own actor IDs. The fixture probes the route with the captured agent context, which receives a refusal. The positive signed DeepCRM provider read and a same-principal public resource comparison remain open.

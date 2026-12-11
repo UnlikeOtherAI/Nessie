@@ -10,7 +10,7 @@ The separate scheduled post-read arm opened the attachment once before withdrawa
 
 ## Reproduce the observations
 
-Run the prepared fixture with inherited `loopback-only.cjs` and `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1` and `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1`. Load `private-attachment-http-observer.mjs`, the overlay's `observe-worker-page-reader.mjs`, and the separate event publisher dispatch observer after `tsx` before `test-harness/trigger-resource-evidence.test.ts`. Keep the loopback database and fixture storage isolated.
+Run the prepared fixture with inherited `loopback-only.cjs` and `NESSIE_TRIGGER_RESOURCE_ATTACHMENT=1` and `NESSIE_TRIGGER_RESOURCE_WAIT_FOR_OBSERVER=1`. Load `private-attachment-http-observer.mjs`, the overlay's `observe-worker-page-reader.mjs`, and the separate event publisher dispatch observer after `tsx` before `test-harness/trigger-resource-evidence.eval.ts`. Keep the loopback database and fixture storage isolated.
 
 During the `observer-ready.json` window, run the collector from the exact overlay checkout with the independently exchanged plan digest. The capture uses `NESSIE_ATTACHMENT_OBSERVER_DB_PORT` and optionally `NESSIE_ATTACHMENT_OBSERVER_PSQL` for the local SELECT-only `admission_observer` connection. The fixture owner acknowledges after capture.
 

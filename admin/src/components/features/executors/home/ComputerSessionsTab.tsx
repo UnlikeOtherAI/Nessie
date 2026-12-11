@@ -42,7 +42,7 @@ export const ComputerSessionsTab = ({ actions, computer, pending }: ComputerSess
           {ticket.href && ticket.title ? <>
             <Link className="text-[color:var(--lnk)] hover:underline" onClick={event => event.stopPropagation()}
               to={ticket.href}>{ticket.title}</Link>
-            {' Â· '}{t('sessions.ticketAuthor', { author: ticket.author ?? commonT('unknownUser') })}
+            {' · '}{t('sessions.ticketAuthor', { author: ticket.author ?? commonT('unknownUser') })}
           </> : t('sessions.ticketHidden', { author: ticket.author ?? commonT('unknownUser') })}
         </span> : null}
       </>

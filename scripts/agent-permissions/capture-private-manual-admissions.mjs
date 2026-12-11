@@ -14,7 +14,7 @@ assert.equal(git('merge-base', productRevision, overlayRevision), productRevisio
 assert.equal(git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=none'), '')
 const allowed = new Set([
   'api/test/fixtures/trigger-resource-api.ts',
-  'worker/test-harness/trigger-resource-evidence.test.ts',
+  'worker/test-harness/trigger-resource-evidence.eval.ts',
   'worker/test-harness/trigger-resource-publication.ts',
   'worker/test/db/trigger-resource-fixture.ts',
 ])

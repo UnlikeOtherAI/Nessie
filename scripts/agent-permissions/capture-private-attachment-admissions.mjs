@@ -29,7 +29,7 @@ const fixturePaths = new Set([
   'docs/testing/agent-entry-permissions.md',
   'scripts/agent-permissions/observe-worker-page-reader.mjs',
   'worker/test-harness/trigger-attachment-storage.ts',
-  'worker/test-harness/trigger-resource-evidence.test.ts',
+  'worker/test-harness/trigger-resource-evidence.eval.ts',
   'worker/test/db/trigger-resource-fixture.ts',
 ])
 if (current) {
@@ -38,7 +38,7 @@ if (current) {
     'scripts/agent-permissions/private-matrix-scheduled-checkpoints.mjs',
     'scripts/agent-permissions/private-attachment-http-observer.mjs',
     'docs/testing/agent-permissions/private-owner-attachment-plan.md',
-    'worker/test-harness/scheduled-trigger-resource-evidence.test.ts',
+    'worker/test-harness/scheduled-trigger-resource-evidence.eval.ts',
   ]) fixturePaths.add(file)
 }
 assert.equal(git('merge-base', overlayBase, overlayRevision), overlayBase)

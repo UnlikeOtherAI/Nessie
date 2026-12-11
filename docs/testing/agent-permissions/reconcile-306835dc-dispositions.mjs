@@ -75,7 +75,7 @@ group('workflow actor writes and publisher or child scopes', [16,17,38,40], [], 
 
 group('channel policy decisions and gated follow-ups', [12,18,19,20,21], [], 'matched saved-human source available; provider controls separate',
   ['worker/src/run/orchestrate-context.ts','worker/src/run/orchestrate-policy.ts','worker/src/run/orchestrate-publications.ts',
-    'worker/src/run/execute/run-model-snapshot.ts','worker/test-harness/channel-policy-route-evidence.test.ts'],
+    'worker/src/run/execute/run-model-snapshot.ts','worker/test-harness/channel-policy-route-evidence.eval.ts'],
   'Execute exact signed configured source as the saved current authorizer. A signed decision-viewer source projection may compare only matching current audience and fields. Provider lane selection comes after follow-up admission; provider payload, agent reaction and quiet abstention need separate decision/effect observers. Human reaction REST does not establish the configured agent reaction.',
   both(entry('02.01','02.02','02.03','02.04'),op('read-policy-input','read-configured-source-as-live-authorizer',
     'forward-policy-context','publish-reaction','observe-zero-visible-effects')))
@@ -97,7 +97,7 @@ group('structured addressing and ordinary text', [], [0,1,7,8], 'historical unsu
 
 group('restart and checkpoint lineage', [22,32], [], 'matched human resource cases selected; exact lifecycle controls separate',
   ['api/src/routes/runs.ts','packages/team-admin/src/run-resume-core.ts','packages/db/src/independent-run-admission.ts',
-    'worker/test-harness/chat-continuation-bulk.test.ts'],
+    'worker/test-harness/chat-continuation-bulk.eval.ts'],
   'Use the next tranche for signed Restart and automatic checkpoint resource comparisons after ordinary admitted predecessor calibration. Record original and current invokers separately and match the effective resource person. The HTTP Continue checkpoint claim, automatic continuation and managed Computer input are different operations.',
   both(entry('16.01','16.02'),op(...views,'authorize-restarting-person-separately-from-historical-invoker',
     'preserve-origin-occurrence-on-checkpoint-resume','claim-authorized-stopped-run-checkpoint-once')))

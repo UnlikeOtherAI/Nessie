@@ -49,7 +49,7 @@ function add(group, key, fixture, api, worker, observation, status = 'fixture-ba
   if (status === 'component') sidecars.push(item)
   else selected.push(item)
 }
-const explicit = 'worker/test-harness/explicit-resource-evidence.test.ts'
+const explicit = 'worker/test-harness/explicit-resource-evidence.eval.ts'
 const chat = 'worker/test/db/run-chat-entry-resources.test.ts'
 const page = ['api/src/routes/knowledge-page-reads.ts','/api/knowledge-base/pages/:pageId']
 const native = ['worker/src/run/pa-tools/knowledge.ts','runKbPageReadTool']
@@ -67,7 +67,7 @@ for (const [entry, transport, principal, audience] of [
   ['18.02','http-voice-handoff','voice-session-owner','origin-conversation'],
 ]) add('chat action variations',[entry,transport,principal,'read-source-page','read',audience],
   chat,page,native,'Match explicit structured personal recipient, exact active steer, or signed voice occurrence as applicable. Use the human who actually reaches kb_page_read. Preflight current normal dispatch and durable origin rather than adopting the old component label.')
-const pending = 'worker/test-harness/private-trigger-bulk.test.ts'
+const pending = 'worker/test-harness/private-trigger-bulk.eval.ts'
 for (const [operation, path, tool] of [
   ['list-entitled-items','/api/knowledge-base/spaces/:spaceId/pages','runKbListTool'],
   ['search-entitled-items','/api/knowledge-base/search','runKbSearchTool'],
@@ -77,11 +77,11 @@ for (const [operation, path, tool] of [
   'Extend the pending lane with its existing ordinary discovery probe. Freeze exact original retained delivery, queue and actor, then compare IDs or exact snippets separately after drain.',
   'fixture-adapter')
 add('exact-space source',['09.05','agent-tool','exact-space-authorized-member','retain-page-version-and-placement','read','exact-space-scoped-context'],
-  'worker/test-harness/exact-space-reply-publication.test.ts',page,native,
+  'worker/test-harness/exact-space-reply-publication.eval.ts',page,native,
   'Pin matching latest exact page/version and space, sign the same source-effective human, and join native retained-source placement. Keep publication and engine egress out of this read.',
   'fixture-adapter')
 add('mixed-lineage recipient',['09.05','http-thread-read','destination-member','retain-direct-source-requirement-for-mixed-space-and-conversation-lineage','retrieval','authorized-reply-destination'],
-  'worker/test-harness/mixed-reply-recipient.test.ts',['api/src/routes/thread-replies.ts','registerThreadReplyRoutes'],
+  'worker/test-harness/mixed-reply-recipient.eval.ts',['api/src/routes/thread-replies.ts','registerThreadReplyRoutes'],
   ['worker/src/run/pa-tools/message-history.ts','runMessageHistoryTool'],
   'Match same destination reader and exact mixed-source committed reply through signed retrieval and native history. No independent start from HTTP retrieval.')
 add('Computer command custody',['04.04','http','session-owner','dispatch-scoped-session-command','write','session'],
@@ -92,11 +92,11 @@ add('DeepWater source authority',['17.24','worker-run','original-agent-with-curr
   ['worker/src/run/execute/deepwater-wake-admission.ts'],
   'Repeat the original signed requester GET and same live source gate before wake. The GET alone gives neither a worker resume comparator nor an equivalent actor-authored reply.','component')
 add('CRM private notice',['19.05','http-thread-read','watch-notice-recipient','read-committed-me-notice','retrieval','watcher-private-assistant-thread'],
-  'worker/test-harness/output-recipient-permissions.test.ts',['api/src/routes/thread-replies.ts','registerThreadReplyRoutes'],
+  'worker/test-harness/output-recipient-permissions.eval.ts',['api/src/routes/thread-replies.ts','registerThreadReplyRoutes'],
   ['worker/src/control/crm-record-watch-delivery.ts','deliverCrmRecordWatch'],
   'Repeat signed recipient reads and notice persistence with zero starts. The configured watcher or bounded feed worker is a different actor; no paired same-recipient tool read in the existing fixture.','component')
 add('retained call alert',['20.03','http-alert-read','formerly-invited-room-member','withhold-missed-call-alert-after-room-membership-withdrawal','retrieval','eligible-call-recipient'],
-  'worker/test-harness/output-recipient-permissions.test.ts',['api/src/routes/alerts.ts'],
+  'worker/test-harness/output-recipient-permissions.eval.ts',['api/src/routes/alerts.ts'],
   ['packages/db/src/user-alerts.ts','visibleUserAlertWhere'],
   'Use current signed alert read and independently retain existence. A previously invited departed member has no comparable allowed arm for this exact withholding key. Realtime invite is a distinct product operation.','component')
 const blockers = []
@@ -122,7 +122,7 @@ limit('Autonomous nested delivery','worker/test/db/nested-workflow-event.test.ts
 limit('Task-set generated views','worker/test/db/task-set-resource-comparison.test.ts','worker/src/task-sets/processor.ts',
   'The processor catalog is limited to configured research, with the assigned item supplied as input. No ordinary built-in Knowledge/history views during these stages.',
   row => ['15.02','15.03'].includes(row.entry) && views.includes(row.operation))
-limit('Remaining committed copies','worker/test-harness/private-trigger-bulk.test.ts','api/src/routes/thread-replies.ts',
+limit('Remaining committed copies','worker/test-harness/private-trigger-bulk.eval.ts','api/src/routes/thread-replies.ts',
   'Destination API alone cannot prove native retained retrieval under the same reader. Require a fixture with ordinary follow-up History, exact output basis and current grant for each candidate lane before counting.',
   row => row.operation === 'read-committed-copy' && row.principalMode === 'private-owner')
 if (selected.length !== 13 || sidecars.length !== 4) throw Error('Unexpected matching-case count')
