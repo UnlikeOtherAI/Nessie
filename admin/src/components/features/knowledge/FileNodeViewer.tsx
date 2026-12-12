@@ -13,7 +13,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
-import { lazyDoorway } from '../../../lib/lazy-doorway'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
@@ -24,16 +24,16 @@ import { AttachmentsDrawer } from './AttachmentsDrawer'
 import { useKnowledge } from './KnowledgeProvider'
 
 const PdfPreview = lazyDoorway(
-  () => import('../../shared/PdfPreview').then((module) => ({ default: module.PdfPreview })),
+  () => import('../../shared/PdfPreview').then((module) => module.PdfPreview),
 )
 const MarkdownFileEditorDialog = lazyDoorway(
-  () => import('./MarkdownFileEditorDialog').then((module) => ({ default: module.MarkdownFileEditorDialog })),
+  () => import('./MarkdownFileEditorDialog').then((module) => module.MarkdownFileEditorDialog),
 )
 const ArchiveContentsDialog = lazyDoorway(
-  () => import('./ArchiveContentsDialog').then((module) => ({ default: module.ArchiveContentsDialog })),
+  () => import('./ArchiveContentsDialog').then((module) => module.ArchiveContentsDialog),
 )
 const HtmlFileViewer = lazyDoorway(
-  () => import('./HtmlFileViewer').then((module) => ({ default: module.HtmlFileViewer })),
+  () => import('./HtmlFileViewer').then((module) => module.HtmlFileViewer),
 )
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
