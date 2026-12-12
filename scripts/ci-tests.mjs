@@ -46,7 +46,7 @@ const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
   : null
 
 export const API_SHARDS_PER_COMPONENT = 2
-export const MAX_API_CI_SHARDS = 4
+export const MAX_API_CI_SHARDS = 5
 
 // Relative execution weight per API component (approximate file count, with
 // serial `t3-sessions` weighted higher) so packed DB shards balance cleanly.
