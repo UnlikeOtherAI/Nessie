@@ -1034,6 +1034,9 @@ test('builderella.toml defines portable component recipes with valid literal exi
     }
 
     const runs = recipe.steps.map((step) => step.run).filter(Boolean)
+    if (recipe.inputs.includes('executor/packages')) {
+      assert.ok(recipe.inputs.includes('executor/scripts/compile.mjs'), `${name} needs the shared executor compiler`)
+    }
     assert.ok(runs.length > 0, `${name} must define runnable steps`)
     for (const cmd of runs) {
       assert.doesNotMatch(cmd, /&&|\|\|/, `${name} step "${cmd}" must be cross-platform without bash-only &&/||`)

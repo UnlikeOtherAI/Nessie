@@ -24,7 +24,7 @@ export function registerT3FiniteReadRoutes(app: FastifyInstance, deps: RouteDeps
     if (!params) return reply
     const body = parseInput(T3FiniteReadBodySchema, request.body, reply)
     if (!body) return reply
-    if (Object.keysrequestRecord.parse(request.query).length) {
+    if (Object.keys(requestRecord.parse(request.query)).length) {
       return sendApiError(reply, 400, 'T3_FINITE_READ_INPUT_INVALID', 'Session read queries are not supported.')
     }
     const operation = executorT3ToolOperations().find(candidate => candidate.method === body.method

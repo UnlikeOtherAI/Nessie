@@ -36,7 +36,6 @@ const CONFORMANCE_COMPONENT = {
 
 const EXACT_TEST_OWNER = {
   // foundation
-  'api-modular-sections': 'foundation',
   'api-boot-no-seeding': 'foundation',
   'api-compile-output': 'foundation',
   'api-composition-root': 'foundation',

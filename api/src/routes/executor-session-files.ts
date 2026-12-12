@@ -68,7 +68,7 @@ export function registerExecutorSessionFileRoutes(app: FastifyInstance, deps: Ro
         if (!actor || !deps.requireUserActor(actor, reply)) return reply
         const params = parseInput(resourceAddress, request.params, reply)
         if (!params) return reply
-        if (Object.keysrequestRecord.parse(request.query).length !== 0) {
+        if (Object.keys(requestRecord.parse(request.query)).length !== 0) {
           return sendApiError(reply, 400, 'T3_SESSION_FILES_INVALID', 'Resource queries are not supported.')
         }
         const method = request.method as 'PUT' | 'GET' | 'HEAD'
