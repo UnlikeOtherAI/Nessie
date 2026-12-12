@@ -250,8 +250,7 @@ export function isDocsFixture(file) {
 }
 
 export function isDocs(file) {
-  if (isComponentDocsFixture(file)) return false;
-  return hasDocsPath(file);
+  return hasDocsPath(file) && !isComponentDocsFixture(file);
 }
 
 export function isAdminE2eInput(file) {
