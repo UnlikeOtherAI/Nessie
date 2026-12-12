@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { API_COMPONENT_IDS, listComponentTestFiles } from '../../scripts/api-components.mjs'
 
@@ -25,13 +25,61 @@ export function isDbTestFile(relPath, source) {
   return false
 }
 
+const RELATIVE_RUNTIME_IMPORT = /\b(?:from\s*|import\s*\(\s*)['"](\.\.?\/[^'"]+)['"]/g
+const RESOLVE_EXTS = ['', '.ts', '.tsx', '.mts', '.mjs', '.js', '/index.ts', '/index.mjs', '/index.js']
+
+/**
+ * Transitive test-fixture classifier: follows relative runtime imports inside
+ * `<rootDir>/test/` so any test importing a local DB fixture/harness (e.g.
+ * `./outbox-fixture.js`, `./support/finance-harness.js`) is classified as `db`.
+ */
+export function createDbTestClassifier(rootDir) {
+  const resolvedRoot = resolve(rootDir)
+  const testPrefix = `${resolve(resolvedRoot, 'test').replaceAll('\\', '/')}/`
+  const memo = new Map()
+
+  const resolveLocal = (fromAbs, spec) => {
+    const stem = resolve(dirname(fromAbs), spec).replace(/\.[cm]?js$/, '')
+    for (const ext of RESOLVE_EXTS) {
+      const candidate = stem + ext
+      if (existsSync(candidate)) return candidate
+    }
+    return null
+  }
+
+  const checkAbs = (absPath, visiting = new Set()) => {
+    if (memo.has(absPath)) return memo.get(absPath)
+    if (visiting.has(absPath)) return false
+    visiting.add(absPath)
+    let source
+    try {
+      source = readFileSync(absPath, 'utf8')
+    } catch {
+      return false
+    }
+    if (isDbTestFile(absPath, source)) {
+      memo.set(absPath, true)
+      return true
+    }
+    const runtimeOnly = source.replace(/^\s*import\s+type\b[^\n]*$/gm, '')
+    for (const match of runtimeOnly.matchAll(RELATIVE_RUNTIME_IMPORT)) {
+      const target = resolveLocal(absPath, match[1])
+      if (target && target.replaceAll('\\', '/').startsWith(testPrefix) && checkAbs(target, visiting)) {
+        memo.set(absPath, true)
+        return true
+      }
+    }
+    memo.set(absPath, false)
+    return false
+  }
+
+  return (relPath) => checkAbs(resolve(resolvedRoot, relPath))
+}
+
 function filterFilesByMode(testFiles, mode, apiDir) {
   if (mode === 'all') return testFiles
-  return testFiles.filter((relPath) => {
-    const source = readFileSync(resolve(apiDir, relPath), 'utf8')
-    const isDb = isDbTestFile(relPath, source)
-    return mode === 'db' ? isDb : !isDb
-  })
+  const isDb = createDbTestClassifier(apiDir)
+  return testFiles.filter((relPath) => (mode === 'db' ? isDb(relPath) : !isDb(relPath)))
 }
 
 function validateShard(rawShard) {

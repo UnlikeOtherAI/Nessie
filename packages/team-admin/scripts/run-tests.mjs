@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { isDbTestFile } from '../../../api/scripts/run-api-component.mjs'
+import { createDbTestClassifier } from '../../../api/scripts/run-api-component.mjs'
 
 const defaultPackageRoot = fileURLToPath(new URL('../', import.meta.url))
 const VALID_MODES = new Set(['all', 'unit', 'db'])
@@ -65,12 +65,10 @@ export function buildTeamAdminTestPlan(rawArgs, env = process.env, packageRoot =
   const normalizedShard = validateShard(shard ?? env.CI_TEST_SHARD)
   const resolvedRoot = resolve(packageRoot)
   const allFiles = walkTestFiles(resolve(resolvedRoot, 'test'), resolvedRoot)
+  const isDb = createDbTestClassifier(resolvedRoot)
   const files = mode === 'all'
     ? allFiles
-    : allFiles.filter((relPath) => {
-      const isDb = isDbTestFile(relPath, readFileSync(resolve(resolvedRoot, relPath), 'utf8'))
-      return mode === 'db' ? isDb : !isDb
-    })
+    : allFiles.filter((relPath) => (mode === 'db' ? isDb(relPath) : !isDb(relPath)))
   const effectiveConcurrency = concurrency ?? (mode === 'unit' ? 4 : 3)
   if (!Number.isInteger(effectiveConcurrency) || effectiveConcurrency < 1) {
     throw new Error(`Invalid concurrency "${effectiveConcurrency}"`)

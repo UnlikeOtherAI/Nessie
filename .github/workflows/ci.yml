@@ -533,7 +533,7 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: '5'
+          CI_MAX_API_SHARDS: '6'
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -659,7 +659,7 @@ jobs:
       && needs.scope.outputs.is_pr_ci == '1'
       && needs.prepare-api-tests.outputs.split_api_unit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
       NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
