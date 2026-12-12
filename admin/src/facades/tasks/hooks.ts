@@ -96,8 +96,8 @@ export const useCreateTask = () =>
   })
 
 export const useUpdateTask = () =>
-  useApiMutation({
-    mutationFn: (api, { id, ...fields }: UpdateTaskInput) => api.patch<TaskRecord>(`/api/tasks/${id}`, fields),
+  useApiMutation<TaskRecord, UpdateTaskInput>({
+    mutationFn: (api, { id, ...fields }) => api.patch(`/api/tasks/${id}`, fields),
     invalidate: taskWithIterations,
   })
 
@@ -109,16 +109,16 @@ export const useArchiveDoneTasks = () =>
   })
 
 export const useSetTaskIteration = () =>
-  useApiMutation({
-    mutationFn: (api, input: { id: string; iterationId: string | null }) =>
-      api.post<TaskRecord>(`/api/tasks/${input.id}/iteration`, { iterationId: input.iterationId }),
+  useApiMutation<TaskRecord, { id: string; iterationId: string | null }>({
+    mutationFn: (api, input) =>
+      api.post(`/api/tasks/${input.id}/iteration`, { iterationId: input.iterationId }),
     invalidate: taskWithIterations,
   })
 
 export const useUpdateTaskPoints = () =>
-  useApiMutation({
-    mutationFn: (api, input: { id: string; storyPoints: number | null }) =>
-      api.patch<TaskRecord>(`/api/tasks/${input.id}`, { storyPoints: input.storyPoints }),
+  useApiMutation<TaskRecord, { id: string; storyPoints: number | null }>({
+    mutationFn: (api, input) =>
+      api.patch(`/api/tasks/${input.id}`, { storyPoints: input.storyPoints }),
     invalidate: taskWithIterations,
   })
 
