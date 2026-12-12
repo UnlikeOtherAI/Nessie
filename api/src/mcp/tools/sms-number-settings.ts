@@ -41,66 +41,65 @@ const messaging = SmsNumberMessagingInput.extend({ numberId })
 const destination = SmsNumberDestinationInput.extend({ numberId })
 const operation = z.object({ operationId: SmsNumberId, action: z.enum(['resume', 'reconcile']) }).strict()
 
+const NumberUpdateActionSchema = z.enum(['settings', 'pause', 'routing', 'messaging', 'destination', 'inbox_access', 'release'])
+
 export const smsNumberSettingsTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_clients_sms_number_settings_set', title: 'Edit SMS number settings', effect: 'write',
-    description: 'Save the name and description of a number in this team, assign it here or unassign it. Get its current revision from nessie_clients_sms_team_numbers or find an unallocated number with nessie_clients_sms_directory.',
-    inputSchema: settings.shape,
+    name: 'nessie_clients_sms_number_update', title: 'Configure, pause, route or release an SMS number', effect: 'write', openWorld: true,
+    effectForInput: ({ action }) => action === 'release' ? 'delete' : 'write',
+    description: 'Administer an SMS number in this team: `action` settings (name, description, optional unassign, revision), '
+      + 'pause (paused, revision), routing (revision, idempotencyKey), messaging (revision, idempotencyKey, smartEncoding, validityPeriod), '
+      + 'destination (revision, country, enabled), inbox_access (restore allocator Inbox grant), or release (delete runner; revision, idempotencyKey — returns number to carrier and ends billing).',
+    inputSchema: {
+      action: NumberUpdateActionSchema,
+      numberId,
+      revision: z.number().int().nonnegative().optional(),
+      idempotencyKey: z.string().uuid().optional(),
+      name: z.string().optional(),
+      description: z.string().optional(),
+      unassign: z.boolean().optional(),
+      paused: z.boolean().optional(),
+      smartEncoding: z.boolean().optional(),
+      validityPeriod: z.number().int().min(1).max(36000).optional(),
+      country: z.string().regex(/^[A-Z]{2}$/).optional(),
+      enabled: z.boolean().optional(),
+    },
     run: (context, input) => withAdministration(context, async (sms, actor, teamId) => {
-      const { unassign, ...body } = settings.parse(input)
-      return { id: (await allocateSmsNumber(sms, actor, { ...body, teamId: unassign ? null : teamId })).id }
-    }),
-  },
-  {
-    name: 'nessie_clients_sms_number_pause', title: 'Pause or resume an SMS number', effect: 'write', openWorld: true,
-    description: 'Pause a number or resume it after checking its carrier routing and sender readiness. Use the current revision from the SMS directory.',
-    inputSchema: pause.shape,
-    run: (context, input) => withAdministration(context, async (sms, actor) => ({
-      id: (await pauseSmsNumber(sms, actor, pause.parse(input))).id,
-    })),
-  },
-  {
-    name: 'nessie_clients_sms_number_release', title: 'Release an SMS number', effect: 'delete', openWorld: true,
-    description: 'Return a number to the carrier and end its monthly billing. Use its current revision from the SMS directory and keep the same key when retrying.',
-    inputSchema: routing.shape,
-    run: (context, input) => withAdministration(context, (sms, actor) =>
-      releaseSmsNumber(sms, actor, routing.parse(input))),
-  },
-  {
-    name: 'nessie_clients_sms_number_routing_set', title: 'Configure SMS routing', effect: 'write', openWorld: true,
-    description: 'Configure the carrier routing for a number in this team. Use the current revision from the SMS directory and keep the same key when retrying.',
-    inputSchema: routing.shape,
-    run: (context, input) => withAdministration(context, (sms, actor) =>
-      configureSmsNumberRouting(sms, actor, routing.parse(input))),
-  },
-  {
-    name: 'nessie_clients_sms_number_messaging_set', title: 'Edit SMS encoding and validity', effect: 'write', openWorld: true,
-    description: 'Set smart encoding and the validity period in seconds on the number’s carrier messaging service. Use the current number revision and keep the same key when retrying.',
-    inputSchema: messaging.shape,
-    run: (context, input) => withAdministration(context, (sms, actor) => {
-      const { smartEncoding, validityPeriod, ...key } = messaging.parse(input)
-      return configureSmsNumberRouting(sms, actor, { ...key, settings: { smartEncoding, validityPeriod } })
-    }),
-  },
-  {
-    name: 'nessie_clients_sms_number_destination_set', title: 'Set an SMS destination country', effect: 'write', openWorld: true,
-    description: 'Allow or block an SMS destination country on the number. Allowing a country requires verified carrier permission. Use the current number revision.',
-    inputSchema: destination.shape,
-    run: (context, input) => withAdministration(context, (sms, actor) =>
-      setSmsDestinationPermission(sms, actor, destination.parse(input))),
-  },
-  {
-    name: 'nessie_clients_sms_number_operation_recover', title: 'Recover an SMS operation', effect: 'write', openWorld: true,
-    description: 'Reconcile an SMS application submission, number acquisition, legal address, routing or release. Use the existing operation ID and choose resume for a submission or routing operation that can continue.',
-    inputSchema: operation.shape,
-    run: (context, input) => withAdministration(context, (sms, actor, _teamId, files) =>
-      recoverSmsNumberOperation(sms, actor, files, operation.parse(input), () => requireScope(context.scopes, 'clients_send'))),
-  },
-  {
-    name: 'nessie_clients_sms_inbox_access', title: 'Restore initial SMS Inbox access', effect: 'write',
-    description: 'Restore the original allocator’s missing Inbox grant for a number in this team. An explicit access change takes precedence.',
-    inputSchema: { numberId },
-    run: (context, input) => withAdministration(context, async (sms, actor, teamId) => {
+      const action = NumberUpdateActionSchema.parse(input.action)
+      if (action === 'settings') {
+        const { unassign, ...body } = settings.parse({
+          numberId: input.numberId, revision: input.revision, name: input.name,
+          description: input.description, unassign: input.unassign,
+        })
+        return { id: (await allocateSmsNumber(sms, actor, { ...body, teamId: unassign ? null : teamId })).id }
+      }
+      if (action === 'pause') {
+        return { id: (await pauseSmsNumber(sms, actor, pause.parse({
+          numberId: input.numberId, revision: input.revision, paused: input.paused,
+        }))).id }
+      }
+      if (action === 'release') {
+        return releaseSmsNumber(sms, actor, routing.parse({
+          numberId: input.numberId, revision: input.revision, idempotencyKey: input.idempotencyKey,
+        }))
+      }
+      if (action === 'routing') {
+        return configureSmsNumberRouting(sms, actor, routing.parse({
+          numberId: input.numberId, revision: input.revision, idempotencyKey: input.idempotencyKey,
+        }))
+      }
+      if (action === 'messaging') {
+        const { smartEncoding, validityPeriod, ...key } = messaging.parse({
+          numberId: input.numberId, revision: input.revision, idempotencyKey: input.idempotencyKey,
+          smartEncoding: input.smartEncoding, validityPeriod: input.validityPeriod,
+        })
+        return configureSmsNumberRouting(sms, actor, { ...key, settings: { smartEncoding, validityPeriod } })
+      }
+      if (action === 'destination') {
+        return setSmsDestinationPermission(sms, actor, destination.parse({
+          numberId: input.numberId, revision: input.revision, country: input.country, enabled: input.enabled,
+        }))
+      }
       const allocation = await sms.prisma.smsAllocation.findFirst({ where: {
         numberId: numberId.parse(input.numberId), endedAt: null,
         endpoint: { organizationId: actor.organizationId, teamId, provider: 'sms' },
@@ -110,5 +109,12 @@ export const smsNumberSettingsTools = (): McpToolDefinition[] => [
       if (!result.granted) throw new SmsDomainError('INBOX_GRANT_UNAVAILABLE', 403)
       return { id: result.id }
     }),
+  },
+  {
+    name: 'nessie_clients_sms_number_operation_recover', title: 'Recover an SMS operation', effect: 'write', openWorld: true,
+    description: 'Reconcile an SMS application submission, number acquisition, legal address, routing or release. Use the existing operation ID and choose resume for a submission or routing operation that can continue.',
+    inputSchema: operation.shape,
+    run: (context, input) => withAdministration(context, (sms, actor, _teamId, files) =>
+      recoverSmsNumberOperation(sms, actor, files, operation.parse(input), () => requireScope(context.scopes, 'clients_send'))),
   },
 ]

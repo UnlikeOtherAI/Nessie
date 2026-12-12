@@ -82,14 +82,14 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
 
   // Found by words in any language, misspelled; narrowed by kind.
   for (const query of ['pozvánka', 'invitaton', 'Einladung']) {
-    const found = await call('design_list', { query, language: 'cs' })
+    const found = await call('assets_list', { kind: 'designs', query, language: 'cs' })
     assert.ok(found.designs.some((entry: { id: string; name: string }) => entry.id === 'event-invite'
       && entry.name === 'Pozvánka'), `${query}: ${JSON.stringify(found)}`)
   }
-  const all = await call('design_list')
+  const all = await call('assets_list', { kind: 'designs' })
   assert.equal(all.designs.length, all.total)
   assert.ok(all.total >= 51)
-  const events = await call('design_list', { category: 'event' })
+  const events = await call('assets_list', { kind: 'designs', category: 'event' })
   assert.ok(events.designs.length > 0 && events.designs.every((entry: { category: string }) => entry.category === 'event'))
 
   // The brand, through the one settings tool, and read back as the route reads it.
@@ -102,7 +102,7 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   assert.equal(branded.brand.industry, 'food', JSON.stringify(branded))
   assert.deepEqual((await f.get(`${ROOT}/settings`)).json().data.brand, branded.brand)
   assert.deepEqual((await call('settings_get')).brand, branded.brand)
-  const stock = await call('stock_list')
+  const stock = await call('assets_list', { kind: 'stock' })
   assert.ok(stock.industries.includes('food') && stock.places.some((place: { id: string }) => place.id === 'hero-1'))
 
   const read = await call('design_get', { designId: 'event-invite', palette: 'emerald', fonts: 1, language: 'de' })
@@ -115,7 +115,7 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
 
   // Started from a design as Write the email starts one: the email, then the subject and preview nobody wrote.
   const created = await call('campaign_create', { name: 'Open evening', listId: list.id })
-  const used = await call('design_use', { campaignId: created.id, baseRevision: created.contentRevision,
+  const used = await call('content_apply', { source: 'design', campaignId: created.id, baseRevision: created.contentRevision,
     designId: 'event-invite', palette: 'emerald', pictures: 'own', language: 'cs' })
   assert.equal(used.contentRevision, created.contentRevision + 1, JSON.stringify(used))
   const design = await loadNewsletterDesign('event-invite')
@@ -126,9 +126,9 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   const blocks = newsletterBlocks(stored.content as NewsletterEmailDocument)
   assert.ok(blocks.some((block) => block.type === 'Hero' && block.props.pictureId === picture.pageId),
     'the team\'s own picture is in its place')
-  assert.equal((await call('design_use', { campaignId: created.id, baseRevision: created.contentRevision,
+  assert.equal((await call('content_apply', { source: 'design', campaignId: created.id, baseRevision: created.contentRevision,
     designId: 'plain-note' })).code, 'NEWSLETTER_CONTENT_CONFLICT')
-  assert.equal((await acrossTeam('design_use', { campaignId: created.id, baseRevision: used.contentRevision,
+  assert.equal((await acrossTeam('content_apply', { source: 'design', campaignId: created.id, baseRevision: used.contentRevision,
     designId: 'plain-note' })).code, 'NEWSLETTER_CAMPAIGN_NOT_FOUND')
 
   // Every one of the thirty-one kinds, written in the designer's form and saved as a template as it was stored.
@@ -140,7 +140,7 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   const document = (await f.get(`${ROOT}/campaigns/${created.id}`)).json().data.content as NewsletterEmailDocument
   assert.deepEqual([...new Set(newsletterBlocks(document).map((block) => block.type))].sort(),
     [...NEWSLETTER_BLOCK_TYPES].sort())
-  const template = await call('template_save', { name: 'Every block', content: document })
+  const template = await call('template_write', { action: 'save', name: 'Every block', content: document })
   assert.ok(template.id, JSON.stringify(template).slice(0, 400))
   const saved = (await call('templates_list')).templates.find((entry: { id: string }) => entry.id === template.id)
   assert.deepEqual([...new Set(newsletterBlocks(saved.content).map((block) => block.type))].sort(),

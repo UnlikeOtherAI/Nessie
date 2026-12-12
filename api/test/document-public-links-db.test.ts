@@ -146,35 +146,38 @@ dbTest('paired document sharing matches browser rights, team scope and policy lo
   const created = await f.call('POST', path)
   const token = tokenOf(created)
   const agentCredentialId = randomUUID()
-  const mcp = async (name: string, input: Record<string, unknown>, userId = f.adminId, teamId = f.teamId) => {
+  const mcp = async (name: 'get' | 'set', input: Record<string, unknown>, userId = f.adminId, teamId = f.teamId) => {
     const actorContext = f.context(userId, teamId)
     actorContext.actionContext.agentCredentialId = agentCredentialId
-    return documentSharingTools().find(tool => tool.name === `nessie_doc_public_link${name}`)!.run({
+    return documentSharingTools().find(tool => tool.name === `nessie_doc_sharing_${name}`)!.run({
       actorContext, prisma: f.prisma, scopes: ['documents_read', 'documents_write'],
     } as McpToolContext, input) as Promise<Record<string, unknown>>
   }
   const target = { pageId: page.id }
-  assert.deepEqual(await mcp('_get', target, f.ownerId), (await f.call('GET', path)).json().data)
-  assert.equal((await mcp('_get', target, f.adminId, f.siblingId)).code, 'DOCUMENT_PUBLIC_LINK_NOT_FOUND')
-  assert.equal((await mcp('_get', target, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
+  const readLink = { mode: 'link', ...target }
+  const listLinks = { mode: 'list' }
+  const revoke = { action: 'revoke', ...target }
+  assert.deepEqual(await mcp('get', readLink, f.ownerId), (await f.call('GET', path)).json().data)
+  assert.equal((await mcp('get', readLink, f.adminId, f.siblingId)).code, 'DOCUMENT_PUBLIC_LINK_NOT_FOUND')
+  assert.equal((await mcp('get', readLink, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
   await f.prisma.knowledgePageShare.create({ data: {
     organizationId: f.organizationId, pageId: page.id, spaceId: page.spaceId,
     granteeUserId: f.memberId, grantedByUserId: f.ownerId, access: 'view',
   } })
-  assert.deepEqual(await mcp('_get', target, f.memberId), {
+  assert.deepEqual(await mcp('get', readLink, f.memberId), {
     link: created.json().data, canManage: false, blockedBy: null,
   })
-  assert.equal((await mcp('_list', {}, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
-  assert.deepEqual(await mcp('_list', {}, f.adminId, f.siblingId), { links: [] })
-  const listed = await mcp('_list', {})
+  assert.equal((await mcp('get', listLinks, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
+  assert.deepEqual(await mcp('get', listLinks, f.adminId, f.siblingId), { links: [] })
+  const listed = await mcp('get', listLinks)
   assert.deepEqual(listed, { links: (await f.call('GET', management.list, f.adminId)).json().data })
   assert.ok(!JSON.stringify(listed).includes(token))
-  assert.equal((await mcp('_revoke', target, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
+  assert.equal((await mcp('set', revoke, f.memberId)).code, 'DOCUMENT_PUBLIC_LINK_FORBIDDEN')
   assert.equal((await f.call('DELETE', path, f.ownerId, { origin: 'https://foreign.test' })).statusCode, 403)
   assert.equal((await f.app.inject(viewPath(token))).statusCode, 200)
-  assert.deepEqual(await mcp('_revoke', target), { ...target, revoked: true })
+  assert.deepEqual(await mcp('set', revoke), { ...target, revoked: true })
   assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
-  assert.deepEqual(await mcp('_list', {}), { links: [] })
+  assert.deepEqual(await mcp('get', listLinks), { links: [] })
   const audit = await f.prisma.auditLog.findFirstOrThrow({
     where: { organizationId: f.organizationId, action: 'kb.page.public_link_revoked', resourceId: page.id },
   })
@@ -182,17 +185,17 @@ dbTest('paired document sharing matches browser rights, team scope and policy lo
   assert.deepEqual(audit.metadata, { spaceId: page.spaceId, agentCredentialId, via: 'mcp_agent_credential' })
   assert.ok(!JSON.stringify(audit.metadata).includes(token))
 
-  const team = { scope: 'team' }
-  const off = { scope: 'organization', value: 'off', locked: true }
-  assert.equal((await mcp('s_policy_get', team, f.memberId)).code, 'ORGANIZATION_ADMIN_REQUIRED')
-  assert.equal((await mcp('s_policy_set', off, f.memberId)).code, 'ORGANIZATION_ADMIN_REQUIRED')
-  assert.ok('settings' in await mcp('s_policy_set', off))
-  assert.deepEqual(await mcp('s_policy_get', team), { settings: [{
+  const teamPolicy = { mode: 'policy', scope: 'team' }
+  const off = { action: 'policy_set', scope: 'organization', value: 'off', locked: true }
+  assert.equal((await mcp('get', teamPolicy, f.memberId)).code, 'ORGANIZATION_ADMIN_REQUIRED')
+  assert.equal((await mcp('set', off, f.memberId)).code, 'ORGANIZATION_ADMIN_REQUIRED')
+  assert.ok('settings' in await mcp('set', off))
+  assert.deepEqual(await mcp('get', teamPolicy), { settings: [{
     key: DOCUMENT_PUBLIC_LINKS_SETTING_KEY, value: 'off', setAtScope: 'organization',
     lockedAtScope: 'organization', canEdit: false, lockedHere: false,
   }] })
-  assert.equal((await mcp('s_policy_set', { ...team, value: 'allowed', locked: false })).code, 'SETTING_LOCKED_ABOVE')
-  assert.deepEqual(await mcp('_get', target, f.ownerId), { link: null, canManage: true, blockedBy: 'policy' })
+  assert.equal((await mcp('set', { ...off, scope: 'team', value: 'allowed', locked: false })).code, 'SETTING_LOCKED_ABOVE')
+  assert.deepEqual(await mcp('get', readLink, f.ownerId), { link: null, canManage: true, blockedBy: 'policy' })
 })
 
 dbTest('document link admission follows the owner, selected team, document kind and locked policy', async t => {

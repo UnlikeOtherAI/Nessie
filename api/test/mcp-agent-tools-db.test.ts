@@ -28,8 +28,7 @@ import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const READS = ['nessie_agent_list', 'nessie_agent_get', 'nessie_agent_team_get']
-const WRITES = ['nessie_agent_create', 'nessie_agent_update', 'nessie_agent_sub_agent_hire',
-  'nessie_agent_sub_agent_set', 'nessie_agent_sub_agent_remove']
+const WRITES = ['nessie_agent_create', 'nessie_agent_update', 'nessie_agent_sub_agent_write']
 
 test('agent tools check their scope before reading or changing anything', async () => {
   const tools = nessieMcpTools()
@@ -128,7 +127,7 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
     assert.equal(core?.systemPrompt, 'Check every contract for a missing signature and date.')
 
     // A ready-made sub-agent in one call, and once per agent.
-    const hired = await owner('nessie_agent_sub_agent_hire', { agentId: steward, template: 'researcher' })
+    const hired = await owner('nessie_agent_sub_agent_write', { action: 'hire', agentId: steward, template: 'researcher' })
     assert.equal(hired.isError, false, JSON.stringify(hired.payload))
     assert.equal(hired.payload.created, true)
     const researcherId = hired.payload.subAgentId as string
@@ -137,13 +136,13 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
     assert.deepEqual(hired.payload.team.readyMade.map((entry: { addedAgentId: string | null; agents: number;
       name: string; template: string }) => [entry.template, entry.name, entry.agents, entry.addedAgentId]),
     [['researcher', 'Researcher', 1, researcherId]])
-    assert.equal((await owner('nessie_agent_sub_agent_hire', { agentId: steward, template: 'researcher' }))
+    assert.equal((await owner('nessie_agent_sub_agent_write', { action: 'hire', agentId: steward, template: 'researcher' }))
       .payload.created, false)
 
     // An existing agent becomes a sub-agent, is read back, and is taken off again.
     const privateAgent = seed.agents.private.id
-    const set = await owner('nessie_agent_sub_agent_set', {
-      agentId: privateAgent, purpose: 'Hand it every contract before it is signed.', subAgentId: checkerId,
+    const set = await owner('nessie_agent_sub_agent_write', {
+      action: 'set', agentId: privateAgent, purpose: 'Hand it every contract before it is signed.', subAgentId: checkerId,
     })
     assert.equal(set.isError, false, JSON.stringify(set.payload))
     const teamRead = await owner('nessie_agent_team_get', { agentId: privateAgent })
@@ -151,14 +150,14 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
       agentId: privateAgent, enabled: true, purpose: 'Hand it every contract before it is signed.',
       subAgentId: checkerId,
     }])
-    const removed = await owner('nessie_agent_sub_agent_remove', { agentId: privateAgent, subAgentId: checkerId })
+    const removed = await owner('nessie_agent_sub_agent_write', { action: 'remove', agentId: privateAgent, subAgentId: checkerId })
     assert.deepEqual(removed.payload.team.handsWorkTo, [])
     assert.ok(await prisma.agent.findUnique({ where: { id: checkerId } }), 'removing a relationship deletes no agent')
 
     // A refusal is a result a program can read, never a fault, and nothing is changed.
     const colleague = await connect(seed.actor(seed.colleague.id, 'member', seed.teamA.id),
       ['agents_read', 'agents_write'])
-    const refusedHire = await colleague('nessie_agent_sub_agent_hire', { agentId: steward, template: 'researcher' })
+    const refusedHire = await colleague('nessie_agent_sub_agent_write', { action: 'hire', agentId: steward, template: 'researcher' })
     assert.deepEqual({ code: refusedHire.payload.code, isError: refusedHire.isError },
       { code: 'SPECIALIST_EDIT_DENIED', isError: true })
     const refusedEdit = await colleague('nessie_agent_update', { agentId: steward, name: 'Taken over' })

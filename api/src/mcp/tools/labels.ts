@@ -14,26 +14,7 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { describeWriteFailure, PROJECT_NOT_REACHABLE, projectAccess } from './boards.js'
 
-/**
- * A board's labels. A ticket's labels are the labels of the board it is on;
- * `boardId` is optional everywhere, and absent means the project's default
- * board (a create) or every board (a list, a lookup by label id).
- *
- * Unlike the Personal Assistant, a paired agent gets rename, recolour and
- * delete: it has no settings page to send a person to, which is the same
- * reasoning that gave the MCP `nessie_doc_update`. Each tool calls the
- * function the label routes call.
- *
- * Authority is the routes' too. Reading needs the project; changing needs
- * `canModifyProject`, which under the project model is the same predicate as
- * reading (any member, or an organisation owner/admin), so the one
- * `projectAccess` check answers both — as `requireProjectModifier` does.
- * Label management is `boards_write`: a label is board shape, and scopes
- * describe reach, not risk.
- */
-
 const LabelNameSchema = z.string().trim().min(1).max(TASK_LABEL_NAME_MAX_CHARS)
-// Accepted in either case; the shared function stores it lower-case.
 const LabelColorInputSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'expected #rrggbb')
 
 const PROVIDER_NAMES: Record<string, string> = {
@@ -63,7 +44,6 @@ const repaint = async (
 
 const BOARD_NOT_FOUND = 'Board not found in this project.'
 
-/** The named board of the project, or its default when none is named. */
 const projectBoard = async (
   context: McpToolContext,
   projectId: string,
@@ -78,6 +58,8 @@ const nameTaken = (existing: TaskLabelRecord) => ({
   ...describeWriteFailure({ error: 'LABEL_NAME_TAKEN' }),
   label: existing,
 })
+
+const LabelActionSchema = z.enum(['create', 'update', 'delete'])
 
 export const labelTools = (): McpToolDefinition[] => [
   {
@@ -105,113 +87,81 @@ export const labelTools = (): McpToolDefinition[] => [
   },
   {
     description:
-      "Create a label on a board — boardId's, or the project's default board "
-      + 'when it is omitted. Names are unique on a board ignoring case and '
-      + 'surrounding spaces; if the name is taken the board\'s existing label is '
-      + 'returned as `label` beside the error, so use that one. `color` is '
-      + '#rrggbb; a neutral grey is used when it is omitted.',
+      'Create, update or delete a board label (`action`: create, update or delete). '
+      + 'create needs name (color optional #rrggbb) on boardId or the default board; '
+      + 'update needs labelId plus name and/or color; delete needs labelId and removes it from every task '
+      + '(delete uses the delete runner; create and update use the write runner).',
     inputSchema: {
+      action: LabelActionSchema,
       boardId: z.string().uuid().optional(),
       color: LabelColorInputSchema.optional(),
-      name: LabelNameSchema,
-      projectId: z.string().uuid(),
-    },
-    effect: 'write',
-    title: 'Create a label',
-    name: 'nessie_label_create',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'boards_write')
-      const project = await projectAccess(context, input.projectId as string)
-      if (!project) return { error: PROJECT_NOT_REACHABLE }
-      const board = await projectBoard(context, project.id, input.boardId as string | undefined)
-      if (!board) return { error: BOARD_NOT_FOUND }
-      const result = await createBoardLabel(context.prisma, board, {
-        name: input.name as string,
-        ...(input.color ? { color: input.color as string } : {}),
-        createdByUserId: context.actorContext.actor.actorId,
-      })
-      if (isTaskLabelError(result)) {
-        return result.error === 'LABEL_NAME_TAKEN'
-          ? nameTaken(result.existing)
-          : describeWriteFailure(result)
-      }
-      await repaint(context, project)
-      return { label: result }
-    },
-  },
-  {
-    description:
-      'Rename or recolour a label. A label an external source owns can be '
-      + 'renamed here, but only in Nessie: the next sync restores the '
-      + "provider's name, and the result says so.",
-    inputSchema: {
-      color: LabelColorInputSchema.optional(),
-      labelId: z.string().uuid(),
+      labelId: z.string().uuid().optional(),
       name: LabelNameSchema.optional(),
       projectId: z.string().uuid(),
     },
     effect: 'write',
-    title: 'Update a label',
-    name: 'nessie_label_update',
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    title: 'Create, update or delete a label',
+    name: 'nessie_label_write',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
+      const action = LabelActionSchema.parse(input.action)
       const project = await projectAccess(context, input.projectId as string)
       if (!project) return { error: PROJECT_NOT_REACHABLE }
-      if (input.name === undefined && input.color === undefined) {
-        return { error: 'Provide a new name, a new color, or both.' }
-      }
-      const board = await findProjectLabelBoard(
-        context.prisma, project.id, input.labelId as string, input.boardId as string | undefined,
-      )
-      if (!board) return describeWriteFailure({ error: 'LABEL_NOT_FOUND' })
-      const result = await updateBoardLabel(context.prisma, board, input.labelId as string, {
-        ...(input.name !== undefined ? { name: input.name as string } : {}),
-        ...(input.color !== undefined ? { color: input.color as string } : {}),
-      })
-      if (isTaskLabelError(result)) {
-        return result.error === 'LABEL_NAME_TAKEN'
-          ? nameTaken(result.existing)
-          : describeWriteFailure(result)
-      }
-      await repaint(context, project)
-      if (input.name !== undefined && result.source) {
-        const provider = providerName(result.source.provider)
-        return {
-          label: result,
-          warning: `${provider} owns this label's name; the next sync restores it.`,
+
+      if (action === 'create') {
+        if (input.name === undefined) return { error: 'Provide a label name.' }
+        const board = await projectBoard(context, project.id, input.boardId as string | undefined)
+        if (!board) return { error: BOARD_NOT_FOUND }
+        const result = await createBoardLabel(context.prisma, board, {
+          name: LabelNameSchema.parse(input.name),
+          ...(input.color ? { color: LabelColorInputSchema.parse(input.color) } : {}),
+          createdByUserId: context.actorContext.actor.actorId,
+        })
+        if (isTaskLabelError(result)) {
+          return result.error === 'LABEL_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
         }
+        await repaint(context, project)
+        return { label: result }
       }
-      return { label: result }
-    },
-  },
-  {
-    description:
-      "Delete a board's label. It is removed from every task that carries it; "
-      + 'the tasks themselves are untouched. The label is found by id in the '
-      + 'project; boardId, when given, must be its board.',
-    inputSchema: {
-      boardId: z.string().uuid().optional(),
-      labelId: z.string().uuid(),
-      projectId: z.string().uuid(),
-    },
-    effect: 'delete',
-    title: 'Delete a label',
-    name: 'nessie_label_delete',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'boards_write')
-      const project = await projectAccess(context, input.projectId as string)
-      if (!project) return { error: PROJECT_NOT_REACHABLE }
-      const labelId = input.labelId as string
+
+      const labelId = z.string().uuid().safeParse(input.labelId)
+      if (!labelId.success) return { error: 'Provide labelId.' }
+
+      if (action === 'update') {
+        if (input.name === undefined && input.color === undefined) {
+          return { error: 'Provide a new name, a new color, or both.' }
+        }
+        const board = await findProjectLabelBoard(
+          context.prisma, project.id, labelId.data, input.boardId as string | undefined,
+        )
+        if (!board) return describeWriteFailure({ error: 'LABEL_NOT_FOUND' })
+        const result = await updateBoardLabel(context.prisma, board, labelId.data, {
+          ...(input.name !== undefined ? { name: LabelNameSchema.parse(input.name) } : {}),
+          ...(input.color !== undefined ? { color: LabelColorInputSchema.parse(input.color) } : {}),
+        })
+        if (isTaskLabelError(result)) {
+          return result.error === 'LABEL_NAME_TAKEN' ? nameTaken(result.existing) : describeWriteFailure(result)
+        }
+        await repaint(context, project)
+        if (input.name !== undefined && result.source) {
+          const provider = providerName(result.source.provider)
+          return {
+            label: result,
+            warning: `${provider} owns this label's name; the next sync restores it.`,
+          }
+        }
+        return { label: result }
+      }
+
       const board = await findProjectLabelBoard(
-        context.prisma, project.id, labelId, input.boardId as string | undefined,
+        context.prisma, project.id, labelId.data, input.boardId as string | undefined,
       )
       if (!board) return describeWriteFailure({ error: 'LABEL_NOT_FOUND' })
-      // Counted before the delete cascades the links away; the delete itself
-      // is the shared function's, and it re-checks the label is this board's.
       const removedFromTasks = await context.prisma.taskLabelLink.count({
-        where: { labelId, label: { boardId: board.id } },
+        where: { labelId: labelId.data, label: { boardId: board.id } },
       })
-      const result = await deleteBoardLabel(context.prisma, board, labelId)
+      const result = await deleteBoardLabel(context.prisma, board, labelId.data)
       if ('error' in result) return describeWriteFailure(result)
       await repaint(context, project)
       return { deleted: true, removedFromTasks }

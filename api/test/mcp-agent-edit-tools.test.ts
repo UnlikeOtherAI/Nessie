@@ -19,11 +19,13 @@ import type { McpToolContext } from '../src/mcp/tool-context.js'
  * actor that is not a person before anything is read.
  */
 
-const READS = ['nessie_agent_access_get', 'nessie_agent_computers_list', 'nessie_agent_skills_get',
-  'nessie_agent_memory_get', 'nessie_agent_channels_list', 'nessie_agent_triggers_list']
+const READS = ['nessie_agent_config_get', 'nessie_agent_triggers_list']
 const WRITES = ['nessie_agent_access_set', 'nessie_agent_computer_access_set', 'nessie_agent_skills_set',
-  'nessie_agent_memory_set', 'nessie_agent_channel_add', 'nessie_agent_trigger_create', 'nessie_agent_trigger_update']
-const DELETES = ['nessie_agent_channel_remove', 'nessie_agent_trigger_delete']
+  'nessie_agent_channel_set', 'nessie_agent_trigger_write']
+const DELETE_INPUTS: Array<[string, Record<string, unknown>]> = [
+  ['nessie_agent_channel_set', { action: 'remove' }],
+  ['nessie_agent_trigger_write', { action: 'delete' }],
+]
 
 const organizationId = randomUUID()
 const teamId = randomUUID()
@@ -69,19 +71,20 @@ const tool = (name: string) => {
 test('every agent edit tool is in the Agents section with the effect its name says', () => {
   const agents = nessieMcpToolSections().find((section) => section.id === 'agents')!
   const names = new Set(agents.tools.map((entry) => entry.name))
-  for (const name of [...READS, ...WRITES, ...DELETES]) assert.ok(names.has(name), `${name} is in Agents`)
+  for (const name of [...READS, ...WRITES]) assert.ok(names.has(name), `${name} is in Agents`)
   for (const name of READS) assert.equal(tool(name).effect, 'read', name)
   for (const name of WRITES) assert.equal(tool(name).effect, 'write', name)
-  for (const name of DELETES) assert.equal(tool(name).effect, 'delete', name)
+  for (const [name, input] of DELETE_INPUTS) assert.equal(tool(name).effectForInput?.(input), 'delete', name)
 })
 
 test('agent edit tools check their scope first, and reading never lends changing', async () => {
   const args = { agentId, executorId: randomUUID(), channelId: randomUUID(), triggerId: randomUUID(),
-    enabled: true, allowed: true, type: 'manual', mode: 'all_published', revision: 0, selections: [] }
-  for (const name of [...READS, ...WRITES, ...DELETES]) {
+    enabled: true, allowed: true, type: 'manual', mode: 'all_published', revision: 0, selections: [],
+    aspect: 'access', action: 'add' }
+  for (const name of [...READS, ...WRITES]) {
     await assert.rejects(async () => tool(name).run({ scopes: [] } as never, args), McpScopeError, name)
   }
-  for (const name of [...WRITES, ...DELETES]) {
+  for (const name of WRITES) {
     await assert.rejects(async () => tool(name).run({ scopes: ['agents_read'] } as never, args), McpScopeError, name)
   }
 })
@@ -112,14 +115,14 @@ test('organisation management is refused by the shared writers, as their routes 
     resolveAgentTriggerHolder: async () => ({ authorUserId: null, teamId }) }
   const context = contextFor(member, { agents: { triggers } as unknown as McpAgentsRuntime })
   const forbidden = { code: 'FORBIDDEN', error: 'Owner or admin access required' }
-  assert.deepEqual(await tool('nessie_agent_trigger_create').run(context, { agentId, type: 'manual' }), forbidden)
-  assert.deepEqual(await tool('nessie_agent_trigger_update').run(context, { triggerId: randomUUID(), enabled: false }),
+  assert.deepEqual(await tool('nessie_agent_trigger_write').run(context, { action: 'create', agentId, type: 'manual' }), forbidden)
+  assert.deepEqual(await tool('nessie_agent_trigger_write').run(context, { action: 'update', triggerId: randomUUID(), enabled: false }),
     forbidden)
-  assert.deepEqual(await tool('nessie_agent_trigger_delete').run(context, { triggerId: randomUUID() }), forbidden)
+  assert.deepEqual(await tool('nessie_agent_trigger_write').run(context, { action: 'delete', triggerId: randomUUID() }), forbidden)
   assert.deepEqual(await tool('nessie_agent_triggers_list').run(context, { agentId }), forbidden)
-  assert.deepEqual(await tool('nessie_agent_channel_add').run(context, { agentId, channelId: randomUUID() }),
+  assert.deepEqual(await tool('nessie_agent_channel_set').run(context, { action: 'add', agentId, channelId: randomUUID() }),
     forbidden)
-  assert.deepEqual(await tool('nessie_agent_channel_remove').run(context, { agentId, channelId: randomUUID() }),
+  assert.deepEqual(await tool('nessie_agent_channel_set').run(context, { action: 'remove', agentId, channelId: randomUUID() }),
     forbidden)
 })
 
@@ -127,13 +130,13 @@ test('a schedule fires as its creator, so only a person may create one', async (
   const triggers = { prisma: untouchable, isTriggerAccessibleToActor: async () => true,
     resolveAgentTriggerHolder: async () => ({ authorUserId: null, teamId }) }
   const context = contextFor(actorOf('agent'), { agents: { triggers } as unknown as McpAgentsRuntime })
-  assert.deepEqual(await tool('nessie_agent_trigger_create').run(context, {
-    agentId, type: 'scheduled', config: { cron: '0 9 * * 1' },
+  assert.deepEqual(await tool('nessie_agent_trigger_write').run(context, {
+    action: 'create', agentId, type: 'scheduled', config: { cron: '0 9 * * 1' },
   }), { code: 'FORBIDDEN', error: 'User actor required' })
   // The signing secret is a person's to type; the tool takes no such field.
-  const refused = await tool('nessie_agent_trigger_create').run(contextFor(actorOf('user'), {
+  const refused = await tool('nessie_agent_trigger_write').run(contextFor(actorOf('user'), {
     agents: { triggers } as unknown as McpAgentsRuntime,
-  }), { agentId, type: 'webhook', webhookSigningSecret: 'x'.repeat(32) }) as { code: string }
+  }), { action: 'create', agentId, type: 'webhook', webhookSigningSecret: 'x'.repeat(32) }) as { code: string }
   assert.equal(refused.code, 'VALIDATION_ERROR')
 })
 
@@ -148,13 +151,13 @@ test('paired MCP refuses both trigger visibility changes and links to the editor
   } } }
   const triggers = { prisma, isTriggerAccessibleToActor: async () => true }
   const context = contextFor(actor, { agents: { triggers } as unknown as McpAgentsRuntime })
-  const update = tool('nessie_agent_trigger_update')
+  const update = tool('nessie_agent_trigger_write')
   const expected = { code: 'TRIGGER_VISIBILITY_SESSION_REQUIRED',
     error: 'Open this trigger in Nessie to change who it belongs to.',
     details: { page: `/admin/automations/triggers/${triggerId}` } }
-  assert.deepEqual(await update.run(context, { triggerId, visibility: 'private' }), expected)
+  assert.deepEqual(await update.run(context, { action: 'update', triggerId, visibility: 'private' }), expected)
   config = { createdByUserId: actor.actor.actorId }
-  assert.deepEqual(await update.run(context, { triggerId, visibility: 'team' }), expected)
+  assert.deepEqual(await update.run(context, { action: 'update', triggerId, visibility: 'team' }), expected)
   assert.equal(reads, 2, 'only admission reads the trigger; the write service is never entered')
 })
 
@@ -178,7 +181,7 @@ test('trigger discovery describes visibility and the MCP runner returns structur
   await server.connect(service)
   await client.connect(caller)
   const discovery = await client.callTool({ name: 'nessie_tool_section_get', arguments: {
-    tools: ['nessie_agent_trigger_create', 'nessie_agent_trigger_update', 'nessie_agent_triggers_list'],
+    tools: ['nessie_agent_trigger_write', 'nessie_agent_triggers_list'],
   } })
   const discoveryText = (discovery.content as Array<{ text: string }>)[0]!.text
   assert.match(discoveryText, /interval triggers default to private/)
@@ -223,8 +226,8 @@ test('the agent settings a page changes reach the agent page\'s own update', asy
 test('memory settings say so plainly where no memory service is configured', async () => {
   const context = contextFor(actorOf('user'), { agents: { memories: null } as unknown as McpAgentsRuntime })
   const unavailable = { code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.' }
-  assert.deepEqual(await tool('nessie_agent_memory_get').run(context, { agentId }), unavailable)
-  assert.deepEqual(await tool('nessie_agent_memory_set').run(context, { agentId, enabled: false }), unavailable)
+  assert.deepEqual(await tool('nessie_agent_config_get').run(context, { agentId, aspect: 'memory' }), unavailable)
+  assert.deepEqual(await tool('nessie_agent_update').run(context, { agentId, memoryEnabled: false }), unavailable)
 })
 
 test('an agent\'s instruction files keep the agent page\'s authority and their filename through the docs tools',

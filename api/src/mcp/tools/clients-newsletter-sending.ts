@@ -1,25 +1,23 @@
 import {
   NewsletterAudienceRequestSchema,
-  NewsletterResendSchema,
   NewsletterResumeRequestSchema,
   NewsletterScheduleSchema,
   NewsletterSendSchema,
   NewsletterTestSchema,
 } from '@nessie/schemas'
-import { NewsletterError, readNewsletterSendAuthorization } from '@nessie/team-admin'
+import { NewsletterError } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { resolveNewsletterAudience } from '../../services/comms/newsletter/audience.js'
 import { resumeNewsletterCampaign } from '../../services/comms/newsletter/resume.js'
-import { admitCampaign, resendCampaign, sendTest, unscheduleCampaign } from '../../services/comms/newsletter/service.js'
+import { admitCampaign, sendTest } from '../../services/comms/newsletter/service.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { CampaignIdSchema, withNewsletter, withNewsletterRuntime } from './clients-newsletter-runtime.js'
+import { CampaignIdSchema, withNewsletterRuntime } from './clients-newsletter-runtime.js'
 
 const Language = NewsletterSendSchema.shape.language.describe('The language of the email’s footer and its '
   + 'unsubscribe page: the one the person reads Nessie in, as the page sends its own.')
-/** Any ISO 8601 moment, with Z or an offset; the route's own schema then reads it in UTC. */
 const At = z.string().datetime({ offset: true })
-  .describe('When it goes, ISO 8601 with Z or an offset, for example 2026-12-01T09:00:00+01:00.')
+  .describe('ISO 8601 timestamp with Z or offset to schedule instead of sending immediately.')
 
 const publicOrigin = (context: McpToolContext) => {
   if (!context.publicOrigin) {
@@ -27,6 +25,8 @@ const publicOrigin = (context: McpToolContext) => {
   }
   return context.publicOrigin
 }
+
+const SendMode = z.enum(['send', 'test', 'resume']).default('send')
 
 export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
   {
@@ -40,75 +40,48 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
         CampaignIdSchema.parse(campaignId), NewsletterAudienceRequestSchema.parse(args).restart === true)),
   },
   {
-    name: 'nessie_newsletter_campaign_send', title: 'Send a newsletter', effect: 'write', openWorld: true,
-    description: 'Send this draft using its configured mailbox. First finish nessie_newsletter_campaign_audience_resolve '
-      + 'as the sender and review the counts. Needs clients_send, and clients_write for that audience.',
-    inputSchema: { campaignId: CampaignIdSchema, language: Language },
-    run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
-      admitCampaign(runtime.sending, scope.actorContext, scope, {
-        apiOrigin: publicOrigin(context),
-        campaignId: CampaignIdSchema.parse(campaignId),
-        language: NewsletterSendSchema.parse(args).language,
-        scheduleAt: null,
-      })),
-  },
-  {
-    name: 'nessie_newsletter_campaign_schedule', title: 'Schedule a newsletter', effect: 'write', openWorld: true,
-    description: 'Schedule this draft for a future time. First finish nessie_newsletter_campaign_audience_resolve as '
-      + 'the sender and review the counts. Needs clients_send, and clients_write for that audience.',
-    inputSchema: { campaignId: CampaignIdSchema, at: At, language: Language },
-    run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
-      const utc = new Date(At.parse(args['at'])).toISOString()
-      const { at, language } = NewsletterScheduleSchema.parse({ ...args, at: utc })
+    name: 'nessie_newsletter_campaign_send', title: 'Send, schedule, test-send or resume a newsletter',
+    effect: 'write', openWorld: true,
+    description: 'Deliver a newsletter campaign (`clients_send`): `mode: "send"` (default; omit `at` to send now or '
+      + 'pass `at` to schedule, with `language` after resolving audience); `mode: "test"` sends a test copy to your '
+      + 'account email (`language`); `mode: "resume"` rechecks and resumes a held send (passing expectedEpochId, '
+      + 'contentRevision, etc. from nessie_newsletter_campaign_get).',
+    inputSchema: {
+      mode: SendMode.optional(),
+      campaignId: CampaignIdSchema,
+      language: Language.optional(),
+      at: At.optional(),
+      ...Object.fromEntries(Object.entries(NewsletterResumeRequestSchema.shape).map(([k, v]) => [k, v.optional()])),
+    },
+    run: (context, { mode: rawMode, campaignId, ...args }) => withNewsletterRuntime<unknown>(context, 'clients_send', (scope, runtime) => {
+      const mode = SendMode.parse(rawMode)
+      const id = CampaignIdSchema.parse(campaignId)
+      if (mode === 'test') {
+        return sendTest(runtime.sending, scope.actorContext, scope, {
+          adminOrigin: runtime.adminOrigin(),
+          apiOrigin: publicOrigin(context),
+          campaignId: id,
+          language: NewsletterTestSchema.parse({ language: args.language }).language,
+        })
+      }
+      if (mode === 'resume') {
+        if (!context.humanAuthority) throw new NewsletterError('NEWSLETTER_NOT_READY', 'Access could not be confirmed')
+        return resumeNewsletterCampaign(runtime.contacts, context.humanAuthority, scope.actorContext, scope, id,
+          NewsletterResumeRequestSchema.parse(args))
+      }
+      if (args.at !== undefined) {
+        const utc = new Date(At.parse(args.at)).toISOString()
+        const { at, language } = NewsletterScheduleSchema.parse({ at: utc, language: args.language })
+        return admitCampaign(runtime.sending, scope.actorContext, scope, {
+          apiOrigin: publicOrigin(context), campaignId: id, language, scheduleAt: new Date(at),
+        })
+      }
       return admitCampaign(runtime.sending, scope.actorContext, scope, {
-        apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId), language,
-        scheduleAt: new Date(at),
+        apiOrigin: publicOrigin(context),
+        campaignId: id,
+        language: NewsletterSendSchema.parse({ language: args.language }).language,
+        scheduleAt: null,
       })
-    }),
-  },
-  {
-    name: 'nessie_newsletter_campaign_unschedule', title: 'Unschedule a newsletter', effect: 'write',
-    description: 'Cancel the schedule and return the campaign to draft. Resolve its audience again before sending.',
-    inputSchema: { campaignId: CampaignIdSchema },
-    run: (context, { campaignId }) => withNewsletter(context, 'clients_write', (scope) =>
-      unscheduleCampaign(context.prisma, scope.actorContext, scope, CampaignIdSchema.parse(campaignId))),
-  },
-  {
-    name: 'nessie_newsletter_campaign_test_send', title: 'Send a newsletter test', effect: 'write', openWorld: true,
-    description: 'Send a test copy through the campaign’s mailbox to your own account email address.',
-    inputSchema: { campaignId: CampaignIdSchema, language: Language },
-    run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
-      sendTest(runtime.sending, scope.actorContext, scope, { adminOrigin: runtime.adminOrigin(),
-        apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId),
-        language: NewsletterTestSchema.parse(args).language })),
-  },
-  {
-    name: 'nessie_newsletter_campaign_resend', title: 'Prepare a newsletter resend', effect: 'write',
-    description: 'Create a resend draft for people who did not open the original, joined since, or both. '
-      + 'Check counts with nessie_newsletter_report_read, then resolve the new draft’s audience before sending.',
-    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterResendSchema.innerType().shape },
-    run: (context, { campaignId, ...args }) => withNewsletter(context, 'clients_write', (scope) =>
-      resendCampaign(context.prisma, scope.actorContext, scope, CampaignIdSchema.parse(campaignId),
-        NewsletterResendSchema.parse(args))),
-  },
-  {
-    name: 'nessie_newsletter_campaign_send_authorization_get', title: 'Read newsletter send authorization', effect: 'read',
-    description: 'Read a campaign’s send authorization: status required means the send is held until '
-      + 'nessie_newsletter_campaign_resume rechecks it, with this epochId and contentRevision.',
-    inputSchema: { campaignId: CampaignIdSchema },
-    run: (context, { campaignId }) => withNewsletter(context, 'clients_read', (scope) =>
-      readNewsletterSendAuthorization(context.prisma, scope, CampaignIdSchema.parse(campaignId))),
-  },
-  {
-    name: 'nessie_newsletter_campaign_resume', title: 'Resume a held newsletter', effect: 'write', openWorld: true,
-    description: 'Recheck and resume a held send: expectedEpochId is the epochId and contentRevision the '
-      + 'contentRevision nessie_newsletter_campaign_send_authorization_get returns; the sender’s connectionId and '
-      + 'address are nessie_newsletter_campaign_get’s. Repeat with the returned reviewId until complete.',
-    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterResumeRequestSchema.shape },
-    run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
-      if (!context.humanAuthority) throw new NewsletterError('NEWSLETTER_NOT_READY', 'Access could not be confirmed')
-      return resumeNewsletterCampaign(runtime.contacts, context.humanAuthority, scope.actorContext, scope,
-        CampaignIdSchema.parse(campaignId), NewsletterResumeRequestSchema.parse(args))
     }),
   },
 ]

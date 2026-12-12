@@ -11,18 +11,15 @@ import { findEntitledAgent } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { bindAgentToChannelAsPerson, unbindAgentFromChannelAsPerson } from '../../services/agent-channel-bindings.js'
-import { readAgentMemorySettings, writeAgentMemorySettings } from '../../services/agent-memories.js'
+import { readAgentMemorySettings } from '../../services/agent-memories.js'
+import { AgentTelephoneVoiceError } from '../../services/voice/telephony/agent-telephone-voice.js'
+import { AGENTS_UNAVAILABLE } from '../agents-runtime.js'
+import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { agentId, entitlementScope, NOT_FOUND, withAgents } from './agents.js'
+import { readAgentAccess, readAgentComputers } from './agent-access.js'
+import { admitMcpAgentActor, agentId, entitlementScope, NOT_FOUND, withAgents } from './agents.js'
 
-/*
- * An agent's skills (its Skills tab), whether it keeps memories (Advanced →
- * Memories) and the team conversations it is in, as tools
- * (docs/standards/paired-agents.md → "Agents"). Each calls the function the
- * page's own route calls, under that route's authority.
- */
-
-const channelId = z.string().uuid().describe('A conversation id from nessie_agent_channels_list.')
+const channelId = z.string().uuid().describe('A conversation id from nessie_agent_config_get (aspect channels).')
 const CHANNEL_LIMIT = 200
 const channelSummary = (room: { id: string; label: string }) => ({ channelId: room.id, name: room.label })
 
@@ -30,14 +27,12 @@ const MEMORY_UNAVAILABLE = {
   code: 'MEMORY_UNAVAILABLE', error: 'Memories are not available on this deployment.',
 } as const
 
-/** The memory service, once the agent passes the visibility the Memories routes check before anything else. */
 const withMemoryAgent = async (context: McpToolContext, actor: AuthorizedActionContext, id: string) => {
   const memories = context.agents?.memories ?? null
   if (!memories) return MEMORY_UNAVAILABLE
   return await isAgentAccessibleToActor(context.prisma, actor, id) ? { memories } : NOT_FOUND
 }
 
-/** The agent's team conversations, and for an organisation owner or admin the rooms it could join. */
 const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContext, id: string) => {
   const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
   if (!agent) return NOT_FOUND
@@ -47,7 +42,6 @@ const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContex
     where: {
       organizationId: actor.tenant.organizationId, deletedAt: null, AND: [channelInTeamWhere(teamId)],
       ...(admin
-        // A room an admin may place agents in: never a direct message or a system conversation.
         ? { OR: [{ id: { in: agent.channelIds } },
           { type: 'standard', dmKey: null, systemChannelType: null, dashboardId: null }] }
         : { id: { in: agent.channelIds }, members: { some: { userId: actor.actor.actorId } } }),
@@ -65,28 +59,62 @@ const channelsOf = async (context: McpToolContext, actor: AuthorizedActionContex
   }
 }
 
+const ConfigAspectSchema = z.enum(['access', 'computers', 'skills', 'memory', 'channels', 'telephone_voice'])
+const ChannelActionSchema = z.enum(['add', 'remove'])
+
 export const agentSettingsTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_agent_skills_get', title: 'Read an agent\'s skills', effect: 'read',
-    description: 'Read the skills an agent may load, as its Skills tab shows them: the mode (all_published or '
-      + 'selected_only), each chosen skill\'s load mode, what is in effect, the revision to save against, and up '
-      + 'to 20 published skills that match `query` with their ids.',
-    inputSchema: { agentId, query: z.string().trim().min(1).max(200).optional() },
-    run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
-      const id = agentId.parse(input.agentId)
-      const policy = await getAgentSkillPolicy(context.prisma, actor, id)
-      // Reading the policy authorized the catalogue too, as the catalogue route asks first.
-      const catalogue = await listPlatformSkills(context.prisma, PlatformSkillCatalogueQuerySchema.parse({
-        limit: 20, ...(typeof input.query === 'string' ? { query: input.query } : {}),
-      }), true)
-      return { agentId: id, policy, catalogue: catalogue.data }
-    }),
+    name: 'nessie_agent_config_get', title: 'Read an agent’s configuration', effect: 'read',
+    description: 'Read one configuration aspect of an agent (`aspect`: access, computers, skills, memory, channels or '
+      + 'telephone_voice). Pass optional `query` with `access` or `skills` to filter tools or published skills.',
+    inputSchema: {
+      agentId,
+      aspect: ConfigAspectSchema,
+      query: z.string().trim().min(1).max(200).optional(),
+    },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'agents_read')
+      const aspect = ConfigAspectSchema.parse(input.aspect)
+      if (aspect === 'telephone_voice') {
+        if (!context.telephoneVoice) return AGENTS_UNAVAILABLE
+        const admitted = await admitMcpAgentActor(context)
+        if ('code' in admitted) return admitted
+        try {
+          return await context.telephoneVoice.get(admitted.actor, agentId.parse(input.agentId))
+        } catch (error) {
+          if (error instanceof AgentTelephoneVoiceError) return { code: error.code, error: error.message }
+          throw error
+        }
+      }
+      return withAgents(context, 'agents_read', async (_runtime, actor) => {
+        const id = agentId.parse(input.agentId)
+        if (aspect === 'access') {
+          return readAgentAccess(context, actor, id, typeof input.query === 'string' ? input.query : undefined)
+        }
+        if (aspect === 'computers') {
+          return readAgentComputers(context, actor, id)
+        }
+        if (aspect === 'skills') {
+          const policy = await getAgentSkillPolicy(context.prisma, actor, id)
+          const catalogue = await listPlatformSkills(context.prisma, PlatformSkillCatalogueQuerySchema.parse({
+            limit: 20, ...(typeof input.query === 'string' ? { query: input.query } : {}),
+          }), true)
+          return { agentId: id, policy, catalogue: catalogue.data }
+        }
+        if (aspect === 'memory') {
+          const admitted = await withMemoryAgent(context, actor, id)
+          if (!('memories' in admitted)) return admitted
+          return { agentId: id, ...await readAgentMemorySettings(admitted.memories, actor, id) }
+        }
+        return channelsOf(context, actor, id)
+      })
+    },
   },
   {
     name: 'nessie_agent_skills_set', title: 'Set an agent\'s skills', effect: 'write',
     description: 'Save which skills an agent may load, as its Skills tab does. Send the whole choice with the '
-      + 'revision from nessie_agent_skills_get: a newer save is refused. Each selection is a skill id with a load '
-      + 'mode: available (loaded when needed), always (loaded on every run) or excluded.',
+      + 'revision from nessie_agent_config_get (aspect skills): a newer save is refused. Each selection is a skill id '
+      + 'with a load mode: available (loaded when needed), always (loaded on every run) or excluded.',
     inputSchema: {
       agentId,
       mode: AgentSkillModeSchema,
@@ -103,59 +131,20 @@ export const agentSettingsTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_agent_memory_get', title: 'Read an agent\'s memory setting', effect: 'read',
-    description: 'Read whether an agent keeps memories of what it learns, whether this account may change that, '
-      + 'and whether the memory service is connected.',
-    inputSchema: { agentId },
-    run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
-      const id = agentId.parse(input.agentId)
-      const admitted = await withMemoryAgent(context, actor, id)
-      if (!('memories' in admitted)) return admitted
-      const { memories } = admitted
-      return { agentId: id, ...await readAgentMemorySettings(memories, actor, id) }
-    }),
-  },
-  {
-    name: 'nessie_agent_memory_set', title: 'Turn an agent\'s memory on or off', effect: 'write',
-    description: 'Turn an agent\'s memories on or off, as Advanced → Memories does. Whoever may edit the agent '
-      + 'can change it.',
-    inputSchema: { agentId, enabled: z.boolean() },
+    name: 'nessie_agent_channel_set', title: 'Add or remove an agent from a team room', effect: 'write',
+    effectForInput: ({ action }) => action === 'remove' ? 'delete' : 'write',
+    description: 'Add (`action`: add, write runner) or remove (`action`: remove, delete runner) an agent on a team '
+      + 'room as an organisation owner or admin. Direct messages and system conversations are refused.',
+    inputSchema: { action: ChannelActionSchema, agentId, channelId },
     run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
+      const action = ChannelActionSchema.parse(input.action)
       const id = agentId.parse(input.agentId)
-      const admitted = await withMemoryAgent(context, actor, id)
-      if (!('memories' in admitted)) return admitted
-      const { memories } = admitted
-      return { agentId: id, saved: true,
-        ...await writeAgentMemorySettings(memories, actor, id, z.boolean().parse(input.enabled)) }
-    }),
-  },
-  {
-    name: 'nessie_agent_channels_list', title: 'List an agent\'s conversations', effect: 'read',
-    description: 'List the team conversations an agent is in. For an organisation owner or admin, also the '
-      + 'rooms in this team it could be added to, under available.',
-    inputSchema: { agentId },
-    run: (context, input) => withAgents(context, 'agents_read', (_runtime, actor) =>
-      channelsOf(context, actor, agentId.parse(input.agentId))),
-  },
-  {
-    name: 'nessie_agent_channel_add', title: 'Add an agent to a conversation', effect: 'write',
-    description: 'Add an agent to a team room, as an organisation owner or admin does from the room\'s members. '
-      + 'Direct messages and system conversations are refused. It does not make this person a member of the room.',
-    inputSchema: { agentId, channelId },
-    run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
-      const id = agentId.parse(input.agentId)
-      await bindAgentToChannelAsPerson(context.prisma, actor, id, channelId.parse(input.channelId))
-      return { added: true, ...await channelsOf(context, actor, id) }
-    }),
-  },
-  {
-    name: 'nessie_agent_channel_remove', title: 'Remove an agent from a conversation', effect: 'delete',
-    description: 'Take an agent out of a team room, with the same standing as adding it. '
-      + 'The agent itself is unchanged.',
-    inputSchema: { agentId, channelId },
-    run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
-      const id = agentId.parse(input.agentId)
-      await unbindAgentFromChannelAsPerson(context.prisma, actor, id, channelId.parse(input.channelId))
+      const roomId = channelId.parse(input.channelId)
+      if (action === 'add') {
+        await bindAgentToChannelAsPerson(context.prisma, actor, id, roomId)
+        return { added: true, ...await channelsOf(context, actor, id) }
+      }
+      await unbindAgentFromChannelAsPerson(context.prisma, actor, id, roomId)
       return { removed: true, ...await channelsOf(context, actor, id) }
     }),
   },

@@ -72,13 +72,17 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       return answer.payload
     }
 
-    await t.test('discovery lists the Finance section with typed schemas and effects', async () => {
-      const sections = (await read(full, 'nessie_tool_section_list', {})).payload.sections as Json[]
-      assert.ok(sections.some(section => section.id === 'finance'), 'The Finance section is discoverable')
-      const index = (await read(full, 'nessie_tool_section_list', { section: 'finance' })).payload.tools as Json[]
+    await t.test('discovery lists the Finance sections with typed schemas and effects', async () => {
+      const financeSections = ['finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports']
+      const sections = (await read(full, 'nessie_tool_section_list', { domain: 'finance' })).payload.sections as Json[]
+      for (const id of financeSections) assert.ok(sections.some(section => section.id === id), `${id} is discoverable`)
+      const allIndex: Json[] = []
+      for (const id of financeSections) {
+        allIndex.push(...((await read(full, 'nessie_tool_section_list', { section: id })).payload.tools as Json[]))
+      }
       const described = (await read(full, 'nessie_tool_section_get',
-        { tools: index.map(tool => tool.name) })).payload.tools as Json[]
-      assert.equal(described.length, index.length)
+        { tools: allIndex.map(tool => tool.name) })).payload.tools as Json[]
+      assert.equal(described.length, allIndex.length)
       for (const tool of described) {
         effects.set(tool.name, tool.effect)
         assert.equal(tool.inputSchema.type, 'object')
@@ -127,15 +131,15 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       receiptId = saved.resultId
       assert.deepEqual(await ok('nessie_finance_cash_save', { key: receiptKey, command: receipt }), saved)
       assert.equal(await prisma.financeCashReceipt.count({ where: { id: receiptId } }), 1)
-      const change = await ok('nessie_finance_change_get', { key: receiptKey })
+      const change = await ok('nessie_finance_operation_get', { mode: 'change', key: receiptKey })
       assert.deepEqual([change.committed, change.resultId], [true, receiptId])
-      assert.equal((await ok('nessie_finance_change_get', { key: randomUUID() })).committed, false)
+      assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key: randomUUID() })).committed, false)
       await refused('nessie_finance_cash_save', { key: receiptKey, command: { ...receipt, label: 'Changed' } },
         'FINANCE_CASH_CONFLICT')
       const duplicate = await refused('nessie_finance_cash_save',
         { key: randomUUID(), command: { ...receipt, label: 'Another name' } }, 'FINANCE_CASH_DUPLICATE_RECEIPT')
       assert.equal(duplicate.receiptId, receiptId)
-      const file = await call('nessie_finance_file_get', { kind: 'receipt', recordId: receiptId })
+      const file = await call('nessie_finance_receipt_get', { mode: 'file', kind: 'receipt', recordId: receiptId })
       assert.equal(file.content.find(item => item.type === 'image')?.data, receipt.original)
       await ok('nessie_finance_cash_save', { key: randomUUID(), command: { action: 'setReceiptLines', receiptId,
         expectedRevision: 1, lines: [{ description: 'Toner', quantity: '1', unitPrice: '10.00',
@@ -146,8 +150,8 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
     })
 
     await t.test('categories, templates, schedules, preferences and reporting', async () => {
-      const label = await ok('nessie_finance_label_save',
-        { key: randomUUID(), command: { action: 'create', group: 'category', kind: 'expense', name: 'Office' } })
+      const label = await ok('nessie_finance_classification_save',
+        { key: randomUUID(), label: { action: 'create', group: 'category', kind: 'expense', name: 'Office' } })
       assert.ok(label.resultId)
       await ok('nessie_finance_cash_save', { key: randomUUID(), command: { action: 'createTemplate', name: 'Rent',
         description: 'Monthly rent', accountId, kind: 'expense', amount: '-250.00' } })
@@ -163,7 +167,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         to: 'GBP', date: '2026-11-20', rate: '0.85', source: 'Synthetic', expectedRateId: null } })
       const reporting = await ok('nessie_finance_reporting_get')
       assert.equal(reporting.rates[0].record.rate, '0.85')
-      const converted = await ok('nessie_finance_conversion_preview',
+      const converted = await ok('nessie_finance_reporting_get',
         { conversion: { money: { currency: 'EUR', amount: '100.00' }, to: 'GBP', date: '2026-11-20' } })
       assert.equal(converted.conversion.money.amount, '85.00')
     })
@@ -181,7 +185,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(page.pathname, `/finance/live/cash/receipts/${receiptId}`)
       assert.equal(page.searchParams.get('proposal'), proposal.id)
       assert.equal(await prisma.financeCashEntry.count({ where: { receiptId } }), 0)
-      assert.equal((await ok('nessie_finance_change_get', { key })).committed, false)
+      assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key })).committed, false)
       for (const personCommand of [
         { action: 'entry', accountId, date: '2026-11-21', description: 'x', amount: '-1.00', receiptId: null,
           supplierId: null },
@@ -202,7 +206,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const labels = await ok('nessie_finance_classification_get')
       const category = labels.labels.find((item: Json) => item.name === 'Office')
       await ok('nessie_finance_classification_save', { key: randomUUID(), entryId,
-        command: { expectedRevision: 0, splits: [{ categoryId: category.id, amount: '-12.00' }], tagIds: [] } })
+        classification: { expectedRevision: 0, splits: [{ categoryId: category.id, amount: '-12.00' }], tagIds: [] } })
       assert.equal((await ok('nessie_finance_classification_get', { entryId })).current.revision, 1)
     })
 
@@ -251,7 +255,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const ungroup = { ...group, entryIds: [], expectedEntryIds: group.entryIds }
       const line = async () => (await ok('nessie_finance_cash_list', {
         query: { area: 'reconciliation', lineId, lineHistoryPage: 1 } })).rows[0]
-      assert.equal((await ok('nessie_finance_cash_match_group', { key: randomUUID(), command: group })).resultId, lineId)
+      assert.equal((await ok('nessie_finance_cash_save', { mode: 'match_group', key: randomUUID(), command: group })).resultId, lineId)
       assert.deepEqual((await line()).matchedEntries.map((row: Json) => row.amount).sort(), ['-100.00', '-2.00'])
 
       const closing = await propose({ action: 'statementClose', statementId, expectedRevision: 1 })
@@ -269,7 +273,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal((await decide({ ...closing.proposal, intentHash: '0'.repeat(64) }, 'approved')).status, 409)
       // The person approves what was reviewed: a line unmatched since then stops the sign-off.
       assert.equal((await line()).matched, true)
-      assert.equal((await ok('nessie_finance_cash_match_group', { key: randomUUID(), command: ungroup })).resultId, lineId)
+      assert.equal((await ok('nessie_finance_cash_save', { mode: 'match_group', key: randomUUID(), command: ungroup })).resultId, lineId)
       assert.equal((await line()).matchHistory.total, 2)
       const cashLink = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId,
         resourceType: 'finance_cash', action: 'link' } })
@@ -287,7 +291,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(await prisma.financeCashStatementEvent.count({ where: { statementId } }), 1)
       const done = await ok('nessie_finance_proposal_get', { proposalId: closing.proposal.id })
       assert.deepEqual([done.status, done.receipt.resultId], ['completed', statementId])
-      assert.equal((await ok('nessie_finance_change_get', { key: done.receipt.key })).resultId, statementId)
+      assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key: done.receipt.key })).resultId, statementId)
 
       const reopening = await propose({ action: 'statementReopen', statementId, expectedRevision: 2,
         reason: 'Check the toner line' })
@@ -311,7 +315,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const history = (await readStatement(statementId)).history
       assert.deepEqual(history.map((row: Json) => row.action), ['closed', 'corrected', 'reopened', 'closed'])
       assert.equal(history[1].previousEndDate, '2026-11-22')
-      const csv = await ok('nessie_finance_file_get', { kind: 'statement', recordId: statementId })
+      const csv = await ok('nessie_finance_receipt_get', { mode: 'file', kind: 'statement', recordId: statementId })
       assert.equal(csv.base64, original)
       const empty = await propose({ action: 'statementImport', source: { ...source, endDate: '2026-11-30',
         original: Buffer.from(header).toString('base64') } })
@@ -329,8 +333,8 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.ok(report.sources.length >= 1)
       const key = randomUUID()
       const exported = await ok('nessie_finance_report_export', { key, period })
-      assert.equal((await ok('nessie_finance_change_get', { key })).resultId, exported.resultId)
-      const csv = await ok('nessie_finance_report_download', { exportId: exported.resultId, format: 'csv' })
+      assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key })).resultId, exported.resultId)
+      const csv = await ok('nessie_finance_report_get', { mode: 'download', exportId: exported.resultId, format: 'csv' })
       assert.match(csv.content, /Toner|Paper and toner/)
       const bill = await person('POST', '/api/finance/cash/payables', { key: randomUUID(), command: {
         action: 'bill', supplierId, reference: 'INV-7', issuedOn: '2026-11-10', dueOn: '2026-12-10',
@@ -339,18 +343,18 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const payables = await ok('nessie_finance_payable_get', { query: { supplierId } })
       assert.equal(payables.bills[0].due.amount, '40.00')
       assert.equal(payables.changes.code, 'FINANCE_PERSON_REQUIRED')
-      const handoff = await refused('nessie_finance_handoff_get', { operation: 'payable.payment',
+      const handoff = await refused('nessie_finance_operation_list', { handoff: true, operation: 'payable.payment',
         subject: { supplierId, billId: payables.bills[0].id } }, 'FINANCE_PERSON_REQUIRED')
       assert.equal(handoff.review.bill.id, payables.bills[0].id)
     })
 
     await t.test('clients and invoice drafts with CRM and file evidence', async () => {
-      const capability = await ok('nessie_finance_client_capability_get')
+      const capability = await ok('nessie_finance_client_get', { mode: 'capability' })
       const authorityBindingId = capability.binding.authorityBindingId as string
-      const found = await ok('nessie_finance_client_search', { search: { role: 'business', authorityBindingId } })
+      const found = await ok('nessie_finance_client_get', { mode: 'search', search: { role: 'business', authorityBindingId } })
       const reference = found.records[0].reference
-      assert.equal((await ok('nessie_finance_client_get', { reference })).client.displayName, 'Harbour Studio')
-      const evidence = await ok('nessie_finance_draft_evidence_list', { query: { requestId: randomUUID(),
+      assert.equal((await ok('nessie_finance_client_get', { mode: 'resolve', reference })).client.displayName, 'Harbour Studio')
+      const evidence = await ok('nessie_finance_draft_get', { mode: 'evidence_list', query: { requestId: randomUUID(),
         source: { kind: 'ticket', id: fixture.evidence.ticketId },
         attachmentIds: [fixture.evidence.attachmentId] } })
       assert.equal(evidence.files[0].filename, 'work-acceptance.txt')
@@ -358,20 +362,21 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         evidence: [{ attachmentId: fixture.evidence.attachmentId, purpose: 'supporting' }] }
       const draftId = randomUUID(), key = randomUUID()
       const draft = { contractVersion: 1, key, draftId, expectedRevision: 0, content }
-      const saved = await ok('nessie_finance_draft_save', { draft })
+      const saved = await ok('nessie_finance_draft_write', { action: 'save', draft })
       assert.equal(saved.receipt.outcome, 'committed')
-      assert.equal((await ok('nessie_finance_draft_save', { draft })).replayed, true)
-      assert.equal((await ok('nessie_finance_draft_get', { receiptKey: key })).receipt.draftId, draftId)
+      assert.equal((await ok('nessie_finance_draft_write', { action: 'save', draft })).replayed, true)
+      assert.equal((await ok('nessie_finance_draft_get', { mode: 'receipt', receiptKey: key })).receipt.draftId, draftId)
       assert.equal((await ok('nessie_finance_draft_get', { draftId })).draft.preview.grossAmount, '90.00')
       assert.ok((await ok('nessie_finance_draft_list')).drafts.some((item: Json) => item.id === draftId))
-      const file = await ok('nessie_finance_draft_file_get',
-        { draftId, attachmentId: fixture.evidence.attachmentId })
+      const file = await ok('nessie_finance_draft_get',
+        { mode: 'file', draftId, attachmentId: fixture.evidence.attachmentId })
       assert.equal(Buffer.from(file.base64, 'base64').toString(), 'Harbour Studio accepted the fixture work.\n')
-      const prepare = await refused('nessie_finance_handoff_get',
-        { operation: 'invoice.prepare', subject: { draftId } }, 'FINANCE_PERSON_REQUIRED')
+      const prepare = await refused('nessie_finance_operation_list',
+        { handoff: true, operation: 'invoice.prepare', subject: { draftId } }, 'FINANCE_PERSON_REQUIRED')
       assert.equal(prepare.review.revision, 1)
-      await ok('nessie_finance_draft_delete',
-        { draft: { contractVersion: 1, key: randomUUID(), draftId, expectedRevision: 1 } })
+      const deleted = await read(full, 'nessie_tool_run_delete', { name: 'nessie_finance_draft_write',
+        arguments: { action: 'delete', draft: { contractVersion: 1, key: randomUUID(), draftId, expectedRevision: 1 } } })
+      assert.equal(deleted.isError, false, JSON.stringify(deleted.payload))
       await refused('nessie_finance_draft_get', { draftId }, 'FINANCE_DRAFT_GONE')
     })
 
@@ -384,35 +389,35 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const document = await ok('nessie_finance_document_get',
         { kind: 'invoice', documentId: fixture.invoiceId, snapshot })
       assert.equal(document.document.value.id, fixture.invoiceId)
-      const balance = await ok('nessie_finance_invoice_balance_get', { invoiceId: fixture.invoiceId, snapshot })
+      const balance = await ok('nessie_finance_document_get', { mode: 'balance', invoiceId: fixture.invoiceId, snapshot })
       assert.equal(balance.balance.outstanding.amount, '70.00')
       assert.equal(balance.allocations[0].value.id, fixture.allocationId)
-      await ok('nessie_finance_dispute_list', { invoiceId: fixture.invoiceId, snapshot })
-      const events = await ok('nessie_finance_ledger_event_list', { snapshot })
+      await ok('nessie_finance_document_get', { mode: 'disputes', invoiceId: fixture.invoiceId, snapshot })
+      const events = await ok('nessie_finance_ledger_get', { query: { kind: 'native_events', snapshot } })
       assert.ok(events.page.events.length > 3)
-      const schedule = await ok('nessie_finance_schedule_get', { ledgerId })
+      const schedule = await ok('nessie_finance_report_get', { mode: 'receivables_schedule', ledgerId })
       assert.ok(schedule.output)
-      const settlements = await ok('nessie_finance_settlement_list', { query: { snapshot } })
+      const settlements = await ok('nessie_finance_settlement_get', { mode: 'list', query: { snapshot } })
       assert.equal(settlements.settlements[0].value.id, fixture.settlementId)
-      await ok('nessie_finance_settlement_get', { settlementId: fixture.settlementId, snapshot })
-      const capacity = await ok('nessie_finance_allocation_capacity_get',
-        { snapshot, source: { kind: 'settlement', settlementId: fixture.settlementId } })
+      await ok('nessie_finance_settlement_get', { mode: 'detail', settlementId: fixture.settlementId, snapshot })
+      const capacity = await ok('nessie_finance_settlement_get',
+        { mode: 'capacity', snapshot, source: { kind: 'settlement', settlementId: fixture.settlementId } })
       assert.equal(capacity.allocations.length, 1)
       const issuer = await ok('nessie_finance_issuer_get', { ledgerId })
       assert.equal(issuer.series.length, 2)
-      const prepared = await ok('nessie_finance_preparation_list', { query: { ledgerId, kind: 'invoice' } })
+      const prepared = await ok('nessie_finance_preparation_get', { query: { ledgerId, kind: 'invoice' } })
       assert.ok(prepared.preparations.some((item: Json) => item.documentId === fixture.invoiceId))
       const preparation = await ok('nessie_finance_preparation_get',
         { ledgerId, kind: 'invoice', documentId: fixture.invoiceId })
       assert.equal(preparation.preparation.state.issueOperationId !== null, true)
-      const evidence = await ok('nessie_finance_legal_evidence_list', { query: { ledgerId, target: {
+      const evidence = await ok('nessie_finance_document_get', { mode: 'evidence', query: { ledgerId, target: {
         kind: 'document', documentKind: 'invoice', documentId: fixture.invoiceId, version: 1,
         evidenceHash: document.document.value.evidenceHash ?? preparation.preparation.evidenceHash } } })
       assert.ok(Array.isArray(evidence.records))
       const operation = await prisma.financeNativeOperation.findFirstOrThrow({
         where: { ledgerId, action: 'settlement.record' } })
-      await ok('nessie_finance_operation_get', { ledgerId, key: operation.key, action: 'settlement.record' })
-      const step = await refused('nessie_finance_handoff_get', { operation: 'allocation.reverse',
+      await ok('nessie_finance_operation_get', { mode: 'native', ledgerId, key: operation.key, action: 'settlement.record' })
+      const step = await refused('nessie_finance_operation_list', { handoff: true, operation: 'allocation.reverse',
         subject: { ledgerId, settlementId: fixture.settlementId } }, 'FINANCE_PERSON_REQUIRED')
       assert.equal(step.review.settlement.value.id, fixture.settlementId)
     })
@@ -425,7 +430,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       await ok('nessie_finance_statement_review', { source: { accountId, endDate: today,
         closingAmount: '0.00', filename: null,
         original: Buffer.from('reference,date,description,amount\r\n').toString('base64') } }, reader)
-      await refused('nessie_finance_client_capability_get', {}, 'clients_read', reader)
+      await refused('nessie_finance_client_get', { mode: 'capability' }, 'clients_read', reader)
       const none = await connect('noFinance')
       await refused('nessie_finance_overview', {}, 'finance_read', none)
       await refused('nessie_finance_document_list', { kind: 'invoice', snapshot: { ledgerId } }, 'finance_read', none)
@@ -451,7 +456,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const denied = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId,
         resourceType: 'finance_cash', action: 'link' } })
       await prisma.policyRule.update({ where: { id: denied.id }, data: { effect: 'deny' } })
-      await ok('nessie_finance_receipt_match_list', { source: 'receipt', recordId: receiptId }, reader)
+      await ok('nessie_finance_receipt_get', { mode: 'matches', source: 'receipt', recordId: receiptId }, reader)
       assert.equal((await ok('nessie_finance_cash_list', { query: { area: 'accounts' } })).reconcile, false)
       await prisma.policyRule.update({ where: { id: denied.id }, data: { effect: 'allow' } })
 
@@ -513,7 +518,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(JSON.stringify(policy.payload).includes('Paper and toner'), false)
       await prisma.policyRule.update({ where: { id: denied.id }, data: { effect: 'allow' } })
 
-      const scopes = await whileHeld(() => call('nessie_finance_client_capability_get'),
+      const scopes = await whileHeld(() => call('nessie_finance_client_get', { mode: 'capability' }),
         () => prisma.agentAccessCredential.update({ where: { id: fixture.credentialIds.full },
           data: { scopes: ['finance_read', 'finance_write'] } }))
       assert.equal(scopes.payload.code, 'FINANCE_NATIVE_AGENT_SCOPE_MISSING', JSON.stringify(scopes.payload))
@@ -521,12 +526,12 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
         data: { scopes: ['finance_read', 'finance_write', 'clients_read'] } })
 
       const key = randomUUID()
-      const written = await whileHeld(() => call('nessie_finance_label_save',
-        { key, command: { action: 'create', group: 'tag', name: 'Held ' + key.slice(0, 8) } }),
+      const written = await whileHeld(() => call('nessie_finance_classification_save',
+        { key, label: { action: 'create', group: 'tag', name: 'Held ' + key.slice(0, 8) } }),
       () => fixture.revoke('full'))
       assert.equal(written.payload.code, 'FINANCE_RECEIPT_WITHHELD', JSON.stringify(written.payload))
       const reader = await connect('readOnly')
-      assert.equal((await ok('nessie_finance_change_get', { key }, reader)).committed, true)
+      assert.equal((await ok('nessie_finance_operation_get', { mode: 'change', key }, reader)).committed, true)
       await assert.rejects(connect('full'), /401|revoked|Unauthorized/i)
       await assert.rejects(call('nessie_finance_overview'), /401|revoked|Unauthorized/i)
       await assert.rejects(async () => {

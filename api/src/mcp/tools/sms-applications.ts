@@ -25,11 +25,13 @@ const smsFiles = (context: McpToolContext) => {
   return context.fileService
 }
 
+const ApplicationActionSchema = z.enum(['submit', 'refresh', 'cancel', 'verification_start'])
+
 export const smsApplicationTools = (): McpToolDefinition[] => [
   smsAdminTool({
     ...write, name: 'application_start', title: 'Start a phone number application',
     description: 'Start or resume an application for the chosen country and rental type after checking '
-      + 'nessie_clients_sms_eligibility. The default rental type is mobile. '
+      + 'nessie_clients_sms_countries (mode eligibility). The default rental type is mobile. '
       + 'Supply a business ID from nessie_clients_sms_directory or set newBusiness to true.',
   }, { country, numberType: PhoneNumberType.optional(),
     businessId: z.string().uuid().optional(), newBusiness: z.literal(true).optional() },
@@ -39,14 +41,14 @@ export const smsApplicationTools = (): McpToolDefinition[] => [
     }
     return { id: (await createSmsApplication(sms, actor, { ...input, businessId: input.businessId ?? null })).id }
   }),
-  ...(['draft', 'save'] as const).map((action) => smsAdminTool({
-    ...write, name: `application_${action}`, title: action === 'draft' ? 'Save an SMS draft' : 'Save SMS application details',
-    description: (action === 'draft' ? 'Save incomplete application details.' : 'Validate and save application details.')
-      + ' Use the current revision and requirements from nessie_clients_sms_directory. Supply all field keys '
-      + 'and string values as a JSON object and the current document IDs as an array.',
-  }, draftFields, async (input, { sms, actor }) => ({
-    id: (await saveSmsApplicationDraft(sms, actor, input, action === 'save')).id,
-  }))),
+  smsAdminTool({
+    ...write, name: 'application_save', title: 'Save an SMS application draft or validated details',
+    description: 'Save SMS application details (`validate`: true by default to validate and save; set `validate`: false to save an incomplete draft). '
+      + 'Use the current revision and requirements from nessie_clients_sms_directory.',
+  }, { ...draftFields, validate: z.boolean().optional() }, async (input, { sms, actor }) => {
+    const { validate, ...body } = input
+    return { id: (await saveSmsApplicationDraft(sms, actor, body, validate !== false)).id }
+  }),
   smsAdminTool({
     ...write, name: 'application_address_create', title: 'Add an SMS business address',
     description: 'Add a legal address to the business on an application from nessie_clients_sms_directory. '
@@ -63,28 +65,39 @@ export const smsApplicationTools = (): McpToolDefinition[] => [
     attributes: z.record(z.union([z.string().max(2000), z.array(z.string().uuid()).max(10)])) },
   (input, { sms, actor, context }) => uploadSmsApplicationDocument(sms, actor, smsFiles(context), input)),
   smsAdminTool({
-    ...write, name: 'application_submit', title: 'Submit an SMS application',
-    description: 'Submit a saved application to the carrier for review. Read its current revision with '
-      + 'nessie_clients_sms_directory and reuse the same idempotency key when retrying.',
-  }, { applicationId, revision, idempotencyKey, contactEmail: z.string().email() },
-  (input, { sms, actor, context }) => submitSmsApplication(sms, actor, smsFiles(context), input)),
-  smsAdminTool({
-    ...write, name: 'application_refresh', title: 'Refresh an SMS application',
-    description: 'Check the carrier’s current decision and update the application. Read the result with '
-      + 'nessie_clients_sms_directory.',
-  }, { applicationId }, async (input, { sms, actor }) => ({
-    id: (await refreshSmsApplicationStatus(sms, actor, input.applicationId)).id,
-  })),
-  smsAdminTool({
-    ...write, name: 'application_cancel', title: 'Cancel an SMS application',
-    description: 'Cancel an unused application using its current revision from nessie_clients_sms_directory.',
-  }, { applicationId, revision }, async (input, { sms, actor }) => ({
-    id: (await cancelSmsApplication(sms, actor, input)).id,
-  })),
-  smsAdminTool({
-    ...write, name: 'application_verification_start', title: 'Start SMS identity verification',
-    description: 'Request the carrier’s verification address for a person to open and complete. '
-      + 'Check hosted support with nessie_clients_sms_status and read the application with nessie_clients_sms_directory.',
-  }, { applicationId, revision }, (input, { sms, actor }) =>
-    startSmsApplicationVerification(sms, actor, input.applicationId, input.revision)),
+    ...write, name: 'application_action', title: 'Submit, refresh, cancel or verify an SMS application',
+    description: 'Act on an SMS application: `action` submit (requires `revision`, `idempotencyKey`, `contactEmail`), '
+      + 'refresh (poll carrier decision), cancel (requires `revision`), or verification_start (requires `revision`; returns hosted verification URL).',
+  }, {
+    action: ApplicationActionSchema,
+    applicationId,
+    revision: revision.optional(),
+    idempotencyKey: idempotencyKey.optional(),
+    contactEmail: z.string().email().optional(),
+  }, async (input, { sms, actor, context }) => {
+    if (input.action === 'refresh') {
+      return { id: (await refreshSmsApplicationStatus(sms, actor, input.applicationId)).id }
+    }
+    if (input.revision === undefined) {
+      return { code: 'INVALID_INPUT', error: 'Supply revision for this action.' }
+    }
+    if (input.action === 'cancel') {
+      const { id } = await cancelSmsApplication(sms, actor, {
+        applicationId: input.applicationId, revision: input.revision,
+      })
+      return { id }
+    }
+    if (input.action === 'verification_start') {
+      return startSmsApplicationVerification(sms, actor, input.applicationId, input.revision)
+    }
+    if (!input.idempotencyKey || !input.contactEmail) {
+      return { code: 'INVALID_INPUT', error: 'Supply idempotencyKey and contactEmail to submit.' }
+    }
+    return submitSmsApplication(sms, actor, smsFiles(context), {
+      applicationId: input.applicationId,
+      revision: input.revision,
+      idempotencyKey: input.idempotencyKey,
+      contactEmail: input.contactEmail,
+    })
+  }),
 ]

@@ -99,8 +99,9 @@ dbTest('public MCP bulk-upserts CRM rows under one revision and reads the task b
   }
   const call = await connect(['clients_read', 'clients_write'])
   const scope = { kind: 'contacts' }
+  const readRevisions = { ...scope, revisionsOnly: true }
 
-  const revisions = await call('revisions_get', scope)
+  const revisions = await call('schema_get', readRevisions)
   assert.deepEqual(Object.keys(revisions).sort(), ['authorityId', 'authorityVersion', 'objectId', 'objectType',
     'provider', 'schemaVersion', 'teamId'], 'only revisions, never the fields')
   assert.equal(revisions.authorityVersion, authority.updatedAt.toISOString())
@@ -133,7 +134,7 @@ dbTest('public MCP bulk-upserts CRM rows under one revision and reads the task b
   assert.deepEqual(bulkCalls, [{ matchField: 'email', rows, idempotencyKey: upsert.idempotencyKey }])
   const moved = await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })
   assert.ok(moved.updatedAt > authority.updatedAt, 'the whole upsert takes one revision step')
-  assert.equal((await call('revisions_get', scope)).authorityVersion, moved.updatedAt.toISOString())
+  assert.equal((await call('schema_get', readRevisions)).authorityVersion, moved.updatedAt.toISOString())
   await refusedWith({}, 'CRM_AUTHORITY_CHANGED')
   const audit = await prisma.auditLog.findMany({ where: { organizationId: organization.id,
     action: 'comms.crm.records_bulk_upserted' } })

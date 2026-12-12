@@ -206,39 +206,48 @@ channelTest('paired email channels share mailbox activation, grants and activity
   assert.deepEqual(listed.data.channels.find((row: { id: string }) => row.id === endpointId), detail.data)
   assert.equal((await member('channel_get', { endpointId })).data.canManage, false)
   assert.equal((await otherTeam('channel_get', { endpointId })).data.code, 'NOT_FOUND')
-  assert.equal((await member('channel_sync', { endpointId, history: true })).data.code, 'SYNC_FORBIDDEN')
-  assert.equal((await call('channel_sync', { endpointId, history: true })).data.code, 'MAILBOX_SYNC_FAILED')
+  const syncHistory = { endpointId, action: 'sync', history: true }
+  assert.equal((await member('channel_update', syncHistory)).data.code, 'SYNC_FORBIDDEN')
+  assert.equal((await call('channel_update', syncHistory)).data.code, 'MAILBOX_SYNC_FAILED')
   restoreMailbox()
   assert.ok((await call('channel_get', { endpointId })).data.lastSyncAttemptAt)
   assert.equal((await call('channel_email_activate', {
     endpointId, priorSenderStoppedAt: new Date().toISOString(), handoverReference: 'Support cutover',
   })).data.code, 'HANDOVER_NOT_READY')
 
-  for (const suffix of ['channel_grants_list', 'channel_grant_candidates_list', 'channel_agent_candidates_list',
-    'channel_activity_list']) {
-    assert.equal((await member(suffix, { endpointId })).data.code, 'NOT_FOUND', suffix)
+  const managementReads = [
+    ['channel_access_get', { endpointId, mode: 'grants' }],
+    ['channel_access_get', { endpointId, mode: 'candidates' }],
+    ['channel_agents_get', { endpointId, mode: 'candidates' }],
+    ['channel_activity_get', { endpointId }],
+  ] as const
+  for (const [suffix, args] of managementReads) {
+    assert.equal((await member(suffix, args)).data.code, 'NOT_FOUND', suffix)
   }
-  assert.deepEqual((await call('channel_grant_candidates_list', { endpointId })).data,
+  assert.deepEqual((await call('channel_access_get', { endpointId, mode: 'candidates' })).data,
     await browserGet(`${path}/grant-candidates`))
-  const grant = { endpointId, userId: outsiderId, role: 'responder' }
-  assert.equal((await readOnly('channel_grant_set', grant)).data.scope, 'clients_write')
-  assert.equal((await call('channel_grant_set', grant)).data.role, 'responder')
-  assert.deepEqual((await call('channel_grants_list', { endpointId })).data, await browserGet(`${path}/grants`))
-  assert.equal((await call('channel_grant_remove', { endpointId, userId: outsiderId, remove: true })).data.removed, true)
-  assert.equal((await call('channel_monitor_set', { endpointId, monitorUserId: outsiderId })).data.code, 'MONITOR_GRANT_REQUIRED')
-  assert.equal((await call('channel_monitor_set', { endpointId, monitorUserId: memberId })).data.monitorUserId, memberId)
-  assert.deepEqual((await call('channel_grants_list', { endpointId })).data, await browserGet(`${path}/grants`))
+  const grant = { endpointId, action: 'grant_set', userId: outsiderId, role: 'responder' }
+  const removeGrant = { endpointId, action: 'remove', userId: outsiderId, remove: true }
+  const setMonitor = { endpointId, action: 'monitor_set', monitorUserId: memberId }
+  assert.equal((await readOnly('channel_access_set', grant)).data.scope, 'clients_write')
+  assert.equal((await call('channel_access_set', grant)).data.role, 'responder')
+  assert.deepEqual((await call('channel_access_get', { endpointId })).data, await browserGet(`${path}/grants`))
+  assert.equal((await call('channel_access_set', removeGrant)).data.removed, true)
+  assert.equal((await call('channel_access_set', { ...setMonitor, monitorUserId: outsiderId })).data.code,
+    'MONITOR_GRANT_REQUIRED')
+  assert.equal((await call('channel_access_set', setMonitor)).data.monitorUserId, memberId)
+  assert.deepEqual((await call('channel_access_get', { endpointId })).data, await browserGet(`${path}/grants`))
 
-  assert.deepEqual((await call('channel_agent_candidates_list', { endpointId })).data,
+  assert.deepEqual((await call('channel_agents_get', { endpointId, mode: 'candidates' })).data,
     await browserGet(`${path}/agent-candidates`))
-  const agentSettings = { endpointId, agentId: assigned.id, mode: 'draft', questionChannelId: questionChannel.id }
+  const agentSettings = { endpointId, action: 'set', agentId: assigned.id, mode: 'draft', questionChannelId: questionChannel.id }
   assert.equal((await member('channel_agent_set', agentSettings)).data.code, 'NOT_FOUND')
   const assignedAgent = await call('channel_agent_set', agentSettings)
   assert.equal(assignedAgent.failed, false, JSON.stringify(assignedAgent.data))
-  const historySync = await call('channel_sync', { endpointId, history: true })
+  const historySync = await call('channel_update', syncHistory)
   assert.equal(historySync.failed, false, JSON.stringify(historySync.data))
   assert.equal(historySync.data.historyComplete, true)
-  const liveSync = await call('channel_sync', { endpointId, history: false })
+  const liveSync = await call('channel_update', { ...syncHistory, history: false })
   assert.equal(liveSync.failed, false, JSON.stringify(liveSync.data))
   const synced = await browserGet(path) as { historyComplete: boolean; lastSyncedAt: string | null }
   assert.equal(synced.historyComplete, true)
@@ -247,21 +256,21 @@ channelTest('paired email channels share mailbox activation, grants and activity
     endpointId, priorSenderStoppedAt: new Date().toISOString(), handoverReference: 'Support cutover',
   })).data.activated, true)
   assert.equal((await browserGet(path) as { repliesEnabled: boolean }).repliesEnabled, true)
-  const agents = (await call('channel_agents_list', { endpointId })).data
+  const agents = (await call('channel_agents_get', { endpointId })).data
   assert.equal(agents.agents[0].questionChannelId, questionChannel.id)
   assert.deepEqual(agents, await browserGet(`${path}/agents`))
   const thread = await prisma.thread.findFirstOrThrow({ where: { channelId: agents.roomChannelId } })
   await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', content: 'Fixture activity' } })
-  const { meta: historyPage, ...history } = (await call('channel_activity_list', { endpointId })).data
+  const { meta: historyPage, ...history } = (await call('channel_activity_get', { endpointId })).data
   assert.equal(history.threads[0].id, thread.id)
   assert.ok(historyPage)
   assert.deepEqual(history, await browserGet(`${path}/activity/threads`))
   assert.deepEqual((await call('channel_activity_get', { endpointId, threadId: thread.id })).data,
     await browserGet(`${path}/activity?thread=${thread.id}`))
-  assert.equal((await otherTeam('channel_activity_list', { endpointId })).data.code, 'NOT_FOUND')
+  assert.equal((await otherTeam('channel_activity_get', { endpointId })).data.code, 'NOT_FOUND')
   assert.equal((await otherTeam('channel_activity_get', { endpointId, threadId: thread.id })).data.code, 'NOT_FOUND')
   assert.equal((await member('channel_get', { endpointId })).data.canManage, false)
-  assert.equal((await member('channel_activity_list', { endpointId })).data.threads[0].id, thread.id)
+  assert.equal((await member('channel_activity_get', { endpointId })).data.threads[0].id, thread.id)
   assert.equal((await member('channel_activity_get', { endpointId, threadId: thread.id })).data.threadId, thread.id)
 
   const clientsOnlyAddress = `disconnect-${randomUUID()}@example.test`
@@ -272,29 +281,25 @@ channelTest('paired email channels share mailbox activation, grants and activity
   } })
   const enrolled = await call('channel_email_add', { mailboxConnectionId: clientsOnly.id })
   assert.equal(enrolled.failed, false, JSON.stringify(enrolled.data))
-  const disconnectEmail = { endpointId: enrolled.data.id, confirm: true }
-  assert.equal((await member('channel_disconnect', disconnectEmail)).data.code, 'NOT_FOUND')
-  assert.equal((await call('channel_disconnect', disconnectEmail)).data.disconnected, true)
+  const disconnectEmail = { endpointId: enrolled.data.id, action: 'disconnect', confirm: true }
+  assert.equal((await member('channel_update', disconnectEmail)).data.code, 'NOT_FOUND')
+  assert.equal((await call('channel_update', disconnectEmail)).data.disconnected, true)
   assert.equal((await browserGet(`/api/comms/endpoints/${enrolled.data.id}`) as { status: string }).status, 'disconnected')
 
-  const readCalls = {
-    channel_list: {}, channel_get: { endpointId }, channel_mailboxes_list: {},
-    channel_grants_list: { endpointId }, channel_grant_candidates_list: { endpointId },
-    channel_agent_candidates_list: { endpointId }, channel_activity_list: { endpointId },
-    channel_activity_get: { endpointId, threadId: thread.id }
-  }
-  await Promise.all(Object.entries(readCalls).map(async ([suffix, args]) => {
+  const readCalls = [
+    ['channel_list', {}], ['channel_get', { endpointId }], ['channel_mailboxes_list', {}],
+    ...managementReads, ['channel_activity_get', { endpointId, threadId: thread.id }],
+  ] as const
+  await Promise.all(readCalls.map(async ([suffix, args]) => {
     assert.equal((await noClients(suffix, args)).data.scope, 'clients_read', suffix)
   }))
-  const writeCalls = {
-    channel_email_add: { mailboxConnectionId: mailbox.id },
-    channel_sync: { endpointId, history: true }, channel_grant_set: grant,
-    channel_grant_remove: { endpointId, userId: outsiderId, remove: true },
-    channel_monitor_set: { endpointId, monitorUserId: memberId },
-    channel_email_activate: { endpointId, priorSenderStoppedAt: new Date().toISOString(), handoverReference: 'Support cutover' },
-    channel_agent_set: agentSettings,
-  }
-  await Promise.all(Object.entries(writeCalls).map(async ([suffix, args]) => {
+  const writeCalls = [
+    ['channel_email_add', { mailboxConnectionId: mailbox.id }], ['channel_update', syncHistory],
+    ['channel_access_set', grant], ['channel_access_set', removeGrant], ['channel_access_set', setMonitor],
+    ['channel_email_activate', { endpointId, priorSenderStoppedAt: new Date().toISOString(), handoverReference: 'Support cutover' }],
+    ['channel_agent_set', agentSettings],
+  ] as const
+  await Promise.all(writeCalls.map(async ([suffix, args]) => {
     assert.equal((await readOnly(suffix, args)).data.scope, 'clients_write', suffix)
   }))
 })
@@ -302,22 +307,24 @@ channelTest('paired email channels share mailbox activation, grants and activity
 channelTest('paired provider connections share consent, callbacks and channel state with the browser', async ({
   f, base, teamId, foreignTeam, call, otherTeam, member, readOnly, noClients, browserGet,
 }) => {
-  assert.equal((await member('meta_connect_start')).data.code, 'FORBIDDEN')
-  const started = await call('meta_connect_start')
+  const metaStart = { provider: 'meta' }
+  assert.equal((await member('channel_connect_start', metaStart)).data.code, 'FORBIDDEN')
+  const started = await call('channel_connect_start', metaStart)
   assert.equal(started.failed, false, JSON.stringify(started.data))
   const consent = new URL(started.data.authorizeUrl)
   assert.equal(consent.hostname, 'www.facebook.com')
   const { sessionId } = started.data
-  assert.equal((await call('meta_connect_get', { sessionId })).data.status, 'pending')
-  assert.equal((await member('meta_connect_get', { sessionId })).data.code, 'NOT_FOUND')
+  const metaResult = { provider: 'meta', sessionId }
+  assert.equal((await call('channel_connect_get', metaResult)).data.status, 'pending')
+  assert.equal((await member('channel_connect_get', metaResult)).data.code, 'NOT_FOUND')
   const callback = new URL('/api/comms/meta/callback', base)
   callback.search = new URLSearchParams({ code: 'test-provider-code', state: consent.searchParams.get('state')! }).toString()
   assert.equal((await fetch(callback, { redirect: 'manual' })).status, 302)
   const selection = { sessionId, targetTeamId: teamId, repliesEnabled: false,
     selections: [{ pageId: f.pageId, facebook: true, instagram: false }] }
-  assert.equal((await call('meta_connect_get', { sessionId })).data.pages[0].pageId, f.pageId)
+  assert.equal((await call('channel_connect_get', metaResult)).data.pages[0].pageId, f.pageId)
   assert.equal((await call('meta_connect_complete', { ...selection, targetTeamId: foreignTeam.id })).data.code, 'TEAM_FORBIDDEN')
-  const foundElsewhere = await otherTeam('meta_connect_get', { sessionId })
+  const foundElsewhere = await otherTeam('channel_connect_get', metaResult)
   assert.deepEqual(foundElsewhere.data.pages[0].facebook,
     { available: false, reason: 'connected_elsewhere', endpointId: null })
   assert.equal((await otherTeam('meta_connect_complete', { ...selection, targetTeamId: foreignTeam.id }))
@@ -326,19 +333,23 @@ channelTest('paired provider connections share consent, callbacks and channel st
   assert.equal((await call('meta_connect_complete', selection)).data.code, 'SESSION_NOT_READY')
 
   const facebook = { endpointId: f.facebookEndpointId }
-  assert.equal((await call('channel_sync', { ...facebook, history: false })).data.queued, true)
+  assert.equal((await call('channel_update', { ...facebook, action: 'sync', history: false })).data.queued, true)
   const facebookPath = `/api/comms/endpoints/${f.facebookEndpointId}`
   assert.equal((await browserGet(facebookPath) as { syncHealthCode: string }).syncHealthCode, 'catching_up')
-  assert.equal((await member('channel_replies_set', { ...facebook, enabled: true })).data.code, 'NOT_FOUND')
-  assert.equal((await call('channel_replies_set', { ...facebook, enabled: true })).data.repliesEnabled, true)
+  const setReplies = { ...facebook, action: 'replies_set', enabled: true }
+  assert.equal((await member('channel_update', setReplies)).data.code, 'NOT_FOUND')
+  assert.equal((await call('channel_update', setReplies)).data.repliesEnabled, true)
   assert.equal((await browserGet(facebookPath) as { repliesEnabled: boolean }).repliesEnabled, true)
-  assert.equal((await member('channel_disconnect', { ...facebook, confirm: true })).data.code, 'NOT_FOUND')
-  assert.equal((await call('channel_disconnect', { ...facebook, confirm: true })).data.disconnected, true)
+  const disconnectFacebook = { ...facebook, action: 'disconnect', confirm: true }
+  assert.equal((await member('channel_update', disconnectFacebook)).data.code, 'NOT_FOUND')
+  assert.equal((await call('channel_update', disconnectFacebook)).data.disconnected, true)
   assert.equal((await browserGet(facebookPath) as { status: string }).status,
     'disconnected')
-  assert.equal((await call('mailbox_connect_start', { provider: 'imap_smtp' })).data.formUrl,
+  const imapStart = { provider: 'imap_smtp' }
+  const microsoftResult = { provider: 'microsoft' }
+  assert.equal((await call('channel_connect_start', imapStart)).data.formUrl,
     `${ADMIN_ORIGIN}/comms/accounts`)
-  assert.equal((await readOnly('mailbox_connect_start', { provider: 'microsoft' })).data.scope, 'clients_write')
+  assert.equal((await readOnly('channel_connect_start', microsoftResult)).data.scope, 'clients_write')
   const browserStart = await fetch(new URL('/api/comms/connections/microsoft/start', base), {
     method: 'POST',
     headers: { authorization: 'Bearer browser-fixture', 'content-type': 'application/json' },
@@ -347,7 +358,7 @@ channelTest('paired provider connections share consent, callbacks and channel st
   assert.equal(browserStart.status, 200)
   const { data: browserConsent } = await browserStart.json() as { data: { authorizeUrl: string } }
   assert.equal(new URL(browserConsent.authorizeUrl).searchParams.get('login_hint'), accountAddress)
-  const microsoft = await call('mailbox_connect_start', { provider: 'microsoft', loginHint: accountAddress })
+  const microsoft = await call('channel_connect_start', { ...microsoftResult, loginHint: accountAddress })
   assert.equal(microsoft.failed, false, JSON.stringify(microsoft.data))
   const microsoftConsent = new URL(microsoft.data.authorizeUrl)
   assert.equal(microsoftConsent.hostname, 'login.microsoftonline.com')
@@ -357,22 +368,19 @@ channelTest('paired provider connections share consent, callbacks and channel st
   }).toString()
   const returned = await fetch(mailCallback, { redirect: 'manual' })
   assert.match(returned.headers.get('location') ?? '', /connected=microsoft/)
-  const mailboxResult = await call('mailbox_connect_result_get', { provider: 'microsoft' })
+  const mailboxResult = await call('channel_connect_get', microsoftResult)
   assert.equal(mailboxResult.data.connections[0].externalUserId, accountAddress)
   assert.deepEqual(mailboxResult.data, await browserGet('/api/comms/connections'))
-  assert.deepEqual((await member('mailbox_connect_result_get', { provider: 'microsoft' })).data, { connections: [] })
+  assert.deepEqual((await member('channel_connect_get', microsoftResult)).data, { connections: [] })
 
-  const readCalls = {
-    meta_connect_get: { sessionId }, mailbox_connect_result_get: { provider: 'microsoft' },
-  }
-  await Promise.all(Object.entries(readCalls).map(async ([suffix, args]) => {
-    assert.equal((await noClients(suffix, args)).data.scope, 'clients_read', suffix)
+  await Promise.all([metaResult, microsoftResult].map(async args => {
+    assert.equal((await noClients('channel_connect_get', args)).data.scope, 'clients_read', args.provider)
   }))
-  const writeCalls = {
-    channel_replies_set: { ...facebook, enabled: true }, channel_disconnect: { ...facebook, confirm: true },
-    meta_connect_start: {}, meta_connect_complete: selection, mailbox_connect_start: { provider: 'imap_smtp' },
-  }
-  await Promise.all(Object.entries(writeCalls).map(async ([suffix, args]) => {
+  const writeCalls = [
+    ['channel_update', setReplies], ['channel_update', disconnectFacebook],
+    ['channel_connect_start', metaStart], ['meta_connect_complete', selection], ['channel_connect_start', imapStart],
+  ] as const
+  await Promise.all(writeCalls.map(async ([suffix, args]) => {
     assert.equal((await readOnly(suffix, args)).data.scope, 'clients_write', suffix)
   }))
 })

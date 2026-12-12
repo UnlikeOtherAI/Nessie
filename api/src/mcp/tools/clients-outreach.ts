@@ -6,16 +6,18 @@ import {
 import { listOutreachBatches, loadOutreachBatch, outreachBatchView, readOutreachSettings } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { cancelBatch, createBatch, listBatchRecipients, resumeBatch, reviewBatch,
-  sendBatch, updateBatch } from '../../services/comms/outreach/batches.js'
+import {
+  cancelBatch, createBatch, listBatchRecipients, resumeBatch, reviewBatch, sendBatch, updateBatch,
+} from '../../services/comms/outreach/batches.js'
 import { updateSettings } from '../../services/comms/outreach/templates.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { withOutreach } from './clients-outreach-runtime.js'
 
 const batchId = z.string().uuid().describe('A batch id returned by nessie_clients_outreach_list or create.')
 const Id = z.object({ batchId }).strict()
+const TransitionAction = z.enum(['review', 'cancel'])
+const SendAction = z.enum(['send', 'resume']).default('send')
 
-/** The batch screen's workflows, without a browser-only path to any capability. */
 export const clientsOutreachTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_outreach_list', title: 'List outreach batches', effect: 'read',
@@ -48,36 +50,38 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
         z.string().uuid().parse(input.batchId), OutreachBatchUpdateSchema.parse(input.patch))),
   },
   {
-    name: 'nessie_clients_outreach_review', title: 'Review an outreach batch', effect: 'write',
-    description: 'Read and freeze the audience, personalize wording and estimate cost. Repeat while preview is null; '
-      + 'restart only to reread a changed audience. Inspect wording and skip reasons before Send.',
-    inputSchema: { batchId, ...OutreachBatchReviewSchema.shape },
-    run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      reviewBatch(clients.outreach, scope.actorContext, scope, z.string().uuid().parse(input.batchId),
-        OutreachBatchReviewSchema.parse({ restart: input.restart }))),
+    name: 'nessie_clients_outreach_transition', title: 'Review or cancel an outreach batch', effect: 'write',
+    description: 'Freeze/review an outreach batch (`action: "review"`, optional `restart`) to inspect audience, '
+      + 'wording and cost, or cancel (`action: "cancel"`) an unsent or in-progress batch.',
+    inputSchema: { action: TransitionAction, batchId, ...OutreachBatchReviewSchema.shape },
+    run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) => {
+      const action = TransitionAction.parse(input.action)
+      const id = z.string().uuid().parse(input.batchId)
+      if (action === 'review') {
+        return reviewBatch(clients.outreach, scope.actorContext, scope, id,
+          OutreachBatchReviewSchema.parse({ restart: input.restart }))
+      }
+      return cancelBatch(clients.outreach, scope.actorContext, scope, id)
+    }),
   },
   {
-    name: 'nessie_clients_outreach_send', title: 'Send a reviewed outreach batch', effect: 'write', openWorld: true,
-    description: 'Send or schedule only the exact batch revision returned by your completed Review. Requires '
-      + 'the separately granted clients_send permission and current channel responder/manager authority.',
-    inputSchema: { batchId, ...OutreachBatchSendSchema.shape },
-    run: (context, input) => withOutreach(context, 'clients_send', async (clients, scope) =>
-      sendBatch(clients.outreach, scope.actorContext, scope, z.string().uuid().parse(input.batchId),
-        OutreachBatchSendSchema.parse({ expectedRevision: input.expectedRevision }).expectedRevision)),
-  },
-  {
-    name: 'nessie_clients_outreach_cancel', title: 'Cancel an outreach batch', effect: 'write',
-    description: 'Cancel an unsent batch or stop the remaining recipients of a sending batch. Delivered messages stay.',
-    inputSchema: { batchId },
-    run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      cancelBatch(clients.outreach, scope.actorContext, scope, Id.parse(input).batchId)),
-  },
-  {
-    name: 'nessie_clients_outreach_resume', title: 'Resume paused outreach', effect: 'write', openWorld: true,
-    description: 'Resume a paused batch as the current caller, rechecking send authority. Unknown outcomes are not resent.',
-    inputSchema: { batchId },
-    run: (context, input) => withOutreach(context, 'clients_send', async (clients, scope) =>
-      resumeBatch(clients.outreach, scope.actorContext, scope, Id.parse(input).batchId)),
+    name: 'nessie_clients_outreach_send', title: 'Send or resume an outreach batch', effect: 'write', openWorld: true,
+    description: 'Send a reviewed outreach batch (`action: "send"`, default, with `expectedRevision`) or resume a '
+      + 'paused batch (`action: "resume"`). Requires `clients_send` and channel send authority.',
+    inputSchema: {
+      action: SendAction.optional(),
+      batchId,
+      expectedRevision: OutreachBatchSendSchema.shape.expectedRevision.optional(),
+    },
+    run: (context, input) => withOutreach(context, 'clients_send', async (clients, scope) => {
+      const action = SendAction.parse(input.action)
+      const id = z.string().uuid().parse(input.batchId)
+      if (action === 'resume') {
+        return resumeBatch(clients.outreach, scope.actorContext, scope, id)
+      }
+      return sendBatch(clients.outreach, scope.actorContext, scope, id,
+        OutreachBatchSendSchema.parse({ expectedRevision: input.expectedRevision }).expectedRevision)
+    }),
   },
   {
     name: 'nessie_clients_outreach_recipients_list', title: 'List outreach recipients', effect: 'read',

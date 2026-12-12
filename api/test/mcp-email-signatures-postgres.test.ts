@@ -97,18 +97,19 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   assert.deepEqual(await admin('get'), await readRoute('/api/email-signature'))
   assert.equal((await member<{ canManage: boolean }>('get')).canManage, false)
 
-  const createField = { label: 'Office' }
-  const field = await admin<{ id: string; key: string }>('field_create', createField)
-  const fieldUpdate = { fieldId: field.id, label: 'Office number', position: 0 }
-  await admin('field_update', fieldUpdate)
+  const createField = { action: 'create', label: 'Office' }
+  const field = await admin<{ id: string; key: string }>('field_write', createField)
+  const fieldUpdate = { action: 'update', fieldId: field.id, label: 'Office number', position: 0 }
+  const deleteField = { action: 'delete', fieldId: field.id }
+  await admin('field_write', fieldUpdate)
   assert.equal((await readRoute('/api/email-signature')).fields.find(({ id }: { id: string }) => id === field.id).label,
     'Office number')
   const values = { [field.key]: 'Office A' }
   await admin('values_set', { values })
-  assert.deepEqual(await admin('values_get'), await readRoute('/api/email-signature/values/' + users.admin))
+  assert.deepEqual(await admin('get', { mode: 'values' }), await readRoute('/api/email-signature/values/' + users.admin))
   const memberValues = { [field.key]: 'Office B' }
   await member('values_set', { values: memberValues })
-  assert.deepEqual((await admin<{ values: object }>('values_get', { userId: users.member })).values, memberValues)
+  assert.deepEqual((await admin<{ values: object }>('get', { mode: 'values', userId: users.member })).values, memberValues)
 
   const picture = { filename: 'logo.png', mime: 'image/png', contentBase64: PNG }
   const { attachmentId } = await admin<{ attachmentId: string }>('picture_upload', picture)
@@ -135,7 +136,7 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   const channelAddress = { kind: 'channel', id: channel.id }
   const accountPath = '/api/accounts/mailbox:' + h.ids.mailboxShared + '/signature'
   const get = (target: { kind: string; id: string }) =>
-    admin<{ settings: MailboxSignatureSettings; html: string | null }>('address_get', target)
+    admin<{ settings: MailboxSignatureSettings; html: string | null }>('get', { mode: 'address', address: target })
   const initial = await get(channelAddress)
   assert.deepEqual(initial.settings, await readRoute(accountPath))
   assert.equal(initial.settings.source, 'company')
@@ -149,10 +150,10 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   assert.equal((await readRoute(accountPath)).source, 'company')
   assert.equal((await get(channelAddress)).html, initial.html)
   const google = { kind: 'comms', id: h.ids.comms }
-  await member('address_get', google, 'ACCOUNT_NOT_FOUND')
+  await member('get', { mode: 'address', address: google }, 'ACCOUNT_NOT_FOUND')
   await member('address_set', { ...google, enabled: false }, 'ACCOUNT_NOT_FOUND')
   const privateMailbox = { kind: 'mailbox', id: h.ids.mailboxPersonal }
-  await member('address_get', privateMailbox, 'ACCOUNT_NOT_FOUND')
+  await member('get', { mode: 'address', address: privateMailbox }, 'ACCOUNT_NOT_FOUND')
   await member('address_set', { ...privateMailbox, enabled: false }, 'ACCOUNT_NOT_FOUND')
   h.as('member')
   assert.equal((await readRoute('/api/accounts/comms:' + h.ids.comms + '/signature')).enabled, true)
@@ -172,20 +173,20 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   assert.equal((await readRoute(hostedPath)).signature.source, 'company')
 
   await member('template_set', template, 'FORBIDDEN')
-  await member('field_create', createField, 'FORBIDDEN')
-  await member('field_update', fieldUpdate, 'FORBIDDEN')
-  await member('field_delete', { fieldId: field.id }, 'FORBIDDEN')
+  await member('field_write', createField, 'FORBIDDEN')
+  await member('field_write', fieldUpdate, 'FORBIDDEN')
+  await member('field_write', deleteField, 'FORBIDDEN')
   await member('picture_upload', picture, 'FORBIDDEN')
-  await member('values_get', { userId: users.admin }, 'USER_NOT_FOUND')
+  await member('get', { mode: 'values', userId: users.admin }, 'USER_NOT_FOUND')
   await member('values_set', { userId: users.admin, values }, 'USER_NOT_FOUND')
   await member('address_set', { ...channelAddress, enabled: false }, 'ACCOUNT_NOT_MANAGEABLE')
   await prisma.commsEndpoint.update({ where: { id: channel.id }, data: { grantRequired: true } })
-  await member('address_get', mailbox)
-  await member('address_get', channelAddress, 'ACCOUNT_NOT_FOUND')
-  await admin('address_get', { kind: 'channel', id: foreignChannel.id }, 'ACCOUNT_NOT_FOUND')
-  await admin('address_get', { kind: 'agent', id: h.ids.agentOthers }, 'NOT_FOUND')
+  await member('get', { mode: 'address', address: mailbox })
+  await member('get', { mode: 'address', address: channelAddress }, 'ACCOUNT_NOT_FOUND')
+  await admin('get', { mode: 'address', address: { kind: 'channel', id: foreignChannel.id } }, 'ACCOUNT_NOT_FOUND')
+  await admin('get', { mode: 'address', address: { kind: 'agent', id: h.ids.agentOthers } }, 'NOT_FOUND')
   await readOnly('address_set', { ...mailbox, enabled: false }, 'clients_write')
-  await admin('field_delete', { fieldId: field.id })
+  await admin('field_write', deleteField)
   assert.deepEqual((await readRoute('/api/email-signature/values/' + users.admin)).values, {})
   assert.doesNotMatch((await get(mailbox)).html!, /Office A/)
 })

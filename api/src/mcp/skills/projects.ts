@@ -35,5 +35,5 @@ export const projectsSkill: SectionSkill = {
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
-  toolSetHash: '2a3027205e16e462',
+  toolSetHash: 'bb51d89fde4a9bc4',
 }

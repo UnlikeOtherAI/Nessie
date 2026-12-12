@@ -1,6 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { AgentTelephoneVoiceError, TelephoneVoiceAgentId, TelephoneVoiceChoice,
-  TelephoneVoiceInput,
+import {
+  AgentTelephoneVoiceError, TelephoneVoiceAgentId, TelephoneVoiceChoice, TelephoneVoiceInput,
 } from '../../services/voice/telephony/agent-telephone-voice.js'
 import { AGENTS_UNAVAILABLE } from '../agents-runtime.js'
 import { requireScope } from '../scopes.js'
@@ -9,8 +9,11 @@ import { admitMcpAgentActor } from './agents.js'
 
 type Voice = NonNullable<McpToolContext['telephoneVoice']>
 
-const withVoice = async <T>(context: McpToolContext, scope: 'agents_read' | 'agents_write',
-  work: (voice: Voice, actor: AuthorizedActionContext) => Promise<T>) => {
+const withVoice = async <T>(
+  context: McpToolContext,
+  scope: 'agents_read' | 'agents_write',
+  work: (voice: Voice, actor: AuthorizedActionContext) => Promise<T>,
+) => {
   requireScope(context.scopes, scope)
   if (!context.telephoneVoice) return AGENTS_UNAVAILABLE
   const admitted = await admitMcpAgentActor(context)
@@ -31,12 +34,6 @@ export const agentTelephoneVoiceTools = (): McpToolDefinition[] => [
     description: 'List the telephone models and voices available through Ledger for this team.',
     inputSchema: {},
     run: (context) => withVoice(context, 'agents_read', (voice, actor) => voice.models(actor)),
-  },
-  {
-    name: 'nessie_agent_telephone_voice_get', title: 'Read an agent’s telephone voice', effect: 'read',
-    description: 'Read the telephone voice settings for an agent this account can see.',
-    inputSchema: { agentId },
-    run: (context, input) => withVoice(context, 'agents_read', (voice, actor) => voice.get(actor, agentId.parse(input.agentId))),
   },
   {
     name: 'nessie_agent_telephone_voice_set', title: 'Set an agent’s telephone voice', effect: 'write', openWorld: true,

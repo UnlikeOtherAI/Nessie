@@ -11,11 +11,10 @@ import { configuredSms, selectedSmsTeam, smsAdminTool, smsTool } from './sms-too
 const read = { effect: 'read', scope: 'clients_read' } as const
 const country = z.string().regex(/^[A-Z]{2}$/)
 
+const TeamNumbersModeSchema = z.enum(['numbers', 'status'])
+const CountriesModeSchema = z.enum(['offers', 'eligibility'])
+
 export const smsNumberReadTools = (): McpToolDefinition[] => [
-  smsTool({
-    ...read, name: 'status', title: 'Check SMS number setup', openWorld: true,
-    description: 'Check whether this server supports SMS number setup, price quotes, and hosted identity verification.',
-  }, {}, (context, _, deps) => readSmsStatus(deps, context.clients?.send.sms ?? null, context.actorContext)),
   smsAdminTool({
     ...read, name: 'directory', title: 'Read the SMS acquisition directory', openWorld: true,
     description: 'List the organization’s legal businesses and applications, unallocated numbers, and numbers assigned '
@@ -23,23 +22,27 @@ export const smsNumberReadTools = (): McpToolDefinition[] => [
   }, {}, (_, { sms, actor, context, deps, teamId }) =>
     readSmsAdminDirectory(deps, sms, context.actorContext, actor, teamId)),
   smsTool({
-    ...read, name: 'team_numbers', title: 'List the selected team’s SMS numbers', openWorld: true,
-    description: 'List numbers assigned to the selected team and whether the person can manage them.',
-  }, {}, (context, _, deps) =>
-    readSmsTeamDirectory(deps, configuredSms(context), context.actorContext, selectedSmsTeam(context))),
+    ...read, name: 'team_numbers', title: 'List team SMS numbers or check server SMS status', openWorld: true,
+    description: 'List numbers assigned to the selected team (`mode`: numbers, default) and whether you can manage them, '
+      + 'or check whether this server supports SMS setup, price quotes and hosted verification (`mode`: status).',
+  }, { mode: TeamNumbersModeSchema.optional() }, (context, input, deps) => input.mode === 'status'
+    ? readSmsStatus(deps, context.clients?.send.sms ?? null, context.actorContext)
+    : readSmsTeamDirectory(deps, configuredSms(context), context.actorContext, selectedSmsTeam(context))),
   smsAdminTool({
-    ...read, name: 'countries', title: 'Find phone numbers by country', openWorld: true,
-    description: 'List supported countries. Supply a country code to see current numbers, rental types, text and '
-      + 'call capabilities, and address requirements. An incomplete result means some stock could not be checked. '
-      + 'Check business requirements separately with nessie_clients_sms_eligibility.',
-  }, { country: country.optional() }, async (input, { sms }) => input.country
-    ? phoneOffersForCountry(sms.provider, input.country) : readSmsCountries(sms)),
-  smsAdminTool({
-    ...read, name: 'eligibility', title: 'Check phone number requirements', openWorld: true,
-    description: 'Read the current business requirements for the country and rental type found with '
-      + 'nessie_clients_sms_countries. The default rental type is mobile.',
-  }, { country, numberType: PhoneNumberType.optional() }, (input, { sms }) =>
-    readSmsEligibility(sms, input.country, input.numberType)),
+    ...read, name: 'countries', title: 'Find phone numbers or requirements by country', openWorld: true,
+    description: 'List supported countries (`mode`: offers, default; pass `country` for current numbers, rental types, '
+      + 'capabilities and address rules) or check business requirements (`mode`: eligibility; requires `country`, optional `numberType`, default mobile).',
+  }, {
+    mode: CountriesModeSchema.optional(),
+    country: country.optional(),
+    numberType: PhoneNumberType.optional(),
+  }, async (input, { sms }) => {
+    if (input.mode === 'eligibility') {
+      if (!input.country) return { code: 'INVALID_INPUT', error: 'Supply country when mode is eligibility.' }
+      return readSmsEligibility(sms, input.country, input.numberType)
+    }
+    return input.country ? phoneOffersForCountry(sms.provider, input.country) : readSmsCountries(sms)
+  }),
   smsAdminTool({
     ...read, name: 'register_lookup', title: 'Look up a legal business', openWorld: true,
     description: 'Look up a registration number in the country’s official business register to prefill an SMS application.',

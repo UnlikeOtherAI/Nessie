@@ -23,15 +23,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const tool = (name: string) => clientsNewsletterTools().find((entry) => entry.name === name) ?? assert.fail(name)
 
 test('a schedule takes an offset as a person would write it, and the language says what it is for', () => {
-  const schedule = z.object(tool('nessie_newsletter_campaign_schedule').inputSchema)
+  const send = z.object(tool('nessie_newsletter_campaign_send').inputSchema)
   const campaignId = '6f0f3f0e-0000-4000-8000-000000000000'
-  assert.equal(schedule.safeParse({ campaignId, at: '2026-12-01T09:00:00+01:00', language: 'cs' }).success, true)
-  assert.equal(schedule.safeParse({ campaignId, at: '2026-12-01T08:00:00Z', language: 'cs' }).success, true)
-  assert.equal(schedule.safeParse({ campaignId, at: 'next Tuesday', language: 'cs' }).success, false)
-  for (const name of ['nessie_newsletter_campaign_send', 'nessie_newsletter_campaign_schedule',
-    'nessie_newsletter_campaign_test_send']) {
-    assert.match(tool(name).inputSchema['language']?.description ?? '', /footer/, name)
-  }
+  assert.equal(send.safeParse({ campaignId, at: '2026-12-01T09:00:00+01:00', language: 'cs' }).success, true)
+  assert.equal(send.safeParse({ campaignId, at: '2026-12-01T08:00:00Z', language: 'cs' }).success, true)
+  assert.equal(send.safeParse({ campaignId, at: 'next Tuesday', language: 'cs' }).success, false)
+  assert.match(tool('nessie_newsletter_campaign_send').inputSchema['language']?.description ?? '', /footer/)
 })
 
 dbTest('paired tools start a draft again, edit it a block at a time, and keep the shared rules', async (t) => {
@@ -47,7 +44,7 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
   const later = await file('a-later.png', 'image/png', PNG)
   await f.prisma.knowledgePage.update({ where: { id: later.pageId },
     data: { createdAt: new Date(Date.now() + 60_000) } })
-  assert.deepEqual((await call('pictures_list')).pictures,
+  assert.deepEqual((await call('assets_list', { kind: 'pictures' })).pictures,
     [{ id: later.pageId, name: 'a-later.png' }, { id: picture.pageId, name: 'cup.png' }])
 
   // A template from a campaign, by id; a name the team uses already is refused by the shared save.
@@ -55,26 +52,26 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
   const written = await call('content_set', { campaignId: source.id, baseRevision: source.contentRevision, blocks: [
     { type: 'Heading', text: 'From the source' }, { type: 'Text', text: 'Its **own** words.' },
   ] })
-  const template = await call('template_save', { campaignId: source.id, name: 'House style' })
+  const template = await call('template_write', { action: 'save', campaignId: source.id, name: 'House style' })
   assert.ok(template.id, JSON.stringify(template))
   const sourceContent = (await f.get(`${ROOT}/campaigns/${source.id}`)).json().data.content
   assert.deepEqual(template.content, sourceContent)
-  const taken = await call('template_save', { campaignId: source.id, name: '  HOUSE style' })
+  const taken = await call('template_write', { action: 'save', campaignId: source.id, name: '  HOUSE style' })
   assert.equal(taken.code, 'NEWSLETTER_TEMPLATE_NAME_TAKEN', JSON.stringify(taken))
   assert.match(taken.error, /already has a template called "HOUSE style"/)
-  assert.equal((await call('template_save', { name: 'Neither' })).code, 'VALIDATION_ERROR')
+  assert.equal((await call('template_write', { action: 'save', name: 'Neither' })).code, 'VALIDATION_ERROR')
   assert.equal((await f.send('POST', `${ROOT}/templates`, { content: sourceContent, name: 'house style' })).statusCode,
     409, 'the route takes the same rule')
 
   // Write the email on a draft that exists: a template's, then another campaign's, over the revision read.
   const draft = await call('campaign_create', { name: 'Draft' })
-  const started = await call('content_start', { campaignId: draft.id, baseRevision: draft.contentRevision,
+  const started = await call('content_apply', { source: 'template', campaignId: draft.id, baseRevision: draft.contentRevision,
     templateId: template.id })
   assert.equal(started.contentRevision, draft.contentRevision + 1, JSON.stringify(started))
   assert.deepEqual((await f.get(`${ROOT}/campaigns/${draft.id}`)).json().data.content, template.content)
-  assert.equal((await call('content_start', { campaignId: draft.id, baseRevision: draft.contentRevision,
+  assert.equal((await call('content_apply', { source: 'campaign', campaignId: draft.id, baseRevision: draft.contentRevision,
     fromCampaignId: source.id })).code, 'NEWSLETTER_CONTENT_CONFLICT')
-  assert.equal((await call('content_start', { campaignId: draft.id, baseRevision: started.contentRevision }))
+  assert.equal((await call('content_apply', { source: 'template', campaignId: draft.id, baseRevision: started.contentRevision }))
     .code, 'VALIDATION_ERROR')
 
   // What the draft still needs, and its block ids, then one change at a time.

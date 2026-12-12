@@ -22,14 +22,14 @@ const forwardedAttachmentInput = z.object({
   attachmentRef: z.string().min(1).max(4000),
 }).strict()
 
-const composeFields = {
+const optionalComposeFields = {
   mailboxId: mailboxIdSchema,
-  to: recipients,
+  to: recipients.optional(),
   cc: optionalRecipients,
   bcc: optionalRecipients,
-  subject: z.string().max(500),
-  body: z.string().max(100_000),
-  format: z.enum(['markdown', 'plain', 'rich']).default('markdown'),
+  subject: z.string().max(500).optional(),
+  body: z.string().max(100_000).optional(),
+  format: z.enum(['markdown', 'plain', 'rich']).optional(),
   replyToThreadRef: z.string().min(1).max(8000).optional(),
   replyToFolder: folderSchema,
   replyAll: z.boolean().optional(),
@@ -93,121 +93,126 @@ const resolveComposeInputs = async (
   }
 }
 
+const DraftActionSchema = z.enum(['create', 'update', 'discard'])
+
 export const mailComposeTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_mail_draft_create',
-    title: 'Create a mail draft',
-    effect: 'write',
+    name: 'nessie_mail_draft_get',
+    title: 'List or read mail drafts',
+    effect: 'read',
     description:
-      'Create a persistent Gmail or Microsoft 365 draft (supporting Markdown formatting, replyAll, documentIds, '
-      + 'staged attachmentIds, and forwarded attachmentRefs) returning draftId and canonical reviewUrl.',
-    inputSchema: composeFields,
-    run: (context, input) => withMailOp(context, 'write', ['mail_write'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Mail drafting is unavailable.' }
-      const grants = await mail.grants()
-      const grant = grants.find(row => row.grantId === input.mailboxId)
-      if (!grant) return MAIL_UNAVAILABLE
-      if (grant.canCompose === false) {
-        return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow composing drafts.' }
+      'List pending drafts and held sends on selected mailboxes, or pass `mailboxId` and `draftId` to inspect '
+      + 'one pending Gmail or Microsoft 365 draft.',
+    inputSchema: {
+      mailboxId: mailboxIdSchema.optional(),
+      draftId: z.string().uuid().optional(),
+    },
+    run: (context, input) => {
+      if (input.draftId !== undefined) {
+        return withMailOp(context, 'read', ['mail_read'], async mail => {
+          if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Draft inspection is unavailable.' }
+          if (typeof input.mailboxId !== 'string') {
+            return { code: 'VALIDATION_ERROR', error: 'Provide mailboxId alongside draftId.' }
+          }
+          const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
+          if (!grant) return MAIL_UNAVAILABLE
+          try {
+            const result = await mail.run(grant, signal =>
+              mail.actions!.getDraft(grant, input.draftId as string, signal))
+            const remaining = await mail.releaseGrants()
+            if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
+            return result
+          } catch (error) {
+            return { code: mailFailureCode(error), error: 'Mail draft could not be read.' }
+          }
+        })
       }
-      const prepared = await resolveComposeInputs(mail, grant, grants, input)
-      if ('refusal' in prepared) return prepared.refusal
-      try {
-        const created = await mail.run(grant, signal => mail.actions!.createDraft(grant, prepared.payload, signal))
+      return withMailOp(context, 'list', ['mail_read'], async mail => {
+        if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Draft listing is unavailable.' }
         const remaining = await mail.releaseGrants()
-        if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-        return created
-      } catch (error) {
-        return { code: mailFailureCode(error), error: 'Mail draft could not be created.' }
-      }
-    }),
+        if (!remaining) return MAIL_UNAVAILABLE
+        if (typeof input.mailboxId === 'string' && !remaining.some(row => row.grantId === input.mailboxId)) {
+          return MAIL_UNAVAILABLE
+        }
+        return { drafts: await mail.actions.listDrafts(remaining, input.mailboxId as string | undefined) }
+      })
+    },
   },
   {
-    name: 'nessie_mail_draft_update',
-    title: 'Update a mail draft',
+    name: 'nessie_mail_draft_write',
+    title: 'Create, update or discard a mail draft',
     effect: 'write',
-    description: 'Update an editable Gmail or Microsoft 365 draft.',
+    effectForInput: ({ action }) => action === 'discard' ? 'delete' : 'write',
+    description:
+      'Create, update or discard a persistent Gmail or Microsoft 365 draft (`action`: create, update or discard). '
+      + 'create/update take to, subject, body and optional attachments/reply metadata (update also takes draftId); '
+      + 'discard takes mailboxId and draftId and uses the delete runner.',
     inputSchema: {
-      ...composeFields,
-      draftId: z.string().uuid(),
+      action: DraftActionSchema,
+      ...optionalComposeFields,
+      draftId: z.string().uuid().optional(),
       retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
     },
-    run: (context, input) => withMailOp(context, 'write', ['mail_write'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Mail drafting is unavailable.' }
-      const grants = await mail.grants()
-      const grant = grants.find(row => row.grantId === input.mailboxId)
-      if (!grant) return MAIL_UNAVAILABLE
-      const prepared = await resolveComposeInputs(mail, grant, grants, input)
-      if ('refusal' in prepared) return prepared.refusal
-      try {
-        const updated = await mail.run(grant, signal =>
-          mail.actions!.updateDraft(grant, input.draftId as string, prepared.payload, signal))
-        const remaining = await mail.releaseGrants()
-        if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-        return updated
-      } catch (error) {
-        return { code: mailFailureCode(error), error: 'Mail draft could not be updated.' }
-      }
-    }),
-  },
-  {
-    name: 'nessie_mail_draft_list',
-    title: 'List mail drafts',
-    effect: 'read',
-    description: 'List pending drafts and held sends prepared by you or paired programs on selected mailboxes.',
-    inputSchema: { mailboxId: mailboxIdSchema.optional() },
-    run: (context, input) => withMailOp(context, 'list', ['mail_read'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Draft listing is unavailable.' }
-      const remaining = await mail.releaseGrants()
-      if (!remaining) return MAIL_UNAVAILABLE
-      if (typeof input.mailboxId === 'string' && !remaining.some(row => row.grantId === input.mailboxId)) {
-        return MAIL_UNAVAILABLE
-      }
-      return { drafts: await mail.actions.listDrafts(remaining, input.mailboxId as string | undefined) }
-    }),
-  },
-  {
-    name: 'nessie_mail_draft_get',
-    title: 'Read a mail draft',
-    effect: 'read',
-    description: 'Inspect one pending draft prepared on a selected Gmail or Microsoft 365 mailbox.',
-    inputSchema: { mailboxId: mailboxIdSchema, draftId: z.string().uuid() },
-    run: (context, input) => withMailOp(context, 'read', ['mail_read'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Draft inspection is unavailable.' }
-      const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
-      if (!grant) return MAIL_UNAVAILABLE
-      try {
-        const result = await mail.run(grant, signal => mail.actions!.getDraft(grant, input.draftId as string, signal))
-        const remaining = await mail.releaseGrants()
-        if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-        return result
-      } catch (error) {
-        return { code: mailFailureCode(error), error: 'Mail draft could not be read.' }
-      }
-    }),
-  },
-  {
-    name: 'nessie_mail_draft_discard',
-    title: 'Discard a mail draft',
-    effect: 'delete',
-    description: 'Discard an un-sent Gmail or Microsoft 365 draft.',
-    inputSchema: { mailboxId: mailboxIdSchema, draftId: z.string().uuid() },
-    run: (context, input) => withMailOp(context, 'delete', ['mail_write'], async mail => {
-      if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Draft deletion is unavailable.' }
-      const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
-      if (!grant) return MAIL_UNAVAILABLE
-      try {
-        const result = await mail.run(
-          grant,
-          signal => mail.actions!.discardDraft(grant, input.draftId as string, signal),
-        )
-        const remaining = await mail.releaseGrants()
-        if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
-        return result
-      } catch (error) {
-        return { code: mailFailureCode(error), error: 'Mail draft could not be discarded.' }
-      }
-    }),
+    run: (context, input) => {
+      const action = DraftActionSchema.safeParse(input.action)
+      const op = action.success && action.data === 'discard' ? 'delete' : 'write'
+      return withMailOp(context, op, ['mail_write'], async mail => {
+        const parsedAction = DraftActionSchema.parse(input.action)
+        if (!mail.actions) {
+          return {
+            code: 'CAPABILITY_UNSUPPORTED',
+            error: parsedAction === 'discard' ? 'Draft deletion is unavailable.' : 'Mail drafting is unavailable.',
+          }
+        }
+        const grants = await mail.grants()
+        const grant = grants.find(row => row.grantId === input.mailboxId)
+        if (!grant) return MAIL_UNAVAILABLE
+
+        if (parsedAction === 'discard') {
+          if (typeof input.draftId !== 'string') {
+            return { code: 'VALIDATION_ERROR', error: 'Provide draftId to discard a draft.' }
+          }
+          try {
+            const result = await mail.run(
+              grant,
+              signal => mail.actions!.discardDraft(grant, input.draftId as string, signal),
+            )
+            const remaining = await mail.releaseGrants()
+            if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
+            return result
+          } catch (error) {
+            return { code: mailFailureCode(error), error: 'Mail draft could not be discarded.' }
+          }
+        }
+
+        if (parsedAction === 'create' && grant.canCompose === false) {
+          return { code: 'CAPABILITY_UNSUPPORTED', error: 'This mailbox does not allow composing drafts.' }
+        }
+        if (!Array.isArray(input.to) || input.to.length === 0 || typeof input.subject !== 'string'
+          || typeof input.body !== 'string') {
+          return { code: 'VALIDATION_ERROR', error: 'Provide to, subject, and body.' }
+        }
+        if (parsedAction === 'update' && typeof input.draftId !== 'string') {
+          return { code: 'VALIDATION_ERROR', error: 'Provide draftId to update a draft.' }
+        }
+        const prepared = await resolveComposeInputs(mail, grant, grants, input)
+        if ('refusal' in prepared) return prepared.refusal
+        try {
+          const result = parsedAction === 'create'
+            ? await mail.run(grant, signal => mail.actions!.createDraft(grant, prepared.payload, signal))
+            : await mail.run(grant, signal =>
+              mail.actions!.updateDraft(grant, input.draftId as string, prepared.payload, signal))
+          const remaining = await mail.releaseGrants()
+          if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
+          return result
+        } catch (error) {
+          return {
+            code: mailFailureCode(error),
+            error: parsedAction === 'create' ? 'Mail draft could not be created.' : 'Mail draft could not be updated.',
+          }
+        }
+      })
+    },
   },
   {
     name: 'nessie_mail_send',
@@ -218,24 +223,9 @@ export const mailComposeTools = (): McpToolDefinition[] => [
       'Send either a prepared draftId or a direct compose payload through Nessie’s universal 15-second Undo Send '
       + 'hold across Gmail, Microsoft 365, and IMAP/SMTP. Returns actionId, sendAfter, and undoUrl.',
     inputSchema: {
-      mailboxId: mailboxIdSchema,
+      ...optionalComposeFields,
       draftId: z.string().uuid().optional(),
       expectedFingerprint: z.string().min(1).max(200).optional(),
-      to: recipients.optional(),
-      cc: optionalRecipients,
-      bcc: optionalRecipients,
-      subject: z.string().max(500).optional(),
-      body: z.string().max(100_000).optional(),
-      format: z.enum(['markdown', 'plain', 'rich']).optional(),
-      replyToThreadRef: z.string().min(1).max(8000).optional(),
-      replyToFolder: folderSchema,
-      replyAll: z.boolean().optional(),
-      inReplyTo: z.string().max(1000).optional(),
-      includeSignature: z.boolean().optional(),
-      idempotencyKey: z.string().uuid().optional(),
-      attachmentIds: z.array(z.string().uuid()).max(10).optional(),
-      documentIds: z.array(z.string().uuid()).max(10).optional(),
-      forwardedAttachments: z.array(forwardedAttachmentInput).max(10).optional(),
     },
     run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
       if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Sending mail is unavailable.' }

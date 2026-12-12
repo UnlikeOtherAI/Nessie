@@ -38,15 +38,15 @@ dbTest('paired uploads and saved reply imports use the real Documents and Client
   assert.equal(picture.parentPageId, folder.id, JSON.stringify(picture))
   assert.equal((await callTool('nessie_doc_file_create', { ...upload, spaceId: randomUUID() })).code,
     'KNOWLEDGE_SPACE_NOT_FOUND')
-  const pictures = await call('pictures_list')
+  const pictures = await call('assets_list', { kind: 'pictures' })
   assert.ok(pictures.pictures.some((entry: { id: string }) => entry.id === picture.pageId), JSON.stringify(pictures))
   const file = await f.get(`/api/knowledge-base/pages/${picture.pageId}`)
   assert.equal(file.statusCode, 200, file.body)
   assert.equal(file.json().data.latestVersion.attachmentId, picture.attachmentId)
 
-  const tool = 'nessie_clients_saved_reply_import'
+  const tool = 'nessie_clients_saved_reply_write'
   const row = { sourceId: 'fixture-reply', title: 'Fixture reply', body: 'Original reply.', topic: 'support' }
-  const input = { spaceId: space.id, exportJson: JSON.stringify([row]) }
+  const input = { action: 'import', spaceId: space.id, exportJson: JSON.stringify([row]) }
   const firstImports = await Promise.all([callTool(tool, input), callTool(tool, input)])
   assert.ok(firstImports.some(result => result.created === 1), JSON.stringify(firstImports))
   assert.ok(firstImports.some(result => result.unchanged === 1), JSON.stringify(firstImports))
@@ -110,9 +110,9 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
     { provider: 'turnstile', siteKey: 'example', secretSet: false })
   assert.equal((await call('settings_get')).followUp.defaultAgentId, agent.id)
   assert.equal((await call('list_agent_set', { listId: list.id, agentId: agent.id })).followUp.byList[list.id], agent.id)
-  assert.ok((await call('agents_list')).agents.some((entry: { id: string }) => entry.id === agent.id))
-  assert.ok((await call('senders_list')).senders.some((entry: { connectionId: string }) => entry.connectionId === sender.id))
-  const pictures = await call('pictures_list')
+  assert.ok((await call('settings_get', { include: 'agents' })).agents.some((entry: { id: string }) => entry.id === agent.id))
+  assert.ok((await call('settings_get', { include: 'senders' })).senders.some((entry: { connectionId: string }) => entry.connectionId === sender.id))
+  const pictures = await call('assets_list', { kind: 'pictures' })
   assert.deepEqual(pictures.pictures, [{ id: picture.pageId, name: 'cup.png' }], JSON.stringify(pictures))
 
   const blocks = [{ type: 'Text', text: 'Local **newsletter** test.' },
@@ -132,7 +132,7 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   const view = await call('campaign_get', id)
   assert.equal(view.designer.blocks[0].text, 'Local **newsletter** test.')
   assert.deepEqual(view.content, (await read(`/campaigns/${campaignId}`)).content)
-  const duplicate = await call('campaign_duplicate', { ...id, name: 'Fixture copy' })
+  const duplicate = await call('campaign_lifecycle', { action: 'duplicate', ...id, name: 'Fixture copy' })
   assert.equal(duplicate.status, 'draft')
   assert.notEqual(duplicate.id, campaignId)
   assert.equal(duplicate.name, 'Fixture copy')
@@ -140,7 +140,7 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
     assert.deepEqual(duplicate[field], view[field], field)
   }
   assert.deepEqual(duplicate, await read(`/campaigns/${duplicate.id}`))
-  assert.equal((await acrossTeam('campaign_duplicate', { ...id, name: 'Foreign copy' })).code,
+  assert.equal((await acrossTeam('campaign_lifecycle', { action: 'duplicate', ...id, name: 'Foreign copy' })).code,
     'NEWSLETTER_CAMPAIGN_NOT_FOUND')
 
   await withSmtp(async (send, messages) => {
@@ -149,7 +149,7 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
       smtp: { host: 'smtp.example.test', port: 465, security: 'tls' },
       imap: { host: 'imap.example.test', port: 993, security: 'tls' },
     }, mail)
-    const sentTo = await call('campaign_test_send', { ...id, language: 'en-GB' })
+    const sentTo = await call('campaign_send', { mode: 'test', ...id, language: 'en-GB' })
     const ownEmail = f.seed.manager.email?.toLowerCase()
     assert.ok(ownEmail)
     assert.equal(sentTo.sentTo, ownEmail, JSON.stringify(sentTo))
@@ -164,22 +164,22 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   }
   assert.equal((await call('campaign_send', { ...id, ...language })).code, 'NEWSLETTER_AUDIENCE_NOT_READY')
   assert.equal(await audience(id), 2)
-  const scheduled = await call('campaign_schedule', { ...id, ...language,
+  const scheduled = await call('campaign_send', { ...id, ...language,
     at: new Date(Date.now() + 3_600_000).toISOString() })
   assert.equal(scheduled.status, 'scheduled', JSON.stringify(scheduled))
   assert.equal((await read(`/campaigns/${campaignId}`)).status, 'scheduled')
-  assert.equal((await call('campaign_unschedule', id)).status, 'draft')
+  assert.equal((await call('campaign_lifecycle', { action: 'unschedule', ...id })).status, 'draft')
   assert.equal(await audience(id), 2)
   const sent = await call('campaign_send', { ...id, ...language })
   assert.equal(sent.status, 'sending', JSON.stringify(sent))
   await f.prisma.newsletterCampaign.update({ where: { id: campaignId }, data: { authorizationPause: 'required' } })
-  const held = await call('campaign_send_authorization_get', id)
+  const held = (await call('campaign_get', { ...id, includeAuthorization: true })).sendAuthorization
   assert.equal(held.status, 'required')
-  const resume = { ...id, expectedEpochId: held.epochId, contentRevision: held.contentRevision,
+  const resume = { mode: 'resume', ...id, expectedEpochId: held.epochId, contentRevision: held.contentRevision,
     senderConnectionId: sender.id, senderAddress: sender.address }
-  assert.equal((await call('campaign_resume', { ...resume, contentRevision: held.contentRevision + 1 })).code,
+  assert.equal((await call('campaign_send', { ...resume, contentRevision: held.contentRevision + 1 })).code,
     'NEWSLETTER_CONTENT_CONFLICT')
-  assert.equal((await call('campaign_resume', resume)).complete, true)
+  assert.equal((await call('campaign_send', resume)).complete, true)
   assert.equal((await read(`/campaigns/${campaignId}/send-authorization`)).status, 'active')
 
   const deliver = async (id: string, expected: string[]) => withSmtp(async (send, messages) => {
@@ -207,7 +207,7 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   const report = await call('report_read', id)
   assert.equal((await call('recipients_list', id)).rows.length, 2)
   assert.equal(report.resendAudience.unopened, 1)
-  const resend = await asWriter('campaign_resend', { ...id, subject: 'Try again', newPeople: false, unopened: true })
+  const resend = await asWriter('campaign_lifecycle', { action: 'resend', ...id, subject: 'Try again', newPeople: false, unopened: true })
   assert.equal(resend.status, 'draft', JSON.stringify(resend))
   assert.equal(await audience({ campaignId: resend.id }), 1)
   const resendInput = { campaignId: resend.id, ...language }
@@ -216,12 +216,12 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   assert.equal(sentAgain.status, 'sending', JSON.stringify(sentAgain))
   await deliver(resend.id, ['r2@example.test'])
 
-  const template = await call('template_save', { name: 'Reusable fixture', content: view.content })
+  const template = await call('template_write', { action: 'save', name: 'Reusable fixture', content: view.content })
   assert.ok((await call('templates_list')).templates.some((entry: { id: string }) => entry.id === template.id))
-  assert.equal((await call('template_delete', { templateId: template.id })).deleted, true)
+  assert.equal((await call('template_write', { action: 'delete', templateId: template.id })).deleted, true)
   assert.deepEqual((await read('/templates')).templates, [])
   const spare = await call('campaign_create', { name: 'Discarded draft' })
-  assert.equal((await call('campaign_delete', { campaignId: spare.id })).deleted, true)
+  assert.equal((await call('campaign_lifecycle', { action: 'delete', campaignId: spare.id })).deleted, true)
   assert.equal((await f.get(`${ROOT}/campaigns/${spare.id}`)).statusCode, 404)
 })
 
@@ -236,16 +236,17 @@ dbTest('paired newsletter tools refuse missing grants and preserve personal subs
   }
   const agent = await f.agent('Alert agent')
   const alerts = { agentId: agent.id, cadence: 'immediate', channel: 'off', timezone: 'Europe/London' }
-  assert.ok((await call('subscriber_alert_agents_list')).agents.some((entry: { id: string }) => entry.id === agent.id))
+  const subscriberAlerts = await call('subscriber_alerts_get')
+  assert.ok(subscriberAlerts.availableAgents.some((entry: { id: string }) => entry.id === agent.id))
   assert.equal((await call('subscriber_alerts_update', alerts)).agentId, agent.id)
   assert.equal((await call('subscriber_alerts_get')).agentId, agent.id)
-  const consent = { recordId: 'r1', state: 'declined' }
-  assert.equal((await call('record_consent_set', consent)).consent.state, 'declined')
+  const consent = { action: 'consent', recordId: 'r1', state: 'declined' }
+  assert.equal((await call('record_update', consent)).consent.state, 'declined')
   const standing = await f.get(`${ROOT}/records/r1`)
   assert.equal(standing.json().data.consent.state, 'declined')
   assert.equal((await call('record_get', { recordId: 'r1' })).consent.state, 'declined')
   const suppression = await f.prisma.newsletterSuppression.create({ data: { organizationId: f.seed.organizationId,
     teamId: f.seed.teamA, scopeKey: 'all', kind: 'bounced', email: 'r1@example.test' } })
-  assert.equal((await call('suppression_remove', { suppressionId: suppression.id })).deleted, true)
+  assert.equal((await call('record_update', { action: 'remove_suppression', suppressionId: suppression.id })).deleted, true)
   assert.equal(await f.prisma.newsletterSuppression.findUnique({ where: { id: suppression.id } }), null)
 })

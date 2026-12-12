@@ -13,7 +13,7 @@ import { financeMcpDbAvailable, openFinanceMcpFixture } from './fixtures/finance
 const dbTest = financeMcpDbAvailable ? test : test.skip
 const base = '/api/finance/cash/operations'
 const grants = '/api/policy/rules'
-const operationTool = 'nessie_finance_cash_operation_get'
+const operationTool = 'nessie_finance_operation_get'
 
 dbTest('an explicitly granted successor can read a typed cash effect by key', { timeout: 900_000 }, async t => {
   const fixture = await openFinanceMcpFixture({ withSuccessor: true })
@@ -40,8 +40,8 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
     assert.equal(answer.status, 200, JSON.stringify(answer.body))
     return FinanceCashRecoveryCapabilitySchema.parse(answer.body?.data)
   }
-  const run = async (client: Client, key: string, name = operationTool) => {
-    const result = await client.callTool({ name: 'nessie_tool_run_read', arguments: { name, arguments: { key } } },
+  const run = async (client: Client, key: string, mode: 'cash_operation' | 'change' = 'cash_operation') => {
+    const result = await client.callTool({ name: 'nessie_tool_run_read', arguments: { name: operationTool, arguments: { mode, key } } },
       undefined, { timeout: 300_000 })
     const text = result.content[0]
     assert.ok(text?.type === 'text')
@@ -87,7 +87,7 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
   assert.equal((await capability()).available, true)
   const missing = await lookup(randomUUID())
   assert.deepEqual(missing, denied)
-  const own = await run(successor, billKey, 'nessie_finance_change_get')
+  const own = await run(successor, billKey, 'change')
   assert.deepEqual(own.data, { key: billKey, committed: false })
   assert.equal(own.isError, false)
   const bill = await lookup(billKey)
@@ -120,7 +120,7 @@ dbTest('an explicitly granted successor can read a typed cash effect by key', { 
   await prisma.financeCashMutation.create({ data: { ...original, bookId: book.id, key: legacyKey, resultId: billId } })
   assert.deepEqual(await lookup(legacyKey), denied)
   const owner = await connect(fixture.tokens.readOnly)
-  assert.equal((await run(owner, legacyKey, 'nessie_finance_change_get')).data.resultId, billId)
+  assert.equal((await run(owner, legacyKey, 'change')).data.resultId, billId)
 
   const held = await fixture.lockAudit()
   const pending = run(successor, billKey)
@@ -192,7 +192,7 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
     return { ...completed.receipt, resultId }
   }
   const recovery = async (key: string) => {
-    const outcome = await tool(successor, 'read', 'cash_operation_get', { key })
+    const outcome = await tool(successor, 'read', 'operation_get', { mode: 'cash_operation', key })
     assert.equal(outcome.isError, false, JSON.stringify(outcome.body))
     return FinanceCashRecoveryResultSchema.parse(outcome.body).effect
   }
@@ -330,8 +330,8 @@ dbTest('cash, supplier, schedule and bank approvals share exact successor recove
   assert.deepEqual(readback.receipt, resolved.receipt)
   assert.equal(new URL(readback.recordPage, fixture.adminOrigin).pathname, prefix + 'reconciliation/' + line.id)
 
-  const before = await tool(successor, 'read', 'cash_operation_get', { key: fresh.id })
-  assert.deepEqual(before.body, (await tool(successor, 'read', 'cash_operation_get', { key: randomUUID() })).body)
+  const before = await tool(successor, 'read', 'operation_get', { mode: 'cash_operation', key: fresh.id })
+  assert.deepEqual(before.body, (await tool(successor, 'read', 'operation_get', { mode: 'cash_operation', key: randomUUID() })).body)
   for (const resourceType of ['finance_cash', 'finance_cash_recovery']) {
     const grant = await person('POST', grants, { resourceType, action: 'view', scope: 'team', scopeId: teamId,
       effect: 'allow', priority: 100, bindings: [{ actorType: 'user', actorId: recoveryPerson.userId }] })

@@ -11,26 +11,44 @@ import { connectFullRegistry, fullRegistrySections } from './mcp-full-registry-f
 // ceilings fail if either dump comes back, measured on the whole registry.
 const CEILINGS = { sectionList: 16_000, sectionGet: 12_000, instructions: 3_000 }
 
-test('MC-S1: discovery answers stay under their ceilings on the full registry', async () => {
+test('MC-S1: discovery answers stay under their ceilings on the full registry', async (t) => {
   const sections = fullRegistrySections()
   const toolNames = sections.flatMap(section => section.tools.map(tool => tool.name))
+  t.diagnostic(`Full paired registry has ${toolNames.length} section tools`)
   for (const teams of [1, 2]) {
     const mcp = await connectFullRegistry({ teams, scopes: ['boards_read'] })
     try {
       const instructions = mcp.client.getInstructions() ?? ''
       assert.ok(instructions.length <= CEILINGS.instructions,
         `instructions are ${instructions.length} characters with ${teams} team(s)`)
-      for (const { id } of sections) assert.ok(instructions.includes(`\n${id} — `), `the instructions name ${id}`)
+      for (const { id } of sections) assert.ok(instructions.includes(id), `the instructions name ${id}`)
+
+      // Verify ≥ 25% tool count reduction from the 582-tool baseline.
+      assert.ok(toolNames.length <= 436, `expected <= 436 section tools (>= 25% reduction from 582), got ${toolNames.length}`)
 
       const list = await mcp.call('nessie_tool_section_list')
       assert.equal(list.isError, false)
       assert.ok(list.text.length <= CEILINGS.sectionList, `the section list is ${list.text.length} characters`)
-      const listed = list.payload.sections as { id: string; when: string; missingScopes: string[] }[]
+      const domains = list.payload.domains as { id: string; sections: string[] }[]
+      assert.ok(domains.length >= 10, 'domains index is returned')
+      const listed = list.payload.sections as { id: string; domain: string; when: string; missingScopes: string[] }[]
       assert.deepEqual(listed.map(({ id }) => id), sections.map(({ id }) => id))
       assert.deepEqual(listed.map(({ when }) => when), sections.map(({ skill }) => skill.when))
       assert.deepEqual(listed[0]!.missingScopes, ['boards_write', 'documents_read'], 'boards_read is held')
       const named = toolNames.filter(name => list.text.includes(`"${name}"`))
       assert.deepEqual(named, [], 'the section list names no tools')
+
+      const financeOnly = await mcp.call('nessie_tool_section_list', { domain: 'finance' })
+      assert.equal(financeOnly.isError, false)
+      assert.deepEqual(
+        (financeOnly.payload.sections as { id: string }[]).map(({ id }) => id),
+        ['finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports'],
+      )
+
+      const searched = await mcp.call('nessie_tool_section_list', { query: 'invoice pdf' })
+      assert.equal(searched.isError, false)
+      assert.ok(!searched.text.includes('inputSchema'), 'query search returns no schemas')
+      assert.ok((searched.payload.tools as { name: string }[]).some(({ name }) => name === 'nessie_finance_document_pdf_prepare'))
 
       for (const section of sections) {
         const got = await mcp.call('nessie_tool_section_get', { section: section.id })
@@ -61,6 +79,9 @@ test('MC-S1: the section answers say what is missing and where to look', async (
       assert.equal(missing.isError, true)
       assert.equal(missing.payload.code, 'MCP_TOOL_SECTION_NOT_FOUND')
     }
+    const missingDomain = await mcp.call('nessie_tool_section_list', { domain: 'no-such-domain' })
+    assert.equal(missingDomain.isError, true)
+    assert.equal(missingDomain.payload.code, 'MCP_TOOL_DOMAIN_NOT_FOUND')
     // MC-F8: a tool in any section is found by name without a full list.
     const named = await mcp.call('nessie_tool_section_get', { tools: ['nessie_finance_overview', 'nessie_task_search'] })
     assert.deepEqual((named.payload.tools as { name: string; inputSchema: { type: string } }[])

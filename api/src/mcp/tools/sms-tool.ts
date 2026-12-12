@@ -6,7 +6,9 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 type SmsScope = 'clients_read' | 'clients_write' | 'clients_send'
-type SmsToolDetails = Omit<McpToolDefinition, 'inputSchema' | 'run'> & { scope: SmsScope }
+type SmsToolDetails = Omit<McpToolDefinition, 'inputSchema' | 'run'> & {
+  scope: SmsScope | ((raw: Record<string, unknown>) => SmsScope)
+}
 
 export const smsTool = <Input extends z.ZodRawShape>(
   { name, scope, ...details }: SmsToolDetails,
@@ -15,7 +17,7 @@ export const smsTool = <Input extends z.ZodRawShape>(
 ): McpToolDefinition => ({
   ...details, name: `nessie_clients_sms_${name}`, inputSchema,
   run: async (context, raw) => {
-    requireScope(context.scopes, scope)
+    requireScope(context.scopes, typeof scope === 'function' ? scope(raw) : scope)
     const deps = context.clients?.smsAuthority
     if (!deps) return { code: 'CLIENTS_UNAVAILABLE', error: 'Clients is not available on this server.' }
     if (context.actorContext.actor.actorType !== 'user') return { code: 'FORBIDDEN', error: 'User actor required' }

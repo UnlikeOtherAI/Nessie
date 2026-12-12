@@ -9,9 +9,12 @@ import { nessieMcpToolSections } from '../src/mcp/tool-sections.js'
 test('every exported MCP tool is assigned to exactly one section', async () => {
   const sections = nessieMcpToolSections()
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'tables', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
-    'channels-inbox', 'clients-inbox',
-    'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone', 'team',
+    'projects', 'documents', 'spreadsheets', 'tables', 'agents', 'calendar', 'coding-sessions',
+    'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
+    'website', 'mail', 'channels-inbox',
+    'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',
+    'clients-imports', 'clients-followups', 'clients-outreach', 'clients-newsletters', 'clients-forms',
+    'clients-channels', 'clients-phone', 'team',
   ])
   const assigned = new Map<string, string>()
   for (const { id, tools } of sections) {
@@ -57,10 +60,10 @@ test('MC-V4: no two tools of a section share a description', () => {
     'the full registry holds more tools than the bare one')
   assert.deepEqual(duplicates(fullRegistrySections()), [])
   // The same check on one section with the fault it exists to catch.
-  const shared = nessieMcpToolSections().map(section => section.id === 'clients-people' ? { ...section,
-    tools: section.tools.map(tool => tool.name === 'nessie_clients_crm_field_update'
-      ? { ...tool, description: section.tools.find(other => other.name === 'nessie_clients_crm_field_define')!.description }
+  const shared = nessieMcpToolSections().map(section => section.id === 'clients-crm' ? { ...section,
+    tools: section.tools.map(tool => tool.name === 'nessie_clients_crm_record_update'
+      ? { ...tool, description: section.tools.find(other => other.name === 'nessie_clients_crm_record_create')!.description }
       : tool) } : section)
-  assert.match(duplicates(shared).join('\n'), new RegExp('^clients-people: nessie_clients_crm_field_define and '
-    + 'nessie_clients_crm_field_update share "Define a new native typed field'))
+  assert.match(duplicates(shared).join('\n'), new RegExp('^clients-crm: nessie_clients_crm_record_create and '
+    + 'nessie_clients_crm_record_update share "'))
 })
