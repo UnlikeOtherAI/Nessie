@@ -1,5 +1,3 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import { MAX_PAGE_LIMIT } from '@nessie/schemas'
 import type {
   AgentTriggerRecord,
@@ -9,291 +7,170 @@ import type {
   WorkflowStepSamplesRecord,
   WorkflowTemplateRecord,
 } from '../../lib/api-client'
+import { withQueryParams } from '../../lib/url'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { workflowKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
-/**
- * The whole set, for a picker or a panel — not a browsed list.
- *
- * `PaginationFooter` and `usePagedList` cover a list a person reads a page at
- * a time; this covers the callers that need every option to choose from, where
- * a missing row is a wrong answer rather than a shorter screen. It asks for
- * `MAX_PAGE_LIMIT` explicitly because the shared contract's default is 25, and
- * these endpoints previously returned up to 200 — a picker that silently
- * dropped its 26th option would be a correctness bug, not a layout one.
- *
- * The ceiling is real: past 100 these callers need their own paging, or the
- * API needs the scoping filter that would make each set small. Both are noted
- * in the content-system plan.
- */
-export const useWorkflowTemplates = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowTemplateRecord[]>({
-    queryKey: workflowKeys.templates,
-    queryFn: () => apiClient.get(`/api/workflows?limit=${MAX_PAGE_LIMIT}`),
+export const useWorkflowTemplates = (enabled = true) =>
+  useApiQuery<WorkflowTemplateRecord[]>({
     enabled,
+    path: `/api/workflows?limit=${MAX_PAGE_LIMIT}`,
+    queryKey: workflowKeys.templates,
   })
-}
 
-export const useWorkflowTemplate = (
-  workflowTemplateId?: string,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowTemplateRecord>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.template(workflowTemplateId),
-    queryFn: () => apiClient.get(`/api/workflows/${workflowTemplateId}`),
+export const useWorkflowTemplate = (workflowTemplateId?: string, enabled = true) =>
+  useApiQuery<WorkflowTemplateRecord>({
     enabled: enabled && Boolean(workflowTemplateId),
+    keepPrevious: true,
+    path: `/api/workflows/${workflowTemplateId}`,
+    queryKey: workflowKeys.template(workflowTemplateId),
   })
-}
 
-export const useCreateWorkflowTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      bindingSchema?: unknown
-      description?: string
-      graph: WorkflowTemplateRecord['graph']
-      name: string
-      requiredEnvironmentTemplateIds?: string[]
-      triggers?: unknown
-      variableSchema?: unknown
-    }) => apiClient.post<WorkflowTemplateRecord>('/api/workflows', input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.templates })
-    },
+export const useCreateWorkflowTemplate = () =>
+  useApiMutation({
+    invalidate: [workflowKeys.templates],
+    mutationFn: (
+      api,
+      input: {
+        bindingSchema?: unknown
+        description?: string
+        graph: WorkflowTemplateRecord['graph']
+        name: string
+        requiredEnvironmentTemplateIds?: string[]
+        triggers?: unknown
+        variableSchema?: unknown
+      },
+    ) => api.post<WorkflowTemplateRecord>('/api/workflows', input),
   })
-}
 
-export const useUpdateWorkflowTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      workflowTemplateId: string
-      bindingSchema?: unknown
-      description?: string
-      graph: WorkflowTemplateRecord['graph']
-      name: string
-      requiredEnvironmentTemplateIds?: string[]
-      triggers?: unknown
-      variableSchema?: unknown
-      // The template version the designer hydrated from. Sent as `If-Match`, so
-      // an auto-save that lost a race is refused (409
-      // WORKFLOW_TEMPLATE_VERSION_CONFLICT) instead of taking the graph over.
-      expectedVersion?: number
-    }) => {
-      const { expectedVersion, workflowTemplateId, ...body } = input
-      return apiClient.put<WorkflowTemplateRecord>(
+export const useUpdateWorkflowTemplate = () =>
+  useApiMutation({
+    invalidate: (workflow) => [workflowKeys.templates, workflowKeys.template(workflow.id)],
+    mutationFn: (
+      api,
+      { expectedVersion, workflowTemplateId, ...body }: {
+        workflowTemplateId: string
+        bindingSchema?: unknown
+        description?: string
+        graph: WorkflowTemplateRecord['graph']
+        name: string
+        requiredEnvironmentTemplateIds?: string[]
+        triggers?: unknown
+        variableSchema?: unknown
+        expectedVersion?: number
+      },
+    ) =>
+      api.put<WorkflowTemplateRecord>(
         `/api/workflows/${workflowTemplateId}`,
         body,
         expectedVersion === undefined ? undefined : { 'if-match': String(expectedVersion) },
-      )
-    },
-    onSuccess: (workflow) => {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.templates })
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.template(workflow.id),
-      })
-    },
-  })
-}
-
-export const useWorkflowInstallations = (enabled = true, channelId?: string) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowInstallationRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.installationsForChannel(channelId),
-    // Whole-set read, same reasoning as `useWorkflowTemplates` above.
-    queryFn: () =>
-      apiClient.get(
-        channelId
-          ? `/api/workflow-installations?channelId=${encodeURIComponent(channelId)}`
-            + `&limit=${MAX_PAGE_LIMIT}`
-          : `/api/workflow-installations?limit=${MAX_PAGE_LIMIT}`,
       ),
-    enabled,
   })
-}
 
-/** Resolve a linked installation independently of the page the reader last visited. */
-export const useWorkflowInstallation = (id: string | undefined, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: workflowKeys.installation(id),
+export const useWorkflowInstallations = (enabled = true, channelId?: string) =>
+  useApiQuery<WorkflowInstallationRecord[]>({
+    enabled,
+    keepPrevious: true,
+    path: withQueryParams('/api/workflow-installations', { channelId, limit: MAX_PAGE_LIMIT }),
+    queryKey: workflowKeys.installationsForChannel(channelId),
+  })
+
+export const useWorkflowInstallation = (id: string | undefined, enabled: boolean) =>
+  useApiQuery({
     enabled: Boolean(id) && enabled,
-    queryFn: async () => {
+    queryFn: async (api) => {
       if (!id) return null
       const rows = await api.get<WorkflowInstallationRecord[]>(
         `/api/workflow-installations?installationId=${encodeURIComponent(id)}`,
       )
       return rows.find((row) => row.id === id) ?? null
     },
+    queryKey: workflowKeys.installation(id),
   })
-}
 
-// W29: cross-installation "what failed" feed for the triage surface.
-export const useFailedWorkflowRunCount = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery({
-    queryKey: workflowKeys.failedRunCount,
-    queryFn: async () => {
-      const page = await apiClient.getPage<WorkflowRunRecord[]>('/api/workflow-runs?status=failed&countOnly=true')
+export const useFailedWorkflowRunCount = (enabled = true) =>
+  useApiQuery({
+    enabled,
+    queryFn: async (api) => {
+      const page = await api.getPage<WorkflowRunRecord[]>('/api/workflow-runs?status=failed&countOnly=true')
       return page.meta?.total ?? page.data.length
     },
-    enabled,
+    queryKey: workflowKeys.failedRunCount,
   })
-}
 
-export const useUpdateWorkflowInstallation = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      installationId: string
-      status?: WorkflowInstallationRecord['status']
-    }) => {
-      const { installationId, ...body } = input
-      return apiClient.patch<WorkflowInstallationRecord>(
-        `/api/workflow-installations/${installationId}`,
-        body,
-      )
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
-    },
+export const useUpdateWorkflowInstallation = () =>
+  useApiMutation({
+    invalidate: [workflowKeys.installations],
+    mutationFn: (api, { installationId, ...body }: { installationId: string; status?: WorkflowInstallationRecord['status'] }) =>
+      api.patch<WorkflowInstallationRecord>(`/api/workflow-installations/${installationId}`, body),
   })
-}
 
-export const useInstallWorkflowTemplate = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      workflowTemplateId: string
-      active?: boolean
-      channelId?: string
-      config?: Record<string, unknown>
-      resolvedBindings?: Record<string, unknown>
-      status?: WorkflowInstallationRecord['status']
-    }) => {
-      const { workflowTemplateId, ...body } = input
-      return apiClient.post<WorkflowInstallationRecord>(
-        `/api/workflows/${workflowTemplateId}/install`,
-        body,
-      )
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.templates })
-    },
+export const useInstallWorkflowTemplate = () =>
+  useApiMutation({
+    invalidate: [workflowKeys.installations, workflowKeys.templates],
+    mutationFn: (
+      api,
+      { workflowTemplateId, ...body }: {
+        workflowTemplateId: string
+        active?: boolean
+        channelId?: string
+        config?: Record<string, unknown>
+        resolvedBindings?: Record<string, unknown>
+        status?: WorkflowInstallationRecord['status']
+      },
+    ) => api.post<WorkflowInstallationRecord>(`/api/workflows/${workflowTemplateId}/install`, body),
   })
-}
 
-export const useWorkflowInstallationRuns = (
-  installationId?: string,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowRunRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.installationRuns(installationId),
-    queryFn: () =>
-      apiClient.get(`/api/workflow-installations/${installationId}/runs`),
+export const useWorkflowInstallationRuns = (installationId?: string, enabled = true) =>
+  useApiQuery<WorkflowRunRecord[]>({
     enabled: enabled && Boolean(installationId),
+    keepPrevious: true,
+    path: `/api/workflow-installations/${installationId}/runs`,
+    queryKey: workflowKeys.installationRuns(installationId),
   })
-}
 
-// §5 stepSamples: the last successful test run's redacted per-step output,
-// served by the owner-gated route. 404 (no samples yet) reads as "nothing
-// persisted" rather than an error state in the inspector.
-export const useWorkflowStepSamples = (
-  workflowTemplateId?: string,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowStepSamplesRecord | null>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.templateStepSamples(workflowTemplateId),
-    queryFn: async () => {
+export const useWorkflowStepSamples = (workflowTemplateId?: string, enabled = true) =>
+  useApiQuery<WorkflowStepSamplesRecord | null>({
+    enabled: enabled && Boolean(workflowTemplateId),
+    keepPrevious: true,
+    queryFn: async (api) => {
       try {
-        return await apiClient.get<WorkflowStepSamplesRecord>(
-          `/api/workflows/${workflowTemplateId}/step-samples`,
-        )
+        return await api.get<WorkflowStepSamplesRecord>(`/api/workflows/${workflowTemplateId}/step-samples`)
       } catch {
         return null
       }
     },
-    enabled: enabled && Boolean(workflowTemplateId),
+    queryKey: workflowKeys.templateStepSamples(workflowTemplateId),
   })
-}
 
-export const useRecordWorkflowStepSamples = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      stepOutputs: Record<string, unknown>
-      workflowInstallationId: string
-      workflowRunId: string
-      workflowTemplateId: string
-    }) =>
-      apiClient.post<{ result: string }>(
-        `/api/workflows/${input.workflowTemplateId}/step-samples`,
-        {
-          stepOutputs: input.stepOutputs,
-          workflowInstallationId: input.workflowInstallationId,
-          workflowRunId: input.workflowRunId,
-        },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.templateStepSamples(variables.workflowTemplateId),
-      })
-    },
+export const useRecordWorkflowStepSamples = () =>
+  useApiMutation({
+    invalidate: (_d, variables) => [workflowKeys.templateStepSamples(variables.workflowTemplateId)],
+    mutationFn: (
+      api,
+      { workflowTemplateId, ...body }: {
+        stepOutputs: Record<string, unknown>
+        workflowInstallationId: string
+        workflowRunId: string
+        workflowTemplateId: string
+      },
+    ) => api.post<{ result: string }>(`/api/workflows/${workflowTemplateId}/step-samples`, body),
   })
-}
 
-export const useWorkflowInstallationTriggers = (
-  installationId?: string,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.installationTriggers(installationId),
-    queryFn: () =>
-      apiClient.get(`/api/workflow-installations/${installationId}/triggers`),
+export const useWorkflowInstallationTriggers = (installationId?: string, enabled = true) =>
+  useApiQuery<AgentTriggerRecord[]>({
     enabled: enabled && Boolean(installationId),
+    keepPrevious: true,
+    path: `/api/workflow-installations/${installationId}/triggers`,
+    queryKey: workflowKeys.installationTriggers(installationId),
   })
-}
 
-export const useWorkflowRun = (
-  workflowRunId?: string,
-  enabled = true,
-  pollWhileActive = false,
-) => {
-  const apiClient = useApiClient()
-
-  return useQuery<WorkflowRunDetail>({
-    placeholderData: keepPreviousData,
-    queryKey: workflowKeys.run(workflowRunId),
-    queryFn: () => apiClient.get(`/api/workflow-runs/${workflowRunId}`),
+export const useWorkflowRun = (workflowRunId?: string, enabled = true, pollWhileActive = false) =>
+  useApiQuery<WorkflowRunDetail>({
     enabled: enabled && Boolean(workflowRunId),
+    keepPrevious: true,
+    path: `/api/workflow-runs/${workflowRunId}`,
+    queryKey: workflowKeys.run(workflowRunId),
     refetchInterval: pollWhileActive
       ? (query) => {
           const status = query.state.data?.run.status
@@ -301,66 +178,23 @@ export const useWorkflowRun = (
         }
       : undefined,
   })
-}
 
-export const useStartWorkflowRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      installationId: string
-      input?: Record<string, unknown>
-    }) =>
-      apiClient.post<WorkflowRunRecord>(
-        `/api/workflow-installations/${input.installationId}/run`,
-        { input: input.input },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.installationRuns(variables.installationId),
-      })
-    },
+export const useStartWorkflowRun = () =>
+  useApiMutation({
+    invalidate: (_d, variables) => [workflowKeys.installationRuns(variables.installationId)],
+    mutationFn: (api, input: { installationId: string; input?: Record<string, unknown> }) =>
+      api.post<WorkflowRunRecord>(`/api/workflow-installations/${input.installationId}/run`, { input: input.input }),
   })
-}
 
-export const useCancelWorkflowRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { workflowRunId: string; reason?: string }) =>
-      apiClient.post<WorkflowRunRecord>(
-        `/api/workflow-runs/${input.workflowRunId}/cancel`,
-        { reason: input.reason },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.run(variables.workflowRunId),
-      })
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
-    },
+const useWorkflowRunAction = (action: 'cancel' | 'retry') =>
+  useApiMutation({
+    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId), workflowKeys.installations],
+    mutationFn: (api, input: { workflowRunId: string; reason?: string }) =>
+      api.post<WorkflowRunRecord>(`/api/workflow-runs/${input.workflowRunId}/${action}`, { reason: input.reason }),
   })
-}
 
-export const useRetryWorkflowRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { workflowRunId: string; reason?: string }) =>
-      apiClient.post<WorkflowRunRecord>(
-        `/api/workflow-runs/${input.workflowRunId}/retry`,
-        { reason: input.reason },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.run(variables.workflowRunId),
-      })
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
-    },
-  })
-}
+export const useCancelWorkflowRun = () => useWorkflowRunAction('cancel')
+export const useRetryWorkflowRun = () => useWorkflowRunAction('retry')
 
 type StepActionInput = {
   workflowStepRunId: string
@@ -368,56 +202,13 @@ type StepActionInput = {
   reason?: string
 }
 
-export const useSkipWorkflowStepRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: StepActionInput) =>
-      apiClient.post(
-        `/api/workflow-step-runs/${input.workflowStepRunId}/skip`,
-        { reason: input.reason },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.run(variables.workflowRunId),
-      })
-    },
+const useWorkflowStepAction = (action: 'skip' | 'block' | 'unblock') =>
+  useApiMutation({
+    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId)],
+    mutationFn: (api, input: StepActionInput) =>
+      api.post(`/api/workflow-step-runs/${input.workflowStepRunId}/${action}`, { reason: input.reason }),
   })
-}
 
-export const useBlockWorkflowStepRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: StepActionInput) =>
-      apiClient.post(
-        `/api/workflow-step-runs/${input.workflowStepRunId}/block`,
-        { reason: input.reason },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.run(variables.workflowRunId),
-      })
-    },
-  })
-}
-
-export const useUnblockWorkflowStepRun = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: StepActionInput) =>
-      apiClient.post(
-        `/api/workflow-step-runs/${input.workflowStepRunId}/unblock`,
-        { reason: input.reason },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.run(variables.workflowRunId),
-      })
-    },
-  })
-}
+export const useSkipWorkflowStepRun = () => useWorkflowStepAction('skip')
+export const useBlockWorkflowStepRun = () => useWorkflowStepAction('block')
+export const useUnblockWorkflowStepRun = () => useWorkflowStepAction('unblock')

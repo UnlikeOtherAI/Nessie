@@ -1,33 +1,39 @@
-import { useMutation } from '../../providers/useContentMutation'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { ChannelDirectoryEntrySchema, type PackageDelta } from '@nessie/schemas'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import type { KnowledgePageRecord } from './hooks'
 import { knowledgeKeys } from './keys'
 
 const ConversationSchema = z.object({
-  agentId: z.string().uuid(), channelId: z.string().uuid(), threadId: z.string().uuid(),
+  agentId: z.string().uuid(),
+  channelId: z.string().uuid(),
+  threadId: z.string().uuid(),
 })
-/** The person's own conversation with the designer about this wireframe package or HTML file. */
-export const useDesignConversation = (pageId: string) => {
-  const api = useApiClient()
-  return useQuery({ queryKey: knowledgeKeys.designConversation(pageId), retry: false, staleTime: 60_000,
-    queryFn: async () => {
-      const conversation = await api.post(`/api/knowledge-base/pages/${pageId}/design-conversation`, {}, undefined,
-        ConversationSchema)
+
+export const useDesignConversation = (pageId: string) =>
+  useApiQuery({
+    queryFn: async (api) => {
+      const conversation = await api.post(
+        `/api/knowledge-base/pages/${pageId}/design-conversation`,
+        {},
+        undefined,
+        ConversationSchema,
+      )
       const entry = await api.get(`/api/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
       if (entry.access !== 'full') throw new Error('The editing conversation is unavailable')
       return { ...conversation, channel: entry.channel }
     },
+    queryKey: knowledgeKeys.designConversation(pageId),
+    retry: false,
+    staleTime: 60_000,
   })
-}
-export const useEditDocumentPackage = (pageId: string) => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({ mutationFn: (delta: PackageDelta) =>
-    api.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}/package`, delta),
-  onSuccess: () => { void cache.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) }) },
-  onError: () => { void cache.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) }) },
+
+export const useEditDocumentPackage = (pageId: string) =>
+  useApiMutation({
+    invalidate: [knowledgeKeys.page(pageId)],
+    mutationFn: (api, delta: PackageDelta) =>
+      api.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}/package`, delta),
+    onError: (_e, _v, { queryClient }) => {
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })
+    },
   })
-}

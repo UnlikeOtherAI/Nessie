@@ -1,25 +1,26 @@
 import { useCallback } from 'react'
-import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { z } from 'zod'
 import {
   CommsAssigneeListResponseSchema,
   CommsConversationDetailSchema,
-  EmailDraftPreviewSchema,
   CommsConversationListResponseSchema,
-  CommsMessageListResponseSchema,
-  CommsEndpointListResponseSchema,
-  SmsConversationStartResultSchema,
   CommsConversationStartResultSchema,
+  CommsEndpointListResponseSchema,
+  CommsMessageListResponseSchema,
+  EmailDraftPreviewSchema,
+  SmsConversationStartResultSchema,
   type CommsConversationDetail,
   type CommsConversationListResponse,
-  type CommsMessageListResponse,
   type CommsConversationState,
   type CommsConversationSummary,
+  type CommsMessageListResponse,
   type CommsReplyTranslationSource,
   type CommsTypingInput,
 } from '@nessie/schemas'
-import { z } from 'zod'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 import { withConversationUnread } from './unread'
 
@@ -36,35 +37,24 @@ export type CommsReplyInput = {
   inReplyToMessageId: string
   idempotencyKey: string
   body: string
-  /** Finished uploads sent with the words; email and Facebook only. */
   attachmentIds?: string[]
-  /** Operator-language source retained beside a translated client-facing body. */
   translationSource?: CommsReplyTranslationSource
 }
 
-export const useCommsEndpoints = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsEndpoints = (enabled = true) =>
+  useApiQuery({
     enabled,
+    queryFn: async (api) => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
     queryKey: customerCommsKeys.endpoints(),
-    queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
-    refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
-      endpoint.syncHealthCode === 'catching_up') ? 15_000 : 60_000,
+    refetchInterval: (query) =>
+      query.state.data?.endpoints.some((endpoint) => endpoint.syncHealthCode === 'catching_up') ? 15_000 : 60_000,
   })
-}
 
-export const useSyncCommsEndpoint = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-      ])
-    },
+export const useSyncCommsEndpoint = () =>
+  useApiMutation({
+    invalidate: [customerCommsKeys.all],
+    mutationFn: (api, id: string) => api.post(`/api/comms/endpoints/${encodeURIComponent(id)}/sync`, { history: false }),
   })
-}
 
 export const useCommsConversations = (filters: Record<string, string>) => {
   const api = useApiClient()
@@ -73,29 +63,21 @@ export const useCommsConversations = (filters: Record<string, string>) => {
     refetchInterval: 15_000,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page: CommsConversationListResponse) => page.nextCursor,
-    queryFn: async ({ pageParam }) => CommsConversationListResponseSchema.parse(await api.get(
-      `/api/comms/conversations?${new URLSearchParams({
-        ...filters,
-        ...(pageParam ? { cursor: pageParam } : {}),
-      })}`,
-    )),
+    queryFn: async ({ pageParam }) =>
+      CommsConversationListResponseSchema.parse(
+        await api.get(withQueryParams('/api/comms/conversations', { ...filters, cursor: pageParam })),
+      ),
   })
 }
 
 export const useCommsConversation = (id: string | undefined) => {
-  const api = useApiClient()
   const client = useQueryClient()
-  return useQuery({
+  return useApiQuery({
     enabled: Boolean(id),
-    queryKey: customerCommsKeys.conversation(id ?? ''),
-    refetchInterval: 10_000,
-    queryFn: async () => {
-      // Reading the conversation is opening it: the server moves this
-      // person's read marker, and every cached list row takes the count it
-      // answers with (inbox.md §2).
-      const detail = CommsConversationDetailSchema.parse(await api.get(
-        `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
-      ))
+    queryFn: async (api) => {
+      const detail = CommsConversationDetailSchema.parse(
+        await api.get(`/api/comms/conversations/${encodeURIComponent(id ?? '')}`),
+      )
       void client.invalidateQueries({ queryKey: customerCommsKeys.accountAttention })
       client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
         { queryKey: customerCommsKeys.conversationLists },
@@ -103,6 +85,8 @@ export const useCommsConversation = (id: string | undefined) => {
       )
       return detail
     },
+    queryKey: customerCommsKeys.conversation(id ?? ''),
+    refetchInterval: 10_000,
   })
 }
 
@@ -113,94 +97,77 @@ export const useCommsEarlierMessages = (id: string, firstCursor: string | undefi
     queryKey: customerCommsKeys.messages(id),
     initialPageParam: firstCursor ?? '',
     getNextPageParam: (page: CommsMessageListResponse) => page.nextCursor,
-    queryFn: async ({ pageParam }) => CommsMessageListResponseSchema.parse(await api.get(
-      `/api/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`,
-    )),
+    queryFn: async ({ pageParam }) =>
+      CommsMessageListResponseSchema.parse(
+        await api.get(`/api/comms/conversations/${encodeURIComponent(id)}/messages?before=${encodeURIComponent(pageParam)}`),
+      ),
   })
 }
 
-export const useCommsAssignees = (id: string | undefined, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsAssignees = (id: string | undefined, enabled: boolean) =>
+  useApiQuery({
     enabled: Boolean(id && enabled),
+    queryFn: async (api) =>
+      CommsAssigneeListResponseSchema.parse(
+        await api.get(`/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`),
+      ),
     queryKey: customerCommsKeys.assignees(id ?? ''),
-    queryFn: async () => CommsAssigneeListResponseSchema.parse(await api.get(
-      `/api/comms/assignees?conversationId=${encodeURIComponent(id ?? '')}`,
-    )),
   })
-}
 
-export const useRetryCommsFiles = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (messageId: string) => api.post<{ retried: number }>(
-      `/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {},
-    ),
-    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+export const useRetryCommsFiles = () =>
+  useApiMutation({
+    invalidate: [customerCommsKeys.all],
+    mutationFn: (api, messageId: string) =>
+      api.post<{ retried: number }>(`/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {}),
   })
-}
 
 export const useCommsMutation = (id: string) => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  const refresh = async () => {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: customerCommsKeys.conversation(id) }),
-      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-    ])
+  const keys = [customerCommsKeys.conversation(id), customerCommsKeys.all] as const
+  const refreshOnError = async (_e: Error, _v: unknown, { queryClient }: { queryClient: ReturnType<typeof useQueryClient> }) => {
+    await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
   }
   const base = `/api/comms/conversations/${encodeURIComponent(id)}`
   return {
-    reply: useMutation({
-      mutationFn: (input: CommsReplyInput) => api.post<{
-        messageId: string; deliveryState: string
-      }>(`${base}/replies`, input),
-      onSuccess: refresh,
-      onError: refresh,
+    reply: useApiMutation({
+      invalidate: keys,
+      mutationFn: (api, input: CommsReplyInput) =>
+        api.post<{ messageId: string; deliveryState: string }>(`${base}/replies`, input),
+      onError: refreshOnError,
     }),
-    disposition: useMutation({
-      mutationFn: ({ messageId, expectedRevision, reverse }: {
+    disposition: useApiMutation({
+      invalidate: keys,
+      mutationFn: (api, { messageId, expectedRevision, reverse }: {
         messageId: string; expectedRevision: number; reverse: boolean
       }) => {
         const path = `/api/comms/messages/${encodeURIComponent(messageId)}/no-reply-needed`
         const body = { expectedRevision }
         return reverse ? api.delete(path, body) : api.post(path, body)
       },
-      onSuccess: refresh,
-      onError: refresh,
+      onError: refreshOnError,
     }),
-    note: useMutation({
-      mutationFn: (body: string) => api.post(`${base}/notes`, { body }),
-      onSuccess: refresh,
+    note: useApiMutation({
+      invalidate: keys,
+      mutationFn: (api, body: string) => api.post(`${base}/notes`, { body }),
     }),
-    /** Asks again for a customer's files whose download was given up on. */
     retryFiles: useRetryCommsFiles(),
-    claim: useMutation({
-      mutationFn: (expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
-      onSuccess: refresh,
+    claim: useApiMutation({
+      invalidate: keys,
+      mutationFn: (api, expectedRevision: number) => api.post(`${base}/claim`, { expectedRevision }),
     }),
-    update: useMutation({
-      mutationFn: (input: { expectedRevision: number; state?: CommsState; assignedUserId?: string | null }) =>
+    update: useApiMutation({
+      invalidate: keys,
+      mutationFn: (api, input: { expectedRevision: number; state?: CommsState; assignedUserId?: string | null }) =>
         api.patch(base, input),
-      onSuccess: refresh,
     }),
-    /** Hands the conversation back to its agent; the refusal renders on the agent line. */
-    resume: useMutation({
-      mutationFn: async (expectedRevision: number) => RevisionSchema.parse(
-        await api.post(`${base}/automation/resume`, { expectedRevision }),
-      ),
-      onSuccess: refresh,
-      onError: refresh,
+    resume: useApiMutation({
+      invalidate: keys,
+      mutationFn: async (api, expectedRevision: number) =>
+        RevisionSchema.parse(await api.post(`${base}/automation/resume`, { expectedRevision })),
+      onError: refreshOnError,
     }),
   }
 }
 
-/**
- * The typing bubble a Facebook or Instagram customer sees. A signal is
- * advisory: one that fails leaves nothing to put right and nobody to tell —
- * Meta drops the bubble by itself — so it is neither retried nor shown.
- */
 export const useCommsTypingSignal = (conversationId: string) => {
   const api = useApiClient()
   return useCallback((input: CommsTypingInput) => {
@@ -209,38 +176,34 @@ export const useCommsTypingSignal = (conversationId: string) => {
   }, [api, conversationId])
 }
 
-/** Text a customer first from an SMS channel; the result names the conversation it opened or already had. */
-export const useStartSmsConversation = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
+export const useStartSmsConversation = () =>
+  useApiMutation({
+    mutationFn: async (api, input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
       SmsConversationStartResultSchema.parse(await api.post('/api/comms/sms/conversations', input)),
-    // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
     onError: () => undefined,
-    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+    onSettled: async (_d, _e, _v, { queryClient }) => {
+      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.all })
+    },
   })
-}
 
-export const useStartEmailConversation = () => {
-  const api = useApiClient()
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: async (input: { endpointId: string; to: string; subject: string; body: string;
-      attachmentIds: string[]; idempotencyKey: string }) =>
-      CommsConversationStartResultSchema.parse(await api.post('/api/comms/email/conversations', input)),
+export const useStartEmailConversation = () =>
+  useApiMutation({
+    mutationFn: async (api, input: {
+      endpointId: string; to: string; subject: string; body: string; attachmentIds: string[]; idempotencyKey: string
+    }) => CommsConversationStartResultSchema.parse(await api.post('/api/comms/email/conversations', input)),
     onError: () => undefined,
-    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+    onSettled: async (_d, _e, _v, { queryClient }) => {
+      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.all })
+    },
   })
-}
 
-/** The exact pinned Inbox draft, without a channel-membership or cached-body fallback. */
-export const useCommsDraftApproval = (conversationId: string) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsDraftApproval = (conversationId: string) =>
+  useApiQuery({
+    gcTime: 0,
+    placeholderData: undefined,
+    queryFn: async (api) =>
+      EmailDraftPreviewSchema.parse(await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
     queryKey: customerCommsKeys.draftApproval(conversationId),
-    queryFn: async () => EmailDraftPreviewSchema.parse(
-      await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
-    placeholderData: undefined, gcTime: 0, staleTime: 0, retry: false,
+    retry: false,
+    staleTime: 0,
   })
-}
