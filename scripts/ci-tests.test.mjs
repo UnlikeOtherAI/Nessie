@@ -32,6 +32,7 @@ import {
   computeApiComponentPassKeys,
   computeComponentLegPassKey,
   computeWorkerComponentPassKeys,
+  focusedApiShardBudget,
   legPackages,
   legPassKey,
   packageScript,
@@ -366,7 +367,12 @@ test('the workflow runs dynamic packed API shards and scoped test jobs behind fa
   assert.ok(prep.services?.postgres, 'prepare-api-tests starts postgres to snapshot migrated schema')
   assert.equal(prep.steps.find((step) => step.uses?.includes('checkout')).with['persist-credentials'], false)
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-pass-keys')))
-  assert.ok(prep.steps.some((step) => step.run?.includes('--api-shard-matrix')))
+  const matrix = prep.steps.find((step) => step.run?.includes('--api-shard-matrix'))
+  assert.equal(matrix.env.CI_PR_DIFF, '${{ needs.scope.outputs.pr_diff }}')
+  assert.equal(matrix.env.CI_MAX_API_SHARDS, String(MAX_API_CI_SHARDS))
+  assert.equal(prep.outputs.split_serial, '${{ steps.matrix.outputs.split_serial }}')
+  assert.equal(ci.jobs.test.steps.find(step => step.id === 'verify').env.CI_SPLIT_SERIAL_API_SHARDS,
+    '${{ needs.prepare-api-tests.outputs.split_serial }}')
   assert.ok(prep.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
   assert.ok(!prep.steps.some((step) => step.run?.includes('api-tests.tar.zst')), 'no multi-GB node_modules archive')
 
@@ -460,6 +466,35 @@ test('packed API shard matrix caps shards at MAX_API_CI_SHARDS and covers every 
     maxShards: MAX_API_CI_SHARDS,
   })
   assert.equal(small.matrix.include.length, 2)
+})
+
+test('large PRs split DB work and require every serial receipt without caching focused passes', async t => {
+  assert.equal(focusedApiShardBudget(40), 1)
+  assert.equal(focusedApiShardBudget(41), 5)
+  assert.equal(focusedApiShardBudget(240), 8)
+  assert.equal(focusedApiShardBudget(700), MAX_API_CI_SHARDS)
+  const keys = computeApiComponentPassKeys({ entries: [['api/src/routes/finance.ts', '1'.repeat(40)]] })
+  const result = buildPackedApiShardMatrix({
+    affectedComponents: API_COMPONENT_IDS, passKeys: keys, maxShards: focusedApiShardBudget(240),
+  })
+  assert.equal(result.matrix.include.length, 8)
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-pr-shards-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const sha = 'a'.repeat(40)
+  const verify = () => verifyApiTestGate({
+    scopeResult: 'success', preparedResult: 'success', apiShardsResult: 'success', focused: true,
+    hasShards: 'true', affectedComponents: API_COMPONENT_IDS, componentPassKeys: keys,
+    shardReceiptsDir: dir, sha, shardsPerComponent: 1, splitSerialComponents: true,
+  })
+  for (const row of result.matrix.include) {
+    for (const [id, passKey] of Object.entries(JSON.parse(row.component_keys))) {
+      if (id === 'comms' && row.shard === '2/2') continue
+      writeApiShardReceipt({ outDir: dir, componentId: id, shard: row.shard, passKey, sha })
+    }
+  }
+  assert.throws(verify, /Missing API shard verification receipt for comms/)
+  writeApiShardReceipt({ outDir: dir, componentId: 'comms', shard: '2/2', passKey: keys.comms, sha })
+  assert.deepEqual(verify().saveKeys, {})
 })
 
 test('a prepared shard requires a database before it can report a pass', () => {

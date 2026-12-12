@@ -184,8 +184,11 @@ and ephemeral CI Postgres containers are tuned via `scripts/tune-ci-postgres.sh`
 - `api-unit-tests` (DB-free) splits off in parallel when `>= 5` API components
   are uncached on PR CI (`split_api_unit == 'true'`) so heavy PRs never stall
   behind a single serial unit-test job.
-- `api-shards` (Postgres) runs one focused DB job on a verified base.
-  Full runs distribute the API tests across up to twelve shards.
+- `api-shards` (Postgres) counts selected database test files on a verified
+  base. Up to 40 files share one job. Larger batches use the component packer
+  with a budget of five to twelve jobs, targeting 30 files per job. The test
+  gate checks the matching receipts, including both halves of split Comms and
+  T3 runs. Full runs keep the twelve-shard budget.
 - `team-admin-unit` (DB-free) and `team-admin-db` (2 Postgres shards) isolate
   `@nessie/team-admin` from `other-tests`; on PR CI `team-admin-db` runs only
   when `packages/team-admin/` or `api/prisma/` changed (nightly runs full

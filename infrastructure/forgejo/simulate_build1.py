@@ -302,8 +302,8 @@ def _optimized_pr_jobs(pr: str, profile: dict, cpu_scale: float) -> tuple[list[J
     else:
         skipped += 1
 
-    # PRs restore one schema for all affected components. Full nightly
-    # audits use up to twelve separate database shards.
+    # These focused scenarios assume at most 40 selected DB files. Larger
+    # batches use the component packer and are outside this timing model.
     if api_components:
         jobs.append(JobSpec(
             pr, "api-shards", "Test API (focused DB)", needs=api_dep,

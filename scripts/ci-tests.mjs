@@ -958,6 +958,13 @@ export function buildApiShardMatrix({
   })
 }
 
+// A small PR pays for one database restore. Large batches use the existing
+// component packer, which needs up to four serial shards plus a parallel bucket.
+export function focusedApiShardBudget(dbFiles) {
+  if (dbFiles <= 40) return 1
+  return Math.min(MAX_API_CI_SHARDS, Math.max(5, Math.ceil(dbFiles / 30)))
+}
+
 export function buildPackedApiShardMatrix({
   affectedComponents,
   passKeys,
@@ -1497,13 +1504,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const bypassCache = process.env.BYPASS_CACHE === 'true'
       const maxShardsEnv = process.env.CI_MAX_API_SHARDS?.trim()
       const mode = process.env.CI_API_MODE?.trim() || (maxShardsEnv ? 'db' : 'all')
+      let maxShards = Number(maxShardsEnv)
+      if (maxShardsEnv && process.env.CI_PR_DIFF && affected.length > 0) {
+        const { buildComponentRunnerPlan } = await import('../api/scripts/run-api-component.mjs')
+        const dbFiles = affected.reduce((total, id) =>
+          total + buildComponentRunnerPlan([id, '--mode=db'], { CI_PR_DIFF: process.env.CI_PR_DIFF }).testCount, 0)
+        maxShards = Math.min(maxShards, focusedApiShardBudget(dbFiles))
+        console.error(`PR database tests: ${dbFiles} files, up to ${maxShards} shards`)
+      }
       const result = maxShardsEnv
         ? buildPackedApiShardMatrix({
           affectedComponents: affected,
           passKeys,
           cacheHits: readCacheHitFlags(API_COMPONENT_IDS, process.env),
           bypassCache,
-          maxShards: Number(maxShardsEnv),
+          maxShards,
           mode,
         })
         : buildApiShardMatrix({
@@ -1514,6 +1529,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         })
       writeCiOutputs({
         has_shards: result.hasShards ? 'true' : 'false',
+        split_serial: maxShards >= 2 ? '1' : '0',
         split_api_unit: (mode === 'db' && result.uncachedComponents.length >= 5) ? 'true' : 'false',
         cached_components: JSON.stringify(result.cachedComponents),
         uncached_components: JSON.stringify(result.uncachedComponents),
