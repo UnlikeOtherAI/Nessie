@@ -27,7 +27,7 @@ export const keepSameKeySegment = <TData>(...indices: number[]) =>
       : undefined
   }
 
-export type ApiQueryOptions<TData> = Omit<UseQueryOptions<TData, Error, TData, QueryKey>, 'queryFn' | 'queryKey'> & {
+export type ApiQueryOptions<TData, TSelected = TData> = Omit<UseQueryOptions<TData, Error, TSelected, QueryKey>, 'queryFn' | 'queryKey'> & {
   /** Keep previous data while refetching across key changes. */
   keepPrevious?: boolean
   /** Relative API path passed to `apiClient.get`. Omit when providing `queryFn`. */
@@ -42,7 +42,7 @@ export type ApiQueryOptions<TData> = Omit<UseQueryOptions<TData, Error, TData, Q
 /**
  * Standard read hook wrapping `useApiClient()` + `useQuery()`.
  */
-export const useApiQuery = <TData>({
+export const useApiQuery = <TData, TSelected = TData>({
   keepPrevious = false,
   path,
   placeholderData,
@@ -50,9 +50,9 @@ export const useApiQuery = <TData>({
   queryKey,
   schema,
   ...rest
-}: ApiQueryOptions<TData>) => {
+}: ApiQueryOptions<TData, TSelected>) => {
   const apiClient = useApiClient()
-  return useQuery<TData, Error, TData, QueryKey>({
+  return useQuery<TData, Error, TSelected, QueryKey>({
     ...rest,
     placeholderData: placeholderData ?? (keepPrevious ? keepPreviousData : undefined),
     queryFn: () => {
@@ -106,6 +106,10 @@ export type ApiMutationOptions<TData, TVariables> = {
   gcTime?: number
   /** Query keys invalidated automatically on success. */
   invalidate?: readonly QueryKey[] | ((data: TData, variables: TVariables) => readonly QueryKey[])
+  /** Query keys invalidated automatically on settle (both success and failure). */
+  invalidateOnSettled?:
+    | readonly QueryKey[]
+    | ((data: TData | undefined, error: Error | null, variables: TVariables) => readonly QueryKey[])
   mutationFn: (apiClient: ApiClient, variables: TVariables) => Promise<TData>
   onError?: (error: Error, variables: TVariables, context: { queryClient: QueryClient }) => unknown
   onSettled?: (
@@ -115,6 +119,7 @@ export type ApiMutationOptions<TData, TVariables> = {
     context: { queryClient: QueryClient },
   ) => unknown
   onSuccess?: (data: TData, variables: TVariables, context: { queryClient: QueryClient }) => unknown
+  retry?: boolean | number
   scope?: { id: string }
 }
 
@@ -125,21 +130,32 @@ export type ApiMutationOptions<TData, TVariables> = {
 export const useApiMutation = <TData = unknown, TVariables = void>({
   gcTime,
   invalidate,
+  invalidateOnSettled,
   mutationFn,
   onError,
   onSettled,
   onSuccess,
+  retry,
   scope,
 }: ApiMutationOptions<TData, TVariables>) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation<TData, Error, TVariables>({
     ...(gcTime !== undefined ? { gcTime } : {}),
+    ...(retry !== undefined ? { retry } : {}),
     ...(scope ? { scope } : {}),
     mutationFn: (variables) => mutationFn(apiClient, variables),
     onError: onError ? (error, variables) => onError(error, variables, { queryClient }) : undefined,
-    onSettled: onSettled
-      ? (data, error, variables) => onSettled(data, error, variables, { queryClient })
+    onSettled: invalidateOnSettled || onSettled
+      ? async (data, error, variables) => {
+          if (invalidateOnSettled) {
+            const keys = typeof invalidateOnSettled === 'function'
+              ? invalidateOnSettled(data, error, variables)
+              : invalidateOnSettled
+            await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+          }
+          if (onSettled) await onSettled(data, error, variables, { queryClient })
+        }
       : undefined,
     onSuccess: async (data, variables) => {
       if (invalidate) {
