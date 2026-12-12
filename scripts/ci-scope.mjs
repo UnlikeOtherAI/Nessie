@@ -103,6 +103,7 @@ const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/
 // Dockerfiles and scripts used by image builds are inputs to their owning
 // images. CI orchestration scripts have their own regression checks.
 const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-session-source/',
+  'executor/scripts/compile.mjs', 'executor/tsconfig.base.json',
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
   app: [...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', 'packages/', 'executor/packages/'],

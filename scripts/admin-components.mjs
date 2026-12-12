@@ -809,6 +809,8 @@ export const GLOBAL_ADMIN_TRIGGER_PATHS = [
   'packages/',
   'api/prisma/',
   'executor/pnpm-lock.yaml',
+  'executor/scripts/compile.mjs',
+  'executor/tsconfig.base.json',
   'executor/packages/protocol/',
   'executor/packages/support/',
   'executor/packages/t3-session-source/',

@@ -16,7 +16,7 @@ import { steeringReach } from '../../src/components/features/channels/steering-r
 import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { RunStopContinue } from '../../src/components/features/channels/RunStopContinue'
 import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
-import type { AgentIdentity } from '../../src/components/shared/agent-identity'
+import type { AgentIdentity } from '../../src/lib/agent-identity'
 import { agentKeys } from '../../src/facades/agents/keys'
 import type { PendingStreamMessage } from '../../src/facades/threads/thinking'
 import type { AgentRecord, ThreadMessageRecord } from '../../src/lib/api-client'

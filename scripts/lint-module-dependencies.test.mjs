@@ -6,45 +6,63 @@ import ts from 'typescript'
 
 const root = resolve(import.meta.dirname, '..')
 
-// Eager ES module edges only. A deferred import does not participate in
-// initialization, and a type-only import does not load the target module.
-function runtimeImports(file, text) {
+function moduleImports(file, text) {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
   const imports = []
-  for (const node of source.statements) {
-    if (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) continue
-    if (!node.moduleSpecifier || !ts.isStringLiteral(node.moduleSpecifier)) continue
-    const clause = ts.isImportDeclaration(node) ? node.importClause : node
-    if (clause?.isTypeOnly) continue
-    const bindings = ts.isImportDeclaration(node) ? clause?.namedBindings : node.exportClause
-    if (!clause?.name && bindings?.elements?.length && bindings.elements.every(item => item.isTypeOnly)) continue
-    imports.push(node.moduleSpecifier.text)
+  const add = (specifier, kind) => {
+    if (specifier && ts.isStringLiteralLike(specifier)) imports.push({ target: specifier.text, kind })
   }
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      const clause = ts.isImportDeclaration(node) ? node.importClause : node
+      // With verbatimModuleSyntax, inline type specifiers can leave an empty import.
+      add(node.moduleSpecifier, clause?.isTypeOnly ? 'type' : 'static')
+      return
+    }
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      add(node.argument.literal, 'type')
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      add(node.arguments[0], 'dynamic')
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
   return imports
 }
 
-function moduleGraph(directory) {
+function readModules(directory) {
   const folder = resolve(root, directory)
   const files = new Set(readdirSync(folder, { recursive: true })
     .filter(file => /\.tsx?$/.test(file) && !/\.(?:d|test|spec)\.tsx?$/.test(file))
     .map(file => file.split(sep).join('/')))
-  const graph = new Map()
+  const modules = new Map()
   for (const file of files) {
-    const edges = []
-    const text = readFileSync(resolve(folder, file), 'utf8')
-    for (const specifier of runtimeImports(file, text)) {
-      if (!specifier.startsWith('.')) {
-        edges.push(specifier)
-        continue
-      }
-      const stem = posix.join(posix.dirname(file), specifier).replace(/\.js$/, '')
+    const imports = moduleImports(file, readFileSync(resolve(folder, file), 'utf8'))
+    modules.set(file, imports.map(entry => {
+      if (!entry.target.startsWith('.')) return entry
+      const stem = posix.join(posix.dirname(file), entry.target).replace(/\.js$/, '')
       const target = [stem, stem + '.ts', stem + '.tsx', stem + '/index.ts', stem + '/index.tsx']
         .find(candidate => files.has(candidate))
-      edges.push(target ?? stem)
-    }
-    graph.set(file, edges)
+      return { ...entry, target: target ?? stem }
+    }))
   }
-  return graph
+  return modules
+}
+
+function importGraph(modules, include) {
+  return new Map([...modules].map(([file, imports]) => [file,
+    imports.filter(entry => include(entry.kind)).map(entry => entry.target),
+  ]))
+}
+
+function assertApiServiceBoundary(file, imports) {
+  if (!file.startsWith('services/')) return
+  for (const { target, kind } of imports) {
+    if (kind !== 'type') assert.ok(!target.startsWith('routes/'), file + ' imports ' + target)
+    if (/^services\/(?:comms\/contacts\/|voice\/|knowledge-)/.test(file)) {
+      assert.ok(target !== 'fastify' && (kind === 'type' || target !== 'lib/api.ts'), file + ' imports ' + target)
+    }
+  }
 }
 
 function assertAcyclic(graph) {
@@ -64,33 +82,38 @@ function assertAcyclic(graph) {
   for (const file of graph.keys()) visit(file)
 }
 
-test('the graph follows side effects and value re-exports, ignoring erased and lazy imports', () => {
-  const imports = runtimeImports('a.ts', [
-    "import './boot.js'", "import type { A } from './types.js'", "export { type B } from './types.js'",
-    "import { type C, d } from './values.js'", "export * from './barrel.js'", "void import('./deferred.js')",
+test('the graph distinguishes static, dynamic and type-only imports', () => {
+  const imports = moduleImports('a.ts', [
+    "import './boot.js'", "import type { A } from './types.js'", "export type { B } from './types.js'",
+    "import { type C } from './inline-type.js'", "export * from './barrel.js'", "void import(`./deferred.js`)",
   ].join('\n'))
-  assert.deepEqual(imports, ['./boot.js', './values.js', './barrel.js'])
+  const modules = new Map([['a.ts', imports]])
+  assert.deepEqual(importGraph(modules, kind => kind === 'static').get('a.ts'),
+    ['./boot.js', './inline-type.js', './barrel.js'])
+  assert.deepEqual(importGraph(modules, kind => kind !== 'type').get('a.ts'),
+    ['./boot.js', './inline-type.js', './barrel.js', './deferred.js'])
   assert.throws(() => assertAcyclic(new Map([['a', ['b']], ['b', ['c']], ['c', ['a']]])), /a -> b -> c -> a/)
 })
 
+test('API service boundaries include literal dynamic imports and Fastify types', () => {
+  const file = 'services/voice/voice-config.ts'
+  assert.throws(() => assertApiServiceBoundary(file, moduleImports(file, "import('routes/voice.js')")), /routes\/voice/)
+  assert.throws(() => assertApiServiceBoundary(file, moduleImports(file, "import type { FastifyReply } from 'fastify'")), /fastify/)
+  assert.throws(() => assertApiServiceBoundary(file, moduleImports(file, "type Reply = import('fastify').FastifyReply")), /fastify/)
+})
+
 for (const directory of ['worker/src', 'packages/knowledge/src', 'admin/src']) {
-  test(directory + ' has no static module cycles', () => assertAcyclic(moduleGraph(directory)))
+  test(directory + ' has no static module cycles', () =>
+    assertAcyclic(importGraph(readModules(directory), kind => kind === 'static')))
 }
 
 test('API services never load routes and the API has no static module cycles', () => {
-  const graph = moduleGraph('api/src')
-  for (const [file, imports] of graph) {
-    if (!file.startsWith('services/')) continue
-    for (const target of imports) {
-      assert.ok(!target.startsWith('routes/'), file + ' imports ' + target)
-      if (/^services\/(?:comms\/contacts\/|voice\/|knowledge-)/.test(file)) {
-        assert.ok(target !== 'lib/api.ts' && target !== 'fastify', file + ' imports ' + target)
-      }
-    }
-  }
-  assertAcyclic(graph)
+  const modules = readModules('api/src')
+  for (const [file, imports] of modules) assertApiServiceBoundary(file, imports)
+  assertAcyclic(importGraph(modules, kind => kind === 'static'))
 
   // Follow indirect imports too, including those that leave the directory.
+  const graph = importGraph(modules, kind => kind !== 'type')
   function independent(domain, from, ...forbidden) {
     const path = (name) => 'services/' + domain + '/' + name
     const seen = new Set()
