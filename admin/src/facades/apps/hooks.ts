@@ -4,9 +4,11 @@ import type {
   AppDetailRecord,
   AppListResponse,
 } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
 import { appKeys } from './keys'
+import { fetchApp } from './fetchers'
 import { useApiClient } from '../../providers/ApiClientProvider'
+
+export { fetchApp }
 
 /**
  * Domain facade for the member-facing app catalogue (`GET /api/apps`), backing
@@ -190,13 +192,6 @@ export const nessieAppsTotal = (page: AppListResponse): number =>
  * One app by its slug. `slug` is the route parameter, so it is optional here
  * and the query simply stays disabled until the router supplies one.
  */
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchApp = (
-  apiClient: ApiClient,
-  slug: string,
-): Promise<AppDetailRecord> =>
-  apiClient.get(`/api/apps/${encodeURIComponent(slug)}`)
-
 export const useApp = (slug: string | undefined) => {
   const apiClient = useApiClient()
 

@@ -1,0 +1,74 @@
+/* The ticket dialog's Details form (ui.md §5.2): three groups whose DOM order
+   is the phone order and whose grid placement is the desktop layout — no
+   `order:` tricks. Anything after the groups (the error notice, the actions)
+   spans both columns. */
+.task-dialog-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.task-dialog-head,
+.task-dialog-meta,
+.task-dialog-body {
+  display: grid;
+  /* An implicit auto track takes the longest document/comment's minimum
+     width and can overflow the neighbouring metadata column. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .task-dialog-form {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+  }
+
+  .task-dialog-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .task-dialog-meta {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .task-dialog-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .task-dialog-form > :not(.task-dialog-head, .task-dialog-meta, .task-dialog-body) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A ticket file marked removed (board-labels-and-attachment-removal.md §9.6):
+   the same row at reduced emphasis. Opacity on the thumbnail and the name
+   only — never a strike-through, which reads as *deleted* when the file is
+   still there and still downloads. The removal line keeps full contrast. */
+.task-attachment-removed .task-attachment-thumb,
+.task-attachment-removed .task-attachment-name {
+  opacity: 0.5;
+}
+
+/* Under a finger every icon action in the dialog is a 44 px target — the
+   page-header rule, applied through the same media query. */
+@media (pointer: coarse) {
+  .task-dialog-form .admin-markdown-editor-toolbar button,
+  .task-dialog-form .admin-label-pill-remove,
+  .task-dialog-form .admin-label-swatch-button,
+  .task-dialog-form button[aria-label]:has(> svg:only-child) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .task-dialog-form .admin-label-pill-remove {
+    margin-block: -0.75rem;
+  }
+}

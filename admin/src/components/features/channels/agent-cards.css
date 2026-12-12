@@ -1,0 +1,681 @@
+.agent-card-header,
+.agent-card-title-row,
+.agent-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-card-header {
+  align-items: flex-start;
+}
+
+.agent-card-title-row {
+  min-width: 0;
+}
+
+.agent-card-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-card-subtitle {
+  margin: 1px 0 0;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-body,
+.agent-card-footer,
+.agent-card-error,
+.agent-card-notice {
+  margin-top: 10px;
+}
+
+/* The agent's covering note, carried inside the card so a decision arrives as
+   one message. It reads as speech rather than card chrome — primary text
+   colour, ruled off from the header it introduces. */
+.agent-card-prose {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx);
+  font-size: 12px;
+}
+
+.agent-card-footer {
+  flex-wrap: wrap;
+}
+
+.agent-card-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.agent-card-text,
+.agent-card-fields,
+.agent-card-link,
+.agent-card-value-row > span:last-child {
+  color: var(--tx2);
+}
+
+.agent-card-text {
+  font-size: 12px;
+}
+
+.agent-card-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.agent-card-fields dt,
+.agent-card-value-row > span:first-child,
+.agent-card-input-field > span:first-child {
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-fields dd {
+  margin: 0;
+  color: var(--tx);
+}
+
+.agent-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.agent-card-chips-label {
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-chips ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-card-chips li {
+  padding: 2px 7px;
+  border: 1px solid var(--sep);
+  border-radius: 999px;
+  background: var(--overlay-weak);
+  color: var(--tx2);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+/* Closed by default: the marker is the whole affordance, so it has to read as
+   a control at 11px rather than as another line of body text. */
+.agent-card-details > summary {
+  width: fit-content;
+  color: var(--tx3);
+  font-size: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.agent-card-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.agent-card-details > summary::before {
+  display: inline-block;
+  margin-right: 5px;
+  content: "\25B8";
+  transition: transform 120ms ease;
+}
+
+.agent-card-details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.agent-card-details > summary:hover {
+  color: var(--tx2);
+}
+
+.agent-card-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--sep);
+}
+
+.agent-card-link {
+  width: fit-content;
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.agent-card-input-field,
+.agent-card-value-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.agent-card-control {
+  width: 100%;
+  min-height: 30px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-sm);
+  background: var(--overlay-weak);
+  padding: 4px 7px;
+  color: var(--tx);
+  font-size: 12px;
+  line-height: 18px;
+  outline: none;
+}
+
+.agent-card-control::placeholder {
+  color: var(--tx3);
+}
+
+.agent-card-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+.agent-card-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.agent-card-textarea {
+  min-height: 66px;
+  resize: vertical;
+}
+
+.agent-card-checkbox-field {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.agent-card-checkbox-field > span {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.agent-card-checkbox-field > input {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+
+.agent-card-help {
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-notice {
+  border-top: 1px solid var(--sep);
+  padding-top: 8px;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-notice p {
+  margin: 3px 0 0;
+}
+
+.agent-card-notice p:first-child {
+  margin-top: 0;
+  color: var(--tx2);
+  font-weight: var(--font-weight-medium);
+}
+
+/* A choice is a question with its answers listed under it. The fieldset is
+   there for what it says to assistive technology; the browser's own frame and
+   inset are taken off. */
+.agent-card-choice {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.agent-card-choice-label {
+  padding: 0;
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-card-choice-hint {
+  margin: 1px 0 6px;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-choice-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Six short options with nothing under them read as a row of pills. */
+.agent-card-choice-chips {
+  flex-flow: row wrap;
+}
+
+.agent-card-choice-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-md);
+  background: var(--overlay-weak);
+  padding: 6px 9px;
+  color: var(--tx);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent-card-choice-chips .agent-card-choice-option {
+  align-items: center;
+  min-height: 30px;
+  border-radius: 999px;
+  padding: 4px 11px 4px 5px;
+}
+
+.agent-card-choice-option:hover:not(:disabled) {
+  border-color: var(--tx3);
+}
+
+.agent-card-choice-option:focus-visible,
+.agent-card-choice-send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.agent-card-choice-option[data-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.agent-card-choice-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* The pressed option stays readable while its press settles. */
+.agent-card-choice-option[data-selected='true']:disabled {
+  opacity: 0.85;
+}
+
+/* The letter a person can answer with in the composer: "B". */
+.agent-card-choice-key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--tx3);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.agent-card-choice-chips .agent-card-choice-key {
+  border-radius: 999px;
+}
+
+.agent-card-choice-option[data-selected='true'] .agent-card-choice-key {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.agent-card-choice-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.agent-card-choice-option-label,
+.agent-card-choice-option-description {
+  overflow-wrap: anywhere;
+}
+
+.agent-card-choice-option-description {
+  color: var(--tx3);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.agent-card-choice-own {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.agent-card-choice-own .agent-card-control {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.agent-card-choice-send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.agent-card-choice-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* A settled choice: the question, and what was answered under it. */
+.agent-card-choice-answer {
+  display: grid;
+  gap: 2px;
+  color: var(--tx);
+}
+
+.agent-card-choice-answer-label {
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+@media (pointer: coarse) {
+  .agent-card-choice-option,
+  .agent-card-choice-chips .agent-card-choice-option {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .agent-card-choice-own .agent-card-control {
+    min-height: 44px;
+  }
+
+  .agent-card-choice-send {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* A masked field no model receives: a lock, what it is for, and — when it is
+   entered into a page — the site, beside the label where it is read first. */
+.agent-card-secure {
+  display: grid;
+  gap: 4px;
+}
+
+.agent-card-secure-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agent-card-secure-mark {
+  flex: none;
+  color: var(--tx3);
+}
+
+.agent-card-secure-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.agent-card-secure-host {
+  margin-left: auto;
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+  color: var(--tx3);
+  font-size: 11px;
+  text-align: right;
+}
+
+/* A sign-in card's body: the pages to sign in on, then who is and is not
+   watching and whose browser keeps the sign-in. */
+.agent-card-sign-in {
+  display: grid;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.agent-card-sites {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-card-sites li {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.agent-card-sites li > span:first-child {
+  overflow-wrap: anywhere;
+  color: var(--tx);
+}
+
+.agent-card-sites li > span:last-child {
+  overflow-wrap: anywhere;
+  color: var(--tx3);
+}
+
+.agent-card-sign-in-notes {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 7px;
+  border-top: 1px solid var(--sep);
+  padding-top: 8px;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.agent-card-sign-in-notes .agent-card-secure-mark {
+  margin-top: 2px;
+}
+
+.agent-card-sign-in-notes p {
+  margin: 0;
+}
+
+.agent-card-sign-in-notes p:first-child {
+  color: var(--tx2);
+}
+
+.agent-card-sign-in-notes p + p {
+  margin-top: 2px;
+}
+
+/* The to-do card: a run's steps with their counts, in the chat. */
+.todo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.todo-card-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todo-card-summary {
+  margin: 2px 0 0;
+  color: var(--tx3);
+  font-size: 11px;
+}
+
+.todo-card-steps {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo-card-more > .todo-card-steps {
+  margin-top: 5px;
+}
+
+.todo-card-more {
+  margin-top: 6px;
+}
+
+.todo-card-step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 7px;
+  align-items: start;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.todo-card-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--tx3);
+}
+
+.todo-card-mark[data-status='completed'] {
+  color: var(--success);
+}
+
+.todo-card-mark[data-status='failed'] {
+  color: var(--danger);
+}
+
+.todo-card-mark[data-status='running'] {
+  color: var(--accent);
+}
+
+/* Not started: an empty ring, drawn on the icons' own 1.2px line. */
+.todo-card-ring {
+  width: 10px;
+  height: 10px;
+  border: 1.2px solid currentColor;
+  border-radius: 999px;
+}
+
+.todo-card-step-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.todo-card-step[data-status='running'] .todo-card-step-title {
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.todo-card-step[data-status='pending'] .todo-card-step-title,
+.todo-card-step[data-status='skipped'] .todo-card-step-title {
+  color: var(--tx3);
+}
+
+.todo-card-count {
+  color: var(--tx3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.todo-card-count-failed {
+  color: var(--danger);
+}
+
+.todo-card-note {
+  display: -webkit-box;
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--tx3);
+  font-size: 11px;
+  line-height: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+
+
+
+
+
+
+.gmail-draft-card .gmail-draft-subject {
+  margin-top: 8px;
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A draft's body is content in the sheet, not another boxed card. */
+.gmail-draft-card .gmail-draft-body {
+  margin-top: 6px;
+  border-top: 1px solid var(--sep);
+  padding-top: 7px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.gmail-draft-card .gmail-draft-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+@media (min-width: 36rem) {
+  .agent-card-input-field:not(.agent-card-checkbox-field),
+  .agent-card-value-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .agent-card-input-field:has(.agent-card-textarea) {
+    align-items: start;
+  }
+}

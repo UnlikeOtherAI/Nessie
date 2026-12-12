@@ -1,3 +1,4 @@
+import './dashboard-widgets.css'
 import { ChannelPresentation, useChannelPresentation } from '../../primitives/ChannelPanelHost'
 /**
  * The read/edit dashboard surface without page chrome.

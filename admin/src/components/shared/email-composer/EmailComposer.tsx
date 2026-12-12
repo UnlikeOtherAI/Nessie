@@ -1,7 +1,8 @@
-import { useId, useState, type ReactNode } from 'react'
+import './email-composer.css'
+import { Suspense, useId, useState, type ReactNode } from 'react'
 import { parseEmailDocumentAddress, parseEmailPictureSource } from '@nessie/schemas'
-
-import { MarkdownEditor } from '../markdown-editor/MarkdownEditor'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { MarkdownDocumentCard } from '../markdown-editor/MarkdownDocumentCard'
 import { MarkdownPicture } from '../markdown-editor/MarkdownPicture'
 import { EmailMediaReviewContext } from '../markdown-editor/email-media-review-context'
@@ -11,6 +12,9 @@ import { EmailMediaInsert } from './EmailMediaInsert'
 import { EmailMediaNotice } from './EmailMediaNotice'
 import type { EmailComposerMedia } from './email-composer-media'
 import type { EmailMediaReview } from './use-email-media-check'
+
+const MarkdownEditor = lazyDoorway(() =>
+  import('../markdown-editor/MarkdownEditor').then((m) => m.MarkdownEditor))
 
 export type { EmailComposerMedia } from './email-composer-media'
 
@@ -173,21 +177,23 @@ const RichBody = ({ body, disabled, media }: {
   const [written, setWritten] = useState(body.value)
   const value = normalize && normalize(written) === body.value ? written : body.value
   return (
-    <MarkdownEditor
-      ariaLabel={body.label}
-      disabled={disabled}
-      documentCards={Boolean(media)}
-      onChange={(markdown) => {
-        setWritten(markdown)
-        body.onChange?.(normalize ? normalize(markdown) : markdown)
-      }}
-      onSubmitShortcut={body.onSubmitShortcut}
-      onUploadImage={media?.uploadPicture}
-      pictureControls={Boolean(media)}
-      placeholder={body.placeholder}
-      renderInsertControls={media ? (editor) => <EmailMediaInsert editor={editor} media={media} /> : undefined}
-      value={value}
-    />
+    <Suspense fallback={<SkeletonBlock className="m-3 h-40 w-auto rounded-md" />}>
+      <MarkdownEditor
+        ariaLabel={body.label}
+        disabled={disabled}
+        documentCards={Boolean(media)}
+        onChange={(markdown) => {
+          setWritten(markdown)
+          body.onChange?.(normalize ? normalize(markdown) : markdown)
+        }}
+        onSubmitShortcut={body.onSubmitShortcut}
+        onUploadImage={media?.uploadPicture}
+        pictureControls={Boolean(media)}
+        placeholder={body.placeholder}
+        renderInsertControls={media ? (editor) => <EmailMediaInsert editor={editor} media={media} /> : undefined}
+        value={value}
+      />
+    </Suspense>
   )
 }
 

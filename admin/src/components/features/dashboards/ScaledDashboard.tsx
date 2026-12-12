@@ -1,3 +1,4 @@
+import './dashboard-widgets.css'
 /**
  * A whole dashboard, live, rendered small.
  *

@@ -1,3 +1,4 @@
+import '../../components/features/comms/comms.css'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -22,7 +23,11 @@ import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useNow } from '../../hooks/useNow'
-import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
+import { lazyDoorway } from '../../lib/lazy-doorway'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('../../components/features/comms/AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+)
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -194,11 +199,13 @@ export const CommsDashboardPage = () => {
             </Link>}
         </div>
       </div>
-      <AddChannelDialog
-        availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)}
-        open={addingChannel}
-      />
+      {addingChannel ? (
+        <AddChannelDialog
+          availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
+          onClose={() => setAddingChannel(false)}
+          open={addingChannel}
+        />
+      ) : null}
     </HelpRailLayout>
   )
 }

@@ -1,3 +1,4 @@
+import './comms.css'
 import type { CommsLifecycleStage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { LifecycleStageMark } from '../../shared/LifecycleStageMark'

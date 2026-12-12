@@ -5,19 +5,13 @@ import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-import { MailAutomationSettings } from '../../components/features/accounts/MailAutomationSettings'
-import { MailSyncSettings } from '../../components/features/accounts/MailSyncSettings'
-import { AccountSignatureSettings } from '../../components/features/email-signatures/AccountSignatureSettings'
+import { lazyDoorway } from '../../lib/lazy-doorway'
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
-import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
-import { ShareMailbox } from '../../components/features/mailbox-connections/ShareMailbox'
 import { CheckAccess } from '../../components/features/accounts/CheckAccess'
 import { ownerLine } from '../../components/features/accounts/account-presentation'
-import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { EMAIL_ADDRESSES_PATH } from '../../components/features/email-addresses/email-address-paths'
-import { MailboxAccountControls } from '../../components/features/mailbox-connections/MailboxAccountControls'
 import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
@@ -25,10 +19,48 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAccount, useAccessCheckCapability } from '../../facades/accounts/hooks'
 import { useCommsConnections } from '../../facades/connections/hooks'
 import { useMailboxConnections } from '../../facades/mailbox-connections/hooks'
-import { AiPlanAccountControls } from './connections/AiPlanAccountControls'
-import { CommsAccountSections } from './connections/CommsAccountSections'
-import { TicketsAccountControls } from './connections/TicketsAccountControls'
 import { connectedAccountsPath, type ConnectionTab } from '../../facades/connections/connection-tabs'
+
+const MailAutomationSettings = lazyDoorway(
+  () => import('../../components/features/accounts/MailAutomationSettings')
+    .then((module) => ({ default: module.MailAutomationSettings })),
+)
+const MailSyncSettings = lazyDoorway(
+  () => import('../../components/features/accounts/MailSyncSettings')
+    .then((module) => ({ default: module.MailSyncSettings })),
+)
+const AccountSignatureSettings = lazyDoorway(
+  () => import('../../components/features/email-signatures/AccountSignatureSettings')
+    .then((module) => ({ default: module.AccountSignatureSettings })),
+)
+const GmailTransferRequests = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/GmailTransferRequests')
+    .then((module) => ({ default: module.GmailTransferRequests })),
+)
+const ShareMailbox = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/ShareMailbox')
+    .then((module) => ({ default: module.ShareMailbox })),
+)
+const CloudBrowserPanel = lazyDoorway(
+  () => import('../../components/features/browser-cloud/CloudBrowserPanel')
+    .then((module) => ({ default: module.CloudBrowserPanel })),
+)
+const MailboxAccountControls = lazyDoorway(
+  () => import('../../components/features/mailbox-connections/MailboxAccountControls')
+    .then((module) => ({ default: module.MailboxAccountControls })),
+)
+const AiPlanAccountControls = lazyDoorway(
+  () => import('./connections/AiPlanAccountControls')
+    .then((module) => ({ default: module.AiPlanAccountControls })),
+)
+const CommsAccountSections = lazyDoorway(
+  () => import('./connections/CommsAccountSections')
+    .then((module) => ({ default: module.CommsAccountSections })),
+)
+const TicketsAccountControls = lazyDoorway(
+  () => import('./connections/TicketsAccountControls')
+    .then((module) => ({ default: module.TicketsAccountControls })),
+)
 
 /**
  * One account's page (plan §6.7), whatever it is: its status in the five

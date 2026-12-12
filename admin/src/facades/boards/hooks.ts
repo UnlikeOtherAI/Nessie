@@ -8,11 +8,13 @@ import type {
   BoardTasksResponse,
   ColumnCategory,
 } from '@nessie/schemas'
-import type { ApiClient } from '../../lib/api-client'
 import { projectKeys } from '../projects/keys'
 import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { fetchBoardTasks, fetchProjectBoards } from './fetchers'
+
+export { fetchBoardTasks, fetchProjectBoards }
 
 /**
  * A project's boards. One read (`GET /api/projects/:id/boards`) serves the
@@ -23,12 +25,6 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type { BoardColumnRecord, BoardFilter, BoardRecord, ColumnCategory }
 export type { BoardTaskRecord, BoardTasksResponse } from '@nessie/schemas'
-
-/** Shared with `navigation/prewarm.ts`; see `fetchThreadMessages` for why. */
-export const fetchProjectBoards = (
-  apiClient: ApiClient,
-  projectId: string,
-): Promise<BoardRecord[]> => apiClient.get(`/api/projects/${projectId}/boards`)
 
 export const useProjectBoards = (projectId?: string, archived = false) => {
   const apiClient = useApiClient()
@@ -42,12 +38,6 @@ export const useProjectBoards = (projectId?: string, archived = false) => {
     enabled: Boolean(projectId),
   })
 }
-
-export const fetchBoardTasks = (
-  apiClient: ApiClient,
-  projectId: string,
-  boardId: string,
-): Promise<BoardTasksResponse> => apiClient.get(`/api/projects/${projectId}/boards/${boardId}/tasks`)
 
 export const useBoardTasks = (projectId?: string, boardId?: string) => {
   const apiClient = useApiClient()

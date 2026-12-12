@@ -8,14 +8,20 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useAuthSession } from '../providers/AuthSessionProvider'
-import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
+import { lazyDoorway } from '../lib/lazy-doorway'
 import { useWebsiteChannels } from '../components/features/comms/newsletter/signup/WebsiteChannels'
 import { isWebsiteChatProvider } from '../facades/comms/provider-names'
 import { useClientsSmsNumbers } from '../facades/comms/clients-sms'
 import { PersonalSmsThreads } from '../components/features/comms/PersonalSmsThreads'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
-import { WebsiteChatPage } from './comms/WebsiteChatPage'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('../components/features/comms/AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+)
+const WebsiteChatPage = lazyDoorway(
+  () => import('./comms/WebsiteChatPage').then((module) => ({ default: module.WebsiteChatPage })),
+)
 
 /**
  * Admin › Clients › Channels: the list of channels beside the one that is open. Adding
@@ -67,11 +73,13 @@ export const CommsAccountsPage = () => {
           {showList ? <SectionLinks /> : null}
         </div>
       </div>
-      <AddChannelDialog
-        availableMailboxes={endpoints.data?.availableMailboxes ?? []}
-        onClose={() => setAdding(false)}
-        open={adding}
-      />
+      {adding ? (
+        <AddChannelDialog
+          availableMailboxes={endpoints.data?.availableMailboxes ?? []}
+          onClose={() => setAdding(false)}
+          open={adding}
+        />
+      ) : null}
     </div>
   )
 }

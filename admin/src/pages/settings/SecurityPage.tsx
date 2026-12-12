@@ -1,5 +1,5 @@
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useChangePassword,
@@ -7,10 +7,11 @@ import {
   useSessions,
 } from '../../facades/auth/hooks'
 import { useOrganizationAdministration } from '../../facades/organization/hooks'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { SecretsPanel } from './SecretsPanel'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Dialog } from '../../components/shared/Dialog'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
@@ -21,14 +22,25 @@ import { Section } from '../../components/shared/PageBody'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { AUDIT_FILTER_PARAMS, AUDIT_PAGE_PARAMS } from '../../components/features/audit/audit-filters'
-import { OrganizationProgramsSection } from '../../components/features/paired-agents/OrganizationProgramsSection'
-import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
-import { OrganizationSsoPage } from '../admin/OrganizationSsoPage'
-import { AuditLogPage } from '../AuditLogPage'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
-import { SessionDocumentPublicLinkSettings } from '../../components/features/knowledge/DocumentPublicLinkSettings'
+
+const SecretsPanel = lazyDoorway(() => import('./SecretsPanel').then((m) => m.SecretsPanel))
+const OrganizationSsoPage = lazyDoorway(() =>
+  import('../admin/OrganizationSsoPage').then((m) => m.OrganizationSsoPage))
+const AuditLogPage = lazyDoorway(() => import('../AuditLogPage').then((m) => m.AuditLogPage))
+const OrganizationProgramsSection = lazyDoorway(() =>
+  import('../../components/features/paired-agents/OrganizationProgramsSection')
+    .then((m) => m.OrganizationProgramsSection))
+const ProgramsSignedInAsYou = lazyDoorway(() =>
+  import('../../components/features/paired-agents/ProgramsSignedInAsYou')
+    .then((m) => m.ProgramsSignedInAsYou))
+const SessionDocumentPublicLinkSettings = lazyDoorway(() =>
+  import('../../components/features/knowledge/DocumentPublicLinkSettings')
+    .then((m) => m.SessionDocumentPublicLinkSettings))
+
+const securityTabFallback = <Skeleton className="p-6" variant="detail" />
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
@@ -211,19 +223,23 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={tabs.map((value) => ({ label: labels[value], value }))}
     onChange={selectTab} value={tab} /> }
-  if (tab === 'keys') return <SecretsPanel host={host} />
-  if (tab === 'sso') return <OrganizationSsoPage host={host} />
-  if (tab === 'audit') return <AuditLogPage host={host} />
+  if (tab === 'keys') return <Suspense fallback={securityTabFallback}><SecretsPanel host={host} /></Suspense>
+  if (tab === 'sso') return <Suspense fallback={securityTabFallback}><OrganizationSsoPage host={host} /></Suspense>
+  if (tab === 'audit') return <Suspense fallback={securityTabFallback}><AuditLogPage host={host} /></Suspense>
   if (tab === 'document-sharing') return <SettingsPanel host={host} title={labels[tab]}>
-    <SessionDocumentPublicLinkSettings />
+    <Suspense fallback={securityTabFallback}><SessionDocumentPublicLinkSettings /></Suspense>
   </SettingsPanel>
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} hasAuthorizationLink={authorizing.hasLink} host={host}
-      linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
-      onLinkedOffered={pairing.onOffered}
-      // Inside Admin a credential opens beside the page it came from, not in Your settings.
-      {...(organisation ? { detailPath: adminProgramPath } : {})}
-      organisation={organisation && administers ? <OrganizationProgramsSection /> : undefined} /> : (
+    {tab === 'programs' ? <Suspense fallback={securityTabFallback}>
+      <ProgramsSignedInAsYou authorize={authorizing.linked} hasAuthorizationLink={authorizing.hasLink} host={host}
+        linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
+        onLinkedOffered={pairing.onOffered}
+        // Inside Admin a credential opens beside the page it came from, not in Your settings.
+        {...(organisation ? { detailPath: adminProgramPath } : {})}
+        organisation={organisation && administers ? (
+          <Suspense fallback={null}><OrganizationProgramsSection /></Suspense>
+        ) : undefined} />
+    </Suspense> : (
       <SettingsPanel host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,

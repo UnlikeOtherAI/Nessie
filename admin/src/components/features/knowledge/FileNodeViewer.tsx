@@ -13,18 +13,28 @@ import { EmptyState } from '../../shared/EmptyState'
 import { PresenceStrip, hasPresenceToShow } from '../../shared/presence/PresenceStrip'
 import { DocumentPresenceMarks } from './presence/DocumentPresenceMarks'
 import { useDocumentAnchor } from './presence/useDocumentAnchor'
+import { lazyDoorway } from '../../../lib/lazy-doorway'
 import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
-import { PdfPreview } from '../../shared/PdfPreview'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
 import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
 import { useWorkbookFilePreview } from './WorkbookFilePreview'
-import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
-import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
-import { HtmlFileViewer } from './HtmlFileViewer'
 import { useKnowledge } from './KnowledgeProvider'
+
+const PdfPreview = lazyDoorway(
+  () => import('../../shared/PdfPreview').then((module) => ({ default: module.PdfPreview })),
+)
+const MarkdownFileEditorDialog = lazyDoorway(
+  () => import('./MarkdownFileEditorDialog').then((module) => ({ default: module.MarkdownFileEditorDialog })),
+)
+const ArchiveContentsDialog = lazyDoorway(
+  () => import('./ArchiveContentsDialog').then((module) => ({ default: module.ArchiveContentsDialog })),
+)
+const HtmlFileViewer = lazyDoorway(
+  () => import('./HtmlFileViewer').then((module) => ({ default: module.HtmlFileViewer })),
+)
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 import { classifyUpload } from '@nessie/schemas'

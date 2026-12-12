@@ -1,3 +1,5 @@
+import '../../shared/email-composer/email-composer.css'
+import './agent-cards.css'
 import { Skeleton } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'

@@ -1,10 +1,15 @@
+import './comms.css'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
-import { AddChannelDialog } from './AddChannelDialog'
+import { lazyDoorway } from '../../../lib/lazy-doorway'
+
+const AddChannelDialog = lazyDoorway(
+  () => import('./AddChannelDialog').then((module) => ({ default: module.AddChannelDialog })),
+)
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
@@ -205,11 +210,13 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </QueryState>
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
-      <AddChannelDialog
-        availableMailboxes={endpoints.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)}
-        open={addingChannel}
-      />
+      {addingChannel ? (
+        <AddChannelDialog
+          availableMailboxes={endpoints.data?.availableMailboxes ?? []}
+          onClose={() => setAddingChannel(false)}
+          open={addingChannel}
+        />
+      ) : null}
     </aside>
   )
 }
