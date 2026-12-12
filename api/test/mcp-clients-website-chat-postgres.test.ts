@@ -113,13 +113,17 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       const granted = await call(member, 'get', target)
       assert.equal(granted.isError, false, JSON.stringify(granted.payload))
 
+      const folders = { ...target, mode: 'folders' }
+      const rotateKey = { ...target, action: 'key_rotate' }
+      const enableSupport = { ...target, action: 'support_enable' }
+      const removeChat = { ...target, action: 'remove', remove: true }
       for (const [tool, args, scope] of [
         ['get', target, 'clients_read'],
-        ['folder_candidates', target, 'clients_read'],
+        ['get', folders, 'clients_read'],
         ['update', { ...target, patch: { revision: widget.revision } }, 'clients_write'],
-        ['key_rotate', target, 'clients_write'],
-        ['support_enable', target, 'clients_write'],
-        ['remove', { ...target, remove: true }, 'clients_write'],
+        ['action', rotateKey, 'clients_write'],
+        ['action', enableSupport, 'clients_write'],
+        ['action', removeChat, 'clients_write'],
       ] as const) {
         const outsideTeam = await call(elsewhere, tool, args)
         assert.equal(outsideTeam.isError, true, tool)
@@ -134,7 +138,7 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       } })
       const help = await folder('Help', projectId)
       const foreign = await folder('Foreign', otherProjectId)
-      const candidates = await call(manager, 'folder_candidates', target)
+      const candidates = await call(manager, 'get', folders)
       assert.deepEqual(candidates.payload.spaces, [{ spaceId: help.id, name: 'Help', visibility: 'organization' }])
       const wrongFolder = await call(manager, 'update', {
         ...target, patch: { revision: widget.revision, answerSources: [{ spaceId: foreign.id }] },
@@ -159,13 +163,13 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       assert.equal(updated.payload.limits.autoRepliesPerDay, patch.limits.autoRepliesPerDay)
       assert.deepEqual(updated.payload.limits.allowedDomains, patch.limits.allowedDomains)
 
-      const support = await call(manager, 'support_enable', target)
+      const support = await call(manager, 'action', enableSupport)
       assert.equal(support.isError, false, JSON.stringify(support.payload))
       assert.equal(support.payload.mode, 'auto')
       assert.equal((await readPage()).supportAgent.agentId, support.payload.agentId)
-      assert.deepEqual((await call(manager, 'support_enable', target)).payload, support.payload)
+      assert.deepEqual((await call(manager, 'action', enableSupport)).payload, support.payload)
 
-      const rotated = await call(manager, 'key_rotate', target)
+      const rotated = await call(manager, 'action', rotateKey)
       assert.equal(rotated.isError, false, JSON.stringify(rotated.payload))
       assert.notEqual(rotated.payload.key, widget.key)
       assert.ok(rotated.payload.snippet.includes(`data-key="${rotated.payload.key}"`))
@@ -176,9 +180,9 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       })
       assert.equal(hidden.isError, false, JSON.stringify(hidden.payload))
       assert.equal((await readPage()).limits.hiddenOnWebsites, true)
-      const removed = await call(manager, 'remove', { ...target, remove: true })
+      const removed = await call(manager, 'action', removeChat)
       assert.deepEqual(removed.payload, { removed: true })
-      const afterRemoval = await call(manager, 'key_rotate', target)
+      const afterRemoval = await call(manager, 'action', rotateKey)
       assert.equal(afterRemoval.payload.code, 'CHANNEL_REMOVED')
       await prisma.commsEndpointGrant.deleteMany({ where: { endpointId: target.endpointId, userId: adminId } })
       assert.equal((await call(manager, 'get', target)).payload.code, 'NOT_FOUND')
@@ -212,11 +216,13 @@ dbTest('website chat basic tools work without Documents or Support storage', asy
       ...target, patch: { revision: widget.revision, limits: { allowedDomains: ['shop.test'] } },
     }) as { limits: { allowedDomains: string[] }; revision: number }
     assert.deepEqual(updated.limits.allowedDomains, ['shop.test'])
-    const rotated = await call('key_rotate', target) as { snippet: string }
+    const rotateKey = { ...target, action: 'key_rotate' }
+    const rotated = await call('action', rotateKey) as { snippet: string }
     assert.notEqual(rotated.snippet, widget.snippet)
-    assert.equal((await call('folder_candidates', target) as { code: string }).code, 'FOLDER_NOT_AVAILABLE')
-    assert.equal((await call('support_enable', target) as { code: string }).code, 'SUPPORT_UNAVAILABLE')
-    assert.deepEqual(await call('remove', { ...target, remove: true }), { removed: true })
-    assert.equal((await call('key_rotate', target) as { code: string }).code, 'CHANNEL_REMOVED')
+    assert.equal((await call('get', { ...target, mode: 'folders' }) as { code: string }).code, 'FOLDER_NOT_AVAILABLE')
+    assert.equal((await call('action', { ...target, action: 'support_enable' }) as { code: string }).code,
+      'SUPPORT_UNAVAILABLE')
+    assert.deepEqual(await call('action', { ...target, action: 'remove', remove: true }), { removed: true })
+    assert.equal((await call('action', rotateKey) as { code: string }).code, 'CHANNEL_REMOVED')
   })
 })
