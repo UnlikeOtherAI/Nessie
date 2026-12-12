@@ -18,13 +18,13 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
 /**
  * Projects and the teams inside them — the containers a channel needs.
  *
- * `project_create` mirrors `POST /api/projects`, which any active member may
+ * `project_create` mirrors `POST /api/v1/tasks/projects`, which any active member may
  * call: `createProjectForUser` itself refuses a team the person is not in
  * (unless they are an organisation owner or admin). `team_create` mirrors
  * `POST /api/teams`, which is `requireOwner`, so it is an organisation-owner
  * action refused in words (naming who can do it) for anybody else rather than
  * hidden. Role comes from the live `OrganizationMember` row at call time, never
- * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/projects`,
+ * the run's enqueue-time snapshot. `project_list` mirrors `GET /api/v1/tasks/projects`,
  * which any active member may call.
  *
  * Each calls the very same `@nessie/team-admin` function its route calls,

@@ -57,14 +57,14 @@ export const useProjectLabels = (projectId?: string) => {
     // `useTaskFields` trade.
     placeholderData: keepPreviousData,
     queryKey: projectKeys.labels(projectId ?? ''),
-    queryFn: () => apiClient.get<LabelListResponse>(`/api/projects/${projectId}/labels`),
+    queryFn: () => apiClient.get<LabelListResponse>(`/api/v1/tasks/projects/${projectId}/labels`),
     select: (data) => data.labels,
     enabled: Boolean(projectId),
   })
 }
 
 const boardLabelsPath = (projectId: string, boardId: string) =>
-  `/api/projects/${projectId}/boards/${boardId}/labels`
+  `/api/v1/tasks/projects/${projectId}/boards/${boardId}/labels`
 
 /** One board's labels, ordered by name, with `taskCount`. */
 export const useBoardLabels = (projectId?: string, boardId?: string | null) => {

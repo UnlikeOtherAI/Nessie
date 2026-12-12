@@ -191,7 +191,7 @@ export const useGlobalSearch = (
   const projectsQuery = useQuery({
     queryKey: searchKeys.projects(trimmed),
     queryFn: () => apiClient.get(
-      `/api/projects/search?query=${encodeURIComponent(trimmed)}&limit=20`,
+      `/api/v1/tasks/projects/search?query=${encodeURIComponent(trimmed)}&limit=20`,
       ProjectDirectoryEntrySchema.array(),
     ),
     enabled: active,
@@ -211,7 +211,7 @@ export const useGlobalSearch = (
     enabled: active,
     params: { mode, query: trimmed },
     paramPrefix: 'tasks-',
-    path: '/api/tasks/search',
+    path: '/api/v1/tasks/search',
     queryKey: searchKeys.tasks(trimmed, mode),
     scope: `task-search:${mode}:${trimmed}`,
   })

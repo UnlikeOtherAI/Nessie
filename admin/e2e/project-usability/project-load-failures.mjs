@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
-const boardPath = (projectId) => `/api/projects/${projectId}/boards`
+const boardPath = (projectId) => `/api/v1/tasks/projects/${projectId}/boards`
 const spacePath = '/api/knowledge-base/spaces'
 
 const serverFailure = (route) => route.fulfill({
@@ -27,7 +27,7 @@ export const exerciseProjectLoadFailures = async ({
   sourceBoard,
   token,
 }) => {
-  const sourceTask = await api('/api/tasks', {
+  const sourceTask = await api('/api/v1/tasks', {
     body: { boardId: sourceBoard.id, projectId: project.id, title: `Load boundary ${runId}` },
     method: 'POST',
     token,

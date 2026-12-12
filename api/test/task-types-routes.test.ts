@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { registerTaskRoutes } from '../src/routes/tasks.js'
-import { registerTaskTypeRoutes } from '../src/routes/task-types.js'
+import { registerTaskRoutes } from '../src/sections/tasks/routes/tasks.js'
+import { registerTaskTypeRoutes } from '../src/sections/tasks/routes/task-types.js'
 import { createRouteHarness, type RouteHarness } from './task-activity-route-harness.js'
 
 /**
@@ -19,7 +19,7 @@ type Json = { data?: Record<string, unknown> & { types?: Record<string, unknown>
 
 const body = (response: { body: string }): Json => JSON.parse(response.body) as Json
 
-const typesPath = (h: RouteHarness, boardId: string) => `/api/projects/${h.ids.projectId}/boards/${boardId}/types`
+const typesPath = (h: RouteHarness, boardId: string) => `/api/v1/tasks/projects/${h.ids.projectId}/boards/${boardId}/types`
 
 runDatabaseTest('type routes: members manage a board\'s types, a clash returns the existing type, delete names its replacement', async (t) => {
   const prisma = new PrismaClient()
@@ -120,7 +120,7 @@ runDatabaseTest('a ticket takes a type of its own board through the task routes,
   })).data!
   h.published.length = 0
 
-  const patched = await h.app.inject({ method: 'PATCH', url: `/api/tasks/${h.ids.taskId}`, payload: { typeId: bug.id } })
+  const patched = await h.app.inject({ method: 'PATCH', url: `/api/v1/tasks/${h.ids.taskId}`, payload: { typeId: bug.id } })
   assert.equal(patched.statusCode, 200, patched.body)
   assert.deepEqual(body(patched).data!.type, {
     id: bug.id, name: 'Bug', systemNameKey: null, role: 'standard', color: '#ef4444', icon: 'bug',
@@ -131,17 +131,17 @@ runDatabaseTest('a ticket takes a type of its own board through the task routes,
 
   // Another board's type — or one from nowhere — is a 400 on the field.
   for (const typeId of [devBug.id, '00000000-0000-4000-8000-000000000000']) {
-    const refused = await h.app.inject({ method: 'PATCH', url: `/api/tasks/${h.ids.taskId}`, payload: { typeId } })
+    const refused = await h.app.inject({ method: 'PATCH', url: `/api/v1/tasks/${h.ids.taskId}`, payload: { typeId } })
     assert.equal(refused.statusCode, 400)
     const error = body(refused).error!
     assert.deepEqual([error.code, error.field, (error.details as { typeId: string }).typeId],
       ['TYPE_NOT_ON_BOARD', 'typeId', typeId])
   }
-  const cleared = await h.app.inject({ method: 'PATCH', url: `/api/tasks/${h.ids.taskId}`, payload: { typeId: null } })
+  const cleared = await h.app.inject({ method: 'PATCH', url: `/api/v1/tasks/${h.ids.taskId}`, payload: { typeId: null } })
   assert.equal(body(cleared).data!.type, null)
 
   // Create validates against the board the ticket lands on.
-  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/tasks', payload })
+  const create = (payload: object) => h.app.inject({ method: 'POST', url: '/api/v1/tasks', payload })
   const typed = await create({ title: 'Typed', projectId: h.ids.projectId, typeId: bug.id })
   assert.equal(typed.statusCode, 201, typed.body)
   assert.equal((body(typed).data!.type as { id: string }).id, bug.id)
@@ -155,7 +155,7 @@ runDatabaseTest('a ticket takes a type of its own board through the task routes,
     data: { boardId: h.ids.devBoardId, organizationId: h.ids.organizationId, name: 'To do', category: 'todo', position: 0 },
   })
   const moved = await h.app.inject({
-    method: 'POST', url: `/api/tasks/${(body(typed).data!.id as string)}/move`, payload: { columnId: devColumn.id },
+    method: 'POST', url: `/api/v1/tasks/${(body(typed).data!.id as string)}/move`, payload: { columnId: devColumn.id },
   })
   assert.equal(moved.statusCode, 200, moved.body)
   assert.equal((body(moved).data!.type as { id: string }).id, devBug.id)

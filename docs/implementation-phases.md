@@ -320,7 +320,7 @@ Schema partially done: `Project`, `Team`, `ProjectMember`, `TeamMember` models e
 - JWT evolution: multi-project support (project/team selection, not hardcoded single project)
 - `GET /api/v1/identity/auth/me` returns available projects/teams for the user
 - User invitation flow: `POST /api/orgs/{orgId}/users`
-- Project creation and membership: `POST /api/projects`, `POST /api/projects/{projectId}/members`
+- Project creation and membership: `POST /api/v1/tasks/projects`, `POST /api/v1/tasks/projects/{projectId}/members`
 - Team creation and membership: `POST /api/v1/identity/teams`, `POST /api/v1/identity/teams/{teamId}/members`
 - Identity Platform integration for hosted auth default
 - Fix `NESSIE_AUTH_SECRET` random fallback (prerequisite #4): require persistent shared secret or Cloud KMS

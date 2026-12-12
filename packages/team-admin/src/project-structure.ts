@@ -16,7 +16,7 @@ import { organizationTeamsWhere } from './organization-teams.js'
  * Project and team structure: the reads that resolve a name to an id, and the
  * writes that create one.
  *
- * `POST /api/projects` and `POST /api/teams` wrote their logic inline in the
+ * `POST /api/v1/tasks/projects` and `POST /api/teams` wrote their logic inline in the
  * route, so the Agent Designer had nothing to call — the worker cannot import
  * `api/src/services/*`. Rather than copy the board-column seeding and the owner
  * membership row into a second place, the operations live here and the routes
@@ -89,7 +89,7 @@ export type ProjectViewer = {
  * `ProjectMember` of, whatever that row's role. `'all'` means "no project
  * filter at all".
  *
- * This is the predicate behind `GET /api/projects`, the task list, the board
+ * This is the predicate behind `GET /api/v1/tasks/projects`, the task list, the board
  * and the iterations routes, and — because every member of a project has equal
  * rights in it — `canModifyProject` too. It is here so the `project_list` tool
  * asks the same question rather than a second one that could answer
@@ -176,7 +176,7 @@ export const resolveProjectAccess = async (
   return 'limited'
 }
 
-/** The list `GET /api/projects` returns, scoped by the entitlement above. */
+/** The list `GET /api/v1/tasks/projects` returns, scoped by the entitlement above. */
 export const listProjectsForUser = async (
   prisma: PrismaClient,
   viewer: ProjectViewer,

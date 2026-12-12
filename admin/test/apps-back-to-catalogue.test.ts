@@ -146,7 +146,7 @@ const client = {
     if (/^\/api\/apps\/[^?]/.test(path)) {
       return { ...ALL[0], capabilities: { tools: [] }, connections: [], agentsWithAccess: [] }
     }
-    if (path === '/api/projects') return []
+    if (path === '/api/v1/tasks/projects') return []
     return catalogue(path.includes('installed=true'))
   },
   getPage: async () => ({ data: [], meta: {} }),

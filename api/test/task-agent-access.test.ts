@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createAgentRecord, listAgentsForUser } from '@nessie/team-admin'
 
-import { assignTask, createHumanTask } from '../src/services/tasks.js'
+import { assignTask, createHumanTask } from '../src/sections/tasks/public.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 

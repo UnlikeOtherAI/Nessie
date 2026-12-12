@@ -25,7 +25,7 @@ export const useProjects = (enabled = true) => {
 
   return useQuery<ProjectRecord[]>({
     queryKey: projectKeys.all,
-    queryFn: () => apiClient.get('/api/projects', ProjectRecordSchema.array()),
+    queryFn: () => apiClient.get('/api/v1/tasks/projects', ProjectRecordSchema.array()),
     enabled,
     staleTime: 60_000,
     refetchOnWindowFocus: true,
@@ -41,7 +41,7 @@ export const useProjectDirectory = () => {
 
   return useQuery<ProjectDirectoryEntry[]>({
     queryKey: projectKeys.directory,
-    queryFn: () => apiClient.get('/api/projects/directory', ProjectDirectoryEntrySchema.array()),
+    queryFn: () => apiClient.get('/api/v1/tasks/projects/directory', ProjectDirectoryEntrySchema.array()),
   })
 }
 
@@ -51,7 +51,7 @@ export const useProjectMembers = (projectId: string | null) => {
   return useQuery<ProjectMemberRecord[]>({
     enabled: Boolean(projectId),
     queryKey: projectKeys.members(projectId),
-    queryFn: () => apiClient.get(`/api/projects/${projectId}/members`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/projects/${projectId}/members`),
     // Membership is an entitlement, not display data. Do not carry a previous
     // project's role into a new route, and re-check a mounted surface when it
     // regains focus so a role change takes effect without a page reload.
@@ -96,7 +96,7 @@ export const useCreateProject = () => {
 
   return useMutation({
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
-      apiClient.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
+      apiClient.post<ProjectRecord>('/api/v1/tasks/projects', input, undefined, ProjectRecordSchema),
     onSuccess: async () => {
       // The sidebar resolves a project's explicit channel target from the
       // team's canonical `projectIds`. Refresh both directories together so a
@@ -150,7 +150,7 @@ export const useUpdateProject = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    // Only the fields a caller names are sent: `PATCH /api/projects/:id`
+    // Only the fields a caller names are sent: `PATCH /api/v1/tasks/projects/:id`
     // treats an absent field as unchanged, and Settings › General saves what
     // the person actually edited rather than restating the rest.
     mutationFn: ({ projectId, ...fields }: {
@@ -162,7 +162,7 @@ export const useUpdateProject = () => {
       visibility?: 'public' | 'protected'
     }) =>
       apiClient.patch<ProjectRecord>(
-        `/api/projects/${projectId}`,
+        `/api/v1/tasks/projects/${projectId}`,
         Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
         undefined,
         ProjectRecordSchema,
@@ -180,7 +180,7 @@ export const useDeleteProject = () => {
 
   return useMutation({
     mutationFn: (projectId: string) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${projectId}`),
+      apiClient.delete<{ ok: true }>(`/api/v1/tasks/projects/${projectId}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
@@ -194,7 +194,7 @@ export const useAddProjectMember = () => {
 
   return useMutation({
     mutationFn: (input: { projectId: string; userId: string; role?: string }) =>
-      apiClient.post<{ ok: true }>(`/api/projects/${input.projectId}/members`, {
+      apiClient.post<{ ok: true }>(`/api/v1/tasks/projects/${input.projectId}/members`, {
         userId: input.userId,
         role: input.role,
       }),
@@ -211,7 +211,7 @@ export const useRemoveProjectMember = () => {
 
   return useMutation({
     mutationFn: (input: { projectId: string; userId: string }) =>
-      apiClient.delete<{ ok: true }>(`/api/projects/${input.projectId}/members/${input.userId}`),
+      apiClient.delete<{ ok: true }>(`/api/v1/tasks/projects/${input.projectId}/members/${input.userId}`),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: projectKeys.all })
       void queryClient.invalidateQueries({ queryKey: projectKeys.members(input.projectId) })

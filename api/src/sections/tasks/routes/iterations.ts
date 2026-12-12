@@ -1,14 +1,16 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { createApiResponse, parseInput, sendAck, sendApiError, sendCreated } from '../../../platform/http.js'
 import {
   CreateIterationBodySchema,
   IterationRecordSchema,
   ProjectInsightsRecordSchema,
   UpdateIterationBodySchema,
 } from '../contracts/tasks-board.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import type { TasksSectionDeps } from '../deps.js'
 import {
   createIteration,
   deleteIteration,
@@ -16,9 +18,17 @@ import {
   listIterations,
   updateIteration,
 } from '../services/iterations.js'
-import type { RouteDeps } from './types.js'
 
-export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
+const IterationIdParamsSchema = z.object({ iterationId: z.string().min(1) })
+
+export const registerIterationRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    TasksSectionDeps,
+    'isProjectAccessibleToActor' | 'prisma' | 'requireActorContext' | 'requireProjectModifier'
+  >,
+): void => {
   const { prisma, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
 
   // Single seam for every iteration route: a project is only loadable by an
@@ -39,11 +49,13 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
       select: { id: true, projectId: true },
     })
 
-  app.get('/api/projects/:projectId/iterations', async (request, reply) => {
+  app.get('/projects/:projectId/iterations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -54,11 +66,13 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(IterationRecordSchema.array().parse(iterations))
   })
 
-  app.get('/api/projects/:projectId/insights', async (request, reply) => {
+  app.get('/projects/:projectId/insights', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -74,11 +88,13 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
   // an organisation owner or admin), not organisation ownership — otherwise a
   // member who can create the board an iteration filters could not create the
   // iteration itself.
-  app.post('/api/projects/:projectId/iterations', async (request, reply) => {
+  app.post('/projects/:projectId/iterations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const project = await loadProject(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
@@ -89,14 +105,16 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!body) return reply
 
     const iteration = await createIteration(prisma, project, body)
-    return reply.code(201).send(createApiResponse(IterationRecordSchema.parse(iteration)))
+    return sendCreated(reply, IterationRecordSchema.parse(iteration))
   })
 
-  app.patch('/api/iterations/:iterationId', async (request, reply) => {
+  app.patch('/iterations/:iterationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { iterationId } = request.params as { iterationId: string }
+    const params = parseInput(IterationIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { iterationId } = params
     const iteration = await loadIterationProject(iterationId, actorContext.tenant.organizationId)
     if (!iteration) {
       sendApiError(reply, 404, 'ITERATION_NOT_FOUND', 'Iteration not found')
@@ -118,11 +136,13 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(IterationRecordSchema.parse(result))
   })
 
-  app.delete('/api/iterations/:iterationId', async (request, reply) => {
+  app.delete('/iterations/:iterationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { iterationId } = request.params as { iterationId: string }
+    const params = parseInput(IterationIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { iterationId } = params
     const iteration = await loadIterationProject(iterationId, actorContext.tenant.organizationId)
     if (!iteration) {
       sendApiError(reply, 404, 'ITERATION_NOT_FOUND', 'Iteration not found')
@@ -131,6 +151,6 @@ export const registerIterationRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!(await requireProjectModifier(actorContext, iteration.projectId, reply))) return reply
 
     await deleteIteration(prisma, iteration.projectId, iterationId)
-    return createApiResponse({ ok: true })
+    return sendAck(reply)
   })
 }

@@ -7,7 +7,7 @@ import Fastify from 'fastify'
 
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 
-import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
+import { registerBoardSourceWebhookRoutes } from '../src/sections/tasks/routes/board-sources/webhooks.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -28,7 +28,9 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const buildApp = async (prisma: PrismaClient) => {
   const app = Fastify()
-  registerBoardSourceWebhookRoutes(app, { prisma } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerBoardSourceWebhookRoutes(scopedApp, { prisma } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
   await app.ready()
   return app
 }
@@ -58,7 +60,7 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
     for (const attempt of [1, 2, 3]) {
       const response = await app.inject({
         method: 'POST',
-        url: `/api/board-sources/webhooks/linear/${tokenA}`,
+        url: `/api/v1/tasks/board-sources/webhooks/linear/${tokenA}`,
         payload,
       })
       assert.equal(response.statusCode, 202, `attempt ${attempt}`)
@@ -76,7 +78,7 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
     // and only the token says which source can verify it.
     const scoped = await app.inject({
       method: 'POST',
-      url: `/api/board-sources/webhooks/linear/${tokenB}`,
+      url: `/api/v1/tasks/board-sources/webhooks/linear/${tokenB}`,
       payload,
     })
     assert.equal(scoped.statusCode, 202)
@@ -107,7 +109,7 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     for (const attempt of [1, 2]) {
       const response = await app.inject({
         method: 'POST',
-        url: `/api/board-sources/webhooks/jira/${token}`,
+        url: `/api/v1/tasks/board-sources/webhooks/jira/${token}`,
         payload,
       })
       assert.equal(response.statusCode, 202, `attempt ${attempt}`)
@@ -117,7 +119,7 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     // A genuinely different event on the same source is a different job.
     const other = await app.inject({
       method: 'POST',
-      url: `/api/board-sources/webhooks/jira/${token}`,
+      url: `/api/v1/tasks/board-sources/webhooks/jira/${token}`,
       payload: later,
     })
     assert.equal(other.statusCode, 202)

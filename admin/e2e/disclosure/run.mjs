@@ -221,14 +221,14 @@ const main = async () => {
       'the private run task records the source canary before its read gate is exercised',
     )
     for (const [label, token] of [['group reader', audienceToken], ['agent owner', ownerToken]]) {
-      const taskList = await api('/api/tasks', token)
+      const taskList = await api('/api/v1/tasks', token)
       assertNoSecret(JSON.stringify(taskList.data), `${label} task list`)
       assert.equal(
         taskList.data.some((task) => task.id === privateTask.id),
         false,
         `${label} cannot enumerate the private run task`,
       )
-      const taskResponse = await fetch(`${API_URL}/api/tasks/${privateTask.id}`, {
+      const taskResponse = await fetch(`${API_URL}/api/v1/tasks/${privateTask.id}`, {
         headers: { authorization: `Bearer ${token}` },
       })
       const taskText = await taskResponse.text()

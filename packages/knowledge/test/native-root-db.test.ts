@@ -10,7 +10,7 @@ import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 /**
  * The root column's project rows (data-and-api.md §7). Two things broke
  * together: the root listed `viewer.projectIds` (memberships only) while
- * `GET /api/projects` lists every live project for an organisation
+ * `GET /api/v1/tasks/projects` lists every live project for an organisation
  * owner/admin, so an owner's own project had no folder; and a project's
  * Documents space waited for a first open, so the row that did appear could
  * be a `project-unopened` placeholder. The root now takes the caller's

@@ -8,7 +8,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { getTask } from '../src/services/tasks.js'
+import { getTask } from '../src/sections/tasks/public.js'
 
 // A board's labels through the MCP server, against a real database: the
 // scope gate, `boardId` reaching the shared functions (absent ⇒ the default

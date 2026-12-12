@@ -78,7 +78,7 @@ const main = async () => {
     await createProjectThroughSidebar({ name: firstProjectName, page: page.page })
     await createProjectThroughSidebar({ name: secondProjectName, page: page.page })
 
-    const projects = await api('/api/projects', { token: seed.token })
+    const projects = await api('/api/v1/tasks/projects', { token: seed.token })
     const firstProject = projects.find((project) => project.name === firstProjectName)
     const secondProject = projects.find((project) => project.name === secondProjectName)
     assert.ok(firstProject && secondProject, 'both sidebar-created projects are returned by the live projects API')
@@ -167,7 +167,7 @@ const main = async () => {
     if (browser) await browser.close()
     if (createdChannel) await removeFixtureChannel(createdChannel.id)
     for (const project of createdProjects.reverse()) {
-      await api(`/api/projects/${project.id}`, { method: 'DELETE', token: seed.token })
+      await api(`/api/v1/tasks/projects/${project.id}`, { method: 'DELETE', token: seed.token })
     }
   }
 }

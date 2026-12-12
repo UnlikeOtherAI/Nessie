@@ -19,9 +19,9 @@ import {
 test('the registration asks for this team’s issues at this URL', () => {
   const input = buildWebhookCreateInput(
     { teamId: 'team-uuid', teamKey: 'KM' },
-    { url: 'https://nessie.example/api/board-sources/webhooks/linear/tok' },
+    { url: 'https://nessie.example/api/v1/tasks/board-sources/webhooks/linear/tok' },
   )
-  assert.equal(input.url, 'https://nessie.example/api/board-sources/webhooks/linear/tok')
+  assert.equal(input.url, 'https://nessie.example/api/v1/tasks/board-sources/webhooks/linear/tok')
   assert.equal(input.teamId, 'team-uuid')
   assert.equal(input.enabled, true)
   // Issues, their comments (a deletion only ever arrives this way) and their

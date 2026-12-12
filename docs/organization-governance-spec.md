@@ -267,9 +267,9 @@ All endpoint paths in this section are logical names. The actual HTTP mount path
 - `POST /api/secrets/access/check`
   - secret-specific access check for pre-execution path
   - reason codes aligned to secret runtime contract
-- `POST /api/projects/{projectId}/safety/preflight`
+- `POST /api/v1/tasks/projects/{projectId}/safety/preflight`
   - deterministic impact graph for destructive or credential-changing actions before approval
-- `POST /api/projects/{projectId}/safety/degrade`
+- `POST /api/v1/tasks/projects/{projectId}/safety/degrade`
   - force project into safe mode (deploy and write actions blocked)
 - `POST /projects/{projectId}/safety/restore`
   - restore project from safe mode after approval

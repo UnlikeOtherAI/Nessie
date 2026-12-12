@@ -157,6 +157,14 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/github',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
+  [
+    'api/src/sections/tasks/routes/projects.ts -> api/src/services/attachments',
+    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
+  ],
+  [
+    'api/src/sections/tasks/services/tasks.ts -> api/src/services/run-derived-read',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
 ])
 
 const IMPORT_RE = /(?:import|export)\s+(?:type\s+)?[\s\S]*?\s+from\s+['"](\.\.?\/[^'"]+)['"]|import\s*\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g

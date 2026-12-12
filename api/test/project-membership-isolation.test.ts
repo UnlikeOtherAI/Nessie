@@ -5,7 +5,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { taskVisibilityWhere, type TaskVisibility } from '../src/services/tasks.js'
+import { taskVisibilityWhere, type TaskVisibility } from '../src/sections/tasks/public.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000002'

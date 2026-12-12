@@ -74,7 +74,7 @@ const editTask = async (page, title, editedTitle, column) => {
 const waitForBoardTask = async (token, projectId, boardId, title, expectedColumnId) => {
   const deadline = Date.now() + 20_000
   while (Date.now() < deadline) {
-    const task = (await api(`/api/projects/${projectId}/boards/${boardId}/tasks`, { token })).tasks.find((item) => item.title === title)
+    const task = (await api(`/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`, { token })).tasks.find((item) => item.title === title)
     if (task && (!expectedColumnId || task.columnId === expectedColumnId)) return task
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
@@ -175,12 +175,12 @@ const main = async () => {
   let browser; let desktop; let phone; let tablet; let desktopPage; let phonePage; let tabletPage
   let project; let loadFailureProject; let redirectedProject; let sourceBoard; let boardAId; let boardBId
   try {
-    project = await api('/api/projects', {
+    project = await api('/api/v1/tasks/projects', {
       body: { name: `Project usability ${runId}`, teamId: seed.team.id },
       method: 'POST',
       token: seed.token,
     })
-    const boards = await call(`/api/projects/${project.id}/boards`, { token: seed.token })
+    const boards = await call(`/api/v1/tasks/projects/${project.id}/boards`, { token: seed.token })
     sourceBoard = boards.find((board) => board.isDefault) ?? boards[0]
     assert.ok(sourceBoard, 'the disposable project has a default board')
     // The seeded project is already present in the sidebar. Switching to it
@@ -209,7 +209,7 @@ const main = async () => {
     await exerciseRichBoardAssigneesPhone({
       adminUrl: ADMIN_URL, board: boardA, page: phonePage.page, projectId: project.id, shot, viewer,
     })
-    const boardB = await api(`/api/projects/${project.id}/boards`, { body: { copyColumnsFromBoardId: boardA.id, name: `Isolation proof ${runId}` }, method: 'POST', token: seed.token })
+    const boardB = await api(`/api/v1/tasks/projects/${project.id}/boards`, { body: { copyColumnsFromBoardId: boardA.id, name: `Isolation proof ${runId}` }, method: 'POST', token: seed.token })
     boardBId = boardB.id
     const loadFailureTask = await exerciseProjectLoadFailures({
       adminUrl: ADMIN_URL,
@@ -233,7 +233,7 @@ const main = async () => {
     assert.ok(firstColumn && secondColumn && boardBFirstColumn, 'the boards have lifecycle columns')
     const createdTitle = `QA flow ${runId}`; const editedTitle = `QA edited ${runId}`; const touchTitle = `QA touch ${runId}`; const boardBTitle = `QA board B ${runId}`
     const excerptTitle = `QA excerpt ${runId}`
-    const excerptTask = await api('/api/tasks', {
+    const excerptTask = await api('/api/v1/tasks', {
       body: {
         boardId: boardA.id,
         detail: 'Long implementation detail must not replace the explicit excerpt.',
@@ -302,7 +302,7 @@ const main = async () => {
     // The watcher message stores only a ticket pointer. Its old board value is
     // deliberately wrong here: the click must resolve the live ticket and land
     // on the board it occupies now, through the normal project detail route.
-    const chatTask = await api('/api/tasks', {
+    const chatTask = await api('/api/v1/tasks', {
       body: { boardId: boardA.id, projectId: project.id, title: `Chat ticket ${runId}` },
       method: 'POST',
       token: seed.token,
@@ -334,10 +334,10 @@ const main = async () => {
     // The card is already mounted and has read the task on board A. Moving it
     // now proves the project entry refreshes that shared id-keyed query rather
     // than opening the card's minute-old cached placement.
-    await api(`/api/tasks/${chatTask.id}/move`, {
+    await api(`/api/v1/tasks/${chatTask.id}/move`, {
       body: { columnId: boardBFirstColumn.id }, method: 'POST', token: seed.token,
     })
-    const chatTaskDetail = await api(`/api/tasks/${chatTask.id}`, { token: seed.token })
+    const chatTaskDetail = await api(`/api/v1/tasks/${chatTask.id}`, { token: seed.token })
     assert.equal(chatTaskDetail.boardPlacement?.boardId, boardB.id)
     assert.equal(chatTaskDetail.boardPlacement?.columnId, boardBFirstColumn.id)
     assert.equal(
@@ -360,16 +360,16 @@ const main = async () => {
     // A cold ticket link must not depend on the board page's capped, filtered
     // list. An archived ticket behind a deliberately different board still
     // resolves through the entitled detail endpoint and opens the same dialog.
-    const archivedTask = await api('/api/tasks', {
+    const archivedTask = await api('/api/v1/tasks', {
       body: { boardId: boardB.id, projectId: project.id, title: `Archived ticket ${runId}` },
       method: 'POST',
       token: seed.token,
     })
-    await api(`/api/tasks/${archivedTask.id}/transition`, {
+    await api(`/api/v1/tasks/${archivedTask.id}/transition`, {
       body: { status: 'cancelled' }, method: 'POST', token: seed.token,
     })
     assert.deepEqual(
-      (await api(`/api/tasks/${archivedTask.id}`, { token: seed.token })).boardPlacement,
+      (await api(`/api/v1/tasks/${archivedTask.id}`, { token: seed.token })).boardPlacement,
       { boardId: boardB.id, columnId: null, position: null },
       'an archived ticket keeps its actual board while correctly resolving to no column',
     )
@@ -391,15 +391,15 @@ const main = async () => {
     await desktopPage.page.getByRole('button', { name: 'Close ticket' }).click()
     await desktopPage.page.getByText('That ticket is no longer available to you.').waitFor({ state: 'hidden' })
 
-    redirectedProject = await api('/api/projects', {
+    redirectedProject = await api('/api/v1/tasks/projects', {
       body: { name: `Task redirect ${runId}`, teamId: seed.team.id },
       method: 'POST',
       token: seed.token,
     })
-    const redirectBoards = await api(`/api/projects/${redirectedProject.id}/boards`, { token: seed.token })
+    const redirectBoards = await api(`/api/v1/tasks/projects/${redirectedProject.id}/boards`, { token: seed.token })
     const redirectBoard = redirectBoards.find((candidate) => candidate.isDefault) ?? redirectBoards[0]
     assert.ok(redirectBoard, 'the redirected project has a default board')
-    const redirectedTask = await api('/api/tasks', {
+    const redirectedTask = await api('/api/v1/tasks', {
       body: { projectId: redirectedProject.id, title: `Moved project ticket ${runId}` },
       method: 'POST',
       token: seed.token,
@@ -487,13 +487,13 @@ const main = async () => {
     await phone?.close().catch(() => {})
     await tablet?.close().catch(() => {})
     await browser?.close().catch(() => {})
-    for (const taskId of createdTaskIds) await api(`/api/tasks/${taskId}/transition`, { body: { status: 'cancelled' }, method: 'POST', token: seed.token }).catch((error) => cleanupFailures.push(`cancel task ${taskId}: ${error.message}`))
-    if (sourceBoard && boardAId) await api(`/api/projects/${project.id}/boards/${sourceBoard.id}`, { body: { isDefault: true }, method: 'PATCH', token: seed.token }).catch((error) => cleanupFailures.push(`restore default board: ${error.message}`))
-    for (const boardId of [boardBId, boardAId]) if (boardId) await api(`/api/projects/${project.id}/boards/${boardId}?newDefaultBoardId=${sourceBoard.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete board ${boardId}: ${error.message}`))
+    for (const taskId of createdTaskIds) await api(`/api/v1/tasks/${taskId}/transition`, { body: { status: 'cancelled' }, method: 'POST', token: seed.token }).catch((error) => cleanupFailures.push(`cancel task ${taskId}: ${error.message}`))
+    if (sourceBoard && boardAId) await api(`/api/v1/tasks/projects/${project.id}/boards/${sourceBoard.id}`, { body: { isDefault: true }, method: 'PATCH', token: seed.token }).catch((error) => cleanupFailures.push(`restore default board: ${error.message}`))
+    for (const boardId of [boardBId, boardAId]) if (boardId) await api(`/api/v1/tasks/projects/${project.id}/boards/${boardId}?newDefaultBoardId=${sourceBoard.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete board ${boardId}: ${error.message}`))
     if (redirectedProject) await clearFixtureKnowledge(redirectedProject.id).catch((error) => cleanupFailures.push(`delete redirect fixture knowledge: ${error.message}`))
     if (project) await clearFixtureKnowledge(project.id).catch((error) => cleanupFailures.push(`delete fixture knowledge: ${error.message}`))
-    if (redirectedProject) await api(`/api/projects/${redirectedProject.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete redirect project: ${error.message}`))
-    if (project) await api(`/api/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete disposable project: ${error.message}`))
+    if (redirectedProject) await api(`/api/v1/tasks/projects/${redirectedProject.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete redirect project: ${error.message}`))
+    if (project) await api(`/api/v1/tasks/projects/${project.id}`, { method: 'DELETE', token: seed.token }).catch((error) => cleanupFailures.push(`delete disposable project: ${error.message}`))
   }
   if (cleanupFailures.length > 0) throw new Error(`project-usability cleanup failed:\n  ${cleanupFailures.join('\n  ')}`)
   console.log('project-usability e2e: passed (project load recovery, administration permissions, lifecycle, isolation, ticket activity, phone touch scroll)')

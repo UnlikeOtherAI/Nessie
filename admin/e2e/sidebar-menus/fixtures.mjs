@@ -332,7 +332,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     if (path === '/api/v1/identity/auth/providers' || path === '/api/v1/identity/presence') return []
     if (path === '/api/v1/identity/auth/accounts') return { accounts: [] }
     if (path === '/api/v1/identity/organizations/current') return null
-    if (path === '/api/projects') return projects
+    if (path === '/api/v1/tasks/projects') return projects
     if (path === '/api/v1/identity/teams') return teams
     if (path === '/api/channels') return channelList
     if (path === '/api/v1/identity/users') return users
@@ -383,9 +383,9 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
       return Object.values(conversations).flat().find((row) => row.id === standing[1]) ?? null
     }
 
-    const projectBoards = /^\/api\/projects\/([^/]+)\/boards$/u.exec(path)
+    const projectBoards = /^\/api\/v1\/tasks\/projects\/([^/]+)\/boards$/u.exec(path)
     if (projectBoards) return boards[projectBoards[1]] ?? []
-    const oneProject = /^\/api\/projects\/([^/]+)$/u.exec(path)
+    const oneProject = /^\/api\/v1\/tasks\/projects\/([^/]+)$/u.exec(path)
     if (oneProject) return projects.find((item) => item.id === oneProject[1]) ?? null
 
     if (path === '/api/knowledge-base/root') return knowledgeRoot

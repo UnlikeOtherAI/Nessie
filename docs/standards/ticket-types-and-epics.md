@@ -81,7 +81,7 @@ board, one level deep; and one writer keeps the tree true.
     and the write (the foreign key's `P2003`) with the same refusal.
 
   The refusal is `TYPE_NOT_ON_BOARD` everywhere: a 400 on the `typeId` field
-  from `POST /api/tasks` and `PATCH /api/tasks/:taskId`, a sentence naming
+  from `POST /api/v1/tasks` and `PATCH /api/v1/tasks/:taskId`, a sentence naming
   `ticket_board_read` from the worker's tools, and one naming
   `nessie_task_type_list` from MCP.
 - **History.** A change writes `type_changed { from, to }` with `by` and
@@ -171,7 +171,7 @@ board, one level deep; and one writer keeps the tree true.
 ## Administering a board's types
 
 - **Routes** (`api/src/routes/task-types.ts`):
-  `GET /api/projects/:projectId/boards/:boardId/types`,
+  `GET /api/v1/tasks/projects/:projectId/boards/:boardId/types`,
   `POST …/types`, `PATCH …/types/:typeId` and `POST …/types/:typeId/delete`.
   Reading is reading the project; every write is changing the project
   (`requireProjectModifier`) — the board gate labels and columns take, shared
@@ -254,7 +254,7 @@ an epic's tickets. Readability is always the caller's callback — the API's
 — the precedent `searchProjectTasks`' own `isReadable` set.
 
 - **A link names only a readable epic of the ticket's own board.** Every read
-  — the board read, a ticket's detail, a search page, `GET /api/tasks`, a
+  — the board read, a ticket's detail, a search page, `GET /api/v1/tasks`, a
   tool's answer — projects `parentTaskId` only when it names a readable
   epic-role ticket of the child's own home board (`projectReadableParents`,
   `withBoardEpics`); anything else reads as null and the child sits at the top
@@ -266,10 +266,10 @@ an epic's tickets. Readability is always the caller's callback — the API's
   counts status `done` (an archived done ticket included), and both count only
   tickets the reader may read. Two reads for the epics, one for their tickets
   and one for their pins, bounded by the ids the page names.
-- **A ticket's detail** (`GET /api/tasks/:id`, `nessie_task_get`,
+- **A ticket's detail** (`GET /api/v1/tasks/:id`, `nessie_task_get`,
   `describeTaskPlacement`) adds `parent` — its epic's summary — and, for an
   epic, `progress`, through the same epic read on the ticket's own board.
-- **The one ticket search.** `GET /api/tasks/search` takes `boardId`, `typeId`
+- **The one ticket search.** `GET /api/v1/tasks/search` takes `boardId`, `typeId`
   (or `none`), `isEpic`, `parentTaskId` (or `none`) and `includeArchived`, as
   `ticket_search` does. Filters alone are a query; `query` is needed only
   without one. An epic's tickets list only when the caller may read the epic

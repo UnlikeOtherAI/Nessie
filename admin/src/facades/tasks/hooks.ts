@@ -32,7 +32,7 @@ export const useTasks = (projectId?: string) => {
   return useQuery<TaskRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: taskKeys.forProject(projectId),
-    queryFn: () => apiClient.get(`/api/tasks${projectId ? `?project=${projectId}` : ''}`),
+    queryFn: () => apiClient.get(`/api/v1/tasks${projectId ? `?project=${projectId}` : ''}`),
   })
 }
 
@@ -40,7 +40,7 @@ export const useTaskChecklist = (taskId?: string) => {
   const apiClient = useApiClient()
   return useQuery<TaskChecklistRecord | null>({
     queryKey: taskKeys.checklist(taskId),
-    queryFn: () => apiClient.get(`/api/tasks/${taskId}/checklist`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/${taskId}/checklist`),
     enabled: Boolean(taskId),
   })
 }
@@ -50,7 +50,7 @@ export const useApplyTaskChecklist = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { taskId: string; agentId: string; templateId: string }) =>
-      apiClient.post<TaskChecklistRecord>(`/api/tasks/${input.taskId}/checklist`, input),
+      apiClient.post<TaskChecklistRecord>(`/api/v1/tasks/${input.taskId}/checklist`, input),
     onSuccess: (result, input) => {
       queryClient.setQueryData(taskKeys.checklist(input.taskId), result)
       void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(input.taskId) })
@@ -64,7 +64,7 @@ export const useUpdateTaskChecklistStep = () => {
   return useMutation({
     mutationFn: (input: { taskId: string; stepKey: string; completed: boolean; result?: string | null }) => {
       const { taskId, stepKey, ...body } = input
-      return apiClient.patch<TaskChecklistRecord>(`/api/tasks/${taskId}/checklist/steps/${stepKey}`, body)
+      return apiClient.patch<TaskChecklistRecord>(`/api/v1/tasks/${taskId}/checklist/steps/${stepKey}`, body)
     },
     onSuccess: (result, input) => {
       queryClient.setQueryData(taskKeys.checklist(input.taskId), result)
@@ -77,7 +77,7 @@ export const useTaskAssignees = () => {
   const apiClient = useApiClient()
   return useQuery<AssignableUser[]>({
     queryKey: taskKeys.assignees,
-    queryFn: () => apiClient.get('/api/tasks/assignees'),
+    queryFn: () => apiClient.get('/api/v1/tasks/assignees'),
   })
 }
 
@@ -92,7 +92,7 @@ const refreshPresentedTask = (queryClient: ReturnType<typeof useQueryClient>, id
 }
 
 /**
- * The body of `POST /api/tasks` (`api/src/contracts/tasks-board.ts`).
+ * The body of `POST /api/v1/tasks` (`api/src/contracts/tasks-board.ts`).
  * `labelIds` names the card's labels; `attachmentIds` links uploads made
  * before the task existed, so they become the new task's attachments.
  */
@@ -117,7 +117,7 @@ export type CreateTaskInput = {
   attachmentIds?: string[]
 }
 
-/** The body of `PATCH /api/tasks/:id`, plus the id it addresses. */
+/** The body of `PATCH /api/v1/tasks/:id`, plus the id it addresses. */
 export type UpdateTaskInput = {
   id: string
   title?: string
@@ -145,7 +145,7 @@ export const useCreateTask = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/tasks', input),
+    mutationFn: (input: CreateTaskInput) => apiClient.post<TaskRecord>('/api/v1/tasks', input),
     onSuccess: (_task, input) => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       // A new ticket of an epic moves its progress, which its open dialog reads.
@@ -163,7 +163,7 @@ export const useUpdateTask = () => {
   return useMutation({
     mutationFn: (input: UpdateTaskInput) => {
       const { id, ...fields } = input
-      return apiClient.patch<TaskRecord>(`/api/tasks/${id}`, fields)
+      return apiClient.patch<TaskRecord>(`/api/v1/tasks/${id}`, fields)
     },
     onSuccess: (_task, input) => {
       refreshPresentedTask(queryClient, input.id)
@@ -182,7 +182,7 @@ export const useArchiveDoneTasks = () => {
       /** The board whose Done column was clicked; its tickets only. */
       boardId?: string
       olderThanDays?: number | null
-    }) => apiClient.post<{ count: number }>('/api/tasks/archive-done', input),
+    }) => apiClient.post<{ count: number }>('/api/v1/tasks/archive-done', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
@@ -195,7 +195,7 @@ export const useSetTaskIteration = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { id: string; iterationId: string | null }) =>
-      apiClient.post<TaskRecord>(`/api/tasks/${input.id}/iteration`, {
+      apiClient.post<TaskRecord>(`/api/v1/tasks/${input.id}/iteration`, {
         iterationId: input.iterationId,
       }),
     onSuccess: (_task, input) => {
@@ -211,7 +211,7 @@ export const useUpdateTaskPoints = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { id: string; storyPoints: number | null }) =>
-      apiClient.patch<TaskRecord>(`/api/tasks/${input.id}`, { storyPoints: input.storyPoints }),
+      apiClient.patch<TaskRecord>(`/api/v1/tasks/${input.id}`, { storyPoints: input.storyPoints }),
     onSuccess: (_task, input) => {
       refreshPresentedTask(queryClient, input.id)
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
@@ -229,7 +229,7 @@ export const useAssignTask = () => {
       assigneeUserId?: string | null
       assigneeAgentId?: string | null
     }) =>
-      apiClient.post<TaskRecord>(`/api/tasks/${input.id}/assign`, {
+      apiClient.post<TaskRecord>(`/api/v1/tasks/${input.id}/assign`, {
         assigneeUserId: input.assigneeUserId ?? null,
         assigneeAgentId: input.assigneeAgentId ?? null,
       }),
@@ -273,7 +273,7 @@ export const useMoveTask = () => {
   const queryClient = useQueryClient()
   return useMutation<TaskRecord, Error, { id: string; columnId: string; position?: number }>({
     mutationFn: (input) =>
-      apiClient.post<TaskRecord>(`/api/tasks/${input.id}/move`, {
+      apiClient.post<TaskRecord>(`/api/v1/tasks/${input.id}/move`, {
         columnId: input.columnId,
         position: input.position,
       }),
@@ -292,7 +292,7 @@ export const useTransitionTask = () => {
   const queryClient = useQueryClient()
   return useMutation<TaskRecord, Error, { id: string; status: TaskStatus }, TransitionContext>({
     mutationFn: (input) =>
-      apiClient.post<TaskRecord>(`/api/tasks/${input.id}/transition`, { status: input.status }),
+      apiClient.post<TaskRecord>(`/api/v1/tasks/${input.id}/transition`, { status: input.status }),
     // Optimistically move the dragged card across columns so the board feels
     // instant; roll back on failure (e.g. a transition the API rejects).
     onMutate: async (input) => {
@@ -321,7 +321,7 @@ export const useListedTasks = (taskIds: readonly string[]) => {
   return useQuery<TaskRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: taskKeys.listed(taskIds.join(',')),
-    queryFn: () => apiClient.get(`/api/tasks?ids=${taskIds.map(encodeURIComponent).join(',')}`),
+    queryFn: () => apiClient.get(`/api/v1/tasks?ids=${taskIds.map(encodeURIComponent).join(',')}`),
     enabled: taskIds.length > 0,
     staleTime: 30_000,
   })
@@ -341,7 +341,7 @@ export const usePresentedTask = (taskId?: string) => {
     // previous ticket while its own load is in flight. A stale ticket could
     // otherwise be opened or rendered after the reader's access changed.
     queryKey: taskKeys.presented(taskId),
-    queryFn: () => apiClient.get(`/api/tasks/${taskId}`),
+    queryFn: () => apiClient.get(`/api/v1/tasks/${taskId}`),
     enabled: Boolean(taskId),
     // A card can stay mounted in chat while its ticket is moved elsewhere.
     // Opening its link always refreshes the shared, entitlement-gated record.

@@ -10,7 +10,7 @@ import {
 } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
 
-import { registerBoardSourceRoutes } from '../src/routes/board-sources/sources.js'
+import { registerBoardSourceRoutes } from '../src/sections/tasks/routes/board-sources/sources.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -143,17 +143,19 @@ const buildApp = async (input: {
   clearBoardSourceAdapters()
   registerBoardSourceAdapter('linear', () => stubAdapter(input.removals))
 
-  registerBoardSourceRoutes(app, {
-    encryptionKeyRing: ENCRYPTION_KEY_RING,
-    prisma,
-    config: { auth: { secret: ENCRYPTION_SECRET }, api: { publicUrl: 'http://localhost:5454' } },
-    requireActorContext: () => ({
-      actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
-    }),
-    requireProjectModifier: async () => true,
-    isProjectAccessibleToActor: async () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerBoardSourceRoutes(scopedApp, {
+      encryptionKeyRing: ENCRYPTION_KEY_RING,
+      prisma,
+      config: { auth: { secret: ENCRYPTION_SECRET }, api: { publicUrl: 'http://localhost:5454' } },
+      requireActorContext: () => ({
+        actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
+        tenant: { organizationId },
+      }),
+      requireProjectModifier: async () => true,
+      isProjectAccessibleToActor: async () => true,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
 
   await app.ready()
   return app
@@ -177,7 +179,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
       }),
     ],
   })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   assert.equal(response.statusCode, 200, response.body)
   const [record] = JSON.parse(response.body).data
 
@@ -196,7 +198,7 @@ test('the board reads whether a sync is running and how updates arrive', async (
 
 test('a source with no registration says so rather than claiming to be live', async () => {
   const app = await buildApp({ removals: [], rows: [sourceRow({ webhookExternalId: null })] })
-  const response = await app.inject({ method: 'GET', url: `/api/projects/${projectId}/sources` })
+  const response = await app.inject({ method: 'GET', url: `/api/v1/tasks/projects/${projectId}/sources` })
   const [record] = JSON.parse(response.body).data
   assert.equal(record.webhookActive, false)
   clearBoardSourceAdapters()
@@ -211,7 +213,7 @@ test('the default board keeps connected sources visible before they have cards',
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [sourceId])
@@ -230,7 +232,7 @@ test('a native-only board shows no connected sources', async () => {
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data, [])
@@ -254,7 +256,7 @@ test('a non-default board finds a connected source beyond the card render cap', 
   })
   const response = await app.inject({
     method: 'GET',
-    url: `/api/projects/${projectId}/sources?boardId=${boardId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources?boardId=${boardId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(JSON.parse(response.body).data.map((source: { id: string }) => source.id), [otherSourceId])
@@ -270,7 +272,7 @@ test('removing a source takes its webhook out of the provider with it', async ()
   })
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/projects/${projectId}/sources/${sourceId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   // Otherwise the person's Linear keeps a callback per removed source, each
@@ -284,7 +286,7 @@ test('a source that never registered one is removed without dialling the provide
   const app = await buildApp({ removals, rows: [sourceRow({ webhookExternalId: null })] })
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/projects/${projectId}/sources/${sourceId}`,
+    url: `/api/v1/tasks/projects/${projectId}/sources/${sourceId}`,
   })
   assert.equal(response.statusCode, 200, response.body)
   assert.deepEqual(removals, [])
@@ -341,21 +343,23 @@ test('attaching somebody else\'s connection is refused before the connection is 
     },
   }) as unknown as BoardSourceAdapter)
 
-  registerBoardSourceRoutes(app, {
-    encryptionKeyRing: ENCRYPTION_KEY_RING,
-    prisma,
-    requireActorContext: () => ({
-      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId },
-    }),
-    requireProjectModifier: async () => true,
-    isProjectAccessibleToActor: async () => true,
-  } as unknown as RouteDeps)
+  await app.register(async (scopedApp) => {
+    registerBoardSourceRoutes(scopedApp, {
+      encryptionKeyRing: ENCRYPTION_KEY_RING,
+      prisma,
+      requireActorContext: () => ({
+        actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+        tenant: { organizationId },
+      }),
+      requireProjectModifier: async () => true,
+      isProjectAccessibleToActor: async () => true,
+    } as unknown as RouteDeps)
+  }, { prefix: '/api/v1/tasks' })
   await app.ready()
 
   const response = await app.inject({
     method: 'POST',
-    url: `/api/projects/${projectId}/sources`,
+    url: `/api/v1/tasks/projects/${projectId}/sources`,
     payload: { connectionId, container: { teamId: 'team-1' } },
   })
   assert.equal(response.statusCode, 403, response.body)

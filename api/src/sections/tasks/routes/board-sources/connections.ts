@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 
 import {
   AdapterNotRegisteredError,
@@ -17,11 +18,24 @@ import {
   loadBoardSourceConnectionContext,
 } from '@nessie/team-admin'
 
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import type { RouteDeps } from '../types.js'
+import { createApiResponse, parseInput, sendAck, sendApiError } from '../../../../platform/http.js'
+import type { TasksSectionDeps } from '../../deps.js'
 import { callbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
 import { consumeOAuthState, createOAuthState, createPkcePair } from './oauth-state.js'
+
+const ProviderParamsSchema = z.object({ provider: z.string().min(1) })
+const ConnectionIdParamsSchema = z.object({ id: z.string().min(1) })
+const StartOAuthBodySchema = z.object({ reauthorizeConnectionId: z.string().min(1).optional() })
+const CallbackQuerySchema = z.object({
+  code: z.string().optional(),
+  state: z.string().optional(),
+  error: z.string().optional(),
+})
+const CompleteTrelloBodySchema = z.object({
+  state: z.string().min(1),
+  token: z.string().min(1),
+})
 
 /**
  * A person's own delegated authority at a provider — created, re-authorized and
@@ -33,14 +47,17 @@ import { consumeOAuthState, createOAuthState, createPkcePair } from './oauth-sta
  */
 export const registerBoardSourceConnectionRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<
+    TasksSectionDeps,
+    'config' | 'encryptionKeyRing' | 'prisma' | 'requireActorContext' | 'requireUserActor'
+  >,
 ): void => {
   const { prisma, config, encryptionKeyRing, requireActorContext, requireUserActor } = deps
 
   const callbackUrl = (provider: string): string =>
-    `${config.api.publicUrl ?? 'http://localhost:5454'}/api/board-sources/connections/${provider}/callback`
+    `${config.api.publicUrl ?? 'http://localhost:5454'}/api/v1/tasks/board-sources/connections/${provider}/callback`
 
-  app.get('/api/board-sources/providers', async (request, reply) => {
+  app.get('/board-sources/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // Every registered provider, each saying how it can be connected *here*:
@@ -49,19 +66,20 @@ export const registerBoardSourceConnectionRoutes = (
     return createApiResponse(listProviderMethods())
   })
 
-  app.post('/api/board-sources/connections/:provider/start', async (request, reply) => {
+  app.post('/board-sources/connections/:provider/start', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const parsed = BoardSourceProviderSchema.safeParse(
-      (request.params as { provider: string }).provider,
-    )
+    const params = parseInput(ProviderParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const parsed = BoardSourceProviderSchema.safeParse(params.provider)
     if (!parsed.success) {
       sendApiError(reply, 404, 'PROVIDER_UNKNOWN', 'Unknown provider')
       return reply
     }
-    const body = (request.body ?? {}) as { reauthorizeConnectionId?: string }
+    const body = parseInput(StartOAuthBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
 
     let adapter
     try {
@@ -137,8 +155,9 @@ export const registerBoardSourceConnectionRoutes = (
   // constant HTML page that posts the outcome to its opener — never a
   // caller-supplied return URL, which would be an open redirect with a token
   // in the query string.
-  app.get('/api/board-sources/connections/:provider/callback', async (request, reply) => {
-    const query = request.query as { code?: string; state?: string; error?: string }
+  app.get('/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
+    const parsedQuery = CallbackQuerySchema.safeParse(request.query ?? {})
+    const query = parsedQuery.success ? parsedQuery.data : {}
     if (!query.state || (!query.code && !query.error)) {
       return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
     }
@@ -200,16 +219,13 @@ export const registerBoardSourceConnectionRoutes = (
    * credential path in the whole feature, and it exists because Trello has no
    * authorization-code flow at all.
    */
-  app.post('/api/board-sources/connections/trello/complete', async (request, reply) => {
+  app.post('/board-sources/connections/trello/complete', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const body = (request.body ?? {}) as { state?: string; token?: string }
-    if (!body.state || !body.token) {
-      sendApiError(reply, 400, 'VALIDATION_ERROR', 'A state and a token are required')
-      return reply
-    }
+    const body = parseInput(CompleteTrelloBodySchema, request.body ?? {}, reply)
+    if (!body) return reply
     const claimed = await consumeOAuthState(prisma, body.state)
     // The state binds this submission to the authorize request that started it,
     // and to the person who made it — a token posted with somebody else's state
@@ -251,14 +267,14 @@ export const registerBoardSourceConnectionRoutes = (
    * the adapter — not this route — decides what the stored credential is made
    * of. Nothing here is ever echoed back: the response carries a connection id.
    */
-  app.post('/api/board-sources/connections/:provider/api-key', async (request, reply) => {
+  app.post('/board-sources/connections/:provider/api-key', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
-    const parsed = BoardSourceProviderSchema.safeParse(
-      (request.params as { provider: string }).provider,
-    )
+    const params = parseInput(ProviderParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const parsed = BoardSourceProviderSchema.safeParse(params.provider)
     if (!parsed.success) {
       sendApiError(reply, 404, 'PROVIDER_UNKNOWN', 'Unknown provider')
       return reply
@@ -314,7 +330,7 @@ export const registerBoardSourceConnectionRoutes = (
     return createApiResponse({ connectionId: connection.id })
   })
 
-  app.get('/api/board-sources/connections', async (request, reply) => {
+  app.get('/board-sources/connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const isOwner = actorContext.actor.roles?.includes('owner') === true
@@ -350,10 +366,12 @@ export const registerBoardSourceConnectionRoutes = (
     )
   })
 
-  app.get('/api/board-sources/connections/:id/containers', async (request, reply) => {
+  app.get('/board-sources/connections/:id/containers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const params = parseInput(ConnectionIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { id } = params
 
     const connection = await prisma.boardSourceConnection.findFirst({
       where: {
@@ -394,10 +412,12 @@ export const registerBoardSourceConnectionRoutes = (
     }
   })
 
-  app.delete('/api/board-sources/connections/:id', async (request, reply) => {
+  app.delete('/board-sources/connections/:id', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { id } = request.params as { id: string }
+    const params = parseInput(ConnectionIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { id } = params
 
     const connection = await prisma.boardSourceConnection.findFirst({
       where: {
@@ -425,6 +445,6 @@ export const registerBoardSourceConnectionRoutes = (
     }
 
     await prisma.boardSourceConnection.delete({ where: { id } })
-    return createApiResponse({ ok: true })
+    return sendAck(reply)
   })
 }

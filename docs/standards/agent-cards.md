@@ -125,7 +125,7 @@ this standard, not an exception to it.
   assistant message whose `content` is the same list in words; the feed hides
   that text where it draws the card. It holds no ticket fields: the admin's
   `TaskListPresentation` reads each page of ten back through `GET
-  /api/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
+  /api/v1/tasks?ids=` (at most 50 ids, the ordinary task list's own visibility
   and run-derived disclosure checks), so every row is the ticket as it is now,
   and a ticket the reader may not see has no row — the card counts the missing
   ones rather than implying the list is whole. A row is the board's own

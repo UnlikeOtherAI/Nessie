@@ -14,11 +14,12 @@ import {
   ProjectDirectoryEntrySchema,
 } from '@nessie/schemas'
 
-import { ProjectRecordSchema } from '../sections/identity/public.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import type { RouteDeps } from './types.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../platform/http.js'
+import { ProjectRecordSchema } from '../contracts/tasks-board.js'
+import type { TasksSectionDeps } from '../deps.js'
 
 const toProjectRecord = mapProjectRecord
+const ProjectIdParamsSchema = z.object({ projectId: z.string().min(1) })
 
 /**
  * Reading projects, shaped by what the caller is entitled to see.
@@ -32,7 +33,10 @@ const toProjectRecord = mapProjectRecord
  * keeping them in separate modules with separate predicates is what stops the
  * next change from collapsing them back together.
  */
-export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerProjectReadRoutes = (
+  app: FastifyInstance,
+  deps: Pick<TasksSectionDeps, 'prisma' | 'requireActorContext'>,
+): void => {
   const { prisma, requireActorContext } = deps
 
   const projectSearchQuery = z.object({
@@ -40,7 +44,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     limit: z.coerce.number().int().positive().max(50).optional(),
   })
 
-  app.get('/api/projects', async (request, reply) => {
+  app.get('/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -60,7 +64,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // project's name, description and members only, so they know it exists and
   // whom to ask; members and organisation owners/admins get the full record.
   // Registered before `/:projectId` so the literal segment is not read as an id.
-  app.get('/api/projects/directory', async (request, reply) => {
+  app.get('/projects/directory', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -75,10 +79,10 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   // Explicit lookup is wider than browsing by exactly one fact: a protected
   // project's limited card can match its name/description. It still carries no
   // board, task, count, source or settings data for a non-member.
-  app.get('/api/projects/search', async (request, reply) => {
+  app.get('/projects/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const query = parseInput(projectSearchQuery, request.query ?? {}, reply)
+    const query = parseInput(projectSearchQuery, request.query ?? {}, reply, 'query')
     if (!query) return reply
 
     const entries = await listProjectDirectory(
@@ -109,11 +113,13 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
    * with the same `404` a non-existent project gives, so the refusal never
    * confirms the room exists to somebody who may not know.
    */
-  app.get('/api/projects/:projectId', async (request, reply) => {
+  app.get('/projects/:projectId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const { projectId } = request.params as { projectId: string }
+    const params = parseInput(ProjectIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId } = params
     const viewer = {
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,

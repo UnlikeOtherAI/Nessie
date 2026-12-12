@@ -29,7 +29,7 @@ Every new route and every migrated domain follows this standard.
 | `identity` | `/api/v1/identity` | Auth, sessions, accounts, users, people, organizations, teams, memberships, invitations, hosts, presence, statuses, avatars, brand | `/api/auth`, `/api/accounts`, `/api/users`, `/api/people`, `/api/organization`, `/api/organizations`, `/api/team`, `/api/teams`, `/api/hosts`, `/api/presence`, `/api/push-surfaces`, `/api/statuses`, `/api/brand` |
 | `messaging` | `/api/v1/messaging` | Channels, DMs, messages, threads, calls, voice, favorites, search, realtime SSE/WS, alerts, push/devices, meeting links | `/api/channels`, `/api/dm`, `/api/direct-messages`, `/api/messages`, `/api/threads`, `/api/calls`, `/api/voice`, `/api/favorites`, `/api/activity`, `/api/alerts`, `/api/devices`, `/api/push`, `/api/meetings` |
 | `agents` | `/api/v1/agents` | Agents, personal assistant, specialists, agent conversations, cards, todos, designer, thoughts/experience, runs, outcome jobs, plans | `/api/agents`, `/api/personal-assistant`, `/api/global-agents`, `/api/agent-cards`, `/api/todos`, `/api/designer`, `/api/thoughts`, `/api/experience`, `/api/runs`, `/api/outcome-jobs`, `/api/plans` |
-| `tasks` | `/api/v1/tasks` | Projects, boards, board watchers, tasks, fields, labels, types, comments, attachments, checklists, iterations, task sets, board sources, ticket work | `/api/projects`, `/api/tasks`, `/api/iterations`, `/api/board-sources` |
+| `tasks` | `/api/v1/tasks` | Projects, boards, board watchers, tasks, fields, labels, types, comments, attachments, checklists, iterations, task sets, board sources, ticket work | `/api/projects`, `/api/tasks`, `/api/task-sets`, `/api/iterations`, `/api/board-sources`, `/api/threads/:threadId/ticket-work` |
 | `knowledge` | `/api/v1/knowledge` | Knowledge spaces, pages, versions, files, spreadsheets, comments, links, shares, finder, librarian, summary, transfers, uploads & attachments | `/api/knowledge-base`, `/api/uploads`, `/api/attachments` |
 | `comms` | `/api/v1/comms` | Customer comms endpoints/conversations/replies/dispositions/automations, contacts, Meta/Google/Microsoft/Slack connections & webhooks, mail/mailbox/gmail/connected-mail, agent email | `/api/comms`, `/api/mail`, `/api/mailbox`, `/api/mailbox-connections`, `/api/gmail`, `/api/agent-email` |
 | `workflows` | `/api/v1/workflows` | Workflows, installations, runs, step runs, triggers, events, document triggers, standing policies, policy, approvals, audit log, disclosure grants, secrets, resource locks, scoped settings | `/api/workflows`, `/api/workflow-installations`, `/api/workflow-runs`, `/api/workflow-step-runs`, `/api/triggers`, `/api/events`, `/api/standing-policies`, `/api/policy`, `/api/approvals`, `/api/audit-log`, `/api/disclosure-grants`, `/api/secrets`, `/api/resource-locks`, `/api/settings` |
@@ -228,7 +228,7 @@ When ready to split a section into an independent server/deployable:
 | Phase 0 | Platform core (`api/src/platform/`), section registry, `lint-api-sections` gate, declarative `rateLimitBucket` | Complete |
 | Phase 1 (Pilot) | `inference` (`/api/v1/inference/*` — control plane, org & team model catalog, model tiers, subscriptions, local inference) | Complete |
 | Phase 2 | `billing-platform`, `identity` (`/api/v1/billing-platform/*`, `/api/v1/identity/*`) | Complete |
-| Phase 3 | `tasks`, `knowledge` | Planned |
+| Phase 3 | `tasks` (Complete), `knowledge` (Planned) | In progress |
 | Phase 4 | `messaging`, `comms` | Planned |
 | Phase 5 | `agents`, `workflows` | Planned |
 | Phase 6 | `executors`, `integrations`, retire legacy `RouteDeps` & `register-api-routes.ts` | Planned |
@@ -336,3 +336,74 @@ Base prefix: `/api/v1/billing-platform` (root liveness/readiness probes `/api/v1
 | `POST` | `/ledger/tokens/recompute-costs` | `/api/ledger/tokens/recompute-costs` |
 | `GET` | `/ledger/budgets` | `/api/ledger/budgets` |
 | `PUT`, `DELETE` | `/ledger/budget` | `/api/ledger/budget` |
+
+### `tasks` Section Canonical Route Table
+
+Base prefix: `/api/v1/tasks`
+
+| Method | Path | Replaces |
+| --- | --- | --- |
+| `GET`, `POST` | `/` | `/api/tasks` |
+| `GET` | `/assignees` | `/api/tasks/assignees` |
+| `GET` | `/search` | `/api/tasks/search` |
+| `POST` | `/archive-done` | `/api/tasks/archive-done` |
+| `GET`, `PATCH` | `/:taskId` | `/api/tasks/:taskId` |
+| `POST` | `/:taskId/assign` | `/api/tasks/:taskId/assign` |
+| `POST` | `/:taskId/move` | `/api/tasks/:taskId/move` |
+| `POST` | `/:taskId/iteration` | `/api/tasks/:taskId/iteration` |
+| `POST` | `/:taskId/transition` | `/api/tasks/:taskId/transition` |
+| `GET`, `POST` | `/:taskId/checklist` | `/api/tasks/:taskId/checklist` |
+| `PATCH` | `/:taskId/checklist/steps/:stepKey` | `/api/tasks/:taskId/checklist/steps/:stepKey` |
+| `GET`, `POST` | `/:taskId/comments` | `/api/tasks/:taskId/comments` |
+| `PATCH`, `DELETE` | `/:taskId/comments/:commentId` | `/api/tasks/:taskId/comments/:commentId` |
+| `GET`, `POST` | `/:taskId/attachments` | `/api/tasks/:taskId/attachments` |
+| `DELETE` | `/:taskId/attachments/:attachmentId` | `/api/tasks/:taskId/attachments/:attachmentId` |
+| `GET` | `/:taskId/work` | `/api/tasks/:taskId/work` |
+| `DELETE` | `/:taskId/work/reminders/:reminderId` | `/api/tasks/:taskId/work/reminders/:reminderId` |
+| `GET` | `/sets/processors` | `/api/task-sets/processors` |
+| `GET`, `POST` | `/sets` | `/api/task-sets` |
+| `GET`, `PATCH` | `/sets/:id` | `/api/task-sets/:id` |
+| `POST` | `/sets/:id/actions` | `/api/task-sets/:id/actions` |
+| `GET`, `POST` | `/sets/:id/items` | `/api/task-sets/:id/items` |
+| `GET`, `PATCH` | `/sets/:id/items/:itemId` | `/api/task-sets/:id/items/:itemId` |
+| `GET`, `POST` | `/projects` | `/api/projects` |
+| `GET` | `/projects/directory` | `/api/projects/directory` |
+| `GET` | `/projects/search` | `/api/projects/search` |
+| `GET`, `PATCH`, `DELETE` | `/projects/:projectId` | `/api/projects/:projectId` |
+| `GET`, `POST` | `/projects/:projectId/members` | `/api/projects/:projectId/members` |
+| `DELETE` | `/projects/:projectId/members/:userId` | `/api/projects/:projectId/members/:userId` |
+| `GET`, `POST` | `/projects/:projectId/boards` | `/api/projects/:projectId/boards` |
+| `PATCH` | `/projects/:projectId/boards/:boardId` | `/api/projects/:projectId/boards/:boardId` |
+| `POST` | `/projects/:projectId/boards/:boardId/remove` | `/api/projects/:projectId/boards/:boardId/remove` |
+| `GET` | `/projects/:projectId/boards/:boardId/tasks` | `/api/projects/:projectId/boards/:boardId/tasks` |
+| `POST` | `/projects/:projectId/boards/:boardId/columns` | `/api/projects/:projectId/boards/:boardId/columns` |
+| `PATCH`, `DELETE` | `/projects/:projectId/boards/:boardId/columns/:columnId` | `/api/projects/:projectId/boards/:boardId/columns/:columnId` |
+| `GET`, `PUT` | `/projects/:projectId/boards/:boardId/watchers` | `/api/projects/:projectId/boards/:boardId/watchers` |
+| `DELETE` | `/projects/:projectId/boards/:boardId/watchers/me` | `/api/projects/:projectId/boards/:boardId/watchers/me` |
+| `GET` | `/projects/:projectId/boards/:boardId/ticket-work` | `/api/projects/:projectId/boards/:boardId/ticket-work` |
+| `GET`, `POST` | `/projects/:projectId/fields` | `/api/projects/:projectId/fields` |
+| `PATCH`, `DELETE` | `/projects/:projectId/fields/:fieldId` | `/api/projects/:projectId/fields/:fieldId` |
+| `GET` | `/projects/:projectId/labels` | `/api/projects/:projectId/labels` |
+| `GET`, `POST` | `/projects/:projectId/boards/:boardId/labels` | `/api/projects/:projectId/boards/:boardId/labels` |
+| `PATCH`, `DELETE` | `/projects/:projectId/boards/:boardId/labels/:labelId` | `/api/projects/:projectId/boards/:boardId/labels/:labelId` |
+| `GET`, `POST` | `/projects/:projectId/boards/:boardId/types` | `/api/projects/:projectId/boards/:boardId/types` |
+| `PATCH` | `/projects/:projectId/boards/:boardId/types/:typeId` | `/api/projects/:projectId/boards/:boardId/types/:typeId` |
+| `POST` | `/projects/:projectId/boards/:boardId/types/:typeId/delete` | `/api/projects/:projectId/boards/:boardId/types/:typeId/delete` |
+| `GET`, `POST` | `/projects/:projectId/iterations` | `/api/projects/:projectId/iterations` |
+| `GET` | `/projects/:projectId/insights` | `/api/projects/:projectId/insights` |
+| `PATCH`, `DELETE` | `/iterations/:iterationId` | `/api/iterations/:iterationId` |
+| `GET`, `POST` | `/projects/:projectId/sources` | `/api/projects/:projectId/sources` |
+| `GET`, `PATCH`, `DELETE` | `/projects/:projectId/sources/:sourceId` | `/api/projects/:projectId/sources/:sourceId` |
+| `PUT` | `/projects/:projectId/sources/:sourceId/mappings` | `/api/projects/:projectId/sources/:sourceId/mappings` |
+| `POST` | `/projects/:projectId/sources/:sourceId/{sync,pause,resume,retry}` | `/api/projects/:projectId/sources/:sourceId/{sync,pause,resume,retry}` |
+| `GET` | `/board-sources/providers` | `/api/board-sources/providers` |
+| `GET` | `/board-sources/connections` | `/api/board-sources/connections` |
+| `POST` | `/board-sources/connections/:provider/start` | `/api/board-sources/connections/:provider/start` |
+| `GET` | `/board-sources/connections/:provider/callback` | `/api/board-sources/connections/:provider/callback` |
+| `POST` | `/board-sources/connections/trello/complete` | `/api/board-sources/connections/trello/complete` |
+| `POST` | `/board-sources/connections/:provider/api-key` | `/api/board-sources/connections/:provider/api-key` |
+| `GET` | `/board-sources/connections/:id/containers` | `/api/board-sources/connections/:id/containers` |
+| `DELETE` | `/board-sources/connections/:id` | `/api/board-sources/connections/:id` |
+| `HEAD`, `POST` | `/board-sources/webhooks/:provider` | `/api/board-sources/webhooks/:provider` |
+| `HEAD`, `POST` | `/board-sources/webhooks/:provider/:token` | `/api/board-sources/webhooks/:provider/:token` |
+| `GET` | `/threads/:threadId/ticket-work` | `/api/threads/:threadId/ticket-work` |
