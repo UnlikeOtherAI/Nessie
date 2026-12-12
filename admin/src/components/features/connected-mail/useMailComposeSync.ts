@@ -18,7 +18,7 @@ import {
   useMailSendAction,
   useUpdateConnectedMailDraft,
 } from '../../../facades/mail/hooks'
-import { isFutureDate, mailComposeReplyHeaders, recipients, type MailComposeDraft } from './mail-compose-draft'
+import { buildMailComposePayload, isFutureDate, mailComposeReplyHeaders, type MailComposeDraft } from './mail-compose-draft'
 import { type useMailComposeAttachments } from './useMailComposeAttachments'
 
 const AUTOSAVE_DEBOUNCE_MS = 1_500
@@ -145,6 +145,22 @@ export const useMailComposeSync = ({
     }
   }, [activeHeldSend, clearDraft, files, setComposeDraft, setSent, universalSendAction.data])
 
+  const hydrateDraft = useCallback((
+    sourceDraft: { bcc?: string[]; body?: string; cc?: string[]; contentFingerprint?: string; id: string; subject?: string; to?: string[] },
+    requestId?: string,
+  ) => {
+    hydratedDraftRef.current = sourceDraft.id
+    providerDraftRef.current = { contentFingerprint: sourceDraft.contentFingerprint ?? '', id: sourceDraft.id }
+    setComposeDraft({
+      bcc: (sourceDraft.bcc ?? []).join(', '),
+      body: sourceDraft.body ?? '',
+      cc: (sourceDraft.cc ?? []).join(', '),
+      ...(requestId ? { requestId } : {}),
+      subject: sourceDraft.subject ?? '',
+      to: (sourceDraft.to ?? []).join(', '),
+    })
+  }, [setComposeDraft])
+
   // Provider draft content is editable, but it is not a local unsent draft:
   // never copy it into localStorage when a doorway opens an existing Gmail/M365 draft.
   useEffect(() => {
@@ -155,19 +171,8 @@ export const useMailComposeSync = ({
       || editedProviderDraftRef.current
       || hydratedDraftRef.current === providerDraft.data.id
     ) return
-    hydratedDraftRef.current = providerDraft.data.id
-    providerDraftRef.current = {
-      contentFingerprint: providerDraft.data.contentFingerprint,
-      id: providerDraft.data.id,
-    }
-    setComposeDraft({
-      bcc: providerDraft.data.bcc.join(', '),
-      body: providerDraft.data.body,
-      cc: providerDraft.data.cc.join(', '),
-      subject: providerDraft.data.subject,
-      to: providerDraft.data.to.join(', '),
-    })
-  }, [activeGmailDraftId, draft.restored, providerDraft.data, setComposeDraft])
+    hydrateDraft(providerDraft.data)
+  }, [activeGmailDraftId, draft.restored, hydrateDraft, providerDraft.data])
 
   useEffect(() => {
     if (
@@ -178,48 +183,17 @@ export const useMailComposeSync = ({
       || editedProviderDraftRef.current
       || hydratedDraftRef.current === microsoftDraft.data.id
     ) return
-    hydratedDraftRef.current = microsoftDraft.data.id
-    providerDraftRef.current = {
-      contentFingerprint: microsoftDraft.data.contentFingerprint ?? '',
-      id: microsoftDraft.data.id,
-    }
-    setComposeDraft({
-      bcc: (microsoftDraft.data.bcc ?? []).join(', '),
-      body: microsoftDraft.data.body ?? '',
-      cc: (microsoftDraft.data.cc ?? []).join(', '),
-      subject: microsoftDraft.data.subject ?? '',
-      to: (microsoftDraft.data.to ?? []).join(', '),
-    })
-  }, [activeGmailDraftId, address.source, draft.restored, microsoftDraft.data, setComposeDraft])
+    hydrateDraft(microsoftDraft.data)
+  }, [activeGmailDraftId, address.source, draft.restored, hydrateDraft, microsoftDraft.data])
 
   const buildComposeInput = useCallback((current: MailComposeDraft): ConnectedMailComposeInput | null => {
-    const documentIds = current.attachedDocuments?.map((doc) => doc.id) ?? []
-    const forwarded = current.forwardedAttachments?.map((item) => ({
-      accountId: item.accountId,
-      attachmentIndex: item.attachmentIndex,
-      ...(item.folder ? { folder: item.folder } : {}),
-      messageId: item.messageId,
-      source: item.source,
-      threadId: item.threadId,
-    })) ?? []
-    const candidate = {
+    const parsed = ConnectedMailComposeInputSchema.safeParse(buildMailComposePayload({
       attachmentIds: files.attachmentIds,
-      bcc: recipients(current.bcc),
-      body: current.body,
-      cc: recipients(current.cc),
-      ...(documentIds.length > 0 ? { documentIds } : {}),
-      format: 'rich' as const,
-      ...(forwarded.length > 0 ? { forwardedAttachments: forwarded } : {}),
-      ...(typeof current.includeSignature === 'boolean' ? { includeSignature: current.includeSignature } : {}),
-      ...(address.source === 'gmail' ? {
-        retainedAttachmentFingerprints: files.staged
-          .flatMap((file) => file.emailFileFingerprint ? [file.emailFileFingerprint] : []),
-      } : {}),
-      ...mailComposeReplyHeaders(replyTo, replyReference),
-      subject: current.subject,
-      to: recipients(current.to),
-    }
-    const parsed = ConnectedMailComposeInputSchema.safeParse(candidate)
+      draft: current,
+      replyHeaders: mailComposeReplyHeaders(replyTo, replyReference),
+      source: address.source,
+      staged: files.staged,
+    }))
     return parsed.success ? parsed.data : null
   }, [address.source, files.attachmentIds, files.staged, replyReference, replyTo])
 
@@ -282,19 +256,7 @@ export const useMailComposeSync = ({
     const refreshed = await providerDraft.refetch()
     if (!refreshed.data) throw new Error(t('compose.draftReloadFailed'))
     clearFileDraft()
-    hydratedDraftRef.current = refreshed.data.id
-    providerDraftRef.current = {
-      contentFingerprint: refreshed.data.contentFingerprint,
-      id: refreshed.data.id,
-    }
-    setComposeDraft({
-      bcc: refreshed.data.bcc.join(', '),
-      body: refreshed.data.body,
-      cc: refreshed.data.cc.join(', '),
-      requestId: freshRequestId,
-      subject: refreshed.data.subject,
-      to: refreshed.data.to.join(', '),
-    })
+    hydrateDraft(refreshed.data, freshRequestId)
   }
 
   return {

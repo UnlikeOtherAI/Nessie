@@ -11,9 +11,8 @@ import {
   useUpdateNewsletterSettings,
 } from '../../../../facades/comms-newsletter/hooks'
 import { agentSelectionLabel } from '../../../shared/AgentVisibilityPill'
-import { Dialog } from '../../../shared/Dialog'
-import { FormActions, FormError } from '../../../shared/FormActions'
 import { Textarea } from '../../../shared/FormControls'
+import { FormDialog } from '../../../shared/FormDialog'
 import { QueryState } from '../../../shared/QueryState'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
 import { KnowledgeDocumentPicker } from '../../knowledge/KnowledgeDocumentPicker'
@@ -97,31 +96,29 @@ const PicturesFolderDialog = ({ current, onClose }: {
       .catch((failure: unknown) => setError(refusal(failure, t('errors.notSaved'))))
   }
   return (
-    <Dialog description={t('settings.pictures.dialogLead')} dismissDisabled={update.isPending} onClose={onClose} open
-      title={t('settings.pictures.dialogTitle')}>
-      <div className="grid gap-4 pt-3">
-        <KnowledgeDocumentPicker
-          label={t('settings.pictures.dialogTitle')}
-          mode="folder"
-          onSelect={({ page, spaceId }) => setChoice({ pageId: page?.id ?? null, spaceId })}
-          selectedId={choice.pageId ?? undefined}
-          selectedSpaceId={choice.spaceId || undefined}
-        />
-        {choice.spaceId && !choice.pageId ? (
-          <p className="text-sm text-[color:var(--tx2)]">{t('settings.pictures.needsFolder')}</p>
-        ) : null}
-        <FormError>{error}</FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={update.isPending} onClick={onClose} type="button">
-            {t('actions.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={!choice.pageId || update.isPending} onClick={save}
-            type="button">
-            {t('settings.pictures.use')}
-          </button>
-        </FormActions>
-      </div>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('actions.cancel')}
+      description={t('settings.pictures.dialogLead')}
+      error={error || null}
+      onClose={onClose}
+      onSubmit={(event) => { event.preventDefault(); save() }}
+      open
+      pending={update.isPending}
+      submitDisabled={!choice.pageId}
+      submitLabel={t('settings.pictures.use')}
+      title={t('settings.pictures.dialogTitle')}
+    >
+      <KnowledgeDocumentPicker
+        label={t('settings.pictures.dialogTitle')}
+        mode="folder"
+        onSelect={({ page, spaceId }) => setChoice({ pageId: page?.id ?? null, spaceId })}
+        selectedId={choice.pageId ?? undefined}
+        selectedSpaceId={choice.spaceId || undefined}
+      />
+      {choice.spaceId && !choice.pageId ? (
+        <p className="text-sm text-[color:var(--tx2)]">{t('settings.pictures.needsFolder')}</p>
+      ) : null}
+    </FormDialog>
   )
 }
 

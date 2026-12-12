@@ -9,28 +9,13 @@ import {
   useNewsletterTemplates,
   useSaveNewsletterTemplate,
 } from '../../../../facades/comms-newsletter/hooks'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { Dialog } from '../../../shared/Dialog'
-import { FormActions, FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
+import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
+import { PublicFormConfirmDialog } from '../public-forms/PublicFormDialogs'
 import { useNewsletterRefusal } from './newsletter-errors'
 
-/** The small dialogs a campaign's buttons open: each asks one question and says exactly what will happen. */
-
 type Named = { id: string; name: string }
-
-export const DialogButtons = ({ disabled, label, onClose, pending }: {
-  disabled?: boolean; label: string; onClose: () => void; pending?: boolean
-}) => {
-  const { t } = useTranslation('commsNewsletter')
-  return (
-    <FormActions>
-      <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">{t('actions.cancel')}</button>
-      <button className="admin-button admin-button-primary" disabled={disabled || pending} type="submit">{label}</button>
-    </FormActions>
-  )
-}
 
 /** Duplicate: the same email as a new draft, under a name the person gives it now. */
 export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
@@ -45,7 +30,6 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [attempted, setAttempted] = useState(false)
-  // Keyed on which campaign, not on its object: the list is re-read under an open dialog.
   const sourceId = campaign?.id ?? null
   const sourceName = campaign?.name ?? ''
   useEffect(() => {
@@ -64,18 +48,22 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
       .catch((failure: unknown) => setError(refusal(failure, t('duplicate.failed'))))
   }
   return (
-    <Dialog description={t('duplicate.lead')} dismissDisabled={duplicate.isPending} onClose={onClose}
-      open={campaign !== null} title={t('duplicate.title')}>
-      <form className="grid gap-4 pt-3" noValidate onSubmit={submit}>
-        <FormField error={attempted && !name.trim() ? commonT('required') : undefined}
-          label={t('new.name')} required>
-          <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
-            onChange={(event) => setName(event.target.value)} value={name} />
-        </FormField>
-        <FormError>{error}</FormError>
-        <DialogButtons label={t('duplicate.confirm')} onClose={onClose} pending={duplicate.isPending} />
-      </form>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('actions.cancel')}
+      description={t('duplicate.lead')}
+      error={error || null}
+      onClose={onClose}
+      onSubmit={submit}
+      open={campaign !== null}
+      pending={duplicate.isPending}
+      submitLabel={t('duplicate.confirm')}
+      title={t('duplicate.title')}
+    >
+      <FormField error={attempted && !name.trim() ? commonT('required') : undefined} label={t('new.name')} required>
+        <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
+          onChange={(event) => setName(event.target.value)} value={name} />
+      </FormField>
+    </FormDialog>
   )
 }
 
@@ -88,25 +76,19 @@ export const DeleteCampaignDialog = ({ campaign, onClose, onDeleted }: {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const remove = useDeleteNewsletterCampaign()
-  const [error, setError] = useState('')
-  const targetId = campaign?.id ?? null
-  useEffect(() => { if (targetId) setError('') }, [targetId])
   return (
-    <ConfirmDialog
-      body={<div className="grid gap-3"><p>{t('delete.body')}</p><FormError>{error}</FormError></div>}
+    <PublicFormConfirmDialog
+      body={t('delete.body')}
       cancelLabel={t('actions.cancel')}
       confirmLabel={t('actions.delete')}
-      destructive
-      onCancel={onClose}
-      onConfirm={() => {
-        if (!campaign) return
-        setError('')
-        remove.mutateAsync(campaign.id).then(onDeleted)
-          .catch((failure: unknown) => setError(refusal(failure, t('delete.failed'))))
-      }}
+      errorFallback={t('delete.failed')}
+      formatError={refusal}
+      mutation={remove}
+      onClose={onClose}
+      onSuccess={onDeleted}
       open={campaign !== null}
-      pending={remove.isPending}
       title={t('delete.title', { name: campaign?.name ?? '' })}
+      variables={campaign?.id ?? null}
     />
   )
 }
@@ -119,36 +101,25 @@ export const DeleteTemplateDialog = ({ onClose, template }: {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const remove = useDeleteNewsletterTemplate()
-  const [error, setError] = useState('')
-  const targetId = template?.id ?? null
-  useEffect(() => { if (targetId) setError('') }, [targetId])
   return (
-    <ConfirmDialog
-      // Opened over New campaign, which stays open beneath it.
+    <PublicFormConfirmDialog
       blocking
-      body={<div className="grid gap-3"><p>{t('template.deleteBody')}</p><FormError>{error}</FormError></div>}
+      body={t('template.deleteBody')}
       cancelLabel={t('actions.cancel')}
       confirmLabel={t('actions.delete')}
-      destructive
-      onCancel={onClose}
-      onConfirm={() => {
-        if (!template) return
-        setError('')
-        remove.mutateAsync(template.id).then(onClose)
-          .catch((failure: unknown) => setError(refusal(failure, t('template.deleteFailed'))))
-      }}
+      errorFallback={t('template.deleteFailed')}
+      formatError={refusal}
+      mutation={remove}
+      onClose={onClose}
+      onSuccess={onClose}
       open={template !== null}
-      pending={remove.isPending}
       title={t('template.deleteTitle', { name: template?.name ?? '' })}
+      variables={template?.id ?? null}
     />
   )
 }
 
-/**
- * Save as template: a name, and the email as it is now becomes a starting
- * point for the team. The dialog stays until the template is saved, and says
- * so beside the name when it could not be.
- */
+/** Save as template: a name, and the email becomes a starting point for the team. */
 export const SaveTemplateDialog = ({ content, onClose, open }: {
   content: NewsletterEmailDocument
   onClose: () => void
@@ -174,18 +145,23 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
       .catch((failure: unknown) => setError(refusal(failure, t('template.saveFailed'))))
   }
   return (
-    <Dialog description={t('template.lead')} dismissDisabled={save.isPending} onClose={onClose} open={open}
-      title={t('template.title')}>
-      <form className="grid gap-4 pt-3" noValidate onSubmit={submit}>
-        <FormField error={taken ? t('template.taken', { name: name.trim() })
-          : attempted && !name.trim() ? commonT('required') : undefined} label={t('template.name')} required>
-          <Input autoFocus maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
-            onChange={(event) => setName(event.target.value)} placeholder={t('template.placeholder')} value={name} />
-        </FormField>
-        <FormError>{error}</FormError>
-        <DialogButtons disabled={taken} label={t('template.save')} onClose={onClose}
-          pending={save.isPending} />
-      </form>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('actions.cancel')}
+      description={t('template.lead')}
+      error={error || null}
+      onClose={onClose}
+      onSubmit={submit}
+      open={open}
+      pending={save.isPending}
+      submitDisabled={taken}
+      submitLabel={t('template.save')}
+      title={t('template.title')}
+    >
+      <FormField error={taken ? t('template.taken', { name: name.trim() })
+        : attempted && !name.trim() ? commonT('required') : undefined} label={t('template.name')} required>
+        <Input autoFocus maxLength={NEWSLETTER_LIMITS.templateNameCharacters}
+          onChange={(event) => setName(event.target.value)} placeholder={t('template.placeholder')} value={name} />
+      </FormField>
+    </FormDialog>
   )
 }

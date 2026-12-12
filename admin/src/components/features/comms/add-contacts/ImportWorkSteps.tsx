@@ -6,8 +6,8 @@ import { downloadCustomerImportIssues } from '../../../../facades/comms-customer
 import { importContextLost, importErrorKey } from '../../../../facades/comms-customer-imports/errors'
 import type { useAddContactsImport } from '../../../../facades/comms-customer-imports/useAddContactsImport'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { Button } from '../../../primitives/Button'
 import { StepHeading } from '../../../shared/StepHeading'
-import { ImportCounts } from '../import/ImportCounts'
 import { ImportMappingStep } from '../import/ImportMappingStep'
 import { ImportReceipts } from '../import/ImportReceipts'
 import { ImportSheetStep } from '../import/ImportSheetStep'
@@ -48,11 +48,7 @@ export const ReadingBody = ({ batch, error, onRetry, reading }: {
         title={title}
       />
       {error ? (
-        onRetry ? (
-          <button className="admin-button admin-button-secondary justify-self-start" onClick={onRetry} type="button">
-            {t('import.retry')}
-          </button>
-        ) : null
+        onRetry ? <Button className="justify-self-start" onClick={onRetry}>{t('import.retry')}</Button> : null
       ) : <progress aria-label={title} className="h-2 w-full" style={{ accentColor: 'var(--accent)' }} />}
     </div>
   )
@@ -131,9 +127,20 @@ export const ReceiptsBody = ({ batch, flow, scope }: {
       else flow.setError(importErrorKey(failure))
     } finally { setDownloading(false) }
   }
+  const countKeys = ['imported', 'skipped', 'invalid', 'failed', 'uncertain', 'pending'] as const
   return (
     <div className="grid min-w-0 gap-4">
-      <ImportCounts counts={batch.counts} />
+      <div className="grid gap-1 text-sm text-[color:var(--tx2)]" role="status">
+        <p>{t('import.totalRows', { count: batch.counts.total })}</p>
+        <dl className="flex flex-wrap gap-x-5 gap-y-1 tabular-nums">
+          {countKeys.map((key) => (
+            <div className="flex gap-1" key={key}>
+              <dt>{t(`import.outcomes.${key}`)}:</dt>
+              <dd>{batch.counts[key]}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       <ImportReceipts
         batch={batch}
         busy={flow.busy}
@@ -143,10 +150,9 @@ export const ReceiptsBody = ({ batch, flow, scope }: {
         }}
         scope={scope}
       />
-      <button className="admin-button admin-button-secondary justify-self-start" disabled={downloading}
-        onClick={() => void download()} type="button">
+      <Button className="justify-self-start" disabled={downloading} onClick={() => void download()}>
         {t(downloading ? 'import.downloading' : 'import.downloadIssues')}
-      </button>
+      </Button>
     </div>
   )
 }

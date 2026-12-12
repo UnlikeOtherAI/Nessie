@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailOrganiseAction, ConnectedMailThreadFilter } from '@nessie/schemas'
 
+import { Button } from '../../primitives/Button'
 import { Icon } from '../../primitives/icons'
 import { TabBar } from '../../primitives/TabBar'
 
@@ -210,56 +211,23 @@ export const MailboxListHeader = ({
           <span className="mr-1 font-medium text-[color:var(--tx)]">
             {t('mail.bulk.selectedCount', { count: bulk.count })}
           </span>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={bulk.busy}
-            onClick={() => bulk.onOrganise('mark_read')}
-            type="button"
-          >
-            {t('mail.actions.markRead')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={bulk.busy}
-            onClick={() => bulk.onOrganise('mark_unread')}
-            type="button"
-          >
-            {t('mail.actions.markUnread')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={bulk.busy}
-            onClick={() => bulk.onOrganise('flag')}
-            type="button"
-          >
-            {t('mail.actions.flag')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={bulk.busy}
-            onClick={() => bulk.onOrganise('archive')}
-            type="button"
-          >
-            {t('mail.actions.archive')}
-          </button>
+          {([
+            ['mark_read', t('mail.actions.markRead')],
+            ['mark_unread', t('mail.actions.markUnread')],
+            ['flag', t('mail.actions.flag')],
+            ['archive', t('mail.actions.archive')],
+          ] as const).map(([action, label]) => (
+            <Button compact disabled={bulk.busy} key={action} onClick={() => bulk.onOrganise(action)}>
+              {label}
+            </Button>
+          ))}
           {bulk.onMove ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              disabled={bulk.busy}
-              onClick={bulk.onMove}
-              type="button"
-            >
-              {t('mail.actions.move')}
-            </button>
+            <Button compact disabled={bulk.busy} onClick={bulk.onMove}>{t('mail.actions.move')}</Button>
           ) : null}
-          <button
-            className="admin-button admin-button-secondary admin-button-compact text-[color:var(--danger-text)]"
-            disabled={bulk.busy}
-            onClick={() => bulk.onOrganise('trash')}
-            type="button"
-          >
+          <Button className="text-[color:var(--danger-text)]" compact disabled={bulk.busy}
+            onClick={() => bulk.onOrganise('trash')}>
             {t('mail.actions.trash')}
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

@@ -1,106 +1,70 @@
-import { useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
-import { CONTACT_FORM_LIMITS, contactFormPageUrl, type ContactForm, type NewsletterRecordRef } from '@nessie/schemas'
+import {
+  CONTACT_FORM_LIMITS,
+  contactFormPageUrl,
+  renderContactFormAssistantBrief,
+  renderContactFormEmbedCode,
+  type ContactForm,
+  type NewsletterRecordRef,
+} from '@nessie/schemas'
 
-import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import { useContactForm, useUpdateContactForm } from '../../../../facades/comms-contact-forms/hooks'
-import { useNewsletterSenders } from '../../../../facades/comms-newsletter/hooks'
-import { useSignupProperties } from '../../../../facades/comms-newsletter/signup-hooks'
-import { useTitleRename } from '../../../../hooks/useTitleRename'
-import { useTabParam } from '../../../../navigation/useTabParam'
-import { Pill } from '../../../primitives/Pill'
-import { TabBar } from '../../../primitives/TabBar'
-import { EmptyState } from '../../../shared/EmptyState'
-import { PageBody } from '../../../shared/PageBody'
-import type { PageHeaderAction } from '../../../shared/page-header-action-types'
-import { QueryState } from '../../../shared/QueryState'
-import { SaveStatus } from '../../../shared/SaveStatus'
-import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { signupOrigins } from '../newsletter/signup/signup-model'
-import { FormInstallation } from '../newsletter/signup/WebsiteChannels'
+import { useNewsletterSettings } from '../../../../facades/comms-newsletter/hooks'
+import { PublicFormEmbed } from '../public-forms/PublicFormEmbed'
+import { PublicFormScreenShell, PublicFormStatusPill } from '../public-forms/PublicFormScreenShell'
+import { publicFormOrigins } from '../public-forms/public-form-model'
 import { DeleteContactFormDialog } from './ContactFormDialogs'
-import { ContactFormEmbedTab } from './ContactFormEmbedTab'
 import { ContactFormSetup } from './ContactFormSetup'
 import { ContactSubmissionsTab } from './ContactSubmissionsTab'
 import { useContactFormRefusal } from './contact-form-errors'
-
-const TABS = ['form', 'embed', 'messages'] as const
-type Tab = (typeof TABS)[number]
+import { contactFormPath, publicContactView } from './contact-form-model'
 
 /** Whether the form takes messages, as one word; the sentence beside it says why not. */
 export const ContactFormStatusPill = ({ form }: { form: Pick<ContactForm, 'blocked'> }) => {
   const { t } = useTranslation('contactForms')
-  return form.blocked
-    ? <Pill height="control" radius="chip" tone="warning">{t('status.blocked')}</Pill>
-    : <Pill height="control" radius="chip" tone="success">{t('status.open')}</Pill>
+  return <PublicFormStatusPill blocked={form.blocked} blockedLabel={t('status.blocked')} openLabel={t('status.open')} />
 }
 
-/**
- * One contact form under three tabs: what it asks and how it looks, how it
- * goes on a site, and the messages that came in through it. Under the title,
- * whether it takes messages, how many are unread, and where it is live.
- */
-const FormBody = ({ form, onDeleted, onOpenRecord }: {
-  form: ContactForm
-  onDeleted: () => void
-  onOpenRecord: (record: NewsletterRecordRef) => void
-}) => {
+const ContactEmbedView = ({ form }: { form: ContactForm }) => {
   const { t } = useTranslation('contactForms')
-  const refusal = useContactFormRefusal()
-  const update = useUpdateContactForm()
-  const lists = useContactLists()
-  const senders = useNewsletterSenders()
-  const properties = useSignupProperties()
-  const [tab, setTab] = useTabParam<Tab>('tab', TABS, 'form', { clears: ['show', 'q'] })
-  const [deleting, setDeleting] = useState(false)
-  const title = useTitleRename(form.name, (name) => update.mutateAsync({ id: form.id, patch: { name } }))
-  const support = {
-    isError: lists.isError || senders.isError || properties.isError,
-    isLoading: lists.isLoading || senders.isLoading || properties.isLoading,
-    refetch: () => Promise.all([lists.refetch(), senders.refetch(), properties.refetch()]),
-  }
-  const actions: PageHeaderAction[] = [
-    { href: contactFormPageUrl(signupOrigins(), form.id), icon: 'link', id: 'open-page', kind: 'link',
-      label: t('openPage'), priority: 50, rel: 'noreferrer', target: '_blank' },
-    { id: 'more', items: [{ id: 'delete', label: t('actions.delete'), onSelect: () => setDeleting(true) }],
-      kind: 'menu', label: t('actions.more'), priority: 10 },
-  ]
+  const origins = publicFormOrigins()
+  const provider = useNewsletterSettings().data?.challenge ?? null
+  const view = useMemo(() => publicContactView(form, provider), [form, provider])
+  const code = useMemo(() => renderContactFormEmbedCode(view, origins), [origins, view])
+  const brief = useMemo(() => renderContactFormAssistantBrief(view, origins), [origins, view])
   return (
-    <>
-      <ScreenHeader actions={actions} onBack={() => undefined}
-        rename={{ label: t('rename.label'), maxLength: CONTACT_FORM_LIMITS.formNameCharacters, onRename: title.rename }}
-        title={title.name} />
-      <PageBody className="gap-5">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
-          <ContactFormStatusPill form={form} />
-          <span>{form.blocked ? t(`blocked.${form.blocked}`) : t('standing', { count: form.counts.total, total: form.counts.total, unread: form.counts.unread })}</span>
-          <span aria-hidden="true">·</span>
-          <FormInstallation form={form} />
-          <SaveStatus error={title.autosave.error ? refusal(title.autosave.error, t('rename.failed')) : null}
-            onRetry={title.autosave.retry} state={title.autosave.state} />
-        </div>
-        <TabBar
-          ariaLabel={t('tabsLabel')}
-          items={TABS.map((value) => ({
-            count: value === 'messages' && form.counts.unread > 0 ? form.counts.unread : undefined,
-            label: t(`tabs.${value}`), value,
-          }))}
-          onChange={setTab}
-          value={tab}
-        />
-        {tab === 'messages' ? <ContactSubmissionsTab form={form} onOpenRecord={onOpenRecord} />
-          : tab === 'embed' ? <ContactFormEmbedTab form={form} /> : (
-            <QueryState errorLabel={t('setup.loadFailed')} loadingLabel={t('setup.loading')} query={support}>
-              {() => (
-                <ContactFormSetup form={form} lists={lists.data ?? []} properties={properties.data ?? []}
-                  senders={senders.data ?? []} />
-              )}
-            </QueryState>
-          )}
-      </PageBody>
-      <DeleteContactFormDialog form={deleting ? form : null} onClose={() => setDeleting(false)} onDeleted={onDeleted} />
-    </>
+    <PublicFormEmbed
+      blocked={form.blocked ? {
+        linkLabel: t('embed.blockedLink'),
+        message: t(`blocked.${form.blocked}`),
+        to: contactFormPath(form.id),
+      } : null}
+      brief={brief}
+      code={code}
+      flow={{
+        help: t('embed.flow.help'),
+        steps: [
+          t('embed.flow.step1'),
+          form.notify ? t('embed.flow.step2', { mailbox: form.notify.address }) : t('embed.flow.step2None'),
+          t('embed.flow.step3'),
+        ],
+        title: t('embed.flow.title'),
+      }}
+      pageUrl={contactFormPageUrl(origins, form.id)}
+      words={{
+        assistant: {
+          copy: t('embed.assistant.copy'), help: t('embed.assistant.help'), show: t('embed.assistant.show'),
+          title: t('embed.assistant.title'),
+        },
+        code: {
+          copy: t('embed.code.copy'), help: t('embed.code.help'),
+          note: t(form.style === 'unstyled' ? 'embed.code.unstyled' : 'embed.code.styled'), title: t('embed.code.title'),
+        },
+        copied: t('embed.copied'),
+        link: { help: t('embed.link.help'), label: t('embed.link.label'), open: t('embed.link.open'), title: t('embed.link.title') },
+      }}
+    />
   )
 }
 
@@ -112,20 +76,46 @@ export const ContactFormScreen = ({ formId, onBack, onDeleted, onOpenRecord }: {
   onOpenRecord: (record: NewsletterRecordRef) => void
 }) => {
   const { t } = useTranslation('contactForms')
+  const refusal = useContactFormRefusal()
   const form = useContactForm(formId)
-  if (!form.data) {
-    const gone = form.error instanceof ApiClientError && form.error.status === 404
-    return (
-      <>
-        <ScreenHeader onBack={onBack} title={t('title')} />
-        <PageBody>
-          {gone ? <EmptyState>{t('notFound')}</EmptyState> : (
-            <QueryState errorLabel={t('loadFailedOne')} loadingLabel={t('loadingOne')} query={form}>{() => null}</QueryState>
-          )}
-        </PageBody>
-      </>
-    )
-  }
-  // A form opened after another has its own fields to hold: nothing typed into one may land in the next.
-  return <FormBody form={form.data} key={form.data.id} onDeleted={onDeleted} onOpenRecord={onOpenRecord} />
+  const update = useUpdateContactForm()
+  return (
+    <PublicFormScreenShell
+      fallbackTitle={t('title')}
+      formatError={refusal}
+      loadFailedLabel={t('loadFailedOne')}
+      loadingLabel={t('loadingOne')}
+      maxNameLength={CONTACT_FORM_LIMITS.formNameCharacters}
+      notFoundLabel={t('notFound')}
+      onBack={onBack}
+      pageUrl={(current) => contactFormPageUrl(publicFormOrigins(), current.id)}
+      query={form}
+      recordsCount={(current) => (current.counts.unread > 0 ? current.counts.unread : undefined)}
+      recordsTab="messages"
+      renameMutation={update}
+      renderDeleteDialog={(current, open, onClose) => (
+        <DeleteContactFormDialog form={open ? current : null} onClose={onClose} onDeleted={onDeleted} />
+      )}
+      renderEmbed={(current) => <ContactEmbedView form={current} />}
+      renderRecords={(current) => <ContactSubmissionsTab form={current} onOpenRecord={onOpenRecord} />}
+      renderSetup={(current, { lists, properties, senders }) => (
+        <ContactFormSetup form={current} lists={lists} properties={properties} senders={senders} />
+      )}
+      standing={(current) => (current.blocked
+        ? t(`blocked.${current.blocked}`)
+        : t('standing', { count: current.counts.total, total: current.counts.total, unread: current.counts.unread }))}
+      statusPill={(current) => <ContactFormStatusPill form={current} />}
+      words={{
+        deleteAction: t('actions.delete'),
+        moreAction: t('actions.more'),
+        openPage: t('openPage'),
+        renameFailed: t('rename.failed'),
+        renameLabel: t('rename.label'),
+        setupLoadFailed: t('setup.loadFailed'),
+        setupLoading: t('setup.loading'),
+        tabLabels: { embed: t('tabs.embed'), form: t('tabs.form'), messages: t('tabs.messages') },
+        tabsLabel: t('tabsLabel'),
+      }}
+    />
+  )
 }

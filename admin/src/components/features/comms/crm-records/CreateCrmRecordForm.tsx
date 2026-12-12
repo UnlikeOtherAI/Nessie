@@ -1,17 +1,49 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { z } from 'zod'
 import {
   ClientRecordReferenceSchema,
+  CrmMutationResultSchema,
+  CrmRecordWriteSchema,
   clientFieldValueValid,
   type CrmField,
   type CrmObject,
 } from '@nessie/schemas'
-import { useCrmCreateDraft } from './use-crm-create-draft'
+import { draftKey, useDraft } from '../../../../hooks/useDraft'
+import { Button } from '../../../primitives/Button'
 import { Notice } from '../../../primitives/Notice'
 import { useCrmIdentity, useCrmAction } from '../../../../facades/comms-crm/records'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 import { CrmRecordFields } from './CrmRecordFields'
 import { fieldRequired, recordFormLayout, recordFormShape } from './record-form-layout'
+
+// The attempt is persisted before dispatch, so a remount can only replay its exact body.
+const CreateBody = CrmRecordWriteSchema.extend({ idempotencyKey: z.string().uuid() })
+const CreateDraft = z.object({
+  values: z.record(z.unknown()),
+  attempt: z.object({
+    body: CreateBody, result: CrmMutationResultSchema.nullable(), reconcile: z.boolean().default(true),
+  }).strict().nullable(),
+}).strict()
+type CrmCreateDraft = z.infer<typeof CreateDraft>
+
+const useCrmCreateDraft = (identity: string, schema: CrmObject,
+  initialValues: Record<string, unknown> = {}, context = 'global') => useDraft<CrmCreateDraft>(
+  draftKey('client-record',
+    `${identity}:${schema.provider}:${schema.teamId}:${schema.kind}:${schema.authorityId}:${schema.objectId}:new:${context}`),
+  {
+    initial: { values: initialValues, attempt: null },
+    isEmpty: (value) => value.attempt === null && Object.keys(value.values).length === 0,
+    revive: (stored) => {
+      const parsed = CreateDraft.safeParse(stored)
+      if (!parsed.success) return null
+      // Pending attempts retain their original schema/body even if the live schema changes.
+      if (parsed.data.attempt) return { ...parsed.data, values: parsed.data.attempt.body.values }
+      return Object.keys(parsed.data.values).every((key) =>
+        schema.fields.some((field) => field.key === key && !field.readOnly)) ? parsed.data : null
+    },
+  },
+)
 
 /**
  * A new contact, business, location or any other record, in the CRM's own
@@ -191,16 +223,8 @@ export const CreateCrmRecordForm = ({
       />
       {beforeActions}
       {formId ? null : <div className="flex justify-end gap-2">
-        {onCancel ? (
-          <button className="admin-button admin-button-secondary" disabled={action.pending} onClick={onCancel} type="button">
-            {t('create.cancel')}
-          </button>
-        ) : null}
-        <button
-          className="admin-button admin-button-primary"
-          disabled={frozen || Object.keys(changed).length === 0}
-          type="submit"
-        >
+        {onCancel ? <Button disabled={action.pending} onClick={onCancel}>{t('create.cancel')}</Button> : null}
+        <Button disabled={frozen || Object.keys(changed).length === 0} type="submit" variant="primary">
           {attempt && !frozen ? common('retry') : !action.pending && submitLabel ? submitLabel : t(
             action.pending
               ? 'fields.saving'
@@ -210,7 +234,7 @@ export const CreateCrmRecordForm = ({
                   ? 'businesses.create'
                   : affiliation ? 'profiles.add.affiliation' : 'profiles.createRecord',
           )}
-        </button>
+        </Button>
       </div>}
     </form>
   )

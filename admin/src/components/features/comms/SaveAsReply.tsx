@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useCreateSavedReply, useTeamReplySpaces } from '../../../facades/comms-saved-replies/hooks'
+import { Button } from '../../primitives/Button'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
@@ -73,11 +74,9 @@ export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) =
             </FormField>
             <FormError>{error}</FormError>
             <FormActions>
-              <button className="admin-button admin-button-secondary" onClick={onClose}
-                type="button">{t('cancel')}</button>
-              <button className="admin-button admin-button-primary"
-                disabled={!title.trim() || !draftBody.trim() || create.isPending}
-                onClick={() => void save()} type="button">{t('save.draft')}</button>
+              <Button onClick={onClose}>{t('cancel')}</Button>
+              <Button disabled={!title.trim() || !draftBody.trim() || create.isPending}
+                onClick={() => void save()} variant="primary">{t('save.draft')}</Button>
             </FormActions>
           </> : <p className="text-sm text-[var(--tx2)]">
             {t('noWritableSpaces')}{' '}<Link to="/comms/saved-replies">{t('manage')}</Link>

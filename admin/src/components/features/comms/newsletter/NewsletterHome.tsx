@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import { useNewsletterCampaigns } from '../../../../facades/comms-newsletter/hooks'
 import { useSignupForms } from '../../../../facades/comms-newsletter/signup-hooks'
+import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { useConsumedIntents } from '../../../../navigation/intent'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
@@ -36,13 +36,13 @@ const PerformanceTab = lazyDoorway(
   () => import('./PerformanceTab').then((module) => ({ default: module.PerformanceTab })),
 )
 const NewSignupFormDialog = lazyDoorway(
-  () => import('./signup/NewSignupFormDialog').then((module) => ({ default: module.NewSignupFormDialog })),
+  () => import('./signup/SignupFormDialogs').then((module) => ({ default: module.NewSignupFormDialog })),
 )
 const DeleteSignupFormDialog = lazyDoorway(
   () => import('./signup/SignupFormDialogs').then((module) => ({ default: module.DeleteSignupFormDialog })),
 )
 const SignupFormsTab = lazyDoorway(
-  () => import('./signup/SignupFormsTab').then((module) => ({ default: module.SignupFormsTab })),
+  () => import('./signup/SignupFormsTable').then((module) => ({ default: module.SignupFormsTab })),
 )
 
 const TABS = ['campaigns', 'performance', 'forms', 'settings'] as const
@@ -78,14 +78,9 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
   const [tab] = useTabParam<Tab>('tab', TABS, 'campaigns', { clears: ['status', 'q', 'range'] })
   const formsQuery = useSignupForms(tab === 'forms')
   const [filter, setFilter] = useTabParam<CampaignFilter>('status', CAMPAIGN_FILTERS, 'all')
-  const [params, setParams] = useSearchParams()
+  const [params, patchParams] = useSearchParamPatch()
   const query = params.get('q') ?? ''
-  const setQuery = (value: string) => setParams((previous) => {
-    const next = new URLSearchParams(previous)
-    if (value.trim()) next.set('q', value)
-    else next.delete('q')
-    return next
-  }, { replace: true })
+  const setQuery = (value: string) => patchParams({ q: value.trim() ? value : null })
   const [creating, setCreating] = useState<{ listId: string | null } | null>(null)
   const [creatingForm, setCreatingForm] = useState<{ listId: string | null } | null>(null)
   const [deletingForm, setDeletingForm] = useState<string | null>(null)

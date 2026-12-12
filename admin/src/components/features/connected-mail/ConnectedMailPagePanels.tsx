@@ -11,9 +11,10 @@ import type {
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { MailAddress } from '../../../facades/mail/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Button } from '../../primitives/Button'
 import { Skeleton } from '../../primitives/Skeleton'
-import { Dialog } from '../../shared/Dialog'
 import { FormError } from '../../shared/FormActions'
+import { FormDialog } from '../../shared/FormDialog'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConnectedMailCompose, type MailComposeDraft } from './ConnectedMailCompose'
 import { ConnectedMailComposeDialog } from './ConnectedMailComposeDialog'
@@ -101,9 +102,7 @@ export const MailAccountsUnreachable = ({ onRetry }: { onRetry: () => void }) =>
   return (
     <section className="px-[var(--page-gutter)] py-6">
       <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountsError')}</p>
-      <button className="mt-3 admin-button admin-button-secondary" onClick={onRetry} type="button">
-        {t('mail.tryAgain')}
-      </button>
+      <Button className="mt-3" onClick={onRetry}>{t('mail.tryAgain')}</Button>
     </section>
   )
 }
@@ -116,13 +115,7 @@ export const MailAccountMissing = () => {
   return (
     <section className="px-[var(--page-gutter)] py-6">
       <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountMissing')}</p>
-      <button
-        className="mt-3 admin-button admin-button-secondary"
-        onClick={() => navigate('/channels/inbox')}
-        type="button"
-      >
-        {t('mail.chooseAccount')}
-      </button>
+      <Button className="mt-3" onClick={() => navigate('/channels/inbox')}>{t('mail.chooseAccount')}</Button>
     </section>
   )
 }
@@ -148,26 +141,17 @@ export const MailBatchSelectionPanel = ({
         <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('mail.bulk.summaryHelp')}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('mark_read')} type="button">
-          {t('mail.actions.markRead')}
-        </button>
-        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('flag')} type="button">
-          {t('mail.actions.flag')}
-        </button>
-        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('archive')} type="button">
-          {t('mail.actions.archive')}
-        </button>
-        <button
-          className="admin-button admin-button-secondary text-[color:var(--danger-text)]"
-          disabled={busy}
-          onClick={() => onOrganise('trash')}
-          type="button"
-        >
+        {([
+          ['mark_read', t('mail.actions.markRead')],
+          ['flag', t('mail.actions.flag')],
+          ['archive', t('mail.actions.archive')],
+        ] as const).map(([action, label]) => (
+          <Button disabled={busy} key={action} onClick={() => onOrganise(action)}>{label}</Button>
+        ))}
+        <Button className="text-[color:var(--danger-text)]" disabled={busy} onClick={() => onOrganise('trash')}>
           {t('mail.actions.trash')}
-        </button>
-        <button className="admin-button admin-button-secondary" onClick={onClear} type="button">
-          {t('mail.bulk.clearSelection')}
-        </button>
+        </Button>
+        <Button onClick={onClear}>{t('mail.bulk.clearSelection')}</Button>
       </div>
     </div>
   )
@@ -196,52 +180,25 @@ export const MoveMailToFolderDialog = ({
 }) => {
   const { t } = useTranslation('mailConnections')
   return (
-    <Dialog
-      dismissDisabled={isPending}
-      footer={(
-        <>
-          <button
-            className="admin-button admin-button-secondary"
-            disabled={isPending}
-            onClick={onClose}
-            type="button"
-          >
-            {t('compose.cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!moveFolderId || isPending}
-            onClick={onConfirm}
-            type="button"
-          >
-            {t('mail.actions.move')}
-          </button>
-        </>
-      )}
+    <FormDialog
+      cancelLabel={t('compose.cancel')}
+      error={isError ? formErrorMessage(error, t('mail.actions.organiseFailed')) : null}
+      largeClose={false}
       onClose={onClose}
+      onSubmit={(event) => { event.preventDefault(); onConfirm() }}
       open={open}
+      pending={isPending}
+      submitDisabled={!moveFolderId}
+      submitLabel={t('mail.actions.move')}
       title={t('mail.actions.moveToFolder')}
     >
-      <div className="grid gap-3">
-        <label className="grid gap-1 text-sm">
-          <span className="font-medium text-[color:var(--tx)]">{t('mail.actions.destinationFolder')}</span>
-          <select
-            className="admin-input"
-            onChange={(event) => onSelectFolder(event.target.value)}
-            value={moveFolderId}
-          >
-            {folders.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <FormError>
-          {isError ? formErrorMessage(error, t('mail.actions.organiseFailed')) : undefined}
-        </FormError>
-      </div>
-    </Dialog>
+      <label className="grid gap-1 text-sm">
+        <span className="font-medium text-[color:var(--tx)]">{t('mail.actions.destinationFolder')}</span>
+        <select className="admin-input" onChange={(event) => onSelectFolder(event.target.value)} value={moveFolderId}>
+          {folders.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+        </select>
+      </label>
+    </FormDialog>
   )
 }
 

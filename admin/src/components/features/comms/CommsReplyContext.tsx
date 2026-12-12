@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
-import { Notice } from '../../primitives/Notice'
 import { customerName } from '../../../facades/comms/provider-names'
+import { useStepPoll } from '../../../hooks/useAsyncAction'
+import { Notice } from '../../primitives/Notice'
 import { describeReplyWindow } from './reply-window'
 import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 
@@ -11,10 +12,7 @@ type Stream = CommsConversationDetail['conversation']['streams'][number]
 /** The window line counts down without a request. */
 export const useReplyClock = (): Date => {
   const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30_000)
-    return () => window.clearInterval(timer)
-  }, [])
+  useStepPoll(() => setNow(new Date()), 30_000, true)
   return now
 }
 

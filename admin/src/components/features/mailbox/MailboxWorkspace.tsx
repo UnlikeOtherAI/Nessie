@@ -294,42 +294,23 @@ export const MailboxThreadList = ({
             {rowButton}
             {onQuickAction ? (
               <div className="hidden shrink-0 items-center gap-0.5 pr-1.5 group-focus-within:flex group-hover:flex">
-                <button
-                  aria-label={t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}
-                  className="comms-icon-button"
-                  onClick={() => onQuickAction(thread.id, thread.flagged ? 'unflag' : 'flag')}
-                  title={t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}
-                  type="button"
-                >
-                  <Icon name="star" size="xs" />
-                </button>
-                <button
-                  aria-label={t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}
-                  className="comms-icon-button"
-                  onClick={() => onQuickAction(thread.id, unread ? 'mark_read' : 'mark_unread')}
-                  title={t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}
-                  type="button"
-                >
-                  <Icon name={unread ? 'check' : 'mail'} size="xs" />
-                </button>
-                <button
-                  aria-label={t('mail.actions.archive')}
-                  className="comms-icon-button"
-                  onClick={() => onQuickAction(thread.id, 'archive')}
-                  title={t('mail.actions.archive')}
-                  type="button"
-                >
-                  <Icon name="archive" size="xs" />
-                </button>
-                <button
-                  aria-label={t('mail.actions.trash')}
-                  className="comms-icon-button"
-                  onClick={() => onQuickAction(thread.id, 'trash')}
-                  title={t('mail.actions.trash')}
-                  type="button"
-                >
-                  <Icon name="trash" size="xs" />
-                </button>
+                {([
+                  [thread.flagged ? 'unflag' : 'flag', 'star', t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')],
+                  [unread ? 'mark_read' : 'mark_unread', unread ? 'check' : 'mail', t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')],
+                  ['archive', 'archive', t('mail.actions.archive')],
+                  ['trash', 'trash', t('mail.actions.trash')],
+                ] as const).map(([action, icon, label]) => (
+                  <button
+                    aria-label={label}
+                    className="comms-icon-button"
+                    key={action}
+                    onClick={() => onQuickAction(thread.id, action)}
+                    title={label}
+                    type="button"
+                  >
+                    <Icon name={icon} size="xs" />
+                  </button>
+                ))}
               </div>
             ) : null}
           </div>

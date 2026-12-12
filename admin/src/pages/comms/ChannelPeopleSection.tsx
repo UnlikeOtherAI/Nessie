@@ -2,6 +2,7 @@ import { userDisplayLabel } from '../../lib/user-display-label'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
+import { Button } from '../../components/primitives/Button'
 import { Select } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
 import { QueryState } from '../../components/shared/QueryState'
@@ -77,10 +78,9 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                       >
                         {roleOptions}
                       </Select>
-                      <button className="admin-button admin-button-secondary admin-button-compact"
-                        onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))} type="button">
+                      <Button compact onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))}>
                         {t('accounts.remove')}
-                      </button>
+                      </Button>
                     </span>
                   ) : (
                     <span className="text-[color:var(--tx3)]">{t(`accounts.roles.${grant.role}`)}</span>
@@ -105,16 +105,10 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                       {roleOptions}
                     </Select>
                   </FormField>
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    disabled={!selectedUserId}
-                    onClick={() => void run(() => management.grant.mutateAsync({
-                      userId: selectedUserId, role: selectedRole,
-                    }))}
-                    type="button"
-                  >
+                  <Button compact disabled={!selectedUserId}
+                    onClick={() => void run(() => management.grant.mutateAsync({ userId: selectedUserId, role: selectedRole }))}>
                     {t('accounts.addAccess')}
-                  </button>
+                  </Button>
                 </div>
                 {candidates.isError ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{t('accounts.grantsError')}</p> : null}
                 {provider === 'email' ? (

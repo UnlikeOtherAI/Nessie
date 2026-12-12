@@ -6,6 +6,7 @@ import type { CommsAgentMode, CommsEndpoint, CommsEndpointAgent } from '@nessie/
 import {
   commsAgentModeKeys, commsAgentModeOptions, isCommsAgentResponder, presentedCommsAgentMode,
 } from '../../components/features/comms/agent-mode-policy'
+import { Button } from '../../components/primitives/Button'
 import { AgentVisibilityPill, agentSelectionLabel } from '../../components/shared/AgentVisibilityPill'
 import { QueryState } from '../../components/shared/QueryState'
 import {
@@ -98,14 +99,9 @@ const AgentRow = ({ agent, endpointId, provider }: {
               value={mode}
             />
           </div>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={busy}
-            onClick={() => void run(() => remove.mutateAsync(agent.agentId))}
-            type="button"
-          >
+          <Button compact disabled={busy} onClick={() => void run(() => remove.mutateAsync(agent.agentId))}>
             {t('accounts.remove')}
-          </button>
+          </Button>
         </div>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
@@ -153,14 +149,7 @@ const AgentRow = ({ agent, endpointId, provider }: {
       {agent.authorized ? null : (
         <div className="flex flex-wrap items-center gap-2 text-xs text-[color:var(--warning-text)]">
           <span>{t('agents.unauthorized')}</span>
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={busy}
-            onClick={() => choose(mode)}
-            type="button"
-          >
-            {t('agents.reauthorize')}
-          </button>
+          <Button compact disabled={busy} onClick={() => choose(mode)}>{t('agents.reauthorize')}</Button>
         </div>
       )}
       {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
@@ -247,14 +236,7 @@ const AddAgent = ({ endpointId, hasResponder, provider }: {
         <div className="min-w-0 flex-[1_1_10rem] sm:flex-none">
           <RoleSelect label={t('agents.newRole')} onChange={setMode} provider={provider} value={mode} />
         </div>
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          disabled={!agentId || setAgent.isPending}
-          onClick={() => void add()}
-          type="button"
-        >
-          {t('agents.add')}
-        </button>
+        <Button compact disabled={!agentId || setAgent.isPending} onClick={() => void add()}>{t('agents.add')}</Button>
       </div>
       <p className="text-xs text-[color:var(--tx3)]">
         {t(commsAgentModeKeys(provider, mode).help)}

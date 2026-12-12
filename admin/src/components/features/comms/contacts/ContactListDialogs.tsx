@@ -5,10 +5,9 @@ import { useTranslation } from 'react-i18next'
 import {
   useAddContactListMembers, useCreateContactList, useDeleteContactList, type CommsContactList,
 } from '../../../../facades/comms-contact-lists/hooks'
-import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { Dialog } from '../../../shared/Dialog'
-import { FormActions, FormError } from '../../../shared/FormActions'
+import { ConfirmMutationDialog } from '../../../shared/ConfirmMutationDialog'
 import { Input } from '../../../shared/FormControls'
+import { FormDialog } from '../../../shared/FormDialog'
 import { FormField } from '../../../shared/FormField'
 import { newListNameTaken, type ListChoice } from '../add-contacts/add-contacts-model'
 import { ListChooser } from '../add-contacts/ListChooser'
@@ -16,12 +15,7 @@ import { ListChooser } from '../add-contacts/ListChooser'
 const taken = (failure: unknown): boolean =>
   failure instanceof ApiClientError && failure.code === 'CONTACT_LIST_NAME_TAKEN'
 
-/**
- * Making a new list. It is opened once it is made, so the next thing to do —
- * put people in it — is on screen. A name the team already uses is refused
- * here, where it can still be changed. A list is renamed on its own page, by
- * pressing its name.
- */
+/** Making a new list. Refuses duplicate names before creating. */
 export const NewListDialog = ({ lists, onClose, onCreated }: {
   lists: ReadonlyArray<Pick<CommsContactList, 'id' | 'name'>>
   onClose: () => void
@@ -50,40 +44,40 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
     }
   }
   return (
-    <Dialog description={t('lists.new.lead')} dismissDisabled={pending} onClose={onClose} open
-      title={t('lists.new.title')}>
-      <form className="grid gap-4 pt-4" noValidate onSubmit={(event) => void submit(event)}>
-        <FormField
-          error={!name.trim() && showRequired ? commonT('required')
-            : clash || failure === 'taken' ? t('lists.new.taken', { name: name.trim() }) : undefined}
-          label={t('lists.new.name')}
+    <FormDialog
+      cancelLabel={t('lists.new.cancel')}
+      description={t('lists.new.lead')}
+      error={failure === 'failed' ? t('lists.new.failed') : null}
+      onClose={onClose}
+      onSubmit={(event) => void submit(event)}
+      open
+      pending={pending}
+      pendingLabel={t('lists.new.pending')}
+      submitDisabled={clash}
+      submitLabel={t('lists.new.submit')}
+      title={t('lists.new.title')}
+    >
+      <FormField
+        error={!name.trim() && showRequired ? commonT('required')
+          : clash || failure === 'taken' ? t('lists.new.taken', { name: name.trim() }) : undefined}
+        label={t('lists.new.name')}
+        required
+      >
+        <Input
+          autoFocus
+          disabled={pending}
+          maxLength={120}
+          onChange={(event) => { setName(event.target.value); setFailure(null); setShowRequired(false) }}
+          placeholder={t('lists.new.placeholder')}
           required
-        >
-          <Input
-            autoFocus
-            disabled={pending}
-            maxLength={120}
-            onChange={(event) => { setName(event.target.value); setFailure(null); setShowRequired(false) }}
-            placeholder={t('lists.new.placeholder')}
-            required
-            value={name}
-          />
-        </FormField>
-        <FormError>{failure === 'failed' ? t('lists.new.failed') : undefined}</FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
-            {t('lists.new.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={pending || clash} type="submit">
-            {t(pending ? 'lists.new.pending' : 'lists.new.submit')}
-          </button>
-        </FormActions>
-      </form>
-    </Dialog>
+          value={name}
+        />
+      </FormField>
+    </FormDialog>
   )
 }
 
-/** Deleting a list takes the list away and nobody in it: the sentence says so before the button does. */
+/** Deleting a list takes the list away and nobody in it. */
 export const DeleteListDialog = ({ list, onClose, onDeleted }: {
   list: Pick<CommsContactList, 'count' | 'id' | 'name'>
   onClose: () => void
@@ -91,26 +85,18 @@ export const DeleteListDialog = ({ list, onClose, onDeleted }: {
 }) => {
   const { t } = useTranslation('commsCrm')
   const remove = useDeleteContactList()
-  const [failed, setFailed] = useState(false)
   return (
-    <ConfirmDialog
-      body={<>
-        <p>{t('lists.delete.body')}</p>
-        {failed ? <p className="pt-2 text-[color:var(--danger-text)]" role="alert">{t('lists.delete.failed')}</p> : null}
-      </>}
+    <ConfirmMutationDialog
+      body={<p>{t('lists.delete.body')}</p>}
       cancelLabel={t('lists.new.cancel')}
       confirmLabel={t('lists.delete.confirm')}
-      destructive
-      onCancel={onClose}
-      onConfirm={() => {
-        setFailed(false)
-        // Awaited rather than given callbacks: the list leaving the team's lists can
-        // unmount this dialog before a callback bound to it would run.
-        void remove.mutateAsync(list.id).then(() => { onDeleted?.(); onClose() }, () => setFailed(true))
-      }}
+      errorFallback={t('lists.delete.failed')}
+      mutation={remove}
+      onClose={onClose}
+      onSuccess={onDeleted}
       open
-      pending={remove.isPending}
       title={t('lists.delete.title', { name: list.name })}
+      variables={list.id}
     />
   )
 }
@@ -155,24 +141,21 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
     }
   }
   return (
-    <Dialog dismissDisabled={pending} onClose={onClose} open title={t('lists.addOne.title', { name })}>
-      <form className="grid gap-4 pt-4" onSubmit={(event) => void submit(event)}>
-        <ListChooser allowNone={false} disabled={pending} lists={lists}
-          nameError={nameError}
-          onChange={(next) => { setChoice(next); setFailure(null); setNameError('') }} value={choice} />
-        <FormError>
-          {failure === 'taken' && choice.kind === 'new' ? t('lists.new.taken', { name: choice.name.trim() })
-            : failure ? t('lists.addOne.failed') : undefined}
-        </FormError>
-        <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
-            {t('lists.new.cancel')}
-          </button>
-          <button className="admin-button admin-button-primary" disabled={pending || clash} type="submit">
-            {t(pending ? 'lists.addOne.pending' : 'lists.addOne.submit')}
-          </button>
-        </FormActions>
-      </form>
-    </Dialog>
+    <FormDialog
+      cancelLabel={t('lists.new.cancel')}
+      error={failure === 'taken' && choice.kind === 'new' ? t('lists.new.taken', { name: choice.name.trim() })
+        : failure ? t('lists.addOne.failed') : null}
+      onClose={onClose}
+      onSubmit={(event) => void submit(event)}
+      open
+      pending={pending}
+      pendingLabel={t('lists.addOne.pending')}
+      submitDisabled={clash}
+      submitLabel={t('lists.addOne.submit')}
+      title={t('lists.addOne.title', { name })}
+    >
+      <ListChooser allowNone={false} disabled={pending} lists={lists} nameError={nameError}
+        onChange={(next) => { setChoice(next); setFailure(null); setNameError('') }} value={choice} />
+    </FormDialog>
   )
 }
