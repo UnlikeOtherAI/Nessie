@@ -77,7 +77,7 @@ export const internalEventForm = async (browser, { name, options }) => {
   await dialog.waitFor({ state: 'detached' })
   const creates = await posted(page)
   assert.equal(creates.length, 2, 'one refused create, one accepted')
-  assert.equal(creates[1].path, `/api/agents/${AGENT_ID}/triggers`)
+  assert.equal(creates[1].path, `/api/v1/workflows/agents/${AGENT_ID}/triggers`)
   assert.equal(creates[1].body.type, 'event')
   assert.equal(creates[1].body.targetChannelId, CHANNEL_ID)
   assert.deepEqual(creates[1].body.config, { event: FINANCE, instructions: { general: INSTRUCTIONS } },

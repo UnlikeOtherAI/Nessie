@@ -60,7 +60,7 @@ import {
   unbindAgentFromChannel,
   updateAgentAvatar,
 } from '@nessie/team-admin'
-import { checkPolicy } from '../services/policy.js'
+import { checkPolicy } from '../sections/workflows/public.js'
 import {
   sendAgentEditAuthorityError,
   sendAgentManagementError,

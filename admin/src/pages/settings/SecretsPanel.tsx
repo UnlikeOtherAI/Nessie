@@ -92,7 +92,7 @@ export const secretsPageWindow = (
  * show, which scope "New secret" writes into, and whether a Scope column earns
  * its place.
  *
- * **Paging is client-side, as it is on Agents.** `GET /api/secrets` returns
+ * **Paging is client-side, as it is on Agents.** `GET /api/v1/workflows/secrets` returns
  * every secret the viewer can see in one response and must: precedence is
  * resolved across the whole cascade, so a server page of rows could not say
  * which of them is the effective one. The footer still carries the shared

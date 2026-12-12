@@ -1,4 +1,4 @@
-// What the shared `/api/events/stream` fan-out means for a ringing phone.
+// What the shared `/api/v1/workflows/events/stream` fan-out means for a ringing phone.
 //
 // Kept apart from `IncomingCallProvider` so "does a replayed ring make sound?"
 // is answerable without a fetch, a token, or a fake DOM — the same reason the

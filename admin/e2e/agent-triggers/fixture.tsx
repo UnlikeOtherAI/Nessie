@@ -274,10 +274,10 @@ const get = async (path: string) => {
   if (route === `/api/v1/tasks/projects/${PROJECT}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${PROJECT}/fields`) return []
   if (route === `/api/v1/tasks/${EPIC.id}/work`) return epicWork
-  if (route === `/api/triggers/${TICKET_TRIGGER}/history`) return history
+  if (route === `/api/v1/workflows/triggers/${TICKET_TRIGGER}/history`) return history
   // The trigger's page: an owner reads the list, its author the one trigger.
-  if (route === '/api/triggers') return [ticketTrigger]
-  if (route === `/api/triggers/${TICKET_TRIGGER}`) return ticketTrigger
+  if (route === '/api/v1/workflows/triggers') return [ticketTrigger]
+  if (route === `/api/v1/workflows/triggers/${TICKET_TRIGGER}`) return ticketTrigger
   return []
 }
 
@@ -288,7 +288,7 @@ const get = async (path: string) => {
  */
 const put = async (path: string, body: unknown) => {
   fixture.posted.push({ body, path })
-  if (path !== `/api/triggers/${TICKET_TRIGGER}`) return { ok: true }
+  if (path !== `/api/v1/workflows/triggers/${TICKET_TRIGGER}`) return { ok: true }
   const paused = suspendMachineAccess()
   return {
     ...ticketTrigger,

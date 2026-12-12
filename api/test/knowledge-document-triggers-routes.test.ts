@@ -12,7 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { registerKnowledgeDocumentTriggerRoutes } from '../src/sections/knowledge/routes/knowledge-document-triggers.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * The Finder's row badge and doorway (docs/standards/document-triggers.md →

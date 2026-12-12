@@ -6,7 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import {
   createAgentTrigger,
   updateAgentTrigger,
-} from '../src/services/trigger-crud.js'
+} from '../src/sections/workflows/services/trigger-crud.js'
 import {
   mergeTriggerConfigPreservingIdentity,
   stripServerOwnedTriggerConfig,

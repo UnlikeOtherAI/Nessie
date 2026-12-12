@@ -74,7 +74,7 @@ export const PolicyPage = () => {
 
   const rows = usePagedList<PolicyRule>({
     enabled: isOwner,
-    path: '/api/policy/rules',
+    path: '/api/v1/workflows/policy/rules',
     queryKey: cacheKey,
   })
 
@@ -85,7 +85,7 @@ export const PolicyPage = () => {
       effect: string
       bindings: Array<{ actorType: string; actorId: string }>
     }) =>
-      apiClient.post('/api/policy/rules', {
+      apiClient.post('/api/v1/workflows/policy/rules', {
         scope: 'organization',
         scopeId: me?.context.organizationId,
         ...input,
@@ -97,7 +97,7 @@ export const PolicyPage = () => {
   })
 
   const deleteRule = useMutation({
-    mutationFn: (ruleId: string) => apiClient.delete(`/api/policy/rules/${ruleId}`),
+    mutationFn: (ruleId: string) => apiClient.delete(`/api/v1/workflows/policy/rules/${ruleId}`),
     onSuccess: () => {
       setPendingDeleteId(null)
       void queryClient.invalidateQueries({ queryKey: policyKeys.rules })

@@ -77,7 +77,7 @@ export const resolveConversationAgent = (input: {
 // wherever a conversation has a single subject; To-dos follows the agent's own
 // `todosEnabled` switch — the panel's "To-dos are off" card is the
 // right answer on the agent's configuration page and pure noise as a whole tab
-// in a chat. Triggers follows `GET /api/agents/:id/triggers`, which is
+// in a chat. Triggers follows `GET /api/v1/workflows/agents/:id/triggers`, which is
 // owner-only and answers for the agents that hold triggers (`holdsTriggers`):
 // an ordinary agent, and the Personal Assistant, whose list is the reader's own
 // triggers on it. For anyone else, or a built-in agent that holds none, the tab

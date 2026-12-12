@@ -17,7 +17,7 @@ export const useApprovalRequests = (enabled = true) => {
   return useQuery<ApprovalRequest[]>({
     enabled,
     queryKey: approvalKeys.all,
-    queryFn: () => apiClient.get('/api/approvals?limit=50'),
+    queryFn: () => apiClient.get('/api/v1/workflows/approvals?limit=50'),
   })
 }
 
@@ -27,7 +27,7 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
   return useQuery<ApprovalRequest>({
     enabled: Boolean(approvalId),
     queryKey: approvalKeys.detail(approvalId),
-    queryFn: () => apiClient.get(`/api/approvals/${approvalId}`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/approvals/${approvalId}`),
     placeholderData: keepPreviousData,
   })
 }
@@ -59,7 +59,7 @@ export const usePendingApprovalCount = (enabled = true) => {
   return useQuery<PendingApprovalCount>({
     enabled,
     queryKey: approvalKeys.pendingCount,
-    queryFn: () => apiClient.get('/api/approvals/pending/count'),
+    queryFn: () => apiClient.get('/api/v1/workflows/approvals/pending/count'),
   })
 }
 
@@ -68,7 +68,7 @@ export const useResolveApproval = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { id: string; resolution: 'approved' | 'rejected' }) =>
-      apiClient.post(`/api/approvals/${input.id}/resolve`, { resolution: input.resolution }),
+      apiClient.post(`/api/v1/workflows/approvals/${input.id}/resolve`, { resolution: input.resolution }),
     onSuccess: (_data, input) => {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })

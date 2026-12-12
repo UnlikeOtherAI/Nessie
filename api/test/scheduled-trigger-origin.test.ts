@@ -8,7 +8,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { registerTriggerRoutes } from '../src/routes/triggers.js'
+import { registerTriggerRoutes } from '../src/sections/workflows/routes/triggers.js'
 import { queueTriggerRun } from '@nessie/worker'
 
 const ORGANIZATION_ID = '20000000-0000-4000-8000-000000000001'
@@ -164,30 +164,32 @@ const createHarness = (
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerTriggerRoutes(app, {
-    isAgentAccessibleToActor: async () => true,
-    resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
-    isJsonContentType: () => true,
-    isTimingSafeMatch: () => false,
-    isTriggerAccessibleToActor: async () => true,
-    isTriggerTargetWritableByActor: async () => true,
-    parseHeaderValue: () => undefined,
-    prisma,
-    readFirstHeader: () => undefined,
-    readWebhookApiKey: () => undefined,
-    requireActorContext: () => context,
-    requireOwner: () => true,
-    requireUserActor: (
-      candidate: AuthorizedActionContext,
-      reply: FastifyReply,
-    ) => {
-      if (candidate.actor.actorType === 'user') {
-        return true
-      }
-      void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-      return false
-    },
-  } as unknown as Parameters<typeof registerTriggerRoutes>[1])
+  void app.register(async (scoped) => {
+    registerTriggerRoutes(scoped, {
+      isAgentAccessibleToActor: async () => true,
+      resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
+      isJsonContentType: () => true,
+      isTimingSafeMatch: () => false,
+      isTriggerAccessibleToActor: async () => true,
+      isTriggerTargetWritableByActor: async () => true,
+      parseHeaderValue: () => undefined,
+      prisma,
+      readFirstHeader: () => undefined,
+      readWebhookApiKey: () => undefined,
+      requireActorContext: () => context,
+      requireOwner: () => true,
+      requireUserActor: (
+        candidate: AuthorizedActionContext,
+        reply: FastifyReply,
+      ) => {
+        if (candidate.actor.actorType === 'user') {
+          return true
+        }
+        void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+        return false
+      },
+    } as unknown as Parameters<typeof registerTriggerRoutes>[1])
+  }, { prefix: '/api/v1/workflows' })
 
   return {
     app,
@@ -205,7 +207,7 @@ test('REST schedule creation stamps trusted scope through run.execute', async ()
   try {
     const response = await harness.app.inject({
       method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
+      url: `/api/v1/workflows/agents/${AGENT_ID}/triggers`,
       payload: {
         config: {
           createdByUserId: OTHER_ID,
@@ -292,7 +294,7 @@ test('REST schedule creation rejects a missing active team before write', async 
   try {
     const response = await harness.app.inject({
       method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
+      url: `/api/v1/workflows/agents/${AGENT_ID}/triggers`,
       payload: {
         config: { interval_minutes: 60 },
         targetThreadId: THREAD_ID,
@@ -320,7 +322,7 @@ test('REST schedule creation rejects a non-user actor before write', async () =>
   try {
     const response = await harness.app.inject({
       method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
+      url: `/api/v1/workflows/agents/${AGENT_ID}/triggers`,
       payload: {
         config: { interval_minutes: 60 },
         targetThreadId: THREAD_ID,

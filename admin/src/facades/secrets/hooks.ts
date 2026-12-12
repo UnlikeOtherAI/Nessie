@@ -28,7 +28,7 @@ export const useSecrets = (enabled = true) => {
   return useQuery<SecretRecord[]>({
     enabled,
     queryKey: secretKeys.all,
-    queryFn: () => apiClient.get('/api/secrets'),
+    queryFn: () => apiClient.get('/api/v1/workflows/secrets'),
   })
 }
 
@@ -36,7 +36,7 @@ export const useCreateSecret = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: CreateSecretInput) => apiClient.post<SecretRecord>('/api/secrets', input),
+    mutationFn: (input: CreateSecretInput) => apiClient.post<SecretRecord>('/api/v1/workflows/secrets', input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
   })
 }
@@ -45,7 +45,7 @@ export const useRevokeSecret = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reference: string) => apiClient.post<SecretRecord>(`/api/secrets/${reference}/revoke`, {}),
+    mutationFn: (reference: string) => apiClient.post<SecretRecord>(`/api/v1/workflows/secrets/${reference}/revoke`, {}),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
   })
 }

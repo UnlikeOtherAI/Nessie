@@ -424,13 +424,13 @@ them from there:
   reconstructs that person for a webhook or an event exactly as for a
   schedule (`worker/src/control/trigger-identity.test.ts`). The fire is still
   not a live turn: `requiresLiveRequester` tools stay closed to it, as they
-  do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
+  do on a `schedule_task` fire. `POST /api/v1/workflows/triggers/:id/reauthorize` repairs
   a PA trigger of any type, since each carries the identity it re-stamps.
 - **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
   the PA with the caller's own triggers on it (`config.createdByUserId`), and
   `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,
   so another owner's read, edit, pause or delete is "not found".
-  `GET /api/triggers`, `/api/triggers/scheduled` and the admin overview list a
+  `GET /api/v1/workflows/triggers`, `/api/v1/workflows/triggers/scheduled` and the admin overview list a
   viewer's own PA triggers and nobody else's. Anyone else changing one would
   steer somebody's assistant as them. Managing triggers stays an
   organisation owner's action, as it is for every agent.

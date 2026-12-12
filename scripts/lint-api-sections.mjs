@@ -106,14 +106,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/identity/services/team-context.ts -> api/src/services/policy-seed',
-    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/identity/services/team-principal.ts -> api/src/services/policy-seed',
-    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
-  ],
-  [
     'api/src/sections/identity/services/uoa-team-switch.ts -> api/src/services/integrations',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
@@ -134,20 +126,12 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/billing-platform/services/admin-overview.ts -> api/src/services/trigger-crud',
-    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
-  ],
-  [
     'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/github',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
   [
     'api/src/sections/tasks/services/tasks.ts -> api/src/services/run-derived-read',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/knowledge/routes/knowledge-base-access.ts -> api/src/services/policy',
-    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
   ],
   [
     'api/src/sections/knowledge/routes/knowledge-page-attachments.ts -> api/src/contracts/messaging',
@@ -196,6 +180,26 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
   [
     'api/src/sections/comms/routes/comms/customer-authorities.ts -> api/src/services/deepcrm-sync',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/workflows/routes/trigger-machine-access.ts -> api/src/routes/executor-route-errors',
+    'Moves to sections/executors/public.ts when the executors section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/workflows/services/approval-effects.ts -> api/src/services/push-attention',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/workflows/services/approval-resume.ts -> api/src/services/run-resume-core',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/workflows/services/approvals.ts -> api/src/services/deepcrm-readiness',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
+  ],
+  [
+    'api/src/sections/workflows/services/trigger-activity.ts -> api/src/services/run-access',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
 ])
 

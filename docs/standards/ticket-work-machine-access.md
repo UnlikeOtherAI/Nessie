@@ -130,7 +130,7 @@ where it and the code differ, the code and this file win.
   trigger with start-work columns and instructions, on a board the author can
   still edit (`canMemberEditProjectBoards`). Two doors, both answering
   `StandingPolicyRefusal` in plain words: `POST
-  /api/triggers/:triggerId/machine-access` (author-only, not the owner-only
+  /api/v1/workflows/triggers/:triggerId/machine-access` (author-only, not the owner-only
   Triggers gate; 400 `MACHINE_ACCESS_REFUSED` with `details.machines`), and
   `executor_standing_policy_prepare`, a `personalAssistantOnly` tool the
   Designer holds through its identity set, accepted only on the requester's
@@ -691,7 +691,7 @@ Every screen names a machine only to its author and the people who
 administer it; everyone else reads states and counts.
 
 - **The trigger's Machine access section** (`MachineAccessSection`, on a
-  ticket trigger's page; `GET /api/triggers/:triggerId/machine-access`, for
+  ticket trigger's page; `GET /api/v1/workflows/triggers/:triggerId/machine-access`, for
   owners and the author — anyone else is "not found"): the state (not set
   up, awaiting confirmation, live, suspended with its reason, ended with its
   reason and by whom) in one sentence, the policy's limits, that the agent
@@ -708,11 +708,11 @@ administer it; everyone else reads states and counts.
   author-only route and shows it in the section, where **Review and
   confirm** opens the same access-change review the chat card opens, with
   the password. The author, or an administrator of one of its machines, gets
-  **End** (`POST /api/standing-policies/:policyId/end`, reason `person`).
+  **End** (`POST /api/v1/workflows/standing-policies/:policyId/end`, reason `person`).
   Anyone else reads *"Only Ondrej can set this up: the work would run on
   their own machines, as them."* The bell item T6 raises for a trigger an
   agent set up opens this section (`#machine-access`). The author reaches
-  the page even when they are not an owner: `GET /api/triggers/:triggerId`
+  the page even when they are not an owner: `GET /api/v1/workflows/triggers/:triggerId`
   and its `/history` answer an owner, or the ticket trigger's author while
   they can still edit its board (`trigger-readable.ts`), and the page is
   read-only for them apart from this section. A card prepared and left
@@ -721,11 +721,11 @@ administer it; everyone else reads states and counts.
   (`cardLocation`).
 - **The trigger editor warns before a save pauses access**: when a live
   policy pins a field the form changed, above Save: *"Saving pauses Ondrej's
-  machine access until they re-confirm."* `PUT /api/triggers/:triggerId`
+  machine access until they re-confirm."* `PUT /api/v1/workflows/triggers/:triggerId`
   answers what the save did (`machineAccess`: `limits_lowered`, or
   `suspended` with the author and the fields), and the page says it.
 - **The executor page's Standing access panel** (`ExecutorStandingAccessPanel`,
-  on its Activity tab, private machines only; `GET /api/executors/:executorId/standing-policies`,
+  on its Activity tab, private machines only; `GET /api/v1/workflows/executors/:executorId/standing-policies`,
   for the machine's administrators): each policy not yet ended whose pool
   names the machine — its trigger, agent, author, state, the tickets working
   there now — with End. **(T5)** The row of the policy the machine is held

@@ -185,8 +185,8 @@ const card: PreparedStandingPolicyResponse['card'] = {
 
 /** What the section's reads answer; undefined for anything else. */
 export const machineAccessGet = (url: URL): unknown => {
-  if (url.pathname === `/api/triggers/${TRIGGER}/machine-access`) return (VIEWS[current] ?? VIEWS.live!)()
-  if (url.pathname === `/api/triggers/${TRIGGER}/machine-access/machines`) return { machines }
+  if (url.pathname === `/api/v1/workflows/triggers/${TRIGGER}/machine-access`) return (VIEWS[current] ?? VIEWS.live!)()
+  if (url.pathname === `/api/v1/workflows/triggers/${TRIGGER}/machine-access/machines`) return { machines }
   if (url.pathname === `/api/executor-access-changes/${ACCESS_CHANGE}`) {
     return {
       accessChangeId: ACCESS_CHANGE,
@@ -209,7 +209,7 @@ type Recorded = { body: unknown; path: string }
  * recorded. Undefined for any other write.
  */
 export const machineAccessPost = (path: string, body: unknown, posted: Recorded[]): unknown => {
-  if (path === `/api/triggers/${TRIGGER}/machine-access`) {
+  if (path === `/api/v1/workflows/triggers/${TRIGGER}/machine-access`) {
     posted.push({ body, path })
     if (posted.filter((entry) => entry.path === path).length === 1) {
       throw new ApiClientError('Minis is offline. Bring it online first.', 'MACHINE_ACCESS_REFUSED', 400, {
@@ -223,7 +223,7 @@ export const machineAccessPost = (path: string, body: unknown, posted: Recorded[
       policyId: POLICY, requiresFreshVerification: true,
     } satisfies PreparedStandingPolicyResponse
   }
-  if (path === `/api/standing-policies/${POLICY}/end`) {
+  if (path === `/api/v1/workflows/standing-policies/${POLICY}/end`) {
     posted.push({ body, path })
     current = 'ended'
     return { ended: true }

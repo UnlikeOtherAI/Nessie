@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   acquireResourceLock,
   releaseResourceLock,
-} from '../src/services/resource-locks.js'
+} from '../src/sections/workflows/services/resource-locks.js'
 
 /**
  * Who may drop a lock, and what a second release does.

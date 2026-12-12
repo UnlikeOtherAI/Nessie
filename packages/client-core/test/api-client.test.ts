@@ -245,7 +245,7 @@ test('getPage keeps the envelope, because a list lives in its meta', async () =>
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
 
-      const page = await client.getPage<Array<{ id: string }>>('/api/audit-log?limit=25')
+      const page = await client.getPage<Array<{ id: string }>>('/api/v1/workflows/audit-log?limit=25')
       assert.deepEqual(page.data, [{ id: 'a' }, { id: 'b' }])
       assert.deepEqual(page.meta, {
         hasMore: true,
@@ -254,7 +254,7 @@ test('getPage keeps the envelope, because a list lives in its meta', async () =>
         total: 134,
       })
 
-      const unwrapped = await client.get<Array<{ id: string }>>('/api/audit-log?limit=25')
+      const unwrapped = await client.get<Array<{ id: string }>>('/api/v1/workflows/audit-log?limit=25')
       assert.deepEqual(unwrapped, [{ id: 'a' }, { id: 'b' }], 'get still unwraps, unchanged')
     },
   )
@@ -293,7 +293,7 @@ test('getPage renews and retries on a 401 like every other method', async () => 
         token: 'expired',
       })
 
-      const page = await client.getPage<Array<{ id: string }>>('/api/audit-log')
+      const page = await client.getPage<Array<{ id: string }>>('/api/v1/workflows/audit-log')
       assert.equal(calls, 2, 'the request is retried once after renewal')
       assert.equal(page.meta?.total, 134, 'the retry still returns the envelope')
     },

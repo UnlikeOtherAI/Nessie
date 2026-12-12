@@ -19,9 +19,9 @@ import {
   updateAgentTodoStep,
   createAgentTrigger,
 } from '@nessie/team-admin'
-import { updateAgentTrigger } from '../src/services/trigger-crud.js'
+import { updateAgentTrigger } from '../src/sections/workflows/services/trigger-crud.js'
 import { requestRunCancellation } from '../src/services/runs.js'
-import { runApprovalEffect } from '../src/services/approval-effects.js'
+import { runApprovalEffect } from '../src/sections/workflows/services/approval-effects.js'
 import { actorContextFor } from './agent-todo-route-fixture.js'
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify'
 

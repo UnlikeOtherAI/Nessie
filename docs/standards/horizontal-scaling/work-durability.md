@@ -83,7 +83,7 @@ provider's delivery id, `run:<id>`, `mailbox:<messageId>`. The audit's
 **A receiver enqueues and acks; it does not do the work first.** Every HTTP
 receiver in this codebase answers the caller as soon as it has decided the
 delivery is real — `board-sources/webhooks.ts`, `comms-webhooks.ts`,
-`POST /api/events` — and two did not: trigger webhook intake dispatched the
+`POST /api/v1/workflows/events` — and two did not: trigger webhook intake dispatched the
 whole fire inline, and the DeepSignal insight receiver walked a team's linked
 members and wrote a digest transaction each (9.2). Neither was racy; both were
 wrong at N. Latency scaled with fan-out, and — the part the audit rated INFO —
@@ -101,7 +101,7 @@ bound to no channel are still the 409s they were; the DeepSignal receiver
 resolves the payload's enabled team, one indexed lookup, and answers
 `accepted: false` when it names none — and only the fan-out is queued. What the
 caller loses is what the ack cannot honestly carry: an id for a row that does not
-exist yet. `POST /api/triggers/webhook` returns the `dedupeKey` its delivery will
+exist yet. `POST /api/v1/workflows/triggers/webhook` returns the `dedupeKey` its delivery will
 be keyed by instead of the delivery record and `runId` it used to return, and the
 insight receiver returns `insightId` and `existing` instead of a `delivered`
 count.

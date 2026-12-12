@@ -1210,20 +1210,20 @@ Skills are building blocks. Workflow templates compose them into automated pipel
 ### Workflow Template API
 
 ```
-POST   /api/workflows                       — create workflow template
-GET    /api/workflows                       — list workflows
-GET    /api/workflows/{id}                  — get workflow detail
-PATCH  /api/workflows/{id}                  — update workflow
-DELETE /api/workflows/{id}                  — archive workflow
+POST   /api/v1/workflows                       — create workflow template
+GET    /api/v1/workflows                       — list workflows
+GET    /api/v1/workflows/{id}                  — get workflow detail
+PATCH  /api/v1/workflows/{id}                  — update workflow
+DELETE /api/v1/workflows/{id}                  — archive workflow
 
-POST   /api/workflows/{id}/install          — create workflow installation
-GET    /api/workflow-installations/{id}     — get installation detail
-POST   /api/workflow-installations/{id}/activate  — enable materialized triggers
-POST   /api/workflow-installations/{id}/pause     — disable materialized triggers
-POST   /api/workflow-installations/{id}/run       — manual trigger (for testing)
+POST   /api/v1/workflows/{id}/install          — create workflow installation
+GET    /api/v1/workflows/installations/{id}     — get installation detail
+POST   /api/v1/workflows/installations/{id}/activate  — enable materialized triggers
+POST   /api/v1/workflows/installations/{id}/pause     — disable materialized triggers
+POST   /api/v1/workflows/installations/{id}/run       — manual trigger (for testing)
 
-GET    /api/workflow-installations/{id}/runs       — execution history
-GET    /api/workflow-installations/{id}/runs/{rid} — specific run detail with step results
+GET    /api/v1/workflows/installations/{id}/runs       — execution history
+GET    /api/v1/workflows/installations/{id}/runs/{rid} — specific run detail with step results
 ```
 
 ## 9. Generated Plugins

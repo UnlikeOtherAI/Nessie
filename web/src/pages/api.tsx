@@ -273,7 +273,7 @@ export const ApiPage = () => (
     </p>
     <ul>
       <li>
-        <code>GET /api/events/stream</code> — server-sent events for everything the
+        <code>GET /api/v1/workflows/events/stream</code> — server-sent events for everything the
         signed-in person can see.
       </li>
       <li>
@@ -339,12 +339,12 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Approvals</td>
-          <td><code>/api/approvals</code></td>
+          <td><code>/api/v1/workflows/approvals</code></td>
           <td>The queue of actions an agent may not take unilaterally, and the one call that resolves them.</td>
         </tr>
         <tr>
           <td>Audit</td>
-          <td><code>/api/audit-log</code></td>
+          <td><code>/api/v1/workflows/audit-log</code></td>
           <td>The organisation&rsquo;s hash-chained audit trail, with a verification endpoint. Owner only.</td>
         </tr>
         <tr>
@@ -359,7 +359,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Triggers</td>
-          <td><code>/api/triggers</code></td>
+          <td><code>/api/v1/workflows/triggers</code></td>
           <td>Schedules and webhooks that start agent work, with their firing history.</td>
         </tr>
         <tr>
@@ -389,7 +389,7 @@ export const ApiPage = () => (
         </tr>
         <tr>
           <td>Secrets and settings</td>
-          <td><code>/api/secrets</code>, <code>/api/settings/scoped</code></td>
+          <td><code>/api/v1/workflows/secrets</code>, <code>/api/v1/workflows/settings/scoped</code></td>
           <td>Write-only credential storage with explicit grants, and layered configuration values.</td>
         </tr>
         <tr>
@@ -522,7 +522,7 @@ export const ApiPage = () => (
       upload the text as a file instead. Content that structurally looks like a
       credential is <code>422 SECRET_INTERCEPTED</code> — the server refuses before the
       message is stored, dispatched or logged, and the credential belongs in{' '}
-      <code>/api/secrets</code>.
+      <code>/api/v1/workflows/secrets</code>.
     </p>
   </>
 )

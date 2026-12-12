@@ -18,13 +18,14 @@ import {
   type SecretStore,
 } from '@nessie/mcp-manage'
 import { detectSecrets, maskSecretValue, type AgentCardSpec } from '@nessie/schemas'
-import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
 import {
   canManageSecretScope,
   findLockAboveScope,
+  InfisicalVaultError,
   putSecretInVault,
+  type InfisicalSecretNamespace,
   type VaultSecretWrite,
-} from './secret-vault-write.js'
+} from '../sections/workflows/public.js'
 import {
   BrowserbaseCardConnectionError,
   type BrowserbaseCardSecretDeps,

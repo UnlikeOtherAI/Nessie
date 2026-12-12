@@ -1712,7 +1712,7 @@ The emptiness criterion is deliberately the one thing provable from the data mod
 - A message counts as pending work when it was posted after the reference time by anyone other than the trigger's own agent: human posts (`user_id` set) and other agents' posts (`agent_id` set and not this agent). The trigger's own system-injected kickoffs (`user_id` and `agent_id` both null) and its agent's replies (`agent_id` = this agent) are excluded, so a quiet thread reads as genuinely empty.
 - Zero pending messages ⇒ the fire is recorded as an `agent_trigger_deliveries` row with `status: skipped` (source `scheduler`, payload `{ reason: "empty_work_source" }`) and **no run is enqueued**; `next_run_at` still advances so the schedule keeps ticking. Any pending message ⇒ the trigger runs exactly as before.
 
-The skip is observable, not silent: the `skipped` delivery appears in the trigger history surfaces (`GET /api/triggers/{id}/history`) alongside real deliveries. Applies to agent-target scheduled/interval triggers only; workflow triggers (no target thread ⇒ emptiness unprovable) always run. Implementation: `worker/src/control/trigger-empty-skip.ts`, wired in `trigger-scheduler.ts`.
+The skip is observable, not silent: the `skipped` delivery appears in the trigger history surfaces (`GET /api/v1/workflows/triggers/{id}/history`) alongside real deliveries. Applies to agent-target scheduled/interval triggers only; workflow triggers (no target thread ⇒ emptiness unprovable) always run. Implementation: `worker/src/control/trigger-empty-skip.ts`, wired in `trigger-scheduler.ts`.
 
 **Multi-instance claiming:** There is no leader and no scheduler singleton. Every instance runs the same 15-second sweep, and the contention is resolved per trigger rather than per process: `claimDueScheduledTriggers` selects due rows `FOR UPDATE SKIP LOCKED` and stamps `scheduler_claim_id` (a fresh UUID per sweep) and `scheduler_claimed_at` in the same statement, so a second instance sweeping at the same moment skips the locked rows instead of blocking on them and walks away with a different batch. `finalizeScheduledTriggerClaim` writes `next_run_at` back only `WHERE scheduler_claim_id = <this claim>`, so an instance that died mid-fire cannot have its lease overwritten by the one that took over; a claim older than the lease window (`scheduler_claimed_at < now() - leaseMs`) is simply re-claimable. Duplicate runs are blocked underneath all of this by the `(trigger_id, dedupe_key)` unique index on `agent_trigger_deliveries`, so even a re-fire after a crash produces one delivery. Implementation: `worker/src/control/trigger-scheduler.ts:41-77` (claim), `:112-123` (finalize); index at `api/prisma/schema.prisma:3283`.
 
@@ -1801,22 +1801,22 @@ Event occurs (e.g., task.review_passed)
 
 ```
 POST   /api/agents/{id}/runs              — manually trigger any agent (creates a run)
-GET    /api/agents/{id}/triggers          — list trigger records for the agent
-GET    /api/agents/{id}/triggers/activity — what each of those triggers is doing now
-POST   /api/agents/{id}/triggers          — create trigger record
-GET    /api/triggers/{triggerId}          — one trigger, for an owner or a ticket trigger's author
-PUT    /api/triggers/{triggerId}          — update trigger `type` + `config`
-DELETE /api/triggers/{triggerId}          — remove trigger
-POST   /api/triggers/{triggerId}/pause    — disable without deleting
-POST   /api/triggers/{triggerId}/resume   — re-enable
-GET    /api/triggers/{triggerId}/history  — paginated trigger delivery history
+GET    /api/v1/workflows/agents/{id}/triggers          — list trigger records for the agent
+GET    /api/v1/workflows/agents/{id}/triggers/activity — what each of those triggers is doing now
+POST   /api/v1/workflows/agents/{id}/triggers          — create trigger record
+GET    /api/v1/workflows/triggers/{triggerId}          — one trigger, for an owner or a ticket trigger's author
+PUT    /api/v1/workflows/triggers/{triggerId}          — update trigger `type` + `config`
+DELETE /api/v1/workflows/triggers/{triggerId}          — remove trigger
+POST   /api/v1/workflows/triggers/{triggerId}/pause    — disable without deleting
+POST   /api/v1/workflows/triggers/{triggerId}/resume   — re-enable
+GET    /api/v1/workflows/triggers/{triggerId}/history  — paginated trigger delivery history
 
 POST   /api/webhooks                       — create webhook for an agent (returns secret ONCE)
 GET    /api/webhooks/{id}                   — webhook metadata (no secret)
 DELETE /api/webhooks/{id}                   — revoke webhook
 POST   /api/webhooks/{id}/rotate           — rotate secret (returns new secret ONCE)
 
-GET    /api/triggers/scheduled              — list all scheduled agents (admin view)
+GET    /api/v1/workflows/triggers/scheduled              — list all scheduled agents (admin view)
 ```
 
 ### What "currently executing" means
@@ -1828,7 +1828,7 @@ So two simultaneous executions of one trigger are two rows, each nameable by
 its own delivery — there is nothing to disentangle from timestamps, and no
 reason for a surface to reduce them to a boolean.
 
-`GET /api/agents/{id}/triggers/activity` (owner-only, mirroring the trigger
+`GET /api/v1/workflows/agents/{id}/triggers/activity` (owner-only, mirroring the trigger
 list beside it) therefore returns a **list** per trigger:
 
 ```

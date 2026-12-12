@@ -15,7 +15,7 @@ import { createPgSecretResolver } from '@nessie/mcp-manage'
 import {
   AtRestSecretRotationError,
   rotateDurableAtRestSecrets,
-} from '../src/services/at-rest-secret-rotation.js'
+} from '../src/sections/workflows/services/at-rest-secret-rotation.js'
 
 const legacyRoot = 'legacy-root-for-rotation-tests'
 const activeRoot = 'active-root-for-rotation-tests'

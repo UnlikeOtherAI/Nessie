@@ -269,7 +269,7 @@ Reason codes:
 
 ### 4.1 Endpoint
 
-`GET /api/policy/effective`
+`GET /api/v1/workflows/policy/effective`
 
 ### 4.2 Query parameters
 
@@ -475,7 +475,7 @@ interface PolicyEnforcer {
 
   /**
    * Compute the full effective policy for a scope.
-   * Used by the GET /api/policy/effective endpoint and by
+   * Used by the GET /api/v1/workflows/policy/effective endpoint and by
    * operator tooling for policy inspection.
    */
   getEffective(
@@ -617,13 +617,13 @@ All endpoints use the `/api/` prefix per hosted-app-architecture.md section 13.
 
 ### 12.1 Effective policy
 
-`GET /api/policy/effective`
+`GET /api/v1/workflows/policy/effective`
 
 Described in section 4. Returns `ApiResponse<EffectivePolicy>`.
 
 ### 12.2 Inline access check
 
-`POST /api/policy/check`
+`POST /api/v1/workflows/policy/check`
 
 Request body:
 
@@ -641,7 +641,7 @@ Response: `ApiResponse<PolicyDecision>`.
 
 ### 12.3 List policy rules
 
-`GET /api/policy/rules`
+`GET /api/v1/workflows/policy/rules`
 
 Query parameters:
 
@@ -658,7 +658,7 @@ Response: `ApiResponse<PolicyRule[]>` with `PaginationMeta`.
 
 ### 12.4 Create policy rule
 
-`POST /api/policy/rules`
+`POST /api/v1/workflows/policy/rules`
 
 Request body:
 
@@ -681,7 +681,7 @@ Side effect: calls `PolicyEnforcer.invalidateCache(organizationId)`.
 
 ### 12.5 Update policy rule
 
-`PUT /api/policy/rules/{ruleId}`
+`PUT /api/v1/workflows/policy/rules/{ruleId}`
 
 Request body: partial `CreatePolicyRuleRequest` (only fields being changed).
 
@@ -691,7 +691,7 @@ Side effect: calls `PolicyEnforcer.invalidateCache(organizationId)`.
 
 ### 12.6 Delete policy rule
 
-`DELETE /api/policy/rules/{ruleId}`
+`DELETE /api/v1/workflows/policy/rules/{ruleId}`
 
 Response: HTTP 204.
 
@@ -699,7 +699,7 @@ Side effect: cascades to delete all `PolicyBinding` records for the rule. Calls 
 
 ### 12.7 Add actor binding
 
-`POST /api/policy/rules/{ruleId}/bindings`
+`POST /api/v1/workflows/policy/rules/{ruleId}/bindings`
 
 Request body:
 
@@ -716,7 +716,7 @@ Side effect: calls `PolicyEnforcer.invalidateCache(organizationId)`.
 
 ### 12.8 Remove actor binding
 
-`DELETE /api/policy/rules/{ruleId}/bindings/{bindingId}`
+`DELETE /api/v1/workflows/policy/rules/{ruleId}/bindings/{bindingId}`
 
 Response: HTTP 204.
 
@@ -728,12 +728,12 @@ The following MCP tool names mirror the HTTP endpoints:
 
 | MCP tool name           | HTTP equivalent                              |
 |------------------------|----------------------------------------------|
-| `policy.check`         | `POST /api/policy/check`                     |
-| `policy.effective`     | `GET /api/policy/effective`                   |
-| `policy.rules.list`    | `GET /api/policy/rules`                       |
-| `policy.rules.create`  | `POST /api/policy/rules`                      |
-| `policy.rules.update`  | `PUT /api/policy/rules/{ruleId}`              |
-| `policy.rules.delete`  | `DELETE /api/policy/rules/{ruleId}`           |
+| `policy.check`         | `POST /api/v1/workflows/policy/check`                     |
+| `policy.effective`     | `GET /api/v1/workflows/policy/effective`                   |
+| `policy.rules.list`    | `GET /api/v1/workflows/policy/rules`                       |
+| `policy.rules.create`  | `POST /api/v1/workflows/policy/rules`                      |
+| `policy.rules.update`  | `PUT /api/v1/workflows/policy/rules/{ruleId}`              |
+| `policy.rules.delete`  | `DELETE /api/v1/workflows/policy/rules/{ruleId}`           |
 
 MCP tools use the same request/response shapes as their HTTP counterparts. They require `actorContext` and follow the same allow/deny reason model.
 

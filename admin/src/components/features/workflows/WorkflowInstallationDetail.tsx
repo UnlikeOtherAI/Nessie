@@ -60,7 +60,7 @@ export const WorkflowInstallationDetail = ({
 }: WorkflowInstallationDetailProps) => {
   const { t } = useTranslation('workflows')
   const runsList = usePagedList<WorkflowRunRecord>({
-    path: `/api/workflow-installations/${installation.id}/runs`,
+    path: `/api/v1/workflows/installations/${installation.id}/runs`,
     paramPrefix: 'runs-',
     queryKey: workflowKeys.installationRuns(installation.id),
   })

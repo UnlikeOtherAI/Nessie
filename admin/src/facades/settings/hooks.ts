@@ -64,7 +64,7 @@ export const useScopedSettings = (
     // content".
     placeholderData: keepPreviousData,
     queryKey: scopedSettingKeys.listForUser(scope, teamId, keys, userId),
-    queryFn: () => apiClient.get(`/api/settings/scoped?${query.toString()}`),
+    queryFn: () => apiClient.get(`/api/v1/workflows/settings/scoped?${query.toString()}`),
   })
 }
 
@@ -84,7 +84,7 @@ export const useWriteScopedSetting = () => {
   return useMutation({
     mutationFn: ({ key, ...body }: WriteScopedSettingInput) =>
       apiClient.put<{ settings: ResolvedSetting[] }>(
-        `/api/settings/scoped/${encodeURIComponent(key)}`,
+        `/api/v1/workflows/settings/scoped/${encodeURIComponent(key)}`,
         body,
       ),
     onSuccess: () => {

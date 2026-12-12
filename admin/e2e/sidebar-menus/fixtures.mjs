@@ -365,12 +365,12 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
         scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 0, userId: ids.user },
       }
     }
-    if (path === '/api/workflow-runs') {
+    if (path === '/api/v1/workflows/runs') {
       return url.searchParams.get('status') === 'failed'
         ? [{ id: uuid(910), status: 'failed' }, { id: uuid(911), status: 'failed' }]
         : []
     }
-    if (path === '/api/approvals/pending/count') return { count: 0 }
+    if (path === '/api/v1/workflows/approvals/pending/count') return { count: 0 }
     if (path.endsWith('/conversation-suggestions')) return { questions: [], generatedAt: null }
     if (path.endsWith('/ticket-work')) return { cards: [], pickups: [], viewerCanCreateTriggers: false }
     if (path.endsWith('/tasks') && path.includes('/boards/')) return { tasks: [], truncated: false, epics: [] }

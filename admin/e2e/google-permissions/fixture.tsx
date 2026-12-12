@@ -47,7 +47,7 @@ const client = {
     }
     if (path.endsWith('/agents')) return path.startsWith('/api/v1/identity/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Google when you ask.' } : []
-    if (path === '/api/workflow-runs?status=failed') return []
+    if (path === '/api/v1/workflows/runs?status=failed') return []
     if (path === '/api/v1/comms/gmail/send-grants') return { grants: [] }
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')

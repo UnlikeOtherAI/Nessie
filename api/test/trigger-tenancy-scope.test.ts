@@ -11,7 +11,7 @@ import {
   pauseAgentTrigger,
   resumeAgentTrigger,
   updateAgentTrigger,
-} from '../src/services/trigger-crud.js'
+} from '../src/sections/workflows/services/trigger-crud.js'
 
 /**
  * Tenancy is in the `where`, not only in the route.

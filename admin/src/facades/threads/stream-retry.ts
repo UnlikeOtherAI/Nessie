@@ -2,7 +2,7 @@
 // a 500 retry and a 403 stop?" is answerable without a fake DOM.
 //
 // Three transports share it rather than each keeping a ladder of its own: the
-// per-thread SSE stream (`./hooks.ts`), the shared `/api/events/stream`
+// per-thread SSE stream (`./hooks.ts`), the shared `/api/v1/workflows/events/stream`
 // (`../realtime/event-stream.ts`) and the activity WebSocket
 // (`../agents/activity-socket.ts`). A second copy of a backoff schedule is a
 // second answer to "how does a fleet come back after a drain", which is the

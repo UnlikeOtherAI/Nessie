@@ -6,7 +6,6 @@ import {
   sweepExpiredAgentCards,
   sweepExpiredTemporaryBrowserLoginCards,
 } from './agent-card-sweep.js'
-import { sweepExpiredApprovals } from './approvals.js'
 import { requestRunCancellation } from './runs.js'
 export { runRefreshCredentialSweep } from '../sections/identity/index.js'
 
@@ -27,19 +26,7 @@ export { runRefreshCredentialSweep } from '../sections/identity/index.js'
  * third pool on the same URL; each sweep borrows a client for the milliseconds
  * its DELETE takes.
  */
-const APPROVAL_SWEEP_LOCK = 'api-maintenance:expired-approvals'
 const AGENT_CARD_SWEEP_LOCK = 'api-maintenance:expired-agent-cards'
-
-const runApprovalSweep = async (
-  prisma: PrismaClient,
-  lockPool: SweepLockPool,
-): Promise<void> => {
-  try {
-    await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, () => sweepExpiredApprovals(prisma))
-  } catch {
-    console.error('[approval-sweep] Failed to sweep expired approvals')
-  }
-}
 
 const runAgentCardSweep = async (
   prisma: PrismaClient,
@@ -68,14 +55,10 @@ export const startApiMaintenance = (
   lockPool: SweepLockPool,
   browserDeps: Pick<CloudBrowserDeps, 'clientFactory' | 'connect' | 'encryptionSecret' | 'resolveSecret'>,
 ): (() => void) => {
-  const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool)
-  }, 60_000)
   const agentCardInterval = setInterval(() => {
     void runAgentCardSweep(prisma, lockPool, { ...browserDeps, prisma })
   }, 60_000)
   return () => {
     clearInterval(agentCardInterval)
-    clearInterval(approvalInterval)
   }
 }

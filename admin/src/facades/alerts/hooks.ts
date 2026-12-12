@@ -44,7 +44,7 @@ const ATTENTION_REFRESH_MS = 15_000
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-// Event frames on /api/events/stream carry the full realtime envelope
+// Event frames on /api/v1/workflows/events/stream carry the full realtime envelope
 // ({ type: 'event', event, data, ts }); the alert payload sits in `data`.
 const parseAlertEventData = (frameData: string): Record<string, unknown> | null => {
   try {

@@ -21,7 +21,7 @@ try {
     let attentionRequests = 0
     await context.route('**/api/**', async (route) => {
       const path = new URL(route.request().url()).pathname
-      if (path === '/api/workflow-runs') return route.fulfill({ json: { data: [] } })
+      if (path === '/api/v1/workflows/runs') return route.fulfill({ json: { data: [] } })
       if (path === '/api/executors/attention') {
         attentionRequests += 1
         throw new Error('The retired permissions-review queue must not be requested')

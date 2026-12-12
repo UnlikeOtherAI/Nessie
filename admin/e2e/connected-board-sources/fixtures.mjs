@@ -104,7 +104,7 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
-    if (pathname === '/api/workflow-runs') return []
+    if (pathname === '/api/v1/workflows/runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null
     if (pathname === '/api/alerts' || pathname === '/api/v1/identity/presence') return []
@@ -130,7 +130,7 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/v1/identity/organizations/current') return json(null)
     if (pathname === '/api/v1/identity/presence/heartbeat' || pathname === '/api/v1/identity/push-surfaces/heartbeat') return json({})
     if (pathname === '/api/v1/identity/auth/me/preferences' && method === 'PATCH') return json(me)
-    if (pathname === '/api/events/stream') return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
+    if (pathname === '/api/v1/workflows/events/stream') return route.fulfill({ body: '', contentType: 'text/event-stream', status: 200 })
     if (pathname.startsWith('/api/v1/identity/users/') && pathname.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (shellResponse !== undefined) return json(shellResponse)
     if (pathname === '/api/v1/tasks/projects') return json([project])

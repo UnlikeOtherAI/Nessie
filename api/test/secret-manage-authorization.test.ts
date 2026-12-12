@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { canManageSecret } from '../src/services/secret-vault-write.js'
+import { canManageSecret } from '../src/sections/workflows/services/secret-vault-write.js'
 
 const OWNER_ACTOR = { actor: { actorId: 'owner-1', roles: ['owner'] } }
 const MEMBER_ACTOR = { actor: { actorId: 'member-1', roles: ['member'] } }
@@ -60,7 +60,7 @@ test('canManageSecret: a valid explicit user grant can delegate another personal
 })
 
 test('secretsVisibleToActor: an organization owner cannot list another person’s metadata', async () => {
-  const { secretsVisibleToActor } = await import('../src/services/secret-vault-write.js')
+  const { secretsVisibleToActor } = await import('../src/sections/workflows/services/secret-vault-write.js')
   let where: unknown
   const prisma = {
     secret: {
@@ -99,7 +99,7 @@ test('secretsVisibleToActor: an organization owner cannot list another person’
 })
 
 test('secretsVisibleToActor: a personal use or reveal grant alone does not list metadata', async () => {
-  const { secretsVisibleToActor } = await import('../src/services/secret-vault-write.js')
+  const { secretsVisibleToActor } = await import('../src/sections/workflows/services/secret-vault-write.js')
   let where: { OR?: unknown[] } | undefined
   const prisma = {
     projectMember: { findMany: async () => [] },

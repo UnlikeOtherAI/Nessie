@@ -11,7 +11,7 @@ import { runKnowledgeInferenceRequestContext } from '../src/sections/knowledge/s
 import { registerKnowledgeSpreadsheetRoutes } from '../src/sections/knowledge/routes/knowledge-spreadsheets.js'
 import { registerKnowledgeBaseRoutes } from '../src/sections/knowledge/routes/knowledge-base.js'
 import { createSpreadsheetRouteContext } from '../src/sections/knowledge/routes/knowledge-spreadsheets-context.js'
-import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { seedDefaultPolicies } from '../src/sections/workflows/services/policy-seed.js'
 
 /**
  * The app and the seed the spreadsheet route tests share.

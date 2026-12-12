@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas'
 
 import { registerModelTierRoutes } from '../src/sections/inference/routes/model-tiers.js'
-import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
+import { registerScopedSettingsRoutes } from '../src/sections/workflows/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -190,7 +190,9 @@ const withApp = async (
     await app.register(async (scoped) => {
       registerModelTierRoutes(scoped, deps)
     }, { prefix: '/api/v1/inference' })
-    registerScopedSettingsRoutes(app, deps)
+    await app.register(async (scoped) => {
+      registerScopedSettingsRoutes(scoped, deps)
+    }, { prefix: '/api/v1/workflows' })
     await run(async (as, method, url, payload) => {
       actor = as
       const response = await app.inject({ method, url, ...(payload === undefined ? {} : { payload }) })
@@ -446,14 +448,14 @@ dbTest('a write is audited as policy, without model names', async () => {
 
 dbTest('the generic settings route refuses to write the key, and still reads it', async () => {
   await withApp(async (call) => {
-    const refused = await call(owner, 'PUT', '/api/settings/scoped/inference.modelTiers', {
+    const refused = await call(owner, 'PUT', '/api/v1/workflows/settings/scoped/inference.modelTiers', {
       locked: false, scope: 'organization', value: ladder(tier(1, ANTHROPIC, 'claude-haiku')),
     })
     assert.equal(refused.status, 400)
     assert.equal(refused.body.error.code, 'SETTING_KEY_RESERVED')
 
     await call(owner, 'PUT', SETTINGS, { scope: 'organization', value: ladder(tier(1, OPENAI, 'gpt-5-nano')) })
-    const read = await call(owner, 'GET', '/api/settings/scoped?keys=inference.modelTiers&scope=organization')
+    const read = await call(owner, 'GET', '/api/v1/workflows/settings/scoped?keys=inference.modelTiers&scope=organization')
     assert.equal(read.status, 200)
     assert.deepEqual(read.body.data.settings[0]?.value, ladder(tier(1, OPENAI, 'gpt-5-nano')))
   })

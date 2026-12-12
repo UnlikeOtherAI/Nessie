@@ -120,7 +120,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
   }
 }
 
-// A subscriber on the one shared /api/events/stream connection, not a second
+// A subscriber on the one shared /api/v1/workflows/events/stream connection, not a second
 // socket. This hook opened its own fetch with a flat 2s retry and no terminal
 // classification, which is exactly the pair of connections — each parsing every
 // frame and discarding the other's events, each retrying a 403 forever — that

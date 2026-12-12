@@ -9,7 +9,7 @@ import { readIfMatchRevision } from '../src/lib/if-match.js'
 import {
   updateWorkflowTemplate,
   WorkflowTemplateVersionConflictError,
-} from '../src/services/workflow-templates.js'
+} from '../src/sections/workflows/services/workflow-templates.js'
 
 // Auto-saving editors cannot ask "are you sure you want to overwrite?", so they
 // state which revision they edited and the server refuses a stale save. The

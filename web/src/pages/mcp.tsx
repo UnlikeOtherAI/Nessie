@@ -189,7 +189,7 @@ export const McpPage = () => (
     <p>
       Some tool calls stop and wait for a person. When one does, the run does not fail:
       the invocation is frozen — the tool name, a hash of its arguments and enough state
-      to resume — and an approval request appears in <code>/api/approvals</code> for
+      to resume — and an approval request appears in <code>/api/v1/workflows/approvals</code> for
       somebody to answer. Resuming is idempotent, so a duplicated approval cannot run
       the call twice. The person deciding sees a bounded summary of what is being asked;
       the exact arguments and the originating run stay server-side.
