@@ -1,6 +1,12 @@
 {
   "intro": "Açın Sizin ayarlar içiçinde change sizin profile, arrange app ve choose how Nessie notifies siz.",
   "sections": {
+    "news": {
+      "title": "Nessie haberleri ve sürüm notları",
+      "text": [
+        "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin."
+      ]
+    },
     "where": {
       "title": "Nerede bulunur",
       "text": [

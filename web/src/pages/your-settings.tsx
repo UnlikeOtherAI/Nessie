@@ -14,6 +14,7 @@ const sections: GuideSection[] = [
   { id: 'change-appearance', key: 'appearance' },
   { id: 'arrange-navigation', key: 'navigation' },
   { id: 'notification-preferences', key: 'notifications' },
+  { id: 'news-and-release-notes', key: 'news' },
   { id: 'mute-a-conversation', key: 'muteConversation' },
   {
     id: 'your-calendar',

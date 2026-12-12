@@ -1,6 +1,12 @@
 {
   "intro": "Ouvrez Vos paramètres pour changer votre profil, organiser l’application et choisir comment Nessie vous notifie.",
   "sections": {
+    "news": {
+      "title": "Actualités et notes de version de Nessie",
+      "text": [
+        "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes."
+      ]
+    },
     "where": {
       "title": "Où le trouver",
       "text": [

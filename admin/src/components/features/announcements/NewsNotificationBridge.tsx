@@ -37,7 +37,7 @@ export const NewsNotificationBridge = () => {
       pushToast({
         title: t('notificationTitle'),
         body: newest?.title ?? t('notificationFallback'),
-        onOpen: () => navigate('/news', {
+        onOpen: () => navigate('/news?tab=news', {
           state: { returnTo: appRoutePath(`${window.location.pathname}${window.location.search}${window.location.hash}`) },
         }),
       })

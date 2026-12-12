@@ -1,6 +1,12 @@
 {
   "intro": "Buka Pengaturan Anda untuk mengubah profil, mengatur aplikasi, dan memilih cara Nessie memberi tahu Anda.",
   "sections": {
+    "news": {
+      "title": "Berita dan catatan rilis Nessie",
+      "text": [
+        "Buka menu akun dan pilih <strong>Berita</strong>. Berita yang belum dibaca ditampilkan lebih dulu. Jika tidak ada, <strong>Catatan rilis</strong> akan terbuka. Buka versi untuk melihat perubahannya. Pilih <strong>Muat lainnya</strong> untuk melihat versi terdahulu."
+      ]
+    },
     "where": {
       "title": "Di mana menemukannya",
       "text": [

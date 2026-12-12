@@ -46,10 +46,15 @@ that page in place. The Dialog suspends native iPad list-column chrome while it
 is open; the channel creation control cannot float above News. The same reader
 component renders in both presentations.
 
+The reader opens the News tab when the account has unread articles, and
+Release notes otherwise. The tabs stay visible as their contents scroll.
+The release list starts with the ten newest numbered admin versions. Expand
+a version to read its changes or choose Load more to see older versions.
+
 Each account has one `platform_news_read_states` row across all organisations
 and devices. `last_seen_publication_version` records the latest publication
-visible when News is opened. The account-menu counter counts published articles newer than that
-marker and clears after opening News. A new publication increments it. Editing
+visible when the News tab is opened. The account-menu counter counts published
+articles newer than that marker and clears after opening that tab. A new publication increments it. Editing
 an existing published article does not create a new publication; unpublishing
 removes it from the feed; republishing gives it a new publication number. There is no per-organisation alert fan-out or copied
 news message. The account-keyed query never reuses a previous account's
