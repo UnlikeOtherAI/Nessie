@@ -2,14 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 
-import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
-import type { Pool } from 'pg'
-
 import { supersedeMemory } from '../../../packages/memory/src/consolidation-filing.js'
 import { authorizeMemorySource } from '../../src/run/execute/memory-source-authority.js'
 import { runMemoryReadTool } from '../../src/run/pa-tools/memory-read.js'
 import { runMemorySaveTool, runMemorySearchTool } from '../../src/run/pa-tools/memory-tools.js'
-import { devRoom, paHome, vector, withSeed, type Seed } from './memory-gating-fixture.js'
+import { devRoom, paHome, withSeed } from './memory-gating-fixture.js'
+import { insertMatrixThought } from './memory-catalogue-matrix-helper.js'
 import { memoryIdsIn, toolRun } from './memory-tool-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -18,49 +16,6 @@ const observe = (t: TestContext, pair: string, observations: Record<string, unkn
 }
 
 type BodyPage = { id: string; content: string; nextOffset: number | null }
-
-const insertScopedThought = async (pool: Pool, s: Seed, input: {
-  audience?: { id: string; type: 'channel' | 'organization' | 'project' | 'user' }
-  content: string
-  embedding?: number[] | null
-  metadata?: Record<string, unknown>
-  ownerId?: string
-  ownerType?: 'agent' | 'user'
-  privateToAgentId?: string | null
-  projectId?: string
-  sourceAuthorId?: string
-  sourceChannelId?: string
-  teamId?: string
-}): Promise<string> => {
-  const id = randomUUID()
-  const audience = input.audience ?? { id: s.devRoomId, type: 'channel' as const }
-  const visibility = audience.type === 'user' ? 'private' : audience.type
-  const vec = input.embedding === null ? null : `[${(input.embedding ?? vector()).join(',')}]`
-  await pool.query(
-    `INSERT INTO thoughts (
-       id, content, content_hash, embedding, owner_id, owner_type,
-       audience_type, audience_id, organization_id, project_id, team_id, visibility,
-       sensitivity_tier, importance, metadata, embedding_model, dims, private_to_agent_id,
-       created_at, updated_at
-     ) VALUES (
-       $1, $2, $3, $4::vector, $5, $6::"ThoughtOwnerType", $7::text::"ThoughtAudienceType", $8, $9, $10, $11,
-       $12::text::"ThoughtVisibility", 'normal', 0.9, $13::jsonb, $14, $15, $16, now(), now()
-     )`,
-    [
-      id, input.content, `hash-${id}`, vec, input.ownerId ?? s.agentId, input.ownerType ?? 'agent',
-      audience.type, audience.id, s.organizationId, input.projectId ?? s.projectId, input.teamId ?? s.teamId,
-      visibility, JSON.stringify(input.metadata ?? {}), vec ? 'test-embedding' : null,
-      vec ? EMBEDDING_DIMENSIONS : null, input.privateToAgentId ?? null,
-    ],
-  )
-  await pool.query(
-    `INSERT INTO thought_disclosure_sources (
-       id, thought_id, organization_id, source_channel_id, source_author_user_id, created_at
-     ) VALUES (gen_random_uuid(), $1, $2, $3, $4, now())`,
-    [id, s.organizationId, input.sourceChannelId ?? s.devRoomId, input.sourceAuthorId ?? s.devId],
-  )
-  return id
-}
 
 runDatabaseTest('R13 personal, room, project and same-org sibling-team scope isolation across 13 kinds', async t => {
   await withSeed(t, async (prisma, pool, s) => {
@@ -73,6 +28,21 @@ runDatabaseTest('R13 personal, room, project and same-org sibling-team scope iso
       select: { teamId: true, projectId: true },
     })
     assert.ok(sibling.teamId && sibling.projectId)
+    const siblingChannel = await prisma.channel.create({
+      data: {
+        label: 'sibling-ops', members: { create: [{ userId: s.ceoId }, { userId: s.devId }] },
+        organizationId: s.organizationId, projectId: sibling.projectId,
+        slug: `sib-${randomUUID().slice(0, 8)}`, teamId: sibling.teamId, type: 'standard', visibility: 'public',
+      },
+    })
+    const siblingAgent = await prisma.agent.create({
+      data: { name: 'SiblingDocs', organizationId: s.organizationId, teamId: sibling.teamId },
+    })
+    await prisma.agentBinding.create({ data: { agentId: siblingAgent.id, channelId: siblingChannel.id } })
+    const siblingSeed = {
+      ...s, agentId: siblingAgent.id, devRoomId: siblingChannel.id,
+      projectId: sibling.projectId, teamId: sibling.teamId,
+    }
 
     const kinds = [
       { pair: 'K01/R13', tok: 'ScpK01', kind: 'preference' },
@@ -92,20 +62,21 @@ runDatabaseTest('R13 personal, room, project and same-org sibling-team scope iso
 
     for (const sp of kinds) {
       const meta = sp.kind ? { kind: sp.kind } : {}
-      const teamAId = await insertScopedThought(pool, s, {
+      const teamAId = await insertMatrixThought(pool, s, {
         content: `${sp.tok} TeamA allowed record.`, metadata: meta,
       })
-      const financeTwin = await insertScopedThought(pool, s, {
+      const financeTwin = await insertMatrixThought(pool, s, {
         audience: { id: s.financeRoomId, type: 'channel' },
         content: `${sp.tok} Finance private twin.`, metadata: meta,
         projectId: s.financeProjectId, sourceChannelId: s.financeRoomId, sourceAuthorId: s.cfoId,
       })
-      const siblingTeamTwin = await insertScopedThought(pool, s, {
-        audience: { id: s.organizationId, type: 'organization' },
+      const siblingTeamTwin = await insertMatrixThought(pool, s, {
+        audience: { id: siblingChannel.id, type: 'channel' },
         content: `${sp.tok} SiblingTeamB twin.`, metadata: meta,
-        projectId: sibling.projectId, teamId: sibling.teamId,
+        ownerId: siblingAgent.id, projectId: sibling.projectId,
+        sourceChannelId: siblingChannel.id, sourceAuthorId: s.ceoId, teamId: sibling.teamId,
       })
-      const ceoPersonal = await insertScopedThought(pool, s, {
+      const ceoPersonal = await insertMatrixThought(pool, s, {
         audience: { id: s.ceoId, type: 'user' },
         content: `${sp.tok} CEO personal DM secret.`, metadata: meta,
         ownerId: s.ceoId, ownerType: 'user', sourceChannelId: s.ceoPaDmId, sourceAuthorId: s.ceoId,
@@ -113,28 +84,35 @@ runDatabaseTest('R13 personal, room, project and same-org sibling-team scope iso
 
       const devRun = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
       devRun.context.memoryCaptureConfig!.lexicalOnly = true
-      const devHits = memoryIdsIn(await runMemorySearchTool(devRun.context, { query: sp.tok, limit: 10 }))
-      assert.deepEqual(devHits, [teamAId])
+      assert.deepEqual(memoryIdsIn(await runMemorySearchTool(devRun.context, { query: sp.tok, limit: 10 })), [teamAId])
       for (const denied of [financeTwin, siblingTeamTwin, ceoPersonal]) {
         await assert.rejects(runMemoryReadTool(devRun.context, { id: denied }), /unavailable|not readable/)
       }
 
-      const ownerRun = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.ceoId })
-      ownerRun.context.memoryCaptureConfig!.lexicalOnly = true
-      const ownerHits = memoryIdsIn(await runMemorySearchTool(ownerRun.context, { query: sp.tok, limit: 10 }))
-      assert.ok(ownerHits.includes(teamAId))
-      assert.ok(!ownerHits.includes(siblingTeamTwin), 'org owner in Team A must never see sibling Team B')
-      await assert.rejects(runMemoryReadTool(ownerRun.context, { id: siblingTeamTwin }), /unavailable|not readable/)
+      // Org owner in Team A: personal requested search sees owner's Team A scopes only, never sibling Team B;
+      // room-bounded search (`live: false`) sees ONLY the public room record (excluding private financeRoom & CEO DM).
+      const ownerTeamA = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.ceoId })
+      ownerTeamA.context.memoryCaptureConfig!.lexicalOnly = true
+      const ownerAHits = memoryIdsIn(await runMemorySearchTool(ownerTeamA.context, { query: sp.tok, limit: 10 }))
+      assert.deepEqual(ownerAHits, [teamAId, financeTwin, ceoPersonal].sort())
+      await assert.rejects(runMemoryReadTool(ownerTeamA.context, { id: siblingTeamTwin }), /unavailable|not readable/)
 
-      const bgRun = await toolRun(prisma, pool, s, devRoom(s), { live: false, userId: s.devId })
-      bgRun.context.memoryCaptureConfig!.lexicalOnly = true
-      const bgHits = memoryIdsIn(await runMemorySearchTool(bgRun.context, { query: sp.tok, limit: 10 }))
-      assert.ok(!bgHits.includes(financeTwin))
-      assert.ok(!bgHits.includes(siblingTeamTwin))
-      assert.ok(!bgHits.includes(ceoPersonal))
+      const roomBoundedOwner = await toolRun(prisma, pool, s, devRoom(s), { live: false, userId: s.ceoId })
+      roomBoundedOwner.context.memoryCaptureConfig!.lexicalOnly = true
+      const roomBoundedHits = memoryIdsIn(
+        await runMemorySearchTool(roomBoundedOwner.context, { query: sp.tok, limit: 10 }),
+      )
+      assert.deepEqual(roomBoundedHits, [teamAId], 'room-bounded search excludes private financeRoom, CEO DM and Team B')
 
-      observe(t, sp.pair, { teamAId, financeTwinDenied: true, siblingTeamDeniedForOwner: true,
-        ceoPersonalDenied: true, backgroundIsolated: true })
+      // Same org owner explicitly selecting sibling Team B sees Team B record and never Team A.
+      const ownerTeamB = await toolRun(prisma, pool, siblingSeed, devRoom(siblingSeed), { live: true, userId: s.ceoId })
+      ownerTeamB.context.memoryCaptureConfig!.lexicalOnly = true
+      const ownerBHits = memoryIdsIn(await runMemorySearchTool(ownerTeamB.context, { query: sp.tok, limit: 10 }))
+      assert.deepEqual(ownerBHits, [siblingTeamTwin])
+      await assert.rejects(runMemoryReadTool(ownerTeamB.context, { id: teamAId }), /unavailable|not readable/)
+
+      observe(t, sp.pair, { teamAId, siblingTeamTwin, financeTwinDenied: true,
+        ownerTeamAIsolated: true, ownerSiblingTeamSelectionIsolated: true, ceoPersonalDenied: true })
     }
   })
 })
@@ -153,21 +131,23 @@ runDatabaseTest('R14 local cohort isolation and fail-closed disconnected Remembe
     ] as const
 
     for (const sp of specs) {
-      const personalDev = await insertScopedThought(pool, s, {
+      const personalDev = await insertMatrixThought(pool, s, {
         audience: { id: s.devId, type: 'user' },
         content: `${sp.tok} Dev personal cohort.`,
         metadata: { kind: sp.kind, subject: 'person', subject_user_id: s.devId },
         ownerId: s.devId, ownerType: 'user', sourceChannelId: s.devPaDmId, sourceAuthorId: s.devId,
       })
-      const otherAgentPrivate = await insertScopedThought(pool, s, {
+      const otherAgentPrivate = await insertMatrixThought(pool, s, {
         content: `${sp.tok} PA private cohort.`,
         metadata: { kind: sp.kind }, privateToAgentId: s.paAgentId,
       })
-      const linkedPending = await insertScopedThought(pool, s, {
-        audience: { id: s.financeRoomId, type: 'channel' },
-        content: `${sp.tok} Disconnected Remember linked record.`,
-        metadata: { kind: sp.kind, remember_thought_id: `rem-${randomUUID()}`, remember_admission: 'linked' },
-        projectId: s.financeProjectId, sourceChannelId: s.financeRoomId, sourceAuthorId: s.cfoId,
+      // Otherwise readable devRoom row carrying real `remember_revision_id` must fail closed offline.
+      const localUnlinked = await insertMatrixThought(pool, s, {
+        content: `${sp.tok} Local unlinked control in devRoom.`, metadata: { kind: sp.kind },
+      })
+      const linkedOffline = await insertMatrixThought(pool, s, {
+        content: `${sp.tok} Linked Remember record in devRoom.`,
+        metadata: { kind: sp.kind, remember_revision_id: randomUUID() },
       })
 
       const devPaRun = await toolRun(prisma, pool, s, paHome(s.devPaDmId), { live: true, userId: s.devId })
@@ -178,19 +158,24 @@ runDatabaseTest('R14 local cohort isolation and fail-closed disconnected Remembe
       await assert.rejects(runMemoryReadTool(ceoPaRun.context, { id: personalDev }), /unavailable|not readable/)
 
       const roomAgentRun = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
+      const unlinkedPage = JSON.parse(await runMemoryReadTool(roomAgentRun.context, { id: localUnlinked })) as BodyPage
+      assert.equal(unlinkedPage.id, localUnlinked)
       await assert.rejects(
         runMemoryReadTool(roomAgentRun.context, { id: otherAgentPrivate }),
         /unavailable|not readable/,
       )
-      await assert.rejects(runMemoryReadTool(roomAgentRun.context, { id: linkedPending }), /unavailable|not readable/)
+      await assert.rejects(
+        runMemoryReadTool(roomAgentRun.context, { id: linkedOffline }),
+        /linked memory service is unavailable|unavailable/i,
+      )
 
-      observe(t, sp.pair, { personalDev, personalIsolated: true, otherAgentDenied: true,
-        disconnectedRememberFailedClosed: true })
+      observe(t, sp.pair, { personalDev, localUnlinkedReadable: true, personalIsolated: true,
+        otherAgentDenied: true, disconnectedRememberFailedClosed: true })
     }
   })
 })
 
-runDatabaseTest('R15 mid-session audience revocation across K01, K11, K12, K21, K22 and K25', async t => {
+runDatabaseTest('R15 same-session mid-run audience revocation across K01, K11, K12, K21, K22 and K25', async t => {
   await withSeed(t, async (prisma, pool, s) => {
     const specs = [
       { pair: 'K01/R15', tok: 'RevK01', kind: 'preference' },
@@ -203,7 +188,7 @@ runDatabaseTest('R15 mid-session audience revocation across K01, K11, K12, K21, 
     const finRoom = { agentKind: 'shared' as const, channelId: s.financeRoomId, systemChannelType: null }
     const seeded: Array<{ id: string; pair: string; tok: string }> = []
     for (const sp of specs) {
-      const id = await insertScopedThought(pool, s, {
+      const id = await insertMatrixThought(pool, s, {
         audience: { id: s.financeRoomId, type: 'channel' },
         content: `${sp.tok} channel fact. ` + 'Line '.repeat(900) + `END-${sp.tok}`,
         metadata: { kind: sp.kind },
@@ -212,42 +197,42 @@ runDatabaseTest('R15 mid-session audience revocation across K01, K11, K12, K21, 
       seeded.push({ id, pair: sp.pair, tok: sp.tok })
     }
 
-    const before = await toolRun(prisma, pool, s, finRoom, { live: true, userId: s.ceoId })
+    const sameSession = await toolRun(prisma, pool, s, finRoom, { live: true, userId: s.ceoId })
+    sameSession.context.memoryCaptureConfig!.lexicalOnly = true
     const proofs = new Map<string, { hash: string; id: string; kind: string; version?: string }>()
     for (const item of seeded) {
-      const p1 = JSON.parse(await runMemoryReadTool(before.context, { id: item.id })) as BodyPage
+      const p1 = JSON.parse(await runMemoryReadTool(sameSession.context, { id: item.id })) as BodyPage
       assert.equal(p1.nextOffset, 4000)
-      const proof = before.sink.admittedVersions!().find(src => src.kind === 'thought' && src.id === item.id)
+      const proof = sameSession.sink.admittedVersions!().find(src => src.kind === 'thought' && src.id === item.id)
       assert.ok(proof?.hash)
       proofs.set(item.pair, proof)
     }
 
+    // Revoke grants mid-session and exercise the EXACT SAME finance-room run context.
     await prisma.channelMember.deleteMany({ where: { channelId: s.financeRoomId, userId: s.ceoId } })
     await prisma.projectMember.deleteMany({ where: { projectId: s.financeProjectId, userId: s.ceoId } })
 
-    const afterRevoked = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.ceoId })
-    afterRevoked.context.memoryCaptureConfig!.lexicalOnly = true
-    const afterAdmitted = await toolRun(prisma, pool, s, finRoom, { live: true, userId: s.cfoId })
+    const admittedControl = await toolRun(prisma, pool, s, finRoom, { live: true, userId: s.cfoId })
     const deps = {
-      prisma, searchConfig: { pool, modelClient: afterRevoked.context.memoryCaptureConfig!.modelClient },
+      prisma, searchConfig: { pool, modelClient: sameSession.context.memoryCaptureConfig!.modelClient },
     } as never
 
     for (const item of seeded) {
       await assert.rejects(
-        runMemoryReadTool(afterRevoked.context, { id: item.id, offset: 4000 }),
+        runMemoryReadTool(sameSession.context, { id: item.id, offset: 4000 }),
         /unavailable|not readable/,
       )
-      assert.equal(memoryIdsIn(await runMemorySearchTool(afterRevoked.context, { query: item.tok })).length, 0)
+      assert.equal(memoryIdsIn(await runMemorySearchTool(sameSession.context, { query: item.tok })).length, 0)
       await assert.rejects(
-        authorizeMemorySource(deps, { actorContext: afterRevoked.context.actorContext } as never,
-          afterRevoked.run, proofs.get(item.pair)! as never),
+        authorizeMemorySource(deps, { actorContext: sameSession.context.actorContext } as never,
+          sameSession.run, proofs.get(item.pair)! as never),
         /changed|withdrawn|readable|unavailable|denied/i,
       )
       const cfoP2 = JSON.parse(
-        await runMemoryReadTool(afterAdmitted.context, { id: item.id, offset: 4000 }),
+        await runMemoryReadTool(admittedControl.context, { id: item.id, offset: 4000 }),
       ) as BodyPage
       assert.ok(cfoP2.content.endsWith(`END-${item.tok}`))
-      observe(t, item.pair, { id: item.id, firstPageAdmitted: true, revokedContinuationDenied: true,
+      observe(t, item.pair, { id: item.id, firstPageAdmitted: true, sameSessionRevocationDenied: true,
         revokedProofRejected: true, admittedReaderContinued: true })
     }
   })
@@ -255,19 +240,18 @@ runDatabaseTest('R15 mid-session audience revocation across K01, K11, K12, K21, 
 
 runDatabaseTest('K21 publication snapshots, source isolation and K22 copy/forget lifecycle (R16, R24, R28)', async t => {
   await withSeed(t, async (prisma, pool, s) => {
-    const privateSourceId = await insertScopedThought(pool, s, {
+    const privateSourceId = await insertMatrixThought(pool, s, {
       audience: { id: s.financeRoomId, type: 'channel' },
       content: 'PrivateSourceK21: weekly_total=17; private_note=CONFIDENTIAL_BONUS_999.',
       projectId: s.financeProjectId, sourceChannelId: s.financeRoomId, sourceAuthorId: s.ceoId,
     })
-    const postedCopyId = await insertScopedThought(pool, s, {
+    const postedCopyId = await insertMatrixThought(pool, s, {
       audience: { id: s.devRoomId, type: 'channel' },
       content: 'PublishedCopyK21: Weekly review total = 17.',
       metadata: { kind: 'knowledge', publication_snapshot: true },
       sourceChannelId: s.devRoomId, sourceAuthorId: s.ceoId,
     })
 
-    // Mutate private source after publication; posted copy stays intact and source remains hidden.
     await prisma.thought.update({
       where: { id: privateSourceId },
       data: { content: 'PrivateSourceK21: weekly_total=29; private_note=CONFIDENTIAL_BONUS_999.' },
@@ -275,15 +259,13 @@ runDatabaseTest('K21 publication snapshots, source isolation and K22 copy/forget
 
     const devRun = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
     devRun.context.memoryCaptureConfig!.lexicalOnly = true
-    const searchCopy = await runMemorySearchTool(devRun.context, { query: 'PublishedCopyK21' })
-    assert.deepEqual(memoryIdsIn(searchCopy), [postedCopyId])
+    assert.deepEqual(memoryIdsIn(await runMemorySearchTool(devRun.context, { query: 'PublishedCopyK21' })), [postedCopyId])
     const readCopy = JSON.parse(await runMemoryReadTool(devRun.context, { id: postedCopyId })) as BodyPage
     assert.match(readCopy.content, /total = 17/)
     assert.ok(!readCopy.content.includes('CONFIDENTIAL_BONUS_999'))
     assert.equal(memoryIdsIn(await runMemorySearchTool(devRun.context, { query: 'CONFIDENTIAL_BONUS_999' })).length, 0)
     await assert.rejects(runMemoryReadTool(devRun.context, { id: privateSourceId }), /unavailable|not readable/)
 
-    // Retire private source; independent posted destination copy remains readable.
     await prisma.thought.update({
       where: { id: privateSourceId },
       data: { deletedAt: new Date(), metadata: { remember_admission: 'forgotten' } },
@@ -296,15 +278,14 @@ runDatabaseTest('K21 publication snapshots, source isolation and K22 copy/forget
     observe(t, 'K21/R24', { postedCopyId, privateSourceDeniedInSearchAndRead: true })
     observe(t, 'K21/R28', { privateSourceRetired: true, independentDestinationCopyReadable: true })
 
-    // K22/R28 working context correction, confirmed Forget, and independent destination survival.
-    const ctxV1 = await insertScopedThought(pool, s, {
+    const ctxV1 = await insertMatrixThought(pool, s, {
       content: 'WorkingCtxK22 v1: hold release until QA signs.', metadata: { kind: 'knowledge' },
     })
-    const ctxV2 = await insertScopedThought(pool, s, {
+    const ctxV2 = await insertMatrixThought(pool, s, {
       content: 'WorkingCtxK22 v2: QA signed, ready for staging.', metadata: { kind: 'knowledge' },
     })
     await supersedeMemory(pool, { thoughtId: ctxV1, supersededBy: ctxV2 })
-    const independentDest = await insertScopedThought(pool, s, {
+    const independentDest = await insertMatrixThought(pool, s, {
       content: 'IndependentDestK22: staging deployment note.', metadata: { kind: 'knowledge' },
     })
     await prisma.thought.update({
@@ -325,7 +306,6 @@ runDatabaseTest('K21 publication snapshots, source isolation and K22 copy/forget
 
 runDatabaseTest('R19 degraded vectors, warm-slot updates and fresh-reader recovery (K14, K21, K22)', async t => {
   await withSeed(t, async (prisma, pool, s) => {
-    // K14/R19: warm-cache slot update immediately overrides prior format.
     const { context: writer } = await toolRun(prisma, pool, s, devRoom(s), { live: true, userId: s.devId })
     const oldSave = await runMemorySaveTool(writer, { kind: 'preference', content: 'FormatK14R19: table format.' })
     const oldFmtId = /memory ([a-f0-9-]{36})/.exec(oldSave)?.[1]
@@ -339,15 +319,14 @@ runDatabaseTest('R19 degraded vectors, warm-slot updates and fresh-reader recove
     assert.deepEqual(memoryIdsIn(await runMemorySearchTool(freshK14.context, { query: 'FormatK14R19' })), [newFmtId])
     observe(t, 'K14/R19', { oldFmtId, newFmtId, freshReaderSeesUpdatedFormat: true })
 
-    // K21/R19 & K22/R19: missing vectors recover via lexical fallback while denying hidden twins.
     for (const sp of [
       { pair: 'K21/R19', tok: 'NoVecK21' },
       { pair: 'K22/R19', tok: 'NoVecK22' },
     ]) {
-      const id = await insertScopedThought(pool, s, {
+      const id = await insertMatrixThought(pool, s, {
         content: `${sp.tok} readable row without vector.`, embedding: null, metadata: { kind: 'knowledge' },
       })
-      const hidden = await insertScopedThought(pool, s, {
+      const hidden = await insertMatrixThought(pool, s, {
         audience: { id: s.financeRoomId, type: 'channel' },
         content: `${sp.tok} hidden row without vector.`, embedding: null,
         projectId: s.financeProjectId, sourceChannelId: s.financeRoomId, sourceAuthorId: s.cfoId,

@@ -92,7 +92,7 @@ describe('nested declared objects', () => {
   })
 })
 
-describe('nullable schema parameters', () => {
+describe('nullable and union schema parameters', () => {
   const schema = {
     type: 'object',
     properties: {
@@ -100,17 +100,38 @@ describe('nullable schema parameters', () => {
       label: { type: 'string' },
       limit: { type: ['integer', 'null'] },
       note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+      ambiguous: { anyOf: [{ enum: ['001', '002'] }, { type: 'integer' }] },
+      nested: { anyOf: [{ type: 'object', properties: { count: { type: 'integer' } } }, { type: 'null' }] },
+      rows: { oneOf: [{ type: 'array', items: { type: 'object' } }, { type: 'null' }] },
     },
   }
 
-  it('coerces stringified "None" and "null" to null only when the schema allows null', () => {
+  it('preserves valid string values "None" and "null" on nullable strings while coercing non-string nullables', () => {
     assert.deepEqual(
       coerceToolArgumentsToSchema(schema, { cursor: 'None', label: 'None', limit: '2', note: 'null' }),
-      { cursor: null, label: 'None', limit: 2, note: null },
+      { cursor: 'None', label: 'None', limit: 2, note: 'null' },
     )
     assert.deepEqual(
-      coerceToolArgumentsToSchema(schema, { cursor: 'c2', limit: 'None' }),
-      { cursor: 'c2', limit: null },
+      coerceToolArgumentsToSchema(schema, { cursor: null, limit: 'None', nested: 'null', rows: 'None' }),
+      { cursor: null, limit: null, nested: null, rows: null },
+    )
+  })
+
+  it('preserves ambiguous unions and recursively coerces unambiguous nullable nested objects and arrays', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, {
+        ambiguous: '001',
+        nested: '{"count":"4"}',
+        rows: ['{"id":1}'],
+      }),
+      { ambiguous: '001', nested: { count: 4 }, rows: [{ id: 1 }] },
+    )
+  })
+
+  it('does not convert stringified null in scalarsOnly mode', () => {
+    assert.deepEqual(
+      coerceToolArgumentsToSchema(schema, { limit: 'None', nested: '{"count":"4"}' }, { scalarsOnly: true }),
+      { limit: 'None', nested: '{"count":"4"}' },
     )
   })
 })
