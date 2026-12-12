@@ -1,19 +1,15 @@
 import { refreshPersonDirectory } from './directory-realtime'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
 import type { UserRecord } from '../../lib/api-client'
 import { userKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
-export const useUsers = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<UserRecord[]>({
+export const useUsers = (enabled = true) =>
+  useApiQuery<UserRecord[]>({
     enabled,
+    path: '/api/users',
     queryKey: userKeys.all,
-    queryFn: () => apiClient.get('/api/users'),
   })
-}
 
 /**
  * A local write changes the directory and the People roster read from the same
@@ -23,14 +19,11 @@ const useLocalMemberMutation = <TInput,>(
   run: (apiClient: ReturnType<typeof useApiClient>, input: TInput) => Promise<UserRecord>,
 ) => {
   const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: TInput) => run(apiClient, input),
-    onSuccess: (user) => {
-      return refreshPersonDirectory(queryClient, apiClient, { kind: 'person', id: user.id, source: 'local' })
-        .catch(() => undefined)
-    },
+  return useApiMutation<UserRecord, TInput>({
+    mutationFn: run,
+    onSuccess: (user, _input, { queryClient }) =>
+      refreshPersonDirectory(queryClient, apiClient, { kind: 'person', id: user.id, source: 'local' })
+        .catch(() => undefined),
   })
 }
 

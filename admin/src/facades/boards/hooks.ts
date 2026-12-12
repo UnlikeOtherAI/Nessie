@@ -1,151 +1,102 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type {
-  RemoveBoardBody,
   BoardColumnRecord,
   BoardFilter,
   BoardRecord,
   BoardTasksResponse,
   ColumnCategory,
+  RemoveBoardBody,
 } from '@nessie/schemas'
-import { projectKeys } from '../projects/keys'
-import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
-import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
+import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
+import { projectKeys } from '../projects/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { taskKeys } from '../tasks/keys'
 import { fetchBoardTasks, fetchProjectBoards } from './fetchers'
 
 export { fetchBoardTasks, fetchProjectBoards }
-
-/**
- * A project's boards. One read (`GET /api/projects/:id/boards`) serves the
- * board tab, project settings, the Overview work section and the navigation
- * prewarm — boards are small and always wanted together, and a per-board read
- * would make the switcher wait on a second round trip to draw its own tabs.
- */
-
 export type { BoardColumnRecord, BoardFilter, BoardRecord, ColumnCategory }
 export type { BoardTaskRecord, BoardTasksResponse } from '@nessie/schemas'
 
-export const useProjectBoards = (projectId?: string, archived = false) => {
-  const apiClient = useApiClient()
-  return useQuery<BoardRecord[]>({
-    // Only this project's own cached boards may render under its route.
-    placeholderData: undefined,
-    queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
-    queryFn: () => archived
-      ? apiClient.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
-      : fetchProjectBoards(apiClient, projectId ?? ''),
+export const useProjectBoards = (projectId?: string, archived = false) =>
+  useApiQuery<BoardRecord[]>({
     enabled: Boolean(projectId),
-  })
-}
-
-export const useBoardTasks = (projectId?: string, boardId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<BoardTasksResponse>({
-    // A sibling board's cards are not placeholders for this board's work.
     placeholderData: undefined,
-    queryKey: taskKeys.forBoard(projectId, boardId),
-    queryFn: () => fetchBoardTasks(apiClient, projectId ?? '', boardId ?? ''),
+    queryFn: (api) =>
+      archived
+        ? api.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
+        : fetchProjectBoards(api, projectId ?? ''),
+    queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
+  })
+
+export const useBoardTasks = (projectId?: string, boardId?: string) =>
+  useApiQuery<BoardTasksResponse>({
     enabled: Boolean(projectId && boardId),
+    placeholderData: undefined,
+    queryFn: (api) => fetchBoardTasks(api, projectId ?? '', boardId ?? ''),
+    queryKey: taskKeys.forBoard(projectId, boardId),
   })
-}
 
-const invalidateBoards = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  projectId: string,
-) => {
-  void queryClient.invalidateQueries({ queryKey: projectKeys.boards(projectId) })
-  void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-}
+const boardInvalidation = (projectId: string) => [projectKeys.boards(projectId), taskKeys.all] as const
+const onBoardAdminError = (projectId: string) =>
+  (error: Error, _v: unknown, { queryClient }: { queryClient: QueryClient }) =>
+    refreshProjectAdministrationAfterForbidden(queryClient, projectId, error)
 
-export const useCreateBoard = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      name: string
-      iconEmoji?: string | null
-      copyColumnsFromBoardId?: string
-    }) => apiClient.post<BoardRecord>(`/api/projects/${projectId}/boards`, input),
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+export const useCreateBoard = (projectId: string) =>
+  useApiMutation({
+    invalidate: boardInvalidation(projectId),
+    mutationFn: (api, input: { name: string; iconEmoji?: string | null; copyColumnsFromBoardId?: string }) =>
+      api.post<BoardRecord>(`/api/projects/${projectId}/boards`, input),
+    onError: onBoardAdminError(projectId),
   })
-}
 
-export const useUpdateBoard = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: {
-      id: string
-      name?: string
-      // `null` clears it, back to the shared board icon, so `undefined` and
-      // `null` have to stay distinguishable all the way to the request body.
-      iconEmoji?: string | null
-      filter?: BoardFilter
-      position?: number
-      isDefault?: true
-    }) => {
-      const { id, ...body } = input
-      return apiClient.patch<BoardRecord>(
-        `/api/projects/${projectId}/boards/${id}`,
-        body,
-      )
-    },
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+export const useUpdateBoard = (projectId: string) =>
+  useApiMutation({
+    invalidate: boardInvalidation(projectId),
+    mutationFn: (
+      api,
+      { id, ...body }: {
+        id: string
+        name?: string
+        iconEmoji?: string | null
+        filter?: BoardFilter
+        position?: number
+        isDefault?: true
+      },
+    ) => api.patch<BoardRecord>(`/api/projects/${projectId}/boards/${id}`, body),
+    onError: onBoardAdminError(projectId),
   })
-}
 
-export const useRemoveBoard = (projectId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { id: string } & RemoveBoardBody) => {
-      const { id, ...body } = input
-      return apiClient.post<{ ok: true }>(`/api/projects/${projectId}/boards/${id}/remove`, body)
-    },
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => {
-      invalidateBoards(queryClient, projectId)
-      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
-    },
+export const useRemoveBoard = (projectId: string) =>
+  useApiMutation({
+    invalidate: [...boardInvalidation(projectId), projectKeys.all],
+    mutationFn: (api, { id, ...body }: { id: string } & RemoveBoardBody) =>
+      api.post<{ ok: true }>(`/api/projects/${projectId}/boards/${id}/remove`, body),
+    onError: onBoardAdminError(projectId),
   })
-}
 
-export const useCreateColumn = (projectId: string, boardId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { name: string; category: ColumnCategory; iconEmoji?: string | null }) =>
-      apiClient.post<BoardColumnRecord>(
-        `/api/projects/${projectId}/boards/${boardId}/columns`,
-        input,
-      ),
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+export const useCreateColumn = (projectId: string, boardId: string) =>
+  useApiMutation({
+    invalidate: boardInvalidation(projectId),
+    mutationFn: (api, input: { name: string; category: ColumnCategory; iconEmoji?: string | null }) =>
+      api.post<BoardColumnRecord>(`/api/projects/${projectId}/boards/${boardId}/columns`, input),
+    onError: onBoardAdminError(projectId),
   })
-}
 
 export const useUpdateColumn = (projectId: string, boardId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
     scope: { id: `board-column-update:${projectId}:${boardId}` },
-    mutationFn: (input: {
+    mutationFn: ({ id, ...body }: {
       id: string
       name?: string
       iconEmoji?: string | null
       category?: ColumnCategory
       position?: number
       stateBindings?: { sourceId: string; externalStateId: string }[]
-    }) => {
-      const { id, ...body } = input
-      return apiClient.patch<BoardColumnRecord>(
-        `/api/projects/${projectId}/boards/${boardId}/columns/${id}`,
-        body,
-      )
-    },
+    }) => apiClient.patch<BoardColumnRecord>(`/api/projects/${projectId}/boards/${boardId}/columns/${id}`, body),
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
     onSuccess: async (updated) => {
       queryClient.setQueryData<BoardRecord[]>(projectKeys.boards(projectId), (boards) =>
@@ -159,18 +110,13 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
   })
 }
 
-export const useDeleteColumn = (projectId: string, boardId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (columnId: string) =>
-      apiClient.delete<{ ok: true }>(
-        `/api/projects/${projectId}/boards/${boardId}/columns/${columnId}`,
-      ),
-    onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+export const useDeleteColumn = (projectId: string, boardId: string) =>
+  useApiMutation({
+    invalidate: boardInvalidation(projectId),
+    mutationFn: (api, columnId: string) =>
+      api.delete<{ ok: true }>(`/api/projects/${projectId}/boards/${boardId}/columns/${columnId}`),
+    onError: onBoardAdminError(projectId),
   })
-}
 
 export type BoardWatcherRecord = {
   id: string
@@ -182,28 +128,19 @@ export type BoardWatcherRecord = {
   createdAt: string
 }
 
-export const useBoardWatchers = (projectId?: string, boardId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<BoardWatcherRecord[]>({
-    queryKey: projectKeys.boardWatchers(projectId ?? '', boardId ?? ''),
-    queryFn: () =>
-      apiClient.get(`/api/projects/${projectId}/boards/${boardId}/watchers`),
+export const useBoardWatchers = (projectId?: string, boardId?: string) =>
+  useApiQuery<BoardWatcherRecord[]>({
     enabled: Boolean(projectId && boardId),
+    path: `/api/projects/${projectId}/boards/${boardId}/watchers`,
+    queryKey: projectKeys.boardWatchers(projectId ?? '', boardId ?? ''),
   })
-}
 
 /** The whole list is replaced at once: it is short and edited as a document. */
-export const useSetBoardWatchers = (projectId: string, boardId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (watchers: { kind: 'user' | 'agent'; id: string }[]) =>
-      apiClient.put<BoardWatcherRecord[]>(
-        `/api/projects/${projectId}/boards/${boardId}/watchers`,
-        { watchers },
-      ),
-    onSuccess: (records) => {
+export const useSetBoardWatchers = (projectId: string, boardId: string) =>
+  useApiMutation({
+    mutationFn: (api, watchers: { kind: 'user' | 'agent'; id: string }[]) =>
+      api.put<BoardWatcherRecord[]>(`/api/projects/${projectId}/boards/${boardId}/watchers`, { watchers }),
+    onSuccess: (records, _v, { queryClient }) => {
       queryClient.setQueryData(projectKeys.boardWatchers(projectId, boardId), records)
     },
   })
-}

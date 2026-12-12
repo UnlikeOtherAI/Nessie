@@ -1,8 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { agentKeys } from '../agents/keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { useApiQuery } from '../shared/api-hooks'
 
 export const ManagedRunSourceSchema = z.object({
   kind: z.enum(['crmWatch', 'ownerSms', 'guestBooking', 'agentEmail']),
@@ -11,11 +10,10 @@ export const ManagedRunSourceSchema = z.object({
 export type ManagedRunSource = z.infer<typeof ManagedRunSourceSchema>
 
 export const useManagedRunSources = (agentId: string, enabled: boolean) => {
-  const api = useApiClient()
   const scope = useTeamContentContext()
-  return useQuery({
+  return useApiQuery({
     queryKey: agentKeys.managedRunSources(scope.generation, agentId),
-    queryFn: async () => ManagedRunSourceSchema.array().parse(await api.get(`/api/agents/${agentId}/managed-run-sources`)),
+    queryFn: async (api) => ManagedRunSourceSchema.array().parse(await api.get(`/api/agents/${agentId}/managed-run-sources`)),
     enabled,
     gcTime: 0,
     retry: false,

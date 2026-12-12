@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
 import { teamKeys } from '../team/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiQuery } from '../shared/api-hooks'
 
 /**
  * The working team's people on an UnlikeOtherAI session, as the knowledge
@@ -27,16 +29,16 @@ export const useTeamMembers = (enabled = true) => {
 }
 
 /** Complete live UOA roster for controls that must name every selected-team member. */
-export const useFullTeamRoster = (teamId: string | null, status: 'ACTIVE' | 'all', enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery({ enabled: enabled && Boolean(teamId), queryKey: teamKeys.fullRoster(teamId, status),
-    queryFn: async (): Promise<TeamMemberRecord[]> => {
+export const useFullTeamRoster = (teamId: string | null, status: 'ACTIVE' | 'all', enabled = true) =>
+  useApiQuery<TeamMemberRecord[]>({
+    enabled: enabled && Boolean(teamId),
+    queryKey: teamKeys.fullRoster(teamId, status),
+    queryFn: async (apiClient) => {
       const people: TeamMemberRecord[] = []
       const cursors = new Set<string>()
       let cursor: string | undefined
       for (let page = 0; page < 50; page += 1) {
-        const url = '/api/team/members?status=' + status + '&limit=100'
-          + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '')
+        const url = withQueryParams('/api/team/members', { status, limit: 100, cursor })
         const result = await apiClient.getPage<MemberRosterPage<TeamMemberRecord>>(url)
         people.push(...result.data.items)
         if (!result.meta?.hasMore) return people
@@ -46,5 +48,5 @@ export const useFullTeamRoster = (teamId: string | null, status: 'ACTIVE' | 'all
         cursor = next
       }
       throw new Error('Team roster is incomplete')
-    } })
-}
+    },
+  })

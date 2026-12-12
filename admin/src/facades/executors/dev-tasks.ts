@@ -7,6 +7,7 @@ import { ExecutorHostSessionListSchema, MAX_PAGE_LIMIT, type ApiResponse,
   type NativeSessionSource } from '@nessie/schemas'
 
 import { toDevTask, type DevTask } from '../../lib/dev-work'
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
 import { useExecutorLiveUpdates } from './live-updates'
@@ -41,7 +42,7 @@ export type DevTaskPage = ApiResponse<z.infer<typeof ExecutorHostSessionListSche
 export type DevTaskRow = z.infer<typeof ExecutorHostSessionListSchema>[number]
 
 const devTasksPath = (cursor?: string) =>
-  `/api/executor-sessions?limit=${MAX_PAGE_LIMIT}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`
+  withQueryParams('/api/executor-sessions', { limit: MAX_PAGE_LIMIT, cursor })
 
 /** The sidebar keeps each loaded page, so saved sessions remain reachable. */
 export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string) => {
@@ -57,12 +58,16 @@ export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executo
       const next = mergeSessionCatalogPages(pages).find(section => section.availability === 'reported' && section.nextCursor)
       return next?.availability === 'reported' && next.nextCursor ? { source: next.source, cursor: next.nextCursor } : undefined
     },
-    queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ source, limit: '100' })
-      if (executorId) params.set('executorId', executorId)
-      if (pageParam) { params.set('pageSource', pageParam.source); params.set('cursor', pageParam.cursor) }
-      return apiClient.get(`/api/executor-sessions/catalog?${params}`, ExecutorSessionCatalogSchema)
-    },
+    queryFn: ({ pageParam }) => apiClient.get(
+      withQueryParams('/api/executor-sessions/catalog', {
+        source,
+        limit: 100,
+        executorId,
+        pageSource: pageParam?.source,
+        cursor: pageParam?.cursor,
+      }),
+      ExecutorSessionCatalogSchema,
+    ),
     refetchInterval: live ? DEV_TASKS_FALLBACK_MS : DEV_TASKS_RECHECK_MS,
   })
   const sections = useMemo(() => mergeSessionCatalogPages(query.data?.pages ?? []), [query.data])

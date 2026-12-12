@@ -1,8 +1,8 @@
-import { usePagedList } from '../pagination/usePagedList'
-import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import type { QueryClient } from '@tanstack/react-query'
 import {
-  AgentDoneTriggerRecordSchema, type AgentDoneTriggerRecord, type AgentTriggerMachineAccessEffect,
+  AgentDoneTriggerRecordSchema,
+  type AgentDoneTriggerRecord,
+  type AgentTriggerMachineAccessEffect,
   type MailAutomationSettings,
 } from '@nessie/schemas'
 import type {
@@ -13,21 +13,16 @@ import type {
 import { accountKeys } from '../accounts/keys'
 import { agentKeys } from '../agents/keys'
 import { dashboardKeys } from '../dashboards/keys'
+import { usePagedList } from '../pagination/usePagedList'
 import { runKeys } from '../runs/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { standingPolicyKeys } from '../standing-policies/keys'
 import { taskKeys } from '../tasks/keys'
 import { workflowKeys } from '../workflows/keys'
 import { triggerKeys } from './keys'
-import { useApiClient } from '../../providers/ApiClientProvider'
 
-/**
- * A saved trigger, and â€” for a ticket trigger holding standing machine access
- * â€” what the save did to that access (`PUT /api/triggers/:triggerId`).
- */
 export type SavedAgentTrigger = AgentTriggerRecord & { machineAccess?: AgentTriggerMachineAccessEffect }
 
-// A dashboard lists its own triggers under its own key, outside `triggerKeys`:
-// without this, a trigger saved from a dashboard did not appear until reload.
 const isDashboardTriggerList = (query: { queryKey: readonly unknown[] }): boolean =>
   query.queryKey[0] === dashboardKeys.all[0] && query.queryKey[2] === 'triggers'
 
@@ -43,58 +38,36 @@ const invalidateTriggerViews = (client: QueryClient, changedTriggerId?: string) 
       predicate: (query) => {
         const settings = query.state.data as MailAutomationSettings | undefined
         return !settings || Object.values(settings.readerStates ?? {}).some(
-          reader => reader.triggerId === changedTriggerId,
+          (reader) => reader.triggerId === changedTriggerId,
         )
       },
     })
   }
 }
 
-export const useTriggers = (enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerRecord[]>({
-    queryKey: triggerKeys.all,
-    queryFn: () => apiClient.get('/api/triggers'),
+export const useTriggers = (enabled = true) =>
+  useApiQuery<AgentTriggerRecord[]>({
     enabled,
+    path: '/api/triggers',
+    queryKey: triggerKeys.all,
   })
-}
 
-/**
- * One trigger by id, for its page when the viewer cannot read the organisation-management
- * list: a ticket trigger's author reaches its Machine access section this way.
- */
-export const useTrigger = (triggerId?: string, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerRecord>({
-    queryKey: triggerKeys.detail(triggerId),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}`),
+export const useTrigger = (triggerId?: string, enabled = true) =>
+  useApiQuery<AgentTriggerRecord>({
     enabled: enabled && Boolean(triggerId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `/api/triggers/${triggerId}`,
+    queryKey: triggerKeys.detail(triggerId),
   })
-}
 
-/**
- * An agent's live triggers: everything except its done one-off schedules,
- * which only accumulate and are read a page at a time (`useAgentDoneTriggers`).
- */
-export const useAgentTriggers = (agentId?: string, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: agentKeys.triggers(agentId),
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers?state=live`),
+export const useAgentTriggers = (agentId?: string, enabled = true) =>
+  useApiQuery<AgentTriggerRecord[]>({
     enabled: enabled && Boolean(agentId),
+    keepPrevious: true,
+    path: `/api/agents/${agentId}/triggers?state=live`,
+    queryKey: agentKeys.triggers(agentId),
   })
-}
 
-/**
- * An agent's done one-off schedules, newest first, each with how its run
- * ended. `threadId` narrows them to one conversation's, as that conversation's
- * Triggers tab asks. The page position lives in the address under `done-`.
- */
 export const useAgentDoneTriggers = (
   agentId: string | undefined,
   options: { enabled?: boolean; threadId?: string } = {},
@@ -110,241 +83,145 @@ export const useAgentDoneTriggers = (
     scope: options.threadId ? `${agentId}:${options.threadId}` : agentId,
   })
 
-/**
- * How often the live read repeats. Idle triggers change on a human timescale,
- * so the list is quiet until something is actually executing; once it is, the
- * spinner has to stop by itself when the run ends, which is what the fast
- * cadence buys. There is no run-status realtime event to subscribe to today â€”
- * `runScopes` publishes on cancel only â€” so this polls, deliberately and only
- * while the tab is open and something is running.
- */
 export const TRIGGER_ACTIVITY_IDLE_POLL_MS = 30_000
 export const TRIGGER_ACTIVITY_RUNNING_POLL_MS = 3_000
 
 const hasRunningTriggers = (activity: AgentTriggerActivityRecord[]): boolean =>
   activity.some((entry) => entry.running.length > 0)
 
-export const useAgentTriggerActivity = (agentId?: string, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerActivityRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: agentKeys.triggerActivity(agentId),
-    // The live list's rows only: a done one-off's outcome rides with its own page.
-    queryFn: () => apiClient.get(`/api/agents/${agentId}/triggers/activity?state=live`),
+export const useAgentTriggerActivity = (agentId?: string, enabled = true) =>
+  useApiQuery<AgentTriggerActivityRecord[]>({
     enabled: enabled && Boolean(agentId),
+    keepPrevious: true,
+    path: `/api/agents/${agentId}/triggers/activity?state=live`,
+    queryKey: agentKeys.triggerActivity(agentId),
     refetchInterval: (query) =>
-      hasRunningTriggers(query.state.data ?? [])
-        ? TRIGGER_ACTIVITY_RUNNING_POLL_MS
-        : TRIGGER_ACTIVITY_IDLE_POLL_MS,
+      hasRunningTriggers(query.state.data ?? []) ? TRIGGER_ACTIVITY_RUNNING_POLL_MS : TRIGGER_ACTIVITY_IDLE_POLL_MS,
   })
-}
 
-export const useTriggerHistory = (triggerId?: string, limit = 10) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentTriggerDeliveryRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: triggerKeys.history(triggerId, limit),
-    queryFn: () => apiClient.get(`/api/triggers/${triggerId}/history?limit=${limit}`),
+export const useTriggerHistory = (triggerId?: string, limit = 10) =>
+  useApiQuery<AgentTriggerDeliveryRecord[]>({
     enabled: Boolean(triggerId),
+    keepPrevious: true,
+    path: `/api/triggers/${triggerId}/history?limit=${limit}`,
+    queryKey: triggerKeys.history(triggerId, limit),
   })
-}
 
-/** The complete history belongs to the trigger page; small agent previews keep their bounded read. */
-export const useTriggerDeliveries = (triggerId?: string) => usePagedList<AgentTriggerDeliveryRecord>({
-  enabled: Boolean(triggerId), path: `/api/triggers/${triggerId}/history`,
-  queryKey: triggerKeys.history(triggerId, 0), scope: triggerId, preferenceKey: 'trigger-deliveries',
-})
+export const useTriggerDeliveries = (triggerId?: string) =>
+  usePagedList<AgentTriggerDeliveryRecord>({
+    enabled: Boolean(triggerId),
+    path: `/api/triggers/${triggerId}/history`,
+    queryKey: triggerKeys.history(triggerId, 0),
+    scope: triggerId,
+    preferenceKey: 'trigger-deliveries',
+  })
 
-export const useCreateAgentTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      agentId: string
-      webhookSigningSecret?: string
-      type: AgentTriggerRecord['type']
-      name?: string
-      description?: string
-      enabled?: boolean
-      config?: Record<string, unknown>
-      nextRunAt?: string
-      targetChannelId?: string
-      targetThreadId?: string
-      visibility?: AgentTriggerRecord['visibility']
-    }) =>
-      apiClient.post<AgentTriggerRecord>(`/api/agents/${input.agentId}/triggers`, {
-        type: input.type,
-        webhookSigningSecret: input.webhookSigningSecret,
-        name: input.name,
-        description: input.description,
-        enabled: input.enabled,
-        visibility: input.visibility,
-        config: input.config,
-        nextRunAt: input.nextRunAt,
-        targetChannelId: input.targetChannelId,
-        targetThreadId: input.targetThreadId,
-      }),
-    onSuccess: (_data, variables) => {
+export const useCreateAgentTrigger = () =>
+  useApiMutation({
+    mutationFn: (
+      api,
+      { agentId, ...body }: {
+        agentId: string
+        webhookSigningSecret?: string
+        type: AgentTriggerRecord['type']
+        name?: string
+        description?: string
+        enabled?: boolean
+        config?: Record<string, unknown>
+        nextRunAt?: string
+        targetChannelId?: string
+        targetThreadId?: string
+        visibility?: AgentTriggerRecord['visibility']
+      },
+    ) => api.post<AgentTriggerRecord>(`/api/agents/${agentId}/triggers`, body),
+    onSuccess: (_data, variables, { queryClient }) => {
       invalidateTriggerViews(queryClient)
-      void queryClient.invalidateQueries({
-        queryKey: agentKeys.triggers(variables.agentId),
-      })
+      void queryClient.invalidateQueries({ queryKey: agentKeys.triggers(variables.agentId) })
     },
   })
-}
 
-export const usePauseTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/pause`),
-    onSuccess: (_saved, triggerId) => {
-      invalidateTriggerViews(queryClient, triggerId)
-    },
+const useTriggerAction = (action: 'pause' | 'resume') =>
+  useApiMutation({
+    mutationFn: (api, triggerId: string) => api.post(`/api/triggers/${triggerId}/${action}`),
+    onSuccess: (_saved, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
-}
 
-export const useResumeTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
+export const usePauseTrigger = () => useTriggerAction('pause')
+export const useResumeTrigger = () => useTriggerAction('resume')
 
-  return useMutation({
-    mutationFn: (triggerId: string) => apiClient.post(`/api/triggers/${triggerId}/resume`),
-    onSuccess: (_saved, triggerId) => {
-      invalidateTriggerViews(queryClient, triggerId)
-    },
-  })
-}
-
-/**
- * Put a schedule back to work after its captured identity stopped verifying.
- *
- * `takeOver` is the owner's explicit "run this as me instead"; without it the
- * server refuses to re-point a schedule at a different team, because that
- * would move its billing attribution as a side effect of a repair click.
- */
-export const useReauthorizeTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { takeOver?: boolean; triggerId: string }) =>
-      apiClient.post(`/api/triggers/${input.triggerId}/reauthorize`, {
+export const useReauthorizeTrigger = () =>
+  useApiMutation({
+    mutationFn: (api, input: { takeOver?: boolean; triggerId: string }) =>
+      api.post(`/api/triggers/${input.triggerId}/reauthorize`, {
         ...(input.takeOver === undefined ? {} : { takeOver: input.takeOver }),
       }),
-    onSuccess: (_saved, input) => {
-      invalidateTriggerViews(queryClient, input.triggerId)
-    },
+    onSuccess: (_saved, input, { queryClient }) => invalidateTriggerViews(queryClient, input.triggerId),
   })
-}
 
-export const useIssueWebhookSecret = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (triggerId: string) =>
-      apiClient.post<{ secret: string }>(`/api/triggers/${triggerId}/webhook-secret`),
-    onSuccess: (_issued, triggerId) => {
-      invalidateTriggerViews(queryClient, triggerId)
-    },
+export const useIssueWebhookSecret = () =>
+  useApiMutation({
+    mutationFn: (api, triggerId: string) => api.post<{ secret: string }>(`/api/triggers/${triggerId}/webhook-secret`),
+    onSuccess: (_issued, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
-}
 
-export const useUpdateTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      triggerId: string
-      webhookSigningSecret?: string
-      name?: string | null
-      description?: string | null
-      enabled?: boolean
-      status?: AgentTriggerRecord['status']
-      config?: Record<string, unknown>
-      nextRunAt?: string | null
-      targetChannelId?: string | null
-      targetThreadId?: string | null
-      visibility?: AgentTriggerRecord['visibility']
-    }) => {
-      const { triggerId, ...body } = input
-      return apiClient.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body)
-    },
-    onSuccess: (saved) => {
+export const useUpdateTrigger = () =>
+  useApiMutation({
+    mutationFn: (
+      api,
+      { triggerId, ...body }: {
+        triggerId: string
+        webhookSigningSecret?: string
+        name?: string | null
+        description?: string | null
+        enabled?: boolean
+        status?: AgentTriggerRecord['status']
+        config?: Record<string, unknown>
+        nextRunAt?: string | null
+        targetChannelId?: string | null
+        targetThreadId?: string | null
+        visibility?: AgentTriggerRecord['visibility']
+      },
+    ) => api.put<SavedAgentTrigger>(`/api/triggers/${triggerId}`, body),
+    onSuccess: (saved, _v, { queryClient }) => {
       invalidateTriggerViews(queryClient, saved.id)
       void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
-      // A save that paused or lowered machine access moves the section that shows it.
       if (saved.machineAccess) void queryClient.invalidateQueries({ queryKey: standingPolicyKeys.all })
     },
   })
-}
 
-export const useDeleteTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (triggerId: string) => apiClient.delete(`/api/triggers/${triggerId}`),
-    onSuccess: (_deleted, triggerId) => {
-      invalidateTriggerViews(queryClient, triggerId)
-    },
+export const useDeleteTrigger = () =>
+  useApiMutation({
+    mutationFn: (api, triggerId: string) => api.delete(`/api/triggers/${triggerId}`),
+    onSuccess: (_deleted, triggerId, { queryClient }) => invalidateTriggerViews(queryClient, triggerId),
   })
-}
 
-export const useCreateWorkflowInstallationTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: {
-      installationId: string
-      type: AgentTriggerRecord['type']
-      name?: string
-      description?: string
-      enabled?: boolean
-      config?: Record<string, unknown>
-      nextRunAt?: string
-    }) =>
-      apiClient.post<AgentTriggerRecord>(
-        `/api/workflow-installations/${input.installationId}/triggers`,
-        {
-          type: input.type,
-          name: input.name,
-          description: input.description,
-          enabled: input.enabled,
-          config: input.config,
-          nextRunAt: input.nextRunAt,
-        },
-      ),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: triggerKeys.all })
-      void queryClient.invalidateQueries({
-        queryKey: workflowKeys.installationTriggers(variables.installationId),
-      })
-    },
+export const useCreateWorkflowInstallationTrigger = () =>
+  useApiMutation({
+    invalidate: (_d, variables) => [triggerKeys.all, workflowKeys.installationTriggers(variables.installationId)],
+    mutationFn: (
+      api,
+      { installationId, ...body }: {
+        installationId: string
+        type: AgentTriggerRecord['type']
+        name?: string
+        description?: string
+        enabled?: boolean
+        config?: Record<string, unknown>
+        nextRunAt?: string
+      },
+    ) => api.post<AgentTriggerRecord>(`/api/workflow-installations/${installationId}/triggers`, body),
   })
-}
 
-export const useFireTrigger = () => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (input: { payload?: unknown; prompt?: string; triggerId: string }) =>
-      apiClient.post(`/api/triggers/${input.triggerId}/fire`, {
+export const useFireTrigger = () =>
+  useApiMutation({
+    mutationFn: (api, input: { payload?: unknown; prompt?: string; triggerId: string }) =>
+      api.post(`/api/triggers/${input.triggerId}/fire`, {
         dedupeKey: crypto.randomUUID(),
         payload: input.payload,
         prompt: input.prompt,
       }),
-    onSuccess: () => {
+    onSuccess: (_d, _v, { queryClient }) => {
       invalidateTriggerViews(queryClient)
       void queryClient.invalidateQueries({ queryKey: runKeys.all })
     },
   })
-}

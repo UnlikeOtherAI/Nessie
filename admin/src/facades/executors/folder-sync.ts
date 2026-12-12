@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { z } from 'zod'
 import {
@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 
 // A computer's document sync (docs/standards/folder-sync.md → "Person
@@ -35,37 +35,25 @@ export const isStaleFolderSyncRefusal = (error: unknown): boolean =>
  * neither its owner nor an organisation administrator — gets an error, and the
  * page shows no Sync tab.
  */
-export const useFolderSyncStatus = (executorId: string, enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useFolderSyncStatus = (executorId: string, enabled: boolean) =>
+  useApiQuery<FolderSyncStatusResponse>({
     enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
     queryKey: executorKeys.folderSync(executorId),
-    queryFn: (): Promise<FolderSyncStatusResponse> => apiClient.get(
+    queryFn: (apiClient) => apiClient.get(
       `/api/executors/${executorId}/folder-sync`, FolderSyncStatusResponseSchema,
     ),
     retry: false,
   })
-}
 
 /** The reader's own computers in the selected team that have asked to sync, or do. */
-export const useFolderSyncComputers = (enabled = true) => {
-  const apiClient = useApiClient()
-  return useQuery({
+export const useFolderSyncComputers = (enabled = true) =>
+  useApiQuery({
     enabled,
     queryKey: executorKeys.folderSyncComputers,
-    queryFn: () => apiClient.get('/api/executors/folder-sync', FolderSyncComputersResponseSchema),
+    queryFn: (apiClient) => apiClient.get('/api/executors/folder-sync', FolderSyncComputersResponseSchema),
     staleTime: 30_000,
   })
-}
-
-const useRefreshFolderSync = (executorId: string) => {
-  const queryClient = useQueryClient()
-  return () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: executorKeys.folderSync(executorId) }),
-    queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers }),
-  ])
-}
 
 /**
  * Every change the Sync tab makes. Each answers the sync as it now is, which
@@ -73,42 +61,48 @@ const useRefreshFolderSync = (executorId: string) => {
  * reads it again, so the next press acts on what the person now sees.
  */
 export const useFolderSyncActions = (executorId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-  const refresh = useRefreshFolderSync(executorId)
   const base = `/api/executors/${executorId}/folder-sync`
+  const refresh = (queryClient: QueryClient) => Promise.all([
+    queryClient.invalidateQueries({ queryKey: executorKeys.folderSync(executorId) }),
+    queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers }),
+  ])
   const settle = {
-    onSuccess: (status: FolderSyncStatusResponse) => {
+    onSuccess: (status: FolderSyncStatusResponse, _vars: unknown, { queryClient }: { queryClient: QueryClient }) => {
       queryClient.setQueryData(executorKeys.folderSync(executorId), status)
       void queryClient.invalidateQueries({ queryKey: executorKeys.folderSyncComputers })
     },
-    onError: (error: unknown) => { if (isStaleFolderSyncRefusal(error)) void refresh() },
+    onError: (error: Error, _vars: unknown, { queryClient }: { queryClient: QueryClient }) => {
+      if (isStaleFolderSyncRefusal(error)) void refresh(queryClient)
+    },
   }
-  const confirm = useMutation({
-    mutationFn: () => apiClient.post(`${base}/confirm`, {}, undefined, FolderSyncStatusResponseSchema),
+  const confirm = useApiMutation<FolderSyncStatusResponse, void>({
+    mutationFn: (apiClient) => apiClient.post(`${base}/confirm`, {}, undefined, FolderSyncStatusResponseSchema),
     ...settle,
   })
-  const transition = useMutation({
-    mutationFn: (change: FolderSyncTransition) =>
+  const transition = useApiMutation<FolderSyncStatusResponse, FolderSyncTransition>({
+    mutationFn: (apiClient, change) =>
       apiClient.post(`${base}/${change}`, {}, undefined, FolderSyncStatusResponseSchema),
     ...settle,
   })
-  const heldDeletes = useMutation({
-    mutationFn: (input: { batchId: string; decision: 'confirm' | 'restore' }) =>
+  const heldDeletes = useApiMutation<FolderSyncStatusResponse, { batchId: string; decision: 'confirm' | 'restore' }>({
+    mutationFn: (apiClient, input) =>
       apiClient.post(`${base}/held-deletes/${input.decision}`, { batchId: input.batchId }, undefined,
         FolderSyncStatusResponseSchema),
     ...settle,
   })
-  const resolve = useMutation({
-    mutationFn: (input: { conflictId: string; expectedOccurredAt: string; resolution: FolderSyncConflictResolution }) =>
+  const resolve = useApiMutation({
+    mutationFn: (
+      apiClient,
+      input: { conflictId: string; expectedOccurredAt: string; resolution: FolderSyncConflictResolution },
+    ) =>
       apiClient.post(`${base}/conflicts/${input.conflictId}/resolve`, {
         expectedOccurredAt: input.expectedOccurredAt, resolution: input.resolution,
       }, undefined, FolderSyncResolveConflictResponseSchema),
     // The row moved to resolving (or closed), or it changed under the screen:
     // either way the list is the server's to redraw. An own onError also keeps
     // the app-wide toast quiet; the page shows the refusal on its error line.
-    onError: () => { void refresh() },
-    onSuccess: () => { void refresh() },
+    onError: (_error, _vars, { queryClient }) => { void refresh(queryClient) },
+    onSuccess: (_data, _vars, { queryClient }) => { void refresh(queryClient) },
   })
   return {
     confirm,

@@ -1,5 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import type {
   AgentInstallBody,
   AgentInstallPlan,
@@ -13,32 +12,20 @@ import type {
   AgentStoreListResponse,
   AgentStoreOrigin,
 } from '@nessie/schemas'
+import { withQueryParams } from '../../lib/url'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { agentKeys } from '../agents/keys'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { useCataloguePage, type CataloguePageResult } from '../shared/catalogue-hooks'
+import { fetchAgentListing } from './fetchers'
+import { agentStoreKeys } from './keys'
 
-/**
- * What the add dialog posts. The agent starts on one of the organisation's
- * tiers or on one of the installer's own models — never on a model named
- * directly.
- */
+export { fetchAgentListing }
+
 export type AgentInstallRequest = Omit<AgentInstallBody, 'model' | 'modelSubscriptionId' | 'provider'> & (
   | { modelTier: AgentModelTier }
   | { model: string; modelSubscriptionId: string | null; provider: string }
 )
-import { useApiClient } from '../../providers/ApiClientProvider'
-import { agentKeys } from '../agents/keys'
-import { agentStoreKeys } from './keys'
-import { fetchAgentListing } from './fetchers'
-
-export { fetchAgentListing }
-
-/**
- * Domain facade for the Agent Store's catalogue (`/api/agent-store`): what a
- * person browses, reads and adds. Publishing is in `publish-hooks.ts`, review
- * in `review-hooks.ts`.
- *
- * The same discipline as the app catalogue's facade: every narrowing goes to
- * the server, every count on screen is one of the server's, and a page of
- * results is carried together with the request it answers.
- */
 
 export type AgentStoreListFilters = {
   audience: AgentStoreAudienceFilter
@@ -47,17 +34,14 @@ export type AgentStoreListFilters = {
   query?: string
 }
 
-const buildSearch = (filters: AgentStoreListFilters): string => {
-  const params = new URLSearchParams()
-  if (filters.query) params.set('query', filters.query)
-  if (filters.category) params.set('category', filters.category)
-  if (filters.audience !== 'all') params.set('audience', filters.audience)
-  if (filters.offset) params.set('offset', String(filters.offset))
-  const query = params.toString()
-  return query ? `?${query}` : ''
-}
+const listingsPath = (filters: AgentStoreListFilters): string =>
+  withQueryParams('/api/agent-store/listings', {
+    query: filters.query,
+    category: filters.category,
+    audience: filters.audience !== 'all' ? filters.audience : undefined,
+    offset: filters.offset || undefined,
+  })
 
-/** Normalised so two spellings of the same request share one cache entry. */
 const normalise = (filters: AgentStoreListFilters): AgentStoreListFilters => ({
   audience: filters.audience,
   category: filters.category,
@@ -65,35 +49,17 @@ const normalise = (filters: AgentStoreListFilters): AgentStoreListFilters => ({
   query: filters.query?.trim() ?? '',
 })
 
-/**
- * A page of the store **together with the request it answers** — while the
- * next request is in flight the previous cards stay painted, so every sentence
- * on screen reads from `applied`, never from what the search box now holds.
- */
-export type AgentStorePage = {
-  applied: AgentStoreListFilters
-  response: AgentStoreListResponse
-}
+export type AgentStorePage = CataloguePageResult<AgentStoreListFilters, AgentStoreListResponse>
 
-export const useAgentStoreListings = (filters: AgentStoreListFilters, enabled = true) => {
-  const apiClient = useApiClient()
-  const applied = normalise(filters)
-  const search = buildSearch(applied)
-
-  return useQuery<AgentStorePage>({
+export const useAgentStoreListings = (filters: AgentStoreListFilters, enabled = true) =>
+  useCataloguePage<AgentStoreListFilters, AgentStoreListResponse>({
+    buildPath: listingsPath,
     enabled,
-    // Without this the shelf blanks between keystrokes, which reads as "no
-    // results" for a moment on every letter.
-    placeholderData: (previous) => previous,
-    queryKey: agentStoreKeys.list(applied),
-    queryFn: async () => ({
-      applied,
-      response: await apiClient.get<AgentStoreListResponse>(`/api/agent-store/listings${search}`),
-    }),
+    filters,
+    normalise,
+    queryKey: agentStoreKeys.list,
   })
-}
 
-/** The rest of one category's shelf, a page at a time. The server owns the page size. */
 export const useAgentStoreShelfPages = (input: {
   audience: AgentStoreAudienceFilter
   category: AgentStoreCategory
@@ -107,97 +73,61 @@ export const useAgentStoreShelfPages = (input: {
     queryKey: agentStoreKeys.shelf(input.category, input.audience),
     queryFn: ({ pageParam }): Promise<AgentStoreListResponse> =>
       apiClient.get<AgentStoreListResponse>(
-        `/api/agent-store/listings${buildSearch({
-          audience: input.audience,
-          category: input.category,
-          offset: pageParam,
-        })}`,
+        listingsPath({ audience: input.audience, category: input.category, offset: pageParam }),
       ),
     getNextPageParam: (lastPage: AgentStoreListResponse, allPages: AgentStoreListResponse[]) => {
       const loaded = allPages.reduce((sum, page) => sum + page.listings.length, 0)
       const total = lastPage.categories.find((entry) => entry.category === input.category)?.count ?? 0
-      // A page that came back empty ends the walk even if the count disagrees,
-      // so a listing withdrawn mid-scroll cannot spin the loader forever.
       return lastPage.listings.length > 0 && loaded < total ? loaded : undefined
     },
   })
 }
 
-export const useAgentListing = (slug: string | undefined) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentListingDetail>({
+export const useAgentListing = (slug: string | undefined) =>
+  useApiQuery<AgentListingDetail>({
     enabled: Boolean(slug),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    queryFn: (apiClient) => fetchAgentListing(apiClient, slug ?? ''),
     queryKey: agentStoreKeys.detail(slug),
-    queryFn: () => fetchAgentListing(apiClient, slug ?? ''),
   })
-}
 
-export const useAgentListingItems = (slug: string | undefined, enabled = true) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentListingItemsResponse>({
+export const useAgentListingItems = (slug: string | undefined, enabled = true) =>
+  useApiQuery<AgentListingItemsResponse>({
     enabled: enabled && Boolean(slug),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items`,
     queryKey: agentStoreKeys.items(slug),
-    queryFn: () => apiClient.get(`/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items`),
   })
-}
 
-/** One item's text, fetched when its row is opened. Published text never changes, so it never goes stale. */
-export const useAgentListingItemText = (slug: string | undefined, itemId: string | undefined) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentListingItemText>({
+/** Published item text never changes, so it never goes stale. */
+export const useAgentListingItemText = (slug: string | undefined, itemId: string | undefined) =>
+  useApiQuery<AgentListingItemText>({
     enabled: Boolean(slug) && Boolean(itemId),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items/${encodeURIComponent(itemId ?? '')}`,
     queryKey: agentStoreKeys.itemText(slug, itemId),
-    queryFn: () =>
-      apiClient.get(
-        `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/items/${encodeURIComponent(itemId ?? '')}`,
-      ),
     staleTime: Number.POSITIVE_INFINITY,
   })
-}
 
-/** What adding this listing to the selected team would look like. Read when the dialog opens. */
-export const useAgentInstallPlan = (slug: string | undefined, enabled: boolean) => {
-  const apiClient = useApiClient()
-
-  return useQuery<AgentInstallPlan>({
+export const useAgentInstallPlan = (slug: string | undefined, enabled: boolean) =>
+  useApiQuery<AgentInstallPlan>({
     enabled: enabled && Boolean(slug),
-    placeholderData: keepPreviousData,
+    keepPrevious: true,
+    path: `/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/install-plan`,
     queryKey: agentStoreKeys.installPlan(slug),
-    queryFn: () => apiClient.get(`/api/agent-store/listings/${encodeURIComponent(slug ?? '')}/install-plan`),
   })
-}
 
-export const useInstallAgentListing = (slug: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (body: AgentInstallRequest) =>
-      apiClient.post<AgentInstallResult>(`/api/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
-    onSuccess: async () => {
-      // The store's "In this team" marks and the agents list both changed.
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: agentStoreKeys.all }),
-        queryClient.invalidateQueries({ queryKey: agentKeys.all }),
-      ])
-    },
+export const useInstallAgentListing = (slug: string) =>
+  useApiMutation({
+    invalidate: [agentStoreKeys.all, agentKeys.all],
+    mutationFn: (api, body: AgentInstallRequest) =>
+      api.post<AgentInstallResult>(`/api/agent-store/listings/${encodeURIComponent(slug)}/install`, body),
   })
-}
 
 /** Files the learned memories that were not loaded when the agent was added. */
-export const useLoadLearnedMemories = (agentId: string) => {
-  const apiClient = useApiClient()
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: () =>
-      apiClient.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: agentStoreKeys.publication(agentId) }),
+export const useLoadLearnedMemories = (agentId: string) =>
+  useApiMutation({
+    invalidate: [agentStoreKeys.publication(agentId)],
+    mutationFn: (api) =>
+      api.post<AgentStoreOrigin>(`/api/agents/${encodeURIComponent(agentId)}/store/load-learned`, {}),
   })
-}

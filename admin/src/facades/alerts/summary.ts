@@ -1,5 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiQuery } from '../shared/api-hooks'
 import { alertKeys } from './keys'
 
 export type AttentionSummarySection = {
@@ -16,11 +15,9 @@ export type AttentionSummary = {
 
 export const ATTENTION_REFRESH_MS = 15_000
 
-export const useAttentionSummary = () => {
-  const apiClient = useApiClient()
-  return useQuery<AttentionSummary>({
+export const useAttentionSummary = () =>
+  useApiQuery<AttentionSummary>({
+    path: '/api/alerts/summary',
     queryKey: alertKeys.summary,
-    queryFn: () => apiClient.get('/api/alerts/summary'),
     refetchInterval: ATTENTION_REFRESH_MS,
   })
-}

@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import type { ExecutorSessionActionBody } from '@nessie/schemas'
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { executorKeys } from './keys'
 import type { NativeComposerAttempt } from './t3-session/composer-draft'
 import { createExecutorSessionTransport } from './session-transport'
@@ -20,25 +18,23 @@ export const actionRefusal = (error: unknown): string | null => (
 )
 
 export const useExecutorSessionAction = (executorId: string, sessionId: string, id?: string) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  const transport = createExecutorSessionTransport(api, executorId, sessionId)
-  const change = useMutation({
-    mutationFn: (body: ExecutorSessionActionBody) => transport.submit(body),
+  const change = useApiMutation({
+    mutationFn: (api, body: ExecutorSessionActionBody) =>
+      createExecutorSessionTransport(api, executorId, sessionId).submit(body),
     // Every failure is said beside the action (`ExecutorSessionDelivery`), not
     // in the app-wide toast. A refusal also means the page's picture of the
     // session was wrong — the request was answered, the computer went quiet —
     // so the session and the Dev list are read again and show where things stand.
-    onError: (error) => {
+    onError: (error, _vars, { queryClient }) => {
       if (actionRefusal(error)) {
         void queryClient.invalidateQueries({ queryKey: executorKeys.sessionView(executorId, sessionId) })
         void queryClient.invalidateQueries({ queryKey: executorKeys.devTasks() })
       }
     },
   })
-  const status = useQuery({
+  const status = useApiQuery({
     queryKey: executorKeys.sessionAction(executorId, sessionId, id),
-    queryFn: () => transport.status(id!),
+    queryFn: (api) => createExecutorSessionTransport(api, executorId, sessionId).status(id!),
     enabled: Boolean(id), gcTime: 0, retry: false,
     refetchInterval: (query) => query.state.data?.state === 'pending' ? 1_000 : false,
   })

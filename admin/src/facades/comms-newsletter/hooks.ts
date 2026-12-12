@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
   NewsletterAgentsResponseSchema,
   NewsletterAudienceSchema,
@@ -10,10 +10,8 @@ import {
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
   NewsletterSettingsSchema,
-  NewsletterSubscriberAlertPreferenceSchema,
   NewsletterSubscriberAlertAgentsResponseSchema,
-  type NewsletterSubscriberAlertPreference,
-  type NewsletterSubscriberAlertPreferenceUpdate,
+  NewsletterSubscriberAlertPreferenceSchema,
   NewsletterTemplateSchema,
   NewsletterTemplatesResponseSchema,
   NewsletterTestResultSchema,
@@ -32,65 +30,54 @@ import {
   type NewsletterSender,
   type NewsletterSettings,
   type NewsletterSettingsUpdate,
+  type NewsletterSubscriberAlertPreference,
+  type NewsletterSubscriberAlertPreferenceUpdate,
   type NewsletterTemplate,
   type UiLanguage,
 } from '@nessie/schemas'
-
+import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { commsNewsletterKeys } from './keys'
 
-/**
- * Clients › Newsletter (docs/standards/newsletter.md). The server answers the
- * team the reader is in; nothing here names one. Every screen reads through
- * these hooks and every button is one of these mutations.
- */
 const ROOT = '/api/comms/newsletter'
 const campaignPath = (id: string) => `${ROOT}/campaigns/${encodeURIComponent(id)}`
-
-/** A campaign that is going out changes by the second; everything else by the minute. */
 const SENDING_POLL_MS = 4_000
 const LIST_POLL_MS = 30_000
-
+const quiet = () => undefined
 const isMoving = (campaigns: readonly NewsletterCampaignSummary[] | undefined) =>
   (campaigns ?? []).some((campaign) => campaign.status === 'sending')
 
-/** Every campaign of the team, without its email. */
-export const useNewsletterCampaigns = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterCampaignSummary[]>({
-    enabled,
-    queryKey: commsNewsletterKeys.campaigns(),
-    placeholderData: keepPreviousData,
-    refetchInterval: (query) => (isMoving(query.state.data) ? SENDING_POLL_MS : LIST_POLL_MS),
-    queryFn: async () => NewsletterCampaignsResponseSchema.parse(await api.get(`${ROOT}/campaigns`)).campaigns,
-  })
-}
+const settleAll = (_d: unknown, _e: Error | null, _v: unknown, { queryClient }: { queryClient: QueryClient }) =>
+  queryClient.invalidateQueries({ queryKey: commsNewsletterKeys.all })
 
-/** One campaign with its email. */
-export const useNewsletterCampaign = (id: string | null) => {
-  const api = useApiClient()
-  return useQuery<NewsletterCampaign>({
+export const useNewsletterCampaigns = (enabled = true) =>
+  useApiQuery<NewsletterCampaignSummary[]>({
+    enabled,
+    keepPrevious: true,
+    queryFn: async (api) => NewsletterCampaignsResponseSchema.parse(await api.get(`${ROOT}/campaigns`)).campaigns,
+    queryKey: commsNewsletterKeys.campaigns(),
+    refetchInterval: (query) => (isMoving(query.state.data) ? SENDING_POLL_MS : LIST_POLL_MS),
+  })
+
+export const useNewsletterCampaign = (id: string | null) =>
+  useApiQuery<NewsletterCampaign>({
     enabled: Boolean(id),
+    queryFn: async (api) => NewsletterCampaignSchema.parse(await api.get(campaignPath(id ?? ''))),
     queryKey: commsNewsletterKeys.campaign(id ?? ''),
     refetchInterval: (query) => (query.state.data?.status === 'sending' ? SENDING_POLL_MS : false),
-    queryFn: async () => NewsletterCampaignSchema.parse(await api.get(campaignPath(id ?? ''))),
   })
-}
 
-/** Totals, the first day, the links and why people left. */
-export const useNewsletterReport = (id: string, enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterCampaignReport>({
+export const useNewsletterReport = (id: string, enabled = true) =>
+  useApiQuery<NewsletterCampaignReport>({
     enabled,
+    keepPrevious: true,
+    queryFn: async (api) => NewsletterCampaignReportSchema.parse(await api.get(`${campaignPath(id)}/report`)),
     queryKey: commsNewsletterKeys.report(id),
-    placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
-    queryFn: async () => NewsletterCampaignReportSchema.parse(await api.get(`${campaignPath(id)}/report`)),
   })
-}
 
-/** A campaign's recipients, a page at a time, by what they did. */
 export const useNewsletterRecipients = (id: string, filter: NewsletterRecipientFilter, query: string) => {
   const api = useApiClient()
   return useInfiniteQuery({
@@ -98,53 +85,42 @@ export const useNewsletterRecipients = (id: string, filter: NewsletterRecipientF
     initialPageParam: null as string | null,
     getNextPageParam: (page: NewsletterRecipientPage) => page.meta.nextCursor ?? null,
     placeholderData: keepPreviousData,
-    queryFn: async ({ pageParam }): Promise<NewsletterRecipientPage> => {
-      const params = new URLSearchParams({ filter })
-      if (query.trim()) params.set('q', query.trim())
-      if (pageParam) params.set('cursor', pageParam)
-      return NewsletterRecipientPageSchema.parse(await api.get(`${campaignPath(id)}/recipients?${params.toString()}`))
-    },
+    queryFn: async ({ pageParam }): Promise<NewsletterRecipientPage> =>
+      NewsletterRecipientPageSchema.parse(
+        await api.get(
+          withQueryParams(`${campaignPath(id)}/recipients`, { filter, q: query.trim(), cursor: pageParam }),
+        ),
+      ),
   })
 }
 
-export const useNewsletterTemplates = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterTemplate[]>({
+export const useNewsletterTemplates = (enabled = true) =>
+  useApiQuery<NewsletterTemplate[]>({
     enabled,
+    queryFn: async (api) => NewsletterTemplatesResponseSchema.parse(await api.get(`${ROOT}/templates`)).templates,
     queryKey: commsNewsletterKeys.templates(),
-    queryFn: async () => NewsletterTemplatesResponseSchema.parse(await api.get(`${ROOT}/templates`)).templates,
   })
-}
 
-export const useNewsletterSettings = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterSettings>({
+export const useNewsletterSettings = (enabled = true) =>
+  useApiQuery<NewsletterSettings>({
     enabled,
+    queryFn: async (api) => NewsletterSettingsSchema.parse(await api.get(`${ROOT}/settings`)),
     queryKey: commsNewsletterKeys.settings(),
-    queryFn: async () => NewsletterSettingsSchema.parse(await api.get(`${ROOT}/settings`)),
   })
-}
 
-/** How the signed-in member hears about confirmed subscribers in this team. */
-export const useNewsletterSubscriberAlerts = () => {
-  const api = useApiClient()
-  return useQuery<NewsletterSubscriberAlertPreference>({
+export const useNewsletterSubscriberAlerts = () =>
+  useApiQuery<NewsletterSubscriberAlertPreference>({
+    queryFn: async (api) => NewsletterSubscriberAlertPreferenceSchema.parse(await api.get(`${ROOT}/subscriber-alerts`)),
     queryKey: commsNewsletterKeys.subscriberAlerts(),
-    queryFn: async () => NewsletterSubscriberAlertPreferenceSchema.parse(
-      await api.get(`${ROOT}/subscriber-alerts`)),
   })
-}
 
-/** Agents this member may use for private subscriber updates in the selected team. */
-export const useNewsletterSubscriberAlertAgents = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterAgent[]>({
+export const useNewsletterSubscriberAlertAgents = (enabled = true) =>
+  useApiQuery<NewsletterAgent[]>({
     enabled,
+    queryFn: async (api) =>
+      NewsletterSubscriberAlertAgentsResponseSchema.parse(await api.get(`${ROOT}/subscriber-alerts/agents`)).agents,
     queryKey: commsNewsletterKeys.subscriberAlertAgents(),
-    queryFn: async () => NewsletterSubscriberAlertAgentsResponseSchema.parse(
-      await api.get(`${ROOT}/subscriber-alerts/agents`)).agents,
   })
-}
 
 export const useUpdateNewsletterSubscriberAlerts = () => {
   const api = useApiClient()
@@ -153,283 +129,152 @@ export const useUpdateNewsletterSubscriberAlerts = () => {
     scope: { id: 'newsletter-subscriber-alert-preference' },
     mutationFn: async (value: NewsletterSubscriberAlertPreferenceUpdate) =>
       NewsletterSubscriberAlertPreferenceSchema.parse(await api.patch(`${ROOT}/subscriber-alerts`, value)),
-    onError: () => undefined,
+    onError: quiet,
     onSuccess: (value) => client.setQueryData(commsNewsletterKeys.subscriberAlerts(), value),
   })
 }
 
-/** The team mailboxes the reader may send a newsletter through. */
-export const useNewsletterSenders = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterSender[]>({
+export const useNewsletterSenders = (enabled = true) =>
+  useApiQuery<NewsletterSender[]>({
     enabled,
+    queryFn: async (api) => NewsletterSendersResponseSchema.parse(await api.get(`${ROOT}/senders`)).senders,
     queryKey: commsNewsletterKeys.senders(),
-    queryFn: async () => NewsletterSendersResponseSchema.parse(await api.get(`${ROOT}/senders`)).senders,
   })
-}
 
-/** The agents that can be put in charge of following up. */
-export const useNewsletterAgents = (enabled = true) => {
-  const api = useApiClient()
-  return useQuery<NewsletterAgent[]>({
+export const useNewsletterAgents = (enabled = true) =>
+  useApiQuery<NewsletterAgent[]>({
     enabled,
+    queryFn: async (api) => NewsletterAgentsResponseSchema.parse(await api.get(`${ROOT}/agents`)).agents,
     queryKey: commsNewsletterKeys.agents(),
-    queryFn: async () => NewsletterAgentsResponseSchema.parse(await api.get(`${ROOT}/agents`)).agents,
   })
-}
 
-/**
- * What the newsletters know about one record of the team's CRM, for its page.
- * A team has one CRM, so the record's own id names it.
- */
-export const useNewsletterRecordStanding = (recordId: string | null) => {
-  const api = useApiClient()
-  return useQuery<NewsletterRecordStanding>({
+export const useNewsletterRecordStanding = (recordId: string | null) =>
+  useApiQuery<NewsletterRecordStanding>({
     enabled: Boolean(recordId),
+    queryFn: async (api) =>
+      NewsletterRecordStandingSchema.parse(await api.get(`${ROOT}/records/${encodeURIComponent(recordId ?? '')}`)),
     queryKey: commsNewsletterKeys.record(recordId ?? ''),
-    queryFn: async () => NewsletterRecordStandingSchema.parse(
-      await api.get(`${ROOT}/records/${encodeURIComponent(recordId ?? '')}`),
-    ),
   })
-}
 
-/** Any change moves the lists, the open campaign and its report. */
 export const useRefreshNewsletter = () => {
   const client = useQueryClient()
   return () => client.invalidateQueries({ queryKey: commsNewsletterKeys.all })
 }
 
-// Each screen names a refusal beside the control that caused it, so the
-// app-wide "Something went wrong" toast is kept off these.
-const quiet = () => undefined
-
-/**
- * A write that answers the campaign puts that answer on screen at once. The
- * refresh that follows would get there too, a round trip later, and in between
- * a row that saves as it changes would show the value it had before.
- */
-const useKeepCampaign = () => {
-  const client = useQueryClient()
-  return (campaign: NewsletterCampaign) => client.setQueryData(commsNewsletterKeys.campaign(campaign.id), campaign)
-}
-
-export const useCreateNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async (input: NewsletterCampaignCreate) =>
-      NewsletterCampaignSchema.parse(await api.post(`${ROOT}/campaigns`, input)),
+const useCampaignMutation = <TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<NewsletterCampaign>,
+) =>
+  useApiMutation({
+    mutationFn,
     onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
+    onSuccess: (campaign, _v, { queryClient }) =>
+      queryClient.setQueryData(commsNewsletterKeys.campaign(campaign.id), campaign),
+    onSettled: settleAll,
   })
-}
+
+const useSettledNewsletterMutation = <TData, TInput>(
+  mutationFn: (api: ReturnType<typeof useApiClient>, input: TInput) => Promise<TData>,
+) =>
+  useApiMutation({
+    mutationFn,
+    onError: quiet,
+    onSettled: settleAll,
+  })
+
+export const useCreateNewsletterCampaign = () =>
+  useCampaignMutation<NewsletterCampaignCreate>(async (api, input) =>
+    NewsletterCampaignSchema.parse(await api.post(`${ROOT}/campaigns`, input)))
 
 export const useUpdateNewsletterCampaign = () => {
   const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
+  const client = useQueryClient()
   return useMutation({
-    // All field patches share one campaign write lane, including callers in
-    // different setup rows. A refused write releases the next queued patch.
     scope: { id: 'newsletter-campaign-update' },
     mutationFn: async ({ id, patch }: { id: string; patch: NewsletterCampaignUpdate }) =>
       NewsletterCampaignSchema.parse(await api.patch(campaignPath(id), patch)),
     onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
+    onSuccess: (campaign) => client.setQueryData(commsNewsletterKeys.campaign(campaign.id), campaign),
+    onSettled: () => client.invalidateQueries({ queryKey: commsNewsletterKeys.all }),
   })
 }
 
-/**
- * Writes the whole email over the revision the builder last read; a newer one
- * answers a conflict. The builder writes as a person types, so nothing is
- * re-read here: it refreshes once, when it is left (`useRefreshNewsletter`).
- */
-export const useWriteNewsletterContent = () => {
-  const api = useApiClient()
-  return useMutation({
-    mutationFn: async (input: { baseRevision: number; content: NewsletterEmailDocument; id: string }) =>
-      NewsletterContentWriteResultSchema.parse(await api.put(`${campaignPath(input.id)}/content`, {
-        baseRevision: input.baseRevision, content: input.content,
-      })),
+export const useWriteNewsletterContent = () =>
+  useApiMutation({
+    mutationFn: async (api, input: { baseRevision: number; content: NewsletterEmailDocument; id: string }) =>
+      NewsletterContentWriteResultSchema.parse(
+        await api.put(`${campaignPath(input.id)}/content`, {
+          baseRevision: input.baseRevision,
+          content: input.content,
+        }),
+      ),
     onError: quiet,
   })
-}
 
-/**
- * A draft's first email, from a starting point. Unlike the builder's own
- * saves it puts the email on the campaign at once, since the builder opens
- * next and takes the email from the campaign it is given.
- */
-export const useStartNewsletterEmail = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async ({ campaign, content }: { campaign: NewsletterCampaign; content: NewsletterEmailDocument }) => {
-      const written = NewsletterContentWriteResultSchema.parse(await api.put(`${campaignPath(campaign.id)}/content`, {
-        baseRevision: campaign.contentRevision, content,
-      }))
+export const useStartNewsletterEmail = () =>
+  useCampaignMutation<{ campaign: NewsletterCampaign; content: NewsletterEmailDocument }>(
+    async (api, { campaign, content }) => {
+      const written = NewsletterContentWriteResultSchema.parse(
+        await api.put(`${campaignPath(campaign.id)}/content`, {
+          baseRevision: campaign.contentRevision,
+          content,
+        }),
+      )
       return { ...campaign, content, contentRevision: written.contentRevision, hasContent: content.content.length > 0 }
     },
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+  )
 
-export const useDeleteNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(campaignPath(id), { delete: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useDeleteNewsletterCampaign = () =>
+  useSettledNewsletterMutation((api, id: string) => api.delete(campaignPath(id), { delete: true }))
 
-export const useDuplicateNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) =>
-      NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/duplicate`, { name })),
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+export const useDuplicateNewsletterCampaign = () =>
+  useCampaignMutation<{ id: string; name: string }>(async (api, { id, name }) =>
+    NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/duplicate`, { name })))
 
-/**
- * Works out who a campaign goes to, a slice a call: the people are read from
- * the CRM as the person asking. The caller repeats it until `state` is
- * `ready`, showing `looked` of `total` meanwhile.
- */
-export const useResolveNewsletterAudience = () => {
-  const api = useApiClient()
-  return useMutation({
-    mutationFn: async ({ id, restart }: { id: string; restart?: boolean }): Promise<NewsletterAudience> =>
+export const useResolveNewsletterAudience = () =>
+  useApiMutation({
+    mutationFn: async (api, { id, restart }: { id: string; restart?: boolean }): Promise<NewsletterAudience> =>
       NewsletterAudienceSchema.parse(await api.post(`${campaignPath(id)}/audience`, restart ? { restart: true } : {})),
     onError: quiet,
   })
-}
 
-export const useSendNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async ({ id, language }: { id: string; language: UiLanguage }) =>
-      NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/send`, { language })),
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+export const useSendNewsletterCampaign = () =>
+  useCampaignMutation<{ id: string; language: UiLanguage }>(async (api, { id, language }) =>
+    NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/send`, { language })))
 
-export const useScheduleNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async ({ at, id, language }: { at: string; id: string; language: UiLanguage }) =>
-      NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/schedule`, { at, language })),
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+export const useScheduleNewsletterCampaign = () =>
+  useCampaignMutation<{ at: string; id: string; language: UiLanguage }>(async (api, { at, id, language }) =>
+    NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/schedule`, { at, language })))
 
-export const useUnscheduleNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async (id: string) => NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/unschedule`, {})),
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+export const useUnscheduleNewsletterCampaign = () =>
+  useCampaignMutation<string>(async (api, id) =>
+    NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/unschedule`, {})))
 
-/** Sends the email to the person asking, at their own address. */
-export const useSendNewsletterTest = () => {
-  const api = useApiClient()
-  return useMutation({
-    mutationFn: async ({ id, language }: { id: string; language: UiLanguage }) =>
+export const useSendNewsletterTest = () =>
+  useApiMutation({
+    mutationFn: async (api, { id, language }: { id: string; language: UiLanguage }) =>
       NewsletterTestResultSchema.parse(await api.post(`${campaignPath(id)}/test`, { language })),
     onError: quiet,
   })
-}
 
-/** Makes the resend: a draft naming the original, whose audience is then worked out and sent like any other. */
-export const useResendNewsletterCampaign = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  const keep = useKeepCampaign()
-  return useMutation({
-    mutationFn: async ({ id, ...choice }: NewsletterResend & { id: string }) =>
-      NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/resend`, choice)),
-    onError: quiet,
-    onSuccess: keep,
-    onSettled: refresh,
-  })
-}
+export const useResendNewsletterCampaign = () =>
+  useCampaignMutation<NewsletterResend & { id: string }>(async (api, { id, ...choice }) =>
+    NewsletterCampaignSchema.parse(await api.post(`${campaignPath(id)}/resend`, choice)))
 
-export const useSaveNewsletterTemplate = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: async (input: { content: NewsletterEmailDocument; name: string }) =>
-      NewsletterTemplateSchema.parse(await api.post(`${ROOT}/templates`, input)),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useSaveNewsletterTemplate = () =>
+  useSettledNewsletterMutation(async (api, input: { content: NewsletterEmailDocument; name: string }) =>
+    NewsletterTemplateSchema.parse(await api.post(`${ROOT}/templates`, input)))
 
-export const useDeleteNewsletterTemplate = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(`${ROOT}/templates/${encodeURIComponent(id)}`, { delete: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useDeleteNewsletterTemplate = () =>
+  useSettledNewsletterMutation((api, id: string) => api.delete(`${ROOT}/templates/${encodeURIComponent(id)}`, { delete: true }))
 
-export const useUpdateNewsletterSettings = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: async (patch: NewsletterSettingsUpdate) =>
-      NewsletterSettingsSchema.parse(await api.put(`${ROOT}/settings`, patch)),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useUpdateNewsletterSettings = () =>
+  useSettledNewsletterMutation(async (api, patch: NewsletterSettingsUpdate) =>
+    NewsletterSettingsSchema.parse(await api.put(`${ROOT}/settings`, patch)))
 
-/** Who follows up on one list's campaigns; null returns it to the team's default. */
-export const useSetNewsletterListAgent = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: async ({ agentId, listId }: { agentId: string | null; listId: string }) =>
-      NewsletterSettingsSchema.parse(await api.put(`${ROOT}/settings/list-agents/${encodeURIComponent(listId)}`, { agentId })),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useSetNewsletterListAgent = () =>
+  useSettledNewsletterMutation(async (api, { agentId, listId }: { agentId: string | null; listId: string }) =>
+    NewsletterSettingsSchema.parse(await api.put(`${ROOT}/settings/list-agents/${encodeURIComponent(listId)}`, { agentId })))
 
-/** Lets newsletters reach an address again: removes one row of the team's skip list. */
-export const useRemoveNewsletterSuppression = () => {
-  const api = useApiClient()
-  const refresh = useRefreshNewsletter()
-  return useMutation({
-    mutationFn: (id: string) => api.delete(`${ROOT}/suppressions/${encodeURIComponent(id)}`, { delete: true }),
-    onError: quiet,
-    onSettled: refresh,
-  })
-}
+export const useRemoveNewsletterSuppression = () =>
+  useSettledNewsletterMutation((api, id: string) =>
+    api.delete(`${ROOT}/suppressions/${encodeURIComponent(id)}`, { delete: true }))

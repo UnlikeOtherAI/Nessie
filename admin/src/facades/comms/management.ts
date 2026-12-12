@@ -1,6 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useMutation } from '../../providers/useContentMutation'
-import { useApiClient } from '../../providers/ApiClientProvider'
+import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { customerCommsKeys } from './keys'
 
 export type CommsGrant = {
@@ -17,69 +15,49 @@ export type CommsGrants = {
 
 const grantPath = (id: string) => `/api/comms/endpoints/${encodeURIComponent(id)}/grants`
 
-export const useCommsGrantCandidates = (id: string, enabled: boolean) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsGrantCandidates = (id: string, enabled: boolean) =>
+  useApiQuery<{ users: { id: string; displayName: string | null }[] }>({
     enabled,
+    path: `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
     queryKey: customerCommsKeys.grantCandidates(id),
-    queryFn: () => api.get<{ users: { id: string; displayName: string | null }[] }>(
-      `/api/comms/endpoints/${encodeURIComponent(id)}/grant-candidates`,
-    ),
   })
-}
 
-export const useCommsGrants = (id: string | undefined, enabled = true) => {
-  const api = useApiClient()
-  return useQuery({
+export const useCommsGrants = (id: string | undefined, enabled = true) =>
+  useApiQuery<CommsGrants>({
     enabled: Boolean(id) && enabled,
+    path: grantPath(id ?? ''),
     queryKey: customerCommsKeys.grants(id ?? ''),
-    queryFn: () => api.get<CommsGrants>(grantPath(id ?? '')),
   })
-}
 
 export const useCommsManagement = (id: string | undefined) => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  const refresh = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() }),
-      queryClient.invalidateQueries({ queryKey: customerCommsKeys.grants(id ?? '') }),
-    ])
-  }
+  const invalidate = [customerCommsKeys.endpoints(), customerCommsKeys.grants(id ?? '')] as const
   const endpointPath = `/api/comms/endpoints/${encodeURIComponent(id ?? '')}`
   return {
-    grant: useMutation({
-      mutationFn: ({ userId, role }: { userId: string; role: CommsGrant['role'] }) =>
+    grant: useApiMutation({
+      invalidate,
+      mutationFn: (api, { userId, role }: { userId: string; role: CommsGrant['role'] }) =>
         api.put(`${grantPath(id ?? '')}/${encodeURIComponent(userId)}`, { role }),
-      onSuccess: refresh,
     }),
-    removeGrant: useMutation({
-      mutationFn: (userId: string) => api.delete(
-        `${grantPath(id ?? '')}/${encodeURIComponent(userId)}`,
-        { remove: true },
-      ),
-      onSuccess: refresh,
+    removeGrant: useApiMutation({
+      invalidate,
+      mutationFn: (api, userId: string) =>
+        api.delete(`${grantPath(id ?? '')}/${encodeURIComponent(userId)}`, { remove: true }),
     }),
-    monitor: useMutation({
-      mutationFn: (monitorUserId: string) => api.patch(`${endpointPath}/monitor`, { monitorUserId }),
-      onSuccess: refresh,
+    monitor: useApiMutation({
+      invalidate,
+      mutationFn: (api, monitorUserId: string) => api.patch(`${endpointPath}/monitor`, { monitorUserId }),
     }),
-    activate: useMutation({
-      mutationFn: (input: { priorSenderStoppedAt: string; handoverReference: string }) =>
+    activate: useApiMutation({
+      invalidate,
+      mutationFn: (api, input: { priorSenderStoppedAt: string; handoverReference: string }) =>
         api.post(`${endpointPath}/activate`, input),
-      onSuccess: refresh,
     }),
   }
 }
 
-export const useEnrollCommsEndpoint = () => {
-  const api = useApiClient()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (mailboxConnectionId: string) =>
+export const useEnrollCommsEndpoint = () =>
+  useApiMutation({
+    invalidate: [customerCommsKeys.endpoints()],
+    mutationFn: (api, mailboxConnectionId: string) =>
       api.post<{ id: string }>('/api/comms/endpoints', { mailboxConnectionId }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.endpoints() })
-    },
   })
-}
