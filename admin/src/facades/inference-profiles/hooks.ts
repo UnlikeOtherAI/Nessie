@@ -68,7 +68,7 @@ export const useCuratedProfiles = (enabled: boolean) => {
   return useQuery({
     enabled,
     queryKey: inferenceProfileKeys.all,
-    queryFn: () => api.get<CuratedProfile[]>('/api/inference/routing-profiles'),
+    queryFn: () => api.get<CuratedProfile[]>('/api/v1/inference/routing-profiles'),
   })
 }
 
@@ -80,7 +80,7 @@ export const useProfileModelSearch = (search: string) => {
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const query = new URLSearchParams({ model: search.trim(), limit: '100' })
-      const response = await api.getPage<DeploymentModelRecord[]>(`/api/inference/model-catalog?${query}`)
+      const response = await api.getPage<DeploymentModelRecord[]>(`/api/v1/inference/model-catalog?${query}`)
       return response.data.filter((model) => model.enabled)
     },
   })
@@ -91,8 +91,8 @@ export const useSaveCuratedProfile = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: ({ profile, draft }: { profile?: CuratedProfile; draft: ProfileDraft }) =>
-      profile ? api.patch<CuratedProfile>(`/api/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
-        : api.post<CuratedProfile>('/api/inference/routing-profiles', bodyFor(draft)),
+      profile ? api.patch<CuratedProfile>(`/api/v1/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
+        : api.post<CuratedProfile>('/api/v1/inference/routing-profiles', bodyFor(draft)),
     onSuccess: () => cache.invalidateQueries({ queryKey: inferenceProfileKeys.all }),
   })
 }
@@ -101,7 +101,7 @@ export const useApproveCuratedProfile = () => {
   const api = useApiClient()
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => api.post<CuratedProfile>(`/api/inference/routing-profiles/${id}/approve`),
+    mutationFn: (id: string) => api.post<CuratedProfile>(`/api/v1/inference/routing-profiles/${id}/approve`),
     onSuccess: () => cache.invalidateQueries({ queryKey: inferenceProfileKeys.all }),
   })
 }

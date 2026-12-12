@@ -4,8 +4,8 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { InferenceRoutingProfileRecordSchema } from '../src/contracts/inference-control-plane.js'
-import { registerInferenceControlPlaneRoutes } from '../src/routes/inference-control-plane.js'
+import { InferenceRoutingProfileRecordSchema } from '../src/sections/inference/contracts/inference-control-plane.js'
+import { registerInferenceControlPlaneRoutes } from '../src/sections/inference/routes/control-plane.js'
 
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 
@@ -19,20 +19,22 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     tenant: { organizationId: organization.id }, actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
-  registerInferenceControlPlaneRoutes(app, {
-    prisma,
-    requireActorContext: () => context,
-    requireOwner: (actor, reply) => {
-      if (actor.actor.roles?.includes('owner')) return true
-      void reply.code(403).send({ error: { code: 'OWNER_REQUIRED' } })
-      return false
-    },
-  })
+  await app.register(async (scoped) => {
+    registerInferenceControlPlaneRoutes(scoped, {
+      prisma,
+      requireActorContext: () => context,
+      requireOwner: (actor, reply) => {
+        if (actor.actor.roles?.includes('owner')) return true
+        void reply.code(403).send({ error: { code: 'OWNER_REQUIRED' } })
+        return false
+      },
+    })
+  }, { prefix: '/api/v1/inference' })
   const routeGraph = { stages: [{
     id: 'discovery', provider: 'openai', model: 'profile-test-model', role: 'executor', userVisible: true,
   }] }
   try {
-    const createdResponse = await app.inject({ method: 'POST', url: '/api/inference/routing-profiles', payload: {
+    const createdResponse = await app.inject({ method: 'POST', url: '/api/v1/inference/routing-profiles', payload: {
       label: 'Quick discovery', enabled: true, mode: 'single', routeGraph,
       guidance: 'Prefer bounded evidence searches. Escalate uncertainty.', intendedUses: 'Documentation discovery',
       limitations: 'No image generation', costSource: 'Administrator estimate', costUnit: 'million input tokens',
@@ -45,7 +47,7 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     assert.equal(created.currentRevisionId, undefined)
     assert.equal(created.estimatedUnitCost, 0.25)
     assert.equal(created.pricingAsOf, '2026-09-28T09:00:00.000Z')
-    const url = `/api/inference/routing-profiles/${created.id}`
+    const url = `/api/v1/inference/routing-profiles/${created.id}`
     const approvals = await Promise.all([
       app.inject({ method: 'POST', url: `${url}/approve` }),
       app.inject({ method: 'POST', url: `${url}/approve` }),
@@ -103,7 +105,7 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     assert.equal((await app.inject({ method: 'PATCH', url, payload: { guidance: 'Not authorized.' } })).statusCode, 404)
     assert.equal((await app.inject({ method: 'POST', url: `${url}/approve` })).statusCode, 404)
     context = { ...context, actor: { ...context.actor, roles: ['member'] } }
-    assert.equal((await app.inject({ method: 'GET', url: '/api/inference/routing-profiles' })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/inference/routing-profiles' })).statusCode, 403)
     assert.equal((await app.inject({ method: 'POST', url: `${url}/approve` })).statusCode, 403)
   } finally {
     await app.close()

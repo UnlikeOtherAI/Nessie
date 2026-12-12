@@ -41,7 +41,7 @@ export type ModelSubscription = {
 export const useModelSubscriptionProviders = () => {
   const apiClient = useApiClient()
   return useQuery<ModelSubscriptionProvidersResponse>({
-    queryFn: () => apiClient.get('/api/model-subscriptions/providers'),
+    queryFn: () => apiClient.get('/api/v1/inference/subscriptions/providers'),
     queryKey: subscriptionKeys.providers,
   })
 }
@@ -49,7 +49,7 @@ export const useModelSubscriptionProviders = () => {
 export const useModelSubscriptions = () => {
   const apiClient = useApiClient()
   return useQuery<ModelSubscription[]>({
-    queryFn: () => apiClient.get('/api/model-subscriptions'),
+    queryFn: () => apiClient.get('/api/v1/inference/subscriptions'),
     queryKey: subscriptionKeys.list,
   })
 }
@@ -59,7 +59,7 @@ export const useLinkModelSubscription = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { provider: string; apiKey: string; subscriptionId?: string }) =>
-      apiClient.post<ModelSubscription>('/api/model-subscriptions', input),
+      apiClient.post<ModelSubscription>('/api/v1/inference/subscriptions', input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
@@ -75,7 +75,7 @@ export const useDisconnectModelSubscription = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete(`/api/model-subscriptions/${id}`),
+    mutationFn: (id: string) => apiClient.delete(`/api/v1/inference/subscriptions/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subscriptionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
@@ -108,7 +108,7 @@ export const useStartDeviceLink = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (input: { provider: string; subscriptionId?: string }) =>
-      apiClient.post<DeviceStart>('/api/model-subscriptions/device/start', input),
+      apiClient.post<DeviceStart>('/api/v1/inference/subscriptions/device/start', input),
   })
 }
 
@@ -116,7 +116,7 @@ export const usePollDeviceLink = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (stateToken: string) =>
-      apiClient.post<DevicePoll>('/api/model-subscriptions/device/poll', { stateToken }),
+      apiClient.post<DevicePoll>('/api/v1/inference/subscriptions/device/poll', { stateToken }),
   })
 }
 
@@ -126,7 +126,7 @@ export const useConfirmDeviceLink = () => {
   return useMutation({
     mutationFn: (stateToken: string) =>
       apiClient.post<{ subscriptionId: string }>(
-        '/api/model-subscriptions/device/confirm',
+        '/api/v1/inference/subscriptions/device/confirm',
         { stateToken },
       ),
     onSuccess: () => {
@@ -141,6 +141,6 @@ export const useCancelDeviceLink = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (stateToken: string) =>
-      apiClient.post('/api/model-subscriptions/device/cancel', { stateToken }),
+      apiClient.post('/api/v1/inference/subscriptions/device/cancel', { stateToken }),
   })
 }

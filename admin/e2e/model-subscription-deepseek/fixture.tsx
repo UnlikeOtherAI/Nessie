@@ -83,8 +83,8 @@ const providers = [
 const client = {
   delete: async () => undefined,
   get: async (path: string) => {
-    if (path === '/api/model-subscriptions/providers') return { available: true, providers }
-    if (path === '/api/model-subscriptions') return []
+    if (path === '/api/v1/inference/subscriptions/providers') return { available: true, providers }
+    if (path === '/api/v1/inference/subscriptions') return []
     throw new Error(`Unexpected GET ${path}`)
   },
   patch: async () => undefined,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { sweepExpiredLocalInferenceTransport } from '../src/services/local-inference-transport-sweep.js'
+import { sweepExpiredLocalInferenceTransport } from '../src/sections/inference/public.js'
 
 test('transport maintenance expires a disconnected host attempt before bounded deletion', async () => {
   let expiryWhere: unknown

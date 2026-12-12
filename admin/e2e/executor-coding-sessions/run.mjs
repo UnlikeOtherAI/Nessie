@@ -192,7 +192,11 @@ const openContext = async (browser, {
       state.closing.add(body.sessionId)
       return respond({ closing: true, sessionId: body.sessionId }, 202)
     }
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    if (path === '/api/v1/inference/local/hosts') {
+      return route.fulfill({
+        json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
+      })
+    }
     unexpected.push(`${method} ${path}`)
     return route.fulfill({ status: 500, json: { error: { code: 'UNEXPECTED', message: path } } })
   })

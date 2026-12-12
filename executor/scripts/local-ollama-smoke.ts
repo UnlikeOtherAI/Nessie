@@ -55,11 +55,11 @@ const api: LocalInferenceDaemonApi = {
   attachResource: async () => ({
     ...resource, resourceId: admission.resourceId, healthReason: await coordinator.healthReason(),
   }),
-  terminateAttempt: async () => ({ acknowledged: true }),
+  terminateAttempt: async () => ({ ok: true }),
   claim: async () => { throw new Error('The isolated live smoke starts from an already claimed host.') },
   consentDisplay: async () => { throw new Error('The live smoke does not bypass native consent.') },
   control: async () => ({ state: 'active' }),
-  goodbye: async () => ({ acknowledged: true }),
+  goodbye: async () => ({ ok: true }),
   heartbeat: async ({ heartbeat }) => {
     heartbeatModels = heartbeat.inventory.length
     return { serverTime: new Date().toISOString() }
@@ -83,11 +83,11 @@ const api: LocalInferenceDaemonApi = {
       assert.equal(typeof event.text, 'string')
       streamed.push(event.text as string)
     }
-    return { acknowledged: true }
+    return { ok: true }
   },
   submitResult: async ({ receipt }) => {
     result = receipt.result
-    return { acknowledged: true }
+    return { ok: true }
   },
 }
 

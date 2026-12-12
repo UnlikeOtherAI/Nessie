@@ -97,13 +97,13 @@ Object.assign(window, { __modelTiersFixture: fixture })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
-  if (url.pathname === '/api/inference/model-tiers/settings') return fixture.settings
-  if (url.pathname === '/api/inference/model-tiers') return { enabled: true, tiers }
+  if (url.pathname === '/api/v1/inference/model-tiers/settings') return fixture.settings
+  if (url.pathname === '/api/v1/inference/model-tiers') return { enabled: true, tiers }
   throw new Error(`The fixture has no answer for GET ${path}`)
 }
 
 const put = async (path: string, body: WriteModelTiersSettingsBody): Promise<unknown> => {
-  if (path !== '/api/inference/model-tiers/settings') throw new Error(`The fixture has no answer for PUT ${path}`)
+  if (path !== '/api/v1/inference/model-tiers/settings') throw new Error(`The fixture has no answer for PUT ${path}`)
   fixture.writes.push(body)
   const value = body.value
   fixture.settings = {

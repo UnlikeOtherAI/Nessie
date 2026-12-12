@@ -45,8 +45,8 @@ export const useEffectiveModelTiers = (agentId?: string) => {
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(
       agentId
-        ? `/api/inference/model-tiers?agentId=${encodeURIComponent(agentId)}`
-        : '/api/inference/model-tiers',
+        ? `/api/v1/inference/model-tiers?agentId=${encodeURIComponent(agentId)}`
+        : '/api/v1/inference/model-tiers',
       EffectiveModelTiersSchema,
     ),
     queryKey: inferenceModelKeys.effectiveModelTiers(agentId),
@@ -57,7 +57,7 @@ export const useEffectiveModelTiers = (agentId?: string) => {
 const settingsPath = (scope: 'organization' | 'team', teamId?: string): string => {
   const search = new URLSearchParams({ scope })
   if (scope === 'team' && teamId) search.set('teamId', teamId)
-  return `/api/inference/model-tiers/settings?${search.toString()}`
+  return `/api/v1/inference/model-tiers/settings?${search.toString()}`
 }
 
 /**
@@ -101,7 +101,7 @@ export const useSaveModelTierSettings = () => {
   return useMutation({
     mutationFn: (body: WriteModelTiersSettingsBody) =>
       apiClient.put<ModelTiersSettings>(
-        '/api/inference/model-tiers/settings',
+        '/api/v1/inference/model-tiers/settings',
         body,
         undefined,
         ModelTiersSettingsSchema,

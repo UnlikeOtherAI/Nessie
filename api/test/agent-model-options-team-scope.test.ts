@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 
 import { registerAgentRoutes } from '../src/routes/agents.js'
-import { listLocalInferenceModelOptions } from '../src/services/local-inference-model-options.js'
+import { listLocalInferenceModelOptions } from '../src/sections/inference/public.js'
 
 const actorContext = {
   actionContext: { requestId: 'request-1' },

@@ -46,7 +46,7 @@ export type LocalInferenceDaemonApi = {
     attachment: LocalInferenceResourceAttachment; controlRevision: number; paused: boolean
     healthReason: 'termination_uncertain' | null; action?: 'pause' | 'resume'
   }>) => Promise<LocalInferenceResourceControl>
-  terminateAttempt: (input: ApiEnvelopeRequest<'termination', LocalInferenceTermination>) => Promise<{ acknowledged: true }>
+  terminateAttempt: (input: ApiEnvelopeRequest<'termination', LocalInferenceTermination>) => Promise<{ ok: true }>
   claim: (input: { challenge: string; envelope: LocalInferenceSignedEnvelope }) => Promise<{
     connectionEpoch: string
     serverTime: string
@@ -59,9 +59,9 @@ export type LocalInferenceDaemonApi = {
   control: (input: ApiEnvelopeRequest<'control', LocalInferenceAttemptControl>) => Promise<{
     state: 'active' | 'cancelled' | 'expired' | 'fenced'
   }>
-  submitFrame: (input: ApiEnvelopeRequest<'frame', LocalInferenceFrame>) => Promise<{ acknowledged: true }>
-  submitResult: (input: ApiEnvelopeRequest<'receipt', LocalInferenceResultReceipt>) => Promise<{ acknowledged: true }>
-  goodbye: (input: ApiEnvelopeRequest<'goodbye', { reason: 'desktop_exit' | 'executor_shutdown'; receipt: string }>) => Promise<{ acknowledged: true }>
+  submitFrame: (input: ApiEnvelopeRequest<'frame', LocalInferenceFrame>) => Promise<{ ok: true }>
+  submitResult: (input: ApiEnvelopeRequest<'receipt', LocalInferenceResultReceipt>) => Promise<{ ok: true }>
+  goodbye: (input: ApiEnvelopeRequest<'goodbye', { reason: 'desktop_exit' | 'executor_shutdown'; receipt: string }>) => Promise<{ ok: true }>
   consentDisplay: (input: { challengeId: string; envelope: LocalInferenceSignedEnvelope }) => Promise<{
     accountReference: string
     agentLabel: string
@@ -163,16 +163,16 @@ export const createLocalInferenceDaemonApi = (input: {
   }
 
   return {
-    attachResource: (body) => post('/api/local-inference/daemon/resource', body),
-    terminateAttempt: (body) => post('/api/local-inference/daemon/attempts/termination', body),
-    claim: (body) => post('/api/local-inference/daemon/claim', body),
-    issueChallenge: (body) => post('/api/local-inference/daemon/challenge', body),
-    heartbeat: (body) => post('/api/local-inference/daemon/heartbeat', body),
-    poll: (body) => post('/api/local-inference/daemon/attempts/poll', body),
-    control: (body) => post('/api/local-inference/daemon/attempts/control', body),
-    submitFrame: (body) => post('/api/local-inference/daemon/attempts/frame', body),
-    submitResult: (body) => post('/api/local-inference/daemon/attempts/result', body),
-    goodbye: (body) => post('/api/local-inference/daemon/goodbye', body),
-    consentDisplay: (body) => post('/api/local-inference/consent-display', body),
+    attachResource: (body) => post('/api/v1/inference/local/daemon/resource', body),
+    terminateAttempt: (body) => post('/api/v1/inference/local/daemon/attempts/termination', body),
+    claim: (body) => post('/api/v1/inference/local/daemon/claim', body),
+    issueChallenge: (body) => post('/api/v1/inference/local/daemon/challenge', body),
+    heartbeat: (body) => post('/api/v1/inference/local/daemon/heartbeat', body),
+    poll: (body) => post('/api/v1/inference/local/daemon/attempts/poll', body),
+    control: (body) => post('/api/v1/inference/local/daemon/attempts/control', body),
+    submitFrame: (body) => post('/api/v1/inference/local/daemon/attempts/frame', body),
+    submitResult: (body) => post('/api/v1/inference/local/daemon/attempts/result', body),
+    goodbye: (body) => post('/api/v1/inference/local/daemon/goodbye', body),
+    consentDisplay: (body) => post('/api/v1/inference/local/consent-display', body),
   }
 }

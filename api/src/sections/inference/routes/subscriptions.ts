@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
   disconnectSubscription,
@@ -11,44 +11,45 @@ import {
   type SubscriptionCoordinatorDeps,
 } from '@nessie/model-subscriptions'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { emitAuditEvent } from '../../../platform/audit.js'
+import {
+  createApiResponse,
+  parseRequest,
+  sendApiError,
+  sendNoContent,
+  UuidSchema,
+} from '../../../platform/http.js'
+import { guardAuthRequest, rateLimitFor } from '../../../platform/rate-limit.js'
+import type { InferenceSectionDeps } from '../deps.js'
 import {
   cancelDeviceAuthorization,
   confirmDeviceAuthorization,
   pollDeviceAuthorization,
   startDeviceAuthorization,
 } from '../services/model-subscription-device.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
-import type { RouteDeps } from './types.js'
 
-/**
- * Personal model subscriptions — a person's own consumer AI plans.
- *
- * Everything here is scoped to the acting user: there is no owner-level list,
- * no cross-user read, and no route that returns credential material. A
- * subscription is a person's own property, and an organization owner has no
- * more claim on their linked account than on their password manager.
- *
- * Spec: docs/plans/2026-09-02-personal-model-subscriptions.md §2.7.
- */
+export type ModelSubscriptionRouteDeps = Pick<
+  InferenceSectionDeps,
+  'config' | 'prisma' | 'rateLimiter' | 'requireActorContext' | 'subscriptionSecrets'
+>
 
 const LinkSubscriptionBodySchema = z.object({
   provider: z.string().min(1),
-  /** Pasted console key for an `api_key` adapter. Never echoed back. */
   apiKey: z.string().min(8).max(4096),
-  /** Set to re-link an existing row; refuses a different provider account. */
-  subscriptionId: z.string().uuid().optional(),
+  subscriptionId: UuidSchema.optional(),
 })
 
 const DeviceStartBodySchema = z.object({
   provider: z.string().min(1),
-  /** Set to re-link an existing row; the flow then binds to its account. */
-  subscriptionId: z.string().uuid().optional(),
+  subscriptionId: UuidSchema.optional(),
 })
 
 const DeviceStateBodySchema = z.object({
   stateToken: z.string().min(16).max(512),
+})
+
+const SubscriptionIdParamsSchema = z.object({
+  subscriptionId: UuidSchema,
 })
 
 const HTTP_STATUS_BY_CODE: Record<string, number> = {
@@ -62,25 +63,12 @@ const HTTP_STATUS_BY_CODE: Record<string, number> = {
   [SUBSCRIPTION_ERROR_CODES.VERIFY_FAILED]: 400,
 }
 
-const sendSubscriptionError = (
-  reply: Parameters<typeof sendApiError>[0],
-  error: unknown,
-): boolean => {
+const sendSubscriptionError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof ModelSubscriptionError)) return false
-  sendApiError(
-    reply,
-    HTTP_STATUS_BY_CODE[error.code] ?? 400,
-    error.code,
-    error.message,
-  )
+  sendApiError(reply, HTTP_STATUS_BY_CODE[error.code] ?? 400, error.code, error.message)
   return true
 }
 
-/**
- * The list shape. Deliberately carries no vault reference, no token, no
- * expiry-derived secret metadata — only what the settings card renders and what
- * the picker needs to tell two accounts apart.
- */
 const serializeSubscription = (row: {
   accountLabel: string | null
   createdAt: Date
@@ -106,9 +94,12 @@ const serializeSubscription = (row: {
   }
 }
 
+/**
+ * Personal model subscriptions — mounted under `/api/v1/inference/subscriptions`.
+ */
 export const registerModelSubscriptionRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: ModelSubscriptionRouteDeps,
 ): void => {
   const { prisma, requireActorContext } = deps
 
@@ -117,79 +108,9 @@ export const registerModelSubscriptionRoutes = (
     secretStore: deps.subscriptionSecrets ?? null,
   })
 
-  /** What this deployment can link, and whether linking works at all. */
-  app.get('/api/model-subscriptions/providers', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    return createApiResponse({
-      // Stated plainly rather than discovered through a failed link: without a
-      // configured vault there is nowhere safe to keep the credential, and the
-      // settings page says so instead of offering a button that cannot work.
-      available: deps.subscriptionSecrets != null,
-      providers: listSubscriptionAdapters().map((adapter) => ({
-        authStrategy: adapter.authStrategy,
-        displayName: adapter.displayName,
-        key: adapter.key,
-        models: adapter.models,
-        termsNote: adapter.termsNote,
-      })),
-    })
-  })
-
-  app.get('/api/model-subscriptions', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const rows = await listUserSubscriptions(coordinator(), {
-      activeOnly: false,
-      organizationId: actorContext.tenant.organizationId,
-      userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(rows.map(serializeSubscription))
-  })
-
-  app.post('/api/model-subscriptions', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const body = parseInput(LinkSubscriptionBodySchema, request.body, reply)
-    if (!body) return reply
-
-    try {
-      const { created, subscription } = await linkSubscription(coordinator(), {
-        bundle: { accessToken: body.apiKey },
-        organizationId: actorContext.tenant.organizationId,
-        providerKey: body.provider,
-        ...(body.subscriptionId ? { subscriptionId: body.subscriptionId } : {}),
-        userId: actorContext.actor.actorId,
-      })
-      // Metadata only: the audit trail records that a link happened and to
-      // which account, never the credential or its vault location.
-      await emitAuditEvent(prisma, {
-        action: created ? 'model_subscription.linked' : 'model_subscription.relinked',
-        actorContext,
-        metadata: {
-          provider: subscription.provider,
-          providerAccountId: subscription.providerAccountId,
-        },
-        outcome: 'success',
-        resourceId: subscription.id,
-        resourceType: 'model_subscription',
-      })
-      return reply.code(created ? 201 : 200).send(
-        createApiResponse(serializeSubscription(subscription)),
-      )
-    } catch (error) {
-      if (sendSubscriptionError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  // ─── Device-code sign-in (Codex, Grok) ────────────────────────────────
-  // Rate-limited on both IP and account: `start` mints a code at a shared
-  // public client and `poll` reaches the provider from the server's own IP, so
-  // one member left unbounded could get that client throttled for everyone.
   const guardDevice = async (
-    request: Parameters<typeof guardAuthRequest>[2],
-    reply: Parameters<typeof guardAuthRequest>[3],
+    request: FastifyRequest,
+    reply: FastifyReply,
     actorId: string,
   ): Promise<boolean> =>
     guardAuthRequest(
@@ -203,18 +124,78 @@ export const registerModelSubscriptionRoutes = (
       },
     )
 
-  app.post('/api/model-subscriptions/device/start', async (request, reply) => {
+  app.get('/subscriptions/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(DeviceStartBodySchema, request.body, reply)
-    if (!body) return reply
+    return createApiResponse({
+      available: deps.subscriptionSecrets != null,
+      providers: listSubscriptionAdapters().map((adapter) => ({
+        authStrategy: adapter.authStrategy,
+        displayName: adapter.displayName,
+        key: adapter.key,
+        models: adapter.models,
+        termsNote: adapter.termsNote,
+      })),
+    })
+  })
+
+  app.get('/subscriptions', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const rows = await listUserSubscriptions(coordinator(), {
+      activeOnly: false,
+      organizationId: actorContext.tenant.organizationId,
+      userId: actorContext.actor.actorId,
+    })
+    return createApiResponse(rows.map(serializeSubscription))
+  })
+
+  app.post('/subscriptions', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const parsed = parseRequest({ body: LinkSubscriptionBodySchema }, request, reply)
+    if (!parsed) return reply
+
+    try {
+      const { created, subscription } = await linkSubscription(coordinator(), {
+        bundle: { accessToken: parsed.body.apiKey },
+        organizationId: actorContext.tenant.organizationId,
+        providerKey: parsed.body.provider,
+        ...(parsed.body.subscriptionId ? { subscriptionId: parsed.body.subscriptionId } : {}),
+        userId: actorContext.actor.actorId,
+      })
+      await emitAuditEvent(prisma, {
+        action: created ? 'model_subscription.linked' : 'model_subscription.relinked',
+        actorContext,
+        metadata: {
+          provider: subscription.provider,
+          providerAccountId: subscription.providerAccountId,
+        },
+        outcome: 'success',
+        resourceId: subscription.id,
+        resourceType: 'model_subscription',
+      })
+      return reply
+        .code(created ? 201 : 200)
+        .send(createApiResponse(serializeSubscription(subscription)))
+    } catch (error) {
+      if (sendSubscriptionError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.post('/subscriptions/device/start', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const parsed = parseRequest({ body: DeviceStartBodySchema }, request, reply)
+    if (!parsed) return reply
     if (!(await guardDevice(request, reply, actorContext.actor.actorId))) return reply
 
     try {
       const started = await startDeviceAuthorization(coordinator(), {
         organizationId: actorContext.tenant.organizationId,
-        providerKey: body.provider,
-        ...(body.subscriptionId ? { subscriptionId: body.subscriptionId } : {}),
+        providerKey: parsed.body.provider,
+        ...(parsed.body.subscriptionId ? { subscriptionId: parsed.body.subscriptionId } : {}),
         userId: actorContext.actor.actorId,
       })
       return createApiResponse(started)
@@ -224,17 +205,17 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/poll', async (request, reply) => {
+  app.post('/subscriptions/device/poll', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(DeviceStateBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest({ body: DeviceStateBodySchema }, request, reply)
+    if (!parsed) return reply
     if (!(await guardDevice(request, reply, actorContext.actor.actorId))) return reply
 
     try {
       const result = await pollDeviceAuthorization(coordinator(), {
         organizationId: actorContext.tenant.organizationId,
-        stateToken: body.stateToken,
+        stateToken: parsed.body.stateToken,
         userId: actorContext.actor.actorId,
       })
       return createApiResponse(result)
@@ -244,19 +225,16 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  // The person has seen WHICH account signed in and says it is theirs. Until
-  // this call the credential is parked and cannot be spent — which is what
-  // stops a phished code attaching somebody else's account to this team.
-  app.post('/api/model-subscriptions/device/confirm', async (request, reply) => {
+  app.post('/subscriptions/device/confirm', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(DeviceStateBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest({ body: DeviceStateBodySchema }, request, reply)
+    if (!parsed) return reply
 
     try {
       const { created, subscriptionId } = await confirmDeviceAuthorization(coordinator(), {
         organizationId: actorContext.tenant.organizationId,
-        stateToken: body.stateToken,
+        stateToken: parsed.body.stateToken,
         userId: actorContext.actor.actorId,
       })
       await emitAuditEvent(prisma, {
@@ -273,45 +251,39 @@ export const registerModelSubscriptionRoutes = (
     }
   })
 
-  app.post('/api/model-subscriptions/device/cancel', async (request, reply) => {
+  app.post('/subscriptions/device/cancel', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const body = parseInput(DeviceStateBodySchema, request.body, reply)
-    if (!body) return reply
+    const parsed = parseRequest({ body: DeviceStateBodySchema }, request, reply)
+    if (!parsed) return reply
     await cancelDeviceAuthorization(coordinator(), {
       organizationId: actorContext.tenant.organizationId,
-      stateToken: body.stateToken,
+      stateToken: parsed.body.stateToken,
       userId: actorContext.actor.actorId,
     })
-    return reply.code(204).send()
+    return sendNoContent(reply)
   })
 
-  app.delete('/api/model-subscriptions/:id', async (request, reply) => {
+  app.delete('/subscriptions/:subscriptionId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const params = parseInput(
-      z.object({ id: z.string().uuid() }),
-      request.params,
-      reply,
-    )
-    if (!params) return reply
+    const parsed = parseRequest({ params: SubscriptionIdParamsSchema }, request, reply)
+    if (!parsed) return reply
 
     try {
       await disconnectSubscription(coordinator(), {
         organizationId: actorContext.tenant.organizationId,
-        subscriptionId: params.id,
-        // Scoped to the acting user, so one member can never disconnect
-        // another's link — the 404 is indistinguishable from "does not exist".
+        subscriptionId: parsed.params.subscriptionId,
         userId: actorContext.actor.actorId,
       })
       await emitAuditEvent(prisma, {
         action: 'model_subscription.disconnected',
         actorContext,
         outcome: 'success',
-        resourceId: params.id,
+        resourceId: parsed.params.subscriptionId,
         resourceType: 'model_subscription',
       })
-      return reply.code(204).send()
+      return sendNoContent(reply)
     } catch (error) {
       if (sendSubscriptionError(reply, error)) return reply
       throw error

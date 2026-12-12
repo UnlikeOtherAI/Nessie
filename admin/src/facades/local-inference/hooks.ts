@@ -26,7 +26,13 @@ export const useLocalInferenceHosts = () => {
   const apiClient = useApiClient()
   return useQuery<HostList>({
     queryKey: localInferenceKeys.hosts,
-    queryFn: () => apiClient.get('/api/local-inference/hosts'),
+    queryFn: async () => {
+      const page = await apiClient.getPage<LocalInferenceHost[]>('/api/v1/inference/local/hosts')
+      return {
+        hosts: page.data,
+        meta: { total: page.meta?.total ?? page.data.length },
+      }
+    },
     refetchInterval: 30_000,
   })
 }
@@ -36,7 +42,7 @@ export const useLocalInferenceHostAction = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { action: 'pause' | 'resume' | 'revoke'; hostId: string }) =>
-      apiClient.post(`/api/local-inference/hosts/${input.hostId}/${input.action}`, {}),
+      apiClient.post(`/api/v1/inference/local/hosts/${input.hostId}/${input.action}`, {}),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
   })
 }
@@ -46,7 +52,7 @@ export const useLocalInferenceCapacity = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (input: { hostId: string; capacity: number }) =>
-      api.post(`/api/local-inference/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
+      api.post(`/api/v1/inference/local/hosts/${input.hostId}/capacity`, { capacity: input.capacity }),
     onSuccess: () => void cache.invalidateQueries({ queryKey: localInferenceKeys.all }),
   })
 }
@@ -58,7 +64,7 @@ export const useEnrollLocalInferenceDesktopHost = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { displayLabel: string; publicKey: string }) =>
-      apiClient.post<{ hostId: string; organizationId: string }>('/api/local-inference/hosts/enroll', input),
+      apiClient.post<{ hostId: string; organizationId: string }>('/api/v1/inference/local/hosts/enroll', input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: localInferenceKeys.all }),
   })
 }
@@ -69,7 +75,7 @@ export const usePrepareLocalInferenceBinding = () => {
     mutationFn: (input: { agentId: string; hostId: string; manifestDigest: string; modelName: string }) => {
       const { agentId, ...body } = input
       return apiClient.post<{ bindingId: string; challengeId: string; expiresAt: string }>(
-        `/api/agents/${agentId}/local-inference/prepare`, body,
+        `/api/v1/inference/local/agents/${agentId}/prepare`, body,
       )
     },
   })
@@ -80,7 +86,7 @@ export const useConfirmLocalInferenceBinding = () => {
   return useMutation({
     mutationFn: (input: { agentId: string; challengeId: string; signature: string }) => {
       const { agentId, ...body } = input
-      return apiClient.post<{ bindingId: string }>(`/api/agents/${agentId}/local-inference/confirm`, body)
+      return apiClient.post<{ bindingId: string }>(`/api/v1/inference/local/agents/${agentId}/confirm`, body)
     },
   })
 }
@@ -104,7 +110,7 @@ export const useLocalInferenceBindingStatus = (
     ),
     queryKey: localInferenceKeys.bindingStatus(agentId, bindingId),
     queryFn: () => apiClient.get(
-      `/api/agents/${agentId ?? ''}/local-inference/bindings/${bindingId ?? ''}/status`,
+      `/api/v1/inference/local/agents/${agentId ?? ''}/bindings/${bindingId ?? ''}/status`,
     ),
     refetchInterval: 2_000,
   })
@@ -116,6 +122,6 @@ export const useCheckLocalInferenceBindingStatus = () => {
     mutationFn: (input: { agentId: string; bindingId: string }) => apiClient.get<{
       bindingId: string
       status: LocalInferenceHost['status']
-    }>(`/api/agents/${input.agentId}/local-inference/bindings/${input.bindingId}/status`),
+    }>(`/api/v1/inference/local/agents/${input.agentId}/bindings/${input.bindingId}/status`),
   })
 }

@@ -11,31 +11,37 @@ import {
   type ModelTierCatalogueSource,
 } from '@nessie/team-admin'
 
+import { emitAuditEvent } from '../../../platform/audit.js'
+import { createApiResponse, parseRequest, sendApiError } from '../../../platform/http.js'
+import { requireOrganizationTeam } from '../../../platform/team-target.js'
+import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from '../../../routes/agent-model-team.js'
 import {
   EffectiveModelTiersSchema,
   ModelTierSettingsQuerySchema,
   ModelTiersSettingsSchema,
   WriteModelTiersSettingsBodySchema,
 } from '../contracts/model-tiers.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
-import { AgentModelTeamQuerySchema, resolveAgentModelTeam } from './agent-model-team.js'
-import { requireOrganizationTeam } from './team-target-query.js'
-import type { RouteDeps } from './types.js'
+import type { InferenceSectionDeps } from '../deps.js'
+
+export type ModelTierRouteDeps = Pick<
+  InferenceSectionDeps,
+  | 'config'
+  | 'isAgentAccessibleToActor'
+  | 'ledgerIdentity'
+  | 'prisma'
+  | 'requireActorContext'
+  | 'requireOrgAdmin'
+  | 'requireOwner'
+  | 'requireUserActor'
+>
 
 /**
- * Simple model choices — `inference.modelTiers` through its own routes.
- *
- * The generic `PUT /api/settings/scoped/:key` refuses this key: a ladder is
- * validated against the live catalogue of the scope it is written at, and a
- * write that skipped that would let a level name a model the scope may not
- * use. The gates are the catalogue's: the organisation is its owner's (as
- * `GET /api/inference/model-catalog`), a team is any owner's or admin's for a
- * team of this organisation (as `/api/teams/:teamId/inference/model-catalog`).
- *
- * Rule: docs/standards/inference-model-availability.md → "Simple model choices".
+ * Simple model choices — mounted under `/api/v1/inference/model-tiers`.
  */
-export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerModelTierRoutes = (
+  app: FastifyInstance,
+  deps: ModelTierRouteDeps,
+): void => {
   const { prisma, requireActorContext, requireOrgAdmin, requireOwner, requireUserActor } = deps
 
   const catalogueFor = (actorContext: AuthorizedActionContext): ModelTierCatalogueSource => ({
@@ -49,7 +55,6 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     }),
   })
 
-  /** The level a settings read or write names, once its gate has passed; null when refused. */
   const authorizeLevel = async (
     actorContext: AuthorizedActionContext,
     reply: FastifyReply,
@@ -70,13 +75,13 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return inOrganization ? { teamId: input.teamId } : null
   }
 
-  app.get('/api/inference/model-tiers', async (request, reply) => {
+  app.get('/model-tiers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = parseInput(AgentModelTeamQuerySchema, request.query, reply)
-    if (!query) return reply
-    const team = await resolveAgentModelTeam(deps, actorContext, reply, query.agentId)
+    const parsed = parseRequest({ query: AgentModelTeamQuerySchema }, request, reply)
+    if (!parsed) return reply
+    const team = await resolveAgentModelTeam(deps, actorContext, reply, parsed.query.agentId)
     if (!team) return reply
 
     const effective = await resolveEffectiveModelTiers(prisma, {
@@ -86,58 +91,53 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
     return createApiResponse(EffectiveModelTiersSchema.parse(effective))
   })
 
-  app.get('/api/inference/model-tiers/settings', async (request, reply) => {
+  app.get('/model-tiers/settings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const query = parseInput(ModelTierSettingsQuerySchema, request.query, reply)
-    if (!query) return reply
-    const level = await authorizeLevel(actorContext, reply, query)
+    const parsed = parseRequest({ query: ModelTierSettingsQuerySchema }, request, reply)
+    if (!parsed) return reply
+    const level = await authorizeLevel(actorContext, reply, parsed.query)
     if (!level) return reply
 
-    // An unreadable catalogue is part of the answer (`choices: null` with its
-    // reason), so the page can still show what is saved and in force.
     const settings = await readModelTierSettings(prisma, {
       catalogue: catalogueFor(actorContext),
       organizationId: actorContext.tenant.organizationId,
-      scope: query.scope,
+      scope: parsed.query.scope,
       teamId: level.teamId,
     })
     return createApiResponse(ModelTiersSettingsSchema.parse(settings))
   })
 
-  app.put('/api/inference/model-tiers/settings', async (request, reply) => {
+  app.put('/model-tiers/settings', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireUserActor(actorContext, reply)) return reply
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    const body = parseInput(WriteModelTiersSettingsBodySchema, request.body, reply)
-    if (!body) return reply
-    const level = await authorizeLevel(actorContext, reply, body)
+    const parsed = parseRequest({ body: WriteModelTiersSettingsBodySchema }, request, reply)
+    if (!parsed) return reply
+    const level = await authorizeLevel(actorContext, reply, parsed.body)
     if (!level) return reply
 
-    const locked = body.scope === 'organization' ? body.locked ?? false : false
+    const locked = parsed.body.scope === 'organization' ? parsed.body.locked ?? false : false
     try {
       const settings = await writeModelTierSettings(prisma, {
         catalogue: catalogueFor(actorContext),
         locked,
         organizationId: actorContext.tenant.organizationId,
-        scope: body.scope,
+        scope: parsed.body.scope,
         teamId: level.teamId,
         updatedByUserId: actorContext.actor.actorId,
-        value: body.value,
+        value: parsed.body.value,
       })
-      // Policy, not the value: which level, whether it is on, how many levels
-      // and whether teams may set their own. Model names are not needed.
       await emitAuditEvent(prisma, {
         action: 'inference.model_tiers.updated',
         actorContext,
         metadata: {
-          enabled: body.value?.enabled ?? false,
+          enabled: parsed.body.value?.enabled ?? false,
           locked,
-          scope: body.scope,
+          scope: parsed.body.scope,
           teamId: level.teamId,
-          tierCount: body.value?.tiers.length ?? 0,
+          tierCount: parsed.body.value?.tiers.length ?? 0,
         },
         outcome: 'success',
         resourceId: level.teamId ?? actorContext.tenant.organizationId,
@@ -146,9 +146,12 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
       return createApiResponse(ModelTiersSettingsSchema.parse(settings))
     } catch (error) {
       if (error instanceof ModelTiersError) {
-        // The level rides in `details`, so the page can mark the row it names.
         sendApiError(
-          reply, 400, error.code, error.message, undefined,
+          reply,
+          400,
+          error.code,
+          error.message,
+          undefined,
           error.level === undefined ? undefined : { level: error.level },
         )
         return reply
@@ -157,7 +160,6 @@ export const registerModelTierRoutes = (app: FastifyInstance, deps: RouteDeps): 
         sendApiError(reply, 409, error.code, error.message)
         return reply
       }
-      // Nothing is written against a catalogue that cannot be read.
       if (error instanceof LedgerAgentModelCatalogError) {
         sendApiError(reply, 503, error.code, error.message)
         return reply

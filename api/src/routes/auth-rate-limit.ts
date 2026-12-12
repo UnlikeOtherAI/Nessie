@@ -185,17 +185,17 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/browser-cookie-imports/pending',
   '/api/executor-daemon/browser-cookie-imports/upload',
   '/api/executor-enrollments/submit',
-  // Local inference uses the same already-paired machine class. It polls less
-  // frequently, but can stream several response frames, so the daemon-session
-  // flood ceiling is the right shared IP protection after a signed claim.
-  '/api/local-inference/daemon/claim',
-  '/api/local-inference/daemon/executor-host',
-  '/api/local-inference/daemon/heartbeat',
-  '/api/local-inference/daemon/resource',
-  '/api/local-inference/daemon/attempts/termination',
-  '/api/local-inference/daemon/attempts/poll',
-  '/api/local-inference/daemon/attempts/frame',
-  '/api/local-inference/daemon/attempts/result',
+  // Local inference daemon routes also declare `config.rateLimitBucket`
+  // directly inside `sections/inference/routes/`; these canonical paths stay
+  // mirrored here so `resolveGlobalRateLimitBucket` unit tests stay exact.
+  '/api/v1/inference/local/daemon/claim',
+  '/api/v1/inference/local/daemon/executor-host',
+  '/api/v1/inference/local/daemon/heartbeat',
+  '/api/v1/inference/local/daemon/resource',
+  '/api/v1/inference/local/daemon/attempts/termination',
+  '/api/v1/inference/local/daemon/attempts/poll',
+  '/api/v1/inference/local/daemon/attempts/frame',
+  '/api/v1/inference/local/daemon/attempts/result',
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
@@ -206,7 +206,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   // Like the executor pairing challenge, this is deliberately much tighter
   // than its signed follow-up requests: it is public before the host key has
   // been proved and must not become a host-id probing or storage-flood path.
-  ['/api/local-inference/daemon/challenge', 'executorDaemonIp'],
+  ['/api/v1/inference/local/daemon/challenge', 'executorDaemonIp'],
   // An image upload is parsed before its signature can be checked, and its
   // body may be 5.6 MB, so it gets a bucket sized to real traffic rather than
   // the daemon-session flood ceiling. Its per-executor attempt rate is the
@@ -235,8 +235,10 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
 export const resolveGlobalRateLimitBucket = (input: {
   isPublic: boolean
   method: string
+  rateLimitBucket?: RateLimitBucketName
   routePath: string
 }): RateLimitBucketName | null => {
+  if (input.rateLimitBucket) return input.rateLimitBucket
   const method = input.method.toUpperCase()
   if (method === 'GET' && input.routePath === '/api/auth/me') return 'authMeIp'
   if (method === 'GET' && input.routePath === '/api/auth/landing-teams') return 'landingTeamsIp'
@@ -273,6 +275,9 @@ export const createGlobalRateLimitCheck = (deps: {
   const bucket = resolveGlobalRateLimitBucket({
     isPublic: request.routeOptions?.config?.public === true,
     method: request.method,
+    ...(request.routeOptions?.config?.rateLimitBucket
+      ? { rateLimitBucket: request.routeOptions.config.rateLimitBucket }
+      : {}),
     routePath,
   })
   if (!bucket) return true

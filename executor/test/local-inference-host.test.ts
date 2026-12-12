@@ -152,7 +152,7 @@ const apiFor = (
       attachResource: async () => ({
         capacity: 1, controlRevision: 1, paused: false, resourceId: RESOURCE_ID, healthReason: null,
       }),
-      terminateAttempt: async () => ({ acknowledged: true }),
+      terminateAttempt: async () => ({ ok: true }),
       claim: async () => ({ connectionEpoch: '2', serverTime: new Date().toISOString() }),
       issueChallenge: async () => ({ challenge: 'a'.repeat(43), expiresAt: new Date().toISOString() }),
       heartbeat: async (input) => {
@@ -165,11 +165,11 @@ const apiFor = (
       control: async () => ({ state: 'active' }),
       submitFrame: async (input) => {
         calls.frames.push(input)
-        return { acknowledged: true }
+        return { ok: true }
       },
       submitResult: async (input) => {
         calls.results.push(input)
-        return { acknowledged: true }
+        return { ok: true }
       },
     },
     calls,

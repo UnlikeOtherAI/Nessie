@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 
-import { registerInferenceModelCatalogRoutes } from '../src/routes/inference-model-catalog.js'
+import { registerInferenceModelCatalogRoutes } from '../src/sections/inference/routes/model-catalog.js'
 
 const catalogueResponse = () => new Response(JSON.stringify({
   data: [
@@ -89,13 +89,16 @@ const withCatalogueRoute = async (
 
   const app = Fastify({ logger: false })
   const prisma = makePrisma()
-  registerInferenceModelCatalogRoutes(app, {
-    config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
-    ledgerIdentity: null,
-    prisma: prisma as never,
-    requireActorContext: () => actorContext as never,
-    requireOwner: () => true,
-  })
+  await app.register(async (scoped) => {
+    registerInferenceModelCatalogRoutes(scoped, {
+      config: { apiKey: 'lk_test', baseUrl: 'https://ledger.example/v1/openai' },
+      ledgerIdentity: null,
+      prisma: prisma as never,
+      requireActorContext: () => actorContext as never,
+      requireOrgAdmin: () => true,
+      requireOwner: () => true,
+    })
+  }, { prefix: '/api/v1/inference' })
 
   try {
     await callback(app, prisma)
@@ -111,7 +114,7 @@ test('the live catalogue filters provider display names and partial model names 
   await withCatalogueRoute(async (app) => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/inference/model-catalog?provider=OPENAI&model=MINI&limit=1',
+      url: '/api/v1/inference/model-catalog?provider=OPENAI&model=MINI&limit=1',
     })
 
     assert.equal(response.statusCode, 200)
@@ -133,7 +136,7 @@ test('the bulk availability route updates every matching live pair, not one page
   await withCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/inference/model-catalog/bulk',
+      url: '/api/v1/inference/model-catalog/bulk',
       payload: { enabled: false, provider: 'openAI' },
     })
 
@@ -161,7 +164,7 @@ test('the bulk availability route treats omitted filters as the complete live ca
   await withCatalogueRoute(async (app, prisma) => {
     const response = await app.inject({
       method: 'PATCH',
-      url: '/api/inference/model-catalog/bulk',
+      url: '/api/v1/inference/model-catalog/bulk',
       payload: { enabled: true },
     })
 

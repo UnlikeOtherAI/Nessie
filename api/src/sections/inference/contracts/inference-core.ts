@@ -14,7 +14,7 @@ import {
   NormalizedFinishReasonSchema,
 } from '@nessie/schemas'
 
-import { NonEmptyStringSchema } from './shared.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
 
 // ─── Inference control plane ──────────────────────────────────────────────
 //

@@ -5,7 +5,7 @@ import type {
   InferenceModelRecord,
   UpdateInferenceModelBody,
 } from '../contracts/inference-control-plane.js'
-import { toJsonRecord } from './contract-helpers.js'
+import { toJsonRecord } from '../../../platform/contracts.js'
 import {
   approveInferenceEntity,
   asJsonValue,

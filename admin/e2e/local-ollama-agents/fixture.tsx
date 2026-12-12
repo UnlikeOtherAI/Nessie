@@ -76,9 +76,8 @@ const client = {
   delete: async (path: string) => { calls.push({ method: 'DELETE', path }) },
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
-    if (path === '/api/local-inference/hosts') return { hosts, meta: { total: hosts.length } }
     if (path.includes('/availability')) return availability(path.split('/')[3] ?? '')
-    if (path.includes('/local-inference/bindings/')) {
+    if (path.includes('/local/agents/') && path.includes('/bindings/')) {
       statusReads += 1
       return { bindingId: 'binding-exact', status: statusReads > 1 ? 'consented_pending_activation' : 'pending' }
     }
@@ -92,10 +91,17 @@ const client = {
     }
     throw new Error(`Unexpected GET ${path}`)
   },
+  getPage: async (path: string) => {
+    calls.push({ method: 'GET', path })
+    if (path === '/api/v1/inference/local/hosts') {
+      return { data: hosts, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: hosts.length } }
+    }
+    throw new Error(`Unexpected GET page ${path}`)
+  },
   patch: async (path: string, body: unknown) => { calls.push({ body, method: 'PATCH', path }) },
   post: async (path: string, body: unknown) => {
     calls.push({ body, method: 'POST', path })
-    if (path.endsWith('/local-inference/prepare')) {
+    if (path.endsWith('/prepare')) {
       return { bindingId: 'binding-exact', challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))

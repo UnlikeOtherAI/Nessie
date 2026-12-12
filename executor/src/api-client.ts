@@ -183,9 +183,9 @@ export const createExecutorApi = (options: {
     issueChallenge: (baseUrl, executorId) =>
       post(baseUrl, '/api/executor-daemon/challenge', { executorId }),
     localInferenceHost: (baseUrl, input) =>
-      post(baseUrl, '/api/local-inference/daemon/executor-host', input),
+      post(baseUrl, '/api/v1/inference/local/daemon/executor-host', input),
     confirmLocalInference: (baseUrl, hostId, input) =>
-      post(baseUrl, `/api/local-inference/hosts/${hostId}/confirm`, input),
+      post(baseUrl, `/api/v1/inference/local/hosts/${hostId}/confirm`, input),
     pollBrowserCookieImport: (baseUrl, input) =>
       post(baseUrl, '/api/executor-daemon/browser-cookie-imports/pending', input),
     submitDescriptor: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/descriptor', input),

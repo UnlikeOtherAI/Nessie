@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { sealLocalInferenceAttempt } from '@nessie/runtime'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
-import { registerLocalInferenceAttemptRoutes } from '../src/routes/local-inference-attempt-routes.js'
+import { registerLocalInferenceAttemptRoutes } from '../src/sections/inference/routes/local-attempts.js'
 
 test('a committed poll replays its exact admission, including a paused no-invoke fence', async (t) => {
   const keys = generateKeyPairSync('ed25519')
@@ -46,10 +46,12 @@ test('a committed poll replays its exact admission, including a paused no-invoke
   }
   const app = Fastify()
   t.after(() => app.close())
-  registerLocalInferenceAttemptRoutes(app, { prisma, encryptionKeyRing: keyRing } as never)
+  await app.register(async (scoped) => {
+    registerLocalInferenceAttemptRoutes(scoped, { prisma, encryptionKeyRing: keyRing } as never)
+  }, { prefix: '/api/v1/inference' })
   const poll = { requestId }
   const request = (number: number) => app.inject({
-    method: 'POST', url: '/api/local-inference/daemon/attempts/poll',
+    method: 'POST', url: '/api/v1/inference/local/daemon/attempts/poll',
     payload: {
       poll,
       envelope: signLocalInferenceEnvelope({

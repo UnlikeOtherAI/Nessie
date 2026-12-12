@@ -3,9 +3,14 @@ import crypto from 'node:crypto'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 
+import { createApiResponse, parseRequest, sendApiError } from '../../../platform/http.js'
 import { EnrollLocalInferenceHostBodySchema } from '../contracts/local-inference.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import type { RouteDeps } from './types.js'
+import type { InferenceSectionDeps } from '../deps.js'
+
+export type LocalInferenceDesktopEnrollmentDeps = Pick<
+  InferenceSectionDeps,
+  'prisma' | 'requireActorContext' | 'requireUserActor'
+>
 
 type ExistingHost = {
   custodianUserId: string
@@ -35,29 +40,35 @@ const requireUsableHost = (
     return null
   }
   if (existing.revokedAt) {
-    sendApiError(reply, 409, 'KEY_ROTATION_REQUIRED',
-      'This local host was revoked. Replace this computer’s local key before reconnecting it.')
+    sendApiError(
+      reply,
+      409,
+      'KEY_ROTATION_REQUIRED',
+      'This local host was revoked. Replace this computer’s local key before reconnecting it.',
+    )
     return null
   }
   return existing
 }
 
-const isUniqueViolation = (error: unknown): boolean => (
+const isUniqueViolation = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002'
-)
 
-/** Desktop machine keys are durable. Re-enrollment is idempotent only for the
- * exact live owner/org identity; a revoked fingerprint is deliberately a
- * repair fence rather than a path to resurrect server-side authority. */
+/**
+ * Desktop local-inference host enrollment route, mounted under `/api/v1/inference`.
+ */
 export const registerLocalInferenceDesktopEnrollmentRoute = (
   app: FastifyInstance,
-  { prisma, requireActorContext, requireUserActor }: RouteDeps,
+  { prisma, requireActorContext, requireUserActor }: LocalInferenceDesktopEnrollmentDeps,
 ): void => {
-  app.post('/api/local-inference/hosts/enroll', async (request, reply) => {
+  app.post('/local/hosts/enroll', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const body = parseInput(EnrollLocalInferenceHostBodySchema, request.body, reply)
-    if (!body) return reply
+
+    const parsed = parseRequest({ body: EnrollLocalInferenceHostBodySchema }, request, reply)
+    if (!parsed) return reply
+    const { body } = parsed
+
     const enabled = await resolveScopedSetting<boolean>(prisma, {
       organizationId: actor.tenant.organizationId,
       userId: actor.actor.actorId,
@@ -66,6 +77,7 @@ export const registerLocalInferenceDesktopEnrollmentRoute = (
       sendApiError(reply, 403, 'POLICY_DENIED', 'Local models are disabled for this work.')
       return reply
     }
+
     let publicKey: crypto.KeyObject
     try {
       publicKey = crypto.createPublicKey(body.publicKey)
@@ -73,9 +85,11 @@ export const registerLocalInferenceDesktopEnrollmentRoute = (
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'The local host public key is invalid.')
       return reply
     }
-    const fingerprint = crypto.createHash('sha256')
+    const fingerprint = crypto
+      .createHash('sha256')
       .update(publicKey.export({ format: 'der', type: 'spki' }))
       .digest('hex')
+
     const existing = await prisma.localInferenceHost.findUnique({
       where: { publicKeyFingerprint: fingerprint },
       select: { custodianUserId: true, id: true, organizationId: true, revokedAt: true, transport: true },

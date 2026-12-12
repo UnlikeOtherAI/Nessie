@@ -124,7 +124,11 @@ const openContext = async (browser, { leases, width }) => {
     if (path === `/api/executors/${executorId}/leases`) return respond(state.machine)
     if (path === '/api/users') return respond(users)
     if (path === '/api/agents') return respond([])
-    if (path === '/api/local-inference/hosts') return respond({ hosts: [], meta: { total: 0 } })
+    if (path === '/api/v1/inference/local/hosts') {
+      return route.fulfill({
+        json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } },
+      })
+    }
     // Activity lists this person's own changes to review from the machine; none here.
     if (path === '/api/executor-workspace-reviews/mine') return respond([])
     unexpected.push(`${method} ${path}`)
