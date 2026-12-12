@@ -16,7 +16,7 @@ export const useTeamReplySpaces = (teamId: string, enabled = true) =>
       const spaces: KnowledgeSpaceRecord[] = []
       let cursor: string | null = null
       do {
-        const page = await api.getPage(
+        const page = await api.getPage<KnowledgeSpaceRecord[]>(
           withQueryParams('/api/knowledge-base/spaces', { cursor: cursor ?? undefined, limit: 200 }),
           KnowledgeSpaceResponseSchema.array(),
         )

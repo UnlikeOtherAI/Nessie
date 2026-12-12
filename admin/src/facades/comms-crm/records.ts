@@ -94,14 +94,14 @@ export const useCrmRecordDetail = (scope: CrmScope | null, id: string, includeDe
   )
   return useApiQuery({
     enabled: Boolean(scope && id),
-    placeholderData: (previous, previousQuery) =>
-      scope?.authorityId && previousQuery && sameRecordAtAnyRevision(previousQuery.queryKey, queryKey)
-        ? previous
-        : undefined,
     queryFn: async (api) =>
       CrmRecordDetailSchema.parse(
         await api.get(withQueryParams(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`, { includeDeleted })),
       ),
+    placeholderData: (previous, previousQuery) =>
+      scope?.authorityId && previousQuery && sameRecordAtAnyRevision(previousQuery.queryKey, queryKey)
+        ? previous
+        : undefined,
     queryKey,
   })
 }

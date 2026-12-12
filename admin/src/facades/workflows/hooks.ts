@@ -45,7 +45,6 @@ export const useCreateWorkflowTemplate = () =>
 
 export const useUpdateWorkflowTemplate = () =>
   useApiMutation({
-    invalidate: (workflow) => [workflowKeys.templates, workflowKeys.template(workflow.id)],
     mutationFn: (
       api,
       { expectedVersion, workflowTemplateId, ...body }: {
@@ -65,6 +64,7 @@ export const useUpdateWorkflowTemplate = () =>
         body,
         expectedVersion === undefined ? undefined : { 'if-match': String(expectedVersion) },
       ),
+    invalidate: (workflow) => [workflowKeys.templates, workflowKeys.template(workflow.id)],
   })
 
 export const useWorkflowInstallations = (enabled = true, channelId?: string) =>
@@ -145,7 +145,6 @@ export const useWorkflowStepSamples = (workflowTemplateId?: string, enabled = tr
 
 export const useRecordWorkflowStepSamples = () =>
   useApiMutation({
-    invalidate: (_d, variables) => [workflowKeys.templateStepSamples(variables.workflowTemplateId)],
     mutationFn: (
       api,
       { workflowTemplateId, ...body }: {
@@ -155,6 +154,7 @@ export const useRecordWorkflowStepSamples = () =>
         workflowTemplateId: string
       },
     ) => api.post<{ result: string }>(`/api/workflows/${workflowTemplateId}/step-samples`, body),
+    invalidate: (_d, variables) => [workflowKeys.templateStepSamples(variables.workflowTemplateId)],
   })
 
 export const useWorkflowInstallationTriggers = (installationId?: string, enabled = true) =>
@@ -181,16 +181,16 @@ export const useWorkflowRun = (workflowRunId?: string, enabled = true, pollWhile
 
 export const useStartWorkflowRun = () =>
   useApiMutation({
-    invalidate: (_d, variables) => [workflowKeys.installationRuns(variables.installationId)],
     mutationFn: (api, input: { installationId: string; input?: Record<string, unknown> }) =>
       api.post<WorkflowRunRecord>(`/api/workflow-installations/${input.installationId}/run`, { input: input.input }),
+    invalidate: (_d, variables) => [workflowKeys.installationRuns(variables.installationId)],
   })
 
 const useWorkflowRunAction = (action: 'cancel' | 'retry') =>
   useApiMutation({
-    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId), workflowKeys.installations],
     mutationFn: (api, input: { workflowRunId: string; reason?: string }) =>
       api.post<WorkflowRunRecord>(`/api/workflow-runs/${input.workflowRunId}/${action}`, { reason: input.reason }),
+    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId), workflowKeys.installations],
   })
 
 export const useCancelWorkflowRun = () => useWorkflowRunAction('cancel')
@@ -204,9 +204,9 @@ type StepActionInput = {
 
 const useWorkflowStepAction = (action: 'skip' | 'block' | 'unblock') =>
   useApiMutation({
-    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId)],
     mutationFn: (api, input: StepActionInput) =>
       api.post(`/api/workflow-step-runs/${input.workflowStepRunId}/${action}`, { reason: input.reason }),
+    invalidate: (_d, variables) => [workflowKeys.run(variables.workflowRunId)],
   })
 
 export const useSkipWorkflowStepRun = () => useWorkflowStepAction('skip')

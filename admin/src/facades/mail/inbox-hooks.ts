@@ -337,14 +337,14 @@ export const useConnectedMailDraftDetail = (
 
 export const useDeleteConnectedMailDraft = (address: MailAddress | null) =>
   useApiMutation({
-    invalidate: () =>
-      address ? [connectedMailKeys.summary(), connectedMailKeys.threadLists(address)] : [connectedMailKeys.summary()],
     mutationFn: (api, draftId: string) => {
       if (!address || (address.source !== 'gmail' && address.source !== 'microsoft')) {
         throw new Error(i18n.t('mailErrors.draftUnavailable', { ns: 'mailConnections' }))
       }
       return api.delete<void>(mailAccountUrl(address, `/drafts/${encodeURIComponent(draftId)}`))
     },
+    invalidate: () =>
+      address ? [connectedMailKeys.summary(), connectedMailKeys.threadLists(address)] : [connectedMailKeys.summary()],
   })
 
 const LIVE_SEND_STATES = new Set(['ready', 'held', 'sending', 'dispatching'])

@@ -45,12 +45,12 @@ export function DocumentProposals({ ledgerId, subjectId, stage, canApprove, onCo
       return <div className="grid gap-2" key={row.id} data-nessie-private>
         <FinanceProposalStatus status={row.status} showExpiry={false} />
         <FinanceKeyValueList items={[
-          documentNumber && { label: t('preparation.number'), value: documentNumber, bdi: true },
+          documentNumber ? { label: t('preparation.number'), value: documentNumber, bdi: true } : null,
           { label: t('fields.issueDate'), value: formatFinanceUtcDate(issueDate, i18n.language) },
           { label: t('netAmount'), value: amount(totals.netAmount), bdi: true },
           { label: t('taxAmount'), value: amount(totals.taxAmount), bdi: true },
           { label: t('grossAmount'), value: amount(totals.grossAmount), bdi: true },
-          reason && { label: t('fields.reason'), value: reason, bdi: true },
+          reason ? { label: t('fields.reason'), value: reason, bdi: true } : null,
           row.status === 'pending' && { label: decision('expires'), value: formatFinanceDateTime(row.expiresAt, i18n.language) },
         ]} />
         {row.status === 'pending' ? <FinanceProposalDecision

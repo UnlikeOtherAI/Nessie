@@ -29,9 +29,9 @@ export const useTaskComments = (taskId?: string, shareId?: string) => {
   const me = useOptionalAuthSession()?.me
   const query = useInfiniteQuery({
     enabled: Boolean(taskId && (!shareId || (me?.context.teamId && me.user.id))),
+    queryFn: ({ pageParam }) => apiClient.get<TaskCommentList>(taskCommentsPath(taskId ?? '', pageParam, shareId)),
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) => apiClient.get<TaskCommentList>(taskCommentsPath(taskId ?? '', pageParam, shareId)),
     queryKey: shareId
       ? [...sharedBoardKeys.detail(me?.context.teamId, me?.user.id, shareId), 'comments', taskId]
       : taskKeys.comments(taskId),

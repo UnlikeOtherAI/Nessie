@@ -96,8 +96,6 @@ export const useEntitySearch = (
 
   const result = useInfiniteQuery({
     enabled: ready,
-    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
-    initialPageParam: '',
     queryFn: ({ pageParam }) =>
       apiClient.get(
         withQueryParams('/api/search', {
@@ -110,6 +108,8 @@ export const useEntitySearch = (
         }),
         EntitySearchResponseSchema,
       ),
+    getNextPageParam: (lastPage) => lastPage.next ?? undefined,
+    initialPageParam: '',
     queryKey,
   })
 

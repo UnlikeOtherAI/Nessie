@@ -34,7 +34,7 @@ export const useSmsConfigured = (): boolean => useSmsStatus().data?.configured =
 export const useSmsDirectory = (teamId?: string) => {
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useApiQuery({
+  return useApiQuery<z.output<typeof DirectorySchema>>({
     enabled: configured && (Boolean(teamId) || canManage),
     path: teamId ? `/api/sms/teams/${encodeURIComponent(teamId)}` : '/api/sms/directory',
     queryKey: smsKeys.directory(teamId),
@@ -57,7 +57,7 @@ export const useSmsCountries = () => {
 export const useCountryNumberOffers = (country: string) => {
   const manage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
-  return useApiQuery({
+  return useApiQuery<z.output<typeof CountryOffersSchema>>({
     enabled: manage && configured && Boolean(country),
     path: `/api/sms/countries/${encodeURIComponent(country)}/numbers`,
     queryKey: smsKeys.offers(country),
@@ -80,7 +80,7 @@ export const useSmsCountry = (country: string, numberType: PhoneNumberType = 'mo
 /** What the provider offers now: a random sample, or numbers containing `digits` when the person asked for them. */
 export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '', allowCalls = false) => {
   const configured = useSmsConfigured()
-  return useApiQuery({
+  return useApiQuery<z.output<typeof InventorySchema>>({
     enabled: configured && enabled,
     keepPrevious: true,
     path: withQueryParams(`/api/sms/applications/${encodeURIComponent(applicationId)}/inventory`, {

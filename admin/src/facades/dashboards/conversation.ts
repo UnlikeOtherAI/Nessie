@@ -13,8 +13,6 @@ const ConversationSchema = z.object({
 export const useDashboardConversation = (dashboardId: string) =>
   useApiQuery({
     queryKey: dashboardKeys.conversation(dashboardId),
-    // Another dashboard's conversation cannot provide this dashboard's access.
-    placeholderData: (previous, query) => query?.queryKey[1] === dashboardId ? previous : undefined,
     queryFn: async (client) => {
       const conversation = await client.post(
         `/api/dashboards/${dashboardId}/conversation`, {}, undefined, ConversationSchema,
@@ -23,6 +21,8 @@ export const useDashboardConversation = (dashboardId: string) =>
       if (entry.access !== 'full') throw new Error('Dashboard conversation is unavailable')
       return { ...conversation, channel: entry.channel }
     },
+    // Another dashboard's conversation cannot provide this dashboard's access.
+    placeholderData: (previous, query) => query?.queryKey[1] === dashboardId ? previous : undefined,
     staleTime: 60_000,
     retry: false,
   })
@@ -31,6 +31,6 @@ export const useDashboardTriggers = (dashboardId?: string) =>
   useApiQuery({
     enabled: Boolean(dashboardId),
     queryKey: dashboardKeys.triggers(dashboardId),
-    placeholderData: (previous, query) => query?.queryKey[1] === dashboardId ? previous : undefined,
     queryFn: (client) => client.get(`/api/dashboards/${dashboardId}/triggers`, AgentTriggerRecordSchema.array()),
+    placeholderData: (previous, query) => query?.queryKey[1] === dashboardId ? previous : undefined,
   })

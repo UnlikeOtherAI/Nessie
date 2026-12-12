@@ -151,11 +151,6 @@ const entryIconName = (
       const match = lucideNames.get(entry.outlineIcon as never)
       if (match) return match as IconName
     }
-    if (entry.icon) {
-      const match = lucideNames.get(entry.icon as never)
-      if (match) return match as IconName
-      return entry.icon.iconName as IconName
-    }
   }
   return 'ellipsis'
 }

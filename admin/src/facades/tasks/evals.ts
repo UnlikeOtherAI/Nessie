@@ -10,6 +10,10 @@ export const useTaskEvals = (taskId: string) =>
 
 export const useEditTaskEvals = () =>
   useApiMutation({
+    mutationFn: async (
+      api,
+      { taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody },
+    ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/tasks/${taskId}/evals`, change)),
     invalidate: (_value, { taskId, projectId }) => [
       taskKeys.forProject(),
       ...(projectId ? [taskKeys.forProject(projectId)] : []),
@@ -17,10 +21,6 @@ export const useEditTaskEvals = () =>
       taskKeys.epicTicketsAll,
       taskKeys.listedAll,
     ],
-    mutationFn: async (
-      api,
-      { taskId, change }: { taskId: string; projectId: string | null; change: EditTaskEvalsBody },
-    ) => TaskEvalsRecordSchema.parse(await api.patch(`/api/tasks/${taskId}/evals`, change)),
     onSuccess: (value, { taskId }, { queryClient }) => {
       queryClient.setQueryData(taskKeys.evals(taskId), value)
     },

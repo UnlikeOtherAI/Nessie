@@ -130,7 +130,6 @@ export const useExecutorAvailability = () =>
 
 export const useLaunchExecutorRun = () =>
   useApiMutation({
-    invalidate: (_result, input) => [threadKeys.messages(input.threadId)],
     mutationFn: async (
       apiClient,
       input: {
@@ -150,6 +149,7 @@ export const useLaunchExecutorRun = () =>
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),
     ),
+    invalidate: (_result, input) => [threadKeys.messages(input.threadId)],
   })
 
 export const usePrepareExecutorWorkspacePromotion = () =>
@@ -181,7 +181,6 @@ export const useRejectExecutorWorkspacePromotion = () =>
 
 export const usePrepareExecutorAccessChange = () =>
   useApiMutation({
-    invalidate: (prepared) => [executorKeys.detail(prepared.executorId)],
     mutationFn: async (apiClient, input: { change: unknown; executorId: string }) => {
       const change = ExecutorAccessChangeRequestSchema.parse(input.change)
       return PreparedExecutorAccessChangeResponseSchema.parse(
@@ -191,6 +190,7 @@ export const usePrepareExecutorAccessChange = () =>
         }),
       )
     },
+    invalidate: (prepared) => [executorKeys.detail(prepared.executorId)],
   })
 
 export const useConfirmExecutorAccessChange = () =>

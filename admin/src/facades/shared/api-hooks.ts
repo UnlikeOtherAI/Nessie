@@ -5,17 +5,18 @@ import {
   type QueryClient,
   type QueryKey,
   type UseQueryOptions,
+  type UseQueryResult,
 } from '@tanstack/react-query'
-import type { ZodType } from 'zod'
+import type { ApiResponseDataSchema } from '@nessie/client-core'
 import type { ApiClient } from '../../lib/api-client'
 import { runInAdmittedTeamContent, type TeamContentContext } from '../../lib/team-content-context'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 
-type SchemaOrUndefined<TData> = ZodType<TData> | undefined
-
-export type ApiQueryOptions<TData, TSelected = TData> = Omit<UseQueryOptions<TData, Error, TSelected, QueryKey>, 'queryFn' | 'queryKey'> & {
+export type ApiQueryOptions<TData, TSelected = TData> = Omit<
+  UseQueryOptions<NoInfer<TData>, Error, TSelected, QueryKey>, 'queryFn' | 'queryKey'
+> & {
   /** Keep previous data while refetching across key changes. */
   keepPrevious?: boolean
   /** Relative API path passed to `apiClient.get`. Omit when providing `queryFn`. */
@@ -24,7 +25,7 @@ export type ApiQueryOptions<TData, TSelected = TData> = Omit<UseQueryOptions<TDa
   queryFn?: (apiClient: ApiClient) => Promise<TData>
   queryKey: QueryKey
   /** Optional Zod schema passed to `apiClient.get(path, schema)`. */
-  schema?: SchemaOrUndefined<TData>
+  schema?: ApiResponseDataSchema<TData>
 }
 
 /**
@@ -38,7 +39,7 @@ export const useApiQuery = <TData, TSelected = TData>({
   queryKey,
   schema,
   ...rest
-}: ApiQueryOptions<TData, TSelected>) => {
+}: ApiQueryOptions<TData, TSelected>): UseQueryResult<TSelected, Error> => {
   const apiClient = useApiClient()
   return useQuery<TData, Error, TSelected, QueryKey>({
     ...rest,
@@ -93,20 +94,20 @@ export const useAdmittedQuery = <TData>({
 export type ApiMutationOptions<TData, TVariables> = {
   gcTime?: number
   /** Query keys invalidated automatically on success. */
-  invalidate?: readonly QueryKey[] | ((data: TData, variables: TVariables) => readonly QueryKey[])
+  invalidate?: readonly QueryKey[] | ((data: NoInfer<TData>, variables: NoInfer<TVariables>) => readonly QueryKey[])
   /** Query keys invalidated automatically on settle (both success and failure). */
   invalidateOnSettled?:
     | readonly QueryKey[]
-    | ((data: TData | undefined, error: Error | null, variables: TVariables) => readonly QueryKey[])
+    | ((data: NoInfer<TData> | undefined, error: Error | null, variables: NoInfer<TVariables>) => readonly QueryKey[])
   mutationFn: (apiClient: ApiClient, variables: TVariables) => Promise<TData>
-  onError?: (error: Error, variables: TVariables, context: { queryClient: QueryClient }) => unknown
+  onError?: (error: Error, variables: NoInfer<TVariables>, context: { queryClient: QueryClient }) => unknown
   onSettled?: (
-    data: TData | undefined,
+    data: NoInfer<TData> | undefined,
     error: Error | null,
-    variables: TVariables,
+    variables: NoInfer<TVariables>,
     context: { queryClient: QueryClient },
   ) => unknown
-  onSuccess?: (data: TData, variables: TVariables, context: { queryClient: QueryClient }) => unknown
+  onSuccess?: (data: NoInfer<TData>, variables: NoInfer<TVariables>, context: { queryClient: QueryClient }) => unknown
   retry?: boolean | number
   scope?: { id: string }
   /** Keep the mutation pending until its invalidated queries have refreshed. */

@@ -37,11 +37,7 @@ export type StageAppearance = Pick<CrmField['options'][number], 'icon' | 'color'
 
 /** The same mark and colour in pickers, lifecycle queues and contact navigation. */
 export const LifecycleStageMark = ({ stage, size }: { stage: StageAppearance; size?: number }) => {
-  const iconName: IconName = stage.mark
-    ? FACES[stage.mark]
-    : stage.icon && stage.icon !== 'signpost' && MARKS[stage.icon]
-      ? MARKS[stage.icon]
-      : 'lifecycleStage'
+  const iconName = (stage.mark ? FACES[stage.mark] : MARKS[stage.icon ?? '']) ?? 'lifecycleStage'
   return (
     <span
       className="clients-lifecycle-icon inline-flex shrink-0 items-center"

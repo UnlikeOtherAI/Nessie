@@ -155,19 +155,19 @@ export const useDeleteProject = () =>
 
 export const useAddProjectMember = () =>
   useApiMutation({
-    invalidate: (_d, input) => [projectKeys.all, projectKeys.members(input.projectId)],
     mutationFn: (api, input: { projectId: string; userId: string; role?: string }) =>
       api.post<{ ok: true }>(`/api/projects/${input.projectId}/members`, {
         userId: input.userId,
         role: input.role,
       }),
+    invalidate: (_d, input) => [projectKeys.all, projectKeys.members(input.projectId)],
   })
 
 export const useRemoveProjectMember = () =>
   useApiMutation({
-    invalidate: (_d, input) => [projectKeys.all, projectKeys.members(input.projectId)],
     mutationFn: (api, input: { projectId: string; userId: string }) =>
       api.delete<{ ok: true }>(`/api/projects/${input.projectId}/members/${input.userId}`),
+    invalidate: (_d, input) => [projectKeys.all, projectKeys.members(input.projectId)],
   })
 
 export const useSetProjectArchived = () =>

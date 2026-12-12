@@ -6,6 +6,7 @@ import {
   ChannelDirectoryEntrySchema,
   LockedChannelDoorSchema,
   type ChannelDecisionPolicy,
+  type LockedChannelDoor,
   type SetChannelMuteRequest,
   type SetConversationStartBody,
 } from '@nessie/schemas'
@@ -29,7 +30,7 @@ export const useChannels = ({ enabled = true }: { enabled?: boolean } = {}) =>
   })
 
 export const useLockedChannelDoors = () =>
-  useApiQuery({
+  useApiQuery<LockedChannelDoor[]>({
     path: '/api/channels/locked',
     queryKey: channelKeys.locked,
     schema: LockedChannelDoorSchema.array(),
@@ -40,11 +41,11 @@ export const useLockedChannelDoors = () =>
 export const useChannelById = (id: string | undefined) =>
   useApiQuery({
     enabled: Boolean(id),
-    placeholderData: (previous, query) => (query?.queryKey[2] === id ? previous : undefined),
     queryFn: async (apiClient) => {
       const entry = await apiClient.get(`/api/channels/${id}`, ChannelDirectoryEntrySchema)
       return entry.access === 'full' ? entry.channel : entry
     },
+    placeholderData: (previous, query) => (query?.queryKey[2] === id ? previous : undefined),
     queryKey: channelKeys.detail(id),
     refetchInterval: (query) =>
       query.state.data && 'access' in query.state.data

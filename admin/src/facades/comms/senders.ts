@@ -31,7 +31,6 @@ export const useCommsSender = (anchorId: string, identityId: string, endpointId?
 export const useRequestCommsSender = (anchorId: string, identityId: string) =>
   useApiMutation({
     waitForInvalidation: true,
-    invalidate: (result) => [customerCommsKeys.all, threadKeys.messages(result.threadId)],
     mutationFn: (
       api,
       input: {
@@ -46,4 +45,5 @@ export const useRequestCommsSender = (anchorId: string, identityId: string) =>
         withQueryParams(`/api/comms/conversations/${encodeURIComponent(anchorId)}/sender/request`, { identityId }),
         input,
       ),
+    invalidate: (result) => [customerCommsKeys.all, threadKeys.messages(result.threadId)],
   })

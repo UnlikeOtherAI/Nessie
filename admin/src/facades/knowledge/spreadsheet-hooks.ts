@@ -124,17 +124,17 @@ export const useSetSpreadsheetFilter = (pageId?: string) => {
   const filterKey = (sheet: number) => [knowledgeKeys.spreadsheetFilter(pageId, sheet)] as const
   return {
     clear: useApiMutation({
-      invalidate: (_d, sheet: number) => filterKey(sheet),
       mutationFn: (api, sheet: number) => api.delete(`${base}/pages/${pageId}/spreadsheet/filters/${sheet}`),
+      invalidate: (_d, sheet: number) => filterKey(sheet),
     }),
     reapply: useApiMutation({
-      invalidate: (_d, sheet: number) => filterKey(sheet),
       mutationFn: (api, sheet: number) => api.post(`${base}/pages/${pageId}/spreadsheet/filters/${sheet}/reapply`),
+      invalidate: (_d, sheet: number) => filterKey(sheet),
     }),
     set: useApiMutation({
-      invalidate: (_d, { sheet }: { model: SpreadsheetFilterModel; sheet: number }) => filterKey(sheet),
       mutationFn: (api, { model, sheet }: { model: SpreadsheetFilterModel; sheet: number }) =>
         api.put(`${base}/pages/${pageId}/spreadsheet/filters/${sheet}`, model),
+      invalidate: (_d, { sheet }: { model: SpreadsheetFilterModel; sheet: number }) => filterKey(sheet),
     }),
   }
 }

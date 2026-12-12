@@ -89,10 +89,10 @@ export const useTaskAssignees = (options?: { enabled?: boolean }) =>
 
 export const useCreateTask = () =>
   useApiMutation({
-    invalidate: (_task, input) =>
-      input.parentTaskId ? [taskKeys.all, taskKeys.presented(input.parentTaskId)] : [taskKeys.all],
     mutationFn: (api, input: CreateTaskInput) =>
       observeProductOperation('task_create', () => api.post<TaskRecord>('/api/tasks', input)),
+    invalidate: (_task, input) =>
+      input.parentTaskId ? [taskKeys.all, taskKeys.presented(input.parentTaskId)] : [taskKeys.all],
   })
 
 export const useUpdateTask = () =>
@@ -124,12 +124,12 @@ export const useUpdateTaskPoints = () =>
 
 export const useAssignTask = () =>
   useApiMutation({
-    invalidate: (_d, input) => [taskKeys.presented(input.id), taskKeys.all],
     mutationFn: (api, input: { id: string; assigneeUserId?: string | null; assigneeAgentId?: string | null }) =>
       api.post<TaskRecord>(`/api/tasks/${input.id}/assign`, {
         assigneeUserId: input.assigneeUserId ?? null,
         assigneeAgentId: input.assigneeAgentId ?? null,
       }),
+    invalidate: (_d, input) => [taskKeys.presented(input.id), taskKeys.all],
   })
 
 export const useMoveTask = () =>

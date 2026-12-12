@@ -197,7 +197,6 @@ export const useDeleteTrigger = () =>
 
 export const useCreateWorkflowInstallationTrigger = () =>
   useApiMutation({
-    invalidate: (_d, variables) => [triggerKeys.all, workflowKeys.installationTriggers(variables.installationId)],
     mutationFn: (
       api,
       { installationId, ...body }: {
@@ -210,6 +209,7 @@ export const useCreateWorkflowInstallationTrigger = () =>
         nextRunAt?: string
       },
     ) => api.post<AgentTriggerRecord>(`/api/workflow-installations/${installationId}/triggers`, body),
+    invalidate: (_d, variables) => [triggerKeys.all, workflowKeys.installationTriggers(variables.installationId)],
   })
 
 export const useFireTrigger = () =>
