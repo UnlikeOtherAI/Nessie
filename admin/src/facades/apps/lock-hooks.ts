@@ -7,7 +7,7 @@ import { appKeys } from './keys'
 
 /**
  * Lock or unlock an app for member self-service — the catalogue's
- * `POST /api/mcp/catalog/:id/lock|unlock`. A lock stops new connections by
+ * `POST /api/v1/integrations/mcp/catalog/:id/lock|unlock`. A lock stops new connections by
  * members; accounts that already exist keep working. The app's `id` is its
  * catalogue entry's.
  *
@@ -24,7 +24,7 @@ export const useSetAppLocked = () => {
   return useMutation({
     mutationFn: (input: { appId: string; locked: boolean; scope: AppLockScope }) =>
       apiClient.post<unknown>(
-        `/api/mcp/catalog/${encodeURIComponent(input.appId)}/${input.locked ? 'lock' : 'unlock'}`,
+        `/api/v1/integrations/mcp/catalog/${encodeURIComponent(input.appId)}/${input.locked ? 'lock' : 'unlock'}`,
         { scope: input.scope },
       ),
     onSuccess: () => {
@@ -45,6 +45,6 @@ export const useLockedApps = (enabled = true) => {
   return useQuery<LockedAppListResponse>({
     enabled,
     queryKey: appKeys.locked,
-    queryFn: () => apiClient.get<LockedAppListResponse>('/api/apps?locked=true'),
+    queryFn: () => apiClient.get<LockedAppListResponse>('/api/v1/integrations/apps?locked=true'),
   })
 }

@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpCredentialRoutes } from '../src/routes/mcp/credentials.js'
+import { registerMcpCredentialRoutes } from '../src/sections/integrations/routes/mcp/credentials.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
@@ -86,29 +86,31 @@ const makeApp = () => {
   } as unknown as PrismaClient
 
   const app = Fastify({ logger: false })
-  registerMcpCredentialRoutes(app, {
-    prisma,
-    config: {
-      api: {
-        rateLimit: {
-          mcpSecretWriteIp: { max: 100, windowMs: 60_000 },
-          mcpSecretWriteAccount: { max: 100, windowMs: 60_000 },
+  void app.register(async (scoped) => {
+    registerMcpCredentialRoutes(scoped, {
+      prisma,
+      config: {
+        api: {
+          rateLimit: {
+            mcpSecretWriteIp: { max: 100, windowMs: 60_000 },
+            mcpSecretWriteAccount: { max: 100, windowMs: 60_000 },
+          },
         },
-      },
-    } as never,
-    rateLimiter: new RateLimiter(
-      {
-        $queryRaw: async () => [{ count: 1 }],
-        $executeRaw: async () => 0,
-        $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
-      } as unknown as PrismaClient,
-      { error: () => {} },
-    ),
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    mcpSecretStore: { put: async () => 'secret_ref_1' },
-    oauthSecretStore: {} as never,
-  } as never)
+      } as never,
+      rateLimiter: new RateLimiter(
+        {
+          $queryRaw: async () => [{ count: 1 }],
+          $executeRaw: async () => 0,
+          $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
+        } as unknown as PrismaClient,
+        { error: () => {} },
+      ),
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      mcpSecretStore: { put: async () => 'secret_ref_1' },
+      oauthSecretStore: {} as never,
+    } as never)
+  }, { prefix: '/api/v1/integrations' })
   return { app, audited }
 }
 
@@ -117,7 +119,7 @@ test('storing a credential override writes an audit row without the secret', asy
 
   const response = await app.inject({
     method: 'PUT',
-    url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+    url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
     payload: { principalType: 'user', principalId: USER_ID, secret: SECRET },
   })
   await app.close()
@@ -144,7 +146,7 @@ test('deleting a credential override is audited', async () => {
 
   const response = await app.inject({
     method: 'DELETE',
-    url: `/api/mcp/instances/${INSTANCE_ID}/credentials/user/${USER_ID}`,
+    url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials/user/${USER_ID}`,
   })
   await app.close()
 

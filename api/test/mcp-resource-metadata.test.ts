@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 
-import { registerWellKnownMcpResourceRoutes } from '../src/routes/well-known-mcp-resource.js'
+import { registerWellKnownMcpResourceRoutes } from '../src/sections/integrations/routes/well-known-mcp-resource.js'
 
 // An MCP client that hits the endpoint without a credential gets a 401 and,
 // without this document, no way to learn what to do about it. RFC 9728 is how
@@ -50,8 +50,8 @@ test('it advertises the device grant it actually implements', async () => {
   assert.deepEqual(device.grant_types_supported, [
     'urn:ietf:params:oauth:grant-type:device_code',
   ])
-  assert.equal(device.device_authorization_endpoint, 'https://api.example.test/mcp/auth/device')
-  assert.equal(device.token_endpoint, 'https://api.example.test/mcp/auth/token')
+  assert.equal(device.device_authorization_endpoint, 'https://api.example.test/api/v1/integrations/mcp/auth/device')
+  assert.equal(device.token_endpoint, 'https://api.example.test/api/v1/integrations/mcp/auth/token')
   // No authorization server runs here, so none is claimed. A client that tried
   // an advertised one would fail later and less legibly than one told this.
   assert.equal(body.authorization_servers, undefined)

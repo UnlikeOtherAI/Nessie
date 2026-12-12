@@ -8,7 +8,7 @@ import {
   ProductWebhookSecretError,
   resolveSignedWebhookOrg,
   setProductWebhookSecret,
-} from '../src/services/product-webhook-secret.js'
+} from '../src/sections/integrations/services/product-webhook-secret.js'
 import { handleDeepSignalInsightSurfaced } from '@nessie/team-admin'
 import {
   LOCAL_TEAM_A,

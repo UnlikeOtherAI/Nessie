@@ -3,7 +3,7 @@ import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schem
 
 import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
 import { canUserReadRunBasis } from './run-disclosure.js'
-import { loadToolCallAttachments, type ToolCallAttachmentViewer } from './tool-call-attachments.js'
+import { loadToolCallAttachments, type ToolCallAttachmentViewer } from '../sections/integrations/public.js'
 
 // The full log is capped so a very long run cannot return an unbounded payload;
 // the bootstrap tail only needs enough to fill the bubble's ticker plus a bit of

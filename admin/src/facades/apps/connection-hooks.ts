@@ -11,7 +11,7 @@ export const useDisconnectAppConnection = () => {
 
   return useMutation({
     mutationFn: (connectionId: string) =>
-      apiClient.delete(`/api/app-connections/${encodeURIComponent(connectionId)}`),
+      apiClient.delete(`/api/v1/integrations/app-connections/${encodeURIComponent(connectionId)}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
@@ -25,7 +25,7 @@ export const useReconnectAppConnection = () => {
 
   return useMutation({
     mutationFn: (connectionId: string) =>
-      apiClient.post<unknown>(`/api/app-connections/${encodeURIComponent(connectionId)}/reconnect`, {}),
+      apiClient.post<unknown>(`/api/v1/integrations/app-connections/${encodeURIComponent(connectionId)}/reconnect`, {}),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
@@ -46,7 +46,7 @@ export const useRefreshAppConnectionCapabilities = () => {
   return useMutation({
     mutationFn: (connectionId: string) =>
       apiClient.post<AppCapabilitiesRefreshResult>(
-        `/api/app-connections/${encodeURIComponent(connectionId)}/refresh-capabilities`,
+        `/api/v1/integrations/app-connections/${encodeURIComponent(connectionId)}/refresh-capabilities`,
         {},
       ),
     onSettled: () => {
@@ -69,7 +69,7 @@ export const useRemoveAppConnections = () => {
     mutationFn: async (connectionIds: readonly string[]) => {
       const results = await Promise.allSettled(
         connectionIds.map((connectionId) =>
-          apiClient.delete(`/api/app-connections/${encodeURIComponent(connectionId)}`),
+          apiClient.delete(`/api/v1/integrations/app-connections/${encodeURIComponent(connectionId)}`),
         ),
       )
       if (results.some((result) => result.status === 'rejected')) {

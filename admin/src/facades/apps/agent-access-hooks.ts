@@ -16,13 +16,13 @@ import { APPS_QUERY_KEY } from './hooks'
  *
  * There is no apps-specific grant endpoint and there must not be one: the
  * verdict this tab edits is `Agent.toolPolicy`, and the one route that writes
- * it — `PATCH /api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId` — is
+ * it — `PATCH /api/v1/integrations/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId` — is
  * already in use by the Tools page. This facade wires that route to this
  * surface; it does not restate it.
  *
  * Both reads are owner-only endpoints, so a member's queries stay disabled and
  * the tab falls back to the server's own `agentsWithAccess` list, which
- * `/api/apps/:slug` already scopes by the same entitlement rule as
+ * `/api/v1/integrations/apps/:slug` already scopes by the same entitlement rule as
  * `GET /api/agents`.
  */
 

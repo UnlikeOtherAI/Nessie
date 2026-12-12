@@ -92,7 +92,7 @@ export const useProductSurfaces = (): ProductSurfaceRegistry => {
       queryKey: integrationManifestKey(product.slug),
       queryFn: () =>
         apiClient.get<IntegrationPluginManifest>(
-          `/api/integrations/products/${product.slug}/manifest`,
+          `/api/v1/integrations/products/${product.slug}/manifest`,
         ),
       staleTime: 5 * 60_000,
     })),

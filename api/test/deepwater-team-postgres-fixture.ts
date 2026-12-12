@@ -12,9 +12,9 @@ import {
 } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { runWithDeepWaterTransitionLock } from '../src/services/deepwater-activation.js'
-import { setDeepWaterAgentAccess } from '../src/services/deepwater-agent-access.js'
-import { projectDeepWaterTeamContract } from '../src/services/deepwater-projection.js'
+import { runWithDeepWaterTransitionLock } from '../src/sections/integrations/services/deepwater-activation.js'
+import { setDeepWaterAgentAccess } from '../src/sections/integrations/services/deepwater-agent-access.js'
+import { projectDeepWaterTeamContract } from '../src/sections/integrations/services/deepwater-projection.js'
 
 /**
  * A real team with a DeepWater connector, its Personal Assistant and one

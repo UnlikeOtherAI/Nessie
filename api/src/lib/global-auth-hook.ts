@@ -10,7 +10,7 @@ import {
   isAgentCredentialToken,
   touchAgentAccessCredential,
   verifyAgentAccessCredential,
-} from '../services/mcp-agent/agent-credential.js'
+} from '../sections/integrations/public.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
 import { resolvePublicOrigin } from './public-origin.js'

@@ -19,22 +19,21 @@ import { DeepCrmMappingError } from '../../services/comms/deepcrm-customer.js'
 import { CustomerProviderError } from '../../services/comms/customer-provider.js'
 import { customerViewer, resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import {
+  adoptSyncIdentity,
   auditDeepCrm,
+  canConfigureTeamCrm,
+  DeepCrmSyncFailure,
+  deepCrmSessionPerson,
   disableDeepCrmForTeam,
   drainDeepCrmClosedRuns,
   enableDeepCrmForTeam,
-  projectionAuditMetadata,
-  type DeepCrmDisableResult,
-} from '../../services/deepcrm-activation.js'
-import { canConfigureTeamCrm, deepCrmSessionPerson } from '../../services/deepcrm-readiness.js'
-import {
-  adoptSyncIdentity,
-  DeepCrmSyncFailure,
   probeDeepCrmTeam,
+  projectionAuditMetadata,
   readDeepCrmToolList,
+  type DeepCrmDisableResult,
   type DeepCrmFreshList,
   type DeepCrmProbeFn,
-} from '../../services/deepcrm-sync.js'
+} from '../../sections/integrations/public.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 
 const TeamParams = z.object({ teamId: z.string().uuid() })

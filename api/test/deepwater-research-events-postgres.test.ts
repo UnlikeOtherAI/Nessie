@@ -11,7 +11,7 @@ import Fastify from 'fastify'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
-import { DEEP_WATER_EVENTS_PATH, registerDeepWaterEventRoutes } from '../src/routes/integrations/deep-water-events.js'
+import { DEEP_WATER_EVENTS_PATH, registerDeepWaterEventRoutes } from '../src/sections/integrations/routes/integrations/deep-water-events.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -124,17 +124,19 @@ const createReceiverApp = async (prisma: PrismaClient) => {
     rateLimiter: { guard: async () => ({ allowed: true }) } as never,
     prisma,
   })
-  registerDeepWaterEventRoutes(app, {
-    prisma,
-    readFirstHeader: (request, names) => {
-      for (const name of names) {
-        const value = request.headers[name]
-        const first = Array.isArray(value) ? value[0] : value
-        if (first) return first
-      }
-      return undefined
-    },
-  } as Pick<RouteDeps, 'prisma' | 'readFirstHeader'>)
+  await app.register(async (scoped) => {
+    registerDeepWaterEventRoutes(scoped, {
+      prisma,
+      readFirstHeader: (request, names) => {
+        for (const name of names) {
+          const value = request.headers[name]
+          const first = Array.isArray(value) ? value[0] : value
+          if (first) return first
+        }
+        return undefined
+      },
+    } as Pick<RouteDeps, 'prisma' | 'readFirstHeader'>)
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
   return app
 }
@@ -154,7 +156,7 @@ const post = (app: Awaited<ReturnType<typeof createReceiverApp>>, body: Record<s
   const raw = JSON.stringify(body)
   return app.inject({
     method: 'POST',
-    url: DEEP_WATER_EVENTS_PATH,
+    url: `/api/v1/integrations${DEEP_WATER_EVENTS_PATH}`,
     payload: raw,
     headers: {
       'content-type': 'application/json',
@@ -195,7 +197,7 @@ withReceiver('a signed progress event reaches the run\'s card: queued, stored an
   const sent = exampleFor(seed, 'research.progress')
   const response = await post(app, sent)
   assert.equal(response.statusCode, 202, response.body)
-  assert.deepEqual(response.json(), { accepted: true })
+  assert.deepEqual(response.json(), { data: { accepted: true } })
 
   const [job, ...more] = await eventJobs(prisma, seed.organizationId)
   assert.equal(more.length, 0)
@@ -246,7 +248,7 @@ withReceiver('a resent event is queued once; an event about nothing Nessie holds
   elsewhere.nessie = { ...elsewhere.nessie, organization_id: randomUUID() }
   const notFound = await post(app, elsewhere)
   assert.equal(notFound.statusCode, 200)
-  assert.deepEqual(notFound.json(), { accepted: false, reason: 'run_not_found' })
+  assert.deepEqual(notFound.json(), { data: { accepted: false, reason: 'run_not_found' } })
 
   const launcherResearch = `rs_${randomUUID().replaceAll('-', '')}`
   await prisma.productIntegrationRun.create({
@@ -257,7 +259,7 @@ withReceiver('a resent event is queued once; an event about nothing Nessie holds
   })
   const legacy = exampleFor(seed, 'research.progress')
   legacy.research = { ...legacy.research, ledger_research_id: launcherResearch }
-  assert.deepEqual((await post(app, legacy)).json(), { accepted: false, reason: 'legacy_run' })
+  assert.deepEqual((await post(app, legacy)).json(), { data: { accepted: false, reason: 'legacy_run' } })
   assert.equal((await eventJobs(prisma, seed.organizationId)).length, 1, 'nothing more was queued')
 })
 

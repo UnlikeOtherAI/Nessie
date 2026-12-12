@@ -8,7 +8,7 @@ import { syncRegistry, type RegistrySyncProgress } from '@nessie/mcp-manage'
  *   pnpm --filter @nessie/api sync:registry
  *   pnpm --filter @nessie/api sync:registry --max-pages 3
  *
- * This is the bulk path. The owner button (`POST /api/admin/mcp-registry/sync`)
+ * This is the bulk path. The owner button (`POST /api/v1/integrations/apps/registry/sync`)
  * starts the same sweep in the background of an API process, which is right for
  * a top-up and wrong for the first fill of an empty store: thousands of records
  * over dozens of pages is a terminal job, and a terminal job that prints nothing
@@ -75,10 +75,10 @@ const main = async (): Promise<void> => {
 
     if (latest.serversFailed > 0) {
       // Per-record failures are expected and never fatal — the run row keeps a
-      // capped sample, and `GET /api/admin/mcp-registry/sync-status` shows it.
+      // capped sample, and `GET /api/v1/integrations/apps/registry/sync-status` shows it.
       console.warn(
         `${latest.serversFailed} record(s) failed validation. `
-        + 'Inspect them via GET /api/admin/mcp-registry/sync-status.',
+        + 'Inspect them via GET /api/v1/integrations/apps/registry/sync-status.',
       )
     }
   } finally {

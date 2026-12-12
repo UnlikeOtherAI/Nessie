@@ -95,7 +95,7 @@ export const useDashboards = (projectId: string | undefined) => {
     // conventions).
     placeholderData: keepPreviousData,
     queryKey: dashboardKeys.list(suffix),
-    queryFn: () => client.get<DashboardRecord[]>(`/api/dashboards${suffix}`),
+    queryFn: () => client.get<DashboardRecord[]>(`/api/v1/integrations/dashboards${suffix}`),
   })
 }
 
@@ -108,7 +108,7 @@ export const fetchDashboard = (
   client: ApiClient,
   dashboardId: string,
 ): Promise<DashboardDetailRecord> =>
-  client.get<DashboardDetailRecord>(`/api/dashboards/${dashboardId}`)
+  client.get<DashboardDetailRecord>(`/api/v1/integrations/dashboards/${dashboardId}`)
 
 export const useDashboard = (dashboardId: string | undefined) => {
   const client = useApiClient()
@@ -127,7 +127,7 @@ export const useWidgetData = (widgetId: string, options?: { compact?: boolean })
     placeholderData: keepPreviousData,
     queryKey: dashboardKeys.widgetDataView(widgetId, suffix),
     queryFn: () =>
-      client.get<DashboardWidgetProjection>(`/api/dashboard-widgets/${widgetId}/data${suffix}`),
+      client.get<DashboardWidgetProjection>(`/api/v1/integrations/dashboard-widgets/${widgetId}/data${suffix}`),
     // Dashboard websocket invalidations refresh both the compact card and
     // workspace panel. Focus/reconnect also refetches through React Query;
     // no background poll keeps a static dashboard warm.
@@ -141,7 +141,7 @@ export const useRefreshWidgetData = () => {
   return useMutation({
     mutationFn: (widgetId: string) =>
       client.post<{ enqueued: boolean; reason?: string }>(
-        `/api/dashboard-widgets/${widgetId}/refresh`,
+        `/api/v1/integrations/dashboard-widgets/${widgetId}/refresh`,
         {},
       ),
     onSettled: () => {
@@ -154,7 +154,7 @@ export const useDashboardSources = () => {
   const client = useApiClient()
   return useQuery({
     queryKey: dashboardKeys.sources,
-    queryFn: () => client.get<DashboardSourceRecord[]>('/api/dashboard-sources'),
+    queryFn: () => client.get<DashboardSourceRecord[]>('/api/v1/integrations/dashboard-sources'),
   })
 }
 
@@ -165,7 +165,7 @@ export const useDashboardVersions = (dashboardId: string | undefined) => {
     enabled: Boolean(dashboardId),
     queryKey: dashboardKeys.versions(dashboardId ?? ''),
     queryFn: () =>
-      client.get<DashboardVersionRecord[]>(`/api/dashboards/${dashboardId}/versions`),
+      client.get<DashboardVersionRecord[]>(`/api/v1/integrations/dashboards/${dashboardId}/versions`),
   })
 }
 
@@ -175,7 +175,7 @@ export const useDashboardSourceNotes = (dashboardId: string | undefined) => {
     placeholderData: keepPreviousData,
     enabled: Boolean(dashboardId),
     queryKey: dashboardKeys.sourceNotes(dashboardId),
-    queryFn: () => client.get<DashboardSourceNote[]>(`/api/dashboards/${dashboardId}/source-notes`),
+    queryFn: () => client.get<DashboardSourceNote[]>(`/api/v1/integrations/dashboards/${dashboardId}/source-notes`),
   })
 }
 
@@ -187,7 +187,7 @@ export const useCreateDashboard = () => {
       title: string
       description?: string
       projectId: string
-    }) => client.post<DashboardRecord>('/api/dashboards', input),
+    }) => client.post<DashboardRecord>('/api/v1/integrations/dashboards', input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
   })
 }
@@ -201,7 +201,7 @@ export const useSaveLayout = (dashboardId: string) => {
     // overwriting a widget somebody else moved.
     mutationFn: ({ layout, revision }: { layout: DashboardLayout; revision?: number }) =>
       client.put<DashboardRecord>(
-        `/api/dashboards/${dashboardId}/layout`,
+        `/api/v1/integrations/dashboards/${dashboardId}/layout`,
         layout,
         revision === undefined ? undefined : { 'if-match': String(revision) },
       ),
@@ -216,7 +216,7 @@ export const useRemoveWidget = (dashboardId: string) => {
   const client = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (widgetId: string) => client.delete(`/api/dashboard-widgets/${widgetId}`),
+    mutationFn: (widgetId: string) => client.delete(`/api/v1/integrations/dashboard-widgets/${widgetId}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) }),
   })
 }
@@ -226,7 +226,7 @@ export const useSetWidgetLock = (dashboardId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: { widgetId: string; locked: boolean }) =>
-      client.put(`/api/dashboard-widgets/${input.widgetId}/lock`, { locked: input.locked }),
+      client.put(`/api/v1/integrations/dashboard-widgets/${input.widgetId}/lock`, { locked: input.locked }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) }),
   })
 }

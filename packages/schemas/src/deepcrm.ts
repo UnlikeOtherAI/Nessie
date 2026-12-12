@@ -136,7 +136,7 @@ export const DeepCrmSyncStateSchema = z.object({
 export type DeepCrmSyncState = z.infer<typeof DeepCrmSyncStateSchema>
 
 /**
- * `GET /api/integrations/products/deep-crm/agent-tools?agentId=` — member-safe,
+ * `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` — member-safe,
  * assembled field by field: no endpoint, credential reference or transport
  * config can appear in it. `enabled` is the worker's verdict for this agent.
  */
@@ -184,7 +184,7 @@ export const DeepCrmAgentToolsResponseSchema = z.object({
 export type DeepCrmAgentToolsResponse = z.infer<typeof DeepCrmAgentToolsResponseSchema>
 
 /**
- * `GET /api/integrations/products/deep-crm/tool-groups` — what the session
+ * `GET /api/v1/integrations/products/deep-crm/tool-groups` — what the session
  * team's DeepCRM offers agents, group by group, for the app page's About tab.
  * The Access tab's rows and grouping, with no agent: counts and DeepCRM's own
  * group labels, nothing else. `team` is null when the team's tools have not

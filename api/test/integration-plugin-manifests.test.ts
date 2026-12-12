@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   getIntegrationPluginManifest,
   integrationPluginManifests,
-} from '../src/services/integration-plugin-manifests.js'
+} from '../src/sections/integrations/services/integration-plugin-manifests.js'
 
 test('first-party integration manifests cover the sibling products', () => {
   assert.deepEqual(

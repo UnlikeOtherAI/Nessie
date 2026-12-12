@@ -14,7 +14,7 @@ export const useAppConnectionRequestCard = (requestId: string | undefined) => {
   return useQuery<AppSetupCardPresenter>({
     placeholderData: keepPreviousData,
     queryKey: appConnectionRequestKeys.card(requestId),
-    queryFn: () => apiClient.get(`/api/agent-app-connection-requests/${requestId}`),
+    queryFn: () => apiClient.get(`/api/v1/integrations/app-connection-requests/${requestId}`),
     enabled: Boolean(requestId),
     // The OAuth callback can return through another browser or a native system
     // session, where there is no shared popup event. The request remains the
@@ -31,7 +31,7 @@ export const useBeginAppConnectionRequest = () => {
   return useMutation({
     mutationFn: (input: { catalogEntryId: string; requestId: string }) =>
       apiClient.post<BeginAppConnectionRequestResponse>(
-        `/api/agent-app-connection-requests/${input.requestId}/begin`,
+        `/api/v1/integrations/app-connection-requests/${input.requestId}/begin`,
         { catalogEntryId: input.catalogEntryId },
       ),
     onSuccess: (_result, input) => {

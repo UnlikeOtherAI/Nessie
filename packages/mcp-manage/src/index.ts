@@ -1,7 +1,7 @@
 /**
  * @nessie/mcp-manage — MCP connector management core.
  *
- * The service layer behind the `/api/mcp/*` REST surface AND the worker's
+ * The service layer behind the `/api/v1/integrations/mcp/*` REST surface AND the worker's
  * personal-assistant connector tools: catalog CRUD + review lifecycle,
  * instance install/probe/projection, per-principal credentials, OAuth
  * handshake helpers, the encrypted secret store, endpoint discovery, and the

@@ -5,12 +5,12 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
-import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
+import { registerIntegrationProductRoutes } from '../src/sections/integrations/routes/integrations/products.js'
+import { getIntegrationPluginManifest } from '../src/sections/integrations/services/integration-plugin-manifests.js'
 import {
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
   deepWaterBundleMarkerKey,
-} from '../src/services/deepwater-policy-markers.js'
+} from '../src/sections/integrations/services/deepwater-policy-markers.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -77,15 +77,17 @@ const makeMemberApp = () => {
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerIntegrationProductRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: (_context, reply) => {
-      void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
-      return false
-    },
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  void app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: (_context, reply) => {
+        void reply.code(403).send({ error: { code: 'FORBIDDEN' } })
+        return false
+      },
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  }, { prefix: '/api/v1/integrations' })
   return app
 }
 
@@ -94,7 +96,7 @@ test('member Deep Water access GET exposes PA readiness but strips shared agents
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -112,7 +114,7 @@ test('member Deep Water access PATCH is owner-only', async () => {
     const response = await app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 403)
@@ -154,16 +156,18 @@ test('disabled integration still reports a retained bundle as revocable', async 
     },
   } as unknown as PrismaClient
   const app = Fastify({ logger: false })
-  registerIntegrationProductRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  void app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  }, { prefix: '/api/v1/integrations' })
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)
@@ -308,12 +312,14 @@ const makeOwnerBootstrapApp = () => {
     tenant: { organizationId, projectId, teamId },
   }
   const app = Fastify({ logger: false })
-  registerIntegrationProductRoutes(app, {
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    requireUserActor: () => true,
-  } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  void app.register(async (scoped) => {
+    registerIntegrationProductRoutes(scoped, {
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      requireUserActor: () => true,
+    } as unknown as Parameters<typeof registerIntegrationProductRoutes>[1])
+  }, { prefix: '/api/v1/integrations' })
   return {
     app,
     get personalAssistantExists() {
@@ -334,7 +340,7 @@ test('owner grant bootstraps the Personal Assistant and grants the exact bundle'
     const response = await state.app.inject({
       method: 'PATCH',
       payload: { enabled: true, target: 'personal_assistant' },
-      url: '/api/integrations/products/deep-water/agent-access',
+      url: '/api/v1/integrations/products/deep-water/agent-access',
     })
 
     assert.equal(response.statusCode, 200)

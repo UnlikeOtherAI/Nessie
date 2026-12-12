@@ -245,7 +245,10 @@ const policyTarget = (agentId: string) => {
 
 // ─── The app page ───────────────────────────────────────────────────────────
 
-/** `/api/apps/deep-crm` as a Sales member reads it: the team's managed instance is its one connection. */
+/**
+ * `/api/v1/integrations/apps/deep-crm` as a Sales member reads it: the team's
+ * managed instance is its one connection.
+ */
 const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   agentsWithAccess: [
     { agentId: AGENT, name: 'Sales Assistant', role: 'Account research' },
@@ -270,7 +273,10 @@ const deepCrmApp = (): AppDetailRecord => AppDetailRecordSchema.parse({
   websiteUrl: null,
 })
 
-/** The registry rows `/api/mcp/tools` lists for the owner: the explicit and standard rows of Sales' instance. */
+/**
+ * The registry rows `/api/v1/integrations/mcp/tools` lists for the owner: the
+ * explicit and standard rows of Sales' instance.
+ */
 const registryRows = () => teams[0]!.groups.flatMap((group) => group.rows).map((row) => ({
   builtin: false, bundleId: null, createdAt: ago(600), createdBy: 'system', description: row.description,
   enabled: true, grants: [], id: row.id, inputSchema: { type: 'object' }, label: row.name,
@@ -369,17 +375,17 @@ const notFound = () => new ApiClientError('Not in fixture', 'NOT_FOUND', 404)
 const read = (rawPath: string): unknown => {
   const url = new URL(rawPath, window.location.origin)
   const path = url.pathname
-  if (path === '/api/integrations/products') {
+  if (path === '/api/v1/integrations/products') {
     return [{ crm: readinessFor(store.readiness, viewer), name: 'DeepCRM', slug: 'deep-crm' }]
   }
-  if (path === '/api/integrations/products/deep-crm/agent-tools') {
+  if (path === '/api/v1/integrations/products/deep-crm/agent-tools') {
     const agentId = url.searchParams.get('agentId') ?? ''
     return DeepCrmAgentToolsResponseSchema.parse(
       teamCount === 0 ? { ...agentTools(agentId), teams: [] } : agentTools(agentId),
     )
   }
-  if (path === '/api/integrations/products/deep-crm/tool-groups') return DeepCrmToolGroupsResponseSchema.parse(toolGroups())
-  if (path === '/api/tools') {
+  if (path === '/api/v1/integrations/products/deep-crm/tool-groups') return DeepCrmToolGroupsResponseSchema.parse(toolGroups())
+  if (path === '/api/v1/integrations/tools') {
     return [
       ['web_search', 'Web search', 'Search the web.', 'web'],
       ['send_message', 'Send message', 'Post a message in a conversation.', 'conversation'],
@@ -390,15 +396,15 @@ const read = (rawPath: string): unknown => {
       heldByPersonalAssistant: true,
     }))
   }
-  if (path === '/api/mcp/tools') return registryRows()
-  if (path === '/api/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
+  if (path === '/api/v1/integrations/mcp/tools') return registryRows()
+  if (path === '/api/v1/integrations/mcp/tools/policy-targets') return [policyTarget(AGENT), policyTarget(PA)]
   if (path === '/api/teams') return [{ id: SALES, name: 'Sales' }, { id: SUPPORT, name: 'Support' }]
   if (path === '/api/users') return PEOPLE.map((person) => ({ displayName: person.name, id: person.id }))
   if (path === '/api/agents') return [agentRecordFor(AGENT), agentRecordFor(OUTREACH_AGENT)]
   if (path.startsWith('/api/agents/')) return agentRecordFor(path.split('/')[3] ?? '')
   if (path === '/api/personal-assistant') return agentRecordFor(PA)
   if (path === '/api/agent-email/config') return { available: false, reason: 'Not set up here.' }
-  if (path === '/api/apps/deep-crm') return deepCrmApp()
+  if (path === '/api/v1/integrations/apps/deep-crm') return deepCrmApp()
   if (path === THOUGHT_LOG_PATH) return thoughtLog()
   if (path.startsWith('/api/approvals/')) {
     const found = APPROVAL_CASES.find((entry) => path.endsWith(entry.id))
@@ -462,7 +468,7 @@ const write = async (method: string, path: string, body: unknown): Promise<unkno
     agent.policy = { ...(body as { toolPolicy?: Record<string, boolean> }).toolPolicy, ...explicitKeys }
     return agentRecordFor(agentPut[1]!)
   }
-  if (method === 'POST' && path === '/api/integrations/products/deep-crm/sync') {
+  if (method === 'POST' && path === '/api/v1/integrations/products/deep-crm/sync') {
     const outcome = await new Promise<string>((resolve) => { store.syncGate = resolve })
     if (outcome === 'unreachable') {
       throw new ApiClientError('DeepCRM could not be reached.', 'DEEP_CRM_UNAVAILABLE', 503,

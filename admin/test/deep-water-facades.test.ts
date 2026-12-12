@@ -151,11 +151,11 @@ test('a card renders only from a server-written, well-formed pointer', () => {
 test('the stored artifacts are read by the run\'s own paths', () => {
   assert.equal(
     researchArtifactPath(RUN, 'report'),
-    `/api/integrations/products/deep-water/research-runs/${RUN}/artifacts/report.md`,
+    `/api/v1/integrations/products/deep-water/research-runs/${RUN}/artifacts/report.md`,
   )
   assert.equal(
     researchArtifactPath(RUN, 'sources'),
-    `/api/integrations/products/deep-water/research-runs/${RUN}/artifacts/sources.csv`,
+    `/api/v1/integrations/products/deep-water/research-runs/${RUN}/artifacts/sources.csv`,
   )
 })
 

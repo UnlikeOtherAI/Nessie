@@ -17,7 +17,7 @@ import {
 } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
-import { isWebSearchConfigured } from './web-search.js'
+import { isWebSearchConfigured } from '../sections/integrations/public.js'
 import {
   buildDesignerSystemPrompt,
   type DesignerChatInput,

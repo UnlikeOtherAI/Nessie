@@ -7,7 +7,7 @@ import { registerIterationRoutes } from '../../src/routes/iterations.js'
 import { registerThreadRoutes } from '../../src/routes/threads.js'
 import { registerCommsConnectionRoutes } from '../../src/routes/comms-connections.js'
 import { registerWorkflowRoutes } from '../../src/routes/workflows.js'
-import { registerMcpRoutes } from '../../src/routes/mcp.js'
+import { registerMcpRoutes } from '../../src/sections/integrations/routes/mcp.js'
 import { IDS, foreignOwner, makeApp, seedTenants } from './harness.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { TenantStore } from './tenant-store.js'
@@ -183,17 +183,20 @@ test('mcp instances: list is empty for a foreign org', async () => {
   // registerMcpRoutes takes a bespoke deps shape (not RouteDeps); the encrypted
   // secret stores are unused by the org-scoped list read, so they stay omitted.
   const app = makeApp(
-    (instance, deps: RouteDeps) =>
-      registerMcpRoutes(instance, {
-        prisma: deps.prisma,
-        requireActorContext: deps.requireActorContext,
-        requireOwner: deps.requireOwner,
-      } as unknown as Parameters<typeof registerMcpRoutes>[1]),
+    (instance, deps: RouteDeps) => {
+      void instance.register(async (scoped) => {
+        registerMcpRoutes(scoped, {
+          prisma: deps.prisma,
+          requireActorContext: deps.requireActorContext,
+          requireOwner: deps.requireOwner,
+        } as unknown as Parameters<typeof registerMcpRoutes>[1])
+      }, { prefix: '/api/v1/integrations' })
+    },
     store,
     foreignOwner(),
   )
 
-  const res = await app.inject({ method: 'GET', url: '/api/mcp/instances' })
+  const res = await app.inject({ method: 'GET', url: '/api/v1/integrations/mcp/instances' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual((res.json() as { data: unknown[] }).data, [])
   await app.close()

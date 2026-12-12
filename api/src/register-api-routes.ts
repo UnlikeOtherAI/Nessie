@@ -9,10 +9,6 @@ import { registerOutcomeJobRoutes } from './routes/outcome-jobs.js'
 import { registerAgentsPinnedRoutes } from './routes/agents-pinned.js'
 import { registerAgentTodoRoutes } from './routes/agent-todos.js'
 import { registerAlertRoutes } from './routes/alerts.js'
-import { registerAppRoutes } from './routes/apps.js'
-import { registerAppConnectionRequestRoutes } from './routes/app-connection-requests.js'
-import { registerAppsConnectRoutes } from './routes/apps-connect.js'
-import { registerAppsRegistryRoutes } from './routes/apps-registry.js'
 import { registerBrowserCloudRoutes } from './routes/browser-cloud.js'
 import { registerBrowserCookieImportRoutes } from './routes/browser-cookie-imports.js'
 import { registerBrowserPersonalAccessRoutes } from './routes/browser-personal-access.js'
@@ -33,7 +29,6 @@ import { registerBoardSourceConnectionRoutes } from './routes/board-sources/conn
 import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
 import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
 import { registerCallRoutes } from './routes/calls.js'
-import { registerCapabilityRoutes } from './routes/capabilities.js'
 import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
@@ -60,19 +55,15 @@ import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
-import { registerDashboardRoutes } from './routes/dashboards.js'
 import { registerDesignerRoutes } from './routes/designer.js'
-import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
 import { registerDisclosureGrantRoutes } from './routes/disclosure-grants.js'
 import { registerEventRoutes } from './routes/events.js'
 import { registerExecutionEnvironmentRoutes } from './routes/execution-environments.js'
 import { registerExecutorRoutes } from './routes/executors.js'
-import { registerExternalAgentRoutes } from './routes/external-agent.js'
 import { registerFavoriteRoutes } from './routes/favorites.js'
 import { registerFeedbackRoutes } from './routes/feedback.js'
 import { registerHealthRoutes } from './routes/health.js'
-import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
@@ -113,10 +104,6 @@ import { registerTicketWorkRoutes } from './routes/ticket-work.js'
 import { registerTeamRoutes } from './routes/teams.js'
 import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
-import { registerToolRoutes } from './routes/tools.js'
-import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
-import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
-import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import { registerTriggerRoutes } from './routes/triggers.js'
 import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-access.js'
 import { registerStandingPolicyViewRoutes } from './routes/standing-policy-views.js'
@@ -125,26 +112,20 @@ import { registerUploadRoutes } from './routes/uploads.js'
 import { registerUserRoutes } from './routes/users.js'
 import { registerWebPushRoutes } from './routes/web-push.js'
 import { registerVoiceRoutes } from './routes/voice.js'
-import { registerWellKnownOAuthClientRoutes } from './routes/well-known-oauth-client.js'
 import { registerWorkflowRoutes } from './routes/workflows.js'
 import { registerTaskSetRoutes } from './routes/task-sets.js'
 import { registerTeamAvatarRoutes } from './routes/team-avatar.js'
 import { registerTeamInvitationAcceptanceRoute } from './routes/team-invitations.js'
 import { registerTeamMembersRoutes } from './routes/team-members.js'
 import { registerTeamProvisioningRoutes } from './routes/team-provisioning.js'
-import {
-  buildDashboardEgressPolicy,
-  createDashboardCredentialStore,
-} from './services/dashboard-runtime.js'
+import { createDashboardCredentialStore } from './sections/integrations/public.js'
 
 export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
-  // credential store. Construct it once so both routes preserve the exact same
-  // write-only boundary.
-  const dashboardCredentials = createDashboardCredentialStore(
-    deps.prisma,
-    deps.encryptionKeyRing,
-  )
+  // credential store. Reuse the one constructed in `buildApp` when present.
+  const dashboardCredentials =
+    deps.dashboardCredentials
+    ?? createDashboardCredentialStore(deps.prisma, deps.encryptionKeyRing)
 
   registerHealthRoutes(app, deps)
   registerAuthRoutes(app, deps)
@@ -158,15 +139,9 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
-  registerMcpAgentAuthRoutes(app, deps)
-  // One spreadsheet service per process: the model cache and the presence
-  // budget are its closure state, and the page routes' restore branch, the
-  // spreadsheet routes, the live lane and the MCP endpoint all read the same
-  // cache. Built here rather than beside the knowledge routes because the MCP
-  // endpoint registers first and needs the same instance.
-  const spreadsheetContext = createSpreadsheetRouteContext(deps)
-  registerMcpEndpointRoutes(app, deps, spreadsheetContext)
-  registerWellKnownMcpResourceRoutes(app, deps)
+  // One spreadsheet service per process: reuse the instance built in `buildApp`
+  // so the knowledge routes, live lane, and `/mcp` endpoint share one cache.
+  const spreadsheetContext = deps.spreadsheetContext ?? createSpreadsheetRouteContext(deps)
   registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
@@ -179,7 +154,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerMeetingLinkRoutes(app, deps)
   registerResourceLockRoutes(app, deps)
   registerRunRoutes(app, deps)
-  registerToolRoutes(app, deps)
   registerUploadRoutes(app, deps)
   registerDeviceRoutes(app, deps)
   registerWebPushRoutes(app, deps)
@@ -212,21 +186,10 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerAccountRoutes(app, deps)
   registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)
-  registerCapabilityRoutes(app, deps)
   registerUserRoutes(app, deps)
   registerStatusRoutes(app, deps)
   registerPresenceRoutes(app, deps)
   registerFavoriteRoutes(app, deps)
-  registerDashboardRoutes(app, {
-    ...deps,
-    // Nessie's own origins are denied as dashboard sources: the SSRF guard
-    // stops private addresses, but a plain HTTPS call to our own REST surface
-    // would carry a source credential instead of the viewer's session.
-    egressPolicy: buildDashboardEgressPolicy({
-      apiPublicUrl: deps.config.api.publicUrl ?? null,
-    }),
-    credentials: dashboardCredentials,
-  })
   registerAlertRoutes(app, deps)
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
@@ -240,13 +203,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerTeamInvitationAcceptanceRoute(app, deps)
   registerFeedbackRoutes(app, deps)
   registerPlatformAnnouncementRoutes(app, deps)
-  registerAppRoutes(app, deps)
-  registerAppConnectionRequestRoutes(app, deps)
-  registerAppsRegistryRoutes(app, deps)
-  registerAppsConnectRoutes(app, deps)
-  registerWellKnownOAuthClientRoutes(app, deps)
-  registerIntegrationRoutes(app, deps)
-  registerExternalAgentRoutes(app, deps)
   registerProjectRoutes(app, deps)
   registerBoardRoutes(app, deps)
   registerBoardWatcherRoutes(app, deps)
@@ -268,7 +224,6 @@ export const registerApiRoutes = (app: FastifyInstance, deps: RouteDeps): void =
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
-  registerWebSearchRoutes(app, deps)
   registerAuditLogRoutes(app, deps)
   registerPolicyRoutes(app, deps)
   registerApprovalRoutes(app, deps)

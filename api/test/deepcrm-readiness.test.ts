@@ -8,7 +8,7 @@ import {
   deepCrmApproverRefusal,
   deepCrmSessionPerson,
   deepCrmTeamRole,
-} from '../src/services/deepcrm-readiness.js'
+} from '../src/sections/integrations/services/deepcrm-readiness.js'
 
 /**
  * Who stands where in a team's DeepCRM (team-enablement.md → "The products

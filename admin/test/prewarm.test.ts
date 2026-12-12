@@ -122,10 +122,10 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
     'GET /api/projects/proj-1/boards',
     'GET /api/agents/agent-1/status',
     'GET /api/agents/agent-docs-1/docs',
-    'GET /api/dashboards/dash-1',
+    'GET /api/v1/integrations/dashboards/dash-1',
     'GET /api/knowledge-base/spaces/space-1',
     'GET /api/knowledge-base/spaces/space-1/pages',
-    'GET /api/apps/linear',
+    'GET /api/v1/integrations/apps/linear',
   ])
 
   // Written under the exact keys the destination's hooks read, or the screen
@@ -207,12 +207,12 @@ test("a row's pointerdown prefetches once inside the TTL", async () => {
   handlers.onTouchStart()
   await new Promise((resolve) => setTimeout(resolve, 0))
 
-  assert.deepEqual(calls, ['GET /api/apps/linear'], 'the burst costs one request')
+  assert.deepEqual(calls, ['GET /api/v1/integrations/apps/linear'], 'the burst costs one request')
 
   // A different destination is not suppressed by the first one's entry.
   prewarm('/projects/proj-1/dashboards/dash-2')
   await new Promise((resolve) => setTimeout(resolve, 0))
-  assert.deepEqual(calls, ['GET /api/apps/linear', 'GET /api/dashboards/dash-2'])
+  assert.deepEqual(calls, ['GET /api/v1/integrations/apps/linear', 'GET /api/v1/integrations/dashboards/dash-2'])
 })
 
 test('prewarm never spells a fetch of its own', () => {

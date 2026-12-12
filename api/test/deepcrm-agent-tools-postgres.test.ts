@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, DeepCrmAgentToolsResponse } from '@nessie/schemas'
 
-import { registerDeepCrmRoutes } from '../src/routes/integrations/deep-crm.js'
-import { registerMcpToolsRoutes } from '../src/routes/mcp/tools.js'
-import { enableDeepCrmForTeam } from '../src/services/deepcrm-activation.js'
-import { adoptSyncIdentity } from '../src/services/deepcrm-sync.js'
+import { registerDeepCrmRoutes } from '../src/sections/integrations/routes/integrations/deep-crm.js'
+import { registerMcpToolsRoutes } from '../src/sections/integrations/routes/mcp/tools.js'
+import { enableDeepCrmForTeam } from '../src/sections/integrations/services/deepcrm-activation.js'
+import { adoptSyncIdentity } from '../src/sections/integrations/services/deepcrm-sync.js'
 import {
   actorFor,
   DEEPCRM_TEST_URL,
@@ -77,9 +77,11 @@ withDeepCrmSeed('the agent-tools read: the worker\'s verdict per row, team scope
 
   const member = actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })
   const { app, deps, as } = routeApp(s, member)
-  registerDeepCrmRoutes(app, deps, scriptedProbe(async () => freshList()))
+  await app.register(async (scoped) => {
+    registerDeepCrmRoutes(scoped, deps, scriptedProbe(async () => freshList()))
+  }, { prefix: '/api/v1/integrations' })
   const read = (agentId: string) =>
-    app.inject({ method: 'GET', url: `/api/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
+    app.inject({ method: 'GET', url: `/api/v1/integrations/products/deep-crm/agent-tools?agentId=${agentId}` })
 
   const shared = await read(s.sharedAgentId)
   assert.equal(shared.statusCode, 200, shared.body)
@@ -152,12 +154,14 @@ withDeepCrmSeed('the batch grant: owner-only, all or nothing, named refusals, on
   }
   let actor = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
   const { app, deps } = routeApp(s, actor)
-  registerMcpToolsRoutes(app, {
-    ...deps,
-    requireActorContext: () => actor,
-  } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
+  await app.register(async (scoped) => {
+    registerMcpToolsRoutes(scoped, {
+      ...deps,
+      requireActorContext: () => actor,
+    } as unknown as Parameters<typeof registerMcpToolsRoutes>[1])
+  }, { prefix: '/api/v1/integrations' })
   const patch = (agentId: string, entries: Array<{ toolRegistryEntryId: string; enabled: boolean }>) =>
-    app.inject({ method: 'PATCH', url: `/api/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
+    app.inject({ method: 'PATCH', url: `/api/v1/integrations/mcp/tools/policy-targets/${agentId}`, payload: { entries } })
   const grantsOf = () => s.prisma.toolGrant.findMany({
     where: { agentId: s.sharedAgentId, state: 'allowed' }, select: { toolId: true },
   })

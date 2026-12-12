@@ -167,7 +167,7 @@ export const startWorker = async (
     resolver: createMcpSecretResolver(prisma, encryptionKeyRing),
     oauthCallbackUrl: `${
       config.api.publicUrl ?? `http://localhost:${config.api.port}`
-    }/api/mcp/oauth/callback`,
+    }/api/v1/integrations/mcp/oauth/callback`,
   }
   // Cloud browsers (Browserbase). The resolver is the same layered one MCP
   // uses — a `secret_browserbase_*` ref is an ordinary encrypted secret — and

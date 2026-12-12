@@ -98,7 +98,7 @@ this standard, not an exception to it.
   **only** by the server, never from a client or model text, and points at one
   DeepWater product run. Like the conversation pointer it holds no state: the
   admin's `ResearchRunCard` renders `GET
-  /api/integrations/products/deep-water/research-runs/:runId` for the viewer
+  /api/v1/integrations/products/deep-water/research-runs/:runId` for the viewer
   right now — the requester's brief being agreed, the launched research for
   everyone else in the room, or "a research you can't see" on a 404 — and
   refetches on the content-free `integration.run.updated` event the shell
@@ -414,7 +414,7 @@ this standard, not an exception to it.
   migrated onto them — never a second copy of the claim-once discipline.
 - **A secret field's value reaches its credential store and nothing else.** A
   `connector_credential` goes through `storeInstanceSecret` and the exact
-  authorization of `POST /api/mcp/instances/:id/secret`; a
+  authorization of `POST /api/v1/integrations/mcp/instances/:id/secret`; a
   `dashboard_source_credential` goes through `setSourceCredential` and the
   exact authorization of its dashboard-source route; a `vault_secret` goes
   through `putSecretInVault` and `canManageSecretScope` — the same seam
@@ -452,7 +452,7 @@ this standard, not an exception to it.
   ciphertext, length or prefix.
 - **The service mark is server-resolved.** The agent names a slug; the
   presenter matches it against the app catalogue under the viewer's own store
-  floor and returns the cached `/api/apps/:id/icon` path, else null and
+  floor and returns the cached `/api/v1/integrations/apps/:id/icon` path, else null and
   initials. The model never supplies an icon URL. Rendered by `AppIcon`
   `size="badge"` — not a second icon component.
 - **Who may press is the agent's call per card**: `requester` (the default when

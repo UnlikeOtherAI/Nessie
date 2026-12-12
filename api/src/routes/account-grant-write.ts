@@ -13,7 +13,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { applyExecutorAgentAccessChange } from './executor-agent-access-change.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import { mailboxActingMember, sendMailboxConnectionRefusal } from './mailbox-connections.js'
-import { sendMcpError } from './mcp/shared.js'
+import { sendMcpError } from '../sections/integrations/public.js'
 import type { RouteDeps } from './types.js'
 
 /**

@@ -1,0 +1,175 @@
+import type { FastifyInstance, FastifyReply } from 'fastify'
+import {
+  BuildMeProjectHandoffRequestSchema,
+  DeepTestReviewHandoffRequestSchema,
+} from '@nessie/schemas'
+
+import { ChannelRecordSchema } from '../../../../contracts/team.js'
+import { ThreadMessageRecordSchema, ThreadRecordSchema } from '../../../../contracts/messaging.js'
+import { createApiResponse, parseInput, sendApiError } from '../../../../platform/http.js'
+import { createPersonalAssistantIntegrationHandoff } from '../../services/integration-handoffs.js'
+import { listIntegratedProducts } from '../../services/integrations.js'
+import type { IntegrationsSectionDeps } from '../../deps.js'
+import {
+  buildBuildMeProjectHandoffMessage,
+  buildBuildMeProjectHandoffMetadata,
+  buildDeepTestReviewHandoffMessage,
+  buildDeepTestReviewHandoffMetadata,
+} from './handoff-builders.js'
+import {
+  normalizeBuildMeProjectHandoffInput,
+  normalizeDeepTestReviewHandoffInput,
+  ProductSlugParamsSchema,
+} from './route-schemas.js'
+
+type IntegrationHandoff = Awaited<ReturnType<typeof createPersonalAssistantIntegrationHandoff>>
+
+const sendHandoffResponse = (
+  reply: FastifyReply,
+  handoff: IntegrationHandoff,
+  extra?: Record<string, unknown>,
+) =>
+  reply.code(202).send(createApiResponse({
+    channel: ChannelRecordSchema.parse(handoff.channel),
+    message: ThreadMessageRecordSchema.parse(handoff.message),
+    thread: ThreadRecordSchema.parse(handoff.thread),
+    ...extra,
+  }))
+
+export const registerIntegrationHandoffRoutes = (
+  app: FastifyInstance,
+  deps: Pick<
+    IntegrationsSectionDeps,
+    | 'buildChannelRealtimeScopes'
+    | 'isPersonalAssistantChannelType'
+    | 'loadPersonalAssistantState'
+    | 'prisma'
+    | 'realtimeHub'
+    | 'requireActorContext'
+    | 'requireUserActor'
+  >,
+): void => {
+  const { prisma, requireActorContext, requireUserActor } = deps
+
+  app.post('/products/:productSlug/security-handoff', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    if (params.productSlug !== 'deeptest') {
+      sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
+      return reply
+    }
+
+    const parsedBody = parseInput(DeepTestReviewHandoffRequestSchema, request.body, reply)
+    if (!parsedBody) return reply
+    const body = normalizeDeepTestReviewHandoffInput(parsedBody)
+
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (!teamId) {
+      sendApiError(reply, 400, 'TEAM_CONTEXT_REQUIRED', 'A team context is required')
+      return reply
+    }
+
+    const products = await listIntegratedProducts(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+    })
+    const product = products.find((candidate) => candidate.slug === 'deeptest')
+    if (!product) {
+      sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
+      return reply
+    }
+    if (!product.teamEnablement?.enabled) {
+      sendApiError(reply, 409, 'DEEPTEST_TEAM_DISABLED', 'DeepTest is not enabled for this team')
+      return reply
+    }
+    const mcpInstallation = product.mcpInstallation
+    if (!mcpInstallation || mcpInstallation.lifecycleState !== 'active') {
+      sendApiError(reply, 409, 'DEEPTEST_MCP_INACTIVE', 'DeepTest MCP is not active for this team')
+      return reply
+    }
+
+    let handoff: IntegrationHandoff
+    try {
+      handoff = await createPersonalAssistantIntegrationHandoff(deps, {
+        actorContext,
+        content: buildDeepTestReviewHandoffMessage(body),
+        metadata: ({ channelId }) => buildDeepTestReviewHandoffMetadata(body, {
+          channelId,
+          connectorId: mcpInstallation.id,
+          launchUrl: product.launchUrl,
+          productSlug: product.slug,
+        }),
+      })
+    } catch {
+      sendApiError(reply, 500, 'PERSONAL_ASSISTANT_UNAVAILABLE', 'Personal Assistant is unavailable')
+      return reply
+    }
+
+    return sendHandoffResponse(reply, handoff)
+  })
+
+  app.post('/products/:productSlug/project-handoff', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!requireUserActor(actorContext, reply)) return reply
+
+    const params = parseInput(ProductSlugParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    if (params.productSlug !== 'buildme') {
+      sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
+      return reply
+    }
+
+    const parsedBody = parseInput(BuildMeProjectHandoffRequestSchema, request.body, reply)
+    if (!parsedBody) return reply
+    const body = normalizeBuildMeProjectHandoffInput(parsedBody)
+
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (!teamId) {
+      sendApiError(reply, 400, 'TEAM_CONTEXT_REQUIRED', 'A team context is required')
+      return reply
+    }
+
+    const products = await listIntegratedProducts(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId,
+      userId: actorContext.actor.actorId,
+    })
+    const product = products.find((candidate) => candidate.slug === 'buildme')
+    if (!product) {
+      sendApiError(reply, 404, 'INTEGRATION_PRODUCT_NOT_FOUND', 'Integration product not found')
+      return reply
+    }
+    if (!product.teamEnablement?.enabled) {
+      sendApiError(reply, 409, 'BUILDME_TEAM_DISABLED', 'buildme.live is not enabled for this team')
+      return reply
+    }
+    if (product.accountLink?.status !== 'linked') {
+      sendApiError(reply, 409, 'BUILDME_ACCOUNT_UNLINKED', 'buildme.live account link is unavailable')
+      return reply
+    }
+
+    let handoff: IntegrationHandoff
+    try {
+      handoff = await createPersonalAssistantIntegrationHandoff(deps, {
+        actorContext,
+        content: buildBuildMeProjectHandoffMessage(body, product.launchUrl),
+        metadata: ({ channelId }) => buildBuildMeProjectHandoffMetadata(body, {
+          channelId,
+          launchUrl: product.launchUrl,
+          productSlug: product.slug,
+        }),
+      })
+    } catch {
+      sendApiError(reply, 500, 'PERSONAL_ASSISTANT_UNAVAILABLE', 'Personal Assistant is unavailable')
+      return reply
+    }
+
+    return sendHandoffResponse(reply, handoff)
+  })
+}

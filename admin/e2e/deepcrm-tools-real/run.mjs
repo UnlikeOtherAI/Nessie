@@ -85,7 +85,7 @@ const read = async (path, token) => {
   return answer.body.data
 }
 
-const crmOf = async (token) => (await read('/api/integrations/products', token))
+const crmOf = async (token) => (await read('/api/v1/integrations/products', token))
   .find((product) => product.slug === 'deep-crm')?.crm
 
 /**
@@ -207,7 +207,7 @@ try {
   await chooseDeepCrm(prisma, scope)
   const unconfigured = await crmOf(seed.token)
   assert.deepEqual([unconfigured.state, unconfigured.health.reason], ['unavailable', 'not_configured'])
-  const refused = await request('/api/integrations/products/deep-crm/sync', {
+  const refused = await request('/api/v1/integrations/products/deep-crm/sync', {
     body: { adoptIdentity: true }, method: 'POST', token: seed.token,
   })
   assert.equal(refused.status, 503)
@@ -230,7 +230,7 @@ try {
   const nameOf = (row) => row.transportConfig.toolName ?? row.toolId.slice(row.toolId.lastIndexOf(':') + 1)
   const byName = new Map(rows.map((row) => [nameOf(row), row]))
   const idsOf = (...names) => names.map((name) => byName.get(name).id)
-  const before = await read(`/api/integrations/products/deep-crm/agent-tools?agentId=${agent.id}`, seed.token)
+  const before = await read(`/api/v1/integrations/products/deep-crm/agent-tools?agentId=${agent.id}`, seed.token)
   assert.deepEqual(before.teams.map((team) => team.teamId), [scope.teamId], 'the owner reads the team’s DeepCRM')
   {
     const { close, page } = await open(browser, seed.token, `/admin/agents/${agent.id}?tab=access`)
@@ -281,7 +281,7 @@ try {
   assert.deepEqual(new Set(audit[0].metadata.entries.map((entry) => entry.toolRegistryEntryId)), new Set(explicit))
 
   // `enabled` on the page is what the worker exposes to a run in the team.
-  const tools = await read(`/api/integrations/products/deep-crm/agent-tools?agentId=${agent.id}`, seed.token)
+  const tools = await read(`/api/v1/integrations/products/deep-crm/agent-tools?agentId=${agent.id}`, seed.token)
   const pageEnabled = new Set(tools.teams[0].groups.flatMap((group) => group.tools)
     .filter((tool) => tool.enabled).map((tool) => tool.registryEntryId))
   const { toolset } = await workerToolset(prisma, {
@@ -416,7 +416,7 @@ try {
     if (state === 'ready') {
       // Refresh signs as the presser: this session has no UOA sign-in, so the route refuses it, the
       // page says so, and the projection is as it was.
-      const direct = await request('/api/integrations/products/deep-crm/sync', { body: {}, method: 'POST', token })
+      const direct = await request('/api/v1/integrations/products/deep-crm/sync', { body: {}, method: 'POST', token })
       assert.deepEqual([direct.status, direct.body.error?.code], [403, 'DEEPCRM_SIGN_IN_REQUIRED'],
         `the sync route: ${JSON.stringify(direct.body).slice(0, 300)}`)
       await controls.getByRole('button', { name: 'Refresh tools' }).click()

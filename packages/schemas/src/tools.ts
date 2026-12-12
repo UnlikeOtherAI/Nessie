@@ -162,7 +162,7 @@ export type SetAgentToolPolicyEntryRequest =
 export const AGENT_TOOL_POLICY_BATCH_LIMIT = 100
 
 /**
- * `PATCH /api/mcp/tools/policy-targets/:agentId` — several explicit-grant rows
+ * `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId` — several explicit-grant rows
  * for one agent, all or nothing (a DeepCRM group switch). Each entry is the
  * single-row write's verdict; ids are distinct so no row is decided twice.
  */

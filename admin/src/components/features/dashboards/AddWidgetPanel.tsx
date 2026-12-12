@@ -159,7 +159,7 @@ export const AddWidgetPanel = ({
     setSaving(true)
     setError(null)
     try {
-      await client.post(`/api/dashboards/${dashboardId}/widgets`, buildDefinition())
+      await client.post(`/api/v1/integrations/dashboards/${dashboardId}/widgets`, buildDefinition())
       onAdded()
       onClose()
     } catch (caught) {

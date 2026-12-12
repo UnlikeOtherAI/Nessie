@@ -27,10 +27,10 @@ import { parseEnabledApiSections } from './platform/section.js'
 import { createApiServerShell } from './platform/server-shell.js'
 import { createRealtimeHub } from './realtime/hub.js'
 import { registerApiRoutes } from './register-api-routes.js'
-import { registerMcpRoutes } from './routes/mcp.js'
+import { createSpreadsheetRouteContext } from './routes/knowledge-spreadsheets-context.js'
 import { registerPlatformPushRoutes } from './routes/platform-push.js'
-import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 import type { RouteDeps } from './routes/types.js'
+import { createDashboardCredentialStore } from './sections/integrations/public.js'
 import { registerApiSections } from './sections/registry.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
@@ -74,11 +74,9 @@ export const buildApp = async (
     databaseUrl,
     encryptionKeyRing,
     requireActorContext,
-    requireOwner,
     requireSuperAdmin,
     canAccessChannelRealtimeEvent,
     canAccessDashboardRealtimeEvent,
-    rateLimiter,
     disconnectPrismaClient,
   } = serverContext
 
@@ -209,6 +207,7 @@ export const buildApp = async (
     )
   }
 
+  const dashboardCredentials = createDashboardCredentialStore(prisma, encryptionKeyRing)
   const deps: RouteDeps = {
     ...serverContext,
     lifecycle,
@@ -223,7 +222,11 @@ export const buildApp = async (
     mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
       refPrefix: 'secret_mcp_',
     }),
+    dashboardCredentials,
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
+  }
+  if (enabledSections === null || enabledSections.has('integrations')) {
+    deps.spreadsheetContext = createSpreadsheetRouteContext(deps)
   }
 
   // Register migrated modular API sections (filtered by NESSIE_API_SECTIONS
@@ -239,26 +242,6 @@ export const buildApp = async (
   // Unmigrated legacy routes & maintenance mount only in full-monolith mode.
   if (enabledSections === null) {
     registerApiRoutes(app, deps)
-
-    registerMcpRoutes(app, {
-      prisma,
-      realtimeHub,
-      config,
-      rateLimiter,
-      requireActorContext,
-      requireOwner,
-      oauthSecretStore: createPgSecretStore(prisma, encryptionKeyRing),
-      secretResolver: createMcpSecretResolver(prisma, encryptionKeyRing),
-      mcpSecretStore: createPgSecretStore(prisma, encryptionKeyRing, {
-        refPrefix: 'secret_mcp_',
-      }),
-    })
-
-    registerToolBundleRoutes(app, {
-      prisma,
-      requireActorContext,
-      requireOwner,
-    })
 
     registerPlatformPushRoutes(app, {
       prisma,

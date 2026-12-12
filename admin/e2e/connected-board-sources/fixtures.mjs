@@ -101,7 +101,7 @@ export const createConnectedBoardSourceFixtures = () => {
     if (pathname === '/api/agents' || pathname === '/api/agents/all') return teamAgents
     if (pathname === '/api/users') return watcherPeople
     if (pathname === '/api/channels' || pathname === '/api/teams' || pathname === '/api/favorites') return []
-    if (pathname === '/api/integrations/products') return []
+    if (pathname === '/api/v1/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/workflow-runs') return []

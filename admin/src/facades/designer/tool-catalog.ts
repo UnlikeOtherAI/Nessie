@@ -29,8 +29,8 @@ import { useTools } from '../tools/hooks'
  * explicit `true` in the policy — so it uses the connector (allow-mode) policy
  * shape even though it is a builtin.
  *
- * This hook merges the builtin descriptor feed (`/api/tools`, any actor) with
- * the connector registry (`/api/mcp/tools`, owner only) into one option list
+ * This hook merges the builtin descriptor feed (`/api/v1/integrations/tools`, any actor) with
+ * the connector registry (`/api/v1/integrations/mcp/tools`, owner only) into one option list
  * carrying the correct policy key and default per tool.
  */
 

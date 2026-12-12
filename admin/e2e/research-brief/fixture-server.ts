@@ -88,7 +88,7 @@ const agentsBrief = (): DeepWaterBriefView => {
     : brief
 }
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 /** The cursor a bounded read answers with when it found nothing the viewer may see. */
 const BOUND_CURSOR = 'read-bound-1'
 
@@ -141,7 +141,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
   const get = async (path: string): Promise<unknown> => {
     calls.push({ method: 'GET', path })
     const route = new URL(path, location.origin).pathname
-    if (route === '/api/integrations/products') return [product()]
+    if (route === '/api/v1/integrations/products') return [product()]
     if (route === '/api/users') {
       return [{ displayName: 'Ondřej Rafaj', id: ME }, { displayName: 'Jana Nováková', id: JANA }]
     }

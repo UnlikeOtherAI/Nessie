@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   setProductTeamEnablement,
   syncUoaProductAccountLinks,
-} from '../src/services/integrations.js'
+} from '../src/sections/integrations/services/integrations.js'
 import {
   clearUoaTeamDirectoryCache,
   readUoaTeamDirectory,

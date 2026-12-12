@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { attachGrantsToRegistryEntries } from '../src/routes/mcp/tools.js'
+import { attachGrantsToRegistryEntries } from '../src/sections/integrations/routes/mcp/tools.js'
 
 /**
  * `ToolGrant` has no `organizationId` column, and the grant read used to lean
