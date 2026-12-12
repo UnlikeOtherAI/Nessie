@@ -104,7 +104,19 @@ runDatabaseTest('ChatGPT can create, find, read and revise a document draft with
   const prisma = new PrismaClient()
   const sample = await seed(prisma)
   t.after(async () => { await cleanup(prisma, sample); await prisma.$disconnect() })
-  const context = contextFor(prisma, sample)
+  const team = await prisma.team.create({ data: { name: 'Docs team', projectId: sample.projectId } })
+  await prisma.project.update({ where: { id: sample.projectId }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: sample.userId, role: 'owner' } })
+  const base = contextFor(prisma, sample)
+  const context: McpToolContext = {
+    ...base,
+    actorContext: AuthorizedActionContextSchema.parse({
+      ...base.actorContext,
+      actionContext: { ...base.actorContext.actionContext, agentCredentialId: randomUUID() },
+      tenant: { ...base.actorContext.tenant, teamId: team.id },
+    }),
+    cursorSecret: 'mcp-document-test-cursor',
+  }
   const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) }, undefined, undefined, 'chatgpt')
   const client = new Client({ name: 'reviewer', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
