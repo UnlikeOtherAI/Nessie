@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AgentCommunicationPageSchema, createApiResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 import {
-  AgentCommunicationCursorError, getAgentCommunication, listAgentCommunications,
+  AgentCommunicationCursorError, getAgentCommunication, listAgentCommunications, recordManualStartDelivery,
 } from '@nessie/team-admin'
 
 import { seed } from './disclosure-read-fixtures.js'
@@ -392,10 +392,18 @@ databaseTest('every legacy mailbox brief in a pending batch retains its exact re
   const mailboxIds: string[] = []
   const triggerIds: string[] = []
   for (let index = 0; index < 2; index++) {
-    const mailbox = await prisma.agentMailboxMessage.create({ data: {
-      organizationId: fixture.organizationId, fromAgentId: fixture.agentId, toAgentId: fixture.agentId,
-      threadId: fixture.threadId, channelId: fixture.channelId, body: `Brief ${index}`,
-    } })
+    const mailboxId = randomUUID()
+    const mailbox = await prisma.$transaction(async (tx) => {
+      const receipt = await recordManualStartDelivery(tx, actor, { agentId: fixture.agentId }, {
+        kind: 'mailbox_dispatch', subjectId: mailboxId, actionKey: mailboxId,
+        binding: { channelId: fixture.channelId, threadId: fixture.threadId },
+      })
+      return tx.agentMailboxMessage.create({ data: {
+        id: mailboxId, organizationId: fixture.organizationId, fromAgentId: fixture.agentId, toAgentId: fixture.agentId,
+        actorId: fixture.outsiderId, actorType: 'user', triggerDeliveryId: receipt.triggerDeliveryId,
+        threadId: fixture.threadId, channelId: fixture.channelId, body: `Brief ${index}`,
+      } })
+    })
     const kickoff = await prisma.message.create({ data: {
       threadId: fixture.threadId, role: 'system', content: mailbox.body, metadata: { retained: { index } },
     } })
@@ -408,7 +416,7 @@ databaseTest('every legacy mailbox brief in a pending batch retains its exact re
     }))
     assert.equal(claim, 'pended')
   }
-  // This exercises the legacy batch shape, which predates causal receipts.
+  // Legacy pending rows did not copy the mailbox's admission into the batch.
   await prisma.$executeRaw`UPDATE run_thread_pending_messages pending
     SET created_at = fence.cutoff - INTERVAL '1 second'
     FROM independent_run_admission_fence fence WHERE pending.thread_id = ${fixture.threadId}::uuid`
