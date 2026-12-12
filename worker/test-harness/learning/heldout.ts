@@ -3,6 +3,7 @@
 // consolidates during or after these runs — the freeze — and nothing is
 // cloned: every (fixture, arm, repeat) has an organisation of its own.
 import type { World } from '@deep/agent'
+import { assertRunAdmission } from '@nessie/db'
 import type { ProviderMessage } from '@nessie/runtime'
 
 import { executeRunJob } from '../../src/run/execute.js'
@@ -58,6 +59,7 @@ export const runHeldOut = async (context: HarnessContext, input: {
   }
   const started = Date.now()
   try {
+    await assertRunAdmission(context.prisma, seeded.payload)
     try { await executeRunJob(context.deps, seeded.payload, { attempt: 1, maxAttempts: 1 }) }
     catch (error) {
       const failed = await context.prisma.run.findUnique({ where: { id: seeded.runId }, select: { status: true } })

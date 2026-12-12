@@ -3,6 +3,7 @@
 // against the episode's world snapshot, its closing reply, then the person's
 // feedback in the same conversation. Consolidation is the real
 // `memory.run.consolidate` handler over each episode run (L3 arms only).
+import { assertRunAdmission } from '@nessie/db'
 import { executeRunMemoryConsolidationJob, buildRunMemoryConsolidationJobPayload } from '../../src/run/memory-consolidation.js'
 import { executeRunJob } from '../../src/run/execute.js'
 import { MemoryConsolidationExtractionSchema, OrchestrateDecideJobPayloadSchema,
@@ -37,6 +38,7 @@ export type EpisodeRun = {
 }
 
 const runToCompletion = async (context: HarnessContext, payload: RunExecuteJobPayload): Promise<string> => {
+  await assertRunAdmission(context.prisma, payload)
   await executeRunJob(context.deps, payload, { attempt: 1, maxAttempts: 1 })
   const run = await context.prisma.run.findUniqueOrThrow({ where: { id: payload.runId }, select: { status: true } })
   return run.status
@@ -120,7 +122,8 @@ export const replayFeedbackStudy = async (context: HarnessContext, org: ArmOrgan
       where: { runId: run.id, toolName: { in: names } }, orderBy: { startedAt: 'asc' },
       select: { toolName: true, success: true },
     })
-    if (actual.length !== names.length || actual.some((call, index) => !call.success || call.toolName !== names[index])) {
+    if (actual.length !== names.length
+      || actual.some((call, index) => !call.success || call.toolName !== names[index])) {
       throw new Error('The scripted second training example did not produce its frozen tool transcript.')
     }
   } finally {
@@ -135,7 +138,8 @@ export const replayFeedbackStudy = async (context: HarnessContext, org: ArmOrgan
   const messages = await context.prisma.message.findMany({ where: { threadId: run.threadId },
     orderBy: { createdAt: 'asc' }, select: { id: true } })
   return [initial, { episodeId: episode.id, runId: run.id, threadId: run.threadId, payload,
-    toolNames: [...new Set(episode.calls.map(call => exposedToolName(call.tool)))], messageIds: messages.map(row => row.id) }]
+    toolNames: [...new Set(episode.calls.map(call => exposedToolName(call.tool)))],
+    messageIds: messages.map(row => row.id) }]
 }
 
 /**
@@ -219,7 +223,8 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
             sourceRunId: payload.runId,
             requestedParameters: { model: request.agent.model ?? null, provider: request.agent.provider ?? null,
               temperature: request.modelConfig.temperature ?? null, reasoningEffort: request.reasoningEffort ?? null,
-              maxOutputTokens: request.maxOutputTokensOverride ?? null, responseFormat: request.responseFormat?.type ?? null },
+              maxOutputTokens: request.maxOutputTokensOverride ?? null,
+              responseFormat: request.responseFormat?.type ?? null },
             output: !followupOnly && typeof result.finalAnswer === 'string' ? result.finalAnswer : null })
           return result
         },
@@ -228,8 +233,9 @@ export const consolidateEpisodes = async (context: HarnessContext, fixture: Lear
         ? frozenExtractor(freeze.cache, `${freeze.key}/${index}`, extract, observe)
         : async input => {
             const expected = fixture.feedbackStudy?.[treatment]
-            const received = expected !== undefined && input.messages.some(message => message.id === run.payload.messageId
-              && message.role === 'user' && message.content === expected)
+            const received = expected !== undefined
+              && input.messages.some(message => message.id === run.payload.messageId
+                && message.role === 'user' && message.content === expected)
             observe({ stage: 'extraction', code: received ? 'followup_received' : 'followup_missing',
               messageCount: input.messages.length })
             if (!received) throw new Error('Writer input did not contain the admitted second human turn.')
