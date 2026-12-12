@@ -102,6 +102,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
+      findMany: async () => [],
       findFirst: async () => ({
         id: '00000000-0000-4000-8000-000000000040',
         projectId,

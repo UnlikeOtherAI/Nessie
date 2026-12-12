@@ -137,6 +137,7 @@ export const makeApp = (options: MakeAppOptions = {}) => {
     },
     spreadsheetHead: { create: async ({ data }: { data: unknown }) => { spreadsheetHeads.push(data); return data } },
     knowledgeSpace: {
+      findMany: async () => [],
       findFirst: async (args: { where: Record<string, unknown> }) => {
         // Personal spaces have a userId filter; project spaces do not.
         if ('userId' in args.where) {

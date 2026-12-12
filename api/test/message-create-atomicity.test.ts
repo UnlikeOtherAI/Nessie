@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { parseAgentId } from '@nessie/schemas'
 
 import { createThreadMessage } from '../src/services/message-create.js'
 import {
   MESSAGE_CHANNEL_AUTHORITY, MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT, MESSAGE_TEAM_MEMBER,
 } from './message-send-authority-fixture.js'
+
+const BOUND_AGENT_ID = parseAgentId('00000000-0000-4000-8000-000000000031')
 
 /**
  * Everything a send writes commits together.
@@ -81,7 +84,7 @@ const makePrisma = () => {
           agentBindings: [{
             agent: {
               agentKind: 'shared',
-              id: 'agent-bound',
+              id: BOUND_AGENT_ID,
               name: 'Bound',
               role: 'assistant',
               systemPrompt: null,
@@ -118,6 +121,7 @@ test('a reply, its agent mentions and its channel copy are written in one transa
 
   const result = await createThreadMessage(prisma, {
     actorContext: MESSAGE_SENDER_CONTEXT,
+    agentMentions: [{ type: 'agent', agentId: BOUND_AGENT_ID }],
     alsoSendToChannel: true,
     content: '@Bound please take this',
     rootMessageId: 'root-1',
@@ -137,10 +141,10 @@ test('a reply, its agent mentions and its channel copy are written in one transa
 
   // The mention merge is part of the row the transaction commits, not a
   // follow-up update.
-  assert.deepEqual(reply?.data.metadata.mentions.agentIds, ['agent-bound'])
+  assert.deepEqual(reply?.data.metadata.mentions.agentIds, [BOUND_AGENT_ID])
   assert.equal(reply?.data.metadata.replyBroadcast, undefined)
   assert.deepEqual(copy?.data.metadata.replyBroadcast, { rootMessageId: 'root-1' })
-  assert.deepEqual(copy?.data.metadata.mentions.agentIds, ['agent-bound'])
+  assert.deepEqual(copy?.data.metadata.mentions.agentIds, [BOUND_AGENT_ID])
 })
 
 test('a top-level post with no agent mention still writes its mentions once', async () => {
