@@ -139,7 +139,7 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.equal((await call('nessie_clients_file_upload', file, unscoped)).scope, 'clients_write')
         const foreignAttachment = await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.attachmentId } })
         await prisma.attachment.update({ where: { id: foreignAttachment.id }, data: { uploaderId: f.outsiderId } })
-        const refusedAttachment = await call('nessie_clients_email_start', { endpointId, to: 'buyer@example.test',
+        const refusedAttachment = await call('nessie_clients_message_start', { channel: 'email', endpointId, to: 'buyer@example.test',
           body: 'Here is the file.', subject: 'Catalogue notes', attachmentIds: [foreignAttachment.id] })
         assert.equal(refusedAttachment.code, 'ATTACHMENTS_UNAVAILABLE')
         const body = picture.markdown + '\n\n[Spring catalogue](' + address + ')'
@@ -152,7 +152,7 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         const stale = await call('nessie_clients_outbox_update', { ...edit, message: { ...edit.message, body: 'Stale' } })
         assert.equal(stale.code, 'OUTBOX_REVISION_CONFLICT')
         const ref = { itemId, expectedRevision: saved.revision }
-        const blocked = await call('nessie_clients_outbox_email_send', ref)
+        const blocked = await call('nessie_clients_outbox_send', { ...ref, channel: 'email' })
         assert.equal(blocked.code, 'OUTBOX_SEND_FAILED')
         assert.equal(blocked.details.refusals[0].code, 'EMAIL_DOCUMENT_NOT_SHARED')
         assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
@@ -163,16 +163,16 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         })
         assert.equal(humanSent.status, 200, await humanSent.text())
         const link = await prisma.documentPublicLink.findFirstOrThrow({ where: { pageId: page.id, revokedAt: null } })
-        const scheduled = await call('nessie_clients_outbox_email_send', { ...ref,
+        const scheduled = await call('nessie_clients_outbox_send', { ...ref, channel: 'email',
           sendAt: new Date(Date.now() + 90_000).toISOString() })
         assert.equal(scheduled.status, 'scheduled', JSON.stringify(scheduled))
-        const unscheduled = await call('nessie_clients_outbox_unschedule', { itemId, expectedRevision: scheduled.revision })
+        const unscheduled = await call('nessie_clients_outbox_transition', { action: 'unschedule', itemId, expectedRevision: scheduled.revision })
         assert.equal(unscheduled.status, 'to_review')
-        const skipped = await call('nessie_clients_outbox_skip', { itemId, expectedRevision: unscheduled.revision })
+        const skipped = await call('nessie_clients_outbox_transition', { action: 'skip', itemId, expectedRevision: unscheduled.revision })
         assert.equal(skipped.status, 'skipped')
-        const restored = await call('nessie_clients_outbox_restore', { itemId, expectedRevision: skipped.revision })
+        const restored = await call('nessie_clients_outbox_transition', { action: 'restore', itemId, expectedRevision: skipped.revision })
         assert.equal(restored.status, 'to_review')
-        const sent = await call('nessie_clients_outbox_email_send', { itemId, expectedRevision: restored.revision })
+        const sent = await call('nessie_clients_outbox_send', { channel: 'email', itemId, expectedRevision: restored.revision })
         assert.equal(sent.status, 'sent', JSON.stringify(sent))
         assert.equal((await read('items/' + itemId)).status, 'sent')
         const mail = await parseInboundEmail(Buffer.from(received[1]!))
@@ -183,7 +183,7 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.match(mail.htmlBody ?? '', /<table/)
         assert.equal(received.length, 2)
         const ownFile = await call('nessie_clients_file_upload', file)
-        const started = await call('nessie_clients_email_start', { endpointId, to: 'new-buyer@example.test', body,
+        const started = await call('nessie_clients_message_start', { channel: 'email', endpointId, to: 'new-buyer@example.test', body,
           subject: 'Catalogue with notes', attachmentIds: [ownFile.attachmentId] })
         assert.ok(started.messageId, JSON.stringify(started))
         const firstMail = await parseInboundEmail(Buffer.from(received[2]!))
@@ -209,26 +209,26 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.equal((await call('nessie_clients_reply_send', { ...target, body: '',
           attachmentIds: [foreignAttachment.id] })).code, 'ATTACHMENTS_UNAVAILABLE')
 
-        const back = { itemId, expectedRevision: sent.revision, note: 'Revise it', everyWaiting: false }
-        assert.equal((await call('nessie_clients_outbox_send_back', back)).code, 'OUTBOX_NOT_ANSWERABLE')
-        assert.equal((await call('nessie_clients_outbox_sms_send', ref)).code, 'OUTBOX_CHANNEL_UNSUPPORTED')
+        const back = { action: 'send_back', itemId, expectedRevision: sent.revision, note: 'Revise it', everyWaiting: false }
+        assert.equal((await call('nessie_clients_outbox_transition', back)).code, 'OUTBOX_NOT_ANSWERABLE')
+        assert.equal((await call('nessie_clients_outbox_send', { ...ref, channel: 'sms' })).code, 'OUTBOX_CHANNEL_UNSUPPORTED')
         assert.equal((await call('nessie_clients_email_link_preview', { url: 'https://example.invalid/video' })).code,
           'EMAIL_PICTURE_UNAVAILABLE')
 
         const cases = [
-          ['item_get', { itemId }, 'clients_read'],
-          ['summary', {}, 'clients_read'],
-          ['request_get', { requestId: prepared.request.id }, 'clients_read'],
-          ['versions_list', { itemId }, 'clients_read'],
-          ['version_get', { itemId, version: 1 }, 'clients_read'],
+          ['get', { itemId }, 'clients_read'],
+          ['list', { summary: true }, 'clients_read'],
+          ['get', { requestId: prepared.request.id }, 'clients_read'],
+          ['get', { itemId, history: true }, 'clients_read'],
+          ['get', { itemId, version: 1 }, 'clients_read'],
           ['followup_prepare', followup, 'clients_write'],
-          ['send_back', back, 'clients_write'],
-          ['skip', ref, 'clients_write'],
-          ['restore', ref, 'clients_write'],
-          ['unschedule', ref, 'clients_write'],
+          ['transition', back, 'clients_write'],
+          ['transition', { action: 'skip', ...ref }, 'clients_write'],
+          ['transition', { action: 'restore', ...ref }, 'clients_write'],
+          ['transition', { action: 'unschedule', ...ref }, 'clients_write'],
           ['update', edit, 'clients_write'],
-          ['sms_send', ref, 'clients_send'],
-          ['email_send', ref, 'clients_send'],
+          ['send', { channel: 'sms', ...ref }, 'clients_send'],
+          ['send', { channel: 'email', ...ref }, 'clients_send'],
         ] as const
         for (const [suffix, args, scope] of cases) {
           assert.equal((await call('nessie_clients_outbox_' + suffix, args, unscoped)).scope, scope, suffix)
@@ -239,13 +239,13 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         ] as const) {
           assert.equal((await call('nessie_clients_email_' + suffix, args, unscoped)).scope, scope, suffix)
         }
-        assert.equal((await call('nessie_clients_outbox_item_get', { itemId })).status, 'sent')
-        assert.deepEqual(await call('nessie_clients_outbox_summary'), await read('summary'))
-        assert.deepEqual(await call('nessie_clients_outbox_request_get', { requestId: prepared.request.id }),
+        assert.equal((await call('nessie_clients_outbox_get', { itemId })).status, 'sent')
+        assert.deepEqual(await call('nessie_clients_outbox_list', { summary: true }), await read('summary'))
+        assert.deepEqual(await call('nessie_clients_outbox_get', { requestId: prepared.request.id }),
           await read('requests/' + prepared.request.id))
-        assert.deepEqual(await call('nessie_clients_outbox_versions_list', { itemId }),
+        assert.deepEqual(await call('nessie_clients_outbox_get', { itemId, history: true }),
           await read('items/' + itemId + '/versions'))
-        assert.deepEqual(await call('nessie_clients_outbox_version_get', { itemId, version: 1 }),
+        assert.deepEqual(await call('nessie_clients_outbox_get', { itemId, version: 1 }),
           await read('items/' + itemId + '/versions/1'))
       } finally {
         await app.close()

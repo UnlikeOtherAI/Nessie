@@ -159,16 +159,11 @@ test('every MCP tool that only looks is declared a read', async () => {
   // Document search and the version list read what the Documents search box and page history show.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
-    'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties', 'nessie_clients_conversation_proposal_review',
-    'nessie_clients_outbox_summary', 'nessie_clients_email_media_check',
-    'nessie_clients_website_chat_folder_candidates',
-    'nessie_clients_sms_status', 'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
-    'nessie_clients_sms_countries', 'nessie_clients_sms_eligibility', 'nessie_clients_sms_register_lookup',
+    'nessie_clients_email_media_check',
+    'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
+    'nessie_clients_sms_countries', 'nessie_clients_sms_register_lookup',
     'nessie_clients_sms_inventory', 'nessie_clients_sms_payment_status',
-    'nessie_finance_overview', 'nessie_finance_client_search', 'nessie_finance_issuer_reconcile',
-    'nessie_finance_association_review', 'nessie_finance_credit_review', 'nessie_finance_invoice_review',
-    'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
-    'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
+    'nessie_finance_overview', 'nessie_finance_billing_review', 'nessie_finance_statement_review',
     'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread', 'nessie_channels_search',
     'nessie_task_search', 'nessie_doc_search', 'nessie_doc_versions',
   ])

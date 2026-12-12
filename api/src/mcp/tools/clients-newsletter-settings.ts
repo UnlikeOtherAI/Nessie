@@ -33,36 +33,22 @@ const RecordId = z.string().min(1).max(200)
 const SettingsShape = NewsletterSettingsUpdateSchema.innerType().shape
 const SettingsPatch = NewsletterSettingsUpdateSchema.innerType().extend({
   defaultAgentId: SettingsShape.defaultAgentId
-    .describe('The team’s default follow-up agent, from nessie_newsletter_agents_list, or null.'),
+    .describe('The team’s default follow-up agent, from nessie_newsletter_settings_get, or null.'),
   picturesFolder: SettingsShape.picturesFolder.describe('The Documents folder pictures come from: a folder page id '
     + 'and its space id, from nessie_space_list and nessie_doc_list. You must be able to open it.'),
   brand: SettingsShape.brand.describe('A part named is replaced whole: industry (a stock trade, or null), '
-    + 'socialLinks, and ownPictures as place → picture id from nessie_newsletter_pictures_list (places from '
-    + 'nessie_newsletter_stock_list).'),
+    + 'socialLinks, and ownPictures as place → picture id from nessie_newsletter_assets_list.'),
   challenge: NewsletterChallengeSettingsUpdateSchema.omit({ secret: true }).strict().nullable().optional()
-    .describe('The form challenge provider and site key. The same provider keeps its secret. Another provider '
-      + 'while a secret is held is refused (NEWSLETTER_CHALLENGE_NOT_CONFIGURED): a person changes it with its '
-      + 'secret at challengeSettingsUrl. null removes protection from every form.'),
+    .describe('The form challenge provider and site key. null removes protection from every form.'),
 })
 const challengeSettingsPath = '/comms/newsletter?tab=settings'
 const challengeSettingsUrl = (adminOrigin: string) => adminOrigin
   ? new URL(challengeSettingsPath, adminOrigin).href : challengeSettingsPath
 
+const TemplateAction = z.enum(['save', 'delete'])
+const RecordUpdateAction = z.enum(['consent', 'remove_suppression'])
+
 export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
-  {
-    name: 'nessie_newsletter_senders_list', title: 'List newsletter senders', effect: 'read',
-    description: 'List the selected team’s newsletter mailboxes you may send from.',
-    inputSchema: {},
-    run: (context) => withNewsletter(context, 'clients_read', async (scope) =>
-      ({ senders: await listNewsletterSenders(context.prisma, scope) })),
-  },
-  {
-    name: 'nessie_newsletter_agents_list', title: 'List newsletter follow-up agents', effect: 'read',
-    description: 'List the agents you can choose to follow up on newsletter activity.',
-    inputSchema: {},
-    run: (context) => withNewsletter(context, 'clients_read', async (scope) =>
-      ({ agents: await listNewsletterAgents(context.prisma, scope) })),
-  },
   {
     name: 'nessie_newsletter_templates_list', title: 'List saved newsletter templates', effect: 'read',
     description: 'List saved newsletter designs in the selected team, including their email documents.',
@@ -71,45 +57,52 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       ({ templates: await listNewsletterTemplates(context.prisma, scope) })),
   },
   {
-    name: 'nessie_newsletter_template_save', title: 'Save a newsletter template', effect: 'write',
-    description: 'Save a campaign’s email (campaignId) as a named team template, as the builder’s Save as template '
-      + 'does. Or pass a content document instead of campaignId. A name the team already uses, in any case, is refused.',
+    name: 'nessie_newsletter_template_write', title: 'Save or delete a newsletter template', effect: 'write',
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    description: 'Save (`action`: save with `name` and either `campaignId` or `content`) or delete (`action`: delete '
+      + 'with `templateId`, uses the delete runner) a saved newsletter template.',
     inputSchema: {
-      name: NewsletterTemplateCreateSchema.shape.name,
-      campaignId: Id.optional().describe('The campaign whose email to save, from nessie_newsletter_campaign_list.'),
-      // Declared as an object, not the stored document's schema at every depth: the route's own schema checks it.
-      content: z.record(z.unknown()).optional()
-        .describe('Instead of campaignId: a content document, { root: { props: style }, content: blocks }.'),
+      action: TemplateAction,
+      name: NewsletterTemplateCreateSchema.shape.name.optional(),
+      campaignId: Id.optional().describe('For save: campaign whose email to save.'),
+      content: z.record(z.unknown()).optional().describe('For save: content document { root, content }.'),
+      templateId: Id.optional().describe('For delete: template id from nessie_newsletter_templates_list.'),
     },
-    run: (context, { campaignId, content, name }) => withNewsletter(context, 'clients_write', async (scope) => {
-      if ((campaignId === undefined) === (content === undefined)) {
-        return { code: 'VALIDATION_ERROR', error: 'Name one email to save: campaignId or content.' }
-      }
-      const saved = typeof campaignId === 'string'
-        ? (await readNewsletterCampaign(context.prisma, scope, Id.parse(campaignId))).content
-        : content
-      return saveTemplate(context.prisma, scope.actorContext, scope,
-        NewsletterTemplateCreateSchema.parse({ content: saved, name }))
-    }),
+    run: (context, { action: rawAction, campaignId, content, name, templateId }) =>
+      withNewsletter(context, 'clients_write', async (scope) => {
+        const action = TemplateAction.parse(rawAction)
+        if (action === 'delete') {
+          await deleteTemplate(context.prisma, scope.actorContext, scope, Id.parse(templateId))
+          return { deleted: true }
+        }
+        if ((campaignId === undefined) === (content === undefined)) {
+          return { code: 'VALIDATION_ERROR', error: 'Name one email to save: campaignId or content.' }
+        }
+        const saved = typeof campaignId === 'string'
+          ? (await readNewsletterCampaign(context.prisma, scope, Id.parse(campaignId))).content
+          : content
+        return saveTemplate(context.prisma, scope.actorContext, scope,
+          NewsletterTemplateCreateSchema.parse({ content: saved, name }))
+      }),
   },
   {
-    name: 'nessie_newsletter_template_delete', title: 'Delete a newsletter template', effect: 'delete',
-    description: 'Delete a saved team template by id from nessie_newsletter_templates_list.',
-    inputSchema: { templateId: Id },
-    run: (context, { templateId }) => withNewsletter(context, 'clients_write', async (scope) => {
-      await deleteTemplate(context.prisma, scope.actorContext, scope, Id.parse(templateId))
-      return { deleted: true }
-    }),
-  },
-  {
-    name: 'nessie_newsletter_settings_get', title: 'Read newsletter settings', effect: 'read',
-    description: 'Read the team’s follow-up choices, pictures folder, postal address, brand (trade, social pages, '
-      + 'own pictures by place) and form challenge settings. Returns the browser address for entering a challenge secret.',
+    name: 'nessie_newsletter_settings_get', title: 'Read newsletter settings, senders and agents', effect: 'read',
+    description: 'Read the team’s newsletter settings (follow-up choices, pictures folder, postal address, brand, '
+      + 'form challenge settings), plus eligible `senders` mailboxes and follow-up `agents`.',
     inputSchema: {},
-    run: (context) => withNewsletterRuntime(context, 'clients_read', async (scope, runtime) => ({
-      ...await readNewsletterSettings(context.prisma, scope),
-      challengeSettingsUrl: challengeSettingsUrl(runtime.adminOrigin()),
-    })),
+    run: (context) => withNewsletterRuntime(context, 'clients_read', async (scope, runtime) => {
+      const [settings, senders, agents] = await Promise.all([
+        readNewsletterSettings(context.prisma, scope),
+        listNewsletterSenders(context.prisma, scope),
+        listNewsletterAgents(context.prisma, scope),
+      ])
+      return {
+        ...settings,
+        senders,
+        agents,
+        challengeSettingsUrl: challengeSettingsUrl(runtime.adminOrigin()),
+      }
+    }),
   },
   {
     name: 'nessie_newsletter_settings_update', title: 'Update newsletter settings', effect: 'write',
@@ -135,32 +128,29 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_list_agent_set', title: 'Set a list’s newsletter agent', effect: 'write',
     description: 'Set the follow-up agent for a contact list (listId from nessie_clients_contactlists_list), or pass '
-      + 'null to clear it. Find eligible agents with nessie_newsletter_agents_list.',
+      + 'null to clear it. Find eligible agents with nessie_newsletter_settings_get.',
     inputSchema: { listId: Id, ...NewsletterListAgentUpdateSchema.shape },
     run: (context, { listId, ...args }) => withNewsletter(context, 'clients_write', (scope) =>
       setListAgent(context.prisma, scope.actorContext, scope, Id.parse(listId),
         NewsletterListAgentUpdateSchema.parse(args).agentId)),
   },
   {
-    name: 'nessie_newsletter_subscriber_alerts_get', title: 'Read your subscriber alerts', effect: 'read',
-    description: 'Read your own newsletter subscriber alert agent, channel, cadence and timezone in the selected team.',
+    name: 'nessie_newsletter_subscriber_alerts_get', title: 'Read subscriber alerts and eligible agents', effect: 'read',
+    description: 'Read your own newsletter subscriber alert agent, channel, cadence and timezone in the selected team, '
+      + 'along with eligible alert agents.',
     inputSchema: {},
-    run: (context) => withNewsletter(context, 'clients_read', (scope) =>
-      readSubscriberAlertPreference(context.prisma, scope)),
-  },
-  {
-    name: 'nessie_newsletter_subscriber_alert_agents_list', title: 'List subscriber alert agents', effect: 'read',
-    description: 'List the agents you can choose to receive your newsletter subscriber alerts.',
-    inputSchema: {},
-    run: (context) => withNewsletter(context, 'clients_read', (scope) =>
-      listSubscriberAlertAgents(context.prisma, scope)),
+    run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
+      const [preference, agents] = await Promise.all([
+        readSubscriberAlertPreference(context.prisma, scope),
+        listSubscriberAlertAgents(context.prisma, scope),
+      ])
+      return { ...preference, availableAgents: agents }
+    }),
   },
   {
     name: 'nessie_newsletter_subscriber_alerts_update', title: 'Update your subscriber alerts', effect: 'write',
     description: 'Change your own subscriber alerts. All four are required, so read them with '
-      + 'nessie_newsletter_subscriber_alerts_get and send the unchanged ones back. agentId null means your own '
-      + 'Personal Assistant; an agent matters only for channel notification. Eligible agents: '
-      + 'nessie_newsletter_subscriber_alert_agents_list.',
+      + 'nessie_newsletter_subscriber_alerts_get and send the unchanged ones back. agentId null means your own Personal Assistant.',
     inputSchema: NewsletterSubscriberAlertPreferenceUpdateSchema.shape,
     run: (context, input) => withNewsletter(context, 'clients_write', (scope) =>
       updateSubscriberAlertPreference(context.prisma, scope.actorContext, scope,
@@ -174,21 +164,30 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       readRecordStanding(runtime.contacts, scope.actorContext, scope, RecordId.parse(recordId))),
   },
   {
-    name: 'nessie_newsletter_record_consent_set', title: 'Record newsletter consent', effect: 'write', openWorld: true,
-    description: 'Record the person’s marketing consent on their CRM record in this team.',
-    inputSchema: { recordId: RecordId, ...NewsletterConsentUpdateSchema.innerType().shape },
-    run: (context, { recordId, ...args }) => withNewsletterRuntime(context, 'clients_write', (scope, runtime) =>
-      setRecordConsent(runtime.contacts, scope.actorContext, scope, RecordId.parse(recordId),
-        NewsletterConsentUpdateSchema.parse(args))),
-  },
-  {
-    name: 'nessie_newsletter_suppression_remove', title: 'Remove a newsletter suppression', effect: 'delete',
-    description: 'Remove a newsletter skip-list entry from nessie_newsletter_record_get. '
-      + 'The record’s marketing consent still applies.',
-    inputSchema: { suppressionId: Id },
-    run: (context, { suppressionId }) => withNewsletter(context, 'clients_write', async (scope) => {
-      await removeSuppression(context.prisma, scope.actorContext, scope, Id.parse(suppressionId))
-      return { deleted: true }
-    }),
+    name: 'nessie_newsletter_record_update', title: 'Record newsletter consent or remove a suppression', effect: 'write',
+    effectForInput: ({ action }) => action === 'remove_suppression' ? 'delete' : 'write',
+    openWorld: true,
+    description: 'Record marketing consent on a CRM record (`action: "consent"` with `recordId` and consent fields), '
+      + 'or remove a newsletter skip-list entry (`action: "remove_suppression"` with `suppressionId`, uses the delete runner).',
+    inputSchema: {
+      action: RecordUpdateAction,
+      recordId: RecordId.optional(),
+      suppressionId: Id.optional(),
+      ...Object.fromEntries(Object.entries(NewsletterConsentUpdateSchema.innerType().shape).map(([k, v]) => [k, v.optional()])),
+    },
+    run: (context, { action: rawAction, recordId, suppressionId, ...args }) => {
+      const action = RecordUpdateAction.safeParse(rawAction)
+      if (action.success && action.data === 'remove_suppression') {
+        return withNewsletter(context, 'clients_write', async (scope) => {
+          await removeSuppression(context.prisma, scope.actorContext, scope, Id.parse(suppressionId))
+          return { deleted: true }
+        })
+      }
+      return withNewsletterRuntime(context, 'clients_write', (scope, runtime) => {
+        RecordUpdateAction.parse(rawAction)
+        return setRecordConsent(runtime.contacts, scope.actorContext, scope, RecordId.parse(recordId),
+          NewsletterConsentUpdateSchema.parse(args))
+      })
+    },
   },
 ]

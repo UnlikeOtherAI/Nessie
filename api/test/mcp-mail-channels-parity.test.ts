@@ -280,9 +280,8 @@ test('tools/list keeps the team and tool dispatch envelope while Mail (18) and C
     for (const expected of [
       'nessie_mail_accounts_list', 'nessie_mail_folders_list', 'nessie_mail_search',
       'nessie_mail_thread_get', 'nessie_mail_organise', 'nessie_mail_attachment_read',
-      'nessie_mail_attachment_save_to_docs', 'nessie_mail_file_upload', 'nessie_mail_draft_create',
-      'nessie_mail_draft_update', 'nessie_mail_draft_list', 'nessie_mail_draft_get',
-      'nessie_mail_draft_discard', 'nessie_mail_send', 'nessie_mail_send_undo',
+      'nessie_mail_attachment_save_to_docs', 'nessie_mail_file_upload', 'nessie_mail_draft_get',
+      'nessie_mail_draft_write', 'nessie_mail_send', 'nessie_mail_send_undo',
       'nessie_mail_create_ticket', 'nessie_mail_send_to_finance', 'nessie_mail_calendar_rsvp',
     ]) {
       assert.match(mailJson, new RegExp(expected))

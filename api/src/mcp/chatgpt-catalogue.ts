@@ -178,11 +178,37 @@ const tighterSchemas: Partial<Record<keyof typeof catalogue, z.ZodRawShape>> = {
   nessie_clients_crm_record_get: { kind: crmKind },
   nessie_clients_crm_record_list: { kind: crmKind },
   nessie_clients_conversation_list: { assignee: z.literal('me').optional() },
+  nessie_clients_outbox_item_get: { itemId: z.string().uuid() },
+  nessie_clients_outbox_skip: { expectedRevision: z.number().int().positive() },
+  nessie_clients_outbox_restore: { expectedRevision: z.number().int().positive() },
+  nessie_clients_contactlist_create: { name: z.string().trim().min(1).max(120) },
+  nessie_clients_contactlist_rename: { listId: z.string().uuid(), name: z.string().trim().min(1).max(120) },
   nessie_clients_contactlist_members_add: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
   nessie_clients_contactlist_members_remove: { recordIds: z.array(z.string().min(1).max(200)).min(1).max(20) },
+  nessie_clients_contact_language_policy_get: { contactId: z.string().uuid() },
+  nessie_clients_contact_language_policy_set: { contactId: z.string().uuid(), revision: z.number().int().nonnegative() },
+  nessie_clients_channel_rename: { label: z.string().trim().min(1).max(120) },
   nessie_newsletter_content_set: { blocks: z.array(z.object({
     type: z.literal('Text'), text: z.string().min(1).max(4_000),
   }).strict()).min(1).max(50) },
+}
+
+type ConsolidatedAdapter = {
+  target: string
+  transform: (args: Record<string, unknown>) => Record<string, unknown>
+}
+
+const consolidatedAdapters: Partial<Record<keyof typeof catalogue, ConsolidatedAdapter>> = {
+  nessie_clients_outbox_item_get: { target: 'nessie_clients_outbox_get', transform: args => args },
+  nessie_clients_outbox_skip: { target: 'nessie_clients_outbox_transition', transform: args => ({ action: 'skip', ...args }) },
+  nessie_clients_outbox_restore: { target: 'nessie_clients_outbox_transition', transform: args => ({ action: 'restore', ...args }) },
+  nessie_clients_contactlist_create: { target: 'nessie_clients_contactlist_write', transform: args => ({ action: 'create', ...args }) },
+  nessie_clients_contactlist_rename: { target: 'nessie_clients_contactlist_write', transform: args => ({ action: 'rename', ...args }) },
+  nessie_clients_contactlist_members_add: { target: 'nessie_clients_contactlist_members_set', transform: args => ({ action: 'add', ...args }) },
+  nessie_clients_contactlist_members_remove: { target: 'nessie_clients_contactlist_members_set', transform: args => ({ action: 'remove', ...args }) },
+  nessie_clients_contact_language_policy_get: { target: 'nessie_clients_translation_get', transform: args => ({ scope: 'contact', ...args }) },
+  nessie_clients_contact_language_policy_set: { target: 'nessie_clients_translation_set', transform: args => ({ scope: 'contact', ...args }) },
+  nessie_clients_channel_rename: { target: 'nessie_clients_channel_update', transform: args => ({ action: 'rename', ...args }) },
 }
 
 const publicScopes = new Set(CHATGPT_MCP_SCOPES)
@@ -210,7 +236,8 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
     [source.name, { source, access: section.access }] as const)))
   const workspaceTools = (Object.keys(catalogue) as (keyof typeof catalogue)[]).map(name => {
     const { description, annotations, inputs, result } = catalogue[name]
-    const entry = sources.get(name)
+    const adapter = consolidatedAdapters[name]
+    const entry = sources.get(adapter?.target ?? name)
     if (!entry) throw new Error(`Missing implementation of ${name}`)
     const { source, access } = entry
     const inputSchema = Object.fromEntries(inputs.split(' ').filter(Boolean).map(key => {
@@ -231,8 +258,9 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
             return { error: 'Choose an editable document draft.' }
           }
         }
-        const input = name === 'nessie_clients_conversation_list' && args.assignee === 'me'
+        const rawInput = name === 'nessie_clients_conversation_list' && args.assignee === 'me'
           ? { ...args, assignee: restricted.actorContext.actor.actorId } : args
+        const input = adapter ? adapter.transform(rawInput) : rawInput
         const payload = await (newsletterDraftReads[name] ?? source.run)(restricted, input)
         if (!object(payload)) throw new Error(`Unexpected result from ${name}`)
         if (payload.error !== undefined) {

@@ -7,8 +7,8 @@ export const calendarSkill: SectionSkill = {
   when: 'See who is busy, away or free, keep the person’s hours and time off, schedule meetings, keep Nessie calendars.',
   scopes: { read: ['calendar_read'], change: ['calendar_write'] },
   things: [
-    'calendar kept in Nessie `calendarId` ← nessie_calendar_list, nessie_calendar_create',
-    'event on it `eventId` ← nessie_calendar_get, nessie_calendar_event_create',
+    'calendar kept in Nessie `calendarId` ← nessie_calendar_list, nessie_calendar_write',
+    'event on it `eventId` ← nessie_calendar_get, nessie_calendar_event_write',
     'time off `id` ← nessie_calendar_availability_get',
     'project `projectId` ← nessie_project_list',
   ],
@@ -20,7 +20,7 @@ export const calendarSkill: SectionSkill = {
     'Working hours, time zone, time off and calendar sharing are the person’s own: change them only when they '
       + 'asked for exactly that.',
     'Events on calendars kept in Nessie send nothing to anybody.',
-    'nessie_calendar_remove deletes a calendar and every event on it, for good.',
+    'nessie_calendar_write (`action` remove) deletes a calendar and every event on it, for good (delete runner).',
   ],
   elsewhere: [
     { section: 'projects', for: 'Projects and the tickets due' },

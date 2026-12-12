@@ -31,13 +31,36 @@ const scopes: Record<string, AgentAccessScope> = {
   phone_call_transfer: 'clients_send',
 }
 
+const toolRoute: Record<string, { name: string; extra?: Record<string, unknown> }> = {
+  sms_number_settings_set: { name: 'sms_number_update', extra: { action: 'settings' } },
+  sms_number_pause: { name: 'sms_number_update', extra: { action: 'pause' } },
+  sms_number_release: { name: 'sms_number_update', extra: { action: 'release' } },
+  sms_number_routing_set: { name: 'sms_number_update', extra: { action: 'routing' } },
+  sms_number_messaging_set: { name: 'sms_number_update', extra: { action: 'messaging' } },
+  sms_number_destination_set: { name: 'sms_number_update', extra: { action: 'destination' } },
+  sms_inbox_access: { name: 'sms_number_update', extra: { action: 'inbox_access' } },
+  sms_number_agent_candidates_list: { name: 'sms_number_get', extra: { mode: 'agent_candidates' } },
+  sms_number_owner_candidates_list: { name: 'sms_number_get', extra: { mode: 'owner_candidates' } },
+  sms_number_prepaid_get: { name: 'sms_number_get', extra: { mode: 'prepaid' } },
+  sms_number_agent_set: { name: 'sms_number_assignment_set', extra: { action: 'sms_agent' } },
+  sms_number_voice_agent_set: { name: 'sms_number_assignment_set', extra: { action: 'voice_agent' } },
+  sms_number_owner_set: { name: 'sms_number_assignment_set', extra: { action: 'owner' } },
+  sms_number_prepaid_set: { name: 'sms_number_prepaid_write', extra: { action: 'set' } },
+  sms_number_prepaid_reconcile: { name: 'sms_number_prepaid_write', extra: { action: 'reconcile' } },
+  phone_call_end: { name: 'phone_call_control', extra: { action: 'end' } },
+  phone_call_transfer: { name: 'phone_call_control', extra: { action: 'transfer' } },
+}
+
 const call = async (origin: string, token: string, name: string, args: Record<string, unknown>) => {
+  const mapped = toolRoute[name]
+  const actualName = mapped?.name ?? name
+  const actualArgs = mapped?.extra ? { ...mapped.extra, ...args } : args
   const response = await fetch(`${origin}/mcp`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, accept: 'application/json, text/event-stream',
       'content-type': 'application/json', 'mcp-protocol-version': '2025-06-18' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: { name: `nessie_clients_${name}`, arguments: args } }),
+      params: { name: `nessie_clients_${actualName}`, arguments: actualArgs } }),
     signal: AbortSignal.timeout(10_000),
   })
   const body = await response.text()
@@ -129,7 +152,7 @@ test('paired number and call tools require their declared scopes and team author
     const refusal = await call(origin, narrow, name, args)
     assert.equal(refusal.scope, scopes[name], `${name}: ${JSON.stringify(refusal)}`)
   }))
-  assert.equal(nessieMcpTools().find(tool => tool.name === 'nessie_clients_sms_number_release')?.effect, 'delete')
+  assert.equal(nessieMcpTools().find(tool => tool.name === 'nessie_clients_sms_number_update')?.effectForInput?.({ action: 'release' }), 'delete')
   for (const name of ['sms_number_settings_set', 'sms_number_pause', 'sms_number_release', 'sms_number_routing_set',
     'sms_number_messaging_set', 'sms_number_destination_set', 'sms_number_operation_recover', 'sms_inbox_access'] as const) {
     assert.equal((await invoke(name, cases[name], member)).code, 'SMS_ADMIN_UNAVAILABLE')

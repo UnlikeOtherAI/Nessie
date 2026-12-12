@@ -62,9 +62,9 @@ databaseTest('MCP edits the templates and batches the UI reads, with scoped Send
   assert.equal(created.isError, false, JSON.stringify(created.data))
   const batchId = created.data.id
   assert.equal((await w.batch(batchId)).fields.opening_time, '09:00')
-  let reviewed = await mcp.call('nessie_clients_outreach_review', { batchId })
+  let reviewed = await mcp.call('nessie_clients_outreach_transition', { action: 'review', batchId })
   for (let turn = 0; !reviewed.data.preview && turn < 10; turn += 1) {
-    reviewed = await mcp.call('nessie_clients_outreach_review', { batchId })
+    reviewed = await mcp.call('nessie_clients_outreach_transition', { action: 'review', batchId })
   }
   assert.equal(reviewed.isError, false, JSON.stringify(reviewed.data))
   assert.ok(reviewed.data.preview)
@@ -97,27 +97,27 @@ databaseTest('MCP service management and the channel form share authority, stora
     apiKeyRef: `secret_browserbase_${randomUUID()}`, createdByUserId: w.seed.manager.id,
   } })
   const endpointId = w.seed.endpoints.mail.id
-  const channels = await mcp.call('nessie_clients_service_channels_list')
+  const channels = await mcp.call('nessie_clients_service_list')
   assert.ok(channels.data.channels.some((row: { id: string }) => row.id === endpointId))
   const serviceId = randomUUID()
-  const saved = await mcp.call('nessie_clients_service_save', { endpointId, serviceId, service: {
+  const saved = await mcp.call('nessie_clients_service_write', { action: 'save', endpointId, serviceId, service: {
     name: 'Check opening times', procedure: 'Read the current opening times from the named shop page.',
     fields: [], capability: { kind: 'team_browser', origins: ['https://shop.example.test'] },
     effect: 'read', identity: 'none',
   } })
   assert.equal(saved.isError, false, JSON.stringify(saved.data))
   assert.equal(saved.data.id, serviceId)
-  const paused = await mcp.call('nessie_clients_service_pause', { endpointId, serviceId, paused: true })
+  const paused = await mcp.call('nessie_clients_service_write', { action: 'pause', endpointId, serviceId, paused: true })
   assert.equal(paused.isError, false, JSON.stringify(paused.data))
   assert.ok(paused.data.pausedAt)
   assert.ok((await w.prisma.commsEndpointService.findUniqueOrThrow({ where: { id: serviceId } })).pausedAt)
   scopes.splice(scopes.indexOf('clients_write'), 1)
-  const readOnly = await mcp.call('nessie_clients_service_pause', { endpointId, serviceId, paused: false })
+  const readOnly = await mcp.call('nessie_clients_service_write', { action: 'pause', endpointId, serviceId, paused: false })
   assert.deepEqual([readOnly.isError, readOnly.data.scope], [true, 'clients_write'])
   scopes.push('clients_write')
   w.as(w.seed.outsider.id)
   assert.equal((await mcp.call('nessie_clients_service_list', { endpointId })).data.code, 'NOT_FOUND')
   w.as(w.seed.manager.id)
-  const removed = await mcp.call('nessie_clients_service_delete', { endpointId, serviceId, remove: true })
+  const removed = await mcp.call('nessie_clients_service_write', { action: 'delete', endpointId, serviceId, remove: true })
   assert.deepEqual(removed.data, { deleted: true })
 })

@@ -112,17 +112,17 @@ databaseTest('paired sales stage writes keep both fences and each route’s auth
   const member = await paired(['clients_read', 'clients_write'], seed.responder.id)
   const denied = await paired(['documents_read'])
   const cataloguePath = '/api/comms/outbox/lifecycle'
-  const rules = await call('nessie_clients_sales_stages_get')
+  const rules = await call('nessie_clients_sales_stage_get')
   assert.deepEqual(rules, await person(cataloguePath))
-  assert.equal((await denied('nessie_clients_sales_stages_get')).scope, 'clients_read')
+  assert.equal((await denied('nessie_clients_sales_stage_get')).scope, 'clients_read')
 
   const stage = { key: 'qualified', label: 'Qualified', mark: 'prospect', color: '#345678', instruction: 'Confirm fit.' }
   const add = { version: rules.version, stages: [...rules.stages, stage] }
-  assert.equal((await member('nessie_clients_sales_stages_update', add)).code, 'OUTBOX_NOT_AUTHORIZED')
-  const added = await call('nessie_clients_sales_stages_update', add)
+  assert.equal((await member('nessie_clients_sales_stage_set', add)).code, 'OUTBOX_NOT_AUTHORIZED')
+  const added = await call('nessie_clients_sales_stage_set', add)
   assert.equal(added.version, rules.version + 1)
-  assert.equal((await call('nessie_clients_sales_stages_update', add)).code, 'OUTBOX_REVISION_CONFLICT')
-  const reordered = await call('nessie_clients_sales_stages_update',
+  assert.equal((await call('nessie_clients_sales_stage_set', add)).code, 'OUTBOX_REVISION_CONFLICT')
+  const reordered = await call('nessie_clients_sales_stage_set',
     { version: added.version, stages: [stage, ...rules.stages] })
   assert.equal(reordered.stages[0].key, stage.key)
 
@@ -130,18 +130,18 @@ databaseTest('paired sales stage writes keep both fences and each route’s auth
   const stream = await prisma.commsStream.findFirstOrThrow({ where: { identityId: contact.id } })
   const ids = { conversationId: contact.conversationId, streamId: stream.id }
   const stagePath = `/api/comms/conversations/${ids.conversationId}/lifecycle?streamId=${ids.streamId}`
-  const before = await call('nessie_clients_conversation_sales_stage_get', ids)
+  const before = await call('nessie_clients_sales_stage_get', ids)
   assert.deepEqual(before, await person(stagePath))
-  assert.equal((await member('nessie_clients_conversation_sales_stage_get', ids)).code, 'OUTBOX_NOT_AUTHORIZED')
+  assert.equal((await member('nessie_clients_sales_stage_get', ids)).code, 'OUTBOX_NOT_AUTHORIZED')
   const correction = { ...ids, expectedGeneration: before.generation, stage: stage.key }
-  assert.equal((await member('nessie_clients_conversation_sales_stage_update', correction)).code, 'OUTBOX_NOT_AUTHORIZED')
-  const changed = await call('nessie_clients_conversation_sales_stage_update', correction)
+  assert.equal((await member('nessie_clients_sales_stage_set', correction)).code, 'OUTBOX_NOT_AUTHORIZED')
+  const changed = await call('nessie_clients_sales_stage_set', correction)
   assert.equal(changed.stage, stage.key)
-  assert.equal((await call('nessie_clients_conversation_sales_stage_update', correction)).code, 'OUTBOX_REVISION_CONFLICT')
+  assert.equal((await call('nessie_clients_sales_stage_set', correction)).code, 'OUTBOX_REVISION_CONFLICT')
 
   const archive = { version: reordered.version, stages: rules.stages }
-  assert.equal((await call('nessie_clients_sales_stages_update', archive)).code, 'OUTBOX_NOT_ANSWERABLE')
-  const retired = await call('nessie_clients_sales_stages_update', { ...archive, replacements: { qualified: 'prospect' } })
+  assert.equal((await call('nessie_clients_sales_stage_set', archive)).code, 'OUTBOX_NOT_ANSWERABLE')
+  const retired = await call('nessie_clients_sales_stage_set', { ...archive, replacements: { qualified: 'prospect' } })
   assert.deepEqual(retired.retired, { qualified: 'prospect' })
   assert.deepEqual(retired, await person(cataloguePath))
   assert.equal((await person(stagePath)).stage, 'prospect')
@@ -191,25 +191,25 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   assert.equal((await person(`/api/knowledge-base/spaces/${space.id}`)).visibility, 'team')
 
   const spaceId = space.id
-  const discover = 'nessie_clients_saved_reply_spaces_list'
+  const discover = 'nessie_clients_saved_reply_list'
   assert.equal((await documents(discover)).scope, 'clients_read')
   assert.deepEqual((await call(discover)).spaces.find((item: { id: string }) => item.id === spaceId),
     { id: spaceId, name: space.name, canWrite: true })
   assert.deepEqual((await readOnly(discover)).spaces.find((item: { id: string }) => item.id === spaceId),
     { id: spaceId, name: space.name, canWrite: false })
-  const draft = { spaceId, title: 'Shipping update', body: 'We will send the confirmed date.', creationKey: randomUUID() }
-  assert.equal((await readOnly('nessie_clients_saved_reply_create', draft)).scope, 'clients_write')
-  assert.equal((await call('nessie_clients_saved_reply_create', { ...draft, spaceId: randomUUID() })).code,
+  const draft = { action: 'create', spaceId, title: 'Shipping update', body: 'We will send the confirmed date.', creationKey: randomUUID() }
+  assert.equal((await readOnly('nessie_clients_saved_reply_write', draft)).scope, 'clients_write')
+  assert.equal((await call('nessie_clients_saved_reply_write', { ...draft, spaceId: randomUUID() })).code,
     'KNOWLEDGE_SPACE_NOT_FOUND')
-  const created = await call('nessie_clients_saved_reply_create', draft)
+  const created = await call('nessie_clients_saved_reply_write', draft)
   assert.ok(created.page, JSON.stringify(created))
   assert.equal(created.page.status, 'draft')
   assert.equal(created.publication.status, 'awaiting_approval')
   assert.equal(created.page.publishedVersion, null)
-  const replay = await call('nessie_clients_saved_reply_create', draft)
+  const replay = await call('nessie_clients_saved_reply_write', draft)
   assert.equal(replay.page.id, created.page.id)
   assert.equal(replay.publication.approvalId, created.publication.approvalId)
-  assert.equal((await call('nessie_clients_saved_reply_create', { ...draft, body: 'Different' })).code,
+  assert.equal((await call('nessie_clients_saved_reply_write', { ...draft, body: 'Different' })).code,
     'KNOWLEDGE_CREATION_CONFLICT')
 
   const search = { spaceId, labels: ['comms-saved-reply'], mode: 'keyword', limit: 50 }
@@ -225,29 +225,29 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   const pageApi = `/api/knowledge-base/pages/${created.page.id}`
   const published = await person(`${pageApi}/publish`, { expectedVersionId: created.page.latestVersion.id })
   assert.equal(published.publishedVersion.id, created.page.latestVersion.id)
-  assert.equal((await call('nessie_clients_saved_reply_create', draft)).publication.status, 'published')
+  assert.equal((await call('nessie_clients_saved_reply_write', draft)).publication.status, 'published')
   const hits = await person('/api/knowledge-base/search', search)
   assert.ok(hits.find((hit: { page: { id: string; publishedVersion: unknown } }) =>
     hit.page.id === created.page.id && hit.page.publishedVersion))
 
-  const update = { pageId: created.page.id, expectedRevision: published.revision, body: 'The new draft.' }
+  const update = { action: 'update', pageId: created.page.id, expectedRevision: published.revision, body: 'The new draft.' }
   const ordinaryPage = await person(`/api/knowledge-base/spaces/${spaceId}/pages`, { title: 'Ordinary document' })
-  assert.equal((await call('nessie_clients_saved_reply_update',
+  assert.equal((await call('nessie_clients_saved_reply_write',
     { ...update, pageId: ordinaryPage.id, expectedRevision: ordinaryPage.revision })).code, 'SAVED_REPLY_NOT_FOUND')
-  assert.equal((await readOnly('nessie_clients_saved_reply_update', update)).scope, 'clients_write')
-  const updated = await call('nessie_clients_saved_reply_update', update)
+  assert.equal((await readOnly('nessie_clients_saved_reply_write', update)).scope, 'clients_write')
+  const updated = await call('nessie_clients_saved_reply_write', update)
   assert.notEqual(updated.page.latestVersion.id, published.publishedVersion.id)
   assert.equal(updated.page.publishedVersion.id, published.publishedVersion.id)
-  assert.equal((await call('nessie_clients_saved_reply_update', update)).code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
+  assert.equal((await call('nessie_clients_saved_reply_write', update)).code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
   assert.equal((await person(pageApi)).latestVersion.id, updated.page.latestVersion.id)
-  assert.equal((await call('nessie_clients_saved_reply_create', draft)).publication.code, 'SAVED_REPLY_PUBLICATION_REFUSED')
+  assert.equal((await call('nessie_clients_saved_reply_write', draft)).publication.code, 'SAVED_REPLY_PUBLICATION_REFUSED')
 
   // A receipt for the creation cannot request review of later metadata with the same version ID.
   const secondDraft = { ...draft, creationKey: randomUUID(), title: 'Returns' }
-  const second = await call('nessie_clients_saved_reply_create', secondDraft)
+  const second = await call('nessie_clients_saved_reply_write', secondDraft)
   await prisma.knowledgePage.update({ where: { id: second.page.id },
     data: { metadata: { edition: 2 }, revision: { increment: 1 } } })
-  const changed = await call('nessie_clients_saved_reply_create', secondDraft)
+  const changed = await call('nessie_clients_saved_reply_write', secondDraft)
   assert.equal(changed.page.latestVersion.id, second.page.latestVersion.id)
   assert.equal(changed.publication.code, 'SAVED_REPLY_PUBLICATION_REFUSED')
 })

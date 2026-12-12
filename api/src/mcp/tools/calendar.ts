@@ -11,16 +11,6 @@ import { nessieCalendarTools } from './nessie-calendars.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
-/**
- * The Calendar through the MCP server (docs/standards/paired-agents.md →
- * "Calendar"): the team's days as far as each person shows them, when people
- * are free together, the granting person's own working hours, time off and
- * what the team sees of their calendar, and a meeting on their own calendar.
- * Each tool calls the function the Calendar page's own control calls, as the
- * person who approved the credential, so a program sees and changes exactly
- * what that person does on the page.
- */
-
 const instant = (what: string) => z.string().datetime({ offset: true })
   .describe(`${what}, as an ISO 8601 instant with an offset, such as 2026-11-23T09:00:00+01:00.`)
 
@@ -34,9 +24,10 @@ const withCalendar = async (
   return run(context.calendar)
 }
 
-/** A refusal in words the program can act on, never an empty answer. */
 const refused = (outcome: { message: string }, extra: Record<string, unknown> = {}) =>
   ({ error: outcome.message, ...extra })
+
+const TimeOffActionSchema = z.enum(['add', 'remove'])
 
 export const calendarTools = (): McpToolDefinition[] => [...teamCalendarTools(), ...nessieCalendarTools()]
 
@@ -88,71 +79,72 @@ const teamCalendarTools = (): McpToolDefinition[] => [
     run: (context) => withCalendar(context, 'calendar_read', (calendar) => calendar.availability(context.actorContext)),
   },
   {
-    name: 'nessie_calendar_working_hours_set', title: 'Set your working hours', effect: 'write',
-    inputSchema: { workingHours: z.object({
-      days: WorkingWeekDaysSchema.describe('For each of mon to sun, `{ start, end }` as HH:MM or null for a day '
-        + 'not worked. At least one working day.'),
-      timeZone: z.string().optional().describe('Omit to keep the person’s time zone. A different zone, '
-        + 'such as Europe/Prague, becomes their time zone.'),
-    }).describe('The hours, in the person’s own time zone.') },
-    description: 'Replace the granting person’s own working hours. The team sees them on the Calendar, and time '
-      + 'outside them is never offered for a meeting. Read the current hours first and change only what was asked.',
+    name: 'nessie_calendar_preferences_set', title: 'Set your calendar preferences', effect: 'write',
+    inputSchema: {
+      workingHours: z.object({
+        days: WorkingWeekDaysSchema.describe('For each of mon to sun, `{ start, end }` as HH:MM or null for a day '
+          + 'not worked. At least one working day.'),
+        timeZone: z.string().optional().describe('Omit to keep the person’s time zone.'),
+      }).optional().describe('Replace the person’s working hours in their time zone.'),
+      timeZone: z.string().min(1).max(100).optional()
+        .describe('An IANA time zone, such as Europe/Prague, America/New_York or UTC.'),
+      sharing: CalendarVisibilitySchema.optional().describe('`guests`: titles, places and guests. '
+        + '`everything`: titles and places. `busy`: busy time only. `nothing`: nothing.'),
+    },
+    description: 'Change one or more of the granting person’s own calendar preferences: `workingHours`, `timeZone` '
+      + 'and/or `sharing` (what the team sees). Read nessie_calendar_availability_get first and change only what '
+      + 'the person asked for.',
     run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      const given = z.object({ days: z.unknown(), timeZone: z.string().optional() }).safeParse(input.workingHours)
-      const week = WorkingWeekSchema.safeParse({ days: given.success ? given.data.days : undefined })
-      if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
-      const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
-        ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
-      if (!outcome.ok) return refused(outcome)
-      return { workingHours: (await calendar.availability(context.actorContext)).workingHours }
+      if (input.workingHours === undefined && input.timeZone === undefined && input.sharing === undefined) {
+        return { error: 'Provide workingHours, timeZone, sharing, or any combination of them.' }
+      }
+      const result: Record<string, unknown> = {}
+      if (input.timeZone !== undefined) {
+        const outcome = await calendar.setTimeZone(context.actorContext, z.string().min(1).max(100).parse(input.timeZone))
+        if (!outcome.ok) return refused(outcome)
+        result.timeZone = outcome.timeZone
+      }
+      if (input.workingHours !== undefined) {
+        const given = z.object({ days: z.unknown(), timeZone: z.string().optional() }).safeParse(input.workingHours)
+        const week = WorkingWeekSchema.safeParse({ days: given.success ? given.data.days : undefined })
+        if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
+        const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
+          ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
+        if (!outcome.ok) return refused(outcome)
+        result.workingHours = (await calendar.availability(context.actorContext)).workingHours
+      }
+      if (input.sharing !== undefined) {
+        const sharing = CalendarVisibilitySchema.parse(input.sharing)
+        const outcome = await calendar.setSharing(context.actorContext, sharing)
+        if (!outcome.ok) return refused(outcome)
+        result.sharing = sharing
+      }
+      return result
     }),
   },
   {
-    name: 'nessie_calendar_time_zone_set', title: 'Set your time zone', effect: 'write',
-    inputSchema: { timeZone: z.string().min(1).max(100)
-      .describe('An IANA time zone, such as Europe/Prague, America/New_York or UTC.') },
-    description: 'Set the time zone the granting person keeps. Their working hours are in it, and their agents '
-      + 'read times in it. It stays until they change it, also when their device is elsewhere. Set it only when '
-      + 'they asked for exactly this.',
+    name: 'nessie_calendar_time_off_write', title: 'Add or remove time off', effect: 'write',
+    effectForInput: ({ action }) => action === 'remove' ? 'delete' : 'write',
+    inputSchema: {
+      action: TimeOffActionSchema,
+      start: instant('When the time off starts (for action add)').optional(),
+      end: instant('When it ends (for action add)').optional(),
+      id: z.string().min(6).max(40).optional().describe('The stretch’s id from nessie_calendar_availability_get (for action remove).'),
+    },
+    description: 'Add (`action`: add with `start` and `end`, write runner) or remove (`action`: remove with `id`, '
+      + 'delete runner) a stretch of the granting person’s own time off in Nessie.',
     run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      const outcome = await calendar.setTimeZone(context.actorContext, z.string().min(1).max(100).parse(input.timeZone))
-      return outcome.ok ? { timeZone: outcome.timeZone } : refused(outcome)
-    }),
-  },
-  {
-    name: 'nessie_calendar_time_off_add', title: 'Add time off', effect: 'write',
-    inputSchema: { start: instant('When the time off starts'), end: instant('When it ends') },
-    description: 'Mark the granting person away between two instants. The team sees "Away" for that time and '
-      + 'nothing more; it is kept in Nessie and changes nothing in the person’s calendar account.',
-    run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      const stretch = TimeOffEntrySchema.safeParse({ id: 'pending', start: input.start, end: input.end })
-      if (!stretch.success) return { error: 'Time off ends after it starts and lasts at most a year.' }
-      const { start, end } = stretch.data
-      const outcome = await calendar.addTimeOff(context.actorContext, { start, end })
-      return outcome.ok ? { added: outcome.entry } : refused(outcome)
-    }),
-  },
-  {
-    name: 'nessie_calendar_time_off_remove', title: 'Remove time off', effect: 'delete',
-    inputSchema: { id: z.string().min(6).max(40)
-      .describe('The stretch’s id from nessie_calendar_availability_get.') },
-    description: 'Remove one stretch of the granting person’s own time off by its id.',
-    run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
+      const action = TimeOffActionSchema.parse(input.action)
+      if (action === 'add') {
+        const stretch = TimeOffEntrySchema.safeParse({ id: 'pending', start: input.start, end: input.end })
+        if (!stretch.success) return { error: 'Time off ends after it starts and lasts at most a year.' }
+        const { start, end } = stretch.data
+        const outcome = await calendar.addTimeOff(context.actorContext, { start, end })
+        return outcome.ok ? { added: outcome.entry } : refused(outcome)
+      }
       const id = z.string().min(6).max(40).parse(input.id)
       const outcome = await calendar.removeTimeOff(context.actorContext, id)
       return outcome.ok ? { removed: id } : refused(outcome)
-    }),
-  },
-  {
-    name: 'nessie_calendar_sharing_set', title: 'Choose what your team sees of your calendar', effect: 'write',
-    inputSchema: { sharing: CalendarVisibilitySchema.describe('`guests`: titles, places and who each event is '
-      + 'with. `everything`: titles and places. `busy`: only that the time is taken. `nothing`: nothing.') },
-    description: 'Change what the granting person’s team sees of their connected calendar. It is that person’s '
-      + 'own choice and nobody else’s: set it only when they asked for exactly this.',
-    run: (context, input) => withCalendar(context, 'calendar_write', async (calendar) => {
-      const sharing = CalendarVisibilitySchema.parse(input.sharing)
-      const outcome = await calendar.setSharing(context.actorContext, sharing)
-      return outcome.ok ? { sharing } : refused(outcome)
     }),
   },
   {

@@ -216,16 +216,19 @@ dbTest('an agent finds, reads and changes the rest of Clients through the MCP to
     execute(request('clients_workspace_change', input)) as Promise<Record<string, never>>
 
   const sections = (await read({ action: 'tools_list' })).sections as { id: string; tools: number }[]
-  assert.deepEqual(sections.map(section => section.id).sort(), ['clients-campaigns', 'clients-channels',
-    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-phone'], 'Clients, and nothing outside it')
+  assert.deepEqual(sections.map(section => section.id).sort(), [
+    'clients-channels', 'clients-contacts', 'clients-crm', 'clients-followups', 'clients-forms',
+    'clients-imports', 'clients-inbox', 'clients-newsletters', 'clients-outbox', 'clients-outreach',
+    'clients-phone', 'clients-signatures',
+  ], 'Clients, and nothing outside it')
   assert.ok(sections.every(section => section.tools > 0))
   const channelTools = (await read({ action: 'tools_list', section: 'clients-channels' })).tools as {
     name: string; effect: string }[]
   assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_get')?.effect, 'read')
-  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_rename')?.effect, 'write')
-  const described = (await read({ action: 'tools_describe', names: ['nessie_clients_channel_rename'] })).tools as {
+  assert.equal(channelTools.find(tool => tool.name === 'nessie_clients_channel_update')?.effect, 'write')
+  const described = (await read({ action: 'tools_describe', names: ['nessie_clients_channel_update'] })).tools as {
     inputSchema: { properties: Record<string, unknown> } }[]
-  assert.deepEqual(Object.keys(described[0]!.inputSchema.properties).sort(), ['endpointId', 'label'])
+  assert.ok('endpointId' in described[0]!.inputSchema.properties && 'label' in described[0]!.inputSchema.properties)
   assert.equal((await read({ action: 'tools_describe', names: ['nessie_ticket_create'] })).code, 'TOOL_NOT_FOUND',
     'a tool outside Clients is not there to describe or run')
 
@@ -242,16 +245,16 @@ dbTest('an agent finds, reads and changes the rest of Clients through the MCP to
   assert.ok(managed, 'a read across Clients lists the channel the person manages')
   assert.equal(managed.role, 'manager')
   // The effect is the tool's own: a change is not run as a read, nor a read as a change.
-  assert.equal((await read({ action: 'tool_read', name: 'nessie_clients_channel_rename',
-    arguments: { endpointId: managed.id, label: 'Recepce' } })).code, 'TOOL_EFFECT_MISMATCH')
+  assert.equal((await read({ action: 'tool_read', name: 'nessie_clients_channel_update',
+    arguments: { action: 'rename', endpointId: managed.id, label: 'Recepce' } })).code, 'TOOL_EFFECT_MISMATCH')
   assert.equal((await change({ action: 'tool_write', name: 'nessie_clients_channel_list' })).code,
     'TOOL_EFFECT_MISMATCH')
-  assert.equal((await change({ action: 'tool_write', name: 'nessie_clients_channel_rename',
+  assert.equal((await change({ action: 'tool_write', name: 'nessie_clients_channel_update',
     arguments: { endpointId: managed.id } })).code, 'INVALID_ARGUMENTS', 'the tool’s own schema, before anything runs')
   assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: managed.id } })).label, managed.label)
 
-  const renamed = await change({ action: 'tool_write', name: 'nessie_clients_channel_rename',
-    arguments: { endpointId: managed.id, label: 'Recepce' } }) as unknown as { label: string }
+  const renamed = await change({ action: 'tool_write', name: 'nessie_clients_channel_update',
+    arguments: { action: 'rename', endpointId: managed.id, label: 'Recepce' } }) as unknown as { label: string }
   assert.equal(renamed.label, 'Recepce')
   assert.equal((await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: managed.id } })).label, 'Recepce')
 

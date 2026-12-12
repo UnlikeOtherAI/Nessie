@@ -152,13 +152,13 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
     assert.deepEqual({ a: stored.mcp_edit_probe_a, b: stored.mcp_edit_probe_b }, { a: true, b: false })
 
     // Reach is read by anybody who may see the agent; a member sees its own policy keys.
-    const reach = await owner('nessie_agent_access_get', { agentId })
+    const reach = await owner('nessie_agent_config_get', { agentId, aspect: 'access' })
     assert.equal(reach.isError, false, JSON.stringify(reach.payload))
     assert.deepEqual({ browserEnabled: reach.payload.browserEnabled, canGrant: reach.payload.canGrant },
       { browserEnabled: false, canGrant: false })
     // The browser is an organisation owner's or admin's grant.
     const browser = await owner('nessie_agent_access_set', { agentId, browser: true })
     assert.equal(browser.isError, true, JSON.stringify(browser.payload))
-    assert.equal((await owner('nessie_agent_access_get', { agentId })).payload.browserEnabled, false)
+    assert.equal((await owner('nessie_agent_config_get', { agentId, aspect: 'access' })).payload.browserEnabled, false)
   }, removeJobs)
 })

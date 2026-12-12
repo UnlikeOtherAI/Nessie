@@ -13,7 +13,8 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 const Conversation = z.object({ conversationId: z.string().uuid() })
-const Suggestion = z.object({ suggestionId: z.string().uuid().describe('An id from nessie_clients_crm_suggestion_list.') })
+const suggestionIdSchema = z.string().uuid().describe('An id from nessie_clients_crm_suggestion_list.')
+const SuggestionActAction = z.enum(['retry', 'create', 'cancel', 'confirm', 'reconcile'])
 
 type SuggestionService = NonNullable<McpClientsRuntime['crmSuggestions']>
 const suggestionTool = (
@@ -38,33 +39,37 @@ export const clientsCrmSuggestionTools = (): McpToolDefinition[] => [
   }, (service, actor, input) =>
     readCrmMessageSuggestions(service, actor, Conversation.parse(input).conversationId)),
   suggestionTool({
-    name: 'nessie_clients_crm_suggestion_retry', title: 'Retry message CRM review', effect: 'write',
-    inputSchema: { ...Conversation.shape, ...CommsCrmSuggestionRetryInputSchema.shape },
-    description: 'Retry CRM review for a conversation or one of its messages and return the current cards.',
-  }, (service, actor, input) =>
-    readCrmMessageSuggestions(service, actor, input.conversationId as string,
-      CommsCrmSuggestionRetryInputSchema.parse({ messageId: input.messageId }))),
-  suggestionTool({
-    name: 'nessie_clients_crm_suggestion_decide', title: 'Add or cancel a message CRM suggestion', effect: 'write',
-    inputSchema: { ...Suggestion.shape, ...CommsCrmSuggestionDecisionInputSchema.shape, action: z.enum(['create', 'cancel']) },
-    description: 'Add or cancel a card from nessie_clients_crm_suggestion_list. For a contact detail that needs a target, '
-      + 'choose a person or business with nessie_clients_crm_record_list. If the CRM asks for confirmation, '
-      + 'show the request to the person before calling nessie_clients_crm_suggestion_confirm.',
-  }, (service, actor, { suggestionId, ...body }) => decideCrmMessageSuggestion(service, actor,
-    suggestionId as string, CommsCrmSuggestionDecisionInputSchema.parse(body), actor.actionContext.requestId)),
-  suggestionTool({
-    name: 'nessie_clients_crm_suggestion_confirm', title: 'Confirm a message CRM suggestion', effect: 'write',
-    inputSchema: { ...Suggestion.shape, ...CommsCrmSuggestionConfirmInputSchema.shape },
-    description: 'After the person confirms, use the continuation from nessie_clients_crm_suggestion_decide '
-      + 'in a separate request to confirm that exact change.',
-  }, (service, actor, { suggestionId, ...body }) => confirmCrmMessageSuggestion(service, actor,
-    suggestionId as string, CommsCrmSuggestionConfirmInputSchema.parse(body).continuation,
-    actor.actionContext.requestId)),
-  suggestionTool({
-    name: 'nessie_clients_crm_suggestion_reconcile', title: 'Reconcile a message CRM suggestion', effect: 'write',
-    inputSchema: { ...Suggestion.shape, ...CommsCrmSuggestionReconcileInputSchema.shape },
-    description: 'Resolve an uncertain CRM write by matching its card to the CRM record it created. '
-      + 'Find the record with nessie_clients_crm_record_list.',
-  }, (service, actor, { suggestionId, ...body }) => reconcileCrmMessageSuggestion(service, actor,
-    suggestionId as string, CommsCrmSuggestionReconcileInputSchema.parse(body).recordId)),
+    name: 'nessie_clients_crm_suggestion_act', title: 'Act on a message CRM suggestion', effect: 'write',
+    inputSchema: {
+      action: SuggestionActAction,
+      conversationId: z.string().uuid().optional(),
+      messageId: CommsCrmSuggestionRetryInputSchema.shape.messageId,
+      suggestionId: suggestionIdSchema.optional(),
+      target: CommsCrmSuggestionDecisionInputSchema.shape.target,
+      continuation: CommsCrmSuggestionConfirmInputSchema.shape.continuation.optional(),
+      recordId: CommsCrmSuggestionReconcileInputSchema.shape.recordId.optional(),
+    },
+    description: 'Act on CRM suggestion cards (`action`: retry with `conversationId` + optional `messageId`; '
+      + 'create or cancel with `suggestionId` + optional `target`; confirm with `suggestionId` + `continuation`; '
+      + 'reconcile with `suggestionId` + `recordId`).',
+  }, (service, actor, input) => {
+    const action = SuggestionActAction.parse(input.action)
+    if (action === 'retry') {
+      return readCrmMessageSuggestions(service, actor, Conversation.parse({ conversationId: input.conversationId }).conversationId,
+        CommsCrmSuggestionRetryInputSchema.parse({ messageId: input.messageId }))
+    }
+    const id = suggestionIdSchema.parse(input.suggestionId)
+    if (action === 'create' || action === 'cancel') {
+      return decideCrmMessageSuggestion(service, actor, id,
+        CommsCrmSuggestionDecisionInputSchema.parse({ action, ...(input.target !== undefined ? { target: input.target } : {}) }),
+        actor.actionContext.requestId)
+    }
+    if (action === 'confirm') {
+      return confirmCrmMessageSuggestion(service, actor, id,
+        CommsCrmSuggestionConfirmInputSchema.parse({ continuation: input.continuation }).continuation,
+        actor.actionContext.requestId)
+    }
+    return reconcileCrmMessageSuggestion(service, actor, id,
+      CommsCrmSuggestionReconcileInputSchema.parse({ recordId: input.recordId }).recordId)
+  }),
 ]

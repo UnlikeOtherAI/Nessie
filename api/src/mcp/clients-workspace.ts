@@ -105,9 +105,10 @@ export const createClientsWorkspace = (
     run: async (actor, effect, name, args) => {
       const tool = tools.get(name)
       if (!tool) return refusal('TOOL_NOT_FOUND', 'That tool is unavailable. Use a name from tools_list.', { name })
-      if (tool.effect !== effect) {
-        return refusal('TOOL_EFFECT_MISMATCH', `${name} is a ${tool.effect}: run it with the ${tool.effect} action.`,
-          { effect: tool.effect })
+      const expectedEffect = tool.effectForInput?.(args) ?? tool.effect
+      if (expectedEffect !== effect) {
+        return refusal('TOOL_EFFECT_MISMATCH', `${name} is a ${expectedEffect}: run it with the ${expectedEffect} action.`,
+          { effect: expectedEffect })
       }
       const schema = normalizeObjectSchema(tool.inputSchema)
       const parsed = schema ? await safeParseAsync(schema, args) : { success: true as const, data: {} }

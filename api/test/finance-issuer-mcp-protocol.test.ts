@@ -32,14 +32,14 @@ test('paired issuer and series approval retains the exact native operation over 
   const run = (tool: string, args: Record<string, unknown>, client = paired, effect = 'read') =>
     call(client, 'nessie_tool_run_' + effect, { name: 'nessie_finance_' + tool, arguments: args })
 
-  const section = await call(paired, 'nessie_tool_section_get', { section: 'finance' })
+  const section = await call(paired, 'nessie_tool_section_get', { section: 'finance-billing' })
   assert.equal(section.error, false)
-  assert.ok(section.value.tools.some((tool: { name: string }) => tool.name === 'nessie_finance_issuer_propose'))
-  const described = await call(paired, 'nessie_tool_section_get', { tools: ['nessie_finance_issuer_propose'] })
+  assert.ok(section.value.tools.some((tool: { name: string }) => tool.name === 'nessie_finance_document_propose'))
+  const described = await call(paired, 'nessie_tool_section_get', { tools: ['nessie_finance_document_propose'] })
   const descriptor = described.value.tools[0]
   assert.equal(descriptor?.effect, 'write')
   const schema = JSON.stringify(descriptor?.inputSchema)
-  for (const field of ['issuer.configure', 'expectedConfigurationVersion', 'series.create', 'seriesId'])
+  for (const field of ['issuer.configure', 'series.create'])
     assert.ok(schema.includes(field), field)
 
   const original = await run('issuer_get', { ledgerId: f.ledgerId })
@@ -50,7 +50,8 @@ test('paired issuer and series approval retains the exact native operation over 
     business: { ...old.configuration.business, legalName: 'Fixture reviewed issuer' } }
   const intent = { action: 'issuer.configure', command: { contractVersion: 1, ledgerId: f.ledgerId, key: randomUUID(),
     expectedConfigurationVersion: 1, configuration, commercialProfile: old.commercialProfile } }
-  const propose = (input: unknown, client = paired) => run('issuer_propose', { intent: input }, client, 'write')
+  const propose = (input: { action: string; command: Record<string, unknown> }, client = paired) =>
+    run('document_propose', input, client, 'write')
   assert.equal((await propose(intent, reader)).value.scope, 'finance_write')
   assert.equal((await propose(intent, sibling)).error, true)
   const opened = await propose(intent)
@@ -62,15 +63,15 @@ test('paired issuer and series approval retains the exact native operation over 
   const list = await f.person('GET', '/api/finance/native/issuer/proposals')
   assert.equal(list.status, 200)
   assert.deepEqual(list.body?.data, [proposal])
-  const verify = (action: string, key: string) => run('operation_get', { ledgerId: f.ledgerId, key, action })
+  const verify = (action: string, key: string) => run('operation_get', { mode: 'native', ledgerId: f.ledgerId, key, action })
   const namespace = { ...intent.command, key: randomUUID(), ledgerId: randomUUID() }
-  const lostSetup = await run('issuer_reconcile', { command: namespace })
+  const lostSetup = await run('issuer_get', { mode: 'reconcile', command: namespace })
   assert.equal(lostSetup.error, false, JSON.stringify(lostSetup.value))
   assert.equal(lostSetup.value.status, 'namespace_rejected')
   assert.deepEqual(lostSetup.value.canonical, { ledgerId: f.ledgerId,
     issuerId: old.configuration.reference.issuerId, configurationVersion: 1 })
-  assert.equal((await run('issuer_reconcile', { command: intent.command })).value.status, 'unresolved')
-  const crossed = await run('issuer_reconcile', { command: namespace }, sibling)
+  assert.equal((await run('issuer_get', { mode: 'reconcile', command: intent.command })).value.status, 'unresolved')
+  const crossed = await run('issuer_get', { mode: 'reconcile', command: namespace }, sibling)
   assert.equal(crossed.error, true)
   assert.equal(crossed.value.canonical, undefined)
   const decide = (id: string, intentHash: string, decision = 'approved') =>

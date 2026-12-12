@@ -148,8 +148,8 @@ test('cash effects retain exact human approval and readback over MCP', {
     original: bytes.toString('base64') }
   const receiptId = await direct(upload)
   await direct({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId: fixture.accountId, date: when })
-  const draftOnly = 'nessie_finance_receipt_void_draft'
-  const wrongState = await run(writer, 'write', draftOnly, { key: randomUUID(),
+  const draftOnly = 'nessie_finance_cash_save'
+  const wrongState = await run(writer, 'write', draftOnly, { mode: 'void_draft', key: randomUUID(),
     command: { action: 'voidReceipt', receiptId, expectedRevision: 2, reason: 'Draft-only attempt' } })
   assert.equal(wrongState.failed, true)
   assert.equal((await fixture.prisma.financeCashReceipt.findUniqueOrThrow({ where: { id: receiptId } })).voidedAt, null)
@@ -185,7 +185,7 @@ test('cash effects retain exact human approval and readback over MCP', {
 %%EOF`).toString('base64') })
   const countEntries = () => fixture.prisma.financeCashEntry.count({ where: { bookId } })
   const before = await countEntries()
-  const args = { key: randomUUID(), command: { action: 'voidReceipt', receiptId: unpostedId,
+  const args = { mode: 'void_draft', key: randomUUID(), command: { action: 'voidReceipt', receiptId: unpostedId,
     expectedRevision: 1, reason: 'Cancelled unposted receipt' } }
   assert.equal((await run(reader, 'write', draftOnly, args)).failed, true)
   const saved = await run(writer, 'write', draftOnly, args)

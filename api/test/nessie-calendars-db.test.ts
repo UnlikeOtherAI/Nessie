@@ -206,14 +206,14 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
     tools.find((entry) => entry.name === tool)!.run(who, input) as Promise<Record<string, unknown>>
   const listed = await run('nessie_calendar_list', context('petr', ['calendar_read']))
   assert.deepEqual((listed.calendars as NessieCalendar[]).map((calendar) => calendar.kind), ['team', 'person'])
-  const viaTool = await run('nessie_calendar_event_create', context('petr', ['calendar_read', 'calendar_write']), {
-    calendarId: holidays.id, title: 'Stand-up', start: at('09:00'), end: at('09:15'), attendees: [users.petr!.id] })
+  const viaTool = await run('nessie_calendar_event_write', context('petr', ['calendar_read', 'calendar_write']), {
+    action: 'create', calendarId: holidays.id, title: 'Stand-up', start: at('09:00'), end: at('09:15'), attendees: [users.petr!.id] })
   assert.equal(viaTool.title, 'Stand-up')
-  const refused = await run('nessie_calendar_event_create', context('petr', ['calendar_read', 'calendar_write']), {
-    calendarId: janaOwn.id, title: 'Not mine', start: at('09:00'), end: at('09:15') })
+  const refused = await run('nessie_calendar_event_write', context('petr', ['calendar_read', 'calendar_write']), {
+    action: 'create', calendarId: janaOwn.id, title: 'Not mine', start: at('09:00'), end: at('09:15') })
   assert.ok(typeof refused.error === 'string', 'a refusal is told in words')
-  assert.equal((await run('nessie_calendar_event_remove', context('petr', ['calendar_read', 'calendar_write']),
-    { eventId: viaTool.id as string })).id, viaTool.id)
+  assert.equal((await run('nessie_calendar_event_write', context('petr', ['calendar_read', 'calendar_write']),
+    { action: 'remove', eventId: viaTool.id as string })).id, viaTool.id)
 
   // ── The list also names the reader's own provider accounts, and nobody else's ──
   for (const [provider, account, scopes] of [

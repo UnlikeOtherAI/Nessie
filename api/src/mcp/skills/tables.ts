@@ -22,7 +22,8 @@ export const tablesSkill: SectionSkill = {
     'A table with no project is seen and changed by everyone in the team.',
   ],
   elsewhere: [
-    { section: 'documents', for: 'Spreadsheets and the files to import' },
+    { section: 'spreadsheets', for: 'Spreadsheet documents' },
+    { section: 'documents', for: 'Files and spaces to import from' },
     { section: 'projects', for: 'Projects' },
   ],
   toolSetHash: 'a4c11d8d3c0236f3',

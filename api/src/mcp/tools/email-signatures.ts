@@ -24,7 +24,6 @@ const privateAddressSelection = async (context: McpToolContext): Promise<Readonl
 const fieldId = z.string().uuid().describe('A field id from nessie_clients_signature_get.')
 const userId = z.string().uuid().optional().describe('Defaults to the signed-in person.')
 const valuesWrite = UpdateSignatureValuesBodySchema.extend({ userId })
-const fieldUpdate = UpdateSignatureFieldBodySchema.extend({ fieldId })
 const address = z.object({
   kind: z.enum(['mailbox', 'comms', 'channel', 'agent']).describe(
     'Use mailbox for a connected mailbox, comms for a Google or Microsoft account, channel for a Clients '
@@ -41,20 +40,40 @@ const picture = z.object({
   contentBase64: z.string().min(1).max(4 * Math.ceil(SIGNATURE_PICTURE_UPLOAD_MAX_BYTES / 3)),
 })
 
-const withSignature = async <T>(context: McpToolContext, scope: 'clients_read' | 'clients_write',
-  work: (services: NonNullable<McpClientsRuntime['signatures']>) => Promise<T>) => {
+const withSignature = async <T>(
+  context: McpToolContext,
+  scope: 'clients_read' | 'clients_write',
+  work: (services: NonNullable<McpClientsRuntime['signatures']>) => Promise<T>,
+) => {
   requireScope(context.scopes, scope)
   const services = context.clients?.signatures
   if (!services) return CLIENTS_UNAVAILABLE
   return clientsCall(() => work(services))
 }
 
+const SignatureGetMode = z.enum(['company', 'values', 'address']).default('company')
+const SignatureFieldAction = z.enum(['create', 'update', 'delete'])
+
 export const emailSignatureTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_clients_signature_get', title: 'Read the company signature', effect: 'read',
-    description: 'Read the company email signature’s Markdown, design, default setting, custom fields and published pictures.',
-    inputSchema: {},
-    run: (context) => withSignature(context, 'clients_read', ({ company }) => company.overview(context.actorContext)),
+    name: 'nessie_clients_signature_get', title: 'Read email signature, field values or address preview', effect: 'read',
+    description: 'Read email signature state: mode `company` (default) reads the company template, design, default '
+      + 'switch, custom fields and pictures; mode `values` (optional `userId`) reads a person’s field values; '
+      + 'mode `address` (with `address: { kind, id }`) reads one address’s switch and rendered HTML preview.',
+    inputSchema: {
+      mode: SignatureGetMode.optional(),
+      userId,
+      address: address.optional(),
+    },
+    run: (context, input) => withSignature(context, 'clients_read', async (services) => {
+      const mode = SignatureGetMode.parse(input.mode)
+      if (mode === 'company') return services.company.overview(context.actorContext)
+      if (mode === 'values') {
+        return services.company.values(context.actorContext, userId.parse(input.userId) ?? context.actorContext.actor.actorId)
+      }
+      const target = address.parse(input.address)
+      return services.addresses.get(context.actorContext, target, await privateAddressSelection(context))
+    }),
   },
   {
     name: 'nessie_clients_signature_template_set', title: 'Save the company signature', effect: 'write',
@@ -66,39 +85,36 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
       company.saveTemplate(context.actorContext, UpdateSignatureTemplateBodySchema.parse(input))),
   },
   {
-    name: 'nessie_clients_signature_field_create', title: 'Create a signature field', effect: 'write',
-    description: 'Add a custom field to the company signature. The label supplies the field key unless you provide one. '
-      + 'Requires an organisation owner or admin.',
-    inputSchema: CreateSignatureFieldBodySchema.shape,
-    run: (context, input) => withSignature(context, 'clients_write', ({ company }) =>
-      company.createField(context.actorContext, CreateSignatureFieldBodySchema.parse(input))),
-  },
-  {
-    name: 'nessie_clients_signature_field_update', title: 'Edit a signature field', effect: 'write',
-    description: 'Rename or reorder a custom field from nessie_clients_signature_get. Requires an organisation owner or admin.',
-    inputSchema: fieldUpdate.shape,
-    run: (context, input) => withSignature(context, 'clients_write', ({ company }) => {
-      const { fieldId, ...body } = fieldUpdate.parse(input)
-      return company.updateField(context.actorContext, fieldId, body)
-    }),
-  },
-  {
-    name: 'nessie_clients_signature_field_delete', title: 'Delete a signature field', effect: 'delete',
-    description: 'Delete a custom field from nessie_clients_signature_get and all values saved for it. '
-      + 'Requires an organisation owner or admin.',
-    inputSchema: { fieldId },
+    name: 'nessie_clients_signature_field_write', title: 'Create, update or delete a signature field', effect: 'write',
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    description: 'Manage company signature custom fields (`action`: create, update or delete; org owner/admin). '
+      + 'create takes label (and optional key); update takes fieldId plus label and/or position; '
+      + 'delete takes fieldId, removes all saved values for it, and uses the delete runner.',
+    inputSchema: {
+      action: SignatureFieldAction,
+      fieldId: fieldId.optional(),
+      label: CreateSignatureFieldBodySchema.shape.label.optional(),
+      key: CreateSignatureFieldBodySchema.shape.key,
+      position: UpdateSignatureFieldBodySchema.shape.position,
+    },
     run: (context, input) => withSignature(context, 'clients_write', async ({ company }) => {
+      const action = SignatureFieldAction.parse(input.action)
+      if (action === 'create') {
+        return company.createField(context.actorContext, CreateSignatureFieldBodySchema.parse({
+          label: input.label,
+          ...(input.key !== undefined ? { key: input.key } : {}),
+        }))
+      }
       const id = fieldId.parse(input.fieldId)
+      if (action === 'update') {
+        return company.updateField(context.actorContext, id, UpdateSignatureFieldBodySchema.parse({
+          ...(input.label !== undefined ? { label: input.label } : {}),
+          ...(input.position !== undefined ? { position: input.position } : {}),
+        }))
+      }
       await company.deleteField(context.actorContext, id)
       return { deleted: true, fieldId: id }
     }),
-  },
-  {
-    name: 'nessie_clients_signature_values_get', title: 'Read signature field values', effect: 'read',
-    description: 'Read your own signature field values. An organisation owner or admin can name another person in the organisation.',
-    inputSchema: { userId },
-    run: (context, input) => withSignature(context, 'clients_read', ({ company }) =>
-      company.values(context.actorContext, userId.parse(input.userId) ?? context.actorContext.actor.actorId)),
   },
   {
     name: 'nessie_clients_signature_values_set', title: 'Save signature field values', effect: 'write',
@@ -106,8 +122,8 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
       + 'you want to keep. An organisation owner or admin can name another person in the organisation.',
     inputSchema: valuesWrite.shape,
     run: (context, input) => withSignature(context, 'clients_write', ({ company }) => {
-      const { userId, values } = valuesWrite.parse(input)
-      return company.values(context.actorContext, userId ?? context.actorContext.actor.actorId, { values })
+      const { userId: targetUserId, values } = valuesWrite.parse(input)
+      return company.values(context.actorContext, targetUserId ?? context.actorContext.actor.actorId, { values })
     }),
   },
   {
@@ -134,18 +150,8 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_signature_address_get', title: 'Read an email address’s signature', effect: 'read',
-    description: 'Read an address’s signature switch and rendered HTML. The preview uses your details for connected '
-      + 'accounts and Clients email channels, and the configured agent identity for hosted mailboxes.',
-    inputSchema: address.shape,
-    run: (context, input) => withSignature(context, 'clients_read', async (services) => {
-      const target = address.parse(input)
-      return services.addresses.get(context.actorContext, target, await privateAddressSelection(context))
-    }),
-  },
-  {
     name: 'nessie_clients_signature_address_set', title: 'Set an email address’s signature', effect: 'write',
-    description: 'Set the switch for an address you manage. Call nessie_clients_signature_address_get first. '
+    description: 'Set the switch for an address you manage. Call nessie_clients_signature_get (mode address) first. '
       + 'Use null to follow the company setting, true to turn it on, or false to turn it off.',
     inputSchema: addressWrite.shape,
     run: (context, input) => withSignature(context, 'clients_write', async (services) => {

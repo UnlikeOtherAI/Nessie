@@ -135,9 +135,9 @@ test('channel agent changes run with the person’s prepared authority; reads do
     { endpointAgents } as unknown as McpToolContext['clients'])
   const tools = clientsChannelAgentTools()
   const agentId = randomUUID()
-  await tool(tools, 'nessie_clients_channel_agent_set').run(context, { endpointId, agentId, mode: 'draft' })
-  await tool(tools, 'nessie_clients_channel_agent_remove').run(context, { endpointId, agentId })
-  await tool(tools, 'nessie_clients_channel_agents_list').run(context, { endpointId })
+  await tool(tools, 'nessie_clients_channel_agent_set').run(context, { action: 'set', endpointId, agentId, mode: 'draft' })
+  await tool(tools, 'nessie_clients_channel_agent_set').run(context, { action: 'remove', endpointId, agentId })
+  await tool(tools, 'nessie_clients_channel_agents_get').run(context, { endpointId })
   assert.deepEqual(seen, [
     { operation: 'set', status: 'allowed' },
     { operation: 'remove', status: 'allowed' },

@@ -125,10 +125,9 @@ databaseTest('a program reads and works the inbox as its person, inside their te
   }
 })
 
-test('newsletter delivery tools require the standalone send grant', async () => {
-  const newsletter = nessieMcpTools().filter((tool) =>
-    /^nessie_newsletter_campaign_(send|schedule|test_send|resume)$/.test(tool.name))
-  assert.equal(newsletter.length, 4)
+test('newsletter delivery tool requires the standalone send grant', async () => {
+  const newsletter = nessieMcpTools().filter((tool) => tool.name === 'nessie_newsletter_campaign_send')
+  assert.equal(newsletter.length, 1)
   const context = { scopes: ['clients_read', 'clients_write'] } as McpToolContext
   for (const tool of newsletter) {
     assert.equal(tool.effect, 'write', tool.name)
@@ -204,44 +203,44 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   const privateSender = senders.find(entry => entry.privateMailbox)!
   assert.equal((await edit.call('nessie_mail_accounts_list')).payload.scope, 'mail_read')
   const args = { itemId, expectedRevision: 0, to: ['sarah@example.test', 'jo@example.test'], cc: ['copy@example.test'] }
-  const blocked = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailB.id })
+  const blocked = await edit.call('nessie_clients_outbox_update', { ...args, endpointId: fixture.emailB.id })
   assert.equal(blocked.payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
-  const saved = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailA.id })
+  const saved = await edit.call('nessie_clients_outbox_update', { ...args, endpointId: fixture.emailA.id })
   assert.equal(saved.isError, false, JSON.stringify(saved.payload))
   assert.equal(saved.payload.from, fixture.emailA.address)
   assert.equal(saved.payload.message.to, args.to.join(', '))
   assert.equal(saved.payload.message.cc, args.cc[0])
   const requestPage = await edit.call('nessie_clients_outbox_list', { request: prepared.request.id })
   assert.deepEqual(requestPage.payload.items.map((item: { id: string }) => item.id), [itemId])
-  const history = await edit.call('nessie_clients_outbox_list', { itemId, history: true })
+  const history = await edit.call('nessie_clients_outbox_get', { itemId, history: true })
   assert.equal(history.isError, false, JSON.stringify(history.payload))
   assert.equal(history.payload.versions[0].version, 1)
   assert.equal(history.payload.versions[0].body, undefined)
-  const prior = await edit.call('nessie_clients_outbox_list', { itemId, version: 1 })
+  const prior = await edit.call('nessie_clients_outbox_get', { itemId, version: 1 })
   assert.equal(prior.payload.to, 'original@example.test')
   assert.equal(prior.payload.body, 'Hello')
   const reviewed = {
-    itemId, expectedRevision: saved.payload.revision, sendAt: new Date(Date.now() + 60_000).toISOString(),
+    channel: 'email', itemId, expectedRevision: saved.payload.revision, sendAt: new Date(Date.now() + 60_000).toISOString(),
   }
-  assert.equal((await edit.call('nessie_clients_outbox_email_send', reviewed)).payload.scope, 'clients_send')
-  const scheduled = await send.call('nessie_clients_outbox_email_send', reviewed)
+  assert.equal((await edit.call('nessie_clients_outbox_send', reviewed)).payload.scope, 'clients_send')
+  const scheduled = await send.call('nessie_clients_outbox_send', reviewed)
   assert.equal(scheduled.isError, false, JSON.stringify(scheduled.payload))
   assert.equal(scheduled.payload.status, 'scheduled')
   assert.equal(scheduled.payload.message.cc, args.cc[0])
-  const unscheduled = await edit.call('nessie_clients_outbox_unschedule', {
-    itemId, expectedRevision: scheduled.payload.revision,
+  const unscheduled = await edit.call('nessie_clients_outbox_transition', {
+    action: 'unschedule', itemId, expectedRevision: scheduled.payload.revision,
   })
   assert.equal(unscheduled.isError, false, JSON.stringify(unscheduled.payload))
-  const draft = await edit.call('nessie_clients_outbox_email_update', {
+  const draft = await edit.call('nessie_clients_outbox_update', {
     itemId, expectedRevision: unscheduled.payload.revision, endpointId: privateSender.id,
   })
   assert.equal(draft.isError, false, JSON.stringify(draft.payload))
   assert.equal(draft.payload.from, personal.externalUserId)
   assert.equal(draft.payload.status, 'to_review')
   assert.deepEqual(draft.payload.message, { ...unscheduled.payload.message, senderEndpointId: privateSender.id })
-  const privateReview = { itemId, expectedRevision: draft.payload.revision }
+  const privateReview = { channel: 'email', itemId, expectedRevision: draft.payload.revision }
   for (const input of [privateReview, { ...privateReview, sendAt: reviewed.sendAt }]) {
-    assert.equal((await send.call('nessie_clients_outbox_email_send', input)).payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
+    assert.equal((await send.call('nessie_clients_outbox_send', input)).payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
   }
   await prisma.commsConnection.update({ where: { id: personal.id }, data: { status: 'disconnected' } })
   const afterDisconnect = await edit.call('nessie_clients_outbox_email_senders_list')
@@ -275,7 +274,7 @@ databaseTest('a program edits a team email account in place and never reaches pr
   const listed = await client.call('nessie_clients_mailbox_list')
   assert.deepEqual(listed.payload.connections.map((row: { id: string }) => row.id), [help.id],
     'the team’s mailbox; not a colleague’s own, and not this person’s own while it is unselected')
-  const read = await client.call('nessie_clients_mailbox_get', { mailboxConnectionId: help.id })
+  const read = await client.call('nessie_clients_mail_account_get', { mode: 'settings', mailboxConnectionId: help.id })
   assert.deepEqual([read.payload.label, read.payload.canChangeServers, read.payload.canChangeUsername],
     ['Help', false, false], 'a channel manager who is not an admin renames it and no more')
   assert.equal('agentIds' in read.payload, false)
@@ -283,19 +282,19 @@ databaseTest('a program edits a team email account in place and never reaches pr
   // Private mail is outside Clients scopes: every tool answers as if it were not there.
   const accountId = `mailbox:${mine.id}`
   for (const [tool, args] of [
-    ['nessie_clients_mailbox_get', { mailboxConnectionId: mine.id }],
-    ['nessie_clients_mailbox_update', { mailboxConnectionId: mine.id, label: 'Taken' }],
-    ['nessie_clients_mailbox_test', { mailboxConnectionId: mine.id }],
-    ['nessie_clients_mail_account_sync_get', { accountId }],
-    ['nessie_clients_mail_account_sync_set', { accountId, pollIntervalMinutes: 30 }],
-    ['nessie_clients_mail_account_actions_get', { accountId }],
-    ['nessie_clients_mailbox_get', { mailboxConnectionId: theirs.id }],
+    ['nessie_clients_mail_account_get', { mode: 'settings', mailboxConnectionId: mine.id }],
+    ['nessie_clients_mail_account_update', { mode: 'settings', mailboxConnectionId: mine.id, label: 'Taken' }],
+    ['nessie_clients_mail_account_action', { action: 'test', mailboxConnectionId: mine.id }],
+    ['nessie_clients_mail_account_get', { mode: 'sync', accountId }],
+    ['nessie_clients_mail_account_update', { mode: 'sync', accountId, pollIntervalMinutes: 30 }],
+    ['nessie_clients_mail_account_get', { mode: 'actions', accountId }],
+    ['nessie_clients_mail_account_get', { mode: 'settings', mailboxConnectionId: theirs.id }],
   ] as const) {
     assert.equal((await client.call(tool, args)).payload.code, 'ACCOUNT_NOT_FOUND', tool)
   }
   assert.equal((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mine.id } })).label, 'Work mail')
 
-  const renamed = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, label: 'Front desk' })
+  const renamed = await client.call('nessie_clients_mail_account_update', { mode: 'settings', mailboxConnectionId: help.id, label: 'Front desk' })
   assert.equal(renamed.isError, false, JSON.stringify(renamed.payload))
   assert.equal(renamed.payload.label, 'Front desk')
   assert.equal(JSON.stringify(renamed.payload).includes('password'), false)
@@ -306,15 +305,15 @@ databaseTest('a program edits a team email account in place and never reaches pr
   // A password or a mail server is not a field a program has: the call is refused before any service runs.
   for (const forbidden of [{ password: 'guess' }, { imapHost: 'mail.elsewhere.test' }, { smtpHost: 'smtp.elsewhere.test' },
     { address: 'other@example.test' }]) {
-    const refused = await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, ...forbidden })
+    const refused = await client.call('nessie_clients_mail_account_update', { mode: 'settings', mailboxConnectionId: help.id, ...forbidden })
     assert.ok(refused.isError || typeof refused.payload.code === 'string', JSON.stringify(forbidden))
   }
   // Sharing proved this sign-in: its channel manager cannot point it at another account.
-  assert.equal((await client.call('nessie_clients_mailbox_update',
-    { mailboxConnectionId: help.id, username: 'somebody-else' })).payload.code, 'NOT_PERMITTED')
-  assert.equal((await client.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id })).payload.code,
+  assert.equal((await client.call('nessie_clients_mail_account_update',
+    { mode: 'settings', mailboxConnectionId: help.id, username: 'somebody-else' })).payload.code, 'NOT_PERMITTED')
+  assert.equal((await client.call('nessie_clients_mail_account_update', { mode: 'settings', mailboxConnectionId: help.id })).payload.code,
     'NOTHING_TO_CHANGE')
-  const readOnly = await reader.call('nessie_clients_mailbox_update', { mailboxConnectionId: help.id, label: 'Read only' })
+  const readOnly = await reader.call('nessie_clients_mail_account_update', { mode: 'settings', mailboxConnectionId: help.id, label: 'Read only' })
   assert.ok(readOnly.isError || typeof readOnly.payload.code === 'string', 'a read-only program changes nothing')
   const stored = await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: help.id } })
   assert.deepEqual([stored.label, stored.imapHost, stored.smtpHost, stored.username, stored.address],
@@ -322,19 +321,19 @@ databaseTest('a program edits a team email account in place and never reaches pr
 
   // The account page's own settings: a member reads the team mailbox's check, and only its manager sets it.
   const teamAccount = `mailbox:${help.id}`
-  const cadence = await client.call('nessie_clients_mail_account_sync_get', { accountId: teamAccount })
+  const cadence = await client.call('nessie_clients_mail_account_get', { mode: 'sync', accountId: teamAccount })
   assert.deepEqual([cadence.payload.pollIntervalMinutes, cadence.payload.canManage], [null, false])
-  assert.equal((await client.call('nessie_clients_mail_account_sync_set',
-    { accountId: teamAccount, pollIntervalMinutes: 30 })).payload.code, 'ACCOUNT_NOT_MANAGEABLE')
+  assert.equal((await client.call('nessie_clients_mail_account_update',
+    { mode: 'sync', accountId: teamAccount, pollIntervalMinutes: 30 })).payload.code, 'ACCOUNT_NOT_MANAGEABLE')
 
   // An address a colleague connected for Clients only is its managers' alone, settings included.
   const restricted = await prisma.mailboxConnection.create({ data: { organizationId, address: 'sales@example.test',
     label: 'Sales', username: 'sales@example.test', imapHost: 'imap.example.test', imapPort: 993,
     smtpHost: 'smtp.example.test', smtpPort: 587, teamId: fixture.teamA.id, clientsOnly: true,
     createdByUserId: fixture.mate.id } })
-  for (const tool of ['nessie_clients_mail_account_sync_get', 'nessie_clients_mail_account_actions_get'] as const) {
-    assert.equal((await client.call(tool, { accountId: `mailbox:${restricted.id}` })).payload.code,
-      'ACCOUNT_NOT_FOUND', tool)
+  for (const mode of ['sync', 'actions'] as const) {
+    assert.equal((await client.call('nessie_clients_mail_account_get', { mode, accountId: `mailbox:${restricted.id}` })).payload.code,
+      'ACCOUNT_NOT_FOUND', mode)
   }
 })
 
@@ -352,16 +351,23 @@ test('customer messages, calls, SMS purchases and paid settlement require client
   }
   assert.deepEqual(needSend.sort(),
     ['nessie_clients_conversation_automation_resume',
-      'nessie_clients_email_start', 'nessie_clients_outbox_email_send', 'nessie_clients_outbox_sms_send',
-      'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_phone_call_place', 'nessie_clients_phone_call_transfer',
-      'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_reconcile', 'nessie_clients_sms_number_prepaid_set',
+      'nessie_clients_message_start', 'nessie_clients_outbox_send',
+      'nessie_clients_outreach_send',
+      'nessie_clients_phone_call_place',
+      'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_write',
       'nessie_clients_sms_number_purchase',
-      'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
-      'nessie_clients_telephone_profile_verification_start',
-      'nessie_newsletter_campaign_resume',
-      'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
-      'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
+      'nessie_newsletter_campaign_send'])
+  // Action-scoped tools that require clients_send for their sending/billing actions.
+  for (const [name, args] of [
+    ['nessie_clients_phone_call_control', { action: 'transfer' }],
+    ['nessie_clients_sms_payment_action', { action: 'continue' }],
+    ['nessie_clients_telephone_profile_write', { action: 'verification_start' }],
+    ['nessie_newsletter_signup_act', { action: 'resend' }],
+  ] as const) {
+    const found = nessieMcpTools().find((t) => t.name === name)!
+    await assert.rejects(found.run({ scopes: held } as unknown as McpToolContext, args), (error) =>
+      error instanceof McpScopeError && error.required === 'clients_send', name)
+  }
 })
 
 test('a program is never Meta’s human agent', () => {
