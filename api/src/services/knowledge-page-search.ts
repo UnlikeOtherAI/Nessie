@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   createDocumentSearchGenerator,
-  htmlToPlainText,
   searchDocumentsOnce,
   type DocumentSearchScope,
   type KnowledgeProvider,
@@ -16,6 +15,7 @@ import type { KnowledgeAccess } from '../mcp/tool-context.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from '../routes/knowledge-base-access.js'
 import type { RouteDeps } from '../routes/types.js'
 import { searchKnowledgePagesByKeyword } from './knowledge-keyword-search.js'
+import { publishedKnowledgeSnippet } from './knowledge-search-snippet.js'
 import { checkPolicy } from './policy.js'
 import { getQueryEmbedding } from './search-query-embedding.js'
 
@@ -25,7 +25,6 @@ export type KnowledgePageSearchResult = {
 }
 
 const DEFAULT_LIMIT = 20
-const SNIPPET_MAX_LENGTH = 280
 
 /**
  * Documents in `GET /api/search` for a signed-in person: offered only when
@@ -101,7 +100,7 @@ export const searchKnowledgePages = async (
       // sees the published words, never a draft's passages or the score they earned.
       if (match.restricted) return { page, snippet: '' }
       return page.publishedReadOnly
-        ? { page, snippet: htmlToPlainText(page.publishedVersion?.body ?? '').slice(0, SNIPPET_MAX_LENGTH) }
+        ? { page, snippet: publishedKnowledgeSnippet(page.publishedVersion?.body) }
         : { page, snippet, passages: match.passages, score: match.score }
     }),
   }
