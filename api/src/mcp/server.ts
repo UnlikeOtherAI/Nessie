@@ -374,7 +374,11 @@ export const buildNessieMcpServer = (
   }
 
   // Keep the SDK's tools/call handler and all registrations. Only replace its list handler
-  // and expose admitted section/workflow skills as `skill://` MCP resources (SEP-2640 / P9).
+  // and expose build-wide static capability guidance as `skill://` MCP resources (SEP-2640 / P9).
+  // Matches `discovery.ts`: resources describe static capabilities per build, while tool
+  // execution independently enforces team section and scope entitlement.
+  const CANONICAL_SKILL_ID = /^[a-z0-9-]+(?:\.[a-z0-9-]+)?$/
+  const RESOURCE_NOT_FOUND = -32002
   const allSkills = sections.flatMap((section) => [section.skill, ...(section.workflows ?? [])])
   server.server.registerCapabilities({
     tools: { listChanged: false },
@@ -401,9 +405,12 @@ export const buildNessieMcpServer = (
       throw new McpError(ErrorCode.InvalidParams, `Unsupported resource URI: ${uri}`)
     }
     const skillId = uri.slice('skill://'.length)
+    if (!CANONICAL_SKILL_ID.test(skillId)) {
+      throw new McpError(ErrorCode.InvalidParams, `Malformed skill resource URI: ${uri}`)
+    }
     const skill = findSkill(sections, skillId)
     if (!skill) {
-      throw new McpError(ErrorCode.InvalidParams, skillNotFound(skillId).error)
+      throw new McpError(RESOURCE_NOT_FOUND, skillNotFound(skillId).error, { uri })
     }
     return {
       contents: [{

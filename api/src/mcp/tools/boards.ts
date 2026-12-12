@@ -6,9 +6,9 @@ import { selectedTeamIdOf } from '@nessie/db'
 import {
   BOARD_TASK_LIMIT,
   CreateTicketInputSchema,
-  UpdateTicketFieldsInputSchema,
   createTicketFieldsFor,
   updateTicketFieldsFor,
+  updateTicketInputSchemaFor,
   isAdminActor,
   isTaskHierarchyErrorCode,
   taskHierarchyRefusalSentence,
@@ -57,6 +57,8 @@ import { readTaskDocuments } from './task-documents.js'
  * disagree with the one that actually runs, and the disagreement would look
  * like a write that succeeded and then vanished at the next sync.
  */
+
+const McpUpdateTicketFieldsSchema = updateTicketInputSchemaFor('mcp')
 
 /** The one sentence every unreachable id gets, so an agent cannot tell "absent" from "not yours". */
 export const TASK_NOT_REACHABLE = 'Task not found, or not one this account can reach.'
@@ -383,7 +385,14 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
     name: 'nessie_task_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
-      const args = CreateTicketInputSchema.parse(input)
+      const parsed = CreateTicketInputSchema.safeParse(input)
+      if (!parsed.success) {
+        return {
+          code: 'MCP_TOOL_INPUT_INVALID',
+          error: parsed.error.issues[0]?.message ?? 'Invalid ticket create fields.',
+        }
+      }
+      const args = parsed.data
       // A program has no conversation to take a project from
       // (`CREATE_TICKET_SURFACE_DIFFERENCES.mcp`), so its schema requires one.
       const projectId = z.string().uuid().parse(args.projectId)
@@ -460,9 +469,12 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
 
       const rawFields = { ...input }
       delete rawFields.taskId
-      const parsed = UpdateTicketFieldsInputSchema.safeParse(rawFields)
+      const parsed = McpUpdateTicketFieldsSchema.safeParse(rawFields)
       if (!parsed.success) {
-        return { error: parsed.error.issues[0]?.message ?? 'Invalid ticket update fields.' }
+        return {
+          code: 'MCP_TOOL_INPUT_INVALID',
+          error: parsed.error.issues[0]?.message ?? 'Invalid ticket update fields.',
+        }
       }
       const fields = Object.fromEntries(
         Object.entries(parsed.data).filter(([, value]) => value !== undefined),

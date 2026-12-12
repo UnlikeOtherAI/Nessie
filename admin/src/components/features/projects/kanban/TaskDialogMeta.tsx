@@ -90,12 +90,6 @@ export const TaskDialogMeta = ({
   const teamInterface = useTeamInterface()
   const [assigneeOpened, setAssigneeOpened] = useState(false)
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
-  // Assignable people load when the Assignee picker opens or a user custom field needs them.
-  const needsPeople = assigneeOpened || fieldDefinitions.some((field) => field.type === 'user')
-  const { data: assignees = [] } = useTaskAssignees({ enabled: needsPeople })
-  const { data: agents = [] } = useAgents()
-  // The project's boards answer which board a ticket's labels live on.
-  const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
     ? { name: task.assigneeName } : null
@@ -103,7 +97,18 @@ export const TaskDialogMeta = ({
     ? delegatedTicketName(delegatedOwner)
     : assignee?.kind === 'user' && assignee.id === task?.assigneeUserId && task.assigneeName
       ? userDisplayLabel(task.assigneeName)
-      : undefined
+      : assignee?.kind === 'agent' && assignee.id === task?.assigneeAgentId && task.assigneeName
+        ? task.assigneeName
+        : undefined
+  // Assignable people load when the Assignee picker opens, a user custom field needs them,
+  // or a restored draft selects a human whose name is not on the ticket payload.
+  const needsPeople = assigneeOpened
+    || fieldDefinitions.some((field) => field.type === 'user')
+    || (assignee?.kind === 'user' && !restingAssigneeLabel)
+  const { data: assignees = [] } = useTaskAssignees({ enabled: needsPeople })
+  const { data: agents = [] } = useAgents()
+  // The project's boards answer which board a ticket's labels live on.
+  const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
   // A type's role decides the tree: an epic is in no epic (H3).
   const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
   const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'

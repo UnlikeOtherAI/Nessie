@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { admittedTicketCards, readDocumentLinkedTicketRows, TaskDocumentLinkError } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
+import { taskReadableBy, taskViewerOf } from '../../services/tasks.js'
 import type { McpToolContext } from '../tool-context.js'
 
 /** A linked ticket as `nessie_doc_get` names it: enough to open it with `nessie_task_get`. */
@@ -45,7 +46,8 @@ export const readDocumentTickets = async (
   try {
     const rows = await readDocumentLinkedTicketRows(
       { prisma: context.prisma, provider: access.provider, viewer: admitted.viewer, actor,
-        actorContext: admitted.actor },
+        actorContext: admitted.actor,
+        isTicketReadable: taskReadableBy(context.prisma, taskViewerOf(admitted.actor)) },
       pageId,
       { take: MAX_DOCUMENT_TICKETS + 1, after: null },
     )

@@ -19,7 +19,7 @@ import {
   transitionProjectTask,
   updateProjectTask,
 } from '@nessie/team-admin'
-import { CreateTicketInputSchema, UpdateTicketFieldsInputSchema } from '@nessie/schemas'
+import { CreateTicketInputSchema, updateTicketInputSchemaFor } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -53,6 +53,7 @@ import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
   IdSchema,
+  ticketAudienceUserIds,
   TicketStatusSchema,
   projectFor,
   projectTicketFor,
@@ -209,7 +210,7 @@ export const runTicketCreateTool = async (
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
     projectId,
-    taskUserIds: [args.assigneeUserId ?? null],
+    taskUserIds: ticketAudienceUserIds(args),
   })
   const created = await createProjectTask(context.prisma, {
     rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
@@ -253,6 +254,7 @@ export const runTicketCreateTool = async (
 }
 
 const UpdateTarget = z.object({ ticketId: IdSchema })
+const BuiltinUpdateTicketFieldsSchema = updateTicketInputSchemaFor('builtin')
 
 export const runTicketUpdateTool = async (
   context: BuiltinToolRuntimeContext,
@@ -261,7 +263,7 @@ export const runTicketUpdateTool = async (
   const { ticketId } = UpdateTarget.parse(input)
   const rawFields = { ...input }
   delete rawFields.ticketId
-  const fields = UpdateTicketFieldsInputSchema.parse(rawFields)
+  const fields = BuiltinUpdateTicketFieldsSchema.parse(rawFields)
   if (Object.keys(fields).length === 0) {
     throw new Error('Provide at least one ticket field to update.')
   }
@@ -270,11 +272,12 @@ export const runTicketUpdateTool = async (
   await assertProjectWriteDestination(context, {
     organizationId: member.organizationId,
     projectId: ticket.projectId!,
-    taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
+    taskUserIds: ticketAudienceUserIds(ticket),
   })
   const updated = await updateProjectTask(
     context.prisma,
     {
+      rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
       taskId: ticketId,
       organizationId: member.organizationId,
       fields,

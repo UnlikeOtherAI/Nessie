@@ -3,10 +3,14 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createNativeKnowledgeProvider, type SpaceViewer } from '@nessie/knowledge'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { readDocumentLinkedTicketRows, type PersonTaskActor } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
+import { personRelatedSeeds, documentTicketsReader } from '../src/services/entity-related-readers.js'
+import { taskReadableBy, taskViewerOf } from '../src/services/tasks.js'
 import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { boardTools } from '../src/mcp/tools/boards.js'
 import { taskSearchTools } from '../src/mcp/tools/task-search.js'
@@ -228,4 +232,101 @@ runDatabaseTest('the MCP ticket search withholds the same run-derived task', asy
 
   assert.ok(!JSON.stringify(result).includes('PRIVATE-BOARD-CANARY'), 'the private run prompt reached the MCP search')
   assert.deepEqual(result.tasks.map((task) => task.title).sort(), ['Human board ticket', 'Public board ticket'])
+})
+
+runDatabaseTest('document linked tickets and Related seeds withhold the same run-derived task', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => {
+    await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
+    await prisma.$disconnect()
+  })
+
+  await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
+  const tasks = await prisma.task.findMany({
+    where: { organizationId: s.organizationId },
+    select: { id: true, title: true },
+  })
+  const privateTask = tasks.find((task) => task.title === 'Private board ticket')!
+  const publicTask = tasks.find((task) => task.title === 'Public board ticket')!
+  const space = await prisma.knowledgeSpace.create({
+    data: {
+      organizationId: s.organizationId,
+      projectId: s.projectId,
+      name: 'Board Docs',
+      visibility: 'project',
+      createdBy: s.ownerId,
+    },
+  })
+  const page = await prisma.knowledgePage.create({
+    data: {
+      spaceId: space.id,
+      organizationId: s.organizationId,
+      projectId: s.projectId,
+      title: 'Shared spec',
+      status: 'published',
+      createdBy: s.ownerId,
+    },
+  })
+  await prisma.taskDocumentLink.createMany({
+    data: [
+      { taskId: privateTask.id, pageId: page.id, createdBy: s.ownerId },
+      { taskId: publicTask.id, pageId: page.id, createdBy: s.ownerId },
+    ],
+  })
+
+  const actorContext = actorContextFor(s)
+  const viewer: SpaceViewer = {
+    team: { id: s.teamId, projectIds: new Set([s.projectId]) },
+    baseEntitled: true,
+    bypass: false,
+    organizationRole: 'owner',
+    uoaMembershipVerified: true,
+    userId: s.ownerId,
+    projectIds: new Set([s.projectId]),
+    visibleAgentIds: new Set(),
+  }
+  const actor: PersonTaskActor = {
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.ownerId,
+    isOrganizationAdmin: true,
+  }
+  const provider = createNativeKnowledgeProvider(prisma)
+  const docContext = {
+    prisma,
+    provider,
+    viewer,
+    actor,
+    actorContext,
+    isTicketReadable: taskReadableBy(prisma, taskViewerOf(actorContext)),
+  }
+
+  // Requesting take=2 with 1 private + 1 public linked ticket returns only the 1 public ticket.
+  const rows = await readDocumentLinkedTicketRows(docContext, page.id, { take: 2, after: null })
+  assert.deepEqual(rows.map((row) => row.taskId), [publicTask.id])
+
+  // Related documentTicketsReader also withholds the private run-derived ticket.
+  const relatedDocTickets = await documentTicketsReader(prisma, async () => ({
+    prisma, provider, viewer, actor, actorContext,
+  })).read({
+    viewer: { organizationId: s.organizationId, teamId: s.teamId, userId: s.ownerId },
+    seed: { kind: 'document', id: page.id },
+    take: 2,
+    after: null,
+  })
+  assert.deepEqual(relatedDocTickets.map((entry) => entry.card.ref.id), [publicTask.id])
+
+  // Related ticket seed denies the private run-derived ticket while admitting the public one.
+  const ticketSeed = personRelatedSeeds({
+    prisma,
+    actor: actorContext,
+    personDisplays: { resolve: async () => [] } as never,
+    mayReadDocuments: async () => true,
+    documentContext: async () => docContext,
+  }).find((entry) => entry.kind === 'ticket')!
+  const relViewer = { organizationId: s.organizationId, teamId: s.teamId, userId: s.ownerId }
+  assert.equal(await ticketSeed.admits(relViewer, { kind: 'ticket', id: privateTask.id }), false)
+  assert.equal(await ticketSeed.admits(relViewer, { kind: 'ticket', id: publicTask.id }), true)
 })

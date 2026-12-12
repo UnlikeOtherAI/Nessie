@@ -80,8 +80,24 @@ for (const run of runs) {
     receipts.push(readJson(join(receiptFolder, file)))
   }
 }
-const first = headers.find(header => header.fingerprint === bank.fingerprint) ?? headers[0]
-if (first.fingerprint !== bank.fingerprint) fail(SCRIPT, 'the run was made against another fixture than the bank')
+const first = headers[0]
+for (const header of headers) {
+  if (header.fingerprint !== bank.fingerprint) {
+    fail(SCRIPT, `run ${header.run} was made against another fixture than the bank`)
+  }
+  if (first.commit && header.commit && header.commit !== first.commit) {
+    fail(SCRIPT, `run ${header.run} commit (${header.commit}) differs from ${first.run} (${first.commit})`)
+  }
+  if (first.bankHash && header.bankHash && header.bankHash !== first.bankHash) {
+    fail(SCRIPT, `run ${header.run} bankHash differs from ${first.run}`)
+  }
+}
+const seenCells = new Set()
+for (const receipt of receipts) {
+  const cell = `${receipt.lane}:${receipt.arm}:${receipt.condition ?? 'default'}:${receipt.item?.id ?? ''}`
+  if (seenCells.has(cell)) fail(SCRIPT, `duplicate receipt for cell ${cell}`)
+  seenCells.add(cell)
+}
 const wireFile = join(outDir(SCRIPT), 'wire.json')
 const wire = existsSync(wireFile) ? readJson(wireFile) : null
 if (wire && wire.fingerprint !== bank.fingerprint) fail(SCRIPT, 'wire.json was written against another fixture')

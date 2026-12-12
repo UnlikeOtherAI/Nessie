@@ -65,7 +65,11 @@ export const TaskLabelsField = ({
   // dialog opens: a ticket's own pills are named by `taskLabels`, so a dialog
   // that is only read never asks for it. A list already cached still shows.
   const [entered, setEntered] = useState(false)
-  const labelsQuery = useBoardLabels(projectId, boardId, { enabled: entered })
+  const hasUnresolvedLabel = useMemo(
+    () => value.some((id) => !taskLabels.some((label) => label.id === id)),
+    [taskLabels, value],
+  )
+  const labelsQuery = useBoardLabels(projectId, boardId, { enabled: entered || hasUnresolvedLabel })
   const createLabel = useCreateBoardLabel(projectId, boardId ?? '')
   const labels = useMemo(() => labelsQuery.data ?? [], [labelsQuery.data])
 

@@ -12,6 +12,7 @@ import {
   type AddTaskDocumentLinkResult, type AuthorizedActionContext, type TaskLinkedDocument,
 } from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
+import type { TicketReadable } from './task-hierarchy-reads.js'
 
 export class TaskDocumentLinkError extends Error {
   constructor(readonly code: 'NOT_FOUND' | 'PROJECT_REQUIRED' | 'READ_ONLY' | 'DOCUMENT_NOT_FOUND') {
@@ -25,12 +26,17 @@ export type TaskDocumentLinkContext = {
   viewer: SpaceViewer
   actor: PersonTaskActor
   actorContext: AuthorizedActionContext
+  /** Additional viewer rule (e.g. run-derived disclosure) applied to every ticket before projection or paging. */
+  isTicketReadable?: TicketReadable
 }
 
 const requireTask = async (context: TaskDocumentLinkContext, taskId: string, write = false) => {
   const { prisma, actor, viewer } = context
   const task = await findAccessibleTask(prisma, actor, taskId)
   if (!task || !viewer.baseEntitled) throw new TaskDocumentLinkError('NOT_FOUND')
+  if (context.isTicketReadable && !(await context.isTicketReadable(task))) {
+    throw new TaskDocumentLinkError('NOT_FOUND')
+  }
   if (!task.projectId) throw new TaskDocumentLinkError('PROJECT_REQUIRED')
   if (!viewer.team?.projectIds.has(task.projectId)) throw new TaskDocumentLinkError('NOT_FOUND')
   if (write && !(await canModifyProject(prisma, actor, task.projectId))) {
@@ -148,14 +154,28 @@ export const readDocumentLinkedTicketRows = async (
       admitted.push(projectId)
     }
   }
-  if (admitted.length === 0) return []
-  const rows = await prisma.taskDocumentLink.findMany({
-    where: { AND: [{ pageId, task: { AND: [readable, { projectId: { in: admitted } }] } }, afterCursor(query.after)] },
-    orderBy: [{ createdAt: 'desc' }, { taskId: 'desc' }],
-    take: query.take,
-    select: { createdAt: true, taskId: true },
-  })
-  return rows.map((row) => ({ taskId: row.taskId, position: ticketsCursor(row) }))
+  if (admitted.length === 0 || query.take <= 0) return []
+  const batchSize = Math.min(Math.max(query.take * 2, 20), 200)
+  const result: DocumentLinkedTicketRow[] = []
+  let cursor = query.after
+  for (;;) {
+    const batch = await prisma.taskDocumentLink.findMany({
+      where: { AND: [{ pageId, task: { AND: [readable, { projectId: { in: admitted } }] } }, afterCursor(cursor)] },
+      orderBy: [{ createdAt: 'desc' }, { taskId: 'desc' }],
+      take: batchSize,
+      select: { createdAt: true, taskId: true, task: { select: { id: true, runId: true } } },
+    })
+    if (batch.length === 0) break
+    for (const row of batch) {
+      if (!context.isTicketReadable || await context.isTicketReadable(row.task)) {
+        result.push({ taskId: row.taskId, position: ticketsCursor(row) })
+        if (result.length >= query.take) return result
+      }
+    }
+    if (batch.length < batchSize) break
+    cursor = ticketsCursor(batch[batch.length - 1]!)
+  }
+  return result
 }
 
 /** The page itself, for the related read's seed: the same read that gates the rows above. */

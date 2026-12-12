@@ -2,6 +2,7 @@ import { AddTaskDocumentLinkSchema, TaskDocumentLinkParamsSchema } from '@nessie
 import { addTaskDocumentLink, TaskDocumentLinkError, type TaskDocumentLinkContext } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
+import { taskReadableBy, taskViewerOf } from '../../services/tasks.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { TASK_NOT_REACHABLE } from './boards.js'
@@ -66,7 +67,8 @@ export const taskDocumentLinkTools = (): McpToolDefinition[] => [
       const { actor: reader, viewer, error } = await documentViewer(context, access)
       if (!viewer || !reader) return { error }
       const link: TaskDocumentLinkContext = { prisma: context.prisma, provider: access.provider,
-        viewer, actor, actorContext: reader }
+        viewer, actor, actorContext: reader,
+        isTicketReadable: taskReadableBy(context.prisma, taskViewerOf(reader)) }
       let result
       try {
         result = await addTaskDocumentLink(link, task.id, pageId)

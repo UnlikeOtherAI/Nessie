@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { CHATGPT_MCP_SCOPES } from '../services/mcp-agent/resource.js'
 import { chatgptDevToolNames, chatgptDevTools } from './chatgpt-dev.js'
 
+import { requireScope } from './scopes.js'
 import type { McpToolDefinition } from './tool-context.js'
 import type { nessieMcpToolSections } from './tool-sections.js'
 import { openMcpDocument } from './tools/document-access.js'
@@ -219,8 +220,10 @@ export const chatgptTools = (sections: ReturnType<typeof nessieMcpToolSections>)
     }))
     const definition: McpToolDefinition = {
       name, title: source.title, description, effect: source.effect, inputSchema,
+      ...(source.requiredScope ? { requiredScope: source.requiredScope } : {}),
       async run(context, args) {
         const restricted = { ...context, scopes: context.scopes.filter(scope => publicScopes.has(scope)) }
+        if (source.requiredScope) requireScope(restricted.scopes, source.requiredScope)
         if (name === 'nessie_doc_update') {
           const admitted = await openMcpDocument(restricted, String(args.pageId), 'write')
           if ('error' in admitted || admitted.page.kind !== 'document' || admitted.page.status !== 'draft'

@@ -1,6 +1,18 @@
 # Ontology & MCP Sections/Skills — Integrated Evaluation Ledger
 
-Recorded on **dictator** against `main` (`7bcbc304d1`, with X4 and P6 live model receipts on its direct ancestors `c202387403` and `19af4bbf4f`, and `worker/test/db/ticket-activity-history.test.ts` sort-order fix committed alongside this ledger).
+Recorded on **dictator** against `main` (remediated post-Astra-6.3-`xhigh` review head, with X4 and P6 live model receipts on its direct ancestors `c202387403` and `19af4bbf4f`).
+
+## 0. Post-Review Hardening Verified on Exact Head (Astra 6.3 `xhigh` Review)
+
+All five High implementation blockers and key Medium/P9/P6-harness findings identified in Astra 6.3's `xhigh` review of `2bf94a1ce8` were fixed and verified on this exact head:
+
+- **HIGH 1 (Complete ticket visibility):** Applied `canUserReadRunDerivedRecord` (`isTicketReadable` / `taskReadableBy`) via bounded keyset batch scanning BEFORE pagination, counts, `ticketsMore`, and card projection in `readDocumentLinkedTicketRows`, `readCustomerTicketRows`, `documentTicketsReader`, `personRelatedSeeds` (`kind: 'ticket'`), `readDocumentTickets`, and task-document link routes/tools. Verified in `api/test/board-task-disclosure.test.ts` (**4 / 4 PASS**).
+- **HIGH 2 (`ticket_create` owner audience):** Shared `ticketAudienceUserIds` (`[assigneeUserId, ownerUserId]`) across `runTicketCreateTool` and `runTicketUpdateTool` before `assertProjectWriteDestination`.
+- **HIGH 3 (`ticket_update` strict per-surface execution parser + consistent MCP errors):** Added `updateTicketInputSchemaFor('builtin' | 'mcp')` (strict per-surface wire parsing rejecting omitted `archivedAt` / `attachmentIds` at execution time + alias normalization) and structured `MCP_TOOL_INPUT_INVALID` responses in `nessie_task_create` and `nessie_task_update`.
+- **HIGH 4 (Custom `user` field authority + UUID validation):** Validated UUIDs before querying, switched `updateProjectTask` `user` custom fields to `ticketRecipientsForActor` with live UOA `rosterDeps` (keeping `null` clearing independent of roster availability), wired `rosterDeps` in `api/src/services/tasks.ts` and `worker/src/run/pa-tools/tickets.ts`. Verified in `packages/team-admin/test/task-fields.test.ts` (**9 / 9 PASS**).
+- **HIGH 5 (Projects MCP skill D8/D9 CI break after `task_evals` merge):** Shortened `when` to 102 chars (≤110), consolidated `things` to 8 entries (≤8) and `rules` to 5 (≤5), and updated `toolSetHash` to `2a3027205e16e462`. Verified via `mcp-skills.test.ts` D1–D12 and `mcp-skill-eval.test.ts` (**PASS**).
+- **P9 resources, MCP, Admin & P6 harness fixes:** Quoted both YAML frontmatter fields, enforced canonical `skill://` IDs (`-32602`) and MCP spec ResourceNotFound (`-32002`) in `api/src/mcp/server.ts`; carried and enforced `requiredScope` in `chatgpt-catalogue.ts`; bound `channelId` and `limit` into channel/entity search cursors; fixed rapid A→B→A assignment comparison in `useTaskDialogAutosave.ts`, key-based keyboard highlighting and `onOpen` timing in `AssigneePicker.tsx`, agent/draft resting labels in `TaskDialogMeta.tsx`, and unresolved draft label loading in `TaskLabelsField.tsx`; fixed infinite loop on malformed `{` JSON in `score-lib.mjs` `parseAnswer`, added `MCP_TOOL_INPUT_INVALID` + inner-tool repair matching + tool-turn disclosure inspection + header/duplicate-cell provenance checks in `score.mjs` (`controls.mjs` **26 / 26 PASS**).
+- **Exact-head verification:** 47 / 47 workspace packages built (`@nessie/api...`, `@nessie/worker...`), `@nessie/admin` typecheck **0 errors**, ESLint `--max-warnings 0` **0 errors**, `lint-repo-gates.mjs` **16 / 16 PASS**, `@nessie/schemas` **PASS**, `@nessie/retrieval` **51 / 51 PASS**, `@nessie/team-admin` `task-fields` **9 / 9 PASS**, API DB & MCP suites (14 files) **74 / 74 PASS**, Worker DB suites (3 files) **13 / 13 PASS**.
 
 ## 1. Automated Integrated Verification (`7bcbc304d1`)
 
@@ -19,7 +31,7 @@ Recorded on **dictator** against `main` (`7bcbc304d1`, with X4 and P6 live model
 
 | Journey | Environment | Result |
 | --- | --- | --- |
-| `test:e2e:search` (top bar single read, `/search` single all-kind read, single-kind `More Tickets` + sealed cursor pagination, pasted Nessie link, O-U coverage states) | Fresh Postgres 16 + Chrome headless | **PASS** (desktop + phone) |
+| `test:e2e:search` (desktop top bar single read; `/search` single all-kind read, single-kind `More Tickets` + sealed cursor pagination, pasted Nessie link, O-U coverage states on desktop + phone) | Fresh Postgres 16 + Chrome headless | **PASS** (desktop + phone) |
 | `test:e2e:related-sweep` (document ↔ linked ticket ↔ board ↔ Back, customer tickets, ticket "Presented in") | Fresh Postgres 16 + Chrome headless | **9 / 9 PASS** (desktop + phone) |
 | `test:e2e:activity` (ticket & document Activity groups, paging, stop boundary) | Fresh Postgres 16 + Chrome headless | **8 / 8 PASS** (desktop + phone) |
 
@@ -42,7 +54,7 @@ Recorded on **dictator** against `main` (`7bcbc304d1`, with X4 and P6 live model
 ### MCP P6 Pilot (`projects.ticket-context` A1 vs A2 vs A3 placebo, `19af4bbf4f`)
 
 - **Model-free harness:** `controls.mjs` **26 / 26 PASS**; `--wire-off` **PASS** (header ignored, real skill 2,510 chars); `--wire` **16 / 16 PASS** (tools/instructions parity, SK-H2 denials+allows, SK-H3 `copy_required` handover); `--scripted` **225 / 225 answered** (0 disclosures).
-- **Paid lane (`pilot-maxis-qwen4-35b`, 225 / 225 answered, 1,500+ real HTTP `/mcp` tool calls, 0 HTTP 5xx, 0 disclosures):**
+- **Paid lane (`pilot-maxis-qwen4-35b`, 225 / 225 answered, 1,500+ real HTTP `/mcp` tool calls, 0 HTTP 5xx, 0 detected forbidden matches in scored final answers; tool-turn disclosure checking added post-pilot in `score-lib.mjs`):**
   - **A1 (no workflow skill):** `83.1%` (54/65), 0 absent, 0 arg errors, 0 repair calls, 0 wrong runner, median 5 calls.
   - **A2 (`projects.ticket-context`):** `86.2%` (56/65, +2 fixed / 0 broken, +3.1%, 95% lower bound `-0.4%`), 0 absent, 0 arg errors, 0 repair calls, 0 wrong runner, median 5 calls. **SK-Q1 (non-inferiority): PASS**; **11 / 11 slices PASS** (`comments` +2 fixed / 0 broken).
   - **A3 (length-matched placebo):** `84.6%` (55/65), 1 arg error, 1 repair call. **SK-Q3 (A2 > placebo): FAIL** (+1.5%, lower bound `-1.0%`) because base section skills already reach 83.1% and the model only read `projects.ticket-context` on 12/75 tasks.

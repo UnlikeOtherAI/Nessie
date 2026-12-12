@@ -17,6 +17,7 @@ import { customerIsReachable, readCustomerTicketRows } from './comms/customer-ti
 import { personMessageBasisAdmission } from './message-search-basis.js'
 import { personAuthorNames, personMessageThreads } from './message-search.js'
 import { taskActorFromContext } from './task-labels.js'
+import { taskReadableBy, taskViewerOf } from './tasks.js'
 
 /**
  * What `GET /api/related` reads for a signed-in person
@@ -59,9 +60,11 @@ export const personRelatedSeeds = (services: PersonRelatedServices): AnyRelatedS
   return [
     {
       kind: 'ticket',
-      admits: async (_viewer, seed) => isUuid(seed.id)
-        && await canUseTeamSection(prisma, actor, 'projects')
-        && Boolean(await findAccessibleTask(prisma, taskActorFromContext(actor) as PersonTaskActor, seed.id)),
+      admits: async (_viewer, seed) => {
+        if (!isUuid(seed.id) || !(await canUseTeamSection(prisma, actor, 'projects'))) return false
+        const task = await findAccessibleTask(prisma, taskActorFromContext(actor) as PersonTaskActor, seed.id)
+        return Boolean(task && await taskReadableBy(prisma, taskViewerOf(actor))(task))
+      },
     },
     {
       kind: 'document',
@@ -84,8 +87,13 @@ export const documentTicketsReader = (
   prisma: PrismaClient, documentContext: () => Promise<TaskDocumentLinkContext>,
 ): RelatedGroupReader<typeof TICKET_DOCUMENT_LINK, 'inverse'> => ({
   link: TICKET_DOCUMENT_LINK, direction: 'inverse',
-  read: async ({ seed, take, after }) => rowsToCards(prisma,
-    await readDocumentLinkedTicketRows(await documentContext(), seed.id, { take, after })),
+  read: async ({ seed, take, after }) => {
+    const ctx = await documentContext()
+    return rowsToCards(prisma, await readDocumentLinkedTicketRows({
+      ...ctx,
+      isTicketReadable: ctx.isTicketReadable ?? taskReadableBy(prisma, taskViewerOf(ctx.actorContext)),
+    }, seed.id, { take, after }))
+  },
 })
 
 /** A customer's tickets: the Clients owner's page, drawn the same way. */

@@ -12,6 +12,7 @@ import {
 } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
+import { taskReadableBy, taskViewerOf } from '../services/tasks.js'
 
 export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const gate = createTaskActivityGate(deps)
@@ -38,7 +39,8 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
         if (!decision) return reply
         const context: TaskDocumentLinkContext = { prisma: deps.prisma, provider: access.provider,
           viewer: await access.buildViewer(admitted.actorContext),
-          actor: admitted.actor, actorContext: admitted.actorContext }
+          actor: admitted.actor, actorContext: admitted.actorContext,
+          isTicketReadable: taskReadableBy(deps.prisma, taskViewerOf(admitted.actorContext)) }
         const result = await handle(async () => {
           if (method === 'GET') return z.array(TaskLinkedDocumentSchema).parse(
             await listTaskDocumentLinks(context, params.taskId))

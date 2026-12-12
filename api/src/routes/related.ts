@@ -13,6 +13,7 @@ import {
 import { checkPolicy } from '../services/policy.js'
 import { createKnowledgeAccess, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { taskActorFromContext } from '../services/task-labels.js'
+import { taskReadableBy, taskViewerOf } from '../services/tasks.js'
 import type { PersonTaskActor } from '@nessie/team-admin'
 
 /**
@@ -43,6 +44,7 @@ export const registerRelatedRoutes = (app: FastifyInstance, deps: KnowledgeRoute
       documentContext: async () => ({
         prisma, provider: access.provider, viewer: await access.buildViewer(actorContext),
         actor: taskActorFromContext(actorContext) as PersonTaskActor, actorContext,
+        isTicketReadable: taskReadableBy(prisma, taskViewerOf(actorContext)),
       }),
     }
     try {

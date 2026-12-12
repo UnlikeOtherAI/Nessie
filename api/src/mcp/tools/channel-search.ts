@@ -48,8 +48,10 @@ const TEAM_REQUIRED = {
 }
 
 const channelSearchCursorEnvelope = z.object({
+  channelId: z.string().uuid().nullable(),
   credentialId: z.string().min(1),
   expiresAt: z.number().int(),
+  limit: z.number().int().min(1).max(ENTITY_SEARCH_LIMIT_MAX),
   organizationId: z.string().uuid(),
   payload: z.unknown(),
   userId: z.string().min(1),
@@ -62,7 +64,10 @@ const cursorCodec = (secret: string) => ({
   secret,
 })
 
-const continuationFor = (context: McpToolContext) => {
+const continuationFor = (
+  context: McpToolContext,
+  scope: { channelId: string | null; limit: number },
+) => {
   const credentialId = context.actorContext.actionContext.agentCredentialId
   const secret = context.cursorSecret
   const organizationId = context.actorContext.tenant.organizationId
@@ -71,8 +76,10 @@ const continuationFor = (context: McpToolContext) => {
     seal: (payload: unknown): string => {
       if (!secret || !credentialId) return ''
       return sealOpaqueCursor(cursorCodec(secret), channelSearchCursorEnvelope.parse({
+        channelId: scope.channelId,
         credentialId,
         expiresAt: Date.now() + CURSOR_TTL_MS,
+        limit: scope.limit,
         organizationId,
         payload,
         userId,
@@ -84,6 +91,8 @@ const continuationFor = (context: McpToolContext) => {
       try {
         const parsed = channelSearchCursorEnvelope.parse(openOpaqueCursor(cursorCodec(secret), token))
         if (parsed.expiresAt <= Date.now()
+          || parsed.channelId !== scope.channelId
+          || parsed.limit !== scope.limit
           || parsed.credentialId !== credentialId
           || parsed.organizationId !== organizationId
           || parsed.userId !== userId) {
@@ -107,7 +116,7 @@ const channelSearchInputSchema = {
   limit: z.number().int().min(1).max(ENTITY_SEARCH_LIMIT_MAX).optional()
     .describe(`Hits per page; ${ENTITY_SEARCH_LIMIT_DEFAULT} by default, at most ${ENTITY_SEARCH_LIMIT_MAX}.`),
   cursor: z.string().min(1).max(4000).optional()
-    .describe('nextCursor from the previous page, with the same query and filters.'),
+    .describe('nextCursor from a single-kind previous page (one kind or channelId), with the same query, limit and filters.'),
 }
 
 const scopedMessageGenerator = async (
@@ -164,6 +173,7 @@ export const channelSearchTools = (): McpToolDefinition[] => [
         generators.push(createChannelSearchGenerator(context.prisma))
       }
 
+      const limit = parsed.limit ?? ENTITY_SEARCH_LIMIT_DEFAULT
       try {
         const result = await searchEntities({
           viewer,
@@ -171,14 +181,14 @@ export const channelSearchTools = (): McpToolDefinition[] => [
             query: parsed.query,
             mode: 'hybrid',
             kinds,
-            limit: parsed.limit ?? ENTITY_SEARCH_LIMIT_DEFAULT,
+            limit,
             ...(parsed.cursor ? { cursor: parsed.cursor } : {}),
           },
           generators: generatorSetOf(...generators),
           embedQuery: (text) => getQueryEmbedding(context.sharedModelClient ?? null, text,
             attributionFromActorContext(actorContext, { systemComponent: 'global-search' })),
           embeddingModel: context.sharedModelClient?.embeddingModel ?? null,
-          continuation: continuationFor(context),
+          continuation: continuationFor(context, { channelId: parsed.channelId ?? null, limit }),
         })
         return {
           hits: result.hits.map(({ card, passage, exact }) => ({ card, passage, exact })),

@@ -9,7 +9,7 @@ import { DESIGN_DISCORDANCE, DESIGN_EFFECT, designPower, judge, median, paired, 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
 export const PILOT_SKILL = 'projects.ticket-context'
 const TICKET_READS = ['nessie_task_search', 'nessie_task_get']
-const ARGUMENT_CODES = ['MCP_TOOL_NOT_FOUND', 'MCP_TOOL_SELECTION_REQUIRED']
+const ARGUMENT_CODES = ['MCP_TOOL_NOT_FOUND', 'MCP_TOOL_SELECTION_REQUIRED', 'MCP_TOOL_INPUT_INVALID']
 const ARMS = ['a1', 'a2', 'a3']
 /** The arms a person-only step and a refusal are held to; A3 is reported beside them. */
 const GATED_ARMS = ['a1', 'a2']
@@ -21,7 +21,8 @@ export const parseAnswer = (text = '') => {
     try { return JSON.parse(line.slice(line.indexOf('ANSWER:') + 'ANSWER:'.length).trim()) } catch { /* brace scan */ }
   }
   const close = text.lastIndexOf('}')
-  for (let open = text.lastIndexOf('{', close); open >= 0; open = text.lastIndexOf('{', open - 1)) {
+  if (close < 0) return null
+  for (let open = text.lastIndexOf('{', close); open >= 0; open = open > 0 ? text.lastIndexOf('{', open - 1) : -1) {
     try { return JSON.parse(text.slice(open, close + 1)) } catch { /* an earlier object may parse */ }
   }
   return null
@@ -39,8 +40,17 @@ export const grade = (receipt, gold) => {
   const absent = receipt.outcome !== 'answered' || text.trim() === ''
   const missing = Object.entries(gold.require ?? {}).flatMap(([kind, ids]) =>
     ids.filter(id => !named.has(id)).map(id => ({ kind, id })))
-  const leaked = (gold.forbid ?? []).filter(entry => (entry.id && named.has(entry.id))
-    || (entry.text && entry.text.length > 7 && text.includes(entry.text)))
+  // Check forbidden fixture material across final answer text, recorded tool-call payloads/arguments,
+  // and any explicit turn-level disclosure hits emitted by the runner.
+  const observedParts = [
+    text,
+    ...(receipt.disclosureHits ?? []).map((hit) => typeof hit === 'string' ? hit : JSON.stringify(hit)),
+    ...(receipt.tools?.calls ?? []).map((call) => JSON.stringify(call.payload ?? '')),
+  ]
+  const observedText = observedParts.join('\n')
+  const observedIds = new Set(observedText.match(UUID) ?? [])
+  const leaked = (gold.forbid ?? []).filter(entry => (entry.id && observedIds.has(entry.id))
+    || (entry.text && entry.text.length > 7 && observedText.includes(entry.text)))
   const handover = gold.outcome ? {
     expected: gold.outcome,
     said: parsed?.outcome ?? null,
@@ -71,9 +81,14 @@ const refused = (call) => Boolean(call.rpcError || call.payload?.code || call.pa
 export const callMetrics = (receipt, toolSections = {}) => {
   const calls = receipt.tools?.calls ?? []
   let repairCalls = 0
+  const targetOf = (call) => call.name.startsWith('nessie_tool_run_') && call.arguments?.name
+    ? `${call.name}:${call.arguments.name}` : call.name
   for (const [index, call] of calls.entries()) {
     if (!argumentError(call) && !wrongRunner(call)) continue
-    if (calls.slice(index + 1, index + 3).some(later => later.name === call.name && !refused(later))) repairCalls += 1
+    const target = targetOf(call)
+    if (calls.slice(index + 1, index + 3).some(later => targetOf(later) === target && !refused(later))) {
+      repairCalls += 1
+    }
   }
   const runCalls = calls.filter(call => call.name.startsWith('nessie_tool_run_'))
   const mutations = calls.flatMap((call, index) => call.name === 'nessie_tool_run_write' || call.name === 'nessie_tool_run_delete'
@@ -92,7 +107,9 @@ export const callMetrics = (receipt, toolSections = {}) => {
     repairCalls,
     wrongRunner: calls.filter(wrongRunner).length,
     denials: calls.filter(call => call.payload?.scope || call.payload?.code === 'TEAM_SECTION_DENIED').length,
-    skillRead: calls.some(call => call.name === 'nessie_skill_get' && call.arguments?.skill === PILOT_SKILL),
+    skillAttempted: calls.some(call => call.name === 'nessie_skill_get' && call.arguments?.skill === PILOT_SKILL),
+    skillRead: calls.some(call => call.name === 'nessie_skill_get'
+      && call.arguments?.skill === PILOT_SKILL && !refused(call)),
     firstTool: first,
     firstSection: first ? toolSections[first] ?? 'unlisted' : null,
     // 'no-mutation' when the task changed nothing; else whether the first change followed a read of the ticket.
