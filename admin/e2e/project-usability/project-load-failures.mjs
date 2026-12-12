@@ -3,7 +3,7 @@ import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const boardPath = (projectId) => `/api/v1/tasks/projects/${projectId}/boards`
-const spacePath = '/api/knowledge-base/spaces'
+const spacePath = '/api/v1/knowledge/spaces'
 
 const serverFailure = (route) => route.fulfill({
   body: JSON.stringify({ error: { code: 'TEST_FAILURE', message: 'fixture failure' } }),

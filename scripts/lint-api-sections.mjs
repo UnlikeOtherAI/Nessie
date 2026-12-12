@@ -66,10 +66,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/identity/routes/auth-core.ts -> api/src/services/attachments',
-    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
-  ],
-  [
     'api/src/sections/identity/routes/auth-core.ts -> api/src/services/personal-assistant-avatar',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
   ],
@@ -92,10 +88,6 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
   [
     'api/src/sections/identity/routes/auth-security.ts -> api/src/services/system-agents-bootstrap',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
-  ],
-  [
-    'api/src/sections/identity/routes/organizations.ts -> api/src/services/attachments',
-    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
   ],
   [
     'api/src/sections/identity/routes/users.ts -> api/src/services/personal-assistant-avatar',
@@ -150,20 +142,48 @@ const LEGACY_SECTION_ALLOWLIST = new Map([
     'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
   ],
   [
-    'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/attachments',
-    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
-  ],
-  [
     'api/src/sections/billing-platform/services/feedback.ts -> api/src/services/github',
     'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
   [
-    'api/src/sections/tasks/routes/projects.ts -> api/src/services/attachments',
-    'Moves to sections/knowledge/public.ts when the knowledge section migrates (Phase 3).',
-  ],
-  [
     'api/src/sections/tasks/services/tasks.ts -> api/src/services/run-derived-read',
     'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-base-access.ts -> api/src/services/policy',
+    'Moves to sections/workflows/public.ts when the workflows section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-page-attachments.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-finder.ts -> api/src/services/agent-core-documents',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/knowledge-provider-options.ts -> api/src/services/push-attention',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/routes/uploads.ts -> api/src/contracts/messaging',
+    'Moves to sections/messaging/public.ts when the messaging section migrates (Phase 4).',
+  ],
+  [
+    'api/src/sections/knowledge/services/attachments.ts -> api/src/services/agent-read-primitives',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/attachments.ts -> api/src/services/run-derived-read',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/document-streams.ts -> api/src/services/run-disclosure',
+    'Moves to sections/agents/public.ts when the agents section migrates (Phase 5).',
+  ],
+  [
+    'api/src/sections/knowledge/services/librarian.ts -> api/src/services/tool-grants',
+    'Moves to sections/integrations/public.ts when the integrations section migrates (Phase 6).',
   ],
 ])
 

@@ -38,8 +38,8 @@ import { taskTypeFixture } from './task-types'
  * reopens it with this device's storage, to prove the choice is remembered). `&work=` gives the ticket an agent's
  * work (`ticketWorkFor`): the chip in the dialog and the dot on the card, in
  * each state T1 can reach, T3's reminder and question, and T4's machine
- * states. Bytes (`/api/attachments/…`,
- * `/api/uploads`) and the session (`/api/v1/identity/auth/me`) are answered by the
+ * states. Bytes (`/api/v1/knowledge/attachments/…`,
+ * `/api/v1/knowledge/uploads`) and the session (`/api/v1/identity/auth/me`) are answered by the
  * runner's `page.route`, because they leave through `fetch`/XHR, not the
  * ApiClient.
  *
@@ -150,7 +150,7 @@ const task: TaskRecord = {
     '- Open the checkout',
     '- Watch the spinner',
     '',
-    `![profile](/api/attachments/${IMAGE_ID})`,
+    `![profile](/api/v1/knowledge/attachments/${IMAGE_ID})`,
   ].join('\n'),
   dueDate: '2026-10-02T00:00:00.000Z',
   externalLink: mirrored
@@ -194,7 +194,7 @@ const attachment = (
 ): TaskAttachmentRecord => ({
   commentId: null,
   createdAt: T0,
-  downloadPath: `/api/attachments/${id}`,
+  downloadPath: `/api/v1/knowledge/attachments/${id}`,
   external: null,
   filename,
   hasThumbnail: false,
@@ -215,7 +215,7 @@ const attachment = (
 let attachments: TaskAttachmentRecord[] = [
   attachment(IMAGE_ID, 'profile.png', 'image/png', {
     hasThumbnail: true, height: 180, inline: true, sizeBytes: '184320',
-    thumbnailPath: `/api/attachments/${IMAGE_ID}/thumbnail`, width: 320,
+    thumbnailPath: `/api/v1/knowledge/attachments/${IMAGE_ID}/thumbnail`, width: 320,
   }),
   attachment(LINK_ID, 'Design spec', 'text/uri-list', {
     downloadPath: 'https://www.figma.com/file/abc/checkout',
@@ -292,7 +292,7 @@ if (scenario === 'viewer-back') {
     ...comments[1]!,
     attachments: [attachment(COMMENT_IMAGE_ID, 'render-trace.png', 'image/png', {
       commentId: comments[1]!.id, hasThumbnail: true, height: 180, sizeBytes: '65536',
-      thumbnailPath: `/api/attachments/${COMMENT_IMAGE_ID}/thumbnail`, width: 320,
+      thumbnailPath: `/api/v1/knowledge/attachments/${COMMENT_IMAGE_ID}/thumbnail`, width: 320,
     })],
   }
 }
@@ -361,7 +361,7 @@ const get = async (path: string) => {
   }
   if (route === `/api/v1/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/v1/tasks/${TASK}/attachments`) return { attachments }
-  if (route === `/api/knowledge-base/tasks/${TASK}/pages`) {
+  if (route === `/api/v1/knowledge/tasks/${TASK}/pages`) {
     return [
       { id: '70000000-0000-4000-8000-000000000001', kind: 'note', spaceId: '70000000-0000-4000-8000-000000000009',
         status: 'draft', title: 'Profiling notes' },

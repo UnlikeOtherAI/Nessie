@@ -15,7 +15,7 @@ import type { Editor as EditorType } from '@tiptap/core'
  * here rather than in a browser.
  */
 
-const ATTACHMENT = '/api/attachments/11111111-1111-4111-8111-111111111111'
+const ATTACHMENT = '/api/v1/knowledge/attachments/11111111-1111-4111-8111-111111111111'
 
 const FIXTURES: Record<string, string> = {
   'headings 2 and 3': '## Heading two\n\n### Heading three\n\nBody under it.',
@@ -110,7 +110,7 @@ test('the constructs survive as themselves, not as lookalikes', () => {
 
 test('an attachment image keeps the one inline form, alt text included', () => {
   const out = roundTrip(FIXTURES['attachment image between paragraphs']!)
-  assert.match(out, /!\[Screen shot\]\(\/api\/attachments\/11111111-1111-4111-8111-111111111111\)/)
+  assert.match(out, /!\[Screen shot\]\(\/api\/v1\/knowledge\/attachments\/11111111-1111-4111-8111-111111111111\)/)
   withEditor(`![shot](${ATTACHMENT})`, (editor) => {
     const image = editor.getJSON().content?.[0]
     const node = image?.type === 'paragraph' ? image.content?.[0] : image

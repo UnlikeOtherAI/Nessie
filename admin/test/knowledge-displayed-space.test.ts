@@ -113,8 +113,8 @@ test('a deep-linked space outside the scoped list uses its detail write verdict'
   const calls: string[] = []
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
     calls.push(path)
-    if (path.startsWith('/api/knowledge-base/spaces?')) return [listedSpace] as TData
-    if (path === `/api/knowledge-base/spaces/${personalSpaceId}`) return personalSpace as TData
+    if (path.startsWith('/api/v1/knowledge/spaces?')) return [listedSpace] as TData
+    if (path === `/api/v1/knowledge/spaces/${personalSpaceId}`) return personalSpace as TData
     if (path.includes('/pages')) return [] as TData
     throw new Error(`Unexpected GET ${path}`)
   }
@@ -170,7 +170,7 @@ test('a deep-linked space outside the scoped list uses its detail write verdict'
 
     assert.equal(container.textContent, 'My Docs:writable')
     assert.ok(
-      calls.includes(`/api/knowledge-base/spaces/${personalSpaceId}`),
+      calls.includes(`/api/v1/knowledge/spaces/${personalSpaceId}`),
       'the displayed space is fetched when the scoped list omits it',
     )
   } finally {
@@ -197,9 +197,9 @@ test('switching spaces never paints the previous space’s pages while the next 
   let finishNextRead: ((pages: KnowledgePageRecord[]) => void) | undefined
   const nextRead = new Promise<KnowledgePageRecord[]>((resolve) => { finishNextRead = resolve })
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
-    if (path.startsWith('/api/knowledge-base/spaces?')) return [alpha, beta] as TData
-    if (path === `/api/knowledge-base/spaces/${alpha.id}/pages`) return [oldPage] as TData
-    if (path === `/api/knowledge-base/spaces/${beta.id}/pages`) return nextRead as Promise<TData>
+    if (path.startsWith('/api/v1/knowledge/spaces?')) return [alpha, beta] as TData
+    if (path === `/api/v1/knowledge/spaces/${alpha.id}/pages`) return [oldPage] as TData
+    if (path === `/api/v1/knowledge/spaces/${beta.id}/pages`) return nextRead as Promise<TData>
     throw new Error(`Unexpected GET ${path}`)
   }
   const getPage: ApiClient['getPage'] = async <TData,>(path: string) => ({

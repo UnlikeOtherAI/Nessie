@@ -19,7 +19,7 @@ import type { AttachmentRecord } from '../../lib/uploads'
 
 export type { TaskAttachmentList, TaskAttachmentRecord }
 
-/** The one upload door's own cap (`POST /api/uploads`), checked before sending. */
+/** The one upload door's own cap (`POST /api/v1/knowledge/uploads`), checked before sending. */
 export const TASK_UPLOAD_MAX_BYTES = MESSAGE_UPLOAD_MAX_BYTES
 
 /**
@@ -106,7 +106,7 @@ export type TaskUploadOptions = {
 }
 
 /**
- * The one client path for a ticket file: `POST /api/uploads` with progress,
+ * The one client path for a ticket file: `POST /api/v1/knowledge/uploads` with progress,
  * then — with a `taskId` — `POST /api/v1/tasks/:taskId/attachments`. Returns the
  * upload's handle so a row can offer Cancel (`UploadAbortedError`).
  *
@@ -130,7 +130,7 @@ export const useStartTaskUpload = () => {
       const started = startFileUpload<AttachmentRecord>({
         file,
         onProgress: options.onProgress,
-        path: '/api/uploads',
+        path: '/api/v1/knowledge/uploads',
         token,
       })
       const taskId = options.taskId
@@ -152,7 +152,7 @@ export const useStartTaskUpload = () => {
 
 /**
  * The `MarkdownEditor`'s `onUploadImage` for a ticket: upload, link in edit
- * mode, and answer the id the editor writes as `![alt](/api/attachments/<id>)`.
+ * mode, and answer the id the editor writes as `![alt](/api/v1/knowledge/attachments/<id>)`.
  */
 export const useTaskImageUpload = (taskId?: string) => {
   const start = useStartTaskUpload()

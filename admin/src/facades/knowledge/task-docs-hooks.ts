@@ -13,7 +13,7 @@ export const useTaskPages = (taskId?: string) => {
   return useQuery<KnowledgePageRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: taskKeys.documents(taskId),
-    queryFn: () => apiClient.get(`/api/knowledge-base/tasks/${taskId}/pages`),
+    queryFn: () => apiClient.get(`/api/v1/knowledge/tasks/${taskId}/pages`),
     enabled: Boolean(taskId),
   })
 }
@@ -24,7 +24,7 @@ export const useCreateTaskPage = (taskId?: string) => {
 
   return useMutation({
     mutationFn: (input: { title: string; body?: string }) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/tasks/${taskId}/pages`, input),
+      apiClient.post<KnowledgePageRecord>(`/api/v1/knowledge/tasks/${taskId}/pages`, input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: taskKeys.documents(taskId) })
     },
@@ -40,7 +40,7 @@ export const useUploadTaskFile = (taskId?: string) => {
   return useMutation({
     mutationFn: ({ file, onProgress }: UploadVars) =>
       uploadFileWithProgress<KnowledgePageRecord>(
-        `/api/knowledge-base/tasks/${taskId}/files`,
+        `/api/v1/knowledge/tasks/${taskId}/files`,
         file,
         token,
         onProgress,

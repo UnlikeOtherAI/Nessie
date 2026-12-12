@@ -250,7 +250,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       'Attach a file to a task, sent as base64 (at most 10 MiB decoded). '
       + 'The result carries `markdown`, the reference to paste into the '
       + 'description (nessie_task_update `detail`) or a comment to show an '
-      + 'image inline: `![alt](/api/attachments/<attachmentId>)`.',
+      + 'image inline: `![alt](/api/v1/knowledge/attachments/<attachmentId>)`.',
     inputSchema: {
       contentBase64: z.string().min(1),
       filename: z.string().trim().min(1).max(255),

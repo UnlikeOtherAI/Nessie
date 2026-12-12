@@ -70,7 +70,7 @@ const main = async () => {
       return payload.data
     }
     const project = (await call('/api/v1/tasks/projects'))[0]
-    const space = await call('/api/knowledge-base/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
+    const space = await call('/api/v1/knowledge/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
     browser = await chromium.launch({ headless: true })
     const openPage = async () => {
       const page = await browser.newPage()
@@ -84,7 +84,7 @@ const main = async () => {
     await page.getByText('entry.md').first().waitFor()
     let node
     for (let attempt = 0; attempt < 40 && !node; attempt += 1) {
-      node = (await call(`/api/knowledge-base/spaces/${space.id}/pages`)).find((entry) => entry.title === 'entry.md')
+      node = (await call(`/api/v1/knowledge/spaces/${space.id}/pages`)).find((entry) => entry.title === 'entry.md')
       if (!node) await new Promise((done) => setTimeout(done, 250))
     }
     assert.ok(node, 'upload creates a file node')
@@ -104,17 +104,17 @@ const main = async () => {
     await page.getByText('changed').waitFor()
     let saved
     for (let attempt = 0; attempt < 40; attempt += 1) {
-      saved = await call(`/api/knowledge-base/pages/${node.id}`)
+      saved = await call(`/api/v1/knowledge/pages/${node.id}`)
       if (saved.latestVersion.id !== baseVersion) break
       await new Promise((done) => setTimeout(done, 250))
     }
     assert.notEqual(saved.latestVersion.id, baseVersion, 'editor save creates a new version')
-    const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
+    const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.equal(bytes, '# Canonical\n\nchanged')
     assert.equal(saved.latestVersion.body, '<h1>Canonical</h1>\n<p>changed</p>\n')
     assert.equal(saved.latestVersion.sourceContentHash, createHash('sha256').update(bytes).digest('hex'))
     console.log('knowledge-markdown e2e: canonical bytes, body, and hash match')
-    await call(`/api/knowledge-base/pages/${node.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'renamed-without-extension', expectedRevision: saved.revision }) })
+    await call(`/api/v1/knowledge/pages/${node.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'renamed-without-extension', expectedRevision: saved.revision }) })
     await page.goto(fileRoute, { waitUntil: 'domcontentloaded' })
     await page.getByTestId('markdown-file-preview').waitFor()
     assert.equal(await page.getByTestId('markdown-file-preview').textContent(), 'Canonical\nchanged')
@@ -139,7 +139,7 @@ const main = async () => {
       '# Canonical\n\nstale draft',
       'a rejected UI save keeps the draft open for resolution',
     )
-    const afterConflict = await call(`/api/knowledge-base/pages/${node.id}`)
+    const afterConflict = await call(`/api/v1/knowledge/pages/${node.id}`)
     assert.equal(afterConflict.latestVersion.body, '<h1>Canonical</h1>\n<p>newer version</p>\n')
     assert.equal(
       afterConflict.latestVersion.sourceContentHash,

@@ -330,7 +330,7 @@ another channel.
 
 ## What a person sees
 
-- **The Finder read** `GET /api/knowledge-base/spaces/:spaceId/document-triggers?pageIds=…`
+- **The Finder read** `GET /api/v1/knowledge/spaces/:spaceId/document-triggers?pageIds=…`
   (`api/src/routes/knowledge-document-triggers.ts`, `loadDocumentReviews`),
   behind the space's own read rule and each page's disclosure, never the
   owner-only Triggers routes: for each listed page the viewer may read, the

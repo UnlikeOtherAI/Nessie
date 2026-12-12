@@ -35,7 +35,7 @@ interface MessageMarkdownProps {
   children: string
   streaming?: boolean
   /**
-   * Resolve `![alt](/api/attachments/<id>)` — the inline-image form a ticket
+   * Resolve `![alt](/api/v1/knowledge/attachments/<id>)` — the inline-image form a ticket
    * description and its comments use — through the authed blob fetch, since a
    * bare `<img src>` cannot carry the bearer token. Every other image renders
    * as it would without the prop. Off by default: chat and every other caller

@@ -13,7 +13,7 @@ import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 
 export type AuthedImageStatus = 'loading' | 'ready' | 'missing' | 'error'
 
-/** True for the one inline-image form: `/api/attachments/<uuid>`. */
+/** True for the one inline-image form: `/api/v1/knowledge/attachments/<uuid>`. */
 export const isInlineAttachmentSrc = (src: string | null | undefined): src is string =>
   typeof src === 'string' && INLINE_ATTACHMENT_PATH.test(src)
 
@@ -88,7 +88,7 @@ export const useAuthedImage = (
 type AuthedAttachmentImageProps = {
   alt?: string
   className?: string
-  /** `/api/attachments/<id>` — the inline-image form. */
+  /** `/api/v1/knowledge/attachments/<id>` — the inline-image form. */
   src: string
 }
 

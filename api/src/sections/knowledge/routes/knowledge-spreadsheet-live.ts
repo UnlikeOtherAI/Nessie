@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { requestSpreadsheetPresence } from '@nessie/knowledge'
+import { z } from 'zod'
 
-import { sendApiError } from '../lib/api.js'
-import { buildStreamCorsHeaders } from '../lib/server-context.js'
+import { NonEmptyStringSchema } from '../../../platform/contracts.js'
+import { parseRequest, sendApiError } from '../../../platform/http.js'
+import { buildStreamCorsHeaders } from '../../../platform/server-context.js'
 import {
   requireKnowledgePolicy,
   type KnowledgeRouteDeps,
@@ -28,6 +30,9 @@ import {
  *
  * docs/plans/2026-09-15-spreadsheets-ironcalc/realtime-and-presence.md
  */
+const LiveParamsSchema = z.object({ pageId: NonEmptyStringSchema })
+const LiveQuerySchema = z.object({ clientId: z.string().optional() })
+
 export const registerKnowledgeSpreadsheetLiveRoute = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
@@ -42,14 +47,16 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
   } = deps
   const { service, access } = context
 
-  app.get('/api/knowledge-base/pages/:pageId/live', async (request, reply) => {
+  app.get('/pages/:pageId/live', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) {
       return reply
     }
-    const { pageId } = request.params as { pageId: string }
-    const { clientId } = request.query as { clientId?: string }
+    const parsed = parseRequest({ params: LiveParamsSchema, query: LiveQuerySchema }, request, reply)
+    if (!parsed) return reply
+    const { pageId } = parsed.params
+    const { clientId } = parsed.query
     if (!clientId) {
       sendApiError(reply, 400, 'CLIENT_ID_REQUIRED', 'A clientId is required')
       return reply

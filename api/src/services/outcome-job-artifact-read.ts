@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { canAccessAttachment } from './attachments.js'
+import { canAccessAttachment } from '../sections/knowledge/public.js'
 
 /** Presenter seam for the existing attachment ACL, which lives in API. */
 export const canReadOutcomeJobAttachment = async (

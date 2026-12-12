@@ -114,7 +114,7 @@ runDatabaseTest('a comment links only its author\'s uploads, and deleting it mar
   const theirs = await createUpload(prisma, s, s.secondMemberId)
   const created = await createTaskComment(prisma, s.member, {
     taskId: s.nativeTaskId,
-    body: `See ![](/api/attachments/${mine.id})`,
+    body: `See ![](/api/v1/knowledge/attachments/${mine.id})`,
     attachmentIds: [mine.id, already.id, theirs.id],
   })
   assert.ok(!('error' in created))

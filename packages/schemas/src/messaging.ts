@@ -18,7 +18,7 @@ export const CHAT_MESSAGE_MAX_CHARS = 4000
 export const MESSAGE_ATTACHMENT_LIMIT = 10
 
 /**
- * Per-file ceiling for chat/avatar uploads (`POST /api/uploads`). Larger files
+ * Per-file ceiling for chat/avatar uploads (`POST /api/v1/knowledge/uploads`). Larger files
  * belong in the knowledge base, which uses the (much larger) configured
  * `NESSIE_MAX_UPLOAD_BYTES`. The composer pre-checks against this value; the
  * server's 413 stays the source of truth.

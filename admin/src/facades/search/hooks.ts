@@ -42,7 +42,7 @@ export interface KnowledgeSearchPassage {
   score: number
 }
 
-// Shape returned by POST /api/knowledge-base/search — one hit per readable page.
+// Shape returned by POST /api/v1/knowledge/search — one hit per readable page.
 // `passages` and `score` are only populated in hybrid mode.
 export interface KnowledgeSearchHit {
   page: {
@@ -223,7 +223,7 @@ export const useGlobalSearch = (
   const knowledgeQuery = useQuery<KnowledgeSearchHit[]>({
     queryKey: searchKeys.knowledge(trimmed, mode),
     queryFn: () =>
-      apiClient.post<KnowledgeSearchHit[]>('/api/knowledge-base/search', {
+      apiClient.post<KnowledgeSearchHit[]>('/api/v1/knowledge/search', {
         query: trimmed,
         mode: fulltextMode ? 'keyword' : 'hybrid',
         limit: 20,

@@ -8,7 +8,7 @@ import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { isAdminActor, type AuthorizedActionContext, type KnowledgeRoot } from '@nessie/schemas'
 import { listAccessibleProjectIds } from '@nessie/team-admin'
 
-import { registerKnowledgeFinderRoutes } from '../src/routes/knowledge-finder.js'
+import { registerKnowledgeFinderRoutes } from '../src/sections/knowledge/routes/knowledge-finder.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 
 /**
@@ -85,29 +85,31 @@ dbTest('the documents root names exactly the folders a person can open', async (
     } as AuthorizedActionContext],
     ['agent', contextFor(randomUUID(), 'agent')],
   ])
-  registerKnowledgeFinderRoutes(app, {
-    prisma,
-    knowledgeProvider: provider,
-    fileService: { usageForScope: async () => 0n },
-    isProjectAccessibleToActor: async () => true,
-    // The real reader, not a stub: the point of the route is that the root and
-    // GET /api/v1/tasks/projects are scoped by the same entitlement.
-    listAccessibleProjectIds: async (actorContext: AuthorizedActionContext) =>
-      listAccessibleProjectIds(prisma, {
-        isOrganizationAdmin: isAdminActor(actorContext),
-        organizationId: actorContext.tenant.organizationId,
-        userId: actorContext.actor.actorId,
-      }),
-    requireActorContext: (request: { headers: Record<string, unknown> }) => {
-      const actor = request.headers['x-kb-root-actor']
-      return typeof actor === 'string' ? actors.get(actor) : undefined
-    },
-  } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  await app.register(async (scoped) => {
+    registerKnowledgeFinderRoutes(scoped, {
+      prisma,
+      knowledgeProvider: provider,
+      fileService: { usageForScope: async () => 0n },
+      isProjectAccessibleToActor: async () => true,
+      // The real reader, not a stub: the point of the route is that the root and
+      // GET /api/v1/tasks/projects are scoped by the same entitlement.
+      listAccessibleProjectIds: async (actorContext: AuthorizedActionContext) =>
+        listAccessibleProjectIds(prisma, {
+          isOrganizationAdmin: isAdminActor(actorContext),
+          organizationId: actorContext.tenant.organizationId,
+          userId: actorContext.actor.actorId,
+        }),
+      requireActorContext: (request: { headers: Record<string, unknown> }) => {
+        const actor = request.headers['x-kb-root-actor']
+        return typeof actor === 'string' ? actors.get(actor) : undefined
+      },
+    } as unknown as Parameters<typeof registerKnowledgeFinderRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
 
   const rootAs = async (actor: string) => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/knowledge-base/root',
+      url: '/api/v1/knowledge/root',
       headers: { 'x-kb-root-actor': actor },
     })
     assert.equal(response.statusCode, 200, response.body)
@@ -136,7 +138,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
 
   const provisioned = await app.inject({
     method: 'POST',
-    url: `/api/knowledge-base/projects/${project.id}/documents`,
+    url: `/api/v1/knowledge/projects/${project.id}/documents`,
     headers: { 'x-kb-root-actor': 'alice' },
   })
   assert.equal(provisioned.statusCode, 200, provisioned.body)
@@ -208,7 +210,7 @@ dbTest('the documents root names exactly the folders a person can open', async (
   // The root is a person's view. An agent has no standing place in it.
   const agentResponse = await app.inject({
     method: 'GET',
-    url: '/api/knowledge-base/root',
+    url: '/api/v1/knowledge/root',
     headers: { 'x-kb-root-actor': 'agent' },
   })
   assert.equal(agentResponse.statusCode, 403, agentResponse.body)

@@ -22,7 +22,7 @@ export const TaskSetDocumentPicker = ({
   const [chosenSpaceId, setSpaceId] = useState<string>()
   const spaceId = chosenSpaceId ?? selectedSpaceId ?? ''
   const spaces = usePagedList<KnowledgeSpaceRecord>({
-    path: '/api/knowledge-base/spaces', queryKey: knowledgeKeys.spaces,
+    path: '/api/v1/knowledge/spaces', queryKey: knowledgeKeys.spaces,
     paramPrefix: `${mode}-spaces-`,
   })
   const pages = useKnowledgePages(spaceId || undefined)

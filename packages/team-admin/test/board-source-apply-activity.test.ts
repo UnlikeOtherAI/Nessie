@@ -512,9 +512,9 @@ runDatabaseTest('a pending image is stored and its URL rewritten in the descript
     assert.equal(shot.status, 'stored')
     assert.ok(shot.attachmentId)
     const task = await prisma.task.findFirstOrThrow({ where: { projectId: seeded.projectId } })
-    assert.equal(task.detail, `Broken: ![shot](/api/attachments/${shot.attachmentId})`)
+    assert.equal(task.detail, `Broken: ![shot](/api/v1/knowledge/attachments/${shot.attachmentId})`)
     const body = (await prisma.taskComment.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })).body
-    assert.equal(body, `See ![](/api/attachments/${shot.attachmentId}) and ![](/api/attachments/${clip.attachmentId})`)
+    assert.equal(body, `See ![](/api/v1/knowledge/attachments/${shot.attachmentId}) and ![](/api/v1/knowledge/attachments/${clip.attachmentId})`)
 
     const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: clip.attachmentId! } })
     assert.equal(stored.taskId, task.id)
@@ -525,7 +525,7 @@ runDatabaseTest('a pending image is stored and its URL rewritten in the descript
     // stored image must not flip back to the provider URL.
     await applyInboundItem(prisma, applyContext(seeded), item({ title: 'Retitled', updatedAt: '2026-09-09T00:00:00.000Z' }))
     const reapplied = await prisma.task.findUniqueOrThrow({ where: { id: task.id } })
-    assert.equal(reapplied.detail, `Broken: ![shot](/api/attachments/${shot.attachmentId})`)
+    assert.equal(reapplied.detail, `Broken: ![shot](/api/v1/knowledge/attachments/${shot.attachmentId})`)
 
     // Re-applying the same attachments is idempotent by (sourceId, url).
     await applyInboundAssets(prisma, source, [

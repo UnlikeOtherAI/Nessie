@@ -11,7 +11,7 @@ import {
 
 import { emitAuditEvent } from '../../../platform/audit.js'
 import { createApiResponse, parseInput, sendAck, sendApiError, sendCreated } from '../../../platform/http.js'
-import { canAccessAttachment, isRelinkableAttachment } from '../../../services/attachments.js'
+import { canAccessAttachment, isRelinkableAttachment } from '../../knowledge/public.js'
 import {
   CreateProjectBodySchema,
   ProjectMemberRecordSchema,

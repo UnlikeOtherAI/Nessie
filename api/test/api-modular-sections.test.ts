@@ -15,6 +15,7 @@ import {
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
+import { knowledgeSection, type KnowledgeSectionDeps } from '../src/sections/knowledge/index.js'
 import { tasksSection, type TasksSectionDeps } from '../src/sections/tasks/index.js'
 
 const actorContext = {
@@ -272,4 +273,69 @@ test('tasksSection boots standalone via buildSectionApp with canonical /api/v1/t
     assert.equal(legacyRes.statusCode, 404, `Expected 404 for legacy ${legacyUrl}`)
     assert.equal(legacyRes.json().error.code, 'NOT_FOUND')
   }
+})
+
+test('knowledgeSection boots standalone via buildSectionApp with canonical /api/v1/knowledge paths', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+    policyRule: { findMany: async () => [] },
+    organizationMember: { findFirst: async () => ({ role: 'owner' }) },
+    projectMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: KnowledgeSectionDeps = {
+    allowedCorsOrigins: serverContext.allowedCorsOrigins,
+    config: serverContext.config,
+    fileService: {
+      currentUsage: async () => ({ usedBytes: 0n, limitBytes: null }),
+      usageForScope: async () => 0n,
+    } as never,
+    isProjectAccessibleToActor: async () => true,
+    knowledgeProvider: {
+      listSpaces: async () => ({
+        data: [],
+        meta: { cursor: null, hasMore: false, previousCursor: null, total: 0 },
+      }),
+    } as never,
+    listAccessibleProjectIds: async () => [],
+    prisma: prisma as never,
+    realtimeHub: {
+      addDocumentConnection: () => ({}),
+      publishDocumentEphemeral: async () => undefined,
+      removeDocumentConnection: () => undefined,
+    } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireUserActor: serverContext.requireUserActor,
+    sharedModelClient: null,
+    teamHostBaseDomain: serverContext.teamHostBaseDomain,
+  }
+
+  const { app } = await buildSectionApp(knowledgeSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-knowledge', status: 'ok' } })
+
+  const spaces = await app.inject({ method: 'GET', url: '/api/v1/knowledge/spaces' })
+  assert.equal(spaces.statusCode, 200)
+  assert.deepEqual(spaces.json(), {
+    data: [],
+    meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
+  })
+
+  // Greenfield: legacy unversioned paths are gone (no compat aliases).
+  const legacySpaces = await app.inject({ method: 'GET', url: '/api/knowledge-base/spaces' })
+  assert.equal(legacySpaces.statusCode, 404)
+  assert.equal(legacySpaces.json().error.code, 'NOT_FOUND')
+
+  const legacyUpload = await app.inject({ method: 'POST', url: '/api/uploads' })
+  assert.equal(legacyUpload.statusCode, 404)
+
+  const legacyAttachment = await app.inject({
+    method: 'GET',
+    url: '/api/attachments/00000000-0000-4000-8000-000000000099',
+  })
+  assert.equal(legacyAttachment.statusCode, 404)
 })

@@ -128,7 +128,7 @@ runDatabaseTest('the uploader can delete their own unlinked attachment', async (
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 204)
@@ -157,7 +157,7 @@ runDatabaseTest('a linked attachment cannot be deleted', async () => {
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 404)
@@ -174,7 +174,7 @@ runDatabaseTest('another member cannot delete an attachment they did not upload'
 
       const response = await app.inject({
         method: 'DELETE',
-        url: `/api/attachments/${attachment.id}`,
+        url: `/api/v1/knowledge/attachments/${attachment.id}`,
       })
 
       assert.equal(response.statusCode, 404)

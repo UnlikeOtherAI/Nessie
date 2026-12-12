@@ -388,16 +388,16 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     const oneProject = /^\/api\/v1\/tasks\/projects\/([^/]+)$/u.exec(path)
     if (oneProject) return projects.find((item) => item.id === oneProject[1]) ?? null
 
-    if (path === '/api/knowledge-base/root') return knowledgeRoot
-    if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
-    const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/pages$/u.exec(path)
+    if (path === '/api/v1/knowledge/root') return knowledgeRoot
+    if (path === '/api/v1/knowledge/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
+    const spacePages = /^\/api\/v1\/knowledge\/spaces\/([^/]+)\/pages$/u.exec(path)
     if (spacePages) return pages[spacePages[1]] ?? []
-    const oneSpace = /^\/api\/knowledge-base\/spaces\/([^/]+)$/u.exec(path)
+    const oneSpace = /^\/api\/v1\/knowledge\/spaces\/([^/]+)$/u.exec(path)
     if (oneSpace) {
       const found = rootSpaces.find((item) => item.spaceId === oneSpace[1])
       return found ? spaceRecord(found) : null
     }
-    const onePage = /^\/api\/knowledge-base\/pages\/([^/]+)$/u.exec(path)
+    const onePage = /^\/api\/v1\/knowledge\/pages\/([^/]+)$/u.exec(path)
     if (onePage) {
       return Object.values(pages).flat().find((item) => item.id === onePage[1]) ?? null
     }
@@ -480,7 +480,7 @@ export const createSidebarMenuFixtures = ({ groupDmWithAgent = false, navigation
     if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
     // A project's Docs tab reads the project's own spaces, a page at a time.
     const projectId = url.searchParams.get('projectId')
-    if (path === '/api/knowledge-base/spaces' && projectId) {
+    if (path === '/api/v1/knowledge/spaces' && projectId) {
       return route.fulfill({ json: paged(knowledgeRoot.projects
         .filter((entry) => entry.projectId === projectId)
         .map((entry) => spaceRecord(entry.space))) })

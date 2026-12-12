@@ -228,7 +228,7 @@ export const createMailFixtures = () => {
     if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
     if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
-    if (pathname.startsWith('/api/messages/') && pathname.endsWith('/attachments')) return json([])
+    if (pathname.startsWith('/api/v1/knowledge/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/events/stream') return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })

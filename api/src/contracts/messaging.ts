@@ -103,7 +103,7 @@ export const AttachmentRecordSchema = z.object({
   width: z.number().int().nonnegative().optional(),
   height: z.number().int().nonnegative().optional(),
   createdAt: TimestampSchema,
-  // Cheap preview served from GET /api/attachments/:id/thumbnail. Present only
+  // Cheap preview served from GET /api/v1/knowledge/attachments/:attachmentId/thumbnail. Present only
   // once one exists; clients fall back to the original (or a download chip)
   // when it is absent — including for every attachment stored before this
   // existed, which is never backfilled. `thumbnailSizeBytes` is a BigInt
@@ -226,7 +226,7 @@ export const CreateThreadMessageBodySchema = z
     // Optional: an attachment-only post (drag-drop / paperclip with no text) is
     // a valid message. The refine below keeps "neither text nor files" out.
     content: z.string().max(CHAT_MESSAGE_MAX_CHARS).optional(),
-    // Attachments are uploaded first via POST /api/uploads; the returned ids are
+    // Attachments are uploaded first via POST /api/v1/knowledge/uploads; the returned ids are
     // linked to the message after it is created (uploader-scoped, see the route).
     attachmentIds: z.array(z.string().uuid()).max(MESSAGE_ATTACHMENT_LIMIT).optional(),
     // Reply threads (#233): when set, the message is a reply under this root

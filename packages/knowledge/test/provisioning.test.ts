@@ -266,7 +266,7 @@ dbTest('ensureTaskFolder finds its own folder again, not the documents inside it
 
   const folderId = await ensureTaskFolder(prisma, provider, input)
 
-  // Exactly what `POST /api/knowledge-base/tasks/:taskId/pages` does next: a
+  // Exactly what `POST /api/v1/knowledge/tasks/:taskId/pages` does next: a
   // ticket document filed under the folder, carrying the same `taskId` column.
   // A lookup that had drifted to the column would find this row on the second
   // ensure and hand the route a document to file everything under.

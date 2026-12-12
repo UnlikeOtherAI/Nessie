@@ -31,15 +31,15 @@ try {
     method: 'PATCH',
     token: seed.token,
   })
-  const initialRoot = await call('/api/knowledge-base/root', { token: seed.token })
+  const initialRoot = await call('/api/v1/knowledge/root', { token: seed.token })
   if (initialRoot.agentHomes.length === 0) await seedKnowledgeAgent(seed)
   admin = await startAdmin({ reuseExisting: false })
-  const root = await call('/api/knowledge-base/root', { token: seed.token })
+  const root = await call('/api/v1/knowledge/root', { token: seed.token })
   const projectRoot = root.projects.find(({ projectId }) => projectId === seed.project.id)
   assert.ok(projectRoot, 'project root is visible')
   assert.ok(root.agentHomes.length > 0, 'fixture includes an agent document home')
   const suffix = Date.now().toString(36)
-  const folder = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const folder = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     body: { kind: 'folder', title: `Tree transition ${suffix}` },
     method: 'POST',
     token: seed.token,
@@ -51,7 +51,7 @@ try {
   )
   const imageForm = new FormData()
   imageForm.set('file', new Blob([imageBytes], { type: 'image/png' }), imageTitle)
-  const imageResponse = await fetch(`${API_URL}/api/knowledge-base/spaces/${projectRoot.space.spaceId}/files`, {
+  const imageResponse = await fetch(`${API_URL}/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/files`, {
     body: imageForm,
     headers: { authorization: `Bearer ${seed.token}` },
     method: 'POST',
@@ -128,7 +128,7 @@ try {
   assert.equal(await page.locator('[data-column-browser-track]').count(), 0)
   assert.equal(await tree.count(), 1, 'agent home does not create a second tree column')
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-agents-tree.png', fullPage: true })
-  const agentPages = await call(`/api/knowledge-base/spaces/${home.spaceId}/pages`, { token: seed.token })
+  const agentPages = await call(`/api/v1/knowledge/spaces/${home.spaceId}/pages`, { token: seed.token })
   for (const entry of agentPages.filter(({ parentPageId }) => !parentPageId)) {
     await row(entry.id).first().waitFor()
     const matches = await row(entry.id).evaluateAll((elements) => elements.map((element) => ({
@@ -142,7 +142,7 @@ try {
   await go(projectPath)
   await row(projectRoot.space.spaceId).waitFor()
   await row(folder.id).waitFor()
-  await page.route(`**/api/knowledge-base/spaces/${root.myDocuments.spaceId}/pages`, async (route) => {
+  await page.route(`**/api/v1/knowledge/spaces/${root.myDocuments.spaceId}/pages`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900))
     await route.continue()
   })
@@ -260,7 +260,7 @@ try {
   await page.getByRole('heading', { name: publishedTitle, exact: true }).last().waitFor()
   assert.equal(await page.getByRole('button', { name: `Back from ${publishedTitle}` }).count(), 0,
     'Tree document detail uses the adjacent hierarchy instead of a Back button')
-  const publishedPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const publishedPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   const published = publishedPages.find(({ title }) => title === publishedTitle)
@@ -339,7 +339,7 @@ try {
   await page.getByRole('textbox', { name: 'Document title' }).fill(draftTitle)
   await page.getByRole('button', { name: 'Save as draft' }).click()
   await page.getByRole('heading', { name: draftTitle, exact: true }).last().waitFor()
-  const draftPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const draftPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   const draft = draftPages.find(({ title }) => title === draftTitle)
@@ -349,7 +349,7 @@ try {
   await page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
     .getByRole('button', { name: 'Publish' }).click()
   await row(draft.id).getByText('Draft', { exact: true }).waitFor({ state: 'hidden' })
-  const publishedDraft = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const publishedDraft = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   assert.equal(publishedDraft.find(({ id }) => id === draft.id)?.status, 'published',
@@ -368,7 +368,7 @@ try {
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-label-editor.png', fullPage: true })
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await page.getByRole('heading', { name: labelTitle, exact: true }).last().waitFor()
-  const labelPages = await call(`/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, {
+  const labelPages = await call(`/api/v1/knowledge/spaces/${projectRoot.space.spaceId}/pages`, {
     token: seed.token,
   })
   assert.deepEqual(labelPages.find(({ title }) => title === labelTitle)?.labels?.toSorted(), ['keep', 'last'],

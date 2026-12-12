@@ -162,11 +162,13 @@ export const buildSectionApp = async <
   options: {
     deps: TDeps
     lifecycle?: LifecycleState
+    onRequestWrapper?: (done: () => void) => void
     serverContext: ServerContext
   },
 ): Promise<{ app: FastifyInstance; lifecycle: LifecycleState }> => {
   const { app, lifecycle } = await createApiServerShell({
     lifecycle: options.lifecycle,
+    onRequestWrapper: options.onRequestWrapper,
     serverContext: options.serverContext,
     serviceName: `api-${section.name}`,
   })

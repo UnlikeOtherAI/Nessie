@@ -304,7 +304,7 @@ export const DocumentReviewRecordSchema = z
 export type DocumentReviewRecord = z.infer<typeof DocumentReviewRecordSchema>
 
 /**
- * `GET /api/knowledge-base/spaces/:spaceId/document-triggers`: the badges for
+ * `GET /api/v1/knowledge/spaces/:spaceId/document-triggers`: the badges for
  * the pages the viewer asked about and can read, and whether the viewer may
  * set up a trigger (the Triggers routes' own owner gate), which decides
  * whether "Tell an agent when this changes…" is offered.

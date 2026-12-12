@@ -7,7 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerUploadRoutes } from '../src/routes/uploads.js'
+import { registerUploadRoutes } from '../src/sections/knowledge/routes/uploads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -144,17 +144,19 @@ const makeApp = (
   })
 
   const app = Fastify({ logger: false })
-  registerUploadRoutes(app, {
-    config: {
-      storage: {
-        provider: 'filesystem',
-        localPath: storagePath,
+  void app.register(async (scoped) => {
+    registerUploadRoutes(scoped, {
+      config: {
+        storage: {
+          provider: 'filesystem',
+          localPath: storagePath,
+        },
       },
-    },
-    prisma,
-    requireActorContext: () => actorContextFor(userId),
-    fileService,
-  } as unknown as Parameters<typeof registerUploadRoutes>[1])
+      prisma,
+      requireActorContext: () => actorContextFor(userId),
+      fileService,
+    } as unknown as Parameters<typeof registerUploadRoutes>[1])
+  }, { prefix: '/api/v1/knowledge' })
   return { app, usageEvents }
 }
 
@@ -164,7 +166,7 @@ test('message attachment listing requires access to the linked thread channel', 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: `/api/messages/${privateMessageId}/attachments`,
+      url: `/api/v1/knowledge/messages/${privateMessageId}/attachments`,
     })
 
     assert.equal(response.statusCode, 404)
@@ -180,7 +182,7 @@ test('attachment download requires access to the linked thread channel', async (
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/attachments/00000000-0000-4000-8000-0000000000a1',
+      url: '/api/v1/knowledge/attachments/00000000-0000-4000-8000-0000000000a1',
     })
 
     assert.equal(response.statusCode, 404)
@@ -200,7 +202,7 @@ test('channel members can download attachments from accessible messages', async 
   try {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/attachments/00000000-0000-4000-8000-0000000000a1',
+      url: '/api/v1/knowledge/attachments/00000000-0000-4000-8000-0000000000a1',
     })
 
     assert.equal(response.statusCode, 200)

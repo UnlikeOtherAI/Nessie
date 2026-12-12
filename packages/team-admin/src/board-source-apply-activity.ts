@@ -48,7 +48,7 @@ export type StoredAssetUrl = { externalUrl: string; attachmentId: string | null 
 
 /**
  * Replace every provider URL whose file is stored with the one inline form
- * (`/api/attachments/<id>`). String-exact, so a URL that merely shares a prefix
+ * (`/api/v1/knowledge/attachments/<id>`). String-exact, so a URL that merely shares a prefix
  * is untouched; a `pending` or `failed` asset has no `attachmentId` and its
  * provider URL stays, which the renderer shows as an ordinary remote image.
  */
@@ -85,7 +85,7 @@ export const rewriteForProvider = (
   if (appOrigin) {
     const origin = appOrigin.replace(/\/+$/, '')
     rewritten = rewritten.replace(
-      /\]\((\/api\/attachments\/[0-9a-f-]{36})\)/g,
+      /\]\((\/api\/v1\/knowledge\/attachments\/[0-9a-f-]{36})\)/g,
       (_match, path: string) => `](${origin}${path})`,
     )
   }

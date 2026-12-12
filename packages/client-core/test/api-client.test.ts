@@ -269,7 +269,7 @@ test('postPage retains the cursor for a paged Knowledge search', async () => {
     },
     async () => {
       const client = createApiClient({ baseUrl: 'https://api.nessie.works', token: 't' })
-      const page = await client.postPage<Array<{ id: string }>>('/api/knowledge-base/search', {
+      const page = await client.postPage<Array<{ id: string }>>('/api/v1/knowledge/search', {
         labels: ['comms-saved-reply'], cursor: 'c1',
       })
       assert.equal(page.meta?.nextCursor, 'c2')
