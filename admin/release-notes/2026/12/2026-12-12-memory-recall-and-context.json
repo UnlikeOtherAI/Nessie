@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Find relevant memories in new situations",
+  "changes": [
+    "Agents can recall a relevant procedure even when the current question names a different person or project.",
+    "Long conversations preserve more earlier context when recent tool activity takes up most of the available space."
+  ],
+  "pullRequest": 86
+}

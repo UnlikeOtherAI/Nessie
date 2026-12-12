@@ -222,17 +222,15 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           contextStrategy: strategy === 'standard' ? 'agent_managed' : 'standard' })
         const snapshot = await prisma.run.findUniqueOrThrow({ where: { id: parent.runId },
           select: runContinuationContextSelect })
-        const next = await seedRun(prisma, scope, 'Continue the admitted task.')
+        const next = await seedRun(prisma, scope, 'Continue the admitted task.', 'owner', {
+          threadId: parent.threadId,
+        })
         runIds.push(next.runId)
-        await prisma.message.update({ where: { id: next.messageId }, data: { threadId: parent.threadId } })
         await prisma.run.update({ where: { id: next.runId }, data: {
-          ...inheritRunContextFields(snapshot, parent.runId), continuationOfRunId: parent.runId,
-          threadId: parent.threadId, triggerMessageId: next.messageId,
+          ...inheritRunContextFields({ ...snapshot, triggerId: null }, parent.runId),
+          continuationOfRunId: parent.runId, triggerMessageId: next.messageId,
         } })
-        const nextPayload = { ...next.payload, threadId: parent.threadId,
-          actorContext: { ...next.payload.actorContext, actionContext: {
-            ...next.payload.actorContext.actionContext, threadId: parent.threadId,
-          } } }
+        const nextPayload = next.payload
         await pipeline.enqueueRun(nextPayload)
         await withRunExecutorFence(next.runId, async () => {
           assert.equal((await claimRunForExecution(prisma, next.runId)).claimed, true)

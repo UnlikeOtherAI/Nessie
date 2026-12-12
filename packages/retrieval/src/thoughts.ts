@@ -144,7 +144,7 @@ export const searchThoughtCandidatesInScopes = async (
   const limit = input.limit ?? 10
   const results = await db.query(
     `SELECT matched.*, t.memory_type, 1 - (t.embedding <=> $1::vector) AS relevance_similarity,
-       t.search_vector @@ websearch_to_tsquery('english', $2) AS lexical_match
+       thought_lexical_matches(t.search_vector, $2) AS lexical_match
      FROM match_thoughts_in_scopes($1::vector, $2, $3::uuid, $4::text[], $5::uuid[],
        $6::"ThoughtAudienceType", $7::uuid, $8::uuid, $9, $10, $11::uuid) matched
      JOIN thoughts t ON t.id = matched.id

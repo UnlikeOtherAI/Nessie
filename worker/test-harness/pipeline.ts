@@ -47,8 +47,11 @@ export const seedRun = async (
   scope: SeedScope,
   messageContent: string,
   role: 'owner' | 'member' = 'owner',
+  options?: { threadId?: string },
 ): Promise<SeededRun> => {
-  const thread = await prisma.thread.create({ data: { channelId: scope.channelId } })
+  const thread = options?.threadId
+    ? { id: options.threadId }
+    : await prisma.thread.create({ data: { channelId: scope.channelId } })
   const message = await prisma.message.create({
     data: {
       content: messageContent,
