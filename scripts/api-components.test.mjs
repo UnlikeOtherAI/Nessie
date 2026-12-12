@@ -219,6 +219,10 @@ test('run-api-component.mjs supports --dry-run, --list, sharding, safe Windows a
   assert.equal(envShardedPlan.shard, '1/3')
   assert.deepEqual(envShardedPlan.args.slice(0, 4), ['--test', '--import', 'tsx', '--test-shard=1/3'])
 
+  const t3Plan = buildComponentRunnerPlan(['t3-sessions', '--shard=2/2'], {}, apiDir)
+  assert.deepEqual(t3Plan.args.slice(0, 5),
+    ['--test', '--import', 'tsx', '--test-concurrency=2', '--test-shard=2/2'])
+
   for (const badArgs of [['unknown-comp'], [], ['finance', '--shard=0/2'], ['finance', '--shard=4/3'], ['finance', '--nope']]) {
     const bad = spawnSync(process.execPath, [runnerCli, ...badArgs], { cwd: apiDir, encoding: 'utf8' })
     assert.notEqual(bad.status, 0, `expected failure for ${badArgs.join(' ')}`)

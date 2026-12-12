@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { EventEmitter } from 'node:events'
 import test, { type TestContext } from 'node:test'
 
 import websocket from '@fastify/websocket'
@@ -181,25 +182,38 @@ test('viewer wakes are coalesced to one a second per socket; other wakes go at o
 })
 
 test('a silent socket beats, and any other frame restarts the wait for the next beat', async (t) => {
-  const { app, listener } = await replica(t, { beatIntervalMs: 80 })
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const listener = manualListener()
+  const hub = createExecutorDaemonWakeHub({ listener })
   const executorId = randomUUID()
-  const daemon = await open(app)
-  const arrived: number[] = []
-  daemon.socket.on('message', () => { arrived.push(Date.now()) })
-  await pause(120)
-  assert.deepEqual(daemon.frames, [], 'nothing beats before the connect is admitted')
-  daemon.socket.send(connect(executorId))
-  await daemon.until(3, 1_000)
-  assert.deepEqual(daemon.frames.slice(0, 3), [{ type: 'ready', pollSeconds: 15 }, { type: 'beat' }, { type: 'beat' }])
+  const frames: Frame[] = []
+  const socket = Object.assign(new EventEmitter(), {
+    bufferedAmount: 0,
+    readyState: 1,
+    send: (raw: string) => { frames.push(JSON.parse(raw) as Frame) },
+  })
+  attachExecutorDaemonSocket(socket as unknown as Parameters<typeof attachExecutorDaemonSocket>[0], {
+    hub,
+    authorize: async () => ({ executorId, connectionEpoch: 3n }),
+    isCurrent: async () => true,
+    beatIntervalMs: 80,
+  })
+  t.after(() => { socket.emit('close'); hub.close() })
+
+  t.mock.timers.tick(160)
+  assert.deepEqual(frames, [], 'nothing beats before the connect is admitted')
+  socket.emit('message', Buffer.from(connect(executorId)), false)
+  await Promise.resolve()
+  t.mock.timers.tick(80)
+  t.mock.timers.tick(80)
+  assert.deepEqual(frames, [{ type: 'ready', pollSeconds: 15 }, { type: 'beat' }, { type: 'beat' }])
+
+  t.mock.timers.tick(79)
   listener.emit(EXECUTOR_DAEMON_WAKE_CHANNEL, wake(executorId, ['commands']))
-  const woken = () => daemon.frames.findIndex((frame) => frame.type === 'wake')
-  const deadline = Date.now() + 1_000
-  while (woken() < 0 || daemon.frames.length <= woken() + 1) {
-    assert(Date.now() < deadline, `expected a beat after the wake, saw ${JSON.stringify(daemon.frames)}`)
-    await pause(5)
-  }
-  assert.deepEqual(daemon.frames[woken() + 1], { type: 'beat' })
-  assert(arrived[woken() + 1]! - arrived[woken()]! >= 70, 'the beat after a wake waits a whole beat interval')
+  t.mock.timers.tick(79)
+  assert.deepEqual(frames.slice(3), [{ type: 'wake', topics: ['commands'] }])
+  t.mock.timers.tick(1)
+  assert.deepEqual(frames.slice(3), [{ type: 'wake', topics: ['commands'] }, { type: 'beat' }])
 })
 
 test('a newer socket of the same executor replaces the older one on its replica', async (t) => {
