@@ -533,7 +533,7 @@ jobs:
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
           BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
-          CI_MAX_API_SHARDS: '3'
+          CI_MAX_API_SHARDS: '4'
           CI_API_MODE: ${{ needs.scope.outputs.is_pr_ci == '1' && 'db' || 'all' }}
           CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
           CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
@@ -703,7 +703,7 @@ jobs:
       && needs.prepare-api-tests.result == 'success'
       && needs.prepare-api-tests.outputs.has_shards == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix: ${{ needs.prepare-api-tests.outputs.has_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.matrix) || fromJson('{"include":[{"component":"skip","shard":"1/1","shard_slug":"skip","shard_label":"skip","pass_key":"","component_keys":"{}","mode":"db"}]}') }}
@@ -785,6 +785,7 @@ jobs:
           CI_API_COMPONENT: ${{ matrix.component }}
           CI_TEST_SHARD: ${{ matrix.shard }}
           CI_API_MODE: ${{ matrix.mode }}
+          CI_API_DB_CONCURRENCY: '3'
         run: node scripts/ci-tests.mjs --prepared-api-shard
 
       - name: Write shard verification markers
@@ -851,7 +852,7 @@ jobs:
       && (needs.build.result == 'success' || needs.build.result == 'skipped')
       && needs.scope.outputs.test_team_admin_db == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -949,7 +950,7 @@ jobs:
 
       - name: Test deployment gate policy and root Turbo scope
         run: >-
-          node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
+          node --test --test-concurrency=4 scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/lint-repo-gates.test.mjs scripts/local-scope.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
           scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs scripts/lint-migrations.test.mjs scripts/migrate-deploy.test.mjs
           scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
