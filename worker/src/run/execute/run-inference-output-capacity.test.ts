@@ -175,7 +175,9 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   failListing = false
   beforeFrame = () => { evidence.access.readable = false }
   const investigation = createRunInference({ ...deps,
-    prisma: Object.assign(Object.create(prisma), evidence.deps.prisma, { $transaction: prisma.$transaction }),
+    prisma: Object.assign(Object.create(prisma), evidence.deps.prisma, {
+      $queryRaw: prisma.$queryRaw, $transaction: prisma.$transaction,
+    }),
     realtimeTransport: evidence.deps.realtimeTransport,
   }, evidence.payload, { ...evidence.context, agent: { ...context.agent, id: evidence.context.agent.id } }, {
     ...options, thinkingRecorder: {
