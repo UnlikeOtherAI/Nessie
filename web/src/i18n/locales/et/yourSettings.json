@@ -1,6 +1,12 @@
 {
   "intro": "Ava Your settings, et muuta profiili, korraldada rakendust ja valida, kuidas Nessie sind teavitab.",
   "sections": {
+    "news": {
+      "title": "Nessie uudised ja väljalaskemärkmed",
+      "text": [
+        "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>."
+      ]
+    },
     "where": {
       "title": "Kust see leida",
       "text": [

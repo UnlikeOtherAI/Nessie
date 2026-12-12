@@ -1,6 +1,12 @@
 {
   "intro": "Abra Suas configurações para alterar seu perfil, organizar o aplicativo e escolher como o Nessie notifica você.",
   "sections": {
+    "news": {
+      "title": "Novidades e notas de lançamento do Nessie",
+      "text": [
+        "Abre o menu da tua conta e escolhe <strong>Novidades</strong>. Se tiveres novidades por ler, aparecem primeiro. Caso contrário, abre-se <strong>Notas de lançamento</strong>. Expande uma versão para ver as alterações. Escolhe <strong>Carregar mais</strong> para veres versões anteriores."
+      ]
+    },
     "where": {
       "title": "Onde encontrar",
       "text": [

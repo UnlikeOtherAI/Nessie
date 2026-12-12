@@ -1,6 +1,12 @@
 {
   "intro": "Otwórz swoje ustawienia, aby zmienić profil, uporządkować aplikację i wybrać, jak Nessie cię powiadamia.",
   "sections": {
+    "news": {
+      "title": "Aktualności i informacje o wydaniach Nessie",
+      "text": [
+        "Otwórz menu konta i wybierz <strong>Aktualności</strong>. Nieprzeczytane aktualności pojawią się jako pierwsze. W przeciwnym razie otworzą się <strong>Informacje o wydaniach</strong>. Rozwiń wersję, aby zobaczyć zmiany. Wybierz <strong>Wczytaj więcej</strong>, aby zobaczyć starsze wersje."
+      ]
+    },
     "where": {
       "title": "Gdzie to znaleźć",
       "text": [

@@ -1,6 +1,12 @@
 {
   "intro": "Opnaðu Your settings til að breyta notandasniðinu þínu, raða forritinu og velja hvernig Nessie lætur þig vita.",
   "sections": {
+    "news": {
+      "title": "Fréttir og útgáfuupplýsingar Nessie",
+      "text": [
+        "Opnaðu reikningsvalmyndina og veldu <strong>Fréttir</strong>. Ólesnar fréttir birtast fyrst. Annars opnast <strong>Útgáfuupplýsingar</strong>. Opnaðu útgáfu til að sjá breytingarnar. Veldu <strong>Hlaða fleiru</strong> til að sjá eldri útgáfur."
+      ]
+    },
     "where": {
       "title": "Hvar þú finnur það",
       "text": [

@@ -126,6 +126,8 @@ type DialogProps = {
    */
   dismissDisabled?: boolean
   description?: ReactNode
+  /** Give a scrollable reader the same viewport-bounded height in every state. */
+  fillHeight?: boolean
   /** Focused on open; without one, focus lands on the first focusable child. */
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Actions that belong beside the close control, such as expanding a reader. */
@@ -147,6 +149,7 @@ export const Dialog = ({
   children,
   description,
   dismissDisabled = false,
+  fillHeight = false,
   headerActions,
   largeClose = false,
   footer,
@@ -191,7 +194,8 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined),
+          style={{ ...PANEL_STYLE[size], ...(footer || fillHeight ? FOOTER_PANEL_STYLE : undefined),
+            ...(fillHeight ? { height: PANEL_MAX_HEIGHT } : undefined),
             ...(maxHeight ? { maxHeight: `min(${PANEL_MAX_HEIGHT}, ${maxHeight})` } : undefined),
             ...(maxWidth ? { maxWidth } : undefined) }}
           tabIndex={-1}

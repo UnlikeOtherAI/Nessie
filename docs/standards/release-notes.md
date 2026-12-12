@@ -82,5 +82,20 @@ The new controls appear after the person accepts a bundle containing them, and
 are then available for subsequent update offers. The cache never replaces an
 accepted interface without that decision.
 
+## Release history
+
+Open News in the account menu and choose Release notes. The reader shows
+numbered admin versions newest first, ten at a time. Each release uses the
+same catalog comparison as the update prompt, against the previous numbered
+release. The earliest catalog can include changes from before numbering began.
+The reader fetches its compact version index on demand and loads notes only
+when a version is expanded.
+
+The release allocator rebuilds `/.nessie-native-admin/release-history.json`
+under its existing lock from numbered archive records. A reserved number
+without a descriptor is omitted until its record is written. The index uses
+`Cache-Control: no-store`, and older immutable catalogs and objects supply the
+notes. Rolling back to a numbered bundle keeps its original place in the list.
+
 The focused gates and desktop/phone headless journey are listed in
 [focused gates](../testing/focused-gates.md#admin-release-versions-and-native-updates).

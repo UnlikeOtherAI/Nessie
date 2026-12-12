@@ -1,6 +1,12 @@
 {
   "intro": "Obre La teva configuració per canviar el teu perfil, organitzar l’aplicació i triar com t’avisa Nessie.",
   "sections": {
+    "news": {
+      "title": "Novetats i notes de la versió de Nessie",
+      "text": [
+        "Obriu el menú del compte i trieu <strong>Novetats</strong>. Si teniu novetats pendents de llegir, es mostren primer. Si no, s’obren les <strong>Notes de la versió</strong>. Obriu una versió per veure què ha canviat i trieu <strong>Carrega’n més</strong> per veure versions anteriors."
+      ]
+    },
     "where": {
       "title": "On trobar-ho",
       "text": [

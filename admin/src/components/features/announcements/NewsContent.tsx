@@ -63,9 +63,8 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   )
 }
 
-export const NewsContent = () => {
+export const NewsContent = ({ news }: { news: ReturnType<typeof useNews> }) => {
   const { t } = useTranslation('announcements')
-  const news = useNews()
   const { mutate: markRead } = useMarkNewsRead()
   const mute = useSetNewsMuted()
   const [pendingMute, setPendingMute] = useState<boolean | null>(null)
@@ -76,7 +75,7 @@ export const NewsContent = () => {
   // device and organisation. Publications arriving while it stays open are
   // read as they appear here, without re-acknowledging every poll result.
   useEffect(() => {
-    if (news.isSuccess) {
+    if (news.isSuccess && latestVersion > 0) {
       markRead(latestVersion, {
         onError: () => setError(t('markReadFailed')),
       })

@@ -1,6 +1,12 @@
 {
   "intro": "Otvorite Vaše postavke da biste promijenili profil, izmenili aplikaciju i odabrali kako vas Nessie obavještava.",
   "sections": {
+    "news": {
+      "title": "Nessie novosti i beleške o izdanjima",
+      "text": [
+        "Otvorite meni naloga i izaberite <strong>Novosti</strong>. Nepročitane novosti se prikazuju prve. U suprotnom se otvaraju <strong>Beleške o izdanjima</strong>. Proširite verziju da biste videli izmene. Izaberite <strong>Učitaj još</strong> za starije verzije."
+      ]
+    },
     "where": {
       "title": "Gde to pronaći",
       "text": [

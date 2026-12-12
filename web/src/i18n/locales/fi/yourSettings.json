@@ -1,6 +1,12 @@
 {
   "intro": "Avaa Asetuksesi muuttaaksesi profiiliasi, järjestääksesi sovelluksen ja valita, miten Nessie ilmoittaa sinulle.",
   "sections": {
+    "news": {
+      "title": "Nessien uutiset ja julkaisutiedot",
+      "text": [
+        "Avaa tilivalikko ja valitse <strong>Uutiset</strong>. Lukemattomat uutiset näkyvät ensin. Muuten avautuu <strong>Julkaisutiedot</strong>. Avaa versio nähdäksesi muutokset. Valitse <strong>Lataa lisää</strong>, kun haluat nähdä vanhemmat versiot."
+      ]
+    },
     "where": {
       "title": "Mistä löydät sen",
       "text": [

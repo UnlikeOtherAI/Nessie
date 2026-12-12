@@ -1,6 +1,12 @@
 {
   "intro": "Abre Tus ajustes para cambiar tu perfil, organizar la aplicación y elegir cómo te avisa Nessie.",
   "sections": {
+    "news": {
+      "title": "Novedades y notas de la versión de Nessie",
+      "text": [
+        "Abre el menú de tu cuenta y elige <strong>Novedades</strong>. Si tienes novedades sin leer, se muestran primero. Si no, se abre <strong>Notas de la versión</strong>. Despliega una versión para ver los cambios y elige <strong>Cargar más</strong> para ver versiones anteriores."
+      ]
+    },
     "where": {
       "title": "Dónde encontrarlo",
       "text": [
