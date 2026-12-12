@@ -125,7 +125,7 @@ test('a standing connection with one remaining team refuses missing and departed
   })
   try {
     const write = (target: { teamId?: string }) => client.callTool({ name: 'nessie_tool_run_write',
-      arguments: { name: 'nessie_label_create', arguments: { projectId: TEAM_A, name: 'Label', color: '#ffffff' }, ...target } })
+      arguments: { name: 'nessie_label_write', arguments: { action: 'create', projectId: TEAM_A, name: 'Label', color: '#ffffff' }, ...target } })
     assert.equal(parsed(await write({ teamId: TEAM_B })).code, 'TEAM_NOT_CONNECTED')
     assert.equal(parsed(await write({})).code, 'TEAM_REQUIRED')
   } finally {

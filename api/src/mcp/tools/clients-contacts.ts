@@ -20,17 +20,12 @@ import { clientsContactIdentityTools } from './clients-contact-identities.js'
 import { clientsContactMergeTools } from './clients-contact-merges.js'
 import { clientsContactSuggestionTools } from './clients-contact-suggestions.js'
 
-/**
- * Clients › People and contact lists. People are read as the person reads
- * them — the CRM's records joined to the contacts the team's channels
- * reached, through `listContacts` / `loadContactDetail` under their own CRM
- * access. A contact list is the team's named set of CRM records; changing one
- * is the list service's, audited as every change is.
- */
-
 const ListIdSchema = z.string().uuid().describe('A contact list id from nessie_clients_contactlists_list.')
 const RecordIdsSchema = CommsContactListMembersInputSchema.shape.recordIds
   .describe('CRM record ids: the `recordId` of each person’s record key in nessie_clients_contact_list.')
+
+const ContactListAction = z.enum(['create', 'rename', 'delete'])
+const ContactListMembersAction = z.enum(['add', 'remove'])
 
 export const clientsContactTools = (): McpToolDefinition[] => [
   ...clientsContactIdentityTools(),
@@ -38,12 +33,12 @@ export const clientsContactTools = (): McpToolDefinition[] => [
   ...clientsContactSuggestionTools(),
   {
     description:
-      'List the team’s customers: the CRM’s people joined to the contacts its channels reached, most recently '
-      + 'seen first. `q` searches by name, email or phone (up to 10 matches); `listId` reads one contact list’s '
-      + 'members on its own. Filter by channel `endpointId` or selected-team lifecycle `stage`. '
-      + '`view: "unlinked"` lists contacts without a CRM record.',
+      'List the team’s customers: CRM people joined to channel contacts, most recently seen first. '
+      + 'Set `countsOnly: true` to read only total contacts, unlinked contacts and open suggestion counts. '
+      + '`q` searches by name, email or phone; `listId` reads one contact list; `view: "unlinked"` lists unlinked contacts.',
     effect: 'read',
     inputSchema: {
+      countsOnly: z.boolean().optional().describe('Return only contact, unlinked and open-suggestion counts.'),
       cursor: z.string().min(1).max(500).optional(),
       endpointId: CommsContactListQuerySchema.shape.endpointId,
       listId: z.string().uuid().optional(),
@@ -52,13 +47,18 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       stage: CommsContactListQuerySchema.shape.stage,
       view: z.enum(['people', 'unlinked']).optional(),
     },
-    title: 'List customers',
+    title: 'List customers or counts',
     name: 'nessie_clients_contact_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
       const scope = await clientsScope(context.prisma, context.actorContext)
+      if (input.countsOnly === true) {
+        if (!scope?.teamIds.length) return NOT_IN_CLIENTS
+        return clientsCall(async () => CommsContactCountsSchema.parse(
+          await countContacts(clients.contacts, context.actorContext, scope.teamIds)))
+      }
       const teamId = scope?.teamIds[0]
       if (!scope || !teamId) return NOT_IN_CLIENTS
       const filters = {
@@ -77,8 +77,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       const { q } = filters
       if (q && !filters.listId && !filters.stage && !filters.endpointId && !input.cursor) {
         return clientsCall(async () => ({
-          contacts: await searchContacts(clients.contacts, context.actorContext, scope,
-            { q, teamId }),
+          contacts: await searchContacts(clients.contacts, context.actorContext, scope, { q, teamId }),
         }))
       }
       return clientsCall(() => listContacts(clients.contacts, context.actorContext, scope, {
@@ -86,20 +85,6 @@ export const clientsContactTools = (): McpToolDefinition[] => [
         sort: (input.sort as 'lastSeen' | 'name' | undefined) ?? 'lastSeen',
         ...(typeof input.cursor === 'string' ? { cursor: input.cursor } : {}),
       }))
-    },
-  },
-  {
-    name: 'nessie_clients_contact_counts', title: 'Count contacts and open suggestions', effect: 'read',
-    inputSchema: {},
-    description: 'Read the total contacts, unlinked contacts and open suggestions in the selected team.',
-    run: async context => {
-      requireScope(context.scopes, 'clients_read')
-      const clients = context.clients
-      if (!clients) return CLIENTS_UNAVAILABLE
-      const scope = await clientsScope(context.prisma, context.actorContext)
-      if (!scope?.teamIds.length) return NOT_IN_CLIENTS
-      return clientsCall(async () => CommsContactCountsSchema.parse(
-        await countContacts(clients.contacts, context.actorContext, scope.teamIds)))
     },
   },
   {
@@ -152,86 +137,61 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     },
   },
   {
-    description: 'Create a contact list in the team. Names are unique in a team, ignoring letter case.',
+    description: 'Create (`name`), rename (`listId`, `name`) or delete (`listId`, uses delete runner; people stay in CRM) '
+      + 'a team contact list (`action`: create, rename or delete).',
     effect: 'write',
-    inputSchema: { name: CommsContactListInputSchema.shape.name },
-    title: 'Create a contact list',
-    name: 'nessie_clients_contactlist_create',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      const clients = context.clients
-      if (!clients) return CLIENTS_UNAVAILABLE
-      const scope = await clientsScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => createContactList(clients.contacts, context.actorContext, scope, input.name as string))
+    effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
+    inputSchema: {
+      action: ContactListAction,
+      listId: ListIdSchema.optional(),
+      name: CommsContactListInputSchema.shape.name.optional(),
     },
-  },
-  {
-    description: 'Rename a contact list.',
-    effect: 'write',
-    inputSchema: { listId: ListIdSchema, name: CommsContactListInputSchema.shape.name },
-    title: 'Rename a contact list',
-    name: 'nessie_clients_contactlist_rename',
+    title: 'Create, rename or delete a contact list',
+    name: 'nessie_clients_contactlist_write',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
+      const action = ContactListAction.parse(input.action)
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
       const scope = await clientsScope(context.prisma, context.actorContext)
       if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => renameContactList(clients.contacts, context.actorContext, scope,
-        input.listId as string, input.name as string))
-    },
-  },
-  {
-    description: 'Delete a contact list. The people in it stay in the CRM, untouched.',
-    effect: 'delete',
-    inputSchema: { listId: ListIdSchema },
-    title: 'Delete a contact list',
-    name: 'nessie_clients_contactlist_delete',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      const clients = context.clients
-      if (!clients) return CLIENTS_UNAVAILABLE
-      const scope = await clientsScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
+      if (action === 'create') {
+        return clientsCall(() => createContactList(clients.contacts, context.actorContext, scope,
+          CommsContactListInputSchema.shape.name.parse(input.name)))
+      }
+      const id = ListIdSchema.parse(input.listId)
+      if (action === 'rename') {
+        return clientsCall(() => renameContactList(clients.contacts, context.actorContext, scope, id,
+          CommsContactListInputSchema.shape.name.parse(input.name)))
+      }
       return clientsCall(async () => {
-        await deleteContactList(clients.contacts, context.actorContext, scope, input.listId as string)
+        await deleteContactList(clients.contacts, context.actorContext, scope, id)
         return { deleted: true }
       })
     },
   },
   {
-    description:
-      'Add people to a contact list by their CRM record ids. Records this account cannot read in the team’s '
-      + 'CRM are left out; `changed` says how many were added.',
+    description: 'Add (`action`: add) or remove (`action`: remove) people on a contact list by their CRM `recordIds`.',
     effect: 'write',
-    inputSchema: { listId: ListIdSchema, recordIds: RecordIdsSchema },
-    title: 'Add people to a contact list',
-    name: 'nessie_clients_contactlist_members_add',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      const clients = context.clients
-      if (!clients) return CLIENTS_UNAVAILABLE
-      const scope = await clientsScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => addContactListRecords(clients.contacts, context.actorContext, scope,
-        input.listId as string, input.recordIds as string[]))
+    inputSchema: {
+      action: ContactListMembersAction,
+      listId: ListIdSchema,
+      recordIds: RecordIdsSchema,
     },
-  },
-  {
-    description: 'Take people out of a contact list by their CRM record ids.',
-    effect: 'write',
-    inputSchema: { listId: ListIdSchema, recordIds: RecordIdsSchema },
-    title: 'Remove people from a contact list',
-    name: 'nessie_clients_contactlist_members_remove',
+    title: 'Add or remove contact list members',
+    name: 'nessie_clients_contactlist_members_set',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
+      const action = ContactListMembersAction.parse(input.action)
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
       const scope = await clientsScope(context.prisma, context.actorContext)
       if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => removeContactListRecords(clients.contacts, context.actorContext, scope,
-        input.listId as string, input.recordIds as string[]))
+      const id = ListIdSchema.parse(input.listId)
+      const recordIds = RecordIdsSchema.parse(input.recordIds)
+      return clientsCall(() => action === 'add'
+        ? addContactListRecords(clients.contacts, context.actorContext, scope, id, recordIds)
+        : removeContactListRecords(clients.contacts, context.actorContext, scope, id, recordIds))
     },
   },
 ]

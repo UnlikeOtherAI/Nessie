@@ -29,6 +29,7 @@ const withCalls = async <T>(context: McpToolContext, scope: 'clients_read' | 'cl
 
 const call = z.object({ callId: PhoneCallId.describe('A call ID from nessie_clients_phone_call_list or nessie_clients_phone_call_place.') })
 const transfer = PhoneCallTransferInput.extend(call.shape)
+const CallControlActionSchema = z.enum(['end', 'transfer'])
 
 const dispatchCall = async <T>(work: () => Promise<T>, unavailable: string) => {
   try {
@@ -72,19 +73,26 @@ export const phoneCallTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_phone_call_end', title: 'End a phone call', effect: 'write', openWorld: true,
-    description: 'End a connected call in this team. Use a call ID from nessie_clients_phone_call_place or nessie_clients_phone_call_list.',
-    inputSchema: call.shape,
-    run: (context, input) => withCalls(context, 'clients_write', true, ({ deps, sms }, { actor }) =>
-      endPhoneCall(deps, sms, actor, call.parse(input).callId)),
-  },
-  {
-    name: 'nessie_clients_phone_call_transfer', title: 'Transfer a prepaid phone call', effect: 'write', openWorld: true,
-    description: 'Transfer a connected call to a same-country E.164 number using prepaid credit. Keep the same key when retrying.',
-    inputSchema: transfer.shape,
-    run: (context, input) => withCalls(context, 'clients_send', true, ({ deps, sms }, { actor }) => {
-      const { callId, ...body } = transfer.parse(input)
-      return dispatchCall(() => transferPhoneCall(deps, sms, actor, callId, body), 'VOICE_TRANSFER_UNAVAILABLE')
-    }),
+    name: 'nessie_clients_phone_call_control', title: 'End or transfer a connected phone call', effect: 'write', openWorld: true,
+    description: 'Control a connected call in this team: `action` end (`clients_write`) or transfer (`clients_send`; requires destination number and idempotency key).',
+    inputSchema: {
+      action: CallControlActionSchema,
+      ...call.shape,
+      to: PhoneCallTransferInput.shape.to.optional(),
+      idempotencyKey: PhoneCallTransferInput.shape.idempotencyKey.optional(),
+    },
+    run: (context, input) => {
+      requireScope(context.scopes, input.action === 'transfer' ? 'clients_send' : 'clients_write')
+      const action = CallControlActionSchema.parse(input.action)
+      if (action === 'end') {
+        return withCalls(context, 'clients_write', true, ({ deps, sms }, { actor }) =>
+          endPhoneCall(deps, sms, actor, call.parse({ callId: input.callId }).callId))
+      }
+      return withCalls(context, 'clients_send', true, ({ deps, sms }, { actor }) => {
+        const { action: _action, ...rest } = input
+        const { callId, ...body } = transfer.parse(rest)
+        return dispatchCall(() => transferPhoneCall(deps, sms, actor, callId, body), 'VOICE_TRANSFER_UNAVAILABLE')
+      })
+    },
   },
 ]

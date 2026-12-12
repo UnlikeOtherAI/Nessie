@@ -24,13 +24,13 @@ import {
   type McpConnection,
 } from './connection-teams.js'
 import {
-  discoveryInstructions, findSkill, sectionAnswer, sectionCatalogue, sectionNotFound, skillNotFound, skillToolNames,
-  toolIndex,
+  discoveryInstructions, domainCatalogue, domainNotFound, findSkill, searchCatalogue, sectionAnswer,
+  sectionCatalogue, sectionNotFound, skillNotFound, skillToolNames, toolIndex, TOOL_DOMAINS,
 } from './discovery.js'
 import { McpScopeError, requireScope } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { renderSkill, renderSkillResource } from './skills/render.js'
-import type { SectionId } from './skills/skill.js'
+import type { DomainId, SectionId } from './skills/skill.js'
 import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 import { nessieMcpToolSections } from './tool-sections.js'
 
@@ -289,16 +289,43 @@ export const buildNessieMcpServer = (
   }
   listTool({
     name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read',
-    description: 'List Nessie tool sections: what each is for, the scopes its tools ask for, which of those this '
-      + 'connection lacks, and its workflow skills. With a section id, list that section’s tool names, titles and effects.',
+    description: 'Browse Nessie tool domains and sections, list one domain’s sections, search sections and tools by '
+      + 'keyword, or list one section’s tool names, titles and effects.',
     inputSchema: {
-      section: z.string().min(1).optional().describe('A section id. Omit it to list the sections.'),
+      domain: z.string().min(1).optional().describe('A domain id to list only its sections.'),
+      section: z.string().min(1).optional().describe('A section id to list its tool names, titles and effects.'),
+      query: z.string().min(1).max(120).optional().describe('Keywords to find matching sections and tools without loading full sections.'),
     },
-  }, async ({ section: sectionId }) => {
-    if (sectionId === undefined) return toolResult({ sections: sectionCatalogue(sections, connection.scopes) })
+  }, async ({ domain: domainId, section: sectionId, query }) => {
+    const provided = [domainId, sectionId, query].filter(value => value !== undefined).length
+    if (provided > 1) {
+      return toolResult({
+        code: 'MCP_TOOL_SELECTION_REQUIRED',
+        error: 'Provide at most one of domain, section or query.',
+      }, true)
+    }
+    if (query !== undefined) {
+      return toolResult(searchCatalogue(sections, String(query), connection.scopes))
+    }
+    if (domainId !== undefined) {
+      const domain = TOOL_DOMAINS.find(entry => entry.id === String(domainId))
+      if (!domain) return toolResult(domainNotFound(String(domainId)), true)
+      return toolResult({
+        domain: domain.id,
+        title: domain.title,
+        when: domain.when,
+        sections: sectionCatalogue(sections, connection.scopes, domain.id as DomainId),
+      })
+    }
+    if (sectionId === undefined) {
+      return toolResult({
+        domains: domainCatalogue(sections, connection.scopes),
+        sections: sectionCatalogue(sections, connection.scopes),
+      })
+    }
     const section = findSection(String(sectionId))
     if (!section) return toolResult(sectionNotFound(String(sectionId)), true)
-    return toolResult({ section: section.id, title: section.title, tools: toolIndex(section.tools) })
+    return toolResult({ section: section.id, domain: section.domain, title: section.title, tools: toolIndex(section.tools) })
   })
   listTool({
     name: 'nessie_tool_section_get', title: 'Read a tool section', effect: 'read',

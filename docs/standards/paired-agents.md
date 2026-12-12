@@ -651,11 +651,13 @@ agent output without a consumed source.
 connection.
 
 1. Use `nessie_team_list` to find connected teams and `nessie_team_target` to get a team URL and the arguments to use with a fixed client URL.
-2. Use `nessie_tool_section_list` for the sections: each one's id, title,
-   `when` line, the scopes its tools ask for (`scopes.read`, `scopes.change`),
-   the ones this credential lacks (`missingScopes`) and its workflow skills,
-   with no tool names. Pass a `section` id for that section's tool index: each
-   tool's name, title and effect.
+2. Call `nessie_tool_section_list` with no arguments to see `domains` and
+   `sections`. Each section has an id, a `domain`, a title, a `when` line,
+   and the scopes its tools ask for (`scopes.read`,
+   `scopes.change`), the ones this credential lacks (`missingScopes`) and its
+   workflow skills. Pass `domain` to list its sections, `section` to see
+   tool names, titles and effects, or `query` to search for tools and sections
+   by keyword.
 3. Use `nessie_tool_section_get` with a `section` id for that section's skill
    and the same index, or with a `tools` list of names for each tool's
    description, effect and JSON input schema. A section answer carries no
@@ -666,15 +668,14 @@ connection.
    according to the effect. Pass `{ name, arguments }` and put `teamId` beside
    those fields on a multi-team connection. A wrong-effect refusal names the
    runner to use. A tool whose effect depends on its arguments
-   (`effectForInput`: the checklist write and the two table write tools) runs
-   on the runner its arguments need; the index shows the effect it declares,
-   and its description says which values take which runner.
+   (`effectForInput`, such as consolidated write/delete tools) runs on the
+   runner its arguments need; the index shows the effect it declares, and its
+   description says which values take which runner.
 
-`nessie_tool_section_list` is the list of sections. The handshake
-instructions are generated from the same registry (`discoveryInstructions` in
-`api/src/mcp/discovery.ts`): how to call, one line per section from its
-skill's `when`, then teams and authority. Tables is listed only where it is
-enabled. Document sharing is in Documents.
+The handshake lists the available domains and their section ids from the same
+registry as `nessie_tool_section_list`. Tables appears where it is enabled.
+The `documents` domain includes the `documents` section for document sharing
+and the `spreadsheets` section for spreadsheet work.
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.

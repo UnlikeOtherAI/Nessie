@@ -34,6 +34,16 @@ export const withChannelManagement = async <T>(
     : await work(runtime, context.actorContext))
 }
 
+const ChannelUpdateActionSchema = z.enum(['rename', 'replies_set', 'sync', 'disconnect'])
+
+export const runRenameChannel = async (context: McpToolContext, rawEndpointId: unknown, rawLabel: unknown) => {
+  requireScope(context.scopes, 'clients_write')
+  return clientsCall(() => withClientsPerson(context, actor => renameChannel(
+    context.prisma, actor, endpointId.parse(rawEndpointId),
+    CommsEndpointRenameInputSchema.shape.label.parse(rawLabel),
+  )))
+}
+
 export const clientsChannelTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_channel_get', title: 'Read a Clients channel', effect: 'read',
@@ -66,46 +76,40 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_clients_channel_sync', title: 'Sync a Clients channel', effect: 'write', openWorld: true,
-    description: 'Sync incoming messages on a channel you manage. Set history to true for mailbox history. Meta sync queues recent conversations.',
-    inputSchema: { endpointId, ...SyncInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ sync }, actor) =>
-      sync(actor, endpointId.parse(input.endpointId),
-        SyncInputSchema.parse({ history: input.history }))),
-  },
-  {
-    name: 'nessie_clients_channel_rename', title: 'Rename a Clients channel', effect: 'write',
-    description: 'Rename a channel you manage. A channel on an IMAP/SMTP mailbox is renamed together with that mailbox; a Google-backed email channel has only this name to change. The address is not changed.',
-    inputSchema: { endpointId, ...CommsEndpointRenameInputSchema.shape },
+    name: 'nessie_clients_channel_update', title: 'Update, sync or disconnect a Clients channel', effect: 'write', openWorld: true,
+    effectForInput: ({ action }) => action === 'disconnect' ? 'delete' : 'write',
+    description: 'Manage a Clients channel you administer: `action` rename (with `label`), replies_set (with `enabled` for Facebook/Instagram), '
+      + 'sync (optional `history` for mailbox history; Meta queues recent conversations), or disconnect (delete runner; requires `confirm: true`).',
+    inputSchema: {
+      action: ChannelUpdateActionSchema,
+      endpointId,
+      label: CommsEndpointRenameInputSchema.shape.label.optional(),
+      enabled: CommsEndpointRepliesInputSchema.shape.enabled.optional(),
+      history: SyncInputSchema.shape.history,
+      confirm: CommsEndpointDisconnectInputSchema.shape.confirm.optional(),
+    },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
-      return clientsCall(() => withClientsPerson(context, actor => renameChannel(
-        context.prisma, actor, endpointId.parse(input.endpointId),
-        CommsEndpointRenameInputSchema.shape.label.parse(input.label),
-      )))
-    },
-  },
-  {
-    name: 'nessie_clients_channel_replies_set', title: 'Set channel replies', effect: 'write',
-    description: 'Turn replies on or off for a Facebook or Instagram channel you manage.',
-    inputSchema: { endpointId, ...CommsEndpointRepliesInputSchema.shape },
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      return clientsCall(() => withClientsPerson(context, actor => setChannelReplies(
-        context.prisma, actor, endpointId.parse(input.endpointId),
-        CommsEndpointRepliesInputSchema.shape.enabled.parse(input.enabled),
-      )))
-    },
-  },
-  {
-    name: 'nessie_clients_channel_disconnect', title: 'Disconnect a Clients channel', effect: 'delete', openWorld: true,
-    description: 'Disconnect a Clients-only email, Facebook or Instagram channel you manage. Set confirm to true to disconnect it.',
-    inputSchema: { endpointId, ...CommsEndpointDisconnectInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps, meta }, actor) => {
-      CommsEndpointDisconnectInputSchema.parse({ confirm: input.confirm })
-      return disconnectChannel(context.prisma, actor, endpointId.parse(input.endpointId), {
-        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
+      const action = ChannelUpdateActionSchema.parse(input.action)
+      if (action === 'rename') return runRenameChannel(context, input.endpointId, input.label)
+      if (action === 'replies_set') {
+        requireScope(context.scopes, 'clients_write')
+        return clientsCall(() => withClientsPerson(context, actor => setChannelReplies(
+          context.prisma, actor, endpointId.parse(input.endpointId),
+          CommsEndpointRepliesInputSchema.shape.enabled.parse(input.enabled),
+        )))
+      }
+      if (action === 'sync') {
+        return withChannelManagement(context, 'clients_write', ({ sync }, actor) =>
+          sync(actor, endpointId.parse(input.endpointId),
+            SyncInputSchema.parse({ history: input.history })))
+      }
+      return withChannelManagement(context, 'clients_write', ({ deps, meta }, actor) => {
+        CommsEndpointDisconnectInputSchema.parse({ confirm: input.confirm })
+        return disconnectChannel(context.prisma, actor, endpointId.parse(input.endpointId), {
+          encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
+        })
       })
-    }),
+    },
   },
 ]

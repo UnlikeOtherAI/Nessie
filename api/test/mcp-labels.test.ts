@@ -30,9 +30,7 @@ const tool = (name: string) => {
 test('every label tool refuses without its scope', async () => {
   const cases: Array<[string, 'boards_read' | 'boards_write']> = [
     ['nessie_label_list', 'boards_read'],
-    ['nessie_label_create', 'boards_write'],
-    ['nessie_label_update', 'boards_write'],
-    ['nessie_label_delete', 'boards_write'],
+    ['nessie_label_write', 'boards_write'],
   ]
   for (const [name, required] of cases) {
     for (const scopes of [[], required === 'boards_write' ? ['boards_read'] : ['boards_write']]) {
@@ -142,15 +140,15 @@ runDatabaseTest('effect runners read, create and delete labels with direct-call 
     JSON.parse((result.content as { text: string }[])[0]!.text)
   const project = { projectId: s.projectId }
   const read = 'nessie_label_list'
-  const write = 'nessie_label_create'
-  const remove = 'nessie_label_delete'
+  const write = 'nessie_label_write'
+  const remove = 'nessie_label_write'
 
-  for (const [effect, name, runner] of [
-    ['read', write, 'nessie_tool_run_write'],
-    ['write', remove, 'nessie_tool_run_delete'],
-    ['delete', read, 'nessie_tool_run_read'],
+  for (const [effect, name, args, runner] of [
+    ['read', write, { action: 'create' }, 'nessie_tool_run_write'],
+    ['write', remove, { action: 'delete' }, 'nessie_tool_run_delete'],
+    ['delete', read, {}, 'nessie_tool_run_read'],
   ] as const) {
-    const wrong = await run(effect, name, {})
+    const wrong = await run(effect, name, { ...args })
     assert.equal(wrong.isError, true)
     assert.equal(payload(wrong).code, 'MCP_TOOL_EFFECT_MISMATCH')
     assert.equal(payload(wrong).runner, runner)
@@ -159,10 +157,10 @@ runDatabaseTest('effect runners read, create and delete labels with direct-call 
     assert.equal(payload(unknown).code, 'MCP_TOOL_NOT_FOUND')
   }
 
-  const directInvalid = await call(write, { ...project, name: '' })
+  const directInvalid = await call(write, { action: 'create', ...project, name: '' })
   assert.equal(directInvalid.isError, true)
   // The runner names the parameter in a structured result; the SDK still refuses the direct call itself.
-  const runnerInvalid = await run('write', write, { ...project, name: '' })
+  const runnerInvalid = await run('write', write, { action: 'create', ...project, name: '' })
   assert.equal(runnerInvalid.isError, true)
   assert.equal(payload(runnerInvalid).code, 'MCP_TOOL_INPUT_INVALID')
   assert.deepEqual(payload(runnerInvalid).issues.map((issue: { path: string }) => issue.path), ['name'])
@@ -170,19 +168,19 @@ runDatabaseTest('effect runners read, create and delete labels with direct-call 
   const directRead = await call(read, project)
   assert.equal(directRead.isError, false)
   assert.deepEqual(await run('read', read, project), directRead)
-  const created = await run('write', write, { ...project, name: '  Through a runner  ' })
+  const created = await run('write', write, { action: 'create', ...project, name: '  Through a runner  ' })
   assert.equal(created.isError, false, JSON.stringify(created))
   const label = payload(created).label
   assert.equal(label.name, 'Through a runner')
   assert.deepEqual(payload(await call(read, project)).labels.map((entry: { id: string }) => entry.id), [label.id])
 
   context.scopes = ['boards_read']
-  const denied = await run('delete', remove, { ...project, labelId: label.id })
+  const denied = await run('delete', remove, { action: 'delete', ...project, labelId: label.id })
   assert.equal(denied.isError, true)
   assert.equal(payload(denied).scope, 'boards_write')
-  assert.deepEqual(denied, await call(remove, { ...project, labelId: label.id }))
+  assert.deepEqual(denied, await call(remove, { action: 'delete', ...project, labelId: label.id }))
   context.scopes.push('boards_write')
-  const deleted = await run('delete', remove, { ...project, labelId: label.id })
+  const deleted = await run('delete', remove, { action: 'delete', ...project, labelId: label.id })
   assert.equal(deleted.isError, false, JSON.stringify(deleted))
   assert.equal(payload(deleted).deleted, true)
   assert.deepEqual(await run('read', read, project), directRead)
@@ -195,7 +193,8 @@ runDatabaseTest('an agent manages a board\'s labels and sets them on a task', as
     const published: Published[] = []
     const context = contextFor(prisma, s, published)
 
-    const bug = await tool('nessie_label_create').run(context, {
+    const bug = await tool('nessie_label_write').run(context, {
+      action: 'create',
       projectId: s.projectId,
       name: 'Bug',
       color: '#EF4444',
@@ -208,7 +207,8 @@ runDatabaseTest('an agent manages a board\'s labels and sets them on a task', as
     )
 
     // The same name, any case: refused, with the label to use instead.
-    const clash = await tool('nessie_label_create').run(context, {
+    const clash = await tool('nessie_label_write').run(context, {
+      action: 'create',
       projectId: s.projectId,
       name: '  bug ',
     }) as { code?: string; label?: { id: string } }
@@ -216,7 +216,8 @@ runDatabaseTest('an agent manages a board\'s labels and sets them on a task', as
     assert.equal(clash.label?.id, bug.label.id)
 
     // The same name on another board is that board's own label.
-    const devBug = await tool('nessie_label_create').run(context, {
+    const devBug = await tool('nessie_label_write').run(context, {
+      action: 'create',
       projectId: s.projectId,
       boardId: s.devBoardId,
       name: 'Bug',
@@ -225,7 +226,7 @@ runDatabaseTest('an agent manages a board\'s labels and sets them on a task', as
     assert.notEqual(devBug.label.id, bug.label.id)
     // A board of another project is not found.
     assert.deepEqual(
-      await tool('nessie_label_create').run(context, { projectId: s.projectId, boardId: s.otherProjectBoardId, name: 'X' }),
+      await tool('nessie_label_write').run(context, { action: 'create', projectId: s.projectId, boardId: s.otherProjectBoardId, name: 'X' }),
       { error: 'Board not found in this project.' },
     )
 
@@ -262,14 +263,16 @@ runDatabaseTest('an agent manages a board\'s labels and sets them on a task', as
     assert.deepEqual(read.labels.map((label) => label.name), ['Bug'])
 
     // A boardId that is not the label's board is not found.
-    const wrongBoard = await tool('nessie_label_delete').run(context, {
+    const wrongBoard = await tool('nessie_label_write').run(context, {
+      action: 'delete',
       projectId: s.projectId,
       boardId: s.devBoardId,
       labelId: bug.label.id,
     }) as { code?: string }
     assert.equal(wrongBoard.code, 'LABEL_NOT_FOUND')
 
-    const deleted = await tool('nessie_label_delete').run(context, {
+    const deleted = await tool('nessie_label_write').run(context, {
+      action: 'delete',
       projectId: s.projectId,
       labelId: bug.label.id,
     }) as { deleted: boolean; removedFromTasks: number }
@@ -320,14 +323,16 @@ runDatabaseTest('renaming a label a source owns warns that the next sync restore
     })
 
     // Found by id in the project, whichever board it is on; a wrong board is not found.
-    const wrongBoard = await tool('nessie_label_update').run(context, {
+    const wrongBoard = await tool('nessie_label_write').run(context, {
+      action: 'update',
       projectId: s.projectId,
       boardId: s.boardId,
       labelId: owned.id,
       name: 'Web',
     }) as { code?: string }
     assert.equal(wrongBoard.code, 'LABEL_NOT_FOUND')
-    const renamed = await tool('nessie_label_update').run(context, {
+    const renamed = await tool('nessie_label_write').run(context, {
+      action: 'update',
       projectId: s.projectId,
       labelId: owned.id,
       name: 'Web',
@@ -336,7 +341,8 @@ runDatabaseTest('renaming a label a source owns warns that the next sync restore
     assert.equal(renamed.warning, 'Linear owns this label\'s name; the next sync restores it.')
 
     // A recolour is not a rename, and needs no warning.
-    const recoloured = await tool('nessie_label_update').run(context, {
+    const recoloured = await tool('nessie_label_write').run(context, {
+      action: 'update',
       projectId: s.projectId,
       boardId: s.devBoardId,
       labelId: owned.id,

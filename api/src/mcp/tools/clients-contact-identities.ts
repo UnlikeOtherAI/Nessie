@@ -14,6 +14,7 @@ import { contactPublisher, withContacts } from './clients-contact-access.js'
 const contactId = z.string().uuid()
 const identityId = z.string().uuid()
 const AssignmentTarget = CommsContactAssignmentsQuerySchema.omit({ teamId: true })
+const LinkAction = z.enum(['link', 'unlink'])
 
 export const clientsContactIdentityTools = (): McpToolDefinition[] => [
   {
@@ -43,25 +44,19 @@ export const clientsContactIdentityTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_contact_record_link', title: 'Link a contact to a CRM record', effect: 'write',
-    inputSchema: { contactId, link: CommsContactLinkInputSchema },
-    description: 'Link a contact to a readable person record in the selected team’s CRM. '
-      + 'Use nessie_clients_contact_get for the contact and the record key from nessie_clients_contact_list.',
+    name: 'nessie_clients_contact_record_link_set', title: 'Link or unlink a contact’s CRM record', effect: 'write',
+    inputSchema: { action: LinkAction, contactId, link: CommsContactLinkInputSchema.optional() },
+    description: 'Link (`action`: link with `link`) a contact to a readable person record in the team’s CRM, or '
+      + 'unlink (`action`: unlink) its current CRM record while keeping both intact.',
     run: (context, input) => withContacts(context, 'clients_write', async contacts => {
+      const action = LinkAction.parse(input.action)
       const actor = context.actorContext
       const contact = await loadActionableContact(context.prisma, actor, contactId.parse(input.contactId))
-      const link = await linkContactRecord(contacts, actor, contact, CommsContactLinkInputSchema.parse(input.link))
-      await contactPublisher(context)(contact.organizationId, contact.teamId)
-      return CommsContactRecordLinkSchema.parse(link)
-    }),
-  },
-  {
-    name: 'nessie_clients_contact_record_unlink', title: 'Unlink a contact from its CRM record', effect: 'write',
-    inputSchema: { contactId },
-    description: 'Remove the contact’s current CRM record link. The contact and the CRM record remain available.',
-    run: (context, input) => withContacts(context, 'clients_write', async contacts => {
-      const actor = context.actorContext
-      const contact = await loadActionableContact(context.prisma, actor, contactId.parse(input.contactId))
+      if (action === 'link') {
+        const link = await linkContactRecord(contacts, actor, contact, CommsContactLinkInputSchema.parse(input.link))
+        await contactPublisher(context)(contact.organizationId, contact.teamId)
+        return CommsContactRecordLinkSchema.parse(link)
+      }
       await unlinkContactRecord(contacts, actor, contact)
       await contactPublisher(context)(contact.organizationId, contact.teamId)
       return { unlinked: true }

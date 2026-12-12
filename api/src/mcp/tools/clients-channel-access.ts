@@ -10,53 +10,57 @@ import type { McpToolDefinition } from '../tool-context.js'
 import { endpointId, withChannelManagement } from './clients-channels.js'
 import { withClientsPerson } from './clients-person.js'
 
-const userId = z.string().uuid().describe('A member id from nessie_clients_channel_grant_candidates_list.')
+const userId = z.string().uuid().describe('A member id from nessie_clients_channel_access_get (mode candidates).')
+const AccessReadModeSchema = z.enum(['grants', 'candidates'])
+const AccessWriteActionSchema = z.enum(['grant_set', 'remove', 'monitor_set'])
 
 export const clientsChannelAccessTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_clients_channel_grants_list', title: 'List channel access', effect: 'read',
-    description: 'Read access grants and the monitor for a Clients channel you manage.',
-    inputSchema: { endpointId },
+    name: 'nessie_clients_channel_access_get', title: 'Read channel access grants or eligible members', effect: 'read',
+    description: 'Read access grants and the monitor (`mode`: grants, default) or current team members eligible for access (`mode`: candidates) on a Clients channel you manage.',
+    inputSchema: { endpointId, mode: AccessReadModeSchema.default('grants') },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
+      const mode = AccessReadModeSchema.parse(input.mode ?? 'grants')
+      if (mode === 'candidates') {
+        return withChannelManagement(context, 'clients_read', ({ deps }) =>
+          listChannelGrantCandidates(deps, context.actorContext, endpointId.parse(input.endpointId)))
+      }
       return clientsCall(() => listChannelGrants(
         context.prisma, context.actorContext, endpointId.parse(input.endpointId),
       ))
     },
   },
   {
-    name: 'nessie_clients_channel_grant_candidates_list', title: 'List candidates for channel access', effect: 'read',
-    description: 'List current members of this team who can be granted access to a channel you manage.',
-    inputSchema: { endpointId },
-    run: (context, input) => withChannelManagement(context, 'clients_read', ({ deps }) =>
-      listChannelGrantCandidates(deps, context.actorContext, endpointId.parse(input.endpointId))),
-  },
-  {
-    name: 'nessie_clients_channel_grant_set', title: 'Set channel access', effect: 'write',
-    description: 'Grant or change responder or manager access on a channel you manage. Find the member with nessie_clients_channel_grant_candidates_list.',
-    inputSchema: { endpointId, userId, ...GrantInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps }, actor) =>
-      setChannelGrant(deps, actor, endpointId.parse(input.endpointId), userId.parse(input.userId),
-        GrantInputSchema.parse({ role: input.role }))),
-  },
-  {
-    name: 'nessie_clients_channel_grant_remove', title: 'Remove channel access', effect: 'delete',
-    description: 'Remove a member’s access to a channel you manage. Move the monitor first if needed and keep at least one manager.',
-    inputSchema: { endpointId, userId, ...RemoveGrantInputSchema.shape },
+    name: 'nessie_clients_channel_access_set', title: 'Change channel access grants or monitor', effect: 'write',
+    effectForInput: ({ action }) => action === 'remove' ? 'delete' : 'write',
+    description: 'Manage team member access on a Clients channel you manage: `action` grant_set (requires `userId` and `role`), '
+      + 'remove (delete runner; requires `userId` and `remove: true`, keeping at least one manager), or monitor_set (requires `monitorUserId`, a manager).',
+    inputSchema: {
+      action: AccessWriteActionSchema,
+      endpointId,
+      userId: userId.optional(),
+      role: GrantInputSchema.shape.role.optional(),
+      remove: RemoveGrantInputSchema.shape.remove.optional(),
+      monitorUserId: MonitorInputSchema.shape.monitorUserId.optional(),
+    },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
-      RemoveGrantInputSchema.parse({ remove: input.remove })
-      return clientsCall(() => withClientsPerson(context, actor => removeChannelGrant(context.prisma, actor,
-        endpointId.parse(input.endpointId), userId.parse(input.userId))))
+      const action = AccessWriteActionSchema.parse(input.action)
+      if (action === 'grant_set') {
+        return withChannelManagement(context, 'clients_write', ({ deps }, actor) =>
+          setChannelGrant(deps, actor, endpointId.parse(input.endpointId), userId.parse(input.userId),
+            GrantInputSchema.parse({ role: input.role })))
+      }
+      if (action === 'remove') {
+        RemoveGrantInputSchema.parse({ remove: input.remove })
+        return clientsCall(() => withClientsPerson(context, actor => removeChannelGrant(context.prisma, actor,
+          endpointId.parse(input.endpointId), userId.parse(input.userId))))
+      }
+      return withChannelManagement(context, 'clients_write', ({ deps }, actor) =>
+        setChannelMonitor(deps, actor, endpointId.parse(input.endpointId),
+          MonitorInputSchema.parse({ monitorUserId: input.monitorUserId })))
     },
-  },
-  {
-    name: 'nessie_clients_channel_monitor_set', title: 'Set the channel monitor', effect: 'write',
-    description: 'Choose a current team member with manager access as monitor for a channel you manage.',
-    inputSchema: { endpointId, ...MonitorInputSchema.shape },
-    run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps }, actor) =>
-      setChannelMonitor(deps, actor, endpointId.parse(input.endpointId),
-        MonitorInputSchema.parse({ monitorUserId: input.monitorUserId }))),
   },
   {
     name: 'nessie_clients_channel_email_activate', title: 'Complete a mailbox handover', effect: 'write',

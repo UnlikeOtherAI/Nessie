@@ -52,6 +52,9 @@ const publicOrigin = (context: McpToolContext) => () => {
   return context.publicOrigin
 }
 
+const WebsiteChatReadModeSchema = z.enum(['widget', 'folders'])
+const WebsiteChatActionSchema = z.enum(['key_rotate', 'remove', 'support_enable'])
+
 export const clientsWebsiteChatTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_website_chat_create', title: 'Create a website chat', effect: 'write',
@@ -64,11 +67,13 @@ export const clientsWebsiteChatTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_website_chat_get', title: 'Read a website chat', effect: 'read',
-    description: 'Read the settings, revision, public key and HTML embed snippet for a website chat you manage. '
-      + 'The install status includes the last website the widget loaded on and the last refused origin.',
-    inputSchema: { endpointId },
+    name: 'nessie_clients_website_chat_get', title: 'Read a website chat or its answer folders', effect: 'read',
+    description: 'Read a website chat you manage (`mode`: widget, default — settings, revision, public key, install status and embed snippet) '
+      + 'or list folders it may answer from (`mode`: folders) for `answerSources` in nessie_clients_website_chat_update.',
+    inputSchema: { endpointId, mode: WebsiteChatReadModeSchema.default('widget') },
     run: (context, input) => withManagedChat(context, 'clients_read', input.endpointId, async (chat) => {
+      const mode = WebsiteChatReadModeSchema.parse(input.mode ?? 'widget')
+      if (mode === 'folders') return chat.folderCandidates()
       const widget = await chat.read(publicOrigin(context))
       return { ...widget, snippet: buildWebsiteChatSnippet(widget.scriptUrl, widget.key) }
     }),
@@ -76,7 +81,7 @@ export const clientsWebsiteChatTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_website_chat_update', title: 'Update a website chat', effect: 'write',
     description: 'Update a website chat you manage using the revision from nessie_clients_website_chat_get. '
-      + 'Pass changed settings in the patch and use nessie_clients_website_chat_folder_candidates for answer folder IDs.',
+      + 'Pass changed settings in the patch and use nessie_clients_website_chat_get (mode folders) for answer folder IDs.',
     inputSchema: {
       endpointId,
       patch: WebsiteChatWidgetPatchSchema.describe(
@@ -89,37 +94,24 @@ export const clientsWebsiteChatTools = (): McpToolDefinition[] => [
       chat.update(WebsiteChatWidgetPatchSchema.parse(input.patch), publicOrigin(context))),
   },
   {
-    name: 'nessie_clients_website_chat_key_rotate', title: 'Rotate a website chat key', effect: 'delete',
-    description: 'Replace the public key for a website chat you manage and return the new embed snippet. '
-      + 'Existing embeds stop working until their snippets are replaced.',
-    inputSchema: { endpointId },
+    name: 'nessie_clients_website_chat_action', title: 'Rotate key, remove or enable Support on website chat', effect: 'write',
+    effectForInput: ({ action }) => action === 'support_enable' ? 'write' : 'delete',
+    description: 'Act on a website chat you manage: `action` support_enable (write runner; enable the Support agent), '
+      + 'key_rotate (delete runner; replace the public key and return the new snippet), or remove (delete runner; requires `remove: true`, keeps conversations in Inbox).',
+    inputSchema: {
+      action: WebsiteChatActionSchema,
+      endpointId,
+      remove: WebsiteChatRemoveInputSchema.shape.remove.optional(),
+    },
     run: (context, input) => withManagedChat(context, 'clients_write', input.endpointId, async (chat) => {
-      const rotated = await chat.rotateKey(publicOrigin(context))
-      return { ...rotated, snippet: buildWebsiteChatSnippet(rotated.scriptUrl, rotated.key) }
-    }),
-  },
-  {
-    name: 'nessie_clients_website_chat_remove', title: 'Remove a website chat', effect: 'delete',
-    description: 'Remove a website chat you manage from every website and keep its conversations in the Inbox. '
-      + 'Set remove to true to confirm.',
-    inputSchema: { endpointId, ...WebsiteChatRemoveInputSchema.shape },
-    run: (context, input) => withManagedChat(context, 'clients_write', input.endpointId, (chat) => {
+      const action = WebsiteChatActionSchema.parse(input.action)
+      if (action === 'support_enable') return chat.enableSupport()
+      if (action === 'key_rotate') {
+        const rotated = await chat.rotateKey(publicOrigin(context))
+        return { ...rotated, snippet: buildWebsiteChatSnippet(rotated.scriptUrl, rotated.key) }
+      }
       WebsiteChatRemoveInputSchema.parse({ remove: input.remove })
       return chat.remove()
     }),
-  },
-  {
-    name: 'nessie_clients_website_chat_folder_candidates', title: 'List website chat answer folders', effect: 'read',
-    description: 'List the folders a website chat you manage may answer from. '
-      + 'Use their IDs in answerSources with nessie_clients_website_chat_update.',
-    inputSchema: { endpointId },
-    run: (context, input) => withManagedChat(context, 'clients_read', input.endpointId, (chat) => chat.folderCandidates()),
-  },
-  {
-    name: 'nessie_clients_website_chat_support_enable', title: 'Enable Support on a website chat', effect: 'write',
-    description: 'Set the team’s Support agent to answer automatically on a website chat you manage. '
-      + 'Choose the folders it can answer from with nessie_clients_website_chat_update.',
-    inputSchema: { endpointId },
-    run: (context, input) => withManagedChat(context, 'clients_write', input.endpointId, (chat) => chat.enableSupport()),
   },
 ]

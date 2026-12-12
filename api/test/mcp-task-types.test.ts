@@ -28,9 +28,7 @@ const tool = (name: string) => {
 test('every type tool refuses without its scope', async () => {
   const cases: Array<[string, 'boards_read' | 'boards_write']> = [
     ['nessie_task_type_list', 'boards_read'],
-    ['nessie_task_type_create', 'boards_write'],
-    ['nessie_task_type_update', 'boards_write'],
-    ['nessie_task_type_delete', 'boards_write'],
+    ['nessie_task_type_write', 'boards_write'],
   ]
   for (const [name, required] of cases) {
     for (const scopes of [[], required === 'boards_write' ? ['boards_read'] : ['boards_write']]) {
@@ -119,18 +117,18 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
     ])
 
     // A create with no board lands on the default one, after its types.
-    const created = await run('nessie_task_type_create', { projectId: s.projectId, name: 'Chore', icon: 'chore', color: '#A16207' })
+    const created = await run('nessie_task_type_write', { action: 'create', projectId: s.projectId, name: 'Chore', icon: 'chore', color: '#A16207' })
     const chore = created.type as TypeResult & { color: string }
     assert.deepEqual([chore.boardId, chore.position, chore.role, chore.color], [s.boardId, 3, 'standard', '#a16207'])
-    const taken = await run('nessie_task_type_create', { projectId: s.projectId, name: ' bug ', icon: 'bug' })
+    const taken = await run('nessie_task_type_write', { action: 'create', projectId: s.projectId, name: ' bug ', icon: 'bug' })
     assert.equal(taken.code, 'TYPE_NAME_TAKEN')
     assert.equal((taken.type as TypeResult).name, 'Bug', 'the clash hands back the type to use')
 
-    const renamed = await run('nessie_task_type_update', { projectId: s.projectId, typeId: chore.id, name: 'Maintenance', position: 0 })
+    const renamed = await run('nessie_task_type_write', { action: 'update', projectId: s.projectId, typeId: chore.id, name: 'Maintenance', position: 0 })
     assert.equal((renamed.type as TypeResult).name, 'Maintenance')
     const delivery = (await run('nessie_task_type_list', { projectId: s.projectId, boardId: s.boardId })).types as TypeResult[]
     assert.deepEqual(delivery.map((type) => type.name), ['Maintenance', 'Bug', 'Feature', 'Epic'])
-    assert.deepEqual(await run('nessie_task_type_update', { projectId: s.projectId, typeId: chore.id }), {
+    assert.deepEqual(await run('nessie_task_type_write', { action: 'update', projectId: s.projectId, typeId: chore.id }), {
       error: 'Provide a name, color, icon or position to change.',
     })
 
@@ -155,19 +153,19 @@ runDatabaseTest('an agent manages a board\'s types and sets one on a task', asyn
 
     // Delete names its replacement: required, and of the same board.
     assert.deepEqual(
-      await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id }),
+      await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id }),
       { error: 'Name replacementTypeId: another type of the same board, or null for no type.' },
     )
-    const wrong = await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id, replacementTypeId: devBug.id })
+    const wrong = await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: devBug.id })
     assert.equal(wrong.code, 'TYPE_REPLACEMENT_INVALID')
     const feature = delivery.find((type) => type.name === 'Feature')!
     assert.deepEqual(
-      await run('nessie_task_type_delete', { projectId: s.projectId, typeId: bug.id, replacementTypeId: feature.id }),
+      await run('nessie_task_type_write', { action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: feature.id }),
       { deleted: true, retypedTasks: 1 },
     )
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).typeId, feature.id)
-    assert.equal((await run('nessie_task_type_delete', {
-      projectId: s.projectId, typeId: bug.id, replacementTypeId: null,
+    assert.equal((await run('nessie_task_type_write', {
+      action: 'delete', projectId: s.projectId, typeId: bug.id, replacementTypeId: null,
     })).code, 'TYPE_NOT_FOUND')
 
     // create, update, delete each repaint; the reads and refusals do not.

@@ -10,6 +10,7 @@ import { contactPublisher, withContacts } from './clients-contact-access.js'
 
 const List = CommsContactSuggestionListQuerySchema.omit({ teamId: true })
 const suggestionId = z.string().uuid().describe('A suggestion id from nessie_clients_contact_suggestion_list.')
+const SuggestionAction = z.enum(['dismiss', 'reopen'])
 
 export const clientsContactSuggestionTools = (): McpToolDefinition[] => [
   {
@@ -24,15 +25,15 @@ export const clientsContactSuggestionTools = (): McpToolDefinition[] => [
         List.parse(input)))
     }),
   },
-  ...(['dismiss', 'reopen'] as const).map((operation): McpToolDefinition => ({
-    name: `nessie_clients_contact_suggestion_${operation}`,
-    title: operation === 'dismiss' ? 'Dismiss a contact suggestion' : 'Reopen a contact suggestion',
-    effect: 'write', inputSchema: { suggestionId },
-    description: operation === 'dismiss' ? 'Dismiss an open merge or link suggestion.'
-      : 'Return a dismissed merge or link suggestion to the open list.',
-    run: (context, input) => withContacts(context, 'clients_write', async contacts =>
-      CommsContactSuggestionSchema.parse(await changeContactSuggestion(contacts, context.actorContext,
-        suggestionId.parse(input.suggestionId), operation === 'dismiss' ? 'dismissed' : 'open',
-        contactPublisher(context)))),
-  })),
+  {
+    name: 'nessie_clients_contact_suggestion_set', title: 'Dismiss or reopen a contact suggestion', effect: 'write',
+    inputSchema: { action: SuggestionAction, suggestionId },
+    description: 'Dismiss (`action`: dismiss) an open merge/link suggestion, or reopen (`action`: reopen) a dismissed one.',
+    run: (context, input) => withContacts(context, 'clients_write', async contacts => {
+      const action = SuggestionAction.parse(input.action)
+      return CommsContactSuggestionSchema.parse(await changeContactSuggestion(contacts, context.actorContext,
+        suggestionId.parse(input.suggestionId), action === 'dismiss' ? 'dismissed' : 'open',
+        contactPublisher(context)))
+    }),
+  },
 ]

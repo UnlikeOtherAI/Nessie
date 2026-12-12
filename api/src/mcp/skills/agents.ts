@@ -9,12 +9,12 @@ export const agentsSkill: SectionSkill = {
   things: [
     'agent `agentId` ← nessie_agent_list, nessie_agent_create',
     'sub-agent `subAgentId` ← nessie_agent_team_get, nessie_agent_list',
-    'team room `channelId` ← nessie_agent_channels_list',
-    'trigger `triggerId` ← nessie_agent_triggers_list, nessie_agent_trigger_create',
-    'computer `executorId` ← nessie_agent_computers_list',
-    'skill choice `revision` ← nessie_agent_skills_get',
+    'team room `channelId` ← nessie_agent_config_get (aspect channels)',
+    'trigger `triggerId` ← nessie_agent_triggers_list, nessie_agent_trigger_write',
+    'computer `executorId` ← nessie_agent_config_get (aspect computers)',
+    'skill choice `revision` ← nessie_agent_config_get (aspect skills)',
     'telephone `model` and `voice` ← nessie_agent_telephone_models_list',
-    'template `key` ← nessie_agent_template_list',
+    'template `key` ← nessie_agent_template_get',
   ],
   rules: [
     'Changes need the standing the agent’s page asks: editing needs an agent this account may edit; explicit '
@@ -25,7 +25,7 @@ export const agentsSkill: SectionSkill = {
       + 'nessie_doc_source_read and nessie_doc_source_update.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
-    'nessie_agent_trigger_delete refuses a trigger that has fired; turn it off with nessie_agent_trigger_update. '
+    'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '
       + 'Template tools are for platform super users.',
   ],
   elsewhere: [

@@ -40,7 +40,7 @@ export type FinanceToolSession = {
   beforeRelease: (check: () => Promise<unknown>) => void
 }
 type FinanceTool = Omit<McpToolDefinition, 'run'> & {
-  scopes: readonly AgentAccessScope[]
+  scopes: readonly AgentAccessScope[] | ((input: Record<string, unknown>) => readonly AgentAccessScope[])
   recovery?: string
   run: (session: FinanceToolSession, input: Record<string, unknown>) => Promise<unknown>
 }
@@ -59,7 +59,7 @@ const EVIDENCE_UNAVAILABLE = {
 const receiptWithheld = (reason: unknown, recovery?: string) => ({
   code: 'FINANCE_RECEIPT_WITHHELD', reason,
   error: recovery ?? ('The change may be saved, and its result cannot be released now. When access is current, check it with '
-    + 'nessie_finance_change_get, or nessie_finance_draft_get with receiptKey. Never send it under a new key.'),
+    + 'nessie_finance_operation_get (mode change), or nessie_finance_draft_get (mode receipt) with receiptKey. Never send it under a new key.'),
 })
 
 export class FinanceSourceChanged extends Error {}
@@ -165,7 +165,8 @@ const requireStillAdmitted = async (session: FinanceToolSession, scopes: readonl
 }
 
 const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input: Record<string, unknown>) => {
-  for (const scope of tool.scopes) requireScope(context.scopes, scope)
+  const requiredScopes = typeof tool.scopes === 'function' ? tool.scopes(input) : tool.scopes
+  for (const scope of requiredScopes) requireScope(context.scopes, scope)
   const { finance, humanAuthority, actorContext } = context
   if (!finance || !humanAuthority) return FINANCE_UNAVAILABLE
   const { organizationId, teamId } = actorContext.tenant
@@ -197,7 +198,7 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
   // Nothing may be awaited between these checks and the answer.
   try {
     for (const check of checks) await check()
-    await requireStillAdmitted(session, tool.scopes)
+    await requireStillAdmitted(session, requiredScopes)
   } catch (error) {
     const refusal = financeRefusal(error)
     if (!refusal) throw error
@@ -207,7 +208,11 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
 }
 
 export const financeTool = (tool: FinanceTool): McpToolDefinition => {
-  const { name, title, description, effect, inputSchema, openWorld } = tool
-  return { name, title, description, effect, inputSchema, ...(openWorld ? { openWorld } : {}),
-    run: (context, input) => runFinanceTool(context, tool, input) }
+  const { name, title, description, effect, effectForInput, inputSchema, openWorld } = tool
+  return {
+    name, title, description, effect,
+    ...(effectForInput ? { effectForInput } : {}),
+    inputSchema, ...(openWorld ? { openWorld } : {}),
+    run: (context, input) => runFinanceTool(context, tool, input),
+  }
 }

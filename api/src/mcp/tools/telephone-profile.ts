@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { SmsProviderError } from '@nessie/team-admin'
 import { guardTelephoneVerification } from '../../routes/auth-rate-limit.js'
@@ -34,6 +35,8 @@ const withProfile = async <T>(context: McpToolContext, scope: 'clients_read' | '
   })
 }
 
+const TelephoneProfileActionSchema = z.enum(['set', 'verification_start', 'visibility_set', 'remove'])
+
 export const telephoneProfileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_telephone_profile_get', title: 'Read your telephone profile', effect: 'read', openWorld: true,
@@ -43,55 +46,54 @@ export const telephoneProfileTools = (): McpToolDefinition[] => [
       readTelephoneProfile(deps, sms, actor)),
   },
   {
-    name: 'nessie_clients_telephone_profile_set', title: 'Save your telephone number', effect: 'write', openWorld: true,
-    description: 'Save a telephone number on the connected person’s profile without verifying it, as Your settings › '
-      + 'Profile does when this team cannot send a code. Use nessie_clients_telephone_profile_verification_start '
-      + 'instead when nessie_clients_telephone_profile_get says a code can be sent.',
-    inputSchema: { number: TelephoneProfileNumber.describe('The telephone number in international format, such as +447700900123.') },
-    run: (context, input) => withProfile(context, 'clients_write', ({ deps }, actor) =>
-      changeTelephoneProfile(deps, actor, { action: 'set', number: TelephoneProfileNumber.parse(input.number) })),
-  },
-  {
-    name: 'nessie_clients_telephone_profile_verification_start', title: 'Send a telephone verification code',
+    name: 'nessie_clients_telephone_profile_write', title: 'Save, verify, set visibility or remove your telephone number',
     effect: 'write', openWorld: true,
-    description: 'Start verification of a telephone number and send its code by SMS. Give the person the verification URL so they can enter the code in Your settings › Profile.',
-    inputSchema: { number: TelephoneProfileNumber.describe('The telephone number in international format, such as +447700900123.') },
-    run: (context, input) => withProfile(context, 'clients_send', async ({ deps, sms }, actor) => {
-      const { adminOrigin, requestMetadata } = context
-      if (!requestMetadata) {
-        return { code: 'TELEPHONE_VERIFICATION_UNAVAILABLE', error: 'Telephone verification is unavailable on this server.' }
+    effectForInput: ({ action }) => action === 'remove' ? 'delete' : 'write',
+    description: 'Manage the connected person’s profile telephone number: `action` set (save unverified `number`), '
+      + 'verification_start (send SMS code for `number`, requires `clients_send`, returns verification URL), '
+      + 'visibility_set (set `visibility`), or remove (delete runner; remove number from profile).',
+    inputSchema: {
+      action: TelephoneProfileActionSchema,
+      number: TelephoneProfileNumber.describe('The telephone number in international format, such as +447700900123.').optional(),
+      visibility: TelephoneProfileVisibility.optional(),
+    },
+    run: (context, input) => {
+      requireScope(context.scopes, input.action === 'verification_start' ? 'clients_send' : 'clients_write')
+      const action = TelephoneProfileActionSchema.parse(input.action)
+      if (action === 'verification_start') {
+        return withProfile(context, 'clients_send', async ({ deps, sms }, actor) => {
+          const { adminOrigin, requestMetadata } = context
+          if (!requestMetadata) {
+            return { code: 'TELEPHONE_VERIFICATION_UNAVAILABLE', error: 'Telephone verification is unavailable on this server.' }
+          }
+          const number = TelephoneProfileNumber.parse(input.number)
+          const rate = await guardTelephoneVerification(deps.rateLimiter, deps.config, actor, requestMetadata)
+          if (!rate.allowed) return { code: 'RATE_LIMITED', error: 'Too many requests', retryAfterSeconds: rate.retryAfterSeconds }
+          const externalTeam = actor.actionContext.uoaIdentity?.teamId
+          const browserAddress = deps.teamHostBaseDomain && externalTeam
+            ? await resolveTeamAppUrl(deps, externalTeam) : adminOrigin
+          if (!browserAddress) {
+            return { code: 'TELEPHONE_VERIFICATION_UNAVAILABLE', error: 'The Profile address is unavailable.' }
+          }
+          const url = new URL(browserAddress)
+          url.pathname = url.pathname.replace(/\/$/, '') + '/settings/profile'
+          const { challengeId, expiresAt } = await startTelephoneVerification(deps, sms, actor, number)
+          url.hash = new URLSearchParams({ telephoneChallenge: challengeId }).toString()
+          return { verificationUrl: url.href, expiresAt }
+        })
       }
-      const number = TelephoneProfileNumber.parse(input.number)
-      const rate = await guardTelephoneVerification(deps.rateLimiter, deps.config, actor, requestMetadata)
-      if (!rate.allowed) return { code: 'RATE_LIMITED', error: 'Too many requests', retryAfterSeconds: rate.retryAfterSeconds }
-      const externalTeam = actor.actionContext.uoaIdentity?.teamId
-      const browserAddress = deps.teamHostBaseDomain && externalTeam
-        ? await resolveTeamAppUrl(deps, externalTeam) : adminOrigin
-      if (!browserAddress) {
-        return { code: 'TELEPHONE_VERIFICATION_UNAVAILABLE', error: 'The Profile address is unavailable.' }
+      if (action === 'set') {
+        return withProfile(context, 'clients_write', ({ deps }, actor) =>
+          changeTelephoneProfile(deps, actor, { action: 'set', number: TelephoneProfileNumber.parse(input.number) }))
       }
-      const url = new URL(browserAddress)
-      url.pathname = url.pathname.replace(/\/$/, '') + '/settings/profile'
-      const { challengeId, expiresAt } = await startTelephoneVerification(deps, sms, actor, number)
-      url.hash = new URLSearchParams({ telephoneChallenge: challengeId }).toString()
-      return { verificationUrl: url.href, expiresAt }
-    }),
-  },
-  {
-    name: 'nessie_clients_telephone_profile_visibility_set', title: 'Set telephone number visibility',
-    effect: 'write', openWorld: true,
-    description: 'Keep the connected person’s verified number private or show it to teammates.',
-    inputSchema: { visibility: TelephoneProfileVisibility },
-    run: (context, input) => withProfile(context, 'clients_write', ({ deps }, actor) =>
-      changeTelephoneProfile(deps, actor, {
-        action: 'visibility', visibility: TelephoneProfileVisibility.parse(input.visibility),
-      })),
-  },
-  {
-    name: 'nessie_clients_telephone_profile_remove', title: 'Remove your telephone number', effect: 'delete', openWorld: true,
-    description: 'Remove the connected person’s number from their profile.',
-    inputSchema: {},
-    run: (context) => withProfile(context, 'clients_write', ({ deps }, actor) =>
-      changeTelephoneProfile(deps, actor, { action: 'remove' })),
+      if (action === 'visibility_set') {
+        return withProfile(context, 'clients_write', ({ deps }, actor) =>
+          changeTelephoneProfile(deps, actor, {
+            action: 'visibility', visibility: TelephoneProfileVisibility.parse(input.visibility),
+          }))
+      }
+      return withProfile(context, 'clients_write', ({ deps }, actor) =>
+        changeTelephoneProfile(deps, actor, { action: 'remove' }))
+    },
   },
 ]

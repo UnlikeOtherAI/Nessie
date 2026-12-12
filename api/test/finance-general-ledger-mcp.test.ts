@@ -11,7 +11,6 @@ import { openFinanceMcpFixture, financeMcpDbAvailable } from './fixtures/finance
 const api = '/api/finance/general-ledger'
 const propose = 'nessie_finance_ledger_propose'
 const read = 'nessie_finance_ledger_get'
-const download = 'nessie_finance_ledger_statement_download'
 const get = 'nessie_finance_proposal_get'
 
 test('paired ledger proposals use the signed decision and return the exact posted receipt over MCP', {
@@ -42,10 +41,10 @@ test('paired ledger proposals use the signed decision and return the exact poste
   }
   const run = (client: Client, effect: 'read' | 'write', name: string, args: Record<string, unknown>) =>
     call(client, `nessie_tool_run_${effect}`, { name, arguments: args })
-  const descriptions = await call(writer, 'nessie_tool_section_get', { section: 'finance' })
+  const descriptions = await call(writer, 'nessie_tool_section_get', { section: 'finance-ledger' })
   assert.equal(descriptions.failed, false)
   assert.ok(descriptions.data.tools.some((tool: { name: string }) => tool.name === propose))
-  assert.ok(descriptions.data.tools.some((tool: { name: string }) => tool.name === download))
+  assert.ok(descriptions.data.tools.some((tool: { name: string }) => tool.name === read))
   const open = async (command: GeneralLedgerCommand, key = randomUUID()) => {
     const response = await run(writer, 'write', propose, { key, command })
     assert.equal(response.failed, false, JSON.stringify(response.data))
@@ -105,7 +104,7 @@ test('paired ledger proposals use the signed decision and return the exact poste
   assert.equal(activity.account.periodAmount, '18.00')
   assert.deepEqual(activity.entries.map(line => line.journalId), [posted.receipt!.id])
   const bytesFor = async (format: 'csv' | 'json') => {
-    const exported = await run(reader, 'read', download, { period: pin, format })
+    const exported = await run(reader, 'read', read, { query: { kind: 'statement_download', period: pin, format } })
     assert.equal(exported.failed, false, JSON.stringify(exported.data))
     const address = fixture.origin + api + '/reports/exports/' + format + '?' + new URLSearchParams(pin)
     const signed = await fetch(address, { headers: { authorization: 'Bearer ' + fixture.browserToken, origin: fixture.adminOrigin } })
@@ -118,9 +117,9 @@ test('paired ledger proposals use the signed decision and return the exact poste
   }
   const csv = await bytesFor('csv')
   assert.deepEqual(JSON.parse((await bytesFor('json')).toString('utf8')), statement)
-  assert.equal((await run(otherTeam, 'read', download, { period: pin, format: 'csv' })).failed, true)
+  assert.equal((await run(otherTeam, 'read', read, { query: { kind: 'statement_download', period: pin, format: 'csv' } })).failed, true)
   const missingPin = await reader.callTool({ name: 'nessie_tool_run_read', arguments: {
-    name: download, arguments: { period, format: 'csv' },
+    name: read, arguments: { query: { kind: 'statement_download', period, format: 'csv' } },
   } })
   assert.equal(missingPin.isError, true)
   const invalidArguments = missingPin.content[0]
