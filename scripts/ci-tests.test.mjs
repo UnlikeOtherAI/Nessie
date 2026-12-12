@@ -1024,6 +1024,12 @@ test('builderella.toml defines portable component recipes with valid literal exi
       assert.equal(input.startsWith('/'), false, `${name} input ${input} must be relative`)
       assert.equal(existsSync(join(repoRoot, input)), true, `${name} declared input ${input} does not exist`)
     }
+    // Protocol and support compile through the executor's shared driver and base config.
+    if (seen.has('executor/packages')) {
+      for (const input of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
+        assert.ok(seen.has(input), name + ' needs ' + input + ' to compile executor packages')
+      }
+    }
     const sorted = [...recipe.inputs].sort()
     for (let index = 0; index < sorted.length; index += 1) {
       for (let other = index + 1; other < sorted.length; other += 1) {
