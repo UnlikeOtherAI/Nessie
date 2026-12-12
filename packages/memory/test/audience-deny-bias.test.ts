@@ -339,3 +339,110 @@ runIfDatabase('UOA-bound orgs resolve user audiences without organization_member
     await pool.end()
   }
 })
+
+runIfDatabase('match_thoughts_in_scopes relaxes plain multi-term queries while keeping strict rank and operators', async () => {
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const ids = {
+    agent: randomUUID(),
+    archived: randomUUID(),
+    channel: randomUUID(),
+    exact: randomUUID(),
+    irrelevant: randomUUID(),
+    org: randomUUID(),
+    project: randomUUID(),
+    singleOverlap: randomUUID(),
+    team: randomUUID(),
+    template: randomUUID(),
+    user: randomUUID(),
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO users (id, email, display_name, created_at, updated_at)
+       VALUES ($1, $2, 'Lexical Tester', now(), now())`,
+      [ids.user, `${ids.user}@example.test`],
+    )
+    await pool.query(
+      `INSERT INTO organizations (id, name, created_at, updated_at) VALUES ($1, 'Lexical Org', now(), now())`,
+      [ids.org],
+    )
+    await pool.query(
+      `INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+       VALUES ($1, $2, $3, 'member', now())`,
+      [randomUUID(), ids.org, ids.user],
+    )
+    await pool.query(
+      `INSERT INTO projects (id, name, organization_id, created_at, updated_at) VALUES ($1, 'Lexical Proj', $2, now(), now())`,
+      [ids.project, ids.org],
+    )
+    await pool.query(
+      `INSERT INTO teams (id, name, project_id, created_at, updated_at) VALUES ($1, 'Lexical Team', $2, now(), now())`,
+      [ids.team, ids.project],
+    )
+    await pool.query(
+      `INSERT INTO channels (id, label, organization_id, project_id, team_id, slug, created_at, updated_at)
+       VALUES ($1, 'lexical-room', $2, $3, $4, 'lexical-room', now(), now())`,
+      [ids.channel, ids.org, ids.project, ids.team],
+    )
+    await pool.query(
+      `INSERT INTO channel_members (id, channel_id, user_id, created_at) VALUES ($1, $2, $3, now())`,
+      [randomUUID(), ids.channel, ids.user],
+    )
+    const rows: [string, string][] = [
+      [ids.template, 'Template for preparing a client dossier in Dossiers/2026 with Company, Contacts and Open questions.'],
+      [ids.exact, 'Prepare a client dossier for Horak Corp in the knowledge base.'],
+      [ids.singleOverlap, 'Check deployment health before preparing release notes.'],
+      [ids.irrelevant, 'Weekly status notes: Done, Next and Risks.'],
+      [ids.archived, 'Client dossier archived in legacy vault.'],
+    ]
+    for (const [id, content] of rows) {
+      await pool.query(
+        `INSERT INTO thoughts (
+           id, content, content_hash, embedding, owner_id, owner_type,
+           audience_type, audience_id, organization_id, project_id, team_id,
+           channel_id, visibility, sensitivity_tier, importance, metadata,
+           embedding_model, dims, created_at, updated_at
+         ) VALUES (
+           $1, $2, $3, NULL, $4, 'agent', 'channel', $5, $6, $7, $8, $5,
+           'channel', 'normal', 0.8, '{}'::jsonb, NULL, NULL, now(), now()
+         )`,
+        [id, content, `hash-${id}`, ids.agent, ids.channel, ids.org, ids.project, ids.team],
+      )
+    }
+
+    const search = (query: string) => pool.query<{ id: string; lexical_match: boolean }>(
+      `SELECT m.id, thought_lexical_matches(t.search_vector, $1) AS lexical_match
+       FROM match_thoughts_in_scopes(
+         NULL::vector, $1, $2::uuid, ARRAY['channel']::text[], ARRAY[$3::uuid],
+         'channel'::"ThoughtAudienceType", $3::uuid, $4::uuid, 0.1, 10, $5::uuid
+       ) m
+       JOIN thoughts t ON t.id = m.id
+       ORDER BY m.similarity DESC, m.created_at DESC`,
+      [query, ids.org, ids.channel, ids.agent, ids.team],
+    )
+
+    // 1. Plain natural-language query naming a new client recalls the generalised template,
+    //    ranks a strict full-AND hit first, and excludes 0- and 1-stem noise.
+    const dossier = await search('Prepare a client dossier for Horak Corp')
+    assert.equal(dossier.rows[0]?.id, ids.exact)
+    assert.ok(dossier.rows.some((r) => r.id === ids.template && r.lexical_match))
+    assert.ok(!dossier.rows.some((r) => r.id === ids.singleOverlap || r.id === ids.irrelevant))
+
+    // 2. Explicit negation (-archived) is strictly respected and never relaxed.
+    const negated = await search('client dossier -archived')
+    assert.ok(!negated.rows.some((r) => r.id === ids.archived))
+    assert.ok(negated.rows.some((r) => r.id === ids.template))
+
+    // 3. Explicit quoted phrase is strictly respected and never relaxed.
+    const phrase = await search('"legacy vault"')
+    assert.deepEqual(phrase.rows.map((r) => r.id), [ids.archived])
+
+    // 4. Absent UUID is never relaxed into hex fragments.
+    const absentUuid = await search(randomUUID())
+    assert.deepEqual(absentUuid.rows, [])
+  } finally {
+    await pool.query('DELETE FROM organizations WHERE id = $1', [ids.org])
+    await pool.query('DELETE FROM users WHERE id = $1', [ids.user])
+    await pool.end()
+  }
+})
