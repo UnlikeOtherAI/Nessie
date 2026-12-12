@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { localFixtureAdmission } from './local-human-authority.fixture.js'
 
 import {
   executeOrchestrateDecideJob,
@@ -259,6 +260,7 @@ const ORGANIZATION_ID = '00000000-0000-4000-8000-0000000000a1'
 const CHANNEL_ID = '00000000-0000-4000-8000-0000000000a2'
 const THREAD_ID = '00000000-0000-4000-8000-0000000000a3'
 const MESSAGE_ID = '00000000-0000-4000-8000-0000000000a4'
+const TEAM_ID = '00000000-0000-4000-8000-0000000000a5'
 
 const decideFixture = (thread: { agentId: string | null; startedByUserId: string | null }) => {
   const modelCalls: string[] = []
@@ -275,6 +277,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
       agentCard: { findUnique: async () => null },
       // Nor was anything sent back from the Outbox.
       outboxItem: { findFirst: async () => null },
+      agentTicketWork: { findFirst: async () => null },
       attachment: { findMany: async () => [] },
       budget: { findMany: async () => [] },
       channel: {
@@ -285,7 +288,11 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
         // The room's own team, inside which the window is read.
         findFirst: async () => ({ projectId: 'project-1', project: { channelRoot: false } }),
       },
-      project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
+      project: { findUnique: async () => ({ teamId: TEAM_ID, teams: [] }) },
+      thread: {
+        findUnique: async () => ({ channel: { systemChannelType: null, dashboardId: null, agentMailbox: null } }),
+        findFirst: async () => ({ id: THREAD_ID }),
+      },
       message: {
         findMany: async () => [],
         // `role` and `threadId` are read from the row rather than believed
@@ -297,6 +304,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
           rootMessageId: null,
           thread,
           threadId: THREAD_ID,
+          userId: STARTER_ID,
         }),
       },
       // Reached only on the model-judged path, where the window is
@@ -306,7 +314,13 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
       // no IdP configured is the local-membership branch this fixture stands in.
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       user: { findUnique: async () => ({ id: STARTER_ID, uoaSub: null }) },
-      organizationMember: { findFirst: async () => null },
+      organizationMember: { findFirst: async () => ({ id: STARTER_ID, role: 'member' }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+      channelMember: { findMany: async () => [{ channelId: CHANNEL_ID }] },
+      teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
+      projectMember: { findMany: async () => [] },
+      agent: { findMany: async () => [] },
+      knowledgeSpace: { findMany: async () => [] },
       // The claim/run/task/enqueue unit is `@nessie/db`'s and has its own
       // Postgres suite; here it only has to record that a reply decision got
       // as far as claiming a slot.
@@ -317,12 +331,13 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },
   } as unknown as OrchestrateDecideDeps
+  deps.humanAuthorityAdmission = localFixtureAdmission(deps.prisma)
 
   const payload = {
     actorContext: {
       actionContext: { requestId: 'decide' },
       actor: { actorId: STARTER_ID, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: ORGANIZATION_ID },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     },
     channelAgents: [researcher, reporter],
     channelId: CHANNEL_ID,
