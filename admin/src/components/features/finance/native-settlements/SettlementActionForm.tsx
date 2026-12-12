@@ -14,7 +14,7 @@ import { FinanceFieldControl } from '../FinanceFieldControl'
 import { settlementFormPresentation, settlementReviewPresentation } from '../../../../facades/finance-native-settlements/presentation'
 import { Dialog } from '../../../shared/Dialog'
 import { Section } from '../../../shared/PageBody'
-import { SettlementState } from './SettlementState'
+import { SettlementState } from './SettlementSections'
 
 export const SettlementActionForm = ({ mode, context, current, source, invoiceId, allocationId,
   destinationLabel, journal, canUse }: {

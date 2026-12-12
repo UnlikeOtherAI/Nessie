@@ -8,14 +8,15 @@ import { classificationFilterPath, classificationKindLabels, labelOption } from 
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
+import { Button } from '../../../primitives/Button'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
+import { FinanceReadState } from '../FinanceReadState'
 
 type Group = FinanceCashLabel['group']
 type Editor = { group: Group; name: string; kind: FinanceCashCategoryKind; label?: FinanceCashLabel }
-const secondary = 'admin-button admin-button-secondary'
 
 export function CashLabelPreferences() {
   const admission = useFinancePageAdmission()
@@ -69,9 +70,8 @@ function CashLabelInventory() {
   }
   const reload = () => { setEditor(null); setError(''); query.refetch() }
 
-  if (query.isError) return <div role="alert"><p>{t('cash.' + cashErrorKey(query.error))}</p>
-    <button className={secondary} type="button" onClick={reload}>{t('cash.retry')}</button></div>
-  if (!data) return <p role="status">{t('cash.loading')}</p>
+  if (query.isError) return <FinanceReadState error={query.error} retry={reload} />
+  if (!data) return <FinanceReadState />
 
   return <div className="grid gap-6" data-nessie-private>
     {(['category', 'tag'] as const).map(group => {
@@ -85,16 +85,16 @@ function CashLabelInventory() {
         render: label => label.group === 'category' ? t(classificationKindLabels[label.kind]) : null })
       if (data.write) columns.push({ key: 'actions', header: t('cashLabels.actions'), headerSrOnly: true, render: label =>
         <div className="flex flex-wrap gap-2" onClick={event => event.stopPropagation()}>
-          <button className={secondary} type="button" disabled={busy || Boolean(editor) || !canEdit()}
-            aria-label={t('cashLabels.renameNamed', { name: label.name })} onClick={() => start(group, label)}>{t('cashLabels.rename')}</button>
-          <button className={secondary} type="button" disabled={busy || Boolean(editor) || !canEdit()}
+          <Button disabled={busy || Boolean(editor) || !canEdit()}
+            aria-label={t('cashLabels.renameNamed', { name: label.name })} onClick={() => start(group, label)}>{t('cashLabels.rename')}</Button>
+          <Button disabled={busy || Boolean(editor) || !canEdit()}
             aria-label={t(label.archived ? 'cashLabels.restoreNamed' : 'cashLabels.archiveNamed', { name: label.name })}
             onClick={() => void submit({ action: label.archived ? 'restore' : 'archive', id: label.id,
-              expectedRevision: label.revision })}>{t(label.archived ? 'cashLabels.restore' : 'cashLabels.archive')}</button>
+              expectedRevision: label.revision })}>{t(label.archived ? 'cashLabels.restore' : 'cashLabels.archive')}</Button>
         </div> })
       return <Section key={group} title={title}
-        actions={data.write ? <button className={secondary} type="button" disabled={busy || Boolean(editor) || !canEdit()}
-          onClick={() => start(group)}>{add}</button> : null}>
+        actions={data.write ? <Button disabled={busy || Boolean(editor) || !canEdit()}
+          onClick={() => start(group)}>{add}</Button> : null}>
         {data.write && editor?.group === group ? <form onSubmit={submitEditor}>
           <fieldset className="grid gap-3" disabled={busy}>
             <div className="flex flex-wrap gap-3">
@@ -108,10 +108,9 @@ function CashLabelInventory() {
                 </Select></FormField> : null}
             </div>
             <div className="flex flex-wrap gap-2">
-              <button className="admin-button admin-button-primary" type="submit" disabled={!canEdit()}>
-                {editor.label ? t('cashLabels.saveName') : common('save')}</button>
-              <button className={secondary} type="button" onClick={() => { setEditor(null); setError('') }}>
-                {common('cancel')}</button>
+              <Button disabled={!canEdit()} type="submit" variant="primary">
+                {editor.label ? t('cashLabels.saveName') : common('save')}</Button>
+              <Button onClick={() => { setEditor(null); setError('') }}>{common('cancel')}</Button>
             </div>
           </fieldset>
         </form> : null}
@@ -125,7 +124,7 @@ function CashLabelInventory() {
     {data.labels.length && data.write ? <p className="text-sm text-[color:var(--tx2)]">
       {t('cashLabels.archiveHelp')}</p> : null}
     {error ? <div role="alert"><p>{t(error)}</p>{error === 'cashLabels.labelConflict' ?
-      <button className={secondary} type="button" onClick={reload}>{t('cashLabels.reload')}</button> : null}</div> : null}
+      <Button onClick={reload}>{t('cashLabels.reload')}</Button> : null}</div> : null}
     {saved ? <p role="status">{t('cash.saved')}</p> : null}
   </div>
 }

@@ -4,12 +4,8 @@ import { FinanceNativeIssuerProposalSchema } from '@nessie/schemas/finance-nativ
 import { FinanceNativeIdSchema } from '@nessie/schemas'
 import { useFinanceProposalReview } from '../../../../facades/finance-proposals'
 import { Section } from '../../../shared/PageBody'
-
-const statusKey = {
-  pending: 'child.approvalGate.statusPending', completed: 'child.approvalGate.statusApproved',
-  declined: 'child.approvalGate.statusRejected', cancelled: 'child.approvalGate.statusCancelled',
-  expired: 'child.approvalGate.statusExpired',
-} as const
+import { FinanceProposalDecision, FinanceProposalStatus } from '../FinanceProposalDecision'
+import { FinanceKeyValueList, FinanceProposalSection, formatFinanceDateTime } from '../FinanceProposalSection'
 
 export function IssuerProposals({ canConfigure, canCreateSeries, refresh }: {
   canConfigure: boolean; canCreateSeries: boolean; refresh: () => void
@@ -20,22 +16,20 @@ export function IssuerProposals({ canConfigure, canCreateSeries, refresh }: {
   const { t: common } = useTranslation('common')
   const [params] = useSearchParams()
   const id = FinanceNativeIdSchema.safeParse(params.get('proposal'))
-  const proposals = useFinanceProposalReview({ key: ['native-issuer-proposals'],
+  const proposals = useFinanceProposalReview({
+    key: ['native-issuer-proposals'],
     listPath: '/api/finance/native/issuer/proposals', proposalId: id.data?.toLowerCase(),
-    schema: FinanceNativeIssuerProposalSchema, matches: () => true, onCompleted: refresh })
-  if (!proposals.target && !proposals.data?.length) return null
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
-  return <>
-    {proposals.failure || proposals.isError ? <div className="grid gap-2 justify-items-start">
-      <p role="alert">{t('unavailable')}</p>
-      <button type="button" className="admin-button admin-button-secondary" onClick={proposals.refetch}>
-        {common('retry')}
-      </button>
-    </div> : null}
-    {proposals.target && proposals.isLoading ? <p role="status">{t('loading')}</p> : null}
-    {proposals.data?.map(row => {
+    schema: FinanceNativeIssuerProposalSchema, matches: () => true, onCompleted: refresh,
+  })
+  return <FinanceProposalSection
+    proposals={proposals}
+    errorMessage={() => t('unavailable')}
+    loadingMessage={t('loading')}
+    retryLabel={common('retry')}
+  >
+    {rows => rows.map(row => {
       const issuer = row.operation === 'finance.native.issuer.configure'
-      const details = issuer ? (() => {
+      const details: [string, string | number | undefined][] = issuer ? (() => {
         const { configuration, commercialProfile } = row.review.command
         const { business } = configuration
         const address = business.postalAddress
@@ -70,26 +64,22 @@ export function IssuerProposals({ canConfigure, canCreateSeries, refresh }: {
         [t('fields.prefix'), row.review.command.prefix || t('noPrefix')],
         [t('fields.firstNumber'), row.review.command.firstNumber],
       ]
-      const title = t(issuer ? 'save' : 'createSeries')
-      return <Section key={row.id} title={title}>
-        <p role="status">{approval(statusKey[row.status])}</p>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 break-words">
-          {details.map(([label, value]) => <div key={label} className="contents">
-            <dt>{label}</dt><dd><bdi>{value || t('missing')}</bdi></dd>
-          </div>)}
-          {row.status === 'pending' ? <>
-            <dt>{decision('expires')}</dt><dd>{dates.format(new Date(row.expiresAt))}</dd>
-          </> : null}
-        </dl>
-        {row.status === 'pending' ? <div className="flex flex-wrap gap-2">
-          <button type="button" className="admin-button admin-button-primary"
-            disabled={proposals.saving || !(issuer ? canConfigure : canCreateSeries) || !proposals.canUse()}
-            onClick={() => { void proposals.decide(row, 'approved') }}>{approval('child.approvalGate.approve')}</button>
-          <button type="button" className="admin-button admin-button-secondary"
-            disabled={proposals.saving || !proposals.canUse()}
-            onClick={() => { void proposals.decide(row, 'declined') }}>{decision('decline')}</button>
-        </div> : null}
+      return <Section key={row.id} title={t(issuer ? 'save' : 'createSeries')}>
+        <FinanceProposalStatus status={row.status} showExpiry={false} />
+        <FinanceKeyValueList
+          className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 break-words"
+          items={[
+            ...details.map(([label, value]) => ({ label, value: value || t('missing'), bdi: true })),
+            row.status === 'pending' && { label: decision('expires'), value: formatFinanceDateTime(row.expiresAt, i18n.language) },
+          ]}
+        />
+        {row.status === 'pending' ? <FinanceProposalDecision
+          approveLabel={approval('child.approvalGate.approve')}
+          canApprove={issuer ? canConfigure : canCreateSeries}
+          minHeight={false} saving={proposals.saving} canUse={proposals.canUse}
+          decide={choice => { void proposals.decide(row, choice) }}
+        /> : null}
       </Section>
     })}
-  </>
+  </FinanceProposalSection>
 }

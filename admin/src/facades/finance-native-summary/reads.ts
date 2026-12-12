@@ -3,7 +3,8 @@ import { FinanceNativeTransportContextSchema, FINANCE_NATIVE_API_BASE,
   type FinanceNativeTransportContext, type FinanceNativeTransportRequirement } from '@nessie/schemas/finance-native-transport'
 import type { FinanceClientRef } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
+import { useFinancePageRead } from '../finance-page-read'
+import { useScopedFinanceRead } from '../finance-shared/read'
 import { loadFinanceNativeSummary, NativeSummaryLimitError, type NativeSummaryTransport } from './load'
 import { canReadNativeSummary, nativeSummaryFilter } from './model'
 
@@ -14,16 +15,11 @@ export const hasNativeAction = (context: NativeHomeContext, requirement: Finance
     && item.action === requirement.action)
 export const nativeSummaryFailure = (error: unknown) => error instanceof NativeSummaryLimitError ? 'tooMany'
   : error instanceof ApiClientError && (error.status === 401 || error.status === 403) ? 'denied' : 'unavailable'
-export const useFinanceNativeHomeContext = (enabled = true) => {
-  const api = useApiClient()
-  const admission = useFinancePageAdmission()
-  return useFinancePageRead(['native-home-context'], async () => {
-    const context = FinanceNativeTransportContextSchema.parse(await api.get(FINANCE_NATIVE_API_BASE + '/context'))
-    if (context.organizationId !== admission.organizationId || context.teamId !== admission.teamId)
-      throw new Error('Native Finance context scope mismatch')
-    return context
-  }, enabled)
-}
+export const useFinanceNativeHomeContext = (enabled = true) =>
+  useScopedFinanceRead(['native-home-context'], FINANCE_NATIVE_API_BASE + '/context', FinanceNativeTransportContextSchema, {
+    enabled,
+    scopeError: 'Native Finance context scope mismatch',
+  })
 export const nativeSnapshotQuery = (snapshot: { ledgerId: string; throughSequence?: string;
   knownThrough?: string; effectiveThrough?: string }) => new URLSearchParams(Object.entries(snapshot)
   .filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)])).toString()

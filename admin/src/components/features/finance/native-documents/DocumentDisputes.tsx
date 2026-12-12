@@ -8,7 +8,7 @@ import { nativeDocumentFailure } from '../../../../facades/finance-native-docume
 import type { FinanceTableRow } from '../../../../lib/interface/catalogue.generated'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
-import { DocumentState } from './DocumentState'
+import { DocumentState } from './DocumentSections'
 import { DocumentDisputeForm } from './DocumentDisputeForm'
 
 export function DocumentDisputes({ invoice, firstEffectiveDate, canUse, canEditInvoice }: {

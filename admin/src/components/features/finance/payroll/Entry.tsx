@@ -1,5 +1,5 @@
 import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
-import { ParticipationForm, ReviewedPayslips, type ParticipationChoice } from './RunParticipation'
+import { ParticipationForm, ReviewedPayslips, type ParticipationChoice } from './RunSections'
 import { useState } from 'react'
 import type { PayrollDetail, PayrollEntry, PayrollLine,
   PayrollOverlapReview } from '@nessie/schemas/finance-payroll-records'

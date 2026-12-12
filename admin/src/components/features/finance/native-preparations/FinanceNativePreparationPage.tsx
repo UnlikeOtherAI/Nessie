@@ -20,6 +20,7 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { Dialog } from '../../../shared/Dialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { FinanceFacts } from '../FinanceCatalogue'
+import { FinanceReadState } from '../FinanceReadState'
 import { PreparationEvidence } from './PreparationEvidence'
 import { LegalEvidenceProposals } from './LegalEvidenceProposals'
 import { DocumentProposals } from './DocumentProposals'
@@ -164,8 +165,13 @@ export function FinanceNativePreparationPage({ ledgerId, kind, documentId, canMa
       canManage={canManage} reload={query.refetch} declaration={declaration} setDeclaration={setDeclaration} /> : <>
       <ScreenHeader title={t('preparation.inventory')} onBack={() => { void open(preparationInventoryPath(kind)) }} />
       <PageBody>
-        <p role={query.isError ? 'alert' : 'status'}>{t(query.isError ? 'preparation.unavailable' : 'loading')}</p>
-        {query.isError ? <button className={button} type="button" onClick={query.refetch}>{t('reload')}</button> : null}
+        <FinanceReadState
+          error={query.isError ? query.error ?? true : undefined}
+          errorMessage={() => t('preparation.unavailable')}
+          loadingMessage={t('loading')}
+          retry={query.isError ? query.refetch : undefined}
+          retryLabel={t('reload')} minHeight
+        />
       </PageBody>
     </>}
   </div>

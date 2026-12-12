@@ -1,10 +1,49 @@
 import { useTranslation } from 'react-i18next'
-import type { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { settlementPath } from '../../../../facades/finance-native-settlements/boundary'
-import { SettlementDebtor } from './SettlementDebtor'
-import { SettlementState } from './SettlementState'
-import { settlementPendingPresentation } from '../../../../facades/finance-native-settlements/presentation'
+import type { SettlementSourceRead } from '../../../../facades/finance-native-settlements/contracts'
+import { settlementCapacityPresentation, settlementPendingPresentation } from '../../../../facades/finance-native-settlements/presentation'
+import type { useSettlementJournal } from '../../../../facades/finance-native-settlements/useSettlementJournal'
+import type { FinanceDestination } from '../../../../facades/finance-presentation'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Section } from '../../../shared/PageBody'
+import { FinanceKeyValueList } from '../FinanceProposalSection'
+import { FinanceReadState } from '../FinanceReadState'
+
+export const SettlementState = ({ state, retry }: { state: string; retry?: () => void }) => {
+  const { t } = useTranslation('financeNativeSettlements')
+  return <FinanceReadState
+    className="grid gap-3"
+    message={t('states.' + state)}
+    role={state === 'pending' ? 'status' : 'alert'}
+    retry={retry} retryLabel={t('checkAgain')} minHeight
+  />
+}
+
+export const SettlementDebtor = ({ destination, canUse }: {
+  destination: FinanceDestination<'debtor'>; canUse: () => boolean
+}) => {
+  const open = useOpenRoute()
+  return <button type="button" className="admin-button admin-button-secondary admin-button-wrap min-h-11"
+    disabled={destination.disabled || !canUse()} onClick={event => {
+      event.stopPropagation(); if (canUse()) void open(destination.path)
+    }}>
+    {destination.label}
+  </button>
+}
+
+export const SettlementCapacity = ({ data, historical = false }: {
+  data: SettlementSourceRead; historical?: boolean
+}) => {
+  const { t, i18n } = useTranslation('financeNativeSettlements')
+  const model = settlementCapacityPresentation(data, historical, i18n.language, t)
+  return <Section title={model.title}>
+    <p>{model.meaning}</p>
+    <div data-nessie-private><FinanceKeyValueList variant="grid" items={model.facts} /></div>
+    <p>{model.known.label}: {model.known.value}</p>
+    <p>{model.effective.label}: {model.effective.value}</p>
+    <p className="text-sm text-[color:var(--tx2)]">{model.coverage}</p>
+  </Section>
+}
 
 export const SettlementOutcome = ({ journal }: { journal: ReturnType<typeof useSettlementJournal> }) => {
   const { t, i18n } = useTranslation('financeNativeSettlements')

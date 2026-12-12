@@ -6,6 +6,7 @@ import { localizePayrollRefusal } from './policy-localization'
 import { payrollError } from '../../../../facades/finance-payroll/api'
 import { useCalculatePay } from '../../../../facades/finance-payroll/calculation'
 import { Section } from '../../../shared/PageBody'
+import { FinanceKeyValueList } from '../FinanceProposalSection'
 import { button, Money, primary, usePayrollCopy, type PayrollSession } from './shared'
 
 export function Calculation({ run, workerId, session }: { run: PayrollDetail;
@@ -48,9 +49,8 @@ export function Calculation({ run, workerId, session }: { run: PayrollDetail;
     </div>}
     {preview?.status === 'calculated' && <>
       <p>{t('rules', { version: preview.policyVersion })}</p>
-      <dl className="grid gap-2">{(['gross', 'incomeTax', 'employeeContributions', 'employerContributions', 'net', 'employerCost'] as const)
-        .map(key => <div key={key} className="flex justify-between gap-3"><dt>{t(key)}</dt><dd>
-          <Money currency={run.currency} amount={preview[key]} /></dd></div>)}</dl>
+      <FinanceKeyValueList items={(['gross', 'incomeTax', 'employeeContributions', 'employerContributions', 'net', 'employerCost'] as const)
+        .map(key => ({ label: t(key), value: <Money currency={run.currency} amount={preview[key]} /> }))} />
       <div><button className={primary} disabled={busy} onClick={() => { void perform(true) }}>{t('apply')}</button></div>
     </>}
   </Section>
