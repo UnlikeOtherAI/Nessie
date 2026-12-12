@@ -14,7 +14,7 @@ import {
 } from '../services/auth.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
-import { syncUoaProductAccountLinks } from '../services/integrations.js'
+import { syncUoaProductAccountLinks } from '../sections/integrations/public.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { confirmUoaDirectServiceAccess } from '../services/uoa-billing-client.js'

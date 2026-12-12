@@ -133,7 +133,7 @@ export const desktopProjectDashboardTile = {
     const other = await call('/api/projects', { token: seed.token })
     checks.ok(
       'the list is scoped to one project',
-      (await call(`/api/dashboards?projectId=${seed.project.id}`, { token: seed.token }))
+      (await call(`/api/v1/integrations/dashboards?projectId=${seed.project.id}`, { token: seed.token }))
         .every((row) => row.projectId === seed.project.id),
       `${other.length} project(s) in the organisation`,
     )

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
  * server's bounded read answered empty with more to come.
  */
 
-const RUNS = '/api/integrations/products/deep-water/research-runs'
+const RUNS = '/api/v1/integrations/products/deep-water/research-runs'
 const CHANNEL = '40000000-0000-4000-8000-000000000001'
 const THREAD = '40000000-0000-4000-8000-000000000002'
 const DM_CHANNEL = '40000000-0000-4000-8000-000000000003'

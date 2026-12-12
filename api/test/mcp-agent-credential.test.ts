@@ -10,7 +10,7 @@ import {
   mintAgentAccessCredential,
   revokeAgentAccessCredential,
   verifyAgentAccessCredential,
-} from '../src/services/mcp-agent/agent-credential.js'
+} from '../src/sections/integrations/services/mcp-agent/agent-credential.js'
 
 // The agent credential is a foothold in somebody's account, so the properties
 // that matter are the ones that take it away again: revocation, expiry, the

@@ -16,7 +16,7 @@ import {
 import {
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
   deepWaterBundleMarkerKey,
-} from '../src/services/deepwater-policy-markers.js'
+} from '../src/sections/integrations/services/deepwater-policy-markers.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000002'

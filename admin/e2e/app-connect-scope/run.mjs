@@ -70,10 +70,10 @@ try {
   assert.deepEqual(
     policyCalls,
     [
-      '/api/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-c/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/policy-targets',
+      '/api/v1/integrations/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-c/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/policy-targets',
     ],
   )
   await page.evaluate(() => {
@@ -86,9 +86,9 @@ try {
   assert.deepEqual(
     await page.evaluate(() => window.__appConnectScopeFixture.policyCalls),
     [
-      '/api/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
-      '/api/mcp/tools/policy-targets',
+      '/api/v1/integrations/mcp/tools/tool-active-a/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/tool-active-b/policy-targets/99999999-9999-4999-8999-999999999999',
+      '/api/v1/integrations/mcp/tools/policy-targets',
     ],
   )
   await page.getByText('Only 1 of 3 capabilities changed — rate limited').waitFor()

@@ -173,7 +173,7 @@ test('Next fetches the following page under the reader’s own identity', async 
     })
 
     assert.deepEqual(calls, [{
-      path: '/api/web-search',
+      path: '/api/v1/integrations/web-search',
       body: { count: 2, page: 2, query: 'loch ness sightings' },
     }])
     const text = container.textContent ?? ''

@@ -209,7 +209,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
       prisma,
       actorContext: actor(options.actorId ?? MEMBER, options.role === 'owner' ? ['owner'] : []),
       oauth: {
-        callbackUrl: 'https://93.184.216.34/api/mcp/oauth/callback',
+        callbackUrl: 'https://93.184.216.34/api/v1/integrations/mcp/oauth/callback',
         stateStore: createInMemoryStateStore(),
         discovery: options.oauthDiscovery,
       },

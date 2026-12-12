@@ -9,7 +9,7 @@ import { PrismaClient } from '@prisma/client'
 import { getIntegrationPluginManifest, isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 
 import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
-import { syncUoaProductAccountLinks } from '../src/services/integrations.js'
+import { syncUoaProductAccountLinks } from '../src/sections/integrations/services/integrations.js'
 
 /**
  * `20260929100000_deep_crm_product` against a database that already applied

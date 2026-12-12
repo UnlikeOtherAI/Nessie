@@ -3,8 +3,8 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { attachGrantsToRegistryEntries } from '../src/routes/mcp.js'
-import type { ToolRegistryRow } from '../src/services/tool-grants.js'
+import { attachGrantsToRegistryEntries } from '../src/sections/integrations/routes/mcp.js'
+import type { ToolRegistryRow } from '../src/sections/integrations/services/tool-grants.js'
 
 /**
  * Coverage for task #25: `GET /api/mcp/tools` includes per-entry `grants`

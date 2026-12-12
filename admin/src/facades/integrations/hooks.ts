@@ -42,7 +42,7 @@ export const useIntegratedProducts = () => {
     queryKey: scope
       ? integratedProductsKey(scope)
       : [...integratedProductsKeyPrefix, 'signed-out'],
-    queryFn: () => apiClient.get('/api/integrations/products'),
+    queryFn: () => apiClient.get('/api/v1/integrations/products'),
     enabled: scope !== null,
   })
 }
@@ -53,7 +53,7 @@ export const useIntegrationPluginManifest = (productSlug?: string) => {
   return useQuery<IntegrationPluginManifest>({
     placeholderData: keepPreviousData,
     queryKey: integrationManifestKey(productSlug),
-    queryFn: () => apiClient.get(`/api/integrations/products/${productSlug}/manifest`),
+    queryFn: () => apiClient.get(`/api/v1/integrations/products/${productSlug}/manifest`),
     enabled: Boolean(productSlug),
   })
 }
@@ -108,7 +108,7 @@ export const useDeepWaterAgentAccess = (enabled = true) => {
       ? deepWaterAgentAccessKey(scope)
       : [...deepWaterAgentAccessKeyPrefix, 'signed-out'],
     queryFn: () =>
-      apiClient.get('/api/integrations/products/deep-water/agent-access'),
+      apiClient.get('/api/v1/integrations/products/deep-water/agent-access'),
     enabled: enabled && scope !== null,
   })
 }
@@ -126,7 +126,7 @@ export const useSyncExternalAgentChannel = () => {
   return useMutation({
     mutationFn: (input: { channelId: string; threadId?: string }) =>
       apiClient.post<ExternalAgentSyncResponse>(
-        `/api/channels/${input.channelId}/external-sync`,
+        `/api/v1/integrations/channels/${input.channelId}/external-sync`,
       ),
     onSuccess: (result, input) => {
       if (result.imported > 0 && input.threadId) {

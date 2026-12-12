@@ -8,6 +8,6 @@ export const useTools = () => {
 
   return useQuery<ToolDescriptor[]>({
     queryKey: toolKeys.all,
-    queryFn: () => apiClient.get('/api/tools'),
+    queryFn: () => apiClient.get('/api/v1/integrations/tools'),
   })
 }

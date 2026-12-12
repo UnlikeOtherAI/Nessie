@@ -1,3 +1,4 @@
+import type { CredentialStore } from '@nessie/dashboard'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { PrismaClient } from '@prisma/client'
 import type {
@@ -13,6 +14,7 @@ import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
+import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -63,4 +65,8 @@ export type RouteDeps = ServerContext & {
    * connector UI does.
    */
   mcpSecretStore: SecretStore
+  /** Shared write-only credential store for dashboard sources and secret cards. */
+  dashboardCredentials?: CredentialStore
+  /** Process-wide spreadsheet service shared between knowledge routes and `/mcp`. */
+  spreadsheetContext?: SpreadsheetRouteContext
 }

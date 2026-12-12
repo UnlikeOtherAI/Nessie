@@ -12,10 +12,10 @@ import {
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { sendApiError } from '../src/lib/api.js'
-import { registerAppRoutes } from '../src/routes/apps.js'
-import { registerMcpCatalogRoutes } from '../src/routes/mcp/catalog.js'
-import { registerMcpInstanceRoutes } from '../src/routes/mcp/instances.js'
-import type { McpSubRegistrarContext } from '../src/routes/mcp/shared.js'
+import { registerAppRoutes } from '../src/sections/integrations/routes/apps.js'
+import { registerMcpCatalogRoutes } from '../src/sections/integrations/routes/mcp/catalog.js'
+import { registerMcpInstanceRoutes } from '../src/sections/integrations/routes/mcp/instances.js'
+import type { McpSubRegistrarContext } from '../src/sections/integrations/routes/mcp/shared.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 // Per-organisation app locks against a real database: an organisation admin
@@ -107,16 +107,6 @@ const createHarness = async (prisma: PrismaClient): Promise<Harness> => {
   const requireActorContext = () => actor()
 
   const server = Fastify()
-  registerAppRoutes(server, {
-    fileService: {} as never,
-    prisma,
-    requireActorContext,
-    requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
-      if (isAdminActor(context)) return true
-      sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
-      return false
-    },
-  } as unknown as RouteDeps)
   const mcp = {
     mcpSecretStore: {} as never,
     oauthSecretStore: {} as never,
@@ -125,8 +115,20 @@ const createHarness = async (prisma: PrismaClient): Promise<Harness> => {
     requireOwner: () => false,
     secretResolver: {} as never,
   } as unknown as McpSubRegistrarContext
-  registerMcpCatalogRoutes(server, mcp)
-  registerMcpInstanceRoutes(server, mcp)
+  await server.register(async (scoped) => {
+    registerAppRoutes(scoped, {
+      fileService: {} as never,
+      prisma,
+      requireActorContext,
+      requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
+        if (isAdminActor(context)) return true
+        sendApiError(reply, 403, 'FORBIDDEN', 'Owner or admin access required')
+        return false
+      },
+    } as unknown as RouteDeps)
+    registerMcpCatalogRoutes(scoped, mcp)
+    registerMcpInstanceRoutes(scoped, mcp)
+  }, { prefix: '/api/v1/integrations' })
   await server.ready()
 
   const entries = { flag: flag.id, open: open.id, own: own.id, row: row.id }
@@ -155,7 +157,7 @@ const call = async (h: Harness, method: 'GET' | 'POST', url: string, payload?: o
 }
 
 const lockedApps = async (h: Harness) => {
-  const { body, status } = await call(h, 'GET', '/api/apps?locked=true')
+  const { body, status } = await call(h, 'GET', '/api/v1/integrations/apps?locked=true')
   assert.equal(status, 200)
   const { apps } = LockedAppListResponseSchema.parse(body.data)
   // The database is shared: only this suite's own apps are this suite's business.
@@ -171,13 +173,13 @@ runDatabaseTest('an organisation admin locks a shared app for their organisation
   })
 
   h.as('member')
-  const refused = await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, {})
+  const refused = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, {})
   assert.equal(refused.status, 403)
   assert.equal(refused.body.error?.code, 'MCP_CATALOG_ENTRY_FORBIDDEN')
   assert.equal(await prisma.mcpCatalogOrganizationLock.count({ where: { catalogEntryId: h.entries.row } }), 0)
 
   h.as('admin')
-  const locked = await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, { scope: 'organization' })
+  const locked = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, { scope: 'organization' })
   assert.equal(locked.status, 200)
   assert.equal((locked.body.data as { locked: boolean }).locked, true, 'the response is the lock in force for the caller')
   assert.equal((locked.body.data as { lockScope: string }).lockScope, 'organization')
@@ -189,14 +191,14 @@ runDatabaseTest('an organisation admin locks a shared app for their organisation
   assert.equal(entry.locked, false, 'the flag every organisation reads is untouched')
 
   // The lock every organisation shares stays the instance administrator's.
-  const wider = await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, { scope: 'instance' })
+  const wider = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, { scope: 'instance' })
   assert.equal(wider.status, 403)
   assert.match(wider.body.error?.message ?? '', /instance administrator/)
-  const bad = await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, { scope: 'everyone' })
+  const bad = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, { scope: 'everyone' })
   assert.equal(bad.status, 400)
 
   // The app page says what holds it and which lock the admin may change.
-  const detail = await call(h, 'GET', `/api/apps/${h.slugs.row}`)
+  const detail = await call(h, 'GET', `/api/v1/integrations/apps/${h.slugs.row}`)
   assert.equal(detail.status, 200)
   const page = AppDetailRecordSchema.parse(detail.body.data)
   assert.equal(page.locked, true)
@@ -204,7 +206,7 @@ runDatabaseTest('an organisation admin locks a shared app for their organisation
   assert.deepEqual(page.lockScopes, ['organization'])
   assert.deepEqual(page.locks.map((lock) => [lock.scope, lock.lockedBy]), [['organization', h.users.admin]])
 
-  const unlocked = await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/unlock`, {})
+  const unlocked = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/unlock`, {})
   assert.equal(unlocked.status, 200)
   assert.equal((unlocked.body.data as { locked: boolean }).locked, false)
   assert.equal(await prisma.mcpCatalogOrganizationLock.count({ where: { catalogEntryId: h.entries.row } }), 0)
@@ -219,14 +221,14 @@ runDatabaseTest('the locked-apps read lists flag and row locks for the caller\'s
   })
 
   h.as('operator')
-  const instance = await call(h, 'POST', `/api/mcp/catalog/${h.entries.flag}/lock`, {})
+  const instance = await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.flag}/lock`, {})
   assert.equal(instance.status, 200)
   assert.equal((instance.body.data as { lockScope: string }).lockScope, 'instance')
   h.as('admin')
-  assert.equal((await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, {})).status, 200)
-  assert.equal((await call(h, 'POST', `/api/mcp/catalog/${h.entries.own}/lock`, {})).status, 200)
+  assert.equal((await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, {})).status, 200)
+  assert.equal((await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.own}/lock`, {})).status, 200)
   h.as('otherAdmin')
-  assert.equal((await call(h, 'POST', `/api/mcp/catalog/${h.entries.open}/lock`, {})).status, 200)
+  assert.equal((await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.open}/lock`, {})).status, 200)
 
   h.as('admin')
   const mine = await lockedApps(h)
@@ -249,7 +251,7 @@ runDatabaseTest('the locked-apps read lists flag and row locks for the caller\'s
 
   // The same answer everywhere the lock is read: the catalogue list and a card.
   h.as('member')
-  const listed = await call(h, 'GET', `/api/apps?query=${h.suffix}`)
+  const listed = await call(h, 'GET', `/api/v1/integrations/apps?query=${h.suffix}`)
   assert.equal(listed.status, 200)
   const cards = new Map(
     ((listed.body.data as { apps: Array<{ id: string; locked: boolean }> }).apps).map((app) => [app.id, app.locked]),
@@ -259,10 +261,10 @@ runDatabaseTest('the locked-apps read lists flag and row locks for the caller\'s
   assert.equal(cards.get(h.entries.open), false, 'locked for the other organisation only')
 
   // Company connections' audience, and the read taken whole.
-  const member = await call(h, 'GET', '/api/apps?locked=true')
+  const member = await call(h, 'GET', '/api/v1/integrations/apps?locked=true')
   assert.equal(member.status, 403)
   h.as('admin')
-  const narrowed = await call(h, 'GET', '/api/apps?locked=true&query=locksmith')
+  const narrowed = await call(h, 'GET', '/api/v1/integrations/apps?locked=true&query=locksmith')
   assert.equal(narrowed.status, 400)
 })
 
@@ -275,13 +277,13 @@ runDatabaseTest('a member\'s install of a row-locked app is refused as a flag-lo
   })
 
   h.as('admin')
-  assert.equal((await call(h, 'POST', `/api/mcp/catalog/${h.entries.row}/lock`, {})).status, 200)
+  assert.equal((await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.row}/lock`, {})).status, 200)
   h.as('operator')
-  assert.equal((await call(h, 'POST', `/api/mcp/catalog/${h.entries.flag}/lock`, {})).status, 200)
+  assert.equal((await call(h, 'POST', `/api/v1/integrations/mcp/catalog/${h.entries.flag}/lock`, {})).status, 200)
 
   const install = async (person: Person, catalogEntryId: string) => {
     h.as(person)
-    return call(h, 'POST', '/api/mcp/instances', {
+    return call(h, 'POST', '/api/v1/integrations/mcp/instances', {
       catalogEntryId,
       scopeId: h.users[person],
       scopeType: 'user',

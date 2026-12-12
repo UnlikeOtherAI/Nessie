@@ -100,11 +100,11 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   pending `deepcrm.tool.continue` request of the team as `expired` with note
   `team_off`, drains their threads, and switches the enablement off. DeepCRM's
   tenant data stays, so choosing DeepCRM again reconnects the same tenant.
-- **No second switch.** `PATCH /api/integrations/products/deep-crm/team-enablement`
+- **No second switch.** `PATCH /api/v1/integrations/products/deep-crm/team-enablement`
   answers `409 DEEP_CRM_ENABLED_THROUGH_CRM_SETTINGS`, and the app page draws no
   toggle — only where the team stands and the repair.
 - **The products list carries the verdict.** Inside a team context the
-  `deep-crm` entry of `GET /api/integrations/products` has a `crm` block
+  `deep-crm` entry of `GET /api/v1/integrations/products` has a `crm` block
   (`resolveDeepCrmReadiness`, `DeepCrmReadinessSchema`): `state` is
   `not_selected` (the team's CRM is not DeepCRM), `unavailable` with reason
   `not_configured` (no app key or UOA signer here), `not_synced` (DeepCRM is the
@@ -119,7 +119,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
 ## The sync identity, the sweep and its health
 
 - **Sync reads as a person, never anonymously.** Enable and Refresh read as the
-  live presser; Sync as me (`POST /api/integrations/products/deep-crm/sync`
+  live presser; Sync as me (`POST /api/v1/integrations/products/deep-crm/sync`
   with `{ adoptIdentity: true }`) also makes the presser the **sync
   identity** — the captured UOA identity the sweep signs as. The route needs a
   team context and a team whose CRM is DeepCRM (`409 DEEP_CRM_NOT_TEAM_CRM`), a
@@ -198,7 +198,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   with `toolPolicy[rowId] = true` **and** a fingerprinted `ToolGrant`, written by
   an organisation owner through `setAgentToolPolicyForRegistryEntry` (one row)
   or `setAgentToolPoliciesForRegistryEntries` (the batch,
-  `PATCH /api/mcp/tools/policy-targets/:agentId`, 1–100 distinct entries, all or
+  `PATCH /api/v1/integrations/mcp/tools/policy-targets/:agentId`, 1–100 distinct entries, all or
   nothing, the product locks by slug then the agent lock, audited once as
   `agent.tool_policy.batch_set`; a standard row in the batch is
   `400 TOOL_EXPLICIT_POLICY_NOT_SUPPORTED` naming it, a row the sweep removed
@@ -207,7 +207,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   reading — all, none, or mixed — and the picker draws mixed rather than
   rounding it.
 - **The member-safe read decides what is drawn.**
-  `GET /api/integrations/products/deep-crm/agent-tools?agentId=` is readable by
+  `GET /api/v1/integrations/products/deep-crm/agent-tools?agentId=` is readable by
   anyone who may see the agent, assembled field by field from narrow selects so
   no endpoint, credential reference or transport config has a field to leak
   through, and lists one section per team whose managed instance the viewer may
@@ -232,7 +232,7 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   the Clients link, members are told who can). The app page's hero offers
   Refresh tools / Sync as me; its About tab lists DeepCRM's groups in DeepCRM's
   order with how many tools each holds and how many wait for a grant, from
-  `GET /api/integrations/products/deep-crm/tool-groups` (the session team's
+  `GET /api/v1/integrations/products/deep-crm/tool-groups` (the session team's
   rows with no agent; `team: null` until its tools have been read), and counts
   no account — the team's managed instance is nobody's account. Its Agents tab
   is the app-wide list, one partial-aware switch per agent over the team

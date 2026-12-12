@@ -21,10 +21,10 @@ const createPrivateAgent = (token, name) => call('/api/agents', {
 })
 
 const grantBrowser = async (token, agentId) => {
-  const tools = await call('/api/mcp/tools', { token })
+  const tools = await call('/api/v1/integrations/mcp/tools', { token })
   const browser = tools.find((tool) => tool.toolId === 'browser_open')
   assert.ok(browser, 'browser_open was not registered')
-  await call(`/api/mcp/tools/${browser.id}/policy-targets/${agentId}`, {
+  await call(`/api/v1/integrations/mcp/tools/${browser.id}/policy-targets/${agentId}`, {
     body: { enabled: true }, method: 'PATCH', token,
   })
   const agents = await call('/api/agents', { token })
@@ -209,10 +209,10 @@ const main = async () => {
       await page.waitForFunction(() =>
         [...document.querySelectorAll('button')].some((button) => button.textContent?.trim() === 'Browser'),
       null, { timeout: 10_000 })
-      await call('/api/mcp/tools', { token: seed.token }).then(async (tools) => {
+      await call('/api/v1/integrations/mcp/tools', { token: seed.token }).then(async (tools) => {
         const browserTool = tools.find((tool) => tool.toolId === 'browser_open')
         assert.ok(browserTool)
-        await call(`/api/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, {
+        await call(`/api/v1/integrations/mcp/tools/${browserTool.id}/policy-targets/${agent.id}`, {
           body: { enabled: false }, method: 'PATCH', token: seed.token,
         })
       })

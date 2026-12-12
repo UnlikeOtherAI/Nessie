@@ -7,7 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import {
   mintAgentAccessCredential,
   verifyAgentAccessCredential,
-} from '../src/services/mcp-agent/agent-credential.js'
+} from '../src/sections/integrations/services/mcp-agent/agent-credential.js'
 
 // A credential has no session, and the work an agent starts can outlive the
 // call: creating a document enqueues an embedding job whose Ledger call needs

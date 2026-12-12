@@ -9,7 +9,7 @@ import { appKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 /**
- * Domain facade for the member-facing app catalogue (`GET /api/apps`), backing
+ * Domain facade for the member-facing app catalogue (`GET /api/v1/integrations/apps`), backing
  * `/admin/apps` and `/admin/apps/:slug`.
  *
  * It deliberately does not overlap the `mcp-catalog` facade. That one speaks
@@ -18,7 +18,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * "connected account", "capability") and the server never puts an endpoint,
  * transport, or credential reference in its responses.
  *
- * `GET /api/apps/categories` has no hook here on purpose: `AppListResponse`
+ * `GET /api/v1/integrations/apps/categories` has no hook here on purpose: `AppListResponse`
  * already carries the per-category counts the catalogue renders, so a second
  * request would only re-answer a question the first one answered.
  */
@@ -104,7 +104,7 @@ export const useApps = (filters: AppListFilters = {}, enabled = true) => {
     queryKey: appKeys.list(applied),
     queryFn: async () => ({
       applied,
-      response: await apiClient.get<AppListResponse>(`/api/apps${search}`),
+      response: await apiClient.get<AppListResponse>(`/api/v1/integrations/apps${search}`),
     }),
   })
 }
@@ -136,7 +136,7 @@ export const useAppShelfPages = (input: {
     queryKey: appKeys.shelf(input.category, input.installed),
     queryFn: ({ pageParam }): Promise<AppListResponse> =>
       apiClient.get<AppListResponse>(
-        `/api/apps${buildSearch({
+        `/api/v1/integrations/apps${buildSearch({
           category: input.category ?? undefined,
           installed: input.installed,
           offset: pageParam,
@@ -163,7 +163,7 @@ export const fetchApp = (
   apiClient: ApiClient,
   slug: string,
 ): Promise<AppDetailRecord> =>
-  apiClient.get(`/api/apps/${encodeURIComponent(slug)}`)
+  apiClient.get(`/api/v1/integrations/apps/${encodeURIComponent(slug)}`)
 
 export const useApp = (slug: string | undefined) => {
   const apiClient = useApiClient()

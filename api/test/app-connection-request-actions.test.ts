@@ -8,7 +8,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AppConnectionRequestActionError,
   beginAppConnectionRequest,
-} from '../src/services/app-connection-request-actions.js'
+} from '../src/sections/integrations/services/app-connection-request-actions.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'

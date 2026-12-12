@@ -58,7 +58,7 @@ const STATUS_OPTIONS: Array<{ label: string; value: StatusFilter }> = [
  * strip, one table, one pager — and a tool is its own screen at
  * `/admin/advanced/tools/:toolId`.
  *
- * Reads the full tool registry (`/api/mcp/tools`, owner-only): builtin, MCP and
+ * Reads the full tool registry (`/api/v1/integrations/mcp/tools`, owner-only): builtin, MCP and
  * bundle tools with source, transport, tags and status.
  */
 export const ToolsPage = () => {

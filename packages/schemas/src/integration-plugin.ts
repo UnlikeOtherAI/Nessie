@@ -46,7 +46,7 @@ export type IntegrationPluginPrivacyTier =
 
 // A product surface is a place an activated integration weaves itself into the
 // real app. `requires` gates visibility against the live product record from
-// `GET /api/integrations/products` (see `useProductSurfaces` on the client).
+// `GET /api/v1/integrations/products` (see `useProductSurfaces` on the client).
 // The union is additive/optional on the manifest so existing manifests and
 // consumers are unaffected.
 export const ProductSurfaceRequirementSchema = z.object({

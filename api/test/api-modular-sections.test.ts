@@ -15,6 +15,10 @@ import {
 } from '../src/platform/section.js'
 import { buildSectionApp } from '../src/platform/server-shell.js'
 import { inferenceSection, type InferenceSectionDeps } from '../src/sections/inference/index.js'
+import {
+  integrationsSection,
+  type IntegrationsSectionDeps,
+} from '../src/sections/integrations/index.js'
 
 const actorContext = {
   actionContext: { requestId: 'req-modular-test' },
@@ -213,4 +217,102 @@ test('registerApiSection isolates a section under its canonical prefix', async (
   const res = await app.inject({ method: 'GET', url: '/api/v1/inference/providers' })
   assert.equal(res.statusCode, 200)
   assert.deepEqual(res.json(), { data: [] })
+})
+
+test('integrationsSection boots standalone with canonical /api/v1/integrations routes and protocol root routes', async (t) => {
+  const prisma = {
+    $queryRaw: async () => [{ '?column?': 1 }],
+  }
+  const serverContext = makeFakeServerContext(prisma)
+  const deps: IntegrationsSectionDeps = {
+    buildChannelRealtimeScopes: () => [],
+    config: {
+      ...serverContext.config,
+      api: {
+        ...serverContext.config.api,
+        publicUrl: 'https://api.example.test',
+      },
+    },
+    deepCrmMcpIdentity: null,
+    deepSignalMcpIdentity: null,
+    encryptionKeyRing: serverContext.encryptionKeyRing,
+    fileService: {} as never,
+    getChannelIfMember: async () => null,
+    isJsonContentType: () => true,
+    isPersonalAssistantChannelType: () => false,
+    isProjectAccessibleToActor: async () => true,
+    ledgerIdentity: null,
+    listAccessibleProjectIds: async () => 'all',
+    loadPersonalAssistantState: async () => null,
+    mcpSecretStore: { put: async () => 'secret_mcp_stub' },
+    oauthSecretStore: { put: async () => 'secret_oauth_stub' },
+    prisma: prisma as never,
+    rateLimiter: serverContext.rateLimiter,
+    readFirstHeader: () => undefined,
+    realtimeHub: { publishWs: async () => ({}) } as never,
+    requireActorContext: serverContext.requireActorContext,
+    requireOrgAdmin: serverContext.requireOrgAdmin,
+    requireOwner: serverContext.requireOwner,
+    requireUserActor: serverContext.requireUserActor,
+    secretResolver: { resolve: async () => null },
+  }
+
+  const { app } = await buildSectionApp(integrationsSection, { deps, serverContext })
+  t.after(() => app.close())
+
+  const health = await app.inject({ method: 'GET', url: '/api/v1/health' })
+  assert.equal(health.statusCode, 200)
+  assert.deepEqual(health.json(), { data: { service: 'api-integrations', status: 'ok' } })
+
+  // Protocol-mandated root routes mounted via registerRootRoutes
+  const wellKnownMcp = await app.inject({
+    method: 'GET',
+    url: '/.well-known/oauth-protected-resource',
+  })
+  assert.equal(wellKnownMcp.statusCode, 200)
+  assert.equal(wellKnownMcp.json().resource, 'https://api.example.test/mcp')
+  assert.equal(
+    wellKnownMcp.json()['x-nessie-device-authorization'].device_authorization_endpoint,
+    'https://api.example.test/api/v1/integrations/mcp/auth/device',
+  )
+
+  const wellKnownClient = await app.inject({
+    method: 'GET',
+    url: '/.well-known/oauth-client',
+  })
+  assert.equal(wellKnownClient.statusCode, 200)
+  assert.deepEqual(wellKnownClient.json().redirect_uris, [
+    'https://api.example.test/api/v1/integrations/mcp/oauth/callback',
+  ])
+
+  // /mcp preserves agentCredential config and refuses session-only callers with 401
+  const mcpRes = await app.inject({ method: 'POST', payload: {}, url: '/mcp' })
+  assert.equal(mcpRes.statusCode, 401)
+  assert.equal(mcpRes.json().error.code, 'AGENT_CREDENTIAL_REQUIRED')
+  assert.match(
+    String(mcpRes.headers['www-authenticate'] ?? ''),
+    /resource_metadata="https:\/\/api\.example\.test\/\.well-known\/oauth-protected-resource"/,
+  )
+
+  // Canonical /api/v1/integrations/* route reaches handler
+  const search = await app.inject({
+    method: 'POST',
+    payload: { query: 'loch ness' },
+    url: '/api/v1/integrations/web-search',
+  })
+  assert.equal(search.statusCode, 503)
+  assert.equal(search.json().error.code, 'WEB_SEARCH_UNCONFIGURED')
+
+  // Greenfield: legacy unversioned paths are 404
+  for (const legacyUrl of [
+    '/api/apps',
+    '/api/mcp/tools',
+    '/api/dashboards',
+    '/api/web-search',
+    '/api/integrations/products',
+    '/api/agent-app-connection-requests/00000000-0000-4000-8000-000000000001',
+  ]) {
+    const legacy = await app.inject({ method: 'GET', url: legacyUrl })
+    assert.equal(legacy.statusCode, 404, `${legacyUrl} should be 404`)
+  }
 })

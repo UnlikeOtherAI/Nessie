@@ -18,7 +18,7 @@ import { nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { registerTaskRoutes } from '../src/routes/tasks.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { mintAgentAccessCredential } from '../src/sections/integrations/services/mcp-agent/agent-credential.js'
 import { getTask } from '../src/services/tasks.js'
 
 /**

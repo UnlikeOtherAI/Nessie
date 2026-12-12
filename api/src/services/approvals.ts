@@ -20,7 +20,7 @@ import {
 } from './approval-resume.js'
 
 import { emitAuditEvent } from './audit.js'
-import { deepCrmApproverRefusal } from './deepcrm-readiness.js'
+import { deepCrmApproverRefusal } from '../sections/integrations/public.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
 // open — lives in `@nessie/team-admin` so the worker's own doors (the PA

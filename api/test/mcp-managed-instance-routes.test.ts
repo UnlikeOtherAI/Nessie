@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpInstanceRoutes } from '../src/routes/mcp/instances.js'
+import { registerMcpInstanceRoutes } from '../src/sections/integrations/routes/mcp/instances.js'
 
 const INSTANCE_ID = '11111111-1111-4111-8111-111111111111'
 const CATALOG_ID = '22222222-2222-4222-8222-222222222222'
@@ -60,22 +60,24 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     },
   } as unknown as PrismaClient
   const app = Fastify()
-  registerMcpInstanceRoutes(app, {
-    mcpSecretStore: {} as never,
-    oauthSecretStore: {} as never,
-    prisma,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    secretResolver: {} as never,
-  })
+  await app.register(async (scoped) => {
+    registerMcpInstanceRoutes(scoped, {
+      mcpSecretStore: {} as never,
+      oauthSecretStore: {} as never,
+      prisma,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      secretResolver: {} as never,
+    })
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
 
   try {
     const requests = [
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/test` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/refresh` },
-      { method: 'POST' as const, url: `/api/mcp/instances/${INSTANCE_ID}/healthcheck` },
-      { method: 'DELETE' as const, url: `/api/mcp/instances/${INSTANCE_ID}` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/test` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/refresh` },
+      { method: 'POST' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/healthcheck` },
+      { method: 'DELETE' as const, url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}` },
     ]
 
     for (const request of requests) {
@@ -100,24 +102,26 @@ test('public instance creation rejects every caller-supplied credential ref befo
   let secretStoreCalls = 0
   let resolverCalls = 0
   const app = Fastify()
-  registerMcpInstanceRoutes(app, {
-    mcpSecretStore: {
-      put: async () => {
-        secretStoreCalls += 1
-        return 'secret_should_not_exist'
+  await app.register(async (scoped) => {
+    registerMcpInstanceRoutes(scoped, {
+      mcpSecretStore: {
+        put: async () => {
+          secretStoreCalls += 1
+          return 'secret_should_not_exist'
+        },
       },
-    },
-    oauthSecretStore: {} as never,
-    prisma: {} as PrismaClient,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    secretResolver: {
-      resolve: async () => {
-        resolverCalls += 1
-        return 'must-not-resolve'
+      oauthSecretStore: {} as never,
+      prisma: {} as PrismaClient,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      secretResolver: {
+        resolve: async () => {
+          resolverCalls += 1
+          return 'must-not-resolve'
+        },
       },
-    },
-  })
+    })
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
 
   try {
@@ -128,7 +132,7 @@ test('public instance creation rejects every caller-supplied credential ref befo
     ]) {
       const response = await app.inject({
         method: 'POST',
-        url: '/api/mcp/instances',
+        url: '/api/v1/integrations/mcp/instances',
         payload: {
           catalogEntryId: CATALOG_ID,
           credentialRef,

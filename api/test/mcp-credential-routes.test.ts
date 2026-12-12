@@ -5,7 +5,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
-import { registerMcpCredentialRoutes } from '../src/routes/mcp/credentials.js'
+import { registerMcpCredentialRoutes } from '../src/sections/integrations/routes/mcp/credentials.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
@@ -96,27 +96,29 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   }
 
   const app = Fastify()
-  registerMcpCredentialRoutes(app, {
-    mcpSecretStore: {
-      put: async ({ accessToken }) => {
-        storedSecrets.push(accessToken)
-        return 'secret_mcp_server_minted'
+  await app.register(async (scoped) => {
+    registerMcpCredentialRoutes(scoped, {
+      mcpSecretStore: {
+        put: async ({ accessToken }) => {
+          storedSecrets.push(accessToken)
+          return 'secret_mcp_server_minted'
+        },
       },
-    },
-    oauthSecretStore: {} as never,
-    prisma,
-    config,
-    rateLimiter,
-    requireActorContext: () => actorContext,
-    requireOwner: () => true,
-    secretResolver: {} as never,
-  })
+      oauthSecretStore: {} as never,
+      prisma,
+      config,
+      rateLimiter,
+      requireActorContext: () => actorContext,
+      requireOwner: () => true,
+      secretResolver: {} as never,
+    })
+  }, { prefix: '/api/v1/integrations' })
   await app.ready()
 
   try {
     const rejected = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'user',
         principalId: USER_ID,
@@ -129,7 +131,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     const plaintext = 'caller-api-key'
     const saved = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'user',
         principalId: USER_ID,
@@ -148,7 +150,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     authConfig = { method: 'bearer' }
     const invalidApiKeyForAgent = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'agent',
         principalId: '55555555-5555-4555-8555-555555555555',
@@ -168,7 +170,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     authConfig = { method: 'oauth2' }
     const oauthForAgent = await app.inject({
       method: 'PUT',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
       payload: {
         principalType: 'agent',
         principalId: '55555555-5555-4555-8555-555555555555',
@@ -184,7 +186,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
 
     const listed = await app.inject({
       method: 'GET',
-      url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      url: `/api/v1/integrations/mcp/instances/${INSTANCE_ID}/credentials`,
     })
     assert.equal(listed.statusCode, 200, listed.body)
     assert.equal(listed.body.includes('secret_mcp_server_minted'), false)

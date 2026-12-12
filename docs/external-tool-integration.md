@@ -181,13 +181,13 @@ Example:
 `/admin/advanced/tools`. The list can be narrowed with
 `?status=pending_review&instance=<instanceId>` when an API or the personal
 assistant needs to send an owner to one connector's unreviewed tools.
-`GET /api/mcp/instances` carries `pendingToolCount` per instance (counted only
+`GET /api/v1/integrations/mcp/instances` carries `pendingToolCount` per instance (counted only
 over instances the caller is already entitled to see).
 - On `/admin/advanced/tools`, reviewable rows carry a checkbox plus **Select all
   shown**, and a review bar offers **Approve selected** / **Disable selected**.
   The selected tool's detail column also has single **Approve** / **Disable**
   buttons.
-- Both call `POST /api/mcp/tools/status` (owner-gated) with
+- Both call `POST /api/v1/integrations/mcp/tools/status` (owner-gated) with
   `{ status: 'active' | 'disabled', toolRegistryEntryIds: [...] }`.
 
 Three properties of that route are deliberate. Ids are **explicit** rather
@@ -229,7 +229,7 @@ Non-technical users (and the personal assistant) don't hand-author transport
 configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
 (`library.ts`, `discovery.ts`), close the gap:
 
-- `GET /api/mcp/library?search=` — unified search over (a) a **curated list**
+- `GET /api/v1/integrations/mcp/library?search=` — unified search over (a) a **curated list**
   of well-known officially hosted remote servers (key-based: DeepWiki,
   Context7, GitHub, Stripe, Zapier, Hugging Face, PayPal, Square, Cloudflare
   Docs, Semgrep; OAuth sign-in: Notion, Linear, Sentry, Atlassian, Asana) and
@@ -237,7 +237,7 @@ configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
   filtered to HTTP/SSE remotes (stdio/package-only servers are dropped) with
   auth classified from the registry's header metadata. Registry outages
   degrade to curated-only.
-- `POST /api/mcp/discover` `{ url }` — probes a pasted link for an MCP
+- `POST /api/v1/integrations/mcp/discover` `{ url }` — probes a pasted link for an MCP
   endpoint: the URL itself plus well-known suffixes (`/mcp`, `/sse`,
   `/mcp/sse`), streamable HTTP first then legacy SSE, every candidate through
   the SSRF guard. A successful `tools/list` handshake yields an installable
@@ -245,7 +245,7 @@ configs. Three signed-in endpoints, backed by `@nessie/mcp-manage`
   `oauth2` proposal when the server publishes genuine RFC 9728/8414 metadata
   (sign-in based, nothing to paste), else a `bearer` proposal with guidance
   to obtain a key. Redirects are never followed.
-- `POST /api/mcp/library/import` — turns a library entry / discovery proposal
+- `POST /api/v1/integrations/mcp/library/import` — turns a library entry / discovery proposal
   into a catalog entry: private self-published for members, or (owners with
   `shareToOrg: true`) published straight into the org store.
 
@@ -287,7 +287,7 @@ the dynamic flow in `@nessie/mcp-manage` (`oauth-discovery.ts`,
 
 Static configs (pre-registered `authorizationUrl`/`tokenUrl`/`clientId`) keep
 the original flow for vendors without dynamic registration.
-`POST /api/mcp/instances/:id/oauth/start` is open to any signed-in user who
+`POST /api/v1/integrations/mcp/instances/:id/oauth/start` is open to any signed-in user who
 can reach the instance — the minted token only ever lands on the caller's own
 identity. Probe/test paths accept a `probeUserId` so each user's connection
 test runs with their own credential.
@@ -313,7 +313,7 @@ rights through the same `@nessie/mcp-manage` helpers as the routes):
 
 **Admin locking.** Owners/admins lock an app for their own organisation, and
 the instance administrator locks an app every organisation shares for all of
-them (`POST /api/mcp/catalog/:id/lock` / `/unlock` with an optional
+them (`POST /api/v1/integrations/mcp/catalog/:id/lock` / `/unlock` with an optional
 `scope: 'organization' | 'instance'`, or Lock on the app page's Manage tab).
 An organisation's lock on a shared app is a row of its own
 (`McpCatalogOrganizationLock`) that reaches it alone; the entry's flag reaches
@@ -348,7 +348,7 @@ environment names are rejected before lookup or network access.
 Organizations can connect MCP servers not in the marketplace:
 
 ```
-POST /api/mcp/catalog
+POST /api/v1/integrations/mcp/catalog
 {
   "name": "internal-analytics-db",
   "label": "Internal Analytics DB",
@@ -361,14 +361,14 @@ POST /api/mcp/catalog
   }
 }
 
-POST /api/mcp/instances
+POST /api/v1/integrations/mcp/instances
 {
   "catalogEntryId": "catalog-entry-uuid",
   "scopeType": "project",
   "scopeId": "project-uuid-123"
 }
 
-POST /api/mcp/instances/:instanceId/secret
+POST /api/v1/integrations/mcp/instances/:instanceId/secret
 {
   "secret": "<token>",
   "shared": true
@@ -376,7 +376,7 @@ POST /api/mcp/instances/:instanceId/secret
 ```
 
 The credential is then submitted once through
-`POST /api/mcp/instances/:instanceId/secret`; its opaque reference remains
+`POST /api/v1/integrations/mcp/instances/:instanceId/secret`; its opaque reference remains
 server-side. Unlike a marketplace install, this flow first creates a private
 catalog entry rather than selecting an existing public one. The endpoint must
 be public-routable and pass SSRF validation. For internal-only hosts, on-prem
@@ -490,15 +490,15 @@ Signals all reuse the shared `@nessie/mcp-manage` "connect + call one tool" seam
 (`resolveInstanceMcpTransport` / `callInstanceTool`, alongside
 `probeConnection`):
 
-- **History hydration** — `POST /api/channels/:channelId/external-sync` pulls the
+- **History hydration** — `POST /api/v1/integrations/channels/:channelId/external-sync` pulls the
   thread's conversation from the product (`conversation_list` to adopt the most
   recent conversation, then `conversation_history`) and mirrors unseen turns into
   the channel, idempotent on `Message.metadata.external.turnId`. The product is the
   source of truth; Nessie mirrors for display/notification only.
-- **Proactive insights** — `POST /api/integrations/deepsignal/events` is an
+- **Proactive insights** — `POST /api/v1/integrations/deepsignal/events` is an
   unauthenticated, per-org **HMAC-verified** webhook receiver (`X-DeepSignal-Signature`,
   timing-safe). The per-org signing secret is set by an admin/owner via
-  `PUT /api/integrations/products/:productSlug/webhook-secret` (stored encrypted in
+  `PUT /api/v1/integrations/products/:productSlug/webhook-secret` (stored encrypted in
   `product_webhook_secrets`); DeepSignal returns that secret once at webhook
   registration and the admin pastes it. On `insight.surfaced` the receiver
   resolves the signed payload's `teamId` through the exact enabled
@@ -530,7 +530,7 @@ Signals all reuse the shared `@nessie/mcp-manage` "connect + call one tool" seam
 DeepWater is the inverse of the DeepSignal pattern: instead of proxying turns to
 an external agent, its `research_*` tools are exposed as a **grantable toolset**
 that any *permitted* agent can call. Enabling DeepWater for a team (owner-only
-`PATCH /api/integrations/products/deep-water/team-enablement`) provisions a
+`PATCH /api/v1/integrations/products/deep-water/team-enablement`) provisions a
 **team-scoped** tool-projecting `McpServerInstance` from the `deep-water`
 catalog entry (`api/src/services/deepwater-activation.ts`,
 `ensureDeepWaterTeamInstance`), resolves the Ledger-only MCP adapter from the
@@ -546,7 +546,7 @@ deliberately no direct-provider fallback.
 A research brief — opened by a person or a granted agent — comes back on its
 own, but never from Ledger, which relays nothing. DeepWater pushes each
 research's progress, settled planner turns and outcome straight to Nessie's
-signed receiver (`POST /api/integrations/deep-water/events`, HMAC over the raw
+signed receiver (`POST /api/v1/integrations/deep-water/events`, HMAC over the raw
 body with `DEEPWATER_EVENTS_SECRET`); progress streams to the research card,
 and a turn or an outcome only triggers a read. The reads are the worker's
 `deep-water-watch`, which is also the backstop when the push is off: its sweep
@@ -560,7 +560,7 @@ the conversation it came from, alerting the person who asked by an explicit
 recipient alert (`deep-water-result:<runId>`), or one run wakes the agent
 that asked. Every change a viewer would see publishes `integration.run.updated`
 after commit. The artifacts are served only by
-`GET /api/integrations/products/deep-water/research-runs/:runId/artifacts/`
+`GET /api/v1/integrations/products/deep-water/research-runs/:runId/artifacts/`
 `report.md`, `sources.csv` and `report` (the Copy markdown JSON), behind the
 same viewer predicate as the run itself: a person's brief stays theirs until
 it is launched, and one built from a private room stays with the people who
@@ -587,14 +587,14 @@ launcher run only.
   shared agents stay off until an owner enables them. The owner Tools and
   Integrations surfaces render the actual direct-grant state and write explicit
   allows through the targeted
-  `PATCH /api/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId` route.
+  `PATCH /api/v1/integrations/mcp/tools/:toolRegistryEntryId/policy-targets/:agentId` route.
   That mutation writes or updates only the selected direct grant: revoking a
   Personal Assistant creates a durable denied tombstone, so startup and a later
   app refresh cannot silently restore it. Canonical DeepWater projections
   take the team transition lock, re-read the exact projection generation, then
   take the per-agent PostgreSQL advisory lock; a concurrent disable/re-enable
   therefore cannot persist a stale registry id. `GET
-  /api/mcp/tools/policy-targets` is an owner-only,
+  /api/v1/integrations/mcp/tools/policy-targets` is an owner-only,
   organization-scoped minimal projection that includes ordinary shared agents
   plus the system-managed Personal Assistant without widening `/api/agents` or
   exposing its private DM bindings/activity.
@@ -609,7 +609,7 @@ launcher run only.
   Tools/Integrations.
 - **The bundle is derived, and readiness is not a grant.** The team's
   projections plus `deep_water_run_update` are managed as one explicit bundle
-  by `GET/PATCH /api/integrations/products/deep-water/agent-access`, its size
+  by `GET/PATCH /api/v1/integrations/products/deep-water/agent-access`, its size
   derived from the manifest, never hard-coded. Owners can grant or revoke the
   whole bundle for the Personal Assistant or a shared agent; the individual
   switches remain available at `/admin/advanced/tools`. The updater counts only when
@@ -628,7 +628,7 @@ launcher run only.
   caller-controlled name alone.
 - **Every research is agreed as a brief first.** A person opens one from any
   conversation through the brief API
-  (`/api/integrations/products/deep-water/research-runs`), and the worker
+  (`/api/v1/integrations/products/deep-water/research-runs`), and the worker
   carries each action out over the team connector as that person; an agent
   opens one with `research_scope_start`, and the run binder claims its durable
   product run before the call leaves. Both talk to DeepWater's research planner
@@ -1212,7 +1212,7 @@ anything else falls back to the env-var convention. Header application is also
 shared (`applyAuthSecretToTransport`): `bearer`/`oauth2` → `Authorization:
 Bearer …`, `api_key` → the catalog entry's configured header name + value
 prefix. User-provided secrets enter through `POST
-/api/mcp/instances/:id/secret` (Apps settings) or a masked agent-card secret
+/api/v1/integrations/mcp/instances/:id/secret` (Apps settings) or a masked agent-card secret
 block with a `connector_credential` destination. The legacy `connector_set_secret`
 model tool is removed. Both secure entry points call `storeInstanceSecret`: own user-scope
 instance → the instance credential; shared instance + manage rights +

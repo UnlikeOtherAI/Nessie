@@ -7,7 +7,7 @@ import {
   planToolDispatch,
   TOOL_DISPATCH_ERROR_CODES,
   ToolDispatchError,
-} from '../src/services/tool-dispatch.js'
+} from '../src/sections/integrations/services/tool-dispatch.js'
 import type { SecretResolver } from '@nessie/mcp-manage'
 
 /**

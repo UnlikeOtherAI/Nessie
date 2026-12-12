@@ -7,7 +7,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { sendApiError } from '../src/lib/api.js'
-import { createGrant, deleteGrant } from '../src/services/tool-grants.js'
+import { createGrant, deleteGrant } from '../src/sections/integrations/services/tool-grants.js'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerExecutorRoutes } from '../src/routes/executors.js'
 import { registerTriggerMachineAccessRoutes } from '../src/routes/trigger-machine-access.js'

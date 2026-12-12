@@ -9,7 +9,7 @@ import {
   listToolRegistry,
   TOOL_GRANT_ERROR_CODES,
   ToolGrantError,
-} from '../src/services/tool-grants.js'
+} from '../src/sections/integrations/services/tool-grants.js'
 
 /**
  * Regression coverage for the cross-org authorization bypass closed in #19.

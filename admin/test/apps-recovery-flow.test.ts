@@ -134,7 +134,7 @@ test('expired-account recovery calls the existing row endpoint and never starts 
 
     assert.deepEqual(calls, [{
       body: {},
-      path: `/api/app-connections/${connection.id}/reconnect`,
+      path: `/api/v1/integrations/app-connections/${connection.id}/reconnect`,
     }])
   } finally {
     await act(async () => root.unmount())

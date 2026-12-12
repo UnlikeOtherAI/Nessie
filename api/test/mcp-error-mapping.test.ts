@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { FastifyReply } from 'fastify'
 
-import { sendMcpError } from '../src/routes/mcp/shared.js'
+import { sendMcpError } from '../src/sections/integrations/routes/mcp/shared.js'
 import {
   MCP_CATALOG_ERROR_CODES,
   McpCatalogError,

@@ -10,13 +10,13 @@ import {
   resolveDeepWaterPolicyKeys,
   resolveDeepWaterRevocationPolicyKeys,
   setDeepWaterAgentAccess,
-} from '../src/services/deepwater-agent-access.js'
+} from '../src/sections/integrations/services/deepwater-agent-access.js'
 import {
   DEEP_WATER_RUN_UPDATE_TOOL_ID,
   deepWaterBundleMarkerKey,
-} from '../src/services/deepwater-policy-markers.js'
+} from '../src/sections/integrations/services/deepwater-policy-markers.js'
 
-import { getIntegrationPluginManifest } from '../src/services/integration-plugin-manifests.js'
+import { getIntegrationPluginManifest } from '../src/sections/integrations/services/integration-plugin-manifests.js'
 
 // The bundle is derived from the manifest, never a hard-coded count.
 const names = getIntegrationPluginManifest('deep-water')?.mcp?.tools.map((tool) => tool.name) ?? []
