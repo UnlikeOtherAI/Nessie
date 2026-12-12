@@ -40,13 +40,18 @@ export const investigationFixture = (ids?: {
       kind: 'search', messageId: sourceId, page: 1, query: 'records', url: result.url,
     } } }, thread: { channel }, basisScopes: [], disclosureSources: [] })
   const first = question(original), followup = question(steer)
+  const deliveryId = id(12)
   const pending = [{ seq: 1n, creditBudgetIntent: null, actorContext: payload.actorContext,
-    messageId: steer, message: followup }]
+    messageId: steer, message: followup, triggerDeliveryId: deliveryId }]
   const activity: unknown[] = [], writes: LoopResumeState[] = []
   const claims: { payload: unknown }[] = []
   const access = { readable: true }
   const prisma = {
-    run: { findUnique: async () => null },
+    run: {
+      findUnique: async () => null,
+      update: async ({ data }: { data: unknown }) =>
+        assert.deepEqual(data, { drainedTriggerDeliveryIds: { push: [deliveryId] } }),
+    },
     message: {
       findFirst: async ({ where }: { where: { id: string } }) =>
         where.id === sourceId ? source : [first, followup].find(q => q.id === where.id) ?? null,
@@ -65,6 +70,11 @@ export const investigationFixture = (ids?: {
     toolCall: { create: async ({ data }: { data: unknown }) => { activity.push(data); return { id: id(10) } } },
     messageReaction: { createMany: async () => ({}), findFirstOrThrow: async () => ({
       id: id(11), agentId: context.agent.id, messageId: steer, emoji: '👀', createdAt: new Date() }) },
+    $queryRaw: async ({ text, values }: { text: string; values: unknown[] }) => {
+      assert.match(text, /SELECT p\.seq, delivery\.id AS "deliveryId"/)
+      assert.ok(values.includes(person))
+      return pending.map(({ seq, triggerDeliveryId }) => ({ seq, deliveryId: triggerDeliveryId }))
+    },
     $executeRaw: async () => 1,
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
   }
